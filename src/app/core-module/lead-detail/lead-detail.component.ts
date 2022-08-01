@@ -17,6 +17,8 @@ import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-pa
   }
 })
 export class LeadDetailComponent extends DetailPageComponent implements OnInit, OnDestroy {
+  summaryHidden: boolean;
+  
   constructor(route: ActivatedRoute,
     router: Router,
     private dataShare: DataShareService,
