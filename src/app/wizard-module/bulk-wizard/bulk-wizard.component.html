@@ -23,7 +23,7 @@
                     <wizard-basic-details *ngSwitchCase="'basicDetailsComponent'" [id]="id" (valueUpdated)="changeTab($event)"
                         [formName]="activeWizardTab.formGroup" [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
                         (isFormValid)="changeFormValidity($event)"></wizard-basic-details>
-                    <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
+                    <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [isProcessing]="isProcessing" [submit]="submit"
                         [pageName]="activeWizardTab['uiElement']" [meta]="activeWizardTab['meta']"
                         (valueUpdated)="changeTab($event)" (isValid)="changeFormValidity($event)" 
                         (centPercentage)="isAtCentPecent($event)"></wizard-datatable-summary>
