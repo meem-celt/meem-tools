@@ -46,15 +46,15 @@
         </div>
 
         <!-- For Goal page  -->
-        <div class="p-1 ml-3 delivered-box t-10 text-nowrap text-uppercase" [hidden]="sticky" *ngIf="pageDetails.data.leadData && pageDetails.data.leadData.campaign && pageDetails.data.leadData.campaign
-            && pageDetails.data.leadData.campaign.lead && pageDetails.data.leadData.campaign.lead.leadType && pageDetails.data.leadData.campaign.lead.leadType.name">
-            {{ pageDetails.data.leadData.campaign.lead.leadType.name | slice:0:1 }}
+        <div class="p-1 ml-3 delivered-box t-10 text-nowrap text-uppercase" [hidden]="sticky" *ngIf="pageDetails.data.campaign && pageDetails.data.campaign
+            && pageDetails.data.campaign.lead && pageDetails.data.campaign.lead.leadType && pageDetails.data.campaign.lead.leadType.name">
+            {{ pageDetails.data.campaign.lead.leadType.name | slice:0:1 }}
         </div>
-        <div *ngIf="pageDetails.data.leadData && pageDetails.data.leadData.object_state">
-            <div class="d-flex" *ngIf="pageDetails.data.leadData.object_state">
-                <i class="live_badge ml-3 " *ngIf="getTitleState(pageDetails.data.leadData.object_state)" [ngClass]="{'bgDanger' : getTitleState(pageDetails.data.leadData.object_state)==='PAUSED'}"></i>
-                <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'danger' : getTitleState(pageDetails.data.leadData.object_state)==='PAUSED'}"
-                    *ngIf="getTitleState(pageDetails.data.leadData.object_state)">{{getTitleState(pageDetails.data.leadData.object_state)}}</div>
+        <div *ngIf="pageDetails.data.leadData && pageDetails.data.object_state">
+            <div class="d-flex" *ngIf="pageDetails.data.object_state">
+                <i class="live_badge ml-3 " *ngIf="getTitleState(pageDetails.data.object_state)" [ngClass]="{'bgDanger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"></i>
+                <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'danger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"
+                    *ngIf="getTitleState(pageDetails.data.object_state)">{{getTitleState(pageDetails.data.object_state)}}</div>
             </div>
         </div>
         

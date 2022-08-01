@@ -18,11 +18,11 @@
   </div>
 
   <div class="d-flex w-100 bottom-half" appBottomHalf>
-    <div  id="tabs" class="mt-3 px-0" *ngIf="data" [ngClass]="expandTableView ? 'col-12': 'col-9'">
+    <div  id="tabs" class="mt-3 px-0" *ngIf="data" [ngClass]="summaryHidden ? 'col-12': 'col-9'">
       <app-tabs [pageName]="page" [leadType]="data['leadType'] ? data['leadType']['name'] : ''" 
-        (expandTable)="toggleView($event)" (isSummaryPaneHidden)="toggleView($event)"></app-tabs>
+        (expandTable)="toggleView($event)" (isSummaryPaneHidden)="summaryHidden = $event"></app-tabs>
     </div>
-    <div class="col-3 mx-0 mt-3 pr-0 scrollClass rounded" *ngIf="!expandTableView && data">
+    <div class="col-3 mx-0 mt-3 pr-0 scrollClass rounded" *ngIf="!summaryHidden && data">
       <app-campaign-summary-pane setRelativeHeight style="display:block;margin-top: 30px" [id]="id" 
         [param]="'lead'"></app-campaign-summary-pane>
     </div>
