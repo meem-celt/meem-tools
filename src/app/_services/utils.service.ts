@@ -763,4 +763,18 @@ export class UtilsService {
     document.documentElement.style.setProperty(`--slider_width`, buttonCSS?.['slider_width'] ? buttonCSS['slider_width'] : defaultButtonCSS['slider_width']);
     document.documentElement.style.setProperty(`--slider_height`, buttonCSS?.['slider_height'] ? buttonCSS['slider_height'] : defaultButtonCSS['slider_height']);
   }
+  
+  isFileAllowed(fileName: string, allowedFiles: Array<string>) {
+    let isFileAllowed = false;
+    const regex = /(?:\.([^.]+))?$/;
+    const extension = regex.exec(fileName);
+    if (undefined !== extension && null !== extension) {
+      for (const ext of allowedFiles) {
+        if (ext === extension[0]) {
+          isFileAllowed = true;
+        }
+      }
+    }
+    return isFileAllowed;
+  }
 }
