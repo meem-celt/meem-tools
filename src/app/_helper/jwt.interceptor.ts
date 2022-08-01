@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor } from '@angular/common/http';
 import { Observable, BehaviorSubject, throwError } from 'rxjs';
-
 import { AuthenticationService } from '../_services/authentication.service';
 import { filter, take, switchMap, catchError, finalize } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
@@ -11,7 +10,6 @@ import { Router } from '@angular/router';
 export class JwtInterceptor implements HttpInterceptor {
     private refreshTokenInProgress = false;
     private refreshTokenSubject: BehaviorSubject<any> = new BehaviorSubject<any>(null);
-
 
     constructor(private authenticationService: AuthenticationService,
         private router: Router) { }
