@@ -82,22 +82,26 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
         return this.service.getBaseURL(url + this.urlId).subscribe(result => {
           obj.docs = [...result['results']];
           this.documents.push(obj);
+          this.cdr.detectChanges();
         });
       } else if (obj.isChannelsComponent) {
         return this.service.getBaseURL(url + this.urlId + '/documents/?depth=1').subscribe(result => {
           obj.docs = [...result['results']];
           this.documents.push(obj);
+          this.cdr.detectChanges();
         });
       } else {
         this.service.getAllGenericDocs(url, this.urlId).subscribe(result => {
           obj.docs = [...result];
           this.documents.push(obj);
+          this.cdr.detectChanges();
         });
       }
     } else {
       return this.service.getBaseURL(url + this.urlId).subscribe(result => {
         obj.docs = [...result['results']];
-        this.documents.push(obj);  
+        this.documents.push(obj);
+        this.cdr.detectChanges();
       });
     }
   }
