@@ -207,7 +207,7 @@ export class NotificationService {
           break;
         case('Custom'):
            if(type.toUpperCase() === 'PAUSED') {
-            formData['date'] = value?.endTime ? value.endTime : '';
+            formData['date'] = value?.endTime ? Utility.toISOLocal(new Date(value.endTime)).split('+')[0] + '+00:00' : '';
             formData['time'] = value?.endTime ? new Date(this.getLocalTimeZone(Utility.toISOLocal(new Date(value.endTime)))).toLocaleString('en-US', {hour: '2-digit', minute: '2-digit'}) : ''
            }  
       }
