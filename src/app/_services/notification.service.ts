@@ -302,8 +302,8 @@ export class NotificationService {
     }
   }
 
-  getLocalTimeZone(time) {
-    return new Date(time).toLocaleString("en-US", { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+  getLocalTimeZone(time, isTimeZone?) {
+    return isTimeZone ? new Date(time).toLocaleString("en-US", { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, timeZoneName:'long' }) : new Date(time).toLocaleString("en-US", { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
   }
 
   setDataForPauseOrDND(type, preference) {
@@ -328,10 +328,15 @@ export class NotificationService {
   convertDateByLocalTimeZone(preferenceData) {
     const setDataByLocalTime = this.setDataForPauseOrDND(preferenceData.type, preferenceData.preference);
     const time = this.checkIfTimeHasPassed(setDataByLocalTime['startTimeText'], setDataByLocalTime['endTimeText']);
+    let timeZone;
+    if(time) {
+      const endTime = this.getLocalTimeZone(time, true);
+      timeZone = endTime ? (endTime.split('M ')[1]).match(/\b(\w)/g).join('') : '';
+    }
     return {
       time: new Date(time),
       type: preferenceData.type,
-      dateTimeText: time ? Utility.dateTimeFormatting([new Date(time)]) : ''
+      dateTimeText: time ? Utility.dateTimeFormatting([new Date(time)]).concat(timeZone ? ' ' + timeZone : '') : ''
     };
   }
 
