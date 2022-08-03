@@ -176,7 +176,8 @@ export class NotificationService {
             let text = ''
             if(finalPostData?.['value']?.['endTime']) {
               const endTime = new Date(finalPostData['value']['endTime']);
-              const time = (format(new Date(endTime), "hh:mm aaaaa'M'")).toUpperCase();
+              const timeZone = this.getLocalTimeZone(endTime, true) ? ' ' + (this.getLocalTimeZone(endTime, true).split('M ')[1]).match(/\b(\w)/g).join('') : '';
+              const time = (format(new Date(endTime), "hh:mm aaaaa'M'")).toUpperCase() + timeZone;
               text = isToday(endTime) ? time + ' today' : isTomorrow(endTime) ? time + ' tomorrow' : Utility.dateTimeFormatting([endTime]);
             }
             this.utilsService.setToasterHTML('warning', data['successMessage'] + text, 'Dismiss');
