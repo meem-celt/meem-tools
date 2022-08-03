@@ -115,7 +115,7 @@ export class TextBoxComponent implements AfterViewInit {
   }
 
   setValueFromSessionStorage() {
-    if (this.fields.metaData['checkFromSessionStorage'] && this.fields.metaData['wizardLookSessionStorageKey']) {
+    if (this.fields.metaData['checkFromSessionStorage'] && this.fields.metaData['wizardLookSessionStorageKey'] && !this.form['isEditForm']) {
       let storageKey = this.fields.metaData['wizardLookSessionStorageKey']
       let value = JSON.parse(sessionStorage.getItem(storageKey))[this.fields.metaData['localStorageKey']];
       setTimeout(() => {
