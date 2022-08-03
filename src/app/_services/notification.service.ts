@@ -1,7 +1,7 @@
 
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { addDays, addHours, format, isToday, toDate } from 'date-fns';
+import { addDays, addHours, format, isToday, startOfTomorrow, toDate, lastDayOfWeek} from 'date-fns';
 import { isTomorrow } from 'date-fns/esm';
 import { Utility } from '../_helper/utils';
 import { ApiService } from './api.service';
@@ -131,11 +131,12 @@ export class NotificationService {
         break;
 
       case ("Weekend"):
-        data = { "startTime": new Date(this.getWeekend(new Date(), 6).setHours(0, 0, 0)), "endTime": new Date(this.getWeekend(new Date(), 6).setHours(24, 0, 0)) };
+
+        data = { "startTime": lastDayOfWeek(new Date()), "endTime": lastDayOfWeek(new Date(), { weekStartsOn: 2 }) };
         break
 
       case ("Until Tomorrow"):
-        data = { "startTime": new Date(), "endTime": addHours(toDate(new Date()), 24) };
+        data = { "startTime": new Date(), "endTime": new Date(startOfTomorrow().setHours(9,0,0))};
         break;
 
       case ('Custom'):
@@ -221,7 +222,6 @@ export class NotificationService {
     if (data) {
       switch (data.type) {
         case ("setDataByAPIService"):
-          console.log(data)
           this.setPostData(data)
           break;
 

@@ -26,6 +26,7 @@ export class DialogComponent implements OnInit {
   initialLoad = false;
   column:boolean = false;
   isFormActive = true;
+  currentFormConfig;
 
   // Mixpanel
   activityStartTime = 0;
