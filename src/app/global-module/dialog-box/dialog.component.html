@@ -9,13 +9,17 @@
             <div class="my-3" [ngClass]= "[dialog.titleClass ? dialog.titleClass : '', dialog.formName ? 'sbh-14' : 'sbh-12' ]">
                 {{ dialog.title }}
             </div>
+            <datatable-toggle class="mr-3 my-3" [cellValue]="isFormActive" (valueChanged)="isFormActive=$event;"
+                [buttonCSS]="dialog?.isFormActiveToggle?.buttonCSS  ? dialog?.isFormActiveToggle.buttonCSS : ''"
+                *ngIf="dialog?.isFormActiveToggle">
+            </datatable-toggle>
             <div class="cursor mx-3 p-0" *ngIf="dialog.isCrossIcon"><span class="icon2-cross sg-color ic-10"
                 (click)="closeAndDestroy()"></span>
             </div>
         </div>
         <div class="dropdown-divider" *ngIf="dialog.title"></div>
 
-        <div class="row m-0 mt-3" [ngClass]="dialog.formName ? '' : 'my-3'">
+        <div class="row m-0 mt-3" [ngClass]="[dialog.formName ? '' : 'my-3', !isFormActive ? 'dashboard-disable' : '']" >
             <div class="col-1" *ngIf="enableIcon || !dialog.formName">
                 <span [ngClass]="{ 'danger-color': dialog.irreversible }">
                     <i class="mr-2 ic-24" [ngClass]="dialog.icon"></i>

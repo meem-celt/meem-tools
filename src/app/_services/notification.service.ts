@@ -171,6 +171,7 @@ export class NotificationService {
           }
         }
         finalPostData['type'] = data.notificationType ? (data.notificationType).toUpperCase() : '';
+        finalPostData['is_active'] = formData?.['is_active'] ? formData['is_active'] : res?.startTime ? true : false;
         await this.service.setPauseOrDNDNotification(finalPostData).toPromise().then(res => {
           if (data?.['successMessage']) {
             let text = ''
@@ -199,7 +200,7 @@ export class NotificationService {
   setDataForInDNDForm(pauseOrDNDNotificationData, type) {
     if (pauseOrDNDNotificationData?.value && typeof (pauseOrDNDNotificationData.value) === 'object' && Object.keys(pauseOrDNDNotificationData).length > 0) {
       const value = pauseOrDNDNotificationData?.value ? pauseOrDNDNotificationData.value : {};
-      let formData = { 'option': pauseOrDNDNotificationData['option'] };
+      let formData = { 'option': pauseOrDNDNotificationData['option'], 'is_active' : pauseOrDNDNotificationData['is_active']};
       switch (pauseOrDNDNotificationData.option) {
         case ('Everyday'):
         case ('Week Days'):
@@ -220,7 +221,8 @@ export class NotificationService {
     if (data) {
       switch (data.type) {
         case ("setDataByAPIService"):
-          this.setPostData(data);
+          console.log(data)
+          this.setPostData(data)
           break;
 
         case ("dialogForm"):
@@ -274,7 +276,7 @@ export class NotificationService {
   }
 
   resumeNotifications(type) {
-    const resumeNotification = { "type": type };
+    const resumeNotification = { "type": type, 'is_active' : false };
     this.service.setPauseOrDNDNotification(resumeNotification).subscribe(res => { });
   }
 
