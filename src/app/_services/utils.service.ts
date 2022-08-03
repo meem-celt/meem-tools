@@ -710,6 +710,9 @@ export class UtilsService {
   }
 
   isFileAllowed(fileName: string, allowedFiles: Array<string>) {
+    if (!allowedFiles.length) {
+      return true;
+    }
     let isFileAllowed = false;
     const regex = /(?:\.([^.]+))?$/;
     const extension = regex.exec(fileName);

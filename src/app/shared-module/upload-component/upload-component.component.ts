@@ -21,13 +21,13 @@ export class UploadComponent implements OnChanges {
   files: NgxFileDropEntry[] = [];
   filesArray = [];
   activeIndex = -1;
-  acceptedFileFormats: string;
+  acceptedFileFormats = '';
 
   constructor(private preferences: PrefrencesService, private utilService: UtilsService) { 
     this.preferences.getPreferences().subscribe(preferences => {
       if (preferences) {
         const fileExtensionsAllowedForUpload = preferences[preferences.findIndex(x => x['name'] === "file_extensions_allowed_for_upload")]['value'];
-        if (fileExtensionsAllowedForUpload && fileExtensionsAllowedForUpload['global_extensions']) {
+        if (fileExtensionsAllowedForUpload && fileExtensionsAllowedForUpload['global_extensions'] && fileExtensionsAllowedForUpload['global_extensions'].length) {
           this.acceptedFileFormats = '.';
           fileExtensionsAllowedForUpload['global_extensions'].forEach((extension: string) => {
             this.acceptedFileFormats += extension + ',.';
