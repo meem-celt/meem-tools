@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
-import { FormGroup, FormArray, FormBuilder, FormControl } from '@angular/forms';
+import { UntypedFormGroup, UntypedFormArray, UntypedFormBuilder, FormControl } from '@angular/forms';
 import { FieldControlService } from '../_service/field-control.service';
 import * as uuid from 'uuid';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -11,11 +11,11 @@ import { UtilsService } from 'src/app/_services/utils.service';
   styleUrls: ['./day-part.component.scss']
 })
 export class DayPartComponent implements OnInit {
-  @Input() form: FormGroup;
-  @Input() arrayGroup: FormGroup;
+  @Input() form: UntypedFormGroup;
+  @Input() arrayGroup: UntypedFormGroup;
   @Input() formArrayName: string;
   @Input() formFields: any;
-  timeZoneForm: FormGroup;
+  timeZoneForm: UntypedFormGroup;
   weekTimeForm;
   colTable = [];   //el.days = el.days.split(',');
   colArr = [];
@@ -37,7 +37,7 @@ export class DayPartComponent implements OnInit {
   deadLockErrorMessage;
   sortedFormFields = [];
 
-  constructor(private fb: FormBuilder, private fieldCS: FieldControlService,
+  constructor(private fb: UntypedFormBuilder, private fieldCS: FieldControlService,
      private cdr : ChangeDetectorRef, private dataShare: DataShareService, private utilService:UtilsService) { }
 
   ngOnInit() {
@@ -62,7 +62,7 @@ export class DayPartComponent implements OnInit {
       }
     });
     this.formFields = this.sortedFormFields;
-    this.array = this.form.get(this.formArrayName) as FormArray;
+    this.array = this.form.get(this.formArrayName) as UntypedFormArray;
     this.timeZoneForm = this.fb.group({
       timeZone: ''
     });
@@ -125,7 +125,7 @@ export class DayPartComponent implements OnInit {
       let length = this.excludeTimeIdArr.length;
       this.excludeTimeIdArr.push({ 'id': this.excludeTimeId, 'checked': true });
       let value = { 'days': [], 'startTime': 'EXCLUDE', 'endTime': 'EXCLUDE', 'timeZone': '' };
-      this.array = this.form.get(this.formArrayName) as FormArray;
+      this.array = this.form.get(this.formArrayName) as UntypedFormArray;
       if (this.formFields) {
         this.array.push(this.fieldCS.toFormGroup(this.formFields));
       }
@@ -146,7 +146,7 @@ export class DayPartComponent implements OnInit {
   removeItem(index,formIndex) {
      this.dayPartValues.splice(index, 1);
     this.excludeTimeIdArr.splice(formIndex, 1);
-    let array = this.form.get(this.formArrayName) as FormArray;
+    let array = this.form.get(this.formArrayName) as UntypedFormArray;
     array.removeAt(formIndex);
   }
 

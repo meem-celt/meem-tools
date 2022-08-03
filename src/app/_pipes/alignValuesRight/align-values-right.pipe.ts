@@ -1,4 +1,4 @@
-import { Pipe, PipeTransform, ViewChild, ElementRef } from '@angular/core';
+import { Pipe, PipeTransform, ElementRef } from '@angular/core';
 import { Renderer2 } from '@angular/core';
 
 

@@ -1,5 +1,5 @@
 import { Component, Input, EventEmitter, Output, OnChanges, SimpleChanges } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -30,7 +30,7 @@ export class GoalListingComponent implements OnChanges {
   existing = true;
   submit = true;
   showListing = {};
-  form: FormGroup = this.fieldCS.toFormGroup([]);
+  form: UntypedFormGroup = this.fieldCS.toFormGroup([]);
   fields: BaseInputField<any>[];
   adServerList: number[] = [];
   goalTemplateFormGroup: any = {};
@@ -75,7 +75,7 @@ export class GoalListingComponent implements OnChanges {
     });
   }
 
-  setFormGroupTemplate(form: FormGroup, adserver) {
+  setFormGroupTemplate(form: UntypedFormGroup, adserver) {
     Object.assign(this.goalTemplateFormGroup, {[adserver]: form});
     setTimeout(() => {
       if (this.goalTemplateFormGroup[adserver].controls.hasOwnProperty('goalTemplate')) {
