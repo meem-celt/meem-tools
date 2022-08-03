@@ -28,8 +28,8 @@ export class TerminologyComponent implements OnChanges {
   }
 
   onTerminologyIconClick(event) {
-    this.top = event?.y + 15;
     this.left = event.x - 382;
+    this.top = event?.y + 15;
     this.showTerminologyDetails = !this.showTerminologyDetails
   }
   toggleChevron(isOpen: boolean, i: number) {
