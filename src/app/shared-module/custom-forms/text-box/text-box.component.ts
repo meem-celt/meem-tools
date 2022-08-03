@@ -86,6 +86,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
     this.setValueIfFieldHasLookUp();
     this.checkIfAlreadyExistWithinParentEntiy();
     this.setDisableBasedOnOtherFields();
+    this.setValueFromSessionStorage();
     this.cdr.detectChanges();
     this.disableOnUpdate();
   }
@@ -115,6 +116,17 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
           }
         });
       });
+    }
+  }
+
+  setValueFromSessionStorage() {
+    if (this.fields.metaData['checkFromSessionStorage'] && this.fields.metaData['wizardLookSessionStorageKey']) {
+      let storageKey = this.fields.metaData['wizardLookSessionStorageKey']
+      let value = JSON.parse(sessionStorage.getItem(storageKey))[this.fields.metaData['localStorageKey']];
+      setTimeout(() => {
+        this.form.controls[this.fields.key].setValue(value);
+      }, 2000);
+      // Temp fix as dynamic fields are not getting populated. 
     }
   }
 
