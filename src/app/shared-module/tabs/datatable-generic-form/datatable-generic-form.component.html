@@ -9,7 +9,7 @@
     </div>
     <div class="border-right loadingAnim" style="width: 200px;"
         [style.visibility]="formReloaded ? 'visible' : 'hidden'">
-        <div class="px-3 py-4 sbh-12 mg-color"> Client Brief</div>
+        <div class="px-3 py-4 sbh-12 mg-color">{{ 'Sales' | clientNameConvention | async }} Brief</div>
         <hr class="mt-0">
         <div class="targeting-tabs">
             <div *ngFor="let presetType of activePresetType"
