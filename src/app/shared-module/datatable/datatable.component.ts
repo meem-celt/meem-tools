@@ -92,6 +92,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   isCheckable: boolean = true;
   isBulkArchivable: boolean = false;
   isBulkEditable: boolean = false;
+  isShowTerminology: boolean = false;
   isExpandable: boolean = false;
   columnDraggable: boolean = false;
   minColumnsShowable: number = 0;
@@ -144,6 +145,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   startTime: number;
   endTime: number;
   dataTableMeta: any = {};
+  terminologyData: any = {};
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -510,6 +512,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.isExpandable = result.isExpandable;
           this.isBulkArchivable = result.isBulkArchivable;
           this.isBulkEditable = result.isBulkEditable;
+          this.isShowTerminology = result.isShowTerminology;
           this.columnDraggable = result.isDraggable;
           this.minColumnsShowable = result.minColumnsShowable;
           this.maxColumnsShowable = result.maxColumnsShowable;
@@ -520,6 +523,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.rowAction = result.rowAction;
           this.dataTableMeta = result.meta;
 
+          this.setTerminologyData();
           this.searchFields = '';
           this.columns.filter(column => column.isSearchable).forEach(column => {
             if (column.override_search_key && column.override_search_key.includes(',')) {
@@ -1568,6 +1572,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.filters = $event;
       this.initialLoad = false;
       this.reloadDataTable(0);
+    }
+  }
+
+  setTerminologyData() {
+    this.terminologyData['accordions'] = [];
+    for(let i in this.columns) {
+      if(this.columns[i]?.terminologyDesc) {
+        this.terminologyData['accordions'].push({'heading': this.columns[i]?.displayName,
+           'description': this.columns[i]?.terminologyDesc});
+      }
     }
   }
 

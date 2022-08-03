@@ -23,10 +23,7 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
   metricData = {};
   initialLoad = false;
   resultEmpty = false;
-  isTerminologyStateOpen = {};
-  terminologyHeading;
-  terminologyArr = [];
-  isShowTerminologyComponent = false;
+  terminologyData = {};
   isTerminologyComponent = false;
   extraDataFromUrls = {};
   private routeSub: Subscription;
@@ -109,14 +106,10 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
     this.expandable.emit(this.expand);
   }
 
-  toggleChevron(isOpen: boolean, i: number) {
-    this.isTerminologyStateOpen[i] = isOpen;
-  }
-
   setTerminologyData(terminologyMeta) {
     if (terminologyMeta && terminologyMeta['title']) {
-      this.terminologyHeading = terminologyMeta['title'] ? terminologyMeta['title'] : '-';
-      this.terminologyArr = terminologyMeta['terminologyArr'] ? terminologyMeta['terminologyArr'] : [];
+      this.terminologyData['heading'] = terminologyMeta['title'] ? terminologyMeta['title'] : '-';
+      this.terminologyData['accordions'] = terminologyMeta['terminologyArr'] ? terminologyMeta['terminologyArr'] : [];
     }
   }
 

@@ -44,7 +44,8 @@
         </div>
         <div class="expander-icon d-inline-flex float-right justify-content-end col-2 simulation-wrapper-chart" *ngIf="chartTab"
         [ngClass]="extraParamFormName ? 'expand' : ''">
-            <div class="icon3-info fs-16 mr-3 cursor" (click)="isShowTerminologyComponent = !isShowTerminologyComponent"></div>
+            <!-- <div class="icon3-info fs-16 mr-3 cursor" (click)="isShowTerminologyComponent = !isShowTerminologyComponent"></div> -->
+            <terminology class="mr-3" [data]="terminologyData" *ngIf="isTerminologyComponent"></terminology>
             <a *ngIf="isExpandable" (click)="toggleTableView()"><span class="d-flex h-100 ic-12 cursor d-color op5 mt-1"
                     [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
         </div>
@@ -57,7 +58,8 @@
 </div>
 
 <!-- Terminology Component -->
-<div class="position-absolute terminology bd-color" *ngIf="isShowTerminologyComponent && isTerminologyComponent">
+<!-- <terminology *ngIf="isTerminologyComponent"></terminology> -->
+<!-- <div class="position-absolute terminology bd-color" *ngIf="isShowTerminologyComponent && isTerminologyComponent">
     <div class="d-flex flex-row px-3 py-4">
         <div class="text-nowrap sbh-14 heading col-11 px-0">
             {{ terminologyHeading }}
@@ -87,4 +89,4 @@
             <hr>
         </accordion>
     </div>
-</div>
+</div> -->
