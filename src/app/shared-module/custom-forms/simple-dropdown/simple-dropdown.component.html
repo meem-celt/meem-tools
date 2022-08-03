@@ -1,4 +1,5 @@
-<div [formGroup]="form" class="dropdown has-feedback">
+<div class="position-relative line" *ngIf="fields?.metaData?.isVerticalLine"></div>
+<div [formGroup]="form" class="dropdown has-feedback" [ngClass]="fields?.metaData?.['customCSS'] ? fields.metaData.customCSS : ''">
     <div clickOutside (clickOutside)="show ? form.controls[fields.key].markAsTouched() : ''; show = false;">
         <div class="input-group add-on input-field" (click)="show = !show;">
             <input [type]="fields.type" [placeholder]="fields.placeHolder" class="form-control cursor"
