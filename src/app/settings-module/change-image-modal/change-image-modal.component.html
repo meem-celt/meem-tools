@@ -8,7 +8,7 @@
             </button>
           </div>
           <div class="modal-body">
-              <ngx-file-drop [hidden]="fileDropped" (onFileDrop)="dropped($event)" dropZoneClassName="image-modal-dropzone-wrapper">
+              <ngx-file-drop [hidden]="fileDropped" (onFileDrop)="dropped($event)" dropZoneClassName="image-modal-dropzone-wrapper" [accept]="'.jpeg,.jpg,.png'">
                   <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
                       <div class="row mt-4 mb-4">
                         <img src="./assets/icons/Upload.svg" />
