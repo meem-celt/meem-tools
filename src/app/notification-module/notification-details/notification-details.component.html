@@ -81,11 +81,15 @@
                         </a>
                     </div>
                     <div class="p-0 ml-1 col-2">
-                        <div class="d-flex flex-column align-items-end position-absolute action-button"
+                        <div class="d-flex flex-row align-items-end position-absolute action-button justify-content-center"
                             [style.visibility]="!showActionButton[i] ? 'hidden': 'visible'">
                             <div class="icon2-check ic-16 cursor d-color" *ngIf="!notification.is_read"
                                 tooltip="Mark as Read" placement="left" container="body"
                                 (click)="markAsRead(i);$event.preventDefault()"></div>
+                            <app-common-dropdown [dropDownItems]="actionDropDownItems" [icon]="'triple-dot'" [iconClass]="'ic-24 d-color cursor'"
+                                [dropDownPlacement]="'left'" [styleCSS]="actionDropDownStyleCSS" (dropdownSelect)="onDropdownSelect($event)"
+                                class="ml-3">
+                            </app-common-dropdown>
                         </div>
                         <div class="d-flex flex-column align-items-end"
                             [style.visibility]="showActionButton[i] ? 'hidden': 'visible'">

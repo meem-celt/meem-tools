@@ -64,6 +64,14 @@ export class NotificationService {
   }
 
   setDataForEachDay(el, formData, isCustom, isSetCustomDataInForm) {
+    if (formData?.option === 'Default') {
+      // DND will be enabled from 12 AM till the next day 9 AM for weekdays and from Saturday to Monday till midnight for weekend
+      formData.endTime = (el.name.includes('SAT') || el.name.includes('SUN')) ? '11:59 PM' : formData.endTime;
+    }
+    if (formData?.option === 'Week End') {
+      // DND will be enabled from Saturday midnight to Monday till 9 AM
+      formData.endTime = (el.name.includes('SAT') || el.name.includes('SUN')) ? '11:59 PM' : el.name.includes('MON') ? formData.endTime : '';
+    }
     let is_active = !formData?.['startTime'] || !formData?.['endTime'] ? false : (formData['option'] === 'Week Days' && (el['name'].toLowerCase() === 'saturday' || el.name.toLowerCase() === 'sunday')) || (formData?.startTime && formData?.endTime && !formData?.is_active && isCustom) ? false : true;
     let eachDayData = { "day": el.name, "is_active": is_active };
     if (isSetCustomDataInForm) {
@@ -106,6 +114,8 @@ export class NotificationService {
       switch (formData['option']) {
         case ('Everyday'):
         case ('Week Days'):
+        case ('Week End'):
+        case ('Default'):    
           let getWeeklyData = async () => await this.setWeeklyData(formData);
           weekData = getWeeklyData();
           break;
@@ -205,6 +215,8 @@ export class NotificationService {
       switch (pauseOrDNDNotificationData.option) {
         case ('Everyday'):
         case ('Week Days'):
+        case ('Week End'):
+        case ('Default'):      
           formData['startTime'] = this.setLocalStringTime(value?.['monday'] ? value['monday'] : {}, 'startTime');
           formData['endTime'] = this.setLocalStringTime(value?.['monday'] ? value['monday'] : {}, 'endTime');
           break;
