@@ -324,13 +324,13 @@ export class NotificationService {
   setDataForPauseOrDND(type, preference) {
     let endTimeText;
     let startTimeText;
-    if (type === 'PAUSED' && preference?.value?.['endTime']) {
+    if (type === 'PAUSED' && preference?.value?.['endTime'] && preference.is_active) {
       startTimeText = this.getLocalTimeZone(new Date());
       endTimeText = this.getLocalTimeZone(preference.value['endTime']);
       if (!this.checkIfTimeHasPassed(new Date(), preference.value['endTime'])) {
         this.resumeNotifications('PAUSED');
       }
-    } else if (type === 'DND' && preference.value && (typeof (preference.value) === 'object' && Object.keys(preference.value).length !== 0)) {
+    } else if (type === 'DND' && preference.is_active && preference.value && (typeof (preference.value) === 'object' && Object.keys(preference.value).length !== 0)) {
       const currentWeekDay = (format(new Date(), 'EEEE')).toLowerCase();
       if (preference.value?.[currentWeekDay]?.['endTime'] && preference.value?.[currentWeekDay]?.['startTime']) {
         startTimeText = this.getLocalTimeZone(Utility.toISOLocal(new Date()).split('T')[0] + 'T' + preference.value[currentWeekDay].startTime);
