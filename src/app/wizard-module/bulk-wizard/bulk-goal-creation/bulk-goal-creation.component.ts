@@ -297,6 +297,12 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   updateStorage(event) {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
+    this.data.forEach(lineItem => {
+      let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
+      lineItem?.[key].forEach(goal => {
+        Object.keys(goal).forEach((k) => !goal[k] && delete goal[k]);
+      })
+    })
     Object.assign(data, { 'lineItems': this.data });
     sessionStorage.setItem("wizard", JSON.stringify(data));
     this.updateStorageProcessed();
@@ -311,7 +317,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     } else {
       this.loadData();
     }
-
   }
 
   checkAllStatus() {
