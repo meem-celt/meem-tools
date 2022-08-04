@@ -21,7 +21,7 @@ export class UploadComponent implements OnChanges {
   files: NgxFileDropEntry[] = [];
   filesArray = [];
   activeIndex = -1;
-  acceptedFileFormats = '';
+  acceptedFileFormats = '*';
 
   constructor(private preferences: PrefrencesService, private utilService: UtilsService) { 
     this.preferences.getPreferences().subscribe(preferences => {
@@ -41,7 +41,7 @@ export class UploadComponent implements OnChanges {
   dropped(files: NgxFileDropEntry[]) {
     this.files = files;
     for (const droppedFile of files) {
-      if (droppedFile.fileEntry.isFile && this.utilService.isFileAllowed(droppedFile.fileEntry.name, this.acceptedFileFormats.split(','))) {
+      if (droppedFile.fileEntry.isFile && (this.acceptedFileFormats == '*' || this.utilService.isFileAllowed(droppedFile.fileEntry.name, this.acceptedFileFormats.split(',')))) {
         const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
         fileEntry.file((file: File) => {
 
