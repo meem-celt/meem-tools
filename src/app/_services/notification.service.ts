@@ -1,7 +1,7 @@
 
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { addDays, addHours, format, isToday, toDate } from 'date-fns';
+import { addDays, addHours, format, isToday, startOfTomorrow, toDate, lastDayOfWeek} from 'date-fns';
 import { isTomorrow } from 'date-fns/esm';
 import { Utility } from '../_helper/utils';
 import { ApiService } from './api.service';
@@ -131,11 +131,12 @@ export class NotificationService {
         break;
 
       case ("Weekend"):
-        data = { "startTime": new Date(this.getWeekend(new Date(), 6).setHours(0, 0, 0)), "endTime": new Date(this.getWeekend(new Date(), 6).setHours(24, 0, 0)) };
+
+        data = { "startTime": lastDayOfWeek(new Date()), "endTime": lastDayOfWeek(new Date(), { weekStartsOn: 2 }) };
         break
 
       case ("Until Tomorrow"):
-        data = { "startTime": new Date(), "endTime": addHours(toDate(new Date()), 24) };
+        data = { "startTime": new Date(), "endTime": new Date(startOfTomorrow().setHours(9,0,0))};
         break;
 
       case ('Custom'):
@@ -171,12 +172,14 @@ export class NotificationService {
           }
         }
         finalPostData['type'] = data.notificationType ? (data.notificationType).toUpperCase() : '';
+        finalPostData['is_active'] = formData?.['is_active'] ? formData['is_active'] : res?.startTime ? true : false;
         await this.service.setPauseOrDNDNotification(finalPostData).toPromise().then(res => {
           if (data?.['successMessage']) {
             let text = ''
             if(finalPostData?.['value']?.['endTime']) {
               const endTime = new Date(finalPostData['value']['endTime']);
-              const time = (format(new Date(endTime), "hh:mm aaaaa'M'")).toUpperCase();
+              const timeZone = this.getLocalTimeZone(endTime, true) ? ' ' + (this.getLocalTimeZone(endTime, true).split('M ')[1]).match(/\b(\w)/g).join('') : '';
+              const time = (format(new Date(endTime), "hh:mm aaaaa'M'")).toUpperCase() + timeZone;
               text = isToday(endTime) ? time + ' today' : isTomorrow(endTime) ? time + ' tomorrow' : Utility.dateTimeFormatting([endTime]);
             }
             this.utilsService.setToasterHTML('warning', data['successMessage'] + text, 'Dismiss');
@@ -198,7 +201,7 @@ export class NotificationService {
   setDataForInDNDForm(pauseOrDNDNotificationData, type) {
     if (pauseOrDNDNotificationData?.value && typeof (pauseOrDNDNotificationData.value) === 'object' && Object.keys(pauseOrDNDNotificationData).length > 0) {
       const value = pauseOrDNDNotificationData?.value ? pauseOrDNDNotificationData.value : {};
-      let formData = { 'option': pauseOrDNDNotificationData['option'] };
+      let formData = { 'option': pauseOrDNDNotificationData['option'], 'is_active' : pauseOrDNDNotificationData['is_active']};
       switch (pauseOrDNDNotificationData.option) {
         case ('Everyday'):
         case ('Week Days'):
@@ -219,7 +222,7 @@ export class NotificationService {
     if (data) {
       switch (data.type) {
         case ("setDataByAPIService"):
-          this.setPostData(data);
+          this.setPostData(data)
           break;
 
         case ("dialogForm"):
@@ -273,7 +276,7 @@ export class NotificationService {
   }
 
   resumeNotifications(type) {
-    const resumeNotification = { "type": type };
+    const resumeNotification = { "type": type, 'is_active' : false };
     this.service.setPauseOrDNDNotification(resumeNotification).subscribe(res => { });
   }
 

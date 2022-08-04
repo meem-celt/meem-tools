@@ -135,7 +135,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
 
   getOlderNotificationIndex(notification, i) {
     if (notification?.created_date && !this.getTimeDifference(notification.created_date)) {
-      if (i === 0 || (this.notificationsData[i - 1]?.created_date && this.getTimeDifference(this.notificationsData[i - 1].created_date))) {
+      if ((this.notificationsData[i - 1]?.created_date && this.getTimeDifference(this.notificationsData[i - 1].created_date))) {
         return true;
       }
     }
