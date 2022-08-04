@@ -450,7 +450,11 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
             }
           });
           this.orignalCustomTabDataLength = customTabsData.length;
-          this.formValues[this.formArrayName] = customTabsData;
+          let customValue = {}
+          if (config.fields.length > 0) {
+            customValue[config.fields[0].key] = customTabsData;
+          }
+          this.formValues[this.formArrayName] = customValue;
           this.loadToFormControllerArray(TargetingUtlity.processFormArrayData(config, config.fields, this.formArrayName, this.formValues), this.formArrayName);
         }
       });

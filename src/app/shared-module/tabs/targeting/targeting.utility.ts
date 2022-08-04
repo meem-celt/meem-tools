@@ -150,7 +150,7 @@ export class TargetingUtlity {
                     const tempArr = [];
                     for (let j = 0; j < fields.length; j++) {
                         const field = fields[j];
-                        if (field.key in val) {
+                        if (val && field.key in val) {
                             let a = Object.assign({}, field);
                             a.value = val[field.key];
                             tempArr.push(a);
