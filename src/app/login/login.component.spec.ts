@@ -6,7 +6,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { throwError, of } from 'rxjs';
 
 /* Imports */
-import { AngularFireModule } from '@angular/fire';
+import { AngularFireModule } from '@angular/fire/compat';
 import { environment } from '../../environments/environment';
 import { ReactiveFormsModule } from '@angular/forms';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
@@ -207,7 +207,6 @@ describe('LoginComponent', () => {
     let authService: AuthenticationService;
     let authServiceSpy;
     let setUserAfterLoginSpy;
-    const response = {}
 
     beforeEach(() => {
       authService = TestBed.inject(AuthenticationService);
@@ -217,7 +216,7 @@ describe('LoginComponent', () => {
         password: 'password123'
       });
       component.loginForm.updateValueAndValidity();
-      authServiceSpy = spyOn(authService, 'login').and.returnValue(of(response));
+      authServiceSpy = spyOn(authService, 'login').and.returnValue(of());
       setUserAfterLoginSpy = spyOn(component, 'setUserAfterLogin');
       component.login();
     })
@@ -564,8 +563,6 @@ describe('LoginComponent', () => {
     let authService: AuthenticationService;
     let setUserAfterLoginSpy;
 
-    const response = {};
-
     beforeEach(() => {
       authService = TestBed.inject(AuthenticationService);
       component.createMFAOTPForm();
@@ -573,7 +570,7 @@ describe('LoginComponent', () => {
         code: '123456'
       });
       component.loginForm.updateValueAndValidity();
-      spyOn(authService, 'loginMFAStep2').and.returnValue(of(response));
+      spyOn(authService, 'loginMFAStep2').and.returnValue(of());
       setUserAfterLoginSpy = spyOn(component, 'setUserAfterLogin');
       component.loginMFAStep2();
     })
