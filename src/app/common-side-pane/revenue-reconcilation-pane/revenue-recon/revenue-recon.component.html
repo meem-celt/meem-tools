@@ -32,22 +32,16 @@
         <td class="booked pt-0 pb-0 border-right w-color bm-color sbh-16 seperator cursor">
           <span
             tooltip="{{ totalRevenueData.totalBookedRevenue | formatNumberCommas : {'type':'number', 'maximumFractionDigits': 2} }}"
-            placement="top" container="body"> {{ totalRevenueData.totalBookedRevenue | numberFormat : decimalPlaces : locale :
-            getMaxCurrency(totalRevenueData) }} {{
-            getMaxCurrency(totalRevenueData) && getMaxCurrency(totalRevenueData)['symbol'] ? getMaxCurrency(totalRevenueData)['symbol'] : '' }}</span>
+            placement="top" container="body">{{ totalRevenueData.totalBookedRevenue | formatNumberCommas : {'type':'number', 'maximumFractionDigits': 2} }}</span>
         </td>
         <td class="gross pt-0 pb-0 border-right w-color bm-color sbh-16 seperator cursor">
-          <span tooltip="{{ totalRevenueData.totalGrossDeliveredRevenue | formatNumberCommas : {'type':'number'} }}"
-            placement="top" container="body">{{ totalRevenueData.totalGrossDeliveredRevenue | numberFormat : decimalPlaces : locale :
-            getMaxCurrency(totalRevenueData) }} {{
-            getMaxCurrency(totalRevenueData) && getMaxCurrency(totalRevenueData)['symbol'] ? getMaxCurrency(totalRevenueData)['symbol'] : '' }}</span>
+          <span tooltip="{{ totalRevenueData.totalGrossDeliveredRevenue | formatNumberCommas : {'type':'number', 'maximumFractionDigits': 2} }}"
+            placement="top" container="body">{{ totalRevenueData.totalGrossDeliveredRevenue | formatNumberCommas : {'type':'number', 'maximumFractionDigits': 2} }}</span>
         </td>
         <td class="delivered pt-0 pb-0 border-top-0 border-left-0 w-color bm-color sbh-16 cursor"
           [ngClass]="{'table-border-bottom-right': monthlyRevenueData.length === 0}">
-          <span tooltip="{{ totalRevenueData.totalDeliveredRevenue | formatNumberCommas : {'type':'number'} }}" placement="top"
-            container="body">{{ totalRevenueData.totalDeliveredRevenue | numberFormat : decimalPlaces : locale : getMaxCurrency(totalRevenueData)
-            }} {{
-            getMaxCurrency(totalRevenueData) && getMaxCurrency(totalRevenueData)['symbol'] ? getMaxCurrency(totalRevenueData)['symbol'] : '' }}</span>
+          <span tooltip="{{ totalRevenueData.totalDeliveredRevenue | formatNumberCommas : {'type':'number', 'maximumFractionDigits': 2} }}" placement="top"
+            container="body">{{ totalRevenueData.totalDeliveredRevenue | formatNumberCommas : {'type':'number', 'maximumFractionDigits': 2} }}</span>
         </td>
       </tr>
       <tr *ngFor="let item of monthlyRevenueData;let i=index" class=" ">
@@ -56,20 +50,17 @@
           <p class="pt-1 text-nowrap ts6 text-uppercase">{{ item.month | date: "MMM '''yy" }}</p>
         </td>
         <td class="booked pt-0 pb-0 border-right bm-color echo-blue sbh-14 seperator cursor">
-          <span tooltip="{{ item.bookedRevenue | formatNumberCommas : {'type':'number'} }}" placement="top" container="body">{{
-            item.bookedRevenue | numberFormat : decimalPlaces : locale : getMaxCurrency(item) }} {{ getMaxCurrency(item) &&
-            getMaxCurrency(item)['symbol'] ? getMaxCurrency(item)['symbol'] : '' }}</span>
+          <span tooltip="{{ item.bookedRevenue | formatNumberCommas : {'type':'number', 'maximumFractionDigits': 2} }}" placement="top"
+            container="body">{{ item.bookedRevenue | formatNumberCommas : {'type':'number', 'maximumFractionDigits': 2} }}</span>
         </td>
         <td class="gross pt-0 pb-0 border-right bm-color echo-blue sbh-14 seperator cursor">
-          <span tooltip="{{ item.grossDeliveredRevenue | formatNumberCommas : {'type':'number'} }}" placement="top"
-            container="body">{{ item.grossDeliveredRevenue | numberFormat : decimalPlaces : locale : getMaxCurrency(item) }} {{ getMaxCurrency(item)
-            && getMaxCurrency(item)['symbol'] ? getMaxCurrency(item)['symbol'] : '' }}</span>
+          <span tooltip="{{ item.grossDeliveredRevenue | formatNumberCommas : {'type':'number', 'maximumFractionDigits': 2} }}" placement="top"
+            container="body">{{ item.grossDeliveredRevenue | formatNumberCommas : {'type':'number', 'maximumFractionDigits': 2} }}</span>
         </td>
         <td class="delivered pt-0 pb-0 border-top-0 border-left-0 bm-color echo-blue sbh-14 cursor"
           [ngClass]="{'table-border-bottom-right': i === monthlyRevenueData.length - 1}">
-          <span tooltip="{{ item.deliveredRevenue  | formatNumberCommas : {'type':'number'} }}" placement="top"
-            container="body">{{ item.deliveredRevenue | numberFormat : decimalPlaces : locale : getMaxCurrency(item) }} {{ getMaxCurrency(item) &&
-            getMaxCurrency(item)['symbol'] ? getMaxCurrency(item)['symbol'] : '' }}</span>
+          <span tooltip="{{ item.deliveredRevenue  | formatNumberCommas : {'type':'number', 'maximumFractionDigits': 2} }}" placement="top"
+            container="body">{{ item.deliveredRevenue  | formatNumberCommas : {'type':'number', 'maximumFractionDigits': 2} }}</span>
         </td>
       </tr>
     </tbody>

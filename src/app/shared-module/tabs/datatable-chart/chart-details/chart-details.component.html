@@ -44,7 +44,6 @@
         </div>
         <div class="expander-icon d-inline-flex float-right justify-content-end col-2 simulation-wrapper-chart" *ngIf="chartTab"
         [ngClass]="extraParamFormName ? 'expand' : ''">
-            <!-- <div class="icon3-info fs-16 mr-3 cursor" (click)="isShowTerminologyComponent = !isShowTerminologyComponent"></div> -->
             <terminology class="mr-3" [data]="terminologyData" *ngIf="isTerminologyComponent"></terminology>
             <a *ngIf="isExpandable" (click)="toggleTableView()"><span class="d-flex h-100 ic-12 cursor d-color op5 mt-1"
                     [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
@@ -56,37 +55,3 @@
         <span>{{ warning }}</span>
     </div>
 </div>
-
-<!-- Terminology Component -->
-<!-- <terminology *ngIf="isTerminologyComponent"></terminology> -->
-<!-- <div class="position-absolute terminology bd-color" *ngIf="isShowTerminologyComponent && isTerminologyComponent">
-    <div class="d-flex flex-row px-3 py-4">
-        <div class="text-nowrap sbh-14 heading col-11 px-0">
-            {{ terminologyHeading }}
-        </div>
-        <span class="icon2-cross ml-auto mr-2 ic-12 cursor cg-color col-1 px-0"
-            (click)="isShowTerminologyComponent = false"></span>
-    </div>
-    <hr class="bpw-color">
-    <div class="terminology-accordion mr-1">
-        <accordion *ngFor="let data of terminologyArr; let i = index;" class="mx-3">
-            <accordion-group [isOpen]="isTerminologyStateOpen[i]" (isOpenChange)="toggleChevron($event, i)">
-                <div accordion-heading>
-                    <div class="row d-flex justify-content-between mx-0">
-                        <div class="pt-0 pb-2 t-14 fw-400 heading">
-                            {{ data['heading'] ? data['heading'] : '-' }}
-                        </div>
-                        <span class="float-right pull-right mx-0 heading">
-                            <span
-                                [ngClass]="isTerminologyStateOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
-                        </span>
-                    </div>
-                </div>
-                <span *ngIf="isTerminologyStateOpen[i]" class="t-12 fw-400 pt-3 lg-color">
-                    {{ data['description'] ? data['description'] : '-' }}
-                </span>
-            </accordion-group>
-            <hr>
-        </accordion>
-    </div>
-</div> -->
