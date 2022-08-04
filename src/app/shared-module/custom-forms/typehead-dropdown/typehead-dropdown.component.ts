@@ -324,11 +324,11 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         days = differenceInCalendarDays(new Date(), value[1]);
       } 
       if (days == 0 && this.fields?.metaData?.lookUp?.['setValueForToday']) {
-        this.setValue(this.fields?.metaData?.lookUp?.setValueForToday?.value);
+        this.setValue(this.fields?.metaData?.lookUp?.setValueForToday?.value, true);
       } else if (days > 0 && this.fields?.metaData?.lookUp?.['setValueForPastDate']) {
-        this.setValue(this.fields?.metaData?.lookUp?.setValueForPastDate?.value);
+        this.setValue(this.fields?.metaData?.lookUp?.setValueForPastDate?.value, true);
       } else if (days < 0 && this.fields?.metaData?.lookUp?.['setValueForFuture']) {
-        this.setValue(this.fields?.metaData?.lookUp?.setValueForFuture?.value);
+        this.setValue(this.fields?.metaData?.lookUp?.setValueForFuture?.value, true);
       } else {
         this.setValue(null);
       }
@@ -794,13 +794,13 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             text:  this.fields?.metaData?.popupBtn,
             class: "btn btn-primary sbh-14 btn-lg",
             onClick: () => {
-              this.setAfterConfirm(value && Object.keys(value).length > 0 ? value : null);
+              this.setAfterConfirm(value && Object.keys(value).length > 0 ? value : null, dynamic);
             }
           }
         ]
       });
     } else {
-      this.setAfterConfirm(value && Object.keys(value).length > 0 ? value : null);
+      this.setAfterConfirm(value && Object.keys(value).length > 0 ? value : null, dynamic);
     }
   }
 
