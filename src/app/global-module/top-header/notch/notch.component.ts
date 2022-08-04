@@ -1,7 +1,7 @@
 import { Component, ViewChild, ElementRef } from '@angular/core';
 import { IChartistAnimationOptions, IChartistData, ILineChartOptions, FixedScaleAxis } from 'chartist';
 import { ChartEvent, ChartType } from 'ng-chartist';
-import { ApiService } from '../../_services/api.service';
+import { ApiService } from '../../../_services/api.service';
 import { Notch } from './notch';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { PrefrencesService } from 'src/app/_services/preferences.service';

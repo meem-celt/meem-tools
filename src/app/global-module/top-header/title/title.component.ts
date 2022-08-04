@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, Input } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NavigationStart, Router } from '@angular/router';
-import { MixpanelService } from '../../_services/mixpanel.service';
+import { MixpanelService } from '../../../_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
