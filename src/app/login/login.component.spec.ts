@@ -6,7 +6,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { throwError, of } from 'rxjs';
 
 /* Imports */
-import { AngularFireModule } from '@angular/fire';
+import { AngularFireModule } from '@angular/fire/compat';
 import { environment } from '../../environments/environment';
 import { ReactiveFormsModule } from '@angular/forms';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
