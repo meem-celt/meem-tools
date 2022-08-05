@@ -93,6 +93,7 @@ export class BulkWizardValidationService {
                 let formValid = { 'formValidationStatus': [] }
                 formValid.formValidationStatus.push(formGroup.valid ? true : false);
                 formValid.formValidationStatus.push(newItem);
+                this.dataShare.setFormPaneStatus(formValid.formValidationStatus);
                 return Object.assign(finalValue, formValid,
                     {
                         'targetingJSON': updatedtargetingJSON, 'id': value['id'], 'name': value['name'],

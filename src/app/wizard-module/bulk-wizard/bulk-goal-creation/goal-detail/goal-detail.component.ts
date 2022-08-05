@@ -51,6 +51,9 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   activeTabIndex: number = 0;
   constructor(private api: ApiService, private dataShare: DataShareService) {
     this.getAdServerList();
+    this.dataShare.getFormPaneStatus().subscribe((status: any) => {
+      this.isValid = status;
+    });
   }
 
   ngAfterViewInit() {
