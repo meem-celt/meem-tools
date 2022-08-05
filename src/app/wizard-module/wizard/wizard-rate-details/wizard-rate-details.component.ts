@@ -3,7 +3,7 @@ import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
-import { Subscription, combineLatest, Subject } from 'rxjs';
+import { Subscription, combineLatest } from 'rxjs';
 import { VoiroUtility } from 'src/app/_utility/voiro.utility';
 import { differenceInDays, format } from 'date-fns';
 import { FlipkartService } from 'src/app/_services/flipkart.service';
@@ -42,7 +42,6 @@ export class WizardRateDetailsComponent implements OnInit {
   discount: number;
   treeLoaded = false;
   rateCardTreeDisabled: boolean = false;
-  subject: Subject<any> = new Subject();
 
   constructor(
     private dataShare: DataShareService,
@@ -52,9 +51,6 @@ export class WizardRateDetailsComponent implements OnInit {
     ) { }
 
   ngOnInit(): void {
-    this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
-      this.searchString = searchTextValue.target.value;
-    });
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 40 });
     this.externalData = JSON.parse(sessionStorage.getItem('wizard'));
     if (this.externalData?.rateJourney && this.externalData?.rateCard) {
