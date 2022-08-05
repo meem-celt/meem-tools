@@ -64,8 +64,7 @@ export class BulkWizardValidationService {
         }
     }
 
-    formValidataion(value, processed, extraFields = {}) {
-        let newGoal = extraFields?.['new'] ? true : false;
+    formValidataion(value, processed, extraFields = {}, newItem = true) {
         if (value && value.hasOwnProperty('server') && value['server']) {
             let current_adserver;
             if (Number.isInteger(value['server'])) {
@@ -93,7 +92,7 @@ export class BulkWizardValidationService {
                 const finalValue = processed ? this.fieldCS.toValues(fields, formGroup.getRawValue()) : this.fieldCS.toValuesExceptional(fields, formGroup.getRawValue());
                 let formValid = { 'formValidationStatus': [] }
                 formValid.formValidationStatus.push(formGroup.valid ? true : false);
-                formValid.formValidationStatus.push(newGoal ? false : true);
+                formValid.formValidationStatus.push(newItem);
                 return Object.assign(finalValue, formValid,
                     {
                         'targetingJSON': updatedtargetingJSON, 'id': value['id'], 'name': value['name'],
