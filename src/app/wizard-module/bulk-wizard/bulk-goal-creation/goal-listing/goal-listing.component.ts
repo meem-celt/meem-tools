@@ -26,7 +26,6 @@ export class GoalListingComponent implements OnChanges {
   @Input() validation: BulkWizardValidationService;
   @Input() leadType: any;
   @Input() resetGoal: number;
-  
   existing = true;
   submit = true;
   showListing = {};
@@ -288,6 +287,7 @@ export class GoalListingComponent implements OnChanges {
         }
         let rawData = Object.assign({}, ad_server_defaults, result, extraParams, goalMapData, goalTemplateData);
         let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(result), extraParams, goalMapData, goalTemplateData);
+        overAllExtraFieldsValues['new'] = true;
         rawData = this.validation.formValidataion(rawData, false, overAllExtraFieldsValues);
         processedData = this.validation.formValidataion(processedData, true);
         this.addRawPushGoalData(adserver, rawData);
