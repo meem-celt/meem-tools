@@ -710,7 +710,7 @@ export class UtilsService {
   }
 
   showErrorsOnPushToAdserver(context: string, id: any) {
-    this.service.getBaseURL(`/core/${context}/${id}/get_failed_job_tracker_data/`).subscribe(error => {
+    this.service.getBaseURL(`core/${context}/${id}/get_failed_job_tracker_data/`).subscribe(error => {
       this.setErrors(error);
       this.errorsHandling.open();
     });
