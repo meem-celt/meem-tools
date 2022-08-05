@@ -40,6 +40,7 @@ export class WizardRateDetailsComponent implements OnInit {
   discount: number;
   treeLoaded = false;
   subject: Subject<any> = new Subject();
+  searchTerm = '';
 
   constructor(private dataShare: DataShareService, private service: ApiService,
     private cdr: ChangeDetectorRef) { }
@@ -114,8 +115,8 @@ export class WizardRateDetailsComponent implements OnInit {
     });
   }
 
-  searchRateCard(ev: any) {
-    this.searchString = ev.target.value;
+  searchRateCard() {
+    this.subject.next(this.searchTerm);
   }
 
   outputFormGroup(event: UntypedFormGroup) {
