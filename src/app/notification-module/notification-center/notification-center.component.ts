@@ -26,7 +26,7 @@ export class NotificationCenterComponent implements OnInit {
   searchText: string = "";
   isShowUnread = false;
   showPauseNotification = false;
-  styleCSS = { "top": "-160px", "left": "25px" };
+  styleCSS = { "left": "25px" };
   dropDownItems = {};
   actionDropDownItems = {};
   currentTabMeta;
@@ -58,7 +58,6 @@ export class NotificationCenterComponent implements OnInit {
     const dropdownData = async () => this.notificationService.setDropDownData(meta, 'dropDownItemCenterTab', 'dropDownItemCenterTabForPauseNotification');
     dropdownData().then(res => {
       this.dropDownItems = res['dropDownData'];
-      this.styleCSS['top'] = res['isPauseNotification'] ? '-110px' : '-160px';
     });
   }
 
