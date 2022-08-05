@@ -303,6 +303,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     let dynamicFieldsKey = [];
     if (this.externalData && !this.id) {
       this.setDataToExistingForm(this.externalData, formName, fields);
+      this.form['isEditForm'] = true;
     } else if (this.formSubmitUrl && this.id && !this.acceptExternalData) {
       let keys = this.fieldCS.getMetaKeys(this.fields).concat(this.fields.map(el => el.key));
       if (keys.length > 0) {
@@ -352,7 +353,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       }
       if (this.duplicateData) {
         this.form['isEditForm'] = false;
-      }else{
+      } else {
         this.form['isEditForm'] = true;
       }
     } else {

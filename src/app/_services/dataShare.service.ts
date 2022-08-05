@@ -48,6 +48,7 @@ export class DataShareService {
     private multiInputAttributes = new BehaviorSubject<{}>({});
     private rightClickEntityDetails = new BehaviorSubject<{}>({});
     private isPauseNotification =  new BehaviorSubject<boolean>(false);
+    private formPaneStatus = new BehaviorSubject<{}>({});
 
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
@@ -431,6 +432,14 @@ export class DataShareService {
 
     getPermission() {
         return this.permission.asObservable();
+    }
+
+    setFormPaneStatus(state){
+        this.formPaneStatus.next(state);
+    }
+
+    getFormPaneStatus(){
+        return this.formPaneStatus.asObservable();
     }
 
     setReadOnlyMultiInput(state) {

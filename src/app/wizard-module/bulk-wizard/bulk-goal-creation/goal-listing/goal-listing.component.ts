@@ -26,7 +26,7 @@ export class GoalListingComponent implements OnChanges {
   @Input() validation: BulkWizardValidationService;
   @Input() leadType: any;
   @Input() resetGoal: number;
-  
+  @Input() requiredForm: any;
   existing = true;
   submit = true;
   showListing = {};
@@ -288,14 +288,37 @@ export class GoalListingComponent implements OnChanges {
         }
         let rawData = Object.assign({}, ad_server_defaults, result, extraParams, goalMapData, goalTemplateData);
         let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(result), extraParams, goalMapData, goalTemplateData);
-        rawData = this.validation.formValidataion(rawData, false, overAllExtraFieldsValues);
         processedData = this.validation.formValidataion(processedData, true);
+        rawData = this.validation.formValidataion(rawData, false, overAllExtraFieldsValues, this.validateTargeting(this.requiredForm, rawData));
         this.addRawPushGoalData(adserver, rawData);
         this.addProcessGoal(adserver, processedData);
         this.goalSelected = {};
         this.setGoalSelected(adserver.id, this.getGoals(adserver).length - 1);
       }
     });
+  }
+
+  validateTargeting(forms, data) {
+    let validStatus = true;
+    if (forms.length > 0 && data?.targetingJSON) {
+      forms.forEach(form => {
+        let exists = false;
+        let processed = data.targetingJSON.processed;
+        form.fields.forEach(field => {
+          Object.values(processed).forEach(target => {
+            if (target.hasOwnProperty(field.key)) {
+              exists = true;
+            }
+          })
+        });
+        if (!exists) {
+          validStatus = false;
+        }
+      })
+    } else if (forms.length == 0) {
+      validStatus = true;
+    }
+    return validStatus;
   }
 
   addRawPushGoalData(server, default_data) {

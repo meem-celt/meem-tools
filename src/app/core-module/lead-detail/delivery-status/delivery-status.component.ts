@@ -104,6 +104,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			if (result && this.id) {
 				this.loaded = false;
 				setTimeout(() => {
+					this.initialCall = false;
 					this.refreshPushStatus();
 				}, 5000);
 			}

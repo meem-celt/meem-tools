@@ -40,6 +40,7 @@ export class SimpleDropdownComponent implements AfterViewInit {
     });
     this.checkToSetCustomOptionsByDate();
     this.setDisableBasedUponValue();
+    this.setInitialValue();
     this.cdr.detectChanges();
   }
 
@@ -79,6 +80,18 @@ export class SimpleDropdownComponent implements AfterViewInit {
     return false;
   }
   
+  setInitialValue() {
+     setTimeout(() => {
+      if (!this.form.controls[this.fields.key].value && this.fields?.metaData?.['setInitialValue']?.value) {
+        const value = this.fields.metaData['setInitialValue'].value;
+        this.form.controls[this.fields.key].setValue(value);
+        if(this.fields.metaData['setInitialValue'].isDisabled) {
+          this.fields.disabled = true;
+          this.form.controls[this.fields.key].disable();
+        }
+      }
+     }, 500);
+  }
 
   resetOptionsByTime(date, lookUpKey) {
     if (this.form?.controls?.[lookUpKey]?.touched || this.form?.controls?.[lookUpKey]?.dirty) {

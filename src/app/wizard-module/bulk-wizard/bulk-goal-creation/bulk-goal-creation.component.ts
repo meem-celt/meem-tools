@@ -55,6 +55,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   existingEntityBulkOperationType = "";
   adMetricData = [];
   targetingFormValid = [];
+  requiredForm = [];
   targetingLineItems = 0;
   currentGoalIndex = 0;
   dataLoaded = false;
@@ -248,6 +249,17 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             let formFields = this.processFormData(goal.targetingJSON, formConfig.fields, formConfig.form[0].name);
             let formValid = false;
             if (formConfig?.meta?.showIsRequired) {
+              if (this.requiredForm.length > 0) {
+                let exists = false
+                this.requiredForm.forEach(ele => {
+                  ele.id == formConfig.id ? exists = true : true;
+                })
+                if (!exists) {
+                  this.requiredForm.push(formConfig);
+                }
+              } else {
+                this.requiredForm.push(formConfig);
+              }
               formFields.map(fields => {
                 (Array.isArray(fields.value) && fields.value.length > 0) || (!Array.isArray(fields.value) && fields.value) ? formValid = true : true;
               })
@@ -443,6 +455,12 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   updateStorage(event) {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
+    this.data.forEach(lineItem => {
+      let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
+      lineItem?.[key].forEach(goal => {
+        Object.keys(goal).forEach((k) => !goal[k] && delete goal[k]);
+      })
+    })
     Object.assign(data, { 'lineItems': this.data });
     sessionStorage.setItem("wizard", JSON.stringify(data));
     this.updateStorageProcessed();
@@ -457,7 +475,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     } else {
       this.loadData();
     }
-
   }
 
   checkAllStatus() {

@@ -1,7 +1,7 @@
 <div class="position-relative line" *ngIf="fields?.metaData?.isVerticalLine"></div>
 <div [formGroup]="form" class="dropdown has-feedback" [ngClass]="fields?.metaData?.['customCSS'] ? fields.metaData.customCSS : ''">
     <div clickOutside (clickOutside)="show ? form.controls[fields.key].markAsTouched() : ''; show = false;">
-        <div class="input-group add-on input-field" (click)="show = !show;">
+        <div class="input-group add-on input-field" (click)="show = !show;" *ngIf="!fields.disabled">
             <input [type]="fields.type" [placeholder]="fields.placeHolder" class="form-control cursor"
                 [ngClass]="{'error border-right-0': form.get(fields.key).touched && form.get(fields.key)?.errors }" [value]="showValue" readonly="readonly"
                 appFieldFocus>
@@ -12,9 +12,14 @@
                 </button>
             </div>
         </div>
-        <div class="col-12 pr-2 dropdown-content dropdown-scroller" *ngIf="show">
+        <div *ngIf="fields.disabled">
+            <input [id]="fields.key" type="text"  class="form-control" [value]="showValue" 
+                [placeholder]="fields.placeHolder" disabled>
+        </div>
+        <div class="col-12 pr-2 dropdown-content dropdown-scroller" *ngIf="show && !fields.disabled">
             <div class="dropdown-options w-100 cursor" *ngFor="let opt of options" (click)="setValue(opt)"
                 [ngClass]="isSelect(opt) ?  'pb-color' : 'dark-gray' ">{{opt.name}}</div>
         </div>
     </div>
 </div>
+<div class="text-center pt-1 sbh-10 mb-n3 ts6 l-color" *ngIf="fields?.metaData?.extraLabel"> {{ fields?.metaData?.extraLabel }} </div>

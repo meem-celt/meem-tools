@@ -9,7 +9,7 @@
     </div>
     <div class="border-right loadingAnim" style="width: 200px;"
         [style.visibility]="formReloaded ? 'visible' : 'hidden'">
-        <div class="px-3 py-4 sbh-12 mg-color"> Sales Brief</div>
+        <div class="px-3 py-4 sbh-12 mg-color">{{ displayName | clientNameConvention | async }}</div>
         <hr class="mt-0">
         <div class="targeting-tabs">
             <div *ngFor="let presetType of activePresetType"
@@ -40,16 +40,17 @@
             <br>
             <div class="form-elements">
                 <div class="p-3">
-                    <div *ngIf="isFormArray && !isCustomComponent">
+                    <!-- <div *ngIf="isFormArray && !isCustomComponent">
                         <div *ngIf="formFields">
                             <app-form-array [formFields]="formFields" [form]="form" [formArrayName]="formArrayName"
                                 [arrayGroup]="arrayGroup">
                             </app-form-array>
                         </div>
-                    </div>
-                    <div *ngIf="!isFormArray && !isCustomComponent">
-                        <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form"
-                            ></app-input-fields>
+                    </div> -->
+                    <div *ngIf="!isCustomComponent">
+                        <app-common-form [externalData]="formValues[getActiveTab()['form__name']]" [formName]="getActiveTab()['form__name']"></app-common-form>
+                        <!-- <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form" [formName]="getActiveTab()['form__name']"
+                            ></app-input-fields> -->
                     </div>
                     <div *ngIf="isCustomComponent && !isFormArray" class="col-9">
                         <ng-container [ngSwitch]="customComponent">
