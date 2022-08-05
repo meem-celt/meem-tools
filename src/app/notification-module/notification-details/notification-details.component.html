@@ -51,17 +51,21 @@
             <div class="py-4 notification pl-4" (mouseenter)="showActionButton[i] = true"
                 (mouseleave)="showActionButton[i] = false">
                 <div class="d-flex flex-row p-0">
-                    <div class="col-1 p-0">
-                        <img class="oval rounded-circle" [src]="notification.push_notification.logo"
-                            *ngIf="notification?.push_notification?.logo && notification.push_notification.logo !== ''">
-                        <span
-                            class="oval rounded-circle sbh-10 text-uppercase pww-color d-flex align-items-center justify-content-center"
-                            *ngIf="notification?.push_notification?.content_type?.model">
-                            <span
-                                [innerHTML]="notification.push_notification.content_type.model | iconHtml : 'ic-18 d-color'"></span>
+                    <div class="col-1 p-0" style="max-width:45px">
+                        <!-- <img class="oval rounded-circle" [src]="notification.push_notification.logo"
+                                                *ngIf="notification?.push_notification?.logo && notification.push_notification.logo !== ''"> -->
+                        <span class="oval rounded-circle sbh-16 text-uppercase pww-color d-flex align-items-center justify-content-center ts6"
+                            *ngIf="notification">
+                            <span *ngIf="notification?.createdBy"
+                                [style.background-color]="notification?.background_color ? notification.background_color : ''">VL</span>
+                            <img *ngIf="!notification?.createdBy" src="./assets/images/voiro_logo.svg" alt="Voiro logo"
+                                class="w-100 h-100" />
+                            <span class="position-absolute rounded-circle content-icon"
+                                *ngIf="notification?.push_notification?.content_type?.model"
+                                [innerHTML]="notification.push_notification.content_type.model | iconHtml : 'ic-18 w-color'"></span>
                         </span>
                     </div>
-                    <div class="col-8 mr-0 p-0 mt-2" [ngClass]="isNotificationCenter ? 'ml-1' : 'ml-3'">
+                    <div class="col-8 mr-0 p-0 mt-2 ml-3">
                         <a class="d-flex flex-column cursor" [routerLink]="navigateToDetailPage(notification)"
                             (click)="$event.preventDefault();setMarkAsReadOnNav(notification)">
                             <div class="sbh-14 fw-400 d-color text-wrap">{{
