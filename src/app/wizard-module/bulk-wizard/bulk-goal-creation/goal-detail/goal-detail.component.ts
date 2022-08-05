@@ -45,6 +45,8 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   wizardData = {};
   isFirstTimeChangeForExistingObject = true;
   currentIndex: number;
+  formValidationStatus = [];
+  activeTabIndex: number = 0;
   constructor(private api: ApiService, private dataShare: DataShareService) {
     this.getAdServerList();
   }
@@ -234,6 +236,9 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
 
   submitForm(event) {
     let flag = true;
+    if(this.tabChanged){
+      this.activeTabIndex = this.activeTabIndex == 1 ? 0 : 1;
+    }
     if (!this.selectedGoalDelete) {
       if (this.tab === 1) {
         Object.assign(event, { 'formValidationStatus': this.form ? this.form.valid ? 'completed' : 'pending completion' : 'pending completion' });
@@ -352,8 +357,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   showData(index) {
     this.tabChanged = true;
     this.swapTab = index;
-    this.tab = index;
-    this.submitWithoutErrorField += 1;
+    this.submit +=1;
     this.goalTemplateSubscription ? this.goalTemplateSubscription = null : true;
   }
 

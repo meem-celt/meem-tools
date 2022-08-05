@@ -154,18 +154,38 @@ export class BulkService {
 
             if (newSubmitFormData && !newSubmitFormData.hasOwnProperty('id')) {
                 return await this.apiService.postBaseURL(url, newSubmitFormData).toPromise().then(result => {
+                    this.updateGoalData(result['id'], newSubmitFormData.name);
                     return { 'status': true, 'result': result, type: 'Create', id: result['id'], 'errorMessage': '' };
                 }, error => {
+                    if (typeof error.error === 'object' && Object.keys(error.error).length > 0 && !metaDataURL?.checkToBypassAPI) {
+                        this.updateGoalData(error.error,newSubmitFormData.name, true);  
+                    }
                     return { 'status': false, 'result': error, type: 'Create', id: '', 'errorMessage': error.error ? error.error.toString() : '' };
                 });
             } else {
                 return await this.apiService.putFormDataBaseURL(url, newSubmitFormData['id'], newSubmitFormData).toPromise().then(result => {
                     return { 'status': true, 'result': result, type: 'Update', id: newSubmitFormData['id'], 'errorMessage': '' };
                 }, error => {
+                    if (typeof error.error === 'object' && Object.keys(error.error).length > 0 && !metaDataURL?.checkToBypassAPI) {
+                        this.updateGoalData(error.error,newSubmitFormData.name, true); 
+                    }
                     return { 'status': false, 'result': error, type: 'Update', id: newSubmitFormData['id'], 'errorMessage': error.error ? error.error.toString() : '' };
                 });
             }
         }
+    }
+
+    updateGoalData(value, condition, error = false) {
+        this.rawData.lineItems.forEach(lineItem => {
+            let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
+            lineItem?.[key].forEach(goal => {
+                if (goal.name == condition && error) {
+                    goal['targetingJSON']['errors'] = value;
+                } else if (goal.name == condition) {
+                    goal['id'] = value;
+                }
+            })
+        });
     }
 
     appendAdditionalData(config, data: any) {

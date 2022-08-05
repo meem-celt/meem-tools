@@ -11,14 +11,33 @@ export class SummaryComponent implements OnChanges {
   name = "Goal";
   targetingCount = 0;
   metaData = [];
-
+  summaryData: any;
+  tab = 0;
+  activeTabIndex = 0;
+  errors: number = 0;
   ngOnChanges (changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue) {
       this.data = changes.data.currentValue;
-      this.targetingCount = 0;
+      if(this.data?.targetingJSON?.errors){
+        this.activeTabIndex = 1;
+      }
+      this.setTargetSummaryData(this.activeTabIndex);
     }
   }
 
+  setTargetSummaryData(tab) {
+    let targetData = { ...this.data['targetingJSON'] };
+    if (tab == 0) {
+      delete targetData['errors'];
+      this.summaryData = targetData;
+    } else {
+      this.summaryData = {};
+      this.summaryData['errors'] = targetData['errors'];
+      this.errors = Object.keys(targetData['errors']).length;
+    }
+    this.activeTabIndex = tab
+  }
+  
   get metaHeight() {
     if (this.metaElement &&  this.metaElement.nativeElement) {
       return this.metaElement.nativeElement.offsetHeight + 100;
