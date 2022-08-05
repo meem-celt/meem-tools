@@ -20,6 +20,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   @Input() isUpdate: number = 0;
   @Input() activeConfig;
   form: UntypedFormGroup;
+  @Input() displayName: string = '';
   formFields: any[];
   overAllFormFields = [];
   isFormArray: boolean;
