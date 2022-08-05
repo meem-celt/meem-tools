@@ -27,6 +27,7 @@ export class NotificationSidePaneComponent implements OnInit {
   showPauseNotification = false;
   styleCSS = {"top" : "25px","left" : "-175px", "subDropdownLeft" : "-140px"};
   dropDownItems = {};
+  actionDropDownItems = {};
   currentTabMeta;
   constructor(private service: ApiService,
     private notificationService: NotificationService,
@@ -60,6 +61,7 @@ export class NotificationSidePaneComponent implements OnInit {
         this.currentTab = data['currentTab'];
         this.clickThroughUrlConfigs = data['clickThroughUrlConfigs'];
         this.count = data['count'];
+        this.actionDropDownItems = res[0].meta?.['actionDropDownItems']?.['dropDownItemSidePane'] ? res[0].meta['actionDropDownItems']['dropDownItemSidePane'] : {};
         this.setDropDownItems(res[0].meta);
       }
     });

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -13,6 +13,7 @@ export class CommonDropdownComponent implements OnInit {
   @Input() dropDownItems;
   @Input() styleCSS;
   @Input() dropDownPlacement;
+  @Input() isDropup = false;
   @Output() public dropdownSelect = new EventEmitter<boolean>();
   constructor() { }
 

@@ -26,8 +26,9 @@ export class NotificationCenterComponent implements OnInit {
   searchText: string = "";
   isShowUnread = false;
   showPauseNotification = false;
-  styleCSS = { "top": "-160px", "left": "25px" };
+  styleCSS = { "left": "25px" };
   dropDownItems = {};
+  actionDropDownItems = {};
   currentTabMeta;
   private subject: Subject<any> = new Subject();
 
@@ -57,7 +58,6 @@ export class NotificationCenterComponent implements OnInit {
     const dropdownData = async () => this.notificationService.setDropDownData(meta, 'dropDownItemCenterTab', 'dropDownItemCenterTabForPauseNotification');
     dropdownData().then(res => {
       this.dropDownItems = res['dropDownData'];
-      this.styleCSS['top'] = res['isPauseNotification'] ? '-110px' : '-160px';
     });
   }
 
@@ -70,6 +70,7 @@ export class NotificationCenterComponent implements OnInit {
         this.currentTab = data['currentTab'];
         this.clickThroughUrlConfigs = data['clickThroughUrlConfigs'];
         this.count = data['count'];
+        this.actionDropDownItems = res[0].meta?.['actionDropDownItems']?.['dropDownItemCenterTab'] ? res[0].meta['actionDropDownItems']['dropDownItemCenterTab'] : {};
         this.setDropDownItems(res[0].meta);
       }
     });
