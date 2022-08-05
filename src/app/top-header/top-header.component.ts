@@ -22,6 +22,7 @@ export class TopHeaderComponent implements OnInit {
   notificationRead = true;
   isPauseNotification = false;
   pauseNotificationValue;
+  notificationCount = 0;
 
   constructor(private dataShare: DataShareService,
     private utilService: UtilsService,
@@ -149,6 +150,7 @@ export class TopHeaderComponent implements OnInit {
     this.api.getNotificationsCount(this.api.toQueryParams(params)).subscribe(res => {
       if(res && !isNaN(res) && res > 0) {
         this.notificationRead = false;
+        this.notificationCount = res;
       }
     });
   }
