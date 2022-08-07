@@ -37,7 +37,7 @@
                   (isFormValid)="formValid=$event"  (formConfig)="formConfigListener($event)" [externalData]="dialog?.formExternalData ? dialog.formExternalData : {}"
                   (formConfiguration)="currentFormConfig=$event?.[0] ? $event[0] : ''"></app-common-form>
             </div>
-            <span class="sbh-14 sbh-12 fw-400 sg-color px-3" *ngIf="currentFormConfig?.meta?.message">{{ currentFormConfig.meta['message'] }}</span>
+            <span class="sbh-12 fw-400 sg-color px-3 mt-3" *ngIf="currentFormConfig?.meta?.message">{{ currentFormConfig.meta['message'] }}</span>
         </div>
         
         <div class="dropdown-divider" *ngIf="!dialog.title"></div>
