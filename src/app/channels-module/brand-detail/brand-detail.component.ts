@@ -32,9 +32,6 @@ export class BrandDetailComponent extends DetailPageComponent implements OnInit,
   getBaseData(result: any) {
     this.data = result;
     this.loaded = true;
-    if (this.data.tags) {
-      this.optionsCount = this.data.tags.length;
-    }
     if (!this.data.logoImage) {
       this.data['background_color'] = this.dataShare.getRandomColor();
     }

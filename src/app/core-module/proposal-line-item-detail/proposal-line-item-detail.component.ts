@@ -26,6 +26,7 @@ export class ProposalLineItemDetailComponent extends DetailPageComponent impleme
 
   ngOnInit(): void {
     this.page = DatatableConfig.PROPOSAL_LINE_ITEM_DETAIL;
+    this.preset = 'proposalLineItemTargetingPreset';
     super.ngOnInit();
   }
   

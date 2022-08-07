@@ -10,8 +10,8 @@
         </div>
         <div class="d-flex w-100 meta-delivery-comp">
             <app-meta-data-grid *ngIf="!expandWidget" [entityId]="id" [componentName]="'CampaignDetailComponent'" 
-                [metaDataConfig]="metaDataConfig" (expandEvent)="expandMetaData = $event" (outputData)="getBaseData($event)"></app-meta-data-grid>
-            <delivery-status *ngIf="!expandMetaData" [context]="'campaign'" [id]="id" [param]="'campaign'" (expandEvent)="expandWidget = $event;"
+                [metaDataConfig]="metaDataConfig" (expandEvent)="onExpandMetadata($event)" (outputData)="getBaseData($event)"></app-meta-data-grid>
+            <delivery-status *ngIf="!expandMetaData" [context]="'campaign'" [id]="id" [param]="'campaign'" (expandEvent)="onExpandWidget($event)"
                 [ngClass]="expandWidget? 'col-12 px-0' : 'w-46 ml-3 col'"></delivery-status>
         </div>
     </div>

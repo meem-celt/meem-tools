@@ -28,8 +28,8 @@ export class LineItemDetailComponent extends DetailPageComponent implements OnIn
   }
 
   ngOnInit(): void {
-    this.preset = 'LineItemTargetingPreset';
     this.page = DatatableConfig.LINE_ITEM_DETAIL;
+    this.preset = 'LineItemTargetingPreset';
     super.ngOnInit();
   }
   

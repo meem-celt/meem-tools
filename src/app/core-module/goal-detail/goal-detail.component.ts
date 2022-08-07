@@ -31,7 +31,6 @@ export class GoalDetailComponent extends DetailPageComponent implements OnInit, 
   getBaseData(result: any) {
     this.data = result;
     this.loaded = true;
-    this.optionsCount = this.data['goalOptions'].length;
     this.adServer = this.data['server']['name'];
     this.targetingData = this.data['targetingJSON'];
     this.dataShare.setPermission(this.data.current_user_permission);
