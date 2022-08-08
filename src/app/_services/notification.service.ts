@@ -287,11 +287,6 @@ export class NotificationService {
     findIndex > -1 ? subDropDownData[findIndex] = htmlDropDown : subDropDownData.unshift(htmlDropDown);
   }
 
-  resumeNotifications(type) {
-    const resumeNotification = { "type": type, 'is_active' : false };
-    this.service.setPauseOrDNDNotification(resumeNotification).subscribe(res => { });
-  }
-
   async setDropDownData(meta, sidePaneType, pauseSidePaneType) {
     let dropDownData = {};
     let isPauseNotification = false;
@@ -327,9 +322,6 @@ export class NotificationService {
     if (type === 'PAUSED' && preference?.value?.['endTime'] && preference.is_active) {
       startTimeText = this.getLocalTimeZone(new Date());
       endTimeText = this.getLocalTimeZone(preference.value['endTime']);
-      if (!this.checkIfTimeHasPassed(new Date(), preference.value['endTime'])) {
-        this.resumeNotifications('PAUSED');
-      }
     } else if (type === 'DND' && preference.is_active && preference.value && (typeof (preference.value) === 'object' && Object.keys(preference.value).length !== 0)) {
       const currentWeekDay = (format(new Date(), 'EEEE')).toLowerCase();
       if (preference.value?.[currentWeekDay]?.['endTime'] && preference.value?.[currentWeekDay]?.['startTime']) {
