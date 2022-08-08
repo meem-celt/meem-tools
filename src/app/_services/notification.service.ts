@@ -299,6 +299,7 @@ export class NotificationService {
     let isDNDNotification  = false;
     const pauseOrDNDData = async () => await this.getIfPauseOrDNDNotificationEnabledByUser();
     await pauseOrDNDData().then(async notificationData => {
+      console.log(sidePaneType)
       if (notificationData) {
         isPauseNotification = notificationData.findIndex(el => el.type === 'PAUSED') > -1 ? true : false;
         isDNDNotification = notificationData.findIndex(el => el.type === 'DND') > -1 ? true : false;
@@ -310,6 +311,7 @@ export class NotificationService {
             this.setNotificationDataInDropDown(dropDownData['mainDropdown'][findIndex]['subOptions'], htmlDropDown, notificationData.length);
           }
         }
+        return dropDownData;
       }
     });
     return { dropDownData: dropDownData, isPauseNotification: isPauseNotification, isDNDNotification : isDNDNotification };
