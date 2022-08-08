@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-value-range',
@@ -8,7 +8,7 @@ import { FormGroup } from '@angular/forms';
 })
 export class ValueRangeComponent implements AfterViewInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
 
   @ViewChild('start') start: ElementRef;
   @ViewChild('end') end: ElementRef;

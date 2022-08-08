@@ -1,5 +1,5 @@
 import { Input, OnInit, Output, Component, OnDestroy, QueryList, ElementRef, ViewChildren, EventEmitter, HostListener, AfterViewInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
-import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { UntypedFormArray, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { NgxOtpStatus, NgxOtpBehavior, NgxOtpInputConfig } from './ngx-otp-input.model';
 import { NgxOtpInputService } from './ngx-otp-input.service';
@@ -11,7 +11,7 @@ import { NgxOtpInputService } from './ngx-otp-input.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NgxOtpInputComponent implements OnInit, AfterViewInit, OnDestroy {
-  ngxOtpArray = new FormArray([]);
+  ngxOtpArray = new UntypedFormArray([]);
   ariaLabels: string[] = [];
   pattern!: RegExp;
   styles: string[][] = [];
@@ -50,7 +50,7 @@ export class NgxOtpInputComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
 
   @Input() set disable(isDisabled: boolean) {
     this.handleDisable(isDisabled);
@@ -165,7 +165,7 @@ export class NgxOtpInputComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private setUpOtpForm(): void {
     for (let i = 0; i < this.otpConfig.otpLength; i++) {
-      this.ngxOtpArray.push(new FormControl(null, [Validators.required]));
+      this.ngxOtpArray.push(new UntypedFormControl(null, [Validators.required]));
     }
   }
 
@@ -261,8 +261,8 @@ export class NgxOtpInputComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  private getFormControlByIndex(index: number): FormControl {
-    return this.ngxOtpArray.controls[index] as FormControl;
+  private getFormControlByIndex(index: number): UntypedFormControl {
+    return this.ngxOtpArray.controls[index] as UntypedFormControl;
   }
 
   private addStyle(index: number, styles: string | string[]): void {

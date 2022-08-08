@@ -1,5 +1,5 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
-import { FormGroup, Validators } from '@angular/forms';
+import { UntypedFormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subscription, combineLatest } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -14,7 +14,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 })
 export class TextBoxComponent implements AfterViewInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   params = {};
   changeListnerSubscriberForText: Subscription;
   decimalPlaces = 2;
@@ -118,9 +118,9 @@ export class TextBoxComponent implements AfterViewInit {
       if (this.fields.metaData['checkForExistingValueParent']) {
         if (!this.fields.metaData['parentInLocalStorage'] && this.form.controls[this.fields.metaData['checkForExistingValueParent']]) {
           const parentEntity = this.fields.metaData['checkForExistingValueParent'];
-          this.form.controls[parentEntity].valueChanges.subscribe(res => {
+          this.form.controls[parentEntity].valueChanges.pipe(debounceTime(100)).subscribe(res => {
             if (res && this.form.controls[this.fields.key].value) {
-              if (this.form.controls[parentEntity].touched) {
+              if (this.form.controls[parentEntity].dirty) {
                 this.checkForValueAndSetErrors(this.form.controls[this.fields.key].value);
               }
             }

@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, Input, OnInit, SimpleChange, SimpleChanges } from '@angular/core';
-import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormArray, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 import { debounceTime } from 'rxjs/operators';
 
 @Component({
@@ -9,7 +9,7 @@ import { debounceTime } from 'rxjs/operators';
 })
 export class TextBoxEditorComponent {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Input() rowForm;
   @Input() reset;
   value: string;
@@ -21,8 +21,8 @@ export class TextBoxEditorComponent {
   selectedClick= false;
   static: any;
   constructor(private cdr: ChangeDetectorRef) {
-    this.static = new FormGroup({
-      comment: new FormControl()
+    this.static = new UntypedFormGroup({
+      comment: new UntypedFormControl()
     });
    }
 

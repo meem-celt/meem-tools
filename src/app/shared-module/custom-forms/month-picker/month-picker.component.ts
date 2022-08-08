@@ -1,5 +1,5 @@
 import { Component, Input, AfterViewInit, SimpleChanges, ChangeDetectorRef, ViewChild } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDatepickerViewMode, BsDatepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -12,7 +12,7 @@ import { Utility } from 'src/app/_helper/utils';
 export class MonthPickerComponent implements AfterViewInit {
   @Input() darkTheme: boolean;
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Input() preselect: any;
   bsConfig: Partial<BsDatepickerConfig>;
   datepickerOpen: boolean = false;

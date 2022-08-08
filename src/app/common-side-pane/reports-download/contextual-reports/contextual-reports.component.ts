@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -19,9 +19,9 @@ export class ContextualReportsComponent implements OnChanges {
   contextName: string;
   tab = 0;
   reportIDPreShow: number;
-  reportTypeForm: FormGroup = this.fieldCS.toFormGroup([]);
+  reportTypeForm: UntypedFormGroup = this.fieldCS.toFormGroup([]);
   dropdownField: BaseInputField<any>[];
-  reportFilterForm: FormGroup = this.fieldCS.toFormGroup([]);;
+  reportFilterForm: UntypedFormGroup = this.fieldCS.toFormGroup([]);;
   reportFields: any[];
   reportGenerationURL: string;
   reportGenerationView: string;
