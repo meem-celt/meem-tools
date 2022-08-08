@@ -236,8 +236,9 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
           if (promises.length > 0) {
             await this.mergePromises(goal, promises);
           } else {
-            this.targetingFormValid.push(goal.name);
-            this.updateWizard();
+            if (this.tabConfig.meta.requiredForms.length > 0) {
+              goal.formValidationStatus[1] = false;
+            }
           }
         })
       }
