@@ -332,7 +332,6 @@ export class NotificationService {
       startTimeText = this.getLocalTimeZone(new Date());
       endTimeText = this.getLocalTimeZone(preference.value['endTime']);
     } else if (type === 'DND' && preference.is_active && preference.value && (typeof (preference.value) === 'object' && Object.keys(preference.value).length !== 0)) {
-      this.dndNotificationsData = preference;
       const currentWeekDay = (format(new Date(), 'EEEE')).toLowerCase();
       if (preference.value?.[currentWeekDay]?.['endTime'] && preference.value?.[currentWeekDay]?.['startTime']) {
         startTimeText = this.getLocalTimeZone(Utility.toISOLocal(new Date()).split('T')[0] + 'T' + preference.value[currentWeekDay].startTime);
