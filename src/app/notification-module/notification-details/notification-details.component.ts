@@ -34,7 +34,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
     "slider_width" : "12px",
     "slider_height" : "12px"
   }
-  actionDropDownStyleCSS = {"top" : "25px","left" : "-175px"};
+  actionDropDownStyleCSS = {};
   constructor(private dataShare: DataShareService,
     private router: Router,
     private api: ApiService,
@@ -53,7 +53,6 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
       this.searchText = this.isNotificationCenter ? this.searchText : '';
       this.resetParams();
       this.reloadNotificationsData();
-      this.actionDropDownStyleCSS['left']  = this.isNotificationCenter ? '-135px' : '-175px';
       this.placeholder = this.tab?.meta?.placeholder ? this.tab.meta.placeholder : 'Search for leads, line items, goals, campaigns';
     }
 

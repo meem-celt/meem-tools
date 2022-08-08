@@ -18,24 +18,9 @@ li{
     list-style-type: none;
 }
 
-.dropdown-menu-main {
-   top: ((var(--dropdown-top))) !important;
-   right: ((var(--dropdown-right))) !important;
-   bottom: ((var(--dropdown-bottom))) !important;
-   left: ((var(--dropdown-left))) !important;
-}
-
 .sub-dropdown-left {
     left: -140px !important;
     top: -24px !important;
-}
-
-.sub-dropdown-left-level {
-    left: ((var(--sub-dropdown-left))) !important;
-}
-
-.sub-dropdown-right {
-    min-width: 245px !important;
 }
 
 .dropdown-divider {

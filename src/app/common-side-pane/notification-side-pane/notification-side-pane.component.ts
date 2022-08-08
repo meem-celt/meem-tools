@@ -25,7 +25,7 @@ export class NotificationSidePaneComponent implements OnInit {
     "slider_height" : "12px"
   }
   showPauseNotification = false;
-  styleCSS = {"top" : "25px","left" : "-175px", "subDropdownLeft" : "-140px"};
+  styleCSS = {};
   dropDownItems = {};
   actionDropDownItems = {};
   currentTabMeta;
@@ -49,7 +49,7 @@ export class NotificationSidePaneComponent implements OnInit {
     dropdownData().then(res => {
       this.externalData = res;
       this.dropDownItems = res['dropDownData'];
-      this.styleCSS['subDropdownLeft'] = res['isPauseNotification'] || res['isDNDNotification'] ? '-200px' : '-140px';
+      this.styleCSS['subDropdownLeft'] = res['isPauseNotification'] || res['isDNDNotification'] ? '-245px !important' : '-140px !important';
     });
   }
 

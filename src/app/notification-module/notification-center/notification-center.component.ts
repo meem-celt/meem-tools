@@ -26,7 +26,7 @@ export class NotificationCenterComponent implements OnInit {
   searchText: string = "";
   isShowUnread = false;
   showPauseNotification = false;
-  styleCSS = { "left": "25px" };
+  styleCSS = { "left": "25px !important", 'subDropdownRight' : '245px !important' };
   dropDownItems = {};
   actionDropDownItems = {};
   currentTabMeta;
