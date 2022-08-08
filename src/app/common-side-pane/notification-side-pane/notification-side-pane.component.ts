@@ -45,13 +45,14 @@ export class NotificationSidePaneComponent implements OnInit {
   }
 
   setDropDownItems(meta) {
-    const dropdownData = async () => this.notificationService.setDropDownData(meta, 'dropDownItemSidePane');
-    dropdownData().then(res => {
-      console.log(res)
-      this.externalData = res;
-      this.dropDownItems = res['dropDownData'];
-      this.styleCSS['subDropdownLeft'] = res['isPauseNotification'] || res['isDNDNotification'] ? '-245px !important' : '-140px !important';
-    });
+    if(meta) {
+      const dropdownData = async () => this.notificationService.setDropDownData(meta, 'dropDownItemSidePane');
+      dropdownData().then(res => {
+        this.externalData = res;
+        this.dropDownItems = res['dropDownData'];
+        this.styleCSS['subDropdownLeft'] = res['isPauseNotification'] || res['isDNDNotification'] ? '-245px !important' : '-140px !important';
+      });
+    }
   }
 
   getTabsConfig() {

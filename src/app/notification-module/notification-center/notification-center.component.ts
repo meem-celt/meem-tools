@@ -56,11 +56,13 @@ export class NotificationCenterComponent implements OnInit {
   }
 
   setDropDownItems(meta) {
-    const dropdownData = async () => this.notificationService.setDropDownData(meta, 'dropDownItemCenterTab');
-    dropdownData().then(res => {
-      this.externalData = res;
-      this.dropDownItems = res['dropDownData'];
-    });
+    if (meta) {
+      const dropdownData = async () => this.notificationService.setDropDownData(meta, 'dropDownItemCenterTab');
+      dropdownData().then(res => {
+        this.externalData = res;
+        this.dropDownItems = res['dropDownData'];
+      });
+    }
   }
 
   getTabsConfig() {
