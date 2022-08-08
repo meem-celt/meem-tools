@@ -17,7 +17,6 @@ export class NotificationService {
     private router: Router,
     private utilsService: UtilsService,
     private dataShare: DataShareService) { }
-  dndNotificationsData;
   setTabsData(result, tabs, currentTab, clickThroughUrlConfigs, count) {
     tabs = result[0]?.tab ? result[0].tab.filter(el => el.displayName) : [];
     if (tabs.length > 0) {
