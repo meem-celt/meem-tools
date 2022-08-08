@@ -12,7 +12,9 @@ export class CommonDropdownComponent implements OnInit {
   @Input() styleCSS;
   @Input() dropDownPlacement;
   @Input() isDropUp = false;
+  @Input() externalData = {};
   @Output() public dropdownSelect = new EventEmitter<boolean>();
+  @ViewChild('dropDownRef') dropDownRef: ElementRef;
   constructor() { }
 
   ngOnInit(): void {
@@ -29,7 +31,6 @@ export class CommonDropdownComponent implements OnInit {
     document.documentElement.style.setProperty(`--dropdown-left`, this.styleCSS?.left ? this.styleCSS.left : '');
     document.documentElement.style.setProperty(`--dropdown-right`, this.styleCSS?.right ? this.styleCSS.right : '');
     document.documentElement.style.setProperty(`--dropdown-bottom`, this.styleCSS?.bottom ? this.styleCSS.bottom : '');
-    document.documentElement.style.setProperty(`--sub-dropdown-left`, this.styleCSS?.subDropdownLeft ? this.styleCSS.subDropdownLeft : '');
   }
 
   setDropdownValue(option) {
@@ -38,4 +39,22 @@ export class CommonDropdownComponent implements OnInit {
     }
   }
 
+  isHidden(config) {
+    let isHidden = false;
+    if(config?.checkIfHidden?.lookUpKey) {
+      const lookUpKey = config.checkIfHidden.lookUpKey;
+      const value = config.checkIfHidden.value;
+      isHidden = this.externalData[lookUpKey] === value ? true : false;
+    }
+    return isHidden;
+  }
+
+
+  setStyleMainDropDown(ref) {
+    if(this[ref] && this[ref].nativeElement) {
+      let targetStyle = window.getComputedStyle(this[ref].nativeElement, null);
+      let basicFormWidth = parseInt(targetStyle.getPropertyValue("width").split('p')[0]);
+      return basicFormWidth ? -basicFormWidth + 'px !important' : 0;
+    }
+  }
 }

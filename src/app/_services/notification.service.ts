@@ -17,7 +17,7 @@ export class NotificationService {
     private router: Router,
     private utilsService: UtilsService,
     private dataShare: DataShareService) { }
-
+  dndNotificationsData;
   setTabsData(result, tabs, currentTab, clickThroughUrlConfigs, count) {
     tabs = result[0]?.tab ? result[0].tab.filter(el => el.displayName) : [];
     if (tabs.length > 0) {
@@ -160,6 +160,9 @@ export class NotificationService {
       case ('Manage DND'):
         data = this.setFormDataForDND(formData);
         break;
+      
+      case('Switch Off DND'):
+        data = this.getIfPauseOrDNDNotificationEnabledByUser('DND');
 
       default:
         break;
@@ -171,8 +174,8 @@ export class NotificationService {
     if (data?.notificationType) {
       let getPostData = this.setPostDataForNotification(data?.value ? data.value : data?.name ? data.name : '', formData);
       await getPostData.then(async res => {
-        let finalPostData = {};
-        if (res) {
+        let finalPostData = data?.name === 'Switch Off DND' ? res : {};
+        if (res && data?.name !== 'Switch Off DND') {
           finalPostData['value'] = res;
           finalPostData['option'] = formData?.['option'] ? formData['option'] : data.name;
           finalPostData['timeZone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -282,33 +285,35 @@ export class NotificationService {
     return html;
   }
 
-  setNotificationDataInDropDown(subDropDownData, htmlDropDown) {
+  setNotificationDataInDropDown(subDropDownData, htmlDropDown, length) {
     const findIndex = subDropDownData.findIndex(el => el.type === 'innerHTML');
-    findIndex > -1 ? subDropDownData[findIndex] = htmlDropDown : subDropDownData.unshift(htmlDropDown);
+    if(findIndex > -1) {
+      length === 0 ? subDropDownData.splice(findIndex,1) : subDropDownData[findIndex] = htmlDropDown;
+    } else {
+      length > 0 ? subDropDownData.unshift(htmlDropDown) : '';
+    }
   }
 
-  resumeNotifications(type) {
-    const resumeNotification = { "type": type, 'is_active' : false };
-    this.service.setPauseOrDNDNotification(resumeNotification).subscribe(res => { });
-  }
-
-  async setDropDownData(meta, sidePaneType, pauseSidePaneType) {
+  async setDropDownData(meta, sidePaneType) {
     let dropDownData = {};
     let isPauseNotification = false;
+    let isDNDNotification  = false;
     const pauseOrDNDData = async () => await this.getIfPauseOrDNDNotificationEnabledByUser();
-    await pauseOrDNDData().then(async res => {
-      if (res && res.findIndex(el => el.type === 'PAUSED') > -1) {
-        isPauseNotification = true;
-        dropDownData = meta?.[pauseSidePaneType] ? meta[pauseSidePaneType] : {};
-        const pauseNotificationValue = res;
-        const htmlDropDown = { 'type': 'innerHTML', 'innerHTML': this.setPauseNotificationHTML(pauseNotificationValue) };
-        let subDropDownData = !pauseSidePaneType.includes('CenterTab') && (dropDownData?.['mainDropdown']?.[0]?.['subOptions']) ? dropDownData['mainDropdown'][0]['subOptions'] : (dropDownData?.['mainDropdown']?.[1]?.['subOptions']) ? dropDownData['mainDropdown'][1]['subOptions'] : [];
-        this.setNotificationDataInDropDown(subDropDownData, htmlDropDown);
-      } else {
+    await pauseOrDNDData().then(async notificationData => {
+      if (notificationData) {
+        isPauseNotification = notificationData.findIndex(el => el.type === 'PAUSED') > -1 ? true : false;
+        isDNDNotification = notificationData.findIndex(el => el.type === 'DND') > -1 ? true : false;
         dropDownData = meta?.[sidePaneType] ? meta[sidePaneType] : {};
+        if(notificationData && notificationData.length >= 0) {
+          const htmlDropDown = { 'type': 'innerHTML', 'innerHTML': this.setPauseNotificationHTML(notificationData) };
+          const findIndex = (dropDownData?.['mainDropdown']) ? dropDownData['mainDropdown'].findIndex(el => el['name'] === 'Change Duration' || el['name'] === 'Pause Notifications')  : -1;
+          if(findIndex > -1 && dropDownData?.['mainDropdown']?.[findIndex]?.['subOptions']) {
+            this.setNotificationDataInDropDown(dropDownData['mainDropdown'][findIndex]['subOptions'], htmlDropDown, notificationData.length);
+          }
+        }
       }
     });
-    return { dropDownData: dropDownData, isPauseNotification: isPauseNotification };
+    return { dropDownData: dropDownData, isPauseNotification: isPauseNotification, isDNDNotification : isDNDNotification };
   }
 
   checkIfTimeHasPassed(startTime, endTime) {
@@ -327,10 +332,8 @@ export class NotificationService {
     if (type === 'PAUSED' && preference?.value?.['endTime'] && preference.is_active) {
       startTimeText = this.getLocalTimeZone(new Date());
       endTimeText = this.getLocalTimeZone(preference.value['endTime']);
-      if (!this.checkIfTimeHasPassed(new Date(), preference.value['endTime'])) {
-        this.resumeNotifications('PAUSED');
-      }
     } else if (type === 'DND' && preference.is_active && preference.value && (typeof (preference.value) === 'object' && Object.keys(preference.value).length !== 0)) {
+      this.dndNotificationsData = preference;
       const currentWeekDay = (format(new Date(), 'EEEE')).toLowerCase();
       if (preference.value?.[currentWeekDay]?.['endTime'] && preference.value?.[currentWeekDay]?.['startTime']) {
         startTimeText = this.getLocalTimeZone(Utility.toISOLocal(new Date()).split('T')[0] + 'T' + preference.value[currentWeekDay].startTime);

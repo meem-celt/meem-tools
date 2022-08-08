@@ -26,10 +26,11 @@ export class NotificationCenterComponent implements OnInit {
   searchText: string = "";
   isShowUnread = false;
   showPauseNotification = false;
-  styleCSS = { "left": "25px" };
+  styleCSS = { "left": "25px !important", 'subDropdownRight' : '245px !important' };
   dropDownItems = {};
   actionDropDownItems = {};
   currentTabMeta;
+  externalData = {};
   private subject: Subject<any> = new Subject();
 
   constructor(private dataShare: DataShareService,
@@ -55,8 +56,9 @@ export class NotificationCenterComponent implements OnInit {
   }
 
   setDropDownItems(meta) {
-    const dropdownData = async () => this.notificationService.setDropDownData(meta, 'dropDownItemCenterTab', 'dropDownItemCenterTabForPauseNotification');
+    const dropdownData = async () => this.notificationService.setDropDownData(meta, 'dropDownItemCenterTab');
     dropdownData().then(res => {
+      this.externalData = res;
       this.dropDownItems = res['dropDownData'];
     });
   }
