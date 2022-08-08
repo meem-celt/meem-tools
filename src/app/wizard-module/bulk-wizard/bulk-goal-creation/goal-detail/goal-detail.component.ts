@@ -2,6 +2,7 @@ import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, Simpl
 import { FormGroup } from '@angular/forms';
 import { combineLatest, Subscription } from 'rxjs';
 import { debounceTime, startWith } from 'rxjs/operators';
+import { BulkWizardValidationService } from 'src/app/wizard-module/_service/validation.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -25,7 +26,8 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   @Input() bulkOperationType: string;
   @Input() existingEntityBulkOperationType: string;
   @Input() defaultDFP: [];
-
+  @Input() requiredForm: any;
+  @Input() validation: BulkWizardValidationService;
   bulkNode = 'goals';
   goalSelection: { adserver: any, goalIndex: number, existing: boolean } = { adserver: null, goalIndex: null, existing: null };
   goalData: any = {};
@@ -326,6 +328,10 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
             Object.assign(this.getDataAdserver(), { 'targetingJSON': targetingMerge['raw'] });
             Object.assign(this.getDataAdserver(true), { 'targetingJSON': targetingMerge['processed'] });
             this.goalData = this.getDataAdserver();
+            let formStatus = this.getDataAdserver().formValidationStatus;
+            formStatus[1] = this.validation.validateTargeting(this.requiredForm, this.goalData);
+            this.isValid = formStatus;
+            Object.assign(this.getDataAdserver(), { 'formValidationStatus': formStatus });
             this.valueUpdated.emit(false);
           });
         } else {
@@ -333,8 +339,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
           this.goalData = this.getDataAdserver();
           this.valueUpdated.emit(false);
         }
-        
-
       });
     }
   }

@@ -233,7 +233,12 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
           Object.keys(goal.targetingJSON).map(key => {
             promises.push(this.api.getFormGroupConfiguration(key).toPromise());
           })
-         await this.mergePromises(goal,promises);
+          if (promises.length > 0) {
+            await this.mergePromises(goal, promises);
+          } else {
+            this.targetingFormValid.push(goal.name);
+            this.updateWizard();
+          }
         })
       }
     })
@@ -241,7 +246,15 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   async mergePromises(goal, promises) {
     Promise.all(promises).then(result => {
+      let existMandatoryForm = false;
       if (result.length > 0) {
+        result.forEach(res => {
+          res.results.forEach(config => {
+            if (this.tabConfig.meta.requiredForms.includes(config.array_name)) {
+              existMandatoryForm = true;
+            }
+          })
+        });
         result.map(configs => {
           if (configs?.results.length > 0) {
             let TargetingFormGroup = this.fieldCS.toFormGroup([]);
@@ -276,8 +289,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             } else {
               TargetingFormGroup = this.fieldCS.toExistingGroup(TargetingFormGroup, formFields);
             }
-            if(!TargetingFormGroup.valid || !formValid){
-              this.targetingFormValid.push(goal.id);
+            if(!TargetingFormGroup.valid || !formValid || !existMandatoryForm){
+              this.targetingFormValid.push(goal.name);
             } 
           }
         });
@@ -318,7 +331,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     data.forEach(lineItem => {
       let key = lineItem?.goals ? 'goals': 'proposal_line_item';
       lineItem?.[key].forEach(goal => {
-        if (this.targetingFormValid.includes(goal.id)) {
+        if (this.targetingFormValid.includes(goal.name)) {
           goal.formValidationStatus[1] = false;
         }
       })
@@ -341,8 +354,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       result['raw'].map(lineItem => {
         let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
         this.targetingLineItems += lineItem?.[key]?.length});
-      this.validateLineItemTargets(result['raw']);
       this.processData(result['raw']).then(async output => {
+        this.validateLineItemTargets(output);
         sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, { "lineItems": output })));
       });
       this.processData(result['processed'], true).then(output => {
