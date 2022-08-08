@@ -103,6 +103,29 @@ export class BulkWizardValidationService {
         }
     }
 
+    validateTargeting(forms, data) {
+        let validStatus = true;
+        if (forms.length > 0 && data?.targetingJSON) {
+            forms.forEach(form => {
+                let exists = false;
+                let processed = data?.targetingJSON?.processed ? data.targetingJSON.processed : data.targetingJSON;
+                form.fields.forEach(field => {
+                    Object.values(processed).forEach(target => {
+                        if (target.hasOwnProperty(field.key)) {
+                            exists = true;
+                        }
+                    })
+                });
+                if (!exists) {
+                    validStatus = false;
+                }
+            })
+        } else if (forms.length == 0) {
+            validStatus = true;
+        }
+        return validStatus;
+    }
+
     getProcessedData(data) {
         Object.keys(data).forEach(key => {
           if (data[key] && data[key].hasOwnProperty("id") && data[key].hasOwnProperty("name")) {
