@@ -9,7 +9,7 @@
                             [url]="docs[currentDoc]['document']? docs[currentDoc]['document']: docs[currentDoc]['file']" 
                             [disableContent]="'popout'" viewer="google" class="viewer-wrapper" style="height: 96%;"></ngx-doc-viewer>
                         <div *ngIf="checkIfImage(docs[currentDoc]['documentName'])"
-                            class="viewer-wrapper image-preview-wrapper" style="height: 96%">
+                            class="viewer-wrapper d-flex justify-content-center align-items-center" style="height: 96%">
                             <img class="image" [src]="docs[currentDoc]['document']"
                                 *ngIf="docs[currentDoc]['document']" />
 
@@ -18,7 +18,7 @@
                         </div>
                     </div>
                     <!-- Screenshot file preview -->
-                    <div *ngIf="docs[currentDoc]['title']" class="viewer-wrapper image-preview-wrapper"
+                    <div *ngIf="docs[currentDoc]['title']" class="viewer-wrapper d-flex justify-content-center align-items-center"
                         style="height: 96%">
                         <div>
                             <img class="image" [src]="docs[currentDoc]['screenshot']"
@@ -73,64 +73,8 @@
                                         class="icon2-delete ic-12 cg-color mr-1"></span>Delete</a>
                             </div>
                         </div>
-                        <div *ngIf="docFormGroup === 'uploadROLeadForm'" class="ml-2 grid-container">
-                            <div class="grid-item">
-                                <span>
-                                    <div class="t-12 d-color">{{docs[currentDoc]['roDate'] | date: "dd MMM '''yy" }}
-                                    </div>
-                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ 'Ro' | clientNameConvention | async }} date</div>
-                                </span>
-                            </div>
-                            <div class="grid-item">
-                                <span>
-                                    <div class="t-10 d-color">{{docs[currentDoc]['roStartDate'] | date: "dd MMM '''yy" }}
-                                        - {{docs[currentDoc]['roEndDate'] | date: "dd MMM '''yy" }}</div>
-                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Start - end</div>
-                                </span>
-                            </div>
-                            <div class="grid-item">
-                                <span>
-                                    <div class="t-12 d-color">{{docs[currentDoc]['roValue']}}</div>
-                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ 'Ro' | clientNameConvention | async }} Value</div>
-                                </span>
-                            </div>
-                            <div class="grid-item">
-                                <span>
-                                    <div class="t-12 d-color">{{docs[currentDoc]['source'] && docs[currentDoc]['source']['name'] ? docs[currentDoc]['source']['name'] : '-'}}</div>
-                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Uploaded By</div>
-                                </span>
-                            </div>
-                            <div class="grid-item">
-                                <span>
-                                    <div class="t-12 d-color">{{docs[currentDoc]['created_date'] | date: "dd MMM
-                                        '''yy" }}</div>
-                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Uploaded on</div>
-                                </span>
-                            </div>
-                            <div class="grid-item">
-                                <span>
-                                    <div class="t-12 d-color">{{ docs[currentDoc] && docs[currentDoc]['roNumber'] ? docs[currentDoc]['roNumber'] : '-' }}</div>
-                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">RO Number</div>
-                                </span>
-                            </div>
-                            <div class="meta-empty-box-white w-100 h-100">
-                            </div>
-                        </div>
-                        <div *ngIf="docFormGroup !== 'uploadROLeadForm'" class="ml-2 grid-container">
-                            <div class="grid-item">
-                                <span>
-                                    <div class="t-12 d-color">{{docs[currentDoc]['source'] && docs[currentDoc]['source']['name'] ? docs[currentDoc]['source']['name'] : '-'}}</div>
-                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Uploaded By</div>
-                                </span>
-                            </div>
-                            <div class="grid-item">
-                                <span>
-                                    <div class="t-12 d-color">{{docs[currentDoc]['created_date'] | date: "dd MMM
-                                        '''yy" }}</div>
-                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Uploaded on</div>
-                                </span>
-                            </div>
-                        </div>
+                        <app-meta-data-grid [componentName]="docFormGroup === 'uploadROLeadForm' ? 'uploadROLeadForm' : 'defaultUpload'"
+                            [data]="docs[currentDoc]"></app-meta-data-grid>
                     </div>
                 </div>
             </div>
