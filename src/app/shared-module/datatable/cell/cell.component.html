@@ -1,6 +1,7 @@
 <div class="d-flex flex-row" [ngClass]="endAction ? 'show-hide-hover' : ''" class="text-12 d-color wrap-extra-text {{ isRightAliged }}" #cell>
     <span *ngIf="cellColumn.columnType==='empty'" [ngClass]="endAction ? 'end-date' : ''"></span>
     <span *ngIf="cellColumn.columnType==='rawText'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue }}</span>
+    <span *ngIf="cellColumn.columnType==='rowOperation'" [ngClass]="endAction ? 'end-date' : ''">{{ getRowOperatedValue() }}</span>
     <div *ngIf="cellColumn.columnType === 'urlLink'" [ngClass]="endAction ? 'end-date' : ''" class="d-flex flex-row">
         <span (click)="openInNewTab(cellValue)" [appEllipses]="cellValue" [hideTooltip]="true" style="max-width: 200px" class="t-12 cursor pb-color mr-2">{{ cellValue }}</span>
         <span (click)="openInNewTab(cellValue)" class="icon3-redirect ic-12 pb-color cursor"></span>

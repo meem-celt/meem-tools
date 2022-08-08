@@ -32,6 +32,7 @@ export class TerminologyComponent implements OnChanges {
     this.top = event?.y + 15;
     this.showTerminologyDetails = !this.showTerminologyDetails
   }
+  
   toggleChevron(isOpen: boolean, i: number) {
     this.isAccordionOpen[i] = isOpen;
   }

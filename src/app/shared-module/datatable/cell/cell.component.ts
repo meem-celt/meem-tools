@@ -4,6 +4,8 @@ import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ApiService } from 'src/app/_services/api.service';
+import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe';
+
 
 @Component({
   selector: 'app-cell',
@@ -49,7 +51,8 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     private renderer: Renderer2,
     private service: ApiService,
     private dataShare: DataShareService,
-    private util: UtilsService
+    private util: UtilsService,
+    private formatNumber: FormatNumberPipe
     ) { }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -153,6 +156,25 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       } else {
         return ''
       }
+    }
+  }
+  
+  getRowOperatedValue() {
+    const data = this.changedData;
+    const row = this.rowIndex;
+    const operation  = this.cellColumn?.meta?.operation;
+    const fields = this.cellColumn?.meta?.fields.split(',') || [];
+    
+    switch(operation) {
+      case 'subtraction':
+        return (Math.round(data?.[row]?.[fields[0]]) - Math.round(data?.[row]?.[fields[1]]));
+      case 'addition':
+        return (Math.round(data?.[row]?.[fields[0]]) + Math.round(data?.[row]?.[fields[1]]));
+      case 'concatenation':
+        return (data?.[row]?.[fields[0]] + ' ' + data?.[row]?.[fields[1]]);
+      case 'currencySubtraction':
+        const value = Math.round(data?.[row]?.[fields[0]]) - Math.round(data?.[row]?.[fields[1]])
+        return this.formatNumber.transform(value, '', {'style':'currency', 'currency': this.currency})
     }
   }
 
