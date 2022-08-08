@@ -285,9 +285,13 @@ export class NotificationService {
     return html;
   }
 
-  setNotificationDataInDropDown(subDropDownData, htmlDropDown) {
+  setNotificationDataInDropDown(subDropDownData, htmlDropDown, length) {
     const findIndex = subDropDownData.findIndex(el => el.type === 'innerHTML');
-    findIndex > -1 ? subDropDownData[findIndex] = htmlDropDown : subDropDownData.unshift(htmlDropDown);
+    if(findIndex > -1) {
+      length === 0 ? subDropDownData.splice(findIndex,1) : subDropDownData[findIndex] = htmlDropDown;
+    } else {
+      length > 0 ? subDropDownData.unshift(htmlDropDown) : '';
+    }
   }
 
   async setDropDownData(meta, sidePaneType) {
@@ -300,11 +304,11 @@ export class NotificationService {
         isPauseNotification = notificationData.findIndex(el => el.type === 'PAUSED') > -1 ? true : false;
         isDNDNotification = notificationData.findIndex(el => el.type === 'DND') > -1 ? true : false;
         dropDownData = meta?.[sidePaneType] ? meta[sidePaneType] : {};
-        if(notificationData && notificationData.length > 0) {
+        if(notificationData && notificationData.length >= 0) {
           const htmlDropDown = { 'type': 'innerHTML', 'innerHTML': this.setPauseNotificationHTML(notificationData) };
           const findIndex = (dropDownData?.['mainDropdown']) ? dropDownData['mainDropdown'].findIndex(el => el['name'] === 'Change Duration' || el['name'] === 'Pause Notifications')  : -1;
           if(findIndex > -1 && dropDownData?.['mainDropdown']?.[findIndex]?.['subOptions']) {
-            this.setNotificationDataInDropDown(dropDownData['mainDropdown'][findIndex]['subOptions'], htmlDropDown);
+            this.setNotificationDataInDropDown(dropDownData['mainDropdown'][findIndex]['subOptions'], htmlDropDown, notificationData.length);
           }
         }
       }
