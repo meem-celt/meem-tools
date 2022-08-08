@@ -12,6 +12,7 @@ export class CommonDropdownComponent implements OnInit {
   @Input() styleCSS;
   @Input() dropDownPlacement;
   @Input() isDropUp = false;
+  @Input() externalData = {};
   @Output() public dropdownSelect = new EventEmitter<boolean>();
   constructor() { }
 
@@ -36,6 +37,16 @@ export class CommonDropdownComponent implements OnInit {
     if (!option?.subOptions) {
       this.dropdownSelect.emit(option);
     }
+  }
+
+  isHidden(config) {
+    let isHidden = false;
+    if(config?.checkIfHidden?.lookUpKey) {
+      const lookUpKey = config.checkIfHidden.lookUpKey;
+      const value = config.checkIfHidden.value;
+      isHidden = this.externalData[lookUpKey] === value ? true : false;
+    }
+    return isHidden;
   }
 
 }

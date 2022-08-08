@@ -5,7 +5,7 @@
         aria-labelledby="button-config">
         <span *ngFor="let config of dropDownItems.mainDropdown" (click)="setDropdownValue(config)">
             <!-- level 1 -->
-            <li role="menuitem" class="" *ngIf="!config.subOptions">
+            <li role="menuitem" class="" *ngIf="!config.subOptions" [style.display]="isHidden(config) ? 'none' : 'block'">
                 <span class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2">
                     <span [ngClass]="config.cssClass ? config.cssClass : ''">{{ config.name }}</span>
                 </span>
@@ -16,10 +16,10 @@
                 placement="{{dropDownPlacement ? dropDownPlacement : 'right'}}" container="body"
                 *ngIf="config.subOptions">
                 <a dropdownToggle class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2"
-                    (click)="false">{{ config.name }}</a>
+                    (click)="false" [style.display]="isHidden(config) ? 'none' : 'block'">{{ config.name }}</a>
                 <ul *dropdownMenu class="dropdown-menu sub-dropdown-menu py-0 sub-dropdown-left-level" role="menu"
                     [ngClass]="dropDownPlacement ? 'sub-dropdown-' + dropDownPlacement : ''">
-                    <span *ngFor="let subConfig of config.subOptions" (click)="setDropdownValue(subConfig)">
+                    <span *ngFor="let subConfig of config.subOptions" (click)="setDropdownValue(subConfig)" [style.display]="isHidden(subConfig) ? 'none' : 'block'">
                         <li role="menuitem" *ngIf="!subConfig.subOptions" class="cursor px-0">
                             <span *ngIf="!subConfig.innerHTML" class="dropdown-item sbh-12 fw-400 wsp-color text-capitalize px-4 py-2">
                                 <span [ngClass]="subConfig.cssClass ? subConfig.cssClass : ''">{{
