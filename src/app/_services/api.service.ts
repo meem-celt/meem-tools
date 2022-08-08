@@ -232,6 +232,13 @@ export class ApiService {
     return this.http.post<any>(this.config.baseUrl + url, data, { headers: new HttpHeaders() });
   }
 
+  postMetricsDownload(url, data) {
+    let headers = new HttpHeaders({
+      'Accept': '*/*',
+    });
+    return this.http.post(this.config.baseUrl + url, data, { headers, responseType: 'text' });
+  }
+
   patchBaseURL(url, id, data): Observable<any> {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', data, { headers: this.headers });
   }
