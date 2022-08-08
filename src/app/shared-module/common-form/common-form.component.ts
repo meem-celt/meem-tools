@@ -438,6 +438,13 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
                 this.removeDynamicSubscriptions(this.deleteKeys);
                 this.removePreviousValues(this.deleteKeys);
               }
+              //clear external data from form, before switching to other dynamic form 
+              if(this.metaValues['clearFormExternalData']?.key) {
+                const key = this.metaValues['clearFormExternalData'].key;
+                if(this.externalData.hasOwnProperty(key) && value !== this.externalData[key]) {
+                  this.externalData = {};
+                }
+              }
               this.getFormConfigurations(this.fieldCS.getDynamicFormName(field, value), field['key']);
             }
           });

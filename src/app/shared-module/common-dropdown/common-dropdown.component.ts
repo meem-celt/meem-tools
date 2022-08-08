@@ -29,7 +29,7 @@ export class CommonDropdownComponent implements OnInit {
     document.documentElement.style.setProperty(`--dropdown-left`, this.styleCSS?.left ? this.styleCSS.left : '');
     document.documentElement.style.setProperty(`--dropdown-right`, this.styleCSS?.right ? this.styleCSS.right : '');
     document.documentElement.style.setProperty(`--dropdown-bottom`, this.styleCSS?.bottom ? this.styleCSS.bottom : '');
-    document.documentElement.style.setProperty(`--sub-dropdown-left`, this.styleCSS?.subDropdownLeft ? this.styleCSS.subDropdownLeft : '-210px');
+    document.documentElement.style.setProperty(`--sub-dropdown-left`, this.styleCSS?.subDropdownLeft ? this.styleCSS.subDropdownLeft : '');
   }
 
   setDropdownValue(option) {
