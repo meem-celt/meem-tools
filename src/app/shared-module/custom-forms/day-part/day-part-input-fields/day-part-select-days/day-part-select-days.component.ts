@@ -1,5 +1,5 @@
 import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -12,7 +12,7 @@ import { InputFieldConfig } from 'src/app/shared-module/_config/input-field.conf
 })
 export class DayPartSelectDaysComponent  {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Output() valueChange = new EventEmitter();
   @ViewChild('dropDown', { static: false }) dropDown: ElementRef;
   @ViewChild('dayArea', { static: false }) dayArea: ElementRef;

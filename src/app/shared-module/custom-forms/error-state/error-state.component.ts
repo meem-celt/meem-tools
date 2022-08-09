@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-error-state',
@@ -7,7 +7,7 @@ import { FormGroup } from '@angular/forms';
 })
 export class ErrorStateComponent {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Input() rowForm: any;
 
   constructor() { }

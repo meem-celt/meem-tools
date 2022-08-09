@@ -1,5 +1,5 @@
 import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import subDays from 'date-fns/subDays';
@@ -17,7 +17,7 @@ import { addDays, toDate } from 'date-fns';
 export class DateRangePickerComponent implements AfterViewInit {
   @Output() public isOpened = new EventEmitter<boolean>(false);
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Input() preselect: any;
   @Input() datepickerOpen: boolean = false;
 
@@ -233,7 +233,7 @@ export class DateRangePickerComponent implements AfterViewInit {
           if (val) {
             const lookUpId = this.form.controls[meta['lookUpKey']].value.id;
             this.service.getBaseURL(meta['lookUpUrl'] + lookUpId).subscribe(res => {
-              if (res && res.results && meta['range_keys'] && meta['range_keys']['start_date'] && meta['range_keys']['end_date']) {
+              if (res && res.results.length > 0 && meta['range_keys'] && meta['range_keys']['start_date'] && meta['range_keys']['end_date'] && res.results[0][meta['range_keys']['start_date']] && res.results[0][meta['range_keys']['end_date']]) {
                 this.form.controls[this.fields.key].setValue(res.results[0][meta['range_keys']['start_date']] + "," + res.results[0][meta['range_keys']['end_date']]);
                 this.checkIfDisabled();
               }

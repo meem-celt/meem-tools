@@ -40,7 +40,7 @@
               "node_modules/chartist/dist/chartist.css",
               "src/styles.scss"
             ],
-            "scripts":[],
+            "scripts": [],
             "vendorChunk": true,
             "extractLicenses": false,
             "buildOptimizer": false,
@@ -246,10 +246,20 @@
             "karmaConfig": "karma.conf.js",
             "assets": [
               "src/favicon.ico",
-              "src/assets"
+              "src/assets",
+              "src/firebase-messaging-sw.js",
+              "src/manifest.json"
             ],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "src/assets/css"
+              ]
+            },
             "styles": [
+              "node_modules/gridstack/dist/gridstack.min.css",
+              "./node_modules/bootstrap/dist/css/bootstrap.min.css",
               "./node_modules/ngx-bootstrap/datepicker/bs-datepicker.css",
+              "node_modules/chartist/dist/chartist.css",
               "src/styles.scss"
             ],
             "scripts": []
@@ -274,7 +284,6 @@
       }
     }
   },
-  "defaultProject": "voiro-frontend",
   "cli": {
     "analytics": "bcb1bb9b-60f2-4550-8c3b-9e4fa2c44b05"
   }

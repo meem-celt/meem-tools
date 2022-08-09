@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, Input, OnChanges, OnInit, SimpleChanges, Output, EventEmitter, ElementRef } from '@angular/core';
-import { FormGroup, FormBuilder } from '@angular/forms';
+import { UntypedFormGroup, FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -31,7 +31,7 @@ export class FormPaneComponent implements OnInit {
   isRestrictToOne: boolean = false;
   restrictMsg: string;
   fields: any[] = [];
-  form: FormGroup;
+  form: UntypedFormGroup;
   isSave = false;
   isUpdate = false;
   formMeta = {};
@@ -324,7 +324,7 @@ export class FormPaneComponent implements OnInit {
       let patchData;
       let customFields = Object.assign({},values['customFields']);
       delete values['customFields'];
-      values = this.formMeta.hasOwnProperty('combineFields') ? this.fieldCS.combineFieldsIntoSingleField(this.formMeta, this.fields, values) : values;
+      values = this.formMeta && this.formMeta.hasOwnProperty('combineFields') ? this.fieldCS.combineFieldsIntoSingleField(this.formMeta, this.fields, values) : values;
       patchData = this.fieldCS.toFormDataFromJSON(values);
       patchData.append('customFields', JSON.stringify(customFields));
       if (this.formMeta && this.formMeta['isExtraParams']) {
