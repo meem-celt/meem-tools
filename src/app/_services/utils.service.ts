@@ -638,7 +638,7 @@ export class UtilsService {
       let keyArray = key.split('__');
       if (keyArray) {
         keyArray.forEach(key => {
-          if (obj[key]) {
+          if (obj[key] || obj[key] === 0) {
             value = obj[key];
             obj = value;
           } else {

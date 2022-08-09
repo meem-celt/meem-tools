@@ -64,7 +64,7 @@ export class BulkWizardValidationService {
         }
     }
 
-    formValidataion(value, processed, extraFields = {}) {
+    formValidataion(value, processed, extraFields = {}, newItem = true) {
         if (value && value.hasOwnProperty('server') && value['server']) {
             let current_adserver;
             if (Number.isInteger(value['server'])) {
@@ -90,13 +90,40 @@ export class BulkWizardValidationService {
                     }
                 }
                 const finalValue = processed ? this.fieldCS.toValues(fields, formGroup.getRawValue()) : this.fieldCS.toValuesExceptional(fields, formGroup.getRawValue());
-                return Object.assign(finalValue, { 'formValidationStatus': formGroup.valid ? 'completed' : false },
+                let formValid = { 'formValidationStatus': [] }
+                formValid.formValidationStatus.push(formGroup.valid ? true : false);
+                formValid.formValidationStatus.push(newItem);
+                this.dataShare.setFormPaneStatus(formValid.formValidationStatus);
+                return Object.assign(finalValue, formValid,
                     {
                         'targetingJSON': updatedtargetingJSON, 'id': value['id'], 'name': value['name'],
                         'server': processed ? current_adserver['id'] : value['server'], 'lineItem': value['lineItem']
                     }, processed ? this.getProcessedData(extraFields) : extraFields);
             }
         }
+    }
+
+    validateTargeting(forms, data) {
+        let validStatus = true;
+        if (forms.length > 0 && data?.targetingJSON) {
+            forms.forEach(form => {
+                let exists = false;
+                let processed = data?.targetingJSON?.processed ? data.targetingJSON.processed : data.targetingJSON;
+                form.fields.forEach(field => {
+                    Object.values(processed).forEach(target => {
+                        if (target.hasOwnProperty(field.key)) {
+                            exists = true;
+                        }
+                    })
+                });
+                if (!exists) {
+                    validStatus = false;
+                }
+            })
+        } else if (forms.length == 0) {
+            validStatus = true;
+        }
+        return validStatus;
     }
 
     getProcessedData(data) {

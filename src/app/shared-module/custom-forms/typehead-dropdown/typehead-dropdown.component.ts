@@ -351,9 +351,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           url = url + this.fields.metaData['lookUp']['customParamKey'] + '=' + id + '&';
         }
         if (lookUp['wizardLookUpKey']) {
-          const sessionStorageKey = lookUp.hasOwnProperty('wizardLookSessionStorageKey') ? lookUp['wizardLookSessionStorageKey'] : 'wizardProcessed';
+          const sessionStorageKey = lookUp.hasOwnProperty('wizardLookSessionStorageKey') ? lookUp['wizardLookSessionStorageKey'] : 'wizard';
           if (sessionStorage.getItem(sessionStorageKey)) {
-            let id = JSON.parse(sessionStorage.getItem(sessionStorageKey))[lookUp['wizardLookUpKey']];
+            let wizard = JSON.parse(sessionStorage.getItem(sessionStorageKey));
+            let id = lookUp?.lookUpNoId ? wizard[lookUp['wizardLookUpKey']] : wizard[lookUp['wizardLookUpKey']]['id'];
             url = url + lookUp['wizardLookUpCustomParamKey'] + '=' + id + '&';
           }
         }
