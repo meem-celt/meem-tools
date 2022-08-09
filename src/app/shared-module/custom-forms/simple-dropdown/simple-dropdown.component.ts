@@ -1,5 +1,5 @@
 import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-simple-dropdown',
@@ -8,7 +8,7 @@ import { FormGroup } from '@angular/forms';
 })
 export class SimpleDropdownComponent implements AfterViewInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   options = [{ 'name': 'IS' }, { 'name': 'IS NOT' }];
   showValue: string = '';
   show = false;
