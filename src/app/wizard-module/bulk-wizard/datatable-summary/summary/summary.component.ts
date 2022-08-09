@@ -37,7 +37,8 @@ export class SummaryComponent implements OnChanges {
     }
     this.activeTabIndex = tab
   }
-  
+
+
   get metaHeight() {
     if (this.metaElement &&  this.metaElement.nativeElement) {
       return this.metaElement.nativeElement.offsetHeight + 100;

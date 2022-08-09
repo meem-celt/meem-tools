@@ -8,9 +8,16 @@ import { Component, Input, OnChanges, OnInit, SimpleChanges, EventEmitter, Outpu
 export class OverallLoaderComponent {
   @Output() public progressBarCompleted = new EventEmitter<boolean>();
   @Input() data: any;
+  @Input() isProcessing: boolean;
+  loading = false;
   completionPercentage = 0;
   constructor() { }
 
+  ngOnChanges(changes: SimpleChanges){
+    if(changes?.isProcessing && changes.isProcessing.currentValue){
+      this.loading = true;
+    }
+  }
   get percentageCompleted() {
     if (Array.isArray(this.data)) {
       this.completionPercentage = this.data.map(el => {
@@ -23,6 +30,7 @@ export class OverallLoaderComponent {
       }
     }
     if (this.completionPercentage === 100) {
+      this.loading = false;
       this.progressBarCompleted.emit(true);
     }
     return this.completionPercentage;

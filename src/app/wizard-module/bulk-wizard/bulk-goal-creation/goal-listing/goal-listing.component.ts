@@ -26,7 +26,7 @@ export class GoalListingComponent implements OnChanges {
   @Input() validation: BulkWizardValidationService;
   @Input() leadType: any;
   @Input() resetGoal: number;
-  
+  @Input() requiredForm: any;
   existing = true;
   submit = true;
   showListing = {};
@@ -45,10 +45,9 @@ export class GoalListingComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue && JSON.stringify(changes.data.previousValue) !== JSON.stringify(changes.data.currentValue)) {
       this.data = changes.data.currentValue;
-      Object.keys(this.goalSelected).forEach(key => {
-        this.goalSelected[key] = undefined;
-      });
+      this.goalSelected = {};
       this.existing = this.data[this.bulkNode].filter(el => el.hasOwnProperty('id')).length > 0;
+      this.setFirstExistingGoalPreselected();
     }
     if (changes.adServerFilters && changes.adServerFilters.currentValue) {
       this.getAdServerList(changes.adServerFilters.currentValue);
@@ -289,8 +288,8 @@ export class GoalListingComponent implements OnChanges {
         }
         let rawData = Object.assign({}, ad_server_defaults, result, extraParams, goalMapData, goalTemplateData);
         let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(result), extraParams, goalMapData, goalTemplateData);
-        rawData = this.validation.formValidataion(rawData, false, overAllExtraFieldsValues);
         processedData = this.validation.formValidataion(processedData, true);
+        rawData = this.validation.formValidataion(rawData, false, overAllExtraFieldsValues, this.validation.validateTargeting(this.requiredForm, rawData));
         this.addRawPushGoalData(adserver, rawData);
         this.addProcessGoal(adserver, processedData);
         this.goalSelected = {};
@@ -350,7 +349,6 @@ export class GoalListingComponent implements OnChanges {
     sessionStorage.setItem("adServer", JSON.stringify({ server: adserver}));
     Object.assign(this.goalSelected, {[adserver]: {'index': index, 'existing': this.existing}});
     this.goalChangeOutput.emit({adserver: adserver, index: index, existing: this.existing});
-    this.dataShare.setLoaderState({ loading: true });
   }
 
   getDeleteData(processed, server) {
