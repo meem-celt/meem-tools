@@ -153,6 +153,7 @@ export class WizardService {
                 newSubmitFormData = Object.assign({}, submitFormData);
             }
             if (getKeyFromResponse && this.responseFromApi) {
+                const responseFromApi = this.responseFromApi;
                 metaDataURL['url'] = eval(metaDataURL['url']);
             }
             if (newSubmitFormData) {
