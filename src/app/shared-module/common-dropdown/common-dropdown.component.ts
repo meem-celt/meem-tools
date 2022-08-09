@@ -53,8 +53,8 @@ export class CommonDropdownComponent implements OnInit {
   setStyleMainDropDown(ref) {
     if(this[ref] && this[ref].nativeElement) {
       let targetStyle = window.getComputedStyle(this[ref].nativeElement, null);
-      let basicFormWidth = parseInt(targetStyle.getPropertyValue("width").split('p')[0]);
-      return basicFormWidth ? -basicFormWidth + 'px !important' : 0;
+      let mainDropDownWidth = parseInt(targetStyle.getPropertyValue("width").split('p')[0]);
+      return mainDropDownWidth ? (-mainDropDownWidth + 15) + 'px !important' : 0;
     }
   }
 }

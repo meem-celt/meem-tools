@@ -391,6 +391,7 @@ export class NotificationService {
         }
       } else {
         pauseOrDNDNotificationData = this.setWeeklyCustomDataForDNDForm(getDNDCustomDataMeta, pauseOrDNDNotificationData);
+        !pauseOrDNDNotificationData ? pauseOrDNDNotificationData = [] : '';
       }
       return pauseOrDNDNotificationData;
     });
