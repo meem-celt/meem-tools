@@ -206,4 +206,9 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
       this.notificationService.actionOnDropdownSelect($event);
     }
   }
+
+  setCreatedByText(createdBy) {
+    createdBy = createdBy.split(' ').slice(0, 2).join(' ');
+    return  createdBy.match(/\b(\w)/g).join('');
+  }
 }
