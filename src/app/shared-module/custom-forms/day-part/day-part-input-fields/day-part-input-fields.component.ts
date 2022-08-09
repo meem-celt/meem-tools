@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-day-part-input-fields',
@@ -8,7 +8,7 @@ import { FormGroup } from '@angular/forms';
 })
 export class DayPartInputFieldsComponent {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Output() dayChanges = new EventEmitter();
   @Output() timeChanges = new EventEmitter();
   @Output() dayRemovedInfo = new EventEmitter();

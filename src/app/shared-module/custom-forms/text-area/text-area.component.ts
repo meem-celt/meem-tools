@@ -1,5 +1,5 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
@@ -9,7 +9,7 @@ import { FieldControlService } from '../_service/field-control.service';
 })
 export class TextAreaComponent implements AfterViewInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   valueEntered = true;
 
   constructor(private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) { }

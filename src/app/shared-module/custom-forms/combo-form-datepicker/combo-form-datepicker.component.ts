@@ -1,6 +1,6 @@
 import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { toDate, startOfWeek, startOfMonth, startOfYear, isSameDay } from 'date-fns';
 
 @Component({
@@ -11,7 +11,7 @@ import { toDate, startOfWeek, startOfMonth, startOfYear, isSameDay } from 'date-
 export class ComboFormDatepickerComponent implements AfterViewInit {
 
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
 
   showDropDown = false;
 
