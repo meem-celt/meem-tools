@@ -1,5 +1,5 @@
 import { Output } from "@angular/core";
-import { FormGroup } from "@angular/forms";
+import { UntypedFormGroup } from "@angular/forms";
 import { FieldControlService } from "src/app/shared-module/custom-forms/_service/field-control.service";
 import { ApiService } from "src/app/_services/api.service";
 import { DataShareService } from "src/app/_services/dataShare.service";
@@ -76,7 +76,7 @@ export class BulkWizardValidationService {
                 current_adserver = current_adserver[0];
                 let fields = this.fieldCS.toFormFieldObjects(this.formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields']);
                 fields = this.fieldCS.populateValuesToFormFields(fields, value);
-                let formGroup: FormGroup = this.fieldCS.toFormGroup(fields);
+                let formGroup: UntypedFormGroup = this.fieldCS.toFormGroup(fields);
                 this.fieldCS.setValueToFormControl(formGroup, fields, value);
 
                 let updatedtargetingJSON = Object.assign({}, value['targetingJSON']);

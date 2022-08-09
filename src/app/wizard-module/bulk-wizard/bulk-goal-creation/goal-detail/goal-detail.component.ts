@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy, ChangeDetectorRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { combineLatest, Subscription } from 'rxjs';
 import { debounceTime, startWith } from 'rxjs/operators';
 import { BulkWizardValidationService } from 'src/app/wizard-module/_service/validation.service';
@@ -34,7 +34,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   tab = 1;
   swapTab = 1;
   tabChanged = false;
-  form: FormGroup;
+  form: UntypedFormGroup;
   submit = 0;
   submitWithoutErrorField = 0;
   hide = false;
@@ -63,7 +63,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     this.wizardData = JSON.parse(sessionStorage.getItem("wizard"));
   }
 
-  listen(event: FormGroup) {
+  listen(event: UntypedFormGroup) {
     this.form = event;
     setTimeout(() => {
       if (event.controls.hasOwnProperty('goalTemplate') && !this.goalTemplateSubscription) {

@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, SimpleChanges, ChangeDetectorRef, EventEmitter, Output, OnDestroy } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
-import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
+import { UntypedFormGroup, UntypedFormArray, UntypedFormBuilder } from '@angular/forms';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import * as uuid from 'uuid';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -24,12 +24,12 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
   form_name = 'Goal Details Recon Revenue';
   recon_form_name = 'Recon Options';
   formFields: any[];
-  form: FormGroup;
-  reconForm: FormGroup;
+  form: UntypedFormGroup;
+  reconForm: UntypedFormGroup;
   reconFormFields: any[];
-  formJoin: FormGroup;
+  formJoin: UntypedFormGroup;
   isInvalid = true;
-  array: FormArray;
+  array: UntypedFormArray;
   formArr = [];
   checkbox;
   overrideRevenueIdsArr = [];
@@ -45,7 +45,7 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
     templateColumns: 3
   }
 
-  constructor(private service: ApiService, private fieldCS: FieldControlService, private fb: FormBuilder,
+  constructor(private service: ApiService, private fieldCS: FieldControlService, private fb: UntypedFormBuilder,
     private cdr: ChangeDetectorRef, private utilService: UtilsService,private dataShare: DataShareService) {
     this.form = this.fieldCS.toFormGroup([]);
     this.reconForm = this.fieldCS.toFormGroup([]);
@@ -65,7 +65,7 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
       this.cdr.detectChanges();
       this.getReconForm();
       this.getReconOptionsForm();
-      this.formJoin = new FormGroup({ form1: this.form, form2: this.reconForm });
+      this.formJoin = new UntypedFormGroup({ form1: this.form, form2: this.reconForm });
       this.goalReconData = changes.goalReconData.currentValue;
       this.setLeadIDtoSessionStorageForReconCurrency();
     }
@@ -118,7 +118,7 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
           let deliveredRevenueOverrideId = uuid.v4();
           this.reconForm.addControl(id, this.fb.array([]));
           this.formArr.push({ 'id': id, 'data': this.reconForm.get(id)['controls'] });
-          this.array = this.reconForm.get(id) as FormArray;
+          this.array = this.reconForm.get(id) as UntypedFormArray;
           this.array.removeAt(0);
           this.overrideRevenueIdsArr.push({
             'bookedRevenueOverrideId': bookedRevenueOverrideId, 'deliveredRevenueOverrideId': deliveredRevenueOverrideId,

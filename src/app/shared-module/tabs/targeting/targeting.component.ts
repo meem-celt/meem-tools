@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, OnDestroy, ElementRef } from '@angular/core';
-import { FormGroup, FormBuilder, FormArray } from '@angular/forms';
+import { UntypedFormGroup, UntypedFormBuilder, UntypedFormArray } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
 import { bottomHalfLoadingAnimation } from '../../_shared-utility/skelton-loader/dataLoadingAnimations';
@@ -44,11 +44,11 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   formGroupInValid: boolean = false;
   activePresetType: any = [];
   allFormConfigurations: any = {};
-  form: FormGroup;
+  form: UntypedFormGroup;
   formFields: any[];
   isFormArray: boolean;
   formArrayName: string;
-  arrayGroup: FormGroup;
+  arrayGroup: UntypedFormGroup;
   activeTabName: string;
   formLoaded = false;
   formValues: {} = {};
@@ -61,8 +61,8 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   keyValuesTargeting;
   dayPartTargetingValues;
   timeZoneValue;
-  public keyValue: FormArray;
-  public keyValueForm: FormGroup;
+  public keyValue: UntypedFormArray;
+  public keyValueForm: UntypedFormGroup;
   isInvalid = false;
   targetingId;
   reloadSubscription: Subscription;
@@ -79,7 +79,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     private fieldCS: FieldControlService,
     private router: Router,
     private dataShare: DataShareService,
-    private fb: FormBuilder,
+    private fb: UntypedFormBuilder,
     private route: ActivatedRoute,
     private utilService: UtilsService,
     private modalService: BsModalService,
@@ -343,7 +343,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  appendForm(formFields: any, form: FormGroup, formArrayName: string) {
+  appendForm(formFields: any, form: UntypedFormGroup, formArrayName: string) {
     var addForm = false;
     if (formArrayName && (formArrayName != "") && form) {
       if (form.get(formArrayName)) {
@@ -395,7 +395,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     return fields;
   }
 
-  createKeyValue(): FormGroup {
+  createKeyValue(): UntypedFormGroup {
     return this.form.get(this.formArrayName)['controls'][0];
   }
 
@@ -408,27 +408,27 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       processedFields.forEach((keyValueSection, index) => {
         if (index === 0) {
           keyValueSection.forEach((element) => {
-            (<FormArray>this.keyValueForm.controls['keyValueTargeting']).push(this.fieldCS.toFormGroup(element));
+            (<UntypedFormArray>this.keyValueForm.controls['keyValueTargeting']).push(this.fieldCS.toFormGroup(element));
           });
-          const array = this.keyValueForm.get('keyValueTargeting') as FormArray;
+          const array = this.keyValueForm.get('keyValueTargeting') as UntypedFormArray;
           array.removeAt(0);
         } else {
           const id = uuid.v4();
           this.keyValueForm.addControl(id, this.fb.array([this.createKeyValue()]));
           keyValueSection.forEach(element => {
-            (<FormArray>this.keyValueForm.controls[id]).push(this.fieldCS.toFormGroup(element));
+            (<UntypedFormArray>this.keyValueForm.controls[id]).push(this.fieldCS.toFormGroup(element));
           });
-          const array = this.keyValueForm.get(id) as FormArray;
+          const array = this.keyValueForm.get(id) as UntypedFormArray;
           array.removeAt(0);
         }
       });
     } else {
       this.form.addControl(formArrayName, this.fb.array([]));
       processedFields.forEach(element => {
-        (<FormArray>this.form.controls[formArrayName]).push(this.fieldCS.toFormGroup(element));
+        (<UntypedFormArray>this.form.controls[formArrayName]).push(this.fieldCS.toFormGroup(element));
       });
       if (processedFields.length === 0) {
-        (<FormArray>this.form.controls[formArrayName]).push(this.arrayGroup);
+        (<UntypedFormArray>this.form.controls[formArrayName]).push(this.arrayGroup);
       }
     }
   }
