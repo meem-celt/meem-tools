@@ -15,6 +15,6 @@ export class GoalStatusComponent implements OnChanges {
   }
 
   get goalStatus() {
-    return this.status['formValidationStatus'] ? this.status['formValidationStatus'].toString().toLowerCase() : this.status['formValidationStatus'];
+    return !this.status['formValidationStatus'].includes(false);
   }
 }
