@@ -153,6 +153,7 @@ export class WizardService {
                 newSubmitFormData = Object.assign({}, submitFormData);
             }
             if (getKeyFromResponse && this.responseFromApi) {
+                const responseFromApi = this.responseFromApi;
                 metaDataURL['url'] = eval(metaDataURL['url']);
             }
             if (newSubmitFormData) {
@@ -270,8 +271,8 @@ export class WizardService {
                 }, 500);
                 let activeUrl: string, urlId: string;
                 [activeUrl, urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
-                if (!this.wizardData.redirectionURL || (this.wizardData.metaData && this.wizardData.metaData.nonRedirectionRoutes 
-                    && this.wizardData.metaData.nonRedirectionRoutes.includes(activeUrl)) || (this.edit && !this.duplicateData)) {
+                if (!this.wizardData.redirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 
+                    && this.wizardData.meta.nonRedirectionRoutes.includes(activeUrl)) || (this.edit && !this.duplicateData)) {
                     this.dataShare.setReloadtargeting(true);
                     this.dataShare.toggleReloadDatatable(true);
                     this.dataShare.toggleReloadTabCount(true);

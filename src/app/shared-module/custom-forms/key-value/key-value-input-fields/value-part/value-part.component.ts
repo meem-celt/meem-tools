@@ -1,5 +1,5 @@
 import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -9,7 +9,7 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class ValuePartComponent {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Output() valueChange = new EventEmitter();
   @ViewChild('dropDown', { static: false }) dropDown: ElementRef;
   @ViewChild('valueFeildArea', { static: false }) valueFeildArea: ElementRef;
@@ -131,6 +131,7 @@ export class ValuePartComponent {
             this.next = null;
           }
           this.fetchDropdOwnData = true;
+          this.cdr.detectChanges();
         });
       } else {
         this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
@@ -147,6 +148,7 @@ export class ValuePartComponent {
           } else {
             this.next = null;
           }
+          this.cdr.detectChanges();
         });
       }
     }

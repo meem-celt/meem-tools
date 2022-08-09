@@ -38,9 +38,8 @@ export class BrandDetailComponent implements OnInit, OnDestroy {
   componentName = "BrandDetailComponent";
   dataSubscription: Subscription;
   reloadSubscription: Subscription;
-  routeSub: Subscription;
-  componentSub: Subscription;
-  editButtonToggle = false;
+  routeSubscription: Subscription;
+  componentSubscription: Subscription;
 
   // Mixpanel
   startTime: number;
@@ -53,10 +52,10 @@ export class BrandDetailComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.routeSub = this.route.params.subscribe(params => {
+    this.routeSubscription = this.route.params.subscribe(params => {
       this.id = params['id'];
       if (this.componentName) {
-       this.componentSub = this.service.getComponentConfig(this.componentName).subscribe(configs => {
+       this.componentSubscription = this.service.getComponentConfig(this.componentName).subscribe(configs => {
           if(configs.length>0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')){
             this.configs = configs[0].config;
             this.getBrand(configs[0].config);
@@ -68,7 +67,8 @@ export class BrandDetailComponent implements OnInit, OnDestroy {
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
       if (result) {
-       this.reloadPage();
+        this.getBrand(this.configs);
+        this.getBrandSummary();
       }
     });
   }
@@ -121,11 +121,6 @@ export class BrandDetailComponent implements OnInit, OnDestroy {
   expandView() {
     this.expand = !this.expand;
   }
-
-  reloadPage() {
-    this.getBrand(this.configs);
-    this.getBrandSummary();
-  }
   
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent(title) {
@@ -133,9 +128,9 @@ export class BrandDetailComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.routeSub.unsubscribe();
+    this.routeSubscription.unsubscribe();
     this.dataSubscription.unsubscribe();
     this.reloadSubscription.unsubscribe();
-    this.componentSub.unsubscribe();
+    this.componentSubscription.unsubscribe();
   }
 }

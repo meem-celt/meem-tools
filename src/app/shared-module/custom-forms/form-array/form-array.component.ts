@@ -1,5 +1,5 @@
 import { Component, Input, AfterViewInit, SimpleChanges, ɵConsole, OnInit, Output, EventEmitter } from '@angular/core';
-import { FormGroup, FormArray, FormBuilder } from '@angular/forms'
+import { UntypedFormGroup, UntypedFormArray, FormBuilder } from '@angular/forms'
 import { FieldControlService } from '../_service/field-control.service';
 import * as uuid from 'uuid';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -9,16 +9,17 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./form-array.component.scss']
 })
 export class FormArrayComponent implements AfterViewInit {
-  @Input() form: FormGroup;
-  @Input() arrayGroup: FormGroup;
+  @Input() form: UntypedFormGroup;
+  @Input() arrayGroup: UntypedFormGroup;
   @Input() formArrayName: string;
   @Input() formFields: any;
-  array: FormArray;
-  formArray: FormArray;
+  @Input() mini: boolean;
+  array: UntypedFormArray;
+  formArray: UntypedFormArray;
   section = 1;
   formArr = [];
-  public keyValueArr: FormArray;
-  public keyValue: FormGroup;
+  public keyValueArr: UntypedFormArray;
+  public keyValue: UntypedFormGroup;
   heading;
   hedingInfo;
   @Output() keyValuesTargeting = new EventEmitter();
@@ -32,7 +33,7 @@ export class FormArrayComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.array = new FormArray([]);
+    this.array = new UntypedFormArray([]);
     if (!this.form.get(this.formArrayName) && this.formArrayName) {
       this.form.addControl(this.formArrayName, this.array)
       this.addItem()
@@ -40,7 +41,7 @@ export class FormArrayComponent implements AfterViewInit {
 
     this.dataShare.getTargetingReset().subscribe(res => {
       if (res['isReset'] && (res['formName'] === 'frequencyCapping' || res['formName'] === 'frequencytable')) {
-        this.array = this.form.get(res['formName']) as FormArray;
+        this.array = this.form.get(res['formName']) as UntypedFormArray;
         let length = this.array.value.length;
         for (let i = 0; i <= length - 1; i++) {
           this.array.removeAt(0);
@@ -65,17 +66,17 @@ export class FormArrayComponent implements AfterViewInit {
     // console.log(this.formFields, "this1", this.form, "thsi1", this.formArrayName)
   }
 
-  get arrayControls(): FormArray { return this.form.get(this.formArrayName) as FormArray; }
+  get arrayControls(): UntypedFormArray { return this.form.get(this.formArrayName) as UntypedFormArray; }
 
   addItem() {
-    this.array = this.form.get(this.formArrayName) as FormArray;
+    this.array = this.form.get(this.formArrayName) as UntypedFormArray;
     if (this.formFields) {
       this.array.push(this.fieldCS.toFormGroup(this.formFields));
     }
   }
 
   deleteItem(index) {
-    this.array = this.form.get(this.formArrayName) as FormArray;
+    this.array = this.form.get(this.formArrayName) as UntypedFormArray;
     this.array.removeAt(index)
   }
 

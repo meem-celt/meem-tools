@@ -1,7 +1,7 @@
 import { Component, TemplateRef, Input, OnChanges, SimpleChanges, Renderer2 } from '@angular/core';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
-import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { UntypedFormGroup, UntypedFormControl, Validators } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { format } from 'date-fns';
@@ -34,7 +34,7 @@ export class DownloadJSONComponent implements OnChanges {
   datatableURLFilters = '';
   pageHeader: String;
 
-  downloadForm: FormGroup;
+  downloadForm: UntypedFormGroup;
 
   fileTypeOptions = [
     { label: '.csv', value: 'csv' },
@@ -47,10 +47,10 @@ export class DownloadJSONComponent implements OnChanges {
     private utilService: UtilsService,
     private service: ApiService,
     private mixpanelService: MixpanelService) {
-    this.downloadForm = new FormGroup({
-      file_name: new FormControl('', [Validators.required]),
-      format: new FormControl('csv', [Validators.required]),
-      preference: new FormControl('true', [Validators.required])
+    this.downloadForm = new UntypedFormGroup({
+      file_name: new UntypedFormControl('', [Validators.required]),
+      format: new UntypedFormControl('csv', [Validators.required]),
+      preference: new UntypedFormControl('true', [Validators.required])
     });
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
       if (result['title']) {
@@ -106,10 +106,10 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   createForm() {
-    this.downloadForm = new FormGroup({
-      file_name: new FormControl('', [Validators.required]),
-      format: new FormControl('csv', [Validators.required]),
-      preference: new FormControl('true', [Validators.required])
+    this.downloadForm = new UntypedFormGroup({
+      file_name: new UntypedFormControl('', [Validators.required]),
+      format: new UntypedFormControl('csv', [Validators.required]),
+      preference: new UntypedFormControl('true', [Validators.required])
     });
   }
 
@@ -225,7 +225,7 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   // Function for Mixpanel Tracking
-  mixPanelDataTableDownloadEvent(downloadSuccess: boolean) {
-    this.mixpanelService.dataTableDownload(this.downloadForm.value.file_name, downloadSuccess);
+  mixPanelDataTableDownloadEvent(success: boolean) {
+    this.mixpanelService.dataTableActions('Download', success);
   }
 }

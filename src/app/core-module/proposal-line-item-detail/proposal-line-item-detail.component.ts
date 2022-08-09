@@ -1,4 +1,4 @@
-import { OnInit, ChangeDetectorRef, Component, ElementRef, ViewChild } from '@angular/core';
+import { OnInit, OnDestroy, ChangeDetectorRef, Component, ElementRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -6,6 +6,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-proposal-line-item-detail',
@@ -16,17 +17,13 @@ import { Utility } from 'src/app/_helper/utils';
     class: 'd-flex container-fluid'
   }
 })
-export class ProposalLineItemDetailComponent implements OnInit {
-
+export class ProposalLineItemDetailComponent implements OnInit, OnDestroy {
   id: number;
   data: any;
   end = 3;
   count: number;
-  liOptionsCount: number;
-  expand = false;
   expandMetaData = false;
   expandDeliveryStatus = false;
-  isSubmitted: boolean = false;
   expandTableView = false;
   header = "Proposal Line Item Targeting Summary";
   formData: any;
@@ -36,7 +33,8 @@ export class ProposalLineItemDetailComponent implements OnInit {
   @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;
   preset = 'proposalLineItemTargetingPreset';
-  dataSubscription: any;
+  dataSubscription: Subscription;
+  routeSubscription: Subscription;
   Utility = Utility;
   summaryData;
   adServer: string;
@@ -52,8 +50,8 @@ export class ProposalLineItemDetailComponent implements OnInit {
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef) { }
     
-  ngOnInit() {  
-    this.route.params.subscribe(params => {
+  ngOnInit() {
+    this.routeSubscription = this.route.params.subscribe(params => {
       this.id = params['id'];
 
       if (this.id) {
@@ -91,9 +89,10 @@ export class ProposalLineItemDetailComponent implements OnInit {
             'filterKey': 'lineItem', 'iconHTML': 
             '<span class="icon3-proposal-line-item ic-24 w-color"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span></span>'
           });
+          this.breadcrumbService.addBreadcrumb({ type: 'Line Item Detail', label: this.data.name, url: this.router.url });
         }, 300);
       }
-      this.breadcrumbService.addBreadcrumb({ type: 'Line Item Detail', label: this.data.name, url: this.router.url })
+      (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
       // this.liOptionsCount = result.lineItemOptions ? result.lineItemOptions.value.split(", ").length : 0;
 
     });
@@ -101,11 +100,12 @@ export class ProposalLineItemDetailComponent implements OnInit {
 
   onExpandMetadata(event) {
     this.expandMetaData = event;
-
   }
+
   onExpandDeliveryStatus(event) {
     this.expandDeliveryStatus = event;
   }
+
   setElementCount(count) {
     this.count = count;
   }
@@ -113,13 +113,9 @@ export class ProposalLineItemDetailComponent implements OnInit {
   toggleView(event) {
     this.expandTableView = event;
   }
-  expandView() {
-    this.expand = !this.expand;
-  }
 
   valueChangeDetect(event) {
     if (event) {
-      // this.targetingData = event;
       this.getTargetingDetail();
       this.counter++;
     }
@@ -127,6 +123,6 @@ export class ProposalLineItemDetailComponent implements OnInit {
 
   ngOnDestroy() {
     this.dataSubscription.unsubscribe();
+    this.routeSubscription.unsubscribe();
   }
-
 }

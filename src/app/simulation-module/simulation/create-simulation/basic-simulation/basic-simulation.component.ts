@@ -1,5 +1,5 @@
 import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { Route, Router } from '@angular/router';
 import { combineLatest, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -26,7 +26,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   pageName;
   filterTitle = 'Direct';
   formFields: any[];
-  form: FormGroup;
+  form: UntypedFormGroup;
   initialLoad = false;
   formConfig: any;
   wizardData;
@@ -36,7 +36,8 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   activeTab;
   targetingType;
   adServerData = [];
-  submit = false;
+  submit = 0;
+  targetSubmit = 0;
   isFormValid = false;
   isCreateEditSimulation = false;
   currentFormConfig;
@@ -54,6 +55,9 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   isSubmittingTargetingDataInProcess = false;
   isSwitchingTabInProcess = false;
   mixPanelData = {};
+  currentAdServer;
+  previousAdServerChange;
+  prevDimensionChange;
 
   @Output() public getActiveFormTab = new EventEmitter<{}>();
   @Output() public targetingInfo = new EventEmitter<{}>();
@@ -148,6 +152,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
           wizardProcessed['server'] = wizardProcessed['ad_server'];
         }
       }
+      this.currentAdServer = wizardProcessed?.['server'] ? wizardProcessed['server'] : '';
       this.setSessionStorage(wizard, wizardProcessed);
       this.simulationDetailsData = wizard;
 
@@ -156,12 +161,12 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
         'activeWizardTab': this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent' ? this.activeWizardTab : '',
         'isTargetingComponent': this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent' ? true : false
       }
-      if(this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType !== 'targetingComponent') {
+      if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType !== 'targetingComponent') {
         this.isSwitchingTabInProcess = true;
       }
       this.targetingInfo.emit(targetingInfo);
       this.initialLoad = true;
-      this.submit = false;
+      this.submit += 1;
       this.dataShare.setLoaderState({ loading: false });
       this.getActiveFormTab.emit(this.activeWizardTab);
     }
@@ -187,7 +192,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
           data['dimension'] = data['goal'] ? 'Goal' : 'Custom';
           data['lineItem'] = null;
         }
-        this.mixPanelData['entity'] = data['dimension'] === 'Goal' ? 'Goal Simulation' : 'Inventory Simulation';
+        this.mixPanelData['entity'] = data['dimension'] === 'Goal' ? data['campaign'] ? 'Campaign Simulation' : 'Goal Simulation' : 'Inventory Simulation';
         this.mixPanelData['server'] = data['ad_server'];
         data['dimension'] = this.forecastDimensions.filter(el => (el.name).toLowerCase() === (data['dimension']).toLowerCase())[0] ? this.forecastDimensions.filter(el => (el.name).toLowerCase() === (data['dimension']).toLowerCase())[0]['id'] : null;
         if (data['dimension']) {
@@ -207,7 +212,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
           if (data['targetingJSON']) {
             delete data['targetingJSON'];
           }
-          
+
           if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent') {
             this.simulationFormDataToBeSaved = data;
             this.isSubmittingTargetingDataInProcess = true;
@@ -215,6 +220,8 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
             data['targeting_dict'] = this.simulationTargetingData;
             this.createUpdateSimulation(data);
           }
+        } else {
+          this.utilService.setToast('Please configure dimension', 'error');
         }
       } else {
         if (this.isSaveWizardData) {
@@ -227,35 +234,47 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   }
 
   createUpdateSimulation(data) {
-      this.isSubmittingTargetingDataInProcess = false;
-      let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
-      if(this.isCreateEditSimulation) {
-        this.removeKeysFromTargetingDict(data['targeting_dict']);
-        this.service.createSimulation(data).subscribe(res => {
-          this.isCreateEditSimulation = false;
-          if (res && res.id) {
-            let forecastParams = {};
-            forecastParams['targeting_dict'] = res && res['targeting_dict'] ? res['targeting_dict'] : {};
-            this.service.setSimulationForecastTargeting(res.id, forecastParams).subscribe(result => { });
-            this.mixpanelWidgetEvent(true, res.id);
-          }
-          if (res && (res.status === 'success' || res.status === 'Success' || res.status === 'SUCCESS')) {
-            this.utilService.setToasterHTML('success', 'Generating Simulation', 'Dismiss');
-          }
-
-          if (res && (res.status === 'queued' || res.status === 'Queued' || res.status === 'QUEUED')) {
-            this.utilService.setToasterHTML('generating', 'Generating Simulation', 'Dismiss');
-          }
-          this.router.navigate(['/simulation'], { state: { currentTabOnLoad: wizard['dimension'] } });
-        }, err => {
-          this.isCreateEditSimulation = false;
-          this.mixpanelWidgetEvent(false);
-        });
+    this.isSubmittingTargetingDataInProcess = false;
+    let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
+    if (this.isCreateEditSimulation) {
+      if (wizard) {
+        const lookUpKey = wizard['ad_server'] + '_' + wizard['dimension'];
+        if (this.wizardData?.[0]?.['meta']?.[lookUpKey] && this.wizardData[0]['meta'][lookUpKey]['excludeKeysFromSimulation']) {
+          this.removeKeysFromTargetingDict(data, this.wizardData[0]['meta'][lookUpKey]['excludeKeysFromSimulation']);
+        }
+        if (this.wizardData?.[0]?.['meta']?.[lookUpKey] && this.wizardData[0]['meta'][lookUpKey]['excludeKeysFromSimulationTargeting']) {
+          this.removeKeysFromTargetingDict(data['targeting_dict'], this.wizardData[0]['meta'][lookUpKey]['excludeKeysFromSimulationTargeting']);
+        }
       }
+      this.service.createSimulation(data).subscribe(res => {
+        this.isCreateEditSimulation = false;
+        if (res && res.id) {
+          let forecastParams = {};
+          forecastParams['targeting_dict'] = res && res['targeting_dict'] ? res['targeting_dict'] : {};
+          this.service.setSimulationForecastTargeting(res.id, forecastParams).subscribe(result => { });
+          this.mixpanelWidgetEvent(true, res.id);
+        }
+        if (res && (res.status === 'success' || res.status === 'Success' || res.status === 'SUCCESS')) {
+          this.utilService.setToasterHTML('success', 'Generating Simulation', 'Dismiss');
+        }
+
+        if (res && (res.status === 'queued' || res.status === 'Queued' || res.status === 'QUEUED')) {
+          this.utilService.setToasterHTML('generating', 'Generating Simulation', 'Dismiss');
+        }
+        const currentTabOnLoad = wizard['dimension'] === 'Campaign' ? 'Goal' : wizard['dimension'];
+        this.router.navigate(['/simulation'], { state: { currentTabOnLoad: currentTabOnLoad } });
+      }, err => {
+        this.isCreateEditSimulation = false;
+        this.mixpanelWidgetEvent(false);
+      });
+    }
   }
 
   submitForm(ev) {
     if (ev) {
+      if (this.simulationTargetingData) {
+        ev['targetingJSON'] = this.simulationTargetingData;
+      }
       sessionStorage.setItem("simulationWizard", JSON.stringify(ev));
     }
   }
@@ -272,7 +291,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
       let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
       this.saveProcessedData(wizardProcessed);
     } else {
-      this.submit = true;
+      this.submit += 1;
     }
   }
 
@@ -280,20 +299,35 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     if (prevWizardTab && prevWizardTab.controlType) {
       switch (prevWizardTab.controlType) {
         case ('targetingComponent'):
-          this.submitTargeting.emit(true);
+          this.targetSubmit += 1;
+          this.submitTargeting.emit(this.targetSubmit);
           this.tabToBeSwitch = currentActiveWizard;
           this.currentActiveIndex = i;
           this.isTargetingUpdating = true;
           this.dataShare.setLoaderState({ loading: true, loaderPosition: 23 });
           return;
         default:
-          this.submit = true;
+          this.submit += 1;
           this.isSaveWizardData = true;
           this.tabToBeSwitch = currentActiveWizard;
           this.currentActiveIndex = i;
           return;
       }
     }
+  }
+
+  resetFormData(wizard, wizardProcessed, lookUpKey, change, serverValue) {
+    const serverMapping = this.currentFormConfig?.meta?.['checkForChangeInServer']?.['serverMapping'] ? this.currentFormConfig.meta['checkForChangeInServer']['serverMapping'] : {};
+    wizard[lookUpKey] = wizardProcessed[lookUpKey] = change[0];
+    wizard['server'] = { "name": serverMapping[serverValue] };
+    wizardProcessed['server'] = serverMapping[serverValue];
+    wizard['targetingJSON'] = wizardProcessed['targetingJSON'] = {};
+    this.simulationDetailsData = wizard;
+    this.dataManagedExternal = true;
+    let targetingInfo = { 'targetingData': {}, 'targetingProcessedData': {} };
+    this.targetingInfo.emit(targetingInfo);
+    this.setSessionStorage(wizard, wizardProcessed);
+    this.dataShare.toggleSimulationTargetingData({});
   }
 
   outputFormListener(event) {
@@ -320,8 +354,8 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                 let isChangeDataValid = true;
                 change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
                 if (change && change[0] && change[0].hasOwnProperty("id") && (wizardProcessed[lookUpKey] !== change[0]['id']) && Object.keys(change[0]).length === 2) {
-                  const params = this.currentFormConfig.meta['setValueBasedOnKeysValue']['fieldParams'] ? { 'fields': this.currentFormConfig.meta['setValueBasedOnKeysValue']['fieldParams'] } : {};
-                  if (this.currentFormConfig.meta['setValueBasedOnKeysValue']['checkForServerParam']) {
+                  const params = this.currentFormConfig?.meta?.['setValueBasedOnKeysValue']['fieldParams'] ? { 'fields': this.currentFormConfig.meta['setValueBasedOnKeysValue']['fieldParams'] } : {};
+                  if (this.currentFormConfig?.meta?.['setValueBasedOnKeysValue']['checkForServerParam']) {
                     let checkForServerParamsMeta = this.currentFormConfig.meta['setValueBasedOnKeysValue']['checkForServerParam'];
                     if (checkForServerParamsMeta['lookUpKey'] && event.controls[checkForServerParamsMeta['lookUpKey']]) {
                       let value = event.controls[checkForServerParamsMeta['lookUpKey']].value;
@@ -344,7 +378,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                       let formattedResult = {};
                       const targeting = async () => await this.getLineItemTargeting(change[0]['id'], wizardProcessed['dimension']);
                       targeting().then(targetingData => {
-                        if (this.currentFormConfig.meta['setValueBasedOnKeysValue']['mappingKeys']) {
+                        if (this.currentFormConfig?.meta?.['setValueBasedOnKeysValue']['mappingKeys']) {
                           let mappingObj = this.currentFormConfig.meta['setValueBasedOnKeysValue']['mappingKeys'];
                           if (mappingObj && typeof (mappingObj) === 'object' && Object.keys(mappingObj).length > 0) {
                             let newMappingObj = Utility.renameKeyWithNewName(mappingObj, res);
@@ -386,8 +420,8 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                   if (change && change[0] && change[0]['id'] && Object.keys(change[0]).length === 2) {
                     this.disableKeysOnUpdate(event);
                   } else {
-                    if(change && change[0] === null && !this.id) {
-                     this.enableClickOnTargeting.emit(false);
+                    if (change && change[0] === null && !this.id) {
+                      this.enableClickOnTargeting.emit(false);
                     }
                   }
                 }
@@ -413,26 +447,31 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
         });
         if (event && isListnerFormValid) {
           this.changeDimensionListnerSubscriber = combineLatest(lookUpkeysChangeListner)
-            .pipe(debounceTime(500))
+            .pipe(debounceTime(100))
             .subscribe(async (change) => {
               if (change) {
                 let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
                 let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
                 let isChangeDataValid = true;
                 change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
-                if (change && change[0] && (wizardProcessed[lookUpKey] !== change[0])) {
-                  wizard = wizardProcessed = {};
-                  const serverKey = this.currentFormConfig.meta['checkForChangeInValue']['serverKey'];
-                  wizard[lookUpKey] = wizardProcessed[lookUpKey] = change[0];
-                  wizard[serverKey] = wizardProcessed[serverKey] = this.currentFormConfig.meta['checkForChangeInValue']['defaultAdServer'];
-                  wizard['server'] = { "name": this.currentFormConfig.meta['checkForChangeInValue']['defaultTargetingServer'] };
-                  wizardProcessed['server'] = this.currentFormConfig.meta['checkForChangeInValue']['defaultTargetingServer'];
-                  this.simulationDetailsData = wizard;
-                  this.dataManagedExternal = true;
-                  let targetingInfo = { 'targetingData': {}, 'targetingProcessedData': {} };
-                  this.targetingInfo.emit(targetingInfo);
-                  this.setSessionStorage(wizard, wizardProcessed);
-                  this.dataShare.toggleSimulationTargetingData({});
+                if (change && change[0] && wizardProcessed && (wizardProcessed[lookUpKey] !== change[0]) && this.currentFormConfig?.meta && this.prevDimensionChange !== change[0]) {
+                  this.prevDimensionChange = change[0];
+                  let resetFields = this.currentFormConfig.meta['checkForChangeInValue']['resetFields'];
+                  if (resetFields) {
+                    resetFields.forEach(async (field, index) => {
+                      if (wizard?.[field]) {
+                        await delete wizard[field];
+                      }
+                      if (wizardProcessed?.[field]) {
+                        await delete wizardProcessed[field];
+                      }
+                      if (index === resetFields.length - 1) {
+                        const serverKey = this.currentFormConfig.meta['checkForChangeInValue']['serverKey'];
+                        wizard[serverKey] = wizardProcessed[serverKey] = wizardProcessed[serverKey];
+                        this.resetFormData(wizard, wizardProcessed, lookUpKey, change, wizardProcessed[serverKey]);
+                      }
+                    });
+                  }
                 }
               }
             });
@@ -456,37 +495,23 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
         });
         if (event && isListnerFormValid) {
           this.changeServerListnerSubscriber = this.changeDimensionListnerSubscriber = combineLatest(lookUpkeysChangeListner)
-            .pipe(debounceTime(500))
+            .pipe(debounceTime(100))
             .subscribe(async (change) => {
               if (change) {
                 let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
                 let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
                 let isChangeDataValid = true;
                 change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
-                if (change && change[0] && (wizardProcessed && wizardProcessed[lookUpKey] !== change[0])) {
-                  let resetFields = this.currentFormConfig.meta['checkForChangeInServer']['resetFields'];
-                  let retainDataKey = this.currentFormConfig.meta['checkForChangeInServer']['retainDataKeys'];
-                  if(resetFields) {
-                    resetFields.map(field => {
-                      if (event && event.controls && event.controls[field]) { 
-                        event.controls[field].enable(); 
-                        event.controls[field].reset(); 
-                      }
-                    });
-                  }
-                  if(retainDataKey) {
-                    wizard[retainDataKey] = wizardProcessed[retainDataKey] = event && event.controls && event.controls[retainDataKey] ? event.controls[retainDataKey].value : event.controls[retainDataKey].value;
-                  }
-                  const serverMapping = this.currentFormConfig.meta['checkForChangeInServer']['serverMapping'];
+                if (change && change[0] && (wizardProcessed && wizardProcessed[lookUpKey] !== change[0] && this.previousAdServerChange !== change[0])) {
+                  this.previousAdServerChange = change[0];
+                  wizard = wizardProcessed = {};
                   wizard[lookUpKey] = wizardProcessed[lookUpKey] = change[0];
-                  wizard['server'] = { "name": serverMapping[wizard[lookUpKey]] };
-                  wizardProcessed['server'] = serverMapping[wizard[lookUpKey]];
-                  this.simulationDetailsData = wizard;
-                  this.dataManagedExternal = true;
-                  let targetingInfo = { 'targetingData': {}, 'targetingProcessedData': {} };
-                  this.targetingInfo.emit(targetingInfo);
-                  this.setSessionStorage(wizard, wizardProcessed);
-                  this.dataShare.toggleSimulationTargetingData({});
+                  const dimensionKey = this.currentFormConfig?.meta?.['checkForChangeInServer']?.['dimensionKey'] ? this.currentFormConfig.meta['checkForChangeInServer']['dimensionKey'] : '';
+                  const defaultDimensionMapping = this.currentFormConfig?.meta?.['checkForChangeInServer']?.['defaultDimension'] ? this.currentFormConfig.meta['checkForChangeInServer']['defaultDimension'] : {};
+                  if (defaultDimensionMapping && dimensionKey && wizard?.[lookUpKey]) {
+                    wizard[dimensionKey] = wizardProcessed[dimensionKey] = defaultDimensionMapping[wizard[lookUpKey]];
+                  }
+                  this.resetFormData(wizard, wizardProcessed, lookUpKey, change, wizard[lookUpKey]);
                 }
               }
             });
@@ -513,15 +538,15 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   }
 
   async getLineItemTargeting(id, dimension) {
-    let lineItemtargeting = {};
+    let lineItemTargeting = {};
     if (dimension === 'Inventory') {
       await this.service.getTargetingTabLineItemDetails(id).toPromise().then(res => {
         if (res) {
-          lineItemtargeting = res;
+          lineItemTargeting = res;
         }
       });
     }
-    return lineItemtargeting;
+    return lineItemTargeting;
   }
 
   async getGoalTargetingData(event, updateDataKey, url, wizardProcessed) {
@@ -539,11 +564,10 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     return goalTargeting;
   }
 
-  removeKeysFromTargetingDict(targeting_dict) {
-    const removeKeys = ['id', 'lineItem', 'lineItemFrequencyCaps'];
-    removeKeys.map(key => {
-      if (targeting_dict[key]) {
-        delete targeting_dict[key];
+  removeKeysFromTargetingDict(dict, removeKeysArr = []) {
+    removeKeysArr.map(key => {
+      if (dict[key]) {
+        delete dict[key];
       }
     });
   }
@@ -628,13 +652,13 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     return isFormValid;
   }
 
-    // Function for Mixpanel Tracking
-    mixpanelWidgetEvent(isSucess, id?) {
-       if(this.mixPanelData && this.mixPanelData['entity']) {
-        this.mixpanelService.simulationEvent(this.mixPanelData['entity'], this.mixPanelData['server'], isSucess, id ? id.toString() : '');
-        this.mixPanelData = {} 
-      }
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(isSucess, id?) {
+    if (this.mixPanelData && this.mixPanelData['entity']) {
+      this.mixpanelService.simulationEvent(this.mixPanelData['entity'], this.mixPanelData['server'], isSucess, id ? id.toString() : '');
+      this.mixPanelData = {};
     }
+  }
 
   ngOnDestroy() {
     if (this.changeTypeListnerSubscriber) { this.changeTypeListnerSubscriber.unsubscribe(); }

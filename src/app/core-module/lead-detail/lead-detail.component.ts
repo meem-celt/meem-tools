@@ -34,31 +34,10 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
   page: string;
   loaded = false;
   metaDataLoaded = false;
-  revenueReconcilationToggle: boolean;
-  revenueReconcilationEditToggle: boolean;
-  leadDetailInfo: any;
-  contextualPageName: string;
-  goalClickName: String;
-  reconEditTab;
-  reconTab;
   metaDataConfig = {
     templateRows: 3,
     isDetailPage: true
   };
-
-  /* Variables for Tickets Pane */
-  ticketPaneToggle: boolean = false;
-  ticketClickId: string;
-  editTicketButtonToggle: boolean = false;
-  isConfigDisabled = false;
-  errorMessage;
-
-  leadApprovalToggle: boolean;
-  paneKey: string;
-  leadClickName:string;
-  leadClickId:string;
-  summaryPaneTab;
-
   dataSubscription: Subscription;
   routeSubscription: Subscription;
   pageReloadSubscription: Subscription;
@@ -101,7 +80,7 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
       (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
       if (this.data) {
         this.data = result;
-        this.breadcrumbService.addBreadcrumb({ type: 'Lead Detail', label: this.data.name, url: this.router.url })
+        this.breadcrumbService.addBreadcrumb({ type: 'Lead Detail', label: this.data.name, url: this.router.url });
         setTimeout(() => {
           this.dataShare.setStickyHeaderTitle({
             'page': 'summary', 'icon': 'icon2-leads', 'data': this.data, 'id': this.id,'widgetStatus' : this.data.leadStatusWidget,
@@ -141,16 +120,16 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
     this.expand = !this.expand;
   }
 
+  reloadComponent(event) {
+    if (event) {
+      this.getLeadData();
+    }
+  }
+
   ngOnDestroy() {
     localStorage.removeItem('leadId');
     this.dataSubscription.unsubscribe();
     this.routeSubscription.unsubscribe();
     this.pageReloadSubscription.unsubscribe();
-  }
-
-  reloadComponent(event) {
-    if(event) {
-      this.getLeadData();
-    }
   }
 }
