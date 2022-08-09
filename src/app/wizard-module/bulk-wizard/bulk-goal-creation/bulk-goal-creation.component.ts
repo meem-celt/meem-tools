@@ -95,7 +95,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue && !changes.submit.firstChange) {
-      this.update();
+      this.updateStorage(true);
     }
     if (changes.lead && changes.lead.currentValue) {
       this.lineItemMetaConfig();
@@ -236,7 +236,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
           if (promises.length > 0) {
             await this.mergePromises(goal, promises);
           } else {
-            if (this.tabConfig.meta.requiredForms.length > 0) {
+            if (this.tabConfig?.meta?.requiredForms?.length > 0) {
               goal.formValidationStatus[1] = false;
             }
           }
@@ -251,7 +251,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       if (result.length > 0) {
         result.forEach(res => {
           res.results.forEach(config => {
-            if (this.tabConfig.meta.requiredForms.includes(config.array_name)) {
+            if (this.tabConfig?.meta?.requiredForms?.length > 0 && this.tabConfig.meta.requiredForms.includes(config.array_name)) {
               existMandatoryForm = true;
             }
           })
@@ -447,17 +447,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
           }
         });
       }
-    }
-  }
-
-  update() {
-    if (this.adServer == undefined && this.selectedGoalIndex == undefined && this.existing == undefined) {
-      this.updateStorage(true);
-    } else {
-      this.adServer = null;
-      this.selectedGoalIndex = null;
-      this.existing = null;
-      this.resetGoal++;
     }
   }
 
