@@ -52,7 +52,7 @@
                             <div *ngIf="!docs[currentDoc]['title']" style="width: 250px" appEllipses class="sbh-14 d-color text-nowrap">
                                 {{docs[currentDoc]['name'] ? docs[currentDoc]['name'] : '-'}}</div>
                             <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
-                                <img src="./assets/icons/ModalCross.svg" />
+                                <span class="icon2-cross cg-color"></span>
                             </button>
                         </div>
                         <div class="row m-0">
@@ -68,7 +68,7 @@
                         <div class="row mx-0 my-3">
                             <div class="col-5 ml-auto" *ngIf="permission=='edit' || permission=='admin'">
                                 <a (click)="openEditModal()" class="cg-color t-12 mr-4 cursor"><span
-                                        class="icon2-edit ic-12 cg-color mr-1"></span>Edit</a>
+                                        class="icon3-edit ic-16 cg-color mr-1"></span>Edit</a>
                                 <a (click)="openDeleteModal()" class="cg-color t-12 cursor"><span
                                         class="icon2-delete ic-12 cg-color mr-1"></span>Delete</a>
                             </div>

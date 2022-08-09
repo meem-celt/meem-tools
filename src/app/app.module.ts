@@ -35,14 +35,10 @@ import { SharedModuleModule } from './shared-module/shared-module.module';
 import { TruncatePipe } from './_pipes/truncate/truncate.pipe';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
-import { SearchModule } from './search-module/search-module.module';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { AngularFireModule } from '@angular/fire/compat';
 import { AngularFireMessagingModule } from '@angular/fire/compat/messaging';
-import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
-import { FooterComponent } from './footer/footer.component';
 import { LoaderModule } from './loader/loader.module';
-import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
 import { environment } from 'src/environments/environment';
 
 export function startupServiceFactory(startupService: StartupService): Function {
@@ -54,9 +50,7 @@ declare var firebaseConfig:any;
   declarations: [
     AppComponent,
     LoginComponent,
-    TruncatePipe,
-    TexthighlightPipe,
-    FooterComponent
+    TruncatePipe
   ],
   imports: [
     BrowserModule,
@@ -65,7 +59,6 @@ declare var firebaseConfig:any;
     ReactiveFormsModule,
     SharedModuleModule,
     WizardModule,
-    SearchModule,
     BrowserAnimationsModule,
     BsDropdownModule.forRoot(),
     TooltipModule.forRoot(),
@@ -73,7 +66,6 @@ declare var firebaseConfig:any;
     AngularFireMessagingModule,
     AngularFireModule.initializeApp(environment.production ? firebaseConfig : environment.firebase),
     LoaderModule,
-    CommonSidePaneModule,
     GlobalModule
   ],
   providers: [

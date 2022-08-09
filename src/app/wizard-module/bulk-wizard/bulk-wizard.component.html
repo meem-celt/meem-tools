@@ -10,7 +10,7 @@
             </div>
             <div class="col-1 p-0">
                 <button type="button" class="close ml-auto" aria-label="Close" (click)="openModal()">
-                    <span class="icon2-cross cove-gray-color ic-12"></span>
+                    <span class="icon2-cross cg-color ic-12"></span>
                 </button>
             </div>
         </div>
@@ -23,7 +23,7 @@
                     <wizard-basic-details *ngSwitchCase="'basicDetailsComponent'" [id]="id" (valueUpdated)="changeTab($event)"
                         [formName]="activeWizardTab.formGroup" [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
                         (isFormValid)="changeFormValidity($event)"></wizard-basic-details>
-                    <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
+                    <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [isProcessing]="isProcessing" [submit]="submit"
                         [pageName]="activeWizardTab['uiElement']" [meta]="activeWizardTab['meta']"
                         (valueUpdated)="changeTab($event)" (isValid)="changeFormValidity($event)" 
                         (centPercentage)="isAtCentPecent($event)"></wizard-datatable-summary>
@@ -37,7 +37,7 @@
         </div>
         <div class="footer row m-0 p-4 border-top ">
             <button type="button" [disabled]="activeTabIndex===0" (click)="handleTabChanged(-1)" class="btn wizard-btn prev-btn"
-                [style.visibility]="(activeTabIndex > 0 && isCentPercentComplete === false) ? 'visible' : 'hidden'">
+            [style.visibility]="(activeTabIndex > 0 && !bulkSuccess) ? 'visible' : 'hidden'">
                 <span class="mr-1 icon2-chevron-left ic-10 btn-icon"></span>
                 Previous
             </button>

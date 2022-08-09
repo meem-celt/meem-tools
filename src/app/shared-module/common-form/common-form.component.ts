@@ -11,7 +11,8 @@ import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-common-form',
-  templateUrl: './common-form.component.html'
+  templateUrl: './common-form.component.html',
+  styleUrls: ['./common-form.component.scss']
 })
 export class CommonFormComponent implements OnChanges, OnDestroy {
   @Output() values = new EventEmitter<any>();
@@ -41,6 +42,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Input() submitOnChange: boolean;
   @Input() sessionStorageDelete: boolean = false;
   @Input() column: boolean = false;
+  @Input() globalFilter = false;
   fieldsData: any;
   subTitle: any;
   loader = false;
@@ -423,7 +425,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
               || (typeof value === "number" && !this.checkIsPreviousSame(field['key'], value))
               || (typeof value === "string" && !this.checkIsPreviousSame(field['key'], value))
               || (field['controlType'] === InputFieldConfig.radio && !this.checkIsPreviousSame(field['key'], value))
-              || (field['controlType'] === InputFieldConfig.dashboardDropdown && !this.checkIsPreviousSame(field['key'], value['id'])))) 
+              || (field['controlType'] === InputFieldConfig.dashboardDropdown && !this.checkIsPreviousSame(field['key'], (value['id'] || value['label']))))) 
               || (typeof value === "boolean" && !this.checkIsPreviousSame(field['key'], value))) {
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
               if (currentLevel.length > 0) {

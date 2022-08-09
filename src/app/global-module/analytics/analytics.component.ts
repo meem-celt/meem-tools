@@ -1,11 +1,13 @@
 import { Component, HostListener } from '@angular/core';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Router, NavigationEnd, NavigationStart, ActivatedRoute } from '@angular/router';
+import * as FullStory from '@fullstory/browser';
+import { getTime, getDay } from 'date-fns';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { SearchComponent } from './../search/search.component';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import * as FullStory from '@fullstory/browser';
-import { getTime, getDay } from 'date-fns';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
@@ -31,6 +33,7 @@ export class AnalyticsComponent {
   currentDomain = (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
   cacheResetInterval: any;
   commonSidePaneToggle = false;
+  isLoginPage = true;
 
   constructor(
     private mixpanelService: MixpanelService,
@@ -41,7 +44,8 @@ export class AnalyticsComponent {
     private preferences: PrefrencesService,
     private breadcrumbService: BreadcrumbService,
     private errorsHandling : ErrorHandlingService,
-    private pageConfig: PageComponentActionsService
+    private pageConfig: PageComponentActionsService,
+    private modalService: BsModalService
   ) {
     this.mixpanelService.initializeMixPanel();
     if (localStorage.getItem('/cosmetix/global/')) {
@@ -78,7 +82,9 @@ export class AnalyticsComponent {
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.pageLoadedEvent("Login");
           this.initialLoad = true;
+          this.isLoginPage = true;
         } else {
+          this.isLoginPage = false;
           if (environment.cache) {
             if (this.cacheResetInterval) {
               clearInterval(this.cacheResetInterval);
@@ -301,6 +307,18 @@ export class AnalyticsComponent {
         this.dataShare.setNavTabReload(params['navTabName']);
       }
     });
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKeyPress(event: KeyboardEvent) {
+    if ((event.ctrlKey || event.metaKey) && event.key == "/" && !this.isLoginPage) {
+      if (this.modalService.getModalsCount() > 0 || this.commonSidePaneToggle) {
+        return;
+      }
+      setTimeout(() => {
+        this.modalService.show(SearchComponent, {id: 55, class: 'modal-lg modal-dialog-centered rounded' });
+      }, 100);
+    }
   }
   
   @HostListener("window:beforeunload", ["$event"])

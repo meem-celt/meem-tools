@@ -9,9 +9,11 @@
     <app-meta-data-grid *ngIf="componentName && data" [data]="data" [componentName]="componentName"></app-meta-data-grid>
 </div>
 <ng-container *ngIf="data">
-    <app-pane-tabs [tabs]="['Targeting']" [count]="[targetingCount]"></app-pane-tabs>
+    <app-pane-tabs [tabs]="data?.targetingJSON?.errors ? ['Targeting', 'Errors']: ['Targeting']" 
+        [activeTabIndex]="activeTabIndex" (changeTab)="setTargetSummaryData($event); tab=$event;" [count]="[targetingCount,errors]">
+    </app-pane-tabs>
     <div class="mx-3" [ngStyle]="{'height': 'calc(100% - ' + metaHeight + 'px)'}" >
-        <app-targeting-summary [summaryData]="data['targetingJSON']" [preset]="'targeting_goal_' + data.server.name"
-            (targetingCount)="targetingCount = $event;"></app-targeting-summary>
+        <app-targeting-summary [summaryData]="summaryData" [preset]="'targeting_goal_' + data.server.name"
+            (targetingCount)="tab==0 ? targetingCount = $event : true;"></app-targeting-summary>
     </div>
 </ng-container>

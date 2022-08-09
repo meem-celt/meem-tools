@@ -80,6 +80,14 @@ export class TitleComponent {
         }
       }
     });
+    setTimeout(() => {
+      let element = <HTMLInputElement>(document.getElementById('topHeader'));
+      if (element) {
+        let width = (element.clientWidth - 400) + 'px';
+        document.documentElement.style.setProperty('--topHeader', width);
+        this.cdr.detectChanges();
+      }
+    }, 250);
     this.cdr.detectChanges();
   }
 

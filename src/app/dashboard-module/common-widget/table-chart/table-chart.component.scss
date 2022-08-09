@@ -8,6 +8,10 @@
 
 .table-row {
     flex: 0 0 50px;
+
+    &:hover {
+        background-color: $dashboard-widget-bg !important;
+    }
 }
 
 .table-header-row, .table-row {

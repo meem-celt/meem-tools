@@ -17,7 +17,6 @@ export class DataShareService {
     private reloadTabCount = new BehaviorSubject<boolean>(false);
     private reloadDatatable = new BehaviorSubject<boolean>(false);
     private refreshOrgLogo = new BehaviorSubject<boolean>(false);
-    private globalSearchToggle = new BehaviorSubject<boolean>(true);
     private dropDownData = new BehaviorSubject<{}>({});
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private togglePopulateMetadataModal = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null, 'key': null });
@@ -30,12 +29,12 @@ export class DataShareService {
     private navTabReload = new BehaviorSubject<string>('');
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     private uploadDocsAfterCreate = new BehaviorSubject<{}>({});
-    public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
     private reloadData = new BehaviorSubject<boolean>(false);
     private hasNotificationPermissions = new BehaviorSubject<boolean>(false);
     private uploadDocsInfo = new BehaviorSubject<[]>([]);
     private reloadBulkUploadDatatableSummaryStatus = new Subject<boolean>();
+    private bulkUploadCompletedStatus = new Subject<boolean>();
     private dialogBox = new BehaviorSubject<{}>(null);
     private checkApprovalStatus = new BehaviorSubject<boolean>(false);
     private isDocumentUploaded = new BehaviorSubject<number>(0);
@@ -52,11 +51,11 @@ export class DataShareService {
     private creativeList = new Subject<boolean>();
     private reloadCreativePage = new Subject<boolean>();
     private commonMetaReload = new Subject<boolean>();
-    private rightClickDropdown = new Subject<boolean>();
     private historyPaneDetails = new BehaviorSubject<{}>({});
     private permission = new BehaviorSubject<string>('');
     private multiInputAttributes = new BehaviorSubject<{}>({});
     private rightClickEntityDetails = new BehaviorSubject<{}>({});
+    private formPaneStatus = new BehaviorSubject<{}>({});
 
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
@@ -194,20 +193,12 @@ export class DataShareService {
         return this.reloadDatatable.asObservable();
     }
 
-    toggleGlobalSearch(state) {
-        this.globalSearchToggle.next(state);
-    }
-
     toggleNewOrgLogo(state) {
         this.refreshOrgLogo.next(state);
     }
 
     getNewOrgLogo() {
         return this.refreshOrgLogo.asObservable();
-    }
-
-    getToggleGlobalSearch() {
-        return this.globalSearchToggle.asObservable();
     }
 
     setDropdownData(data) {
@@ -346,14 +337,6 @@ export class DataShareService {
         return this.isShowDropDown.asObservable();
     }
 
-    toggleErrorHandlingVisible(state) {
-        this.isErrorHandlingVisible.next(state);
-    }
-
-    getErrorHandlingVisible() {
-        return this.isErrorHandlingVisible.asObservable();
-    }
-
     toggleCampaignPushAdServerStatus(state) {
         this.isCampaignPushAdServer.next(state);
     }
@@ -388,6 +371,14 @@ export class DataShareService {
 
     getBulkUploadDatatableSummaryStatus(){
         return this.reloadBulkUploadDatatableSummaryStatus.asObservable();
+    }
+
+    setBulkUploadCompltedStatus(status: boolean){
+        this.bulkUploadCompletedStatus.next(status);
+    }
+
+    getBulkUploadCompltedStatus(){
+        return this.bulkUploadCompletedStatus.asObservable();
     }
 
     setReloadtargeting(state) {
@@ -494,14 +485,6 @@ export class DataShareService {
     setCommonMetaReload(state) {
         this.commonMetaReload.next(state);
     }
-    
-    setRightClickDropdown(state) {
-        this.rightClickDropdown.next(state);
-    }
-
-    getRightClickDropdown() {
-        return this.rightClickDropdown.asObservable();
-    }
 
     setHistoryPaneDetails(state) {
         this.historyPaneDetails.next(state);
@@ -517,6 +500,14 @@ export class DataShareService {
 
     getPermission() {
         return this.permission.asObservable();
+    }
+
+    setFormPaneStatus(state){
+        this.formPaneStatus.next(state);
+    }
+
+    getFormPaneStatus(){
+        return this.formPaneStatus.asObservable();
     }
 
     setReadOnlyMultiInput(state) {

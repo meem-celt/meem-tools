@@ -2,7 +2,7 @@ import { Component, ViewChild, ElementRef, OnInit } from '@angular/core';
 import { AuthenticationService } from 'src/app/_services/authentication.service';
 import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { BasicComponent } from 'src/app/search-module/basic/basic.component';
+import { SearchComponent } from 'src/app/global-module/search/search.component';
 import { AppConfig } from 'src/app/app.config';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
 import { ApiService } from 'src/app/_services/api.service';
@@ -34,7 +34,7 @@ export class HeaderComponent implements OnInit {
   constructor(private authService: AuthenticationService,
     private apiService: ApiService,
     public router: Router,
-    private config: AppConfig,
+    public config: AppConfig,
     private dataShare: DataShareService,
     private modalService: BsModalService,
     private errorsHandling : ErrorHandlingService,
@@ -75,10 +75,6 @@ export class HeaderComponent implements OnInit {
 
   switchToOldUI() {
     window.open(this.config.baseUrl, "_blank");
-  }
-
-  getSwitchIcon() {
-    return document.getElementById('switch').matches(':hover') ? './assets/icons/SwitchWhite.svg': './assets/icons/Switch.svg'
   }
 
   getCreateButtonConfig() {
@@ -131,16 +127,8 @@ export class HeaderComponent implements OnInit {
     });
   }
 
-  openDashboard(dashboardID: string) {
-    this.router.navigateByUrl('/dashboard/' + dashboardID);
-  }
-  
-  openRedirectURL(url) {
-    window.open(this.config.baseUrl + url, '_blank');
-  }
-
-  openCreateWizard(config) {
-    if (config && config.type) {
+  openCreateWizard(config: any) {
+    if (config?.type) {
       this.formUtilService.setCreateEntityForm(config, false, {}, {});
     }
   }  
@@ -160,7 +148,7 @@ export class HeaderComponent implements OnInit {
       this.modalService.hide(55);
     }
     setTimeout(() => {
-      this.modalService.show(BasicComponent, {id: 55, class: 'modal-lg modal-dialog-centered rounded' });
+      this.modalService.show(SearchComponent, {id: 55, class: 'modal-lg modal-dialog-centered rounded' });
     }, 100);
   }
 

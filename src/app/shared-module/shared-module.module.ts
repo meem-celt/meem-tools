@@ -119,7 +119,9 @@ import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
 import { PercentageCalculatorComponent } from './custom-forms/percentage-calculator/percentage-calculator.component';
 import { DashboardDropdownComponent } from './custom-forms/dashboard-dropdown/dashboard-dropdown.component';
 import { DashboardMutliSelectDropdownComponent } from './custom-forms/dashboard-multi-select-dropdown/dashboard-multi-select-dropdown.component';
+import { YearPickerComponent } from './custom-forms/year-picker/year-picker.component';
 import { YearRangePickerComponent } from './custom-forms/year-range-picker/year-range-picker.component';
+import { FinancialYearPickerComponent } from './custom-forms/financial-year-picker/financial-year-picker.component';
 import { MultiInputFieldsComponent } from './custom-forms/multi-input-fields/multi-input-fields.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 
@@ -272,7 +274,9 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     PercentageCalculatorComponent,
     DashboardDropdownComponent,
     DashboardMutliSelectDropdownComponent,
+    YearPickerComponent,
     YearRangePickerComponent,
+    FinancialYearPickerComponent,
     MultiInputFieldsComponent,
     FormatTimePipe,
     CreativesEmptyStateComponent,

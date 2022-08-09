@@ -130,6 +130,14 @@ export class TextBoxComponent implements AfterViewInit {
     }
   }
 
+  togglePasswordDisplay() {
+    if (this.fields.type === 'password') {
+      this.fields.type = 'text';
+    } else {
+      this.fields.type = 'password';
+    }
+  }
+
   enableFormOnNameMatch() {
     this.form.setErrors(null);
     this.form.controls[this.fields.key].setErrors(null);
