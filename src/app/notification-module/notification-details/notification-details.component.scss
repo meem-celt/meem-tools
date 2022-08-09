@@ -3,20 +3,22 @@
 .material-text-field {
     border: 1px solid $mischka-color !important;
     border-left: none !important;
-    height: 36px;
+    height: 32px;
 
     &::placeholder {
         color: $slate-gray;
         opacity: 1;
-        font-size: 10px;
+        font-size: 12px;
         padding-left: 8px;
+        font-weight: 400;
     }
 }
 
 .search {
-    height: 36px;
+    height: 32px;
     border: 1px solid $mischka-color !important;
     border-right: none !important;
+    padding-top: 8px !important;
 }
 
 .oval {
