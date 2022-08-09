@@ -107,12 +107,13 @@ export class CommonSidePaneComponent implements OnInit {
 
           this.isEdit = !isEditDisabled;
           this.editConfig = buttonConfig[0];
+          this.cdr.detectChanges();
         }
       }
     });
   }
 
-  async toggleEdit(config: any) {
+  toggleEdit(config: any) {
     if (!this.isDisabled) {
       this.isDisabled = true;
       if (config && config.type) {
@@ -124,6 +125,7 @@ export class CommonSidePaneComponent implements OnInit {
 
       setTimeout(() => {
         this.isDisabled = false;
+        this.cdr.detectChanges();
       }, 2000);
     }
   }
@@ -166,6 +168,7 @@ export class CommonSidePaneComponent implements OnInit {
     } else if (this.paneType == DatatableConfig.REVENUEPANE && this.paneData['editLevel']) {
       setTimeout(() => {
         this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.REVENUEPANE, 'id': this.paneData['editLevelId'], 'page': this.getEntryLevel(this.paneData['editLevel']), 'name': this.paneData['editLevelName'] });
+        this.cdr.detectChanges();
       }, 500);
     }
   }
