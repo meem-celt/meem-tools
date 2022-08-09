@@ -55,12 +55,12 @@
 
 .notification {
     &:hover {
-        background-color: $pale-white-background-color;
+        background-color: $pale-white-background-color !important;
     }
 }
 
 .action-button {
-    top: 25%;
+    top: 30%;
     right: -10px;
 }
 

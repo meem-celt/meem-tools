@@ -1,4 +1,5 @@
 import { Component, ElementRef, EventEmitter, Input, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { BsDropdownDirective } from 'ngx-bootstrap/dropdown';
 
 @Component({
   selector: 'app-common-dropdown',
@@ -12,8 +13,10 @@ export class CommonDropdownComponent implements OnInit {
   @Input() styleCSS;
   @Input() dropDownPlacement;
   @Input() isDropUp = false;
+  @Input() isCloseDropdown = false;
   @Input() externalData = {};
   @Output() public dropdownSelect = new EventEmitter<boolean>();
+  @ViewChild('mainDropDownRef') mainDropDownRef: BsDropdownDirective;
   @ViewChild('dropDownRef') dropDownRef: ElementRef;
   constructor() { }
 
@@ -21,8 +24,12 @@ export class CommonDropdownComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.styleCSS && changes.styleCSS.currentValue && changes.styleCSS.currentValue !== undefined) {
+    if (changes?.styleCSS?.currentValue && changes.styleCSS.currentValue !== undefined) {
       this.setStyle();
+    }
+
+    if (changes?.isCloseDropdown?.currentValue !== undefined && !changes.isCloseDropdown.firstChange) {
+        this.mainDropDownRef.hide();
     }
   }
 
