@@ -384,7 +384,7 @@ export class NotificationService {
           }
         } else {
           let preferenceData = res.results.filter(el => el.preference && (typeof (el.preference) === 'object' && Object.keys(el.preference).length !== 0));
-          if (preferenceData.length > 0) {
+          if (preferenceData.length >= 0) {
             pauseOrDNDNotificationData = preferenceData.reverse().map(el => this.convertDateByLocalTimeZone(el)).filter(el => !isNaN(el.time));
             return pauseOrDNDNotificationData;
           }
