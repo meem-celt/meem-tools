@@ -33,7 +33,7 @@ export class MonthRangePickerComponent implements AfterViewInit {
         containerClass: 'theme-default month-range-picker-text',
         rangeInputFormat: 'MMM \'YY',
         rangeSeparator: ' - ',
-        adaptivePosition: true,
+        adaptivePosition: false,
         showWeekNumbers: false,
         monthLabel: 'MMM',
         minMode: this.minMode,

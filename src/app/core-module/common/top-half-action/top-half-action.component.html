@@ -5,7 +5,7 @@
                 <div *appPageComponentAction="icon.key" class="ml-4 action" [ngClass]="icon.disabled ? 'd-none' : 'd-block'">
                     <a (click)="!icon.disabled ? dynamicFunction(icon.key, icon.formName) : ''" href="Javascript:;" class="d-flex align-items-center t-12 cg-color">
                         <span class="ic-16 mr-2" [ngClass]="icon.icon_class"></span>
-                        <span class="ml-1">{{ icon.formName }}</span>
+                        <span class="ml-1 text-nowrap">{{ icon.formName }}</span>
                     </a>
                 </div>
             </ng-container>
@@ -13,7 +13,7 @@
         <ng-container *ngIf="topHalfActionsConfig && topHalfActions.length > 0">
             <div class="top-half-button ml-3 align-right px-0" *appPageComponentAction="topHalfActionsConfig.key">
                 <button *ngIf="topHalfActions.length > 0" (click)="show = !show" (clickOutside)="show = false"
-                    class="btn btn-md t-12 align-middle cg-color pt-2 border-0 d-block">
+                    class="btn btn-md t-12 align-middle cg-color pt-2 border-0 d-block pr-0">
                     <div class="d-flex flex-row align-items-center">
                         <span class="text-nowrap">{{topHalfActionsConfig.type}}</span>
                         <span [ngClass]="show ? 'icon2-dropdown-up' : 'icon2-dropdown'" class="ic-20"></span>

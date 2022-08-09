@@ -1,6 +1,6 @@
 <div *ngIf="fields && !isRemoved" [ngClass]="horizontalOrientation ? 'flex-row ml-1 mr-3 align-items-center' : 'w-100 form-group flex-column mt-1 mb-3 align-items-start'"
     [formGroup]="form" [hidden]="isHidden" class="d-flex">
-    <div *ngIf="horizontalOrientation && darkTheme" class="bsg-color mr-3 vertical-line"></div>
+    <div *ngIf="horizontalOrientation && darkTheme && !hideVerticalBar" class="bsg-color mr-3 vertical-line"></div>
     <app-input-label *ngIf="!['toggle', 'uploadButton', 'imageUpload'].includes(fields.controlType)" [fields]="fields" 
         [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"
         [ngClass]="horizontalOrientation ? '' : 'w-100'"></app-input-label>
@@ -28,11 +28,13 @@
         <app-dashboard-multi-select-dropdown *ngSwitchCase="'dashboardMultiSelectDropdown'" [fields]="fields" [form]="form"></app-dashboard-multi-select-dropdown>
         <app-single-date-picker *ngSwitchCase="'singleDatePicker'" [fields]="fields" [form]="form"></app-single-date-picker>
         <app-single-date-picker-with-timepicker *ngSwitchCase="'singleDatePickerWithTimePicker'" [fields]="fields" [form]="form"></app-single-date-picker-with-timepicker>
-        <app-date-range-picker *ngSwitchCase="'datepickerRange'" [fields]="fields" [form]="form"></app-date-range-picker>
+        <app-date-range-picker *ngSwitchCase="'datepickerRange'" [fields]="fields" [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"></app-date-range-picker>
         <app-date-range-picker-with-timepicker *ngSwitchCase="'datepickerRangeWithTimepicker'" [fields]="fields" [form]="form"></app-date-range-picker-with-timepicker>
         <app-month-picker *ngSwitchCase="'monthPicker'" [preselect]="preselect" [fields]="fields" [form]="form" [darkTheme]="darkTheme"></app-month-picker>
         <app-month-range-picker *ngSwitchCase="'monthRangePicker'" [fields]="fields" [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"></app-month-range-picker>
+        <app-year-picker *ngSwitchCase="'yearPicker'" [fields]="fields" [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"></app-year-picker>
         <app-year-range-picker *ngSwitchCase="'yearRangePicker'" [fields]="fields" [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"></app-year-range-picker>
+        <app-financial-year-picker *ngSwitchCase="'financialYearPicker'" [fields]="fields" [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"></app-financial-year-picker>
         <app-combo-datepicker *ngSwitchCase="'comboDatepicker'" [fields]="fields" [form]="form"></app-combo-datepicker>
         <app-combo-form-datepicker *ngSwitchCase="'comboFormDatepicker'" [fields]="fields" [form]="form"></app-combo-form-datepicker>
         <app-value-range *ngSwitchCase="'valueRange'" [fields]="fields" [form]="form"></app-value-range>

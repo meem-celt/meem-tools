@@ -7,7 +7,7 @@
                     [hidden]="this.expanded[0]['id'] != -1 && this.expanded[0]['id'] != i">
                     <div class="grid-stack-item-content">
                         <dashboard-common-widget *ngIf="initialLoad" (expandEmit)="handleExpandDashboardGraph(i)" [cardData]="item" 
-                            [globalFilter]="globalFilter" [globalFilterChanged]="globalFilterChanged"></dashboard-common-widget>
+                            [globalFilter]="globalFilter" [globalFilterChanged]="globalFilterChanged" [recheck]="recheck"></dashboard-common-widget>
                     </div>
                 </div>
             </ng-container>

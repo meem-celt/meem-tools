@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -18,7 +18,7 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
   @Input() type: string;
   @Input() params: any;
   @Input() paramsChanged: number;
-  @Input() globalFilterMixpanel: any;
+  @Input() filtersMixpanel: any;
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
@@ -29,6 +29,10 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
   dataSubscription: Subscription;
   dataSubscription2: Subscription;
   isPercentage: boolean;
+  subText: any;
+  metricKeys: string[];
+  subValueAllowed = false;
+  subValueArrived = false;
 
   // Mixpanel
   startTime: number;
@@ -47,12 +51,15 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
     if (this.cardData.chart_meta?.isPercentage) {
       this.isPercentage = true;
     }
+    this.subText = this.cardData.chart_meta?.subText;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.paramsChanged) {
       this.resultArrived = false;
       this.resultsArrivedEvent.emit(false);
+      this.subValueAllowed = false;
+      this.subValueArrived = false;
       if (this.params.report_parameters.date_range.end_date) {
         this.getData();
       }
@@ -67,18 +74,26 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
       this.dataSubscription.unsubscribe();
     }
     let currentYearValue = 0;
+    let previousYearValue = 0;
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
-    let metricKey = this.cardData.metrics[0].key + '__sum';
+    this.metricKeys = this.cardData.metrics.map((metric: any) => metric.key + '__sum');
     if (this.cardData.chart_meta?.calculatedMetrics && Object.keys(this.cardData.chart_meta.calculatedMetrics).length) {
-      metricKey = Object.keys(this.cardData.chart_meta.calculatedMetrics)[0];
+      this.metricKeys.unshift(Object.keys(this.cardData.chart_meta.calculatedMetrics)[0]);
     }
+    let metricKey = this.metricKeys[0];
     this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       if (result && result[0]) {
         result = result[0];
         currentYearValue = (result[metricKey] ? result[metricKey] : 0);
         this.mainValue = currentYearValue;
+        if (this.subText?.key) {
+          this.subValue = result[this.subText.key];
+          this.showSubValue = true;
+        } else if (this.subValueArrived) {
+          this.setSubValue(currentYearValue, previousYearValue);
+        }
         this.resultsArrived(false);
       } else {
         this.resultsArrived(true);
@@ -86,27 +101,36 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
     }, error => {
       this.resultsArrived(true);
     });
-    let subParams = Object.assign({}, this.params);
-    let start_date = new Date(subParams.report_parameters.date_range.start_date);
-    let end_date = new Date(subParams.report_parameters.date_range.end_date);
-    if (differenceInMonths(end_date, start_date) + 1 <= 12) {
-      let previousYearValue = 0;
-      subParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(addYears(new Date(start_date), -1))).split('T')[0];
-      subParams.report_parameters.date_range.end_date = Utility.toISOLocal(toDate(addYears(new Date(end_date), -1))).split('T')[0];
-      if (this.dataSubscription2) {
-        this.dataSubscription2.unsubscribe();
-      }
-      this.dataSubscription2 = this.apiService.postBaseURL(this.cardData.dataURL.data.url, subParams).subscribe(result => {
-        result.forEach((row: any) => {
-          previousYearValue += row[metricKey] ? row[metricKey] : 0;
-        });
-        if (previousYearValue !== 0) {
-          this.subValue = parseFloat((((currentYearValue - previousYearValue) / previousYearValue) * 100).toFixed(2));
+    if (!this.subText?.key) {
+      let subParams = Object.assign({}, this.params);
+      let start_date = new Date(subParams.report_parameters.date_range.start_date);
+      let end_date = new Date(subParams.report_parameters.date_range.end_date);
+      if (differenceInMonths(end_date, start_date) + 1 <= 12) {
+        this.subValueAllowed = true;
+        subParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(addYears(new Date(start_date), -1))).split('T')[0];
+        subParams.report_parameters.date_range.end_date = Utility.toISOLocal(toDate(addYears(new Date(end_date), -1))).split('T')[0];
+        if (this.dataSubscription2) {
+          this.dataSubscription2.unsubscribe();
         }
-        this.showSubValue = previousYearValue !== 0 && (this.subValue === 0 || !!this.subValue);
-        this.cdr.detectChanges();
-      });
+        this.dataSubscription2 = this.apiService.postBaseURL(this.cardData.dataURL.data.url, subParams).subscribe(result => {
+          result.forEach((row: any) => {
+            previousYearValue += row[metricKey] ? row[metricKey] : 0;
+          });
+          this.subValueArrived = true;
+          if (this.resultArrived && !this.resultEmpty) {
+            this.setSubValue(currentYearValue, previousYearValue);
+          }
+        });
+      }
     }
+  }
+
+  setSubValue(currentYearValue: number, previousYearValue: number) {
+    if (previousYearValue !== 0) {
+      this.subValue = parseFloat((((currentYearValue - previousYearValue) / previousYearValue) * 100).toFixed(2));
+    }
+    this.showSubValue = previousYearValue !== 0 && (this.subValue === 0 || !!this.subValue);
+    this.cdr.detectChanges();
   }
 
   resultsArrived(empty: boolean) {
@@ -122,7 +146,7 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime, this.globalFilterMixpanel);
+    this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime, this.filtersMixpanel);
   }
 
   ngOnDestroy(): void {

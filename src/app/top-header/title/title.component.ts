@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, Input } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { NavigationStart, Router } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
@@ -80,6 +80,14 @@ export class TitleComponent {
         }
       }
     });
+    setTimeout(() => {
+      let element = <HTMLInputElement>(document.getElementById('topHeader'));
+      if (element) {
+        let width = (element.clientWidth - 400) + 'px';
+        document.documentElement.style.setProperty('--topHeader', width);
+        this.cdr.detectChanges();
+      }
+    }, 250);
     this.cdr.detectChanges();
   }
 
