@@ -1,5 +1,5 @@
 import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DateRangeTimePipe } from 'src/app/shared-module/_pipes/dateRangeTimePipe/dateRangeTime.pipe';
@@ -8,6 +8,7 @@ import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
 import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
+import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 
 @Component({
   selector: 'app-date-range-picker-with-timepicker',
@@ -16,9 +17,11 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 
 export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
+  @ViewChild('dateRangeDialog') dateRangeDialog;
+  modalRef: BsModalRef;
   @Output() public isOpened = new EventEmitter<boolean>(false);
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Input() preselect: any = [];
   @Input() datepickerOpen: boolean = false;
 
@@ -37,7 +40,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   formattedValue;
 
   constructor(private dataShare: DataShareService, private service: ApiService,
-    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
+    private cdr: ChangeDetectorRef, private modalService: BsModalService) {
     this.bsConfig = Object.assign({},
       {
         containerClass: `theme-default date-range-picker-text`,
@@ -91,6 +94,15 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
         this.formattedValue = DateRangeTimePipe.prototype.transform(this.preselect);
       }
     }
+  }
+
+  showDialog() {
+    this.modalRef = this.modalService.show(this.dateRangeDialog, { id: 22, class: 'modal-date-picker modal-dialog-centered modal-md',  backdrop: false, keyboard: false });
+    document.getElementsByClassName('modal-date-picker')[0].parentElement.style.zIndex = '1053';
+  }
+  
+  hideModel(){
+    this.modalRef.hide();
   }
 
   getHeight() {

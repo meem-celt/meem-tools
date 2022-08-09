@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
 import { BreadcrumbService } from '../../_services/breadcrumb.service';
 import { FieldControlService } from '../../shared-module/custom-forms/_service/field-control.service';
@@ -38,7 +38,7 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
   editObject: any;
   fields = 'ticket_creation_date,expected_due_date,type,reporter,assignees,team,status,object_id,content_type_id,content_type_name,content_type,current_user_permission&depth=1';
   isFormValid = false;
-  ticketDetailForm: FormGroup = this.fieldCS.toFormGroup([]);
+  ticketDetailForm: UntypedFormGroup = this.fieldCS.toFormGroup([]);
   dropdownField: BaseInputField<any>[];
   metaDataConfig = {
     templateRows: 3,
@@ -172,14 +172,14 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
           } else {
             this.entityData = result;
           }
-          this.ticketDetails?.current_user_permission ? this.dataShare.setPermission(this.ticketDetails.current_user_permission) : '';
-          this.breadcrumbService.addBreadcrumb({ type: 'Ticket Detail', label: this.entityData.name, url: this.router.url });
+          (this.ticketDetails?.current_user_permission) ? this.dataShare.setPermission(this.ticketDetails.current_user_permission) : '';
           this.ticketDetails['name'] = this.entityData['name'];
           this.ticketDetails['id'] = this.id;
           this.dataShare.setStickyHeaderTitle({
             'page': 'summary', 'icon': 'icon3-ticket', 'data': this.ticketDetails, 'id': this.id,
             'filterKey': 'id'
           });
+          this.breadcrumbService.addBreadcrumb({ type: 'Ticket Detail', label: this.entityData.name, url: this.router.url });
         })
       } else {
         this.getDataDictsForMeta();

@@ -3,12 +3,10 @@ import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-global-reports',
-  templateUrl: './global-reports.component.html',
-  styleUrls: ['./global-reports.component.scss']
+  templateUrl: './global-reports.component.html'
 })
 export class GlobalReportsComponent {
-  @Output() public close = new EventEmitter<boolean>();
-
+  @Output() close = new EventEmitter<boolean>();
   tab = 1;
   reportIDPreShow: number;
 

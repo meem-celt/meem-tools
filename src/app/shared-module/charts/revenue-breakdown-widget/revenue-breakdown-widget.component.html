@@ -16,8 +16,10 @@
             <div class="pipeline-number-wrapper w-color d-flex"
                 [ngClass]="mainData['sum'].length <= 8 ? 'col-3' : 'col-4'">
                 <div class="flex-wrapper">
-                    <span class="big-number w-color text-nowrap" tooltip="{{ summaryData.total_pipeline | formatNumberCommas : {'type':'number'} }}" container="body">
-                        {{ mainData['sum'] }}{{mainData['isPercentage'] ? '%' : ''}}</span>
+                    <span class="big-number w-color text-nowrap" tooltip="{{ summaryData[mappings[mainIndex].value] 
+                            | formatNumberCommas : {'type':mainData['isPercentage']? 'percentage' : 'currency', 'currency': mainData && mainData['label'] && mainData['label'].includes('USD')? 'USD': ''} }}" container="body">
+                        {{ mainData['sum'] }}{{mainData['isPercentage'] ? '%' : ''}}
+                    </span>
                     <span class="sbh-10 l-color text-uppercase ts6">{{ mainData['label'] }}</span>
                 </div>
             </div>

@@ -47,6 +47,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() externalData: any[];
   @Input() minHeight;
   @Input() darkBackground = true;
+  @Input() rowIndicator: boolean;
   @Input() currentTab;
   @Input() simulationData;
   @Input() tableUniqueId: string = '0';
@@ -173,6 +174,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       if ((this.filters && this.filters['search'] && this.filters['search'] != searchTextValue.trim()) ||
         (!(this.filters && this.filters['search']) && searchTextValue.trim() != '')) {
         this.searchFilter(searchTextValue);
+        this.mixpanelService.dataTableActions('Search');
       }
     });
     this.getButtonConfigForDatatable();
@@ -588,33 +590,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
               "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
             },
-            "format_currency": true,
-            "format_currency_configs": [
-              {
-                "headers": [
-                  "revenue__sum", "ecpm"
-                ],
-                "decimal_places": 2,
-                "append_space_bw_alias": true,
-                "include_comma_format": true
-              },
-              {
-                "headers": [
-                  "ecpm_in_dollars", "impressions__sum", "inventory__sum", "revenue_in_dollars__sum"
-                ],
-                "decimal_places": 2,
-                "locale": "en_US.utf8",
-                "append_space_bw_alias": true,
-                "include_comma_format": true
-              }
-            ],
             "dimensions": ["partner__name", "partner_id"],
             "order_by": [{ "field_name": "-partner__name" }],
-            "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue"],
+            "metrics": ["impressions", "raw_revenue", "translated_revenue"],
             "calculated_metrics": {
-              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)",
-              "ecpm": "data.apply(lambda row: min(1, row.revenue__sum/row.impressions__sum) * 1000 if row.impressions__sum > 0 else 0, axis = 1)",
-              "ecpm_in_dollars": "data.apply(lambda row: min(1, row.revenue_in_dollars__sum/row.impressions__sum) * 1000 if row.impressions__sum > 0 else 0, axis = 1)",
+              "translated_ecpm": "data.apply(lambda row: max(1, row.translated_revenue__sum/row.impressions__sum * 1000) if row.impressions__sum > 0 else 0, axis = 1)",
+              "raw_ecpm": "data.apply(lambda row: max(1, row.raw_revenue__sum/row.impressions__sum * 1000) if row.impressions__sum > 0 else 0, axis = 1)",
               "revenue_trend": "data.apply(lambda row: get_revenue_trade_marker(datetime.date.today() + relativedelta(days=-1), 'revenue', row.partner_id), axis=1)"
             },
             "meta_in_response": "True"
@@ -647,33 +628,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
               "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
             },
-            "format_currency": true,
-            "format_currency_configs": [
-              {
-                "headers": [
-                  "revenue__sum", "ecpm"
-                ],
-                "decimal_places": 2,
-                "append_space_bw_alias": true,
-                "include_comma_format": true
-              },
-              {
-                "headers": [
-                  "ecpm_in_dollars", "impressions__sum", "inventory__sum", "revenue_in_dollars__sum"
-                ],
-                "decimal_places": 2,
-                "locale": "en_US.utf8",
-                "append_space_bw_alias": true,
-                "include_comma_format": true
-              }
-            ],
             "dimensions": ["partner__name"],
             "order_by": [{ "field_name": "day" }],
-            "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue"],
+            "metrics": ["impressions", "raw_revenue", "translated_revenue"],
             "calculated_metrics": {
-              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)",
-              "ecpm": "data.apply(lambda row: min(1, row.revenue__sum/row.impressions__sum) * 1000 if row.impressions__sum > 0 else 0, axis = 1)",
-              "ecpm_in_dollars": "data.apply(lambda row: min(1, row.revenue_in_dollars__sum/row.impressions__sum) * 1000 if row.impressions__sum > 0 else 0, axis = 1)",
+              "ecpm": "data.apply(lambda row: max(1, row.translated_revenue__sum/row.impressions__sum * 1000) if row.impressions__sum > 0 else 0, axis = 1)",
+              "ecpm_in_dollars": "data.apply(lambda row: max(1, row.raw_revenue__sum/row.impressions__sum * 1000) if row.impressions__sum > 0 else 0, axis = 1)",
             },
             "meta_in_response": "True"
           }
@@ -933,24 +893,26 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     return this.selected.map(value => value.id);
   }
 
-  bulkAction(event) {
+  bulkAction(event: string) {
     let id = this.getBulkSelectedIds();
     let url = this.getEndActionUrl();
+    let capitalName = event.slice(0, 1).toUpperCase() + event.slice(1);
+    this.mixpanelService.dataTableActions('Bulk ' + capitalName);
     switch (event) {
       case (DatatableConfig.ARCHIVE):
         this.dataShare.showDialogBox({
-          icon: "icon2-warning",
-          title: "Archive " + this.footerTitle,
-          message: 'Are you sure you want to archive this ' + this.footerTitle + '?',
+          icon: 'icon2-warning',
+          title: capitalName + ' ' + this.footerTitle,
+          message: 'Are you sure you want to ' + event + ' this ' + this.footerTitle + '?',
           actions: [
             {
-              text: "Cancel",
-              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              text: 'Cancel',
+              class: 'btn btn-light btn-lg sbh-14 d-color mr-2',
               onClick: () => { }
             }, {
-              text: "Archive",
+              text: 'Archive',
               closeable: false,
-              class: "btn btn-primary sbh-14 btn-lg",
+              class: 'btn btn-primary sbh-14 btn-lg',
               onClick: () => {
                 this.archive(id, url);
               }
@@ -1329,6 +1291,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': url, 'formName': 'reattributions', 'paneType': DatatableConfig.REATTRIBUTE, 'expandSidePane': true, 'data': data ,'permission':event?.data?.current_user_permission, 'confirmOnClose':true, fromCore:true });
         break;
     }
+    if (event.option?.actionType?.name) {
+      this.mixpanelService.dataTableActions('rightClick-' + event.option.actionType.name);
+    }
   }
 
   showHistoryPane(paneType, event, addButtonId, id) {
@@ -1596,6 +1561,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   mixpanelHoverAction(action: string) {
     this.mixpanelService.hoverActionEvent(action);
+  }
+
+  setExtraParamsForSimulationTab($event) {
+    if($event) {
+      this.filters = $event;
+      this.initialLoad = false;
+      this.reloadDataTable(0);
+    }
   }
 
   ngOnDestroy() {

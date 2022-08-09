@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -9,7 +9,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 })
 export class GlobalFilterComponent implements OnInit {
   @Input() pageName: string;
-  form: FormGroup;
+  form: UntypedFormGroup;
   formLoaded = false;
   formName: string;
   reset = 0;
@@ -20,7 +20,7 @@ export class GlobalFilterComponent implements OnInit {
     this.formName = this.pageName + 'GlobalFilter';
   }
 
-  setForm(event: FormGroup) {
+  setForm(event: UntypedFormGroup) {
     this.form = event;
     this.formLoaded = true;
   }

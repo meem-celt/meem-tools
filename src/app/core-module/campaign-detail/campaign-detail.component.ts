@@ -6,7 +6,6 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { Utility } from 'src/app/_helper/utils';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -27,19 +26,11 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
     expand = false;
     expandMetaData = false;
     expandDeliveryStatus = false;
-    count = 0;
     metaData: any;
     page = DatatableConfig.CAMPAIGN_DETAIL;
     loaded = false;
     metaDataLoaded = false;
     Utility = Utility;
-
-    routeSub: Subscription;
-    dataSubscription: Subscription;
-    reloadSubscription: Subscription;
-    goalClickId: number;
-    goalPaneToggle = false;
-    editButtonToggle: boolean = false;
     adServer;
     campaignTargetingData;
     targetingType = "campaign";
@@ -49,6 +40,8 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
         isDetailPage: true,
         mixPanelExpanded: false
     };
+    routeSubscription: Subscription;
+    reloadSubscription: Subscription;
     
     // Mixpanel
     startTime: number;
@@ -62,52 +55,32 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
-        this.routeSub = this.route.params.subscribe(params => {
+        this.routeSubscription = this.route.params.subscribe(params => {
             this.id = params['id'];
-
-            if (this.id) {
-                this.getBaseData();
-            }
         });
 
         this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
             if (result) {
-                this.getBaseData();
+                this.dataShare.setCommonMetaReload(true);
             }
         });
     }
 
-    getBaseData() {
-        let params = {};
-        params['show_all_fields'] = 'true';
-        params['depth'] = 2;
-        this.dataSubscription = this.service.getCampaign(this.id.toString() + '/', params).subscribe(result => {
-            this.data = result;
-            (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
-            this.adServer = result['adServer'] && result['adServer'][0];
-            this.campaignTargetingData = result;
-            this.loaded = true;
-            setTimeout(() => {
-                this.dataShare.setStickyHeaderTitle({
-                    'page': 'summary', 'icon': 'icon2-campaign', 'data': this.data, 'id': this.id, 'widgetStatus': this.data.widget_data,
-                    'filterKey': 'id'
-                });
-                this.breadcrumbService.addBreadcrumb({ type: 'Campaign Detail', label: this.data.name, url: this.router.url })
-            }, 500);
-        });
-    }
-
-    setElementCount(count) {
-        this.count = count;
-    }
-
-    reloadPage(event) {
-        this.getBaseData();
+    getBaseData(result: any) {
+        this.data = result;
+        (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
+        this.loaded = true;
+        setTimeout(() => {
+            this.dataShare.setStickyHeaderTitle({
+                'page': 'summary', 'icon': 'icon2-campaign', 'data': this.data, 'id': this.id, 'widgetStatus': this.data.widget_data,
+                'filterKey': 'id'
+            });
+            this.breadcrumbService.addBreadcrumb({ type: 'Campaign Detail', label: this.data.name, url: this.router.url });
+        }, 500);
     }
 
     ngOnDestroy() {
-        this.routeSub.unsubscribe();
-        this.dataSubscription.unsubscribe();
+        this.routeSubscription.unsubscribe();
         this.reloadSubscription.unsubscribe();
     }
 }

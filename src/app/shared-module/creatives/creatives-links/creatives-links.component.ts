@@ -23,7 +23,7 @@ export class CreativesLinksComponent implements OnInit {
   showLink = true;
   showFile = true;
 
-  constructor(private util: UtilsService, private formUtilService: FormUtilService, private service: ApiService, private fileSizePipe: FileSizePipe) { }
+  constructor(private utilService: UtilsService, private formUtilService: FormUtilService, private service: ApiService, private fileSizePipe: FileSizePipe) { }
 
   ngOnInit(): void {
     if (this.adserver == 'DFP' && this.environmentType) {
@@ -64,22 +64,25 @@ export class CreativesLinksComponent implements OnInit {
 
       if (file.size > this.maxUploadSize && this.maxUploadSize) {
         deleteIds.push(index);
-      } else {
+        this.utilService.setToast(`File size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
+      } else if (this.utilService.isFileAllowed(file.name, this.acceptedFileFormats.split(','))) {
         const reader = new FileReader();
         reader.readAsDataURL(file);
         reader.onloadend = () => {
           files.files[index]['file'] = reader.result;
         }
+      } else {
+        deleteIds.push(index);
+        this.utilService.setToast('Allowed file types are ' + this.acceptedFileFormats.replace(/,/g, ', '), 'error');
       }
     }
 
     let fileList = [...files.files]
 
     if (deleteIds.length) {
-      this.util.setToast(`${deleteIds.length} creative${deleteIds.length > 1 ? 's' : ''} cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
       deleteIds.forEach(id => {
         fileList.splice(id, 1);
-      })
+      });
     }
     
     this.createNewBlock.emit({ event: "asset", files: fileList });
