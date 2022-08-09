@@ -124,6 +124,10 @@
     color: $wizard-summary-pane-bg-color !important;
 }
  
+.ghost-white-color, .gw-color {
+    color: $ghost-white !important;
+}
+ 
 // background-color
 .background-dark-gray, .bd-color {
     background-color: $dark-gray;
@@ -215,6 +219,10 @@
 
 .background-martinique-color, .bmc-color {
     background-color: $martinique-color !important;
+}
+
+.background-ghost-white-color, .bgw-color {
+    background-color: $ghost-white !important;
 }
 
 .background-transparent-color, .btr-color {

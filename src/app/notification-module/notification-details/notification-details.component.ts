@@ -35,6 +35,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
     "slider_height" : "12px"
   }
   actionDropDownStyleCSS = {};
+  isCloseDropdown = false;
   constructor(private dataShare: DataShareService,
     private router: Router,
     private api: ApiService,
