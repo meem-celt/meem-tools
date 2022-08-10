@@ -140,12 +140,11 @@ export class NotificationService {
         break;
 
       case ("Weekend"):
-
-        data = { "startTime": lastDayOfWeek(new Date()), "endTime": lastDayOfWeek(new Date(), { weekStartsOn: 2 }) };
-        break
+        data = { "startTime": lastDayOfWeek(new Date()), "endTime": new Date(lastDayOfWeek(new Date(), { weekStartsOn: 2 }).setHours(9, 0, 0)) };
+        break;
 
       case ("Until Tomorrow"):
-        data = { "startTime": new Date(), "endTime": new Date(startOfTomorrow().setHours(9,0,0))};
+        data = { "startTime": new Date(), "endTime": new Date(startOfTomorrow().setHours(9, 0, 0)) };
         break;
 
       case ('Custom'):
@@ -159,14 +158,14 @@ export class NotificationService {
       case ('Manage DND'):
         data = this.setFormDataForDND(formData);
         break;
-      
-      case('Switch Off DND'):
+
+      case ('Switch Off DND'):
         data = this.getIfPauseOrDNDNotificationEnabledByUser('DND');
 
       default:
         break;
     }
-    return data
+    return data;
   }
 
   async setPostData(data, formData?) {
@@ -330,7 +329,7 @@ export class NotificationService {
     let endTimeText;
     let startTimeText;
     if (type === 'PAUSED' && preference?.value?.['endTime'] && preference.is_active) {
-      startTimeText = this.getLocalTimeZone(new Date());
+      startTimeText = this.getLocalTimeZone(preference.value['startTime']);
       endTimeText = this.getLocalTimeZone(preference.value['endTime']);
     } else if (type === 'DND' && preference.is_active && preference.value && (typeof (preference.value) === 'object' && Object.keys(preference.value).length !== 0)) {
       const currentWeekDay = (format(new Date(), 'EEEE')).toLowerCase();
