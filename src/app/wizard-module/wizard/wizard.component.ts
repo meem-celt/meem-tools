@@ -166,12 +166,30 @@ export class WizardComponent implements OnInit {
     }
   }
 
-  updateData(result: any) {
+  async updateData(result: any) {
     sessionStorage.setItem("wizard", JSON.stringify(result));
     if (this.tabConfig?.meta?.validations && !this.id) {
       this.validations = this.tabConfig.meta.validations;
     } else {
-      this.validations = Array(this.wizardTabs.length).fill(!!this.id);
+      this.validations = [];
+      for (let i = 0; i < this.wizardTabs.length; i++) {
+        if (this.wizardTabs[i].controlType == 'targetingComponent') {
+          let preset = '';
+          if (this.wizardTabs[i]?.meta?.preset) {
+            preset = this.wizardTabs[i]?.meta.preset;
+          } else {
+            if (result['server']['name'] === 'Fixed') {
+              this.validations.push(true);
+              continue;
+            } else {
+              preset = `targeting_${this.wizardTabs[i]?.meta?.targetingType}_${result['server']['name']}`;
+            }
+          }
+          this.validations.push(await this.wizardService.targetingValidation(result, preset));
+        } else {
+          this.validations.push(await this.wizardService.formGroupValidation(result, this.getDynamicFormName()));
+        }
+      }
     }
     this.setSummaryData();
     this.loaded = true;

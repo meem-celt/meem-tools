@@ -5,6 +5,9 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Utility } from 'src/app/_helper/utils';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { firstValueFrom, forkJoin, Observable, map } from 'rxjs';
+import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { UntypedFormGroup } from '@angular/forms';
 
 @Injectable()
 export class WizardService {
@@ -22,7 +25,7 @@ export class WizardService {
 
     constructor(private dataShare: DataShareService, private service: ApiService,
         private mixpanelService: MixpanelService, private utilService: UtilsService,
-        private router: Router) { }
+        private fieldCS: FieldControlService, private router: Router) { }
 
     async submitWizard(wizardData: any, id: string, duplicateData: boolean, activityStartTime: number, wizardTitle: string, wizardRedirectionURL: string, createAnother: any, createAnotherFunction: any) {
         this.wizardTitle = wizardTitle;
@@ -296,6 +299,75 @@ export class WizardService {
       if (response && postUrlObj['setNavigation'] && postUrlObj['setNavigationKey']) {
         this.navigationId = response[postUrlObj['setNavigationKey']];
       }
+    }
+
+    async formGroupValidation(data: any, formName: string) {
+        let formGroupConfig: any;
+        await firstValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
+            formGroupConfig = result;
+        });
+        if (formGroupConfig && Array.isArray(formGroupConfig.results) && formGroupConfig.results.length > 0) {
+            const extraFields = await this.fieldCS.getDynamicField(formGroupConfig.results[0].fields, this.service);
+            if (extraFields && extraFields.length > 0) {
+                formGroupConfig.results[0].fields.push(...extraFields);
+            }
+        }
+        let fields = this.fieldCS.toFormFieldObjects(formGroupConfig.results[0].fields);
+        fields = this.fieldCS.populateValuesToFormFields(fields, data);
+        let formGroup: UntypedFormGroup = this.fieldCS.toFormGroup(fields);
+        this.fieldCS.setValueToFormControl(formGroup, fields, data);
+        return formGroup.valid;
+    }
+
+    async targetingValidation(data: any, preset: string) {
+        let presetConfig: any;
+        let observableArray: Array<Observable<any>> = [];
+        let allFormConfig: any;
+        
+        await firstValueFrom(this.service.getTabMenuList(preset)).then(result => {
+            presetConfig = result;
+        });
+
+        for (let i = 0; i < presetConfig.length; i++) {
+            const presetFormId = presetConfig[i].form;
+            const presetForm = presetConfig[i].form__name;
+            observableArray.push(this.service.getFormGroupConfigurationByFormNameAndId(presetForm, presetFormId).pipe(map(result => result?.results?.[0])));
+        }
+
+        await firstValueFrom(forkJoin(observableArray)).then(result => {
+            allFormConfig = result.filter(form => form?.meta?.showIsRequired);
+        });
+
+        return this.processEachTargetingForm(data, allFormConfig);
+    }
+
+    processEachTargetingForm(data: any, forms: Array<any>) {
+        let validStatus = true;
+        if (forms.length > 0 && data?.targetingJSON) {
+            for (let i = 0; i < forms.length; i++) {
+                let form = forms[i];
+                let exists = false;
+                let processed = data?.targetingJSON?.processed ? data.targetingJSON.processed : data.targetingJSON;
+                for (let j = 0; j < form.fields.length; j++) {
+                    let field = form.fields[j];
+                    let targetingKeyArray = Object.values(processed);
+                    for (let k = 0; k < targetingKeyArray.length; k++) {
+                        let target = targetingKeyArray[k];
+                        if (target.hasOwnProperty(field.key)) {
+                            exists = true;
+                        }
+                    }
+                }
+                if (!exists) {
+                    validStatus = false;
+                }
+            }
+        } else if (forms.length == 0) {
+            validStatus = true;
+        } else {
+            validStatus = false;
+        }
+        return validStatus;
     }
 
     // Function for Mixpanel Tracking
