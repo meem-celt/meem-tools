@@ -15,22 +15,26 @@
                 }}%)</span>
             <span class="sbh-10 ts6 mt-1 l-color text-uppercase">RATE / QTY (Disc.)</span>
         </div>
-        <div class="d-flex flex-column justify-content-between mx-1">
-            <span class="t-12 l-color" tooltip="{{ data.value ? (data.value | formatNumberCommas : {'type':'number'}): '' }}" placement="top">
+        <div class="d-flex flex-column mx-1">
+            <span class="t-12 l-color" style="width: fit-content;" tooltip="{{ data.value ? (data.value | formatNumberCommas : {'type':'number'}): '' }}" placement="top">
                 {{ data.value ? (data.value | numberFormat: 2) : '-' }}
             </span>
             <span class="sbh-10 ts6 mt-1 l-color text-uppercase">Line Item Value</span>
         </div>
         <div class="d-flex flex-column justify-content-between">
-            <span class="t-12 l-color" tooltip="{{ exhaustedValue | formatNumberCommas : {'type':'number'} }}" placement="top">
-                {{ exhaustedValue | numberFormat: 2 }}
-                <span *ngIf="exhaustedValue > data.value" class="ic-12 icon3-warning error-icon"
-                    placement="top" tooltip="Exhausted value is greater than the line item value" container="body" (mouseover)="$event.stopPropagation()">
+            <div class="d-flex flex-row justify-content-between">
+                <span class="t-12 l-color" tooltip="{{ exhaustedValue | formatNumberCommas : {'type':'number'} }}"
+                    placement="top">
+                    {{ exhaustedValue | numberFormat: 2 }}
+                </span>
+                <span *ngIf="exhaustedValue > data.value" class="ic-12 icon3-warning error-icon" placement="top"
+                    tooltip="Exhausted value is greater than the line item value" container="body"
+                    (mouseover)="$event.stopPropagation()">
                     <span class="path1"></span>
                     <span class="path2"></span>
                     <span class="path3"></span>
                 </span>
-            </span>
+            </div>
             <span class="sbh-10 ts6 mt-1 l-color text-uppercase">Exhausted Value</span>
         </div>
     </div>
