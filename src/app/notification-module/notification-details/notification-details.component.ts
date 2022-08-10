@@ -106,8 +106,6 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
       if (this.tabUrl) {
         const url = this.tabUrl + this.api.toQueryParams(this.params);
         this.api.getBaseURL(url).subscribe(result => {
-          console.log(this.searchText)
-          console.log(result.results)
           if (result && result.results && result.results.length > 0) {
             this.notificationsData = this.notificationsData.concat(result['results']);
             this.startHistory += result['results'].length;
