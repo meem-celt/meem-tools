@@ -53,4 +53,31 @@ describe('TerminologyComponent', () => {
       expect(component.isAccordionOpen[0]).toBe(true);
     })
   })
+
+  describe('onSearch', () => {
+    it ('search should return one value', () => {
+      component.accordionArrayBackup = [{
+          'heading': "Accordion 1",
+          'description': "Desc 1"
+        }]
+      component.searchValue = "Desc 1";
+      component.onSearch();
+      expect(component.accordionArray).toEqual([{
+        'heading': "Accordion 1",
+        'description': "Desc 1"
+      }]);
+    })
+  })
+
+  describe('onSearch', () => {
+    it ('search should return no value', () => {
+      component.accordionArrayBackup = [{
+          'heading': "Accordion 1",
+          'description': "Desc 1"
+        }]
+      component.searchValue = "Description";
+      component.onSearch();
+      expect(component.accordionArray).toEqual([]);
+    })
+  })
 });
