@@ -92,7 +92,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   isCheckable: boolean = true;
   isBulkArchivable: boolean = false;
   isBulkEditable: boolean = false;
-  isShowTerminology: boolean = false;
   isExpandable: boolean = false;
   columnDraggable: boolean = false;
   minColumnsShowable: number = 0;
@@ -143,11 +142,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   dataTableHeightClass: string;
   dataTableMeta: any = {};
   rightClickData: any;
+  terminologyData: any = {};
 
   // Mixpanel
   startTime: number;
   endTime: number;
-  terminologyData: any = {};
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -514,7 +513,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.isExpandable = result.isExpandable;
           this.isBulkArchivable = result.isBulkArchivable;
           this.isBulkEditable = result.isBulkEditable;
-          this.isShowTerminology = result.isShowTerminology;
           this.columnDraggable = result.isDraggable;
           this.minColumnsShowable = result.minColumnsShowable;
           this.maxColumnsShowable = result.maxColumnsShowable;
@@ -524,8 +522,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.extraMetaFilters = DtExtraFilterUtils.getMetaFilter(this.dTMeta);
           this.rowAction = result.rowAction;
           this.dataTableMeta = result.meta;
+          this.terminologyData = this.dataTableConfig.terminologyMeta || {};
 
-          this.setTerminologyData();
           this.searchFields = '';
           this.columns.filter(column => column.isSearchable).forEach(column => {
             if (column.override_search_key && column.override_search_key.includes(',')) {
@@ -1587,16 +1585,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.filters = $event;
       this.initialLoad = false;
       this.reloadDataTable(0);
-    }
-  }
-
-  setTerminologyData() {
-    this.terminologyData['accordions'] = [];
-    for(let i in this.columns) {
-      if(this.columns[i]?.terminologyDesc) {
-        this.terminologyData['accordions'].push({'heading': this.columns[i]?.displayName,
-           'description': this.columns[i]?.terminologyDesc});
-      }
     }
   }
 

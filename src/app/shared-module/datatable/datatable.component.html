@@ -21,14 +21,13 @@
         </div>
     </span>
     <span id="menus" *ngIf="(selected.length==0 || (selected.length > 0 && !isBulkArchivable)) && loaded">
-        
-        <terminology [data]="terminologyData" *ngIf="isShowTerminology"></terminology>
-
         <span class="dropdown" *ngIf="filterAble">
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="reloadDataTable($event);">
             </app-filter>
         </span>
-
+        <span *ngIf="terminologyData?.['accordions']?.length">
+            <terminology [data]="terminologyData" ></terminology>
+        </span>
         <span *ngIf="downloadAble">
             <app-download-json [customPageHeader]="customPageHeader" [useExternalDataForDownload]="useExternalDataForDownload" [externalData]="externalData" [isMetrics]="isMetrics"
                 [customColumns]="customColumns" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="tableApiURL"

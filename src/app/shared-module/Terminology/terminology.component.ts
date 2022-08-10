@@ -8,8 +8,6 @@ import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 export class TerminologyComponent implements OnChanges {
   @Input() data: any = {};
 
-  left: number;
-  top: number;
   showTerminologyDetails: boolean = false;
   searchValue: string = '';
   heading: string = "Understanding Terminology";
@@ -25,12 +23,6 @@ export class TerminologyComponent implements OnChanges {
       this.accordionArray = change.data.currentValue['accordions'];
       this.accordionArrayBackup = [...this.accordionArray];
     }
-  }
-
-  onTerminologyIconClick(event) {
-    this.left = event.x - 382;
-    this.top = event?.y + 15;
-    this.showTerminologyDetails = !this.showTerminologyDetails
   }
   
   toggleChevron(isOpen: boolean, i: number) {

@@ -1,7 +1,7 @@
-<span (clickOutside)="showTerminologyDetails = false">
-    <span class="icon3-info ic-16 sg-color cursor" (click)="onTerminologyIconClick($event)"></span>
+<span class="position-relative" (clickOutside)="showTerminologyDetails = false">
+    <span class="icon3-info-2 ic-16 sg-color cursor" (click)="showTerminologyDetails = !showTerminologyDetails"></span>
     
-    <div class="position-fixed terminology"  *ngIf="showTerminologyDetails" [ngStyle]="{'left.px': left, 'top.px': top}">
+    <div class="position-absolute terminology"  *ngIf="showTerminologyDetails">
         <!-- Heading section -->
         <div class="d-flex flex-row px-3 py-4 main-heading">
             <span class="text-nowrap sbh-14 heading">

@@ -47,20 +47,6 @@ describe('TerminologyComponent', () => {
     })
   })
 
-  describe('onTerminologyIconClick', () => {
-    it ('should set the position variables and show the accordion section', () => {
-      const event = {
-        'x': 600,
-        'y': 200
-      }
-      const oldShowTerminologyDetails = component.showTerminologyDetails;
-      component.onTerminologyIconClick(event);
-      expect(component.left).toBe(event.x - 382);
-      expect(component.top).toBe(event.y + 15);
-      expect(component.showTerminologyDetails).toBe(!oldShowTerminologyDetails);
-    })
-  })
-
   describe('toggleChevron', () => {
     it ('should set the variable isAccordionOpen[0] to true', () => {
       component.toggleChevron(true, 0);
