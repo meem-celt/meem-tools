@@ -8,13 +8,13 @@ import { ChangeDetectorRef } from '@angular/core';
 /* Services */
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { PageComponentActions, PageComponentActionsService } from 'src/app/_services/pageConfig.service';
-import { DatatableConfig } from 'src/app/_config/datatable.config';
-
-import { LineItemDetailComponent } from './line-item-detail.component';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { HttpClientService } from 'src/app/_services/http-client.service';
 import { CacheService } from 'src/app/_services/cache.service';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { AppConfig } from 'src/app/app.config';
+
+import { LineItemDetailComponent } from './line-item-detail.component';
 
 describe('LineItemDetailComponent', () => {
     let component: LineItemDetailComponent;
@@ -30,7 +30,6 @@ describe('LineItemDetailComponent', () => {
                 LineItemDetailComponent,
                 DataShareService,
                 BreadcrumbService,
-                PageComponentActions,
                 PageComponentActionsService,
                 HttpClientService,
                 CacheService,

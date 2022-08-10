@@ -3,21 +3,21 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ReactiveFormsModule } from '@angular/forms';
+import { of, throwError } from 'rxjs';
 
 /* Services */
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { DatatableConfig } from 'src/app/_config/datatable.config';
-
-import { TicketDetailComponent } from './ticket-detail.component';
-import { of, throwError } from 'rxjs';
 import { HttpClientService } from 'src/app/_services/http-client.service';
 import { CacheService } from 'src/app/_services/cache.service';
-import { AppConfig } from 'src/app/app.config';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { AppConfig } from 'src/app/app.config';
+
+import { TicketDetailComponent } from './ticket-detail.component';
 
 describe('TicketDetailComponent', () => {
     let component: TicketDetailComponent;
@@ -33,12 +33,12 @@ describe('TicketDetailComponent', () => {
                 TicketDetailComponent,
                 DataShareService,
                 BreadcrumbService,
-                ApiService,
                 HttpClientService,
                 CacheService,
-                AppConfig,
-                PageComponentActionsService,
+                ApiService,
                 ClientNameConventionService,
+                PageComponentActionsService,
+                AppConfig,
                 UtilsService
             ]
         });
@@ -59,9 +59,11 @@ describe('TicketDetailComponent', () => {
     describe('getBaseData', () => {
         it ('should set all proper variables', () => {
             const result = {
-                'content_type': {
-                    'model': 'lineitem'
-                }
+                current_user_permission: 'some',
+                content_type: {
+                    model: 'lineitem'
+                },
+                object_id: 22039
             };
             component.getBaseData(result);
             expect(component.loaded).toBe(true);
@@ -69,15 +71,23 @@ describe('TicketDetailComponent', () => {
     });
 
     describe('submitForm', () => {
+        let apiService: ApiService;
+        let utilService: UtilsService;
+        let dataShareService: DataShareService;
+
+        beforeEach(() => {
+            apiService = TestBed.inject(ApiService);
+            utilService = TestBed.inject(UtilsService);
+            dataShareService = TestBed.inject(DataShareService);
+        });
+
         it ('update ticket success', () => {
-            let apiService: ApiService = TestBed.inject(ApiService);
             spyOn(apiService, 'patchBaseURL').and.returnValue(of());
             component.submitForm({});
             expect(component.isFormValid).toBe(false);
         });
         
         it ('update ticket failure', () => {
-            let apiService: ApiService = TestBed.inject(ApiService);
             spyOn(apiService, 'patchBaseURL').and.returnValue(throwError(() => new Error('some')));
             component.submitForm({});
             expect(component.isFormValid).toBe(true);
