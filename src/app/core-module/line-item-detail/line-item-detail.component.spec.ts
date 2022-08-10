@@ -8,10 +8,13 @@ import { ChangeDetectorRef } from '@angular/core';
 /* Services */
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { PageComponentActions } from 'src/app/_services/pageConfig.service';
+import { PageComponentActions, PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 import { LineItemDetailComponent } from './line-item-detail.component';
+import { HttpClientService } from 'src/app/_services/http-client.service';
+import { CacheService } from 'src/app/_services/cache.service';
+import { AppConfig } from 'src/app/app.config';
 
 describe('LineItemDetailComponent', () => {
     let component: LineItemDetailComponent;
@@ -28,6 +31,10 @@ describe('LineItemDetailComponent', () => {
                 DataShareService,
                 BreadcrumbService,
                 PageComponentActions,
+                PageComponentActionsService,
+                HttpClientService,
+                CacheService,
+                AppConfig,
                 ChangeDetectorRef
             ]
         });
@@ -41,7 +48,7 @@ describe('LineItemDetailComponent', () => {
     describe('ngOnInit', () => {
         it ('should set all variables correctly', () => {
             component.ngOnInit();
-            expect(component.page).toBe(DatatableConfig.LEAD_DETAILS);
+            expect(component.page).toBe(DatatableConfig.LINE_ITEM_DETAIL);
             expect(component.preset).toBe('LineItemTargetingPreset');
         });
     });

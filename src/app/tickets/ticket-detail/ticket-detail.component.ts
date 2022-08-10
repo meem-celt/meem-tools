@@ -87,6 +87,7 @@ export class TicketDetailComponent extends DetailPageComponent implements OnInit
       this.dataShare.setPageReload(true);
       this.dataShare.setLoaderState({ loading: false });
     }, err => {
+      this.isFormValid = true;
       this.utilService.setToast('Ticket has not been updated.','failure');
       this.dataShare.setLoaderState({ loading: false });
     });

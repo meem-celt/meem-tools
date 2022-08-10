@@ -13,6 +13,11 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 import { TicketDetailComponent } from './ticket-detail.component';
 import { of, throwError } from 'rxjs';
+import { HttpClientService } from 'src/app/_services/http-client.service';
+import { CacheService } from 'src/app/_services/cache.service';
+import { AppConfig } from 'src/app/app.config';
+import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 describe('TicketDetailComponent', () => {
     let component: TicketDetailComponent;
@@ -29,6 +34,11 @@ describe('TicketDetailComponent', () => {
                 DataShareService,
                 BreadcrumbService,
                 ApiService,
+                HttpClientService,
+                CacheService,
+                AppConfig,
+                PageComponentActionsService,
+                ClientNameConventionService,
                 UtilsService
             ]
         });
@@ -48,7 +58,11 @@ describe('TicketDetailComponent', () => {
 
     describe('getBaseData', () => {
         it ('should set all proper variables', () => {
-            const result = {};
+            const result = {
+                'content_type': {
+                    'model': 'lineitem'
+                }
+            };
             component.getBaseData(result);
             expect(component.loaded).toBe(true);
         });

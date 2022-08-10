@@ -8,9 +8,12 @@ import { ChangeDetectorRef } from '@angular/core';
 /* Services */
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { PageComponentActions } from 'src/app/_services/pageConfig.service';
+import { PageComponentActions, PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 import { GoalDetailComponent } from './goal-detail.component';
+import { HttpClientService } from 'src/app/_services/http-client.service';
+import { CacheService } from 'src/app/_services/cache.service';
+import { AppConfig } from 'src/app/app.config';
 
 describe('GoalDetailComponent', () => {
     let component: GoalDetailComponent;
@@ -27,6 +30,10 @@ describe('GoalDetailComponent', () => {
                 DataShareService,
                 BreadcrumbService,
                 PageComponentActions,
+                PageComponentActionsService,
+                HttpClientService,
+                CacheService,
+                AppConfig,
                 ChangeDetectorRef
             ]
         });
