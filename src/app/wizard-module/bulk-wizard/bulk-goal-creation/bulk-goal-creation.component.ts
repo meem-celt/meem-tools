@@ -290,7 +290,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             } else {
               TargetingFormGroup = this.fieldCS.toExistingGroup(TargetingFormGroup, formFields);
             }
-            if(!TargetingFormGroup.valid || !formValid || !existMandatoryForm){
+            if (!TargetingFormGroup.valid || !formValid || !existMandatoryForm) {
               this.targetingFormValid.push(goal.name);
             } 
           }
@@ -313,27 +313,28 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   }
 
   updateWizard() {
-    if (this.targetingFormValid.length > 0) {
-      let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-      let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-      let lineItems = wizard.lineItems;
-      let processedData = wizardProcessed.lineItems;
-      if (lineItems.length > 0 && processedData.length > 0) {
-        wizardProcessed.lineItems = this.updateWizardStatus(processedData);
-        wizard.lineItems =  this.updateWizardStatus(lineItems);
-        sessionStorage.setItem("wizard", JSON.stringify(wizard));
-        sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-        this.loadData();
-      }
+    let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+    let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    let lineItems = wizard.lineItems;
+    let processedData = wizardProcessed.lineItems;
+    let validForm = this.targetingFormValid.length > 0;
+    if (lineItems.length > 0 && processedData.length > 0) {
+      wizardProcessed.lineItems = this.updateWizardStatus(processedData, validForm);
+      wizard.lineItems = this.updateWizardStatus(lineItems, validForm);
+      sessionStorage.setItem("wizard", JSON.stringify(wizard));
+      sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
+      this.loadData();
     }
   }
 
-  updateWizardStatus(data) {
+  updateWizardStatus(data: any[], valid: boolean) {
     data.forEach(lineItem => {
-      let key = lineItem?.goals ? 'goals': 'proposal_line_item';
+      let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
       lineItem?.[key].forEach(goal => {
-        if (this.targetingFormValid.includes(goal.name)) {
+        if (!valid && this.targetingFormValid.includes(goal.name)) {
           goal.formValidationStatus[1] = false;
+        } else {
+          goal.formValidationStatus = [true, true];
         }
       })
     })
