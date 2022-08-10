@@ -187,6 +187,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
       this.api.markNotificationAsRead(this.notificationsData[notificationIndex]['id'], { 'is_read': true }).subscribe(res => {
         if (res) {
           this.notificationsData[notificationIndex].is_read = true;
+          this.dataShare.setNotificationAction({ 'IsMarkAsReadNotification': true });
         }
       }, err => {
       });

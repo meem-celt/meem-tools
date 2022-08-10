@@ -78,7 +78,7 @@
                                     notification.push_notification.content_type.model }}</span>
                                 <span *ngIf="notification?.object_data?.id" class="mx-1">| {{notification.object_data.id
                                     }}</span>
-                                <span *ngIf="notification?.object_data?.name">| <span appEllipses>{{
+                                <span *ngIf="notification?.object_data?.name">| <span appEllipses style="max-width: 200px;">{{
                                         notification.object_data.name
                                         }}</span>
                                 </span>

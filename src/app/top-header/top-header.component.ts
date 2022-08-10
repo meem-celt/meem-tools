@@ -72,8 +72,13 @@ export class TopHeaderComponent implements OnInit {
       this.isNotificationRead();
     });
 
-    this.dataShare.getPauseNotification().subscribe(res => {
+    this.dataShare.getNotificationAction().subscribe(res => {
+       if(res?.['IsDNDEnabled']) {
         this.isPauseNotificationsEnabled();
+       }
+       if(res?.['IsMarkAsReadNotification']) {
+        this.getNotificationsCount();
+       }
     });
     
     this.isNotificationRead();
@@ -246,8 +251,8 @@ export class TopHeaderComponent implements OnInit {
     const userProfileDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
     let params = {'user' : userProfileDetails?.['id'] ? userProfileDetails['id'] : '', 'is_read' : false };
     this.api.getNotificationsCount(this.api.toQueryParams(params)).subscribe(res => {
-      if(res && !isNaN(res) && res > 0) {
-        this.notificationRead = false;
+      if (!isNaN(res) && res >= 0) {
+        this.notificationRead = res > 0 ? false : true;
         this.notificationCount = res;
       }
     });

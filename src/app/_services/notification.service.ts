@@ -195,7 +195,7 @@ export class NotificationService {
             }
             this.utilsService.setToasterHTML('warning', data['successMessage'] + text, 'Dismiss');
           }
-          this.dataShare.setPauseNotification(true);
+          this.dataShare.setNotificationAction({ 'IsDNDEnabled': true });
         });
       });
     }
