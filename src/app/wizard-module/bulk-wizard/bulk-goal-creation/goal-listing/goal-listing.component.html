@@ -1,9 +1,5 @@
-<div class="pane-tabs mt-3 px-3" [ngClass]="data ? 'd-block': 'd-none'">
-    <div class="t-14 pb-2 l-color d-flex justify-content-start">
-        <span class="cursor" [ngClass]="existing ? 'active': ''" (click)="existing=true;">Existing {{ operationTitle }}</span>
-        <span class="ml-4 cursor" [ngClass]="!existing ? 'active': ''" (click)="existing=false;">New {{ operationTitle }}</span>
-    </div>
-</div>
+<app-pane-tabs [ngClass]="data ? 'd-block': 'd-none'" (changeTab)="existing = ($event == 0)"
+    [tabs]="['Existing ', 'New ']"></app-pane-tabs>
 
 <div class="overflow-auto" style="height: calc(100% - 40px);">
     <div class="mt-3 d-color" *ngFor="let adServer of adServerList;" [ngClass]="data ? 'd-block': 'd-none'">

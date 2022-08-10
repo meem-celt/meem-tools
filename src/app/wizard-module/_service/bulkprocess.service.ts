@@ -9,6 +9,7 @@ export class BulkService {
     rawData : any;
     mixpanelTitle: string;
     activityStartTime: number;
+    goalsCompleted: boolean = true;
 
     constructor(private apiService: ApiService,
        private dataShare: DataShareService,
@@ -47,15 +48,15 @@ export class BulkService {
 
     changeParamForSubmit(config, formData) {
         if (config && "changeParamForSubmit" in config && config['changeParamForSubmit']) {
-          config['changeParamForSubmit'].forEach(el => {
-            if ("value" in el && "key" in el && el["key"] in formData){
-            formData[el['value']] = formData[el['key']]
-            delete formData[el['key']];
-            }
-          });
+            config['changeParamForSubmit'].forEach(el => {
+                if ("value" in el && "key" in el && el["key"] in formData) {
+                    formData[el['value']] = formData[el['key']]
+                    delete formData[el['key']];
+                }
+            });
         }
         return formData;
-      }
+    }
 
     processData(config, data, rawData) {
         this.data = data;
@@ -151,21 +152,40 @@ export class BulkService {
                 }
             }
             let newSubmitFormData = this.getDataFromObject(submitFormData, metaDataURL);
-
             if (newSubmitFormData && !newSubmitFormData.hasOwnProperty('id')) {
                 return await this.apiService.postBaseURL(url, newSubmitFormData).toPromise().then(result => {
+                    this.updateGoalData(result['id'], newSubmitFormData.name);
                     return { 'status': true, 'result': result, type: 'Create', id: result['id'], 'errorMessage': '' };
                 }, error => {
+                    if (typeof error.error === 'object' && Object.keys(error.error).length > 0 && !metaDataURL?.checkToBypassAPI) {
+                        this.updateGoalData(error.error,newSubmitFormData.name, true); 
+                    }
                     return { 'status': false, 'result': error, type: 'Create', id: '', 'errorMessage': error.error ? error.error.toString() : '' };
                 });
             } else {
                 return await this.apiService.putFormDataBaseURL(url, newSubmitFormData['id'], newSubmitFormData).toPromise().then(result => {
                     return { 'status': true, 'result': result, type: 'Update', id: newSubmitFormData['id'], 'errorMessage': '' };
                 }, error => {
+                    if (typeof error.error === 'object' && Object.keys(error.error).length > 0 && !metaDataURL?.checkToBypassAPI) {
+                        this.updateGoalData(error.error,newSubmitFormData.name, true); 
+                    }
                     return { 'status': false, 'result': error, type: 'Update', id: newSubmitFormData['id'], 'errorMessage': error.error ? error.error.toString() : '' };
                 });
             }
         }
+    }
+
+    updateGoalData(value, condition, error = false) {
+        this.rawData.lineItems.forEach(lineItem => {
+            let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
+            lineItem?.[key].forEach(goal => {
+                if (goal.name == condition && error) {
+                    goal['targetingJSON']['errors'] = value;
+                } else if (goal.name == condition) {
+                    goal['id'] = value;
+                }
+            })
+        });
     }
 
     appendAdditionalData(config, data: any) {
@@ -239,12 +259,14 @@ export class BulkService {
             statusObject["icon"] = "<span class='icon2-ready' style='font-size: 14px;><span class='path1'></span><span class='path2'></span></span><span class='ml-2 d-color t-10'>Completed</span>";
         } else {
             statusObject["icon"] = "<span class='icon2-failed' style='font-size: 14px;'><span class='path1'></span><span class='path2'></span><span class='path3'></span></span><span class='ml-2 d-color t-10'>Failed</span>";
+            this.goalsCompleted = false;
         }
         singleData = Object.assign(singleData, statusObject);
 
         setTimeout(() => {
             sessionStorage.setItem("wizard", JSON.stringify(this.rawData));
             this.dataShare.setBulkUploadDatatableSummaryStatus(true);
+            this.dataShare.setBulkUploadCompltedStatus(this.goalsCompleted);
         }, 200);
         return singleData;
     }

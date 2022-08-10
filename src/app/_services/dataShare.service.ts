@@ -32,6 +32,7 @@ export class DataShareService {
     private hasNotificationPermissions = new BehaviorSubject<boolean>(false);
     private uploadDocsInfo = new BehaviorSubject<[]>([]);
     private reloadBulkUploadDatatableSummaryStatus = new Subject<boolean>();
+    private bulkUploadCompletedStatus = new Subject<boolean>();
     private dialogBox = new BehaviorSubject<{}>(null);
     private checkApprovalStatus = new BehaviorSubject<boolean>(false);
     private isDocumentUploaded = new BehaviorSubject<number>(0);
@@ -49,6 +50,7 @@ export class DataShareService {
     private permission = new BehaviorSubject<string>('');
     private multiInputAttributes = new BehaviorSubject<{}>({});
     private rightClickEntityDetails = new BehaviorSubject<{}>({});
+    private formPaneStatus = new BehaviorSubject<{}>({});
 
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
@@ -351,6 +353,14 @@ export class DataShareService {
     getBulkUploadDatatableSummaryStatus(){
         return this.reloadBulkUploadDatatableSummaryStatus.asObservable();
     }
+    
+    setBulkUploadCompltedStatus(status: boolean){
+        this.bulkUploadCompletedStatus.next(status);
+    }
+
+    getBulkUploadCompltedStatus(){
+        return this.bulkUploadCompletedStatus.asObservable();
+    }
 
     getApprovalRequiredStatus() {
         return this.checkApprovalStatus.asObservable();
@@ -448,6 +458,14 @@ export class DataShareService {
 
     getPermission() {
         return this.permission.asObservable();
+    }
+
+    setFormPaneStatus(state){
+        this.formPaneStatus.next(state);
+    }
+
+    getFormPaneStatus(){
+        return this.formPaneStatus.asObservable();
     }
 
     setReadOnlyMultiInput(state) {

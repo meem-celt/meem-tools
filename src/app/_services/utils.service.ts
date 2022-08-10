@@ -641,7 +641,7 @@ export class UtilsService {
       let keyArray = key.split('__');
       if (keyArray) {
         keyArray.forEach(key => {
-          if (obj[key]) {
+          if (obj[key] || obj[key] === 0) {
             value = obj[key];
             obj = value;
           } else {
@@ -710,5 +710,19 @@ export class UtilsService {
       }
     }
     return isEmpty;
+  }
+
+  isFileAllowed(fileName: string, allowedFiles: Array<string>) {
+    let isFileAllowed = false;
+    const regex = /(?:\.([^.]+))?$/;
+    const extension = regex.exec(fileName);
+    if (undefined !== extension && null !== extension) {
+      for (const ext of allowedFiles) {
+        if (ext === extension[0]) {
+          isFileAllowed = true;
+        }
+      }
+    }
+    return isFileAllowed;
   }
 }
