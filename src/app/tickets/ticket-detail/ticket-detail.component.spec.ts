@@ -1,5 +1,5 @@
 /* Testing Modules */
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -57,32 +57,108 @@ describe('TicketDetailComponent', () => {
     });
 
     describe('getBaseData', () => {
-        it ('should set all proper variables', () => {
-            const result = {
+        let result: any;
+        
+        it ('should set all proper variables lead', () => {
+            result = {
+                current_user_permission: 'some',
+                content_type: {
+                    model: 'lead'
+                },
+                object_id: 22039
+            };
+        });
+        
+        it ('should set all proper variables line item', () => {
+            result = {
                 current_user_permission: 'some',
                 content_type: {
                     model: 'lineitem'
                 },
                 object_id: 22039
             };
+        });
+        
+        it ('should set all proper variables campaign', () => {
+            result = {
+                current_user_permission: 'some',
+                content_type: {
+                    model: 'campaign'
+                },
+                object_id: 22039
+            };
+        });
+
+        it ('should set all proper variables agency', () => {
+            result = {
+                current_user_permission: 'some',
+                content_type: {
+                    model: 'agency'
+                },
+                object_id: 22039
+            };
+        });
+
+        afterEach(() => {
             component.getBaseData(result);
             expect(component.loaded).toBe(true);
         });
     });
 
-    describe('submitForm', () => {
+    describe('getBaseData inside API set', () => {
+        let result: any;
+        let result2: any;
         let apiService: ApiService;
-        let utilService: UtilsService;
-        let dataShareService: DataShareService;
 
         beforeEach(() => {
             apiService = TestBed.inject(ApiService);
-            utilService = TestBed.inject(UtilsService);
-            dataShareService = TestBed.inject(DataShareService);
+        });
+        
+        it ('should set all proper variables campaign', fakeAsync(() => {
+            result2 = {
+                name: 'some',
+                lead: {}
+            };
+            spyOn(apiService, 'getBaseURL').and.returnValue(of(result2));
+            result = {
+                current_user_permission: 'some',
+                content_type: {
+                    model: 'campaign'
+                },
+                object_id: 22039
+            };
+            component.getBaseData(result);
+            expect(component.data).toEqual(result2.lead);
+            tick(300);
+        }));
+
+        it ('should set all proper variables agency', fakeAsync(() => {
+            result2 = {
+                name: 'some'
+            };
+            spyOn(apiService, 'getBaseURL').and.returnValue(of(result2));
+            result = {
+                current_user_permission: 'some',
+                content_type: {
+                    model: 'agency'
+                },
+                object_id: 22039
+            };
+            component.getBaseData(result);
+            expect(component.data).toEqual(result2);
+            tick(300);
+        }));
+    });
+
+    describe('submitForm', () => {
+        let apiService: ApiService;
+
+        beforeEach(() => {
+            apiService = TestBed.inject(ApiService);
         });
 
         it ('update ticket success', () => {
-            spyOn(apiService, 'patchBaseURL').and.returnValue(of());
+            spyOn(apiService, 'patchBaseURL').and.returnValue(of({}));
             component.submitForm({});
             expect(component.isFormValid).toBe(false);
         });
@@ -91,6 +167,15 @@ describe('TicketDetailComponent', () => {
             spyOn(apiService, 'patchBaseURL').and.returnValue(throwError(() => new Error('some')));
             component.submitForm({});
             expect(component.isFormValid).toBe(true);
+        });
+    });
+
+    describe('ngOnDestroy', () => {
+        it ('should call ngOnDestroy', () => {
+            component.ngOnInit();
+            const subscriptionSpy = spyOn(component.routeSubscription, 'unsubscribe');
+            component.ngOnDestroy();
+            expect(subscriptionSpy).toHaveBeenCalled();
         });
     });
 });

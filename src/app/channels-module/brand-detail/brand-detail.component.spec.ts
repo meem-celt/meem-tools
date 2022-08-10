@@ -59,4 +59,13 @@ describe('BrandDetailComponent', () => {
             expect(component.loaded).toBe(true);
         });
     });
+
+    describe('ngOnDestroy', () => {
+        it ('should call ngOnDestroy', () => {
+            component.ngOnInit();
+            const subscriptionSpy = spyOn(component.routeSubscription, 'unsubscribe');
+            component.ngOnDestroy();
+            expect(subscriptionSpy).toHaveBeenCalled();
+        });
+    });
 });

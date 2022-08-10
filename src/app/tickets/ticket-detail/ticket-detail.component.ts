@@ -80,10 +80,10 @@ export class TicketDetailComponent extends DetailPageComponent implements OnInit
   submitForm(data: any) {
     this.dataShare.setLoaderState({ loading: true });
     this.service.patchBaseURL('core/ticket/', this.id, data).subscribe(result => {
-      this.utilService.setToast('Ticket has been updated.','success');
       this.isFormValid = false;
-      this.dataShare.setPageReload(true);
+      this.utilService.setToast('Ticket has been updated.','success');
       this.dataShare.setLoaderState({ loading: false });
+      this.dataShare.setPageReload(true);
     }, err => {
       this.isFormValid = true;
       this.utilService.setToast('Ticket has not been updated.','failure');

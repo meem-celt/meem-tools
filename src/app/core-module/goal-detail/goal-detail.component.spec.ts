@@ -79,4 +79,13 @@ describe('GoalDetailComponent', () => {
             expect(component.targetingData).toBe(result.targetingJSON);
         });
     });
+
+    describe('ngOnDestroy', () => {
+        it ('should call ngOnDestroy', () => {
+            component.ngOnInit();
+            const subscriptionSpy = spyOn(component.routeSubscription, 'unsubscribe');
+            component.ngOnDestroy();
+            expect(subscriptionSpy).toHaveBeenCalled();
+        });
+    });
 });

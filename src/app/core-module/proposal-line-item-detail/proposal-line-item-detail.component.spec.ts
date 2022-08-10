@@ -72,4 +72,13 @@ describe('ProposalLineItemDetailComponent', () => {
             expect(component.targetingData).toBe(result.targetingJSON.raw_response);
         });
     });
+
+    describe('ngOnDestroy', () => {
+        it ('should call ngOnDestroy', () => {
+            component.ngOnInit();
+            const subscriptionSpy = spyOn(component.routeSubscription, 'unsubscribe');
+            component.ngOnDestroy();
+            expect(subscriptionSpy).toHaveBeenCalled();
+        });
+    });
 });
