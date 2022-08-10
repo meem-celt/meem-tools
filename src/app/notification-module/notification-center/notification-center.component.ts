@@ -41,8 +41,8 @@ export class NotificationCenterComponent implements OnInit {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchText = searchTextValue.target.value;
     });
-    this.dataShare.getPauseNotification().subscribe(res => {
-      if(res) {
+    this.dataShare.getNotificationAction().subscribe(res => {
+      if(res?.['IsDNDEnabled']) {
         this.setDropDownItems(this.currentTabMeta);
       }
     });

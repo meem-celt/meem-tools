@@ -57,8 +57,9 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
       this.placeholder = this.tab?.meta?.placeholder ? this.tab.meta.placeholder : 'Search for leads, line items, goals, campaigns';
     }
 
-    if ((changes.isShowUnread?.currentValue !== undefined && !changes.isShowUnread?.firstChange) || changes.searchText?.currentValue !== undefined) {
-      this.filterDataBySearchText();
+    if ((changes.isShowUnread?.currentValue !== undefined && !changes.isShowUnread?.firstChange)
+      || (changes.searchText?.currentValue !== undefined && !changes.searchText?.firstChange)) {
+          this.filterDataBySearchText();
     }
   }
 
@@ -186,6 +187,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
       this.api.markNotificationAsRead(this.notificationsData[notificationIndex]['id'], { 'is_read': true }).subscribe(res => {
         if (res) {
           this.notificationsData[notificationIndex].is_read = true;
+          this.dataShare.setNotificationAction({ 'IsMarkAsReadNotification': true });
         }
       }, err => {
       });

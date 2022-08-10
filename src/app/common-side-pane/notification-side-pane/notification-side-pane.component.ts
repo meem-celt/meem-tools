@@ -33,8 +33,8 @@ export class NotificationSidePaneComponent implements OnInit {
   constructor(private service: ApiService,
     private notificationService: NotificationService,
     private dataShare: DataShareService) {
-      this.dataShare.getPauseNotification().subscribe(res => {
-        if(res) {
+      this.dataShare.getNotificationAction().subscribe(res => {
+        if(res?.['IsDNDEnabled']) {
           this.setDropDownItems(this.currentTabMeta);
         }
       });
