@@ -57,8 +57,9 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
       this.placeholder = this.tab?.meta?.placeholder ? this.tab.meta.placeholder : 'Search for leads, line items, goals, campaigns';
     }
 
-    if ((changes.isShowUnread?.currentValue !== undefined && !changes.isShowUnread?.firstChange) || changes.searchText?.currentValue !== undefined) {
-      this.filterDataBySearchText();
+    if ((changes.isShowUnread?.currentValue !== undefined && !changes.isShowUnread?.firstChange)
+      || (changes.searchText?.currentValue !== undefined && !changes.searchText?.firstChange)) {
+          this.filterDataBySearchText();
     }
   }
 
@@ -105,6 +106,8 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
       if (this.tabUrl) {
         const url = this.tabUrl + this.api.toQueryParams(this.params);
         this.api.getBaseURL(url).subscribe(result => {
+          console.log(this.searchText)
+          console.log(result.results)
           if (result && result.results && result.results.length > 0) {
             this.notificationsData = this.notificationsData.concat(result['results']);
             this.startHistory += result['results'].length;
