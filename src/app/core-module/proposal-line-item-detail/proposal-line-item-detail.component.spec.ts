@@ -1,5 +1,5 @@
 /* Testing Modules */
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -43,7 +43,7 @@ describe('ProposalLineItemDetailComponent', () => {
     });
 
     describe('getBaseData', () => {
-        it ('should set all proper variables', () => {
+        it ('should set all proper variables', fakeAsync(() => {
             const result = {
                 current_user_permission: 'some',
                 name: 'some',
@@ -70,7 +70,8 @@ describe('ProposalLineItemDetailComponent', () => {
             expect(component.loaded).toBe(true);
             expect(component.adServer).toBe(result.server.name);
             expect(component.targetingData).toBe(result.targetingJSON.raw_response);
-        });
+            tick(300);
+        }));
     });
 
     describe('ngOnDestroy', () => {

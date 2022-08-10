@@ -1,5 +1,5 @@
 /* Testing Modules */
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -8,13 +8,14 @@ import { ChangeDetectorRef } from '@angular/core';
 /* Services */
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { PageComponentActions, PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { HttpClientService } from 'src/app/_services/http-client.service';
 import { CacheService } from 'src/app/_services/cache.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { AppConfig } from 'src/app/app.config';
 
 import { LineItemDetailComponent } from './line-item-detail.component';
+import { of, throwError } from 'rxjs';
 
 describe('LineItemDetailComponent', () => {
     let component: LineItemDetailComponent;
@@ -53,8 +54,14 @@ describe('LineItemDetailComponent', () => {
     });
 
     describe('getBaseData', () => {
-        it ('should set all proper variables', () => {
-            const result = {
+        let result: any;
+        let pageService: PageComponentActionsService;
+        let pageComponentActions: Array<PageComponentActions>;
+        let isTargetingCheck: boolean;
+
+        beforeEach(() => {
+            pageService = TestBed.inject(PageComponentActionsService);
+            result = {
                 current_user_permission: 'some',
                 name: 'some',
                 lead: {
@@ -69,14 +76,41 @@ describe('LineItemDetailComponent', () => {
                     name: 'some'
                 },
                 content_type_id: 5,
-                lineitem_type: 'some',
                 targetingJSON: {}
             };
+            pageComponentActions = [{ id: 1, name: 'linearLineItemDisableTargeting', created_date: '', modified_date: '' }];
+        });
+
+        it ('should set all proper variables', () => {
+            spyOn(pageService, 'getPageComponentActions').and.returnValue(of(pageComponentActions));
+            isTargetingCheck = true;
+        });
+
+        it ('should set all proper variables', () => {
+            result['lineitem_type'] = 'digital';
+            spyOn(pageService, 'getPageComponentActions').and.returnValue(of(pageComponentActions));
+            isTargetingCheck = true;
+        });
+
+        it ('should set all proper variables', () => {
+            result['lineitem_type'] = 'linear';
+            spyOn(pageService, 'getPageComponentActions').and.returnValue(of(pageComponentActions));
+            isTargetingCheck = false;
+        });
+
+        it ('should set all proper variables', () => {
+            spyOn(pageService, 'getPageComponentActions').and.returnValue(throwError(() => new Error('some')));
+            isTargetingCheck = false;
+        });
+
+        afterEach(fakeAsync(() => {
             component.getBaseData(result);
+            tick(300);
+            expect(component.isTargeting).toBe(isTargetingCheck);
             expect(component.data).toBe(result);
             expect(component.loaded).toBe(true);
             expect(component.targetingData).toBe(result.targetingJSON);
-        });
+        }));
     });
 
     describe('ngOnDestroy', () => {

@@ -28,7 +28,7 @@ module.exports = function (config) {
     },
     restartOnFileChange: true,
     reporters: ['progress', 'kjhtml', 'coverage'],
-    port: 9000,
+    port: 9100,
     colors: true,
     logLevel: config.LOG_INFO,
     autoWatch: true,

@@ -1,5 +1,5 @@
 /* Testing Modules */
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -47,17 +47,31 @@ describe('BrandDetailComponent', () => {
     });
 
     describe('getBaseData', () => {
-        it ('should set all proper variables', () => {
-            const result = {
+        let result:any;
+
+        it ('should set all proper variables logo image', () => {
+            result = {
                 current_user_permission: 'some',
                 name: 'some',
                 tags: [],
                 logoImage: 'some'
             };
+        });
+
+        it ('should set all proper variables background color', () => {
+            result = {
+                current_user_permission: 'some',
+                name: 'some',
+                tags: []
+            };
+        });
+
+        afterEach(fakeAsync(() => {
             component.getBaseData(result);
             expect(component.data).toBe(result);
             expect(component.loaded).toBe(true);
-        });
+            tick(300);
+        }));
     });
 
     describe('ngOnDestroy', () => {

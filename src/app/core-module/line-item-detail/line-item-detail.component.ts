@@ -1,4 +1,4 @@
-import { Component, ChangeDetectorRef, ChangeDetectionStrategy, OnInit, OnDestroy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnInit, OnDestroy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -22,7 +22,6 @@ export class LineItemDetailComponent extends DetailPageComponent implements OnIn
     router: Router,
     private breadcrumbService: BreadcrumbService,
     private dataShare: DataShareService,
-    private cdr: ChangeDetectorRef,
     private pageConfig: PageComponentActionsService) {
     super(route, router);
   }
@@ -48,14 +47,12 @@ export class LineItemDetailComponent extends DetailPageComponent implements OnIn
     this.pageConfig.getPageComponentActions().subscribe(pageConfigs => {
       if (this.data['lineitem_type']) {
         const isDisableTargeting = pageConfigs.findIndex(el => el.name === (this.data['lineitem_type'].toLowerCase()).concat('LineItemDisableTargeting'));
-        this.isTargeting = isDisableTargeting != -1;
+        this.isTargeting = isDisableTargeting == -1;
       } else {
         this.isTargeting = true;
       }
     }, () => {
       this.isTargeting = false;
-    }, () => {
-      this.cdr.detectChanges();
     });
   }
 
