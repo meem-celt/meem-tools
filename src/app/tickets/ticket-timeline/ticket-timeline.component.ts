@@ -41,7 +41,7 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
 
   ngOnInit(): void {
     this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
-      if (result) {
+      if (result === true) {
         this.getTicketTimeline();
       }
     });
