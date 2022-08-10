@@ -50,7 +50,7 @@
             </div>
             <div class="py-4 notification pl-4" (mouseenter)="showActionButton[i] = true;;isCloseDropdown=false"
                 (mouseleave)="showActionButton[i] = false;isCloseDropdown=true" [ngClass]=" i%2 === 0 ? '' : 'bgw-color'">
-                <div class="d-flex flex-row p-0">
+                <div class="d-flex flex-row p-0 align-items-center">
                     <div class="col-1 p-0" style="max-width:45px">
                         <!-- <img class="oval rounded-circle" [src]="notification.push_notification.logo"
                                                 *ngIf="notification?.push_notification?.logo && notification.push_notification.logo !== ''"> -->
@@ -66,7 +66,7 @@
                                 [innerHTML]="notification.push_notification.content_type.model | iconHtml : 'ic-18 w-color'"></span>
                         </span>
                     </div>
-                    <div class="col-8 mr-0 p-0 mt-1 ml-3">
+                    <div class="col-8 mr-0 p-0 mt-3 ml-3">
                         <a class="d-flex flex-column cursor" [routerLink]="navigateToDetailPage(notification)"
                             (click)="$event.preventDefault();setMarkAsReadOnNav(notification)">
                             <div class="sbh-14 fw-400 d-color text-wrap">{{
