@@ -5,6 +5,7 @@ import { RevenueReconciliationRoutingModule } from './revenue-reconciliation-rou
 import { RevenueReconWrapperComponent } from './revenue-recon-wrapper/revenue-recon-wrapper.component';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
 import { RevenueReconWidget } from './revenue-recon-widget/revenue-recon-widget.component';
+import { DashboardModule } from '../dashboard-module/dashboard.module';
 
 
 @NgModule({
@@ -13,7 +14,8 @@ import { RevenueReconWidget } from './revenue-recon-widget/revenue-recon-widget.
   imports: [
     CommonModule,
     RevenueReconciliationRoutingModule,
-    SharedModuleModule
+    SharedModuleModule,
+    DashboardModule
   ]
 })
 export class RevenueReconciliationModule { }

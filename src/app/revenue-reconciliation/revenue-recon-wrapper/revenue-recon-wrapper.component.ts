@@ -1,17 +1,19 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, NgZone, OnInit } from '@angular/core';
 import { endOfMonth, format, startOfMonth } from 'date-fns';
-import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { GridStack } from 'gridstack';
+import 'gridstack/dist/h5/gridstack-dd-native';
 
 @Component({
   selector: 'revenue-recon-wrapper',
-  templateUrl: './revenue-recon-wrapper.component.html'
+  templateUrl: './revenue-recon-wrapper.component.html',
+  styleUrls: ['./revenue-recon-wrapper.component.scss']
 })
 export class RevenueReconWrapperComponent implements OnInit {
   title = "Revenue Recon";
-  componentName = "RevenueReconComponent";
   page = "revenueRecon";
+  dashboardName = "RevenueRecon";
   limit: any;
   params: any;
   tabConfig: any;
@@ -23,11 +25,21 @@ export class RevenueReconWrapperComponent implements OnInit {
   dataTableId: number;
   internalFilter: boolean = false;
   initialLoad = false;
+  dashboardCards: any[] = [];
+  dashboardFilters: any;
+  dashboardFilterChanged = 0;
+  gridstackRef: any;
+  options = {
+    cellHeight: '108',
+    animate: false
+  };
 
-  constructor(private dataShare: DataShareService, private service: ApiService) { }
+  constructor(private dataShare: DataShareService, private service: ApiService, private zone: NgZone,) { }
 
   ngOnInit(): void {
+    this.getDashboardConfig();
     this.dataShare.getGlobalFilter().subscribe(filters => {
+      this.setDashboardFilters(filters);
       this.internalFilter = false;
       let filter = {};
       if (Object.keys(filters).length > 0) {
@@ -49,13 +61,6 @@ export class RevenueReconWrapperComponent implements OnInit {
       this.filters = Object.assign({},filter);
     });
 
-    if (this.componentName) {
-      this.service.getComponentConfig(this.componentName).subscribe(configs => {
-        if (configs.length > 0) {
-          this.metaData = configs[0].config;
-        }
-      })
-    }
     this.getTabData(this.page);
     this.dataShare.setStickyHeaderTitle({ 'page': 'revenueRecon', 'title': this.title });
   }
@@ -63,6 +68,17 @@ export class RevenueReconWrapperComponent implements OnInit {
   updateParams(value) {
     this.params['report_parameters']['date_range']['start_date'] = value;
     this.params['report_parameters']['date_range']['end_date'] = format(endOfMonth(new Date(value)), "yyyy-MM-dd");
+  }
+
+  setDashboardFilters(param) {
+    const filters = Object.assign({}, param);
+    if(filters['month']) {
+      filters['MonthRange'] = format(startOfMonth(new Date(filters['month'])), 'yyyy-MM-dd') 
+                                + ',' + format(endOfMonth(new Date(filters['month'])), 'yyyy-MM-dd')
+      delete filters['month']
+    }
+    this.dashboardFilters = filters;
+    this.dashboardFilterChanged++;
   }
 
   filterSearchTextData(event: any) {
@@ -89,5 +105,29 @@ export class RevenueReconWrapperComponent implements OnInit {
       }
       this.tabConfig = result;
     });
+  }
+
+  getDashboardConfig() {
+    this.service.getDashboard('fields=id,display_name,cards').subscribe((result: any) => {
+      if (result && result.length > 0) {
+        for(let dashboard of result) {
+          if(dashboard.display_name === this.dashboardName) {
+            this.dashboardCards = dashboard?.cards;
+          }
+        }
+        this.setGridStack();
+      }
+    });
+  }
+
+  setGridStack() {
+    if (this.gridstackRef) {
+      this.gridstackRef.destroy(false);
+      this.initialLoad = false;
+    }
+    setTimeout(() => {
+      this.zone.runOutsideAngular(() => this.gridstackRef = GridStack.init(this.options));
+      this.initialLoad = true;
+    }, 250);
   }
 }
