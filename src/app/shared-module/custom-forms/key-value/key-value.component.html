@@ -5,7 +5,7 @@
             </div>
         </div>
     </div>
-    <div class="mb-2 pl-3 pt-4 mr-5 section">
+    <div class="mb-2 pl-3 pt-4 section" [ngClass]="mini ? '' : 'mr-5'">
         <div class="d-flex flex-row justify-content-between">
             <span class="sbh-12 section-name">Section {{formData.section}}</span>
             <button type="button" (click)="removeSection(formData.id)" class="btn btn-link sbh-12 pr-4 remove-section">
@@ -15,12 +15,12 @@
             <div class="main-form" [formArrayName]="formData.id" *ngFor="let a of formData.data; let i = index">
                 <div [formGroupName]="i">
                     <div class="row d-flex pl-3 align-items-center">
-                        <div [ngClass]="field.controlType === 'simpleDropDown' ? 'col-2 fields' : 'col-4 fields p-0'" *ngFor="let field of formFields">
+                        <div [ngClass]="field.controlType === 'simpleDropDown' ? (mini ? 'col-3' : 'col-2') : 'col-4 p-0'" *ngFor="let field of formFields" class="fields">
                             <app-key-value-input-fields [fields]="field" [form]="a" (keyChanges)='geKey($event)'
                                 (click)=onChange()>
                             </app-key-value-input-fields>
                         </div>
-                        <div class="hover-options-text ml-auto mr-3" (click)="deleteItem(formData.id,i)">
+                        <div class="hover-options-text ml-auto" [ngClass]="mini ? '' : 'mr-3'" (click)="deleteItem(formData.id,i)">
                             <div class="icon2-cross ic-12 mr-4 mt-3 cg-color cursor"></div>
                         </div>
                     </div>

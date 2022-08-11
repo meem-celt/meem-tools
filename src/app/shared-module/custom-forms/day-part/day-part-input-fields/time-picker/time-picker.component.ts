@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, EventEmitter, Output, ChangeDetectorRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-time-picker',
@@ -8,7 +8,7 @@ import { FormGroup } from '@angular/forms';
 })
 export class TimePickerComponent implements OnInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   time ;
   times :Date = new Date();
   @Output() timeChange = new EventEmitter();
