@@ -87,6 +87,7 @@ export class TextBoxComponent implements AfterViewInit {
     this.setDisableBasedOnOtherFields();
     this.cdr.detectChanges();
     this.disableOnUpdate();
+    this.setDefaultValueSelf();
   }
 
   disableOnUpdate() {
