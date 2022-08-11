@@ -23,7 +23,7 @@ describe('TerminologyComponent', () => {
   });
 
   describe('ngOnChanges', () => {
-    it ('should set data variables in ngOnChanges', () => {
+    it ('should set data variables on ngOnChanges', () => {
       const testData = {
         'heading': "Test Heading",
         'accordions': [{
@@ -36,6 +36,30 @@ describe('TerminologyComponent', () => {
       };
       component.ngOnChanges(changesObj);
       expect(component.heading).toBe("Test Heading");
+      expect(component.accordionArray).toEqual([{
+        'heading': "Accordion 1",
+        'description': "Desc 1"
+      }]);
+      expect(component.accordionArrayBackup).toEqual([{
+        'heading': "Accordion 1",
+        'description': "Desc 1"
+      }]);
+    })
+  })
+
+  describe('ngOnChanges', () => {
+    it ('should set default value to heading variable on ngOnChanges', () => {
+      const testData = {
+        'accordions': [{
+          'heading': "Accordion 1",
+          'description': "Desc 1"
+        }]
+      }
+      const changesObj: SimpleChanges = {
+        data: new SimpleChange(null, testData, true),
+      };
+      component.ngOnChanges(changesObj);
+      expect(component.heading).toEqual("Understanding Terminology");
       expect(component.accordionArray).toEqual([{
         'heading': "Accordion 1",
         'description': "Desc 1"
