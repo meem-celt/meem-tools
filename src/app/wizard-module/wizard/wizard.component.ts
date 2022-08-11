@@ -176,13 +176,15 @@ export class WizardComponent implements OnInit {
         if (this.wizardTabs[i].controlType == 'targetingComponent') {
           let preset = '';
           if (this.wizardTabs[i]?.meta?.preset) {
-            preset = this.wizardTabs[i]?.meta.preset;
+            preset = this.wizardTabs[i].meta.preset;
+          } else if (this.wizardTabs[i]?.meta?.targetingType) {
+            preset = this.wizardTabs[i].meta.targetingType;
           } else {
             if (result['server']['name'] === 'Fixed') {
               this.validations.push(true);
               continue;
             } else {
-              preset = `targeting_${this.wizardTabs[i]?.meta?.targetingType}_${result['server']['name']}`;
+              preset = `targeting_goal_${result['server']['name']}`;
             }
           }
           this.validations.push(await this.wizardService.targetingValidation(result, preset));
