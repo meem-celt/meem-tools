@@ -19,7 +19,7 @@ import { TopHeaderComponent } from './top-header/top-header.component';
 import { BreadcrumbComponent } from './top-header/breadcrumb/breadcrumb.component';
 import { TitleComponent } from './top-header/title/title.component';
 import { GlobalFilterComponent } from './top-header/title/global-filter/global-filter.component';
-import { ObjectStatusComponent } from './top-header/object-status/object-status.component';
+import { ObjectStatusComponent } from './top-header/title/object-status/object-status.component';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
 import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';

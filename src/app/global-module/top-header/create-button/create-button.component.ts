@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectorRef } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
@@ -29,6 +29,7 @@ export class CreateButtonComponent implements OnInit {
     private clientNameService: ClientNameConventionService,
     private pageConfig: PageComponentActionsService,
     private utilService: UtilsService,
+    private cdr: ChangeDetectorRef,
     private formUtilService: FormUtilService) { }
 
   ngOnInit() {
@@ -52,6 +53,7 @@ export class CreateButtonComponent implements OnInit {
           }
         });;
       }
+      this.cdr.detectChanges();
     });
   }
 
@@ -86,6 +88,7 @@ export class CreateButtonComponent implements OnInit {
           } else {
             this.createConfig = [];
           }
+          this.cdr.detectChanges();
         });
       }
     });
@@ -120,6 +123,7 @@ export class CreateButtonComponent implements OnInit {
 
       setTimeout(() => {
         this.isDisabled = false;
+        this.cdr.detectChanges();
       }, 2000);
     }
   }
