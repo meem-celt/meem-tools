@@ -51,7 +51,6 @@ export class DataTableConfirgurations {
     isExpandable: boolean;
     isBulkArchivable: boolean;
     isBulkEditable: boolean;
-    isShowTerminology: boolean;
     isCheckBox: boolean;
     isDraggable: boolean;
     isActive: boolean;
