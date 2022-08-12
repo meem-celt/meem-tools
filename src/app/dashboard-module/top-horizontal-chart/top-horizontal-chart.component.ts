@@ -1,5 +1,5 @@
 import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
 import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
@@ -42,7 +42,7 @@ export class TopHorizontalChartComponent implements OnInit {
 
   /* Filter Form */
   dateRangeOpen = false;
-  filterForm: FormGroup;
+  filterForm: UntypedFormGroup;
   filterField: BaseInputField<any>[];
 
   defaultParams = {

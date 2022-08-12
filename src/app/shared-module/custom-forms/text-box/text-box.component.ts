@@ -1,20 +1,21 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
-import { FormGroup, Validators } from '@angular/forms';
+import { UntypedFormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subscription, combineLatest } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { ParentComponent } from '../../parent/parent.component';
 
 @Component({
   selector: 'app-text-box',
   templateUrl: './text-box.component.html',
   styleUrls: ['./text-box.component.scss']
 })
-export class TextBoxComponent implements AfterViewInit {
+export class TextBoxComponent extends ParentComponent implements AfterViewInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   params = {};
   changeListnerSubscriberForText: Subscription;
   decimalPlaces = 2;
@@ -23,6 +24,7 @@ export class TextBoxComponent implements AfterViewInit {
   constructor(private cdr: ChangeDetectorRef, private service: ApiService,
     private dataShare: DataShareService,
     private route: Router, private utilsService: UtilsService) {
+      super();
     }
 
   ngAfterViewInit() {
@@ -80,7 +82,7 @@ export class TextBoxComponent implements AfterViewInit {
     this.setValueOnRouteMatch();
     this.setValueBasedOnKeysValue();
     this.checkIfAlreadyExistWithinParentEntiy();
-    this.setDisableBasedOnOtherFields();
+    this.setDisableBasedOnOtherFields(this.fields, this.form);
     this.cdr.detectChanges();
     this.disableOnUpdate();
   }
@@ -118,9 +120,9 @@ export class TextBoxComponent implements AfterViewInit {
       if (this.fields.metaData['checkForExistingValueParent']) {
         if (!this.fields.metaData['parentInLocalStorage'] && this.form.controls[this.fields.metaData['checkForExistingValueParent']]) {
           const parentEntity = this.fields.metaData['checkForExistingValueParent'];
-          this.form.controls[parentEntity].valueChanges.subscribe(res => {
+          this.form.controls[parentEntity].valueChanges.pipe(debounceTime(100)).subscribe(res => {
             if (res && this.form.controls[this.fields.key].value) {
-              if (this.form.controls[parentEntity].touched) {
+              if (this.form.controls[parentEntity].dirty) {
                 this.checkForValueAndSetErrors(this.form.controls[this.fields.key].value);
               }
             }
@@ -344,26 +346,4 @@ export class TextBoxComponent implements AfterViewInit {
     }
   }
 
-  setDisableBasedOnOtherFields() {
-    if(this.fields && this.fields.metaData && this.fields.metaData['disableBasedOnOtherFieldValues']) {
-      const lookUpKey = this.fields.metaData['disableBasedOnOtherFieldValues']['lookUpKey'];
-      const lookUpValue = this.fields.metaData['disableBasedOnOtherFieldValues']['lookUpValue'];
-      if(this.form && this.form.controls && this.form.controls.hasOwnProperty(lookUpKey)) {
-        this.form.controls[lookUpKey].valueChanges.subscribe((value) => { 
-              if(value && value.hasOwnProperty('name') && value['name'] === lookUpValue) {
-                this.form.controls[this.fields.key].reset();
-                if(this.fields.metaData['disableBasedOnOtherFieldValues']['value']) {
-                  const value = this.fields.metaData['disableBasedOnOtherFieldValues']['value'];
-                  this.form.controls[this.fields.key].setValue(value);
-                }
-                if(this.fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
-                  this.form.controls[this.fields.key].disable();
-                } 
-              } else {
-                this.form.controls[this.fields.key].enable();
-              }
-        });
-      }
-    }
-  }
 } 

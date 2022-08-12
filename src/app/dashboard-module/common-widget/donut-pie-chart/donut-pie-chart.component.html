@@ -7,7 +7,7 @@
                     Total: 
                 </div>
                 <div class="m-0 w-color pt-1 ml-1" [ngClass]="cardData.card_type_name == 'A2V' ? 't-20' : 't-14'">
-                    <span>{{ formatValue(total) }}</span>
+                    <span tooltip="{{ total | formatNumberCommas : {'type':'number'} }}" placement="left">{{ formatValue(total) }}</span>
                 </div>
             </div>
         </div>
@@ -16,7 +16,8 @@
                 <div class="m-0 d-flex flex-column flex-basis-0 flex-grow-1" 
                     [ngClass]="cardData.card_type_name == 'A2V' ? '' : ((i != 0 ? 'pt-2 ' : '') + 'justify-content-center')">
                     <div class="m-0 t-14 w-color">
-                        <span class="ml-3">{{ formatValue(value.value) + ' ' + percentage(value.value) }}</span>
+                        <span class="ml-3" tooltip="{{ value.value | formatNumberCommas : {'type':'number'} }}" 
+                            placement="top">{{ formatValue(value.value) + ' ' + percentage(value.value) }}</span>
                     </div>
                     <div class="d-flex align-items-center">
                         <div>

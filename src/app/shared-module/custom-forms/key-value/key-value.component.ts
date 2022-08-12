@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
-import { FormGroup, FormArray, FormBuilder } from '@angular/forms'
+import { UntypedFormGroup, UntypedFormArray, UntypedFormBuilder } from '@angular/forms'
 import { FieldControlService } from '../_service/field-control.service';
 import * as uuid from 'uuid';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -9,23 +9,24 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./key-value.component.scss']
 })
 export class KeyValueComponent implements OnInit {
-  @Input() form: FormGroup;
-  @Input() arrayGroup: FormGroup;
+  @Input() form: UntypedFormGroup;
+  @Input() arrayGroup: UntypedFormGroup;
   @Input() formArrayName: string;
   @Input() formFields: any;
+  @Input() mini: boolean;
   @Output() keyValues = new EventEmitter();
-  array: FormArray;
-  formArray: FormArray;
+  array: UntypedFormArray;
+  formArray: UntypedFormArray;
   section = 0;
   formArr = [];
   isFirstSectionDel = false;
 
-  constructor(private fieldCS: FieldControlService, private fb: FormBuilder, private dataShare: DataShareService) { }
+  constructor(private fieldCS: FieldControlService, private fb: UntypedFormBuilder, private dataShare: DataShareService) { }
 
   ngOnInit() {
     Object.keys(this.form.value).map(el => {
       this.section += 1;
-      this.array = this.form.get(el) as FormArray;
+      this.array = this.form.get(el) as UntypedFormArray;
       this.formArr.push({ 'id': el, 'data': this.form.get(el)['controls'], 'section': this.section });
     });
     const value = this.form.get(this.formArrayName)['controls'][0].value;
@@ -38,14 +39,14 @@ export class KeyValueComponent implements OnInit {
     this.keyValues.emit(this.formArr);
   }
 
-  createKeyValue(): FormGroup {
+  createKeyValue(): UntypedFormGroup {
     if (Object.keys(this.form.controls).length !== 0) {
       return this.form.get(this.formArrayName)['controls'][0];
     }
   }
 
   addItem(id) {
-    this.array = this.form.get(id) as FormArray;
+    this.array = this.form.get(id) as UntypedFormArray;
     if (this.formFields) {
       this.array.push(this.fieldCS.toFormGroup(this.formFields));
     }
@@ -53,7 +54,7 @@ export class KeyValueComponent implements OnInit {
   }
 
   deleteItem(id, index) {
-    this.array = this.form.get(id) as FormArray;
+    this.array = this.form.get(id) as UntypedFormArray;
     let keyRemoved = this.array.controls[index]['controls']['key']['metaData'].includedKey[0];
     if (keyRemoved) {
       this.array.controls.forEach((el, indexKey) => {
@@ -78,7 +79,7 @@ export class KeyValueComponent implements OnInit {
       this.form.addControl(id, this.fb.array([this.createKeyValue()]));
     }
     this.formArr.push({ 'id': id, 'data': this.form.get(id)['controls'], 'section': this.section });
-    this.array = this.form.get(id) as FormArray;
+    this.array = this.form.get(id) as UntypedFormArray;
     this.array.removeAt(0);
     if (this.formFields) {
       this.array.push(this.fieldCS.toFormGroup(this.formFields));

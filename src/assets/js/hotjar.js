@@ -18,3 +18,11 @@ var hotjar = function(id, sv) {
 		}
 	})(window, document, '//static.hotjar.com/c/hotjar-', '.js?sv=');
 };
+
+window.hj = window.hj||function(){(hj.q=hj.q||[]).push(arguments)};
+var hotjarIdentify= function(userId,clientDomain) {
+	window.hj('identify', userId, {
+		'environment': clientDomain,		
+	}
+  );
+}

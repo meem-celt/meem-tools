@@ -6,7 +6,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { WizardService } from '../_service/wizard.service';
 import { MetaDataAutoPopulateService } from '../_service/metadata-auto-populate.service';
 import { debounceTime, startWith } from 'rxjs/operators';
-import { combineLatest, Subscription } from 'rxjs';
+import { combineLatest, Subscription, map } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -166,9 +166,33 @@ export class WizardComponent implements OnInit {
     }
   }
 
-  updateData(result: any) {
+  async updateData(result: any) {
     sessionStorage.setItem("wizard", JSON.stringify(result));
-    this.validations = Array(this.wizardTabs.length).fill(!!this.id);
+    if (this.tabConfig?.meta?.validations && !this.id) {
+      this.validations = this.tabConfig.meta.validations;
+    } else {
+      this.validations = [];
+      for (let i = 0; i < this.wizardTabs.length; i++) {
+        if (this.wizardTabs[i].controlType == 'targetingComponent') {
+          let preset = '';
+          if (this.wizardTabs[i]?.meta?.preset) {
+            preset = this.wizardTabs[i].meta.preset;
+          } else if (this.wizardTabs[i]?.meta?.targetingType) {
+            preset = this.wizardTabs[i].meta.targetingType;
+          } else {
+            if (result['server']['name'] === 'Fixed') {
+              this.validations.push(true);
+              continue;
+            } else {
+              preset = `targeting_goal_${result['server']['name']}`;
+            }
+          }
+          this.validations.push(await this.wizardService.targetingValidation(result, preset));
+        } else {
+          this.validations.push(await this.wizardService.formGroupValidation(result, this.getDynamicFormName()));
+        }
+      }
+    }
     this.setSummaryData();
     this.loaded = true;
     this.cdr.detectChanges();
@@ -358,7 +382,7 @@ export class WizardComponent implements OnInit {
         if (event && isListnerFormValid) {
           // Subscribe to form changes to set rates.
           this.changeListenerSubscriber = combineLatest(lookUpkeysChangeListner)
-            .pipe(debounceTime(500))
+            .pipe(debounceTime(500), map((result: any[]) => result))
             .subscribe((change) => {
               if (change.some(el => el === "" || el === null || el === undefined)) {
                 return; 

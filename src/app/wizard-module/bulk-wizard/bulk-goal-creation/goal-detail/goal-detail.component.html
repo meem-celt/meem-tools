@@ -1,10 +1,5 @@
-<div class="pane-tabs mt-3 px-3" *ngIf="!selectGoal">
-    <div class="t-14 pb-2 l-color d-flex justify-content-start">
-        <span class="cursor" [ngClass]="tab===1 ? 'active': ''" (click)="showData(1);">Basic Details</span>
-        <span *ngIf="fixedAdServerID!==goalSelection.adserver" class="ml-4 cursor" [ngClass]="tab===2 ? 'active': ''"
-            (click)="showData(2);">Targeting</span>
-    </div>
-</div>
+<app-pane-tabs *ngIf="!selectGoal" [activeTabIndex]="activeTabIndex" (changeTab)="showData($event + 1)" [submitForm]="true" [isValid]="isValid" [reset]="reset"
+    [tabs]="fixedAdServerID == goalSelection.adserver ? ['Basic Details'] : ['Basic Details', 'Targeting']"></app-pane-tabs>
 <div *ngIf="!hide &&!selectGoal" [ngSwitch]="tab" class="" style="height: calc(100% - 40px);">
     <div *ngSwitchCase="'1'" class="d-flex h-100 overflow-auto p-3">
         <div class="col-6 p-0 h-100">
@@ -32,8 +27,9 @@
             [targetingData]="getDataAdserver()['targetingJSON']" 
             [submitTrigger]="submit"
             (targetingDataChange)="submitForm($event)"
-            (processedTargetingDataChange)="saveProcessedData($event)">
-        </app-targeting>
+            (processedTargetingDataChange)="saveProcessedData($event)"
+            (formLoad)="statusUpdate($event)">
+    </app-targeting>
 </div>
 
 <div class="h-100 w-100 d-flex align-items-center justify-content-center sbh-14 l-color" *ngIf="selectGoal">

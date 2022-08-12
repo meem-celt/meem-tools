@@ -1,5 +1,5 @@
 import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FieldControlService } from '../_service/field-control.service';
@@ -11,7 +11,7 @@ import { FieldControlService } from '../_service/field-control.service';
 })
 export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @ViewChild('dropDown') dropDown: ElementRef;
   show = false;
   options: any = [];

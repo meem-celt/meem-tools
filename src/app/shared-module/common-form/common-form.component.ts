@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges, OnChanges, OnDestroy, ChangeDetectorRef, ElementRef } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { debounceTime, startWith } from 'rxjs/operators';
 import { OrderingState, dynamicSubscription } from 'src/app/_models/orderingState';
@@ -16,7 +16,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 export class CommonFormComponent implements OnChanges, OnDestroy {
   @Output() values = new EventEmitter<any>();
   @Output() processedValues = new EventEmitter<any>();
-  @Output() outputFormGroup = new EventEmitter<FormGroup>();
+  @Output() outputFormGroup = new EventEmitter<UntypedFormGroup>();
   @Output() isFormValid = new EventEmitter<boolean>();
   @Output() removeKeysFromStorage = new EventEmitter<Object>();
   @Output() formConfig = new EventEmitter<any>();
@@ -25,7 +25,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Output() formConfiguration = new EventEmitter<any>();
   @Input() formName: string;
   @Input() id: number;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Input() submit: number;
   @Input() submitWithoutErrorField: number;
   @Input() duplicateData?: boolean;
@@ -64,7 +64,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
     private api: ApiService, private cdr: ChangeDetectorRef, 
     private util: UtilsService, private el: ElementRef,
-    private utilService: UtilsService, private fb: FormBuilder) { 
+    private utilService: UtilsService, private fb: UntypedFormBuilder) { 
       this.dataShare.getPermission().subscribe(permission=>{
         this.permission = permission;
       })
@@ -276,6 +276,17 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       this.setDataToExistingForm(this.externalData, formName, fields);
     } else if (this.formSubmitUrl && this.id && !this.acceptExternalData) {
       let keys = this.fieldCS.getMetaKeys(this.fields).concat(this.fields.map(el => el.key));
+      if (keys.length > 0) {
+        let params = keys.filter(key => key ? key.includes('__') : false);
+        if (params.length > 0) {
+          params.forEach(param => {
+            if (keys.includes(param.split('__')[0])) {
+              let index = keys.findIndex(ele => ele == param);
+              index > -1 ? delete keys[index] : true;
+            }
+          })
+        }
+      }
       for (let i = 0; i < keys.length; i++) {
         if (this.previousValues.hasOwnProperty(keys[i])) {
           dynamicFieldsKey.push(keys[i]);
@@ -416,7 +427,9 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         if (field['isDynamic']) {
           let subscription = this.form.controls[field['key']].valueChanges.subscribe(value => {
             Object.assign(this.currentValues, {[field['key']]: value});
-            if (value && field['controlType'] === InputFieldConfig.typeheadDropdown && !value.hasOwnProperty('name')) {
+            if (!value && field['controlType'] === InputFieldConfig.typeheadDropdown && field?.metaData?.defaultDynamicField) {
+              this.getFormConfigurations(this.fieldCS.getDynamicFormName(field, 'default'), field['key']);
+            } else if (value && field['controlType'] === InputFieldConfig.typeheadDropdown && !value.hasOwnProperty('name')) {
               return;
             }
             if ((value && ((value.hasOwnProperty('name') && !this.checkIsPreviousSame(field['key'], value['id']))
@@ -512,7 +525,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   }
 
   trackByFn(index: number, field: any) {
-    return field.key;
+    return field.id;
   }
 
   formLoad(formName: string, fields: any, loaded = false) {

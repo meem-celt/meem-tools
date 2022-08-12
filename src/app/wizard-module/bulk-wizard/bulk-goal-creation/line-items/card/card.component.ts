@@ -20,13 +20,16 @@ export class CardComponent {
   }
 
   get checkAllStatus() {
+    let validStatus = true;
     if (this.data && this.data.hasOwnProperty('goals') && this.revenueTypes) {
       let allGoals = [].concat.apply([], this.data.goals);
       let status = [...new Set(allGoals.map(el => el.formValidationStatus))];
-      if ((status.length === 1 && status[0].toString().toLowerCase() === 'completed') || allGoals.length === 0) {
-        return true;
-      } 
+      if (Array.isArray(status)) {
+        status.forEach(state => { Array.isArray(state) && state.includes(false) ? validStatus = false : true });
+      } else {
+        validStatus = status ? true : false;
+      }
     }
-    return false;
+    return validStatus;
   }
 }

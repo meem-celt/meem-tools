@@ -1,5 +1,5 @@
 <div [formGroup]="form" class="dropdown">
-    <div class="input-group inside" [ngClass]="height">
+    <div class="input-group inside" [ngClass]="height" *ngIf="!isVerticalDisplay">
       <div class="input-group-prepend h-100">
         <span class="input-group-text">
           <i class="icon ic-12 icon2-search"></i>
@@ -7,10 +7,10 @@
       </div>
       <input class="form-control h-100" type="text" [placeholder]="fields.placeHolder" (input)="search($event.target.value)">
     </div>
-    <div class="overflow-auto" style="height: 150px;">
-      <div class="custom-control custom-checkbox mr-sm-2 dropdown-options mt-2 mb-2" *ngFor="let opt of options" >
+    <div [ngClass] = "isVerticalDisplay ? 'd-flex mx-2' : 'overflow-auto'" [style.height.px]="isVerticalDisplay ? '30' : '150'">
+      <div class="custom-control custom-checkbox mr-sm-2 dropdown-options mt-2 mb-2 d-flex flex-column" *ngFor="let opt of options" >
         <input type="checkbox" class="custom-control-input" [id]="opt.id" (change)="setValue(opt)" [checked]="isChecked(opt.id)">
-        <label class="custom-control-label" [for]="opt.id">{{opt.name}}</label>
+        <label class="custom-control-label" [for]="opt.id" [ngClass]="{'pt-1 line' : isVerticalDisplay,'line' : isVerticalDisplay && opt.name === 'All'}">{{opt.name}}</label>
       </div>
     </div>
   </div>

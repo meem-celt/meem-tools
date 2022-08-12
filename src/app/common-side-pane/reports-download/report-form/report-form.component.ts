@@ -1,11 +1,12 @@
 import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges, ElementRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { TypeheadDropdownField } from 'src/app/shared-module/custom-forms/typehead-dropdown/typehead-dropdown-field';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { format } from 'date-fns';
 
 @Component({
   selector: 'app-report-form',
@@ -17,15 +18,16 @@ export class ReportFormComponent implements OnInit, OnChanges {
   @Output() public name = new EventEmitter<string>();
   @Input() parameters;
   @Input() id;
-
-  reportTypeForm: FormGroup = this.fieldCS.toFormGroup([]);
+  disabled: boolean = false;
+  reportTypeForm: UntypedFormGroup = this.fieldCS.toFormGroup([]);
   dropdownField: BaseInputField<any>[];
 
-  reportFilterForm: FormGroup = this.fieldCS.toFormGroup([]);
+  reportFilterForm: UntypedFormGroup = this.fieldCS.toFormGroup([]);
   reportFields: any[];
 
   reportGenerationURL: string;
   reportGenerationView: string;
+  formMeta = null;
 
   page: string = 'globalReportPane';
   sumbitted = false;
@@ -94,11 +96,16 @@ export class ReportFormComponent implements OnInit, OnChanges {
   swtichReport(name, values = null) {
     this.api.getFormGroupConfiguration(name).subscribe(result => {
       result.results.forEach(fieldConfig => {
+        this.formMeta = fieldConfig['meta'] ? fieldConfig.meta : null;
         this.reportGenerationURL = fieldConfig.url;
         this.reportGenerationView = fieldConfig.view_name;
+        values = this.setParentValue(fieldConfig.fields,name,values);
         if (values !== null) {
           let formFields = this.fieldCS.populateValuesToFormFields(fieldConfig.fields, values);
-          formFields = this.fieldCS.setDisabledState(formFields, true);
+          if (this.disabled) {
+            formFields = this.fieldCS.setDisabledState(formFields, true);
+            this.disabled = false;
+          }
           this.reportFields = this.fieldCS.toFormFieldObjects(formFields);
         } else {
           this.reportFields = this.fieldCS.toFormFieldObjects(fieldConfig.fields);
@@ -106,6 +113,29 @@ export class ReportFormComponent implements OnInit, OnChanges {
         this.reportFilterForm = this.fieldCS.toExistingGroup(this.reportFilterForm, this.reportFields);
       });
     });
+  }
+
+  setParentValue(fields, parentVal, values) {
+    values = values ? values : {};
+    fields.forEach(field => {
+      if (field?.metaData?.setParentValue) {
+        if (field?.metaData?.format) {
+          let formatValue = '';
+          field.metaData.format.forEach(struct => {
+            switch (struct) {
+              case 'value': formatValue += parentVal+' ';
+                break;
+              case 'timeStamp': formatValue += format(new Date(), 'ddMMMyy_HH:mm:ss');
+                break;
+            }
+          });
+          values[field.key] = formatValue;
+        } else {
+          values[field.key] = parentVal;
+        }
+      }
+    });
+    return values;
   }
 
   showInformation(id) {
@@ -123,6 +153,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
       ];
       this.reportTypeForm = this.fieldCS.toFormGroup(this.dropdownField);
       this.formChangeListener();
+      this.disabled = true;
       this.swtichReport(result['report_name']['name'], result['parameters']);
     });
   }
@@ -150,15 +181,18 @@ export class ReportFormComponent implements OnInit, OnChanges {
       const formData = this.fieldCS.toValues(this.reportFields, this.reportFilterForm.value);
       let reportParams = formData;
 
-      if (formData && formData['startDate']) {
+      if (formData && formData['startDate'] && !formData['endDate']) {
         params['date_range'] = { 'start_date': formData['startDate'] };
       }
       if (formData && formData['startMonth']) {
         const val = formData['startMonth'];
         params['date_range'] = { 'start_date': val };
       }
-      if (formData && formData['endDate']) {
+      if (formData && formData['endDate'] && !formData['startDate']) {
         params['date_range'] = { 'end_date': formData['endDate'] };
+      }
+      if (formData && formData['endDate'] && formData['startDate']) {
+        params['date_range'] = { 'start_date': formData['startDate'], 'end_date': formData['endDate'] };
       }
       if (formData && formData['endMonth']) {
         const val = formData['endMonth'];
@@ -184,24 +218,74 @@ export class ReportFormComponent implements OnInit, OnChanges {
         reportParams['camp_id'] = this.id;
       }
 
+      if (this.formMeta && this.formMeta['is_metrics_report']) {
+        this.handleMetricsReportSubmission(params);
+      } else {
+        params['parameters'] = reportParams;
+        params['url'] = this.reportGenerationURL;
+        params['view'] = this.reportGenerationView;
+  
+        this.api.postReportDownload({ 'report_parameters': params }).subscribe(() => {
+          this.sumbitted = false;
+          // this.reportTypeForm.reset();
+          this.reportFilterForm.reset();
+          this.reportFields = [];
+          this.baseForm();
+          this.formChangeListener();
+          this.submitted.emit(true);
+          this.utilService.setToast('', 'success', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp;</span><span class="t-14 l-color">' + params['name'] + '</span>' });
+        }, error => {
+          this.sumbitted = false;
+        });
+        this.mixPanelReportGeneratedEvent(params);
+      }
+    }
+  }
 
-      params['parameters'] = reportParams;
-      params['url'] = this.reportGenerationURL;
-      params['view'] = this.reportGenerationView;
-      this.api.postReportDownload({ 'report_parameters': params }).subscribe(() => {
+  handleMetricsReportSubmission(params) {
+    let report_parameters = this.formMeta['report_parameters'];
+    report_parameters['date_range'] = params['date_range'];
+    this.api.postMetricsDownload(this.formMeta['url'], {report_parameters}).subscribe({
+      next: (result: any) => {
+        this.downloadFile(result, params['name']);
         this.sumbitted = false;
-        // this.reportTypeForm.reset();
         this.reportFilterForm.reset();
         this.reportFields = [];
         this.baseForm();
         this.formChangeListener();
-        this.submitted.emit(true);
+        this.submitted.emit(true); 
         this.utilService.setToast('', 'success', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp;</span><span class="t-14 l-color">' + params['name'] + '</span>' });
-      }, error => {
+      },
+      error: () => {
         this.sumbitted = false;
-      });
-      this.mixPanelReportGeneratedEvent(params);
+      }
+    });
+  }
+
+  downloadFile(data: any, name) {
+    var newBlob = new Blob([data]);
+    const navigator = (window.navigator as any);
+    if (navigator && navigator.msSaveOrOpenBlob) {
+      navigator.msSaveOrOpenBlob(newBlob);
+      return;
     }
+
+    // For other browsers: 
+    // Create a link pointing to the ObjectURL containing the blob.
+    const downloadData = window.URL.createObjectURL(newBlob);
+
+    var link = document.createElement('a');
+    link.href = downloadData;
+    link.download = `${name}.csv`;
+    // this is necessary as link.click() does not work on the latest firefox
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+
+    setTimeout(function () {
+      // For Firefox it is necessary to delay revoking the ObjectURL
+      window.URL.revokeObjectURL(data);
+      link.remove();
+    }, 100);
+    this.baseForm();
   }
 
   get isGenerateButtonDisabled() {

@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@
 import { ApiService } from 'src/app/_services/api.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-datatable-chart',
@@ -17,7 +18,8 @@ export class DatatableChartComponent implements OnInit {
   private routeSub: Subscription;
   constructor(private apiService: ApiService,
     private route: ActivatedRoute,
-    private router: Router) { }
+    private router: Router,
+    private dataShare: DataShareService) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes && changes.currentTab && changes.currentTab.currentValue !== undefined) {
@@ -37,9 +39,42 @@ export class DatatableChartComponent implements OnInit {
     }
   }
 
-  goToSimulationPage() {
-    this.router.navigate(['/simulation']);
+  setLoader(isLoading = false) {
+    this.dataShare.setLoaderState({ loading: isLoading });
   }
 
+  cancelSimulationForecast() {
+    this.dataShare.showDialogBox({
+      icon: 'icon2-warning',
+      title: 'Discard',
+      message: 'Are you sure you want to cancel simulation?',
+      actions: [
+        {
+          text: 'Cancel',
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => { }
+        }, {
+          text: 'Yes',
+          class: "btn btn-primary sbh-14 btn-lg",
+          closeable: true,
+          onClick: () => {
+            this.cancelSimulation();
+          }
+        }
+      ]
+    });
+  }
+
+  cancelSimulation() {
+    this.setLoader(true);
+    this.apiService.cancelSimulationForecast(this.pageId).subscribe(res => {
+      if (res) {
+        this.setLoader();
+        this.router.navigate(['/simulation']);
+      }
+    }, err => {
+      this.setLoader();
+    });
+  }
 
 }
