@@ -25,14 +25,16 @@ export class NotificationSidePaneComponent implements OnInit {
     "slider_height" : "12px"
   }
   showPauseNotification = false;
-  styleCSS = {"top" : "25px","left" : "-175px", "subDropdownLeft" : "-140px"};
+  styleCSS = {};
   dropDownItems = {};
+  actionDropDownItems = {};
   currentTabMeta;
+  externalData = {};
   constructor(private service: ApiService,
     private notificationService: NotificationService,
     private dataShare: DataShareService) {
-      this.dataShare.getPauseNotification().subscribe(res => {
-        if(res) {
+      this.dataShare.getNotificationAction().subscribe(res => {
+        if(res?.['IsDNDEnabled']) {
           this.setDropDownItems(this.currentTabMeta);
         }
       });
@@ -43,11 +45,14 @@ export class NotificationSidePaneComponent implements OnInit {
   }
 
   setDropDownItems(meta) {
-    const dropdownData = async () => this.notificationService.setDropDownData(meta, 'dropDownItemSidePane', 'dropDownItemSidePaneForPauseNotification');
-    dropdownData().then(res => {
-      this.dropDownItems = res['dropDownData'];
-      this.styleCSS['subDropdownLeft'] = res['isPauseNotification'] ? '-200px' : '-140px';
-    });
+    if(meta) {
+      const dropdownData = async () => this.notificationService.setDropDownData(meta, 'dropDownItemSidePane');
+      dropdownData().then(res => {
+        this.externalData = res;
+        this.dropDownItems = res['dropDownData'];
+        this.styleCSS['subDropdownLeft'] = res['isPauseNotification'] || res['isDNDNotification'] ? '-245px !important' : '-140px !important';
+      });
+    }
   }
 
   getTabsConfig() {
@@ -60,6 +65,7 @@ export class NotificationSidePaneComponent implements OnInit {
         this.currentTab = data['currentTab'];
         this.clickThroughUrlConfigs = data['clickThroughUrlConfigs'];
         this.count = data['count'];
+        this.actionDropDownItems = res[0].meta?.['actionDropDownItems']?.['dropDownItemSidePane'] ? res[0].meta['actionDropDownItems']['dropDownItemSidePane'] : {};
         this.setDropDownItems(res[0].meta);
       }
     });

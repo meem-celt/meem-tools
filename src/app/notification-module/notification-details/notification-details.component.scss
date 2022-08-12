@@ -3,27 +3,29 @@
 .material-text-field {
     border: 1px solid $mischka-color !important;
     border-left: none !important;
-    height: 36px;
+    height: 32px;
 
     &::placeholder {
         color: $slate-gray;
         opacity: 1;
-        font-size: 10px;
+        font-size: 12px;
         padding-left: 8px;
+        font-weight: 400;
     }
 }
 
 .search {
-    height: 36px;
+    height: 32px;
     border: 1px solid $mischka-color !important;
     border-right: none !important;
+    padding-top: 8px !important;
 }
 
 .oval {
-    min-width: 40px;
-    max-width: 40px;
-    min-height: 40px;
-    max-height: 40px;
+    min-width: 36px;
+    max-width: 36px;
+    min-height: 36px;
+    max-height: 36px;
     border: 1px solid $mischka-color;
 }
 
@@ -53,13 +55,13 @@
 
 .notification {
     &:hover {
-        background-color: $pale-white-background-color;
+        background-color: $pale-white-background-color !important;
     }
 }
 
 .action-button {
-    top: 50%;
-    left: 30%;
+    top: 18%;
+    right: -10px;
 }
 
 hr {
@@ -68,4 +70,12 @@ hr {
 
 .notification-empty-state {
     min-height: 700px;
+}
+
+.content-icon {
+    top: 14px;
+    right: 0px;;
+    border: 1px solid $white-color;
+    background-color: $royal-blue-color;
+    padding: 3px 3px;
 }

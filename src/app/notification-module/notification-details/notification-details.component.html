@@ -4,7 +4,7 @@
             Noifications</div>
         <div class="w-75 d-flex flex-row m-0 p-0 align-items-center" *ngIf="!isNotificationCenter">
             <div class="search p-2 rounded-top-left rounded-bottom-left"><span
-                    class="icon2-search ic-12 pl-0 sg-color"></span></div>
+                    class="icon icon2-search pl-0 sg-color ic-16"></span></div>
             <input class="material-text-field rounded-top-right rounded-bottom-right" type="text"
                 placeholder="{{placeholder}}" (keyup)="onKeyUp($event)" [(ngModel)]="searchText">
         </div>
@@ -48,32 +48,37 @@
                 <span>Older</span>
                 <hr class="ml-3 col-10 op5">
             </div>
-            <div class="py-4 notification pl-4" (mouseenter)="showActionButton[i] = true"
-                (mouseleave)="showActionButton[i] = false">
-                <div class="d-flex flex-row p-0">
-                    <div class="col-1 p-0">
-                        <img class="oval rounded-circle" [src]="notification.push_notification.logo"
-                            *ngIf="notification?.push_notification?.logo && notification.push_notification.logo !== ''">
-                        <span
-                            class="oval rounded-circle sbh-10 text-uppercase pww-color d-flex align-items-center justify-content-center"
-                            *ngIf="notification?.push_notification?.content_type?.model">
-                            <span
-                                [innerHTML]="notification.push_notification.content_type.model | iconHtml : 'ic-18 d-color'"></span>
+            <div class="py-4 notification pl-4" (mouseenter)="showActionButton[i] = true;;isCloseDropdown=false"
+                (mouseleave)="showActionButton[i] = false;isCloseDropdown=true" [ngClass]=" i%2 === 0 ? '' : 'bgw-color'">
+                <div class="d-flex flex-row p-0 align-items-center">
+                    <div class="col-1 p-0" style="max-width:45px">
+                        <!-- <img class="oval rounded-circle" [src]="notification.push_notification.logo"
+                                                *ngIf="notification?.push_notification?.logo && notification.push_notification.logo !== ''"> -->
+                        <span class="oval rounded-circle sbh-16 text-uppercase pww-color d-flex align-items-center justify-content-center ts6"
+                            [style.background-color]="notification?.push_notification?.created_by_user && notification?.background_color ? notification.background_color : ''"
+                            *ngIf="notification">
+                            <span *ngIf="notification?.push_notification?.created_by_user" class="text-uppercase"> {{
+                                setCreatedByText(notification.push_notification.created_by_user) }}</span>
+                            <img *ngIf="!notification?.push_notification?.created_by_user" src="./assets/images/voiro_logo.svg" alt="Voiro logo"
+                                class="w-100 h-100" />
+                            <span class="position-absolute rounded-circle content-icon"
+                                *ngIf="notification?.push_notification?.content_type?.model"
+                                [innerHTML]="notification.push_notification.content_type.model | iconHtml : 'ic-18 w-color'"></span>
                         </span>
                     </div>
-                    <div class="col-8 mr-0 p-0 mt-2" [ngClass]="isNotificationCenter ? 'ml-1' : 'ml-3'">
+                    <div class="col-8 mr-0 p-0 mt-3 ml-3">
                         <a class="d-flex flex-column cursor" [routerLink]="navigateToDetailPage(notification)"
                             (click)="$event.preventDefault();setMarkAsReadOnNav(notification)">
                             <div class="sbh-14 fw-400 d-color text-wrap">{{
                                 notification.push_notification.parsed_message }}
                             </div>
-                            <div class="sbh-12 fw-400 d-color op-5" *ngIf="notification.push_notification.content_type">
+                            <div class="sbh-12 fw-400 d-color op-5 mt-2" *ngIf="notification.push_notification.content_type">
                                 <span *ngIf="notification?.push_notification?.content_type.model"
                                     class="text-uppercase">{{
                                     notification.push_notification.content_type.model }}</span>
                                 <span *ngIf="notification?.object_data?.id" class="mx-1">| {{notification.object_data.id
                                     }}</span>
-                                <span *ngIf="notification?.object_data?.name">|<span appEllipses>{{
+                                <span *ngIf="notification?.object_data?.name">| <span appEllipses style="max-width: 200px;">{{
                                         notification.object_data.name
                                         }}</span>
                                 </span>
@@ -81,11 +86,15 @@
                         </a>
                     </div>
                     <div class="p-0 ml-1 col-2">
-                        <div class="d-flex flex-column align-items-end position-absolute action-button"
+                        <div class="w-100 d-flex flex-row align-items-center position-absolute action-button justify-content-end"
                             [style.visibility]="!showActionButton[i] ? 'hidden': 'visible'">
                             <div class="icon2-check ic-16 cursor d-color" *ngIf="!notification.is_read"
                                 tooltip="Mark as Read" placement="left" container="body"
                                 (click)="markAsRead(i);$event.preventDefault()"></div>
+                            <app-common-dropdown [dropDownItems]="actionDropDownItems" [icon]="'triple-dot'" [iconClass]="'ic-24 d-color cursor'"
+                                [dropDownPlacement]="'left'" [styleCSS]="actionDropDownStyleCSS" (dropdownSelect)="onDropdownSelect($event)"
+                                [isCloseDropdown]="isCloseDropdown" class="ml-3">
+                            </app-common-dropdown>
                         </div>
                         <div class="d-flex flex-column align-items-end"
                             [style.visibility]="showActionButton[i] ? 'hidden': 'visible'">

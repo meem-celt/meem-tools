@@ -22,11 +22,11 @@
 <ng-template #main>
     <div *ngFor="let paneTab of tabs; let i = index" (click)="i !== activeTabIndex && change(i)"
         [ngClass]="position !== 'horizontal' ? (i === activeTabIndex ? 'activeTab': 'sg-color') + (i !== activeTabIndex ? ' cursor' : '') + (small ? '' : ' ts6') + (position === 'vertical' ? ' mr-3 text-nowrap' : ' ml-4') : 
-        (i === activeTabIndex ? 'bow-color': 'd-color') + (i !== activeTabIndex ? ' cursor' : '') + ' sbh-14 fw-400 d-flex flex-row justify-content-between align-items-center'">
+        (i === activeTabIndex ? 'bow-color wsp-color': 'd-color') + (i !== activeTabIndex ? ' cursor' : '') + ' sbh-12 fw-400 d-flex flex-row justify-content-between align-items-center'">
         {{ paneTab?.displayName ? paneTab.displayName : paneTab }} {{ count?.length ? ('(' + count[i] + ')') : '' }}
         <span *ngIf="isValid?.length" [ngClass]="isValid[i] ? 'icon2-check blgr-color' : 'icon2-fail bwn-color'"
             class="ml-1 text-center pww-color ic-12"></span>
-        <span [ngClass]="i === activeTabIndex ? 'd-block': 'd-none'" class="icon2-chevron-right ic-10 d-color mr-3 op-5"
+        <span [ngClass]="i === activeTabIndex ? 'd-block': 'd-none'" class="icon2-chevron-right ic-12 d-color mr-3 op-8"
             *ngIf="position === 'horizontal'"></span>
     </div>
 </ng-template>

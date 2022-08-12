@@ -26,9 +26,11 @@ export class NotificationCenterComponent implements OnInit {
   searchText: string = "";
   isShowUnread = false;
   showPauseNotification = false;
-  styleCSS = { "top": "-160px", "left": "25px" };
+  styleCSS = { "left": "25px !important", 'subDropdownRight' : '245px !important' };
   dropDownItems = {};
+  actionDropDownItems = {};
   currentTabMeta;
+  externalData = {};
   private subject: Subject<any> = new Subject();
 
   constructor(private dataShare: DataShareService,
@@ -39,8 +41,8 @@ export class NotificationCenterComponent implements OnInit {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchText = searchTextValue.target.value;
     });
-    this.dataShare.getPauseNotification().subscribe(res => {
-      if(res) {
+    this.dataShare.getNotificationAction().subscribe(res => {
+      if(res?.['IsDNDEnabled']) {
         this.setDropDownItems(this.currentTabMeta);
       }
     });
@@ -54,11 +56,13 @@ export class NotificationCenterComponent implements OnInit {
   }
 
   setDropDownItems(meta) {
-    const dropdownData = async () => this.notificationService.setDropDownData(meta, 'dropDownItemCenterTab', 'dropDownItemCenterTabForPauseNotification');
-    dropdownData().then(res => {
-      this.dropDownItems = res['dropDownData'];
-      this.styleCSS['top'] = res['isPauseNotification'] ? '-110px' : '-160px';
-    });
+    if (meta) {
+      const dropdownData = async () => this.notificationService.setDropDownData(meta, 'dropDownItemCenterTab');
+      dropdownData().then(res => {
+        this.externalData = res;
+        this.dropDownItems = res['dropDownData'];
+      });
+    }
   }
 
   getTabsConfig() {
@@ -70,6 +74,7 @@ export class NotificationCenterComponent implements OnInit {
         this.currentTab = data['currentTab'];
         this.clickThroughUrlConfigs = data['clickThroughUrlConfigs'];
         this.count = data['count'];
+        this.actionDropDownItems = res[0].meta?.['actionDropDownItems']?.['dropDownItemCenterTab'] ? res[0].meta['actionDropDownItems']['dropDownItemCenterTab'] : {};
         this.setDropDownItems(res[0].meta);
       }
     });

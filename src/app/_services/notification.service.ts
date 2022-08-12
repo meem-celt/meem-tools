@@ -1,7 +1,7 @@
 
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { addDays, addHours, format, isToday, toDate } from 'date-fns';
+import { addDays, addHours, format, isToday, startOfTomorrow, toDate, lastDayOfWeek} from 'date-fns';
 import { isTomorrow } from 'date-fns/esm';
 import { Utility } from '../_helper/utils';
 import { ApiService } from './api.service';
@@ -17,7 +17,6 @@ export class NotificationService {
     private router: Router,
     private utilsService: UtilsService,
     private dataShare: DataShareService) { }
-
   setTabsData(result, tabs, currentTab, clickThroughUrlConfigs, count) {
     tabs = result[0]?.tab ? result[0].tab.filter(el => el.displayName) : [];
     if (tabs.length > 0) {
@@ -81,6 +80,14 @@ export class NotificationService {
   }
 
   setDataForEachDay(el, formData, isCustom, isSetCustomDataInForm) {
+    if (formData?.option === 'Default') {
+      // DND will be enabled from 12 AM till the next day 9 AM for weekdays and from Saturday to Monday till midnight for weekend
+      formData.endTime = (el.name.includes('SAT') || el.name.includes('SUN')) ? '11:59 PM' : formData.endTime;
+    }
+    if (formData?.option === 'Week End') {
+      // DND will be enabled from Saturday midnight to Monday till 9 AM
+      formData.endTime = (el.name.includes('SAT') || el.name.includes('SUN')) ? '11:59 PM' : el.name.includes('MON') ? formData.endTime : '';
+    }
     let is_active = !formData?.['startTime'] || !formData?.['endTime'] ? false : (formData['option'] === 'Week Days' && (el['name'].toLowerCase() === 'saturday' || el.name.toLowerCase() === 'sunday')) || (formData?.startTime && formData?.endTime && !formData?.is_active && isCustom) ? false : true;
     let eachDayData = { "day": el.name, "is_active": is_active };
     if (isSetCustomDataInForm) {
@@ -90,8 +97,8 @@ export class NotificationService {
       if(formData?.startTime && formData?.endTime && this.setTimeStringToDateFormat(formData, 'startTime') > this.setTimeStringToDateFormat(formData, 'endTime')) {
         return;
       }
-      eachDayData["startTime"] = is_active && formData?.startTime && formData?.endTime && this.setTimeStringToDateFormat(formData, 'startTime') ? Utility.toISOLocal(this.setTimeStringToDateFormat(formData, 'startTime')).split('T')[1] : "",
-      eachDayData["endTime"] = is_active && formData?.startTime && formData?.endTime && this.setTimeStringToDateFormat(formData, 'endTime') ? Utility.toISOLocal(this.setTimeStringToDateFormat(formData, 'endTime')).split('T')[1] : ""
+      eachDayData["startTime"] =  formData?.startTime && formData?.endTime && this.setTimeStringToDateFormat(formData, 'startTime') ? Utility.toISOLocal(this.setTimeStringToDateFormat(formData, 'startTime')).split('T')[1] : "",
+      eachDayData["endTime"] =  formData?.startTime && formData?.endTime && this.setTimeStringToDateFormat(formData, 'endTime') ? Utility.toISOLocal(this.setTimeStringToDateFormat(formData, 'endTime')).split('T')[1] : ""
     }
     return eachDayData;
   }
@@ -104,10 +111,10 @@ export class NotificationService {
         await result.forEach((el, index) => {
           el.name = el.name === 'THU' ? 'THURSDAY' : el.name;
           if (isSetCustomDataInForm) {
-            customDataInForm.push(this.setDataForEachDay(el, formData?.[el.name.toLowerCase()] ? formData[el.name.toLowerCase()] : {}, false, true));
+            customDataInForm.push(this.setDataForEachDay(el, formData?.[el.name.toLowerCase()] ? formData[el.name.toLowerCase()] : {}, isCustom, true));
           } else {
             const dataByDay = isCustom ? this.setDataForEachDay(el, formData[index], isCustom, false) : this.setDataForEachDay(el, formData, isCustom, false);
-            if(dataByDay?.is_active) {
+            if(dataByDay) {
               dayOfWeekMapping[(el.name).toLowerCase()] = isCustom ? this.setDataForEachDay(el, formData[index], isCustom, false) : this.setDataForEachDay(el, formData, isCustom, false);
             }
           }
@@ -123,6 +130,8 @@ export class NotificationService {
       switch (formData['option']) {
         case ('Everyday'):
         case ('Week Days'):
+        case ('Week End'):
+        case ('Default'):    
           let getWeeklyData = async () => await this.setWeeklyData(formData);
           weekData = getWeeklyData();
           break;
@@ -148,11 +157,11 @@ export class NotificationService {
         break;
 
       case ("Weekend"):
-        data = { "startTime": new Date(this.getWeekend(new Date(), 6).setHours(0, 0, 0)), "endTime": new Date(this.getWeekend(new Date(), 6).setHours(24, 0, 0)) };
-        break
+        data = { "startTime": lastDayOfWeek(new Date()), "endTime": new Date(lastDayOfWeek(new Date(), { weekStartsOn: 2 }).setHours(9, 0, 0)) };
+        break;
 
       case ("Until Tomorrow"):
-        data = { "startTime": new Date(), "endTime": addHours(toDate(new Date()), 24) };
+        data = { "startTime": new Date(), "endTime": new Date(startOfTomorrow().setHours(9, 0, 0)) };
         break;
 
       case ('Custom'):
@@ -167,18 +176,21 @@ export class NotificationService {
         data = this.setFormDataForDND(formData);
         break;
 
+      case ('Switch Off DND'):
+        data = this.getIfPauseOrDNDNotificationEnabledByUser('DND');
+
       default:
         break;
     }
-    return data
+    return data;
   }
 
   async setPostData(data, formData?) {
     if (data?.notificationType) {
       let getPostData = this.setPostDataForNotification(data?.value ? data.value : data?.name ? data.name : '', formData);
       await getPostData.then(async res => {
-        let finalPostData = {};
-        if (res) {
+        let finalPostData = data?.name === 'Switch Off DND' ? res : {};
+        if (res && data?.name !== 'Switch Off DND') {
           finalPostData['value'] = res;
           finalPostData['option'] = formData?.['option'] ? formData['option'] : data.name;
           finalPostData['timeZone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -188,17 +200,19 @@ export class NotificationService {
           }
         }
         finalPostData['type'] = data.notificationType ? (data.notificationType).toUpperCase() : '';
+        finalPostData['is_active'] = formData?.['is_active'] ? formData['is_active'] : res?.startTime ? true : false;
         await this.service.setPauseOrDNDNotification(finalPostData).toPromise().then(res => {
           if (data?.['successMessage']) {
             let text = ''
             if(finalPostData?.['value']?.['endTime']) {
               const endTime = new Date(finalPostData['value']['endTime']);
-              const time = (format(new Date(endTime), "hh:mm aaaaa'M'")).toUpperCase();
+              const timeZone = this.getLocalTimeZone(endTime, true) ? ' ' + (this.getLocalTimeZone(endTime, true).split('M ')[1]).match(/\b(\w)/g).join('') : '';
+              const time = (format(new Date(endTime), "hh:mm aaaaa'M'")).toUpperCase() + timeZone;
               text = isToday(endTime) ? time + ' today' : isTomorrow(endTime) ? time + ' tomorrow' : Utility.dateTimeFormatting([endTime]);
             }
             this.utilsService.setToasterHTML('warning', data['successMessage'] + text, 'Dismiss');
           }
-          this.dataShare.setPauseNotification(true);
+          this.dataShare.setNotificationAction({ 'IsDNDEnabled': true });
         });
       });
     }
@@ -215,16 +229,18 @@ export class NotificationService {
   setDataForInDNDForm(pauseOrDNDNotificationData, type) {
     if (pauseOrDNDNotificationData?.value && typeof (pauseOrDNDNotificationData.value) === 'object' && Object.keys(pauseOrDNDNotificationData).length > 0) {
       const value = pauseOrDNDNotificationData?.value ? pauseOrDNDNotificationData.value : {};
-      let formData = { 'option': pauseOrDNDNotificationData['option'] };
+      let formData = { 'option': pauseOrDNDNotificationData['option'], 'is_active' : pauseOrDNDNotificationData['is_active']};
       switch (pauseOrDNDNotificationData.option) {
         case ('Everyday'):
         case ('Week Days'):
+        case ('Week End'):
+        case ('Default'):      
           formData['startTime'] = this.setLocalStringTime(value?.['monday'] ? value['monday'] : {}, 'startTime');
           formData['endTime'] = this.setLocalStringTime(value?.['monday'] ? value['monday'] : {}, 'endTime');
           break;
         case('Custom'):
            if(type.toUpperCase() === 'PAUSED') {
-            formData['date'] = value?.endTime ? value.endTime : '';
+            formData['date'] = value?.endTime ? Utility.toISOLocal(new Date(value.endTime)).split('+')[0] + '+00:00' : '';
             formData['time'] = value?.endTime ? new Date(this.getLocalTimeZone(Utility.toISOLocal(new Date(value.endTime)))).toLocaleString('en-US', {hour: '2-digit', minute: '2-digit'}) : ''
            }  
       }
@@ -236,7 +252,7 @@ export class NotificationService {
     if (data) {
       switch (data.type) {
         case ("setDataByAPIService"):
-          this.setPostData(data);
+          this.setPostData(data)
           break;
 
         case ("dialogForm"):
@@ -284,33 +300,36 @@ export class NotificationService {
     return html;
   }
 
-  setNotificationDataInDropDown(subDropDownData, htmlDropDown) {
+  setNotificationDataInDropDown(subDropDownData, htmlDropDown, length) {
     const findIndex = subDropDownData.findIndex(el => el.type === 'innerHTML');
-    findIndex > -1 ? subDropDownData[findIndex] = htmlDropDown : subDropDownData.unshift(htmlDropDown);
+    if(findIndex > -1) {
+      length === 0 ? subDropDownData.splice(findIndex,1) : subDropDownData[findIndex] = htmlDropDown;
+    } else {
+      length > 0 ? subDropDownData.unshift(htmlDropDown) : '';
+    }
   }
 
-  resumeNotifications(type) {
-    const resumeNotification = { "type": type };
-    this.service.setPauseOrDNDNotification(resumeNotification).subscribe(res => { });
-  }
-
-  async setDropDownData(meta, sidePaneType, pauseSidePaneType) {
+  async setDropDownData(meta, sidePaneType) {
     let dropDownData = {};
     let isPauseNotification = false;
+    let isDNDNotification  = false;
     const pauseOrDNDData = async () => await this.getIfPauseOrDNDNotificationEnabledByUser();
-    await pauseOrDNDData().then(async res => {
-      if (res && res.findIndex(el => el.type === 'PAUSED') > -1) {
-        isPauseNotification = true;
-        dropDownData = meta?.[pauseSidePaneType] ? meta[pauseSidePaneType] : {};
-        const pauseNotificationValue = res;
-        const htmlDropDown = { 'type': 'innerHTML', 'innerHTML': this.setPauseNotificationHTML(pauseNotificationValue) };
-        let subDropDownData = !pauseSidePaneType.includes('CenterTab') && (dropDownData?.['mainDropdown']?.[0]?.['subOptions']) ? dropDownData['mainDropdown'][0]['subOptions'] : (dropDownData?.['mainDropdown']?.[1]?.['subOptions']) ? dropDownData['mainDropdown'][1]['subOptions'] : [];
-        this.setNotificationDataInDropDown(subDropDownData, htmlDropDown);
-      } else {
+    await pauseOrDNDData().then(async notificationData => {
+      if (notificationData) {
+        isPauseNotification = notificationData.findIndex(el => el.type === 'PAUSED') > -1 ? true : false;
+        isDNDNotification = notificationData.findIndex(el => el.type === 'DND') > -1 ? true : false;
         dropDownData = meta?.[sidePaneType] ? meta[sidePaneType] : {};
+        if(notificationData && notificationData.length >= 0) {
+          const htmlDropDown = { 'type': 'innerHTML', 'innerHTML': this.setPauseNotificationHTML(notificationData) };
+          const findIndex = (dropDownData?.['mainDropdown']) ? dropDownData['mainDropdown'].findIndex(el => el['name'] === 'Change Duration' || el['name'] === 'Pause Notifications')  : -1;
+          if(findIndex > -1 && dropDownData?.['mainDropdown']?.[findIndex]?.['subOptions']) {
+            this.setNotificationDataInDropDown(dropDownData['mainDropdown'][findIndex]['subOptions'], htmlDropDown, notificationData.length);
+          }
+        }
+        return dropDownData;
       }
     });
-    return { dropDownData: dropDownData, isPauseNotification: isPauseNotification };
+    return { dropDownData: dropDownData, isPauseNotification: isPauseNotification, isDNDNotification : isDNDNotification };
   }
 
   checkIfTimeHasPassed(startTime, endTime) {
@@ -319,20 +338,17 @@ export class NotificationService {
     }
   }
 
-  getLocalTimeZone(time) {
-    return new Date(time).toLocaleString("en-US", { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+  getLocalTimeZone(time, isTimeZone?) {
+    return isTimeZone ? new Date(time).toLocaleString("en-US", { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, timeZoneName:'long' }) : new Date(time).toLocaleString("en-US", { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
   }
 
   setDataForPauseOrDND(type, preference) {
     let endTimeText;
     let startTimeText;
-    if (type === 'PAUSED' && preference?.value?.['endTime']) {
-      startTimeText = this.getLocalTimeZone(new Date());
+    if (type === 'PAUSED' && preference?.value?.['endTime'] && preference.is_active) {
+      startTimeText = this.getLocalTimeZone(preference.value['startTime']);
       endTimeText = this.getLocalTimeZone(preference.value['endTime']);
-      if (!this.checkIfTimeHasPassed(new Date(), preference.value['endTime'])) {
-        this.resumeNotifications('PAUSED');
-      }
-    } else if (type === 'DND' && preference.value && (typeof (preference.value) === 'object' && Object.keys(preference.value).length !== 0)) {
+    } else if (type === 'DND' && preference.is_active && preference.value && (typeof (preference.value) === 'object' && Object.keys(preference.value).length !== 0)) {
       const currentWeekDay = (format(new Date(), 'EEEE')).toLowerCase();
       if (preference.value?.[currentWeekDay]?.['endTime'] && preference.value?.[currentWeekDay]?.['startTime']) {
         startTimeText = this.getLocalTimeZone(Utility.toISOLocal(new Date()).split('T')[0] + 'T' + preference.value[currentWeekDay].startTime);
@@ -345,17 +361,22 @@ export class NotificationService {
   convertDateByLocalTimeZone(preferenceData) {
     const setDataByLocalTime = this.setDataForPauseOrDND(preferenceData.type, preferenceData.preference);
     const time = this.checkIfTimeHasPassed(setDataByLocalTime['startTimeText'], setDataByLocalTime['endTimeText']);
+    let timeZone;
+    if(time) {
+      const endTime = this.getLocalTimeZone(time, true);
+      timeZone = endTime ? (endTime.split('M ')[1]).match(/\b(\w)/g).join('') : '';
+    }
     return {
       time: new Date(time),
       type: preferenceData.type,
-      dateTimeText: time ? Utility.dateTimeFormatting([new Date(time)]) : ''
+      dateTimeText: time ? Utility.dateTimeFormatting([new Date(time)]).concat(timeZone ? ' ' + timeZone : '') : ''
     };
   }
 
   setWeeklyCustomDataForDNDForm(getDNDCustomDataMeta, pauseOrDNDNotificationData) {
     if (getDNDCustomDataMeta?.['defaultValue']) {
       if (pauseOrDNDNotificationData?.value && pauseOrDNDNotificationData?.option === 'Custom') {
-        let getWeeklyData = async () => await this.setWeeklyData(pauseOrDNDNotificationData.value, false, true);
+        let getWeeklyData = async () => await this.setWeeklyData(pauseOrDNDNotificationData.value, true, true);
         pauseOrDNDNotificationData = getWeeklyData();
       }
       else {
@@ -379,13 +400,14 @@ export class NotificationService {
           }
         } else {
           let preferenceData = res.results.filter(el => el.preference && (typeof (el.preference) === 'object' && Object.keys(el.preference).length !== 0));
-          if (preferenceData.length > 0) {
+          if (preferenceData.length >= 0) {
             pauseOrDNDNotificationData = preferenceData.reverse().map(el => this.convertDateByLocalTimeZone(el)).filter(el => !isNaN(el.time));
             return pauseOrDNDNotificationData;
           }
         }
       } else {
         pauseOrDNDNotificationData = this.setWeeklyCustomDataForDNDForm(getDNDCustomDataMeta, pauseOrDNDNotificationData);
+        !pauseOrDNDNotificationData ? pauseOrDNDNotificationData = [] : '';
       }
       return pauseOrDNDNotificationData;
     });

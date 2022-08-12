@@ -39,7 +39,7 @@ export class SimpleDropdownComponent implements AfterViewInit {
       this.findValue(val);
     });
     this.checkToSetCustomOptionsByDate();
-    this.setDisableBasedUponValue();
+    this.setInitialValue();
     this.cdr.detectChanges();
   }
 
@@ -79,6 +79,18 @@ export class SimpleDropdownComponent implements AfterViewInit {
     return false;
   }
   
+  setInitialValue() {
+     setTimeout(() => {
+      if (this.fields?.metaData?.['setInitialValue']?.value) {
+        const value = this.fields.metaData['setInitialValue'].value;
+        !this.form.controls[this.fields.key].value && value ? this.form.controls[this.fields.key].setValue(value) : '';
+        if(this.fields.metaData['setInitialValue'].isDisabled) {
+          this.fields.disabled = true;
+          this.form.controls[this.fields.key].disable();
+        }
+      }
+     }, 500);
+  }
 
   resetOptionsByTime(date, lookUpKey) {
     if (this.form?.controls?.[lookUpKey]?.touched || this.form?.controls?.[lookUpKey]?.dirty) {
@@ -119,21 +131,4 @@ export class SimpleDropdownComponent implements AfterViewInit {
     }
   }
 
-  setDisableBasedUponValue() {
-    if (this.fields?.metaData?.['setDisableBasedUponValue']?.['lookUpKey']) {
-      const lookUpKey = this.fields.metaData['setDisableBasedUponValue']['lookUpKey'];
-      const disableField = this.fields.metaData['setDisableBasedUponValue']['disableField'];
-      if (this.form.controls[lookUpKey] && this.form.controls[disableField]) {
-        this.form.controls[lookUpKey].valueChanges.subscribe(res => {
-          if (res === this.fields.metaData['setDisableBasedUponValue']['value']) {
-            this.form.controls[disableField].disable();
-            this.fields.disabled = true;
-          } else {
-            this.form.controls[disableField].enable();
-            this.fields.disabled = false;
-          }
-        });
-      }
-    }
-  }
 }

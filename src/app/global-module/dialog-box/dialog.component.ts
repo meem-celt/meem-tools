@@ -25,6 +25,8 @@ export class DialogComponent implements OnInit {
   enableIcon:boolean = false;
   initialLoad = false;
   column:boolean = false;
+  isFormActive = true;
+  currentFormConfig;
 
   // Mixpanel
   activityStartTime = 0;
@@ -51,7 +53,9 @@ export class DialogComponent implements OnInit {
           this.isSubmit = false;
           this.initialLoad = true;
           this.modalService.show(this.confirmDialog, { id: 101, class: 'modal-popup modal-dialog-centered modal-md',  backdrop: 'static', keyboard: false });
+          this.isFormActive = typeof(this.dialog?.formExternalData?.['is_active']) === 'boolean' ?  this.dialog.formExternalData['is_active'] : true;
           document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1055';
+          document.documentElement.style.setProperty('--maxWidth', '500px');
           if (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.className.includes('modal-backdrop')) {
             (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).style.zIndex = '1054';
           } else {
@@ -89,6 +93,7 @@ export class DialogComponent implements OnInit {
 
   submitForm(event) {
     if (this.submitFunction) {
+      this.dialog?.isFormActiveToggle ? event['is_active'] = this.isFormActive : '';
       this.submitFunction(event);
     } else {
       let url = this.formConfig.url.includes('{0}') ? this.formConfig.url.replace('{0}', this.dialog.id) : (this.formConfig.url + this.dialog.id);
@@ -122,6 +127,7 @@ export class DialogComponent implements OnInit {
         this.enableIcon = this.formConfig['meta']['dialog'].hasOwnProperty('icon')?this.formConfig['meta']['dialog']['icon']:false;
         this.enableMessage = this.formConfig['meta']['dialog'].hasOwnProperty('message')?this.formConfig['meta']['dialog']['message']:false;
         this.column = this.formConfig['meta']['dialog'].hasOwnProperty('column')?this.formConfig['meta']['dialog']['column']:false;
+        this.formConfig['meta']['width'] ? document.documentElement.style.setProperty('--maxWidth', this.formConfig['meta']['width']): '';
       }
     }
   }

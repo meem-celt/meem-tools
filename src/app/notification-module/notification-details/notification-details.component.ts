@@ -17,6 +17,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   @Input() isShowUnread: false;
   @Input() searchText: string = "";
   @Input() isNotificationCenter: false;
+  @Input() actionDropDownItems: {};
   notificationDetailDataFetch = false;
   private subject: Subject<any> = new Subject();
   scrollLoader = false;
@@ -33,6 +34,8 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
     "slider_width" : "12px",
     "slider_height" : "12px"
   }
+  actionDropDownStyleCSS = {};
+  isCloseDropdown = false;
   constructor(private dataShare: DataShareService,
     private router: Router,
     private api: ApiService,
@@ -54,8 +57,9 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
       this.placeholder = this.tab?.meta?.placeholder ? this.tab.meta.placeholder : 'Search for leads, line items, goals, campaigns';
     }
 
-    if ((changes.isShowUnread?.currentValue !== undefined && !changes.isShowUnread?.firstChange) || changes.searchText?.currentValue !== undefined) {
-      this.filterDataBySearchText();
+    if ((changes.isShowUnread?.currentValue !== undefined && !changes.isShowUnread?.firstChange)
+      || (changes.searchText?.currentValue !== undefined && !changes.searchText?.firstChange)) {
+          this.filterDataBySearchText();
     }
   }
 
@@ -135,7 +139,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
 
   getOlderNotificationIndex(notification, i) {
     if (notification?.created_date && !this.getTimeDifference(notification.created_date)) {
-      if (i === 0 || (this.notificationsData[i - 1]?.created_date && this.getTimeDifference(this.notificationsData[i - 1].created_date))) {
+      if ((this.notificationsData[i - 1]?.created_date && this.getTimeDifference(this.notificationsData[i - 1].created_date))) {
         return true;
       }
     }
@@ -183,6 +187,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
       this.api.markNotificationAsRead(this.notificationsData[notificationIndex]['id'], { 'is_read': true }).subscribe(res => {
         if (res) {
           this.notificationsData[notificationIndex].is_read = true;
+          this.dataShare.setNotificationAction({ 'IsMarkAsReadNotification': true });
         }
       }, err => {
       });
@@ -199,4 +204,14 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
      this.notificationService.setMArkAsReadBeforeNavigation(this.navigateToDetailPage(notification), notification, 'id');
   }
 
+  onDropdownSelect($event) {
+    if ($event) {
+      this.notificationService.actionOnDropdownSelect($event);
+    }
+  }
+
+  setCreatedByText(createdBy) {
+    createdBy = createdBy.split(' ').slice(0, 2).join(' ');
+    return  createdBy.match(/\b(\w)/g).join('');
+  }
 }
