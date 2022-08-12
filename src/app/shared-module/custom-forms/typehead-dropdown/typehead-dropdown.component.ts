@@ -63,7 +63,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.addParamsInURlByKey();
     this.addDateRangeParamsInUrl();
     this.showErrorIfInitialChanged();
-
+    this.setDisableBasedOnOtherFields(this.fields, this.form);
     this.setDefaultLoggedInOrgUser()
     if (this.form) {
       setTimeout(() => {
@@ -115,16 +115,21 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (this.fields.metaData['disableBasedOnRoute']) {
       let urls = Object.keys(this.fields.metaData)
       urls = urls.filter(el => el !== 'disableBasedOnRoute');
-
+      let fieldUrl;
+      if (this.form['isEditForm'] && this.fields?.metaData?.editUrl) {
+        fieldUrl = this.fields.metaData.editUrl;
+      } else {
+        fieldUrl = this.fields.url;
+      }
       // URL to Match 
       let urlToMatch;
       urlToMatch = this.route.url.split('/');
       let id = urlToMatch.pop();
       urlToMatch = urlToMatch.join('/');
       if (urls.includes(urlToMatch)) {
-        let url = `${this.fields.url}${this.fields.metaData[urlToMatch]['param']}=${id}`;
+        let url = `${fieldUrl}${this.fields.metaData[urlToMatch]['param']}=${id}`;
         if (this.fields.metaData[urlToMatch]['id']) {
-          url = `${this.fields.url}${this.fields.metaData[urlToMatch]['param']}=${this.fields.metaData[urlToMatch]['id']}`;
+          url = `${fieldUrl}${this.fields.metaData[urlToMatch]['param']}=${this.fields.metaData[urlToMatch]['id']}`;
         }
         if (url.includes('?createRightPane')) {
           url = url.slice(0, url.indexOf('?createRightPane'));
@@ -231,7 +236,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.lookUpValueChanger(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value, true);
       }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
-        this.lookUpValueChanger(value);
+        value ? this.lookUpValueChanger(value) : true;
       });
     }
     if (this.form.controls[this.fields.metaData['subLookUp'] && this.fields.metaData['subLookUp']['lookUpKey']]) {
@@ -681,8 +686,12 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     const queryParams = Object.assign({}, params, this.params);
 
     const lookUp = this.fields.metaData['lookUp'];
-    let url = this.fields.url;
-
+    let url;
+    if (this.form['isEditForm'] && this.fields?.metaData?.editUrl) {
+      url = this.fields.metaData.editUrl;
+    } else {
+      url = this.fields.url;
+    }
     if (lookUp && lookUp['setUrlByFieldInCreate']) {
       url = this.fields.metaData['lookUp']['fieldUrl'];
       let field_url = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']] && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value[this.fields.metaData['lookUp']['setUrlByFieldInCreate']];
