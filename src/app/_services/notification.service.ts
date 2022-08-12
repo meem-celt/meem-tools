@@ -36,33 +36,41 @@ export class NotificationService {
     }
   }
 
+  navigateToPage(url, entityTabData?) {
+    this.router.navigateByUrl(url, { state: { entityTabData: entityTabData } });
+    if(entityTabData?.['tabConfig']) {
+      this.utilsService.addEntityTab(entityTabData['tabConfig']);
+    }
+  }
+
+  markNotificationAsRead(isRead, notificationKey, url, entityTabData?) {
+    if (!isRead) {
+      this.service.markNotificationAsRead(notificationKey, { 'is_read': true }).subscribe(res => {
+          this.navigateToPage(url, entityTabData);
+      });
+    } else {
+      this.navigateToPage(url, entityTabData);
+    }
+  }
+
   setMArkAsReadBeforeNavigation(url, notification, key) {
     if(notification?.push_notification?.is_bulk && notification?.push_notification?.context_json) {
       const JSONData = notification.push_notification.context_json;
-      let ids = JSONData.ids ? JSONData.ids : [];
       this.service.getWidgetTabConfigurations(JSONData.condition).subscribe(config => {
         if(config) {
-          config.results[0]['metaFilters'] = {
-            'url' : 'core/lead/?id__in=9056, 9057, 9058, 9059, 9060, 9061&'
+          let today = format(new Date(), 'yyyy-MM-dd');
+          if (config.results.length > 0 && config.results[0].countEndPoint.includes('dateRange')) {
+            config.results[0].countEndPoint = config.results[0].countEndPoint.replace('{dateRange}', today);
           }
-          this.utilsService.addEntityTab(config.results[0]);
-          let obj = {
-            'tabConfig' : config.results[0],
-            'url' : config.results[0]?.meta?.['url'] ? config.results[0].meta['url'] : 'core',
-          }
-          this.router.navigate(['core'], { state: { entityTabData: obj } });  
+          let entityTabData = { 'tabConfig' : config.results[0] };
+          this.markNotificationAsRead(notification['is_read'], notification[key], 'core', entityTabData);
         }
       });
+    } else {
+      if (url && url !== 'javascript:;' && notification?.[key]) {
+        this.markNotificationAsRead(notification['is_read'], notification[key], url);
+      }
     }
-    // if (url && url !== 'javascript:;' && notification?.[key]) {
-    //   this.service.markNotificationAsRead(notification[key], { 'is_read': true }).subscribe(res => {
-    //     if (res) {
-    //       this.router.navigateByUrl(url);
-    //     }
-    //   }, err => {
-    //     this.router.navigateByUrl(url);
-    //   });
-    // }
   }
 
   setTimeStringToDateFormat(formData, type) {
