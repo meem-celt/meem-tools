@@ -110,7 +110,7 @@ export class TabsComponent implements OnInit, OnChanges {
     private utilService: UtilsService,
     private mixpanelService: MixpanelService) {
       this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
-        if (result) {
+        if (result === true) {
           this.loaded = false;
           this.getTabCount();
           setTimeout(() => {

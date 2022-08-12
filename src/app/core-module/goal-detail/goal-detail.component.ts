@@ -1,4 +1,4 @@
-import { Component, ChangeDetectorRef, ChangeDetectionStrategy, OnInit, OnDestroy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
@@ -18,7 +18,7 @@ import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-pa
 })
 export class GoalDetailComponent extends DetailPageComponent implements OnInit, OnDestroy {
   constructor(route: ActivatedRoute, router: Router, private dataShare: DataShareService, 
-    private cdr: ChangeDetectorRef, private breadcrumbService: BreadcrumbService, 
+    private breadcrumbService: BreadcrumbService, 
     private pageConfig : PageComponentActionsService) { 
     super(route, router);
   }
@@ -31,8 +31,7 @@ export class GoalDetailComponent extends DetailPageComponent implements OnInit, 
   getBaseData(result: any) {
     this.data = result;
     this.loaded = true;
-    this.optionsCount = this.data['goalOptions'].length;
-    this.adServer = this.data['server']['name'];
+    this.adServer = this.data?.server?.name;
     this.targetingData = this.data['targetingJSON'];
     this.dataShare.setPermission(this.data.current_user_permission);
     setTimeout(() => {
@@ -45,18 +44,12 @@ export class GoalDetailComponent extends DetailPageComponent implements OnInit, 
     this.pageConfig.getPageComponentActions().subscribe(result => {
       if (this.adServer) {
         const isDisableTargeting = result.findIndex(el => el.name === (this.adServer.toLowerCase()).concat('GoalDisableTargeting'));
-        if (isDisableTargeting > -1) {
-          this.isTargeting = false;
-        } else {
-          this.isTargeting = true;
-        }
+        this.isTargeting = isDisableTargeting == -1;
       } else {
         this.isTargeting = true;
       }
     }, () => {
       this.isTargeting = false;
-    }, () => {
-      this.cdr.detectChanges();
     });
   }
 

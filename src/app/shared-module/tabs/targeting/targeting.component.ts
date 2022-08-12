@@ -96,7 +96,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     });
 
     this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
-      if (result && this.router && this.router.url && (this.router.url.split('/').includes('goalDetail')
+      if (result === true && this.router && this.router.url && (this.router.url.split('/').includes('goalDetail')
         || this.router.url.split('/').includes('lineItemDetail'))) {
         this.loaded = false;
         this.isLoadOnce = false;

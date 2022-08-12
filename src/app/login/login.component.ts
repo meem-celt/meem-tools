@@ -267,15 +267,18 @@ export class LoginComponent implements OnInit {
     if (this.loginForm.valid) {
       let data = this.loginForm.value;
         data = Object.assign({}, data, environment.test_user);
-        this.authService.login(data).subscribe((result) => {
-          this.setUserAfterLogin();
-        }, (error) => {
-          this.dataShare.setLoaderState({ loading: false });
-          this.submitButtonDisabled = false;
-          if ('error_description' in error.error) {
-            this.errorMessage = error.error['error_description'];
+        this.authService.login(data).subscribe({
+          next: (result) => {
+            this.setUserAfterLogin();
+          },
+          error: (error) => {
+            this.dataShare.setLoaderState({ loading: false });
+            this.submitButtonDisabled = false;
+            if ('error_description' in error.error) {
+              this.errorMessage = error.error['error_description'];
+            }
+            this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
           }
-          this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
         })
     } else {
       this.router.navigate(['/login']);

@@ -10,8 +10,6 @@ import { Subscription } from 'rxjs';
 export class DetailPageComponent implements OnInit {
   id: number;
   data: any;
-  optionsCount: number;
-  optionsEnd = 3;
   expandMetaData = false;
   expandWidget = false;
   expandTableView = false;

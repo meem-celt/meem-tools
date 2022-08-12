@@ -69,7 +69,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       });
     }
     this.metaReloadSubscription = this.dataShare.getPageReload().subscribe(result => {
-      if (result) {
+      if (result === true) {
         this.metaDataLoaded = false;
         this.getMetaData();
       }

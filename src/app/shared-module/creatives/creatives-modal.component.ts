@@ -67,7 +67,7 @@ export class CreativesModalComponent {
     this.adserver = this.name.replace('creatives', '');
     if (this.isDatatable) {
       this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
-        if (result) {
+        if (result === true) {
           this.files = null;
           this.filteredFiles = [];
           this.changeTab('Upload new');

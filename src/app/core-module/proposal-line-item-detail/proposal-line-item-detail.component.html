@@ -2,7 +2,7 @@
   <div class="top-half p-0 w-100" *ngIf="!expandTableView">
     <div class="sbh-24 w-color d-flex justify-content-between w-100 caption" @title>
       <div class="col-6 pl-0 h-100">
-        <app-entity-options [advertiser]="data?.proposal?.advertiser?.name" [brand]="data?.proposal?.lead?.brand?.name" 
+        <app-entity-options [advertiser]="data?.proposal?.lead?.advertiser?.name" [brand]="data?.proposal?.lead?.brand?.name" 
           [loaded]="loaded"></app-entity-options>
       </div>
       <!-- top half hover icons -->
@@ -17,9 +17,9 @@
   </div>
   <div class="d-flex w-100 bottom-half" appBottomHalf id="tabs">
     <app-tabs class="pl-0" [pageName]="page" [ngClass]="expandTableView ? 'col-12' : 'col-9'" [displayData]="targetingData"
-      (displayDataChange)="valueChangeDetect($event)" (expandTable)="toggleView($event)" [preset]="'proposalLineItemTargetingPreset'"></app-tabs>
+      (displayDataChange)="valueChangeDetect($event)" (expandTable)="toggleView($event)" [preset]="preset"></app-tabs>
     <app-targeting-summary *ngIf="!expandTableView" class="col-3 px-0 rounded overflow-y-auto overflow-x-hidden bw-color"
-      style="margin-top: 52px;" [header]="'Proposal Line Item Targeting Summary'" [summaryData]="targetingData" [preset]="'proposalLineItemTargetingPreset'" 
+      style="margin-top: 52px;" [header]="'Proposal Line Item Targeting Summary'" [summaryData]="targetingData" [preset]="preset" 
       setRelativeHeight></app-targeting-summary>
   </div>
 </div>
