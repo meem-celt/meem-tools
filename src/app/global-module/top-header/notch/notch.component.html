@@ -10,43 +10,32 @@
     <div style="width: 250px">
       <dashboard-common-widget [cardData]="progressWidgetConfig" [externalData]="barData"></dashboard-common-widget>
     </div>
-    <!-- (mouseenter)="setLoader()" -->
     <div class="d-flex flex-column justify-content-between details-wrapper mr-3 "
-      (mouseleave)="isTooltip = false">
+      (mouseenter)="isTooltip = true" (mouseleave)="isTooltip = false">
       <div class="point-graphs inv_graph d-flex justify-content-between" style="pointer-events: none;">
         <span class="sbh-10 mr-3 ts8 w-21" style="align-self:flex-end; color: #37defc;">INV</span>
         <div class="sbh-10 inv_graph">
-          <!-- <x-chartist [type]="type" [data]="inventoryGraph" [options]="options" [events]="events"></x-chartist> -->
         </div>
       </div>
       <div class="point-graphs imp_graph d-flex justify-content-between">
         <span class="sbh-10 mr-3 ts8 w-21" style="align-self:flex-end; color: #ff9800;">IMP</span>
         <div class="sbh-10 imp_graph">
-          <!-- <x-chartist [type]="type" [data]="impGraph" [options]="options" [events]="events"></x-chartist> -->
         </div>
       </div>
-      <div class="position-absolute mt-3 pt-3" *ngIf="isTooltip">
+      <div *ngIf="isTooltip" class="position-absolute" style="top: 50px;">
         <div class="graph-tooltip position-fixed"></div>
-        <app-skelton-loader class="header-tooltip header-notch-hover-graph px-0 pt-0 mt-2 rounded position-fixed"
-          height="200" backgroundColor="#2E3146" backgroundAnimationColor="#22263C" bottom="0" *ngIf="!loaded">
-        </app-skelton-loader>
-        <div class="header-tooltip header-notch-hover-graph px-3 pt-1 mt-2 rounded position-fixed" *ngIf="loaded"
-          @top-half>
+        <div class="header-tooltip header-notch-hover-graph px-3 pt-1 mt-2 rounded position-fixed">
           <div class="py-2 d-flex justify-content-between">
             <div class="d-flex flex-column inventory align-items-start">
-              <!-- <span class="sbh-14 w-color loadingAnim">{{ resultData.inventory }}</span> -->
+              <span class="sbh-14 w-color loadingAnim">{{ inventoryData.inventory__sum ? inventoryData.inventory__sum : 0 }}</span>
               <span class="t-10 text-uppercase loadingAnim">Inventory</span>
             </div>
             <div class="d-flex flex-column impression align-items-end">
-              <!-- <span class="sbh-14 w-color loadingAnim">{{ resultData.impressions }}</span> -->
+              <span class="sbh-14 w-color loadingAnim">{{ inventoryData.impressions__sum ? inventoryData.impressions__sum : 0 }}</span>
               <span class="t-10 text-uppercase loadingAnim">Impressions</span>
             </div>
           </div>
-          <div class="hover-graph">
-            <!-- <x-chartist [type]="type" [data]="hoverGraphData" [options]="hoverGraphOptions" [events]="events"
-              class="loadingAnim">
-            </x-chartist> -->
-          </div>
+          <dashboard-common-widget [cardData]="graphWidgetConfig" [externalData]="graphData"></dashboard-common-widget>
         </div>
       </div>
     </div>

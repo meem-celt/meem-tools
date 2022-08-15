@@ -24,13 +24,22 @@ export class NotchComponent implements OnInit {
   graphData: any[];
   fillRate: number;
   todayRevenue: number;
+  inventoryData: any;
   progressWidgetConfig = {
-    name: 'Nptch Revenue Progress',
+    name: 'Notch Revenue Progress',
     chart_type_name: 'Progress',
     colors: ['#37defc', '#19d27e', '#e9e9eb'],
     card_type_name: 'A2H',
     metrics: [{"key": "delivered_revenue", "name": "Delivered"}, {"key": "booked_revenue", "name": "Booked"}, {"key": "target", "name": "Target"}],
     chart_meta: { mini: true, height: '33px' }
+  };
+  graphWidgetConfig = {
+    name: 'Notch Inventory Line',
+    chart_type_name: 'Line',
+    colors: ['#37defc', '#19d27e'],
+    card_type_name: 'A2H',
+    metrics: [{"key": "inventory", "name": "Inventory"}, {"key": "impressions", "name": "Impressions"}],
+    chart_meta: { height: '250px' }
   };
 
   // Mixpanel
@@ -57,7 +66,7 @@ export class NotchComponent implements OnInit {
 
   getData() {
     this.startTime = new Date().getTime();
-    let apiArray: Array<Observable<any>> = [];
+    let apiArray: Observable<any>[] = [];
     let today = this.formatParamDate(new Date());
     apiArray.push(this.service.getBaseURL('core/campaign/count/?created_date__date=' + today).pipe(catchError(error => of(0))));
     let params1 = {
@@ -126,12 +135,27 @@ export class NotchComponent implements OnInit {
     };
     apiArray.push(this.service.postBaseURL('core/goalDeliveryMetrics/metrics/', params4)
     .pipe(catchError(error => of([{[params4.report_parameters.metrics[0] + '__sum']: 0}]))));
+    let params5 = {
+      'report_parameters': {
+        'date_range': {
+          'start_date': this.formatParamDate(new Date()),
+          'end_date': this.formatParamDate(endOfMonth(new Date()))
+        },
+        'dimensions': [],
+        'metrics': ['inventory', 'impressions'],
+        'dimension_filters': []
+      }
+    };
+    apiArray.push(this.service.postBaseURL('core/dailyMetrics/metrics/', params5)
+    .pipe(catchError(error => of([params5.report_parameters.metrics.reduce((a, v) => ({ ...a, [v + '__sum']: 0}), {})]))));
     forkJoin(apiArray).subscribe(results => {
       this.campaigns = results[0];
       this.barData = results[1];
-
-      this.fillRate = results[3][0][params3.report_parameters.metrics[0] + '__sum']
-      this.todayRevenue = results[4][0][params4.report_parameters.metrics[0] + '__sum']
+      this.graphData = [];
+      // for 
+      this.fillRate = results[3][0][params3.report_parameters.metrics[0] + '__sum'];
+      this.todayRevenue = results[4][0][params4.report_parameters.metrics[0] + '__sum'];
+      this.inventoryData = results[5][0];
       console.log(results);
       this.loaded = true;
       this.cdr.detectChanges();

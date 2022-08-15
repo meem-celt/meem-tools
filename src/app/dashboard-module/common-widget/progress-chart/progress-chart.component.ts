@@ -75,7 +75,6 @@ export class ProgressChartComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setData(result: any) {
-    console.log(result);
     if (result?.length) {
       result = result[0];
       this.values = [];

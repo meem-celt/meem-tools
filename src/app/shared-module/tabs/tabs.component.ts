@@ -15,7 +15,10 @@ import { filter } from 'rxjs/operators';
   selector: 'app-tabs',
   templateUrl: './tabs.component.html',
   styleUrls: ['./tabs.component.scss'],
-  animations: [bottomHalfLoadingAnimation]
+  animations: [bottomHalfLoadingAnimation],
+  host: {
+    class: 'pt-4'
+  }
 })
 export class TabsComponent implements OnInit, OnChanges {
   @Output() expandTable = new EventEmitter<Boolean>();
