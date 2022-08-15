@@ -6,6 +6,10 @@
     position: relative;
     background-color: $valhalla;
 
+    &.mini {
+        height: 12px;
+    }
+
     .bar {
         position: absolute;
         height: 100%;

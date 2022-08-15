@@ -18,6 +18,7 @@ export class ProgressChartComponent implements OnInit, OnChanges, OnDestroy {
   @Input() params: any;
   @Input() paramsChanged: number;
   @Input() filtersMixpanel: any;
+  @Input() externalData: any[];
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
@@ -28,6 +29,7 @@ export class ProgressChartComponent implements OnInit, OnChanges, OnDestroy {
   maxValue: number;
   barKey: string;
   colors: string[];
+  mini: boolean;
 
   // Mixpanel
   startTime: number;
@@ -44,6 +46,7 @@ export class ProgressChartComponent implements OnInit, OnChanges, OnDestroy {
       this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
     });
     this.colors = [...this.cardData.colors];
+    this.mini = this.cardData.chart_meta?.mini;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -54,6 +57,9 @@ export class ProgressChartComponent implements OnInit, OnChanges, OnDestroy {
         this.getData();
       }
     }
+    if (changes.externalData) {
+      this.setData(this.externalData);
+    }
   }
 
   getData() {
@@ -61,25 +67,29 @@ export class ProgressChartComponent implements OnInit, OnChanges, OnDestroy {
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
-    this.metricKeys = this.cardData.metrics.map((metric: any) => metric.key + '__sum');
     this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
-      if (result?.length) {
-        result = result[0];
-        this.values = [];
-        this.cardData.metrics.forEach((metric: any) => {
-          this.values.push({ key: metric.key, name: metric.name, value: (result[metric.key + '__sum'] ? result[metric.key + '__sum'] : 0) });
-        });
-        this.maxValue = Math.max(...this.values.map(value => value.value));
-        this.values.forEach((value: any) => {
-          value['width'] = value.value ? ((value.value / this.maxValue) * 100) : 0;
-        });
-        this.resultsArrived(false);
-      } else {
-        this.resultsArrived(true);
-      }
+      this.setData(result);
     }, error => {
       this.resultsArrived(true);
     });
+  }
+
+  setData(result: any) {
+    console.log(result);
+    if (result?.length) {
+      result = result[0];
+      this.values = [];
+      this.cardData.metrics.forEach((metric: any) => {
+        this.values.push({ key: metric.key, name: metric.name, value: (result[metric.key + '__sum'] ? result[metric.key + '__sum'] : 0) });
+      });
+      this.maxValue = Math.max(...this.values.map(value => value.value));
+      this.values.forEach((value: any) => {
+        value['width'] = value.value && this.maxValue ? ((value.value / this.maxValue) * 100) : 0;
+      });
+      this.resultsArrived(false);
+    } else {
+      this.resultsArrived(true);
+    }
   }
 
   resultsArrived(empty: boolean) {

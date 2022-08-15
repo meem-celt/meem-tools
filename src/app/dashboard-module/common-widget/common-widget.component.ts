@@ -2,7 +2,6 @@ import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChange
 import { addDays, addYears, differenceInMonths, format, startOfToday, startOfTomorrow } from 'date-fns/esm';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
-import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'dashboard-common-widget',
@@ -16,6 +15,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   @Input() globalFilter: any;
   @Input() globalFilterChanged: number;
   @Input() recheck: number;
+  @Input() externalData: any[];
   expanded = false;
   initialLoad = false;
   resultArrived = false;
@@ -56,13 +56,13 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   calculatedMetrics = {};
   activeChart = 0;
 
-  constructor(private cdr: ChangeDetectorRef, private service: ApiService) { }
+  constructor(private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.searchSubscription = this.searchSubject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
     });
-    this.height = (this.cardData.height * 108) - 20;
+    this.height = this.cardData.chart_meta?.height || (this.cardData.height * 108) - 20;
     this.setInitialValues();
     this.formName = this.cardData?.sub_filter_form;
     this.formBottom = this.cardData.chart_meta?.formBottom;

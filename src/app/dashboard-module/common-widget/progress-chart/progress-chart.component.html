@@ -1,5 +1,5 @@
-<div class="d-flex flex-column h-100 p-3" *ngIf="resultArrived && !resultEmpty">
-  <div class="progress_chart_wrapper mb-2">
+<div *ngIf="resultArrived && !resultEmpty" class="d-flex flex-column h-100" [ngClass]="mini ? '' : 'p-3'">
+  <div class="progress_chart_wrapper" [ngClass]="mini ? 'mini' : 'mb-2'">
     <ng-container *ngFor="let value of values; let i = index">
       <div *ngIf="i == 0" class="bar" [style.width.%]="value.width" [style.backgroundColor]="colors[i]"></div>
       <div *ngIf="i != 0" class="subbar" [style.left.%]="value.width" [style.backgroundColor]="colors[i]"></div>
@@ -7,10 +7,13 @@
         [style]="'border-bottom: 3px solid ' + colors[i]"></div>
     </ng-container>
   </div>
-  <div class="d-flex flex-column">
-    <div *ngFor="let value of values; let i = index" class="d-flex justify-content-between t-12 bottom-divider p-2">
-      <span [style.color]="colors[i]">{{ value.name }}</span>
-      <span class="pww-color" tooltip="{{ value.value ? (value.value | formatNumberCommas : { 'type': 'number' }) : '' }}">{{ value.value ? (value.value | numberFormat: decimalsFormat : currencyFormat) : 0 }}</span>
+  <div class="d-flex" [ngClass]="mini ? 'justify-content-between' : 'flex-column'">
+    <div *ngFor="let value of values; let i = index" class="d-flex justify-content-between"
+      [ngClass]="mini ? 'pt-2 t-10' : 'bottom-divider p-2 t-12'">
+      <span [style.color]="colors[i]">{{ mini ? (value.name[0] + ':&nbsp;') : value.name }}</span>
+      <span [style.color]="mini ? colors[i] : '#FFF'" tooltip="{{ value.value ? (value.value | formatNumberCommas : { 'type': 'number' }) : '' }}">
+        {{ value.value ? (value.value | numberFormat: decimalsFormat : currencyFormat) : 0 }}
+      </span>
     </div>
   </div>
 </div>

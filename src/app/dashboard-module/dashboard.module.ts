@@ -100,7 +100,8 @@ import { SearchTableChartPipe } from 'src/app/_pipes/search-table-chart.pipe';
   exports: [
     FormsModule,
     ReactiveFormsModule,
-    DashboardDropdownComponent
+    DashboardDropdownComponent,
+    CommonWidgetComponent
   ],
 })
 export class DashboardModule { }
