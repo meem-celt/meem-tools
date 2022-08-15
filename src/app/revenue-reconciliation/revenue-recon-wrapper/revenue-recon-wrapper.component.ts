@@ -121,10 +121,6 @@ export class RevenueReconWrapperComponent implements OnInit {
   }
 
   setGridStack() {
-    if (this.gridstackRef) {
-      this.gridstackRef.destroy(false);
-      this.initialLoad = false;
-    }
     setTimeout(() => {
       this.zone.runOutsideAngular(() => this.gridstackRef = GridStack.init(this.options));
       this.initialLoad = true;
