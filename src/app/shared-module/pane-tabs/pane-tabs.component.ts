@@ -35,17 +35,19 @@ export class PaneTabsComponent implements OnChanges {
   }
 
   scrollRight() {
-    this.paneTab.nativeElement.scrollTo({ left: (this.paneTab.nativeElement.scrollLeft + 100), behavior: 'smooth' });
+    const width = this.paneTab.nativeElement.offsetWidth ? this.paneTab.nativeElement.offsetWidth : 100;
+    this.paneTab.nativeElement.scrollTo({ left: (this.paneTab.nativeElement.scrollLeft + width), behavior: 'smooth' });
     this.leftScrollEnds = false;
-    if (this.paneTab.nativeElement.offsetWidth + (this.paneTab.nativeElement.scrollLeft + 100) >= this.paneTab.nativeElement.scrollWidth) {
+    if (this.paneTab.nativeElement.offsetWidth + (this.paneTab.nativeElement.scrollLeft + width) >= this.paneTab.nativeElement.scrollWidth) {
       this.rightScrollEnds = true;
     }
   }
 
   scrollLeft() {
-    this.paneTab.nativeElement.scrollTo({ left: (this.paneTab.nativeElement.scrollLeft - 100), behavior: 'smooth' });
+    const width = this.paneTab.nativeElement.offsetWidth ? this.paneTab.nativeElement.offsetWidth : 100;
+    this.paneTab.nativeElement.scrollTo({ left: (this.paneTab.nativeElement.scrollLeft - width), behavior: 'smooth' });
     this.rightScrollEnds = false;
-    if ((this.paneTab.nativeElement.scrollLeft -100) <= 0) {
+    if ((this.paneTab.nativeElement.scrollLeft -width) <= 0) {
       this.leftScrollEnds = true;
     }
   }
