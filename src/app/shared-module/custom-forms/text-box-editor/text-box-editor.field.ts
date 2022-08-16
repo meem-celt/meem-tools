@@ -1,8 +1,8 @@
 import { InputFieldConfig } from '../../_config/input-field.config';
-import { BaseInputField } from '../base-input-field';
+import { BaseInputField } from '../base-input.field';
 
-export class TextboxField extends BaseInputField<string> {
-  controlType = InputFieldConfig.textbox;
+export class TextboxEditorField extends BaseInputField<string> {
+  controlType = InputFieldConfig.textboxEditor;
   type: string;
 
   constructor(options: {} = {}) {

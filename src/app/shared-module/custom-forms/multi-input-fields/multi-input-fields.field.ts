@@ -1,5 +1,5 @@
 import { InputFieldConfig } from '../../_config/input-field.config';
-import { BaseInputField } from '../base-input-field';
+import { BaseInputField } from '../base-input.field';
 
 export class MultiInputFieldsField extends BaseInputField<string> {
   controlType = InputFieldConfig.multiInputFields;

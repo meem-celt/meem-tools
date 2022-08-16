@@ -1,8 +1,8 @@
 import { InputFieldConfig } from '../../_config/input-field.config';
-import { BaseInputField } from '../base-input-field';
+import { BaseInputField } from '../base-input.field';
 
-export class ContactField extends BaseInputField<string> {
-  controlType = InputFieldConfig.contact;
+export class DatePickerRangeField extends BaseInputField<string> {
+  controlType = InputFieldConfig.datepickerRange;
   type: string;
 
   constructor(options: {} = {}) {

@@ -3,7 +3,7 @@ import { bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utili
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute } from '@angular/router';
-import { GENERIC_DOC_UPLOAD, TICKETS_UPLOAD } from '../../upload-modal/uploadConstants';
+import { GENERIC_DOC_UPLOAD, TICKETS_UPLOAD } from 'src/app/_config/uploadConstants.config';
 
 @Component({
   selector: 'app-datatable-documents-generic',

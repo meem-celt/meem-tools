@@ -1,9 +1,9 @@
-import { BaseInputField } from '../base-input-field';
 import { InputFieldConfig } from '../../_config/input-field.config';
+import { BaseInputField } from '../base-input.field';
 
 
-export class TypeheadDropdownField extends BaseInputField<string> {
-  controlType = InputFieldConfig.typeheadDropdown;
+export class MultiSelectTypeheadDropdownField extends BaseInputField<string> {
+  controlType = InputFieldConfig.multiSelectDropDown;
   options: {key: string, value: string}[] = [];
 
   constructor(options: {} = {}) {

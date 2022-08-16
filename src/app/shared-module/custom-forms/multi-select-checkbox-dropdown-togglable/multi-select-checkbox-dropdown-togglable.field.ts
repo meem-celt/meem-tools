@@ -1,9 +1,9 @@
-import { BaseInputField } from '../base-input-field';
+import { BaseInputField } from '../base-input.field';
 import { InputFieldConfig } from '../../_config/input-field.config';
 
 
-export class MultiSelectCheckboxDropdownField extends BaseInputField<string> {
-  controlType = InputFieldConfig.multiSelectCheckboxDropdown;
+export class MultiSelectCheckboxDropdownTogglableField extends BaseInputField<string> {
+  controlType = InputFieldConfig.multiSelectCheckboxDropdownTogglable;
   options: {key: string, value: string}[] = [];
 
   constructor(options: {} = {}) {
