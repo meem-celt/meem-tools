@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { FormControl, FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { UntypedFormControl, UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
 import { BaseInputField } from '../base-input-field';
 import { TypeheadDropdownField } from '../typehead-dropdown/typehead-dropdown-field';
 import { MultiSelectCheckboxDropdownField } from '../multi-select-checkbox-dropdown/multi-select-checkbox-dropdown-field';
@@ -46,14 +46,14 @@ import { Utility } from 'src/app/_helper/utils';
 
 @Injectable()
 export class FieldControlService {
-  constructor(private fb: FormBuilder,
+  constructor(private fb: UntypedFormBuilder,
     private timePipe: FormatTimePipe) { }
 
   toFormGroupSingle(field: BaseInputField<any>) {
     let group: any = {};
-    group[field.key] = field.required ? new FormControl(field.value || '', Validators.required)
-      : new FormControl(field.value || '');
-    return new FormGroup(group);
+    group[field.key] = field.required ? new UntypedFormControl(field.value || '', Validators.required)
+      : new UntypedFormControl(field.value || '');
+    return new UntypedFormGroup(group);
   }
 
   toFormGroup(fields: BaseInputField<any>[]) {
@@ -61,10 +61,10 @@ export class FieldControlService {
 
     fields.forEach(field => {
       const value = { value: field.value, disabled: field.disabled };
-      group[field.key] = field.required ? new FormControl(value || '', this.getValidatorList(field))
-        : new FormControl(value || '', this.getValidatorList(field));
+      group[field.key] = field.required ? new UntypedFormControl(value || '', this.getValidatorList(field))
+        : new UntypedFormControl(value || '', this.getValidatorList(field));
     });
-    return new FormGroup(group);
+    return new UntypedFormGroup(group);
   }
 
   getValidatorList(field: BaseInputField<any>) {
@@ -85,24 +85,24 @@ export class FieldControlService {
   }
 
 
-  toExistingGroupSingle(formGroup: FormGroup, field: BaseInputField<any>) {
+  toExistingGroupSingle(formGroup: UntypedFormGroup, field: BaseInputField<any>) {
     // let control = field.required ? new FormControl(field.value || '', Validators.required) : new FormControl(field.value || '');
-    let control = new FormControl(field.value || '', this.getValidatorList(field));
+    let control = new UntypedFormControl(field.value || '', this.getValidatorList(field));
     formGroup.addControl(field.key, control);
     return formGroup;
   }
 
-  toExistingGroup(formGroup: FormGroup, fields: BaseInputField<any>[]) {
+  toExistingGroup(formGroup: UntypedFormGroup, fields: BaseInputField<any>[]) {
     fields.forEach(field => {
       const value = { value: field.value, disabled: field.disabled };
       // let control = field.required ? new FormControl(value || '', Validators.required) : new FormControl(value || '');
-      let control = new FormControl(value || '', this.getValidatorList(field));
+      let control = new UntypedFormControl(value || '', this.getValidatorList(field));
       formGroup.addControl(field.key, control);
     });
     return formGroup;
   }
 
-  removeExistingFormControlUsingKey(formGroup: FormGroup, keys: string[]) {
+  removeExistingFormControlUsingKey(formGroup: UntypedFormGroup, keys: string[]) {
     keys.forEach(key => {
       formGroup.removeControl(key);
     });
@@ -348,7 +348,7 @@ export class FieldControlService {
     return formFields;
   }
 
-  setValueToFormControl(formGroup: FormGroup, formFields, value = null) {
+  setValueToFormControl(formGroup: UntypedFormGroup, formFields, value = null) {
     formFields.forEach(field => {
       if (formGroup.get(field['key'])) {
         switch (field['controlType']) {
@@ -392,7 +392,7 @@ export class FieldControlService {
                   startDate.setMinutes('00');
                 }
                 if (!regex.test(value[endKey])) {
-                  endDate.setHours('11');
+                  endDate.setHours('23');
                   endDate.setMinutes('59');
                 }
               } else {
@@ -422,7 +422,7 @@ export class FieldControlService {
                     endDate.setHours(endHours);
                     endDate.setMinutes(endMins);
                   } else {
-                    endDate.setHours('11');
+                    endDate.setHours('23');
                     endDate.setMinutes('59');
                   }
                 }
@@ -761,7 +761,7 @@ export class FieldControlService {
   }
 
 
-  toArrayController(arrayName: string, form: FormGroup, fields: FormGroup) {
+  toArrayController(arrayName: string, form: UntypedFormGroup, fields: UntypedFormGroup) {
     form.addControl(arrayName, this.fb.array([fields]));
     return form;
   }

@@ -7,23 +7,22 @@ import { HistoryUtilsService } from '../../history-service/history-utils/history
 
 @Component({
   selector: 'app-history-tabs',
-  templateUrl: './history-tabs.component.html',
-  styleUrls: ['./history-tabs.component.scss']
+  templateUrl: './history-tabs.component.html'
 })
 export class HistoryTabsComponent implements OnInit{
   @Input() isGlobal: boolean;
-  @Input() public currentBreadCrumb: any;
+  @Input() currentBreadCrumb: any;
   @Input() buttonConfig: any;
   @Input() flag: boolean;
-  @Input() public activeUrl: string;
-  @Input() public urlId: string;
+  @Input() activeUrl: string;
+  @Input() urlId: string;
   @Input() expandSidePane: boolean; 
   @Input() globalSearchTerm:string;
   @Output() detailData = new EventEmitter<{}>();
   @Output() pop = new EventEmitter<{}>();
-  @Output() public enableSearch = new EventEmitter<{}>();
-  @Output() public globalSearch = new EventEmitter<{}>();
-  @Output() public switchToDebulgLogEvent = new EventEmitter<{}>();
+  @Output() enableSearch = new EventEmitter<{}>();
+  @Output() globalSearch = new EventEmitter<{}>();
+  @Output() switchToDebulgLogEvent = new EventEmitter<{}>();
   @Input() breadCrumbTitle:string;
   associationTab: string;
   selectedTab: any;

@@ -238,6 +238,13 @@ export class ApiService {
     return this.http.post<any>(this.config.baseUrl + url, data, { headers: new HttpHeaders() });
   }
 
+  postMetricsDownload(url, data) {
+    let headers = new HttpHeaders({
+      'Accept': '*/*',
+    });
+    return this.http.post(this.config.baseUrl + url, data, { headers, responseType: 'text' });
+  }
+
   patchBaseURL(url, id, data): Observable<any> {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', data, { headers: this.headers });
   }
@@ -246,8 +253,13 @@ export class ApiService {
     return this.http.put<any>(this.config.baseUrl + url + (id ? id  + '/': '') , data, { headers: new HttpHeaders() });
   }
 
-  patchFormDataBaseURL(url, id, data): Observable<any> {
-    return this.http.patch<any>(this.config.baseUrl + url + id + '/', data, { headers: new HttpHeaders() });
+  patchFormDataBaseURL(url: string, id, data): Observable<any> {
+    if (url.includes('{id}')) {
+      url = url.replace('{id}', id);
+    } else {
+      url += id;
+    }
+    return this.http.patch<any>(this.config.baseUrl + url + '/', data, { headers: new HttpHeaders() });
   }
 
   toQueryParams(options) {
@@ -458,7 +470,7 @@ export class ApiService {
   }
 
   getDashboardMetrics(params, filters?: any): Observable<any> {
-    return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/' + '?' +this.toQueryParams(filters), params, { headers: this.headers })
+    return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/' + '?line_item__is_deleted=false&' +this.toQueryParams(filters), params, { headers: this.headers })
   }
 
   getFillRateMetrics(params): Observable<any> {
@@ -958,6 +970,10 @@ export class ApiService {
 
   getPTPFlowPlanLinks(params): Observable<any> {
     return this.http.post<any>(this.config.adservers + 'generate_ptp_flow_plan_urls/', params, { headers: this.headers });
+  }
+
+  cancelSimulationForecast(id) {
+    return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/cancel_forecast/', { headers: this.headers });
   }
 
   datatableToggleAPI(url: string, params: any) {

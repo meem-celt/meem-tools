@@ -1,12 +1,10 @@
 import { ChangeDetectorRef, Component, Input, OnChanges, OnInit, SimpleChanges, Output, EventEmitter, ElementRef } from '@angular/core';
-import { FormGroup, FormBuilder } from '@angular/forms';
+import { UntypedFormGroup, FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { OrderingState } from 'src/app/_models/orderingState';
 import { SnackBarMessage } from 'src/app/_models/snackbar';
-import { format } from 'date-fns';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
@@ -16,7 +14,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
   styleUrls: ['./form-pane.component.scss']
 })
 export class FormPaneComponent implements OnInit {
-  @Output() public closePane = new EventEmitter<boolean>();
+  @Output() closePane = new EventEmitter<boolean>();
   @Input() data: any;
   formName: string;
   id: number;
@@ -27,14 +25,13 @@ export class FormPaneComponent implements OnInit {
   title: string = "";
   subTitle;
   initialLoad = false;
-  initialFormLoad = false;
   loader = false;
   isFormReset = false;
   formSubmitUrl: string;
   isRestrictToOne: boolean = false;
   restrictMsg: string;
   fields: any[] = [];
-  form: FormGroup;
+  form: UntypedFormGroup;
   isSave = false;
   isUpdate = false;
   formMeta = {};
@@ -78,16 +75,13 @@ export class FormPaneComponent implements OnInit {
     private fieldCS: FieldControlService,
     private api: ApiService,
     private cdr: ChangeDetectorRef,
-    private fb: FormBuilder,
     private mixpanelService: MixpanelService,
-    private utilService: UtilsService,
-    private el: ElementRef) {
+    private utilService: UtilsService) {
       this.dataShare.getDocumentUploadIndex().subscribe(index => {
         this.index = index;
       });
     }
 
-  // Initialize an empty form and global add button toggle listner
   ngOnInit() {
     if (this.data?.data) {
       this.formName = this.data.data['key'];
@@ -101,7 +95,6 @@ export class FormPaneComponent implements OnInit {
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
     this.loader = false;
     this.formName = this.formName;
-    this.getFormConfigurations(this.formName);
     this.activityStartTime = new Date().getTime();
     this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
@@ -109,14 +102,6 @@ export class FormPaneComponent implements OnInit {
         this.isConfigDisabled = this.dynamicErrorMsg = true;
         this.errorMessage = "You don't have permission to edit this ";
       }
-    });
-  }
-
-  getFormConfigurations(formName): void {
-    this.api.getFormGroupConfiguration(formName).toPromise().then(result => {
-      this.loadForm(result.results);
-    },(error) => {
-      this.utilService.setErrors(error);
     });
   }
 
@@ -264,11 +249,14 @@ export class FormPaneComponent implements OnInit {
     }, 500);
   }
 
-  handleFormConfig(formConfig) {
-    !this.initialFormLoad ? this.loadForm(formConfig) : this.initialFormLoad = true;
-  }
-
   dialogToClose() {
+    if (this.isConfigDisabled) {
+      this.mixpanelWidgetEvent(false, 'SidePaneClosed', this.id ? this.id.toString() : '');
+      this.closePane.emit(false);
+      this.dataShare.setUploadModalReset(true);
+      return;
+    }
+
     this.dataShare.showDialogBox({
       icon: "icon2-warning",
       title: "Discard",
@@ -340,6 +328,7 @@ export class FormPaneComponent implements OnInit {
       let patchData;
       let customFields = Object.assign({},values['customFields']);
       delete values['customFields'];
+      values = this.formMeta && this.formMeta.hasOwnProperty('combineFields') ? this.fieldCS.combineFieldsIntoSingleField(this.formMeta, this.fields, values) : values;
       patchData = this.fieldCS.toFormDataFromJSON(values);
       patchData.append('customFields', JSON.stringify(customFields));
       if (this.formMeta && this.formMeta['isExtraParams']) {
@@ -366,9 +355,8 @@ export class FormPaneComponent implements OnInit {
         this.api.patchFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
           this.mixpanelWidgetEvent(true, 'NA', this.id.toString());
           this.showSnackBar(this.successSnackbarMessage);
-          // if (this.isSavePressed) {
           this.dataShare.toggleReloadDatatable(true);
-          // }
+          this.dataShare.setPageReload(true);
           this.saved = true;
           this.closeNav();
           this.reset();
@@ -403,7 +391,6 @@ export class FormPaneComponent implements OnInit {
             this.closeNav(result.id);
           } else {
             if (this.isAnotherButton) {
-              this.dataShare.toggleReloadDatatable(true);
               this.saved = true;
               this.closeNav(result.id);
             } else {
@@ -433,10 +420,6 @@ export class FormPaneComponent implements OnInit {
 
   showSnackBar(message: SnackBarMessage) {
     this.utilService.setToast(message.message, 'error', { iconClass: message.icon_class, timeout: message.time_out });
-  }
-
-  trackByFn(index, field) {
-    return field.key;
   }
 
   // Function for Mixpanel Tracking

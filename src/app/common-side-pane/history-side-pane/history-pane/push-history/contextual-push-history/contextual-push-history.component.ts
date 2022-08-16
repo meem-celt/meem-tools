@@ -1,12 +1,9 @@
-import { Component, EventEmitter, HostListener, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
-import { Subject } from 'rxjs';
-import { debounceTime } from 'rxjs/operators';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-contextual-push-history',
-  templateUrl: './contextual-push-history.component.html',
-  styleUrls: ['./contextual-push-history.component.scss']
+  templateUrl: './contextual-push-history.component.html'
 })
 export class ContextualPushHistoryComponent implements OnInit, OnChanges {
   @Input() historyData: any;

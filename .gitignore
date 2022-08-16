@@ -1,15 +1,15 @@
-/.angular/cache
 #angular
-
 node_modules/*
 dist/*
+coverage/*
 
+.angular/*
+src/environments/*
+*firebase*
 
 ##VS-CODE
 .vscode-root/*
 .vscode/*
-
-
 
 ### OSX ###
 .DS_Store
@@ -28,7 +28,6 @@ dist/*
 # proportion of contributors will probably not be using SublimeText
 # *.sublime-project
 
-
 # Pycharm
 .idea
 
@@ -36,6 +35,3 @@ dist/*
 *~
 *.swp
 *.swo
-
-*firebase*
-src/environments/*

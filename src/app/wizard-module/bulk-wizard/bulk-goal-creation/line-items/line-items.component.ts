@@ -56,7 +56,7 @@ export class LineItemsComponent implements OnChanges, OnDestroy {
     this.bulkUploadFile = files;
     for (const droppedFile of files) {
       // Is it a file?
-      if (droppedFile.fileEntry.isFile) {
+      if (droppedFile.fileEntry.isFile && this.utilsService.isFileAllowed(droppedFile.fileEntry.name, ['.csv', '.xls'])) {
         this.fileDropped = true;
         const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
         fileEntry.file((file: File) => {
