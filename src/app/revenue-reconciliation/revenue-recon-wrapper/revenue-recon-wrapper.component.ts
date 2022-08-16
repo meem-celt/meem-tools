@@ -108,13 +108,9 @@ export class RevenueReconWrapperComponent implements OnInit {
   }
 
   getDashboardConfig() {
-    this.service.getDashboard('fields=id,display_name,cards').subscribe((result: any) => {
+    this.service.getDashboard('fields=id,display_name,cards&name='+ this.dashboardName).subscribe((result: any) => {
       if (result && result.length > 0) {
-        for(let dashboard of result) {
-          if(dashboard.display_name === this.dashboardName) {
-            this.dashboardCards = dashboard?.cards;
-          }
-        }
+        this.dashboardCards = result[0]?.cards;
         this.setGridStack();
       }
     });
