@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef, OnInit, Output, EventEmitter, HostBinding } from '@angular/core';
-import { forkJoin, Observable, Subscription } from 'rxjs';
+import { forkJoin, map, Observable, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
@@ -178,7 +178,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     if (Array.isArray(this.config.url)) {
       let apiArray: Array<Observable<any>> = [];
       this.config.url.forEach((url: any) => {
-        apiArray.push(this.service.getMetaData(url.entity, this.entityId, url.params));
+        apiArray.push(this.service.getMetaData(url.entity, this.entityId, url.params).pipe(map(data => data?.results?.[0] ? data?.results?.[0] : data)));
       });
       api = forkJoin(apiArray);
     } else {
@@ -187,15 +187,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     api.subscribe(result => {
       this.data = {};
       if (Array.isArray(result)) {
-        result.forEach(res => {
-          if (res) {
-            Object.keys(res).forEach(key => {
-              if (!this.data[key] && this.data[key] !== 0) {
-                this.data[key] = res[key];
-              }
-            });
-          }
-        });
         this.data = Object.assign({}, ...result);
       } else {
         this.data = result;
@@ -239,6 +230,10 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
 
   toggleApprovalPane() {
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': this.entityId, 'paneType': DatatableConfig.APPROVALPANE, 'showLeadSummary': false, 'tab': 'Approvals' });
+  }
+
+  isArray(value: any) {
+    return Array.isArray(value);
   }
 
   mixpanelWidgetEvent(title) {
