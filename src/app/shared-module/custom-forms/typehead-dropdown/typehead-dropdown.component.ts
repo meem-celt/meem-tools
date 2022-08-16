@@ -147,11 +147,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
       const value = this.form.controls[this.fields.key].value;
       let dropDown = {};
-      dropDown['id'] = value["id"];
-      dropDown['name'] = value["name"];
-      if (value.hasOwnProperty(this.fields.metaData.customNameField) && value[this.fields.metaData.customNameField]) {
-        dropDown[this.fields.metaData.customNameField] = value[this.fields.metaData.customNameField];
-      } else if (this.fields.metaData && this.fields.metaData.hasOwnProperty('customNameField') && !value.hasOwnProperty(this.fields.metaData.customNameField)) {
+      dropDown = {...value};
+      if (this.fields.metaData && this.fields.metaData.hasOwnProperty('customNameField') && !value.hasOwnProperty(this.fields.metaData.customNameField)) {
         this.setIDName({ "id": this.form.controls[this.fields.key].value["id"] });
       }
       this.valueDropDown = dropDown;
@@ -351,9 +348,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           url = url + this.fields.metaData['lookUp']['customParamKey'] + '=' + id + '&';
         }
         if (lookUp['wizardLookUpKey']) {
-          const sessionStorageKey = lookUp.hasOwnProperty('wizardLookSessionStorageKey') ? lookUp['wizardLookSessionStorageKey'] : 'wizardProcessed';
+          const sessionStorageKey = lookUp.hasOwnProperty('wizardLookSessionStorageKey') ? lookUp['wizardLookSessionStorageKey'] : 'wizard';
           if (sessionStorage.getItem(sessionStorageKey)) {
-            let id = JSON.parse(sessionStorage.getItem(sessionStorageKey))[lookUp['wizardLookUpKey']];
+            let wizard = JSON.parse(sessionStorage.getItem(sessionStorageKey));
+            let id = lookUp?.lookUpNoId ? wizard[lookUp['wizardLookUpKey']] : wizard[lookUp['wizardLookUpKey']]['id'];
             url = url + lookUp['wizardLookUpCustomParamKey'] + '=' + id + '&';
           }
         }

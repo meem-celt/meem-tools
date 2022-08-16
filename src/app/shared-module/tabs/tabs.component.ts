@@ -28,6 +28,7 @@ export class TabsComponent implements OnInit, OnChanges {
   @Output() searchText = new EventEmitter<any>();
   @Output() filterParams = new EventEmitter<any>();
   @Output() dropDownActionEmitter = new EventEmitter<{}>();
+  @Output() tabs = new EventEmitter<{}>();
   @Input() id;
   @Input() public pageName;
   @Input() public displayData: any;
@@ -54,6 +55,7 @@ export class TabsComponent implements OnInit, OnChanges {
   @Input() public filterKeys;
   @Input() tableUniqueId: string = '0';
   @Input() rowIndicator: boolean;
+  @Input() programatic: boolean = false;
   isReset = false;
   isUpdate = 0;
   isAction = true;
@@ -209,11 +211,11 @@ export class TabsComponent implements OnInit, OnChanges {
       this.getTabContainerWidth();
     }
 
-    if (changes.loopValue?.currentValue && !changes.loopValue.firstChange) {
+    if (changes?.loopValue?.currentValue && !changes.loopValue.firstChange) {
       this.getData(this.pageName);
     }
 
-    if (changes.datatableFilterParams?.currentValue && !changes.datatableFilterParams.firstChange) {
+    if ((changes?.datatableFilterParams?.currentValue && !changes.datatableFilterParams.firstChange) || (changes?.externalParams?.currentValue  && !changes?.externalParams?.firstChange)) {
       this.loaded = false;
       this.getTabCount();
     }
@@ -362,6 +364,7 @@ export class TabsComponent implements OnInit, OnChanges {
   getData(page_name) {
     if (page_name) {
       this.service.getTabConfiguration(page_name).subscribe((result: any) => {
+        this.tabs.emit(result);
         if (Array.isArray(result) && result.length > 0 && result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
           this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
         }
@@ -585,7 +588,7 @@ export class TabsComponent implements OnInit, OnChanges {
         this.rowCount[element.name] = result.results.length;
         this.getRowCount(element.name, element.countEndPoint);
       });
-    } else {
+    } else if(!this.programatic){
       this.service.getTabCount(url).subscribe(result => {
         if (totalTabs === index + 1) {
           this.loaded = true;

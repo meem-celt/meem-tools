@@ -41,6 +41,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   @Input() isSimulationTargeting: Boolean;
   @Input() isDisableClickOnTargeting = false;
   @Input() mini = false;
+  formGroupInValid: boolean = false;
   activePresetType: any = [];
   allFormConfigurations: any = {};
   form: UntypedFormGroup;
@@ -218,7 +219,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       this.dataShare.setLoaderState({ loading: false });
       this.loaded = true;
       this.formReloaded = true;
-      this.formLoad.emit(true);
+      this.formLoad.emit(!this.formGroupInValid);
     }, 2000);
   }
 
@@ -230,7 +231,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         this.firstTabToLoadInfo['preset'] = this.activePresetType[0].code;
         this.firstTabToLoadInfo['name'] = this.activePresetType[0].displayName ? this.activePresetType[0].displayName : this.activePresetType[0].name;
         let lastItem = presets.length;
-        for (let i = 0; i < presets.length; i++) {
+        for (let i = 0; i < lastItem; i++) {
           const preset = presets[i];
           const presetFormId = this.activePresetType.filter(f => f.code === preset)[0].form;
           const presetForm = this.activePresetType.filter(f => f.code === preset)[0].form__name;
@@ -242,14 +243,14 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
               delete this.targetingData[presetMeta.parentKey];
           }
           if (preset) {
-            this.getFormConfiguration(presetForm, preset, presetFormId, i == lastItem - 1 ? true : false);
+            this.getFormConfiguration(presetForm, preset, presetFormId, i == lastItem - 1 ? true : false,i);
           }
         }
       }
     });
   }
 
-  getFormConfiguration(form_code, form_name, form__id, isLastForm) {
+  getFormConfiguration(form_code, form_name, form__id, isLastForm, index) {
     if (form_name && form_name != '' && form_code && form_code !== '') {
       this.service.getFormGroupConfigurationByFormNameAndId(form_code, form__id).subscribe(result => {
         this.formLoaderCounter += 1;
@@ -318,6 +319,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
             })
           }
           this.loadForm(form_name);
+          this.showFormMarker(form_name, isLastForm);
         }
         if (this.formLoaderCounter % this.activePresetType.length === 0) {
           this.setActiveTabOnload();
@@ -495,18 +497,11 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     if (this.isShowTabRequired(formName)) {
       switch (this.insideWizard) {
         case (undefined):
-          if (isFormValid) {
-            this.disableUpdate.emit(false);
-          } else {
-            this.disableUpdate.emit(true);
-          }
+          this.disableUpdate.emit(!isFormValid);
           break;
         case (this.insideWizard):
-          if (isFormValid) {
-            this.formLoad.emit(true);
-          } else {
-            this.formLoad.emit(false);
-          }
+          this.formLoad.emit(isFormValid);
+          this.formGroupInValid = !isFormValid;
           break;
       }
     }
@@ -514,7 +509,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
 
   showFormMarker(formName, index?) {
     let isFormValid = false;
-    if(index === this.activePresetType.length -1 ) {
+    if(index) {
       this.isOverallTargetingValid.emit(this.isTargetingValid)
       this.isTargetingValid = false;
     }
