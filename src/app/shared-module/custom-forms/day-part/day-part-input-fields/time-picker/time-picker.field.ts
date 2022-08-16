@@ -1,4 +1,4 @@
-import { BaseInputField } from '../../../base-input-field';
+import { BaseInputField } from '../../../base-input.field';
 import { InputFieldConfig } from '../../../../_config/input-field.config';
 
 

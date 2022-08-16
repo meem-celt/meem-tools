@@ -1,8 +1,8 @@
 import { InputFieldConfig } from '../../_config/input-field.config';
-import { BaseInputField } from '../base-input-field';
+import { BaseInputField } from '../base-input.field';
 
-export class ToggleField extends BaseInputField<string> {
-  controlType = InputFieldConfig.toggle;
+export class SingleDatePickerField extends BaseInputField<string> {
+  controlType = InputFieldConfig.singleDatePicker;
   type: string;
 
   constructor(options: {} = {}) {

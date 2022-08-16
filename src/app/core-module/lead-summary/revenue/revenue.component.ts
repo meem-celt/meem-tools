@@ -1,6 +1,6 @@
 import { Component, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormControl, UntypedFormGroup } from '@angular/forms';
-import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 import { subMonths } from 'date-fns';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 

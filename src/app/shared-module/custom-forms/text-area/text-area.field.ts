@@ -1,8 +1,8 @@
 import { InputFieldConfig } from '../../_config/input-field.config';
-import { BaseInputField } from '../base-input-field';
+import { BaseInputField } from '../base-input.field';
 
-export class ImageUploadField extends BaseInputField<string> {
-  controlType = InputFieldConfig.imageUpload;
+export class TextAreaField extends BaseInputField<string> {
+  controlType = InputFieldConfig.textArea;
   type: string;
 
   constructor(options: {} = {}) {

@@ -244,6 +244,20 @@
             "polyfills": "src/polyfills.ts",
             "tsConfig": "tsconfig.spec.json",
             "karmaConfig": "karma.conf.js",
+            "codeCoverageExclude": [
+              "src/**/*.pipe.ts",
+              "src/**/*.config.ts",
+              "src/**/utils.ts",
+              "src/**/*.utility.ts",
+              "src/**/*.field.ts",
+              "src/**/*.service.ts",
+              "src/**/environment.ts",
+              "src/**/dataLoadingAnimations.ts",
+              "src/**/bulk-edit-modal.component.ts",
+              "src/**/creatives-modal.component.ts",
+              "src/**/bulk-wizard.component.ts",
+              "src/**/wizard.component.ts"
+            ],
             "assets": [
               "src/favicon.ico",
               "src/assets",
