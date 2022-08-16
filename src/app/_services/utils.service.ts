@@ -711,7 +711,7 @@ export class UtilsService {
     }
     return isEmpty;
   }
-
+  
   isFileAllowed(fileName: string, allowedFiles: Array<string>) {
     let isFileAllowed = false;
     const regex = /(?:\.([^.]+))?$/;
@@ -724,5 +724,12 @@ export class UtilsService {
       }
     }
     return isFileAllowed;
+  }
+  
+  showErrorsOnPushToAdserver(context: string, id: any) {
+    this.service.getBaseURL(`core/${context}/${id}/get_failed_job_tracker_data/`).subscribe(error => {
+      this.setErrors(error);
+      this.errorsHandling.open();
+    });
   }
 }
