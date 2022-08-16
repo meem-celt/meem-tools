@@ -159,7 +159,13 @@ export class IconHtmlPipe implements PipeTransform {
         html = `
             <span class="icon3-triple-icon ${customClasses ? customClasses : ''}"></span> 
               `;
-        break;        
+        break;     
+
+      case 'reportjob':
+        html = `
+            <span class="icon2-report ${customClasses ? customClasses : ''}"></span> 
+              `;
+        break;       
         
       default:
         html = `
