@@ -1,4 +1,4 @@
-import { Component, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges } from '@angular/core';
+import { Component, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { UntypedFormGroup, UntypedFormArray, UntypedFormBuilder } from '@angular/forms'
 import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -13,7 +13,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   @Input() form: UntypedFormGroup;
   @Input() fields: any;
   @Input() formName: string;
-
+  @Output() removeIndex = new EventEmitter<number>();
   checkUrl: boolean = true;
   formFields = [];
   array: UntypedFormArray;
@@ -137,6 +137,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   deleteItem(index: number) {
+    this.removeIndex.emit(index);
     this.array.removeAt(index);
     this.cdr.detectChanges();
   }

@@ -286,12 +286,12 @@ export class FieldControlService {
 
   populateValuesToFormFields(formFields, values) {
     formFields.forEach(field => {
-      if (values.hasOwnProperty(field['key'])) {
+      if (values && values.hasOwnProperty(field['key'])) {
         field['value'] = values[field['key']];
       } else {
         let split_field = field['key'].split('__');
         // Max depth is 1
-        if (values.hasOwnProperty(split_field[0]) && values[split_field[0]] && values[split_field[0]].hasOwnProperty(split_field[1])) {
+        if (values && values.hasOwnProperty(split_field[0]) && values[split_field[0]] && values[split_field[0]].hasOwnProperty(split_field[1])) {
           field['value'] = values[split_field[0]][split_field[1]];
         }
       }
@@ -452,7 +452,9 @@ export class FieldControlService {
             break;
           case (InputFieldConfig.multiInputFields):
             if (field['value'] !== undefined && field['value'].length > 0) {
-              formGroup.controls[field['key']].setValue(field['value']);
+              setTimeout(() => {
+                formGroup.controls[field['key']].setValue(field['value']);
+              }, 500);
             }
             break;
           default:

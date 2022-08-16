@@ -23,6 +23,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Output() formLoaded = new EventEmitter<boolean>();
   @Output() formData = new EventEmitter<any>();
   @Output() formConfiguration = new EventEmitter<any>();
+  @Output() removeIndex = new EventEmitter<number>();
   @Input() formName: string;
   @Input() id: number;
   @Input() form: UntypedFormGroup;
