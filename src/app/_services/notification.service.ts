@@ -32,28 +32,38 @@ export class NotificationService {
     if (content_type && clickThroughUrlConfig[content_type] && content_id && !isNaN(Number(content_id))) {
       return clickThroughUrlConfig[content_type] + content_id;
     } else {
-      return 'javascript:;'
+      return [];
     }
   }
 
-  navigateToPage(url, entityTabData?) {
-    this.router.navigateByUrl(url, { state: { entityTabData: entityTabData } });
+  navigateToPage(notification, url, configMeta, entityTabData) {
+    if(url.length > 0) {
+      this.router.navigateByUrl(url, { state: { entityTabData: entityTabData } });
+    } else {
+      const model_type = notification?.push_notification?.content_type?.model ? notification.push_notification.content_type.model : '';
+      if(configMeta['sidePaneClickThroughConfig']?.[model_type]?.['paneType']){
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
+        setTimeout(() => {
+          this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': configMeta['sidePaneClickThroughConfig'][model_type]['paneType'], currentTab : configMeta['sidePaneClickThroughConfig'][model_type]['currentTab'] });
+        }, 500);
+      }
+    }
     if(entityTabData?.['tabConfig']) {
       this.utilsService.addEntityTab(entityTabData['tabConfig']);
     }
   }
 
-  markNotificationAsRead(isRead, notificationKey, url, entityTabData?) {
-    if (!isRead) {
-      this.service.markNotificationAsRead(notificationKey, { 'is_read': true }).subscribe(res => {
-          this.navigateToPage(url, entityTabData);
+  markNotificationAsRead(notification, key, url, configMeta, entityTabData?) {
+    if (!notification['is_read']) {
+      this.service.markNotificationAsRead(notification[key], { 'is_read': true }).subscribe(res => {
+          this.navigateToPage(notification, url, configMeta, entityTabData);
       });
     } else {
-      this.navigateToPage(url, entityTabData);
+      this.navigateToPage(notification, url, configMeta, entityTabData);
     }
   }
 
-  setMArkAsReadBeforeNavigation(url, notification, key) {
+  setMarkAsReadBeforeNavigation(url, notification, key, configMeta) {
     if(notification?.push_notification?.is_bulk && notification?.push_notification?.context_json) {
       const JSONData = notification.push_notification.context_json;
       this.service.getWidgetTabConfigurations(JSONData.condition).subscribe(config => {
@@ -74,14 +84,13 @@ export class NotificationService {
               finalParams[currentConfigMeta['setParamsByDateString']['param']] = dateFormatData;
             }
             config.results[0].countEndPoint = config.results[0].countEndPoint ? config.results[0].countEndPoint + '&' + this.service.toQueryParams(finalParams) + '&' : '';
-            console.log(config.results[0].countEndPoint)
           }
-          this.markNotificationAsRead(notification['is_read'], notification[key], 'core', { 'tabConfig' : config.results[0] });
+          this.markNotificationAsRead(notification, key, ['core'], configMeta, { 'tabConfig' : config.results[0] });
         }
       });
     } else {
-      if (url && url !== 'javascript:;' && notification?.[key]) {
-        this.markNotificationAsRead(notification['is_read'], notification[key], url);
+      if (((Array.isArray(url) && url.length >= 0)) && notification?.[key]) {
+        this.markNotificationAsRead(notification, key, url, configMeta);
       }
     }
   }
