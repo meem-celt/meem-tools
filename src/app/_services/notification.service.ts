@@ -37,9 +37,7 @@ export class NotificationService {
   }
 
   navigateToPage(notification, url, configMeta, entityTabData) {
-    if(url.length > 0) {
-      this.router.navigateByUrl(url, { state: { entityTabData: entityTabData } });
-    } else {
+    if(Array.isArray(url) && url.length >= 0) {
       const model_type = notification?.push_notification?.content_type?.model ? notification.push_notification.content_type.model : '';
       if(configMeta['sidePaneClickThroughConfig']?.[model_type]?.['paneType']){
         this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
@@ -47,9 +45,11 @@ export class NotificationService {
           this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': configMeta['sidePaneClickThroughConfig'][model_type]['paneType'], currentTab : configMeta['sidePaneClickThroughConfig'][model_type]['currentTab'] });
         }, 500);
       }
-    }
-    if(entityTabData?.['tabConfig']) {
-      this.utilsService.addEntityTab(entityTabData['tabConfig']);
+    } else {
+      this.router.navigateByUrl(url, { state: { entityTabData: entityTabData } });
+      if(entityTabData?.['tabConfig']) {
+        this.utilsService.addEntityTab(entityTabData['tabConfig']);
+      }
     }
   }
 
@@ -75,21 +75,19 @@ export class NotificationService {
             const endDateParam = currentConfigMeta['setParamsByDateString']['endDateParam'];
             let finalParams = {};
             let dateFormatData =  Utility.setDateFormatBasedOnString(key);
-            if(Array.isArray(dateFormatData)) {
-              if(startDateParam && endDateParam) {
+            if(Array.isArray(dateFormatData) && dateFormatData.length > 0 && startDateParam && endDateParam) {
                 finalParams[startDateParam] = dateFormatData[0];
                 finalParams[endDateParam] = dateFormatData[1];
-              }
             } else if(dateFormatData && currentConfigMeta?.['setParamsByDateString']?.['param']){
               finalParams[currentConfigMeta['setParamsByDateString']['param']] = dateFormatData;
             }
             config.results[0].countEndPoint = config.results[0].countEndPoint ? config.results[0].countEndPoint + '&' + this.service.toQueryParams(finalParams) + '&' : '';
           }
-          this.markNotificationAsRead(notification, key, ['core'], configMeta, { 'tabConfig' : config.results[0] });
+          this.markNotificationAsRead(notification, key, 'core', configMeta, { 'tabConfig' : config.results[0] });
         }
       });
     } else {
-      if (((Array.isArray(url) && url.length >= 0)) && notification?.[key]) {
+      if (url && notification?.[key]) {
         this.markNotificationAsRead(notification, key, url, configMeta);
       }
     }
