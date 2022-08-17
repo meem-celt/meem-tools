@@ -303,6 +303,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
       let allowedAdUnits;
       let deniedAdUnits;
       let allowedPlacements;
+      let requestPlatform;
       let videoPositions;
       let keyValue;
       let dayPart;
@@ -337,6 +338,8 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           deniedPreset = presetDetails[key];
         } else if (key.includes('targetedPositions')) {
           videoPositions = presetDetails[key];
+        } else if (key.includes('targeted_positions')) {
+          requestPlatform = presetDetails[key];
         } else if (Array.isArray(presetDetails)) {
           if (presetName == "keyValueTargeting") {
             keyValue = presetDetails;
@@ -404,6 +407,19 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
               <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
         }
+      }
+      if (requestPlatform) {
+        let presetList = []
+        requestPlatform.forEach(element => {
+          presetList.push(element.name)
+        });
+        if (presetList?.length) {
+          tableContructBody += `
+            <div class="d-flex my-3">
+              <div class="sbh-10 ts6 l-color targeting-sub-title">REQUEST PLATFORM</div>
+              <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
+            </div>`;
+        } 
       }
       if (allowedPlacements) {
         let presetList = []
@@ -768,6 +784,16 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           }
           this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
         }
+      } else if (key === "request_targeting_platform") {
+        let temp = this.getGenericPresetTableData(key, targetingDetails[key]);
+        if (temp) {
+          this.table.push({
+            'table': temp,
+            'code': key,
+            'displayName': "Request Targeting Platform"
+          });
+        }
+        this.isOpenStates[Object.keys(this.isOpenStates).length] = true;      
       } else {
         let temp = this.getGenericPresetTableData(key, targetingDetails[key]);
         if (temp) {
