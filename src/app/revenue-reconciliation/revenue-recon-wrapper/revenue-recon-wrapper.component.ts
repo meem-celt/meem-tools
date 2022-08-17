@@ -21,10 +21,12 @@ export class RevenueReconWrapperComponent implements OnInit {
   filterKeys = [];
   data: any;
   prevFilters: any;
-  filters: any;
+  formFilters: any;
   dataTableId: number;
   internalFilter: boolean = false;
   initialLoad = false;
+  dimensions: any;
+  dimensionFilters = [];
   dashboardCards: any[] = [];
   dashboardFilters: any;
   dashboardFilterChanged = 0;
@@ -58,7 +60,7 @@ export class RevenueReconWrapperComponent implements OnInit {
           }
         });
       }
-      this.filters = Object.assign({},filter);
+      this.formFilters = Object.assign({},filter);
     });
 
     this.getTabData(this.page);
@@ -83,8 +85,8 @@ export class RevenueReconWrapperComponent implements OnInit {
 
   filterSearchTextData(event: any) {
     let filter = {}
-    filter = {...this.filters};
-    this.filters = filter;
+    filter = {...this.formFilters};
+    this.formFilters = filter;
   }
 
   getTabData(page_name) {
