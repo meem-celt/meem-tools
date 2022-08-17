@@ -75,7 +75,7 @@ export class NotificationService {
             const endDateParam = currentConfigMeta['setParamsByDateString']['endDateParam'];
             let finalParams = {};
             let dateFormatData =  Utility.setDateFormatBasedOnString(key);
-            if(Array.isArray(dateFormatData) && dateFormatData.length > 0 && startDateParam && endDateParam) {
+            if(Array.isArray(dateFormatData) && dateFormatData.length === 2  && startDateParam && endDateParam) {
                 finalParams[startDateParam] = dateFormatData[0];
                 finalParams[endDateParam] = dateFormatData[1];
             } else if(dateFormatData && currentConfigMeta?.['setParamsByDateString']?.['param']){
