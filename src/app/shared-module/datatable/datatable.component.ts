@@ -495,6 +495,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               //append date to URL
               if (result['meta'] && result['meta']['appendToQueryParams'] && result['meta']['param']) {
                 this.dataURL = this.tableApiURL;
+              } else if(result['meta']?.['setParamsByDateString']) {
+                this.tableApiURL = this.utilService.setUrlByDateParams(result.meta, result.dataURL);
               } else {
                 this.dataURL = result.dataURL;
               }
