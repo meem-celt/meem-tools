@@ -25,8 +25,6 @@ export class RevenueReconWrapperComponent implements OnInit {
   dataTableId: number;
   internalFilter: boolean = false;
   initialLoad = false;
-  dimensions: any;
-  dimensionFilters = [];
   dashboardCards: any[] = [];
   dashboardFilters: any;
   dashboardFilterChanged = 0;
