@@ -66,7 +66,8 @@ export class NotificationService {
   setMarkAsReadBeforeNavigation(url, notification, key, configMeta) {
     if(notification?.push_notification?.is_bulk && notification?.push_notification?.context_json) {
       const JSONData = notification.push_notification.context_json;
-      this.service.getWidgetTabConfigurations(JSONData.condition).subscribe(config => {
+      const param = JSONData.condition.concat('_' + JSONData.type);
+      this.service.getWidgetTabConfigurations(param).subscribe(config => {
         if(config?.results?.[0]) {
           let currentConfigMeta = config.results[0]?.meta ? config.results[0].meta : {};
           config.results[0].countEndPoint = this.utilsService.setUrlByDateParams(currentConfigMeta, config.results[0].countEndPoint);
