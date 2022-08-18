@@ -63,26 +63,31 @@ export class NotificationService {
     }
   }
 
+  setUrlByDateParams(currentConfigMeta, url) {
+    if(currentConfigMeta?.['setParamsByDateString']?.['key']) {
+      const key = currentConfigMeta['setParamsByDateString']['key'];
+      const startDateParam = currentConfigMeta['setParamsByDateString']['startDateParam'];
+      const endDateParam = currentConfigMeta['setParamsByDateString']['endDateParam'];
+      let finalParams = {};
+      let dateFormatData =  Utility.setDateFormatBasedOnString(key);
+      if(Array.isArray(dateFormatData) && dateFormatData.length === 2  && startDateParam && endDateParam) {
+          finalParams[startDateParam] = dateFormatData[0];
+          finalParams[endDateParam] = dateFormatData[1];
+      } else if(dateFormatData && currentConfigMeta?.['setParamsByDateString']?.['param']){
+        finalParams[currentConfigMeta['setParamsByDateString']['param']] = dateFormatData;
+      }
+      url = url ? url + '&' + this.service.toQueryParams(finalParams) + '&' : '';
+    }
+    return url;
+  }
+
   setMarkAsReadBeforeNavigation(url, notification, key, configMeta) {
     if(notification?.push_notification?.is_bulk && notification?.push_notification?.context_json) {
       const JSONData = notification.push_notification.context_json;
       this.service.getWidgetTabConfigurations(JSONData.condition).subscribe(config => {
         if(config?.results?.[0]) {
           let currentConfigMeta = config.results[0]?.meta ? config.results[0].meta : {};
-          if(currentConfigMeta?.['setParamsByDateString']?.['key']) {
-            const key = currentConfigMeta['setParamsByDateString']['key'];
-            const startDateParam = currentConfigMeta['setParamsByDateString']['startDateParam'];
-            const endDateParam = currentConfigMeta['setParamsByDateString']['endDateParam'];
-            let finalParams = {};
-            let dateFormatData =  Utility.setDateFormatBasedOnString(key);
-            if(Array.isArray(dateFormatData) && dateFormatData.length === 2  && startDateParam && endDateParam) {
-                finalParams[startDateParam] = dateFormatData[0];
-                finalParams[endDateParam] = dateFormatData[1];
-            } else if(dateFormatData && currentConfigMeta?.['setParamsByDateString']?.['param']){
-              finalParams[currentConfigMeta['setParamsByDateString']['param']] = dateFormatData;
-            }
-            config.results[0].countEndPoint = config.results[0].countEndPoint ? config.results[0].countEndPoint + '&' + this.service.toQueryParams(finalParams) + '&' : '';
-          }
+          config.results[0].countEndPoint = this.setUrlByDateParams(currentConfigMeta, config.results[0].countEndPoint);
           this.markNotificationAsRead(notification, key, 'core', configMeta, { 'tabConfig' : config.results[0] });
         }
       });
