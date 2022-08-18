@@ -14,6 +14,6 @@
     </div>
     <app-pane-tabs class="mt-2" [tabs]="tabs" [count]="count" (changeTab)="getCurrentTab($event)" [position]="'vertical'" ></app-pane-tabs>
     <app-notification-details [tab]="currentTab" [clickThroughUrlConfigs]="clickThroughUrlConfigs"
-        [isShowUnread]="isShowUnread" [actionDropDownItems]="actionDropDownItems" *ngIf="currentTab">
+        [isShowUnread]="isShowUnread" [actionDropDownItems]="actionDropDownItems" [configMeta]="currentTabMeta" *ngIf="currentTab">
     </app-notification-details>
 </div>

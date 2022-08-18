@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -7,10 +7,16 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class GlobalReportsComponent {
   @Output() close = new EventEmitter<boolean>();
-  tab = 1;
+  @Input() tab = 1;
   reportIDPreShow: number;
 
   constructor(private api: ApiService) { }
+
+  ngOnInit() {
+    if(!this.tab) {
+      this.tab = 1;
+    }
+  }
 
   closePane() {
     this.close.emit(true);
