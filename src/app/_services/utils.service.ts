@@ -10,6 +10,7 @@ import { environment } from 'src/environments/environment';
 import { differenceInCalendarDays, addDays, toDate, differenceInMinutes } from 'date-fns';
 import { Observable } from 'rxjs';
 import { AppConfig } from '../app.config';
+import { Utility } from '../_helper/utils';
 
 @Injectable({
   providedIn: 'root'
@@ -776,5 +777,23 @@ export class UtilsService {
       }
     }
     return isFileAllowed;
+  }
+
+  setUrlByDateParams(currentConfigMeta, url) {
+    if(currentConfigMeta?.['setParamsByDateString']?.['key']) {
+      const key = currentConfigMeta['setParamsByDateString']['key'];
+      const startDateParam = currentConfigMeta['setParamsByDateString']['startDateParam'];
+      const endDateParam = currentConfigMeta['setParamsByDateString']['endDateParam'];
+      let finalParams = {};
+      let dateFormatData = Utility.setDateFormatBasedOnString(key);
+      if(Array.isArray(dateFormatData) && dateFormatData.length === 2  && startDateParam && endDateParam) {
+          finalParams[startDateParam] = dateFormatData[0];
+          finalParams[endDateParam] = dateFormatData[1];
+      } else if(dateFormatData && currentConfigMeta?.['setParamsByDateString']?.['param']){
+        finalParams[currentConfigMeta['setParamsByDateString']['param']] = dateFormatData;
+      }
+      url = url ? url + '&' + this.service.toQueryParams(finalParams) + '&' : '';
+    }
+    return url;
   }
 }
