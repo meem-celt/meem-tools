@@ -32,19 +32,64 @@ export class NotificationService {
     if (content_type && clickThroughUrlConfig[content_type] && content_id && !isNaN(Number(content_id))) {
       return clickThroughUrlConfig[content_type] + content_id;
     } else {
-      return 'javascript:;'
+      return [];
     }
   }
 
-  setMArkAsReadBeforeNavigation(url, notification, key) {
-    if (url && url !== 'javascript:;' && notification?.[key]) {
+  navigateToPage(notification, url, configMeta, entityTabData) {
+    if(Array.isArray(url) && url.length >= 0) {
+      const model_type = notification?.push_notification?.content_type?.model ? notification.push_notification.content_type.model : '';
+      if(configMeta['sidePaneClickThroughConfig']?.[model_type]?.['paneType']){
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
+        setTimeout(() => {
+          this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': configMeta['sidePaneClickThroughConfig'][model_type]['paneType'], currentTab : configMeta['sidePaneClickThroughConfig'][model_type]['currentTab'] });
+        }, 500);
+      }
+    } else {
+      this.router.navigateByUrl(url, { state: { entityTabData: entityTabData } });
+      if(entityTabData?.['tabConfig']) {
+        this.utilsService.addEntityTab(entityTabData['tabConfig']);
+      }
+    }
+  }
+
+  markNotificationAsRead(notification, key, url, configMeta, entityTabData?) {
+    if (!notification['is_read']) {
       this.service.markNotificationAsRead(notification[key], { 'is_read': true }).subscribe(res => {
-        if (res) {
-          this.router.navigateByUrl(url);
-        }
-      }, err => {
-        this.router.navigateByUrl(url);
+          this.navigateToPage(notification, url, configMeta, entityTabData);
       });
+    } else {
+      this.navigateToPage(notification, url, configMeta, entityTabData);
+    }
+  }
+
+  setMarkAsReadBeforeNavigation(url, notification, key, configMeta) {
+    if(notification?.push_notification?.is_bulk && notification?.push_notification?.context_json) {
+      const JSONData = notification.push_notification.context_json;
+      this.service.getWidgetTabConfigurations(JSONData.condition).subscribe(config => {
+        if(config?.results?.[0]) {
+          let currentConfigMeta = config.results[0]?.meta ? config.results[0].meta : {};
+          if(currentConfigMeta?.['setParamsByDateString']?.['key']) {
+            const key = currentConfigMeta['setParamsByDateString']['key'];
+            const startDateParam = currentConfigMeta['setParamsByDateString']['startDateParam'];
+            const endDateParam = currentConfigMeta['setParamsByDateString']['endDateParam'];
+            let finalParams = {};
+            let dateFormatData =  Utility.setDateFormatBasedOnString(key);
+            if(Array.isArray(dateFormatData) && dateFormatData.length === 2  && startDateParam && endDateParam) {
+                finalParams[startDateParam] = dateFormatData[0];
+                finalParams[endDateParam] = dateFormatData[1];
+            } else if(dateFormatData && currentConfigMeta?.['setParamsByDateString']?.['param']){
+              finalParams[currentConfigMeta['setParamsByDateString']['param']] = dateFormatData;
+            }
+            config.results[0].countEndPoint = config.results[0].countEndPoint ? config.results[0].countEndPoint + '&' + this.service.toQueryParams(finalParams) + '&' : '';
+          }
+          this.markNotificationAsRead(notification, key, 'core', configMeta, { 'tabConfig' : config.results[0] });
+        }
+      });
+    } else {
+      if (url && notification?.[key]) {
+        this.markNotificationAsRead(notification, key, url, configMeta);
+      }
     }
   }
 
