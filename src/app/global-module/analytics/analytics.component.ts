@@ -14,6 +14,7 @@ import { environment } from 'src/environments/environment';
 declare var userpilotSettings: any;
 declare var userpilotInitiatorSDK: any;
 declare var hotjar: any;
+declare var hotjarIdentify: any;
 
 @Component({
   selector: 'app-analytics',

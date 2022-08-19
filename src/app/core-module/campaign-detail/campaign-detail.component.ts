@@ -41,7 +41,6 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
         mixPanelExpanded: false
     };
     routeSubscription: Subscription;
-    dataSubscription: Subscription;
     reloadSubscription: Subscription;
     
     // Mixpanel
@@ -58,39 +57,30 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
     ngOnInit() {
         this.routeSubscription = this.route.params.subscribe(params => {
             this.id = params['id'];
-            this.getBaseData();
         });
 
         this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
             if (result) {
-                this.getBaseData();
+                this.dataShare.setCommonMetaReload(true);
             }
         });
     }
 
-    getBaseData() {
-        let params = {};
-        params['show_all_fields'] = 'true';
-        params['depth'] = 2;
-        this.dataSubscription = this.service.getCampaign(this.id.toString() + '/', params).subscribe(result => {
-            this.data = result;
-            (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
-            this.adServer = result['adServer'] && result['adServer'][0];
-            this.campaignTargetingData = result;
-            this.loaded = true;
-            setTimeout(() => {
-                this.dataShare.setStickyHeaderTitle({
-                    'page': 'summary', 'icon': 'icon2-campaign', 'data': this.data, 'id': this.id, 'widgetStatus': this.data.widget_data,
-                    'filterKey': 'id'
-                });
-                this.breadcrumbService.addBreadcrumb({ type: 'Campaign Detail', label: this.data.name, url: this.router.url })
-            }, 500);
-        });
+    getBaseData(result: any) {
+        this.data = result;
+        (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
+        this.loaded = true;
+        setTimeout(() => {
+            this.dataShare.setStickyHeaderTitle({
+                'page': 'summary', 'icon': 'icon2-campaign', 'data': this.data, 'id': this.id, 'widgetStatus': this.data.widget_data,
+                'filterKey': 'id'
+            });
+            this.breadcrumbService.addBreadcrumb({ type: 'Campaign Detail', label: this.data.name, url: this.router.url });
+        }, 500);
     }
 
     ngOnDestroy() {
         this.routeSubscription.unsubscribe();
-        this.dataSubscription.unsubscribe();
         this.reloadSubscription.unsubscribe();
     }
 }

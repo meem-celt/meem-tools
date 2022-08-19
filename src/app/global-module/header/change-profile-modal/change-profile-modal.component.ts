@@ -31,7 +31,7 @@ export class ChangeProfileModalComponent {
   dropped(files: NgxFileDropEntry[]) {
     this.files = files;
     for (const droppedFile of files) {
-      if (droppedFile.fileEntry.isFile && this.isFileAllowed(droppedFile.fileEntry.name)) {
+      if (droppedFile.fileEntry.isFile && this.utilService.isFileAllowed(droppedFile.fileEntry.name, ['.jpg', '.jpeg', '.png'])) {
         this.fileDropped = true;
         const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
         fileEntry.file((file: File) => {
@@ -48,21 +48,6 @@ export class ChangeProfileModalComponent {
 
   imageCropped(event: ImageCroppedEvent) {
     this.image64 = event.base64;
-  }
-
-  isFileAllowed(fileName: string) {
-    let isFileAllowed = false;
-    const allowedFiles = ['.tiff', '.jpg', '.jpeg', '.png'];
-    const regex = /(?:\.([^.]+))?$/;
-    const extension = regex.exec(fileName);
-    if (undefined !== extension && null !== extension) {
-      for (const ext of allowedFiles) {
-        if (ext === extension[0]) {
-          isFileAllowed = true;
-        }
-      }
-    }
-    return isFileAllowed;
   }
 
   reuploadImage() {
