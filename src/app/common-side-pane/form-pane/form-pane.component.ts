@@ -1,5 +1,5 @@
-import { ChangeDetectorRef, Component, Input, OnChanges, OnInit, SimpleChanges, Output, EventEmitter, ElementRef } from '@angular/core';
-import { UntypedFormGroup, FormBuilder } from '@angular/forms';
+import { ChangeDetectorRef, Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
+import { UntypedFormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
