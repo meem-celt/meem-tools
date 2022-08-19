@@ -97,7 +97,7 @@ export class AnalyticsComponent {
               if (preferences) {
                 this.fullStoryUser(preferences, this.userDetails);
                 this.userPilot(preferences, this.userDetails);
-                this.loadHotjar(preferences);
+                this.loadHotjar(preferences, this.userDetails);
               }
             });
           } else {
@@ -237,13 +237,18 @@ export class AnalyticsComponent {
     }
   }
     
-  loadHotjar(preferences) {
+  loadHotjar(preferences, user) {
     if (preferences) {
       const hotjarId = preferences[preferences.findIndex(x => x['name'] === "hotjarId")]['value'];
       const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
       const hotjarSV = preferences[preferences.findIndex(x => x['name'] === "hotjarSV")]['value'];
       if (hotjarId && hotjarEnabled && hotjarSV) {
         hotjar(hotjarId, hotjarSV);
+      }
+      const userId = user.id || null;
+      const clientDomain = this.currentDomain;
+      if (userId && clientDomain) {
+        hotjarIdentify(userId, clientDomain);
       }
     }
   }

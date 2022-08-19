@@ -280,6 +280,9 @@ export class FieldControlService {
         }
       });
       patchData['customFields'] = formattedCustomFields;
+    } else {
+      let customFields = Object.assign({}, patchData['customFields']);
+      Object.keys(customFields).length > 0 ? patchData['customFields'] = JSON.stringify(customFields) : delete patchData['customFields'];
     }
     return patchData;
   }
