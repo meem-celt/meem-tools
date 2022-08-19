@@ -53,11 +53,9 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   currentValues: {} = {};
   values = {};
   submit = 0;
-  deleteIndex = -1;
   formFieldOrderingState: OrderingState[] = [];
   dynamicFields = [];
   fields: any[] = [];
-  existingArrayValues:any[] = [];
   formAPI: any;
   data: any;
   constructor(private service: ApiService,
@@ -112,16 +110,15 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
                 const presetMeta = this.activePresetType.filter((f: { formGroup: any; }) => f.formGroup === preset)[0].meta;
                 if (presetMeta?.dynamicFormLoading?.key) {
                   let key = presetMeta.dynamicFormLoading.key.split('__');
-                  let params;
-                  if (key.length > 0) {
-                    params = this.data;
+                  let params = this.data;
+                  if (key.length > 0 && params) { 
                     key.forEach((param, index) => {
                       params = key.length-1 == index ? params[param].toLowerCase().split(' ').join('_') : params[param];
                     });
-                  } else {
+                  } else if (params) {
                     params = this.data[key];
                   }
-                  this.activePresetType[index]['formGroup'] = preset = preset + '_' + params;
+                  params ? this.activePresetType[index]['formGroup'] = preset = preset + '_' + params : true;
                 }
                 presetMeta?.isCustomComponent ? this.formLoaderCounter += 1 : apiArray.push(this.service.getFormGroupConfiguration(preset));
               }
@@ -390,20 +387,13 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
       });
     }
   }
-  
-  onDelete(index) {
-    this.existingArrayValues = this.formValues[this.getActiveTab()['formGroup']];
-    this.deleteIndex = index;
-    this.submit++;
-    this.dataShare.setLoaderState({ loading: true });
-  }
 
   submitCustomFormData(values) {
     this.customTabs.forEach(tab => {
       if (values.hasOwnProperty(tab.fields[0].key)) {
         const customTabsValue = values[tab.fields[0].key];
         if (tab.meta && tab.meta['postDataUrl']) {
-          if (customTabsValue.length > 0 && this.deleteIndex == -1) {
+          if (customTabsValue.length > 0) {
             customTabsValue.forEach((data, index) => {
               const isNotValid = Object.keys(data).some(el => {
                 if (el !== 'id') {
@@ -417,31 +407,44 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
                   }
                 });
                 data['lead'] = this.pageId;
-                this.updateCustomData(tab, data, index > this.orignalCustomTabDataLength - 1);
+                this.updateCustomData(tab, data, index >= this.orignalCustomTabDataLength);
               }
             });
-          } else if (this.deleteIndex > -1) {
-            this.deleteIndex = -1;
-            let index = this.existingArrayValues[tab.fields[0].key].findIndex(old => !customTabsValue.some(val => old.id === val.id));
-            if (index >= 0) {
-              this.updateCustomData(tab, this.existingArrayValues[tab.fields[0].key][index], false, true);
-              this.existingArrayValues[tab.fields[0].key].splice(index, 1);
-            } else {
-              this.dataShare.setLoaderState({ loading: false });
-            }
           }
         }
       }
     });
   }
 
-  updateCustomData(tab, data, newData = false, deleteItem = false) {
-    let key = newData ? 'postBaseURL' : 'patchBaseURL';
-    if (!deleteItem) {
-      this.service[key](tab.meta['postDataUrl'], newData ? data : data.id, data).subscribe({
+  currentTabData(){
+    return this.formValues[this.getActiveTab()['formGroup']];
+  }
+
+  onDelete(index){
+    Object.entries(this.formValues[this.getActiveTab()['formGroup']]).forEach(([key, value]: any) => {
+      value.splice(index, 1)
+      this.formValues[this.getActiveTab()['formGroup']][key] = value;
+    });
+  }
+
+  updateCustomData(tab, data, newData = false) {
+    let key, param;
+    if(newData || !data.id){
+      key = 'postBaseURL';
+      newData = true;
+      param = data;
+    }else{
+      key = 'patchBaseURL'
+      param = data.id;
+    }
+    if (tab.meta['postDataUrl'] && param) {
+      this.service[key](tab.meta['postDataUrl'], param).subscribe({
         next: (result: any) => {
           if (result) {
-            this.getCustomTabData(tab);
+            if (newData) {
+              this.getCustomTabData(tab);
+              this.onTabSelect(this.activeTabName, this.tabName);
+            }
             this.utilService.setToast(tab.success_snackbar.message, 'success');
           }
           return;
@@ -451,17 +454,6 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
             this.utilService.setToast(tab.success_snackbar.message, 'success');
           }
           return;
-        }
-      });
-    } else {
-      this.service.deleteBaseUrl(tab.meta['postDataUrl'], data.id).subscribe({
-        next: () => {
-          this.dataShare.setLoaderState({ loading: false });
-          this.utilService.setToast("Deleted successfully", 'success');
-        },
-        error: () => {
-          this.dataShare.setLoaderState({ loading: false });
-          this.utilService.setToast("Failed to delete", 'error');
         }
       });
     }

@@ -2,8 +2,8 @@ import { Component, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, Outp
 import { UntypedFormGroup, UntypedFormArray, UntypedFormBuilder } from '@angular/forms'
 import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
-import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-multi-input-fields',
@@ -35,8 +35,9 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   initialLoad: boolean = true;
   disabled = false;
   permission: string;
+  url: string;
   constructor(private fieldCS: FieldControlService, private api: ApiService,
-    private cdr: ChangeDetectorRef, private router: Router,
+    private cdr: ChangeDetectorRef, private utilService: UtilsService,
     private dataShare: DataShareService,
     private fb: UntypedFormBuilder) { }
 
@@ -75,6 +76,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.meta = result['results'][0].meta;
         this.title = result['results'][0].title ? result['results'][0].title : '';
         this.editButton = this.meta?.['editTitle'] ? this.meta['editTitle'] : '';
+        this.url = result['results'][0].url;
         this.style = this.meta?.style;
         this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result['results'][0]['fields']);
         this.form.setControl(this.fields.key, new UntypedFormArray([]));
@@ -137,8 +139,43 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   deleteItem(index: number) {
-    this.removeIndex.emit(index);
-    this.array.removeAt(index);
+    if (this.meta?.delete && index < this.array.value.length &&  this.array.value[index].id) {
+      this.dataShare.showDialogBox({
+        icon: "icon2-warning",
+        title:  "DELETE",
+        message: "Are you sure you want to delete ?",
+        actions: [
+          {
+            text: "Cancel",
+            class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+            onClick: () => {
+              return;
+             }
+          }, {
+            text:  "Delete",
+            class: "btn btn-primary sbh-14 btn-lg",
+            onClick: () => {
+              this.dataShare.setLoaderState({ loading: true });
+              this.api.deleteBaseUrl(this.url, this.array.value[index].id).subscribe({
+                next: () => {
+                  this.array.removeAt(index);
+                  this.removeIndex.emit(index);
+                  this.dataShare.setLoaderState({ loading: false });
+                  this.utilService.setToast("Deleted successfully", 'success');
+                },
+                error: () => {
+                  this.dataShare.setLoaderState({ loading: false });
+                  this.utilService.setToast("Failed to delete", 'error');
+                }
+              });
+            }
+          }
+        ]
+      });
+    } else {
+      this.removeIndex.emit(index);
+      this.array.removeAt(index);
+    }
     this.cdr.detectChanges();
   }
 }

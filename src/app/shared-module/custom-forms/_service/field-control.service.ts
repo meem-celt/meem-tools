@@ -454,7 +454,7 @@ export class FieldControlService {
             if (field['value'] !== undefined && field['value'].length > 0) {
               setTimeout(() => {
                 formGroup.controls[field['key']].setValue(field['value']);
-              }, 500);
+              }, 1000);
             }
             break;
           default:
