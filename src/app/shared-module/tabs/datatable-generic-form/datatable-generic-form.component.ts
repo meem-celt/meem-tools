@@ -336,18 +336,19 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
     }
   }
 
+  updateValues(values) {
+    this.formValues[this.prevTabSelect] = values;
+  }
+
   storeValues(values: any) {
     this.values = { ...this.values, ...values };
-    sessionStorage.setItem('wizard', JSON.stringify(this.values));
-    if (!this.tabSelect) {
-      this.tabSelect = true;
-      this.onSubmit(JSON.parse(sessionStorage.getItem('wizard')));
-    }
+    !this.tabSelect ? this.onSubmit(this.values) : true;
   }
 
   onSubmit(values: any) {
-    this.disableUpdate.emit(true);  
-    let customFields = {},customData= false;
+    this.disableUpdate.emit(true);
+    this.tabSelect = true;
+    let customFields = {};
     if (values && values?.customFields && Object.keys(values.customFields).length > 0) {
       Object.entries(values.customFields).forEach(([key, value]) => {
         customFields[key] = typeof value == 'object' ? value['id'] : value;
@@ -420,13 +421,6 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
     return this.formValues[this.getActiveTab()['formGroup']];
   }
 
-  onDelete(index){
-    Object.entries(this.formValues[this.getActiveTab()['formGroup']]).forEach(([key, value]: any) => {
-      value.splice(index, 1)
-      this.formValues[this.getActiveTab()['formGroup']][key] = value;
-    });
-  }
-
   updateCustomData(tab, data, newData = false) {
     let key, param;
     if(newData || !data.id){
@@ -443,7 +437,6 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
           if (result) {
             if (newData) {
               this.getCustomTabData(tab);
-              this.onTabSelect(this.activeTabName, this.tabName);
             }
             this.utilService.setToast(tab.success_snackbar.message, 'success');
           }
