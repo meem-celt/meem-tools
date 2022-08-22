@@ -39,13 +39,12 @@ export class ApprovalTabComponent implements OnInit {
   ngOnInit(): void {
     this.approvalTable = [];
     let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
-    this.currentUserUsername = userDetails.username;
-    this.service.getLead(this.id, { fields: 'name,current_user_permission,approvals_dict' }).subscribe(result => {
-      this.permission = result['current_user_permission'];
-      this.approverArr = result['approvals_dict'];
-      this.getApprovalStatus(result);
-    });
+    userDetails?.username ? this.currentUserUsername = userDetails.username : true;
+    this.getApprovalStatus(this.leadId);
     this.getTabConfig();
+    this.dataShare.getPermission().subscribe(permission => {
+      permission ? this.permission = permission : '';
+    })
   }
 
   getTabConfig() {

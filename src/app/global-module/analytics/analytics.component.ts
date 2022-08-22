@@ -31,6 +31,7 @@ export class AnalyticsComponent {
   initialLoad = true;
   currentDomain = (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
   cacheResetInterval: any;
+  userDetails: any;
   commonSidePaneToggle = false;
   isLoginPage = true;
   userDetails: any;
@@ -49,6 +50,12 @@ export class AnalyticsComponent {
   ) {
     this.mixpanelService.initializeMixPanel();
     this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+
+    if (localStorage.getItem('/cosmetix/global/')) {
+      localStorage.removeItem('/cosmetix/global/');
+      this.preferences.getPreferences().subscribe();
+    }
+
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
@@ -99,7 +106,7 @@ export class AnalyticsComponent {
               if (preferences) {
                 this.fullStoryUser(preferences, this.userDetails);
                 this.userPilot(preferences, this.userDetails);
-                this.loadHotjar(preferences);
+                this.loadHotjar(preferences, this.userDetails);
               }
             });
           } else {
@@ -239,13 +246,18 @@ export class AnalyticsComponent {
     }
   }
     
-  loadHotjar(preferences) {
+  loadHotjar(preferences, user) {
     if (preferences) {
       const hotjarId = preferences[preferences.findIndex(x => x['name'] === "hotjarId")]['value'];
       const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
       const hotjarSV = preferences[preferences.findIndex(x => x['name'] === "hotjarSV")]['value'];
       if (hotjarId && hotjarEnabled && hotjarSV) {
         hotjar(hotjarId, hotjarSV);
+      }
+      const userId = user.id || null;
+      const clientDomain = this.currentDomain;
+      if (userId && clientDomain) {
+        hotjarIdentify(userId, clientDomain);
       }
     }
   }

@@ -1,5 +1,5 @@
 import { Component, Output, ViewChild, EventEmitter, Input, SimpleChanges } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
+import { FormGroup } from '@angular/forms';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
@@ -16,8 +16,7 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class ImageUploadComponent {
   @Input() fields: any;
-  @Input() form: UntypedFormGroup;
-  @Input() formUrl: string;
+  @Input() form: FormGroup;
   modalRef: BsModalRef;
   fileDropped: boolean = false;
   fileName: string;
@@ -65,7 +64,7 @@ export class ImageUploadComponent {
           reader.readAsDataURL(file);
         })
       } else {
-        this.utilService.setToast('Allowed file types are .png, .jpeg', 'error');
+        this.utilService.setToast('Allowed file types are .png and .jpeg ', 'error');
       }
     }
   }
