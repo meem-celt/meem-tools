@@ -43,6 +43,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Input() sessionStorageDelete: boolean = false;
   @Input() column: boolean = false;
   @Input() globalFilter = false;
+  @Input() formEdit: boolean = false;
   fieldsData: any;
   subTitle: any;
   loader = false;
@@ -124,7 +125,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         value = this.fieldCS.setCustomFieldsData(value, this.form.getRawValue(), this.customFields);
         this.values.emit(value);
         this.formData.emit(this.form);
-        processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.form.getRawValue(), this.customFields);
+        let processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue())
+        processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.form.getRawValue(), this.customFields, true);
         this.processedValues.emit(processedValue);
       }
     }
@@ -303,7 +305,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     let dynamicFieldsKey = [];
     if (this.externalData && !this.id) {
       this.setDataToExistingForm(this.externalData, formName, fields);
-      this.form['isEditForm'] = true;
+      this.formEdit ? this.form['isEditForm'] = true : true;
     } else if (this.formSubmitUrl && this.id && !this.acceptExternalData) {
       let keys = this.fieldCS.getMetaKeys(this.fields).concat(this.fields.map(el => el.key));
       if (keys.length > 0) {

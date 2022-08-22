@@ -13,14 +13,14 @@
         <hr class="mt-0">
         <div class="targeting-tabs">
             <div *ngFor="let presetType of activePresetType"
-                (click)="onTabSelect(presetType.form__name, presetType.displayName ? presetType.displayName : presetType.name)" class="cursor p-3"
-                [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
+                (click)="onTabSelect(presetType.formGroup, presetType.displayName ? presetType.displayName : presetType.name)" class="cursor p-3"
+                [ngClass]="isTabActive(presetType.formGroup) ? 'active' :''">
                 <div class="d-flex justify-content-between align-items-center">
                     <span class="t-12 text-nowrap"
-                    [ngClass]="isTabActive(presetType.form__name) ? 'd-color' : 'l-color'">
+                    [ngClass]="isTabActive(presetType.formGroup) ? 'd-color' : 'l-color'">
                         {{ presetType.displayName ? presetType.displayName : presetType.name }}<i class="targeting_count_icon icon"
-                        *ngIf="showFormMarker(presetType.form__name)"></i></span>
-                    <span [ngClass]="isTabActive(presetType.form__name) ? 'd-block': 'd-none'"
+                        *ngIf="showFormMarker(presetType.formGroup)"></i></span>
+                    <span [ngClass]="isTabActive(presetType.formGroup) ? 'd-block': 'd-none'"
                         class="icon2-chevron-right ic-10 d-color"></span>
                 </div>
             </div>
@@ -40,17 +40,10 @@
             <br>
             <div class="form-elements">
                 <div class="p-3">
-                    <!-- <div *ngIf="isFormArray && !isCustomComponent">
-                        <div *ngIf="formFields">
-                            <app-form-array [formFields]="formFields" [form]="form" [formArrayName]="formArrayName"
-                                [arrayGroup]="arrayGroup">
-                            </app-form-array>
-                        </div>
-                    </div> -->
                     <div *ngIf="!isCustomComponent">
-                        <app-common-form [externalData]="formValues[getActiveTab()['form__name']]" [formName]="getActiveTab()['form__name']"></app-common-form>
-                        <!-- <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form" [formName]="getActiveTab()['form__name']"
-                            ></app-input-fields> -->
+                        <app-common-form [submit]="submit" [formEdit]="true" [dataManagedExternal]="true" (values)="updateValues($event)" (processedValues)="storeValues($event)"
+                            [externalData]="currentTabData()" [formName]="getActiveTab()['formGroup']">
+                        </app-common-form>
                     </div>
                     <div *ngIf="isCustomComponent && !isFormArray" class="col-9">
                         <ng-container [ngSwitch]="customComponent">

@@ -4,9 +4,10 @@ import { FieldControlService } from '../../custom-forms/_service/field-control.s
 import { ActivatedRoute } from '@angular/router';
 import { UntypedFormBuilder, UntypedFormGroup, UntypedFormArray } from '@angular/forms';
 import { TargetingUtlity } from '../targeting/targeting.utility';
-import { Subscription } from 'rxjs';
+import { forkJoin, Observable, Subscription } from 'rxjs';
 import { OrderingState } from 'src/app/_models/orderingState';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-datatable-generic-form',
@@ -27,6 +28,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   formArrayName: string;
   arrayGroup: UntypedFormGroup;
   activeTabName: string;
+  prevTabSelect: string;
   formValues: {} = {};
   activePresetType: any = [];
   firstTabToLoadInfo = {};
@@ -46,27 +48,32 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   isCustomComponent: boolean = false;
   customComponent: string = '';
   private routeSub: Subscription;
-
+  tabSelect = false;
   addMore: string = "";
   previousValues: {} = {};
   currentValues: {} = {};
-
+  values = {};
+  submit = 0;
   formFieldOrderingState: OrderingState[] = [];
   dynamicFields = [];
   fields: any[] = [];
-
   formAPI: any;
+  data: any;
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private fb: UntypedFormBuilder,
     private route: ActivatedRoute,
-    private utilService: UtilsService) {
+    private utilService: UtilsService,
+    private dataShare: DataShareService) {
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
   }
 
   ngOnInit(): void {
     this.formLoad.emit(false);
+    this.dataShare.getStickyHeaderTitle().subscribe({
+      next: (result) => { this.data = result?.['data'] }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -74,7 +81,8 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
       this.resetForm();
     }
     if (changes?.isUpdate?.currentValue && changes.isUpdate.currentValue !== changes.isUpdate.previousValue) {
-      this.onSubmit();
+      this.tabSelect = false;
+      this.submit++;
     }
     if (changes?.activeConfig?.currentValue && changes.activeConfig.currentValue !== changes.activeConfig.previousValue) {
       this.activeConfig = changes.activeConfig.currentValue;
@@ -88,45 +96,59 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
 
   getActivePreset() {
     if (this.activeConfig) {
-      this.service.getTabMenuList(this.activeConfig).toPromise().then(result => {
-        if (result && result.length > 0) {
-          this.activePresetType = result.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
-          const presets = this.activePresetType.map(f => f.form__name).filter(f => f.length > 0);
-          this.firstTabToLoadInfo['preset'] = this.activePresetType[0].form__name;
-          this.firstTabToLoadInfo['name'] = this.activePresetType[0].displayName ? this.activePresetType[0].displayName : this.activePresetType[0].name;
-          this.firstTabToLoadInfo['displayName'] = this.activePresetType[0].displayName ? this.activePresetType[0].displayName : this.activePresetType[0].name;
-          for (let i = 0; i < presets.length; i++) {
-            const preset = presets[i];
-            const presetMeta = this.activePresetType.filter(f => f.form__name === preset)[0].meta;
-            if (preset) {
-              presetMeta?.isCustomComponent ? this.formLoaderCounter += 1 : this.getFormConfiguration(preset);
-            }
+      this.service.getTabConfiguration(this.activeConfig).subscribe({
+        next: (result: any) => {
+          if (result && result.length > 0 && result[0]?.tab.length>0) {
+            this.activePresetType = result[0].tab.sort((a, b) => a.orderingNumber - b.orderingNumber);
+            const presets = this.activePresetType.map(f => f.formGroup).filter(f => f.length > 0);
+            this.firstTabToLoadInfo['preset'] = this.activePresetType[0].formGroup;
+            this.firstTabToLoadInfo['name'] = this.activePresetType[0].displayName ? this.activePresetType[0].displayName : this.activePresetType[0].name;
+            this.firstTabToLoadInfo['displayName'] = this.activePresetType[0].displayName ? this.activePresetType[0].displayName : this.activePresetType[0].name;
+            let api: Observable<any>;
+            let apiArray: Array<Observable<any>> = [];
+            presets.forEach((preset, index) => {
+              if (preset) {
+                const presetMeta = this.activePresetType.filter((f: { formGroup: any; }) => f.formGroup === preset)[0].meta;
+                if (presetMeta?.dynamicFormLoading?.key) {
+                  let key = presetMeta.dynamicFormLoading.key.split('__');
+                  let params = this.data;
+                  if (key.length > 0 && params) { 
+                    key.forEach((param, index) => {
+                      params = key.length-1 == index ? params[param].toLowerCase().split(' ').join('_') : params[param];
+                    });
+                  } else if (params) {
+                    params = this.data[key];
+                  }
+                  params ? this.activePresetType[index]['formGroup'] = preset = preset + '_' + params : true;
+                }
+                presetMeta?.isCustomComponent ? this.formLoaderCounter += 1 : apiArray.push(this.service.getFormGroupConfiguration(preset));
+              }
+            });
+            api = forkJoin(apiArray);
+            this.getFormConfiguration(api);
           }
         }
-      });
+      })
     }
   }
 
   onTabSelect(form_name, name) {
-    const presetMeta = this.activePresetType.filter(f => f.form__name === form_name)[0].meta;
+    this.submit++;
+    this.tabSelect = true;
+    this.prevTabSelect = this.activeTabName;
+    this.activeTabName = form_name;
+    this.tabName = name;
+    const presetMeta = this.activePresetType.filter(f => f.formGroup === form_name)[0].meta;
     if (presetMeta?.isCustomComponent) {
       this.isCustomComponent = true;
       this.isFormArray = false;
       this.customComponent = presetMeta['customComponent'];
-      this.activeTabName = form_name;
-      this.tabName = name;
       return;
       // Need not bother about rest of this function if it is a custom component. 
     }
-    if (form_name) {
-      this.isCustomComponent = false;
-      this.formFields = null;
-      this.activeTabName = form_name;
-      this.tabName = name;
-      if (form_name === this.activeTabName) {
-        this.loadForm(form_name);
-      }
-    }
+    this.isCustomComponent = false;
+    this.formFields = null;
+    this.loadForm(form_name);
   }
 
 
@@ -139,7 +161,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
     }, 4000);
   }
 
-  getFormValues(form_name, form_config) {
+  getFormValues(form_name: string) {
     this.routeSub = this.route.params.subscribe(params => {
       if (params['id']) {
         this.pageId = params['id'];
@@ -166,28 +188,14 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
 
 
     this.allFormConfigurations[form_name][0].fields.forEach(element => {
-      if (element.metaData && element.metaData.dynamicFormLoading) {
-        this.dynamicFormData = element.metaData.dynamicFormLoading;
-        if (this.dynamicFormData.storageType == "sessionStorage" && this.dynamicFormData.storageKey) {
-          this.dynamicFormLoading = true;
-        }
-      }
+      this.dynamicFormLoading = element?.metaData?.dynamicFormLoading ? true : false;
       this.overAllFormFields.push(element);
     });
-    if (form_config[0] && form_config[0].url) {
-      this.submitingUrl = form_config[0].url;
-      this.successToast = form_config[0].success_snackbar.message;
-      this.failureToast = form_config[0].error_snackbar.message;
+    if (this.allFormConfigurations[form_name] && this.allFormConfigurations[form_name].length > 0) {
+      this.submitingUrl = this.allFormConfigurations[form_name][0].url;
     }
     if (this.submitingUrl) {
       this.service.getBaseURL(this.submitingUrl + this.pageId + '/?depth=1&fields=' + field).subscribe(res => {
-        if (this.dynamicFormLoading && res.hasOwnProperty(this.dynamicFormData.key)) {
-          let data = {};
-          let value = (res[this.dynamicFormData.key].name).toLowerCase();
-          value = value.split(' ').join('_');
-          data[this.dynamicFormData.key] = value;
-          sessionStorage.setItem(this.dynamicFormData.storageKey, JSON.stringify(data));
-        }
         if (res) {
           this.formValues[form_name] = res;
           this.loadForm(form_name);
@@ -196,19 +204,23 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
     }
   }
 
-  getFormConfiguration(form_name) {
-    if (form_name && form_name != '') {
-      this.service.getFormGroupConfiguration(form_name).subscribe(result => {
-        this.formLoaderCounter += 1;
-        if (result && result.results) {
-          this.allFormConfigurations[form_name] = result.results;
-          this.getFormValues(form_name, result.results);
+  getFormConfiguration(api) {
+    api.subscribe({
+      next: (result: any) => { 
+        if (result.length > 0) {
+          result.forEach(config => {
+            this.formLoaderCounter += 1;
+            if (config.results.length > 0 && config.results[0].form.length > 0) {
+              this.allFormConfigurations[config.results[0].form[0].name] = config.results;
+              this.getFormValues(config.results[0].form[0].name);
+            }
+          })
         }
         if (this.formLoaderCounter % this.activePresetType.length === 0) {
           this.setActiveTabOnload();
         }
-      });
-    }
+      }
+    });
   }
 
   processFormData(fields, preset_code: string) {
@@ -224,7 +236,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
       let formFields = this.fieldCS.populateValuesToFormFields(fields, this.formValues[preset_code]);
       fields = this.fieldCS.toFormFieldObjects(formFields);
       // Append custom fields to results
-      if (this.formValues[preset_code].hasOwnProperty('customFields')) {
+      if (this.formValues[preset_code] && this.formValues[preset_code].hasOwnProperty('customFields')) {
         Object.assign(this.formValues[preset_code], this.formValues[preset_code]['customFields']);
         delete this.formValues[preset_code]['customFields'];
       }
@@ -248,17 +260,6 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
 
   loadForm(formName) {
     let formConfig = this.allFormConfigurations[formName];
-    if (formConfig && formConfig[0].meta && formConfig[0].meta.hasOwnProperty('dynamicFormLoading')) {
-      let dynamicFormLoading = formConfig[0].meta.dynamicFormLoading;
-      if (dynamicFormLoading.storageType && dynamicFormLoading.storageType == "sessionStorage" && sessionStorage.hasOwnProperty(dynamicFormLoading.storageKey)) {
-        let storageKey = JSON.parse(sessionStorage.getItem(dynamicFormLoading.storageKey));
-        formName = formName + '_' + storageKey[dynamicFormLoading.key];
-        if (!this.allFormConfigurations.hasOwnProperty(formName)) {
-          this.getFormConfiguration(formName);
-        }
-        formConfig = this.allFormConfigurations[formName];
-      }
-    }
     if (formConfig) {
       for (let index = 0; index < formConfig.length; index++) {
         const config = formConfig[index];
@@ -288,7 +289,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   }
 
   getActiveTab() {
-    return this.activePresetType.filter(el => el.form__name === this.activeTabName)[0];
+    return this.activePresetType.filter(el => el.formGroup === this.activeTabName)[0];
   }
 
   isTabActive(formName) {
@@ -332,77 +333,66 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
         }
       }
       return isFormValid;
-    } else {
-      let formConfig = this.allFormConfigurations[formName];
-      if (formConfig?.[0]?.meta?.dynamicFormLoading) {
-        let dynamicFormLoading = formConfig[0].meta.dynamicFormLoading;
-        if (dynamicFormLoading?.storageType == 'sessionStorage' && sessionStorage.getItem(dynamicFormLoading.storageKey)) {
-          let storageKey = JSON.parse(sessionStorage.getItem(dynamicFormLoading.storageKey));
-          let newFormName = formName + '_' + storageKey[dynamicFormLoading.key];
-          if (this.allFormConfigurations[newFormName]?.length?.fields) {
-            formName = newFormName;
-          }
-        }
-      }
-      return this.isFormEmpty(this.allFormConfigurations[formName]?.[0]?.fields);
     }
   }
 
-  setCustomFieldsData(patchData, values) {
-    let customFields = {};
-    if (this.overAllFormFields && this.overAllFormFields.length > 0) {
-      this.overAllFormFields.forEach(field => {
-        if (field.key && field.metaData['isCustomField']) {
-          if (patchData.get(field.key)) {
-            customFields[field.key] = values[field.key];
-          }
-          patchData.delete(field.key);
-        }
-      });
-      patchData.append('customFields', JSON.stringify(customFields));
-    }
+  updateValues(values) {
+    this.formValues[this.prevTabSelect] = values;
   }
 
-  onSubmit() {
+  storeValues(values: any) {
+    this.values = { ...this.values, ...values };
+    !this.tabSelect ? this.onSubmit(this.values) : true;
+  }
+
+  onSubmit(values: any) {
     this.disableUpdate.emit(true);
-    const values = this.fieldCS.toValues(this.overAllFormFields, this.form.getRawValue());
-    let patchData = this.fieldCS.toFormDataFromJSON(values);
-
-    if (this.overAllFormFields.some(el => el.metaData['isCustomField'])) {
-      this.setCustomFieldsData(patchData, values);
-    }
-
+    this.tabSelect = true;
     if (this.customTabs.length > 0) {
-      this.submitCustomFormData();
-    }
-    if (patchData) {
-      this.service.putFormDataBaseURL(this.submitingUrl, this.pageId, patchData).subscribe((result) => {
-        if (result) {
-          this.utilService.setToast(this.successToast, 'success');
-          //this.setToast(this.successToast);
-          this.disableUpdate.emit(false);
-          this.formLoad.emit(true);
+      this.customTabs.forEach(tab => {
+        if (values.hasOwnProperty(tab.fields[0].key)) {
+          let customValues = {[tab.fields[0].key]: values[tab.fields[0].key]}
+          delete values[tab.fields[0].key];
+          this.submitCustomFormData(customValues);
         }
-      }, err => {
-        if (err) {
-          this.utilService.setToast(this.failureToast, 'error');
-          //this.setToast(this.failureToast);
-          this.disableUpdate.emit(false);
-          this.formLoad.emit(true);
+      });
+    }
+
+    if (values) {
+      this.service.patchBaseURL(this.submitingUrl, this.pageId, values).subscribe({
+        next: (result) => {
+          if (result) {
+            this.prevTabSelect ? this.getFormValues(this.prevTabSelect) : true;
+            this.successToast = this.allFormConfigurations[this.activeTabName][0].success_snackbar.message;
+            this.utilService.setToast(this.successToast, 'success');
+            this.disableUpdate.emit(false);
+            this.formLoad.emit(true);
+          }
+        },
+        error: (error) => {
+          if (error) {
+            this.failureToast = this.allFormConfigurations[this.activeTabName][0].error_snackbar.message;
+            this.utilService.setToast(this.failureToast, 'error');
+            this.disableUpdate.emit(false);
+            this.formLoad.emit(true);
+          }
         }
       });
     }
   }
 
-  submitCustomFormData() {
+  submitCustomFormData(values) {
     this.customTabs.forEach(tab => {
-      const customTabsValue = this.form.getRawValue()[tab.array_name];
-      if (tab.meta && tab.meta['postDataUrl']) {
-        let customValuesUpdated = 0;
-        if (customTabsValue.length > 0) {
-          customTabsValue.forEach((data, index) => {
-            if (index > this.orignalCustomTabDataLength - 1) {
-              const isNotValid = Object.keys(data).some(el => data[el] === undefined || data[el] === null || data[el] === '');
+      if (values.hasOwnProperty(tab.fields[0].key)) {
+        const customTabsValue = values[tab.fields[0].key];
+        if (tab.meta && tab.meta['postDataUrl']) {
+          if (customTabsValue.length > 0) {
+            customTabsValue.forEach((data, index) => {
+              const isNotValid = Object.keys(data).some(el => {
+                if (el !== 'id') {
+                  return data[el] === undefined || data[el] === null || data[el] === '';
+                }
+              });
               if (!isNotValid) {
                 Object.keys(data).forEach(key => {
                   if (data[key] && data[key].hasOwnProperty("id")) {
@@ -410,33 +400,56 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
                   }
                 });
                 data['lead'] = this.pageId;
-                this.service.postFormDataBaseURL(tab.meta['postDataUrl'], data).subscribe(result => {
-                  if (result) {
-                    customValuesUpdated += 1;
-                    if (customValuesUpdated == customTabsValue.length) {
-                      this.utilService.setToast(tab.success_snackbar.message, 'success');
-                    }
-                  }
-                }, err => {
-                  if (err) {
-                    this.utilService.setToast(tab.error_snackbar.message, 'error');
-                  }
-                });
-              } else {
-                customValuesUpdated += 1;
+                this.updateCustomData(tab, data, index >= this.orignalCustomTabDataLength);
               }
-            } else {
-              customValuesUpdated += 1;
-            }
-          });
+            });
+          }
         }
       }
     });
   }
 
+  currentTabData(){
+    return this.formValues[this.getActiveTab()['formGroup']];
+  }
+
+  updateCustomData(tab, data, newData = false) {
+    let key, param;
+    if(newData || !data.id){
+      key = 'postBaseURL';
+      newData = true;
+      param = data;
+    }else{
+      key = 'patchBaseURL'
+      param = data.id;
+    }
+    if (tab.meta['postDataUrl'] && param) {
+      this.service[key](tab.meta['postDataUrl'], param).subscribe({
+        next: (result: any) => {
+          if (result) {
+            if (newData) {
+              this.getCustomTabData(tab);
+            }
+            this.utilService.setToast(tab.success_snackbar.message, 'success');
+          }
+          return;
+        },
+        error: (error) => {
+          if (error) {
+            this.utilService.setToast(tab.success_snackbar.message, 'success');
+          }
+          return;
+        }
+      });
+    }
+  }
+
   getCustomTabData(config) {
     if (config.meta['getDataUrl']) {
-      this.customTabs.push(config);
+      let index = this.customTabs.findIndex(ele => ele.id == config.id);
+      if (this.customTabs.length == 0 || index == -1) {
+        this.customTabs.push(config);
+      }
       let url = config.meta['getDataUrl'] + this.pageId
       if (config.meta['metaFields']) {
         url = url + '&fields=' + config.meta['metaFields'];
@@ -543,7 +556,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
                     this.overAllFormFields = this.overAllFormFields.filter(el => !this.dynamicFields.includes(el.key));
                     this.dynamicFields = [];
                   }
-                  this.getFormValues(this.activeTabName, this.allFormConfigurations[this.activeTabName]);
+                  this.getFormValues(this.activeTabName);
                   this.setFormOrderingState(this.allFormConfigurations[this.activeTabName]);
                 });
               }
