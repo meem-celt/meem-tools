@@ -322,7 +322,6 @@ export class FormPaneComponent implements OnInit {
     if (this.formValid) {
       this.disabled = true;
       this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
-      values = this.fieldCS.setCustomFieldsData(values, {}, []);
       if (this.formMeta?.['isExtraParams'] && this.formMeta?.['params'] && ((!this.formMeta['isSavePressed'] && !this.isSavePressed) || this.isSavePressed)) {
         this.formMeta['params'].forEach(param => {
           values[param.key] = param.value;
