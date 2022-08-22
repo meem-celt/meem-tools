@@ -281,17 +281,12 @@ export class FieldControlService {
             if (Array.isArray(values[field.key])) {
               formattedCustomFields[field.key] = values[field.key].map(item => item.id);
             } else {
-              formattedCustomFields[field.key] = values[field.key];
+              formattedCustomFields[field.key] = typeof values[field.key] == 'object' && processed ? values[field.key]['id'] : values[field.key];
             }
             delete patchData[field.key];
           }
         }
       });
-      if (processed) {
-        Object.entries(values.customFields).forEach(([key, value]) => {
-          formattedCustomFields[key] = typeof value == 'object' ? value['id'] : value;
-        });
-      }
       patchData['customFields'] = formattedCustomFields;
     }
     return patchData;
