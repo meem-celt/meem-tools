@@ -348,9 +348,6 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   onSubmit(values: any) {
     this.disableUpdate.emit(true);
     this.tabSelect = true;
-    if (values && values?.customFields && Object.keys(values.customFields).length > 0) {
-      this.fieldCS.setCustomFieldsData(values, values, []);
-    }
     if (this.customTabs.length > 0) {
       this.customTabs.forEach(tab => {
         if (values.hasOwnProperty(tab.fields[0].key)) {

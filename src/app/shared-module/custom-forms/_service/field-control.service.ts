@@ -264,7 +264,7 @@ export class FieldControlService {
     return name;
   }
 
-  setCustomFieldsData(patchData, values, customFields) {
+  setCustomFieldsData(patchData, values, customFields, processed = false) {
     let formattedCustomFields = {};
     if (customFields && customFields.length > 0) {
       customFields.forEach(field => {
@@ -279,11 +279,11 @@ export class FieldControlService {
           }
         }
       });
-      patchData['customFields'] = formattedCustomFields;
-    } else {
-      Object.entries(values.customFields).forEach(([key, value]) => {
-        formattedCustomFields[key] = typeof value == 'object' ? value['id'] : value;
-      });
+      if (processed) {
+        Object.entries(values.customFields).forEach(([key, value]) => {
+          formattedCustomFields[key] = typeof value == 'object' ? value['id'] : value;
+        });
+      }
       patchData['customFields'] = formattedCustomFields;
     }
     return patchData;
