@@ -165,6 +165,7 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
     submissionData['roRevenueValue'] = this.form.controls['roValue'].value;
     submissionData['billableMetric'] = this.form.controls['metric'].value ? this.form.controls['metric'].value.id : null;
     submissionData['isRORevenueValueLocked'] = this.locked;
+    submissionData['reconciledStatus'] = 'Manually Reconciled';
     submissionData['subCampaign'] = [];
     this.formArr.forEach((form, index) => {
       let campaign = {};
