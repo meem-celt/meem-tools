@@ -13,7 +13,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   @Input() form: UntypedFormGroup;
   @Input() fields: any;
   @Input() formName: string;
-  @Output() removeIndex = new EventEmitter<number>();
   checkUrl: boolean = true;
   formFields = [];
   array: UntypedFormArray;
@@ -159,7 +158,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
               this.api.deleteBaseUrl(this.url, this.array.value[index].id).subscribe({
                 next: () => {
                   this.array.removeAt(index);
-                  this.removeIndex.emit(index);
                   this.dataShare.setLoaderState({ loading: false });
                   this.utilService.setToast("Deleted successfully", 'success');
                 },
@@ -173,7 +171,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         ]
       });
     } else {
-      this.removeIndex.emit(index);
       this.array.removeAt(index);
     }
     this.cdr.detectChanges();

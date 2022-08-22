@@ -9,7 +9,6 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class InputFieldsComponent implements OnInit {
   @Output() valueChanges = new EventEmitter();
-  @Output() removeIndex = new EventEmitter<number>();
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
   @Input() formName: string;
