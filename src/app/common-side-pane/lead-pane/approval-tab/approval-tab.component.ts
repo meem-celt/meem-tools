@@ -40,7 +40,7 @@ export class ApprovalTabComponent implements OnInit {
     this.approvalTable = [];
     let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
     userDetails?.username ? this.currentUserUsername = userDetails.username : true;
-    this.getApprovalStatus(this.leadId);
+    this.getApprovalStatus(this.id);
     this.getTabConfig();
     this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';

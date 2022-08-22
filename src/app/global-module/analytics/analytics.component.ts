@@ -16,7 +16,7 @@ import { environment } from 'src/environments/environment';
 declare var userpilotSettings: any;
 declare var userpilotInitiatorSDK: any;
 declare var hotjar: any;
-
+declare var hotjarIdentify: any;
 @Component({
   selector: 'app-analytics',
   templateUrl: './analytics.component.html',
@@ -34,7 +34,6 @@ export class AnalyticsComponent {
   userDetails: any;
   commonSidePaneToggle = false;
   isLoginPage = true;
-  userDetails: any;
 
   constructor(
     private mixpanelService: MixpanelService,
