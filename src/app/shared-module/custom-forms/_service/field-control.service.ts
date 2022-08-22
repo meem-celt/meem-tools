@@ -280,6 +280,11 @@ export class FieldControlService {
         }
       });
       patchData['customFields'] = formattedCustomFields;
+    } else {
+      Object.entries(values.customFields).forEach(([key, value]) => {
+        formattedCustomFields[key] = typeof value == 'object' ? value['id'] : value;
+      });
+      patchData['customFields'] = formattedCustomFields;
     }
     return patchData;
   }
