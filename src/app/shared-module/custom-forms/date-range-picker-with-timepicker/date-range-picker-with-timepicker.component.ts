@@ -6,7 +6,6 @@ import { DateRangeTimePipe } from 'src/app/shared-module/_pipes/dateRangeTimePip
 import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
-import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 
@@ -99,10 +98,6 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   showDialog() {
     this.modalRef = this.modalService.show(this.dateRangeDialog, { id: 22, class: 'modal-date-picker modal-dialog-centered modal-md',  backdrop: false, keyboard: false });
     document.getElementsByClassName('modal-date-picker')[0].parentElement.style.zIndex = '1053';
-  }
-  
-  hideModel(){
-    this.modalRef.hide();
   }
 
   getHeight() {
