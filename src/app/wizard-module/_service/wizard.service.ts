@@ -121,7 +121,7 @@ export class WizardService {
     }
 
     async createEditWizardData(metaDataURL: any, submitFormData: any, customPostUrlLength: number, id: string, duplicateData: boolean) {
-        let response;
+        let response,createEditUrl=metaDataURL['url'];
         let isError = false;
         if (metaDataURL) {
             let newSubmitFormData;
@@ -153,9 +153,8 @@ export class WizardService {
             if (!excludingKeysFromJSON && !includingKeysFromJSON) {
                 newSubmitFormData = Object.assign({}, submitFormData);
             }
-            if (getKeyFromResponse && this.responseFromApi) {
-                const responseFromApi = this.responseFromApi;
-                metaDataURL['url'] = eval(metaDataURL['url']);
+            if (getKeyFromResponse) {
+                createEditUrl = eval(metaDataURL['url']);
             }
             if (newSubmitFormData) {
                 if (id && !isTargetingComponent && !duplicateData) {
@@ -177,11 +176,11 @@ export class WizardService {
                         return response;
                     });
                 } else {
-                    let api = this.service.postBaseURL(metaDataURL['url'], newSubmitFormData);
+                    let api = this.service.postBaseURL(createEditUrl, newSubmitFormData);
                     if (metaDataURL?.patchRequest && this.responseFromApi) {
-                        api = this.service.patchBaseURL(metaDataURL['url'], this.responseFromApi, newSubmitFormData);
+                        api = this.service.patchBaseURL(createEditUrl, this.responseFromApi, newSubmitFormData);
                     }
-                    await api.toPromise().then(result => {
+                    await firstValueFrom(api).then(result => {
                         if (result) {
                             response = result;
                             this.setKeysBasedOnAPIResponse(response, metaDataURL);
