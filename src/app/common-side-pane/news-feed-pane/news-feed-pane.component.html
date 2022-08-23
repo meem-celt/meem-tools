@@ -24,15 +24,15 @@
   </div>
 </div>
 <hr class="mb-0">
-<div class="overflow-y-auto" style="height: calc(100% - 2.5rem - 43px)" (scroll)="scroll($event)">
+<div class="overflow-y-auto" style="height: calc(100vh - 50px)" (scroll)="scroll($event)">
   <a *ngFor="let news of newsFeed" class="newsDiv d-flex justify-content-between w-100" 
     [href]="news.url" target="_blank">
-    <div class="d-flex flex-column sbh-12 l-color">
+    <div class="d-flex flex-column sbh-12 l-color w-75">
       <div>{{ news.username }}</div>
       <div class="sbh-14 d-color my-2" appEllipses>{{ news.text }}</div>
       <div>{{ news["date"] | formatTimeDifference }} | {{ news["Title"] }}</div>
     </div>
-    <img *ngIf="news.media != 'No media url available'" [src]="news.media" class="rightContent" />
+    <img *ngIf="news.media != 'No media url available'" [src]="news.media" class="rightContent w-25" />
   </a>
   <span *ngIf="page == -1 || (!loader && newsFeed.length == 0)" class="d-block w-100 text-center shb-14 text-uppercase blue-haze-color my-4">
     {{ page == -1 ? 'End of the List' : (searchValue.length ? 'We don\'t have any search results for this keyword' : 'No results found') }}
