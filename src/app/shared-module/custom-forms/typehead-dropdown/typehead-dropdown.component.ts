@@ -1,5 +1,5 @@
 import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, startWith, pairwise } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -18,7 +18,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 })
 export class TypeheadDropdownComponent extends ParentComponent implements AfterViewInit, OnDestroy {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Input() darkTheme: boolean;
   @ViewChild('dropDown') dropDown: ElementRef;
   show = false;
@@ -147,11 +147,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
       const value = this.form.controls[this.fields.key].value;
       let dropDown = {};
-      dropDown['id'] = value["id"];
-      dropDown['name'] = value["name"];
-      if (value.hasOwnProperty(this.fields.metaData.customNameField) && value[this.fields.metaData.customNameField]) {
-        dropDown[this.fields.metaData.customNameField] = value[this.fields.metaData.customNameField];
-      } else if (this.fields.metaData && this.fields.metaData.hasOwnProperty('customNameField') && !value.hasOwnProperty(this.fields.metaData.customNameField)) {
+      dropDown = {...value};
+      if (this.fields.metaData && this.fields.metaData.hasOwnProperty('customNameField') && !value.hasOwnProperty(this.fields.metaData.customNameField)) {
         this.setIDName({ "id": this.form.controls[this.fields.key].value["id"] });
       }
       this.valueDropDown = dropDown;
@@ -333,8 +330,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         let name = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']] && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value['name'];
         if (name) {
           this.fields.disabled = false;
-          let fields = url.includes('/?')?'&fields=id,name&':'/?fields=id,name&'
-          url = url + name + fields;
+          url += url.includes('/?') ?  name + '&' :  name + '/?fields=id,name&';
         }
         else {
           this.fields.disabled = true;
@@ -352,9 +348,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           url = url + this.fields.metaData['lookUp']['customParamKey'] + '=' + id + '&';
         }
         if (lookUp['wizardLookUpKey']) {
-          const sessionStorageKey = lookUp.hasOwnProperty('wizardLookSessionStorageKey') ? lookUp['wizardLookSessionStorageKey'] : 'wizardProcessed';
+          const sessionStorageKey = lookUp.hasOwnProperty('wizardLookSessionStorageKey') ? lookUp['wizardLookSessionStorageKey'] : 'wizard';
           if (sessionStorage.getItem(sessionStorageKey)) {
-            let id = JSON.parse(sessionStorage.getItem(sessionStorageKey))[lookUp['wizardLookUpKey']];
+            let wizard = JSON.parse(sessionStorage.getItem(sessionStorageKey));
+            let id = lookUp?.lookUpNoId ? wizard[lookUp['wizardLookUpKey']] : wizard[lookUp['wizardLookUpKey']]['id'];
             url = url + lookUp['wizardLookUpCustomParamKey'] + '=' + id + '&';
           }
         }
@@ -663,7 +660,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       return this.valueDropDown[this.fields.custome_display_key].charAt(0).toUpperCase() + this.valueDropDown[this.fields.custome_display_key].slice(1);
     } else if (this.valueDropDown && this.fields.metaData && this.fields.metaData['customNameField'] && this.valueDropDown.hasOwnProperty(this.fields.metaData['customNameField']) && this.valueDropDown[this.fields.metaData['customNameField']]) {
       return this.valueDropDown[this.fields.metaData['customNameField']].charAt(0).toUpperCase() + this.valueDropDown[this.fields.metaData['customNameField']].slice(1);
-    } else if (this.valueDropDown && this.fields?.metaData?.appendField) {
+    } else if (this.valueDropDown && this.fields?.metaData?.appendField && this.valueDropDown[this.fields.metaData.appendField['field']] && this.valueDropDown['name']) {
       return this.valueDropDown[this.fields.metaData.appendField['field']] + ' - ' + this.valueDropDown['name'].charAt(0).toUpperCase() + this.valueDropDown['name'].slice(1);
     } else if (this.valueDropDown && this.valueDropDown['name']) {
       return this.valueDropDown['name'].charAt(0).toUpperCase() + this.valueDropDown['name'].slice(1);
@@ -784,14 +781,14 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
   setAfterConfirm(value, dynamic = false) {
     this.initial_state = false;
-    if (!dynamic && JSON.stringify(value) === JSON.stringify(this.valueDropDown)) {
+    if (!dynamic && value?.id === this.valueDropDown?.id) {
       this.valueDropDown = '';
       this.form.controls[this.fields.key].setValue(null);
       if (this.fields.required) {
         this.form.controls[this.fields.key].setErrors({ 'required': true });
       }
-    } else if ((JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
-      || JSON.stringify(value) !== JSON.stringify(this.form.controls[this.fields.key].value)) {
+    } else if ((value?.id !== this.valueDropDown?.id)
+      || value?.id !== this.form.controls[this.fields.key].value?.id) {
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);
     }

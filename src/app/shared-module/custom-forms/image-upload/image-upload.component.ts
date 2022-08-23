@@ -1,5 +1,5 @@
 import { Component, Output, ViewChild, EventEmitter, Input, AfterViewInit } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
@@ -12,7 +12,7 @@ import { base64ToFile, ImageCroppedEvent } from 'ngx-image-cropper';
 })
 export class ImageUploadComponent implements AfterViewInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
 
   modalRef: BsModalRef;
   fileDropped: boolean = false;
@@ -41,7 +41,7 @@ export class ImageUploadComponent implements AfterViewInit {
   dropped(files: NgxFileDropEntry[]) {
     this.files = files;
     for (const droppedFile of files) {
-      if (droppedFile.fileEntry.isFile && this.isFileAllowed(droppedFile.fileEntry.name)) {
+      if (droppedFile.fileEntry.isFile && this.utilService.isFileAllowed(droppedFile.fileEntry.name, ['.jpg', '.jpeg', '.png'])) {
         this.fileDropped = true;
         const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
         fileEntry.file((file: File) => {
@@ -52,7 +52,7 @@ export class ImageUploadComponent implements AfterViewInit {
           reader.readAsDataURL(file);
         })
       } else {
-        this.utilService.setToast('Allowed file types are .png, .jpeg and .tiff', 'error');
+        this.utilService.setToast('Allowed file types are .png, .jpeg', 'error');
       }
     }
   }
@@ -65,21 +65,6 @@ export class ImageUploadComponent implements AfterViewInit {
     this.fileDropped = false;
     this.newImage = null;
     this.formValid = false;
-  }
-
-  isFileAllowed(fileName: string) {
-    let isFileAllowed = false;
-    const allowedFiles = ['.tiff', '.jpg', '.jpeg', '.png'];
-    const regex = /(?:\.([^.]+))?$/;
-    const extension = regex.exec(fileName);
-    if (undefined !== extension && null !== extension) {
-      for (const ext of allowedFiles) {
-        if (ext === extension[0]) {
-          isFileAllowed = true;
-        }
-      }
-    }
-    return isFileAllowed;
   }
 
   closeModal() {

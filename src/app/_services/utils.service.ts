@@ -183,8 +183,8 @@ export class UtilsService {
     this.errorsHandling.remove(id);
   }
 
-  getDetailPageUrl(type: string, id: string, base_url = true) {
-    let url = '{prefix}/{page}/';
+  getDetailPageUrl(type: string, id: string, base_url = true, slash = false) {
+    let url = slash ? '/{prefix}/{page}/' : '{prefix}/{page}/';
     url = url.replace('{prefix}', (['advertiser', 'brand', 'agency'].includes(type) ? 'channels' : 'core'));
     let icon = '';
     let tooltip = '';
@@ -395,6 +395,15 @@ export class UtilsService {
     return isConfigDisabled;
   }
 
+  setDateTime(date, time) {
+    let newDate = new Date(date);
+    let hours = time.split(':')[0];
+    let mins = time.split(':')[1];
+    newDate.setHours(hours);
+    newDate.setMinutes(mins);
+    return newDate;
+  }
+
   getMetaDataConfigsFormat(configs:any,data:any): [any[], number] {
     let metaData = [],count=0;
     if (configs && data) {
@@ -410,7 +419,19 @@ export class UtilsService {
           configs.dataDict[key]['dependantKey']['value'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['dependantKey']['key'], data);
         }
 
-        if (Array.isArray(configs.dataDict[key].key)) {
+        if (configs.dataDict[key].hasOwnProperty('range_keys')) {
+          metaValue = [];
+          let range_keys = Object.assign({}, configs.dataDict[key].range_keys);
+          if (range_keys.hasOwnProperty('start_date') && range_keys.hasOwnProperty('end_date') &&
+            range_keys.hasOwnProperty('start_time') && range_keys.hasOwnProperty('end_time') && Object.keys(data).length > 0) {
+            let startDate = this.getValueFromInfiniteDepth(range_keys['start_date'], data);
+            let startTime = this.getValueFromInfiniteDepth(range_keys['start_time'], data);
+            let endDate = this.getValueFromInfiniteDepth(range_keys['end_date'], data);
+            let endTime = this.getValueFromInfiniteDepth(range_keys['end_time'], data);
+            metaValue.push(this.setDateTime(startDate, startTime));
+            metaValue.push(this.setDateTime(endDate, endTime));
+          }
+        } else if (Array.isArray(configs.dataDict[key].key)) {
           metaValue = [];
           configs.dataDict[key].key.forEach((key: string) => {
             let value = this.getValueFromInfiniteDepth(key, data);
@@ -428,7 +449,7 @@ export class UtilsService {
         }
         let config = configs.dataDict[key];
         if (config?.iconsReform) {
-          config['icons'] = [this.getDetailPageUrl(this.getValueFromInfiniteDepth(config.iconsReform, data), '', false)];
+          config['icons'] = [this.getDetailPageUrl(this.getValueFromInfiniteDepth(config.iconsReform, data), '', false, true)];
         }
         metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'], pipe: configs.dataDict[key]['pipe'], tooltipPos: configs.dataDict[key].hasOwnProperty('tooltipPos') ? configs.dataDict[key]['tooltipPos'] : 'left', config: config });
         count++;
@@ -617,7 +638,7 @@ export class UtilsService {
       let keyArray = key.split('__');
       if (keyArray) {
         keyArray.forEach(key => {
-          if (obj[key]) {
+          if (obj[key] || obj[key] === 0) {
             value = obj[key];
             obj = value;
           } else {
@@ -686,5 +707,26 @@ export class UtilsService {
       }
     }
     return isEmpty;
+  }
+  
+  isFileAllowed(fileName: string, allowedFiles: Array<string>) {
+    let isFileAllowed = false;
+    const regex = /(?:\.([^.]+))?$/;
+    const extension = regex.exec(fileName);
+    if (undefined !== extension && null !== extension) {
+      for (const ext of allowedFiles) {
+        if (ext === extension[0]) {
+          isFileAllowed = true;
+        }
+      }
+    }
+    return isFileAllowed;
+  }
+  
+  showErrorsOnPushToAdserver(context: string, id: any) {
+    this.service.getBaseURL(`core/${context}/${id}/get_failed_job_tracker_data/`).subscribe(error => {
+      this.setErrors(error);
+      this.errorsHandling.open();
+    });
   }
 }

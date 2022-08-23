@@ -14,6 +14,7 @@ import { environment } from 'src/environments/environment';
 declare var userpilotSettings: any;
 declare var userpilotInitiatorSDK: any;
 declare var hotjar: any;
+declare var hotjarIdentify: any;
 
 @Component({
   selector: 'app-analytics',
@@ -95,8 +96,9 @@ export class AnalyticsComponent {
                   this.setUserIdWithDomain(user);
                   this.fullStoryUser(preferences, user);
                   this.userPilot(preferences, user);
+                  this.loadHotjar(preferences,user);
                 });
-                this.loadHotjar(preferences);
+                
               }
             });
           } else {
@@ -236,13 +238,18 @@ export class AnalyticsComponent {
     }
   }
     
-  loadHotjar(preferences) {
+  loadHotjar(preferences,users) {
     if (preferences) {
       const hotjarId = preferences[preferences.findIndex(x => x['name'] === "hotjarId")]['value'];
       const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
       const hotjarSV = preferences[preferences.findIndex(x => x['name'] === "hotjarSV")]['value'];
       if (hotjarId && hotjarEnabled && hotjarSV) {
         hotjar(hotjarId, hotjarSV);
+      }
+      const userId = users.id || null;
+      const clientDomain = this.currentDomain;
+      if(userId && clientDomain){
+        hotjarIdentify(userId,clientDomain);
       }
     }
   }
