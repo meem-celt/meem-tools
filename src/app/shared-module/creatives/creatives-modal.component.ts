@@ -1,4 +1,4 @@
-import { Component, Input, Output, ChangeDetectorRef, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, Output, ChangeDetectorRef, EventEmitter, ChangeDetectionStrategy, HostListener } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -49,6 +49,7 @@ export class CreativesModalComponent {
   imported: Array<number> = [];
   disabled = false;
   environmentType: string;
+  uploading = false;
 
   constructor(
     private service: ApiService,
@@ -102,19 +103,21 @@ export class CreativesModalComponent {
         this.url = this.config['load']['ad']['url'];
         if (!this.files) {
           if (this.selectedTab == 'Creatives repository') {
-            this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead,imported_from_creative,environmentType__name&id=' + this.urlId).subscribe(goalResult => {
+            this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead,imported_from_creative,dealAdTarget__deal,environmentType__name&id=' + this.urlId).subscribe(goalResult => {
               if (goalResult?.results?.[0]) {
                 let result = goalResult.results[0];
                 this.environmentType = result?.environmentType?.name;
                 this.imported = result['imported_from_creative'].map((creative: any) => creative.id);
-                if (result?.lineItem?.lead?.advertiser && result.lineItem?.lead?.brand) {
-                  this.advertiser = result['lineItem']['lead']['advertiser'];
-                  this.brand = result['lineItem']['lead']['brand'];
+                if ((result?.lineItem?.lead?.advertiser && result.lineItem?.lead?.brand) || 
+                  (result?.dealAdTarget?.deal?.advertiser && result?.dealAdTarget?.deal?.brand)) {
+                  this.advertiser = result?.lineItem?.lead?.advertiser ? result.lineItem.lead.advertiser : result.dealAdTarget.deal.advertiser;
+                  this.brand = result?.lineItem?.lead?.brand ? result.lineItem.lead.brand : result.dealAdTarget.deal.brand;
+                  let url = this.url + '?depth=1&noPagination=true&ordering=id' + (this.config?.repoFilter ? ('&advertiser=' + this.advertiser + '&brand=' + this.brand) : '') + '&type__key__in=' + this.importFileFormats;
                   if (this.adserver == 'DFP') {
                     this.service.getBaseURL('creatives/dfp_company/?omsAdvertiser=' + this.advertiser).subscribe(companyResult => {
                       if (companyResult?.results?.length) {
                         this.dfpCompany = companyResult.results[0].id;
-                        this.service.getBaseURL(this.url + '?depth=1&noPagination=true&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats + '&campaign_ad_target=' + this.urlId).subscribe(result => {
+                        this.service.getBaseURL(url).subscribe(result => {
                           this.loadRepositoryCreatives(result);
                         });
                       } else {
@@ -126,7 +129,7 @@ export class CreativesModalComponent {
                       }
                     });
                   } else {
-                    this.service.getBaseURL(this.url + '?depth=1&noPagination=true&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats).subscribe(result => {
+                    this.service.getBaseURL(url).subscribe(result => {
                       this.loadRepositoryCreatives(result);
                     });
                   }
@@ -283,6 +286,7 @@ export class CreativesModalComponent {
     }
     this.activeFileIndex = -1;
     let [submitObservable, errorFiles] = this.creativesService.submitCreatives(this.files.filter(el => !el['isImport'] || el['isSelected']), this.adserver, this.config, this.imported, this.urlId);
+    this.uploading = true;
     submitObservable.subscribe(result => {
       this.modalService.hide(12);
       let successFiles = this.files.filter(el => !el['isImport'] || el['isSelected']).length - errorFiles;
@@ -299,6 +303,7 @@ export class CreativesModalComponent {
       } else {
         this.dataShare.setLoaderState({ loading: false });
       }
+      this.uploading = false;
       this.cdr.detectChanges();
     });
   }
@@ -513,6 +518,14 @@ export class CreativesModalComponent {
     this.dataShare.closeDialogBox();
     if (this.reloadSubscription) {
       this.reloadSubscription.unsubscribe();
+    }
+  }
+  
+  @HostListener("window:beforeunload", ["$event"])
+  appClose(event: any) {
+    if (this.uploading) {
+      this.utilService.setToast('Please wait for the ' + (this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' to uploaded', 'error');
+      event.preventDefault();
     }
   }
 }
