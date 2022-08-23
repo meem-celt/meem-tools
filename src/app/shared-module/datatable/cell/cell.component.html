@@ -45,7 +45,7 @@
         'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits':
         maximumFractionDigits} |
         formatCurrency: currency): '-' }}
-    </span> 
+    </span>
     <span *ngIf="cellColumn.columnType==='revenueTrend'"
         tooltip="{{ cellValue ? cellValue.toFixed(2) : 0 }}% vs. previous {{reference_period}} days" placement="top"
         container="body" [ngClass]="{'end-date' : endAction, 'trend-up': cellValue > 0, 'trend-down': cellValue < 0}">
