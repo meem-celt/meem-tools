@@ -350,10 +350,14 @@ export class FormPaneComponent implements OnInit {
           this.showSnackBar(this.successSnackbarMessage);
 
           if(this.formMeta?.['sequentialRequestConfig']) {
-            const fieldName = this.formMeta['sequentialRequestConfig']?.['url'].match(/{{(.*)}}/).pop();
-            const url = this.formMeta['sequentialRequestConfig']?.['url'].replace('{{'+fieldName+'}}', result[fieldName])
+            const sequentialRequestConfig = this.formMeta?.['sequentialRequestConfig'];
+            const fieldName = sequentialRequestConfig?.['url'].match(/{{(.*)}}/).pop();
+            const url = sequentialRequestConfig?.['url'].replace('{{'+fieldName+'}}', result[fieldName])
             
             this.api.getBaseURL(url).subscribe(result => {
+              this.utilService.setToast(result.message, 'success');
+            }, (error) => {
+              this.utilService.setToast(sequentialRequestConfig.errorMsg, 'error');
             });
           }
 
@@ -385,9 +389,15 @@ export class FormPaneComponent implements OnInit {
         }, (error) => {
           this.utilService.setErrors(error, this.title);
           this.disabled = false;
-          this.mixpanelWidgetEvent(false, this.errorSnackbarMessage.message, '');
           this.dataShare.setLoaderState({ loading: false });
-          this.showSnackBar(this.errorSnackbarMessage);
+
+          if(error?.error?.non_field_errors) {
+            this.mixpanelWidgetEvent(false, error.error.non_field_errors[0], '');
+            this.utilService.setToast(error.error.non_field_errors[0], 'error');
+          } else {
+            this.mixpanelWidgetEvent(false, this.errorSnackbarMessage.message, '');
+            this.showSnackBar(this.errorSnackbarMessage);
+          }
         });
       }
     }
