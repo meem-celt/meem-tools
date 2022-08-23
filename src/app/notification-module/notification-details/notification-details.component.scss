@@ -22,10 +22,10 @@
 }
 
 .oval {
-    min-width: 36px;
-    max-width: 36px;
-    min-height: 36px;
-    max-height: 36px;
+    min-width: 50px;
+    max-width: 50px;
+    min-height: 50px;
+    max-height: 50px;
     border: 1px solid $mischka-color;
 }
 
@@ -73,9 +73,14 @@ hr {
 }
 
 .content-icon {
-    top: 14px;
-    right: 0px;;
+    min-width: 25px;
+    max-width: 25px;
+    min-height: 25px;
+    max-height: 25px;
+    top: 30px;
+    right: -10px;;
     border: 1px solid $white-color;
     background-color: $royal-blue-color;
-    padding: 3px 3px;
+    padding: 4px 4px;
 }
+    
