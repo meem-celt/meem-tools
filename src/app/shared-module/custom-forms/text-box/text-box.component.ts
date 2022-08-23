@@ -249,18 +249,21 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
       if (this.fields.metaData.hasOwnProperty("filtersParams")) {
         url += '&' + this.service.toQueryParams(this.params);
       }
-      this.form.setErrors({ 'incorrect': true });
-      this.service.getBaseURL(url).subscribe(result => {
-        if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
-          this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
-        } else {
-          this.enableFormOnNameMatch();
+      
+      if(this.form.controls[this.fields.key].valid) {
+        this.form.setErrors({ 'incorrect': true });
+        this.service.getBaseURL(url).subscribe(result => {
+          if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
+            this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
+          } else {
+            this.enableFormOnNameMatch();
+          }
+          this.cdr.detectChanges();
+          }, (error) => {
+            this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
+          });
         }
-        this.cdr.detectChanges();
-      }, (error) => {
-        this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
-      });
-    }
+      }
   }
 
   checkToSumUpValuesInOtherField(res) {

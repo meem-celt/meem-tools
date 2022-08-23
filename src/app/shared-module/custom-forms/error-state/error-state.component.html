@@ -14,7 +14,7 @@
         {{ fieldControl.errors.customError }}.
     </div>
     <div *ngIf="fieldControl.errors && fieldControl.errors.email">
-        <span *ngIf="!fields?.metaData?.customError">Please enter a valid e-mail</span>
+        <span *ngIf="!fields?.metaData?.customError">Please enter a valid email address</span>
         <span *ngIf="fields?.metaData?.customError">{{ fields.errorLabel }}.</span>
     </div>
     <div *ngIf="fieldControl.touched && fieldControl?.errors?.required">

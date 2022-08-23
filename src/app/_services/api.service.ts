@@ -978,10 +978,8 @@ export class ApiService {
     return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/cancel_forecast/', { headers: this.headers });
   }
 
-  toggleProgrammaticPartnerStatus(data) {
-    let id = data['id'];
-    let params = {"is_active" : !data["is_active"]};
-    return this.http.patch<any>(this.config.adservers + 'programmatic_template_partner/' + id + '/', params, { headers: this.headers });
+  datatableToggleAPI(url: string, params: any) {
+    return this.http.patch<any>(this.config.gethost() + url, params, { headers: this.headers });
   }
 
   getNotificationsByContent(params): Observable<any> {

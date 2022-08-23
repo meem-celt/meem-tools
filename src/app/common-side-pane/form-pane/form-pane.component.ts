@@ -53,6 +53,7 @@ export class FormPaneComponent implements OnInit {
   tabs = [];
   tab: number = 0;
   isAnotherButton = false;
+  customSubmitButtonName: string = '';
   buttonTitle;
   editEntityName;
   saved = false;
@@ -165,6 +166,9 @@ export class FormPaneComponent implements OnInit {
       if (fields.meta && fields.meta['isAnotherButton']) {
         this.isAnotherButton = true;
         this.buttonTitle = fields.meta['buttonTitle'];
+      }
+      if (fields.meta && fields.meta['customSubmitButtonName']) {
+       this.customSubmitButtonName = fields.meta['customSubmitButtonName'];
       }
     });
     if (formData.length > 0 && formData[0]?.meta) {
@@ -344,6 +348,15 @@ export class FormPaneComponent implements OnInit {
         this.api.postBaseURL(this.formSubmitUrl, values).subscribe((result) => {
           this.mixpanelWidgetEvent(true, 'NA', result.id);
           this.showSnackBar(this.successSnackbarMessage);
+
+          if(this.formMeta?.['sequentialRequestConfig']) {
+            const fieldName = this.formMeta['sequentialRequestConfig']?.['url'].match(/{{(.*)}}/).pop();
+            const url = this.formMeta['sequentialRequestConfig']?.['url'].replace('{{'+fieldName+'}}', result[fieldName])
+            
+            this.api.getBaseURL(url).subscribe(result => {
+            });
+          }
+
           if (this.isSavePressed) {
             if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
               localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);

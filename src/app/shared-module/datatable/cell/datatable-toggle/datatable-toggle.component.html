@@ -1,7 +1,8 @@
 <div (click)="stopPropagation($event)">
     <div class="d-flex align-items-center {{className}}">
         <label #toggle class="switch">
-            <input type="checkbox" [attr.disabled]="isDisabled ? true : null" [checked]="active" (change)="active=!active;change($event);">
+            <input type="checkbox" [attr.disabled]="isDisabled ? true : null" [checked]="active"
+                (change)="active=!active;change($event);">
             <div class="slider round t-12">
             </div>
         </label>

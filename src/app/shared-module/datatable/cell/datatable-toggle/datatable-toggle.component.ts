@@ -40,7 +40,7 @@ export class DatatableToggleComponent implements AfterViewInit,OnInit {
       this.toggleRef.nativeElement.style.setProperty('--toggleFieldTransformValue', (offsetWidth - 18).toString().concat('px'));
       this.width = offsetWidth;
     }
-      
+
     if (offsetWidth == 0 || !this.width || this.width != offsetWidth) {
       setTimeout(() => {
         this.setFieldTransform();
@@ -52,11 +52,11 @@ export class DatatableToggleComponent implements AfterViewInit,OnInit {
     event.stopPropagation();
     this.isDisabled = true;
     this.valueChanged.emit(this.active);
-    setTimeout(()=>{
+    setTimeout(() => {
       this.isDisabled = false;
-    },500);
+    }, 500);
   }
-  
+
   stopPropagation(event) {
     event.stopPropagation();
   }

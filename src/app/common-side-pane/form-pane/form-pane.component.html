@@ -57,7 +57,7 @@
                 <button type="button" (click)="isSavePressed=false;submitForm()" class="btn btn-link btn-md"
                     style="min-height:40px" *ngIf="isAnotherButton">{{ buttonTitle }}</button>
                 <button type="button" (click)="isRestrictToOne?checkForRestrictions():submitForm();isSavePressed=true;"
-                    class="btn btn-primary btn-md sbh-14" style="min-height:40px"> {{ title }}</button>
+                    class="btn btn-primary btn-md sbh-14" style="min-height:40px"> {{ customSubmitButtonName || title }}</button>
             </div>
             <div class="d-flex justify-content-end" *ngIf="isUpdate">
                 <button type="submit" [disabled]="disabled || isConfigDisabled || permission=='view'"
@@ -69,7 +69,7 @@
                     *ngIf="isAnotherButton">{{ buttonTitle }}</button>
                 <button type="button" [disabled]="disabled || permission=='view'"
                     (click)="isSavePressed=true;submitForm()" class="btn btn-primary btn-md sbh-14"
-                    style="min-height:40px" *ngIf="isAnotherButton"> {{ title }}</button>
+                    style="min-height:40px" *ngIf="isAnotherButton"> {{ customSubmitButtonName || title }}</button>
             </div>
         </footer>
     </div>
