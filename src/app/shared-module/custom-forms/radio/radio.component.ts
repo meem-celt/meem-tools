@@ -57,9 +57,9 @@ export class RadioComponent implements AfterViewInit {
     if (this.fields.metaData['useIdName']) {
       this.form.controls[this.fields.key].setValue(option);
     } else if (this.fields.metaData['useName']) {
-      this.form.controls[this.fields.key].setValue(option[0].name);
+      this.form.controls[this.fields.key].setValue(Array.isArray(option) ? option[0].name : option.name);
     } else {
-      this.form.controls[this.fields.key].setValue(option[0].id);
+      this.form.controls[this.fields.key].setValue(Array.isArray(option) ? option[0].id : option.id);
     }
     
     this.form.controls[this.fields.key].markAsDirty();
