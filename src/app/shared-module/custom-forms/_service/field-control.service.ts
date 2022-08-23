@@ -606,6 +606,20 @@ export class FieldControlService {
     return values;
   }
 
+  combineFieldsIntoSingleField(meta, fields, values) {
+    if (meta?.combineFields && meta?.key) {
+      let processedFields = {};
+      fields.forEach(field => {
+        if (field.metaData.combineField && values.hasOwnProperty(field.key)) {
+          processedFields[field.key] = values[field.key];
+          delete values[field.key];
+        }
+      })
+      Object.keys(processedFields).length > 0 ? values[meta.key] = JSON.stringify(processedFields) : true;
+    }
+    return values;
+  }
+
   toValues(formFields: BaseInputField<any>[], formValue: any) {
     let values = {};
     formFields.forEach((field) => {
