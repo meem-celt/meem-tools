@@ -43,9 +43,9 @@ export class DatatableToggleComponent implements AfterViewInit {
     this.isDisabled = true;
     this.active = !this.active;
     this.valueChanged.emit(this.active);
-    setTimeout(()=>{
+    setTimeout(() => {
       this.isDisabled = false;
-    },500);
+    }, 500);
   }
 
   stopPropagation(event) {
