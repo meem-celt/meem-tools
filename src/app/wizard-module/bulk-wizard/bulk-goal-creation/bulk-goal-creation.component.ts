@@ -59,6 +59,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   targetingLineItems = 0;
   currentGoalIndex = 0;
   dataLoaded = false;
+  goalSubmit = 0;
   constructor(private api: ApiService,
     private utilService: UtilsService,
     private fieldCS: FieldControlService,
@@ -95,7 +96,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue && !changes.submit.firstChange) {
-      this.updateStorage(true);
+      this.goalSubmit += 1;
     }
     if (changes.lead && changes.lead.currentValue) {
       this.lineItemMetaConfig();

@@ -28,6 +28,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   @Input() defaultDFP: [];
   @Input() requiredForm: any;
   @Input() validation: BulkWizardValidationService;
+  @Input() finalSubmit: number;
   bulkNode = 'goals';
   goalSelection: { adserver: any, goalIndex: number, existing: boolean } = { adserver: null, goalIndex: null, existing: null };
   goalData: any = {};
@@ -185,6 +186,9 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
       this.showData(1);
       this.reset++;
       this.submitForm(true);
+    }
+    if (changes?.finalSubmit?.currentValue && changes?.finalSubmit?.currentValue !== changes?.finalSubmit?.previousValue) {
+      this.submit++;
     }
     if (this.adserverSelection && this.goalIndex >= 0) {
       if ((this.goalSelection.adserver === null || this.goalSelection.adserver === undefined)
