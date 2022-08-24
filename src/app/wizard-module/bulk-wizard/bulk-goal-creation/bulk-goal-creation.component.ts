@@ -59,6 +59,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   targetingLineItems = 0;
   currentGoalIndex = 0;
   dataLoaded = false;
+  goalSubmit = 0;
   constructor(private api: ApiService,
     private utilService: UtilsService,
     private fieldCS: FieldControlService,
@@ -95,7 +96,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue && !changes.submit.firstChange) {
-      this.updateStorage(true);
+      this.goalSubmit += 1;
     }
     if (changes.lead && changes.lead.currentValue) {
       this.lineItemMetaConfig();
@@ -331,11 +332,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     data.forEach(lineItem => {
       let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
       lineItem?.[key].forEach(goal => {
-        if (!valid && this.targetingFormValid.includes(goal.name)) {
-          goal.formValidationStatus[1] = false;
-        } else {
-          goal.formValidationStatus = [true, true];
-        }
+        goal.formValidationStatus[1] = !valid && this.targetingFormValid.includes(goal.name) ? false : true;
       })
     })
     return data;

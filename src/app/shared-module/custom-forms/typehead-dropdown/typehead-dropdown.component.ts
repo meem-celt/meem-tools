@@ -812,14 +812,15 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
   setAfterConfirm(value, dynamic = false) {
     this.initial_state = false;
-    if (!dynamic && value?.id === this.valueDropDown?.id && !this.dynamicValueChanger) {
+    if (!dynamic && JSON.stringify(value) === JSON.stringify(this.valueDropDown) || 
+      (!this.fields.metaData?.customNameField && value?.id === this.valueDropDown?.id) && !this.dynamicValueChanger) {
       this.valueDropDown = '';
       this.form.controls[this.fields.key].setValue(null);
       if (this.fields.required) {
         this.form.controls[this.fields.key].setErrors({ 'required': true });
       }
-    } else if (this.dynamicValueChanger || (value?.id !== this.valueDropDown?.id)
-      || (value?.id !== this.form.controls[this.fields.key].value?.id)) {
+    } else if (this.dynamicValueChanger || (JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
+      || JSON.stringify(value) !== JSON.stringify(this.form.controls[this.fields.key].value)) {
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);
     }
