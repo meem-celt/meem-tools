@@ -141,6 +141,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   dataTableHeightClass: string;
   dataTableMeta: any = {};
   rightClickData: any;
+  terminologyData: any = {};
 
   // Mixpanel
   startTime: number;
@@ -528,6 +529,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.extraMetaFilters = DtExtraFilterUtils.getMetaFilter(this.dTMeta);
           this.rowAction = result.rowAction;
           this.dataTableMeta = result.meta;
+          this.terminologyData = this.dataTableConfig.terminologyMeta || {};
 
           this.searchFields = '';
           this.columns.filter(column => column.isSearchable).forEach(column => {
@@ -1222,7 +1224,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     const rowData = event.data;
     const id = event.data[this.rowAction.id_selector];
     let detailPageUrl = this.dataTableConfig?.detailPageUrl;
-    if (this.footerTitle == "Commitment") {
+    const rightClickConfig = this.dataTableConfig?.meta?.rightClickConfig || {};
+    if(this.footerTitle == "Commitment") {
       detailPageUrl = detailPageUrl.replace('advertiserId', this.currentTab.id);
     }
     this.dataShare.setRightClickEntityDetails({
@@ -1265,8 +1268,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case "copyName":
-        const fieldName = event.option?.meta?.copyFieldName;
-        const snackbarFieldName = event.option?.meta?.snackbarFieldName || "name";
+        const fieldName = rightClickConfig?.copyNameField || "name";
+        const snackbarFieldName = rightClickConfig?.copyNameSnackbarField || "name";
         navigator.clipboard.writeText(rowData[fieldName]);
         this.utilService.setToast(this.footerTitle + ' ' + snackbarFieldName + ' copied', 'success');
         break;
@@ -1281,15 +1284,27 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case "viewHistory":
-        this.showHistoryPane("changeHistory", event, addButtonId, id);
+        const historyEvent = event;
+        if(rightClickConfig?.historyNameField) {
+          historyEvent.data.name = rowData[rightClickConfig?.historyNameField]
+          historyEvent.data.id = id;
+        }
+        this.showHistoryPane("changeHistory", historyEvent, addButtonId, id);
         break;
 
       case "comments":
-        this.showHistoryPane("commentsPane", event, addButtonId, id);
+        const commentEvent = event;
+        if(rightClickConfig?.commentNameField) {
+          commentEvent.data.name = rowData[rightClickConfig?.commentNameField]
+          commentEvent.data.id = id;
+        }
+        this.showHistoryPane("commentsPane", commentEvent, addButtonId, id);
         break;
 
       case "reconcileRevenue":
-        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': detailPageUrl.replace('core/', '').split('/')[0], 'id': id, 'paneType': DatatableConfig.REVENUEPANE });
+        const reconId = rowData[rightClickConfig?.reconIdField] || id;
+        const page = rightClickConfig?.reconPage || detailPageUrl.replace('core/', '').split('/')[0];
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': page, 'id': reconId, 'paneType': DatatableConfig.REVENUEPANE });
         break;
 
       case "managePermissions":

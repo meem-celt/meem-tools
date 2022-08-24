@@ -26,6 +26,8 @@ export class CommentsComponent implements OnInit {
   formName='';
   status:any;
   button: string;
+  contentType: any = {};
+
   constructor(private api: ApiService,
     private cdr: ChangeDetectorRef,
     private fieldCS: FieldControlService,
@@ -47,6 +49,7 @@ export class CommentsComponent implements OnInit {
       this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane ? 80 : 85 });
       this.loaded = false;
       this.getCommments();
+      this.getContentType();
     }
   }
   
@@ -98,6 +101,14 @@ export class CommentsComponent implements OnInit {
     })
   }
 
+  getContentType() {
+    this.api.getBaseURL(this.tab.countEndPoint.replace("comments/", "")).subscribe((result)=>{
+      if(result?.content_type_id && result?.content_type_name)
+      this.contentType['id'] = result?.content_type_id;
+      this.contentType['name'] = result?.content_type_name;
+    })
+  }
+
   scrollToBottom(): void {
     if (!this.disableScrollDown && this.myScrollContainer) {
       this.myScrollContainer.nativeElement.scrollTop = this.myScrollContainer.nativeElement.scrollHeight;
@@ -130,6 +141,8 @@ export class CommentsComponent implements OnInit {
     if (this.form && this.form.valid) {
       let data;
       if (this.form.value.comments) {
+        this.detailsData['content_type_id'] = this.detailsData['content_type_id'] || this.contentType['id'];
+        this.detailsData['content_type_name'] = this.detailsData['content_type_name'] || this.contentType['name'];
         data = { "content_type": this.detailsData['content_type_id'] ? this.detailsData['content_type_id'] : '', "object_id": this.detailsData['id'], "comment": this.form.value.comments, "user": this.user ? this.user['id'] : '',logo:this.user['logo']?this.user['logo']:'' }
       }
       if (data) {

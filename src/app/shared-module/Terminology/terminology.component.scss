@@ -1,0 +1,44 @@
+@import 'voiro-color';
+
+.terminology {
+    right: 0;
+    width: 382px;
+    height: 400px;
+    z-index: 1051; //To show terminology in wizards for future
+    background-color: #fff;
+    box-shadow: 0 10px 24px 0 rgb(32 32 35 / 30%);
+    border-radius: 6px;
+    .main-heading {
+       border: 1px solid #e2e4ec;
+    }
+    .terminology-accordion {
+        max-height: calc(100% - 125px);
+        overflow-y: auto
+    }
+    .heading {
+        color: #212529;
+    }
+    .search {
+        height: 36px;
+        border: 1px solid #838baa;
+        border-radius: 6px;
+        margin: 1.5rem 1.5rem 0.5rem 1.5rem;
+        .search-field {
+            display: inline;
+            border: none;
+            height: 34px;
+            width: calc(100% - 2.5rem);
+            &:focus-visible {
+                outline: none;
+            }
+            &::placeholder {
+                font-size: 12px;
+            }
+        }
+    }
+}
+
+
+
+
+

@@ -170,6 +170,7 @@ import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/data
 import { CommonDropdownComponent } from './common-dropdown/common-dropdown.component';
 import { CampaignSummaryPaneComponent } from '../shared-module/campaign-summary-pane/campaign-summary-pane.component';
 import { EntityOptionsComponent } from '../shared-module/entity-options/entity-options.component';
+import { TerminologyComponent } from './Terminology/terminology.component';
 
 @NgModule({
   declarations: [
@@ -313,12 +314,11 @@ import { EntityOptionsComponent } from '../shared-module/entity-options/entity-o
     BulkEditModalComponent,
     NgxOtpInputComponent,
     PatternDirective,
-    SpecificLoaderComponent,
-    RightClickDropdownComponent,
     DatatableToggleComponent,
     CommonDropdownComponent,
     CampaignSummaryPaneComponent,
-    EntityOptionsComponent
+    EntityOptionsComponent,
+    TerminologyComponent
   ],
   imports: [
     CommonModule,

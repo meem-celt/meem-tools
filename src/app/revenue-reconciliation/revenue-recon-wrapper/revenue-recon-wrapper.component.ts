@@ -1,17 +1,19 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, NgZone, OnInit } from '@angular/core';
 import { endOfMonth, format, startOfMonth } from 'date-fns';
-import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { GridStack } from 'gridstack';
+import 'gridstack/dist/h5/gridstack-dd-native';
 
 @Component({
   selector: 'revenue-recon-wrapper',
-  templateUrl: './revenue-recon-wrapper.component.html'
+  templateUrl: './revenue-recon-wrapper.component.html',
+  styleUrls: ['./revenue-recon-wrapper.component.scss']
 })
 export class RevenueReconWrapperComponent implements OnInit {
   title = "Revenue Recon";
-  componentName = "RevenueReconComponent";
   page = "revenueRecon";
+  dashboardName = "RevenueRecon";
   limit: any;
   params: any;
   tabConfig: any;
@@ -21,68 +23,62 @@ export class RevenueReconWrapperComponent implements OnInit {
   prevFilters: any;
   formFilters: any;
   dataTableId: number;
+  internalFilter: boolean = false;
   initialLoad = false;
-  dimensions: any;
-  dimensionFilters = [];
-  constructor(private dataShare: DataShareService, private service: ApiService) { }
+  dashboardCards: any[] = [];
+  dashboardFilters: any;
+  dashboardFilterChanged = 0;
+  gridstackRef: any;
+  options = {
+    cellHeight: '108',
+    animate: false
+  };
+
+  constructor(private dataShare: DataShareService, private service: ApiService, private zone: NgZone,) { }
 
   ngOnInit(): void {
+    this.getDashboardConfig();
     this.dataShare.getGlobalFilter().subscribe(filters => {
+      this.setDashboardFilters(filters);
+      this.internalFilter = false;
       let filter = {};
       if (Object.keys(filters).length > 0) {
         this.initialLoad = true;
         Object.entries(filters).forEach(([key, value]: any) => {
           if (key == 'month' && this.params['report_parameters'].hasOwnProperty('date_range')) {
-            filter['date_range'] = value;
-          } else if (!value || (Array.isArray(value) && value.length==0)) {
+            this.updateParams(value);
+          } else if (!value) {
             delete filters[key];
           } else {
             this.filterKeys.find(ele => {
               if (ele.key == key) {
-                filter[key] = value.map(val => val[ele.filter]);
+                filter[key] = value[ele.filter];
               }
             });
           }
         });
       }
-      Object.keys(filter).length > 0 ? this.updateParams(filter) : true;
+      this.formFilters = Object.assign({},filter);
     });
 
-    if (this.componentName) {
-      this.service.getComponentConfig(this.componentName).subscribe(configs => {
-        if (configs.length > 0) {
-          this.metaData = configs[0].config;
-        }
-      })
-    }
     this.getTabData(this.page);
     this.dataShare.setStickyHeaderTitle({ 'page': 'revenueRecon', 'title': this.title });
   }
 
   updateParams(value) {
-    if (value && this.params) {
-      this.dimensions = null;
-      this.dimensionFilters = [];
-      if (this.params?.['report_parameters']?.['dimension_filters']) {
-        let dimension_filter = this.params['report_parameters']['dimension_filters'][0]['filters'] = [];
-        Object.entries(value).forEach(([key, val]: any) => {
-          if (key && val) {
-            if (key == 'date_range') {
-              this.params['report_parameters']['date_range']['start_date'] = val;
-              this.params['report_parameters']['date_range']['end_date'] = format(endOfMonth(new Date(val)), "yyyy-MM-dd");
-              dimension_filter.push({ field: 'date_range', value: val });
-            } else {
-              let dimension = { include: true, operator_string: "in" };
-              dimension['field'] = key;
-              dimension['value'] = val;
-              dimension_filter.push(dimension);
-            }
-          }
-        });
-        setTimeout(() => { this.dimensions = this.params; }, 200);
-        this.dimensionFilters = dimension_filter;
-      }
+    this.params['report_parameters']['date_range']['start_date'] = value;
+    this.params['report_parameters']['date_range']['end_date'] = format(endOfMonth(new Date(value)), "yyyy-MM-dd");
+  }
+
+  setDashboardFilters(param) {
+    const filters = Object.assign({}, param);
+    if(filters['month']) {
+      filters['MonthRange'] = format(startOfMonth(new Date(filters['month'])), 'yyyy-MM-dd') 
+                                + ',' + format(endOfMonth(new Date(filters['month'])), 'yyyy-MM-dd')
+      delete filters['month']
     }
+    this.dashboardFilters = filters;
+    this.dashboardFilterChanged++;
   }
 
   filterSearchTextData(event: any) {
@@ -102,7 +98,6 @@ export class RevenueReconWrapperComponent implements OnInit {
           params['report_parameters']['date_range']['start_date'] = start_date;
           params['report_parameters']['date_range']['end_date'] = end_date;
           this.params = params;
-          this.dimensions = params
         }
         if (result[0].meta.hasOwnProperty('filterKeys')) {
           this.filterKeys = result[0].meta['filterKeys'];
@@ -110,5 +105,21 @@ export class RevenueReconWrapperComponent implements OnInit {
       }
       this.tabConfig = result;
     });
+  }
+
+  getDashboardConfig() {
+    this.service.getDashboard('fields=id,display_name,cards&name='+ this.dashboardName).subscribe((result: any) => {
+      if (result && result.length > 0) {
+        this.dashboardCards = result[0]?.cards;
+        this.setGridStack();
+      }
+    });
+  }
+
+  setGridStack() {
+    setTimeout(() => {
+      this.zone.runOutsideAngular(() => this.gridstackRef = GridStack.init(this.options));
+      this.initialLoad = true;
+    }, 250);
   }
 }
