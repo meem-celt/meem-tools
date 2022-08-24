@@ -221,7 +221,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
         this.hide = true;
       }, 300);
 
-      this.submit += 1;
+      this.submitWithoutErrorField += 1;
       this.changeListnerSubscription = null;
       this.isFirstTimeChangeForExistingObject = true;
       setTimeout(() => {

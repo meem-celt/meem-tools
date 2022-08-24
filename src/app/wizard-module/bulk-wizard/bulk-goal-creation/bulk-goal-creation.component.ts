@@ -331,11 +331,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     data.forEach(lineItem => {
       let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
       lineItem?.[key].forEach(goal => {
-        if (!valid && this.targetingFormValid.includes(goal.name)) {
-          goal.formValidationStatus[1] = false;
-        } else {
-          goal.formValidationStatus = [true, true];
-        }
+        goal.formValidationStatus[1] = !valid && this.targetingFormValid.includes(goal.name) ? false : true;
       })
     })
     return data;
