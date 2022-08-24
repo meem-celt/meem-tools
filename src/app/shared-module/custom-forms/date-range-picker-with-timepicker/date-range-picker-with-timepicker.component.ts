@@ -102,7 +102,6 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     this.modalRef = this.modalService.show(this.dateRangeDialog, { id: 22, class: 'modal-date-picker modal-dialog-centered modal-md',  backdrop: false, keyboard: false });
     document.getElementsByClassName('modal-date-picker')[0].parentElement.style.zIndex = '1053';
   }
-  
 
   getHeight() {
     if (this.fields.metaData && this.fields.metaData.hasOwnProperty("fieldHeight")) {

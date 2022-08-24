@@ -11,8 +11,8 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class DashboardMutliSelectDropdownComponent implements OnInit {
   @ViewChild('dropdownList') dropdownList: ElementRef;
-  @Input() fields: any;
   @Input() form: UntypedFormGroup;
+  @Input() fields: any;
   isExpanded = false;
   data: any;
   allOptions = [];
