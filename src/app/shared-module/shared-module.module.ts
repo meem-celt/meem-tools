@@ -314,6 +314,8 @@ import { TerminologyComponent } from './Terminology/terminology.component';
     BulkEditModalComponent,
     NgxOtpInputComponent,
     PatternDirective,
+    SpecificLoaderComponent,
+    RightClickDropdownComponent,
     DatatableToggleComponent,
     CommonDropdownComponent,
     CampaignSummaryPaneComponent,
