@@ -36,7 +36,7 @@ export class GoalListingComponent implements OnChanges {
   goalTemplateFormGroup: any = {};
   goalTemplateData: any = {};
   goalSelected = {};
-
+  activeTabIndex = 0;
   bulkNode = 'goals';
 
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
