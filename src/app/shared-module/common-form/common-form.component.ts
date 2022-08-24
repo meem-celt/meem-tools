@@ -135,12 +135,15 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       }
       this.formAPI = undefined;
       this.formsLoaded[this.formName] = false;
-      if (changes.reset && !changes.reset.firstChange && this.externalData) {
-        Object.keys(this.externalData).forEach(key => {
-          delete this.externalData[key];
-        });
+      if (changes.reset && !changes.reset.firstChange) {
+        this.previousValues = {};
+        if(this.externalData){
+          Object.keys(this.externalData).forEach(key => {
+            delete this.externalData[key];
+          });
+        }
       } else {
-        this.getFormConfigurations(this.formName);
+        this.formName ? this.getFormConfigurations(this.formName) : true;
       }
     }
   }
@@ -162,6 +165,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   }
 
   getFormConfigurations(formName: string, parentKey?: string): void {
+    console.log(formName)
     setTimeout(() => {
       this.formAPI = this.api.getFormGroupConfiguration(formName).subscribe((result) => {
         this.formConfigurationsLoaded = true;
@@ -412,10 +416,12 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   }
 
   dynamicValueChangeListener(formData) {
+    console.log(formData)
     formData.forEach(fields => {
       fields['fields'].forEach(field => {
         if (field['isDynamic']) {
-          let subscription = this.form.controls[field['key']].valueChanges.subscribe(value => {
+          let subscription = this.form.controls[field['key']].valueChanges.pipe(startWith("")).subscribe(value => {
+            console.log(value)
             Object.assign(this.currentValues, {[field['key']]: value});
             if (value && field['controlType'] === InputFieldConfig.typeheadDropdown && !value.hasOwnProperty('name')) {
               return;
