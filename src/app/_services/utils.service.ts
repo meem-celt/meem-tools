@@ -768,7 +768,7 @@ export class UtilsService {
       } else if(dateFormatData && currentConfigMeta?.['setParamsByDateString']?.['param']){
         finalParams[currentConfigMeta['setParamsByDateString']['param']] = dateFormatData;
       }
-      url = url ? url + '&' + this.service.toQueryParams(finalParams) + '&' : '';
+      url = url ? url + (url.slice(-1) !== '?' ? '&' : '') + this.service.toQueryParams(finalParams) + '&' : '';
     }
     return url;
   }
