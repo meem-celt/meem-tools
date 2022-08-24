@@ -70,7 +70,12 @@ export class NewsFeedPaneComponent implements OnInit, OnDestroy {
   getData() {
     this.loader = true;
     this.service.getNewsFeeds(this.clientName, this.page, this.searchValue).subscribe(response => {
-      let feeds = response[0].results[0].client_list[0].brand_list[0].newsfeed_items[0].Feeds;
+      let feeds = [];
+      response.forEach((res: any) => {
+        if (res?.results?.[0]?.client_list?.[0]?.brand_list?.[0]?.newsfeed_items?.[0]?.Feeds) {
+          feeds = feeds.concat(res.results[0].client_list[0].brand_list[0].newsfeed_items[0].Feeds);
+        }
+      });
       this.newsFeed = this.newsFeed.concat(feeds);
       if (this.page > 1 && !feeds.length) {
         this.page = -1;
