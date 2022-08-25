@@ -484,10 +484,10 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       let wizardProcessedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
       let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
       deleteKeys.forEach(key => {
-        if(wizardProcessedData.hasOwnProperty(key)) {
+        if(wizardProcessedData?.hasOwnProperty(key)) {
           delete wizardProcessedData[key];
         }
-        if(wizardData.hasOwnProperty(key)) {
+        if(wizardData?.hasOwnProperty(key)) {
           delete wizardData[key];
         }
       });
