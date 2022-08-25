@@ -239,6 +239,7 @@ export class WizardComponent implements OnInit {
   
   getDynamicFormName() {
     if (this.activeTab?.meta?.formGroup) {
+      let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
       return eval(this.activeTab.meta.formGroup);
     }
     return this.activeTab['formGroup'];
