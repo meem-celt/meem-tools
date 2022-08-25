@@ -56,7 +56,7 @@ export class SimpleDropdownComponent implements AfterViewInit {
     }
   }
 
-  setValue(opt) {
+  setValue(opt, isUnMark?) {
     if (this.fields.metaData['useID']) {
       this.form.controls[this.fields.key].setValue(opt.id);
     } else {
@@ -65,8 +65,11 @@ export class SimpleDropdownComponent implements AfterViewInit {
       }
       this.form.controls[this.fields.key].setValue(opt.name);
     }
-    this.form.controls[this.fields.key].markAsDirty();
-    this.form.controls[this.fields.key].markAsTouched();
+
+    if(!isUnMark) {
+      this.form.controls[this.fields.key].markAsDirty();
+      this.form.controls[this.fields.key].markAsTouched();
+    }
 
     this.show = false;
     this.cdr.detectChanges();
@@ -94,7 +97,7 @@ export class SimpleDropdownComponent implements AfterViewInit {
 
   resetOptionsByTime(date, lookUpKey) {
     if (this.form?.controls?.[lookUpKey]?.touched || this.form?.controls?.[lookUpKey]?.dirty) {
-      this.setValue('');
+      this.setValue('', true);
     }
     if (this.fields.metaData['setCustomOptionsByTime']) {
       this.options = this.utilsService.setDropdownDataByTime(date, true);
