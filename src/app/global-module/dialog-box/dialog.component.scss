@@ -1,3 +1,7 @@
+::ng-deep :root {
+    --maxWidth: 500px;
+}
+
 .dropdown-divider {
     background-color: #e9e9eb;
     margin: 0 -14px;
@@ -13,5 +17,5 @@
 }
 
 ::ng-deep .modal-dialog {
-    max-width: calc(var(--maxWidth));;
+    max-width: var(--maxWidth);
 }
