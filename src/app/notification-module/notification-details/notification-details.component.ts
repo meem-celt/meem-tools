@@ -181,6 +181,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
       this.api.markAllNotificationAsRead(params).subscribe(res => {
         this.resetParams();
         this.reloadNotificationsData();
+        this.dataShare.setNotificationAction({ 'IsMarkAsReadNotification': true });
       }, err => {
         this.unsetLoader;
       });
