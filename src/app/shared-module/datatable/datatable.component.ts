@@ -346,7 +346,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     this.swapRows = [];
     this.count = 0;
     this.dataTableTitle = '';
-    this.footerTitle = '';
     this.cdr.detectChanges();
   }
 
@@ -465,7 +464,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       if (datatableWidth.length > 0) {
         this.columns[this.columns.length - 1].width = datatableWidth[0].clientWidth - widthTotal;
       }
-    }, 200);
+    }, 0);
   }
 
   getUserDetails() {

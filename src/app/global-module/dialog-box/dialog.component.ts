@@ -55,7 +55,6 @@ export class DialogComponent implements OnInit {
           this.modalService.show(this.confirmDialog, { id: 101, class: 'modal-popup modal-dialog-centered modal-md',  backdrop: 'static', keyboard: false });
           this.isFormActive = typeof(this.dialog?.formExternalData?.['is_active']) === 'boolean' ?  this.dialog.formExternalData['is_active'] : true;
           document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1055';
-          document.documentElement.style.setProperty('--maxWidth', '500px');
           if (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.className.includes('modal-backdrop')) {
             (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).style.zIndex = '1054';
           } else {
@@ -127,7 +126,7 @@ export class DialogComponent implements OnInit {
         this.enableIcon = this.formConfig['meta']['dialog'].hasOwnProperty('icon')?this.formConfig['meta']['dialog']['icon']:false;
         this.enableMessage = this.formConfig['meta']['dialog'].hasOwnProperty('message')?this.formConfig['meta']['dialog']['message']:false;
         this.column = this.formConfig['meta']['dialog'].hasOwnProperty('column')?this.formConfig['meta']['dialog']['column']:false;
-        this.formConfig['meta']['width'] ? document.documentElement.style.setProperty('--maxWidth', this.formConfig['meta']['width']): '';
+        this.formConfig['meta']['width'] ? document.documentElement.style.setProperty('--maxWidth', this.formConfig['meta']['width']): '500px';
       }
     }
   }
