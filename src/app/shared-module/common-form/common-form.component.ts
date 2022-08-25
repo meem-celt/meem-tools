@@ -171,7 +171,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   }
 
   getFormConfigurations(formName: string, parentKey?: string): void {
-    console.log(formName)
     setTimeout(() => {
       this.formAPI = this.api.getFormGroupConfiguration(formName).subscribe((result) => {
         this.formConfigurationsLoaded = true;
