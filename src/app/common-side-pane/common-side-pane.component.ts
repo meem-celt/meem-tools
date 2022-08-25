@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -30,7 +30,8 @@ export class CommonSidePaneComponent implements OnInit {
     private pageConfig: PageComponentActionsService,
     private service: ApiService,
     private formUtilService: FormUtilService,
-    private router: Router) { }
+    private router: Router,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
