@@ -27,15 +27,15 @@
         <app-common-form [formName]="data.formName" (formLoaded)="formLoaded($event)" [column]="true" [reset]="resetVal" [submit]="submit" (processedValues)="onSubmit($event)"
             [loaderPosition]="expandSidePane ? 80 : 85"></app-common-form>
         </div>
-        <div class="col-3 d-flex flex-column justify-content-end p-0" *ngIf="formLoad">
-            <span class="mb-5 mt-1">
+        <div class="col-3 mt-3 d-flex flex-column justify-content-end p-0" *ngIf="formLoad">
+            <div class="p-2">
             <app-drilldown-toggle *appPageComponentAction="'programmaticDashboard'" [pane]="true" [dropdownOptions]="drillDownOptions" [defaultOption]="selectedUserDrilldown"
                 (optionChanged)="changeDrilldown($event,'users')"></app-drilldown-toggle>
-            </span>
-            <span class="mt-0">
+            </div>
+            <div class="p-2 mt-3">
             <app-drilldown-toggle *appPageComponentAction="'programmaticDashboard'" [pane]="true" [dropdownOptions]="drillDownOptions" [defaultOption]="selectedGroupDrilldown"
                 (optionChanged)="changeDrilldown($event,'groups')"></app-drilldown-toggle>
-            </span>
+            </div>
         </div>
         <div class="d-flex justify-content-start" *ngIf="formLoad">
             <button type="button" (click)="submitVal()" class="btn btn-primary btn-md sbh-14"> Save </button>
