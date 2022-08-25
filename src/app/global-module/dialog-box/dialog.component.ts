@@ -127,7 +127,7 @@ export class DialogComponent implements OnInit {
         this.enableIcon = this.formConfig['meta']['dialog'].hasOwnProperty('icon')?this.formConfig['meta']['dialog']['icon']:false;
         this.enableMessage = this.formConfig['meta']['dialog'].hasOwnProperty('message')?this.formConfig['meta']['dialog']['message']:false;
         this.column = this.formConfig['meta']['dialog'].hasOwnProperty('column')?this.formConfig['meta']['dialog']['column']:false;
-        this.formConfig['meta']['width'] ? document.documentElement.style.setProperty('--maxWidth', this.formConfig['meta']['width']): '';
+        this.formConfig['meta']['width'] ? document.documentElement.style.setProperty('--maxWidth', this.formConfig['meta']['width']): '500px';
       }
     }
   }
