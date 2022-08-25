@@ -435,12 +435,10 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   }
 
   dynamicValueChangeListener(formData) {
-    console.log(formData)
     formData.forEach(fields => {
       fields['fields'].forEach(field => {
         if (field['isDynamic']) {
           let subscription = this.form.controls[field['key']].valueChanges.pipe(startWith("")).subscribe(value => {
-            console.log(value)
             Object.assign(this.currentValues, {[field['key']]: value});
             if (!value && field['controlType'] === InputFieldConfig.typeheadDropdown && field?.metaData?.defaultDynamicField) {
               this.getFormConfigurations(this.fieldCS.getDynamicFormName(field, 'default'), field['key']);
