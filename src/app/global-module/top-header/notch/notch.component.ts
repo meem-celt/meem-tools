@@ -39,7 +39,7 @@ export class NotchComponent implements OnInit {
     colors: ['#37defc', '#19d27e'],
     card_type_name: 'A2H',
     metrics: [{"key": "inventory", "name": "Inventory"}, {"key": "impressions", "name": "Impressions"}],
-    chart_meta: { height: '250px' }
+    chart_meta: { height: '250px', time_dimension: 'day' }
   };
 
   // Mixpanel

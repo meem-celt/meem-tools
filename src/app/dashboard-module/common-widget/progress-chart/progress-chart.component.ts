@@ -67,11 +67,11 @@ export class ProgressChartComponent implements OnInit, OnChanges, OnDestroy {
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
-    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
+    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe({ next: result => {
       this.setData(result);
-    }, error => {
+    }, error: error => {
       this.resultsArrived(true);
-    });
+    }});
   }
 
   setData(result: any) {
