@@ -59,6 +59,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   targetingLineItems = 0;
   currentGoalIndex = 0;
   dataLoaded = false;
+  goalSubmit = 0;
   constructor(private api: ApiService,
     private utilService: UtilsService,
     private fieldCS: FieldControlService,
@@ -95,7 +96,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue && !changes.submit.firstChange) {
-      this.update();
+      this.goalSubmit += 1;
     }
     if (changes.lead && changes.lead.currentValue) {
       this.lineItemMetaConfig();
@@ -236,7 +237,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
           if (promises.length > 0) {
             await this.mergePromises(goal, promises);
           } else {
-            if (this.tabConfig.meta.requiredForms.length > 0) {
+            if (this.tabConfig?.meta?.requiredForms?.length > 0) {
               goal.formValidationStatus[1] = false;
             }
           }
@@ -251,7 +252,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       if (result.length > 0) {
         result.forEach(res => {
           res.results.forEach(config => {
-            if (this.tabConfig.meta.requiredForms.includes(config.array_name)) {
+            if (this.tabConfig?.meta?.requiredForms?.length > 0 && this.tabConfig.meta.requiredForms.includes(config.array_name)) {
               existMandatoryForm = true;
             }
           })
@@ -290,7 +291,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             } else {
               TargetingFormGroup = this.fieldCS.toExistingGroup(TargetingFormGroup, formFields);
             }
-            if(!TargetingFormGroup.valid || !formValid || !existMandatoryForm){
+            if (!TargetingFormGroup.valid || !formValid || !existMandatoryForm) {
               this.targetingFormValid.push(goal.name);
             } 
           }
@@ -313,28 +314,25 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   }
 
   updateWizard() {
-    if (this.targetingFormValid.length > 0) {
-      let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-      let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-      let lineItems = wizard.lineItems;
-      let processedData = wizardProcessed.lineItems;
-      if (lineItems.length > 0 && processedData.length > 0) {
-        wizardProcessed.lineItems = this.updateWizardStatus(processedData);
-        wizard.lineItems =  this.updateWizardStatus(lineItems);
-        sessionStorage.setItem("wizard", JSON.stringify(wizard));
-        sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-        this.loadData();
-      }
+    let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+    let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    let lineItems = wizard.lineItems;
+    let processedData = wizardProcessed.lineItems;
+    let validForm = this.targetingFormValid.length > 0;
+    if (lineItems.length > 0 && processedData.length > 0) {
+      wizardProcessed.lineItems = this.updateWizardStatus(processedData, validForm);
+      wizard.lineItems = this.updateWizardStatus(lineItems, validForm);
+      sessionStorage.setItem("wizard", JSON.stringify(wizard));
+      sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
+      this.loadData();
     }
   }
 
-  updateWizardStatus(data) {
+  updateWizardStatus(data: any[], valid: boolean) {
     data.forEach(lineItem => {
-      let key = lineItem?.goals ? 'goals': 'proposal_line_item';
+      let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
       lineItem?.[key].forEach(goal => {
-        if (this.targetingFormValid.includes(goal.name)) {
-          goal.formValidationStatus[1] = false;
-        }
+        goal.formValidationStatus[1] = !valid && this.targetingFormValid.includes(goal.name) ? false : true;
       })
     })
     return data;
@@ -447,17 +445,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
           }
         });
       }
-    }
-  }
-
-  update() {
-    if (this.adServer == undefined && this.selectedGoalIndex == undefined && this.existing == undefined) {
-      this.updateStorage(true);
-    } else {
-      this.adServer = null;
-      this.selectedGoalIndex = null;
-      this.existing = null;
-      this.resetGoal++;
     }
   }
 
