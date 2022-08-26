@@ -120,9 +120,13 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
           this.formArr.push({ 'id': id, 'data': this.reconForm.get(id)['controls'] });
           this.array = this.reconForm.get(id) as UntypedFormArray;
           this.array.removeAt(0);
+          this.subCampaignData[i].reconciliationStatus ='Manually Reconciled';
           this.overrideRevenueIdsArr.push({
-            'bookedRevenueOverrideId': bookedRevenueOverrideId, 'deliveredRevenueOverrideId': deliveredRevenueOverrideId,
-            'overrideBookedRevenue': false, 'overrideDeliveredRevenue': false
+            'bookedRevenueOverrideId': bookedRevenueOverrideId, 
+            'deliveredRevenueOverrideId': deliveredRevenueOverrideId,
+            'overrideBookedRevenue': false, 
+            'overrideDeliveredRevenue': false,
+            'reconciliationStatus': this.subCampaignData[i]?.reconciliationStatus ? this.subCampaignData[i].reconciliationStatus : ''
           });
           this.reconFormFields[0].disabled = true;
           this.array.push(this.fieldCS.toFormGroup(this.reconFormFields));
@@ -174,7 +178,7 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
 
       campaign['startDate'] = formData.controls['reconDateRange'].value.split(',')[0];
       campaign['endDate'] = formData.controls['reconDateRange'].value.split(',')[1];
-      // remove space from forst char. fix it later
+      // remove space from first char. fix it later
       campaign['endDate'] = campaign['endDate'].slice(0, 0) + campaign['endDate'].slice(1);
       campaign['overriddenBookedRevenue'] = formData.controls['reconciledBookedRevenue'].value;
       campaign['overrideBookedRevenue'] = this.overrideRevenueIdsArr[index].overrideBookedRevenue;
@@ -210,6 +214,20 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
       this.form.controls['roValue'].enable();
       return '#19D27E';
     }
+  }
+
+  setBackGroundColor(overrideRevenueIdsArr) {
+    let backGroundColor;
+    switch (overrideRevenueIdsArr.reconciliationStatus) {
+      case ('Auto Reconciled'):
+        backGroundColor = 'rgba(25, 210, 126, 0.1)'
+        break;
+      case ('Manually Reconciled'):
+        backGroundColor = 'rgba(123, 64, 255, 0.1)';
+        break;
+    }
+
+    return backGroundColor;
   }
 
   onCancel() {
