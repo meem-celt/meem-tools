@@ -185,7 +185,7 @@ export class FormPaneComponent implements OnInit {
   }
   
   closeNav(id = null) {
-    let noRedirection = false;
+    let noRedirection = false, data = {};
     if (this.formMeta && this.formMeta.hasOwnProperty('noRedirectUrlCheck')) {
       this.formMeta['noRedirectUrlCheck'].forEach(ele => {
         this.router.url.includes(ele) ? noRedirection = true : '';
@@ -193,7 +193,6 @@ export class FormPaneComponent implements OnInit {
     }
     if (this.id) {
       if (this.isSavePressed) {
-        let data = {};
         if (this.formMeta) {
           data = { 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': this.id, queryParams: this.formMeta['queryParams'] };
         }
@@ -213,9 +212,11 @@ export class FormPaneComponent implements OnInit {
             this.formMeta['reloadTab'] ? this.dataShare.setTabReload(this.formMeta['reloadTab']) : '';
             this.dataShare.setLoaderState({ loading: false });
           } else if (this.formMeta && this.formMeta['redirectUrl']) {
-            this.dataShare.setUploadDocsAfterCreate({ 'navigationUrl': this.formMeta['redirectUrl'], 'navigateId': id, 'noRedirection': noRedirection });
+            data = { 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': id, 'noRedirection': noRedirection };
+            this.dataShare.setUploadDocsAfterCreate(data);
           } else {
-            this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': id });
+            data = { 'activeURL': this.router.url, 'navigateId': id }
+            this.dataShare.setUploadDocsAfterCreate(data);
           }
         } else {
           this.dataShare.setLoaderState({ loading: false });
@@ -223,11 +224,9 @@ export class FormPaneComponent implements OnInit {
         }
       } else {
         if (this.isSavePressed) {
-          let data = {};
           if (this.formMeta) {
             data = { reloadTab: this.formMeta['reloadTab'], 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': id, queryParams: this.formMeta['queryParams'] };
           }
-          this.dataShare.toggleCommonSidePaneState({ 'isOpened': false, ...data });
           this.closePane.emit(false);
         }
 
@@ -241,7 +240,7 @@ export class FormPaneComponent implements OnInit {
     setTimeout(() => {
       this.dataShare.setLoaderState({ loading: false });
       this.dataShare.setUploadModalReset(true);
-      this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
+      this.dataShare.toggleCommonSidePaneState({ 'isOpened': false, ...data });
     }, 500);
   }
 
