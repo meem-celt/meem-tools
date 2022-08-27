@@ -26,9 +26,10 @@
 <hr class="mb-0">
 <div class="overflow-y-auto" style="height: calc(100vh - 50px)" (scroll)="scroll($event)">
   <a *ngFor="let news of newsFeed" class="p-3 d-flex justify-content-between w-100" [href]="news.url" target="_blank">
-    <div class="d-flex flex-column justify-content-center sbh-12 l-color w-75">
+    <div class="d-flex flex-column justify-content-center sbh-12 l-color" 
+      [ngClass]="news.media != 'No media url available' ? 'w-75 pr-2' : 'w-100'">
       <div>{{ news.username }}</div>
-      <div class="sbh-14 d-color my-2" appEllipses>{{ news.text }}</div>
+      <div class="sbh-14 d-color my-2 ellipse">{{ news.text }}</div>
       <div>{{ news["date"] | formatTimeDifference }} | {{ news["Title"] }}</div>
     </div>
     <img *ngIf="news.media != 'No media url available'" [src]="news.media" class="rightContent w-25" />
