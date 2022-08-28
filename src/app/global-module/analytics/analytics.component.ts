@@ -44,11 +44,6 @@ export class AnalyticsComponent {
     private pageConfig: PageComponentActionsService
   ) {
     this.mixpanelService.initializeMixPanel();
-    if (localStorage.getItem('/cosmetix/global/')) {
-      localStorage.removeItem('/cosmetix/global/');
-      this.preferences.getPreferences().subscribe();
-    }
-
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
@@ -90,6 +85,9 @@ export class AnalyticsComponent {
           }
           if (this.initialLoad) {
             this.initialLoad = false;
+            if (localStorage.getItem('/cosmetix/global/')) {
+              localStorage.removeItem('/cosmetix/global/');
+            }
             this.preferences.getPreferences().subscribe(preferences => {
               if (preferences) {
                 this.service.getUserProfileDetails().subscribe(user => {

@@ -3,8 +3,6 @@ import { Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AppConfig } from '../app.config';
 
-import { TodaySummary } from '../core-module/lead-summary/today/todaySummary';
-import { Info } from '../core-module/lead-summary/info/info';
 import { LoginModel } from '../_models/login';
 import { Notch } from '../top-header/notch/notch';
 import { GoalStateObject } from '../core-module/lead-detail/delivery-status/delivery-status'
@@ -33,14 +31,6 @@ export class ApiService {
 
   postLead(data): Observable<any> {
     return this.http.post<any>(this.config.lead, data, { headers: this.headers });
-  }
-
-  getTodaySection(): Observable<TodaySummary> {
-    return this.http.get<TodaySummary>(this.config.todaySection, { headers: this.headers });
-  }
-
-  getSummaryInfo(): Observable<Info> {
-    return this.http.get<Info>(this.config.summaryInfo, { headers: this.headers });
   }
 
   getTabCount(endPoint): Observable<any> {

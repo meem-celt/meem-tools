@@ -6,7 +6,7 @@ import { CreativesModalComponent } from '../shared-module/creatives/creatives-mo
 import { BulkEditModalComponent } from '../shared-module/bulk-edit-modal/bulk-edit-modal.component';
 import { DataShareService } from './dataShare.service';
 import { UtilsService } from './utils.service';
-import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/uploadConstants';
+import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from 'src/app/_config/uploadConstants.config';
 import { Router } from '@angular/router';
 import { Utility } from 'src/app/_helper/utils';
 import { PageComponentActionsService } from './pageConfig.service';
