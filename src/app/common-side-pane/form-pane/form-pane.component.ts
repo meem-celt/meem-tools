@@ -137,7 +137,7 @@ export class FormPaneComponent implements OnInit {
       
       // Check if edit
       if (this.formSubmitUrl && this.id && !this.isFormReset) {
-        fields['fields'] = fields['fields'].filter(field => field['metaData'] && !field['metaData']['hiddenOnEdit']);
+        fields['fields'] = fields['fields'].filter(field => !field['metaData'] || !field['metaData']['hiddenOnEdit']);
       }
 
       if (fields.meta && fields.meta.hasOwnProperty('isRestrictToOne') && fields.meta['isRestrictToOne']) {

@@ -578,11 +578,11 @@ export class ApiService {
   }
 
   getProgrammaticMetrics(params, metic, limit): Observable<any> {
-    return this.http.get<any>(this.config.core + '/programmatic_delivery_data/?depth=1&length=' + limit + '&fields=date,partner__name,partner__id,' + metic + '&ordering=date&' + params, { headers: this.headers });
+    return this.http.get<any>(this.config.core + '/programmatic_delivery_data/?depth=1&partner__is_active=true&length=' + limit + '&fields=date,partner__name,partner__id,' + metic + '&ordering=date&' + params, { headers: this.headers });
   }
 
   getProgrammaticSalesMetrics(params): Observable<any> {
-    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/', params, { headers: this.headers });
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?partner__is_active=true&', params, { headers: this.headers });
   }
 
   getProgrammaticPartners(): Observable<any> {
@@ -590,7 +590,7 @@ export class ApiService {
   }
 
   getProgrammaticDeliveryDataMetrics(params, filters = {}): Observable<any> {
-    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/' + '?' + this.toQueryParams(filters), params, { headers: this.headers });
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/' + '?partner__is_active=true&' + this.toQueryParams(filters), params, { headers: this.headers });
   }
 
   getProgrammaticDeliveryDataMetricsCSV(params, filters = {}): Observable<any> {
@@ -598,7 +598,7 @@ export class ApiService {
       'Content-Type': 'application/json; charset=utf-8',
       'Accept': '*/*'
     });
-    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/' + '?' + this.toQueryParams(filters), params, { headers: headers, responseType: 'blob' as 'json' });
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/' + '?partner__is_active=true&' + this.toQueryParams(filters), params, { headers: headers, responseType: 'blob' as 'json' });
   }
 
   postBaseUrlCSV(url, data): Observable<any> {
@@ -610,7 +610,7 @@ export class ApiService {
   }
 
   getProgrammaticDeliveryDataMetricsForDataTable(params, offset, filters, limit): Observable<any> {
-    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?partner__is_active=true&formatCurrency=false&' + 'length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters), params, { headers: this.headers });
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?partner__is_active=true&partner__is_active=true&formatCurrency=false&' + 'length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters), params, { headers: this.headers });
   }
 
   getLIneItemsByLeadId(id, fields) {
@@ -958,6 +958,11 @@ export class ApiService {
     return this.http.post<any>(this.config.adservers + 'generate_ptp_flow_plan_urls/', params, { headers: this.headers });
   }
 
+  getNewsFeeds(id: string, page: number, searchedWord: string){
+    return this.http.get<any>('https://mocki.io/v1/7d9b8e22-d28f-4d30-aa33-542af43ff274');
+    // return this.http.get<any>('https://mocki.io/v1/7d9b8e22-d28f-4d30-aa33-542af43ff274/?start_index=' + page + '&feed_count=10&name=' + id + '&keyword=' + searchedWord);
+  }
+  
   cancelSimulationForecast(id) {
     return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/cancel_forecast/', { headers: this.headers });
   }

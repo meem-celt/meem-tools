@@ -1,4 +1,4 @@
-<app-pane-tabs [ngClass]="data ? 'd-block': 'd-none'" (changeTab)="existing = ($event == 0)"
+<app-pane-tabs [ngClass]="data ? 'd-block': 'd-none'" [activeTabIndex]="existing ? 0 : 1" (changeTab)="existing = ($event == 0)"
     [tabs]="['Existing ', 'New ']"></app-pane-tabs>
 
 <div class="overflow-auto" style="height: calc(100% - 40px);">

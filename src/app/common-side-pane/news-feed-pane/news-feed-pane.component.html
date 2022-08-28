@@ -1,0 +1,46 @@
+<div class="d-flex justify-content-between align-items-center px-4 mt-4">
+  <div class="d-flex flex-column">
+    <div class="sbh-20 d-color ts6 flex-grow-1 align-items-center">News Feed</div>
+    <div *ngIf="channelInfo" class="mt-1 d-flex align-items-center justify-content-center">
+      <span *ngIf="!channelInfo?.logo" class="channelLogo sbh-10 d-flex align-items-center justify-content-center pww-color"
+        [style]="'background-color: ' + backgroundcolor">
+        {{ channelInfo?.name.charAt(0) }}
+      </span>
+      <img *ngIf="channelInfo?.logo" [src]="channelInfo?.logo" class="channelLogo" />
+      <span class="sbh-10 d-color text-uppercase op5 ml-2 ts6">{{ channelInfo?.name }}</span>
+    </div>
+  </div>
+  <div class="d-flex align-items-center">
+    <span class="d-flex align-items-center mr-3" (clickOutside)="searchInput = !!searchValue.length">
+        <span [ngClass]="searchInput ? '' : 'cursor'" class="icon2-search ic-14 pl-0 cg-color" (click)="searchInput = true"></span>
+        <span *ngIf="searchInput" class="pl-1 position-relative">
+          <span *ngIf="searchValue.length > 0" class="icon2-cross ic-8 search-cross cursor position-absolute cg-color" 
+            (click)="onSearchValueChanges('')"></span>
+          <input class="material-text-field t-14" type="text" placeholder="Search"
+            (ngModelChange)="onSearchValueChanges($event)" [(ngModel)]="searchValue" appPrefixFocus />
+        </span>
+    </span>
+    <span class="cursor icon2-cross cg-color ic-12" (click)="closePane.emit(false)"></span>
+  </div>
+</div>
+<hr class="mb-0">
+<div class="overflow-y-auto" style="height: calc(100vh - 50px)" (scroll)="scroll($event)">
+  <a *ngFor="let news of newsFeed" class="p-3 d-flex justify-content-between w-100" [href]="news.url" target="_blank">
+    <div class="d-flex flex-column justify-content-center sbh-12 l-color" 
+      [ngClass]="news.media != 'No media url available' ? 'w-75 pr-2' : 'w-100'">
+      <div>{{ news.username }}</div>
+      <div class="sbh-14 d-color my-2 ellipse">{{ news.text }}</div>
+      <div>{{ news["date"] | formatTimeDifference }} | {{ news["Title"] }}</div>
+    </div>
+    <img *ngIf="news.media != 'No media url available'" [src]="news.media" class="rightContent w-25" />
+  </a>
+  <span *ngIf="page == -1 || (!loader && newsFeed.length == 0)" class="d-block w-100 text-center shb-14 text-uppercase blue-haze-color my-4">
+    {{ page == -1 ? 'End of the List' : (searchValue.length ? 'We don\'t have any search results for this keyword' : 'No results found') }}
+  </span>
+  <div *ngIf="loader" class="d-flex align-items-center justify-content-center h-100">
+    <div class="d-flex flex-column align-items-center justify-content-center text-center">
+      <span class="spinner-border text-primary align-middle"></span>
+      <span class="p-3 t-12 ts6 d-color">Fetching Details</span>
+    </div>
+  </div>
+</div>

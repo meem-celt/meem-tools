@@ -52,6 +52,7 @@ import { ApprovalTabComponent } from './lead-pane/approval-tab/approval-tab.comp
 import { TicketPaneComponent } from './ticket-pane/ticket-pane.component';
 import { ActionItemPaneComponent } from './action-item-pane/action-item-pane.component';
 import { ActionItemsComponent } from './form-pane/action-items/action-items.component';
+import { NewsFeedPaneComponent } from './news-feed-pane/news-feed-pane.component';
 
 import { ApiService } from '../_services/api.service';
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
@@ -93,7 +94,8 @@ import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
     GlobalReportsComponent,
     ReportsHistoryComponent,
     ReportFormComponent,
-    ActionItemPaneComponent
+    ActionItemPaneComponent,
+    NewsFeedPaneComponent
   ],
   imports: [
     CommonModule,

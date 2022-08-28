@@ -30,10 +30,8 @@
         </span>
 
         <span *ngIf="downloadAble">
-            <app-download-json [customPageHeader]="customPageHeader"
-                [useExternalDataForDownload]="useExternalDataForDownload" [externalData]="externalData"
-                [isMetrics]="isMetrics" [customColumns]="customColumns"
-                [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="tableApiURL"
+            <app-download-json [customPageHeader]="customPageHeader" [useExternalDataForDownload]="useExternalDataForDownload" [externalData]="externalData" [isMetrics]="isMetrics"
+                [customColumns]="customColumns" [externalParams]="externalParams" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="tableApiURL"
                 [title]="getPluralForm(footerTitle)" [filters]="filters" [urlId]="urlId" [currentTab]="currentTab">
             </app-download-json>
         </span>
@@ -56,11 +54,8 @@
         </span>
     </span>
     <span *ngIf="selected.length > 0" class="mr-2">
-        <bulk-edit-btn *ngIf="isBulkEditable" [selectedRows]="selected"
-            [bulkEditConfig]="dataTableMeta?.bulkEditConfig"></bulk-edit-btn>
-        <span *ngIf="isBulkArchivable" class="icon2-archive ic-16 sg-color cursor"
-            (click)="bulkAction('archive')"></span>
-        <!-- <a class="table-delete-btn" (click)="actionEmitter($event, 'delete')"><span class="icon-table-delete"></span></a> -->
+        <bulk-edit-btn *ngIf="isBulkEditable" [selectedRows]="selected" [bulkEditConfig]="dataTableMeta?.bulkEditConfig"></bulk-edit-btn>
+        <span *ngIf="isBulkArchivable" class="icon2-archive ic-16 sg-color cursor" (click)="bulkAction('archive')"></span>
     </span>
 </div>
 
@@ -152,8 +147,8 @@
                             <div class="page-count p-0 d-color t-10" *ngIf="count">
                                 <span> Displaying {{ ((page * limit) - limit) + 1 }} - {{ ((page * limit) - limit) +
                                     rowCount}} out of
-                                    {{ count }} {{ (count === 1 ? footerTitle : getPluralForm(footerTitle)) |
-                                    clientNameConvention | async }}</span>
+                                    {{ count }} {{ footerTitle ? ((count === 1 ? footerTitle : getPluralForm(footerTitle)) |
+                                    clientNameConvention | async) : '' }}</span>
                                 &nbsp;&nbsp;
                                 <span *ngIf="selected.length > 0">|
                                     &nbsp;&nbsp; {{ selected.length }}
