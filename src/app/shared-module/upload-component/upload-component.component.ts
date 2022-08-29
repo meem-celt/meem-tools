@@ -18,6 +18,7 @@ export class UploadComponent implements OnChanges {
   @Input() initFileIndex: number;
   @Input() inputFilesArray: any;
   @Input() copiedFiles: any;
+  @Input() fileFormats: string;
   files: NgxFileDropEntry[] = [];
   filesArray = [];
   activeIndex = -1;
@@ -36,6 +37,16 @@ export class UploadComponent implements OnChanges {
         }
       }
     });
+  }
+
+  ngOnChanges(changes) {
+    if (changes && changes.inputFilesArray && changes.inputFilesArray.currentValue !== undefined) {
+      this.filesArray = [...changes.inputFilesArray.currentValue];
+      this.setActiveTab(this.initFileIndex);
+    }
+    if (changes?.fileFormats?.currentValue) {
+      this.acceptedFileFormats = changes.fileFormats.currentValue;
+    }
   }
 
   dropped(files: NgxFileDropEntry[]) {
@@ -97,12 +108,5 @@ export class UploadComponent implements OnChanges {
   setActiveTab(index) {
     this.activeIndex = index;
     this.currentFileIndex.emit(this.activeIndex);
-  }
-
-  ngOnChanges(changes) {
-      if (changes && changes.inputFilesArray && changes.inputFilesArray.currentValue !== undefined) {
-        this.filesArray = [...changes.inputFilesArray.currentValue];
-        this.setActiveTab(this.initFileIndex);
-      } 
   }
 }
