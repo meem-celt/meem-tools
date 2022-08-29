@@ -992,7 +992,7 @@ export class ApiService {
   }
 
   getNotificationsCount(params): Observable<any> {
-    return this.http.get<any>(this.config.pushNotification + 'message/count/?' + params, { headers: this.headers });
+    return this.http.get<any>(this.config.pushNotification + 'message/count/?use_cache=false&' + params, { headers: this.headers });
   }
 
   getPauseOrDNDNotification(params): Observable<any> {
