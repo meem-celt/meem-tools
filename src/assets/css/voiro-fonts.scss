@@ -123,7 +123,15 @@
 .blue-magenta, .bma-color {
     color: $blue-magenta !important;
 }
+
+.ghost-white-color, .gwb-color {
+    color: $pale-white-background-color !important;
+}
  
+.quick-sand-color, .qs-color {
+    color: $quick-sand !important;
+}
+
 // background-color
 .background-dark-gray, .bd-color {
     background-color: $dark-gray;
@@ -215,6 +223,10 @@
 
 .background-transparent-color, .btr-color {
     background-color: transparent !important;
+}
+
+.background-purple-navy-color, .bpn-color {
+    background-color: $navbar_bg !important;
 }
 
 .submit-button, .sb-button {

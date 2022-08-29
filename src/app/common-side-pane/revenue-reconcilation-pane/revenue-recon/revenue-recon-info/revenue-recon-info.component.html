@@ -47,8 +47,12 @@
           <div class="t-14 d-color" style="max-width: 250px;" appEllipses>{{data.name}}</div>
           <span class="icon2-warning ic-10 ml-1 danger-color" *ngIf="!data?.campaign?.lead"></span>
         </div>
-        <div class="sbh-10 light-gray mt-1"> {{ data.id }}
+        <div class="sbh-10 light-gray mt-1 d-flex flex-row">
+          <span> {{ data.id }}</span>
           <span *ngIf="data.reconciliation" class="text-uppercase"> | {{ data.reconciliation }} </span>
+          <div class="icon3-info-2 ic-16 sg-color cursor align-items-center ml-2" [tooltip]="HtmlContentTooltip"
+            contentType="template" placement="bottom" *ngIf="data?.reconciliationStatus && data.reconciliationStatus.length > 0"
+            (mouseover)="toolTipReconciliationData=data.reconciliationStatus" (mouseleave)="toolTipReconciliationData=''"></div>
         </div>
       </div>
       <div class="w-25" style="min-width: 25%;"
@@ -89,3 +93,12 @@
     </div>
   </div>
 </div>
+
+<ng-template #HtmlContentTooltip>
+    <div class="m-2" *ngIf="toolTipReconciliationData">
+          <div class="d-flex flex-column justify-content-start mb-2" *ngFor="let status of toolTipReconciliationData">
+             <div class="sbh-12 fw-400 gwb-color mb-1" *ngIf="status.startDate">{{ status.startDate | date: "MMMM" }}</div>
+             <div class="sbh-10 fw-400 text-uppercase qs-color" *ngIf="status.recon_status">{{ status.recon_status }}</div>
+          </div>
+    </div>
+</ng-template>
