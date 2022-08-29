@@ -181,6 +181,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   switchTab(jump) {
     this.changeTabFlag = jump;
     this.submit += 1;
+    this.jump = this.activeTabIndex;
     this.jump += jump;
     if (this.jump == this.wizardTabs.length - 1) {
       this.isProcessing = false;
