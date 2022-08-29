@@ -48,6 +48,7 @@ export class NotificationService {
     } else {
       this.router.navigateByUrl(url, { state: { entityTabData: entityTabData } });
       if(entityTabData?.['tabConfig']) {
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
         this.utilsService.addEntityTab(entityTabData['tabConfig']);
       }
     }
