@@ -77,25 +77,51 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     if ((changes.submit && changes.submit.currentValue !== changes.submit.previousValue)
           || (changes.submitWithoutErrorField && changes.submitWithoutErrorField.currentValue !== changes.submitWithoutErrorField.previousValue)) {
       if (this.form && this.fields) {
-        
         if(changes.submit && changes.submit.currentValue !== changes.submit.previousValue) {
-          this.form.markAllAsTouched();
-          let hiddenObjects = [];
-          this.fields.map(ele => ele?.metaData.hidden == true || ele?.metaData.isHidden == true ? hiddenObjects.push(ele.key) : true);
-          let filteredObjects = Object.keys(this.form.controls).filter(control_name=>this.form.controls[control_name]['status']=='INVALID');
-          filteredObjects = filteredObjects.filter(val => !hiddenObjects.includes(val));
-          if(filteredObjects.length>0){
-            const firstElementWithError = this.el.nativeElement.querySelector('#'+filteredObjects[0]+"_field");
-            this.scrollTo(firstElementWithError);
-            return;
+          if (!this.form.valid) {
+            let hiddenObjects = [];
+            this.fields.map(ele => ele?.metaData.hidden == true || ele?.metaData.isHidden == true ? hiddenObjects.push(ele.key) : true);
+            let filteredObjects = Object.keys(this.form.controls).filter(control_name => this.form.controls[control_name]['status'] == 'INVALID');
+            filteredObjects = filteredObjects.filter(val => !hiddenObjects.includes(val));
+            if (filteredObjects.length > 0) {
+              filteredObjects.forEach(element => {
+                this.form.controls[element].markAsTouched();
+              });
+              const firstElementWithError = this.el.nativeElement.querySelector('#' + filteredObjects[0] + "_field");
+              this.scrollTo(firstElementWithError);
+              return;
+            }
           }
+        }
+        let processedValue;
+        if (this.id) {
+          let changedFields = [];
+          let disabledfields = [];
+          Object.keys(this.form.getRawValue()).forEach(element => {
+            if (this.form.controls[element].touched || this.form.controls[element].dirty) {
+              changedFields.push(this.fields.find(el => el.key === element));
+            } else if (this.form.controls[element].disabled) {
+              disabledfields.push(element);
+              changedFields.push(this.fields.find(el => el.key === element));
+            }
+          });
+          disabledfields.forEach((element, index) => {
+            const findIndex = changedFields.findIndex(el => el.key === element);
+            const meta = changedFields[findIndex]['metaData'];
+            const metaDisabled = ['disabledOnUpdate', 'lookUp', 'disabled'];
+            if (!metaDisabled.some(el => meta.hasOwnProperty(el))) {
+              changedFields.splice(findIndex, 1);
+            }
+          });
+          processedValue = this.fieldCS.toValues(changedFields, this.form.getRawValue());
+        } else {
+          processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue());
         }
 
         let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
         value = this.fieldCS.setCustomFieldsData(value, this.form.getRawValue(), this.customFields);
         this.values.emit(value);
         this.formData.emit(this.form);
-        let processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue())
         processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.form.getRawValue(), this.customFields);
         this.processedValues.emit(processedValue);
       }
@@ -185,6 +211,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       if (fields?.meta?.subTitle) {
         this.subTitle = fields.meta.subTitle;
       }
+      fields['fields'] = this.formSubmitUrl ? fields['fields'].map(ele => { ele['formURL'] = this.formSubmitUrl; return ele; }) : fields['fields'];
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, (this.id && !this.duplicateData) ? true : false, this.permission);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);

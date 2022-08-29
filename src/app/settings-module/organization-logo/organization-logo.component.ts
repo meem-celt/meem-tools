@@ -18,13 +18,8 @@ export class OrganizationLogoComponent implements OnInit {
   }
 
   getUserDetails() {
-    this.apiService.getUserProfileDetails().subscribe(result => {
-      if(result.logo) {
-        this.logo = result.logo;
-      } else {
-        this.logo = './assets/images/voiro_logo.svg';
-      }
-    })
+    let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+    this.logo = userDetails?.logo ? userDetails.logo : './assets/images/voiro_logo.svg';
   }
 
   openChangeModal() {

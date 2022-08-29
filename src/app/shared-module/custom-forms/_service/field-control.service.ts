@@ -37,7 +37,7 @@ import { DashboardDropdownField } from '../dashboard-dropdown/dashboard-dropdown
 import { DashboardMultiSelectDropdownField } from '../dashboard-multi-select-dropdown/dashboard-multi-select-dropdown-field';
 import { YearRangePickerField } from '../year-range-picker/year-range-picker.field';
 import { MultiInputFieldsField } from '../multi-input-fields/multi-input-fields-field';
-import { format, lastDayOfMonth, parse } from 'date-fns';
+import { addDays, format, lastDayOfMonth, parse } from 'date-fns';
 import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox';
 import { ApiService } from 'src/app/_services/api.service';
 import { TextboxEditorField } from '../text-box-editor/textBoxEditor-field';
@@ -402,20 +402,18 @@ export class FieldControlService {
                 startTime = field.metaData['range_keys']['start_dateTime'];
                 endKey = field.metaData['range_keys']['end_dateTime'];
                 endTime = field.metaData['range_keys']['end_dateTime'];
-                if (value[startKey] && value[endKey]) {
-                  startDate = new Date(value[startKey].toString().replace("Z", "")); // new Date(value[startKey]);
-                  endDate = new Date(value[endKey].toString().replace("Z", "")); // new Date(value[endKey]);
-                  let regex = new RegExp(/(?:.*)(?:[01]\d|2[0123]):(?:[012345]\d):(?:[012345]\d)(?:.*)/);
-                  if (!regex.test(value[startKey])) {
-                    startDate.setHours('00');
-                    startDate.setMinutes('00');
-                  }
-                  if (!regex.test(value[endKey])) {
-                    endDate.setHours('23');
-                    endDate.setMinutes('59');
-                  }
-                } else {
-                  validDate = false;
+                value[startKey] = value[startKey] ? value[startKey] : new Date();
+                value[endKey] = value[endKey] ? value[endKey] : addDays(new Date(), 1);
+                startDate = new Date(value[startKey].toString().replace("Z", "")); // new Date(value[startKey]);
+                endDate = new Date(value[endKey].toString().replace("Z", "")); // new Date(value[endKey]);
+                let regex = new RegExp(/(?:.*)(?:[01]\d|2[0123]):(?:[012345]\d):(?:[012345]\d)(?:.*)/);
+                if (!regex.test(value[startKey])) {
+                  startDate.setHours('00');
+                  startDate.setMinutes('00');
+                }
+                if (!regex.test(value[endKey])) {
+                  endDate.setHours('23');
+                  endDate.setMinutes('59');
                 }
               } else {
                 startKey = field.metaData['range_keys']['start_date'];
@@ -714,7 +712,7 @@ export class FieldControlService {
           if (formValue[field['key']]) {
             if (formValue[field['key']].length > 0 && formValue[field['key']][0].hasOwnProperty('id') && !field['metaData']['useObject']) {
               values[field['key']] = formValue[field['key']].filter(el => el.id).map(el => el.id);
-            } else if(formValue[field['key']].length > 0 && Number.isInteger(formValue[field['key']][0])) {
+            } else if ((formValue[field['key']].length > 0 && Number.isInteger(formValue[field['key']][0])) || formValue[field['key']].length == 0) {
               values[field['key']] = formValue[field['key']];
             }
           }

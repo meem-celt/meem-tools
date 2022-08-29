@@ -161,11 +161,8 @@ export class WizardService {
             }
             if (newSubmitFormData) {
                 if (id && !isTargetingComponent && !duplicateData) {
-                    let api = this.service.putFormDataBaseURL(metaDataURL['url'], id, newSubmitFormData);
-                    if (metaDataURL?.patchRequest) {
-                        api = this.service.patchBaseURL(metaDataURL['url'], id, newSubmitFormData);
-                    }
-                    await api.toPromise().then(result => {
+                    let api = this.service.patchBaseURL(metaDataURL['url'], id, newSubmitFormData);
+                    await firstValueFrom(api).then(result => {
                         if (result) {
                             response = result;
                             this.setKeysBasedOnAPIResponse(response, metaDataURL);

@@ -281,28 +281,17 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
         let url = this.lineItemUrl;
         
         if (data['id']) {
-          let putFormData = {id: parseInt(this.id, 0)};
+          let patchData = {id: parseInt(this.id, 0)};
           
           if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['includeParamsInUrl']) {
             url = url + this.id;
           }
-    
-          if (this.wizardData['meta']['usePatchForEdit']) {
-            this.service.patchFormDataBaseURL(url, '', putFormData).subscribe(result => {
-              if (result) {
-              }
-            }, (error) => {
-              this.isFormSubmitted = false;
-            });
-          } else {
-            this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
-              if (result) {
-              }
-            }, (error) => {
-              this.isFormSubmitted = false;
-            });
-          }
-            
+          
+          this.service.patchBaseURL(url, '', patchData).subscribe({
+            next: ()=>{},
+            error: ()=>{this.isFormSubmitted = false;}
+          });
+
         } else {
           let postFormData = data;
 
