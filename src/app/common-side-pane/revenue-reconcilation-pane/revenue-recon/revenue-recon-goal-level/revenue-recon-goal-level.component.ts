@@ -216,18 +216,18 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
     }
   }
 
-  setBackGroundColor(overrideRevenueIdsArr) {
-    let backGroundColor;
+  setBackGroundColor(overrideRevenueIdsArr, borderColor?) {
+    let color;
     switch (overrideRevenueIdsArr.reconciliationStatus) {
       case ('Auto Reconciled'):
-        backGroundColor = 'rgba(25, 210, 126, 0.1)'
+        color = borderColor ? '#19D27E' : 'rgba(25, 210, 126, 0.1)';
         break;
       case ('Manually Reconciled'):
-        backGroundColor = 'rgba(123, 64, 255, 0.1)';
+        color = borderColor ? '#7B40FF' : 'rgba(123, 64, 255, 0.1)';
         break;
     }
 
-    return backGroundColor;
+    return color;
   }
 
   onCancel() {
