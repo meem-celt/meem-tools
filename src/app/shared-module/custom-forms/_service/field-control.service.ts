@@ -348,6 +348,24 @@ export class FieldControlService {
     return formFields;
   }
 
+  setTime(date, value, key, end = false) {
+    if (value[key]) {
+      let startHours = value[key].split(':')[0];
+      let startMins = value[key].split(':')[1];
+      date.setHours(startHours);
+      date.setMinutes(startMins);
+    } else {
+      if (end) {
+        date.setHours('23');
+        date.setMinutes('59');
+      } else {
+        date.setHours('00');
+        date.setMinutes('00');
+      }
+    }
+    return date;
+  }
+
   setValueToFormControl(formGroup: UntypedFormGroup, formFields, value = null) {
     formFields.forEach(field => {
       if (formGroup.get(field['key'])) {
@@ -377,7 +395,7 @@ export class FieldControlService {
             break;
           case (InputFieldConfig.datepickerRangeWithTimepicker):
             if ('metaData' in field && 'range_keys' in field.metaData && value !== null) {
-              let startKey, startTime, endKey, endTime, startDate, endDate;
+              let startKey, startTime, endKey, endTime, startDate, endDate, validDate= true;
               if (field.metaData['range_keys'].hasOwnProperty("start_dateTime") &&
                 field.metaData['range_keys'].hasOwnProperty("end_dateTime")) {
                 startKey = field.metaData['range_keys']['start_dateTime'];
@@ -404,33 +422,23 @@ export class FieldControlService {
                 endTime = field.metaData['range_keys']['end_time'];
                 if (value.hasOwnProperty(startKey)) {
                   startDate = new Date(value[startKey]);
-                  if (value[startTime]) {
-                    let startHours = value[startTime].split(':')[0];
-                    let startMins = value[startTime].split(':')[1];
-  
-                    startDate.setHours(startHours);
-                    startDate.setMinutes(startMins);
-                  } else {
-                    startDate.setHours('00');
-                    startDate.setMinutes('00');
-                  }
+                  startDate = this.setTime(startDate, value, startTime);
+                } else {
+                  validDate = false;
                 }
                 if (value.hasOwnProperty(endKey)) {
                   endDate = new Date(value[endKey]);
-                  if (value[endTime]) {
-                    let endHours = value[endTime].split(':')[0];
-                    let endMins = value[endTime].split(':')[1];
-
-                    endDate.setHours(endHours);
-                    endDate.setMinutes(endMins);
-                  } else {
-                    endDate.setHours('23');
-                    endDate.setMinutes('59');
-                  }
+                  endDate = this.setTime(endDate, value, endTime, true);
+                } else {
+                  validDate = false;
                 }
               }
-              if (startDate && endDate) {
+              if (startDate && endDate && validDate) {
                 formGroup.controls[field['key']].setValue([startDate, endDate]);
+              }else{
+                formGroup.controls[field['key']].setValue(null);
+                formGroup.controls[field['key']].markAsTouched();
+                formGroup.controls[field['key']].setErrors({'incorrect': true,'customError':'INCORRECT DATE'});
               }
             }
             break;
