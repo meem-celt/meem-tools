@@ -28,6 +28,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   @Input() defaultDFP: [];
   @Input() requiredForm: any;
   @Input() validation: BulkWizardValidationService;
+  @Input() finalSubmit: number;
   bulkNode = 'goals';
   goalSelection: { adserver: any, goalIndex: number, existing: boolean } = { adserver: null, goalIndex: null, existing: null };
   goalData: any = {};
@@ -186,6 +187,9 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
       this.reset++;
       this.submitForm(true);
     }
+    if (changes?.finalSubmit?.currentValue && changes?.finalSubmit?.currentValue !== changes?.finalSubmit?.previousValue) {
+      this.submit++;
+    }
     if (this.adserverSelection && this.goalIndex >= 0) {
       if ((this.goalSelection.adserver === null || this.goalSelection.adserver === undefined)
         && (this.goalSelection.existing === null || this.goalSelection.existing === undefined)
@@ -221,7 +225,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
         this.hide = true;
       }, 300);
 
-      this.submit += 1;
+      this.submitWithoutErrorField += 1;
       this.changeListnerSubscription = null;
       this.isFirstTimeChangeForExistingObject = true;
       setTimeout(() => {
@@ -232,6 +236,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     }
     if (changes.lineItemChanged && changes.lineItemChanged.currentValue &&
       changes.lineItemChanged.currentValue !== changes.lineItemChanged.previousValue) {
+        this.activeTabIndex = 0;
       if (!(this.goalSelection.goalIndex >= 0 && this.goalSelection.adserver)) {
         this.valueUpdated.emit(true);
       }
