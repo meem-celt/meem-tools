@@ -565,7 +565,7 @@ export class UploadModalComponent {
           result.results[0].meta.acceptedFileFormats.forEach((extension: string) => {
             this.acceptedFileFormats += extension + ',.';
           });
-          this.acceptedFileFormats.slice(0, -2);
+          this.acceptedFileFormats = this.acceptedFileFormats.slice(0, -2);
         }
 
         //Remove fields from meta, while uploading document

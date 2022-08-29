@@ -39,7 +39,7 @@ export class CreativesLinksComponent implements OnInit {
     for (let key in this.creativeFileFormats) {
       this.acceptedFileFormats += this.creativeFileFormats[key].replace(/,/g, ',.') + ',.';
     }
-    this.acceptedFileFormats.slice(0, -2);
+    this.acceptedFileFormats = this.acceptedFileFormats.slice(0, -2);
 
     // Get max file upload size, if configured. 
     this.service.getConstants().subscribe(result => {
