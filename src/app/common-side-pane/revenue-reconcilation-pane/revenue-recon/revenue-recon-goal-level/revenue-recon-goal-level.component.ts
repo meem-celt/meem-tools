@@ -120,7 +120,6 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
           this.formArr.push({ 'id': id, 'data': this.reconForm.get(id)['controls'] });
           this.array = this.reconForm.get(id) as UntypedFormArray;
           this.array.removeAt(0);
-          this.subCampaignData[i].reconciliationStatus ='Manually Reconciled';
           this.overrideRevenueIdsArr.push({
             'bookedRevenueOverrideId': bookedRevenueOverrideId, 
             'deliveredRevenueOverrideId': deliveredRevenueOverrideId,
