@@ -152,6 +152,10 @@ export class MultiInputFieldsComponent implements AfterViewInit {
           const getData = async () => await this.notificationService.getIfPauseOrDNDNotificationEnabledByUser('DND', this.meta['setCustomDataByUrl']);
           getData().then(res => {
             this.form.setControl(this.fields.key, this.setExistingValues(res));
+            const isDataValidArr = res.filter(el => (Object.values(el)).includes(""));
+            if (Array.isArray(isDataValidArr) && isDataValidArr.length > 0 && this.array?.controls?.[0]?.['controls']) {
+              this.form.setErrors({ 'invalid': true });
+            }
           });
         }
     }
