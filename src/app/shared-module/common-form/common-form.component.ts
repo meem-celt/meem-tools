@@ -77,31 +77,31 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     if ((changes.submit && changes.submit.currentValue !== changes.submit.previousValue)
           || (changes.submitWithoutErrorField && changes.submitWithoutErrorField.currentValue !== changes.submitWithoutErrorField.previousValue)) {
       if (this.form && this.fields) {
-        
         if(changes.submit && changes.submit.currentValue !== changes.submit.previousValue) {
-          this.form.markAllAsTouched();
-          let hiddenObjects = [];
-          this.fields.map(ele => ele?.metaData.hidden == true || ele?.metaData.isHidden == true ? hiddenObjects.push(ele.key) : true);
-          let filteredObjects = Object.keys(this.form.controls).filter(control_name=>this.form.controls[control_name]['status']=='INVALID');
-          filteredObjects = filteredObjects.filter(val => !hiddenObjects.includes(val));
-          if(filteredObjects.length>0){
-            filteredObjects.forEach(element => {
-              const form = this.form.controls[element];
-              if (form.hasOwnProperty('controls')) {
-                let filteredObjectsInFormArray = Object.keys(form['controls']).filter(control_name => form['controls'][control_name]['status'] == 'INVALID');
-                filteredObjectsInFormArray.forEach(index => {
-                  if (form?.['controls']?.[index]?.controls) {
-                    Object.keys(form['controls'][index].controls).forEach(el => {
-                      form['controls'][index].controls[el].markAsTouched();
-                    });
-                  }
-                });
-              }
-              this.form.controls[element].markAsTouched();
-            });
-            const firstElementWithError = this.el.nativeElement.querySelector('#'+filteredObjects[0]+"_field");
-            this.scrollTo(firstElementWithError);
-            return;
+          if (!this.form.valid) {
+            let hiddenObjects = [];
+            this.fields.map(ele => ele?.metaData.hidden == true || ele?.metaData.isHidden == true ? hiddenObjects.push(ele.key) : true);
+            let filteredObjects = Object.keys(this.form.controls).filter(control_name => this.form.controls[control_name]['status'] == 'INVALID');
+            filteredObjects = filteredObjects.filter(val => !hiddenObjects.includes(val));
+            if (filteredObjects.length > 0) {
+              filteredObjects.forEach(element => {
+                const form = this.form.controls[element];
+                if (form.hasOwnProperty('controls')) {
+                  let filteredObjectsInFormArray = Object.keys(form['controls']).filter(control_name => form['controls'][control_name]['status'] == 'INVALID');
+                  filteredObjectsInFormArray.forEach(index => {
+                    if (form?.['controls']?.[index]?.controls) {
+                      Object.keys(form['controls'][index].controls).forEach(el => {
+                        form['controls'][index].controls[el].markAsTouched();
+                      });
+                    }
+                  });
+                }
+                this.form.controls[element].markAsTouched();
+              });
+              const firstElementWithError = this.el.nativeElement.querySelector('#' + filteredObjects[0] + "_field");
+              this.scrollTo(firstElementWithError);
+              return;
+            }
           }
         }
 
@@ -110,7 +110,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         this.values.emit(value);
         this.formData.emit(this.form);
         let processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue())
-        processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.form.getRawValue(), this.customFields);
+        processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.form.getRawValue(), this.customFields, true);
         this.processedValues.emit(processedValue);
       }
     }
