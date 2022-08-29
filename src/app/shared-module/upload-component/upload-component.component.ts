@@ -33,7 +33,7 @@ export class UploadComponent implements OnChanges {
           fileExtensionsAllowedForUpload['global_extensions'].forEach((extension: string) => {
             this.acceptedFileFormats += extension + ',.';
           });
-          this.acceptedFileFormats.slice(0, -2);
+          this.acceptedFileFormats = this.acceptedFileFormats.slice(0, -2);
         }
       }
     });
