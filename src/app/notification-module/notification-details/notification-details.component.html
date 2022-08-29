@@ -62,7 +62,7 @@
                             *ngIf="notification">
                             <span *ngIf="notification?.push_notification?.created_by_user" class="text-uppercase"> {{
                                 setCreatedByText(notification.push_notification.created_by_user) }}</span>
-                            <span
+                            <span class="bulk-icon"
                                 *ngIf="notification?.push_notification?.is_bulk && notification?.push_notification?.context_json?.type"
                                 [innerHTML]="notification.push_notification.context_json.type | iconHtml : 'ic-24 w-color'"></span>
                             <img *ngIf="!notification?.push_notification?.created_by_user && !notification?.push_notification?.is_bulk"
