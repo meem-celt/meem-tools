@@ -4,6 +4,8 @@ import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 import { base64ToFile, ImageCroppedEvent } from 'ngx-image-cropper';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 
 @Component({
   selector: 'app-image-upload',
@@ -23,16 +25,30 @@ export class ImageUploadComponent implements AfterViewInit {
   isDefaultImage: Boolean = false;
   formValid: Boolean = false;
   displayPicture: string;
+  maxUploadSize: number;
 
   @Output() public imageChanged = new EventEmitter<Boolean>();
   @ViewChild('changeImageModal', { static: true }) changeImageModal;
 
   constructor(
     private utilService: UtilsService,
-    private modalService: BsModalService
+    private modalService: BsModalService,
+    private preferences: PrefrencesService,
+    private fileSizePipe: FileSizePipe
   ) { }
 
   ngAfterViewInit() {
+    this.preferences.getPreferences().subscribe(preferences => {
+      if (preferences) {
+        const fileExtensionsAllowedForUpload = preferences[preferences.findIndex(x => x['name'] === "file_extensions_allowed_for_upload")]['value'];
+        if (fileExtensionsAllowedForUpload?.maxUploadSize) {
+          this.maxUploadSize = fileExtensionsAllowedForUpload.maxUploadSize;
+        }
+      }
+      if (this.fields.metaData?.maxUploadSize) {
+        this.maxUploadSize = this.fields.metaData.maxUploadSize;
+      }
+    });
     if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
       this.displayPicture = this.form.controls[this.fields.key].value;
     }
@@ -45,11 +61,16 @@ export class ImageUploadComponent implements AfterViewInit {
         this.fileDropped = true;
         const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
         fileEntry.file((file: File) => {
-          this.fileName = file.name;
-          let reader = new FileReader();
-          this.newImage = file;
-          this.formValid = true;
-          reader.readAsDataURL(file);
+          if (!this.maxUploadSize || this.maxUploadSize < file.size) {
+            this.fileName = file.name;
+            let reader = new FileReader();
+            this.newImage = file;
+            this.formValid = true;
+            reader.readAsDataURL(file);
+          } else {
+            this.fileDropped = false;
+            this.utilService.setToast(`File size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
+          }
         })
       } else {
         this.utilService.setToast('Allowed file types are .png, .jpeg', 'error');
