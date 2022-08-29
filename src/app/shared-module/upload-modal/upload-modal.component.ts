@@ -70,14 +70,6 @@ export class UploadModalComponent {
     private utilService: UtilsService
   ) {
     this.uploadSubscription = this.dataShare.getUploadModal().subscribe(result => {
-      if (result['acceptedFileFormats']) {
-        this.acceptedFileFormats = '.';
-        result['acceptedFileFormats'].forEach((extension: string) => {
-          this.acceptedFileFormats += extension + ',.';
-        });
-        this.acceptedFileFormats.slice(0, -2);
-      }
-
       //Emptying the files for new records during upload
       if(result['createMode']) {
         this.editMode = false;
@@ -570,6 +562,13 @@ export class UploadModalComponent {
         // Filter out form fields
         if (this.formFields.length == 0) {
           this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result.results[0]['fields']);
+        }
+        if (result?.results?.[0]?.meta?.acceptedFileFormats) {
+          this.acceptedFileFormats = '.';
+          result.results[0].meta.acceptedFileFormats.forEach((extension: string) => {
+            this.acceptedFileFormats += extension + ',.';
+          });
+          this.acceptedFileFormats.slice(0, -2);
         }
 
         //Remove fields from meta, while uploading document
