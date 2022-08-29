@@ -6,6 +6,7 @@ import { AuthenticationService } from '../_services/authentication.service';
 import { filter, take, switchMap, catchError, finalize } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 import { Router } from '@angular/router';
+import { UtilsService } from '../_services/utils.service';
 
 @Injectable()
 export class JwtInterceptor implements HttpInterceptor {
@@ -14,7 +15,8 @@ export class JwtInterceptor implements HttpInterceptor {
 
 
     constructor(private authenticationService: AuthenticationService,
-        private router: Router) { }
+        private router: Router,
+        private utilService: UtilsService) { }
 
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
 
@@ -25,6 +27,10 @@ export class JwtInterceptor implements HttpInterceptor {
         return next.handle(request).pipe(catchError(error => {
             if ((error.status === 401) && !request.url.includes('token')) {
                 return this.handle401Error(request, next);
+            }
+            if (error.status === 403) {
+                this.utilService.setToast("You don't have permission to perform the action", 'error');
+                return;
             }
             return throwError(error);
         }));
