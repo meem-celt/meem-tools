@@ -126,7 +126,8 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
       'isGenericComponent': this.fields.metaData['isGenericComponent'] ? true : false,
       'isSidePaneEditMode': this.form['isEditForm'] ? true : false,
       'docs': undefined,
-      'createMode': true
+      'createMode': true,
+      'acceptedFileFormats': this.fields?.metaData?.acceptedFileFormats
     });
   }
 
@@ -141,6 +142,7 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
       'isSidePaneEditMode': this.form['isEditForm'] ? true : false,
       'docs': this.uploadDocsInfo,
       'currentDoc': 0,
+      'acceptedFileFormats': this.fields?.metaData?.acceptedFileFormats
     });
   }
 

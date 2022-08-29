@@ -54,6 +54,7 @@ export class UploadModalComponent {
   copiedFiles = [];
   copiedDocumentIds = [];
   copiedFormValue = [];
+  acceptedFileFormats: string;
 
   @ViewChild('uploadModal', { static: true }) uploadModal;
   // @ViewChild('deleteModal', { static: true }) deleteModal;
@@ -69,6 +70,14 @@ export class UploadModalComponent {
     private utilService: UtilsService
   ) {
     this.uploadSubscription = this.dataShare.getUploadModal().subscribe(result => {
+      if (result['acceptedFileFormats']) {
+        this.acceptedFileFormats = '.';
+        result['acceptedFileFormats'].forEach((extension: string) => {
+          this.acceptedFileFormats += extension + ',.';
+        });
+        this.acceptedFileFormats.slice(0, -2);
+      }
+
       //Emptying the files for new records during upload
       if(result['createMode']) {
         this.editMode = false;

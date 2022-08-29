@@ -20,7 +20,8 @@
                             (currentFileIndex)="setActiveFileIndex($event)" 
                             (deleteFile)="openDeleteModal($event)"
                             (fileUploaded)="handleFileUpload($event)" 
-                            (fileRemoved)="handleFileRemoved($event)">
+                            (fileRemoved)="handleFileRemoved($event)"
+                            [fileFormats]="acceptedFileFormats">
                         </app-upload-component>
                     </div>
                     <!-- Form Column -->
