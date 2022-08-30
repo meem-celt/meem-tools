@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { NgControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AppConfig } from 'src/app/app.config';
+import { MockElementRef } from 'src/app/_mocks/mock-element-ref';
 import { FormatNumberCommasPipe } from 'src/app/_pipes/formatNumberCommas/format-number-commas.pipe';
 import { CacheService } from 'src/app/_services/cache.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
@@ -12,7 +13,6 @@ import { HttpClientService } from 'src/app/_services/http-client.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { FormatNumberCommasDirective } from './format-number-commas.directive';
-import { MockElementRef } from './mock-element-ref';
 
 describe('FormatNumberCommasDirective', () => {
   let component: FormatNumberCommasDirective;
@@ -84,7 +84,6 @@ describe('FormatNumberCommasDirective', () => {
 
   describe('onFocus', () => {
     it('should remove comma from elementRef value', () => {
-      // value = elementRef.nativeElement.value = "765432986"
       component.elementRef.nativeElement = {'value':"765,432,986"}
       component.commaConfig = {
         'type': 'number'
