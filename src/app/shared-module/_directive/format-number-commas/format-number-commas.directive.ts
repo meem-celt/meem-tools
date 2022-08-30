@@ -6,7 +6,7 @@ import { debounceTime } from 'rxjs/operators';
 @Directive({
   selector: '[formatNumberCommas]',
 })
-export class FormatNumberCommasDirective implements AfterViewInit{
+export class FormatNumberCommasDirective implements AfterViewInit {
 
   @Input() commaConfig: any;
 
@@ -14,7 +14,7 @@ export class FormatNumberCommasDirective implements AfterViewInit{
     private elementRef: ElementRef,
     private formatNumberCommas: FormatNumberCommasPipe,
     private formControl: NgControl
-    ) { }
+  ) { }
 
   ngAfterViewInit(): void {
     this.formControl.control.valueChanges.pipe(debounceTime(50)).subscribe(res => {
@@ -24,16 +24,16 @@ export class FormatNumberCommasDirective implements AfterViewInit{
     })
   }
 
-  @HostListener('focusout',['$event']) onFocusout($event){
+  @HostListener('focusout', ['$event']) onFocusout($event) {
     this.elementRef.nativeElement.value = this.setCommaInNumber(this.elementRef.nativeElement.value);
   }
 
-  @HostListener('focus',['$event']) onFocus($event){
+  @HostListener('focus', ['$event']) onFocus($event) {
     this.elementRef.nativeElement.value = this.getCommaRemovedNumber(this.elementRef.nativeElement.value);
   }
 
-  @HostListener('keypress',['$event']) onkeyPress($event){
-    if(['number', 'revenue'].includes(this.commaConfig?.type)) {
+  @HostListener('keypress', ['$event']) onkeyPress($event) {
+    if (['number', 'revenue'].includes(this.commaConfig?.type)) {
       const charCode = ($event.which) ? $event.which : $event.keyCode;
       if ((charCode < 48 || charCode > 57)) {
         $event.preventDefault();
@@ -41,15 +41,15 @@ export class FormatNumberCommasDirective implements AfterViewInit{
     }
   }
 
-  setCommaInNumber(value): number {
-    if(['number', 'revenue'].includes(this.commaConfig?.type) && !this.commaConfig?.disableCommaSeparation) {
-      return this.formatNumberCommas.transform(this.getCommaRemovedNumber(value), {"type": this.commaConfig?.type});
+  setCommaInNumber(value): string {
+    if (['number', 'revenue'].includes(this.commaConfig?.type) && !this.commaConfig?.disableCommaSeparation) {
+      return this.formatNumberCommas.transform(this.getCommaRemovedNumber(value), { "type": this.commaConfig?.type });
     }
     return value;
   }
 
   getCommaRemovedNumber(value): string {
-    if(['number', 'revenue'].includes(this.commaConfig?.type) && !this.commaConfig?.disableCommaSeparation) {
+    if (['number', 'revenue'].includes(this.commaConfig?.type) && !this.commaConfig?.disableCommaSeparation) {
       return value.replace(/,/g, "");
     }
     return value;
