@@ -1,36 +1,46 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ElementRef } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { NgControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
+import { AppConfig } from 'src/app/app.config';
 import { FormatNumberCommasPipe } from 'src/app/_pipes/formatNumberCommas/format-number-commas.pipe';
+import { CacheService } from 'src/app/_services/cache.service';
+import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { HttpClientService } from 'src/app/_services/http-client.service';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { FormatNumberCommasDirective } from './format-number-commas.directive';
+import { MockElementRef } from './mock-element-ref';
 
 describe('FormatNumberCommasDirective', () => {
   let component: FormatNumberCommasDirective;
-  let fixture: ComponentFixture<FormatNumberCommasDirective>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [FormatNumberCommasDirective],
       imports: [
-        HttpClientTestingModule,
-        RouterTestingModule,
         ReactiveFormsModule,
+        RouterTestingModule,
+        HttpClientTestingModule
       ],
       providers: [
-        ElementRef,
         FormatNumberCommasDirective,
+        { provide: ElementRef, useClass: MockElementRef },
+        ClientNameConventionService,
         FormatNumberCommasPipe,
-        NgControl
+        NgControl,
+        HttpClientService,
+        CacheService,
+        AppConfig,
+        DataShareService,
+        PageComponentActionsService,
+        PrefrencesService
       ]
     })
-      .compileComponents();
     component = TestBed.inject(FormatNumberCommasDirective);
 
-    fixture = TestBed.createComponent(FormatNumberCommasDirective);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create an instance', () => {
@@ -38,10 +48,19 @@ describe('FormatNumberCommasDirective', () => {
   });
 
   describe('getCommaRemovedNumber', () => {
-    it('should return a number with no commas', () => {
+    it('should return the number with no commas', () => {
+      component.commaConfig = {
+        'type': 'number',
+      }
       const value = component.getCommaRemovedNumber('234,543,678');
       expect(value).toEqual("234543678");
     })
+
+    it('should return the same number', () => {
+      const value = component.getCommaRemovedNumber('234,543,678');
+      expect(value).toEqual("234,543,678");
+    })
+  
   })
 
   describe('setCommaInNumber', () => {
@@ -49,20 +68,41 @@ describe('FormatNumberCommasDirective', () => {
       component.commaConfig = {
         'type': 'number',
       }
-      const value = component.setCommaInNumber(765432986);
+      const value = component.setCommaInNumber("765432986");
       expect(value).toEqual("765,432,986");
     })
-  })
 
-  describe('setCommaInNumber', () => {
     it('should return the same number', () => {
       component.commaConfig = {
         'type': 'number',
         'disableCommaSeparation': true
       }
-      const value = component.setCommaInNumber(765432986);
+      const value = component.setCommaInNumber("765432986");
       expect(value).toEqual("765432986")
     })
   })
-  
+
+  describe('onFocus', () => {
+    it('should remove comma from elementRef value', () => {
+      // value = elementRef.nativeElement.value = "765432986"
+      component.elementRef.nativeElement = {'value':"765,432,986"}
+      component.commaConfig = {
+        'type': 'number'
+      }
+      component.onFocus({});
+      expect(component.elementRef.nativeElement.value).toEqual("765432986")
+    })
+  })
+
+  describe('onFocusout', () => {
+    it('should add comma to elementRef value', () => {
+      component.elementRef.nativeElement = {'value':"765432986"}
+      component.commaConfig = {
+        'type': 'number'
+      }
+      component.onFocusout({});
+      expect(component.elementRef.nativeElement.value).toEqual("765,432,986")
+    })
+  })
+
 });

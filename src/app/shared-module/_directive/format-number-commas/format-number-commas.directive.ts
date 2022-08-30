@@ -11,10 +11,10 @@ export class FormatNumberCommasDirective implements AfterViewInit {
   @Input() commaConfig: any;
 
   constructor(
-    private elementRef: ElementRef,
-    private formatNumberCommas: FormatNumberCommasPipe,
-    private formControl: NgControl
-  ) { }
+    public elementRef: ElementRef,
+    public formatNumberCommas: FormatNumberCommasPipe,
+    public formControl: NgControl
+  ) {}
 
   ngAfterViewInit(): void {
     this.formControl.control.valueChanges.pipe(debounceTime(50)).subscribe(res => {
