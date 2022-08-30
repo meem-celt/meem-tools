@@ -34,8 +34,8 @@ export class FormatNumberCommasDirective implements AfterViewInit {
 
   @HostListener('keypress', ['$event']) onkeyPress($event) {
     if (['number', 'revenue'].includes(this.commaConfig?.type)) {
-      const charCode = ($event.which) ? $event.which : $event.keyCode;
-      if ((charCode < 48 || charCode > 57)) {
+      const regex = new RegExp(/[-+e.0-9]/);
+      if (!regex.test($event?.key)) {
         $event.preventDefault();
       }
     }
