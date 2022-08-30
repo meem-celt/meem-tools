@@ -146,6 +146,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
   handleTabChanged(jump) {
     let wizard = JSON.parse(sessionStorage.getItem('wizard'));
+    this.jump = this.activeTabIndex;
     if (this.jump == 1) {
       let process = false;
       if (wizard?.lineItems && wizard.lineItems.length > 0) {
@@ -181,7 +182,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   switchTab(jump) {
     this.changeTabFlag = jump;
     this.submit += 1;
-    this.jump = this.activeTabIndex;
     this.jump += jump;
     if (this.jump == this.wizardTabs.length - 1) {
       this.isProcessing = false;

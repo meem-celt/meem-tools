@@ -5,6 +5,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Utility } from 'src/app/_helper/utils';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable()
 export class WizardService {
@@ -78,7 +79,7 @@ export class WizardService {
             }, Promise.resolve(0)));
           } else {
             this.apiCount = 1;
-            await this.createEditWizardData({ 'url': wizardData['url'], 'setNavigation': true, 'setNavigationKey': 'id' }, submitFormData, 1, id, duplicateData);
+            return await this.createEditWizardData({ 'url': wizardData['url'], 'setNavigation': true, 'setNavigationKey': 'id' }, submitFormData, 1, id, duplicateData);
           }
         }
       }
@@ -119,7 +120,7 @@ export class WizardService {
         }
     }
 
-    async createEditWizardData(metaDataURL: any, submitFormData: any, customPostUrlLength: number, id: string, duplicateData: boolean) {
+    async createEditWizardData(metaDataURL: any, submitFormData: any, customPostUrlLength: number, id: string, duplicateData: boolean): Promise<boolean> {
         let response,createEditUrl=metaDataURL['url'];
         let isError = false;
         if (metaDataURL) {
@@ -132,7 +133,7 @@ export class WizardService {
                     if (data[searchKey].hasOwnProperty(mappedKey) && data[searchKey][mappedKey] === metaDataURL['checkToBypassAPI']['value']) {
                         isError = false;
                         this.toNavigate(customPostUrlLength, isError, metaDataURL, id, duplicateData);
-                        return;
+                        return true;
                     }
                 }
             }
@@ -162,35 +163,35 @@ export class WizardService {
                     if (metaDataURL?.patchRequest) {
                         api = this.service.patchBaseURL(createEditUrl, id, newSubmitFormData);
                     }
-                    await api.toPromise().then(result => {
+                    return await firstValueFrom(api).then(result => {
                         if (result) {
                             response = result;
                             this.setKeysBasedOnAPIResponse(response, metaDataURL);
                             if (this.apiCount == 1) {
                                 this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
                             }
-                            return response;
+                            return true;
                         }
                     }, (error) => {
                         isError = true;
                         if (this.apiCount == 1) {
                             this.mixpanelWidgetEvent(false, error.toString(), id.toString(), (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
                         }
-                        return response;
+                        return false;
                     });
                 } else {
                     let api = this.service.postBaseURL(createEditUrl, newSubmitFormData);
                     if (metaDataURL?.patchRequest && this.responseFromApi) {
                         api = this.service.patchBaseURL(createEditUrl, this.responseFromApi, newSubmitFormData);
                     }
-                    await api.toPromise().then(result => {
+                    return await firstValueFrom(api).then(result => {
                         if (result) {
                             response = result;
                             this.setKeysBasedOnAPIResponse(response, metaDataURL);
                             if (this.apiCount == 1) {
                                 this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
                             }
-                            return response;
+                            return true;
                         }
                     }, (error) => {
                         isError = true;
@@ -199,7 +200,7 @@ export class WizardService {
                         if (this.apiCount == 1) {
                             this.mixpanelWidgetEvent(false, error.toString(), '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
                         }
-                        return response;
+                        return false;
                     });
                 }
             }
