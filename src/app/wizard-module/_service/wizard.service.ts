@@ -36,48 +36,45 @@ export class WizardService {
         this.createAnotherFunction = createAnotherFunction;
         this.responseFromApi = null;
         this.navigationId = null;
-        
-        if (wizardData?.url) {
-            this.dataShare.setLoaderState({ loading: true });
-            let submitFormData: any;
-            const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
-            let fieldsProcessed = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
-            if (id && !duplicateData) {
-                submitFormData = { id: parseInt(id, 0) };
-                fieldsProcessed.push('targetingJSON');
-                if (fieldsProcessed && Array.isArray(fieldsProcessed) && fieldsProcessed.length > 0) {
-                    fieldsProcessed.forEach(key => {
-                        if (data.hasOwnProperty(key)) {
-                            submitFormData[key] = data[key];
-                        }
-                    });
-                }
-            } else if (!id || (id && duplicateData)) {
-                submitFormData = data;
-                fieldsProcessed.push('targetingJSON');
-                Object.keys(submitFormData).filter(el => { if (!fieldsProcessed.includes(el)) { delete submitFormData[el] } });
-            }
-            this.changeParamForSubmit(submitFormData, wizardData, id, duplicateData);
-            let api_urls: any[];
-            this.apiCount = 0;
-            if (wizardData?.meta?.api_urls) {
-                api_urls = wizardData.meta.api_urls;
-            } else {
-                api_urls = [{ url: wizardData['url'], setNavigation: true, setNavigationKey: 'id', orderingSequence: 1 }];
-            }
-            for (let i = 0; i < api_urls.length; i++) {
-                this.apiCount += 1;
-                let success: boolean;
-                let apiUrl = api_urls.find(el => el?.hasOwnProperty('orderingSequence') && el.orderingSequence === i + 1);
-                await this.createEditWizardData(apiUrl, submitFormData, api_urls.length, id, duplicateData).then(result => {
-                    success = result;
+        this.dataShare.setLoaderState({ loading: true });
+        let submitFormData: any;
+        const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
+        let fieldsProcessed = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
+        if (id && !duplicateData) {
+            submitFormData = { id: parseInt(id, 0) };
+            fieldsProcessed.push('targetingJSON');
+            if (fieldsProcessed && Array.isArray(fieldsProcessed) && fieldsProcessed.length > 0) {
+                fieldsProcessed.forEach(key => {
+                    if (data.hasOwnProperty(key)) {
+                        submitFormData[key] = data[key];
+                    }
                 });
-                if (!success) {
-                    return false;
-                }
             }
-            return true;
+        } else if (!id || (id && duplicateData)) {
+            submitFormData = data;
+            fieldsProcessed.push('targetingJSON');
+            Object.keys(submitFormData).filter(el => { if (!fieldsProcessed.includes(el)) { delete submitFormData[el] } });
         }
+        this.changeParamForSubmit(submitFormData, wizardData, id, duplicateData);
+        let api_urls: any[];
+        this.apiCount = 0;
+        if (wizardData?.meta?.api_urls) {
+            api_urls = wizardData.meta.api_urls;
+        } else {
+            api_urls = [{ url: wizardData.url, setNavigation: true, setNavigationKey: 'id', orderingSequence: 1 }];
+        }
+        for (let i = 0; i < api_urls.length; i++) {
+            this.apiCount += 1;
+            let success: boolean;
+            let apiUrl = api_urls.find(el => el?.hasOwnProperty('orderingSequence') && el.orderingSequence === i + 1);
+            await this.createEditWizardData(apiUrl, submitFormData, api_urls.length, id, duplicateData).then(result => {
+                success = result;
+            });
+            if (!success) {
+                return false;
+            }
+        }
+        return true;
     }
 
     changeParamForSubmit(formData: any, wizardData: any, id: string, duplicateData: boolean) {
