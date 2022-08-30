@@ -60,7 +60,7 @@ describe('FormatNumberCommasDirective', () => {
       const value = component.getCommaRemovedNumber('234,543,678');
       expect(value).toEqual("234,543,678");
     })
-  
+
   })
 
   describe('setCommaInNumber', () => {
@@ -84,7 +84,7 @@ describe('FormatNumberCommasDirective', () => {
 
   describe('onFocus', () => {
     it('should remove comma from elementRef value', () => {
-      component.elementRef.nativeElement = {'value':"765,432,986"}
+      component.elementRef.nativeElement = { 'value': "765,432,986" }
       component.commaConfig = {
         'type': 'number'
       }
@@ -95,7 +95,7 @@ describe('FormatNumberCommasDirective', () => {
 
   describe('onFocusout', () => {
     it('should add comma to elementRef value', () => {
-      component.elementRef.nativeElement = {'value':"765432986"}
+      component.elementRef.nativeElement = { 'value': "765432986" }
       component.commaConfig = {
         'type': 'number'
       }
@@ -104,4 +104,17 @@ describe('FormatNumberCommasDirective', () => {
     })
   })
 
+  describe('onkeyPress', () => {
+    it('should call preventDefault when non numeric value is entered', () => {
+      component.commaConfig = {
+        'type': 'number'
+      }
+      const event = new KeyboardEvent("keypress", {
+        "key": "g"
+      });
+      const preventDefaultSpy = spyOn(event, 'preventDefault')
+      component.onkeyPress(event);
+      expect(preventDefaultSpy).toHaveBeenCalled();
+    })
+  })
 });
