@@ -113,10 +113,11 @@ export class WizardService {
     }
 
     async createEditWizardData(metaDataURL: any, submitFormData: any, customPostUrlLength: number, id: string, duplicateData: boolean): Promise<boolean> {
-        let response,createEditUrl=metaDataURL['url'];
+        let response: any;
         let isError = false;
         if (metaDataURL) {
-            let newSubmitFormData;
+            let createEditUrl = metaDataURL['url'];
+            let newSubmitFormData: any;
             if (metaDataURL['checkToBypassAPI']) {
                 const data = JSON.parse(sessionStorage.getItem("wizard"));
                 let searchKey = metaDataURL['checkToBypassAPI']['key'];
