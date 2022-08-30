@@ -5,7 +5,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Utility } from 'src/app/_helper/utils';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
 
 @Injectable()
 export class WizardService {
@@ -38,51 +38,47 @@ export class WizardService {
         this.navigationId = null;
         
         if (wizardData?.url) {
-          this.dataShare.setLoaderState({ loading: true });
-          let submitFormData: any;
-          const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
-          let fieldsProcessed = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
-          if (id && !duplicateData) {
-            submitFormData = { id: parseInt(id, 0) };
-            fieldsProcessed.push('targetingJSON');
-            if (fieldsProcessed && Array.isArray(fieldsProcessed) && fieldsProcessed.length > 0) {
-                fieldsProcessed.forEach(key => {
-                    if (data.hasOwnProperty(key)) {
-                        submitFormData[key] = data[key];
-                    }
-                });
-            }
-          } else if (!id || (id && duplicateData)) {
-            submitFormData = data;
-            fieldsProcessed.push('targetingJSON');
-            Object.keys(submitFormData).filter(el => { if (!fieldsProcessed.includes(el)) { delete submitFormData[el] } });
-          }
-          this.changeParamForSubmit(submitFormData, wizardData, id, duplicateData);
-          if (wizardData && wizardData['meta'] && wizardData['meta']['api_urls']) {
-            let api_urls = wizardData['meta']['api_urls'];
-            const apiURLSequence = [... new Set(api_urls.map(el => el.orderingSequence))];
-            this.apiCount = 0;
-            await (apiURLSequence.reduce(async (urlFn, urlCount, index) => {
-                await urlFn;
-                if (urlCount > 1) {
-                    let apiOrderingSeqArr = api_urls.filter(el => el && el.orderingSequence && el.orderingSequence === index + 1);
-                    apiOrderingSeqArr.forEach(element => {
-                        this.apiCount += 1;
-                        this.createEditWizardData(element, submitFormData, api_urls.length, id, duplicateData);
+            this.dataShare.setLoaderState({ loading: true });
+            let submitFormData: any;
+            const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
+            let fieldsProcessed = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
+            if (id && !duplicateData) {
+                submitFormData = { id: parseInt(id, 0) };
+                fieldsProcessed.push('targetingJSON');
+                if (fieldsProcessed && Array.isArray(fieldsProcessed) && fieldsProcessed.length > 0) {
+                    fieldsProcessed.forEach(key => {
+                        if (data.hasOwnProperty(key)) {
+                            submitFormData[key] = data[key];
+                        }
                     });
-                } else {
-                    if (urlCount === 1) {
-                        this.apiCount += 1;
-                        await this.createEditWizardData(api_urls[0], submitFormData, api_urls.length, id, duplicateData);
-                    }
                 }
-            }, Promise.resolve(0)));
-          } else {
-            this.apiCount = 1;
-            return await this.createEditWizardData({ 'url': wizardData['url'], 'setNavigation': true, 'setNavigationKey': 'id' }, submitFormData, 1, id, duplicateData);
-          }
+            } else if (!id || (id && duplicateData)) {
+                submitFormData = data;
+                fieldsProcessed.push('targetingJSON');
+                Object.keys(submitFormData).filter(el => { if (!fieldsProcessed.includes(el)) { delete submitFormData[el] } });
+            }
+            this.changeParamForSubmit(submitFormData, wizardData, id, duplicateData);
+            let api_urls: any[];
+            this.apiCount = 0;
+            if (wizardData?.meta?.api_urls) {
+                api_urls = wizardData.meta.api_urls;
+            } else {
+                api_urls = [{ url: wizardData['url'], setNavigation: true, setNavigationKey: 'id', orderingSequence: 1 }];
+            }
+            for (let i = 0; i < api_urls.length; i++) {
+                this.apiCount += 1;
+                let success: boolean;
+                let apiUrl = api_urls.find(el => el?.hasOwnProperty('orderingSequence') && el.orderingSequence === i + 1);
+                await this.createEditWizardData(apiUrl, submitFormData, api_urls.length, id, duplicateData).then(result => {
+                    success = result;
+                });
+                if (!success) {
+                    return false;
+                }
+            }
+            return true;
         }
-      }
+    }
 
     changeParamForSubmit(formData: any, wizardData: any, id: string, duplicateData: boolean) {
         if (wizardData?.meta?.changeParamForSubmit) {
@@ -158,51 +154,26 @@ export class WizardService {
                 createEditUrl = eval(metaDataURL['url']);
             }
             if (newSubmitFormData) {
+                let api: Observable<any>;
                 if (id && !isTargetingComponent && !duplicateData) {
-                    let api = this.service.putFormDataBaseURL(createEditUrl, id, newSubmitFormData);
-                    if (metaDataURL?.patchRequest) {
-                        api = this.service.patchBaseURL(createEditUrl, id, newSubmitFormData);
-                    }
-                    return await firstValueFrom(api).then(result => {
-                        if (result) {
-                            response = result;
-                            this.setKeysBasedOnAPIResponse(response, metaDataURL);
-                            if (this.apiCount == 1) {
-                                this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
-                            }
-                            return true;
-                        }
-                    }, (error) => {
-                        isError = true;
-                        if (this.apiCount == 1) {
-                            this.mixpanelWidgetEvent(false, error.toString(), id.toString(), (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
-                        }
-                        return false;
-                    });
+                    api = this.service.patchBaseURL(createEditUrl, id, newSubmitFormData);
                 } else {
-                    let api = this.service.postBaseURL(createEditUrl, newSubmitFormData);
-                    if (metaDataURL?.patchRequest && this.responseFromApi) {
-                        api = this.service.patchBaseURL(createEditUrl, this.responseFromApi, newSubmitFormData);
-                    }
-                    return await firstValueFrom(api).then(result => {
-                        if (result) {
-                            response = result;
-                            this.setKeysBasedOnAPIResponse(response, metaDataURL);
-                            if (this.apiCount == 1) {
-                                this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
-                            }
-                            return true;
-                        }
-                    }, (error) => {
-                        isError = true;
-                        this.utilService.setToast(error,'error',{checkForNonFieldErrors:true});
-                        this.dataShare.setLoaderState({ loading: false });
-                        if (this.apiCount == 1) {
-                            this.mixpanelWidgetEvent(false, error.toString(), '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
-                        }
-                        return false;
-                    });
+                    api = this.service.postBaseURL(createEditUrl, newSubmitFormData);
                 }
+                return await firstValueFrom(api).then(result => {
+                    response = result;
+                    this.setKeysBasedOnAPIResponse(response, metaDataURL);
+                    if (this.apiCount == 1) {
+                        this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
+                    }
+                    return true;
+                }, (error) => {
+                    isError = true;
+                    if (this.apiCount == 1) {
+                        this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
+                    }
+                    return false;
+                });
             }
             this.toNavigate(customPostUrlLength, isError, metaDataURL, id, duplicateData);
         }
@@ -210,83 +181,37 @@ export class WizardService {
     }
 
     toNavigate(customPostUrlLength: any, isError: boolean, metaDataURL: any, id: string, duplicateData: boolean) {
-        let activeUrl, urlId;
-        [activeUrl, urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
-    
         if (this.apiCount === customPostUrlLength) {
-            let successMessage, errorMessage;
-            if (id && !duplicateData) {
-                if (metaDataURL) {
-                    successMessage = metaDataURL.hasOwnProperty('successMessage') ? metaDataURL['successMessage'].replace('created', 'updated') : `${this.wizardTitle} updated successfully`;
-                    errorMessage = metaDataURL.hasOwnProperty('errorMessage') ? metaDataURL['errorMessage'].replace('created', 'updated') : `${this.wizardTitle} could not be updated`;
-                } else {
-                    successMessage = `${this.wizardTitle} updated successfully`;
-                    errorMessage = `${this.wizardTitle} could not be updated`;
-                }
-                this.redirectToNewlyCreated(successMessage, errorMessage, isError, id);
-            } else if (duplicateData) {
-                if (metaDataURL) {
-                    successMessage = metaDataURL.hasOwnProperty('successMessage') ? metaDataURL['successMessage'].replace('created', 'duplicated') : `${this.wizardTitle} duplicated successfully`;
-                    errorMessage = metaDataURL.hasOwnProperty('errorMessage') ? metaDataURL['errorMessage'].replace('created', 'duplicated') : `${this.wizardTitle} could not be duplicated`;
-                } else {
-                    successMessage = `${this.wizardTitle} duplicated successfully`;
-                    errorMessage = `${this.wizardTitle} could not be duplicated`;
-                }
-                if (activeUrl.includes('leadDetail') || activeUrl.includes('lineItemDetail')|| activeUrl.includes('revenueDrilldown') || activeUrl === '/core') {
-                    this.apiCount = 0;
-                    this.dataShare.setLoaderState({ loading: false });
-                    this.createAnotherFunction.ngOnDestroy();
-                    setTimeout(() => {
-                        this.dataShare.toggleReloadDatatable(true);
-                        (!isError) ? this.utilService.setToast(successMessage, 'success') : this.utilService.setToast(errorMessage, 'error');
-                    }, 500);
-                } else {
-                    this.redirectToNewlyCreated(successMessage, errorMessage, isError, id);
-                }
-            } else {
-                if (metaDataURL) {
-                    successMessage = metaDataURL.hasOwnProperty('successMessage') ? metaDataURL['successMessage'] : `${this.wizardTitle} created successfully`;
-                    errorMessage = metaDataURL.hasOwnProperty('errorMessage') ? metaDataURL['errorMessage'] : `${this.wizardTitle} could not be created`;
-                } else {
-                    successMessage = `${this.wizardTitle} created successfully`;
-                    errorMessage = `${this.wizardTitle} could not be created`;
-                }
-                this.redirectToNewlyCreated(successMessage, errorMessage, isError, id);
+            let successMessage: string, errorMessage: string, title: string;
+            title = duplicateData ? 'duplicated' : (id ? 'updated' : 'created');
+            successMessage = metaDataURL?.successMessage ? metaDataURL.successMessage.replace('created', title) : `${this.wizardTitle} ${title} successfully`;
+            errorMessage = metaDataURL?.errorMessage ? metaDataURL.errorMessage.replace('created', title) : `${this.wizardTitle} could not be ${title}`;
+            this.apiCount = 0;
+            this.dataShare.setLoaderState({ loading: false });
+            setTimeout(() => {
+                this.utilService.setToast(this.navigationId && !isError ? successMessage : errorMessage, this.navigationId && !isError ? 'success' : 'error');
+            }, 500);
+            if (this.navigationId && !isError) {
+                this.redirectToNewlyCreated();
             }
         }
     }
 
-    redirectToNewlyCreated(successMessage: string, errorMessage: string, isError: boolean, id: string) {
-        if (this.navigationId && !isError) {
-            this.apiCount = 0;
-            this.dataShare.setLoaderState({ loading: false });
-
-            if (this.createAnother) {
-                setTimeout(() => {
-                    this.utilService.setToast(successMessage, 'success');
-                }, 500);
-                this.createAnotherFunction.function();
-            } else {
-                setTimeout(() => {
-                    this.utilService.setToast(successMessage, 'success');
-                }, 500);
-                let activeUrl: string, urlId: string;
-                [activeUrl, urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
-                if (!this.wizardData.redirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 
-                    && this.wizardData.meta.nonRedirectionRoutes.includes(activeUrl)) || (this.edit && !this.duplicateData)) {
-                    this.dataShare.setReloadtargeting(true);
-                    this.dataShare.toggleReloadDatatable(true);
-                    this.dataShare.toggleReloadTabCount(true);
-                    this.dataShare.setPageReload(true);
-                } else if (this.wizardData.redirectionURL) {
-                    this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
-                }
-                this.createAnotherFunction.ngOnDestroy();
-            }
+    redirectToNewlyCreated() {
+        if (this.createAnother) {
+            this.createAnotherFunction.function();
         } else {
-            this.utilService.setToast(errorMessage, 'error');
-            this.apiCount = 0;
-            this.dataShare.setLoaderState({ loading: false });
+            let activeUrl = this.utilService.getIdFromRoute();
+            if (!this.wizardData.redirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 
+                && this.wizardData.meta.nonRedirectionRoutes.includes(activeUrl)) || (this.edit && !this.duplicateData)) {
+                this.dataShare.setReloadtargeting(true);
+                this.dataShare.toggleReloadDatatable(true);
+                this.dataShare.toggleReloadTabCount(true);
+                this.dataShare.setPageReload(true);
+            } else if (this.wizardData.redirectionURL) {
+                this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
+            }
+            this.createAnotherFunction.ngOnDestroy();
         }
     }
 
