@@ -50,6 +50,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
   timely: string;
   formatValues = true;
   hideAxis = false;
+  mini = false;
   chartOption: any = {
     tooltip: {
       trigger: 'axis',
@@ -237,13 +238,21 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
     this.horizontal = !!this.cardData?.chart_meta?.['horizontal'];
     this.formatValues = !this.cardData?.chart_meta?.['unFormatValues'];
     this.hideAxis = !!this.cardData?.chart_meta?.['hideAxis'];
-    this.chartOption.yAxis['show'] = !this.hideAxis;
+    this.mini = !!this.cardData?.chart_meta?.['mini'];
+    this.chartOption.yAxis['show'] = !this.hideAxis && !this.mini;
+    this.chartOption.xAxis['show'] = !this.mini;
+    if (this.mini) {
+      delete this.chartOption.tooltip;
+    }
+    if (this.cardData?.chart_meta?.currencyFormat) {
+      this.currencyFormat = this.cardData.chart_meta.currencyFormat;
+    }
     this.lineSeries = {
       type: 'line',
       smooth: this.smooth,
-      showSymbol: false,
+      showSymbol: !!this.cardData?.chart_meta?.mini,
       symbol: 'circle',
-      symbolSize: 10
+      symbolSize: this.cardData?.chart_meta?.mini ? 2 : 10
     };
     this.barSeries = {
       type: 'bar',
@@ -260,53 +269,66 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
         }
       };
     }
-    if (this.cardData.card_type_name == 'A2H') {
-      Object.assign(this.chartOption, {
-        grid: {
-          left: (this.hideAxis ? (this.type == 'Line' ? 40 : 25) : 45),
-          top: 15,
-          right: (this.type == 'Line' ? 40 : 25),
-          bottom: 25
-        }
-      });
-    } else if (this.cardData.card_type_name == 'A2V') {
-      Object.assign(this.chartOption, {
-        grid: {
-          left: (this.horizontal ? 125 : (this.hideAxis ? (this.type == 'Line' ? 45 : 30) : 50)),
-          top: 25,
-          right: (this.type == 'Line' ? 45 : 30),
-          bottom: 35
-        }
-      });
+    if (!this.cardData?.chart_meta?.mini) {
+      if (this.cardData.card_type_name == 'A2H') {
+        Object.assign(this.chartOption, {
+          grid: {
+            left: (this.hideAxis ? (this.type == 'Line' ? 40 : 25) : 45),
+            top: 15,
+            right: (this.type == 'Line' ? 40 : 25),
+            bottom: 25
+          }
+        });
+      } else if (this.cardData.card_type_name == 'A2V') {
+        Object.assign(this.chartOption, {
+          grid: {
+            left: (this.horizontal ? 125 : (this.hideAxis ? (this.type == 'Line' ? 45 : 30) : 50)),
+            top: 25,
+            right: (this.type == 'Line' ? 45 : 30),
+            bottom: 35
+          }
+        });
+      } else {
+        Object.assign(this.chartOption, {
+          grid: {
+            left: (this.hideAxis ? 40 : 65),
+            top: 30,
+            right: 40,
+            bottom: 45
+          }
+        });
+      }
     } else {
       Object.assign(this.chartOption, {
         grid: {
-          left: (this.hideAxis ? 40 : 65),
-          top: 30,
-          right: 40,
-          bottom: 45
+          left: 0,
+          top: 0,
+          right: 0,
+          bottom: 0
         }
       });
     }
-    if (this.type == 'Line') {
-      Object.assign(this.chartOption.tooltip, {
-        axisPointer: {
-          lineStyle: {
-            color: '#228CFF',
-            type: 'solid'
+    if (this.chartOption?.tooltip) {
+      if (this.type == 'Line') {
+        Object.assign(this.chartOption.tooltip, {
+          axisPointer: {
+            lineStyle: {
+              color: '#228CFF',
+              type: 'solid'
+            }
           }
-        }
-      });
-    } else {
-      Object.assign(this.chartOption.tooltip, {
-        axisPointer: {
-          type: 'shadow',
-          shadowStyle: {
-            color: '#228CFF',
-            opacity: 0.25
+        });
+      } else {
+        Object.assign(this.chartOption.tooltip, {
+          axisPointer: {
+            type: 'shadow',
+            shadowStyle: {
+              color: '#228CFF',
+              opacity: 0.25
+            }
           }
-        }
-      });
+        });
+      }
     }
     this.chartOption.xAxis.axisLabel['width'] = 115;
     this.chartOption.xAxis.axisLabel['overflow'] = 'break';
@@ -329,6 +351,9 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
     } else if (this.cardData.chart_meta?.end_date) {
       this.start_date = new Date(this.cardData.chart_meta.start_date);
       this.end_date = new Date(this.cardData.chart_meta.end_date);
+      this.startIndex = 0;
+      this.endIndex = this.limit;
+      this.setData(this.externalData);
     }
     this.downloadable.emit(!!this.cardData.chart_meta?.downloadFields);
   }
@@ -363,9 +388,6 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
     }
     if (changes.cardData && !changes.cardData.firstChange) {
       this.setInitialValues();
-    }
-    if (changes.externalData) {
-      this.setData(this.externalData);
     }
   }
 
@@ -563,17 +585,29 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
         data: []
       });
       if (series.type == 'line') {
-        Object.assign(series, {
-          itemStyle: {
-            color: this.colors[index],
-            borderColor: 'white',
-            borderWidth: 4
-          },
-          lineStyle: {
-            color: this.colors[index],
-            width: 4
-          }
-        });
+        if (this.cardData?.chart_meta?.mini) {
+          Object.assign(series, {
+            itemStyle: {
+              color: this.colors[index]
+            },
+            lineStyle: {
+              color: this.colors[index],
+              width: 1
+            }
+          });
+        } else {
+          Object.assign(series, {
+            itemStyle: {
+              color: this.colors[index],
+              borderColor: 'white',
+              borderWidth: 4
+            },
+            lineStyle: {
+              color: this.colors[index],
+              width: 4
+            }
+          });
+        }
       } else {
         Object.assign(series, {
           itemStyle: {

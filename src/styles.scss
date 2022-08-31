@@ -2155,16 +2155,6 @@ ul.dropdown-menu {
 	max-width: fit-content;
 }
 
-.bg-dark-mode {
-	background-color: #22263c;
-	.panel {
-		background-color: #22263c;
-	}
-	accordion-group .card {
-		border-bottom: 1px solid #4a5070;;
-	}
-}
-
 /* Timepicker Styles */
 .bs-timepicker-field {
 	height: unset;
@@ -2301,27 +2291,6 @@ td > .btn-default {
 
 .modal-open .modal {
 	overflow-y: hidden;
-}
-
-.pane-tabs {
-    border-bottom: 1px solid #e2e4ec;
-
-    .active {
-        display: grid;
-        color: $primary-blue;
-        font-weight: 500;
-
-        &::after {
-            content: "";
-            position: relative;
-            left: -4%;
-            bottom: -7px;
-            height: 2px;
-            width: 110%;
-            border-radius: 1px;
-            background-color: $primary-blue;
-        }
-    }
 }
 
 .w-slider-dot {

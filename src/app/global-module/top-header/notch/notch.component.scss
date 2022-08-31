@@ -1,26 +1,13 @@
 @import 'voiro-color';
 
-.inventory {
-    .sbh-14 {
-        opacity: 0.8;
-    }
-    .t-10 {
-        color: $info_color;
-        font-weight: bold;
-        letter-spacing: 0.67px;
-    }
-}
-
-.impression {
-    .sbh-14 {
-        opacity: 0.8;
-    }
-
-    .t-10 {
-        color: $orange;
-        font-weight: bold;
-        letter-spacing: 0.67px;
-    }
+.quick-graph-details {
+    min-width: 652px;
+    width: 100%;
+    height: 64px;
+    border-radius: 0 0 8px 8px;
+    background-color: #11131e;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 .graph-tooltip {
@@ -35,6 +22,7 @@
     width: 400px;
     margin-left: -160px;
     background-color: $black-russian;
+    top: 50px;
 }
 
 .w-21 {
@@ -42,115 +30,7 @@
     max-width: 21px;
 }
 
-.cursor:hover div{
+.cursor:hover div {
     color: white !important;
     transform: scale(1.05);
-}
-
-.quick-graph-details {
-    min-width: 652px;
-    width: 100%;
-    height: 64px;
-    border-radius: 0 0 8px 8px;
-    background-color: #11131e;
-    margin-left: auto;
-    margin-right: auto;
-
-    .graph {
-        .progress_chart_labels {
-            display: flex;
-            align-items: center;
-            padding-left: 10px;
-
-            label {
-                margin-bottom: 0;
-                font-size: 10px;
-                font-weight: normal;
-                font-stretch: normal;
-                font-style: normal;
-                line-height: normal;
-                letter-spacing: normal;
-                color: white;
-                margin-right: 8px;
-
-                &.info {
-                    color: #37defc !important;
-                }
-
-                &.booked {
-                    color: #00d069 !important;
-                }
-
-                &.target {
-                    color: #d8d8d8 !important;
-                }
-            }
-        }
-    }
-
-    .details-wrapper {
-        display: flex;
-
-        .graph {
-            padding-right: 15px;
-        }
-
-        .point-graphs {
-            max-width: 80px;
-            width: 100%;
-            padding-right: 15px;
-
-            .inv_graph {
-                color: $info_color;
-                
-                .ct-series-a .ct-bar,
-                .ct-series-a .ct-line,
-                .ct-series-a .ct-point,
-                .ct-series-a .ct-slice-donut {
-                    stroke: #37defc !important;
-                }
-
-                .ct-series-a .ct-area,
-                .ct-series-a .ct-slice-donut-solid,
-                .ct-series-a .ct-slice-pie {
-                    fill: #37defc !important;
-                }
-            }
-
-            .imp_graph {
-
-                color: $warning_color;
-                .ct-series-a .ct-bar,
-                .ct-series-a .ct-line,
-                .ct-series-a .ct-point,
-                .ct-series-a .ct-slice-donut {
-                    stroke: #ffba00 !important;
-                }
-
-                .ct-series-a .ct-area,
-                .ct-series-a .ct-slice-donut-solid,
-                .ct-series-a .ct-slice-pie {
-                    fill: #ffba00 !important;
-                }
-            }
-
-            .inv_graph,
-            .imp_graph {
-                // height: 11px;
-
-                .ct-chart.inv,
-                .ct-chart.imp {
-                    height: 11px;
-                }
-            }
-
-            .ct-point {
-                stroke-width: 2px;
-            }
-
-            .ct-line {
-                stroke-width: 0.5px;
-            }
-        }
-    }
 }

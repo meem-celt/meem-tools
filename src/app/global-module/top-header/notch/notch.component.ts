@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, forkJoin, Observable, of } from 'rxjs';
-import { addDays, endOfMonth } from 'date-fns/esm';
+import { addDays, startOfMonth, endOfMonth } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
@@ -25,21 +25,37 @@ export class NotchComponent implements OnInit {
   fillRate: number;
   todayRevenue: number;
   inventoryData: any;
-  progressWidgetConfig = {
+  revenueWidgetConfig = {
     name: 'Notch Revenue Progress',
     chart_type_name: 'Progress',
     colors: ['#37defc', '#19d27e', '#e9e9eb'],
     card_type_name: 'A2H',
     metrics: [{"key": "delivered_revenue", "name": "Delivered"}, {"key": "booked_revenue", "name": "Booked"}, {"key": "target", "name": "Target"}],
-    chart_meta: { mini: true, height: '33px' }
+    chart_meta: { mini: true, height: 33 }
   };
-  graphWidgetConfig = {
-    name: 'Notch Inventory Line',
+  inventoryImpressionWidgetConfig = {
+    name: 'Notch Inventory & Impression Line',
     chart_type_name: 'Line',
-    colors: ['#37defc', '#19d27e'],
+    colors: ['#37defc', '#fe9700'],
     card_type_name: 'A2H',
     metrics: [{"key": "inventory", "name": "Inventory"}, {"key": "impressions", "name": "Impressions"}],
-    chart_meta: { height: '250px', time_dimension: 'day' }
+    chart_meta: { height: 150, time_dimension: 'day', currencyFormat: 'en-US' }
+  };
+  inventoryConfig = {
+    name: 'Notch Mini Inventory Line',
+    chart_type_name: 'Line',
+    colors: ['#37defc'],
+    card_type_name: 'A2H',
+    metrics: [{"key": "inventory", "name": "Inventory"}],
+    chart_meta: { height: 16, time_dimension: 'day', mini: true }
+  };
+  impressionConfig = {
+    name: 'Notch Mini Impression Line',
+    chart_type_name: 'Line',
+    colors: ['#fe9700'],
+    card_type_name: 'A2H',
+    metrics: [{"key": "impressions", "name": "Impressions"}],
+    chart_meta: { height: 16, time_dimension: 'day', mini: true }
   };
 
   // Mixpanel
@@ -72,7 +88,7 @@ export class NotchComponent implements OnInit {
     let params1 = {
       'report_parameters': {
         'date_range': {
-          'start_date': this.formatParamDate(new Date()),
+          'start_date': this.formatParamDate(startOfMonth(new Date())),
           'end_date': this.formatParamDate(endOfMonth(new Date()))
         },
         'dimensions': [],
@@ -85,8 +101,8 @@ export class NotchComponent implements OnInit {
     let params2 = {
       'report_parameters': {
         'date_range': {
-          'start_date': this.formatParamDate(addDays(new Date(), -7)),
-          'end_date': this.formatParamDate(addDays(new Date(), -1))
+          'start_date': this.formatParamDate(addDays(new Date(), -8)),
+          'end_date': this.formatParamDate(addDays(new Date(), -2))
         },
         'dimensions': [],
         'metrics': ['inventory', 'impressions'],
@@ -98,7 +114,7 @@ export class NotchComponent implements OnInit {
     let params3 = {
       'report_parameters': {
         'date_range': {
-          'start_date': this.formatParamDate(new Date()),
+          'start_date': this.formatParamDate(startOfMonth(new Date())),
           'end_date': this.formatParamDate(endOfMonth(new Date()))
         },
         'dimensions': [],
@@ -125,8 +141,8 @@ export class NotchComponent implements OnInit {
     let params4 = {
       'report_parameters': {
         'date_range': {
-          'start_date': this.formatParamDate(new Date()),
-          'end_date': this.formatParamDate(new Date())
+          'start_date': this.formatParamDate(addDays(new Date(), -1)),
+          'end_date': this.formatParamDate(addDays(new Date(), -1))
         },
         'dimensions': [],
         'metrics': ['incomingBookedRevenue'],
@@ -138,7 +154,7 @@ export class NotchComponent implements OnInit {
     let params5 = {
       'report_parameters': {
         'date_range': {
-          'start_date': this.formatParamDate(new Date()),
+          'start_date': this.formatParamDate(startOfMonth(new Date())),
           'end_date': this.formatParamDate(endOfMonth(new Date()))
         },
         'dimensions': [],
@@ -149,14 +165,33 @@ export class NotchComponent implements OnInit {
     apiArray.push(this.service.postBaseURL('core/dailyMetrics/metrics/', params5)
     .pipe(catchError(error => of([params5.report_parameters.metrics.reduce((a, v) => ({ ...a, [v + '__sum']: 0}), {})]))));
     forkJoin(apiArray).subscribe(results => {
+      console.log(results);
       this.campaigns = results[0];
       this.barData = results[1];
       this.graphData = [];
-      // for 
+      for (let i = 0; i < 7; i++) {
+        let index = results[2].findIndex(el => el.day == this.formatParamDate(addDays(new Date(), (-8 + i))));
+        if (index > -1) {
+          this.graphData.push(results[2][index]);
+        } else {
+          let data = {
+            day: this.formatParamDate(addDays(new Date(), (-8 + i)))
+          };
+          for (let j = 0; j < params2.report_parameters.metrics.length; j++) {
+            data[params2.report_parameters.metrics[j] + '__sum'] = 0;
+          }
+          this.graphData.push(data);
+        }
+      }
+      this.inventoryImpressionWidgetConfig.chart_meta['start_date'] = addDays(new Date(), (-8));
+      this.inventoryImpressionWidgetConfig.chart_meta['end_date'] = addDays(new Date(), (-2));
+      this.inventoryConfig.chart_meta['start_date'] = addDays(new Date(), (-8));
+      this.inventoryConfig.chart_meta['end_date'] = addDays(new Date(), (-2));
+      this.impressionConfig.chart_meta['start_date'] = addDays(new Date(), (-8));
+      this.impressionConfig.chart_meta['end_date'] = addDays(new Date(), (-2));
       this.fillRate = results[3][0][params3.report_parameters.metrics[0] + '__sum'];
       this.todayRevenue = results[4][0][params4.report_parameters.metrics[0] + '__sum'];
       this.inventoryData = results[5][0];
-      console.log(results);
       this.loaded = true;
       this.cdr.detectChanges();
     });
@@ -166,17 +201,17 @@ export class NotchComponent implements OnInit {
     return new Date(date.getTime() - date.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
   }
   
-  clickAbiltyOnCampaign() {
-    let index = this.clickabilityRoutes.findIndex(ele => ele === this.router.url);
-    return index != -1;
-  }
-  
   getDynamicTab() {
     this.service.getWidgetTabConfigurations('new_campaigns_today').subscribe(config => {
       if (config.results.length > 0) {
         this.utils.addEntityTab(config.results[0]);
       }
     });
+  }
+  
+  get clickAbiltyOnCampaign() {
+    let index = this.clickabilityRoutes.findIndex(ele => ele === this.router.url);
+    return index != -1;
   }
 
   // Function for Mixpanel Tracking
