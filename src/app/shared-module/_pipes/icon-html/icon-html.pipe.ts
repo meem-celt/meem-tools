@@ -151,6 +151,12 @@ export class IconHtmlPipe implements PipeTransform {
               `;
         break;       
         
+      case 'ticket':
+        html = `
+            <span class="icon3-ticket ${customClasses ? customClasses : ''}"></span> 
+              `;
+        break;  
+
       default:
         html = `
             <div class="${value ? value : ''} ${customClasses ? customClasses : ''}"></div>
