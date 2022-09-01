@@ -89,4 +89,5 @@ export class AppConfig {
     public readonly bigbrother = this.gethost() + 'bigbrother/';
     public readonly genericComments = this.gethost() + 'core/genericComment/';
     public readonly voodoo = this.gethost() + 'inventory_forecasting/';
+    public readonly newsFeed = this.gethost() + 'core/news_feed/';
 }
