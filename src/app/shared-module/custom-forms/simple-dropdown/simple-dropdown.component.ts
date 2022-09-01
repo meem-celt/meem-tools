@@ -40,6 +40,7 @@ export class SimpleDropdownComponent implements AfterViewInit {
     });
     this.checkToSetCustomOptionsByDate();
     this.setInitialValue();
+    this.setCustomErrors();
     this.cdr.detectChanges();
   }
 
@@ -56,7 +57,7 @@ export class SimpleDropdownComponent implements AfterViewInit {
     }
   }
 
-  setValue(opt) {
+  setValue(opt, isUnMark?) {
     if (this.fields.metaData['useID']) {
       this.form.controls[this.fields.key].setValue(opt.id);
     } else {
@@ -65,8 +66,11 @@ export class SimpleDropdownComponent implements AfterViewInit {
       }
       this.form.controls[this.fields.key].setValue(opt.name);
     }
-    this.form.controls[this.fields.key].markAsDirty();
-    this.form.controls[this.fields.key].markAsTouched();
+
+    if(!isUnMark) {
+      this.form.controls[this.fields.key].markAsDirty();
+      this.form.controls[this.fields.key].markAsTouched();
+    }
 
     this.show = false;
     this.cdr.detectChanges();
@@ -94,7 +98,11 @@ export class SimpleDropdownComponent implements AfterViewInit {
 
   resetOptionsByTime(date, lookUpKey) {
     if (this.form?.controls?.[lookUpKey]?.touched || this.form?.controls?.[lookUpKey]?.dirty) {
-      this.setValue('');
+      this.setValue('', true);
+      if(this.fields?.metaData?.['setCustomOptionsByDate']?.['setAsMandatory']) {
+        this.form.controls[this.fields.key].setErrors({ 'required': 'true' });
+        this.form.controls[this.fields.key].markAsUntouched();
+      }
     }
     if (this.fields.metaData['setCustomOptionsByTime']) {
       this.options = this.utilsService.setDropdownDataByTime(date, true);
@@ -131,4 +139,25 @@ export class SimpleDropdownComponent implements AfterViewInit {
     }
   }
 
+  setCustomErrors() {
+    if (this.fields?.metaData?.['setCustomErrors']?.['lookUpKey']) {
+      const lookUpKey = this.fields.metaData['setCustomErrors']['lookUpKey'];
+      if (this.form?.controls?.[lookUpKey]) {
+        this.form.controls[lookUpKey].valueChanges
+          .pipe(debounceTime(500))
+          .subscribe(value => {
+            if (value !== undefined && value !== null) {
+              if (!this.form?.controls?.[this.fields.key]?.value) {
+                if (this.fields?.metaData?.['setCustomErrors']?.['setAsMandatory']) {
+                  this.form.controls[this.fields.key].setErrors({ 'required': 'true' });
+                  this.form.controls[this.fields.key].markAsUntouched();
+                }
+              } else {
+                this.form.controls[this.fields.key].setErrors(null);
+              }
+            }
+          });
+      }
+    }
+  }
 }

@@ -88,6 +88,17 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
             filteredObjects = filteredObjects.filter(val => !hiddenObjects.includes(val));
             if (filteredObjects.length > 0) {
               filteredObjects.forEach(element => {
+                const form = this.form.controls[element];
+                if (form.hasOwnProperty('controls')) {
+                  let filteredObjectsInFormArray = Object.keys(form['controls']).filter(control_name => form['controls'][control_name]['status'] == 'INVALID');
+                  filteredObjectsInFormArray.forEach(index => {
+                    if (form?.['controls']?.[index]?.controls) {
+                      Object.keys(form['controls'][index].controls).forEach(el => {
+                        form['controls'][index].controls[el].markAsTouched();
+                      });
+                    }
+                  });
+                }
                 this.form.controls[element].markAsTouched();
               });
               const firstElementWithError = this.el.nativeElement.querySelector('#' + filteredObjects[0] + "_field");
@@ -171,7 +182,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   }
 
   getFormConfigurations(formName: string, parentKey?: string): void {
-    console.log(formName)
     setTimeout(() => {
       this.formAPI = this.api.getFormGroupConfiguration(formName).subscribe((result) => {
         this.formConfigurationsLoaded = true;
@@ -435,12 +445,10 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   }
 
   dynamicValueChangeListener(formData) {
-    console.log(formData)
     formData.forEach(fields => {
       fields['fields'].forEach(field => {
         if (field['isDynamic']) {
           let subscription = this.form.controls[field['key']].valueChanges.pipe(startWith("")).subscribe(value => {
-            console.log(value)
             Object.assign(this.currentValues, {[field['key']]: value});
             if (!value && field['controlType'] === InputFieldConfig.typeheadDropdown && field?.metaData?.defaultDynamicField) {
               this.getFormConfigurations(this.fieldCS.getDynamicFormName(field, 'default'), field['key']);
@@ -487,10 +495,10 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       let wizardProcessedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
       let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
       deleteKeys.forEach(key => {
-        if(wizardProcessedData.hasOwnProperty(key)) {
+        if(wizardProcessedData?.hasOwnProperty(key)) {
           delete wizardProcessedData[key];
         }
-        if(wizardData.hasOwnProperty(key)) {
+        if(wizardData?.hasOwnProperty(key)) {
           delete wizardData[key];
         }
       });

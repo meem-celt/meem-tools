@@ -967,7 +967,8 @@ export class ApiService {
   }
 
   getNewsFeeds(id: string, page: number, searchedWord: string){
-    return this.http.get<any>('https://api-end-point.herokuapp.com/get_news_feed_v2.php?start_index=' + page + '&feed_count=10&name=' + id + '&keyword=' + searchedWord);
+    return this.http.get<any>('https://mocki.io/v1/7d9b8e22-d28f-4d30-aa33-542af43ff274');
+    // return this.http.get<any>('https://mocki.io/v1/7d9b8e22-d28f-4d30-aa33-542af43ff274/?start_index=' + page + '&feed_count=10&name=' + id + '&keyword=' + searchedWord);
   }
   
   cancelSimulationForecast(id) {
@@ -991,7 +992,7 @@ export class ApiService {
   }
 
   getNotificationsCount(params): Observable<any> {
-    return this.http.get<any>(this.config.pushNotification + 'message/count/?' + params, { headers: this.headers });
+    return this.http.get<any>(this.config.pushNotification + 'message/count/?use_cache=false&' + params, { headers: this.headers });
   }
 
   getPauseOrDNDNotification(params): Observable<any> {

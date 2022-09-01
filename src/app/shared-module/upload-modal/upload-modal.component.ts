@@ -53,6 +53,8 @@ export class UploadModalComponent {
   copiedFiles = [];
   copiedDocumentIds = [];
   copiedFormValue = [];
+  acceptedFileFormats: string;
+  maxUploadSize:  number;
 
   @ViewChild('uploadModal', { static: true }) uploadModal;
   // @ViewChild('deleteModal', { static: true }) deleteModal;
@@ -550,6 +552,7 @@ export class UploadModalComponent {
 
   // Get the formGroupName as a parameter, cross-reference with constants file and get the form group configuration.
   openModal(formGroupName, resultDocs) {
+    this.acceptedFileFormats = undefined;
     this.service.getFormGroupConfiguration(formGroupName).subscribe(result => {
       if (Array.isArray(result['results'])) {
         this.view_name = result.results[0]['view_name'];
@@ -559,6 +562,14 @@ export class UploadModalComponent {
         if (this.formFields.length == 0) {
           this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result.results[0]['fields']);
         }
+        if (result?.results?.[0]?.meta?.acceptedFileFormats) {
+          this.acceptedFileFormats = '.';
+          result.results[0].meta.acceptedFileFormats.forEach((extension: string) => {
+            this.acceptedFileFormats += extension + ',.';
+          });
+          this.acceptedFileFormats = this.acceptedFileFormats.slice(0, -2);
+        }
+        this.maxUploadSize = result?.results?.[0]?.meta?.maxUploadSize;
 
         //Remove fields from meta, while uploading document
         if (!this.editMode && result && result['results'] && result['results'][0] && result['results'][0].meta && result['results'][0].meta['isHiddenFields']) {

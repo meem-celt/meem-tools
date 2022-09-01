@@ -111,7 +111,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
             this.notificationsData = this.notificationsData.concat(result['results']);
             this.startHistory += result['results'].length;
             this.notificationsData.forEach((notification, index) => {
-              notification['background_color'] = notification?.['logo'] ? '' : this.dataShare.getRandomColor();
+              notification['background_color'] = notification?.['logo'] ? '' : this.getRandomColor();
               this.showActionButton[index] = false;
             });
             this.isMarkASReadDisabled = this.notificationsData.findIndex(el => !el.is_read) > -1 ? false : true;
@@ -173,8 +173,8 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   markAsRead(notificationIndex) {
     if (typeof(notificationIndex) == 'string') {
       let params = { user : this.params['user'] ? this.params['user'] : ''};
-      if(this.params?.['push_notification__content_type']) {
-        params['push_notification__content_type'] = this.params['push_notification__content_type'];
+      if(this.tab?.meta?.['model']) {
+        params['push_notification__content_type__model'] = this.tab.meta['model'];
       }
       this.notificationDetailDataFetch = false;
       this.scrollLoader = true;
@@ -215,5 +215,10 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   setCreatedByText(createdBy) {
     createdBy = createdBy.split(' ').slice(0, 2).join(' ');
     return  createdBy.match(/\b(\w)/g).join('');
+  }
+
+  getRandomColor() {
+    let colors = ['#37DEFC', '#FC4CC5', '#7B40FF', '#FF9800'];
+    return colors[Math.floor(Math.random() * colors.length)];
   }
 }
