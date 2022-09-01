@@ -4,7 +4,7 @@ import { Router, NavigationEnd, NavigationStart, ActivatedRoute } from '@angular
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import * as FullStory from '@fullstory/browser';
+import {  NgxHotjarService } from 'ngx-hotjar';
 import { getTime, getDay } from 'date-fns';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
@@ -13,9 +13,6 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { environment } from 'src/environments/environment';
 declare var userpilotSettings: any;
 declare var userpilotInitiatorSDK: any;
-declare var hotjar: any;
-declare var hotjarIdentify: any;
-
 @Component({
   selector: 'app-analytics',
   templateUrl: './analytics.component.html',
@@ -33,6 +30,7 @@ export class AnalyticsComponent {
   commonSidePaneToggle = false;
 
   constructor(
+    private hjService: NgxHotjarService,
     private mixpanelService: MixpanelService,
     private router: Router,
     private route: ActivatedRoute,
@@ -94,7 +92,6 @@ export class AnalyticsComponent {
               if (preferences) {
                 this.service.getUserProfileDetails().subscribe(user => {
                   this.setUserIdWithDomain(user);
-                  this.fullStoryUser(preferences, user);
                   this.userPilot(preferences, user);
                   this.loadHotjar(preferences,user);
                 });
@@ -207,22 +204,6 @@ export class AnalyticsComponent {
     });
   }
 
-  fullStoryUser(preferences,users) {
-    if (preferences) {
-      const fullStoryKey = preferences[preferences.findIndex(x => x['name'] === "fullStoryKey")]['value'];
-      const fullStoryEnabled = preferences[preferences.findIndex(x => x['name'] === "fullStoryEnabled")]['value'];
-      if (fullStoryEnabled && fullStoryKey && users) {
-          FullStory.init({ orgId: fullStoryKey });
-          FullStory.identify(users.email, {
-            displayName: users.username,
-            email: users.email,
-            lastLogin: users.last_login,
-            dayOfWeek: getDay(new Date(users.last_login)),
-            timeOfDay: getTime(new Date(users.last_login))
-          });
-      }
-    }
-  }
 
   userPilot(preferences, users) {
     if (preferences && users) {
@@ -244,12 +225,14 @@ export class AnalyticsComponent {
       const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
       const hotjarSV = preferences[preferences.findIndex(x => x['name'] === "hotjarSV")]['value'];
       if (hotjarId && hotjarEnabled && hotjarSV) {
-        hotjar(hotjarId, hotjarSV);
+        this.hjService.hj(hotjarId, hotjarSV);
       }
       const userId = users.id || null;
       const clientDomain = this.currentDomain;
       if(userId && clientDomain){
-        hotjarIdentify(userId,clientDomain);
+        this.hjService.hj('identify', userId, {
+          'environment': clientDomain,
+      });
       }
     }
   }
