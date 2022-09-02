@@ -556,6 +556,7 @@ export class UploadModalComponent {
   // Get the formGroupName as a parameter, cross-reference with constants file and get the form group configuration.
   openModal(formGroupName, resultDocs) {
     this.acceptedFileFormats = undefined;
+    this.maxUploadSize = undefined;
     this.service.getFormGroupConfiguration(formGroupName).subscribe(result => {
       if (Array.isArray(result['results'])) {
         this.view_name = result.results[0]['view_name'];
