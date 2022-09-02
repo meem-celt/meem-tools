@@ -268,6 +268,7 @@ export class FormPaneComponent implements OnInit {
           onClick: () => {
             this.mixpanelWidgetEvent(false, 'SidePaneClosed', this.id ? this.id.toString() : '');
             this.closePane.emit(true);
+            this.dataShare.setUploadModalReset(true);
           }
         }
       ]
