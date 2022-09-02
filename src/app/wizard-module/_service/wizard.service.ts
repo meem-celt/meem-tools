@@ -4,7 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { firstValueFrom, Observable } from 'rxjs';
+import { firstValueFrom, forkJoin, Observable } from 'rxjs';
 
 @Injectable()
 export class WizardService {
@@ -152,7 +152,18 @@ export class WizardService {
             }
             if (newSubmitFormData) {
                 let api: Observable<any>;
-                if (id && !isTargetingComponent && !duplicateData) {
+                if (metaDataURL['isArray']) {
+                    let apiArray: Observable<any>[];
+                    newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
+                    newSubmitFormData.forEach((rowData: any) => {
+                        if (rowData?.id) {
+                            apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowData));
+                        } else {
+                            apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
+                        }
+                    });
+                    api = forkJoin(apiArray);
+                } else if (id && !isTargetingComponent && !duplicateData) {
                     api = this.service.patchBaseURL(createEditUrl, id, newSubmitFormData);
                 } else {
                     api = this.service.postBaseURL(createEditUrl, newSubmitFormData);
@@ -178,16 +189,16 @@ export class WizardService {
     }
 
     toNavigate(customPostUrlLength: any, isError: boolean, metaDataURL: any, id: string, duplicateData: boolean) {
+        let successMessage: string, errorMessage: string, title: string;
+        title = duplicateData ? 'duplicated' : (id ? 'updated' : 'created');
+        successMessage = metaDataURL?.successMessage ? metaDataURL.successMessage.replace('created', title) : `${this.wizardTitle} ${title} successfully`;
+        errorMessage = metaDataURL?.errorMessage ? metaDataURL.errorMessage.replace('created', title) : `${this.wizardTitle} could not be ${title}`;
+        setTimeout(() => {
+            this.utilService.setToast(!isError ? successMessage : errorMessage, !isError ? 'success' : 'error');
+        }, 500);
         if (this.apiCount === customPostUrlLength) {
-            let successMessage: string, errorMessage: string, title: string;
-            title = duplicateData ? 'duplicated' : (id ? 'updated' : 'created');
-            successMessage = metaDataURL?.successMessage ? metaDataURL.successMessage.replace('created', title) : `${this.wizardTitle} ${title} successfully`;
-            errorMessage = metaDataURL?.errorMessage ? metaDataURL.errorMessage.replace('created', title) : `${this.wizardTitle} could not be ${title}`;
             this.apiCount = 0;
             this.dataShare.setLoaderState({ loading: false });
-            setTimeout(() => {
-                this.utilService.setToast(this.navigationId && !isError ? successMessage : errorMessage, this.navigationId && !isError ? 'success' : 'error');
-            }, 500);
             if (this.navigationId && !isError) {
                 this.redirectToNewlyCreated();
             }
