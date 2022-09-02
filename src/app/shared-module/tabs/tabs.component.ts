@@ -131,6 +131,11 @@ export class TabsComponent implements OnInit, OnChanges {
       });
       this.entityTabSubscription = this.dataShare.getEntityTab().subscribe(tab => {
         if (tab) {
+          const tabAlreadyExistIndex = this.result?.[0]?.tab ? this.result[0].tab.findIndex(el => el.displayName === tab['displayName']) : -1;
+          if(tabAlreadyExistIndex > -1 && this.result?.[0]?.tab?.[tabAlreadyExistIndex]?.displayName) {
+            this.loadTabFromSubscription(this.result[0].tab[tabAlreadyExistIndex].displayName);
+            return;
+          }
           this.removeEntityTab();
           this.showEntityTab = true;
           this.entityTabData = tab;
