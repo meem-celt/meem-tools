@@ -16,8 +16,7 @@ export class NewsFeedPaneComponent implements OnInit, OnDestroy {
   @Input() data: any;
   id: number;
   activeUrl: string;
-  channelInfo: any;
-  clientName: string;
+  clientName = '';
   searchValue = '';
   searchInput: boolean;
   searchSubject: Subject<string> = new Subject();
@@ -58,9 +57,8 @@ export class NewsFeedPaneComponent implements OnInit, OnDestroy {
 
   getchannelInfo(type: string) {
     this.service['getChannels' + type + 'MetaDataById'](this.id, 'fields=id,name,logoImage,tags').subscribe((result: any) => {
-      this.channelInfo = result;
-      if (this.channelInfo) {
-        this.clientName = this.channelInfo.name;
+      if (result) {
+        this.clientName = '&' + type.toLowerCase() + '_name=' + result.name;
         this.cdr.detectChanges();
         this.getData();
       }
