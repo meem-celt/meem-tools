@@ -98,9 +98,8 @@ export class AnalyticsComponent {
               }
             });
           } else {
-            Userpilot.initialize(undefined);
-          }
-          Userpilot.reload();
+            Userpilot.reload();
+          }          
         }
         let url = this.router.url;
         let title = url;
@@ -211,8 +210,6 @@ export class AnalyticsComponent {
       if (userPiloKey && UserPilotEnabled) {
         Userpilot.initialize(userPiloKey);
         Userpilot.identify(users.id, { name: users.first_name, email: users.email, created_at: users.last_login });
-      } else {
-        Userpilot.initialize(undefined);
       }
     }
   }
