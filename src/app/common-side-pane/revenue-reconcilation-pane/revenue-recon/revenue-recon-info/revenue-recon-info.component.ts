@@ -70,9 +70,6 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
       this.service[this.api](this.pageId,this.service.toQueryParams(this.params)).subscribe(result => {
         this.count = result?.recordsTotal ? result.recordsTotal : 0;
         if (result && result.results && result.results.length > 0) {
-          result.results.forEach((el) => {
-            el['reconciliation'] = this.getReconciledStatus(el.reconciliationStatus);
-          });
           this.deliveryData = this.deliveryData.concat(result.results);
           this.startHistory += result.results.length;
         } else {
@@ -130,12 +127,6 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
     max = Math.max.apply(null, [data.revenue.left, data.revenue.right]);
     max = NumberFormat.nFormatter(max, this.decimalPlaces ? this.decimalPlaces : 2, this.locale);
     return max && max.hasOwnProperty('si') ? max['si'] : null;
-  }
-
-  getReconciledStatus(reconciliationStatusArr: []) {
-    if(reconciliationStatusArr && Array.isArray(reconciliationStatusArr)) {
-      return reconciliationStatusArr.findIndex(el => el['recon_status'] === 'Not Reconciled') > -1 ? 'Not Reconciled' : reconciliationStatusArr.findIndex(el => el['recon_status'] === 'Manually Reconciled') > -1 ? 'Manually Reconciled' : 'Auto Reconciled';
-    }
   }
 
 }
