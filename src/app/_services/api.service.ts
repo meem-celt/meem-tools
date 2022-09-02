@@ -958,8 +958,8 @@ export class ApiService {
     return this.http.post<any>(this.config.adservers + 'generate_ptp_flow_plan_urls/', params, { headers: this.headers });
   }
 
-  getNewsFeeds(id: string, page: number, searchedWord: string){
-    return this.http.get<any>(this.config.newsFeed + '?start_index=' + page + '&feed_count=10&keyword=' + searchedWord + (id ? ('&name=' + id) : ''));
+  getNewsFeeds(clientName: string, page: number, searchedWord: string){
+    return this.http.get<any>(this.config.newsFeed + '?start_index=' + page + '&feed_count=10&keyword=' + searchedWord + clientName);
   }
   
   cancelSimulationForecast(id) {
