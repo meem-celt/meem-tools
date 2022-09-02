@@ -9,6 +9,7 @@ import { debounceTime } from 'rxjs/operators';
 export class FormatNumberCommasDirective implements AfterViewInit {
 
   @Input() commaConfig: any;
+  isFocused: boolean = false;
 
   constructor(
     public elementRef: ElementRef,
@@ -18,17 +19,19 @@ export class FormatNumberCommasDirective implements AfterViewInit {
 
   ngAfterViewInit(): void {
     this.formControl.control.valueChanges.pipe(debounceTime(50)).subscribe(res => {
-      if (res && !this.formControl.control.touched) {
+      if (res && !this.isFocused) {
         this.elementRef.nativeElement.value = this.setCommaInNumber(this.elementRef.nativeElement.value)
       }
     })
   }
 
   @HostListener('focusout', ['$event']) onFocusout($event) {
+    this.isFocused = false;
     this.elementRef.nativeElement.value = this.setCommaInNumber(this.elementRef.nativeElement.value);
   }
 
   @HostListener('focus', ['$event']) onFocus($event) {
+    this.isFocused = true;
     this.elementRef.nativeElement.value = this.getCommaRemovedNumber(this.elementRef.nativeElement.value);
   }
 
