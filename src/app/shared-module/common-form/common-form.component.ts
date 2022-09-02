@@ -41,6 +41,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Input() submitOnChange: boolean;
   @Input() sessionStorageDelete: boolean = false;
   @Input() column: boolean = false;
+  @Input() formEdit: boolean = false;
   fieldsData: any;
   subTitle: any;
   loader = false;
@@ -274,6 +275,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     let dynamicFieldsKey = [];
     if (this.externalData && !this.id) {
       this.setDataToExistingForm(this.externalData, formName, fields);
+      this.formEdit ? this.form['isEditForm'] = true : true;
     } else if (this.formSubmitUrl && this.id && !this.acceptExternalData) {
       let keys = this.fieldCS.getMetaKeys(this.fields).concat(this.fields.map(el => el.key));
       for (let i = 0; i < keys.length; i++) {
@@ -312,7 +314,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       }
       if (this.duplicateData) {
         this.form['isEditForm'] = false;
-      }else{
+      } else {
         this.form['isEditForm'] = true;
       }
     } else {

@@ -804,7 +804,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   setValuesForDynamicFormLoading(formData) {
-    if (formData.storageType == "sessionStorage" && formData.storageKey) {
+    if (formData.storageType == "sessionStorage" && formData.storageKey && Array.isArray(formData.storageKey)) {
       formData.storageKey.forEach(element => {
         let displayData = JSON.parse(sessionStorage.getItem(element));
         formData.lookupKeys.map(ele => {
