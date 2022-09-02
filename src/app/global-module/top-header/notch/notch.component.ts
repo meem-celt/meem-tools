@@ -88,12 +88,21 @@ export class NotchComponent implements OnInit {
     let params1 = {
       'report_parameters': {
         'date_range': {
-          'start_date': this.formatParamDate(startOfMonth(new Date())),
-          'end_date': this.formatParamDate(endOfMonth(new Date()))
+          'start_date': this.formatParamDate(addDays(new Date(), -6)),
+          'end_date': this.formatParamDate(new Date())
         },
         'dimensions': [],
         'metrics': ['delivered_revenue', 'booked_revenue', 'target'],
-        'dimension_filters': []
+        'dimension_filters': [{
+          'filters': [
+            {
+              'field': 'created_date__range',
+              'include': true,
+              'operator_string': '=',
+              'value': [this.formatParamDate(startOfMonth(new Date())), this.formatParamDate(endOfMonth(new Date()))]
+            }
+          ]
+        }]
       }
     };
     apiArray.push(this.service.postBaseURL('core/salesMonthlyMetrics/metrics/', params1)
@@ -101,8 +110,8 @@ export class NotchComponent implements OnInit {
     let params2 = {
       'report_parameters': {
         'date_range': {
-          'start_date': this.formatParamDate(addDays(new Date(), -8)),
-          'end_date': this.formatParamDate(addDays(new Date(), -2))
+          'start_date': this.formatParamDate(addDays(new Date(), -6)),
+          'end_date': this.formatParamDate(new Date())
         },
         'dimensions': [],
         'metrics': ['inventory', 'impressions'],
@@ -141,8 +150,8 @@ export class NotchComponent implements OnInit {
     let params4 = {
       'report_parameters': {
         'date_range': {
-          'start_date': this.formatParamDate(addDays(new Date(), -1)),
-          'end_date': this.formatParamDate(addDays(new Date(), -1))
+          'start_date': this.formatParamDate(addDays(new Date(), -6)),
+          'end_date': this.formatParamDate(new Date())
         },
         'dimensions': [],
         'metrics': ['incomingBookedRevenue'],
@@ -165,17 +174,16 @@ export class NotchComponent implements OnInit {
     apiArray.push(this.service.postBaseURL('core/dailyMetrics/metrics/', params5)
     .pipe(catchError(error => of([params5.report_parameters.metrics.reduce((a, v) => ({ ...a, [v + '__sum']: 0}), {})]))));
     forkJoin(apiArray).subscribe(results => {
-      console.log(results);
       this.campaigns = results[0];
       this.barData = results[1];
       this.graphData = [];
       for (let i = 0; i < 7; i++) {
-        let index = results[2].findIndex(el => el.day == this.formatParamDate(addDays(new Date(), (-8 + i))));
+        let index = results[2].findIndex(el => el.day == this.formatParamDate(addDays(new Date(), (- + i))));
         if (index > -1) {
           this.graphData.push(results[2][index]);
         } else {
           let data = {
-            day: this.formatParamDate(addDays(new Date(), (-8 + i)))
+            day: this.formatParamDate(addDays(new Date(), (-6 + i)))
           };
           for (let j = 0; j < params2.report_parameters.metrics.length; j++) {
             data[params2.report_parameters.metrics[j] + '__sum'] = 0;
@@ -183,12 +191,12 @@ export class NotchComponent implements OnInit {
           this.graphData.push(data);
         }
       }
-      this.inventoryImpressionWidgetConfig.chart_meta['start_date'] = addDays(new Date(), (-8));
-      this.inventoryImpressionWidgetConfig.chart_meta['end_date'] = addDays(new Date(), (-2));
-      this.inventoryConfig.chart_meta['start_date'] = addDays(new Date(), (-8));
-      this.inventoryConfig.chart_meta['end_date'] = addDays(new Date(), (-2));
-      this.impressionConfig.chart_meta['start_date'] = addDays(new Date(), (-8));
-      this.impressionConfig.chart_meta['end_date'] = addDays(new Date(), (-2));
+      this.inventoryImpressionWidgetConfig.chart_meta['start_date'] = addDays(new Date(), -6);
+      this.inventoryImpressionWidgetConfig.chart_meta['end_date'] = new Date();
+      this.inventoryConfig.chart_meta['start_date'] = addDays(new Date(), -6);
+      this.inventoryConfig.chart_meta['end_date'] = new Date();
+      this.impressionConfig.chart_meta['start_date'] = addDays(new Date(), -6);
+      this.impressionConfig.chart_meta['end_date'] = new Date();
       this.fillRate = results[3][0][params3.report_parameters.metrics[0] + '__sum'];
       this.todayRevenue = results[4][0][params4.report_parameters.metrics[0] + '__sum'];
       this.inventoryData = results[5][0];
