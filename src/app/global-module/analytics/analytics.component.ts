@@ -4,15 +4,14 @@ import { Router, NavigationEnd, NavigationStart, ActivatedRoute } from '@angular
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import {  NgxHotjarService } from 'ngx-hotjar';
+import { NgxHotjarService } from 'ngx-hotjar';
 import { getTime, getDay } from 'date-fns';
+import { Userpilot } from 'userpilot';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { environment } from 'src/environments/environment';
-declare var userpilotSettings: any;
-declare var userpilotInitiatorSDK: any;
 @Component({
   selector: 'app-analytics',
   templateUrl: './analytics.component.html',
@@ -99,9 +98,9 @@ export class AnalyticsComponent {
               }
             });
           } else {
-            userpilotInitiatorSDK.init();
+            Userpilot.initialize(undefined);
           }
-          userpilotInitiatorSDK.reload();
+          Userpilot.reload();
         }
         let url = this.router.url;
         let title = url;
@@ -205,16 +204,15 @@ export class AnalyticsComponent {
   }
 
 
-  userPilot(preferences, users) {
+  userPilot(preferences, users) {    
     if (preferences && users) {
       const userPiloKey = preferences[preferences.findIndex(x => x['name'] === "userPilotKey")]['value'];
       const UserPilotEnabled = preferences[preferences.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
       if (userPiloKey && UserPilotEnabled) {
-        userpilotSettings = { token: userPiloKey };
-        userpilotInitiatorSDK.init();
-        userpilotInitiatorSDK.identify(users.id, { name: users.first_name, email: users.email, created_at: users.last_login });
+        Userpilot.initialize(userPiloKey);
+        Userpilot.identify(users.id, { name: users.first_name, email: users.email, created_at: users.last_login });
       } else {
-        userpilotSettings = { token: undefined };
+        Userpilot.initialize(undefined);
       }
     }
   }
