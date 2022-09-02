@@ -1,7 +1,7 @@
 export const environment = {
-  production: true,
-  host: '/',
-  base_url: 'phoenix/',
+  production: false,
+  host: 'https://phoenix-qa.voiro.com/',
+  base_url: '',
   test_user: {
     'grant_type':  'password',
     'client_id':  'voiro',
