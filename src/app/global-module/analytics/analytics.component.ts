@@ -27,6 +27,7 @@ export class AnalyticsComponent {
   currentDomain = (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
   cacheResetInterval: any;
   commonSidePaneToggle = false;
+  userPilotEnabled = false;
 
   constructor(
     private hjService: NgxHotjarService,
@@ -97,16 +98,9 @@ export class AnalyticsComponent {
                 
               }
             });
-          } else {
-            this.preferences.getPreferences().subscribe(preferences => {
-            if (preferences) {                
-              const UserPilotEnabled = preferences[preferences.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
-              if(UserPilotEnabled){
+          } else if(this.userPilotEnabled) {
                 Userpilot.reload();
-              }         
-            }           
-          });
-        }          
+              }           
         }
         let url = this.router.url;
         let title = url;
@@ -213,8 +207,8 @@ export class AnalyticsComponent {
   userPilot(preferences, users) {    
     if (preferences && users) {
       const userPiloKey = preferences[preferences.findIndex(x => x['name'] === "userPilotKey")]['value'];
-      const UserPilotEnabled = preferences[preferences.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
-      if (userPiloKey && UserPilotEnabled) {
+      this.userPilotEnabled = preferences[preferences.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
+      if (userPiloKey && this.userPilotEnabled) {
         Userpilot.initialize(userPiloKey);
         Userpilot.identify(users.id, { name: users.first_name, email: users.email, created_at: users.last_login });
       }
