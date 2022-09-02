@@ -959,7 +959,7 @@ export class ApiService {
   }
 
   getNewsFeeds(id: string, page: number, searchedWord: string){
-    return this.http.get<any>(this.config.newsFeed + '/?start_index=' + page + '&feed_count=10&name=' + id + '&keyword=' + searchedWord);
+    return this.http.get<any>(this.config.newsFeed + '?start_index=' + page + '&feed_count=10&keyword=' + searchedWord + (id ? ('&name=' + id) : ''));
   }
   
   cancelSimulationForecast(id) {
