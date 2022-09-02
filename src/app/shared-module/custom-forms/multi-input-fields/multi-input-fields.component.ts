@@ -145,21 +145,12 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   setCustomData() {
-    if (this.meta?.['setCustomDataByUrl']) {
-      const url = this.meta['setCustomDataByUrl']['url'];
-      if (url)
-        if (this.meta['setCustomDataByUrl'] && !this.fields.value) {
-          const value = this.meta['setCustomDataByUrl']['defaultValue'];
-          this.form.setControl(this.fields.key, this.setExistingValues(value));
-          this.cdr.detectChanges();
-      }
+    if (this.meta?.['setCustomData']) {
+      const value = this.meta['setCustomData']['value'];
+      if (value && !this.fields.value)
+        this.form.setControl(this.fields.key, this.setExistingValues(value));
+        this.cdr.detectChanges();
     }
-    // if (this.meta?.['setCustomData']) {
-    //   const value = this.meta['setCustomData']['value'];
-    //   if (value && !this.fields.value)
-    //     this.form.setControl(this.fields.key, this.setExistingValues(value));
-    //     this.cdr.detectChanges();
-    // }
   }
 
   deleteItem(index: number) {
