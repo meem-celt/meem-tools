@@ -1,12 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { Subject } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NotificationService } from 'src/app/_services/notification.service';
+import { NotificationValidator } from '../notification-validator';
 
 @Component({
   selector: 'app-notification-center',
@@ -16,7 +17,7 @@ import { NotificationService } from 'src/app/_services/notification.service';
     class: 'd-flex container-fluid'
   }
 })
-export class NotificationCenterComponent implements OnInit {
+export class NotificationCenterComponent implements OnInit, OnDestroy {
   title = 'Notification Center';
   tabs = [];
   count = [];
@@ -32,6 +33,7 @@ export class NotificationCenterComponent implements OnInit {
   currentTabMeta;
   externalData = {};
   private subject: Subject<any> = new Subject();
+  dataShareSubscription: Subscription;
 
   constructor(private dataShare: DataShareService,
     private router: Router,
@@ -53,6 +55,9 @@ export class NotificationCenterComponent implements OnInit {
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
     document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
     this.getTabsConfig();
+    this.dataShareSubscription = this.dataShare.getDialogForm().subscribe(res => {
+      NotificationValidator.setCustomValidatorForDND(res);
+    });
   }
 
   setDropDownItems(meta) {
@@ -100,4 +105,7 @@ export class NotificationCenterComponent implements OnInit {
     return this.currentTab?.meta?.placeholder ? this.currentTab.meta.placeholder : 'Search for leads, line items, goals, campaigns';
   }
 
+  ngOnDestroy() {
+    if(this.dataShareSubscription) { this.dataShareSubscription.unsubscribe(); }
+  }
 }

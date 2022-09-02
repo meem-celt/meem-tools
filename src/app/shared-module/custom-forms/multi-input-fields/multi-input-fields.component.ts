@@ -87,7 +87,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.setValues();
         this.formLoaded = this.externalCall ? false : true;
         this.checkExternalCall();
-        this.setCustomDataByUrl();
+        this.setCustomData();
       }
     });
   }
@@ -103,6 +103,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       for (let i = 0; i < this.fields.value.length; i++) {
         this.addItem();
       }
+      this.form.setControl(this.fields.key, this.setExistingValues(this.fields.value));
     }
   }
 
@@ -143,22 +144,22 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     return this.array;
   }
 
-  setCustomDataByUrl() {
+  setCustomData() {
     if (this.meta?.['setCustomDataByUrl']) {
       const url = this.meta['setCustomDataByUrl']['url'];
-      const lookUpKey = this.meta['setCustomDataByUrl']['lookUpKey'];
       if (url)
-        if (this.meta['setCustomDataByUrl']['setCustomDNDData']) {
-          const getData = async () => await this.notificationService.getIfPauseOrDNDNotificationEnabledByUser('DND', this.meta['setCustomDataByUrl']);
-          getData().then(res => {
-            this.form.setControl(this.fields.key, this.setExistingValues(res));
-            const isDataValidArr = res.filter(el => (Object.values(el)).includes(""));
-            if (Array.isArray(isDataValidArr) && isDataValidArr.length > 0 && this.array?.controls?.[0]?.['controls']) {
-              this.form.setErrors({ 'invalid': true });
-            }
-          });
-        }
+        if (this.meta['setCustomDataByUrl'] && !this.fields.value) {
+          const value = this.meta['setCustomDataByUrl']['defaultValue'];
+          this.form.setControl(this.fields.key, this.setExistingValues(value));
+          this.cdr.detectChanges();
+      }
     }
+    // if (this.meta?.['setCustomData']) {
+    //   const value = this.meta['setCustomData']['value'];
+    //   if (value && !this.fields.value)
+    //     this.form.setControl(this.fields.key, this.setExistingValues(value));
+    //     this.cdr.detectChanges();
+    // }
   }
 
   deleteItem(index: number) {

@@ -161,4 +161,10 @@ export class DialogComponent implements OnInit {
     let timeTaken = new Date().getTime() - this.activityStartTime;
     this.mixpanelService.sidePaneEvent(title, 'Duplicate', success, error, id, timeTaken);
   }
+
+  getCurrentFormGroup($event) {
+    setTimeout(() => {
+    this.dataShareService.toggleDialogForm($event);
+    }, 200);
+  }
 }
