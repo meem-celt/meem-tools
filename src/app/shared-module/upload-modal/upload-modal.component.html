@@ -21,7 +21,8 @@
                             (deleteFile)="openDeleteModal($event)"
                             (fileUploaded)="handleFileUpload($event)" 
                             (fileRemoved)="handleFileRemoved($event)"
-                            [fileFormats]="acceptedFileFormats">
+                            [fileFormats]="acceptedFileFormats"
+                            [uploadSize]="maxUploadSize">
                         </app-upload-component>
                     </div>
                     <!-- Form Column -->

@@ -61,7 +61,7 @@ export class ImageUploadComponent implements AfterViewInit {
         this.fileDropped = true;
         const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
         fileEntry.file((file: File) => {
-          if (!this.maxUploadSize || this.maxUploadSize < file.size) {
+          if (!this.maxUploadSize || this.maxUploadSize > file.size) {
             this.fileName = file.name;
             let reader = new FileReader();
             this.newImage = file;
