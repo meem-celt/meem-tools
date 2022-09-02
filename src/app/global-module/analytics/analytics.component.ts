@@ -98,8 +98,15 @@ export class AnalyticsComponent {
               }
             });
           } else {
-            Userpilot.reload();
-          }          
+            this.preferences.getPreferences().subscribe(preferences => {
+            if (preferences) {                
+              const UserPilotEnabled = preferences[preferences.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
+              if(UserPilotEnabled){
+                Userpilot.reload();
+              }         
+            }           
+          });
+        }          
         }
         let url = this.router.url;
         let title = url;
