@@ -55,9 +55,11 @@ export class NotificationValidator {
             if ((!startTimeControl?.value || !endTimeControl?.value) && isActiveControl?.value) {
                 if (!startTimeControl?.value) {
                     startTimeControl['setErrors']({ 'required': true });
+                    startTimeControl.markAsUntouched();
                 }
                 if (!endTimeControl?.value) {
                     endTimeControl['setErrors']({ 'required': true });
+                    endTimeControl.markAsUntouched();
                 }
             } else if(!startTimeControl?.value && !endTimeControl?.value && !isActiveControl?.value) {
                 startTimeControl['setErrors'](null);
