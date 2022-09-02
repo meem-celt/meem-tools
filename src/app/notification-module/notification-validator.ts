@@ -26,8 +26,8 @@ export class NotificationValidator {
             const invalidArr = value.filter(el => (Object.values(el)).includes("")).length;
             let formControl = controls.controls[0];
             if (invalidArr === 7) {
-                formControl.setErrors({ 'customError': 'At least one is mandatory' });
-                controls['customError'] = 'At least one is mandatory';
+                formControl.setErrors({ 'customError': 'Atleast one time slot is mandatory to setup custom DND' });
+                controls['customError'] = 'Atleast one time slot is mandatory to setup custom DND';
             } else {
                 if (controls['customError']) {
                     formControl.setErrors(null);
