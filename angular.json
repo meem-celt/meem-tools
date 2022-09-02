@@ -41,12 +41,6 @@
               "src/styles.scss"
             ],
             "scripts": [],
-            "fileReplacements": [
-              {
-                "replace": "src/environments/environment.ts",
-                "with": "src/environments/environment.prod.ts"
-              }
-            ],
             "baseHref": "/phoenix/",
             "optimization": true,
             "outputHashing": "all",
@@ -67,17 +61,30 @@
                 "maximumError": "150kb"
               }
             ]
+          },
+          "configurations": {
+            "development": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.dev.ts"
+                }
+              ],
+              "baseHref": "/",
+              "optimization": false,
+              "outputHashing": "none",
+              "sourceMap": true,
+              "namedChunks": true,
+              "extractLicenses": false,
+              "vendorChunk": true,
+              "buildOptimizer": false
+            }
           }
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "browserTarget": "voiro-frontend:build"
-          },
-          "configurations": {
-            "production": {
-              "browserTarget": "voiro-frontend:build:production"
-            }
+            "browserTarget": "voiro-frontend:build:development"
           }
         },
         "test": {

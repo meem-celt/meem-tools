@@ -15,7 +15,7 @@
         <span [ngClass]="searchInput ? '' : 'cursor'" class="icon2-search ic-14 pl-0 cg-color" (click)="searchInput = true"></span>
         <span *ngIf="searchInput" class="pl-1 position-relative">
           <span *ngIf="searchValue.length > 0" class="icon2-cross ic-8 search-cross cursor position-absolute cg-color" 
-            (click)="onSearchValueChanges('')"></span>
+            (click)="onSearchValueChanges(''); searchInput = false"></span>
           <input class="material-text-field t-14" type="text" placeholder="Search"
             (ngModelChange)="onSearchValueChanges($event)" [(ngModel)]="searchValue" appPrefixFocus />
         </span>
