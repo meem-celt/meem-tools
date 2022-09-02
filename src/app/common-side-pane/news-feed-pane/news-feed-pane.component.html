@@ -1,8 +1,8 @@
 <div class="d-flex justify-content-between align-items-center px-4 mt-4">
   <div class="d-flex flex-column">
     <div class="sbh-20 d-color ts6 flex-grow-1 align-items-center">News Feed</div>
-    <div *ngIf="channelInfo" class="mt-1 d-flex align-items-center justify-content-center">
-      <span *ngIf="!channelInfo?.logo" class="channelLogo sbh-10 d-flex align-items-center justify-content-start pww-color"
+    <div *ngIf="channelInfo" class="mt-1 d-flex align-items-center justify-content-start">
+      <span *ngIf="!channelInfo?.logo" class="channelLogo sbh-10 d-flex align-items-center justify-content-center pww-color"
         [style]="'background-color: ' + backgroundcolor">
         {{ channelInfo?.name.charAt(0) }}
       </span>
