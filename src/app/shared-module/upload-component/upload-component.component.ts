@@ -64,7 +64,7 @@ export class UploadComponent implements OnChanges {
       if (droppedFile.fileEntry.isFile && (this.acceptedFileFormats == '*' || this.utilService.isFileAllowed(droppedFile.fileEntry.name, this.acceptedFileFormats.split(',')))) {
         const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
         fileEntry.file((file: File) => {
-          if (!this.maxUploadSize || this.maxUploadSize < file.size) {
+          if (!this.maxUploadSize || this.maxUploadSize > file.size) {
             const reader = new FileReader();
             reader.readAsDataURL(file);
   

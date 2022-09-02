@@ -53,7 +53,7 @@ export class ChangeImageModalComponent implements OnInit {
         this.fileDropped = true;
         const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
         fileEntry.file((file: File) => {
-          if (!this.maxUploadSize || this.maxUploadSize < file.size) {
+          if (!this.maxUploadSize || this.maxUploadSize > file.size) {
             let reader = new FileReader();
             this.newImage = file;
             this.formValid = true;
