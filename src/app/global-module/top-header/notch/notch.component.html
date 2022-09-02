@@ -1,0 +1,58 @@
+<div class="quick-graph-details">
+  <app-skelton-loader *ngIf="!loaded" mClass="h-100" backgroundColor="#11131e" backgroundAnimationColor="#383B52"></app-skelton-loader>
+  <div *ngIf="loaded" class="d-flex justify-content-between" style="padding: 16px">
+    <div class="d-flex flex-column justify-content-between mr-3" [ngClass]="clickAbiltyOnCampaign ? 'cursor' : ''"
+      (click)="clickAbiltyOnCampaign ? getDynamicTab() : ''">
+      <div class="t-12 w-color">{{ campaigns }}</div>
+      <div class="cg-color sbh-10 text-uppercase d-inline-flex text-nowrap">new campaign{{ campaigns > 1 ? 's' : ''}}</div>
+    </div>
+    <div style="width: 250px">
+      <dashboard-common-widget [cardData]="revenueWidgetConfig" [externalData]="barData"></dashboard-common-widget>
+    </div>
+    <div class="d-flex flex-column justify-content-between details-wrapper mr-3"
+      (mouseenter)="isTooltip = true" (mouseleave)="isTooltip = false">
+      <div class="d-flex justify-content-between" style="pointer-events: none;">
+        <span class="sbh-10 mr-3 ts8 w-21 align-self-end" style="color: #37defc;">INV</span>
+        <div style="width: 45px">
+          <dashboard-common-widget [cardData]="inventoryConfig" [externalData]="graphData"></dashboard-common-widget>
+        </div>
+      </div>
+      <div class="d-flex justify-content-between">
+        <span class="sbh-10 mr-3 ts8 w-21 align-self-end" style="align-self:flex-end; color: #ff9800;">IMP</span>
+        <div style="width: 45px">
+          <dashboard-common-widget [cardData]="impressionConfig" [externalData]="graphData"></dashboard-common-widget>
+        </div>
+      </div>
+      <div *ngIf="isTooltip" class="position-absolute" style="top: 50px;">
+        <div class="graph-tooltip position-fixed"></div>
+        <div class="header-notch-hover-graph px-3 pt-1 mt-2 rounded position-fixed">
+          <div class="py-2 d-flex justify-content-between">
+            <div class="d-flex flex-column align-items-start">
+              <span class="sbh-14 w-color op8" [tooltip]="inventoryData.inventory__sum ? (inventoryData.inventory__sum | formatNumberCommas : { 'type': 'number' }) : ''">
+                {{ (inventoryData.inventory__sum ? inventoryData.inventory__sum : 0) | numberFormat: decimalsFormat : 'en-US' }}
+              </span>
+              <span class="t-10 text-uppercase i-color font-weight-bold" style="letter-spacing: 0.67px">Inventory</span>
+            </div>
+            <div class="d-flex flex-column align-items-end">
+              <span class="sbh-14 w-color op8" [tooltip]="inventoryData.impressions__sum ? (inventoryData.impressions__sum | formatNumberCommas : { 'type': 'number' }) : ''">
+                {{ (inventoryData.impressions__sum ? inventoryData.impressions__sum : 0) | numberFormat: decimalsFormat : 'en-US' }}
+              </span>
+              <span class="t-10 text-uppercase o-color font-weight-bold" style="letter-spacing: 0.67px">Impressions</span>
+            </div>
+          </div>
+          <dashboard-common-widget [cardData]="inventoryImpressionWidgetConfig" [externalData]="graphData"></dashboard-common-widget>
+        </div>
+      </div>
+    </div>
+    <div class="d-flex flex-column justify-content-between mr-3">
+      <div class="t-12 w-color">{{ (fillRate * 100).toFixed(2) }} %</div>
+      <div class="cg-color sbh-10 text-uppercase text-nowrap">Fill Rate</div>
+    </div>
+    <div class="d-flex flex-column justify-content-between">
+      <div class="t-12 w-color text-nowrap" [tooltip]="todayRevenue ? (todayRevenue | formatNumberCommas : { 'type': 'number' }) : ''">
+        {{ todayRevenue | numberFormat: decimalsFormat : currencyFormat }}
+      </div>
+      <div class="cg-color sbh-10 text-uppercase">Revenue</div>
+    </div>
+  </div>
+</div>

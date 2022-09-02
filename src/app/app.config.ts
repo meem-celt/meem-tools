@@ -15,7 +15,6 @@ export class AppConfig {
 
     public readonly core = this.gethost() + 'core';
     public readonly dataTableConfig = this.gethost() + 'cosmetix/datatableConfigurations/';
-    public readonly notchData = this.gethost() + 'core/top-bar-data/';
     public readonly lead = this.gethost() + 'core/lead/';
     public readonly package = this.gethost() + 'core/package/';
     public readonly goalDeliveryData = this.gethost() + 'core/goal/getStateData/?';

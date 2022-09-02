@@ -33,8 +33,8 @@
         <!-- For Proposal and Proposal Line Item -->
         <div *ngIf="(pageDetails.data.proposalOptions || pageDetails.data.proposalLineItemOptions) && pageDetails.data.object_state">
             <div class="d-flex" *ngIf="pageDetails.data.object_state">
-                <i class="live_badge ml-3 " *ngIf="getTitleState(pageDetails.data.object_state)" [ngClass]="{'bgDanger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"></i>
-                <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'danger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"
+                <i class="live_badge ml-3 " *ngIf="getTitleState(pageDetails.data.object_state)" [ngClass]="{'bdg-color' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"></i>
+                <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'dg-color' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"
                     *ngIf="getTitleState(pageDetails.data.object_state)">{{getTitleState(pageDetails.data.object_state)}}</div>
             </div>
         </div>
@@ -52,8 +52,8 @@
         </div>
         <div *ngIf="pageDetails.data.leadData && pageDetails.data.object_state">
             <div class="d-flex" *ngIf="pageDetails.data.object_state">
-                <i class="live_badge ml-3 " *ngIf="getTitleState(pageDetails.data.object_state)" [ngClass]="{'bgDanger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"></i>
-                <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'danger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"
+                <i class="live_badge ml-3 " *ngIf="getTitleState(pageDetails.data.object_state)" [ngClass]="{'bdg-color' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"></i>
+                <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'dg-color' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"
                     *ngIf="getTitleState(pageDetails.data.object_state)">{{getTitleState(pageDetails.data.object_state)}}</div>
             </div>
         </div>
@@ -64,8 +64,8 @@
                 <div class="p-1 ml-3 id-box t-10" *ngIf="adServer">{{ adServer }}</div>
             </div>
             <div class="d-flex" *ngIf="pageDetails.data.object_state">
-                <i class="live_badge ml-3 " *ngIf="getTitleState(pageDetails.data.object_state)" [ngClass]="{'bgDanger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"></i>
-                <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'danger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"
+                <i class="live_badge ml-3 " *ngIf="getTitleState(pageDetails.data.object_state)" [ngClass]="{'bdg-color' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"></i>
+                <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'dg-color' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"
                     *ngIf="getTitleState(pageDetails.data.object_state)">{{getTitleState(pageDetails.data.object_state)}}</div>
             </div>
         </div>

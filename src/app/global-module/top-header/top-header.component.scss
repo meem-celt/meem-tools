@@ -1,0 +1,83 @@
+@import 'voiro-color';
+
+.live-now {
+    color: $live-green;
+    text-decoration: none;
+    &:hover {
+        color: $live-green;
+        &::after {
+            position: absolute;
+            bottom: 18px;
+            width: calc(100% - 24px);
+            height: 1px;
+            content: "...............";
+            left: 0;
+            right: 0;
+            margin: 0 auto;
+        }
+    }
+}
+
+.badge-round {
+    top: 14px;
+    right: 7px;
+}
+
+.notifications {
+    border-left: 1px solid $dark-slate-gray;
+    .badge-round {
+        top: 12px !important;
+        right: 0px;
+    }
+}
+
+.quick-header {
+    position: sticky;
+    top: 0;
+    z-index: 1001;
+    
+    &.sticky {
+        background-image: radial-gradient(circle at 100% 100%, $nav_menu_item_border, #181a27) !important;
+        box-shadow: 0 2px 5px 0 rgba(0, 0, 0, .16), 0 2px 5px 0 rgba(0, 0, 0, .23) !important;
+        padding-bottom: 16px;
+        margin-bottom: -16px;
+    }
+}
+
+.today-date {
+    width: 100%;
+    max-width: 210px;
+}
+
+.top-quick-links {
+    ul {
+        list-style: none;
+
+        li {
+            .btn {
+                margin: 0 12px;
+            }
+
+            a {
+                font-size: 12px;
+                font-weight: bold;
+                font-stretch: normal;
+                font-style: normal;
+                line-height: normal;
+                letter-spacing: 0.8px;
+                text-transform: uppercase;
+                padding: 12px;
+                display: block;
+                position: relative;
+
+                &:hover {
+                    span {
+                        &::before {
+                            color: $white-color;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

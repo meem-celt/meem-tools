@@ -26,8 +26,6 @@ import { StartupService } from './_services/startUp.service';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 
-import { TopHeaderComponent } from './top-header/top-header.component';
-import { NotchComponent } from './top-header/notch/notch.component';
 import { LoginComponent } from './login/login.component';
 import { GlobalModule } from './global-module/global.module';
 import { WizardModule } from './wizard-module/wizard-module.module';
@@ -40,15 +38,7 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { AngularFireModule } from '@angular/fire/compat';
 import { AngularFireMessagingModule } from '@angular/fire/compat/messaging';
-import { CreateButtonComponent } from './top-header/create-button/create-button.component';
-import { TitleComponent } from './top-header/title/title.component';
-import { GlobalFilterComponent } from './top-header/title/global-filter/global-filter.component';
-import { ObjectStatusComponent } from './top-header/object-status/object-status.component';
-import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
-import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
-import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
-import { ChartistModule } from 'ng-chartist';
 import { NotificationService } from './_services/notification.service';
 import { environment } from 'src/environments/environment';
 
@@ -60,17 +50,8 @@ declare var firebaseConfig:any;
 @NgModule({
   declarations: [
     AppComponent,
-    TopHeaderComponent,
-    NotchComponent,
     LoginComponent,
-    TruncatePipe,
-    CreateButtonComponent,
-    TitleComponent,
-    GlobalFilterComponent,
-    ObjectStatusComponent,
-    EditButtonComponent,
-    ChangeHistoryButtonComponent,
-    CommentButtonComponent
+    TruncatePipe
   ],
   imports: [
     BrowserModule,
@@ -79,7 +60,6 @@ declare var firebaseConfig:any;
     ReactiveFormsModule,
     SharedModuleModule,
     WizardModule,
-    ChartistModule,
     BrowserAnimationsModule,
     BsDropdownModule.forRoot(),
     TooltipModule.forRoot(),

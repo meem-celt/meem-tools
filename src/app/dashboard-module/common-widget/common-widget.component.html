@@ -62,7 +62,8 @@
             <span class="t-10 cg-color">{{ metric.name }}</span>
         </div>
     </div>
-    <div *ngIf="!resultArrived || (resultArrived && resultEmpty)" class="flex-grow-1 justify-content-center align-items-center">
+    <div *ngIf="(!resultArrived || (resultArrived && resultEmpty)) && !cardData?.chart_meta?.mini" 
+        class="flex-grow-1 justify-content-center align-items-center">
         <dashboard-loader *ngIf="!resultArrived"></dashboard-loader>
         <dashboard-empty *ngIf="resultArrived && resultEmpty"></dashboard-empty>
     </div>
@@ -72,17 +73,17 @@
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
             (emptyEvent)="emitFunction('resultEmpty', $event)" [params]="params" [paramsChanged]="paramsChanged" 
             [filtersMixpanel]="filtersMixpanel"></dashboard-scorecard-chart>
-        <dashboard-line-bar-chart *ngSwitchCase="'Line'" [cardData]="cardData" [subFilter]="subFilter"
+        <dashboard-line-bar-chart *ngSwitchCase="'Line'" [cardData]="cardData" [subFilter]="subFilter" [externalData]="externalData"
             (loadedEvent)="emitFunction('initialLoad', $event)" [download]="download" (downloadable)="emitFunction('downloadable', $event)"
             (resultsArrivedEvent)="emitFunction('resultArrived', $event)" (emptyEvent)="emitFunction('resultEmpty', $event)" 
             [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params"
             [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel"></dashboard-line-bar-chart>
-        <dashboard-line-bar-chart *ngSwitchCase="'Bar'" [cardData]="cardData" [subFilter]="subFilter"
+        <dashboard-line-bar-chart *ngSwitchCase="'Bar'" [cardData]="cardData" [subFilter]="subFilter" [externalData]="externalData"
             (loadedEvent)="emitFunction('initialLoad', $event)" [download]="download" (downloadable)="emitFunction('downloadable', $event)"
             (resultsArrivedEvent)="emitFunction('resultArrived', $event)" (emptyEvent)="emitFunction('resultEmpty', $event)" 
             [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params"
             [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel"></dashboard-line-bar-chart>
-        <dashboard-line-bar-chart *ngSwitchCase="'Combine'" [cardData]="cardData" [subFilter]="subFilter"
+        <dashboard-line-bar-chart *ngSwitchCase="'Combine'" [cardData]="cardData" [subFilter]="subFilter" [externalData]="externalData"
             (loadedEvent)="emitFunction('initialLoad', $event)" [download]="download" (downloadable)="emitFunction('downloadable', $event)"
             (resultsArrivedEvent)="emitFunction('resultArrived', $event)" (emptyEvent)="emitFunction('resultEmpty', $event)" 
             [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params"
@@ -100,7 +101,7 @@
             (emptyEvent)="emitFunction('resultEmpty', $event)" [expanded]="expanded" [params]="params" [download]="download"
             [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel" [searchValue]="searchValue" [subFilter]="subFilter"
             [recheck]="recheck" (searchable)="emitFunction('searchable', $event)"></dashboard-table-chart>
-        <dashboard-progress-chart *ngSwitchCase="'Progress'" [cardData]="cardData" 
+        <dashboard-progress-chart *ngSwitchCase="'Progress'" [cardData]="cardData" [externalData]="externalData"
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
             (emptyEvent)="emitFunction('resultEmpty', $event)" [params]="params" [paramsChanged]="paramsChanged" 
             [filtersMixpanel]="filtersMixpanel"></dashboard-progress-chart>

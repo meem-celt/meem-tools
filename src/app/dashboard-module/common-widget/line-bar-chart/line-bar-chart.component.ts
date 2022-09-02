@@ -27,6 +27,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
   @Input() filtersMixpanel: any;
   @Input() expanded: boolean;
   @Input() download: number;
+  @Input() externalData: any[];
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
@@ -49,6 +50,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
   timely: string;
   formatValues = true;
   hideAxis = false;
+  mini = false;
   chartOption: any = {
     tooltip: {
       trigger: 'axis',
@@ -59,9 +61,9 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
         if (this.dimensionAxis) {
           title = items[0].name;
         } else {
-          if (this.params.report_parameters.time_dimension == 'monthly') {
+          if (this.timely == 'monthly') {
             title = format(new Date(items[0].name), "MMM '\''") + format(new Date(items[0].name), "yy");
-          } else if (this.params.report_parameters.time_dimension == 'year') {
+          } else if (this.timely == 'year') {
             title = format(new Date(items[0].name), "yyyy");
           } else {
             title = format(new Date(items[0].name), "dd MMM");
@@ -148,9 +150,9 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
           if (this.dimensionAxis) {
             return value;
           } else {
-            if (this.params.report_parameters.time_dimension == 'monthly') {
+            if (this.timely == 'monthly') {
               return format(new Date(value), "MMM '\''") + format(new Date(value), "yy");
-            } else if (this.params.report_parameters.time_dimension == 'year') {
+            } else if (this.timely == 'year') {
               return format(new Date(value), "yyyy");
             } else {
               return format(new Date(value), "dd MMM");
@@ -202,6 +204,8 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
   dataSubscription: Subscription;
   decimalsFormat: number;
   dimension: string;
+  start_date: Date;
+  end_date: Date;
 
   // Mixpanel
   startTime: number;
@@ -234,13 +238,21 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
     this.horizontal = !!this.cardData?.chart_meta?.['horizontal'];
     this.formatValues = !this.cardData?.chart_meta?.['unFormatValues'];
     this.hideAxis = !!this.cardData?.chart_meta?.['hideAxis'];
-    this.chartOption.yAxis['show'] = !this.hideAxis;
+    this.mini = !!this.cardData?.chart_meta?.['mini'];
+    this.chartOption.yAxis['show'] = !this.hideAxis && !this.mini;
+    this.chartOption.xAxis['show'] = !this.mini;
+    if (this.mini) {
+      delete this.chartOption.tooltip;
+    }
+    if (this.cardData?.chart_meta?.currencyFormat) {
+      this.currencyFormat = this.cardData.chart_meta.currencyFormat;
+    }
     this.lineSeries = {
       type: 'line',
       smooth: this.smooth,
-      showSymbol: false,
+      showSymbol: !!this.cardData?.chart_meta?.mini,
       symbol: 'circle',
-      symbolSize: 10
+      symbolSize: this.cardData?.chart_meta?.mini ? 2 : 10
     };
     this.barSeries = {
       type: 'bar',
@@ -257,53 +269,66 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
         }
       };
     }
-    if (this.cardData.card_type_name == 'A2H') {
-      Object.assign(this.chartOption, {
-        grid: {
-          left: (this.hideAxis ? (this.type == 'Line' ? 40 : 25) : 45),
-          top: 15,
-          right: (this.type == 'Line' ? 40 : 25),
-          bottom: 25
-        }
-      });
-    } else if (this.cardData.card_type_name == 'A2V') {
-      Object.assign(this.chartOption, {
-        grid: {
-          left: (this.horizontal ? 125 : (this.hideAxis ? (this.type == 'Line' ? 45 : 30) : 50)),
-          top: 25,
-          right: (this.type == 'Line' ? 45 : 30),
-          bottom: 35
-        }
-      });
+    if (!this.cardData?.chart_meta?.mini) {
+      if (this.cardData.card_type_name == 'A2H') {
+        Object.assign(this.chartOption, {
+          grid: {
+            left: (this.hideAxis ? (this.type == 'Line' ? 40 : 25) : 45),
+            top: 15,
+            right: (this.type == 'Line' ? 40 : 25),
+            bottom: 25
+          }
+        });
+      } else if (this.cardData.card_type_name == 'A2V') {
+        Object.assign(this.chartOption, {
+          grid: {
+            left: (this.horizontal ? 125 : (this.hideAxis ? (this.type == 'Line' ? 45 : 30) : 50)),
+            top: 25,
+            right: (this.type == 'Line' ? 45 : 30),
+            bottom: 35
+          }
+        });
+      } else {
+        Object.assign(this.chartOption, {
+          grid: {
+            left: (this.hideAxis ? 40 : 65),
+            top: 30,
+            right: 40,
+            bottom: 45
+          }
+        });
+      }
     } else {
       Object.assign(this.chartOption, {
         grid: {
-          left: (this.hideAxis ? 40 : 65),
-          top: 30,
-          right: 40,
-          bottom: 45
+          left: 0,
+          top: 0,
+          right: 0,
+          bottom: 0
         }
       });
     }
-    if (this.type == 'Line') {
-      Object.assign(this.chartOption.tooltip, {
-        axisPointer: {
-          lineStyle: {
-            color: '#228CFF',
-            type: 'solid'
+    if (this.chartOption?.tooltip) {
+      if (this.type == 'Line') {
+        Object.assign(this.chartOption.tooltip, {
+          axisPointer: {
+            lineStyle: {
+              color: '#228CFF',
+              type: 'solid'
+            }
           }
-        }
-      });
-    } else {
-      Object.assign(this.chartOption.tooltip, {
-        axisPointer: {
-          type: 'shadow',
-          shadowStyle: {
-            color: '#228CFF',
-            opacity: 0.25
+        });
+      } else {
+        Object.assign(this.chartOption.tooltip, {
+          axisPointer: {
+            type: 'shadow',
+            shadowStyle: {
+              color: '#228CFF',
+              opacity: 0.25
+            }
           }
-        }
-      });
+        });
+      }
     }
     this.chartOption.xAxis.axisLabel['width'] = 115;
     this.chartOption.xAxis.axisLabel['overflow'] = 'break';
@@ -316,11 +341,19 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
         this.limit = this.cardData.card_type_name == 'A2V' ? 4 : 12;
       }
     }
-    this.timely = this.params.report_parameters.time_dimension;
+    this.timely = this.cardData.chart_meta?.time_dimension ? this.cardData.chart_meta?.time_dimension : this.params.report_parameters.time_dimension;
     this.startIndex = 0;
     this.endIndex = this.limit;
-    if (this.params.report_parameters.date_range.end_date) {
+    if (this.params?.report_parameters?.date_range?.end_date) {
+      this.start_date = new Date(this.params.report_parameters.date_range.start_date);
+      this.end_date = new Date(this.params.report_parameters.date_range.end_date);
       this.getData();
+    } else if (this.cardData.chart_meta?.end_date) {
+      this.start_date = new Date(this.cardData.chart_meta.start_date);
+      this.end_date = new Date(this.cardData.chart_meta.end_date);
+      this.startIndex = 0;
+      this.endIndex = this.limit;
+      this.setData(this.externalData);
     }
     this.downloadable.emit(!!this.cardData.chart_meta?.downloadFields);
   }
@@ -386,132 +419,134 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
     } else {
       api = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params);
     }
-    this.dataSubscription = api.subscribe(result => {
-      this.overallData = [];
-      if (this.cardData.chart_meta?.timeGraph) {
-        let timeDimension = this.cardData.chart_meta.timeGraph.toLowerCase();
-        result[0].forEach((row: any) => {
-          let newRow = {};
-          newRow[this.dimension] = row[this.dimension];
-          newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '1'] = row[this.params['report_parameters'].metrics[0] + '__sum'];
-          let index = result[1].findIndex(el => el[this.dimension] == row[this.dimension]);
-          if (index > -1) {
-            newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '2'] = result[1][index][this.params['report_parameters'].metrics[0] + '__sum'];
-            result[1].splice(index, 1);
+    this.dataSubscription = api.subscribe({ next: result => {
+      this.setData(result);
+    }, error: error => {
+      this.resultsArrived(true);
+    }});
+  }
+
+  setData(result: any) {
+    this.overallData = [];
+    if (this.cardData.chart_meta?.timeGraph) {
+      let timeDimension = this.cardData.chart_meta.timeGraph.toLowerCase();
+      result[0].forEach((row: any) => {
+        let newRow = {};
+        newRow[this.dimension] = row[this.dimension];
+        newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '1'] = row[this.params['report_parameters'].metrics[0] + '__sum'];
+        let index = result[1].findIndex(el => el[this.dimension] == row[this.dimension]);
+        if (index > -1) {
+          newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '2'] = result[1][index][this.params['report_parameters'].metrics[0] + '__sum'];
+          result[1].splice(index, 1);
+        } else {
+          newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '2'] = 0;
+        }
+        this.overallData.push(newRow);
+      });
+      result[1].forEach((row: any) => {
+        let newRow = {};
+        newRow[this.dimension] = row[this.dimension];
+        newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '1'] = 0;
+        newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '2'] = row[this.params['report_parameters'].metrics[0] + '__sum'];
+        this.overallData.push(newRow);
+      });
+      this.overallData.sort((a, b) => (a[this.dimension] > b[this.dimension]) ? 1 : -1);
+    } else {
+      this.overallData = [...result];
+    }
+    this.chartMetrics = [];
+    if (this.cardData.chart_meta?.metrics) {
+      this.cardData.chart_meta.metrics.forEach((element: any) => {
+        this.chartMetrics.push({ 
+          key: (element.key ? element.key : (this.params['report_parameters']?.metrics[0] + '__sum__' + element.name.toLowerCase())), 
+          name: (this.cardData.chart_meta?.timeGraph ? new Date(this.subFilter['compare' + element.name]).getFullYear() : element.name), 
+          chart: element['chart'], 
+          isPercentage: element['isPercentage'] 
+        });
+      });
+    } else {
+      this.cardData.metrics.forEach((element: any) => {
+        this.chartMetrics.push({ key: element.key, name: element.name, chart: element['chart'], suffix: true, isPercentage: element['isPercentage'] });
+      });
+    }
+    if (this.dimensionAxis && !this.cardData?.chart_meta?.hideOthers) {
+      let deleteIndex = [];
+      this.overallData.forEach((el, index) => {
+        if (el[this.dimension] == null) {
+          let emptyNull = true;
+          this.cardData.metrics.forEach((element: any) => {
+            if (el[element.key + '__sum']) {
+              emptyNull = false;
+            }
+          });
+          if (!emptyNull) {
+            el[this.dimension] = 'Others';
           } else {
-            newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '2'] = 0;
+            deleteIndex.push(index);
           }
-          this.overallData.push(newRow);
-        });
-        result[1].forEach((row: any) => {
-          let newRow = {};
-          newRow[this.dimension] = row[this.dimension];
-          newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '1'] = 0;
-          newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '2'] = row[this.params['report_parameters'].metrics[0] + '__sum'];
-          this.overallData.push(newRow);
-        });
-        this.overallData.sort((a, b) => (a[this.dimension] > b[this.dimension]) ? 1 : -1);
-      } else {
-        this.overallData = [...result];
-      }
+        }
+      });
+      this.overallData = this.overallData.filter((el, index) => !deleteIndex.includes(index));
+    }
+    if (this.dimensionGraph) {
       this.chartMetrics = [];
+      result.forEach((row: any) => {
+        if (row[this.dimension] !== null && this.chartMetrics.findIndex(el => el.key == row[this.dimension]) == -1) {
+          this.chartMetrics.push({ key: row[this.dimension], name: row[this.dimension] });
+        }
+      });
+    }
+    this.metricsEvent.emit(this.chartMetrics);
+    let allArray = [];
+    this.overallData.forEach((row: any) => {
       if (this.cardData.chart_meta?.metrics) {
         this.cardData.chart_meta.metrics.forEach((element: any) => {
-          this.chartMetrics.push({ 
-            key: (element.key ? element.key : (this.params['report_parameters']?.metrics[0] + '__sum__' + element.name.toLowerCase())), 
-            name: (this.cardData.chart_meta?.timeGraph ? new Date(this.subFilter['compare' + element.name]).getFullYear() : element.name), 
-            chart: element['chart'], 
-            isPercentage: element['isPercentage'] 
-          });
+          allArray.push(row[element.key ? element.key : (this.params['report_parameters']?.metrics[0] + '__sum__' + element.name.toLowerCase())]);
         });
       } else {
         this.cardData.metrics.forEach((element: any) => {
-          this.chartMetrics.push({ key: element.key, name: element.name, chart: element['chart'], suffix: true, isPercentage: element['isPercentage'] });
+          allArray.push(row[element.key + '__sum']);
         });
       }
-      if (this.dimensionAxis && !this.cardData?.chart_meta?.hideOthers) {
-        let deleteIndex = [];
-        this.overallData.forEach((el, index) => {
-          if (el[this.dimension] == null) {
-            let emptyNull = true;
-            this.cardData.metrics.forEach((element: any) => {
-              if (el[element.key + '__sum']) {
-                emptyNull = false;
-              }
-            });
-            if (!emptyNull) {
-              el[this.dimension] = 'Others';
-            } else {
-              deleteIndex.push(index);
-            }
-          }
-        });
-        this.overallData = this.overallData.filter((el, index) => !deleteIndex.includes(index));
-      }
-      if (this.dimensionGraph) {
-        this.chartMetrics = [];
-        result.forEach((row: any) => {
-          if (row[this.dimension] !== null && this.chartMetrics.findIndex(el => el.key == row[this.dimension]) == -1) {
-            this.chartMetrics.push({ key: row[this.dimension], name: row[this.dimension] });
-          }
-        });
-      }
-      this.metricsEvent.emit(this.chartMetrics);
-      let allArray = [];
-      this.overallData.forEach((row: any) => {
-        if (this.cardData.chart_meta?.metrics) {
-          this.cardData.chart_meta.metrics.forEach((element: any) => {
-            allArray.push(row[element.key ? element.key : (this.params['report_parameters']?.metrics[0] + '__sum__' + element.name.toLowerCase())]);
-          });
-        } else {
-          this.cardData.metrics.forEach((element: any) => {
-            allArray.push(row[element.key + '__sum']);
-          });
-        }
-      });
-      this.maxValue = Math.max.apply(null, allArray);
-      this.maxValue = NumberFormat.nFormatter(this.maxValue, this.decimalsFormat, this.currencyFormat);
-      if (this.dimensionAxis) {
-        this.totalLength = this.overallData.length;
+    });
+    this.maxValue = Math.max.apply(null, allArray);
+    this.maxValue = NumberFormat.nFormatter(this.maxValue, this.decimalsFormat, this.currencyFormat);
+    if (this.dimensionAxis) {
+      this.totalLength = this.overallData.length;
+    } else {
+      if (this.timely == 'monthly') {
+        this.totalLength = differenceInMonths(this.end_date, this.start_date) + 1;
+      } else if (this.timely == 'year') {
+        this.totalLength = differenceInYears(this.end_date, this.start_date) + 1;
       } else {
-        if (this.params.report_parameters.time_dimension == 'monthly') {
-          this.totalLength = differenceInMonths(new Date(this.params.report_parameters.date_range.end_date), new Date(this.params.report_parameters.date_range.start_date)) + 1;
-        } else if (this.params.report_parameters.time_dimension == 'year') {
-          this.totalLength = differenceInYears(new Date(this.params.report_parameters.date_range.end_date), new Date(this.params.report_parameters.date_range.start_date)) + 1;
-        } else {
-          this.totalLength = differenceInDays(new Date(this.params.report_parameters.date_range.end_date), new Date(this.params.report_parameters.date_range.start_date)) + 1;
-        }
+        this.totalLength = differenceInDays(this.end_date, this.start_date) + 1;
       }
-      this.showNavigation = this.totalLength > this.limit;
-      if (this.timely == 'monthly' && this.showNavigation) {
-        let current = false;
-        for (let i = 0; i < this.totalLength; i += this.limit) {
-          for (let j = i; j < ((i + this.limit) > this.totalLength ? this.totalLength : (i + this.limit)); j++) {
-            let time = new Date(this.params.report_parameters.date_range.start_date);
-            time = addMonths(time, j);
+    }
+    this.showNavigation = this.totalLength > this.limit;
+    if (this.timely == 'monthly' && this.showNavigation) {
+      let current = false;
+      for (let i = 0; i < this.totalLength; i += this.limit) {
+        for (let j = i; j < ((i + this.limit) > this.totalLength ? this.totalLength : (i + this.limit)); j++) {
+          let time = this.start_date;
+          time = addMonths(time, j);
 
-            if (isSameMonth(time, new Date())) {
-              this.startIndex = i;
-              current = true;
-              break;
-            }
-          }
-          if (current) {
+          if (isSameMonth(time, new Date())) {
+            this.startIndex = i;
+            current = true;
             break;
           }
         }
+        if (current) {
+          break;
+        }
       }
-      this.setChartData();
-      if (this.chartOption[this.horizontal ? 'yAxis' : 'xAxis'].data.length > 0 && this.chartOption.series.length > 0) {
-        this.resultsArrived(false);
-      } else {
-        this.resultsArrived(true);
-      }
-    }, error => {
-      this.resultArrived = true;
-      this.resultsArrivedEvent.emit(true);
+    }
+    this.setChartData();
+    if (this.chartOption[this.horizontal ? 'yAxis' : 'xAxis'].data.length > 0 && this.chartOption.series.length > 0) {
+      this.resultsArrived(false);
+    } else {
       this.resultsArrived(true);
-    });
+    }
   }
 
   setChartData() {
@@ -538,7 +573,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       }
     } else {
       for (let i = this.startIndex; i < this.endIndex; i++) {
-        let time = new Date(this.params.report_parameters.date_range.start_date);
+        let time = this.start_date;
         time = this.timely == 'monthly' ? addMonths(time, i) : (this.timely == 'year' ? addYears(time, i) : addDays(time, i));
         this.chartOption.xAxis.data.push(Utility.toISOLocal(time).split('T')[0]);
       }
@@ -550,17 +585,29 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
         data: []
       });
       if (series.type == 'line') {
-        Object.assign(series, {
-          itemStyle: {
-            color: this.colors[index],
-            borderColor: 'white',
-            borderWidth: 4
-          },
-          lineStyle: {
-            color: this.colors[index],
-            width: 4
-          }
-        });
+        if (this.cardData?.chart_meta?.mini) {
+          Object.assign(series, {
+            itemStyle: {
+              color: this.colors[index]
+            },
+            lineStyle: {
+              color: this.colors[index],
+              width: 1
+            }
+          });
+        } else {
+          Object.assign(series, {
+            itemStyle: {
+              color: this.colors[index],
+              borderColor: 'white',
+              borderWidth: 4
+            },
+            lineStyle: {
+              color: this.colors[index],
+              width: 4
+            }
+          });
+        }
       } else {
         Object.assign(series, {
           itemStyle: {

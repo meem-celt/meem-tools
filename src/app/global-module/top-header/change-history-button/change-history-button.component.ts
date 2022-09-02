@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -9,7 +9,6 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
   templateUrl: './change-history-button.component.html'
 })
 export class ChangeHistoryButtonComponent implements OnInit {
-
   activeUrl: any;
   id: any;
   checkForGlobal: boolean = false;
@@ -17,8 +16,10 @@ export class ChangeHistoryButtonComponent implements OnInit {
   buttonConfig = 'changeHistory';
   toolTip: string;
   config: any;
+
   constructor(private router: Router,
     private dataShare: DataShareService,
+    private cdr: ChangeDetectorRef,
     private pageConfig: PageComponentActionsService) {
     this.router.events.forEach((event: any) => {
       if (event instanceof NavigationEnd) {
@@ -47,6 +48,7 @@ export class ChangeHistoryButtonComponent implements OnInit {
       } else {
         this.enableButton = false;
       }
-    })
+      this.cdr.detectChanges();
+    });
   }
 }

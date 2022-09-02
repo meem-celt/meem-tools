@@ -9,8 +9,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'wizard-goal-listing',
-  templateUrl: './goal-listing.component.html',
-  styleUrls: ['./goal-listing.component.scss']
+  templateUrl: './goal-listing.component.html'
 })
 export class GoalListingComponent implements OnChanges {
   @Output() public valueUpdate = new EventEmitter<boolean>();

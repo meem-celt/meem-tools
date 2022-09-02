@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, Input } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { NavigationEnd, NavigationStart, Router } from '@angular/router';
-import { MixpanelService } from '../../_services/mixpanel.service';
+import { NavigationStart, Router } from '@angular/router';
+import { MixpanelService } from '../../../_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
@@ -11,9 +11,9 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
   styleUrls: ['./title.component.scss']
 })
 export class TitleComponent {
+  @Input() sticky;
   pageDetailsLoaded = false;
   pageDetails;
-  @Input() sticky;
   excludedRoutes = ['campaignDetail'];
   includeChannelLoader = ['advertiser', 'brand', 'agency'];
   includeStatusRoutes = ['leadDetail'];
@@ -80,6 +80,7 @@ export class TitleComponent {
           this.showGlobalFilter = true;
         }
       }
+      this.cdr.detectChanges();
     });
     setTimeout(() => {
       let element = <HTMLInputElement>(document.getElementById('topHeader'));
@@ -89,7 +90,6 @@ export class TitleComponent {
         this.cdr.detectChanges();
       }
     }, 250);
-    this.cdr.detectChanges();
   }
 
   changeDrilldown(event) {
@@ -102,6 +102,7 @@ export class TitleComponent {
     this.includeChannelLoader.forEach(route => {
       if (this.router.url.includes(route)) {
         this.channelLoader = true;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -122,7 +123,7 @@ export class TitleComponent {
     let state = ObjectState.find(ele => ele.name === 'Live' || ele.name === 'Paused' || ele.name === 'Completed');
     if (state) {
       this.appObjectState = false;
-      return this.getCapitalized(state.name);
+      return this.utilService.getStrWithoutUnderscores(state.name);
     } else {
       let appState = ObjectState.find(ele => ele.state_type__name === "Lead State" || ele.state_type__name === "Lead State/Approvals");
       if (appState) {
@@ -134,9 +135,5 @@ export class TitleComponent {
         return false;
       }
     }
-  }
-
-  getCapitalized(str) {
-    return this.utilService.getStrWithoutUnderscores(str);
   }
 }

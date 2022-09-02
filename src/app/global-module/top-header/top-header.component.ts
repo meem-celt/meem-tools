@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, HostListener, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -6,12 +6,13 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { format } from 'date-fns/esm';
-import { NotificationService } from '../_services/notification.service';
+import { NotificationService } from 'src/app/_services/notification.service';
 
 @Component({
   selector: 'app-top-header',
   templateUrl: './top-header.component.html',
-  styleUrls: ['./top-header.component.scss']
+  styleUrls: ['./top-header.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TopHeaderComponent implements OnInit {
   sticky = false;

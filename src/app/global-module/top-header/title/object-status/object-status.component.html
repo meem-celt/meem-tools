@@ -1,0 +1,25 @@
+<div *ngIf="widgetStatus" class="ml-3">
+  <span *ngIf="widgetStatus.type == 'progressBar'">
+    <i class="live_badge"></i>
+    <span class="ml-2 sbh-12 lgr-color ts8">LIVE</span>
+  </span>
+  <span *ngIf="widgetStatus.type == 'pipeline'">
+    <div class="d-flex align-items-center" style="margin-left: 1px;">
+      <i class="icon">
+        <span [ngClass]="widgetStatus['icon']" class="icon-status" style="font-size: 16px;">
+          <span class="path1"></span>
+          <span class="path2"></span>
+          <span class="path3"></span>
+          <span class="path3"></span>
+          <span class="path4"></span>
+          <span class="path5"></span>
+          <span class="path6"></span>
+        </span>
+      </i>
+      <div class="d-flex flex-column">
+      <span class="t-12 w-color ml-2"> {{ widgetStatus['text'] }} </span>
+      <span class="t-10 w-color ml-2" *ngIf="widgetStatus['text']=='Pending Approval'"> {{ widgetStatus['sub-text'] }} </span>
+    </div>
+    </div>
+  </span>
+</div>
