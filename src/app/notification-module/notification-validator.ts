@@ -40,9 +40,14 @@ export class NotificationValidator {
 
     static checkForValueInControls(firstControl, secondControl) {
         if (firstControl?.value && !secondControl.value) {
-            secondControl['setErrors']({ 'required': true });
+            this.setControlAsMandatory(secondControl);
             firstControl['setErrors'](null);
         }
+    }
+
+    static setControlAsMandatory(control) {
+        control['setErrors']({ 'required': true });
+        control.markAsUntouched();
     }
 
     static customValidatorForDNDForm(): ValidatorFn {
@@ -54,12 +59,10 @@ export class NotificationValidator {
             this.checkForValueInControls(endTimeControl, startTimeControl);
             if ((!startTimeControl?.value || !endTimeControl?.value) && isActiveControl?.value) {
                 if (!startTimeControl?.value) {
-                    startTimeControl['setErrors']({ 'required': true });
-                    startTimeControl.markAsUntouched();
+                    this.setControlAsMandatory(startTimeControl);
                 }
                 if (!endTimeControl?.value) {
-                    endTimeControl['setErrors']({ 'required': true });
-                    endTimeControl.markAsUntouched();
+                    this.setControlAsMandatory(endTimeControl);
                 }
             } else if(!startTimeControl?.value && !endTimeControl?.value && !isActiveControl?.value) {
                 startTimeControl['setErrors'](null);
