@@ -152,6 +152,8 @@ export class UploadModalComponent {
       this.initFileIndexOnEdit = 0;
       this.modalService.hide(1);
       this.formFields = [];
+      this.acceptedFileFormats = undefined;
+      this.maxUploadSize = undefined;
       this.files = [];
       this.documentIds = [];
       this.overallForm = new UntypedFormArray([]);
@@ -175,13 +177,14 @@ export class UploadModalComponent {
       // Triggered if reset is pressed or pane is closed.
       if (isReset) {
         this.formFields = [];
+        this.acceptedFileFormats = undefined;
+        this.maxUploadSize = undefined;
         this.files = [];
         this.copiedFiles = [];
         this.copiedFormValue = [];
         this.documentIds = [];
         this.overallForm = new UntypedFormArray([]);
         this.dataShare.setUploadDocsInfo({ type: 'resetUpload' });
-        // this.copyOverFields();
       }
     }
     this.editMode = false;
@@ -194,8 +197,6 @@ export class UploadModalComponent {
     }
     this.copiedDocumentIds = [...this.documentIds];
     this.copiedFormValue = this.overallForm.value;
-    // this.files = []
-    // this.formFields = [];
   }
 
   closeModal() {
@@ -207,6 +208,8 @@ export class UploadModalComponent {
       }
       this.modalService.hide(1);
       this.formFields = [];
+      this.acceptedFileFormats = undefined;
+      this.maxUploadSize = undefined;
       this.files = [];
       this.documentIds = [];
       this.overallForm = new UntypedFormArray([]);
