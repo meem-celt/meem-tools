@@ -54,6 +54,7 @@
     </span>
     <span *ngIf="cellColumn.columnType==='date'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | date: "dd MMM
         '''yy" }}</span>
+    <span *ngIf="cellColumn.columnType==='month'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | date: "MMM '''yy" }}</span>
     <span *ngIf="cellColumn.columnType==='rateByQuantity'"
         tooltip="{{ rate | formatNumberCommas : {'type':'currency', 'currency': currency} }} / {{ quantity | formatNumberCommas : {'type':'number'} }}"
         placement="top" container="body" [ngClass]="endAction ? 'end-date' : ''">{{ rate | formatNumber: "":{'style':
