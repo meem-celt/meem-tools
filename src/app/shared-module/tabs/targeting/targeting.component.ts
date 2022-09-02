@@ -7,7 +7,7 @@ import * as uuid from 'uuid';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TargetingUtlity } from './targeting.utility';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { Subscription } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { TargetingSummaryComponent } from '../../targeting-summary/targeting-summary.component';
@@ -131,7 +131,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
 
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.targetingData) {
+    if (changes.targetingData?.firstChange) {
       if (this.adServer && !this.preset) {
         this.preset = `targeting_${this.targetingType}_${this.adServer}`;
       }
@@ -152,10 +152,8 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       }
     }
 
-    if (changes?.isUpdate?.currentValue && changes.isUpdate.currentValue !== changes.isUpdate.previousValue) {
-      if(!changes.isUpdate.firstChange){
-        this.onSubmit(false);
-      }
+    if (changes.isUpdate?.currentValue && !changes.isUpdate.firstChange && changes.isUpdate.currentValue !== changes.isUpdate.previousValue) {
+      this.onSubmit();
     }
 
     if (changes.reset && changes.reset.currentValue !== changes.reset.previousValue && !changes.reset.firstChange) {
@@ -636,54 +634,38 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  onSubmit(formWizard) {
+  onSubmit() {
     this.checkForErrors();
     if (!this.fieldError) {
+      let type: string;
+      let submissionData: any;
+      let api: Observable<any>;
+      this.disableUpdate.emit(true);
       if (this.targetingType === 'goal') {
-        this.disableUpdate.emit(true);
-        let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
+        type = 'Goal';
+        submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
           this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service);
-        this.service.setGoalTargetingData(submissionData['targetingJSON'], this.targetingId).subscribe(result => {
-          if (result) {
-            this.disableUpdate.emit(false);
-            this.targetingDataChange.emit(true);
-            this.setToast('Goal targeting has been updated', 'success');
-          }
-        }, err => {
-          this.disableUpdate.emit(false);
-          this.setToast('Goal targeting has not been updated', 'error');
-        });
+        api = this.service.setGoalTargetingData(submissionData['targetingJSON'], this.targetingId);
       } else if (this.preset === "proposalLineItemTargetingPreset") {
-        this.disableUpdate.emit(true);
-        let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
+        type = 'Proposal Line Item';
+        submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
           this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service);
-        this.service.postProposalLineItemTargeting(this.targetingId, submissionData['targetingJSON']).subscribe(result => {
-          if (result) {
-            this.disableUpdate.emit(false);
-            this.targetingDataChange.emit(true);
-            this.setToast('Proposal LineItem targeting has been updated', 'success');
-          }
-        }, err => {
-          this.disableUpdate.emit(false);
-          this.setToast('Proposal LineItem targeting has not been updated', 'error');
-        });
+        api = this.service.postProposalLineItemTargeting(this.targetingId, submissionData['targetingJSON']);
       } else {
-        let submissionData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations);
-        if (submissionData && submissionData['targetingJSON'] && this.targetingData.id) {
-          this.disableUpdate.emit(true);
-          this.service.patchLineItem(this.targetingData.id, submissionData['targetingJSON']).subscribe(result => {
-            if (result) {
-              this.disableUpdate.emit(false);
-              this.targetingData = result;
-              this.targetingDataChange.emit(result);
-              this.setToast('Line item targeting has been updated', 'success');
-            }
-          }, err => {
-            this.disableUpdate.emit(false);
-            this.setToast('Line item targeting could not be updated', 'error');
-          });
-        }
+        type = 'Line Item';
+        submissionData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations);
+        api = this.service.patchLineItem(this.targetingId, submissionData['targetingJSON']);
       }
+      api.subscribe({
+        next: (result) => {
+          this.disableUpdate.emit(false);
+          this.targetingDataChange.emit({ targetingJSON: result });
+          this.setToast(type + ' targeting has been updated', 'success');
+        }, error: () => {
+          this.disableUpdate.emit(false);
+          this.setToast(type + ' targeting has not been updated', 'error');
+        }
+      });
     }
   }
 
