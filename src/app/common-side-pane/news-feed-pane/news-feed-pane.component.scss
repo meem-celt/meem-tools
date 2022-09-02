@@ -19,6 +19,10 @@ a:nth-child(odd) {
   background-color: $ghost-white;
 }
 
+a:hover {
+  background-color: $solitude;
+}
+
 .channelLogo {
   width: 16px;
   height: 16px;
