@@ -88,6 +88,8 @@ export class AnalyticsComponent {
             if (localStorage.getItem('/cosmetix/global/')) {
               localStorage.removeItem('/cosmetix/global/');
             }
+            this.pageConfig.getPagePermissions().subscribe();
+            this.pageConfig.getPageComponentActions().subscribe();
             this.preferences.getPreferences().subscribe(preferences => {
               if (preferences) {
                 this.service.getUserProfileDetails().subscribe(user => {
@@ -265,8 +267,7 @@ export class AnalyticsComponent {
           localStorage.removeItem(key);
         });
         localStorage.setItem('configUpdated', new Date().getTime().toString());
-        this.pageConfig.getPagePermissions().subscribe();
-        this.pageConfig.getPageComponentActions().subscribe();
+        window.location.reload();
       }
     });
   }
