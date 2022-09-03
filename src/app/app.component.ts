@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { MessagingService } from './_services/messaging.service';
+import packageJson from '../../package.json';
 
 @Component({
   selector: 'app-root',
@@ -10,6 +11,7 @@ import { MessagingService } from './_services/messaging.service';
 export class AppComponent {
   loaded: boolean = false;
   isLoginPage: boolean;
+  version = packageJson.version;
 
   constructor(private router: Router,
     private messagingService: MessagingService) {

@@ -13,8 +13,8 @@
                         <a class="live-now sbh-12 text-nowrap">Live views</a>
                     </li>
                     <li *appPageComponentAction="'newsFeed'">
-                        <a tooltip="News Feed" placement="bottom" class="cursor pr-0 pl-4 ml-1" container="body" (click)="openPane('NewsFeedPane')">
-                            <span class="icon3-news-feed ic-20 cg-color"></span>
+                        <a class="cursor pr-0 pl-4 ml-1" (click)="openPane('NewsFeedPane')">
+                            <span container="body" tooltip="News Feed" placement="bottom" class="icon3-news-feed ic-20 cg-color pb-4"></span>
                         </a>
                     </li>
                     <li>
@@ -27,8 +27,8 @@
                         <app-change-history-button></app-change-history-button>
                     </li>
                     <li *appPageComponentAction="'reportPane'">
-                        <a tooltip="Reports" placement="bottom"  class="cursor pr-0 pl-4 ml-1" container="body" (click)="openPane('report')">
-                            <span class="icon2-report ic-24 cg-color"><span [ngClass]="reportRead ? '': 'badge-round'"></span></span>
+                        <a  class="cursor px-4 ml-1" (click)="openPane('report')">
+                            <span container="body" tooltip="Reports" placement="bottom" class="icon2-report ic-24 cg-color pb-4"><span [ngClass]="reportRead ? '': 'badge-round'"></span></span>
                         </a>
                     </li>
                     <li *ngIf="permission=='edit' || permission=='admin'">
