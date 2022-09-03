@@ -47,6 +47,7 @@ export class ApprovalButtonComponent implements OnInit {
   isShowApprovalButton: boolean;
   context = '';
   permission: string;
+  adServerPushInProgress: boolean = false;
   private routeSub: Subscription;
 
   constructor(
@@ -70,11 +71,19 @@ export class ApprovalButtonComponent implements OnInit {
     this.preferences.getPreferences().subscribe(result => {
       this.adServerConfig = result[result.findIndex(x => x['name'] === "adserver_details_config")]['value'];
     });
+
+    this.setDataShareHooks(); 
+  }
+
+  setDataShareHooks() {
     this.dataShare.getApprovalRequiredStatus().subscribe(result => {
       if (result) {
         this.loaded = false;
         this.checkForLeadApproval();
       }
+    });
+    this.dataShare.getPushToAdserverButtonStatus().subscribe(result => {
+      this.adServerPushInProgress = result;
     });
   }
 
@@ -302,6 +311,7 @@ export class ApprovalButtonComponent implements OnInit {
 
   async pushToAdServer(opt) {
     this.isSubmit = true;
+    this.adServerPushInProgress = true;
     let adServerIds = '';
     if (this.pushToMultipleGoals) {
       if (opt === 'all Ad') {
@@ -336,6 +346,7 @@ export class ApprovalButtonComponent implements OnInit {
           this.mixpanelWidgetEvent('push', (this.context === 'proposal' ? 'Proposal' : 'Campaign'), true, ['NA']);
         }
       }, (err) => {
+        this.adServerPushInProgress = false;
         if (err && err['error'] && err['error']['errors'] && err['error']['errors'].length > 0) {
           if (err['error']['warnings']) {
             delete err['error']['warnings'];
@@ -389,6 +400,7 @@ export class ApprovalButtonComponent implements OnInit {
 
   setConfigurationError() {
     this.isSubmit = false;
+    this.adServerPushInProgress = false;
     this.dataShare.closeDialogBox();
     this.utilService.setToast('There is some problem with configuration. Please Check configuration', 'error');
   }
