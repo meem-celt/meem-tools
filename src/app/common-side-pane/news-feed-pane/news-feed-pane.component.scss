@@ -1,31 +1,30 @@
 @import 'voiro-color';
 
 .search-cross {
-    right: 0;
-    top: 6px;
+  right: 0;
+  top: 6px;
 }
 
 img {
-    object-fit: cover;
+  object-fit: cover;
 }
 
 .rightContent {
-    width: 81px;
-    height: 78px;
-    border-radius: 6px
+  width: 81px;
+  height: 78px;
+  border-radius: 6px
 }
 
-.newsDiv {
-  padding: 15px 13px 15px 25px;
-  height: 106px;
+a:nth-child(odd) {
+  background-color: $ghost-white;
+}
 
-  &:nth-child(odd) {
-    background-color: $ghost-white;
-  }
+a:hover {
+  background-color: $solitude;
 }
 
 .channelLogo {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
 }

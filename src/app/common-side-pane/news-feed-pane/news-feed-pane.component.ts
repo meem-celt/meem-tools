@@ -17,14 +17,13 @@ export class NewsFeedPaneComponent implements OnInit, OnDestroy {
   id: number;
   activeUrl: string;
   channelInfo: any;
-  clientName: string;
+  clientName = '';
   searchValue = '';
   searchInput: boolean;
   searchSubject: Subject<string> = new Subject();
   searchSubscription: Subscription;
   loader = true;
   newsFeed: any[] = [];
-  page = 0;
   randomColor: string;
 
   constructor (private service: ApiService, private router: Router, private cdr: ChangeDetectorRef, 
@@ -34,7 +33,6 @@ export class NewsFeedPaneComponent implements OnInit, OnDestroy {
     this.randomColor = this.dataShare.getRandomColor();
     this.searchSubscription = this.searchSubject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
-      this.page = 0;
       this.newsFeed = [];
       this.getData();
       this.cdr.detectChanges();
@@ -58,9 +56,9 @@ export class NewsFeedPaneComponent implements OnInit, OnDestroy {
 
   getchannelInfo(type: string) {
     this.service['getChannels' + type + 'MetaDataById'](this.id, 'fields=id,name,logoImage,tags').subscribe((result: any) => {
-      this.channelInfo = result;
-      if (this.channelInfo) {
-        this.clientName = this.channelInfo.name;
+      if (result) {
+        this.clientName = '?' + type.toLowerCase() + '_name=' + result.name;
+        this.channelInfo = result;
         this.cdr.detectChanges();
         this.getData();
       }
@@ -69,12 +67,14 @@ export class NewsFeedPaneComponent implements OnInit, OnDestroy {
 
   getData() {
     this.loader = true;
-    this.service.getNewsFeeds(this.clientName, this.page, this.searchValue).subscribe(response => {
-      let feeds = response[0].results[0].client_list[0].brand_list[0].newsfeed_items[0].Feeds;
+    this.service.getNewsFeeds(this.clientName).subscribe(response => {
+      let feeds = [];
+      response.forEach((res: any) => {
+        if (res?.results?.[0]?.client_list?.[0]?.brand_list?.[0]?.newsfeed_items?.[0]?.Feeds) {
+          feeds = feeds.concat(res.results[0].client_list[0].brand_list[0].newsfeed_items[0].Feeds);
+        }
+      });
       this.newsFeed = this.newsFeed.concat(feeds);
-      if (this.page > 1 && !feeds.length) {
-        this.page = -1;
-      }
       this.loader = false;
       this.cdr.detectChanges();
     });
@@ -90,16 +90,6 @@ export class NewsFeedPaneComponent implements OnInit, OnDestroy {
       return element.style.backgroundColor;
     } else {
       return this.randomColor;
-    }
-  }
-
-  @HostListener("scroll")
-  scroll(event: any) {
-    let obj: HTMLElement = event.target;
-    let objScrollHeight = Math.round(obj.scrollTop * 100) / 100;
-    if (objScrollHeight >= obj.scrollHeight - obj.offsetHeight - 10 && this.page != -1) {
-      this.page += 1;
-      this.getData();
     }
   }
 

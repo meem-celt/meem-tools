@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -29,6 +29,7 @@ export class CommonSidePaneComponent implements OnInit {
     private notificationShare: NotificationShare,
     private pageConfig: PageComponentActionsService,
     private service: ApiService,
+    private cdr: ChangeDetectorRef,
     private formUtilService: FormUtilService,
     private router: Router) { }
 
@@ -71,9 +72,6 @@ export class CommonSidePaneComponent implements OnInit {
     }
     if (![DatatableConfig.REPORT, DatatableConfig.REVENUEPANE].includes(this.paneType)) {
       this.config(this.paneType);
-    }
-    if (this.paneData?.permission) {
-      this.permission = this.paneData.permission;
     }
   }
 

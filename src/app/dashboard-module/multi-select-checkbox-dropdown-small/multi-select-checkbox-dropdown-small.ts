@@ -1,4 +1,4 @@
-import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
+import { BaseInputField } from '../../shared-module/custom-forms/base-input.field';
 import { InputFieldConfig } from  '../../shared-module/_config/input-field.config';
 
 

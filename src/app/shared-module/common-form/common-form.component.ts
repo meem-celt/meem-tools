@@ -454,10 +454,10 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       let wizardProcessedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
       let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
       deleteKeys.forEach(key => {
-        if(wizardProcessedData.hasOwnProperty(key)) {
+        if(wizardProcessedData?.hasOwnProperty(key)) {
           delete wizardProcessedData[key];
         }
-        if(wizardData.hasOwnProperty(key)) {
+        if(wizardData?.hasOwnProperty(key)) {
           delete wizardData[key];
         }
       });
@@ -478,11 +478,11 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     });
   }
 
-  getBsClasses(field) {
+  getBsClasses(field: any, index: number) {
     // If you need Input boxes to be displayed in one row use column, add col attribute in meta of inputField. 
     let css: string = '';
-      css += this.horizontalOrientation ? '' : 'w-100 ';
-      css += this.column ? field.metaData ? field.metaData.col ? field.metaData.col : '' : '' : '';
+    css += this.horizontalOrientation ? '' : 'w-100 ';
+    css += this.column && field.metaData?.col ? (field.metaData.col + (index == 0 ? ' pl-0' : '')) : '';
     return css;
   }
 
