@@ -25,38 +25,10 @@ export class NotchComponent implements OnInit {
   fillRate: number;
   todayRevenue: number;
   inventoryData: any;
-  revenueWidgetConfig = {
-    name: 'Notch Revenue Progress',
-    chart_type_name: 'Progress',
-    colors: ['#37defc', '#19d27e', '#e9e9eb'],
-    card_type_name: 'A2H',
-    metrics: [{"key": "delivered_revenue", "name": "Delivered"}, {"key": "booked_revenue", "name": "Booked"}, {"key": "target", "name": "Target"}],
-    chart_meta: { mini: true, height: 33 }
-  };
-  inventoryImpressionWidgetConfig = {
-    name: 'Notch Inventory & Impression Line',
-    chart_type_name: 'Line',
-    colors: ['#37defc', '#fe9700'],
-    card_type_name: 'A2H',
-    metrics: [{"key": "inventory", "name": "Inventory"}, {"key": "impressions", "name": "Impressions"}],
-    chart_meta: { height: 150, time_dimension: 'day', currencyFormat: 'en-US' }
-  };
-  inventoryConfig = {
-    name: 'Notch Mini Inventory Line',
-    chart_type_name: 'Line',
-    colors: ['#37defc'],
-    card_type_name: 'A2H',
-    metrics: [{"key": "inventory", "name": "Inventory"}],
-    chart_meta: { height: 16, time_dimension: 'day', mini: true }
-  };
-  impressionConfig = {
-    name: 'Notch Mini Impression Line',
-    chart_type_name: 'Line',
-    colors: ['#fe9700'],
-    card_type_name: 'A2H',
-    metrics: [{"key": "impressions", "name": "Impressions"}],
-    chart_meta: { height: 16, time_dimension: 'day', mini: true }
-  };
+  revenueWidgetConfig: any;
+  inventoryImpressionWidgetConfig: any;
+  inventoryConfig: any;
+  impressionConfig: any;
 
   // Mixpanel
   startTime: number;
@@ -173,6 +145,10 @@ export class NotchComponent implements OnInit {
     };
     apiArray.push(this.service.postBaseURL('core/dailyMetrics/metrics/', params5)
     .pipe(catchError(error => of([params5.report_parameters.metrics.reduce((a, v) => ({ ...a, [v + '__sum']: 0}), {})]))));
+    apiArray.push(this.service.getWidget('Notch Revenue Progress'));
+    apiArray.push(this.service.getWidget('Notch Inventory and Impression Line'));
+    apiArray.push(this.service.getWidget('Notch Mini Inventory Line'));
+    apiArray.push(this.service.getWidget('Notch Mini Impression Line'));
     forkJoin(apiArray).subscribe(results => {
       this.campaigns = results[0];
       this.barData = results[1];
@@ -191,6 +167,10 @@ export class NotchComponent implements OnInit {
           this.graphData.push(data);
         }
       }
+      this.revenueWidgetConfig = results[6]['results'][0];
+      this.inventoryImpressionWidgetConfig = results[7]['results'][0];
+      this.inventoryConfig = results[8]['results'][0];
+      this.impressionConfig = results[9]['results'][0];
       this.inventoryImpressionWidgetConfig.chart_meta['start_date'] = addDays(new Date(), -6);
       this.inventoryImpressionWidgetConfig.chart_meta['end_date'] = new Date();
       this.inventoryConfig.chart_meta['start_date'] = addDays(new Date(), -6);

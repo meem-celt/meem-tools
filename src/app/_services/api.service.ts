@@ -804,6 +804,10 @@ export class ApiService {
     return this.cacheHttp.get({ url: this.config.dashboard + '?noPagination=true&' + params, headers: this.headers });
   }
   
+  getWidget(name: string) {
+    return this.cacheHttp.get({ url: this.config.widget + '?name=' + name, headers: this.headers });
+  }
+  
   getLeadApprovalStatus(id,fields) {
     return this.http.get<any>(this.config.lead + id + '/?' + fields, { headers: new HttpHeaders() });
   }

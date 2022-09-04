@@ -15,7 +15,7 @@
     </div>
 
     <app-pane-tabs [tabs]="tabs" (changeTab)="tab = tabs[$event]; loaded = false"
-        [activeTabIndex]="tab === 'Approvals' ? 1 : 0"></app-pane-tabs>
+        [activeTabIndex]="tab === 'Approvals' ? 1 : 0" [activeTabIndex]="activeTabIndex"></app-pane-tabs>
     <app-lead-summary-tab *ngIf="tab === leadTab" [id]="id" [isPackage]="isPackage" 
         (edit)="openEditPane.emit({ permission: permission })" (outputData)="getBaseData($event)"></app-lead-summary-tab>
     <app-approval-tab *ngIf="tab === 'Approvals'" [id]="id" (outputData)="getBaseData($event)"></app-approval-tab>

@@ -1,7 +1,7 @@
 <div [style.height.px]="height" class="d-flex flex-column">
     <app-skelton-loader *ngIf="!initialLoad" [height]="height" backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
     <div *ngIf="chartType != 'custom' && cardData.title" class="row options-row m-0 d-flex justify-content-between">
-        <div *ngIf="!(searchInput && cardData.card_type_name == 'A2V' && !expanded)" class="d-flex align-items-center pw-color">
+        <div *ngIf="!(searchInput && card_type_name == 'A2V' && !expanded)" class="d-flex align-items-center pw-color">
             <span class="sbh-14">{{ cardData.title }}</span>
             <span *ngIf="cardData.chart_meta?.headerTooltip" class="icon3-info-2 ic-16 pl-1" [tooltip]="cardData.chart_meta.headerTooltip"></span>
         </div>

@@ -51,6 +51,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
   formatValues = true;
   hideAxis = false;
   mini = false;
+  card_type_name: string;
   chartOption: any = {
     tooltip: {
       trigger: 'axis',
@@ -241,6 +242,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
     this.mini = !!this.cardData?.chart_meta?.['mini'];
     this.chartOption.yAxis['show'] = !this.hideAxis && !this.mini;
     this.chartOption.xAxis['show'] = !this.mini;
+    this.card_type_name = this.cardData?.card_type_name ? this.cardData.card_type_name : this.cardData?.chart_meta?.card_type_name;
     if (this.mini) {
       delete this.chartOption.tooltip;
     }
@@ -270,7 +272,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       };
     }
     if (!this.cardData?.chart_meta?.mini) {
-      if (this.cardData.card_type_name == 'A2H') {
+      if (this.card_type_name == 'A2H') {
         Object.assign(this.chartOption, {
           grid: {
             left: (this.hideAxis ? (this.type == 'Line' ? 40 : 25) : 45),
@@ -279,7 +281,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
             bottom: 25
           }
         });
-      } else if (this.cardData.card_type_name == 'A2V') {
+      } else if (this.card_type_name == 'A2V') {
         Object.assign(this.chartOption, {
           grid: {
             left: (this.horizontal ? 125 : (this.hideAxis ? (this.type == 'Line' ? 45 : 30) : 50)),
@@ -336,9 +338,9 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       this.limit = this.cardData.chart_meta.limit;
     } else {
       if (this.dimensionAxis) {
-        this.limit = (this.cardData.card_type_name == 'A2V' && !this.horizontal) ? 3 : 5;
+        this.limit = (this.card_type_name == 'A2V' && !this.horizontal) ? 3 : 5;
       } else {
-        this.limit = this.cardData.card_type_name == 'A2V' ? 4 : 12;
+        this.limit = this.card_type_name == 'A2V' ? 4 : 12;
       }
     }
     this.timely = this.cardData.chart_meta?.time_dimension ? this.cardData.chart_meta?.time_dimension : this.params.report_parameters.time_dimension;
@@ -367,9 +369,9 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
           this.limit = this.cardData.chart_meta.limit;
         } else {
           if (this.dimensionAxis) {
-            this.limit = (this.cardData.card_type_name == 'A2V' && !this.horizontal) ? 3 : 5;
+            this.limit = (this.card_type_name == 'A2V' && !this.horizontal) ? 3 : 5;
           } else {
-            this.limit = this.cardData.card_type_name == 'A2V' ? 6 : 12;
+            this.limit = this.card_type_name == 'A2V' ? 6 : 12;
           }
         }
       }
