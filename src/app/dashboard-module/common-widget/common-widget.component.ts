@@ -23,6 +23,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   formLoaded = false;
   height = 196;
   chartType: string;
+  card_type_name: string;
   colors = [];
   chartMetrics = [];
   legend: string;
@@ -73,6 +74,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       this.chartSwitch = this.cardData.chart_meta.chartSwitch;
     }
     this.chartType = this.cardData.chart_type_name;
+    this.card_type_name = this.cardData?.card_type_name ? this.cardData.card_type_name : this.cardData?.chart_meta?.card_type_name;
     if (this.cardData.colors) {
       this.colors = [...this.cardData.colors];
     }
@@ -81,7 +83,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       this.resultArrived = true;
     }
     if (['Bar', 'Line', 'Combine'].includes(this.chartType)) {
-      this.legend = this.cardData.card_type_name == 'A2H' ? 'top' : 'bottom';
+      this.legend = this.card_type_name == 'A2H' ? 'top' : 'bottom';
     }
     let metrics = [];
     let dimensions = [];
@@ -343,7 +345,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     this.resultArrived = false;
     this.resultEmpty = false;
     this.chartMetrics = [];
-    this.cardData.card_type_name = this.chartSwitch[chartIndex]['type'];
+    this.card_type_name = this.chartSwitch[chartIndex]['type'];
     this.chartType = this.chartSwitch[chartIndex]['type'];
     this.activeChart = chartIndex;
   }
