@@ -1,6 +1,6 @@
 <app-pane-tabs *ngIf="!selectGoal" [activeTabIndex]="activeTabIndex" (changeTab)="showData($event + 1)" [submitForm]="true" [isValid]="isValid" [reset]="reset"
     [tabs]="fixedAdServerID == goalSelection.adserver ? ['Basic Details'] : ['Basic Details', 'Targeting']"></app-pane-tabs>
-<div *ngIf="!hide &&!selectGoal" [ngSwitch]="tab" class="" style="height: calc(100% - 40px);">
+<div *ngIf="!hide &&!selectGoal" [ngSwitch]="tab" class="" style="height: calc(100% - 48px);">
     <div *ngSwitchCase="'1'" class="d-flex h-100 overflow-auto p-3">
         <div class="col-6 p-0 h-100">
             <app-common-form

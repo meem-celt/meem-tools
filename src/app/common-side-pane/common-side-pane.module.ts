@@ -2,11 +2,12 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { NgxFileDropModule } from 'ngx-file-drop';
+import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
+import { TicketsModule } from 'src/app/tickets/tickets.module';
 
 import { CommonSidePaneComponent } from './common-side-pane.component';
 
@@ -38,18 +39,17 @@ import { ReportsHistoryComponent } from './reports-download/reports-history/repo
 import { ReportFormComponent } from './reports-download/report-form/report-form.component';
 
 import { DashboardModule } from '../dashboard-module/dashboard.module';
-import { CreativeRepositoryPaneComponent } from './creative-repository-pane/creative-repository-pane.component';
-import { PermissionsComponent } from './permissions/permissions.component';
-import { ReattributionComponent } from './reattribution-side-pane/reattribution.component';
+import { CreativePaneComponent } from './creative-pane/creative-pane.component';
+import { PermissionsPaneComponent } from './permissions-pane/permissions-pane.component';
+import { ReattributionPaneComponent } from './reattribution-pane/reattribution-pane.component';
 import { FormPaneComponent } from './form-pane/form-pane.component';
 import { GoalPaneComponent } from './goal-pane/goal-pane.component';
 import { LineItemPaneComponent } from './line-item-pane/line-item-pane.component';
-import { LeadSummaryPaneComponent } from './lead-summary-pane/lead-summary-pane.component';
-import { LeadPaneComponent } from './lead-summary-pane/lead-pane/lead-pane.component';
-import { LineItemsListComponent } from './lead-summary-pane/lead-pane/line-items-list/line-items-list.component';
-import { ApprovalTabComponent } from './lead-summary-pane/approval-tab/approval-tab.component';
-import { TicketPaneComponent } from './ticket-summary-pane/ticket-pane/ticket-pane.component';
-import { TicketSummaryPaneComponent } from './ticket-summary-pane/ticket-summary-pane.component';
+import { LeadPaneComponent } from './lead-pane/lead-pane.component';
+import { LeadSummaryTabComponent } from './lead-pane/lead-summary-tab/lead-summary-tab.component';
+import { LineItemsListComponent } from './lead-pane/lead-summary-tab/line-items-list/line-items-list.component';
+import { ApprovalTabComponent } from './lead-pane/approval-tab/approval-tab.component';
+import { TicketPaneComponent } from './ticket-pane/ticket-pane.component';
 import { ActionItemPaneComponent } from './action-item-pane/action-item-pane.component';
 import { ActionItemsComponent } from './form-pane/action-items/action-items.component';
 import { NewsFeedPaneComponent } from './news-feed-pane/news-feed-pane.component';
@@ -76,19 +76,18 @@ import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
     GlobalViewComponent, 
     DetailViewComponent, 
     CommentsComponent,
-    CreativeRepositoryPaneComponent,
-    PermissionsComponent,
-    ReattributionComponent,
+    CreativePaneComponent,
+    PermissionsPaneComponent,
+    ReattributionPaneComponent,
     FormPaneComponent,
     ActionItemsComponent,
     GoalPaneComponent,
     LineItemPaneComponent,
-    LeadSummaryPaneComponent,
     LeadPaneComponent,
+    LeadSummaryTabComponent,
     LineItemsListComponent,
     ApprovalTabComponent,
     TicketPaneComponent,
-    TicketSummaryPaneComponent,
     ReportsDownloadComponent,
     ShareWithComponent,
     ContextualReportsComponent,
@@ -104,6 +103,7 @@ import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
     FormsModule,
     ReactiveFormsModule,
     SharedModuleModule,
+    TicketsModule,
     TooltipModule.forRoot(),
     AccordionModule.forRoot(),
     NgxFileDropModule,

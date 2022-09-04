@@ -17,9 +17,9 @@
         <wizard-tabs [wizardTabs]="wizardTabs" [activeTabIndex]="activeTabIndex"></wizard-tabs>
     </div>
     <div class="modal-body bw-color rounded p-0">
-        <div class="row p-0" style="height: calc(100% - 70px); overflow-y: scroll">
+        <div class="row p-0" style="height: calc(100% - 70px);">
             <div class="col-12 flex-grow-1 h-100" *ngIf="tabChangeFlag">
-                <div class="h-100" [ngSwitch]="activeWizardTab.controlType" >
+                <div class="h-100 overflow-scroll-y" [ngSwitch]="activeWizardTab.controlType" >
                     <wizard-basic-details *ngSwitchCase="'basicDetailsComponent'" [id]="id" (valueUpdated)="changeTab($event)"
                         [formName]="activeWizardTab.formGroup" [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
                         (isFormValid)="changeFormValidity($event)"></wizard-basic-details>

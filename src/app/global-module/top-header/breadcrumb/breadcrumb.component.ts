@@ -1,4 +1,4 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef, OnInit } from '@angular/core';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 
 @Component({
@@ -6,7 +6,7 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
   templateUrl: './breadcrumb.component.html',
   styleUrls: ['./breadcrumb.component.scss']
 })
-export class BreadcrumbComponent {
+export class BreadcrumbComponent implements OnInit {
   breadcrumbs = [];
 
   constructor(private breadcrumbService: BreadcrumbService, private cdr: ChangeDetectorRef) { }

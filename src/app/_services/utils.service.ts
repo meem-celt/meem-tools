@@ -203,7 +203,7 @@ export class UtilsService {
         icon = 'icon2-leads';
         tooltip = 'Lead';
         break;
-      case 'lineitem': 
+      case 'lineItem': 
         url = url.replace('{page}', 'lineItemDetail');
         icon = 'icon2-line-item';
         tooltip = 'Line Item';
@@ -441,11 +441,14 @@ export class UtilsService {
               metaValue.push('');
             }
           });
-        } else if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
-          let arrayKey = configs.dataDict[key].arrayKey.split('__');
-          metaValue = data[configs.dataDict[key].key].map(el => arrayKey[1] ? el[arrayKey[0]][arrayKey[1]] : el[arrayKey[0]]).join(", ");
-        } else if (configs.dataDict[key].hasOwnProperty('array') && !configs.dataDict[key]['array']) {
+        } else {
           metaValue = this.getValueFromInfiniteDepth(configs.dataDict[key].key, data);
+          if (configs.dataDict[key].arrayKey) {
+            metaValue = metaValue.map((el: any) => this.getValueFromInfiniteDepth(configs.dataDict[key].arrayKey, el));
+          }
+          if (['array', 'approvers'].includes(configs.dataDict[key]?.pipe)) {
+            metaValue = metaValue.join(", ");
+          }
         }
         let config = configs.dataDict[key];
         if (config?.iconsReform) {
@@ -456,7 +459,7 @@ export class UtilsService {
       });
     }
     metaData.sort((a, b) => a.pos - b.pos);
-    return [metaData,count];
+    return [metaData, count];
   }
   
   getIdFromRoute() {
@@ -708,7 +711,7 @@ export class UtilsService {
     }
     return isEmpty;
   }
-
+  
   isFileAllowed(fileName: string, allowedFiles: Array<string>) {
     let isFileAllowed = false;
     const regex = /(?:\.([^.]+))?$/;
@@ -721,5 +724,12 @@ export class UtilsService {
       }
     }
     return isFileAllowed;
+  }
+  
+  showErrorsOnPushToAdserver(context: string, id: any) {
+    this.service.getBaseURL(`core/${context}/${id}/get_failed_job_tracker_data/`).subscribe(error => {
+      this.setErrors(error);
+      this.errorsHandling.open();
+    });
   }
 }

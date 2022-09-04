@@ -207,7 +207,8 @@ describe('LoginComponent', () => {
     let authService: AuthenticationService;
     let authServiceSpy;
     let setUserAfterLoginSpy;
-    const response = {}
+    
+    const response = {};
 
     beforeEach(() => {
       authService = TestBed.inject(AuthenticationService);
@@ -217,7 +218,7 @@ describe('LoginComponent', () => {
         password: 'password123'
       });
       component.loginForm.updateValueAndValidity();
-      authServiceSpy = spyOn(authService, 'login').and.returnValue(of(response));
+      authServiceSpy = spyOn(authService, 'login').and.returnValue(of(response) as any);
       setUserAfterLoginSpy = spyOn(component, 'setUserAfterLogin');
       component.login();
     })
@@ -573,7 +574,7 @@ describe('LoginComponent', () => {
         code: '123456'
       });
       component.loginForm.updateValueAndValidity();
-      spyOn(authService, 'loginMFAStep2').and.returnValue(of(response));
+      spyOn(authService, 'loginMFAStep2').and.returnValue(of(response) as any);
       setUserAfterLoginSpy = spyOn(component, 'setUserAfterLogin');
       component.loginMFAStep2();
     })

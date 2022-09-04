@@ -73,9 +73,6 @@ export class CommonSidePaneComponent implements OnInit {
     if (![DatatableConfig.REPORT, DatatableConfig.REVENUEPANE].includes(this.paneType)) {
       this.config(this.paneType);
     }
-    if (this.paneData?.permission) {
-      this.permission = this.paneData.permission;
-    }
   }
 
   getEntryLevel(entryLevel: string) {

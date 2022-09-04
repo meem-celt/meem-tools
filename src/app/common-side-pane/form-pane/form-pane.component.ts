@@ -137,7 +137,7 @@ export class FormPaneComponent implements OnInit {
       
       // Check if edit
       if (this.formSubmitUrl && this.id && !this.isFormReset) {
-        fields['fields'] = fields['fields'].filter(field => field['metaData'] && !field['metaData']['hiddenOnEdit']);
+        fields['fields'] = fields['fields'].filter(field => !field['metaData'] || !field['metaData']['hiddenOnEdit']);
       }
 
       if (fields.meta && fields.meta.hasOwnProperty('isRestrictToOne') && fields.meta['isRestrictToOne']) {
@@ -202,9 +202,7 @@ export class FormPaneComponent implements OnInit {
 
       this.dataShare.setLoaderState({ loading: false });
       this.closePane.emit(false);
-      // Reload the page.
       this.dataShare.setPageReload(true);
-      this.dataShare.setCommonMetaReload(true);
       this.id = null;
     } else {
       if (this.hasUploadComponent) {
@@ -231,9 +229,7 @@ export class FormPaneComponent implements OnInit {
           this.closePane.emit(false);
         }
 
-        // Reload the page.
         this.dataShare.setPageReload(true);
-        this.dataShare.setCommonMetaReload(true);
         this.dataShare.setLoaderState({ loading: false });
       }
       this.saved = false;
@@ -351,7 +347,6 @@ export class FormPaneComponent implements OnInit {
         this.api.patchFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
           this.mixpanelWidgetEvent(true, 'NA', this.id.toString());
           this.showSnackBar(this.successSnackbarMessage);
-          this.dataShare.toggleReloadDatatable(true);
           this.dataShare.setPageReload(true);
           this.saved = true;
           this.closeNav();
@@ -373,7 +368,7 @@ export class FormPaneComponent implements OnInit {
             if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
               localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
             }
-            this.dataShare.toggleReloadDatatable(true);
+            this.dataShare.setPageReload(true);
             this.saved = true;
             this.closeNav(result.id);
           } else {
@@ -392,7 +387,7 @@ export class FormPaneComponent implements OnInit {
           this.reset();
           this.disabled = false;
           this.dataShare.setLoaderState({ loading: false });
-          this.dataShare.toggleReloadDatatable(true);
+          this.dataShare.setPageReload(true);
           this.cdr.detectChanges();
         }, (error) => {
           this.utilService.setErrors(error, this.title);

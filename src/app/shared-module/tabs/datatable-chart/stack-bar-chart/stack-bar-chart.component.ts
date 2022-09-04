@@ -3,7 +3,7 @@ import { FormGroup } from '@angular/forms';
 import * as Chartist from 'chartist';
 import { IBarChartOptions } from 'chartist';
 import { ChartType, ChartEvent } from 'ng-chartist';
-import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 import { ApiService } from 'src/app/_services/api.service';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 import * as ChartistTooltip from '../../../../../assets/js/chartist-plugin-tooltip';

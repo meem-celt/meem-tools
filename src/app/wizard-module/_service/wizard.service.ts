@@ -236,7 +236,7 @@ export class WizardService {
                     this.dataShare.setLoaderState({ loading: false });
                     this.createAnotherFunction.ngOnDestroy();
                     setTimeout(() => {
-                        this.dataShare.toggleReloadDatatable(true);
+                        this.dataShare.setPageReload(true);
                         (!isError) ? this.utilService.setToast(successMessage, 'success') : this.utilService.setToast(errorMessage, 'error');
                     }, 500);
                 } else {
@@ -273,9 +273,6 @@ export class WizardService {
                 [activeUrl, urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
                 if (!this.wizardData.redirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 
                     && this.wizardData.meta.nonRedirectionRoutes.includes(activeUrl)) || (this.edit && !this.duplicateData)) {
-                    this.dataShare.setReloadtargeting(true);
-                    this.dataShare.toggleReloadDatatable(true);
-                    this.dataShare.toggleReloadTabCount(true);
                     this.dataShare.setPageReload(true);
                 } else if (this.wizardData.redirectionURL) {
                     this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
