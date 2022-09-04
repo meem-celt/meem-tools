@@ -13,8 +13,8 @@ export class Utility {
     return !!pattern.test(str);
   }
 
-  static getRandomColor() {
-    let colors = ['#FF5252', '#FF9800', '#37DEFC'];
+  static getRandomColor(colors?) {
+    colors = colors ? colors : ['#FF5252', '#FF9800', '#37DEFC'];
     return colors[Math.floor(Math.random() * colors.length)];
   }
 
