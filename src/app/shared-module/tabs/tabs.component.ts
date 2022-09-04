@@ -678,10 +678,19 @@ export class TabsComponent implements OnInit, OnChanges {
       } else {
         this.result[0]?.meta?.enableTitle ? this.title = this.result[0].title : '';
         this.data = [];
-        // Loop through the loop value and generate tabs
-        if(this.showMax && this.entityTabDataOnNavigation?.entityTabData?.tabConfig?.displayName) {
+        // Loop through the loop value and generate tabs   
+        if (this.showMax && this.entityTabDataOnNavigation?.entityTabData?.tabConfig?.displayName) {
           const findIndex = this.result[0].tab.findIndex(el => el.displayName === this.entityTabDataOnNavigation.entityTabData.tabConfig.displayName)
-          findIndex === -1 ? this.result[0].tab.splice(this.showMax, 0, this.entityTabDataOnNavigation.entityTabData.tabConfig) : this.currentTab = this.result[0].tab[findIndex];
+          if (findIndex === -1) {
+            this.result[0].tab.splice(this.showMax, 0, this.entityTabDataOnNavigation.entityTabData.tabConfig);
+          } else {
+            if (findIndex === 5 && this.showMax > 5) {
+              this.result[0].tab.splice(findIndex, 1);
+              this.result[0].tab.splice(this.showMax, 0, this.entityTabDataOnNavigation.entityTabData.tabConfig);
+            } else {
+              this.currentTab = this.result[0].tab[findIndex];
+            }
+          }
         }
         this.result[0].tab.forEach((value, index) => {
           if (index < this.showMax) {
