@@ -35,7 +35,7 @@ import { CheckboxField } from '../checkbox/checkbox.field';
 import { PercentageCalculatorField } from '../percentage-calculator/percentage-calculator.field';
 import { DashboardDropdownField } from '../dashboard-dropdown/dashboard-dropdown.field';
 import { DashboardMultiSelectDropdownField } from '../dashboard-multi-select-dropdown/dashboard-multi-select-dropdown.field';
-import { YearPickerField } from '../year-picker/year-picker';
+import { YearPickerField } from '../year-picker/year-picker.field';
 import { YearRangePickerField } from '../year-range-picker/year-range-picker.field';
 import { FinancialYearPickerField } from '../financial-year-picker/financial-year-picker.field';
 import { MultiInputFieldsField } from '../multi-input-fields/multi-input-fields.field';
