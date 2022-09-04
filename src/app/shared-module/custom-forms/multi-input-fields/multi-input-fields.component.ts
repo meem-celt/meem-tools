@@ -1,8 +1,7 @@
-import { Component, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges } from '@angular/core';
+import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup, UntypedFormArray, UntypedFormBuilder } from '@angular/forms'
 import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
-import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -13,14 +12,11 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   @Input() form: UntypedFormGroup;
   @Input() fields: any;
   @Input() formName: string;
-
-  checkUrl: boolean = true;
   formFields = [];
   array: UntypedFormArray;
   formLoaded: boolean = false;
   buttonText = 'Add more';
   externalCall: boolean = false;
-  activeUrl: any;
   id: any;
   attributes: any[] = [];
   title: string;
@@ -31,32 +27,31 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   noLabel: boolean = false;
   lookUp: any ={id:''}; 
   currentURL: string;
-  style: any;
-  initialLoad: boolean = true;
   disabled = false;
   permission: string;
-  constructor(private fieldCS: FieldControlService, private api: ApiService,
-    private cdr: ChangeDetectorRef, private router: Router,
+  url: string;
+  
+  constructor(private fieldCS: FieldControlService, 
+    private api: ApiService,
+    private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
     private fb: UntypedFormBuilder) { }
 
   ngAfterViewInit() {
     this.getFormGroup();
+    this.currentURL = undefined;
     this.dataShare.getReadOnlyMultiInput().subscribe((result: any) => {
-      this.checkUrl = result.url === this.currentURL ? false : true; 
       if (result.hasOwnProperty('readOnly')) {
-        this.readOnly = result.readOnly;
+        this.readOnly = result?.readOnly;
+        this.readOnly ? this.readOnlyFormLoaded = this.readOnly : true;
         this.formLoaded = false;
-        this.readOnlyFormLoaded = true;
-        this.currentURL = result.url;
-        this.externalCall = true;
-        if (this.initialLoad) {
-          this.initialLoad = false;
-        } else {
+        if(this.currentURL !== result.url || this.attributes.length == 0){
+          this.externalCall = true;
+          this.currentURL = result.url
           this.checkExternalCall();
         }
       }
-    })
+    });
 
     if (this.fields?.metaData) {
       if (this.fields.metaData?.buttonText) {
@@ -75,7 +70,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.meta = result['results'][0].meta;
         this.title = result['results'][0].title ? result['results'][0].title : '';
         this.editButton = this.meta?.['editTitle'] ? this.meta['editTitle'] : '';
-        this.style = this.meta?.style;
+        this.url = result['results'][0].url;
         this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result['results'][0]['fields']);
         this.form.setControl(this.fields.key, new UntypedFormArray([]));
         this.array = this.form.get(this.fields.key) as UntypedFormArray;
@@ -84,13 +79,12 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         }
         this.setValues();
         this.formLoaded = this.externalCall ? false : true;
-        this.checkExternalCall();
       }
     });
   }
 
   checkExternalCall() {
-    if (this.externalCall && this.currentURL && this.checkUrl) {
+    if (this.externalCall && this.currentURL) {
       this.getAttributesDetails(this.currentURL);
     }
   }
@@ -116,7 +110,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
           this.attributes = result.hasOwnProperty(param) ? result[param] : result[0][param];
           this.dataShare.setLoaderState({ loading: false });
           this.form.setControl(this.fields.key, this.setExistingValues(this.attributes));
-          this.initialLoad ? this.readOnlyFormLoaded = true: '';
         }
       })
     }
