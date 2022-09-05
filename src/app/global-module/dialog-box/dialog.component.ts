@@ -165,6 +165,6 @@ export class DialogComponent implements OnInit {
   getCurrentFormGroup($event) {
     setTimeout(() => {
     this.dataShareService.toggleDialogForm($event);
-    }, 200);
+    }, 500);
   }
 }

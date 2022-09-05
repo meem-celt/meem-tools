@@ -41,13 +41,16 @@ export class NotificationSidePaneComponent implements OnInit, OnDestroy {
           this.setDropDownItems(this.currentTabMeta);
         }
       });
+  
+      this.dataShareSubscription = this.dataShare.getDialogForm().subscribe(form => {
+        if (form?.['controls']?.['value'] && this.dataShareSubscription) {
+          NotificationValidator.setCustomValidatorForDND(form);
+        }
+      });
   }
 
   ngOnInit(): void {
     this.getTabsConfig();
-    this.dataShareSubscription = this.dataShare.getDialogForm().subscribe(form => {
-      NotificationValidator.setCustomValidatorForDND(form);
-    });
   }
 
   setDropDownItems(meta) {
@@ -94,6 +97,6 @@ export class NotificationSidePaneComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-     if(this.dataShareSubscription) { this.dataShareSubscription.unsubscribe(); }
+    // if(this.dataShareSubscription) { this.dataShareSubscription.unsubscribe(); }
   }
 }

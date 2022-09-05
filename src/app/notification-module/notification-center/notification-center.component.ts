@@ -48,6 +48,12 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
         this.setDropDownItems(this.currentTabMeta);
       }
     });
+
+    this.dataShareSubscription = this.dataShare.getDialogForm().subscribe(form => {
+      if (form?.['controls']?.['value'] && this.dataShareSubscription) {
+        NotificationValidator.setCustomValidatorForDND(form);
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -55,9 +61,6 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
     document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
     this.getTabsConfig();
-    this.dataShareSubscription = this.dataShare.getDialogForm().subscribe(form => {
-      NotificationValidator.setCustomValidatorForDND(form);
-    });
   }
 
   setDropDownItems(meta) {
