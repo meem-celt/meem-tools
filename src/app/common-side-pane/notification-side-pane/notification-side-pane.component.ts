@@ -45,8 +45,8 @@ export class NotificationSidePaneComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.getTabsConfig();
-    this.dataShareSubscription = this.dataShare.getDialogForm().subscribe(res => {
-      NotificationValidator.setCustomValidatorForDND(res);
+    this.dataShareSubscription = this.dataShare.getDialogForm().subscribe(form => {
+      NotificationValidator.setCustomValidatorForDND(form);
     });
   }
 
