@@ -72,7 +72,7 @@ export class ProgrammaticLineChartComponent {
     { label: 'Fill Rate (%)', value: 'fill_rate', 'apiKey' : 'fill_rate' }
   ];
 
-  selectedMetric = this.metrcicDropdown[0];
+  selectedMetric = this.metrcicDropdown[1];
   inlast_input_value = 0;
 
   revenueGraphData = { series: [], labels: [] };
