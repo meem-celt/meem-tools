@@ -174,28 +174,31 @@ export class WizardService {
                     if (this.apiCount == 1) {
                         this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
                     }
+                    this.toNavigate(customPostUrlLength, isError, metaDataURL, id, duplicateData);
                     return true;
                 }, (error) => {
                     isError = true;
                     if (this.apiCount == 1) {
                         this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
                     }
+                    this.toNavigate(customPostUrlLength, isError, metaDataURL, id, duplicateData);
                     return false;
                 });
             }
-            this.toNavigate(customPostUrlLength, isError, metaDataURL, id, duplicateData);
         }
         return response;
     }
 
     toNavigate(customPostUrlLength: any, isError: boolean, metaDataURL: any, id: string, duplicateData: boolean) {
-        let successMessage: string, errorMessage: string, title: string;
-        title = duplicateData ? 'duplicated' : (id ? 'updated' : 'created');
-        successMessage = metaDataURL?.successMessage ? metaDataURL.successMessage.replace('created', title) : `${this.wizardTitle} ${title} successfully`;
-        errorMessage = metaDataURL?.errorMessage ? metaDataURL.errorMessage.replace('created', title) : `${this.wizardTitle} could not be ${title}`;
-        setTimeout(() => {
-            this.utilService.setToast(!isError ? successMessage : errorMessage, !isError ? 'success' : 'error');
-        }, 500);
+        if (metaDataURL?.successMessage && metaDataURL?.errorMessage) {
+            let successMessage: string, errorMessage: string, title: string;
+            title = duplicateData ? 'duplicated' : (id ? 'updated' : 'created');
+            successMessage = metaDataURL.successMessage.replace('created', title);
+            errorMessage = metaDataURL.errorMessage.replace('created', title);
+            setTimeout(() => {
+                this.utilService.setToast(!isError ? successMessage : errorMessage, !isError ? 'success' : 'error');
+            }, 500);
+        }
         if (this.apiCount === customPostUrlLength) {
             this.apiCount = 0;
             this.dataShare.setLoaderState({ loading: false });
