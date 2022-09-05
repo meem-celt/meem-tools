@@ -20,7 +20,6 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
   @Input() isUpdate: number = 0;
   @Input() activeConfig;
   form: UntypedFormGroup;
-  @Input() leadType;
   @Input() displayName: string = '';
 
   isFormArray: boolean;
