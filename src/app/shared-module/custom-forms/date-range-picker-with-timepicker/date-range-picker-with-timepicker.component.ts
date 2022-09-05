@@ -16,27 +16,24 @@ import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 })
 
 export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
+  @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
+  @ViewChild('dp') datepicker: BsDaterangepickerDirective;
   @ViewChild('dateRangeDialog') dateRangeDialog;
-  modalRef: BsModalRef;
   @Output() public isOpened = new EventEmitter<boolean>(false);
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
   @Input() preselect: any = [];
   @Input() datepickerOpen: boolean = false;
-
-  @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
-  @ViewChild('dp') datepicker: BsDaterangepickerDirective;
-
+  modalRef: BsModalRef;
   today = new Date();
   tempDate = subDays(this.today, 7).toISOString().split('T')[0].concat(',', this.today.toISOString().split('T')[0]);
-
   bsConfig: Partial<BsDatepickerConfig>;
-
   disabledValue: string;
   setHeight: string = 'h40';
   onValueChangeDate: any;
   showDropDown = false;
   formattedValue;
+  minDate: Date;
 
   constructor(private dataShare: DataShareService, private service: ApiService,
     private cdr: ChangeDetectorRef, private modalService: BsModalService) {
@@ -78,6 +75,9 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     });
     if (this.fields.disabled) {
       this.setDisabledValue();
+    }
+    if (this.fields.metaData?.disablePastDateCreate && !this.form['isEditForm']) {
+      this.minDate = new Date();
     }
 
     this.setByDefaultValue();
