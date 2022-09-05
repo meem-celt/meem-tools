@@ -42,11 +42,11 @@ export class NotificationSidePaneComponent implements OnInit, OnDestroy {
         }
       });
   
-      this.dataShareSubscription = this.dataShare.getDialogForm().subscribe(form => {
-        if (form?.['controls']?.['value'] && this.dataShareSubscription) {
-          NotificationValidator.setCustomValidatorForDND(form);
-        }
-      });
+    this.dataShareSubscription = this.dataShare.getDialogForm().subscribe(form => {
+      if (form?.['controls']?.['value'] && this.dataShareSubscription) {
+        NotificationValidator.setCustomValidatorForDND(form);
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -97,6 +97,6 @@ export class NotificationSidePaneComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    // if(this.dataShareSubscription) { this.dataShareSubscription.unsubscribe(); }
+     if(this.dataShareSubscription) { this.dataShareSubscription.unsubscribe(); }
   }
 }

@@ -27,7 +27,7 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
   searchText: string = "";
   isShowUnread = false;
   showPauseNotification = false;
-  styleCSS = { "left": "25px !important", 'subDropdownRight' : '245px !important' };
+  styleCSS = { "left": "25px !important", 'subDropdownRight': '245px !important' };
   dropDownItems = {};
   actionDropDownItems = {};
   currentTabMeta;
@@ -44,7 +44,7 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
       this.searchText = searchTextValue.target.value;
     });
     this.dataShare.getNotificationAction().subscribe(res => {
-      if(res?.['IsDNDEnabled']) {
+      if (res?.['IsDNDEnabled']) {
         this.setDropDownItems(this.currentTabMeta);
       }
     });
@@ -109,6 +109,6 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    if(this.dataShareSubscription) { this.dataShareSubscription.unsubscribe(); }
+    if (this.dataShareSubscription) { this.dataShareSubscription.unsubscribe(); }
   }
 }
