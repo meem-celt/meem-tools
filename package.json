@@ -43,9 +43,11 @@
     "ngx-doc-viewer": "^2.1.2",
     "ngx-echarts": "^8.0.1",
     "ngx-file-drop": "^14.0.1",
+    "ngx-hotjar": "^11.0.0",
     "ngx-image-cropper": "^6.1.0",
     "resize-observer-polyfill": "^1.5.1",
     "rxjs": "^7.4.0",
+    "userpilot": "^1.2.7",
     "zone.js": "~0.11.4"
   },
   "devDependencies": {
