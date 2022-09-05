@@ -36,6 +36,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   uploadFormGroup: string = '';
   permission: string;
   isConfigDisabled = false;
+  disabledMessage: string;
   typeRo = false;
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService,
@@ -80,8 +81,19 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
           this.utilsService.disableCreateorEditButton(editConfig, 'isEdit').then(res => {
             if (res && res['isDisabled']) {
               this.isConfigDisabled = true;
+              this.disabledMessage = 'Approvals need to be revoked to add documents for this lead';
             }
           });
+          if (editConfig['meta']?.['roCreateCheck']) {
+            this.service.getBaseURL(editConfig['meta']['roCreateCheck']['url'].replace('$id', this.urlId)).subscribe(result => {
+              let disabled = false;
+              eval(editConfig['meta']['roCreateCheck']['eval']);
+              if (disabled) {
+                this.isConfigDisabled = true;
+                this.disabledMessage = editConfig['meta']['roCreateCheck']['message'];
+              }
+            });
+          }
         }
       });
     }
@@ -109,7 +121,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     switch (form) {
       case 'uploadRODocuments':
         if (this.isConfigDisabled) {
-          this.utilsService.setToast('Approvals need to be revoked to add documents for this lead', 'error');
+          this.utilsService.setToast(this.disabledMessage, 'error');
         } else {
           this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO });
         }
