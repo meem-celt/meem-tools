@@ -14,8 +14,15 @@ export class DatatableToggleComponent implements AfterViewInit {
   @Input() className: string;
   @Input() buttonCSS: object = {};
   @Output() valueChanged = new EventEmitter<boolean>();
-  
+  defaultButtonCSS = {"switch_width": "32px", "switch_height": "18px", "slider_width": "10px", "slider_height": "10px", };
   @ViewChild('toggle') toggleRef: ElementRef;
+
+  constructor(private cdr: ChangeDetectorRef,
+    private utilsService: UtilsService) { }
+
+  ngOnInit() {
+    this.setStyleProperty();
+  }
 
   ngAfterViewInit(): void {
     this.active = Boolean(this.cellValue);
@@ -25,6 +32,9 @@ export class DatatableToggleComponent implements AfterViewInit {
   setFieldTransform() {
     let offsetWidth = parseInt(this.toggleRef.nativeElement.getBoundingClientRect().width);
 
+    if(this.buttonCSS?.['switch_width']) {
+      offsetWidth = Number(this.buttonCSS['switch_width'].slice(0, this.buttonCSS['switch_width'].indexOf('px')));
+    }
     if (offsetWidth != 0) {
       this.toggleRef.nativeElement.style.setProperty('--toggleFieldTransformValue', (offsetWidth - 18).toString().concat('px'));
       this.width = offsetWidth;
@@ -52,6 +62,10 @@ export class DatatableToggleComponent implements AfterViewInit {
 
   get sliderProperty() {
     return (this.width - 18).toString().concat('px');
+  }
+
+  setStyleProperty() {
+    this.utilsService.setToggleButtonCSS(this.buttonCSS, this.defaultButtonCSS);
   }
 
 }
