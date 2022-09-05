@@ -278,7 +278,6 @@ export class NotificationService {
               if (res?.value && (typeof (res.value) === 'object' && Object.keys(res.value).length !== 0)) {
                 if (data?.formData?.options) {
                   data.formData.options['formExternalData'] = this.setDataForInDNDForm(res, data.notificationType) ? this.setDataForInDNDForm(res, data.notificationType) : {};
-                  data.formData.options['getCustomData'] = {"url": "push_notification/preference/?fields=preference,type,user&" }
                   if (data.formData.options['formExternalData']['option'] === 'Custom' &&  data.formData?.options?.['getCustomData']) {
                     const getData = async () => await this.getIfPauseOrDNDNotificationEnabledByUser('DND',  data.formData.options['getCustomData']);
                     getData().then(res => {
