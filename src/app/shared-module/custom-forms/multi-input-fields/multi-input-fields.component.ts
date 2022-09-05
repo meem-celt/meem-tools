@@ -105,6 +105,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.addItem();
       }
       this.form.setControl(this.fields.key, this.setExistingValues(this.fields.value));
+    } else {
+      this.addItem();
     }
   }
 
@@ -151,6 +153,20 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       if (value && !this.fields.value)
         this.form.setControl(this.fields.key, this.setExistingValues(value));
         this.cdr.detectChanges();
+    }
+  }
+
+  setCustomDataByUrl() {
+    if (this.meta?.['setCustomDataByUrl']) {
+      const url = this.meta['setCustomDataByUrl']['url'];
+      const lookUpKey = this.meta['setCustomDataByUrl']['lookUpKey'];
+      if (url)
+        if (this.meta['setCustomDataByUrl']['setCustomDNDData']) {
+          const getData = async () => await this.notificationService.getIfPauseOrDNDNotificationEnabledByUser('DND', this.meta['setCustomDataByUrl']);
+          getData().then(res => {
+            this.form.setControl(this.fields.key, this.setExistingValues(res));
+          });
+        }
     }
   }
 

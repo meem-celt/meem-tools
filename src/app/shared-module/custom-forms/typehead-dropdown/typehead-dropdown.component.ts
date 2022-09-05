@@ -559,7 +559,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               if (!prevValue && typeof selectedValue === 'object') {
                 this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
               }
-              if ((typeof prevValue === 'object' && prevValue.id !== selectedValue.id) 
+              if (prevValue && (typeof prevValue === 'object' && prevValue.id !== selectedValue.id) 
                 || (typeof prevValue === 'number' && prevValue !== selectedValue.id && prevValue !== 1)
                 || (Array.isArray(selectedValue) && !selectedValue.length)) {
                 this.setValue(null, true);
@@ -835,7 +835,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   setValuesForDynamicFormLoading(formData) {
-    if (formData.storageType == "sessionStorage" && formData.storageKey) {
+    if (formData.storageType == "sessionStorage" && formData.storageKey && Array.isArray(formData.storageKey)) {
       formData.storageKey.forEach(element => {
         let displayData = JSON.parse(sessionStorage.getItem(element));
         formData.lookupKeys.map(ele => {

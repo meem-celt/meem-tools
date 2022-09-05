@@ -189,6 +189,15 @@ export class WizardService {
         return response;
     }
 
+    createAndUpdateMultipleRequests(requests: Observable<any>[]): Promise<any> {
+        return new Promise((resolve, reject) => {
+            forkJoin(requests).subscribe({
+                next: (result) => { resolve(result) },
+                error: (error) => { reject(error) }
+            });
+        })
+    }
+    
     toNavigate(customPostUrlLength: any, isError: boolean, metaDataURL: any, id: string, duplicateData: boolean) {
         if (metaDataURL?.successMessage && metaDataURL?.errorMessage) {
             let successMessage: string, errorMessage: string, title: string;

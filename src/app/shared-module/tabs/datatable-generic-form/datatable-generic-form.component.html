@@ -12,15 +12,15 @@
         <div class="px-3 py-4 sbh-12 mg-color">{{ displayName | clientNameConvention | async }}</div>
         <hr class="mt-0">
         <div class="targeting-tabs">
-            <div *ngFor="let presetType of activePresetType"
-                (click)="onTabSelect(presetType.formGroup, presetType.displayName ? presetType.displayName : presetType.name)" class="cursor p-3"
-                [ngClass]="isTabActive(presetType.formGroup) ? 'active' :''">
+            <div *ngFor="let tab of tabs;let i = index"
+                (click)="onTabSelect(tab.formGroup, tab.displayName ? tab.displayName : tab.name, i)" class="cursor p-3"
+                [ngClass]="isTabActive(tab.formGroup) ? 'active' :''">
                 <div class="d-flex justify-content-between align-items-center">
                     <span class="t-12 text-nowrap"
-                    [ngClass]="isTabActive(presetType.formGroup) ? 'd-color' : 'l-color'">
-                        {{ presetType.displayName ? presetType.displayName : presetType.name }}<i class="targeting_count_icon icon"
-                        *ngIf="showFormMarker(presetType.formGroup)"></i></span>
-                    <span [ngClass]="isTabActive(presetType.formGroup) ? 'd-block': 'd-none'"
+                    [ngClass]="isTabActive(tab.formGroup) ? 'd-color' : 'l-color'">
+                        {{ tab.displayName ? tab.displayName : tab.name }}<i class="targeting_count_icon icon"
+                        *ngIf="activeTabStatus[i]"></i></span>
+                    <span [ngClass]="isTabActive(tab.formGroup) ? 'd-block': 'd-none'"
                         class="icon2-chevron-right ic-10 d-color"></span>
                 </div>
             </div>
@@ -40,15 +40,12 @@
             <br>
             <div class="form-elements">
                 <div class="p-3">
-                    <div *ngIf="!isCustomComponent">
-                        <app-common-form [submit]="submit" [formEdit]="true" [dataManagedExternal]="true" (values)="updateValues($event)" (processedValues)="storeValues($event)"
-                            [externalData]="currentTabData()" [formName]="getActiveTab()['formGroup']">
+                    <div [ngSwitch]="customComponent" [ngClass]="customComponent=='common-form' ? 'col-12' : 'col-9'">
+                        <app-common-form *ngSwitchCase="'common-form'" [submit]="submit" [id]="pageId" [acceptExternalData]="true"
+                            (isFormValid)="showFormMarker($event)" [dataManagedExternal]="true" (values)="updateValues($event)"
+                            (processedValues)="storeValues($event)" [externalData]="values" [formName]="getActiveTab()['formGroup']">
                         </app-common-form>
-                    </div>
-                    <div *ngIf="isCustomComponent && !isFormArray" class="col-9">
-                        <ng-container [ngSwitch]="customComponent">
-                            <ptp-links *ngSwitchCase="'ptp-links'"></ptp-links>
-                        </ng-container>
+                        <ptp-links *ngSwitchCase="'ptp-links'"></ptp-links>
                     </div>
                 </div>
             </div>
