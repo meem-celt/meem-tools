@@ -452,7 +452,9 @@ export class FieldControlService {
             break;
           case (InputFieldConfig.multiInputFields):
             if (field['value'] !== undefined && field['value'].length > 0) {
-              formGroup.controls[field['key']].setValue(field['value']);
+              setTimeout(() => {
+                formGroup.controls[field['key']].setValue(field['value']);
+              }, 1000);
             }
             break;
           default:

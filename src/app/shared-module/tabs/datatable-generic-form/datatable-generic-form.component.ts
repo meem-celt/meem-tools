@@ -25,28 +25,26 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
 
   isFormArray: boolean;
   activeTabName: string;
+  activeIndex: number;
+  activeTabStatus = [];
   prevTabSelect: string;
-  formValues = {};
-  activePresetType: any = [];
+  values = {};
+  tabs: any = [];
   allFormConfigurations: any = {};
   loaded = false;
-  formLoaderCounter = 0;
   formReloaded = true;
   tabName: string;
   pageId;
   formValid = true;
   customTabs = [];
-  orignalCustomTabDataLength = 0;
-  dynamicFormLoading = false;
-  dynamicFormData: any;
   isCustomComponent: boolean = false;
-  customComponent: string = '';
+  customComponent: string = 'common-form';
   private routeSub: Subscription;
   tabSelect = false;
   addMore: string = "";
   previousValues: {} = {};
   currentValues: {} = {};
-  values = {};
+  processedValues = {};
   submit = 0;
   formFieldOrderingState: OrderingState[] = [];
   dynamicFields = [];
@@ -59,7 +57,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
     private route: ActivatedRoute,
     private WizardService: WizardService,
     private utilService: UtilsService) {
-    this.formValues = new Object();
+    this.values = new Object();
     this.form = this.fieldCS.toFormGroup([]);
   }
 
@@ -89,22 +87,19 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
           if (result && result.length > 0 && result[0]?.tab.length > 0) {
             result[0]?.meta?.api_urls.length > 0 ? this.getFormValues(result[0]?.meta?.api_urls) : true;
             this.submitUrl = result[0]?.meta?.submitUrl;
-            this.activePresetType = result[0].tab.sort((a, b) => a.orderingNumber - b.orderingNumber);
+            this.tabs = result[0].tab.sort((a, b) => a.orderingNumber - b.orderingNumber);
             let api: Observable<any>;
             let apiArray: Array<Observable<any>> = [];
 
-            this.activePresetType.forEach((preset) => {
-              if (preset) {
-                const presetMeta = preset.meta;
-                preset['isTabValid'] = true;
-                if (presetMeta?.dynamicFormLoading?.key) {
-                  preset['formGroup'] = preset['formGroup'] + '_' + this.leadType.toLowerCase();
-                }
-                presetMeta?.isCustomComponent ? this.formLoaderCounter += 1 : apiArray.push(this.service.getFormGroupConfiguration(preset?.formGroup));
-                if (presetMeta?.isCustomTab) {
-                  let index = this.customTabs.findIndex(ele => ele.id == preset.id);
+            this.tabs.forEach((tab) => {
+              if (tab) {
+                const tabMeta = tab.meta;
+                this.activeTabStatus.push(true);
+                tabMeta?.isCustomComponent ? '' : apiArray.push(this.service.getFormGroupConfiguration(tab?.formGroup));
+                if (tabMeta?.isCustomTab) {
+                  let index = this.customTabs.findIndex(ele => ele.id == tab.id);
                   if (this.customTabs.length == 0 || index == -1) {
-                    this.customTabs.push(preset);
+                    this.customTabs.push(tab);
                   }
                 }
               }
@@ -117,7 +112,8 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
     }
   }
 
-  onTabSelect(form_name, name) {
+  onTabSelect(form_name, name, index) {
+    this.activeIndex = index;
     if (this.activeTabName !== form_name) {
       this.submit++;
       this.tabSelect = true;
@@ -125,7 +121,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
         this.prevTabSelect = this.activeTabName;
         this.activeTabName = form_name;
         this.tabName = name;
-        const presetMeta = this.activePresetType.filter(f => f.formGroup === form_name)[0].meta;
+        const presetMeta = this.tabs.filter(f => f.formGroup === form_name)[0].meta;
         if (presetMeta?.isCustomComponent) {
           this.isCustomComponent = true;
           this.isFormArray = false;
@@ -141,7 +137,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
 
   setActiveTabOnload() {
     setTimeout(() => {
-      this.onTabSelect(this.activePresetType[0].formGroup, this.activePresetType[0].displayName ? this.activePresetType[0].displayName : this.activePresetType[0].name);
+      this.onTabSelect(this.tabs[0].formGroup, this.tabs[0].displayName ? this.tabs[0].displayName : this.tabs[0].name,0);
       this.loaded = true;
       this.formReloaded = true;
       this.formLoad.emit(true);
@@ -149,12 +145,12 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
   }
 
   getFormValues(urls) {
-    this.formValues = {};
+    this.values = {};
     urls.forEach(ele => {
       this.service.getBaseURL(ele.url.replace('$id', this.route.snapshot.paramMap.get("id"))).subscribe({
         next: (result: any) => {
           let value = result?.results ? { [ele?.key]: result.results } : result;
-          this.formValues = { ...this.formValues, ...value };
+          this.values = { ...this.values, ...value };
         }
       })
     });
@@ -165,13 +161,10 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
       next: (result: any) => {
         if (result.length > 0) {
           result.forEach(config => {
-            this.formLoaderCounter += 1;
             if (config.results.length > 0 && config.results[0].form.length > 0) {
               this.allFormConfigurations[config.results[0].form[0].name] = config.results;
             }
-          })
-        }
-        if (this.formLoaderCounter % this.activePresetType.length === 0) {
+          });
           this.setActiveTabOnload();
         }
       }
@@ -179,7 +172,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
   }
 
   getActiveTab() {
-    return this.activePresetType.filter(el => el.formGroup === this.activeTabName)[0];
+    return this.tabs.filter(el => el.formGroup === this.activeTabName)[0];
   }
 
   isTabActive(formName) {
@@ -188,16 +181,16 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
 
   showFormMarker(event) {
     this.formValid = event;
-    this.activePresetType.filter(f => f.formGroup === this.activeTabName)[0]['isTabValid'] = event;
+    this.activeTabStatus[this.activeIndex] = event;
   }
 
   updateValues(values) {
-    this.formValues = { ...this.formValues, values };
+    this.values = { ...this.values, values };
   }
 
   storeValues(values: any) {
-    this.values = { ...this.values, ...values };
-    !this.tabSelect ? this.onSubmit(this.values) : true;
+    this.processedValues = { ...this.processedValues, ...values };
+    !this.tabSelect ? this.onSubmit(this.processedValues) : true;
   }
 
   setCustomSubmitRequest(values) {
@@ -218,6 +211,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
                 if (typeof val[key] == "object" && val[key]?.id) {
                   val[key] = val[key].id;
                 }
+                val['lead'] = this.pageId;
               });
               if (val?.id) {
                 submitApis.push(this.service.patchBaseURL(this.allFormConfigurations[tab['formGroup']][0].meta['postDataUrl'], val.id, val));
@@ -234,7 +228,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
 
   onSubmit(values: any) {
     let postApis: Array<Observable<any>> = [];
-    this.formValues = { ...this.formValues, ...values };
+    this.values = { ...this.values, ...values };
     this.disableUpdate.emit(true);
     this.tabSelect = true;
     postApis.push(this.service.patchBaseURL(this.submitUrl, this.pageId, values));
@@ -258,7 +252,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
     this.allFormConfigurations = {};
     this.formReloaded = false;
     this.form = this.fieldCS.toFormGroup([]);
-    this.formValues = {};
+    this.values = {};
     this.getActivePreset();
   }
 
