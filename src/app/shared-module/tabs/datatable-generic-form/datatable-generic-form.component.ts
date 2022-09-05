@@ -2,7 +2,7 @@ import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges, OnChange
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
 import { ActivatedRoute } from '@angular/router';
-import { FormBuilder, FormGroup, FormArray } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup, UntypedFormArray } from '@angular/forms';
 import { TargetingUtlity } from '../targeting/targeting.utility';
 import { Subscription } from 'rxjs';
 import { OrderingState } from 'src/app/_models/orderingState';
@@ -19,12 +19,12 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   @Input() isReset;
   @Input() isUpdate: number = 0;
   @Input() activeConfig;
-  form: FormGroup;
+  form: UntypedFormGroup;
   formFields: any[];
   overAllFormFields = [];
   isFormArray: boolean;
   formArrayName: string;
-  arrayGroup: FormGroup;
+  arrayGroup: UntypedFormGroup;
   activeTabName: string;
   formValues: {} = {};
   activePresetType: any = [];
@@ -57,7 +57,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   formAPI: any;
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
-    private fb: FormBuilder,
+    private fb: UntypedFormBuilder,
     private route: ActivatedRoute,
     private utilService: UtilsService) {
     this.formValues = new Object();
@@ -239,10 +239,10 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
     this.form.addControl(formArrayName, this.fb.array([]));
     this.form.addControl(formArrayName, this.fb.array([]));
     processedFields.forEach(element => {
-      (<FormArray>this.form.controls[formArrayName]).push(this.fieldCS.toFormGroup(element));
+      (<UntypedFormArray>this.form.controls[formArrayName]).push(this.fieldCS.toFormGroup(element));
     });
     if (processedFields.length === 0) {
-      (<FormArray>this.form.controls[formArrayName]).push(this.arrayGroup);
+      (<UntypedFormArray>this.form.controls[formArrayName]).push(this.arrayGroup);
     }
   }
 

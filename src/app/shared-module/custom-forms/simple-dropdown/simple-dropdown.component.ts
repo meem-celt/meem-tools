@@ -1,7 +1,8 @@
 import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { debounceTime } from 'rxjs/operators';
+import { UntypedFormGroup } from '@angular/forms';
+
 @Component({
   selector: 'app-simple-dropdown',
   templateUrl: './simple-dropdown.component.html',
@@ -9,7 +10,7 @@ import { debounceTime } from 'rxjs/operators';
 })
 export class SimpleDropdownComponent implements AfterViewInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   options = [{ 'name': 'IS' }, { 'name': 'IS NOT' }];
   showValue: string = '';
   show = false;

@@ -1,6 +1,6 @@
 import { Component, ChangeDetectorRef, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
 import { ChartType, ChartEvent } from 'ng-chartist';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { toDate, sub, format, differenceInCalendarDays, subDays, addDays } from 'date-fns';
 import { ApiService } from 'src/app/_services/api.service';
@@ -43,7 +43,7 @@ export class ProgrammaticLineChartComponent {
   /* Filter Form */
   dateRangeOpen = false;
   drilldownOpen = false;
-  filterForm: FormGroup;
+  filterForm: UntypedFormGroup;
   filterField: BaseInputField<any>[];
   selectedProgrammaticPartner = 'All';
   expand: boolean = false;
@@ -72,7 +72,7 @@ export class ProgrammaticLineChartComponent {
     { label: 'Fill Rate (%)', value: 'fill_rate', 'apiKey' : 'fill_rate' }
   ];
 
-  selectedMetric = this.metrcicDropdown[0];
+  selectedMetric = this.metrcicDropdown[1];
   inlast_input_value = 0;
 
   revenueGraphData = { series: [], labels: [] };

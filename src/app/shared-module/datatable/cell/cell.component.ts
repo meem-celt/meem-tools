@@ -3,7 +3,8 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-​
+import { ApiService } from 'src/app/_services/api.service';
+
 @Component({
   selector: 'app-cell',
   templateUrl: './cell.component.html',
@@ -46,6 +47,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
+    private service: ApiService,
     private dataShare: DataShareService,
     private util: UtilsService
     ) { }
@@ -235,89 +237,6 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     }
   }
 
-  @HostListener('mouseenter') onMouseEnter() {
-    if (!this.tooltip && this.truncatedText) { this.show(); }
-  }
-
-  @HostListener('mouseleave') onMouseLeave() {
-    if (this.tooltip && this.truncatedText) { this.hide(); }
-  }
-
-  @HostListener('click') onMouseClick() {
-    if (this.tooltip && this.truncatedText) { this.hide(); }
-  }
-
-  show() {
-    this.create();
-    this.setPosition();
-    this.renderer.addClass(this.tooltip, 'tooltip');
-    this.renderer.addClass(this.tooltip, 'ng-tooltip-show');
-  }
-
-  hide() {
-    this.renderer.removeClass(this.tooltip, 'ng-tooltip-show');
-    window.setTimeout(() => {
-      if (this.tooltip) {
-        this.renderer.removeChild(document.body, this.tooltip);
-        this.tooltip = null;
-      }
-    }, 500);
-  }
-
-  create() {
-    this.tooltip = this.renderer.createElement('span');
-    this.renderer.appendChild(
-      this.tooltip,
-      this.renderer.createText(this.text) // textNode
-    );
-    this.renderer.appendChild(document.body, this.tooltip);
-    this.renderer.addClass(this.tooltip, 'ng-tooltip');
-  }
-
-  setPosition() {
-    let paddingTop = 0;
-    const hostPos = this.cell.nativeElement.getBoundingClientRect();
-    const tooltipPos = this.tooltip.getBoundingClientRect();
-    const scrollPos = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-    let style = getComputedStyle(this.cell.nativeElement);
-    if (style.paddingTop) {
-      paddingTop = parseInt(style.paddingTop.split('p')[0]);
-    }
-    //topPosition
-    let topForTopTooltip = hostPos.top - tooltipPos.height - this.offset + scrollPos + paddingTop;
-    let leftForTopTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
-
-    // bottom position    
-    let topForBottomTooltip = hostPos.top + scrollPos + paddingTop + parseInt(style.height);
-    let leftForBottomTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
-
-    // right position
-    let topForRightTooltip = hostPos.top - this.offset + scrollPos + paddingTop;
-    let leftForRightTooltip = hostPos.left + parseInt(style.width);
-
-    //left position
-    let topForLeftTooltip = hostPos.top - this.offset + scrollPos + paddingTop;
-    let leftForLeftTooltip = hostPos.left + (hostPos.width - tooltipPos.width) - parseInt(style.width);
-
-    if (topForTopTooltip > 0 && leftForTopTooltip > 0) {
-      this.renderer.setStyle(this.tooltip, 'top', `${topForTopTooltip}px`);
-      this.renderer.setStyle(this.tooltip, 'left', `${leftForTopTooltip}px`);
-      this.renderer.addClass(this.tooltip, `ng-tooltip-top`);
-    } else if (topForBottomTooltip > 0 && leftForBottomTooltip > 0) {
-      this.renderer.setStyle(this.tooltip, 'top', `${topForBottomTooltip}px`);
-      this.renderer.setStyle(this.tooltip, 'left', `${leftForBottomTooltip}px`);
-      this.renderer.addClass(this.tooltip, `ng-tooltip-bottom`);
-    } else if (topForLeftTooltip > 0 && leftForLeftTooltip > 0) {
-      this.renderer.setStyle(this.tooltip, 'top', `${topForLeftTooltip}px`);
-      this.renderer.setStyle(this.tooltip, 'left', `${leftForLeftTooltip}px`);
-      this.renderer.addClass(this.tooltip, `ng-tooltip-right`);
-    } else if (topForRightTooltip > 0 && leftForRightTooltip > 0) {
-      this.renderer.setStyle(this.tooltip, 'top', `${topForRightTooltip}px`);
-      this.renderer.setStyle(this.tooltip, 'left', `${leftForRightTooltip}px`);
-      this.renderer.addClass(this.tooltip, `ng-tooltip-left`);
-    }
-  }
-
   checkIsBoolean(value) {
     if (value instanceof Array) {
       return Boolean(value.length)
@@ -325,7 +244,6 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       return Boolean(value);
     }
   }
-
 
   getContentValue(content,size:number = 15) {
     let currentValue: any,truncatedText: string;

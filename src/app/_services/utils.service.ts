@@ -183,8 +183,8 @@ export class UtilsService {
     this.errorsHandling.remove(id);
   }
 
-  getDetailPageUrl(type: string, id: string, base_url = true) {
-    let url = '{prefix}/{page}/';
+  getDetailPageUrl(type: string, id: string, base_url = true, slash = false) {
+    let url = slash ? '/{prefix}/{page}/' : '{prefix}/{page}/';
     url = url.replace('{prefix}', (['advertiser', 'brand', 'agency'].includes(type) ? 'channels' : 'core'));
     let icon = '';
     let tooltip = '';
@@ -449,7 +449,7 @@ export class UtilsService {
         }
         let config = configs.dataDict[key];
         if (config?.iconsReform) {
-          config['icons'] = [this.getDetailPageUrl(this.getValueFromInfiniteDepth(config.iconsReform, data), '', false)];
+          config['icons'] = [this.getDetailPageUrl(this.getValueFromInfiniteDepth(config.iconsReform, data), '', false, true)];
         }
         metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'], pipe: configs.dataDict[key]['pipe'], tooltipPos: configs.dataDict[key].hasOwnProperty('tooltipPos') ? configs.dataDict[key]['tooltipPos'] : 'left', config: config });
         count++;
@@ -638,7 +638,7 @@ export class UtilsService {
       let keyArray = key.split('__');
       if (keyArray) {
         keyArray.forEach(key => {
-          if (obj[key]) {
+          if (obj[key] || obj[key] === 0) {
             value = obj[key];
             obj = value;
           } else {
@@ -716,6 +716,27 @@ export class UtilsService {
     return isEmpty;
   }
 
+  isFileAllowed(fileName: string, allowedFiles: Array<string>) {
+    let isFileAllowed = false;
+    const regex = /(?:\.([^.]+))?$/;
+    const extension = regex.exec(fileName);
+    if (undefined !== extension && null !== extension) {
+      for (const ext of allowedFiles) {
+        if (ext === extension[0]) {
+          isFileAllowed = true;
+        }
+      }
+    }
+    return isFileAllowed;
+  }
+  
+  showErrorsOnPushToAdserver(context: string, id: any) {
+    this.service.getBaseURL(`core/${context}/${id}/get_failed_job_tracker_data/`).subscribe(error => {
+      this.setErrors(error);
+      this.errorsHandling.open();
+    });
+  }
+
   setDropdownDataByTime(start, isToday?:Boolean) {
     let dropdownValues = [];
     let dropDownDataByTime = JSON.parse(localStorage.getItem('dropDownDataByTime'));
@@ -754,4 +775,5 @@ export class UtilsService {
     document.documentElement.style.setProperty(`--slider_width`, buttonCSS?.['slider_width'] ? buttonCSS['slider_width'] : defaultButtonCSS['slider_width']);
     document.documentElement.style.setProperty(`--slider_height`, buttonCSS?.['slider_height'] ? buttonCSS['slider_height'] : defaultButtonCSS['slider_height']);
   }
+  
 }

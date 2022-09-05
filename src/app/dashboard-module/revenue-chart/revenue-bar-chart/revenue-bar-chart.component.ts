@@ -1,6 +1,6 @@
 import { Component, Output, EventEmitter, ChangeDetectorRef, Input, SimpleChanges } from '@angular/core';
 import { ChartType, ChartEvent } from 'ng-chartist';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { IBarChartOptions } from 'chartist';
 import * as Chartist from 'chartist';
@@ -58,7 +58,7 @@ export class RevenueBarChartComponent {
   /* Filter Form */
   dateRangeBarOpen = false;
   drilldownOpen = false;
-  filterForm: FormGroup;
+  filterForm: UntypedFormGroup;
   filterField: BaseInputField<any>[];
 
   selectedDimension;

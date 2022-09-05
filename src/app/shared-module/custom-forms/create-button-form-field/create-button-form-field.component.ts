@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, Input, ChangeDetectorRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { environment } from 'src/environments/environment';
 
 @Component({
@@ -9,7 +9,7 @@ import { environment } from 'src/environments/environment';
 })
 export class CreateButtonFormFieldComponent implements AfterViewInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   showButton = false;
   config: createButtonFieldInterface;
 

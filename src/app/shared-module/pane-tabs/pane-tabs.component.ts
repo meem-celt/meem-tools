@@ -17,12 +17,13 @@ export class PaneTabsComponent implements OnChanges {
   @Input() vertical: boolean = false;
   @Input() icons: Array<string>;
   @Input() activeTabIndex = 0;
-
+  @Input() submitForm: boolean;
   @ViewChild('paneTab', { read: ElementRef }) public paneTab: ElementRef<any>;
   leftScrollEnds = true;
   rightScrollEnds = false;
 
   constructor() { }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes?.reset) {
       this.activeTabIndex = 0;
@@ -30,8 +31,12 @@ export class PaneTabsComponent implements OnChanges {
   }
 
   change(tab: number) {
+    if (this.submitForm) {
+      this.changeTab.emit(tab);
+    } else {
       this.activeTabIndex = tab;
       this.changeTab.emit(tab);
+    }
   }
 
   scrollRight() {
