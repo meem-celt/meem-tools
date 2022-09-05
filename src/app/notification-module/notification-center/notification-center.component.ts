@@ -7,7 +7,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NotificationService } from 'src/app/_services/notification.service';
-import { NotificationValidator } from '../notification-validator';
+import { NotificationValidator } from '../notification.validator';
 
 @Component({
   selector: 'app-notification-center',
