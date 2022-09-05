@@ -5,6 +5,7 @@ import { debounceTime } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { NotificationService } from 'src/app/_services/notification.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-notification-details',
@@ -218,7 +219,6 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   }
 
   getRandomColor() {
-    let colors = ['#37DEFC', '#FC4CC5', '#7B40FF', '#FF9800'];
-    return colors[Math.floor(Math.random() * colors.length)];
+    return Utility.getRandomColor(['#37DEFC', '#FC4CC5', '#7B40FF', '#FF9800']);
   }
 }

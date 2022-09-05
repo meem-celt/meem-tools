@@ -32,6 +32,7 @@ export class NotificationCenterComponent implements OnInit {
   currentTabMeta;
   externalData = {};
   private subject: Subject<any> = new Subject();
+  placeholder = 'Search for leads, line items, goals, campaigns';
 
   constructor(private dataShare: DataShareService,
     private router: Router,
@@ -51,7 +52,6 @@ export class NotificationCenterComponent implements OnInit {
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'notificationCenter', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
-    document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
     this.getTabsConfig();
   }
 
@@ -87,6 +87,7 @@ export class NotificationCenterComponent implements OnInit {
   getCurrentTab($event) {
     if (!isNaN($event)) {
       this.currentTab = this.tabs[$event];
+      this.currentTab?.meta?.placeholder ? this.placeholder = this.currentTab.meta.placeholder : '';
     }
   }
 
@@ -94,10 +95,6 @@ export class NotificationCenterComponent implements OnInit {
     if ($event) {
       this.notificationService.actionOnDropdownSelect($event);
     }
-  }
-
-  get placeholder() {
-    return this.currentTab?.meta?.placeholder ? this.currentTab.meta.placeholder : 'Search for leads, line items, goals, campaigns';
   }
 
 }
