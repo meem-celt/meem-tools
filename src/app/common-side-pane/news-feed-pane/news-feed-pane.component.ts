@@ -43,7 +43,7 @@ export class NewsFeedPaneComponent implements OnInit, OnDestroy {
     } else {
       [this.activeUrl, this.id] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
       if (this.activeUrl.indexOf('advertiser') > -1) {
-        this.getchannelInfo('Adverstiser');
+        this.getchannelInfo('Advertiser');
       } else if (this.activeUrl.indexOf('brand') > -1) {
         this.getchannelInfo('Brand');
       } else if (this.activeUrl.indexOf('agency') > -1) {
