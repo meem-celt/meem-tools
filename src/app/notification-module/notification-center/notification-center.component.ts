@@ -1,12 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { Subject } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NotificationService } from 'src/app/_services/notification.service';
+import { NotificationValidator } from '../notification.validator';
 
 @Component({
   selector: 'app-notification-center',
@@ -16,7 +17,7 @@ import { NotificationService } from 'src/app/_services/notification.service';
     class: 'd-flex container-fluid'
   }
 })
-export class NotificationCenterComponent implements OnInit {
+export class NotificationCenterComponent implements OnInit, OnDestroy {
   title = 'Notification Center';
   tabs = [];
   count = [];
@@ -26,12 +27,14 @@ export class NotificationCenterComponent implements OnInit {
   searchText: string = "";
   isShowUnread = false;
   showPauseNotification = false;
-  styleCSS = { "left": "25px !important", 'subDropdownRight' : '245px !important' };
+  styleCSS = { "left": "25px !important", 'subDropdownRight': '245px !important' };
   dropDownItems = {};
   actionDropDownItems = {};
   currentTabMeta;
   externalData = {};
   private subject: Subject<any> = new Subject();
+  placeholder = 'Search for leads, line items, goals, campaigns';
+  dataShareSubscription: Subscription;
 
   constructor(private dataShare: DataShareService,
     private router: Router,
@@ -42,8 +45,14 @@ export class NotificationCenterComponent implements OnInit {
       this.searchText = searchTextValue.target.value;
     });
     this.dataShare.getNotificationAction().subscribe(res => {
-      if(res?.['IsDNDEnabled']) {
+      if (res?.['IsDNDEnabled']) {
         this.setDropDownItems(this.currentTabMeta);
+      }
+    });
+
+    this.dataShareSubscription = this.dataShare.getDialogForm().subscribe(form => {
+      if (form?.['controls']?.['value'] && this.dataShareSubscription) {
+        NotificationValidator.setCustomValidatorForDND(form);
       }
     });
   }
@@ -51,7 +60,6 @@ export class NotificationCenterComponent implements OnInit {
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'notificationCenter', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
-    document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
     this.getTabsConfig();
   }
 
@@ -87,6 +95,7 @@ export class NotificationCenterComponent implements OnInit {
   getCurrentTab($event) {
     if (!isNaN($event)) {
       this.currentTab = this.tabs[$event];
+      this.currentTab?.meta?.placeholder ? this.placeholder = this.currentTab.meta.placeholder : '';
     }
   }
 
@@ -96,8 +105,7 @@ export class NotificationCenterComponent implements OnInit {
     }
   }
 
-  get placeholder() {
-    return this.currentTab?.meta?.placeholder ? this.currentTab.meta.placeholder : 'Search for leads, line items, goals, campaigns';
+  ngOnDestroy() {
+    if (this.dataShareSubscription) { this.dataShareSubscription.unsubscribe(); }
   }
-
 }

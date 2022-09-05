@@ -1,7 +1,7 @@
 
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { addDays, addHours, format, isToday, startOfTomorrow, toDate, lastDayOfWeek} from 'date-fns';
+import { addHours, format, isToday, startOfTomorrow, toDate, lastDayOfWeek} from 'date-fns/esm';
 import { isTomorrow } from 'date-fns/esm';
 import { Utility } from '../_helper/utils';
 import { ApiService } from './api.service';
@@ -108,8 +108,8 @@ export class NotificationService {
     let is_active = !formData?.['startTime'] || !formData?.['endTime'] ? false : (formData['option'] === 'Week Days' && (el['name'].toLowerCase() === 'saturday' || el.name.toLowerCase() === 'sunday')) || (formData?.startTime && formData?.endTime && !formData?.is_active && isCustom) ? false : true;
     let eachDayData = { "day": el.name, "is_active": is_active };
     if (isSetCustomDataInForm) {
-      eachDayData["startTime"] = this.setLocalStringTime(formData, 'startTime');
-      eachDayData["endTime"] = this.setLocalStringTime(formData, 'endTime');
+      eachDayData["startTime"] = this.setLocalStringTime(formData, 'startTime') ? this.setLocalStringTime(formData, 'startTime') : '';
+      eachDayData["endTime"] = this.setLocalStringTime(formData, 'endTime')? this.setLocalStringTime(formData, 'endTime') : '';
     } else {
       if(formData?.startTime && formData?.endTime && this.setTimeStringToDateFormat(formData, 'startTime') > this.setTimeStringToDateFormat(formData, 'endTime')) {
         return;
@@ -278,7 +278,13 @@ export class NotificationService {
             notificationData().then(res => {
               if (res?.value && (typeof (res.value) === 'object' && Object.keys(res.value).length !== 0)) {
                 if (data?.formData?.options) {
-                  data.formData.options['formExternalData'] = this.setDataForInDNDForm(res, data.notificationType ) ? this.setDataForInDNDForm(res, data.notificationType ) : {};
+                  data.formData.options['formExternalData'] = this.setDataForInDNDForm(res, data.notificationType) ? this.setDataForInDNDForm(res, data.notificationType) : {};
+                  if (data.formData.options['formExternalData']['option'] === 'Custom' &&  data.formData?.options?.['getCustomData']) {
+                    const getData = async () => await this.getIfPauseOrDNDNotificationEnabledByUser('DND',  data.formData.options['getCustomData']);
+                    getData().then(res => {
+                      data.formData.options['formExternalData']['value'] = res;
+                    });
+                  }
                 }
               }
               this.utilsService.showDialogBox(data.formData).subscribe(formData => {
@@ -391,7 +397,7 @@ export class NotificationService {
   }
 
   setWeeklyCustomDataForDNDForm(getDNDCustomDataMeta, pauseOrDNDNotificationData) {
-    if (getDNDCustomDataMeta?.['defaultValue']) {
+    if (getDNDCustomDataMeta) {
       if (pauseOrDNDNotificationData?.value && pauseOrDNDNotificationData?.option === 'Custom') {
         let getWeeklyData = async () => await this.setWeeklyData(pauseOrDNDNotificationData.value, true, true);
         pauseOrDNDNotificationData = getWeeklyData();

@@ -19,22 +19,22 @@ export class DialogComponent implements OnInit {
   submit = 0;
   form: UntypedFormGroup;
   formConfig: any;
-  submitFunction:any;
-  formValid:boolean;
-  enableMessage:boolean = false;
-  enableIcon:boolean = false;
+  submitFunction: any;
+  formValid: boolean;
+  enableMessage: boolean = false;
+  enableIcon: boolean = false;
   initialLoad = false;
-  column:boolean = false;
+  column: boolean = false;
   isFormActive = true;
   currentFormConfig;
 
   // Mixpanel
   activityStartTime = 0;
-  
+
   constructor(
     private mixpanelService: MixpanelService,
-    private dataShareService: DataShareService, 
-    private modalService: BsModalService, 
+    private dataShareService: DataShareService,
+    private modalService: BsModalService,
     private utilService: UtilsService,
     private router: Router,
     private api: ApiService
@@ -52,8 +52,8 @@ export class DialogComponent implements OnInit {
           this.dialog = dialog;
           this.isSubmit = false;
           this.initialLoad = true;
-          this.modalService.show(this.confirmDialog, { id: 101, class: 'modal-popup modal-dialog-centered modal-md',  backdrop: 'static', keyboard: false });
-          this.isFormActive = typeof(this.dialog?.formExternalData?.['is_active']) === 'boolean' ?  this.dialog.formExternalData['is_active'] : true;
+          this.modalService.show(this.confirmDialog, { id: 101, class: 'modal-popup modal-dialog-centered modal-md', backdrop: 'static', keyboard: false });
+          this.isFormActive = typeof (this.dialog?.formExternalData?.['is_active']) === 'boolean' ? this.dialog.formExternalData['is_active'] : true;
           document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1055';
           if (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.className.includes('modal-backdrop')) {
             (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).style.zIndex = '1054';
@@ -74,9 +74,9 @@ export class DialogComponent implements OnInit {
   }
 
   actionClick(action) {
-    if(!this.formValid && action.submit) {
-        this.submit++;
-        return;
+    if (!this.formValid && action.submit) {
+      this.submit++;
+      return;
     }
     this.closeable(action.closeable);
 
@@ -126,7 +126,7 @@ export class DialogComponent implements OnInit {
         this.enableIcon = this.formConfig['meta']['dialog'].hasOwnProperty('icon')?this.formConfig['meta']['dialog']['icon']:false;
         this.enableMessage = this.formConfig['meta']['dialog'].hasOwnProperty('message')?this.formConfig['meta']['dialog']['message']:false;
         this.column = this.formConfig['meta']['dialog'].hasOwnProperty('column')?this.formConfig['meta']['dialog']['column']:false;
-        this.formConfig['meta']['width'] ? document.documentElement.style.setProperty('--maxWidth', this.formConfig['meta']['width']): '500px';
+        this.formConfig['meta']?.['width'] && (document.getElementsByClassName('modal-content')[0] as HTMLElement).style ? (document.getElementsByClassName('modal-content')[0] as HTMLElement).style.width = this.formConfig['meta']['width'] : '';
       }
     }
   }
@@ -160,5 +160,11 @@ export class DialogComponent implements OnInit {
     let title = this.dialog.title ? this.dialog.title.replace('Create ', '').replace('Edit ', '').replace('Duplicate ', '') : '';
     let timeTaken = new Date().getTime() - this.activityStartTime;
     this.mixpanelService.sidePaneEvent(title, 'Duplicate', success, error, id, timeTaken);
+  }
+
+  getCurrentFormGroup($event) {
+    setTimeout(() => {
+      this.dataShareService.toggleDialogForm($event);
+    }, 500);
   }
 }

@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { BsDropdownDirective } from 'ngx-bootstrap/dropdown';
 
 @Component({
@@ -6,7 +6,7 @@ import { BsDropdownDirective } from 'ngx-bootstrap/dropdown';
   templateUrl: './common-dropdown.component.html',
   styleUrls: ['./common-dropdown.component.scss']
 })
-export class CommonDropdownComponent implements OnInit {
+export class CommonDropdownComponent implements OnChanges {
   @Input() icon: string;
   @Input() iconClass: string;
   @Input() dropDownItems;
@@ -18,10 +18,6 @@ export class CommonDropdownComponent implements OnInit {
   @Output() public dropdownSelect = new EventEmitter<boolean>();
   @ViewChild('mainDropDownRef') mainDropDownRef: BsDropdownDirective;
   @ViewChild('dropDownRef') dropDownRef: ElementRef;
-  constructor() { }
-
-  ngOnInit(): void {
-  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes?.styleCSS?.currentValue && changes.styleCSS.currentValue !== undefined) {

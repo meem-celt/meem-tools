@@ -54,8 +54,6 @@
                 [ngClass]=" i%2 === 0 ? '' : 'bgw-color'">
                 <div class="d-flex flex-row p-0 align-items-center">
                     <div class="col-1 p-0" style="max-width:45px">
-                        <!-- <img class="oval rounded-circle" [src]="notification.push_notification.logo"
-                                                *ngIf="notification?.push_notification?.logo && notification.push_notification.logo !== ''"> -->
                         <span
                             class="oval rounded-circle sbh-16 text-uppercase pww-color d-flex align-items-center justify-content-center ts6"
                             [style.background-color]="(notification?.push_notification?.created_by_user || notification?.push_notification?.is_bulk) && notification?.background_color ? notification.background_color : ''"

@@ -50,6 +50,7 @@ export class DataShareService {
     private formPaneStatus = new BehaviorSubject<{}>({});
     private notificationAction =  new BehaviorSubject<{}>({});
     private pushToAdserverButtonStatus = new Subject<boolean>();
+    private dialogForm = new BehaviorSubject<{}>({});;
 
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
@@ -474,4 +475,13 @@ export class DataShareService {
     getPushToAdserverButtonStatus() {
         return this.pushToAdserverButtonStatus.asObservable();
     }
+
+    toggleDialogForm(state) {
+        this.dialogForm.next(state);
+    }
+
+    getDialogForm() {
+        return this.dialogForm.asObservable();
+    }
+
 }
