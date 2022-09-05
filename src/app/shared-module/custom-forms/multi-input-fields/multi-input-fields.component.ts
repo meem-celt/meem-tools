@@ -39,7 +39,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     this.getFormGroup();
-    this.currentURL = undefined;
     this.dataShare.getReadOnlyMultiInput().subscribe((result: any) => {
       if (result.hasOwnProperty('readOnly')) {
         this.readOnly = result?.readOnly;
