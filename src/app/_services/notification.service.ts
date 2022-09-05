@@ -107,18 +107,14 @@ export class NotificationService {
     let is_active = !formData?.['startTime'] || !formData?.['endTime'] ? false : (formData['option'] === 'Week Days' && (el['name'].toLowerCase() === 'saturday' || el.name.toLowerCase() === 'sunday')) || (formData?.startTime && formData?.endTime && !formData?.is_active && isCustom) ? false : true;
     let eachDayData = { "day": el.name, "is_active": is_active };
     if (isSetCustomDataInForm) {
-      eachDayData["startTime"] = this.setLocalStringTime(formData, 'startTime');
-      eachDayData["endTime"] = this.setLocalStringTime(formData, 'endTime');
+      eachDayData["startTime"] = this.setLocalStringTime(formData, 'startTime') ? this.setLocalStringTime(formData, 'startTime') : '';
+      eachDayData["endTime"] = this.setLocalStringTime(formData, 'endTime')? this.setLocalStringTime(formData, 'endTime') : '';
     } else {
       if(formData?.startTime && formData?.endTime && this.setTimeStringToDateFormat(formData, 'startTime') > this.setTimeStringToDateFormat(formData, 'endTime')) {
         return;
       }
       eachDayData["startTime"] =  formData?.startTime && formData?.endTime && this.setTimeStringToDateFormat(formData, 'startTime') ? Utility.toISOLocal(this.setTimeStringToDateFormat(formData, 'startTime')).split('T')[1] : "",
       eachDayData["endTime"] =  formData?.startTime && formData?.endTime && this.setTimeStringToDateFormat(formData, 'endTime') ? Utility.toISOLocal(this.setTimeStringToDateFormat(formData, 'endTime')).split('T')[1] : ""
-    }
-    if (!eachDayData['startTime'] || !eachDayData['endTime']) {
-      eachDayData['startTime'] = ""
-      eachDayData['endTime'] = ""
     }
     return eachDayData;
   }
@@ -282,6 +278,7 @@ export class NotificationService {
               if (res?.value && (typeof (res.value) === 'object' && Object.keys(res.value).length !== 0)) {
                 if (data?.formData?.options) {
                   data.formData.options['formExternalData'] = this.setDataForInDNDForm(res, data.notificationType) ? this.setDataForInDNDForm(res, data.notificationType) : {};
+                  data.formData.options['getCustomData'] = {"url": "push_notification/preference/?fields=preference,type,user&" }
                   if (data.formData.options['formExternalData']['option'] === 'Custom' &&  data.formData?.options?.['getCustomData']) {
                     const getData = async () => await this.getIfPauseOrDNDNotificationEnabledByUser('DND',  data.formData.options['getCustomData']);
                     getData().then(res => {
