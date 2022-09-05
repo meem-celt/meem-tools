@@ -7,7 +7,7 @@ import { PageComponentActionsService } from './pageConfig.service';
 import { VoiroUtility } from '../_utility/voiro.utility';
 import { ErrorHandlingService } from './error-handling.service';
 import { environment } from 'src/environments/environment';
-import { differenceInCalendarDays, addDays, toDate, differenceInMinutes } from 'date-fns';
+import { differenceInMinutes } from 'date-fns/esm';
 import { Observable } from 'rxjs';
 import { AppConfig } from '../app.config';
 import { Utility } from '../_helper/utils';
@@ -662,6 +662,7 @@ export class UtilsService {
           isBackdropDisabled: metaInfo['isBackdropDisabled'] ? true : false,
           message: metaInfo['message'] ? metaInfo['message'] : '',
           formName : metaInfo['formName'] ? metaInfo['formName'] : '',
+          class: 'modal-dialog-centered modal-md popup-modal-width',
           ...extraOptions,
           actions: [
             {
