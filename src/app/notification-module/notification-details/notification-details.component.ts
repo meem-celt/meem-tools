@@ -5,6 +5,7 @@ import { debounceTime } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { NotificationService } from 'src/app/_services/notification.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-notification-details',
@@ -111,7 +112,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
             this.notificationsData = this.notificationsData.concat(result['results']);
             this.startHistory += result['results'].length;
             this.notificationsData.forEach((notification, index) => {
-              notification['background_color'] = notification?.['logo'] ? '' : this.dataShare.getRandomColor();
+              notification['background_color'] = notification?.['logo'] ? '' : this.getRandomColor();
               this.showActionButton[index] = false;
             });
             this.isMarkASReadDisabled = this.notificationsData.findIndex(el => !el.is_read) > -1 ? false : true;
@@ -215,5 +216,9 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   setCreatedByText(createdBy) {
     createdBy = createdBy.split(' ').slice(0, 2).join(' ');
     return  createdBy.match(/\b(\w)/g).join('');
+  }
+
+  getRandomColor() {
+    return Utility.getRandomColor(['#37DEFC', '#FC4CC5', '#7B40FF', '#FF9800']);
   }
 }

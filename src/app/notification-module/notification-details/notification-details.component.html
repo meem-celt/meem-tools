@@ -54,15 +54,16 @@
                 [ngClass]=" i%2 === 0 ? '' : 'bgw-color'">
                 <div class="d-flex flex-row p-0 align-items-center">
                     <div class="col-1 p-0" style="max-width:45px">
-                        <!-- <img class="oval rounded-circle" [src]="notification.push_notification.logo"
-                                                *ngIf="notification?.push_notification?.logo && notification.push_notification.logo !== ''"> -->
                         <span
                             class="oval rounded-circle sbh-16 text-uppercase pww-color d-flex align-items-center justify-content-center ts6"
                             [style.background-color]="(notification?.push_notification?.created_by_user || notification?.push_notification?.is_bulk) && notification?.background_color ? notification.background_color : ''"
                             *ngIf="notification">
-                            <span *ngIf="notification?.push_notification?.created_by_user" class="text-uppercase"> {{
-                                setCreatedByText(notification.push_notification.created_by_user) }}</span>
-                            <span
+                            <span *ngIf="notification?.push_notification?.created_by_user" class="text-uppercase"
+                                [ngClass]="notification.background_color === '#FC4CC5' || notification.background_color === '#7B40FF' ? 'pww-color' : 'wsp-color'">
+                                {{
+                                setCreatedByText(notification.push_notification.created_by_user) }}
+                            </span>
+                            <span class="bulk-icon"
                                 *ngIf="notification?.push_notification?.is_bulk && notification?.push_notification?.context_json?.type"
                                 [innerHTML]="notification.push_notification.context_json.type | iconHtml : 'ic-24 w-color'"></span>
                             <img *ngIf="!notification?.push_notification?.created_by_user && !notification?.push_notification?.is_bulk"
@@ -73,8 +74,7 @@
                         </span>
                     </div>
                     <div class="col-8 mr-0 p-0 mt-2 ml-3">
-                        <a class="d-flex flex-column cursor"
-                            [routerLink]="navigateToDetailPage(notification)"
+                        <a class="d-flex flex-column cursor" [routerLink]="navigateToDetailPage(notification)"
                             (click)="$event.preventDefault();setMarkAsReadOnNav(notification)">
                             <div class="sbh-14 fw-400 d-color text-wrap">{{
                                 notification.push_notification.parsed_message }}

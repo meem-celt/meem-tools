@@ -142,6 +142,11 @@ export class TabsComponent implements OnInit, OnChanges {
       });
       this.entityTabSubscription = this.dataShare.getEntityTab().subscribe(tab => {
         if (tab) {
+          const tabAlreadyExistIndex = this.result?.[0]?.tab ? this.result[0].tab.findIndex(el => el.displayName === tab['displayName']) : -1;
+          if(tabAlreadyExistIndex > -1 && this.result?.[0]?.tab?.[tabAlreadyExistIndex]?.displayName) {
+            this.loadTabFromSubscription(this.result[0].tab[tabAlreadyExistIndex].displayName);
+            return;
+          }
           this.removeEntityTab();
           this.showEntityTab = true;
           this.entityTabData = tab;
@@ -372,9 +377,6 @@ export class TabsComponent implements OnInit, OnChanges {
   getData(page_name) {
     if (page_name) {
       this.service.getTabConfiguration(page_name).subscribe((result: any) => {
-        if(this.entityTabDataOnNavigation) {
-           result[0].tab.unshift(this.entityTabDataOnNavigation.entityTabData.tabConfig);
-        }
         if (Array.isArray(result) && result.length > 0 && result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
           this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
         }
@@ -676,7 +678,20 @@ export class TabsComponent implements OnInit, OnChanges {
       } else {
         this.result[0]?.meta?.enableTitle ? this.title = this.result[0].title : '';
         this.data = [];
-        // Loop through the loop value and generate tabs
+        // Loop through the loop value and generate tabs   
+        if (this.showMax && this.entityTabDataOnNavigation?.entityTabData?.tabConfig?.displayName) {
+          const findIndex = this.result[0].tab.findIndex(el => el.displayName === this.entityTabDataOnNavigation.entityTabData.tabConfig.displayName)
+          if (findIndex === -1) {
+            this.result[0].tab.splice(this.showMax, 0, this.entityTabDataOnNavigation.entityTabData.tabConfig);
+          } else {
+            if (findIndex === 5 && this.showMax > 5) {
+              this.result[0].tab.splice(findIndex, 1);
+              this.result[0].tab.splice(this.showMax, 0, this.entityTabDataOnNavigation.entityTabData.tabConfig);
+            } else {
+              this.currentTab = this.result[0].tab[findIndex];
+            }
+          }
+        }
         this.result[0].tab.forEach((value, index) => {
           if (index < this.showMax) {
             this.data.push(value);
@@ -717,6 +732,10 @@ export class TabsComponent implements OnInit, OnChanges {
       }
       this.isShowAble = this.result[0].isShowAble;
       this.cdr.detectChanges();
+      // load dynamic tab , once all tab data is loaded
+      if (this.entityTabDataOnNavigation?.entityTabData?.tabConfig?.name) {
+        this.loadTab(this.currentTab.displayName !== this.entityTabDataOnNavigation.entityTabData.tabConfig.displayName ? this.entityTabDataOnNavigation.entityTabData.tabConfig : this.currentTab);
+      }
     }
   }
 
