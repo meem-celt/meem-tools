@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -23,7 +23,7 @@ export class NewsFeedPaneComponent implements OnInit, OnDestroy {
   searchSubject: Subject<string> = new Subject();
   searchSubscription: Subscription;
   loader = true;
-  newsFeed: any[] = [];
+  newsFeed = [];
   randomColor: string;
 
   constructor (private service: ApiService, private router: Router, private cdr: ChangeDetectorRef, 
@@ -68,13 +68,15 @@ export class NewsFeedPaneComponent implements OnInit, OnDestroy {
   getData() {
     this.loader = true;
     this.service.getNewsFeeds(this.clientName).subscribe(response => {
-      let feeds = [];
-      response.forEach((res: any) => {
-        if (res?.results?.[0]?.client_list?.[0]?.brand_list?.[0]?.newsfeed_items?.[0]?.Feeds) {
-          feeds = feeds.concat(res.results[0].client_list[0].brand_list[0].newsfeed_items[0].Feeds);
-        }
-      });
-      this.newsFeed = this.newsFeed.concat(feeds);
+      if (Array.isArray(response) && response.length && response?.[0]?.results?.[0]?.client_list?.[0]?.brand_list?.[0]?.newsfeed_items?.[0]?.Feeds) {
+        let feeds = [];
+        response.forEach((res: any) => {
+          if (res?.results?.[0]?.client_list?.[0]?.brand_list?.[0]?.newsfeed_items?.[0]?.Feeds) {
+            feeds = feeds.concat(res.results[0].client_list[0].brand_list[0].newsfeed_items[0].Feeds);
+          }
+        });
+        this.newsFeed = feeds;
+      }
       this.loader = false;
       this.cdr.detectChanges();
     });
