@@ -46,7 +46,7 @@
                 [ngClass]="drilldownOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
             <div class="dropdown-menu dropdown-menu-left p-3" [ngClass]="drilldownOpen ? 'display-dropdown':''">
                 <form [formGroup]="filterForm">
-                    <app-multi-select-checkbox-dropdown-small [fields]="filterField[1]" [form]="filterForm">
+                    <app-multi-select-checkbox-dropdown-small [fields]="filterField[1]" [form]="filterForm" (selectAll)="selectAll($event)">
                     </app-multi-select-checkbox-dropdown-small>
                     <button (click)="changeDrilldownOptions(); $event.stopPropagation()"
                         class="btn btn-primary bottom-right-submit-button btn-block mt-2">Apply</button>

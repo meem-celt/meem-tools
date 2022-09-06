@@ -1,7 +1,7 @@
-import { Component, OnInit } from '@angular/core';
-import { BreadcrumbService } from '../../_services/breadcrumb.service';
-import { DataShareService } from '../../_services/dataShare.service';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 
@@ -9,6 +9,7 @@ import { ClientNameConventionService } from 'src/app/_services/clientNameConvent
   selector: 'app-lead-summary',
   templateUrl: './lead-summary.component.html',
   styleUrls: ['./lead-summary.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'd-flex container-fluid'
   }
@@ -18,8 +19,10 @@ export class LeadSummaryComponent implements OnInit {
   hide = false;
   page: string;
   title = "Lead List & Summary";
+  
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
+    private cdr: ChangeDetectorRef,
     private clientNameConventionService: ClientNameConventionService,
     private router: Router) { }
 
@@ -46,6 +49,8 @@ export class LeadSummaryComponent implements OnInit {
     }, error => {
       this.dataShare.setStickyHeaderTitle({ 'page': 'leadSummary', 'title': this.title });
       this.breadcrumbService.addBreadcrumb({ type: 'Lead Summary', label: this.title, url: this.router.url });
+    }, () => {
+      this.cdr.detectChanges();
     });
   }
 }

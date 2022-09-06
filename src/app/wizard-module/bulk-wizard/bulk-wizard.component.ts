@@ -332,8 +332,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
   toNavigate() {
     if (this.router.url.includes(this.wizardRedirectionURL)) {
-      this.dataShare.toggleReloadTabCount(true);
-      this.dataShare.toggleReloadDatatable(true);
       this.dataShare.setPageReload(true);
     } else {
       const rawData = JSON.parse(sessionStorage.getItem('wizard'));
@@ -361,7 +359,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     sessionStorage.removeItem("wizardLineItems");
     sessionStorage.removeItem("wizardProcessedLineItems");
     sessionStorage.removeItem("wizardValidations");
-    this.dataShare.setTabChanged(true);
     this.modalService.hide(12);
   }
 }

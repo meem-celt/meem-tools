@@ -14,8 +14,6 @@ export class AppConfig {
     public readonly mfaLoginStep2 = this.gethost() + 'accounts/generate_token/'
 
     public readonly core = this.gethost() + 'core';
-    public readonly todaySection = this.gethost() + 'core/today-section-data/';
-    public readonly summaryInfo = this.gethost() + 'core/lead-summary-table/';
     public readonly dataTableConfig = this.gethost() + 'cosmetix/datatableConfigurations/';
     public readonly notchData = this.gethost() + 'core/top-bar-data/';
     public readonly lead = this.gethost() + 'core/lead/';
@@ -91,4 +89,5 @@ export class AppConfig {
     public readonly bigbrother = this.gethost() + 'bigbrother/';
     public readonly genericComments = this.gethost() + 'core/genericComment/';
     public readonly voodoo = this.gethost() + 'inventory_forecasting/';
+    public readonly newsFeed = this.gethost() + 'core/news_feed/';
 }
