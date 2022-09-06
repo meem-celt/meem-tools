@@ -33,8 +33,8 @@ export class NotificationCenterComponent implements OnInit, OnDestroy {
   currentTabMeta;
   externalData = {};
   private subject: Subject<any> = new Subject();
-  placeholder = 'Search for leads, line items, goals, campaigns';
   dataShareSubscription: Subscription;
+  placeholder = 'Search for leads, line items, goals, campaigns';
 
   constructor(private dataShare: DataShareService,
     private router: Router,
