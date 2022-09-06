@@ -17,6 +17,7 @@ import { Subscription } from 'rxjs';
 export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   loaded: boolean = false;
   urlId: string;
+  activeTab:string = 'roDocs';
 
   reloadSubscription: Subscription;
 
@@ -28,6 +29,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   // For File Preview
   currentDocArray = [];
   currentFormGroup = '';
+  docPreviewHover: boolean = false;
 
   @Input() roDocUrl = '';
   @Input() dealGridUrl = '';
@@ -86,6 +88,28 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
           });
         }
       });
+    }
+  }
+
+  setActiveTab(tab) {
+    this.activeTab = tab;
+  }
+
+  checkIfImage(filename) {
+    if(filename) {
+      if (!filename.match(/.(jpg|jpeg|png|gif)$/i)) {
+        return false;
+      } else {
+        return true;
+      }
+    }
+  }
+
+  handleDownload(document) {
+    if (this.checkIfImage(document['documentName'])) {
+      window.open(document['document'], '_blank');
+    } else {
+      window.open(document['documentUrl'], '_blank');
     }
   }
 
