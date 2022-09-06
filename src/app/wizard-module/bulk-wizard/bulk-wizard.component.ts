@@ -334,6 +334,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     if (this.router.url.includes(this.wizardRedirectionURL)) {
       this.dataShare.toggleReloadTabCount(true);
       this.dataShare.toggleReloadDatatable(true);
+      this.dataShare.setPageReload(true);
     } else {
       const rawData = JSON.parse(sessionStorage.getItem('wizard'));
       this.router.navigate([this.wizardRedirectionURL, rawData['lead']['id']]);

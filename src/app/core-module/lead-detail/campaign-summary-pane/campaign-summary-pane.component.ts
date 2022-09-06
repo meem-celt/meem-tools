@@ -14,7 +14,7 @@ import { ApiService } from '../../../_services/api.service'
 })
 export class CampaignSummaryPaneComponent implements OnChanges {
   @Input() id: number;
-  @Input() param: string;
+  @Input() reload: number;
 
   data: any;
   count=0;
@@ -35,8 +35,9 @@ export class CampaignSummaryPaneComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.id && changes.id.currentValue !== undefined) {
-      this.getData(changes.id.currentValue)
+    if (changes?.id?.currentValue || changes?.reload?.currentValue) {
+      const id = changes?.id?.currentValue || this.id;
+      this.getData(id)
     }
   }
 

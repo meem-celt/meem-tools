@@ -33,6 +33,7 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
   expandTableView = false;
   page: string;
   loaded = false;
+  reloadCamapignSummary: number = 0;
   metaDataLoaded = false;
   metaDataConfig = {
     templateRows: 3,
@@ -67,6 +68,7 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
     this.pageReloadSubscription = this.dataShare.getPageReload().subscribe(result => {
       if (result && this.id) {
         this.getLeadData();
+        this.reloadCamapignSummary++;
       }
     });
     document.documentElement.style.setProperty('--cards-columns-count', '4');
