@@ -1,54 +1,49 @@
-<app-skelton-loader *ngIf="!loaded" height="440" backgroundAnimationColor="#E5E7EF">
+<app-skelton-loader *ngIf="!tabsLoaded" height="440" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
-<div id="line-item-targeting-wrapper"
-    class="white-background row rounded m-0 targeting" *ngIf="loaded">
-    <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded">
+<div id="line-item-targeting-wrapper" class="white-background row rounded m-0 targeting" *ngIf="tabsLoaded">
+    <div class="position-absolute w-100 h-100 spinner" *ngIf="!loaded">
         <div class="d-flex text-center align-items-center">
             <span class="spinner-border text-primary align-middle"></span>
         </div>
     </div>
-    <div class="border-right loadingAnim" style="width: 200px;"
-        [style.visibility]="formReloaded ? 'visible' : 'hidden'">
-        <div class="px-3 py-4 sbh-12 mg-color"> Sales Brief</div>
+    <div class="border-right loadingAnim" style="width: 200px;" *ngIf="tabsLoaded">
+        <div class="px-3 py-4 sbh-12 mg-color">{{ title }}</div>
         <hr class="mt-0">
         <div class="targeting-tabs">
-            <div *ngFor="let tab of tabs;let i = index"
-                (click)="onTabSelect(tab.formGroup, tab.displayName ? tab.displayName : tab.name, i)" class="cursor p-3"
-                [ngClass]="isTabActive(tab.formGroup) ? 'active' :''">
+            <div *ngFor="let tab of tabs;let index = index" (click)="onTabSelect(index)" class="cursor p-3"
+                [ngClass]="index==activeIndex ? 'active' :''">
                 <div class="d-flex justify-content-between align-items-center">
-                    <span class="t-12 text-nowrap"
-                    [ngClass]="isTabActive(tab.formGroup) ? 'd-color' : 'l-color'">
+                    <span class="t-12 text-nowrap" [ngClass]="index==activeIndex ? 'd-color' : 'l-color'">
                         {{ tab.displayName ? tab.displayName : tab.name }}<i class="targeting_count_icon icon"
-                        *ngIf="activeTabStatus[i]"></i></span>
-                    <span [ngClass]="isTabActive(tab.formGroup) ? 'd-block': 'd-none'"
+                            *ngIf="activeTabStatus[index]"></i></span>
+                    <span [ngClass]="index==activeIndex ? 'd-block': 'd-none'"
                         class="icon2-chevron-right ic-10 d-color"></span>
                 </div>
             </div>
         </div>
     </div>
-    <div class="p-0 loadingAnim" *ngIf="form" style="width: calc(100% - 200px);"
-        [style.visibility]="formReloaded ? 'visible' : 'hidden'">
-        <form [formGroup]="form" autocomplete="off">
-            <div class="px-3 pt-3 pb-2" *ngIf="getActiveTab()" >
-                <div class="t-14 d-color">
-                    {{tabName}}
-                </div>
-                <div class="t-10 l-color pt-1">
-                    {{ getActiveTab()['description'] }}
+    <div class="p-0 loadingAnim" style="width: calc(100% - 200px);" [style.visibility]="loaded ? 'visible' : 'hidden'">
+        <div class="px-3 pt-3 pb-2">
+            <div class="t-14 d-color">
+                {{tabs[activeIndex]?.displayName ? tabs[activeIndex]?.displayName : tabs[activeIndex]?.name}}
+            </div>
+            <div class="t-10 l-color pt-1">
+                {{ tabs[activeIndex]?.description }}
+            </div>
+        </div>
+        <br>
+        <div class="form-elements">
+            <div class="p-3">
+                <div [ngSwitch]="tabs[activeIndex]?.controlType">
+                    <app-common-form *ngSwitchCase="'basicDetailsComponent'" [showLoader]="false"
+                        (fieldError)="$event? loaded=$event :'';" (formLoaded)="loaded=$event;" [submit]="submit"
+                        [id]="pageId" [acceptExternalData]="true" (isFormValid)="showFormMarker($event)"
+                        [dataManagedExternal]="true" (processedValues)="storeValues($event)" [externalData]="values"
+                        [formName]="tabs[activeIndex]?.formGroup">
+                    </app-common-form>
+                    <ptp-links *ngSwitchCase="'ptp-links'"></ptp-links>
                 </div>
             </div>
-            <br>
-            <div class="form-elements">
-                <div class="p-3">
-                    <div [ngSwitch]="tabs[activeIndex].controlType" [ngClass]="customComponent=='common-form' ? 'col-12' : 'col-9'">
-                        <app-common-form *ngSwitchCase="'basicDetailsComponent'" [submit]="submit" [id]="pageId" [acceptExternalData]="true"
-                            (isFormValid)="showFormMarker($event)" [dataManagedExternal]="true" (values)="updateValues($event)"
-                            (processedValues)="storeValues($event)" [externalData]="values" [formName]="getActiveTab()['formGroup']">
-                        </app-common-form>
-                        <ptp-links *ngSwitchCase="'ptp-links'"></ptp-links>
-                    </div>
-                </div>
-            </div>
-        </form>
+        </div>
     </div>
 </div>
