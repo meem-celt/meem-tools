@@ -656,7 +656,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       } else {
         type = 'Line Item';
         submissionData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations);
-        api = this.service.patchLineItem(this.targetingId, submissionData['targetingJSON']);
+        api = this.service.patchLineItem(this.targetingData.id, submissionData['targetingJSON']);
       }
       api.subscribe({
         next: (result) => {
