@@ -1,8 +1,9 @@
 import { Component, Input, SimpleChanges, OnInit, OnChanges, ChangeDetectorRef } from '@angular/core';
-import { Subject } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-campaign-summary-pane',
@@ -20,13 +21,20 @@ export class CampaignSummaryPaneComponent implements OnInit, OnChanges {
   searchInput = false;
   subject: Subject<string> = new Subject();
   loaded = false;
+  reloadSubscription: Subscription;
 
-  constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
+  constructor(private service: ApiService, private cdr: ChangeDetectorRef, private dataShare: DataShareService) { }
   
   ngOnInit(): void {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchText = searchTextValue;
       this.cdr.detectChanges();
+    });
+
+    this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+      if (result && this.id) {
+        this.getData(this.id);
+      }
     });
   }
 
@@ -106,5 +114,9 @@ export class CampaignSummaryPaneComponent implements OnInit, OnChanges {
   getFilterCount(filterData: Array<any>) {
     const length = filterData[0] !== -1 ? filterData.length : 0;
     return length;
+  }
+
+  ngOnDestroy(): void {
+    this.reloadSubscription.unsubscribe();
   }
 }
