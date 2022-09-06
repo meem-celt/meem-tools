@@ -2,11 +2,11 @@
   <div class="d-flex flex-column">
     <div class="sbh-20 d-color ts6 flex-grow-1 align-items-center">News Feed</div>
     <div *ngIf="channelInfo" class="mt-1 d-flex align-items-center justify-content-start">
-      <span *ngIf="!channelInfo?.logo" class="channelLogo sbh-10 d-flex align-items-center justify-content-center pww-color"
+      <span *ngIf="!channelInfo?.logoImage" class="channelLogo sbh-10 d-flex align-items-center justify-content-center pww-color"
         [style]="'background-color: ' + backgroundcolor">
         {{ channelInfo?.name.charAt(0) }}
       </span>
-      <img *ngIf="channelInfo?.logo" [src]="channelInfo?.logo" class="channelLogo" />
+      <img *ngIf="channelInfo?.logoImage" [src]="channelInfo?.logoImage" class="channelLogo" />
       <span class="sbh-10 d-color text-uppercase op5 ml-2 ts6">{{ channelInfo?.name }}</span>
     </div>
   </div>
