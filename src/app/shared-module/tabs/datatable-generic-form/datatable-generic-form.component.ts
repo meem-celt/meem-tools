@@ -43,7 +43,6 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
   addMore: string = "";
   previousValues: {} = {};
   currentValues: {} = {};
-  processedValues = {};
   submit = 0;
   formFieldOrderingState: OrderingState[] = [];
   dynamicFields = [];
@@ -188,8 +187,8 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
   }
 
   storeValues(values: any) {
-    this.processedValues = { ...this.processedValues, ...values };
-    !this.tabSelect ? this.onSubmit(this.processedValues) : true;
+    this.values = { ...this.values, ...values };
+    !this.tabSelect ? this.onSubmit(this.values) : true;
   }
 
   setCustomSubmitRequest(values) {
