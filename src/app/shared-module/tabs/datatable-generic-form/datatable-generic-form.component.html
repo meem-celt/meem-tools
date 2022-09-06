@@ -40,8 +40,8 @@
             <br>
             <div class="form-elements">
                 <div class="p-3">
-                    <div [ngSwitch]="customComponent" [ngClass]="customComponent=='common-form' ? 'col-12' : 'col-9'">
-                        <app-common-form *ngSwitchCase="'common-form'" [submit]="submit" [id]="pageId" [acceptExternalData]="true"
+                    <div [ngSwitch]="tabs[activeIndex].controlType" [ngClass]="customComponent=='common-form' ? 'col-12' : 'col-9'">
+                        <app-common-form *ngSwitchCase="'basicDetailsComponent'" [submit]="submit" [id]="pageId" [acceptExternalData]="true"
                             (isFormValid)="showFormMarker($event)" [dataManagedExternal]="true" (values)="updateValues($event)"
                             (processedValues)="storeValues($event)" [externalData]="values" [formName]="getActiveTab()['formGroup']">
                         </app-common-form>
