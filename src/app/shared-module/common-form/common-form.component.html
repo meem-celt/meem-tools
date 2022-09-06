@@ -1,4 +1,4 @@
-<div [ngClass]="{ 'd-none': loader, 'd-flex': !loader, 'flex-column w-100': !horizontalOrientation && !column, 'row col-12 pr-0 pl-3': column }" >
+<div [ngClass]="{ 'd-none': loader, 'd-flex': !loader, 'flex-column w-100 align-items-center': !horizontalOrientation && !column, 'row col-12 pr-0 pl-3': column }" >
     <ng-container *ngFor="let field of fields; let i = index; trackBy: trackByFn">
         <app-input-fields [formName]="formName" [uploadFormGroup]="uploadFormGroup" [fields]="field" [form]="form" [darkTheme]="darkTheme"
             [horizontalOrientation]="horizontalOrientation" [ngClass]="getBsClasses(field)"></app-input-fields>
