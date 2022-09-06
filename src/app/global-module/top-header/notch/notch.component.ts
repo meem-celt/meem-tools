@@ -149,40 +149,40 @@ export class NotchComponent implements OnInit {
     apiArray.push(this.service.getWidget('Notch Inventory and Impression Line'));
     apiArray.push(this.service.getWidget('Notch Mini Inventory Line'));
     apiArray.push(this.service.getWidget('Notch Mini Impression Line'));
-    forkJoin(apiArray).subscribe(results => {
-      this.campaigns = results[0];
-      this.barData = results[1];
-      this.graphData = [];
-      for (let i = 0; i < 7; i++) {
-        let index = results[2].findIndex(el => el.day == this.formatParamDate(addDays(new Date(), (- + i))));
-        if (index > -1) {
-          this.graphData.push(results[2][index]);
-        } else {
-          let data = {
-            day: this.formatParamDate(addDays(new Date(), (-6 + i)))
-          };
-          for (let j = 0; j < params2.report_parameters.metrics.length; j++) {
-            data[params2.report_parameters.metrics[j] + '__sum'] = 0;
-          }
-          this.graphData.push(data);
-        }
-      }
-      this.revenueWidgetConfig = results[6]['results'][0];
-      this.inventoryImpressionWidgetConfig = results[7]['results'][0];
-      this.inventoryConfig = results[8]['results'][0];
-      this.impressionConfig = results[9]['results'][0];
-      this.inventoryImpressionWidgetConfig.chart_meta['start_date'] = addDays(new Date(), -6);
-      this.inventoryImpressionWidgetConfig.chart_meta['end_date'] = new Date();
-      this.inventoryConfig.chart_meta['start_date'] = addDays(new Date(), -6);
-      this.inventoryConfig.chart_meta['end_date'] = new Date();
-      this.impressionConfig.chart_meta['start_date'] = addDays(new Date(), -6);
-      this.impressionConfig.chart_meta['end_date'] = new Date();
-      this.fillRate = results[3][0][params3.report_parameters.metrics[0] + '__sum'];
-      this.todayRevenue = results[4][0][params4.report_parameters.metrics[0] + '__sum'];
-      this.inventoryData = results[5][0];
-      this.loaded = true;
-      this.cdr.detectChanges();
-    });
+    // forkJoin(apiArray).subscribe(results => {
+    //   this.campaigns = results[0];
+    //   this.barData = results[1];
+    //   this.graphData = [];
+    //   for (let i = 0; i < 7; i++) {
+    //     let index = results[2].findIndex(el => el.day == this.formatParamDate(addDays(new Date(), (- + i))));
+    //     if (index > -1) {
+    //       this.graphData.push(results[2][index]);
+    //     } else {
+    //       let data = {
+    //         day: this.formatParamDate(addDays(new Date(), (-6 + i)))
+    //       };
+    //       for (let j = 0; j < params2.report_parameters.metrics.length; j++) {
+    //         data[params2.report_parameters.metrics[j] + '__sum'] = 0;
+    //       }
+    //       this.graphData.push(data);
+    //     }
+    //   }
+    //   this.revenueWidgetConfig = results[6]['results'][0];
+    //   this.inventoryImpressionWidgetConfig = results[7]['results'][0];
+    //   this.inventoryConfig = results[8]['results'][0];
+    //   this.impressionConfig = results[9]['results'][0];
+    //   this.inventoryImpressionWidgetConfig.chart_meta['start_date'] = addDays(new Date(), -6);
+    //   this.inventoryImpressionWidgetConfig.chart_meta['end_date'] = new Date();
+    //   this.inventoryConfig.chart_meta['start_date'] = addDays(new Date(), -6);
+    //   this.inventoryConfig.chart_meta['end_date'] = new Date();
+    //   this.impressionConfig.chart_meta['start_date'] = addDays(new Date(), -6);
+    //   this.impressionConfig.chart_meta['end_date'] = new Date();
+    //   this.fillRate = results[3][0][params3.report_parameters.metrics[0] + '__sum'];
+    //   this.todayRevenue = results[4][0][params4.report_parameters.metrics[0] + '__sum'];
+    //   this.inventoryData = results[5][0];
+    //   this.loaded = true;
+    //   this.cdr.detectChanges();
+    // });
   }
 
   formatParamDate(date: Date) {
