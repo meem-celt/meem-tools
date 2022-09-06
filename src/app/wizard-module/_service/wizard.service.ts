@@ -166,7 +166,10 @@ export class WizardService {
                 } else if (id && !isTargetingComponent && !duplicateData) {
                     api = this.service.patchBaseURL(createEditUrl, id, newSubmitFormData);
                 } else {
-                    api = this.service.postBaseURL(createEditUrl, newSubmitFormData);
+                    api = this.service.postBaseURL(metaDataURL['url'], newSubmitFormData);
+                    if (metaDataURL?.patchRequest && this.responseFromApi) {
+                        api = this.service.patchBaseURL(metaDataURL['url'], this.responseFromApi, newSubmitFormData);
+                    }
                 }
                 return await firstValueFrom(api).then(result => {
                     response = result;
