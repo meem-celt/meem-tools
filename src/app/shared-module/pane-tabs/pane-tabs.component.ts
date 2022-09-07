@@ -1,5 +1,4 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-pane-tabs',
