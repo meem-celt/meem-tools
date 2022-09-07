@@ -170,7 +170,7 @@ export class WizardComponent implements OnInit {
     sessionStorage.setItem("wizard", JSON.stringify(result));
     if (this.tabConfig?.meta?.validations && !this.id) {
       this.validations = this.tabConfig.meta.validations;
-    } else {
+    } else if (this.id) {
       this.validations = [];
       for (let i = 0; i < this.wizardTabs.length; i++) {
         if (this.wizardTabs[i].controlType == 'targetingComponent') {
@@ -192,6 +192,8 @@ export class WizardComponent implements OnInit {
           this.validations.push(await this.wizardService.formGroupValidation(result, this.getDynamicFormName()));
         }
       }
+    } else {
+      this.validations.fill(false);
     }
     this.setSummaryData();
     this.loaded = true;
