@@ -1,7 +1,7 @@
 import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges, OnChanges, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { ActivatedRoute } from '@angular/router';
-import { forkJoin, Observable, Subscription } from 'rxjs';
+import { catchError, forkJoin, Observable, of, Subscription } from 'rxjs';
 import { WizardService } from 'src/app/wizard-module/_service/wizard.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -30,16 +30,16 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
   formValid = true;
   customTabs = [];
   elementTabMeta: any;
-  private routeSub: Subscription;
   tabSelect = false;
   addMore: string = "";
   submit = 0;
   title: string;
   customComponent = false;
+  activityStartTime: number;
+
   constructor(private service: ApiService,
     private route: ActivatedRoute,
-    private WizardService: WizardService,
-    private utilService: UtilsService,
+    private wizardService: WizardService,
     private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
@@ -66,7 +66,11 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
       this.service.getTabConfiguration(this.activeConfig).subscribe({
         next: (result: any) => {
           if (result && result.length > 0 && result[0]?.tab.length > 0) {
-            result[0]?.meta?.api_urls.length > 0 ? this.getFormValues(result[0]?.meta?.api_urls) : true;
+            if (result[0]?.url) {
+              this.getFormValues([{ url: result[0].url + '/$id' }]);
+            } else {
+              this.getFormValues(result[0]?.meta?.api_urls);
+            }
             this.title = result[0].title;
             this.elementTabMeta = result[0]?.meta;
             this.tabs = result[0].tab.sort((a, b) => a.orderingNumber - b.orderingNumber);
@@ -93,7 +97,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
     }
   }
 
-  onTabSelect(index) {
+  onTabSelect(index: number) {
     if (index !== this.activeIndex) {
       this.index = index;
       this.loaded = false;
@@ -115,15 +119,14 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
     }, 4000);
   }
 
-  getFormValues(urls) {
+  getFormValues(urls: any[]) {
     this.values = {};
+    let apiArray: Observable<any>[] = [];
     urls.forEach(ele => {
-      this.service.getBaseURL(ele.url.replace('$id', this.route.snapshot.paramMap.get("id"))).subscribe({
-        next: (result: any) => {
-          let value = result?.results ? { [ele?.key]: result.results } : result;
-          this.values = { ...this.values, ...value };
-        }
-      })
+      apiArray.push(this.service.getBaseURL((ele.url + ele.params).replace('$id', this.pageId)).pipe(catchError(error => of({}))));
+    });
+    forkJoin(apiArray).subscribe(results => {
+      results.map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result);
     });
   }
 
@@ -147,66 +150,38 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
     this.activeTabStatus[this.activeIndex] = event;
   }
 
-  storeValues(values: any) {
+  updateValues(event: any) {
+    if (!this.values) {
+      this.values = {};
+    }
+    this.values = {...this.values, ...event};
+  }
+
+  storeValues(event: any) {
     this.activeIndex = this.index;
-    this.processedValues = { ...this.processedValues, ...values };
-    this.values = {...this.values, ...this.processedValues};
-    !this.tabSelect ? this.onSubmit(this.processedValues) : true;
+    if (!this.processedValues) {
+      this.processedValues = {};
+    }
+    this.processedValues = {...this.processedValues, ...event};
+    !this.tabSelect ? this.onSubmit() : true;
     this.cdr.detectChanges();
   }
 
-  setCustomSubmitRequest(values) {
-    let submitApis: Array<Observable<any>> = [];
-    if (this.customTabs.length > 0) {
-      this.customTabs.forEach(tab => {
-        let customData = {};
-        this.allFormConfigurations[tab['formGroup']][0].fields.forEach(field => {
-          if (values.hasOwnProperty(field.key)) {
-            customData[field.key] = values[field.key];
-            delete values[field.key];
-          }
-        });
-        Object.values(customData).forEach(values => {
-          if (Array.isArray(values) && values.length > 0 && this.allFormConfigurations[tab['formGroup']]?.[0]?.meta?.['postDataUrl']) {
-            values.forEach(async val => {
-              Object.keys(val).forEach(key => {
-                if (typeof val[key] == "object" && val[key]?.id) {
-                  val[key] = val[key].id;
-                }
-                val['lead'] = this.pageId;
-              });
-              if (val?.id) {
-                submitApis.push(this.service.patchBaseURL(this.allFormConfigurations[tab['formGroup']][0].meta['postDataUrl'], val.id, val));
-              } else {
-                submitApis.push(this.service.postBaseURL(this.allFormConfigurations[tab['formGroup']][0].meta['postDataUrl'], val));
-              }
-            })
-          }
-        });
-      });
-    }
-    return submitApis;
-  }
-
-  onSubmit(values: any) {
-    let postApis: Array<Observable<any>> = [];
+  onSubmit() {
     this.disableUpdate.emit(true);
     this.tabSelect = true;
-    postApis.push(this.service.patchBaseURL(this.elementTabMeta?.submitUrl, this.pageId, values));
-    postApis.push(...this.setCustomSubmitRequest(values));
-    this.WizardService.createAndUpdateMultipleRequests(postApis)
-      .then(() => {
-        this.utilService.setToast(this.elementTabMeta?.successMessage, 'success');
-        this.disableUpdate.emit(false);
-        this.formLoad.emit(true);
-      })
-      .catch(() => {
-        this.utilService.setToast(this.elementTabMeta?.errorMessage, 'error');
-        this.disableUpdate.emit(false);
-        this.formLoad.emit(true);
-      })
+    this.wizardService.submitWizard({ meta: this.elementTabMeta }, this.pageId, false, this.activityStartTime, 'Brief', '', false, { ngOnDestroy: () => { } }, this.processedValues).then(result => {
+      this.disableUpdate.emit(false);
+      this.formLoad.emit(true);
+      this.activityStartTime = undefined;
+    });
   }
 
+  setStartTime() {
+    if (!this.activityStartTime) {
+      this.activityStartTime = new Date().getTime();
+    }
+  }
 
   resetForm() {
     this.tabsLoaded = false;
@@ -214,11 +189,4 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
     this.values = {};
     this.getActivePreset();
   }
-
-  ngOnDestroy() {
-    if (this.routeSub) {
-      this.routeSub.unsubscribe();
-    }
-  }
-
 }

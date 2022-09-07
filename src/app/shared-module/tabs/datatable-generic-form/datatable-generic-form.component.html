@@ -1,6 +1,7 @@
 <app-skelton-loader *ngIf="!tabsLoaded" height="440" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
-<div id="line-item-targeting-wrapper" class="white-background row rounded m-0 targeting" *ngIf="tabsLoaded">
+<div id="line-item-targeting-wrapper" class="white-background row rounded m-0 targeting" *ngIf="tabsLoaded" 
+    (click)="setStartTime()">
     <div class="position-absolute w-100 h-100 spinner" *ngIf="!loaded">
         <div class="d-flex text-center align-items-center">
             <span class="spinner-border text-primary align-middle"></span>
@@ -38,8 +39,8 @@
                     <app-common-form *ngSwitchCase="'basicDetailsComponent'" [showLoader]="false"
                         (fieldError)="$event? loaded=$event :'';" (formLoaded)="loaded=$event;" [submit]="submit"
                         [id]="pageId" [acceptExternalData]="true" (isFormValid)="showFormMarker($event)"
-                        [dataManagedExternal]="true" (processedValues)="storeValues($event)" [externalData]="values"
-                        [formName]="tabs[activeIndex]?.formGroup">
+                        [dataManagedExternal]="true" [externalData]="values" (values)="updateValues($event)"
+                        [formName]="tabs[activeIndex]?.formGroup" (processedValues)="storeValues($event)">
                     </app-common-form>
                     <ptp-links *ngSwitchCase="'ptp-links'"></ptp-links>
                 </div>
