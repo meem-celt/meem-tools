@@ -1,12 +1,12 @@
 <app-skelton-loader *ngIf="!tabsLoaded" height="440" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
-<div id="line-item-targeting-wrapper" class="white-background row rounded m-0 targeting" *ngIf="tabsLoaded" 
-    (click)="setStartTime()">
-    <div class="position-absolute w-100 h-100 spinner" *ngIf="!loaded">
-        <div class="d-flex text-center align-items-center">
-            <span class="spinner-border text-primary align-middle"></span>
-        </div>
+<div *ngIf="!loaded" class="position-absolute w-100 h-100 pane-spinner">
+    <div class="d-flex text-center align-items-center flex-column">
+        <span class="spinner-border text-primary align-middle"></span>
     </div>
+</div>
+<div id="line-item-targeting-wrapper" class="white-background row rounded m-0" *ngIf="tabsLoaded" 
+    (click)="setStartTime()">
     <div class="border-right loadingAnim" style="width: 200px;" *ngIf="tabsLoaded">
         <div class="px-3 py-4 sbh-12 mg-color">{{ title }}</div>
         <hr class="mt-0">
@@ -24,7 +24,7 @@
         </div>
     </div>
     <div class="p-0 loadingAnim" style="width: calc(100% - 200px);" [style.visibility]="loaded ? 'visible' : 'hidden'">
-        <div class="px-3 pt-3 pb-2">
+        <div class="p-3">
             <div class="t-14 d-color">
                 {{tabs[activeIndex]?.displayName ? tabs[activeIndex]?.displayName : tabs[activeIndex]?.name}}
             </div>
@@ -32,12 +32,10 @@
                 {{ tabs[activeIndex]?.description }}
             </div>
         </div>
-        <br>
         <div class="form-elements">
             <div class="p-3">
                 <div [ngSwitch]="tabs[activeIndex]?.controlType">
-                    <app-common-form *ngSwitchCase="'basicDetailsComponent'" [showLoader]="false"
-                        (fieldError)="$event? loaded=$event :'';" (formLoaded)="loaded=$event;" [submit]="submit"
+                    <app-common-form *ngSwitchCase="'basicDetailsComponent'" [showLoader]="false" (formLoaded)="loaded = true;" [submit]="submit"
                         [id]="pageId" [acceptExternalData]="true" (isFormValid)="showFormMarker($event)"
                         [dataManagedExternal]="true" [externalData]="values" (values)="updateValues($event)"
                         [formName]="tabs[activeIndex]?.formGroup" (processedValues)="storeValues($event)">
