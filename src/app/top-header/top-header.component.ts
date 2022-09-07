@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, Renderer2, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, HostListener, Renderer2, ElementRef, ViewChild, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { DataShareService } from '../_services/dataShare.service';
 import { UtilsService } from '../_services/utils.service';
 import { Router, ActivatedRoute, NavigationStart } from '@angular/router';
@@ -11,7 +11,8 @@ import { NotificationService } from '../_services/notification.service';
 @Component({
   selector: 'app-top-header',
   templateUrl: './top-header.component.html',
-  styleUrls: ['./top-header.component.scss']
+  styleUrls: ['./top-header.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TopHeaderComponent implements OnInit {
   sticky = false;
@@ -254,6 +255,7 @@ export class TopHeaderComponent implements OnInit {
       if (!isNaN(res) && res >= 0) {
         this.notificationRead = res > 0 ? false : true;
         this.notificationCount = res;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -267,6 +269,7 @@ export class TopHeaderComponent implements OnInit {
     getPauseNotificationValue().then(value => {
       this.isPauseNotification = value && value.length > 0 ? true : false;
       this.pauseNotificationValue = value  && Array.isArray(value) ? value.map(el => ' ' + el.dateTimeText + ' (' + el.type  + ')').join(',') : '';       
+      this.cdr.detectChanges();
     });
   }
 

@@ -313,6 +313,8 @@ import { CommonDropdownComponent } from './common-dropdown/common-dropdown.compo
     SpecificLoaderComponent,
     RightClickDropdownComponent,
     DatatableToggleComponent,
+    SpecificLoaderComponent,
+    RightClickDropdownComponent,
     CommonDropdownComponent
   ],
   imports: [

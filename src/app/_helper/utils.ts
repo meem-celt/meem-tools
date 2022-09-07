@@ -1,4 +1,4 @@
-import { endOfMonth, format, lastDayOfWeek, startOfMonth, startOfTomorrow } from 'date-fns';
+import { endOfMonth, format, lastDayOfWeek, startOfMonth, startOfTomorrow } from 'date-fns/esm';
 
 export class Utility {
   static validURL(str) {
