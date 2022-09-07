@@ -1,7 +1,7 @@
 import { Component, ViewChild, OnInit } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
@@ -17,7 +17,7 @@ export class DialogComponent implements OnInit {
   dialog: any;
   isSubmit = false;
   submit = 0;
-  form: FormGroup;
+  form: UntypedFormGroup;
   formConfig: any;
   submitFunction: any;
   formValid: boolean;

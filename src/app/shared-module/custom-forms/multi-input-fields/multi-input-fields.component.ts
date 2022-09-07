@@ -1,5 +1,5 @@
 import { Component, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges } from '@angular/core';
-import { FormGroup, FormArray, FormBuilder } from '@angular/forms'
+import { UntypedFormGroup, UntypedFormArray, UntypedFormBuilder } from '@angular/forms'
 import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { Router } from '@angular/router';
@@ -11,13 +11,13 @@ import { NotificationService } from 'src/app/_services/notification.service';
   templateUrl: './multi-input-fields.component.html'
 })
 export class MultiInputFieldsComponent implements AfterViewInit {
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Input() fields: any;
   @Input() formName: string;
 
   checkUrl: boolean = true;
   formFields = [];
-  array: FormArray;
+  array: UntypedFormArray;
   formLoaded: boolean = false;
   buttonText = 'Add more';
   externalCall: boolean = false;
@@ -39,7 +39,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   constructor(private fieldCS: FieldControlService, private api: ApiService,
     private cdr: ChangeDetectorRef, private router: Router,
     private dataShare: DataShareService,
-    private fb: FormBuilder,
+    private fb: UntypedFormBuilder,
     private notificationService: NotificationService) { }
 
   ngAfterViewInit() {
@@ -79,8 +79,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.editButton = this.meta?.['editTitle'] ? this.meta['editTitle'] : '';
         this.style = this.meta?.style;
         this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result['results'][0]['fields']);
-        this.form.setControl(this.fields.key, new FormArray([]));
-        this.array = this.form.get(this.fields.key) as FormArray;
+        this.form.setControl(this.fields.key, new UntypedFormArray([]));
+        this.array = this.form.get(this.fields.key) as UntypedFormArray;
         if (this.meta && this.meta.noLabel) {
           this.noLabel = this.meta.noLabel;
         }
@@ -126,8 +126,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     }
   }
 
-  setExistingValues(attributes: any[]): FormArray {
-    this.array = new FormArray([]);
+  setExistingValues(attributes: any[]): UntypedFormArray {
+    this.array = new UntypedFormArray([]);
     attributes.forEach(ele => {
       let obj = {};
       if (this.meta?.['lParam']) {

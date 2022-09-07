@@ -10,13 +10,13 @@
     </div>
     <div class="col-3 p-0 h-100 border-right">
         <wizard-goal-listing [data]="data[lineItemSelected]" [processedData]="processedData[lineItemSelected]" [validation]="validation"
-                [adServerFilters]="adServerFilters" [operationTitle]="overrideTitle" [tabConfig]="tabConfig" [leadType]="leadType"
+                [adServerFilters]="adServerFilters" [requiredForm]="requiredForm" [operationTitle]="overrideTitle" [tabConfig]="tabConfig" [leadType]="leadType"
                 [bulkOperationType]="bulkOperationType" (valueUpdate)="updateStorage($event)" [goalDefaultDFP]="goalDefaultDFP"
                 (goalChangeOutput)="updateGoalSelected($event)" (selectedGoalDelete)="selectedGoalDelete=$event;" [resetGoal]="resetGoal">
         </wizard-goal-listing>
     </div>
     <div class="col-6 p-0 h-100">
-        <wizard-goal-detail (valueUpdated)="updateStorage($event)" [data]="data[lineItemSelected]" 
+        <wizard-goal-detail (valueUpdated)="updateStorage($event)" [finalSubmit]="goalSubmit" [requiredForm]="requiredForm" [validation]="validation" [data]="data[lineItemSelected]" 
                 [processedData]="processedData[lineItemSelected]" [adserverSelection]="adServer" [bulkOperationType]="bulkOperationType"
                 [goalIndex]="selectedGoalIndex" [lineItemChanged]="lineItemChanged" [tabConfig]="tabConfig"
                 [existing]="existing" [selectedGoalDelete]="selectedGoalDelete" [overrideTitle]="overrideTitle"

@@ -14,8 +14,8 @@ export class FormatTimeDifferencePipe implements PipeTransform {
             if (history_diff && history_diff.includes('days')) {
                 const days = Number(history_diff.split(" days")[0]);
                 if (days >= 7) {
-                    const week = Number((days / 7).toFixed());
-                    history_diff = (week.toString()).concat((week === 1 ? ' week' : ' weeks') + ' ago');
+                    const week = days / 7;
+                    history_diff = (week.toFixed(0)).toString().concat(week === 1 ? ' week' : ' weeks' + ' ago');
                 }
             }
     
