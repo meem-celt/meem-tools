@@ -211,7 +211,7 @@ export class WizardService {
                 this.utilService.setToast(!isError ? successMessage : errorMessage, !isError ? 'success' : 'error');
             }, 500);
         }
-        if (this.apiCount === 1) {
+        if (!this.wizardData?.meta?.api_urls?.length || this.apiCount === this.wizardData.meta.api_urls.length) {
             this.dataShare.setLoaderState({ loading: false });
             if (this.navigationId && !isError) {
                 this.redirectToNewlyCreated();
