@@ -284,6 +284,26 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     }
   }
 
+  handleToggleEvent() {
+    if (this.cellColumn?.meta?.toggleAPIFunction) {
+      this.service[this.cellColumn.meta.toggleAPIFunction](this.changedData[this.rowIndex]).subscribe(result => {
+        if (this.cellColumn?.meta?.toggleAPIFunctionHandler) {
+          this[this.cellColumn?.meta?.toggleAPIFunctionHandler](result);
+        } else {
+          return;
+        }
+      })
+    }
+  }
+
+  toggleIndirectPartnerResponseHandler(result) {
+    if (result["is_active"]) {
+      this.util.setToast(`${result["name"]} has been successfully activated as a yield partner`, 'succcess');
+    } else {
+      this.util.setToast(`${result["name"]} has been successfully inactivated as a yield partner`, 'success');
+    }
+  } 
+
   checkForTooltip(cellColumn) {
     let tooltip = '';
     if (this.contentTypeValue && cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && cellColumn.value['lookUpColumn']['columnType'] === 'toolTip'
