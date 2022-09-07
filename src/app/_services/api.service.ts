@@ -977,4 +977,8 @@ export class ApiService {
     let params = {"is_active" : !data["is_active"]};
     return this.http.patch<any>(this.config.adservers + 'programmatic_template_partner/' + id + '/', params, { headers: this.headers });
   }
+
+  getNewsFeeds(clientName: string){
+    return this.http.get<any>(this.config.newsFeed + clientName);
+  }
 }
