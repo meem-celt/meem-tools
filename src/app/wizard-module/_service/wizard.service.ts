@@ -187,6 +187,8 @@ export class WizardService {
                     this.toNavigate(isError, metaDataURL, id, duplicateData);
                     return false;
                 });
+            } else {
+                this.toNavigate(null, metaDataURL, id, duplicateData);
             }
         }
         return response;
@@ -202,7 +204,7 @@ export class WizardService {
     }
     
     toNavigate(isError: boolean, metaDataURL: any, id: string, duplicateData: boolean) {
-        if (metaDataURL?.successMessage && metaDataURL?.errorMessage) {
+        if (metaDataURL?.successMessage && metaDataURL?.errorMessage && isError !== null) {
             let successMessage: string, errorMessage: string, title: string;
             title = duplicateData ? 'duplicated' : (id ? 'updated' : 'created');
             successMessage = metaDataURL.successMessage.replace('created', title);
@@ -211,7 +213,7 @@ export class WizardService {
                 this.utilService.setToast(!isError ? successMessage : errorMessage, !isError ? 'success' : 'error');
             }, 500);
         }
-        if (this.apiCount === 1) {
+        if (!this.wizardData?.meta?.api_urls?.length || this.apiCount === this.wizardData.meta.api_urls.length) {
             this.dataShare.setLoaderState({ loading: false });
             if (this.navigationId && !isError) {
                 this.redirectToNewlyCreated();
