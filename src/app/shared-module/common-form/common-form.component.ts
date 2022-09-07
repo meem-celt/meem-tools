@@ -21,7 +21,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Output() removeKeysFromStorage = new EventEmitter<Object>();
   @Output() formConfig = new EventEmitter<any>();
   @Output() formLoaded = new EventEmitter<boolean>();
-  @Output() fieldError = new EventEmitter<boolean>();
   @Output() formData = new EventEmitter<any>();
   @Output() formConfiguration = new EventEmitter<any>();
   @Input() formName: string;
@@ -88,7 +87,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
           if(filteredObjects.length>0){
             const firstElementWithError = this.el.nativeElement.querySelector('#'+filteredObjects[0]+"_field");
             this.scrollTo(firstElementWithError);
-            this.fieldError.emit(true);
+            this.formLoaded.emit(false);
             return;
           }
         }

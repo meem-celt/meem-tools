@@ -147,10 +147,13 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
     this.activeTabStatus[this.activeIndex] = event;
   }
 
+  updateValues(values){
+    this.values = {...this.values, ...values}
+  }
+
   storeValues(values: any) {
     this.activeIndex = this.index;
     this.processedValues = { ...this.processedValues, ...values };
-    this.values = {...this.values, ...this.processedValues};
     !this.tabSelect ? this.onSubmit(this.processedValues) : true;
     this.cdr.detectChanges();
   }
