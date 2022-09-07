@@ -157,6 +157,7 @@ export class TopHeaderComponent implements OnInit {
       if (!isNaN(res) && res >= 0) {
         this.notificationRead = res > 0 ? false : true;
         this.notificationCount = res;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -171,6 +172,7 @@ export class TopHeaderComponent implements OnInit {
     getPauseNotificationValue().then(value => {
       this.isPauseNotification = value && value.length > 0 ? true : false;
       this.pauseNotificationValue = value  && Array.isArray(value) ? value.map(el => ' ' + el.dateTimeText + ' (' + el.type  + ')').join(',') : '';       
+      this.cdr.detectChanges();
     });
   }
 
