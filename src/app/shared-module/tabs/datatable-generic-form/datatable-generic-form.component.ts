@@ -13,13 +13,13 @@ import { UtilsService } from 'src/app/_services/utils.service';
 export class DatatableGenericFormComponent implements OnInit, OnChanges {
   @Output() public formLoad = new EventEmitter<boolean>();
   @Output() public disableUpdate = new EventEmitter<boolean>();
-  @Input() isReset: any;
   @Input() isUpdate: number = 0;
   @Input() activeConfig: string;
+  @Input() permission: string;
   index: number = 0;
   activeIndex: number = 0;
   activeTabStatus = [];
-  values = {};
+  values: any = {};
   processedValues = {};
   tabs: any = [];
   allFormConfigurations: any = {};
@@ -48,13 +48,6 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes?.isReset?.currentValue) {
-      this.resetForm();
-    }
-    if (changes?.isUpdate?.currentValue && changes.isUpdate.currentValue !== changes.isUpdate.previousValue) {
-      this.tabSelect = false;
-      this.submit++;
-    }
     if (changes?.activeConfig?.currentValue && changes.activeConfig.currentValue !== changes.activeConfig.previousValue) {
       this.activeConfig = changes.activeConfig.currentValue;
       this.getActivePreset();
@@ -112,11 +105,8 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
   }
 
   setActiveTabOnload() {
-    setTimeout(() => {
       this.onTabSelect(0);
-      this.tabsLoaded = true;
       this.formLoad.emit(true);
-    }, 4000);
   }
 
   getFormValues(urls: any[]) {
@@ -127,6 +117,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
     });
     forkJoin(apiArray).subscribe(results => {
       results.map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result);
+      this.tabsLoaded = true;
     });
   }
 
@@ -184,6 +175,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
   }
 
   resetForm() {
+    this.loaded = false;
     this.tabsLoaded = false;
     this.allFormConfigurations = {};
     this.values = {};
