@@ -198,6 +198,24 @@ export class MixpanelService {
     this.track('WizardEvent', obj);
   }
 
+  sidePaneTabChangedEvent(tabName: string) {
+    let obj = {
+      'PageName': this.currentPage,
+      'Name': tabName
+    };
+   this.track('SidePaneTabChangedEvent', obj);
+  }
+
+  sidePaneSourceEvent(sidePaneName: string) {
+    if(this.currentPage) {
+      let obj = {
+        'Page': this.currentPage,
+        'SidePaneName': sidePaneName
+      };
+      this.track('SidePaneSourceEvent', obj);
+    }
+  }
+
   /***************** TOP ACTION EVENTS **************/
   approvalEvent(action: string, success: boolean, error: string[], id: string) {
     let obj = {
