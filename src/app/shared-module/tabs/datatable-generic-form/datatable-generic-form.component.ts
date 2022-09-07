@@ -1,19 +1,15 @@
-import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges, OnChanges, ChangeDetectorRef } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
+import { Component, Input, SimpleChanges, OnChanges, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { catchError, forkJoin, Observable, of, Subscription } from 'rxjs';
+import { catchError, forkJoin, Observable, of } from 'rxjs';
+import { ApiService } from 'src/app/_services/api.service';
 import { WizardService } from 'src/app/wizard-module/_service/wizard.service';
-import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-datatable-generic-form',
   templateUrl: './datatable-generic-form.component.html',
   styleUrls: ['./datatable-generic-form.component.scss']
 })
-export class DatatableGenericFormComponent implements OnInit, OnChanges {
-  @Output() public formLoad = new EventEmitter<boolean>();
-  @Output() public disableUpdate = new EventEmitter<boolean>();
-  @Input() isUpdate: number = 0;
+export class DatatableGenericFormComponent implements OnChanges {
   @Input() activeConfig: string;
   @Input() permission: string;
   index: number = 0;
@@ -42,11 +38,6 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
     private wizardService: WizardService,
     private cdr: ChangeDetectorRef) { }
 
-  ngOnInit(): void {
-    this.formLoad.emit(false);
-    this.pageId = this.route?.snapshot?.paramMap.get("id");
-  }
-
   ngOnChanges(changes: SimpleChanges) {
     if (changes?.activeConfig?.currentValue && changes.activeConfig.currentValue !== changes.activeConfig.previousValue) {
       this.activeConfig = changes.activeConfig.currentValue;
@@ -55,6 +46,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
   }
 
   getActivePreset() {
+    this.pageId = this.route?.snapshot?.paramMap.get("id");
     if (this.activeConfig) {
       this.service.getTabConfiguration(this.activeConfig).subscribe({
         next: (result: any) => {
@@ -104,11 +96,6 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
     }
   }
 
-  setActiveTabOnload() {
-      this.onTabSelect(0);
-      this.formLoad.emit(true);
-  }
-
   getFormValues(urls: any[]) {
     this.values = {};
     let apiArray: Observable<any>[] = [];
@@ -117,6 +104,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
     });
     forkJoin(apiArray).subscribe(results => {
       results.map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result);
+      this.values = Object.assign({}, ...results);
       this.tabsLoaded = true;
     });
   }
@@ -130,7 +118,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
               this.allFormConfigurations[config.results[0].form[0].name] = config.results;
             }
           });
-          this.setActiveTabOnload();
+          this.onTabSelect(0);
         }
       }
     });
@@ -159,13 +147,8 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges {
   }
 
   onSubmit() {
-    this.disableUpdate.emit(true);
     this.tabSelect = true;
-    this.wizardService.submitWizard({ meta: this.elementTabMeta }, this.pageId, false, this.activityStartTime, 'Brief', '', false, { ngOnDestroy: () => { } }, this.processedValues).then(result => {
-      this.disableUpdate.emit(false);
-      this.formLoad.emit(true);
-      this.activityStartTime = undefined;
-    });
+    this.wizardService.submitWizard({ meta: this.elementTabMeta }, this.pageId, false, this.activityStartTime, 'Brief', '', false, { ngOnDestroy: () => { this.activityStartTime = undefined; } }, this.processedValues);
   }
 
   setStartTime() {
