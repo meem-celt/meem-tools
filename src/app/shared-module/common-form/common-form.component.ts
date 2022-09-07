@@ -142,9 +142,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
             delete this.externalData[key];
           });
         }
-      } else {
-        this.formName ? this.getFormConfigurations(this.formName) : true;
       }
+      this.formName ? this.getFormConfigurations(this.formName) : true;
     }
   }
 
