@@ -187,13 +187,15 @@ export class WizardService {
                     this.toNavigate(isError, metaDataURL, id, duplicateData);
                     return false;
                 });
+            } else {
+                this.toNavigate(null, metaDataURL, id, duplicateData);
             }
         }
         return response;
     }
 
     toNavigate(isError: boolean, metaDataURL: any, id: string, duplicateData: boolean) {
-        if (metaDataURL?.successMessage && metaDataURL?.errorMessage) {
+        if (metaDataURL?.successMessage && metaDataURL?.errorMessage && isError !== null) {
             let successMessage: string, errorMessage: string, title: string;
             title = duplicateData ? 'duplicated' : (id ? 'updated' : 'created');
             successMessage = metaDataURL.successMessage.replace('created', title);
