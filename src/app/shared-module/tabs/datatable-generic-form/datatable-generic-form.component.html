@@ -5,7 +5,7 @@
         <span class="spinner-border text-primary align-middle"></span>
     </div>
 </div>
-<div id="line-item-targeting-wrapper" class="white-background row rounded m-0 targeting" *ngIf="tabsLoaded">
+<div id="line-item-targeting-wrapper" class="white-background row rounded m-0" *ngIf="tabsLoaded">
     <div class="border-right loadingAnim" style="width: 200px;" *ngIf="tabsLoaded">
         <div class="px-3 py-4 sbh-12 mg-color">{{ title }}</div>
         <hr class="mt-0">
@@ -23,7 +23,7 @@
         </div>
     </div>
     <div class="p-0 loadingAnim" style="width: calc(100% - 200px);" [style.visibility]="loaded ? 'visible' : 'hidden'">
-        <div class="px-3 pt-3 pb-2">
+        <div class="p-3">
             <div class="t-14 d-color">
                 {{tabs[activeIndex]?.displayName ? tabs[activeIndex]?.displayName : tabs[activeIndex]?.name}}
             </div>
@@ -31,7 +31,6 @@
                 {{ tabs[activeIndex]?.description }}
             </div>
         </div>
-        <br>
         <div class="form-elements">
             <div class="p-3">
                 <div [ngSwitch]="tabs[activeIndex]?.controlType">
