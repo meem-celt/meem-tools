@@ -269,8 +269,11 @@ export class WizardComponent implements OnInit {
     sessionStorage.removeItem("fixedValue");
     this.populated = false;
     this.updateData({});
-    this.changeTab();
-    this.reset++;
+    if (this.activeTabIndex == 0) {
+      this.reset++;
+    } else {
+      this.changeTab();
+    }
   }
 
   setSummaryData() {
