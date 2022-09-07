@@ -198,10 +198,10 @@ export class MixpanelService {
     this.track('WizardEvent', obj);
   }
 
-  sidePaneTabChangedEvent(tabName: string) {
+  sidePaneTabChangedEvent(tabName: string, sidePaneName: string) {
     let obj = {
-      'PageName': this.currentPage,
-      'Name': tabName
+      'Tab': tabName,
+      'SidePaneName': sidePaneName
     };
    this.track('SidePaneTabChangedEvent', obj);
   }

@@ -18,9 +18,6 @@ export class PaneTabsComponent implements OnChanges {
   @Input() icons: Array<string>;
   @Input() activeTabIndex = 0;
   @Input() submitForm: boolean;
-
-  constructor(private mixpanelService: MixpanelService) {}
-
   ngOnChanges(changes: SimpleChanges): void {
     if (changes?.reset) {
       this.activeTabIndex = 0;
@@ -34,6 +31,5 @@ export class PaneTabsComponent implements OnChanges {
       this.activeTabIndex = tab;
       this.changeTab.emit(tab);
     }
-    this.mixpanelService.sidePaneTabChangedEvent(this.tabs[tab]);
   }
 }
