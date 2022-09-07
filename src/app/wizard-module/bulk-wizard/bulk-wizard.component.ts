@@ -357,7 +357,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     document.querySelector("body").style.overflow = "auto";
     sessionStorage.removeItem("wizard");
     sessionStorage.removeItem("wizardProcessed");
-    sessionStorage.removeItem("fieldsProcessed");
     sessionStorage.removeItem("wizardLineItems");
     sessionStorage.removeItem("wizardProcessedLineItems");
     sessionStorage.removeItem("wizardValidations");
