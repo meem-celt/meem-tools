@@ -193,7 +193,7 @@ export class WizardComponent implements OnInit {
         }
       }
     } else {
-      this.validations.fill(false);
+      this.validations = Array(this.wizardTabs.length).fill(false);
     }
     this.setSummaryData();
     this.loaded = true;
