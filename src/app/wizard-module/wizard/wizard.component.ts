@@ -258,7 +258,6 @@ export class WizardComponent implements OnInit {
   }
 
   createAnotherFunction() {
-    this.reset++;
     this.loaded = false;
     this.id = null;
     this.caption = '';
@@ -271,6 +270,7 @@ export class WizardComponent implements OnInit {
     this.populated = false;
     this.updateData({});
     this.changeTab();
+    this.reset++;
   }
 
   setSummaryData() {
