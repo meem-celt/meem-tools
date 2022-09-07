@@ -13,4 +13,5 @@
     <app-lead-summary-pane *ngSwitchCase="DatatableConfig.PACKAGES" [data]="paneData" [isEdit]="isEdit" (openEditPane)="openEditPane()" (closePane)="close()"></app-lead-summary-pane>
     <app-reports-download *ngSwitchCase="DatatableConfig.REPORT" (closePane)="close()"></app-reports-download>
     <app-action-item-pane *ngSwitchCase="DatatableConfig.ACTIONITEM" [data]="paneData" (closePane)="close()"></app-action-item-pane>
+    <app-news-feed-pane *ngSwitchCase="DatatableConfig.NEWSFEEDPANE" [data]="paneData" (closePane)="close()"></app-news-feed-pane>
 </div>
