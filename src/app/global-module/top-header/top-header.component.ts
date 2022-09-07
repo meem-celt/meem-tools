@@ -172,6 +172,7 @@ export class TopHeaderComponent implements OnInit {
     getPauseNotificationValue().then(value => {
       this.isPauseNotification = value && value.length > 0 ? true : false;
       this.pauseNotificationValue = value  && Array.isArray(value) ? value.map(el => ' ' + el.dateTimeText + ' (' + el.type  + ')').join(',') : '';       
+      this.cdr.detectChanges();
     });
   }
 
