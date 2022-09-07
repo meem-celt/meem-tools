@@ -66,7 +66,7 @@ export class WizardService {
             this.apiCount += 1;
             let success: boolean;
             let apiUrl = api_urls.find(el => el?.hasOwnProperty('orderingSequence') && el.orderingSequence === i + 1);
-            await this.createEditWizardData(apiUrl, submitFormData, api_urls.length, id, duplicateData).then(result => {
+            await this.createEditWizardData(apiUrl, submitFormData, id, duplicateData).then(result => {
                 success = result;
             });
             if (!success) {
@@ -112,7 +112,7 @@ export class WizardService {
         }
     }
 
-    async createEditWizardData(metaDataURL: any, submitFormData: any, customPostUrlLength: number, id: string, duplicateData: boolean): Promise<boolean> {
+    async createEditWizardData(metaDataURL: any, submitFormData: any, id: string, duplicateData: boolean): Promise<boolean> {
         let response: any;
         let isError = false;
         if (metaDataURL) {
@@ -125,7 +125,7 @@ export class WizardService {
                 if (searchKey && data[searchKey] && typeof (data[searchKey]) === 'object') {
                     if (data[searchKey].hasOwnProperty(mappedKey) && data[searchKey][mappedKey] === metaDataURL['checkToBypassAPI']['value']) {
                         isError = false;
-                        this.toNavigate(customPostUrlLength, isError, metaDataURL, id, duplicateData);
+                        this.toNavigate(isError, metaDataURL, id, duplicateData);
                         return true;
                     }
                 }
@@ -166,9 +166,9 @@ export class WizardService {
                 } else if (id && !isTargetingComponent && !duplicateData) {
                     api = this.service.patchBaseURL(createEditUrl, id, newSubmitFormData);
                 } else {
-                    api = this.service.postBaseURL(metaDataURL['url'], newSubmitFormData);
+                    api = this.service.postBaseURL(createEditUrl, newSubmitFormData);
                     if (metaDataURL?.patchRequest && this.responseFromApi) {
-                        api = this.service.patchBaseURL(metaDataURL['url'], this.responseFromApi, newSubmitFormData);
+                        api = this.service.patchBaseURL(createEditUrl, this.responseFromApi, newSubmitFormData);
                     }
                 }
                 return await firstValueFrom(api).then(result => {
@@ -177,14 +177,14 @@ export class WizardService {
                     if (this.apiCount == 1) {
                         this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
                     }
-                    this.toNavigate(customPostUrlLength, isError, metaDataURL, id, duplicateData);
+                    this.toNavigate(isError, metaDataURL, id, duplicateData);
                     return true;
                 }, (error) => {
                     isError = true;
                     if (this.apiCount == 1) {
                         this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
                     }
-                    this.toNavigate(customPostUrlLength, isError, metaDataURL, id, duplicateData);
+                    this.toNavigate(isError, metaDataURL, id, duplicateData);
                     return false;
                 });
             }
@@ -201,7 +201,7 @@ export class WizardService {
         })
     }
 
-    toNavigate(customPostUrlLength: any, isError: boolean, metaDataURL: any, id: string, duplicateData: boolean) {
+    toNavigate(isError: boolean, metaDataURL: any, id: string, duplicateData: boolean) {
         if (metaDataURL?.successMessage && metaDataURL?.errorMessage) {
             let successMessage: string, errorMessage: string, title: string;
             title = duplicateData ? 'duplicated' : (id ? 'updated' : 'created');
@@ -211,8 +211,7 @@ export class WizardService {
                 this.utilService.setToast(!isError ? successMessage : errorMessage, !isError ? 'success' : 'error');
             }, 500);
         }
-        if (this.apiCount === customPostUrlLength) {
-            this.apiCount = 0;
+        if (this.apiCount === 1) {
             this.dataShare.setLoaderState({ loading: false });
             if (this.navigationId && !isError) {
                 this.redirectToNewlyCreated();
