@@ -157,6 +157,7 @@ export class TopHeaderComponent implements OnInit {
       if (!isNaN(res) && res >= 0) {
         this.notificationRead = res > 0 ? false : true;
         this.notificationCount = res;
+        this.cdr.detectChanges();
       }
     });
   }
