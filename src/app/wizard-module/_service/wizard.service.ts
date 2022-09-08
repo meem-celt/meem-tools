@@ -104,103 +104,92 @@ export class WizardService {
     }
 
     async createEditWizardData(metaDataURL: any, submitFormData: any, id: string, duplicateData: boolean): Promise<boolean> {
-        let response: any;
         let isError = false;
-        if (metaDataURL) {
-            let createEditUrl = metaDataURL['url'];
-            let newSubmitFormData: any;
-            if (metaDataURL['checkToBypassAPI']) {
-                const data = JSON.parse(sessionStorage.getItem("wizard"));
-                let searchKey = metaDataURL['checkToBypassAPI']['key'];
-                let mappedKey = metaDataURL['checkToBypassAPI']['mappedKey'];
-                if (searchKey && data[searchKey] && typeof (data[searchKey]) === 'object') {
-                    if (data[searchKey].hasOwnProperty(mappedKey) && data[searchKey][mappedKey] === metaDataURL['checkToBypassAPI']['value']) {
-                        isError = false;
-                        this.toNavigate(isError, metaDataURL, id, duplicateData);
-                        return true;
-                    }
-                }
-            }
-            const getKeyFromResponse = metaDataURL['getKeyFromResponse'];
-            let excludingKeysFromJSON = metaDataURL['exlcudeKeys'];
-            let includingKeysFromJSON = metaDataURL['inlcudeKeys'];
-            let isTargetingComponent = metaDataURL['isTargetingComponent'];
-            const responseFromApi = this.responseFromApi;
-            if (excludingKeysFromJSON && Array.isArray(excludingKeysFromJSON)) {
-                newSubmitFormData = Object.entries(submitFormData).filter(entery => !excludingKeysFromJSON.includes(entery[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
-            }
-            if (includingKeysFromJSON && Array.isArray(includingKeysFromJSON)) {
-                newSubmitFormData = Object.entries(submitFormData).filter(entery => includingKeysFromJSON.includes(entery[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
-                if (isTargetingComponent) {
-                    newSubmitFormData = newSubmitFormData['targetingJSON'];
-                }
-            }
-            if (!excludingKeysFromJSON && !includingKeysFromJSON) {
-                newSubmitFormData = Object.assign({}, submitFormData);
-            }
-            if (getKeyFromResponse) {
-                createEditUrl = eval(metaDataURL['url']);
-            }
-            if (newSubmitFormData) {
-                let api: Observable<any>;
-                if (metaDataURL['isArray']) {
-                    if (newSubmitFormData[Object.keys(newSubmitFormData)[0]]?.length) {
-                        let apiArray: Observable<any>[] = [];
-                        newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
-                        newSubmitFormData.forEach((rowData: any) => {
-                            let rowSubmitData = { ...rowData };
-                            if (metaDataURL?.addResponseKey) {
-                                rowSubmitData[metaDataURL.addResponseKey] = responseFromApi;
-                            }
-                            if (rowData?.id) {
-                                apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowSubmitData));
-                            } else {
-                                apiArray.push(this.service.postBaseURL(createEditUrl, rowSubmitData));
-                            }
-                        });
-                        api = forkJoin(apiArray);
-                    } else {
-                        this.toNavigate(isError, metaDataURL, id, duplicateData);
-                        return true;
-                    }
-                } else if (id && !isTargetingComponent && !duplicateData) {
-                    api = this.service.patchBaseURL(createEditUrl, id, newSubmitFormData);
-                } else {
-                    api = this.service.postBaseURL(createEditUrl, newSubmitFormData);
-                    if (metaDataURL?.patchRequest && this.responseFromApi) {
-                        api = this.service.patchBaseURL(createEditUrl, this.responseFromApi, newSubmitFormData);
-                    }
-                }
-                return await firstValueFrom(api).then(result => {
-                    response = result;
-                    this.setKeysBasedOnAPIResponse(response, metaDataURL);
-                    if (this.apiCount == 1) {
-                        this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
-                    }
+        let createEditUrl = metaDataURL['url'];
+        let newSubmitFormData: any;
+        if (metaDataURL['checkToBypassAPI']) {
+            const data = JSON.parse(sessionStorage.getItem("wizard"));
+            let searchKey = metaDataURL['checkToBypassAPI']['key'];
+            let mappedKey = metaDataURL['checkToBypassAPI']['mappedKey'];
+            if (searchKey && data[searchKey] && typeof (data[searchKey]) === 'object') {
+                if (data[searchKey].hasOwnProperty(mappedKey) && data[searchKey][mappedKey] === metaDataURL['checkToBypassAPI']['value']) {
+                    isError = false;
                     this.toNavigate(isError, metaDataURL, id, duplicateData);
                     return true;
-                }, (error) => {
-                    isError = true;
-                    if (this.apiCount == 1) {
-                        this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
-                    }
-                    this.toNavigate(isError, metaDataURL, id, duplicateData);
-                    return false;
-                });
+                }
             }
         }
-        return response;
+        const getKeyFromResponse = metaDataURL['getKeyFromResponse'];
+        let excludingKeysFromJSON = metaDataURL['exlcudeKeys'];
+        let includingKeysFromJSON = metaDataURL['inlcudeKeys'];
+        let isTargetingComponent = metaDataURL['isTargetingComponent'];
+        if (excludingKeysFromJSON && Array.isArray(excludingKeysFromJSON)) {
+            newSubmitFormData = Object.entries(submitFormData).filter(entery => !excludingKeysFromJSON.includes(entery[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+        }
+        if (includingKeysFromJSON && Array.isArray(includingKeysFromJSON)) {
+            newSubmitFormData = Object.entries(submitFormData).filter(entery => includingKeysFromJSON.includes(entery[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+            if (isTargetingComponent) {
+                newSubmitFormData = newSubmitFormData['targetingJSON'];
+            }
+        }
+        if (!excludingKeysFromJSON && !includingKeysFromJSON) {
+            newSubmitFormData = Object.assign({}, submitFormData);
+        }
+        if (getKeyFromResponse) {
+            const responseFromApi = this.responseFromApi;
+            createEditUrl = eval(metaDataURL['url']);
+        }
+        if (newSubmitFormData) {
+            let api: Observable<any>;
+            if (metaDataURL['isArray']) {
+                let apiArray: Observable<any>[];
+                newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
+                newSubmitFormData.forEach((rowData: any) => {
+                    if (rowData?.id) {
+                        apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowData));
+                    } else {
+                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
+                    }
+                });
+                api = forkJoin(apiArray);
+            } else if (id && !isTargetingComponent && !duplicateData) {
+                api = this.service.patchBaseURL(createEditUrl, id, newSubmitFormData);
+            } else {
+                api = this.service.postBaseURL(createEditUrl, newSubmitFormData);
+                if (metaDataURL?.patchRequest && this.responseFromApi) {
+                    api = this.service.patchBaseURL(createEditUrl, this.responseFromApi, newSubmitFormData);
+                }
+            }
+            return await firstValueFrom(api).then(result => {
+                this.setKeysBasedOnAPIResponse(result, metaDataURL);
+                if (this.apiCount == 1) {
+                    this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
+                }
+                this.toNavigate(isError, metaDataURL, id, duplicateData);
+                return true;
+            }, (error) => {
+                isError = true;
+                if (this.apiCount == 1) {
+                    this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
+                }
+                this.toNavigate(isError, metaDataURL, id, duplicateData);
+                return false;
+            });
+        } else {
+            this.toNavigate(null, metaDataURL, id, duplicateData);
+            return false;
+        }
     }
 
     toNavigate(isError: boolean, metaDataURL: any, id: string, duplicateData: boolean) {
-        if (metaDataURL?.successMessage && metaDataURL?.errorMessage) {
+        if (metaDataURL?.successMessage && metaDataURL?.errorMessage && isError !== null) {
             let successMessage: string, errorMessage: string, title: string;
             title = duplicateData ? 'duplicated' : (id ? 'updated' : 'created');
             successMessage = metaDataURL.successMessage.replace('created', title);
             errorMessage = metaDataURL.errorMessage.replace('created', title);
             this.utilService.setToast(!isError ? successMessage : errorMessage, !isError ? 'success' : 'error');
         }
-        if (this.apiCount === 1) {
+        if (!this.wizardData?.meta?.api_urls?.length || this.apiCount === this.wizardData.meta.api_urls.length) {
             this.dataShare.setLoaderState({ loading: false });
             if (this.navigationId && !isError) {
                 this.redirectToNewlyCreated();
