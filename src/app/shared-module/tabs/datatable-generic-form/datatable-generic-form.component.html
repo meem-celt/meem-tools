@@ -1,11 +1,12 @@
 <app-skelton-loader *ngIf="!tabsLoaded" height="440" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
-<div *ngIf="!loaded" class="position-absolute w-100 h-100 pane-spinner">
-    <div class="d-flex text-center align-items-center flex-column">
-        <span class="spinner-border text-primary align-middle"></span>
+<div id="line-item-targeting-wrapper" class="white-background row rounded m-0" *ngIf="tabsLoaded" 
+    (click)="setStartTime()">
+    <div *ngIf="!loaded" class="position-absolute w-100 h-100 pane-spinner">
+        <div class="d-flex text-center align-items-center flex-column">
+            <span class="spinner-border text-primary align-middle"></span>
+        </div>
     </div>
-</div>
-<div id="line-item-targeting-wrapper" class="white-background row rounded m-0" *ngIf="tabsLoaded">
     <div class="border-right loadingAnim" style="width: 200px;" *ngIf="tabsLoaded">
         <div class="px-3 py-4 sbh-12 mg-color">{{ title }}</div>
         <hr class="mt-0">
@@ -31,17 +32,19 @@
                 {{ tabs[activeIndex]?.description }}
             </div>
         </div>
-        <div class="form-elements">
-            <div class="p-3">
-                <div [ngSwitch]="tabs[activeIndex]?.controlType">
-                    <app-common-form *ngSwitchCase="'basicDetailsComponent'" [showLoader]="false" (formLoaded)="loaded = true;" [submit]="submit"
-                        [id]="pageId" [acceptExternalData]="true" (isFormValid)="showFormMarker($event)"
-                        [dataManagedExternal]="true" (processedValues)="storeValues($event)" (values)="updateValues($event)" [externalData]="values"
-                        [formName]="tabs[activeIndex]?.formGroup">
-                    </app-common-form>
-                    <ptp-links *ngSwitchCase="'ptp-links'"></ptp-links>
-                </div>
-            </div>
+        <div [ngSwitch]="tabs[activeIndex]?.controlType" class="form-elements p-3">
+            <app-common-form *ngSwitchCase="'basicDetailsComponent'" [showLoader]="false" (formLoaded)="loaded = true;"
+                [submit]="submit" [id]="pageId" [acceptExternalData]="true" (isFormValid)="showFormMarker($event)"
+                [dataManagedExternal]="true" (processedValues)="storeValues($event)" (values)="updateValues($event)"
+                [externalData]="values" [formName]="tabs[activeIndex]?.formGroup">
+            </app-common-form>
+            <ptp-links *ngSwitchCase="'ptp-links'"></ptp-links>
+        </div>
+        <div class="d-flex justify-content-end mt-1 p-3 border-top footer">
+            <button class="btn btn-link btn-md pr-3" (click)="resetForm()">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-md mr-3" (click)="tabSelect = false;submit=submit+1;"
+                [disabled]="permission=='view'">Update
+            </button>
         </div>
     </div>
 </div>
