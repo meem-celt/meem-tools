@@ -149,8 +149,8 @@ export class WizardService {
                         newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
                         newSubmitFormData.forEach((rowData: any) => {
                             let rowSubmitData = { ...rowData };
-                            if (metaDataURL?.addResponseData) {
-                                rowSubmitData[metaDataURL.addResponseData.key] = responseFromApi[metaDataURL.addResponseData.responseKey];
+                            if (metaDataURL?.addResponseKey) {
+                                rowSubmitData[metaDataURL.addResponseKey] = responseFromApi;
                             }
                             if (rowData?.id) {
                                 apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowData));
