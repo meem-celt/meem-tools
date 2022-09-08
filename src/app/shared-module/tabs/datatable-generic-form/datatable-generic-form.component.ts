@@ -21,16 +21,11 @@ export class DatatableGenericFormComponent implements OnChanges {
   allFormConfigurations: any = {};
   tabsLoaded = false;
   loaded = false;
-  tabName: string;
   pageId;
-  formValid = true;
-  customTabs = [];
   elementTabMeta: any;
   tabSelect = false;
-  addMore: string = "";
   submit = 0;
   title: string;
-  customComponent = false;
   activityStartTime: number;
 
   constructor(private service: ApiService,
@@ -51,35 +46,7 @@ export class DatatableGenericFormComponent implements OnChanges {
       this.service.getTabConfiguration(this.activeConfig).subscribe({
         next: (result: any) => {
           if (result && result.length > 0 && result[0]?.tab.length > 0) {
-            if (result[0]?.url) {
-              this.getFormValues([{ url: result[0].url + '/$id' }]);
-            } else {
-              this.getFormValues(result[0]?.meta?.api_urls);
-            }
-            this.title = result[0].title;
-            this.elementTabMeta = result[0]?.meta;
-            this.tabs = result[0].tab.sort((a, b) => a.orderingNumber - b.orderingNumber);
-            let api: Observable<any>;
-            let apiArray: Array<Observable<any>> = [];
-            this.tabs.forEach((tab: any) => {
-              if (tab) {
-                const tabMeta = tab.meta;
-                if (tabMeta?.isCustomComponent) {
-                  this.activeTabStatus.push(false);
-                } else {
-                  this.activeTabStatus.push(true);
-                  apiArray.push(this.service.getFormGroupConfiguration(tab?.formGroup));
-                }
-                if (tabMeta?.isCustomTab) {
-                  let index = this.customTabs.findIndex(ele => ele.id == tab.id);
-                  if (this.customTabs.length == 0 || index == -1) {
-                    this.customTabs.push(tab);
-                  }
-                }
-              }
-            });
-            api = forkJoin(apiArray);
-            this.getFormConfiguration(api);
+            this.getFormValues(result[0]);
           }
         }
       })
@@ -89,59 +56,71 @@ export class DatatableGenericFormComponent implements OnChanges {
   onTabSelect(index: number) {
     if (index !== this.activeIndex) {
       this.index = index;
-      this.loaded = false;
+      this.loaded = this.tabs[index]?.formGroup ? false : true;
       this.submit++;
       this.tabSelect = true;
-      if (this.formValid) {
-        let tab = this.tabs[index];
-        this.customComponent ? this.activeIndex = index : this.customComponent = false;
-        if (tab?.meta?.isCustomComponent) {
-          this.loaded = this.customComponent = tab?.meta?.isCustomComponent;
-          this.activeIndex = index;
-        }
+      if (!this.tabs[this.activeIndex]?.formGroup) {
+        this.loaded = true;
+        this.activeIndex = index;
       }
     }
   }
 
-  getFormValues(urls: any[]) {
-    this.values = {};
+  getFormValues(config: any) {
+    this.title = config.title;
+    this.elementTabMeta = config?.meta;
+    this.tabs = config.tab.sort((a, b) => a.orderingNumber - b.orderingNumber);
     let apiArray: Observable<any>[] = [];
+    let urls = config?.url ? [{ url: config.url + '/$id' }] : config?.meta?.api_urls;
     urls.forEach(ele => {
-      apiArray.push(this.service.getBaseURL((ele.url + ele.params).replace('$id', this.pageId)).pipe(catchError(error => of({}))));
+      apiArray.push(this.service.getBaseURL((ele.url + ele.params).replace('$id', this.pageId)).pipe(catchError(() => of({}))));
     });
     forkJoin(apiArray).subscribe(results => {
-      results.map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result);
-      this.values = Object.assign({}, ...results);
-      this.tabsLoaded = true;
+      let formattedResults = results.map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result);
+      this.values = Object.assign({}, ...formattedResults);
+      let apiArray: Array<Observable<any>> = [];
+      this.tabs.forEach((tab: any) => {
+        tab && tab?.formGroup ? apiArray.push(this.service.getFormGroupConfiguration(tab?.formGroup)) : true;
+      });
+      this.getFormConfiguration(forkJoin(apiArray));
       this.cdr.detectChanges()
     });
   }
 
-  getFormConfiguration(api) {
+  getFormConfiguration(api: Observable<any[]>) {
     api.subscribe({
       next: (result: any) => {
         if (result.length > 0) {
           result.forEach(config => {
             if (config.results.length > 0 && config.results[0].form.length > 0) {
               this.allFormConfigurations[config.results[0].form[0].name] = config.results;
+              this.activeTabStatus.push(this.isFormEmpty(config.results[0].fields));
             }
           });
+          this.tabsLoaded = true;
           this.onTabSelect(0);
         }
       }
     });
   }
 
-  showFormMarker(event) {
-    this.formValid = event;
-    this.activeTabStatus[this.activeIndex] = event;
+  isFormEmpty(fields: any) {
+    let formHasValues = false;
+    fields.forEach((field: any) => {
+      if (this.values?.hasOwnProperty(field.key) && this.values[field.key] && !formHasValues) {
+        Array.isArray(this.values[field.key]) && this.values[field.key].length > 0 ? formHasValues = true : !Array.isArray(this.values[field.key]) ? formHasValues = true : true;
+      }
+    })
+    return formHasValues;
   }
 
   updateValues(event: any) {
     if (!this.values) {
       this.values = {};
     }
+    Object.keys(event).length == 0 ? this.allFormConfigurations[this.tabs[this.activeIndex].formGroup][0].fields.forEach((field: any) => delete this.values[field.key]) : true;
     this.values = {...this.values, ...event};
+    this.activeTabStatus[this.activeIndex] = this.isFormEmpty(this.allFormConfigurations[this.tabs[this.activeIndex].formGroup][0].fields);
   }
 
   storeValues(event: any) {
