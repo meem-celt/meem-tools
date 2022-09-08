@@ -349,7 +349,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   isTabActive(formName) {
-    return formName.includes(this.activeTabName);
+    return formName === this.activeTabName;
   }
 
   isShowTabRequired(formName) {
