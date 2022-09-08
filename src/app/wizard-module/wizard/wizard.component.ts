@@ -119,6 +119,7 @@ export class WizardComponent implements OnInit {
         this.wizardTabs = result[0].tab;
         this.wizardTitle = result[0]['title'];
         this.activeTab = this.wizardTabs[this.activeTabIndex];
+        this.formGroup = this.getDynamicFormName();
         this.wizardRedirectionURL = result[0].redirectionURL;
         this.targetingType = result[0]?.meta?.type ? result[0]['meta']['type'] : '';
         this.setWizardData();
@@ -165,7 +166,6 @@ export class WizardComponent implements OnInit {
     } else {
       this.updateData({});
     }
-    this.formGroup = this.getDynamicFormName();
   }
 
   updateData(result: any) {
