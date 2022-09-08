@@ -34,9 +34,9 @@
                             placement="bottom" container="body" class="cursor pr-0 pl-4 ml-1" container="body"
                             (click)="openPane('notificationsPane');">
                             <span class="notifications ic-24 cg-color pl-4"
-                                [ngClass]="isPauseNotification ? 'icon3-snooze' : 'icon3-bell'"><span></span></span>
+                                [ngClass]="!isPauseNotification ? 'icon3-bell' : notificationCount > 0 ? 'icon3-snoozed-notification' : 'icon3-snooze'"><span></span></span>
                             <div class="position-absolute  rounded-circle text-center t-12 w-color"
-                                [ngClass]="isPauseNotification ? 'notification-snooze-count' : 'notification-count'"
+                                [ngClass]="isPauseNotification ? '' : 'notification-count'"
                                 *ngIf="notificationCount > 0">
                                 <span *ngIf="!isPauseNotification">{{ notificationCount > 9 ? ('9+') : notificationCount}}</span>
                             </div>
