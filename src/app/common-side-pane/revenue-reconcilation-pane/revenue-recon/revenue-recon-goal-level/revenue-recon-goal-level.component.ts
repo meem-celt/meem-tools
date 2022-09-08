@@ -125,7 +125,9 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
             'deliveredRevenueOverrideId': deliveredRevenueOverrideId,
             'overrideBookedRevenue': false, 
             'overrideDeliveredRevenue': false,
-            'reconciliationStatus': this.subCampaignData[i]?.reconciliationStatus ? this.subCampaignData[i].reconciliationStatus : ''
+            'reconciliationStatus': this.subCampaignData[i]?.reconciliationStatus ? this.subCampaignData[i].reconciliationStatus : '',
+            'backGroundColor' : this.subCampaignData[i]?.reconciliationStatus ? this.setBackGroundColor(this.subCampaignData[i].reconciliationStatus) : '',
+            'borderColor' : this.subCampaignData[i]?.reconciliationStatus ? this.setBackGroundColor(this.subCampaignData[i].reconciliationStatus, true) : '',
           });
           this.reconFormFields[0].disabled = true;
           this.array.push(this.fieldCS.toFormGroup(this.reconFormFields));
@@ -215,9 +217,9 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
     }
   }
 
-  setBackGroundColor(overrideRevenueIdsArr, borderColor?) {
+  setBackGroundColor(reconciliationStatus, borderColor?) {
     let color;
-    switch (overrideRevenueIdsArr.reconciliationStatus) {
+    switch (reconciliationStatus) {
       case ('Auto Reconciled'):
         color = borderColor ? '#19D27E' : 'rgba(25, 210, 126, 0.1)';
         break;

@@ -66,9 +66,9 @@
                   {{ overrideRevenueIdsArr[j].monthName | date: "MMMM 'yyyy" }} </span>
                 <span class="mx-3 sbh-10 fw-400 px-3 py-2 ts6 reconciliationStatus"
                   *ngIf="overrideRevenueIdsArr[j]?.reconciliationStatus"
-                  [style.background-color]="setBackGroundColor(overrideRevenueIdsArr[j])"
+                  [style.background-color]="overrideRevenueIdsArr[j].backGroundColor"
                   [ngClass]="(overrideRevenueIdsArr[j]?.reconciliationStatus).includes('Auto') ? 'lgr-color' : (overrideRevenueIdsArr[j]?.reconciliationStatus).includes('Manually') ? 'bma-color' : ''"
-                  [style.border]="'1px solid ' + setBackGroundColor(overrideRevenueIdsArr[j], true)">{{ overrideRevenueIdsArr[j]?.reconciliationStatus }}
+                  [style.border]="'1px solid ' + overrideRevenueIdsArr[j].borderColor">{{ overrideRevenueIdsArr[j]?.reconciliationStatus }}
                 </span>
               </div>
               <div *ngFor="let field of reconFormFields;let fieldIndex = index;" class="mt-3"
