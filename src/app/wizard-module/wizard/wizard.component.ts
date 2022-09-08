@@ -62,6 +62,7 @@ export class WizardComponent implements OnInit {
   targetingType: string;
   disableButton = false;
   reset = 0;
+  formGroup: string;
   
   // Mixpanel
   activityStartTime = 0;
@@ -164,6 +165,7 @@ export class WizardComponent implements OnInit {
     } else {
       this.updateData({});
     }
+    this.formGroup = this.getDynamicFormName();
   }
 
   updateData(result: any) {
@@ -234,6 +236,7 @@ export class WizardComponent implements OnInit {
       this.activeTabIndex = this.changeTabIndex;
       this.activeTab = this.wizardTabs[this.activeTabIndex];
     }
+    this.formGroup = this.getDynamicFormName();
     this.cdr.detectChanges();
   }
   
@@ -419,19 +422,6 @@ export class WizardComponent implements OnInit {
         }, 500);
       }
     }, this.firstTimeRevenueChangeListener && !this.id ? 0 : 1000);
-  }
-
-  get getFormGroup() {
-    if (this.tabConfig?.meta?.dynamicFormLoading && this.activeTab['formGroup'].includes(this.tabConfig.meta.dynamicFormLoading.formGroup)) {
-      let dynamicFormLoading = this.tabConfig.meta.dynamicFormLoading;
-      if (dynamicFormLoading.storageType && dynamicFormLoading.storageType === "sessionStorage") {
-        let storageKey = JSON.parse(sessionStorage.getItem(dynamicFormLoading.storageKey));
-        let formGroup = dynamicFormLoading.formGroup + '_' + storageKey[dynamicFormLoading.key].name.toLowerCase() + '_' + dynamicFormLoading.key.toLowerCase();
-        this.activeTab['formGroup'] = formGroup.split(' ').join('_');
-      }
-    }
-    
-    return this.getDynamicFormName();
   }
 
   // Function for Mixpanel Tracking
