@@ -113,6 +113,7 @@ export class DatatableGenericFormComponent implements OnChanges {
       results.map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result);
       this.values = Object.assign({}, ...results);
       this.tabsLoaded = true;
+      this.cdr.detectChanges()
     });
   }
 
