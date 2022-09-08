@@ -1,12 +1,12 @@
 
 import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
+import { BaseInputField } from '../../shared-module/custom-forms/base-input.field';
 import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
 import { FieldControlService } from '../../shared-module/custom-forms/_service/field-control.service';
 import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
-import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
+import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.field';
 import { IBarChartOptions } from 'chartist';
 import * as Chartist from 'chartist';
 import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
@@ -58,7 +58,7 @@ export class RevenueChartBarComponent implements OnInit {
   drilldownOpen = false;
   filterForm: UntypedFormGroup;
   filterField: BaseInputField<any>[];
-
+  allFilterId =[];
   selectedDimension = this.dimensionFilterOptions[0];
   selectedDrilldown = '';
 
@@ -325,7 +325,7 @@ export class RevenueChartBarComponent implements OnInit {
 
   updateFilterField(newFilter) {
     if (newFilter === 'sales_person') {
-      newFilter = 'salesPerson';
+      newFilter = 'salesPerson/getJuniors';
     }
   
     let currentYearValue = this.filterForm.controls['year-bar'].value;
@@ -416,16 +416,38 @@ export class RevenueChartBarComponent implements OnInit {
         }
       ]
     } else {
-      dimensionFilters.push(nullFilter);
-      this.defaultParams.report_parameters.dimension_filters = [
-        {
-          'filters': dimensionFilters,
-        }
-      ]
-    }
+      if (this.selectedDimension.value === 'sales_person') {
+          let filter = {
+            'field': this.selectedDimension.value,
+            'value': this.allFilterId,
+            'operator_string': 'in',
+            'include': true
+          }
+          dimensionFilters.push(filter);
+       
+        this.defaultParams.report_parameters.dimension_filters = [
+          {
+            'filters': dimensionFilters,
+            'operator_string': 'or'
+          }
+        ]
+      } else {
 
+        dimensionFilters.push(nullFilter);
+        this.defaultParams.report_parameters.dimension_filters = [
+          {
+            'filters': dimensionFilters,
+          }
+        ]
+      }
+    }
     this.changeDateRange();
   }
+  selectAll(arr) {
+    arr.forEach(element => {
+      this.allFilterId.push(element.salesPersonId);
+    });
+  };
 
   async getData(params, passedYear) {
     this.startTime = new Date().getTime();

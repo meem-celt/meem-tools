@@ -1,8 +1,8 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core'
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ChangeDetectorRef } from '@angular/core'
+import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
-import { Router } from '@angular/router';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -40,7 +40,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	pushInitial = true;
 	trackedData = [];
 
-	constructor(private service: ApiService, private dataShare: DataShareService,
+	constructor(private service: ApiService, private dataShare: DataShareService, private cdr: ChangeDetectorRef,
 		private router: Router, private errorsHandling: ErrorHandlingService, public utils: UtilsService,
 		private notificationShare: NotificationShare, private mixpanelService: MixpanelService) { }
 
@@ -225,6 +225,8 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				this.pushInitial = false;
 			}
 		});
+
+		this.dataShare.togglePushToAdserverButtonStatus(false);
 		if (proposalData['proposal_push_status'] === 'SUCCESS' && !initialCall) {
 			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
 			this.initialCall = true;
@@ -264,6 +266,8 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				this.pushInitial = false;
 			}
 		});
+
+		this.dataShare.togglePushToAdserverButtonStatus(false);
 		if (campaignData.campaignPushStatus === 'SUCCESS' && !initialCall) {
 			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
 			this.initialCall = true;
@@ -277,6 +281,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	// Function for Mixpanel Tracking
 	mixpanelWidgetEvent() {
 		this.mixpanelService.widgetUpdated(this.componentStatus, this.expandDeliveryStatus, this.startTime, this.endTime);
+		this.cdr.detectChanges();
 	}
 
 	mixpanelPushEvent(type: string, data: any) {

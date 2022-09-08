@@ -2,47 +2,25 @@
   <div class="top-half p-0 w-100 d-flex flex-column">
     <div class="caption d-flex w-100" @title>
       <div class="col-6 pl-0 h-100">
-        <app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0" backgroundAnimationColor="#22263C">
-        </app-skelton-loader>
-        <div class="d-flex align-items-center text-nowrap pb-3 loadingAnim" *ngIf="leadData && goalDetails && loaded">
-          <div class="t-14 ship-clove-color" *ngIf="leadData.campaign && leadData.campaign.deal && leadData.campaign.deal.advertiser "> 
-              {{ leadData.campaign.deal.advertiser.name }}
-          </div>
-          <div class="t-14 ship-clove-color pl-1" *ngIf="leadData.brand && leadData.brand.name"> -
-            {{ leadData.brand.name }}</div>
-          <div class="d-flex align-items-center" *ngIf="leadData.leadOptions">
-            <div class="py-1 px-2 ml-2 lead-options m-1 align-items-center"
-              *ngFor="let option of leadData.leadOptions | slice:0:end">{{ option.name }}</div>
-          </div>
-          <div class="dropdown"*ngIf="leadData.leadOptions && leadOptionsCount - end > 0">
-            <div class="btn btn-link text-10" (click)="expandView()" #leadOptions (clickOutside)= "expand = false">
-              + {{leadOptionsCount - end }} More
-            </div>
-            <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center"
-            *ngIf="expand">
-              <div class="m-1 lead-options-2 py-1 px-2"
-                *ngFor="let option of leadData.leadOptions | slice: end:leadOptionsCount">
-                {{ option.name }}</div>
-            </div>
-          </div>
-        </div>
+        <app-entity-options [advertiser]="data?.campaign?.lead?.advertiser?.name" [brand]="data?.campaign?.lead?.brand?.name" 
+          [options]="data?.goalOptions" [loaded]="loaded"></app-entity-options>
       </div>
       <!-- top half hover icons -->
       <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action>
     </div>
     <div class="d-flex w-100 h-100 meta-delivery-comp">
-      <app-meta-data-grid *ngIf="!expandDeliveryStatus" [entityId]="goalId" [componentName]="'GoalDetailComponent'" [metaDataConfig]="metaDataConfig" (expandEvent)="onExpandMetadata($event)"></app-meta-data-grid>
-      <app-goal-delivery-status *ngIf="!expandMetaData" [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'"
-        (expandEvent)="onExpandDeliveryStatus($event)">
-      </app-goal-delivery-status>
+      <app-meta-data-grid *ngIf="!expandWidget" [entityId]="id" [componentName]="'GoalDetailComponent'" 
+        [metaDataConfig]="metaDataConfig" (expandEvent)="onExpandMetadata($event)" (outputData)="getBaseData($event)"></app-meta-data-grid>
+      <app-goal-delivery-status *ngIf="!expandMetaData" [ngClass]="expandWidget? 'col-12 px-0' : 'w-46 ml-3 col'"
+        (expandEvent)="onExpandWidget($event)"></app-goal-delivery-status>
     </div>
   </div>
   <div class="d-flex w-100 bottom-half" appBottomHalf [ngClass] = "isTargeting === false ? 'white-background px-0 rounded' : ''" id="tabs">
     <app-tabs *ngIf="isTargeting" class="pl-0" [pageName]="page" [ngClass]="expandTableView ? 'col-12' : 'col-9'" 
-      [displayData]="goalTargeingData" [adServer]="adServer" [targetingType]="'goal'"
+      [displayData]="targetingData" [adServer]="adServer" [targetingType]="'goal'"
       (displayDataChange)="valueChangeDetect($event)" (isSummaryPaneHidden)="expandTableView = $event"></app-tabs>
-    <app-targeting-summary *ngIf="isTargeting && !expandTableView" class="col-3 px-0 rounded scrollClass overflow-hidden"
-      style="margin-top: 52px;" [header]="'Goal Targeting Summary'" [summaryData]="goalSummary" [preset]="'targeting_goal_' + adServer" 
+    <app-targeting-summary *ngIf="isTargeting && !expandTableView" class="col-3 px-0 rounded overflow-y-auto overflow-x-hidden bw-color"
+      style="margin-top: 52px;" [header]="'Goal Targeting Summary'" [summaryData]="targetingData" [preset]="'targeting_goal_' + adServer" 
       setRelativeHeight></app-targeting-summary>
     <div *ngIf="isTargeting === false" class="text-center t-16 text-uppercase blue-haze-color w-100" style="margin-top: 200px">
       This goal type does not contain targeting
