@@ -1,12 +1,12 @@
 <app-skelton-loader *ngIf="!tabsLoaded" height="440" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
-<div *ngIf="!loaded" class="position-absolute w-100 h-100 pane-spinner">
-    <div class="d-flex text-center align-items-center flex-column">
-        <span class="spinner-border text-primary align-middle"></span>
-    </div>
-</div>
 <div id="line-item-targeting-wrapper" class="white-background row rounded m-0" *ngIf="tabsLoaded" 
     (click)="setStartTime()">
+    <div *ngIf="!loaded" class="position-absolute w-100 h-100 pane-spinner">
+        <div class="d-flex text-center align-items-center flex-column">
+            <span class="spinner-border text-primary align-middle"></span>
+        </div>
+    </div>
     <div class="border-right loadingAnim" style="width: 200px;" *ngIf="tabsLoaded">
         <div class="px-3 py-4 sbh-12 mg-color">{{ title }}</div>
         <hr class="mt-0">

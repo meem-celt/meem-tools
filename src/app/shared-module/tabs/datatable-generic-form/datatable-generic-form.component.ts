@@ -143,12 +143,16 @@ export class DatatableGenericFormComponent implements OnChanges {
     }
     this.processedValues = {...this.processedValues, ...event};
     !this.tabSelect ? this.onSubmit() : true;
-    this.cdr.detectChanges();
   }
 
   onSubmit() {
     this.tabSelect = true;
-    this.wizardService.submitWizard({ meta: this.elementTabMeta }, this.pageId, false, this.activityStartTime, 'Brief', '', false, { ngOnDestroy: () => { this.activityStartTime = undefined; } }, this.processedValues);
+    this.loaded = false;
+    this.wizardService.submitWizard({ meta: this.elementTabMeta }, this.pageId, false, this.activityStartTime, 'Brief', '', false, { ngOnDestroy: () => { } }, this.processedValues).then(result => {
+      this.activityStartTime = undefined;
+      this.loaded = true;
+      this.cdr.detectChanges();
+    });
   }
 
   setStartTime() {

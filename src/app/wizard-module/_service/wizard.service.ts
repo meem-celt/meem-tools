@@ -36,10 +36,11 @@ export class WizardService {
         this.createAnotherFunction = createAnotherFunction;
         this.responseFromApi = null;
         this.navigationId = null;
-        this.dataShare.setLoaderState({ loading: true });
         let submitFormData: any = JSON.parse(sessionStorage.getItem('wizardProcessed'));
         if (processedData) {
             submitFormData = { ...processedData };
+        } else {
+            this.dataShare.setLoaderState({ loading: true });
         }
         this.changeParamForSubmit(submitFormData, wizardData, id, duplicateData);
         let api_urls: any[];
