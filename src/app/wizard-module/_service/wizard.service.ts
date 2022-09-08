@@ -144,20 +144,25 @@ export class WizardService {
             if (newSubmitFormData) {
                 let api: Observable<any>;
                 if (metaDataURL['isArray']) {
-                    let apiArray: Observable<any>[];
-                    newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
-                    newSubmitFormData.forEach((rowData: any) => {
-                        let rowSubmitData = { ...rowData };
-                        if (metaDataURL?.addResponseData) {
-                            rowSubmitData[metaDataURL.addResponseData.key] = responseFromApi[metaDataURL.addResponseData.responseKey];
-                        }
-                        if (rowData?.id) {
-                            apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowData));
-                        } else {
-                            apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
-                        }
-                    });
-                    api = forkJoin(apiArray);
+                    if (newSubmitFormData[Object.keys(newSubmitFormData)[0]]?.length) {
+                        let apiArray: Observable<any>[] = [];
+                        newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
+                        newSubmitFormData.forEach((rowData: any) => {
+                            let rowSubmitData = { ...rowData };
+                            if (metaDataURL?.addResponseData) {
+                                rowSubmitData[metaDataURL.addResponseData.key] = responseFromApi[metaDataURL.addResponseData.responseKey];
+                            }
+                            if (rowData?.id) {
+                                apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowData));
+                            } else {
+                                apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
+                            }
+                        });
+                        this.toNavigate(isError, metaDataURL, id, duplicateData);
+                        api = forkJoin(apiArray);
+                    } else {
+                        return true;
+                    }
                 } else if (id && !isTargetingComponent && !duplicateData) {
                     api = this.service.patchBaseURL(createEditUrl, id, newSubmitFormData);
                 } else {
