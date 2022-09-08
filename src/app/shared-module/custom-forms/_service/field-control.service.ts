@@ -770,7 +770,9 @@ export class FieldControlService {
                 let newObj = Object.assign({}, el);
                 for (let key in newObj) {
                   if (newObj[key] === undefined) {
-                    newObj[key] = null;
+                    delete newObj[key];
+                  } else if (newObj[key]?.id) {
+                    newObj[key] = newObj[key].id;
                   }
                 }
                 return newObj;

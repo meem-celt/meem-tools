@@ -149,18 +149,18 @@ export class WizardService {
                         newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
                         newSubmitFormData.forEach((rowData: any) => {
                             let rowSubmitData = { ...rowData };
-                            if (metaDataURL?.addResponseData) {
-                                rowSubmitData[metaDataURL.addResponseData.key] = responseFromApi[metaDataURL.addResponseData.responseKey];
+                            if (metaDataURL?.addResponseKey) {
+                                rowSubmitData[metaDataURL.addResponseKey] = responseFromApi;
                             }
                             if (rowData?.id) {
-                                apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowData));
+                                apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowSubmitData));
                             } else {
-                                apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
+                                apiArray.push(this.service.postBaseURL(createEditUrl, rowSubmitData));
                             }
                         });
-                        this.toNavigate(isError, metaDataURL, id, duplicateData);
                         api = forkJoin(apiArray);
                     } else {
+                        this.toNavigate(isError, metaDataURL, id, duplicateData);
                         return true;
                     }
                 } else if (id && !isTargetingComponent && !duplicateData) {
