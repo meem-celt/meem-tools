@@ -48,6 +48,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   errorCount = 0;
   LineItemCount = 0;
   isProcessing = false;
+  isProgressing = false;
   isCentPercentComplete = false;
   activityStartTime: number;
   mixpanelTitle: string;
@@ -74,9 +75,14 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   isAtCentPecent(value){
     this.isProcessing = !value;
     this.isCentPercentComplete=value;
+    this.isProgressing = false;
   }
 
   openModal() {
+    if (this.isProgressing) {
+      this.utilService.setToast('Bulk Operation in progress. Please wait.', 'error');
+      return;
+    }
     this.dataShare.showDialogBox({
       icon: "icon2-warning",
       title: "Discard",
@@ -145,6 +151,10 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   }
 
   handleTabChanged(jump) {
+    if (this.isProgressing) {
+      this.utilService.setToast('Bulk Operation in progress. Please wait.', 'error');
+      return;
+    }
     let wizard = JSON.parse(sessionStorage.getItem('wizard'));
     this.jump = this.activeTabIndex;
     if (this.jump == 1) {
@@ -256,6 +266,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
   submitWizard() {
     this.isProcessing = true;
+    this.isProgressing = true;
     if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty('meta')) {
       const rawData = JSON.parse(sessionStorage.getItem('wizard'));
       const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
@@ -321,6 +332,10 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   }
 
   toNavigate() {
+    if (this.isProgressing) {
+      this.utilService.setToast('Bulk Operation in progress. Please wait.', 'error');
+      return;
+    }
     if (this.router.url.includes(this.wizardRedirectionURL)) {
       this.dataShare.setPageReload(true);
     } else {
