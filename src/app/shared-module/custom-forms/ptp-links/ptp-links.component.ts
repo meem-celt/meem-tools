@@ -28,11 +28,12 @@ export class PtpLinksComponent implements AfterViewInit {
     this.service.getPTPAccessToken(null).toPromise().then(result => {
       this.service.getPTPFlowPlanLinks({ 'access_token': result['access_token'] }).toPromise().then(result => {
         this.formatResult(result);
-      })
+      });
     }).catch(error => {
       this.utils.setToast(error.error['error_message'], 'error');
       this.loaded = true;
-    })
+      this.cdr.detectChanges();
+    });
   }
 
   formatResult(rows) {

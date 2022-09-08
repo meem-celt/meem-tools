@@ -131,7 +131,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
 
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.targetingData?.firstChange) {
+    if (changes.targetingData) {
       if (this.adServer && !this.preset) {
         this.preset = `targeting_${this.targetingType}_${this.adServer}`;
       }
