@@ -64,8 +64,12 @@ export class DatatableGenericFormComponent implements OnChanges {
             this.tabs.forEach((tab: any) => {
               if (tab) {
                 const tabMeta = tab.meta;
-                this.activeTabStatus.push(true);
-                tabMeta?.isCustomComponent ? '' : apiArray.push(this.service.getFormGroupConfiguration(tab?.formGroup));
+                if (tabMeta?.isCustomComponent) {
+                  this.activeTabStatus.push(false);
+                } else {
+                  this.activeTabStatus.push(true);
+                  apiArray.push(this.service.getFormGroupConfiguration(tab?.formGroup));
+                }
                 if (tabMeta?.isCustomTab) {
                   let index = this.customTabs.findIndex(ele => ele.id == tab.id);
                   if (this.customTabs.length == 0 || index == -1) {
@@ -91,7 +95,10 @@ export class DatatableGenericFormComponent implements OnChanges {
       if (this.formValid) {
         let tab = this.tabs[index];
         this.customComponent ? this.activeIndex = index : this.customComponent = false;
-        tab?.meta?.isCustomComponent ? this.customComponent = true : true
+        if (tab?.meta?.isCustomComponent) {
+          this.loaded = this.customComponent = tab?.meta?.isCustomComponent;
+          this.activeIndex = index;
+        }
       }
     }
   }
