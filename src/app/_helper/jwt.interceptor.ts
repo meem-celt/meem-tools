@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor } from '@angular/common/http';
-import { Observable, BehaviorSubject, throwError } from 'rxjs';
-import { AuthenticationService } from '../_services/authentication.service';
-import { filter, take, switchMap, catchError, finalize } from 'rxjs/operators';
-import { environment } from 'src/environments/environment';
 import { Router } from '@angular/router';
+import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor } from '@angular/common/http';
+import { Observable, BehaviorSubject, of } from 'rxjs';
+import { filter, take, switchMap, catchError, finalize } from 'rxjs/operators';
+import { AuthenticationService } from '../_services/authentication.service';
 import { UtilsService } from '../_services/utils.service';
+import { environment } from 'src/environments/environment';
 
 @Injectable()
 export class JwtInterceptor implements HttpInterceptor {
@@ -17,20 +17,22 @@ export class JwtInterceptor implements HttpInterceptor {
         private utilService: UtilsService) { }
 
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+        const currentUser = localStorage.getItem('currentUser');
 
-        if (localStorage.getItem('currentUser') && JSON.parse(localStorage.getItem('currentUser'))) {
+        if (currentUser && JSON.parse(currentUser)) {
             request = this.addAuthenticationToken(request);
         }
 
         return next.handle(request).pipe(catchError(error => {
-            if ((error.status === 401) && !request.url.includes('token')) {
+            if ((error.status === 401 && !request.url.includes('token')) || (error.status === 403 && currentUser && JSON.parse(currentUser)?.access_token
+                && error.error?.detail === 'CSRF Failed: CSRF token missing or incorrect.')) {
                 return this.handle401Error(request, next);
             }
             if (error.status === 403) {
                 this.utilService.setToast("You don't have permission to perform the action", 'error');
                 return;
             }
-            return throwError(error);
+            return of(error);
         }));
     }
 
@@ -75,7 +77,7 @@ export class JwtInterceptor implements HttpInterceptor {
                         if (!this.router.url.includes('/login')) {
                             this.router.navigateByUrl("/login");
                         }
-                        return throwError(e);
+                        return of(e);
                     }),
                     finalize(() => {
                         setTimeout(() => {
