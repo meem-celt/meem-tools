@@ -139,15 +139,22 @@ export class WizardService {
             const responseFromApi = this.responseFromApi;
             createEditUrl = eval(metaDataURL['url']);
         }
-        if (newSubmitFormData) {
+        if (Object.keys(newSubmitFormData).length > 0) {
             let api: Observable<any>;
             if (metaDataURL['isArray']) {
-                let apiArray: Observable<any>[];
+                let apiArray: Observable<any>[] = [];
                 newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
                 newSubmitFormData.forEach((rowData: any) => {
                     if (rowData?.id) {
                         apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowData));
                     } else {
+                        let keys = {};
+                        if (metaDataURL?.combineKeys) {
+                            metaDataURL?.combineKeys.forEach(ele => {
+                                keys[ele.key] = eval(ele.param);
+                            });
+                        }
+                        rowData = Object.keys(keys).length > 0 ? { ...rowData, ...keys } : rowData;
                         apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
                     }
                 });

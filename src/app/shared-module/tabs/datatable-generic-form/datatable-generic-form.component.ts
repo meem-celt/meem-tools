@@ -71,37 +71,33 @@ export class DatatableGenericFormComponent implements OnChanges {
     this.elementTabMeta = config?.meta;
     this.tabs = config.tab.sort((a, b) => a.orderingNumber - b.orderingNumber);
     let apiArray: Observable<any>[] = [];
+    let formApiArray: Array<Observable<any>> = [];
     let urls = config?.url ? [{ url: config.url + '/$id' }] : config?.meta?.api_urls;
     urls.forEach(ele => {
       apiArray.push(this.service.getBaseURL((ele.url + ele.params).replace('$id', this.pageId)).pipe(catchError(() => of({}))));
     });
-    forkJoin(apiArray).subscribe(results => {
-      let formattedResults = results.map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result);
+    this.tabs.forEach((tab: any) => {
+      tab && tab?.formGroup ? formApiArray.push(this.service.getFormGroupConfiguration(tab?.formGroup)) : true;
+    });
+    forkJoin([forkJoin(apiArray), forkJoin(formApiArray)]).subscribe(results => {
+      let formattedResults = results[0].map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result);
       this.values = Object.assign({}, ...formattedResults);
-      let apiArray: Array<Observable<any>> = [];
-      this.tabs.forEach((tab: any) => {
-        tab && tab?.formGroup ? apiArray.push(this.service.getFormGroupConfiguration(tab?.formGroup)) : true;
-      });
-      this.getFormConfiguration(forkJoin(apiArray));
+      this.getFormConfiguration(results[1]);
       this.cdr.detectChanges()
     });
   }
 
-  getFormConfiguration(api: Observable<any[]>) {
-    api.subscribe({
-      next: (result: any) => {
-        if (result.length > 0) {
-          result.forEach(config => {
-            if (config.results.length > 0 && config.results[0].form.length > 0) {
-              this.allFormConfigurations[config.results[0].form[0].name] = config.results;
-              this.activeTabStatus.push(this.isFormEmpty(config.results[0].fields));
-            }
-          });
-          this.tabsLoaded = true;
-          this.onTabSelect(0);
+  getFormConfiguration(configs: any[]) {
+    if (configs.length > 0) {
+      configs.forEach(config => {
+        if (config.results.length > 0 && config.results[0].form.length > 0) {
+          this.allFormConfigurations[config.results[0].form[0].name] = config.results;
+          this.activeTabStatus.push(this.isFormEmpty(config.results[0].fields));
         }
-      }
-    });
+      });
+      this.tabsLoaded = true;
+      this.onTabSelect(0);
+    }
   }
 
   isFormEmpty(fields: any) {
@@ -130,6 +126,7 @@ export class DatatableGenericFormComponent implements OnChanges {
     }
     this.processedValues = {...this.processedValues, ...event};
     !this.tabSelect ? this.onSubmit() : true;
+    this.cdr.detectChanges();
   }
 
   onSubmit() {
