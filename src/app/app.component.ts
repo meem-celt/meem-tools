@@ -1,6 +1,9 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
+import { forkJoin, Observable } from 'rxjs';
 import { MessagingService } from './_services/messaging.service';
+import { PageComponentActionsService } from './_services/pageConfig.service';
+import { PrefrencesService } from './_services/preferences.service';
 import packageJson from '../../package.json';
 
 @Component({
@@ -14,22 +17,31 @@ export class AppComponent {
   version = packageJson.version;
 
   constructor(private router: Router,
-    private messagingService: MessagingService) {
+    private messagingService: MessagingService,
+    private preferences: PrefrencesService,
+    private pageConfig: PageComponentActionsService,
+    private cdr: ChangeDetectorRef) {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationEnd) {
-        if(event['url'] === '/') {
+        if (event['url'] === '/') {
           this.router.navigateByUrl('core');
         }
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.isLoginPage = true;
+          this.loaded = true;
         } else {
           this.isLoginPage = false;
+          this.loaded = false;
+          let initialApis: Observable<any>[] = [];
+          initialApis.push(this.pageConfig.getPagePermissions());
+          initialApis.push(this.pageConfig.getPageComponentActions());
+          initialApis.push(this.preferences.getPreferences());
+          forkJoin(initialApis).subscribe(result => {
+            this.loaded = true;
+            this.cdr.detectChanges();
+          });
           this.callFCMService();
         }
-
-        setTimeout(() => {
-          this.loaded = true;
-        }, 200);
       }
     });
   }
