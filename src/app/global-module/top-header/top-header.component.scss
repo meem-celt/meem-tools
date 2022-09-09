@@ -23,11 +23,18 @@
     right: 27px;
 }
 
-.notifications {
-    border-left: 1px solid $dark-slate-gray;
-    .badge-round {
-        top: 12px !important;
-        right: 0px;
+.notification-icon {
+    max-width: 60px;
+    .notifications {
+        border-left: 1px solid $dark-slate-gray;
+        .badge-round {
+            top: 12px !important;
+            right: 0px;
+        }
+    }
+    
+    .snooze{
+        padding-left: 18px;
     }
 }
 
