@@ -33,7 +33,7 @@
             </div>
         </div>
         <div [ngSwitch]="tabs[activeIndex]?.controlType" class="form-elements p-3">
-            <app-common-form *ngSwitchCase="'basicDetailsComponent'" [showLoader]="false" (formLoaded)="loaded = true;"
+            <app-common-form *ngSwitchCase="'basicDetailsComponent'" [showLoader]="false" [reset]="reset" (formLoaded)="loaded = true;"
                 [submit]="submit" [id]="pageId" [acceptExternalData]="true"
                 [dataManagedExternal]="true" (processedValues)="storeValues($event)" (values)="updateValues($event)"
                 [externalData]="values" [formName]="tabs[activeIndex]?.formGroup">

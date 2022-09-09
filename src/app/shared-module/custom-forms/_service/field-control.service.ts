@@ -287,7 +287,7 @@ export class FieldControlService {
           }
         }
       });
-      patchData['customFields'] = formattedCustomFields;
+      Object.keys(formattedCustomFields).length > 0 ? patchData['customFields'] = formattedCustomFields : true;
     }
     return patchData;
   }
