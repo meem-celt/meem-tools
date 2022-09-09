@@ -25,6 +25,8 @@ export class DatatableGenericFormComponent implements OnChanges {
   elementTabMeta: any;
   tabSelect = false;
   submit = 0;
+  reset = 0;
+  configs: any;
   title: string;
   activityStartTime: number;
 
@@ -46,7 +48,8 @@ export class DatatableGenericFormComponent implements OnChanges {
       this.service.getTabConfiguration(this.activeConfig).subscribe({
         next: (result: any) => {
           if (result && result.length > 0 && result[0]?.tab.length > 0) {
-            this.getFormValues(result[0]);
+            this.configs = result[0];
+            this.getFormValues(this.configs);
           }
         }
       })
@@ -137,7 +140,7 @@ export class DatatableGenericFormComponent implements OnChanges {
     this.loaded = false;
     this.wizardService.submitWizard({ meta: this.elementTabMeta }, this.pageId, false, this.activityStartTime, 'Brief', '', false, { ngOnDestroy: () => { } }, this.processedValues).then(result => {
       this.activityStartTime = undefined;
-      this.loaded = true;
+      this.resetForm();
       this.cdr.detectChanges();
     });
   }
@@ -149,10 +152,10 @@ export class DatatableGenericFormComponent implements OnChanges {
   }
 
   resetForm() {
+    this.reset++;
     this.loaded = false;
-    this.tabsLoaded = false;
-    this.allFormConfigurations = {};
+    this.processedValues = {};
     this.values = {};
-    this.getActivePreset();
+    this.getFormValues(this.configs);
   }
 }

@@ -34,16 +34,23 @@
                     <li *ngIf="permission=='edit' || permission=='admin'">
                         <app-create-button [permission]="permission"></app-create-button>
                     </li>
-                    <li *appPageComponentAction="'notificationsPane'">
+                    <li *appPageComponentAction="'notificationsPane'" class="notification-icon">
                         <a tooltip="{{ isPauseNotification ? 'Notifications paused until ' + pauseNotificationValue : 'Notifications'}}"
                             placement="bottom" container="body" class="cursor pr-0 pl-4 ml-1" container="body"
                             (click)="openPane('notificationsPane');">
-                            <span class="notifications ic-24 cg-color pl-4"
-                                [ngClass]="!isPauseNotification ? 'icon3-bell' : notificationCount > 0 ? 'icon3-snoozed-notification' : 'icon3-snooze'"><span></span></span>
-                            <div class="position-absolute  rounded-circle text-center t-12 w-color"
-                                [ngClass]="isPauseNotification ? '' : 'notification-count'"
-                                *ngIf="notificationCount > 0">
-                                <span *ngIf="!isPauseNotification">{{ notificationCount > 9 ? ('9+') : notificationCount}}</span>
+                            <span class="cg-color">
+                                <span class="icon3-bell ic-24 notifications pl-4" *ngIf="!isPauseNotification"></span>
+                                <span *ngIf="isPauseNotification">
+                                    <span [ngClass]="notificationCount > 0 ? 'icon3-snoozed-notification' : 'icon3-snooze'" class="ic-28 notifications snooze">
+                                        <span class="path1"></span>
+                                        <span class="path2"></span>
+                                        <span class="path3" *ngIf="notificationCount > 0"></span>
+                                        <span class="path4" *ngIf="notificationCount > 0"></span>
+                                    </span>
+                                </span>
+                            </span>    
+                            <div class="position-absolute  rounded-circle text-center t-12 w-color notification-count" *ngIf="notificationCount > 0 && !isPauseNotification">
+                                {{ notificationCount > 9 ? ('9+') : notificationCount}}
                             </div>
                         </a>
                     </li>
