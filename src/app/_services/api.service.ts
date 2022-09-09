@@ -353,7 +353,7 @@ export class ApiService {
     return this.http.get<any>(this.config.brand + id + '/get_oym_revenue/', { headers: this.headers });
   }
 
-  getChannelsAdverstiserMetaDataById(id, params): Observable<any> {
+  getChannelsAdvertiserMetaDataById(id, params): Observable<any> {
     return this.http.get<any>(this.config.advertiser + id + '/?' + params, { headers: this.headers });
   }
 
@@ -798,10 +798,6 @@ export class ApiService {
   
   getDashboard(params: string) {
     return this.cacheHttp.get({ url: this.config.dashboard + '?noPagination=true&' + params, headers: this.headers });
-  }
-  
-  getWidget(name: string) {
-    return this.cacheHttp.get({ url: this.config.widget + '?name=' + name, headers: this.headers });
   }
   
   getLeadApprovalStatus(id,fields) {

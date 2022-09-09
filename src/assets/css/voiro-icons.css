@@ -55,11 +55,14 @@
   height: 18px;
 }
 
-
 .icon-size-20, .ic-20 {
   font-size: 20px;
   width: 20px;
   height: 20px;
+}
+
+.icon-size-22, .ic-22 {
+  font-size: 22px;
 }
 
 .icon-size-24, .ic-24 {

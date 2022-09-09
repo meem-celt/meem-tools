@@ -50,12 +50,6 @@ export class LeadPaneComponent implements OnInit {
     } else {
       this.setApprovals();
     }
-    this.service.getLead(this.id, { fields: 'name' }).subscribe(res => {
-      if (res) {
-        this.name = res.name;
-        this.loaded = true;
-      }
-    });
   }
 
   setApprovals() {

@@ -1,3 +1,3 @@
 <a *ngIf="editConfig" class="cursor pr-0 pl-4 ml-1" (click)="!isEditDisabled ? toggleEdit(editConfig) : ''" [ngClass]="isEditDisabled ? 'd-none' : 'd-block'">
-    <span container="body" [tooltip]="editConfig['name'] | clientNameConvention | async" placement="bottom" class="icon3-edit ic-18 cg-color pb-4"></span>
+    <span container="body" [tooltip]="editConfig['name'] | clientNameConvention | async" placement="bottom" class="icon3-edit ic-24 cg-color pb-4"></span>
 </a>
