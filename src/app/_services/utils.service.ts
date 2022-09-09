@@ -454,8 +454,14 @@ export class UtilsService {
         if (config?.iconsReform) {
           config['icons'] = [this.getDetailPageUrl(this.getValueFromInfiniteDepth(config.iconsReform, data), '', false, true)];
         }
-        metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'], pipe: configs.dataDict[key]['pipe'], tooltipPos: configs.dataDict[key].hasOwnProperty('tooltipPos') ? configs.dataDict[key]['tooltipPos'] : 'left', config: config });
-        count++;
+        let valid = true;
+        if (config?.conditionalShow) {
+          eval(config.conditionalShow);
+        }
+        if (valid) {
+          metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'], pipe: configs.dataDict[key]['pipe'], tooltipPos: configs.dataDict[key].hasOwnProperty('tooltipPos') ? configs.dataDict[key]['tooltipPos'] : 'left', config: config });
+          count++;
+        }
       });
     }
     metaData.sort((a, b) => a.pos - b.pos);
