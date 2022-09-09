@@ -137,7 +137,8 @@ export class DatatableGenericFormComponent implements OnChanges {
     this.loaded = false;
     this.wizardService.submitWizard({ meta: this.elementTabMeta }, this.pageId, false, this.activityStartTime, 'Brief', '', false, { ngOnDestroy: () => { } }, this.processedValues).then(result => {
       this.activityStartTime = undefined;
-      this.resetForm();
+      this.loaded = false;
+      this.processedValues = {};
       this.cdr.detectChanges();
     });
   }
@@ -150,6 +151,7 @@ export class DatatableGenericFormComponent implements OnChanges {
 
   resetForm() {
     this.reset++;
+    this.activityStartTime = undefined;
     this.loaded = false;
     this.processedValues = {};
     this.values = {};
