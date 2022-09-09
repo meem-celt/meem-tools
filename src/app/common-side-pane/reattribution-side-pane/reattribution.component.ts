@@ -88,7 +88,7 @@ export class ReattributionComponent {
 
   onChange(data) {
     if (data) {
-      this.readOnly = data?.structure ? data.structure.includes('Default') ? true : false : false;
+      this.readOnly = data?.structure?.includes('Default') ? true : false;
       this.urlParams['sales_person'] = data['sales_person'];
       if (this.initialChange) {
         delete data['structure'];
