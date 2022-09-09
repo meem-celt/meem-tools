@@ -49,7 +49,7 @@
     max-width: 210px;
 }
 
-.top-quick-links {
+:host ::ng-deep .top-quick-links {
     ul {
         list-style: none;
 
