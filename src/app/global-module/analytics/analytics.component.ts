@@ -83,11 +83,6 @@ export class AnalyticsComponent {
           }
           if (this.initialLoad) {
             this.initialLoad = false;
-            if (localStorage.getItem('/cosmetix/global/')) {
-              localStorage.removeItem('/cosmetix/global/');
-            }
-            this.pageConfig.getPagePermissions().subscribe();
-            this.pageConfig.getPageComponentActions().subscribe();
             this.preferences.getPreferences().subscribe(preferences => {
               if (preferences) {
                 this.service.getUserProfileDetails().subscribe(user => {
@@ -95,7 +90,6 @@ export class AnalyticsComponent {
                   this.userPilot(preferences, user);
                   this.loadHotjar(preferences,user);
                 });
-                
               }
             });
           } else if(this.userPilotEnabled) {
