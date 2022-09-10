@@ -12,7 +12,6 @@ export class RateMatrixModalComponent implements OnChanges {
   @Input() result: any;
   @Input() value: number;
   modalRef: BsModalRef;
-  loading: boolean = false;
 
   constructor(
     private dataShare: DataShareService,
@@ -23,7 +22,6 @@ export class RateMatrixModalComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes && changes.result) {
       this.result = changes.result.currentValue;
-      this.loading = false;
       this.setDefaultRateCard();
     }
     if (changes && changes.value) {
@@ -51,8 +49,8 @@ export class RateMatrixModalComponent implements OnChanges {
   }
 
   openModal() {
-    this.loading = true;
-    this.modalRef = this.modalService.show(this.rateMatrixModal, { id: 25, class: 'modal-dialog-centered modal-fit-content' });
+    this.modalRef = this.modalService.show(this.rateMatrixModal, { id: 25, class: 'modal-rate modal-dialog-centered modal-fit-content', backdrop: 'static', keyboard: false });
+    document.getElementsByClassName('modal-rate')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
     this.cdr.detectChanges();
   }
 

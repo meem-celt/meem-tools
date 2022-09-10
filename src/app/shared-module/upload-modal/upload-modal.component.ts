@@ -55,6 +55,7 @@ export class UploadModalComponent {
   copiedFormValue = [];
   acceptedFileFormats: string;
   maxUploadSize:  number;
+  initialLoad = true;
 
   @ViewChild('uploadModal', { static: true }) uploadModal;
   // @ViewChild('deleteModal', { static: true }) deleteModal;
@@ -140,13 +141,6 @@ export class UploadModalComponent {
   }
 
   closeModalWithoutReload(isReset = false) {
-    if (document.getElementsByClassName('modal-upload')?.length) {
-      if ((document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).className.includes('modal-backdrop')) {
-        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).style.removeProperty('z-index');
-      } else {
-        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.removeProperty('z-index');
-      }
-    }
     if (this.modalRef && !this.insidePane) {
       this.activeFileIndex = 0;
       this.initFileIndexOnEdit = 0;
@@ -201,11 +195,6 @@ export class UploadModalComponent {
 
   closeModal() {
     if (this.modalRef) {
-      if ((document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).className.includes('modal-backdrop')) {
-        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).style.removeProperty('z-index');
-      } else {
-        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.removeProperty('z-index');
-      }
       this.modalService.hide(1);
       this.formFields = [];
       this.acceptedFileFormats = undefined;
@@ -226,11 +215,6 @@ export class UploadModalComponent {
 
   closeModalForUpload() {
     if (this.modalRef) {
-      if ((document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).className.includes('modal-backdrop')) {
-        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).style.removeProperty('z-index');
-      } else {
-        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.removeProperty('z-index');
-      }
       this.modalService.hide(1);
       this.closedFromPane = false;
       this.currentUploadIndex = this.currentUploadIndex + 1;
@@ -747,11 +731,7 @@ export class UploadModalComponent {
 
   openUploadModal() {
     this.modalRef = this.modalService.show(this.uploadModal, { id: 1, class: 'modal-upload modal-dialog-centered modal-md modal-custom-width', keyboard: false, ignoreBackdropClick: true });
-    document.getElementsByClassName('modal-upload')[0].parentElement.style.zIndex = '1053';
-    if (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.className.includes('modal-backdrop')) {
-      (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).style.zIndex = '1052';
-    } else {
-      (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.zIndex = '1052';
-    }
+    document.getElementsByClassName('modal-upload')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
+    document.getElementsByClassName('modal-upload')[0].parentElement.style.zIndex = '1056';
   }
 }
