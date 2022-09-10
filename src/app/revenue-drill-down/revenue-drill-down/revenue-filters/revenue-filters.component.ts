@@ -70,22 +70,22 @@ export class RevenueFiltersComponent implements OnInit {
               }
             }
             if (el.key === 'org' && this.form_name === 'Revenue Drill-Down') {
-              this.service.getCurrentUserInfo().subscribe(res => {
+              this.service.getCurrentUserInfo().subscribe({ next: res => {
                 this.form.controls[el.key].setValue(res);
                 this.initialLoad = true;
-              }, err => {
+              }, error: err => {
                 if (err) {
-                  this.service.getJuniorInfo().subscribe(res => {
+                  this.service.getJuniorInfo().subscribe({ next: res => {
                     if (res && res.results) {
                       this.setOrgIdFormControl(res, el.key);
                       this.initialLoad = true;
                     }
-                  }, error => {
+                  }, error: error => {
                     this.form.controls[el.key].setValue('');
                     this.initialLoad = true;
-                  });
+                  }});
                 }
-              });
+              }});
             } else {
               this.initialLoad = true;
             }

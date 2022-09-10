@@ -89,7 +89,7 @@ export class CommentsComponent implements OnInit {
   }
 
   getCommments() {
-    this.api.getBaseURL(this.tab.countEndPoint).subscribe((result)=>{
+    this.api.getBaseURL(this.tab.countEndPoint).subscribe({ next: result=>{
       this.comments = result;
       this.comments.forEach(element => {
         element['background_color'] = Utility.convertStrToHexColorCode(element['user_name']);
@@ -100,9 +100,9 @@ export class CommentsComponent implements OnInit {
       });
       this.dataShare.setLoaderState({ loading: false });
       this.loaded = true;
-    },(error)=>{
+    }, error: error=>{
       this.dataShare.setLoaderState({ loading: false });
-    })
+    }})
   }
 
   scrollToBottom(): void {
@@ -147,7 +147,6 @@ export class CommentsComponent implements OnInit {
           this.reset();
           this.getCommments();
           this.scrollToBottom();
-        }, (error: any) => {
         })
       }
     }

@@ -169,11 +169,11 @@ export class DownloadJSONComponent implements OnChanges {
           this.downloadFile(result);
         } else if (this.externalParams) {
           this.externalParams['report_parameters']['download'] = true;
-          this.service.postBaseUrlCSV(this.downloadUrl, this.externalParams).subscribe((result) => {
-              this.downloadFile(result);
-            }, error => {
-              this.createForm();
-            })
+          this.service.postBaseUrlCSV(this.downloadUrl, this.externalParams).subscribe({ next: result => {
+            this.downloadFile(result);
+          }, error: error => {
+            this.createForm();
+          }});
           this.cancel();
         } else {
           if (this.urlId) {
@@ -197,13 +197,13 @@ export class DownloadJSONComponent implements OnChanges {
           const value = this.downloadForm.value;
           this.showSnackBar(value.file_name);
           this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
-            value.preference, value.file_name, value.format, this.service.toQueryParams(this.filters) + this.datatableURLFilters).subscribe((result) => {
-              this.downloadFile(result);
-              this.mixPanelDataTableDownloadEvent(true);
-            }, error => {
-              this.mixPanelDataTableDownloadEvent(false);
-              this.createForm();
-            });
+            value.preference, value.file_name, value.format, this.service.toQueryParams(this.filters) + this.datatableURLFilters).subscribe({ next: result => {
+            this.downloadFile(result);
+            this.mixPanelDataTableDownloadEvent(true);
+          }, error: error => {
+            this.mixPanelDataTableDownloadEvent(false);
+            this.createForm();
+          }});
         }
         this.modalRef.hide();
       } else {
@@ -216,13 +216,13 @@ export class DownloadJSONComponent implements OnChanges {
         delete downloadParams['report_parameters']['format_currency_configs'];
 
         downloadParams['report_parameters']['download'] = true;
-        this.service.getProgrammaticDeliveryDataMetricsCSV(downloadParams).subscribe((result) => {
+        this.service.getProgrammaticDeliveryDataMetricsCSV(downloadParams).subscribe({ next: result => {
           this.downloadFile(result);
           this.mixPanelDataTableDownloadEvent(true);
-        }, error => {
+        }, error: error => {
           this.mixPanelDataTableDownloadEvent(false);
           this.createForm();
-        });
+        }});
         this.modalRef.hide();
       }
     }

@@ -220,16 +220,16 @@ export class TextBoxComponent implements AfterViewInit {
         url += '&' + this.service.toQueryParams(this.params);
       }
       this.form.setErrors({ 'incorrect': true });
-      this.service.getBaseURL(url).subscribe(result => {
+      this.service.getBaseURL(url).subscribe({ next: result => {
         if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
           this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
         } else {
           this.enableFormOnNameMatch();
         }
         this.cdr.detectChanges();
-      }, (error) => {
+      }, error: error => {
         this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
-      });
+      }});
     }
   }
 

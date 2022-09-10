@@ -342,7 +342,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
-    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
+    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe({ next: result => {
       this.overallData = [...result];
       if (this.dimensionAxis && !this.cardData?.chart_meta?.hideOthers) {
         let deleteIndex = [];
@@ -396,11 +396,11 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       } else {
         this.resultsArrived(true);
       }
-    }, error => {
+    }, error: error => {
       this.resultArrived = true;
       this.resultsArrivedEvent.emit(true);
       this.resultsArrived(true);
-    });
+    }});
   }
 
   setChartData() {

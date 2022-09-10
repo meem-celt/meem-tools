@@ -88,7 +88,7 @@ export class WizardRateDetailsComponent implements OnInit {
 
   addActualRateExchangeInformation(rateId: any) {
     const lead = JSON.parse(sessionStorage.getItem('wizard'))['lead'];
-    this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), { 'rateId': rateId['rateCard']['id'] }).subscribe(result => {
+    this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), { 'rateId': rateId['rateCard']['id'] }).subscribe({ next: result => {
       this.fields.fields.forEach((field: any) => {
         if (field.key === "originalRate") {
           if (!field['metaData']) {
@@ -98,7 +98,7 @@ export class WizardRateDetailsComponent implements OnInit {
           this.form.get('originalRate').setValue(this.selectedRateCard['rateCard']['value'] * result['exchangeRate']);
         }
       });
-    }, (error) => {
+    }, error: error => {
       this.fields.fields.forEach((field: any) => {
         if (field.key === "originalRate") {
           if (!field['metaData']) {
@@ -107,7 +107,7 @@ export class WizardRateDetailsComponent implements OnInit {
           field['metaData']['labelTooltip'] = null;
         }
       });
-    });
+    }});
   }
 
   searchRateCard(ev: any) {

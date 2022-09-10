@@ -111,7 +111,7 @@ export class MetaDataAutoPopulateService {
   
   getLineItemData(value, wizard, wizardProcessed, mappingKeys?, mappingObj?) {
     this.dataShare.setLoaderState({ loading: true });
-    this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true&get_raw_processed=true`).subscribe(async result => {
+    this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true&get_raw_processed=true`).subscribe({ next: async result => {
       let formattedResult = {};
       let obj = {};
       Object.keys(result).forEach(key => {
@@ -160,10 +160,10 @@ export class MetaDataAutoPopulateService {
       sessionStorage.setItem("fieldsProcessed", JSON.stringify([]));
       this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': value });
       this.dataShare.closeDialogBox();
-    }, err => {
+    }, error: () => {
       this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': value });
       this.dataShare.closeDialogBox();
-    });
+    }});
   }
   
   setcampaignAdTargetDefaults(event: any, meta: any, isEdit = false) {
@@ -200,7 +200,7 @@ export class MetaDataAutoPopulateService {
                   }
               });
             }
-            this.service.getBaseURL(meta['url'] + res['id'] + '&' + this.service.toQueryParams(params)).subscribe(data => {
+            this.service.getBaseURL(meta['url'] + res['id'] + '&' + this.service.toQueryParams(params)).subscribe({ next: data => {
               if (data && data.results && data.results.length > 0) {
                 let filterRes = data.results;
                 let mappingObj = meta['mappingObj'];
@@ -227,11 +227,9 @@ export class MetaDataAutoPopulateService {
                 }
               }
               this.isSetCampaignAdTargetDefaultsDFP = false;
-            }, (err) => {
-              if (err) {
-                this.isSetCampaignAdTargetDefaultsDFP = false;
-              }
-            });
+            }, error: () => {
+              this.isSetCampaignAdTargetDefaultsDFP = false;
+            }});
           } else {
             this.isSetCampaignAdTargetDefaultsDFP = false;
           }

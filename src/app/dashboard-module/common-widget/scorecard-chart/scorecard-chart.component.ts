@@ -74,7 +74,7 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
     if (this.cardData.chart_meta?.calculatedMetrics && Object.keys(this.cardData.chart_meta.calculatedMetrics).length) {
       metricKey = Object.keys(this.cardData.chart_meta.calculatedMetrics)[0];
     }
-    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
+    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe({ next: result => {
       if (result && result[0]) {
         result = result[0];
         currentYearValue = (result[metricKey] ? result[metricKey] : 0);
@@ -83,9 +83,9 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
       } else {
         this.resultsArrived(true);
       }
-    }, error => {
+    }, error: error => {
       this.resultsArrived(true);
-    });
+    }});
     let subParams = Object.assign({}, this.params);
     let start_date = new Date(subParams.report_parameters.date_range.start_date);
     let end_date = new Date(subParams.report_parameters.date_range.end_date);

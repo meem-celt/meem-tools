@@ -150,7 +150,7 @@ export class NotchComponent {
 
   getData() {
     this.startTime = new Date().getTime();
-    this.service.getNotchData().subscribe((result) => {
+    this.service.getNotchData().subscribe({ next: result => {
       Object.keys(result).forEach((obj)=>{
         if(obj==='new_campaigns'){  
           this.resultData.new_campaigns.value = result['new_campaigns'];
@@ -218,13 +218,12 @@ export class NotchComponent {
       }
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
-    }, error => {
-      console.log(error);
+    }, error: error => {
       if (!this.ran) {
         this.ran = true;
         this.getData();
       }
-    });
+    }});
   }
 
   setLoader() {

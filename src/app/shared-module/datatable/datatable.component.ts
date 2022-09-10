@@ -997,15 +997,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       }
     }
 
-    this.service.postBaseURL('core/lead/' + id + '/copy/', { copy_depth: copy_depth }).subscribe(result => {
+    this.service.postBaseURL('core/lead/' + id + '/copy/', { copy_depth: copy_depth }).subscribe({ next: result => {
       this.router.navigate(['/core/leadDetail', result.id]).then(() => {
         this.dataShare.closeDialogBox();
         this.utilService.setToast(config.success_snackbar.message, 'success');
       });
-    }, () => {
+    }, error: () => {
       this.dataShare.closeDialogBox();
       this.utilService.setToast(config.error_snackbar.message, 'error');
-    });
+    }});
   }
 
   getReconType(type: string) {
@@ -1481,11 +1481,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (id instanceof Array) {
       url += 'to_bulk_archive/';
       id = id.join(',');
-      this.service.bulkArchiveDatatableEndActionsRow(url, id).subscribe((result) => {
+      this.service.bulkArchiveDatatableEndActionsRow(url, id).subscribe({ next: result => {
         this.dataShare.closeDialogBox();
         this.utilService.setToast(this.footerTitle + 's archived successfully', 'success');
         this.fetch(this.offset, true);
-      }, error => {
+      }, error: error => {
         this.dataShare.closeDialogBox();
         this.fetch(this.offset, true);
         if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
@@ -1493,51 +1493,51 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         } else {
           this.utilService.setToast('Either Configurations missing or check for error', 'error');
         }
-      });
+      }});
     } else {
-      this.service.archiveDatatableEndActionsRow(url, id).subscribe((result) => {
+      this.service.archiveDatatableEndActionsRow(url, id).subscribe({ next: result => {
         this.dataShare.closeDialogBox();
         this.utilService.setToast(this.footerTitle + ' archived successfully', 'success');
         this.fetch(this.offset, true);
-      }, error => {
+      }, error: error => {
         this.dataShare.closeDialogBox();
         if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
           this.utilService.setToast(error["error"]['message'], 'error');
         } else {
           this.utilService.setToast('Either Configurations missing or check for error', 'error');
         }
-      });
+      }});
     }
   }
 
   delete(id: string, url: string) {
-    this.service.deleteDatatableEndActionsRow(url, id).subscribe((result) => {
+    this.service.deleteDatatableEndActionsRow(url, id).subscribe({ next: result => {
       this.dataShare.closeDialogBox();
       this.utilService.setToast(this.footerTitle + ' deleted successfully', 'success');
       this.fetch(this.offset, true);
-    }, error => {
+    }, error: error => {
       this.dataShare.closeDialogBox();
       if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
         this.utilService.setToast(error["error"]['message'], 'error');
       } else {
         this.utilService.setToast('Either Configurations missing or check for error', 'error');
       }
-    });
+    }});
   }
 
   unarchive(id: string, url: string) {
-    this.service.unArchiveDatatableEndActionsRow(url, id).subscribe((result) => {
+    this.service.unArchiveDatatableEndActionsRow(url, id).subscribe({ next: result => {
       this.dataShare.closeDialogBox();
       this.utilService.setToast(this.footerTitle + ' unarchived successfully', 'success');
       this.fetch(this.offset, true);
-    }, error => {
+    }, error: error => {
       this.dataShare.closeDialogBox();
       if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
         this.utilService.setToast(error["error"]['message'], 'error');
       } else {
         this.utilService.setToast('Either Configurations missing or check for error', 'error');
       }
-    });
+    }});
   }
 
   pageComponent() {

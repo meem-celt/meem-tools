@@ -94,7 +94,7 @@ export class DetailViewComponent {
   }
 
   getData(url: string) {
-    this.service.getBaseURL(url).subscribe(result => {
+    this.service.getBaseURL(url).subscribe({ next: result => {
       this.data = result.changelog;
       this.historyLog = [];
       this.data.map((item: any) => {
@@ -154,9 +154,9 @@ export class DetailViewComponent {
         this.filteredData = this.historyLog;
       }
       this.loaded = true;
-    }, (error => {
+    }, error: error => {
       this.loaded = true;
-    }))
+    }});
   }
 
   filterSearchTextData($event) {

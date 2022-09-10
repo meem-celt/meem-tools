@@ -699,7 +699,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.fields.url = url.includes('$urlId') ? url.replace('$urlId', this.urlId) : url;
     this.fetchDropdOwnData = false;
 
-    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(queryParams)).subscribe(result => {
+    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(queryParams)).subscribe({ next: result => {
       if (result['previous'] == null) {
         this.options = [];
       }
@@ -722,11 +722,11 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       }
       this.fetchDropdOwnData = true;
       this.cdr.detectChanges();
-    }, (error: HttpErrorResponse) => {
+    }, error: (error: HttpErrorResponse) => {
       this.options = [];
       this.next = null;
       this.fetchDropdOwnData = true;
-    });
+    }});
   }
 
   search(search) {

@@ -423,13 +423,13 @@ export class CreativesModalComponent {
       return;
     }
 
-    this.service.deleteBaseUrl(this.url, this.filteredFiles[index]['id']).subscribe(result => {
+    this.service.deleteBaseUrl(this.url, this.filteredFiles[index]['id']).subscribe({ next: result => {
       this.utilService.setToast((this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' deleted successfully.', 'success');
       this.deleteUnSavedCreative(index);
-    }, error => {
+    }, error: error => {
       this.utilService.setToast((this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' could not be deleted.', 'error');
       this.dataShare.closeDialogBox();
-    });
+    }});
   }
 
   deleteUnSavedCreative(index: number) {

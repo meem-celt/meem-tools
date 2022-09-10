@@ -207,7 +207,7 @@ export class ApprovalButtonComponent implements OnInit {
   submitApprovalForLead() {
     this.isSubmit = true;
     if (this.pageId) {
-      this.api.submitApprovalForLead(this.pageId, { "lead_id": this.pageId }).subscribe(res => {
+      this.api.submitApprovalForLead(this.pageId, { "lead_id": this.pageId }).subscribe({ next: res => {
         if (res) {
           this.isSubmit = false;
           this.dataShare.closeDialogBox();
@@ -220,44 +220,44 @@ export class ApprovalButtonComponent implements OnInit {
             this.dataShare.setPageReload(true);
           }
         }
-      }, err => {
+      }, error: err => {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
         this.checkForLeadApproval();
         this.loaded = false;
         this.checkErrors(err['error'], err['status'], () => { this.setSubmitForApprovalToaster('error'); });
         this.mixpanelWidgetEvent('approval', 'Submitted', false, this.utilService.errorToList(err['error']));
-      });
+      }});
     }
   }
 
   autoCreateTicket() {
     let data = { "auto_create_config_action": "EXECUTE_RO", "object_id": this.pageId };
-    this.api.autoCreateTicket(data).subscribe(result => {
+    this.api.autoCreateTicket(data).subscribe({ next: result => {
       if (result.status) {
         this.utilService.setToast(result.message, 'success');
       }
-    }, error => {
+    }, error: error => {
       this.utilService.setToast(error, 'error');
-    })
+    }});
   }
 
   submitToOms() {
     this.isSubmit = true;
     if (this.pageId) {
-      this.api.postBaseURL('core/lead/' + this.pageId + '/submit_to_deal/', { "lead_id": this.pageId }).subscribe(res => {
+      this.api.postBaseURL('core/lead/' + this.pageId + '/submit_to_deal/', { "lead_id": this.pageId }).subscribe({ next: res => {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
         this.setSubmitForApprovalToaster('success');
         this.autoCreateTicket();
         this.mixpanelWidgetEvent('approval', 'Submitted to OMS', true, ['NA']);
-      }, err => {
+      }, error: err => {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
         this.loaded = false;
         this.checkErrors(err['error'], err['status'], () => { this.setSubmitForApprovalToaster('error'); });
         this.mixpanelWidgetEvent('approval', 'Submitted to OMS', false, this.utilService.errorToList(err['error']));
-      });
+      }});
     }
   }
 
@@ -340,12 +340,12 @@ export class ApprovalButtonComponent implements OnInit {
     this.isSubmit = false;
 
     if (adServerIds && this.pageId) {
-      this.api.pushCampaignORProposalToAdServer(this.context, this.pageId, adServerIds).subscribe(result => {
+      this.api.pushCampaignORProposalToAdServer(this.context, this.pageId, adServerIds).subscribe({ next: result => {
         if (result) {
           this.dataShare.toggleCampaignPushAdServerStatus(true);
           this.mixpanelWidgetEvent('push', (this.context === 'proposal' ? 'Proposal' : 'Campaign'), true, ['NA']);
         }
-      }, (err) => {
+      }, error: err => {
         this.adServerPushInProgress = false;
         if (err && err['error'] && err['error']['errors'] && err['error']['errors'].length > 0) {
           if (err['error']['warnings']) {
@@ -355,7 +355,7 @@ export class ApprovalButtonComponent implements OnInit {
           this.utilService.setToast('This ' + this.context + ' cannot be pushed to Adserver because it contains errors', 'error');
           this.mixpanelWidgetEvent('push', (this.context === 'proposal' ? 'Proposal' : 'Campaign'), false, this.utilService.errorToList(err['error']));
         } 
-      });
+      }});
     }
   }
 
@@ -416,7 +416,7 @@ export class ApprovalButtonComponent implements OnInit {
         const isPushToAdServer = result.findIndex(el => el.name === "pushToAdServer");
         if (isPushToAdServer > -1) {
           if (this.pageId) {
-            this.api.getCampaignORProposalPushStatus(this.context, this.pageId).subscribe(pushData => {
+            this.api.getCampaignORProposalPushStatus(this.context, this.pageId).subscribe({ next: pushData => {
               if (pushData && pushData.details) {
                 this.campaignData = pushData;
                 if (this.context === 'campaign') {
@@ -469,11 +469,11 @@ export class ApprovalButtonComponent implements OnInit {
                 }
                 this.icon = 'icon2-pushed';
               }
-            }, err => {
+            }, error: err => {
               if (err) {
                 this.loaded = true;
               }
-            });
+            }});
           }
         }
       });

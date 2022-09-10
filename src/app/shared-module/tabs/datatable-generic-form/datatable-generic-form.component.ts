@@ -376,21 +376,21 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
       this.submitCustomFormData();
     }
     if (patchData) {
-      this.service.putFormDataBaseURL(this.submitingUrl, this.pageId, patchData).subscribe((result) => {
+      this.service.putFormDataBaseURL(this.submitingUrl, this.pageId, patchData).subscribe({ next: result => {
         if (result) {
           this.utilService.setToast(this.successToast, 'success');
           //this.setToast(this.successToast);
           this.disableUpdate.emit(false);
           this.formLoad.emit(true);
         }
-      }, err => {
+      }, error: err => {
         if (err) {
           this.utilService.setToast(this.failureToast, 'error');
           //this.setToast(this.failureToast);
           this.disableUpdate.emit(false);
           this.formLoad.emit(true);
         }
-      });
+      }});
     }
   }
 
@@ -410,18 +410,18 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
                   }
                 });
                 data['lead'] = this.pageId;
-                this.service.postFormDataBaseURL(tab.meta['postDataUrl'], data).subscribe(result => {
+                this.service.postFormDataBaseURL(tab.meta['postDataUrl'], data).subscribe({ next: result => {
                   if (result) {
                     customValuesUpdated += 1;
                     if (customValuesUpdated == customTabsValue.length) {
                       this.utilService.setToast(tab.success_snackbar.message, 'success');
                     }
                   }
-                }, err => {
+                }, error: err => {
                   if (err) {
                     this.utilService.setToast(tab.error_snackbar.message, 'error');
                   }
-                });
+                }});
               } else {
                 customValuesUpdated += 1;
               }

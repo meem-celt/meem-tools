@@ -151,7 +151,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
     if (this.pageId) {
       let data = { 'advertiser_id': this.pageId };
       this.isSubmit = true;
-      this.api.initiateVerification(data).subscribe(res => {
+      this.api.initiateVerification(data).subscribe({ next: res => {
         if (res) {
           this.isSubmit = false;
           this.dataShare.closeDialogBox();
@@ -166,12 +166,12 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
           }
         }
         this.mixpanelWidgetEvent(this.buttonText, '', true, 'NA');
-      }, (error) => {
+      }, error: error => {
         this.isSubmit = false;
         this.utilService.setToast('Notify to team failed','error');
         this.dataShare.closeDialogBox();
         this.mixpanelWidgetEvent(this.buttonText, '', false, error?.error?.message);
-      });
+      }});
     }
   }
 
@@ -179,7 +179,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
     if (this.pageId) {
       let data = { 'lead_id': this.pageId, 'team_name': this.selectedTeam };
       this.isSubmit = true;
-      this.api.notifyTeam(data).subscribe(res => {
+      this.api.notifyTeam(data).subscribe({ next: res => {
         if (res) {
           this.isSubmit = false;
           this.dataShare.closeDialogBox();
@@ -194,12 +194,12 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
           }
         }
         this.mixpanelWidgetEvent(this.buttonText, this.selectedTeam, true, 'NA');
-      }, (error) => {
+      }, error: error => {
         this.isSubmit = false;
         this.utilService.setToast(error.error.message, 'error');
         this.dataShare.closeDialogBox();
         this.mixpanelWidgetEvent(this.buttonText, this.selectedTeam, false, error.error.message);
-      });
+      }});
     }
   }
 
@@ -208,19 +208,19 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
       let data = {};
       data['lead_id'] = this.pageId;
       this.isSubmit = true;
-      this.api.pushToPTP(data).subscribe(res => {
+      this.api.pushToPTP(data).subscribe({ next: res => {
         if (res) {
           this.isSubmit = false;
           this.utilService.setToast(res.message,'success');
           this.dataShare.closeDialogBox();
         }
         this.mixpanelWidgetEvent(this.buttonText, '', true, 'NA');
-      }, (error) => {
+      }, error: error => {
         this.isSubmit = false;
         this.utilService.setToast(error.error.message,'error');
         this.dataShare.closeDialogBox();
         this.mixpanelWidgetEvent(this.buttonText, '', false, error.error.message);
-      });
+      }});
     }
   }
 

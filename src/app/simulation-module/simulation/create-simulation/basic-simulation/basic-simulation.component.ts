@@ -74,8 +74,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   }
 
   ngOnInit(): void {
-    const params = {}
-    this.service.getAdServer(this.service.toQueryParams({ 'fields': 'id,name' })).subscribe(res => {
+    this.service.getAdServer('fields=id,name').subscribe(res => {
       if (res && res.results) {
         this.adServerData = res.results;
       }
@@ -246,12 +245,12 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
           this.removeKeysFromTargetingDict(data['targeting_dict'], this.wizardData[0]['meta'][lookUpKey]['excludeKeysFromSimulationTargeting']);
         }
       }
-      this.service.createSimulation(data).subscribe(res => {
+      this.service.createSimulation(data).subscribe({ next: res => {
         this.isCreateEditSimulation = false;
         if (res && res.id) {
           let forecastParams = {};
           forecastParams['targeting_dict'] = res && res['targeting_dict'] ? res['targeting_dict'] : {};
-          this.service.setSimulationForecastTargeting(res.id, forecastParams).subscribe(result => { });
+          this.service.setSimulationForecastTargeting(res.id, forecastParams).subscribe();
           this.mixpanelWidgetEvent(true, res.id);
         }
         if (res && (res.status === 'success' || res.status === 'Success' || res.status === 'SUCCESS')) {
@@ -263,10 +262,10 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
         }
         const currentTabOnLoad = wizard['dimension'] === 'Campaign' ? 'Goal' : wizard['dimension'];
         this.router.navigate(['/simulation'], { state: { currentTabOnLoad: currentTabOnLoad } });
-      }, err => {
+      }, error: err => {
         this.isCreateEditSimulation = false;
         this.mixpanelWidgetEvent(false);
-      });
+      }});
     }
   }
 
@@ -373,7 +372,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                   };
                   const url = this.currentFormConfig.meta['setValueBasedOnKeysValue']['url'];
                   this.setLoader();
-                  this.service.getBaseURL(url + change[0]['id'] + '/?' + this.service.toQueryParams(params) + '&depth=1&show_all_fields=true&get_raw_processed=true').subscribe(res => {
+                  this.service.getBaseURL(url + change[0]['id'] + '/?' + this.service.toQueryParams(params) + '&depth=1&show_all_fields=true&get_raw_processed=true').subscribe({ next: res => {
                     if (res) {
                       let formattedResult = {};
                       const targeting = async () => await this.getLineItemTargeting(change[0]['id'], wizardProcessed['dimension']);
@@ -413,9 +412,9 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                         this.disableLoader();
                       });
                     }
-                  }, err => {
+                  }, error: err => {
                     this.disableLoader();
-                  });
+                  }});
                 } else {
                   if (change && change[0] && change[0]['id'] && Object.keys(change[0]).length === 2) {
                     this.disableKeysOnUpdate(event);

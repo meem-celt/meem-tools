@@ -100,7 +100,7 @@ export class ChannelsRevenueComponent {
   getRevenueData(revenueParams, key) {
     this.startTime = new Date().getTime();
     let parameters = { "report_parameters": revenueParams };
-    this.service.postSalesMonthlyMetric(parameters).subscribe(res => {
+    this.service.postSalesMonthlyMetric(parameters).subscribe({ next: res => {
       this.revenueDataLoaded = true;
       if (res && res[0] && res[0].delivered_revenue__sum) {
         this.channelRevenueData[key] = res[0].delivered_revenue__sum;
@@ -108,7 +108,7 @@ export class ChannelsRevenueComponent {
       this.count++;
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
-    }, err => {this.count++; this.revenueDataLoaded = false;  return;});
+    }, error: err => {this.count++; this.revenueDataLoaded = false;  return;}});
   }
 
   // Function for Mixpanel Tracking

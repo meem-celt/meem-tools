@@ -348,16 +348,16 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
                   if (this.fieldsData && this.fieldsData.hasOwnProperty(res['key'])) {
                     if (this.fieldsData[res['key']] && this.fieldsData[res['key']].name) {
                       const field = res['metaData']['addForm']['key'];
-                      this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?&fields=" + field)).subscribe(result => {
+                      this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?&fields=" + field)).subscribe({ next: result => {
                         if (result && result[field]) {
                           this.form.controls[res['metaData']['addForm']['key']].setValue(result[field]);
                         } else {
                           this.form.controls[res['metaData']['addForm']['key']].setValue('');
                         }
-                      }, err => {
+                      }, error: err => {
                         this.utilService.setErrors(err);
                         this.form.controls[res['metaData']['addForm']['key']].setValue('');
-                      });
+                      }});
                     }
                   } else {
                     this.form.controls[res['metaData']['addForm']['key']].setValue('');

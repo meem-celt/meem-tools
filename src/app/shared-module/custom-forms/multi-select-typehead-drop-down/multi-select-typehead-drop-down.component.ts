@@ -391,7 +391,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     if (this.next !== null) {
       this.params['start'] = this.next;
       this.fields.url = this.fields.url.includes('$urlId') ? this.fields.url.replace('$urlId', this.urlId) : this.fields.url;
-      this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
+      this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe({ next: result => {
         if (result.results.length > 0) {
           if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('appendData') && this.fields['metaData']['appendData']) {
             if (result && result['results'] && this.fields['metaData'].hasOwnProperty('appendField')) {
@@ -437,12 +437,12 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
           this.next = null;
         }
         this.cdr.detectChanges();
-      }, (error: HttpErrorResponse) => {
+      }, error: (error: HttpErrorResponse) => {
         this.options = [];
         this.next = null;
         this.fetchDropdOwnData = true;
         this.fetchSearchData = true;
-      });
+      }});
     }
   }
 
