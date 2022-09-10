@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, tap } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
 import { AppConfig } from 'src/app/app.config';
 import { LoginModel } from 'src/app/_models/login';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
@@ -11,9 +12,9 @@ export class AuthenticationService {
     constructor(private http: HttpClient, private config: AppConfig, private preferences: PrefrencesService,
         private pageConfig: PageComponentActionsService) { }
 
-    login(data: any) {
+    login(data: any): Observable<any> {
         const startTime = new Date().getTime();
-        return this.http.post<any>(this.config.login, data).pipe(map(user => {
+        return this.http.post<any>(this.config.login, data).pipe(tap(user => {
             this.assignUser(startTime, user);
             this.initialSubscribe();
         }));
@@ -23,9 +24,9 @@ export class AuthenticationService {
         return this.http.post<any>(this.config.mfaLoginStep1, data);
     }
 
-    loginMFAStep2(data: any) {
+    loginMFAStep2(data: any): Observable<any> {
         const startTime = new Date().getTime();
-        return this.http.post<any>(this.config.mfaLoginStep2, data).pipe(map(user => {
+        return this.http.post<any>(this.config.mfaLoginStep2, data).pipe(tap(user => {
             this.assignUser(startTime, user);
             this.initialSubscribe();
         }));
