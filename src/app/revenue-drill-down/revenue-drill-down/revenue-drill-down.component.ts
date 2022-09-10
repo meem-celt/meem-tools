@@ -138,7 +138,7 @@ export class RevenueDrillDownComponent implements OnInit {
               this.datatableFilterParams['orgId'] = '';
               this.getRevenueSummaryData(this.datatableFilterParams);
             }
-          });
+          }});
         }
       } else {
         this.datatableFilterParams = event;
