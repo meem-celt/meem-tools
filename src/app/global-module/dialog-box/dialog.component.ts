@@ -23,7 +23,6 @@ export class DialogComponent implements OnInit {
   formValid:boolean;
   enableMessage:boolean = false;
   enableIcon:boolean = false;
-  initialLoad = false;
 
   // Mixpanel
   activityStartTime = 0;
@@ -48,8 +47,11 @@ export class DialogComponent implements OnInit {
           this.activityStartTime = new Date().getTime();
           this.dialog = dialog;
           this.isSubmit = false;
-          this.initialLoad = true;
-          this.modalService.show(this.confirmDialog, { id: 101, class: 'modal-popup modal-dialog-centered modal-md',  backdrop: 'static', keyboard: false });
+          let dialogOptions = { id: 101, class: 'modal-popup modal-dialog-centered modal-md' };
+          if (this.dialog?.isBackdropDisabled) {
+            dialogOptions = Object.assign({}, dialogOptions, { backdrop: 'static', keyboard: false });
+          }
+          this.modalService.show(this.confirmDialog, dialogOptions);
           document.getElementsByClassName('modal-popup')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
           document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1056';
         }

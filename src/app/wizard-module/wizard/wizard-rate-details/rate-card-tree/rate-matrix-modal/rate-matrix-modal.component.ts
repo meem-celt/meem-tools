@@ -49,7 +49,7 @@ export class RateMatrixModalComponent implements OnChanges {
   }
 
   openModal() {
-    this.modalRef = this.modalService.show(this.rateMatrixModal, { id: 25, class: 'modal-rate modal-dialog-centered modal-fit-content', backdrop: 'static', keyboard: false });
+    this.modalRef = this.modalService.show(this.rateMatrixModal, { id: 25, class: 'modal-rate modal-dialog-centered modal-fit-content' });
     document.getElementsByClassName('modal-rate')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
     this.cdr.detectChanges();
   }

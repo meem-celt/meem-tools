@@ -1,5 +1,5 @@
 <ng-template #uploadModal>
-    <div class="upload-modal bw-color" (clickOutside)="initialLoad ? initialLoad = false : closeModal()">
+    <div class="upload-modal bw-color">
         <div class="header">
             <h4 *ngIf="editMode" class="sbh-14 d-color pull-left">Update {{ view_name.substring(0, view_name.length - 1) }}</h4>
             <h4 *ngIf="!editMode" class="sbh-14 d-color pull-left">Upload {{ view_name }}</h4>

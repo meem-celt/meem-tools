@@ -26,7 +26,6 @@ export class ImageUploadComponent implements AfterViewInit {
   formValid: Boolean = false;
   displayPicture: string;
   maxUploadSize: number;
-  initialLoad = true;
 
   @Output() public imageChanged = new EventEmitter<Boolean>();
   @ViewChild('changeImageModal', { static: true }) changeImageModal;
@@ -95,7 +94,7 @@ export class ImageUploadComponent implements AfterViewInit {
   }
 
   openModal() {
-    this.modalRef = this.modalService.show(this.changeImageModal, { class: 'modal-upload modal-dialog-centered modal-md', keyboard: false, ignoreBackdropClick: true });
+    this.modalRef = this.modalService.show(this.changeImageModal, { class: 'modal-upload modal-dialog-centered modal-md' });
     document.getElementsByClassName('modal-upload')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
     document.getElementsByClassName('modal-upload')[0].parentElement.style.zIndex = '1056';
   }
