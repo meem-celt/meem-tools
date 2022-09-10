@@ -2,7 +2,7 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { ApiService } from '../../_services/api.service';
 import { Utility } from '../../_helper/utils';
-import { toDate, startOfMonth, startOfYear } from 'date-fns';
+import { toDate, startOfMonth, startOfYear } from 'date-fns/esm';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { PrefrencesService } from '../../_services/preferences.service';
 

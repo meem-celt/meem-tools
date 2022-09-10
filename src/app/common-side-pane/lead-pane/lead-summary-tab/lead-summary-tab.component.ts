@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
-import { format } from 'date-fns';
+import { format } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({

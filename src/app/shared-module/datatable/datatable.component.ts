@@ -19,7 +19,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { environment } from 'src/environments/environment';
-import { format } from 'date-fns';
+import { format } from 'date-fns/esm';
 
 @Component({
   selector: 'app-datatable',

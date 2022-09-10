@@ -4,7 +4,7 @@ import { IChartistData, IPieChartOptions } from 'chartist';
 import { ChartType } from 'ng-chartist';
 import ChartistFillDonut from 'chartist-plugin-fill-donut';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
-import { format, formatDistance, addDays, subDays, isSameDay, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, isPast, differenceInDays, differenceInSeconds } from 'date-fns';
+import { format, formatDistance, addDays, subDays, isSameDay, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, isPast, differenceInDays, differenceInSeconds } from 'date-fns/esm';
 import { environment } from 'src/environments/environment';
 import { MixpanelService } from '../../_services/mixpanel.service';
 

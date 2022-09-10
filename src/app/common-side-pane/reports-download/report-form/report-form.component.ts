@@ -6,7 +6,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { TypeheadDropdownField } from 'src/app/shared-module/custom-forms/typehead-dropdown/typehead-dropdown.field';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { format } from 'date-fns';
+import { format } from 'date-fns/esm';
 
 @Component({
   selector: 'app-report-form',

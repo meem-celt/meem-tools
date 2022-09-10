@@ -8,7 +8,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { ParentComponent } from 'src/app/shared-module/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
 import { Subscription } from 'rxjs';
-import { addDays, toDate } from 'date-fns';
+import { addDays, toDate } from 'date-fns/esm';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({

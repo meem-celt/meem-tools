@@ -13,7 +13,7 @@ import * as ChartistTooltip from '../../../../assets/js/chartist-plugin-tooltip'
 import { topHalfLoadingAnimation } from '../../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../../_utility/NumberFormat';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
-import { addMonths, isSameYear } from 'date-fns';
+import { addMonths, isSameYear } from 'date-fns/esm';
 import { MixpanelService } from '../../../_services/mixpanel.service';
 import { DashboardUtilService } from '../../../_services/dashboard-util.service';
 

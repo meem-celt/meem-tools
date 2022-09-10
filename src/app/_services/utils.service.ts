@@ -7,7 +7,6 @@ import { PageComponentActionsService } from './pageConfig.service';
 import { VoiroUtility } from '../_utility/voiro.utility';
 import { ErrorHandlingService } from './error-handling.service';
 import { environment } from 'src/environments/environment';
-import { differenceInCalendarDays, addDays, toDate } from 'date-fns';
 import { Observable } from 'rxjs';
 import { AppConfig } from '../app.config';
 

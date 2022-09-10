@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { endOfMonth, format, startOfMonth } from 'date-fns';
+import { endOfMonth, format, startOfMonth } from 'date-fns/esm';
 import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';

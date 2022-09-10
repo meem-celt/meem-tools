@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { format } from 'date-fns';
+import { format } from 'date-fns/esm';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { SnackBarMessage } from 'src/app/_models/snackbar';
 import { ApiService } from 'src/app/_services/api.service';

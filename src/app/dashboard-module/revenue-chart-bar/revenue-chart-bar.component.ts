@@ -13,9 +13,8 @@ import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { NumberFormat } from '../../_utility/NumberFormat';
 import { Utility } from '../../_helper/utils';
-import { toDate, startOfYear, isSameYear } from 'date-fns';
+import { toDate, startOfYear, isSameYear, addMonths } from 'date-fns/esm';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
-import { addMonths } from 'date-fns';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { DashboardUtilService } from '../../_services/dashboard-util.service';
 

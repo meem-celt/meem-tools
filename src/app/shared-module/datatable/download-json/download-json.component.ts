@@ -4,7 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { UntypedFormGroup, UntypedFormControl, Validators } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { format } from 'date-fns';
+import { format } from 'date-fns/esm';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({

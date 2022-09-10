@@ -2,7 +2,7 @@ import { Component, Output, EventEmitter, Input, SimpleChanges } from '@angular/
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { report_parameters, filters, channels_revnue_parameters } from '../sales-metric.model';
-import { format, startOfMonth, startOfYear, toDate, sub } from 'date-fns';
+import { format, startOfMonth, startOfYear, toDate, sub } from 'date-fns/esm';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({

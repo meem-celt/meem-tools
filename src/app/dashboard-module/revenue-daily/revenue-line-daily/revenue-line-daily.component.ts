@@ -12,7 +12,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { MultiSelectCheckboxDropdownSmallField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.field';
 import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.field';
 import { Utility } from 'src/app/_helper/utils';
-import { toDate, startOfYear, add, format, addMonths, isSameYear} from 'date-fns';
+import { toDate, startOfYear, add, format, addMonths, isSameYear} from 'date-fns/esm';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { MixpanelService } from '../../../_services/mixpanel.service';
 import { DashboardUtilService } from '../../../_services/dashboard-util.service';

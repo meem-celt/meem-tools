@@ -37,7 +37,7 @@ import { DashboardDropdownField } from '../dashboard-dropdown/dashboard-dropdown
 import { DashboardMultiSelectDropdownField } from '../dashboard-multi-select-dropdown/dashboard-multi-select-dropdown.field';
 import { YearRangePickerField } from '../year-range-picker/year-range-picker.field';
 import { MultiInputFieldsField } from '../multi-input-fields/multi-input-fields.field';
-import { format, lastDayOfMonth, parse } from 'date-fns';
+import { format, lastDayOfMonth, parse } from 'date-fns/esm';
 import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox.field';
 import { ApiService } from 'src/app/_services/api.service';
 import { TextboxEditorField } from '../text-box-editor/text-box-editor.field';

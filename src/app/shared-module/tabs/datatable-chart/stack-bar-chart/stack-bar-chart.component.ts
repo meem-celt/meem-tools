@@ -8,7 +8,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 import * as ChartistTooltip from '../../../../../assets/js/chartist-plugin-tooltip';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { addDays, differenceInCalendarDays, format, sub, subDays, toDate } from 'date-fns';
+import { addDays, differenceInCalendarDays, format, sub, subDays, toDate } from 'date-fns/esm';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 
 import * as ChartistVerticalHint from '../../../../../assets/js/chartist-plugin-verticalhint';
