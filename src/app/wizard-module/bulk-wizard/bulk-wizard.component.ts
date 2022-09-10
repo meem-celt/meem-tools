@@ -67,7 +67,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     this.activityStartTime = new Date().getTime();
     this.getTabs(this.name);
     this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
-    document.querySelector("body").style.overflow = "hidden";
+    document.querySelector("body").className = 'overflow-y-hidden';
   }
 
 
@@ -353,7 +353,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     document.documentElement.style.setProperty('--height', this.dataTableHeight);
-    document.querySelector("body").style.overflow = "auto";
+    document.querySelector("body").className = 'overflow-y-auto';
     sessionStorage.removeItem("wizard");
     sessionStorage.removeItem("wizardProcessed");
     sessionStorage.removeItem("fieldsProcessed");

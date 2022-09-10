@@ -37,7 +37,7 @@ export class BulkEditModalComponent implements OnInit {
     private api: ApiService, private utilService: UtilsService, private mixpanelService: MixpanelService) { }
 
   ngOnInit(): void {
-    document.querySelector("body").style.overflow = "hidden";
+    document.querySelector("body").className = 'overflow-y-hidden';
     this.getTabs();
     const ids = this.getIds(this.selectedRows);
     this.datatableFilterParams['id__in'] = ids.toString();
@@ -193,7 +193,7 @@ export class BulkEditModalComponent implements OnInit {
   }
 
   ngOnDestroy() {
-    document.querySelector("body").style.overflow = "auto";
+    document.querySelector("body").className = 'overflow-y-auto';
     this.modalService.hide(12);
     this.dataShare.toggleReloadDatatable({ reload: true, tableUniqueId: '0' });
   }

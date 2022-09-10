@@ -84,7 +84,7 @@ export class WizardComponent implements OnInit {
         this.populateFromMetadataHandler(result['value']);
       }
     });
-    document.querySelector("body").style.overflow = "hidden";
+    document.querySelector("body").className = 'overflow-y-hidden';
     this.getTabs(this.name);
     this.activityStartTime = new Date().getTime();
     this.dataShare.getPermission().subscribe(permission => {
@@ -444,7 +444,7 @@ export class WizardComponent implements OnInit {
     sessionStorage.removeItem("fixedValue");
     this.dataShare.setRateCardJourney({});
     this.populated = false;
-    document.querySelector("body").style.overflow = "auto";
+    document.querySelector("body").className = 'overflow-y-auto';
     if (this.changeListenerSubscriber) { 
       this.changeListenerSubscriber.unsubscribe(); 
     }
