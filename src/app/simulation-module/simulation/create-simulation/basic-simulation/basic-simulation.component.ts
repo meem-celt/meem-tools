@@ -1,7 +1,7 @@
 import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { Route, Router } from '@angular/router';
-import { combineLatest, firstValueFrom, Subscription } from 'rxjs';
+import { combineLatest, firstValueFrom, Observable, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -334,9 +334,13 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
       const lookUpKeys = this.currentFormConfig.meta['setValueBasedOnKeysValue']['lookUpKeys'];
       const lookUpKey = this.currentFormConfig.meta['setValueBasedOnKeysValue']['key'];
       let isListnerFormValid = true;
-      if (lookUpKeys && lookUpKeys.length > 0) {
-        let lookUpkeysChangeListner = [];
-        lookUpkeysChangeListner = lookUpKeys.map(el => { if (el && event && event.controls && event.controls[el]) { return event.controls[el].valueChanges.pipe() } });
+      if (lookUpKeys?.length) {
+        let lookUpkeysChangeListner: Observable<any>[] = [];
+        lookUpKeys.forEach((field: string) => {
+          if (field && event?.controls?.[field]) {
+            lookUpkeysChangeListner.push(event.controls[field].valueChanges);
+          }
+        });
         lookUpKeys.some(el => {
           if (el && event && event.controls && !event.controls.hasOwnProperty(el)) {
             isListnerFormValid = false;
@@ -435,9 +439,13 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
       const lookUpKeys = this.currentFormConfig.meta['checkForChangeInValue']['lookUpKeys'];
       const lookUpKey = this.currentFormConfig.meta['checkForChangeInValue']['key'];
       let isListnerFormValid = true;
-      if (lookUpKeys && lookUpKeys.length > 0) {
-        let lookUpkeysChangeListner = [];
-        lookUpkeysChangeListner = lookUpKeys.map(el => { if (el && event && event.controls && event.controls[el]) { return event.controls[el].valueChanges.pipe() } });
+      if (lookUpKeys?.length) {
+        let lookUpkeysChangeListner: Observable<any>[] = [];
+        lookUpKeys.forEach((field: string) => {
+          if (field && event?.controls?.[field]) {
+            lookUpkeysChangeListner.push(event.controls[field].valueChanges);
+          }
+        });
         lookUpKeys.some(el => {
           if (el && event && event.controls && !event.controls.hasOwnProperty(el)) {
             isListnerFormValid = false;
@@ -483,9 +491,13 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
       const lookUpKeys = this.currentFormConfig.meta['checkForChangeInServer']['lookUpKeys'];
       const lookUpKey = this.currentFormConfig.meta['checkForChangeInServer']['key'];
       let isListnerFormValid = true;
-      if (lookUpKeys && lookUpKeys.length > 0) {
-        let lookUpkeysChangeListner = [];
-        lookUpkeysChangeListner = lookUpKeys.map(el => { if (el && event && event.controls && event.controls[el]) { return event.controls[el].valueChanges.pipe() } });
+      if (lookUpKeys?.length) {
+        let lookUpkeysChangeListner: Observable<any>[] = [];
+        lookUpKeys.forEach((field: string) => {
+          if (field && event?.controls?.[field]) {
+            lookUpkeysChangeListner.push(event.controls[field].valueChanges);
+          }
+        });
         lookUpKeys.some(el => {
           if (el && event && event.controls && !event.controls.hasOwnProperty(el)) {
             isListnerFormValid = false;

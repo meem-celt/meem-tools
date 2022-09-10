@@ -1,7 +1,7 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { UntypedFormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Subscription, combineLatest } from 'rxjs';
+import { Subscription, combineLatest, Observable } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -292,9 +292,13 @@ export class TextBoxComponent implements AfterViewInit {
     if (this.fields && this.fields.metaData && this.fields.metaData['setValueBasedOnKeysValue']) {
       const lookUpKeys = this.fields.metaData['setValueBasedOnKeysValue']['lookUpKeys'];
       let isListnerFormValid = true;
-      if (lookUpKeys && lookUpKeys.length > 0) {
-        let lookUpkeysChangeListner = [];
-        lookUpkeysChangeListner = lookUpKeys.map(el => { if (el && this.form && this.form.controls && this.form.controls[el]) { return this.form.controls[el].valueChanges.pipe() } });
+      if (lookUpKeys?.length) {
+        let lookUpkeysChangeListner: Observable<any>[] = [];
+        lookUpKeys.forEach((field: string) => {
+          if (field && this.form?.controls?.[field]) {
+            lookUpkeysChangeListner.push(this.form.controls[field].valueChanges);
+          }
+        });
         lookUpKeys.some(el => {
           if (el && this.form && this.form.controls && !this.form.controls.hasOwnProperty(el)) {
             isListnerFormValid = false;

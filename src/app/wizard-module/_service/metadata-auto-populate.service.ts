@@ -2,8 +2,9 @@ import { Injectable } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
-import { combineLatest, firstValueFrom, Subscription } from 'rxjs';
+import { combineLatest, firstValueFrom, Observable, Subscription } from 'rxjs';
 import { pairwise, startWith } from 'rxjs/operators';
+import { UntypedFormGroup } from '@angular/forms';
 
 @Injectable({
   providedIn: 'root'
@@ -166,16 +167,17 @@ export class MetaDataAutoPopulateService {
     }});
   }
   
-  setcampaignAdTargetDefaults(event: any, meta: any, isEdit = false) {
+  setcampaignAdTargetDefaults(event: UntypedFormGroup, meta: any, isEdit = false) {
     const valueChangeListner = meta['valueChangeListner'].split(",");
-    if (event && event.controls && valueChangeListner) {
-      let lookUpkeysChangeListner = [];
-      lookUpkeysChangeListner = valueChangeListner.map(el => {
-        if (el && event && event.controls && event.controls[el]) {
-          if (event.controls[el].value) {
-            return event.controls[el].valueChanges.pipe(startWith(event.controls[el].value));
+    if (event?.controls && valueChangeListner?.length) {
+      let lookUpkeysChangeListner: Observable<any>[] = [];
+      valueChangeListner.forEach((field: string) => {
+        if (field && event.controls?.[field]) {
+          if (event.controls[field].value) {
+            lookUpkeysChangeListner.push(event.controls[field].valueChanges.pipe(startWith(event.controls[field].value)));
+          } else {
+            lookUpkeysChangeListner.push(event.controls[field].valueChanges.pipe(startWith("")));
           }
-          return event.controls[el].valueChanges.pipe(startWith(""));
         }
       });
       if (lookUpkeysChangeListner.includes(undefined)) {

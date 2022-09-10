@@ -120,11 +120,11 @@ export class WizardRateDetailsComponent implements OnInit {
       this.discountSubscription.unsubscribe();
     }
     this.discountSubscription = combineLatest([
-      this.form.get('rate').valueChanges.pipe(),
-      this.form.get('quantity').valueChanges.pipe(),
-      this.form.get('originalRate').valueChanges.pipe()
+      this.form.get('rate').valueChanges,
+      this.form.get('quantity').valueChanges,
+      this.form.get('originalRate').valueChanges
     ]).pipe(debounceTime(500)).subscribe(change => {
-      let val = { rate: this.form.get('rate').value, quantity: this.form.get('quantity').value, originalRate: this.form.get('originalRate').value };
+      let val = { rate: change[0], quantity: change[1], originalRate: change[2] };
       if (val['rate'] || val['quantity'] || val['quantity'] === 0 || val['rate'] === 0) {
         let data = {
           quantity: val['quantity'],
