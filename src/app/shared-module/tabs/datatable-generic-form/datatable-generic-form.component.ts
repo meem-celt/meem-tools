@@ -4,7 +4,7 @@ import { FieldControlService } from '../../custom-forms/_service/field-control.s
 import { ActivatedRoute } from '@angular/router';
 import { UntypedFormBuilder, UntypedFormGroup, UntypedFormArray } from '@angular/forms';
 import { TargetingUtlity } from '../targeting/targeting.utility';
-import { Subscription } from 'rxjs';
+import { firstValueFrom, Subscription } from 'rxjs';
 import { OrderingState } from 'src/app/_models/orderingState';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -88,7 +88,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
 
   getActivePreset() {
     if (this.activeConfig) {
-      this.service.getTabMenuList(this.activeConfig).toPromise().then(result => {
+      firstValueFrom(this.service.getTabMenuList(this.activeConfig)).then(result => {
         if (result && result.length > 0) {
           this.activePresetType = result.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
           const presets = this.activePresetType.map(f => f.form__name).filter(f => f.length > 0);

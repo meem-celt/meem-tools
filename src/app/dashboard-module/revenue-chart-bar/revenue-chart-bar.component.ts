@@ -17,6 +17,7 @@ import { toDate, startOfYear, isSameYear, addMonths } from 'date-fns/esm';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { DashboardUtilService } from '../../_services/dashboard-util.service';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-revenue-chart-bar',
@@ -450,7 +451,7 @@ export class RevenueChartBarComponent implements OnInit {
 
   async getData(params, passedYear) {
     this.startTime = new Date().getTime();
-    await this.apiService.getDashboardMetrics(params).toPromise().then(result => {
+    await firstValueFrom(this.apiService.getDashboardMetrics(params)).then(result => {
       /* If this is the first graph, add labels */
       let newGraphLabels = [];
       let revenueGraphList = [];

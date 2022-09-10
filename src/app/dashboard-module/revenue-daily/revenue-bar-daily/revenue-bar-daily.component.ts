@@ -16,6 +16,7 @@ import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 import { addMonths, isSameYear } from 'date-fns/esm';
 import { MixpanelService } from '../../../_services/mixpanel.service';
 import { DashboardUtilService } from '../../../_services/dashboard-util.service';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-revenue-bar-daily',
@@ -823,7 +824,7 @@ export class RevenueBarDailyComponent {
         });
       }
     }
-    await this.apiService.getDashboardMetrics(params).toPromise().then(result => {
+    await firstValueFrom(this.apiService.getDashboardMetrics(params)).then(result => {
       /* If this is the first graph, add labels */
       let newGraphLabels = [];
       let revenueGraphList = [];

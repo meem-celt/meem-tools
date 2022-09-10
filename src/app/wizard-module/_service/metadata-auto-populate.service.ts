@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
-import { combineLatest, Subscription } from 'rxjs';
+import { combineLatest, firstValueFrom, Subscription } from 'rxjs';
 import { pairwise, startWith } from 'rxjs/operators';
 
 @Injectable({
@@ -96,7 +96,7 @@ export class MetaDataAutoPopulateService {
     let server = wizard['server']['name'];
     const fields = value['meta']['populateMetadataModal']['goalTemplate'][server] ?  value['meta']['populateMetadataModal']['goalTemplate'][server].join() : '';
     if (fields) {
-      await this.service.getLineItem(value['id'], `?depth=2&server_id=${wizard['server']['id']}&show_all_fields=true&fields=` + fields).toPromise().then(res => {
+      await firstValueFrom(this.service.getLineItem(value['id'], `?depth=2&server_id=${wizard['server']['id']}&show_all_fields=true&fields=` + fields)).then(res => {
         if (res) {
           const mapObj = value['meta']['populateMetadataModal']['goalTemplate']['mappingKeys'];
           if (mapObj && typeof (mapObj) === 'object' && Object.keys(mapObj).length > 0) {

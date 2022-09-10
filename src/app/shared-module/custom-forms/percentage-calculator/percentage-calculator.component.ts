@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, Input, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { toDate } from 'date-fns/esm';
+import { firstValueFrom } from 'rxjs';
 import { startWith } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
@@ -32,7 +33,7 @@ export class PercentageCalculatorComponent implements AfterViewInit {
           let month = Utility.toISOLocal(toDate(new Date())).split('T')[0];
           url = url.replace('{0}', month);
         }
-        this.service.getBaseURL(url).toPromise().then(result => {
+        firstValueFrom(this.service.getBaseURL(url)).then(result => {
           if (result && result['percentage']) {
             this.defaultValue = Number(result['percentage']);
           } else {

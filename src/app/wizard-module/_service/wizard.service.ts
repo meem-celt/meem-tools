@@ -5,6 +5,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Utility } from 'src/app/_helper/utils';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable()
 export class WizardService {
@@ -162,7 +163,7 @@ export class WizardService {
                     if (metaDataURL?.patchRequest) {
                         api = this.service.patchBaseURL(metaDataURL['url'], id, newSubmitFormData);
                     }
-                    await api.toPromise().then(result => {
+                    await firstValueFrom(api).then(result => {
                         if (result) {
                             response = result;
                             this.setKeysBasedOnAPIResponse(response, metaDataURL);
@@ -183,7 +184,7 @@ export class WizardService {
                     if (metaDataURL?.patchRequest && this.responseFromApi) {
                         api = this.service.patchBaseURL(metaDataURL['url'], this.responseFromApi, newSubmitFormData);
                     }
-                    await api.toPromise().then(result => {
+                    await firstValueFrom(api).then(result => {
                         if (result) {
                             response = result;
                             this.setKeysBasedOnAPIResponse(response, metaDataURL);

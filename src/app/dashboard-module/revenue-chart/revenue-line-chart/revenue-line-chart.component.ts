@@ -16,6 +16,7 @@ import { toDate, startOfYear, add, format, isSameYear, addMonths } from 'date-fn
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { MixpanelService } from '../../../_services/mixpanel.service';
 import { DashboardUtilService } from '../../../_services/dashboard-util.service';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-revenue-line-chart',
@@ -501,7 +502,7 @@ export class RevenueLineChartComponent {
 
   getData(passedParams, passedYear, totalLength) {
     this.startTime = new Date().getTime();
-    this.apiService.getDashboardMetrics(passedParams).toPromise().then(result => {
+    firstValueFrom(this.apiService.getDashboardMetrics(passedParams)).then(result => {
       this.totalDataFecth += 1;
       // If a dimension has been selected, we need to refine the API response further.
       if (this.defaultParams.report_parameters.dimensions.length > 0) {

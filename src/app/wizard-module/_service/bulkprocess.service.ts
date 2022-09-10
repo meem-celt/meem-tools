@@ -1,3 +1,4 @@
+import { firstValueFrom } from "rxjs";
 import { Utility } from "src/app/_helper/utils";
 import { ApiService } from "src/app/_services/api.service";
 import { DataShareService } from "src/app/_services/dataShare.service";
@@ -153,7 +154,7 @@ export class BulkService {
             }
             let newSubmitFormData = this.getDataFromObject(submitFormData, metaDataURL);
             if (newSubmitFormData && !newSubmitFormData.hasOwnProperty('id')) {
-                return await this.apiService.postBaseURL(url, newSubmitFormData).toPromise().then(result => {
+                return await firstValueFrom(this.apiService.postBaseURL(url, newSubmitFormData)).then(result => {
                     this.updateGoalData(result['id'], newSubmitFormData.name);
                     return { 'status': true, 'result': result, type: 'Create', id: result['id'], 'errorMessage': '' };
                 }, error => {
@@ -163,7 +164,7 @@ export class BulkService {
                     return { 'status': false, 'result': error, type: 'Create', id: '', 'errorMessage': error.error ? error.error.toString() : '' };
                 });
             } else {
-                return await this.apiService.putFormDataBaseURL(url, newSubmitFormData['id'], newSubmitFormData).toPromise().then(result => {
+                return await firstValueFrom(this.apiService.putFormDataBaseURL(url, newSubmitFormData['id'], newSubmitFormData)).then(result => {
                     return { 'status': true, 'result': result, type: 'Update', id: newSubmitFormData['id'], 'errorMessage': '' };
                 }, error => {
                     if (typeof error.error === 'object' && Object.keys(error.error).length > 0 && !metaDataURL?.checkToBypassAPI) {

@@ -4,6 +4,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { report_parameters, filters, channels_revnue_parameters } from '../sales-metric.model';
 import { format, startOfMonth, startOfYear, toDate, sub } from 'date-fns/esm';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-channels-revenue',
@@ -80,7 +81,7 @@ export class ChannelsRevenueComponent {
   }
 
   getFYStartEnd() {
-    return this.service.getConstants().toPromise().then(result => {
+    return firstValueFrom(this.service.getConstants()).then(result => {
       let fiscalYearStartDate = result.find(el => el['fiscal_year_start_date']) ? result.find(el => el['fiscal_year_start_date'])['fiscal_year_start_date'] : [];
       this.overallDateRange.end_date = fiscalYearStartDate.find(item => item.id === "end_date") ? fiscalYearStartDate.find(item => item.id === "end_date")["name"] : format(toDate(new Date()), 'yyyy-MM-dd');
       this.overallDateRange.start_date = fiscalYearStartDate.find(item => item.id === "start_date") ? fiscalYearStartDate.find(item => item.id === "start_date")["name"] : format(startOfYear(new Date()), 'yyyy-MM-dd');

@@ -7,7 +7,7 @@ import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ParentComponent } from 'src/app/shared-module/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
-import { Subscription } from 'rxjs';
+import { firstValueFrom, Subscription } from 'rxjs';
 import { addDays, toDate } from 'date-fns/esm';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -1005,9 +1005,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (this.fields && this.fields.metaData && this.fields.metaData['setDefaultLoggedInOrgUser']) {
       this.service.getCurrentUserInfo().subscribe(user => {
         if (user && user.id) {
-          this.service.getUserTeamDetails(user.id).toPromise().then(team => {
+          firstValueFrom(this.service.getUserTeamDetails(user.id)).then(team => {
             if (team.results && team.results.length) {
-              this.service.getSalesPersonId(team.results[0].user).toPromise().then(salesPersonId => {
+              firstValueFrom(this.service.getSalesPersonId(team.results[0].user)).then(salesPersonId => {
                 user['salesPersonId'] = salesPersonId.results[0].id;
                 this.form.controls[this.fields.key].setValue(user);
                 this.cdr.detectChanges();

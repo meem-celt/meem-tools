@@ -10,6 +10,7 @@ import { BulkWizardValidationService } from '../../_service/validation.service';
 import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
 import * as uuid from 'uuid';
 import { TargetingUtlity } from 'src/app/shared-module/tabs/targeting/targeting.utility';
+import { firstValueFrom } from 'rxjs';
 @Component({
   selector: 'bulk-wizard-goal-creation',
   templateUrl: './bulk-goal-creation.component.html'
@@ -232,7 +233,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         lineItem[key].map(async goal => {
           let promises = [];
           Object.keys(goal.targetingJSON).map(key => {
-            promises.push(this.api.getFormGroupConfiguration(key).toPromise());
+            promises.push(firstValueFrom(this.api.getFormGroupConfiguration(key)));
           })
           if (promises.length > 0) {
             await this.mergePromises(goal, promises);
@@ -585,7 +586,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
               params['fields'] = params.fields + "," + Object.keys(extraParamsFields);
             }
             let currentLineItemMeta: any;
-            await this.api.getLineItem(data[j]['id'], "?" + this.api.toQueryParams(params)).toPromise().then((result) => {
+            await firstValueFrom(this.api.getLineItem(data[j]['id'], "?" + this.api.toQueryParams(params))).then((result) => {
               if (result) {
                 currentLineItemMeta = result;
               }

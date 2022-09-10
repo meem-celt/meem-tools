@@ -15,6 +15,7 @@ import { ChartEvent, ChartType } from 'ng-chartist';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { MixpanelService } from '../../_services/mixpanel.service';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-top-horizontal-chart',
@@ -358,7 +359,7 @@ export class TopHorizontalChartComponent implements OnInit {
 
   getData(passedParams, passedYear, index) {
     this.startTime = new Date().getTime();
-    this.apiService.getDashboardMetrics(passedParams).toPromise().then(result => {
+    firstValueFrom(this.apiService.getDashboardMetrics(passedParams)).then(result => {
       if (result.length === 0) {
         this.resultEmpty[index] = true;
       } else {

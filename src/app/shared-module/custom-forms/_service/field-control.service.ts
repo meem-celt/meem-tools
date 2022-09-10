@@ -43,6 +43,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { TextboxEditorField } from '../text-box-editor/text-box-editor.field';
 import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { Utility } from 'src/app/_helper/utils';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable()
 export class FieldControlService {
@@ -922,11 +923,10 @@ export class FieldControlService {
     if (!field['metaData']['additionalFieldName']) {
       return;
     }
-    return await apiService.getFormGroupConfiguration(field['metaData']['additionalFieldName']).toPromise().then(result => {
+    return await firstValueFrom(apiService.getFormGroupConfiguration(field['metaData']['additionalFieldName'])).then((result: any) => {
       if (result && result.results.length > 0 && result.results[0].hasOwnProperty('fields') && result.results[0].fields.length > 0) {
         return result.results[0].fields;
       }
     });
   }
-  
 }
