@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NavigationStart, Router } from '@angular/router';
 import { MixpanelService } from '../../../_services/mixpanel.service';
@@ -10,7 +10,7 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
   templateUrl: './title.component.html',
   styleUrls: ['./title.component.scss']
 })
-export class TitleComponent {
+export class TitleComponent implements OnInit {
   @Input() sticky;
   pageDetailsLoaded = false;
   pageDetails;
@@ -33,9 +33,12 @@ export class TitleComponent {
   status: any;
 
   constructor(private dataShare: DataShareService,private router: Router, private pageConfig: PageComponentActionsService,
-    private utilService: UtilsService, private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef) { 
+    private utilService: UtilsService, private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef) { }
+
+  ngOnInit(): void {
     this.setLoaderState();
-    router.events.forEach((event) => {
+    
+    this.router.events.forEach((event) => {
       if (event instanceof NavigationStart) {
         this.pageDetails = {};
         this.pageDetailsLoaded = false;
