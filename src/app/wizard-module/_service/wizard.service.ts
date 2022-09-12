@@ -209,18 +209,20 @@ export class WizardService {
     }
 
     redirectToNewlyCreated() {
-        if (this.createAnother) {
-            this.createAnotherFunction.function();
-        } else {
-            let activeUrl = this.utilService.getIdFromRoute();
-            if (!this.wizardRedirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 
-                && this.wizardData.meta.nonRedirectionRoutes.includes(activeUrl)) || (this.edit && !this.duplicateData)) {
-                this.dataShare.setPageReload(true);
-            } else if (this.wizardRedirectionURL) {
-                this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
+        setTimeout(() => {
+            if (this.createAnother) {
+                this.createAnotherFunction.function();
+            } else {
+                let activeUrl = this.utilService.getIdFromRoute();
+                if (!this.wizardRedirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 
+                    && this.wizardData.meta.nonRedirectionRoutes.includes(activeUrl)) || (this.edit && !this.duplicateData)) {
+                    this.dataShare.setPageReload(true);
+                } else if (this.wizardRedirectionURL) {
+                    this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
+                }
+                this.createAnotherFunction.ngOnDestroy();
             }
-            this.createAnotherFunction.ngOnDestroy();
-        }
+        }, 2000);
     }
 
     setKeysBasedOnAPIResponse(response, postUrlObj) {
