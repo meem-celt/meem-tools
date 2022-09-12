@@ -168,9 +168,9 @@ export class WizardComponent implements OnInit {
 
   async updateData(result: any) {
     sessionStorage.setItem("wizard", JSON.stringify(result));
-    if (this.tabConfig?.meta?.validations && !this.id) {
+    if (this.tabConfig?.meta?.validations && (!this.id || this.duplicateData)) {
       this.validations = this.tabConfig.meta.validations;
-    } else if (this.id) {
+    } else if (this.id && !this.duplicateData) {
       this.validations = [];
       for (let i = 0; i < this.wizardTabs.length; i++) {
         if (this.wizardTabs[i].controlType == 'targetingComponent') {

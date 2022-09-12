@@ -21,14 +21,13 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Output() removeKeysFromStorage = new EventEmitter<Object>();
   @Output() formConfig = new EventEmitter<any>();
   @Output() formLoaded = new EventEmitter<boolean>();
-  @Output() formData = new EventEmitter<any>();
   @Output() formConfiguration = new EventEmitter<any>();
   @Input() formName: string;
   @Input() id: number;
   @Input() form: UntypedFormGroup;
   @Input() submit: number;
   @Input() submitWithoutErrorField: number;
-  @Input() duplicateData?: boolean;
+  @Input() duplicateData: boolean;
   @Input() externalData: any;
   @Input() acceptExternalData: boolean;
   @Input() dataManagedExternal: boolean = false;
@@ -93,36 +92,22 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
             }
           }
         }
-        let processedValue;
-        if (this.id) {
+        let processedValue: any;
+        if (this.id && !this.duplicateData) {
           let changedFields = [];
-          let disabledfields = [];
           Object.keys(this.form.getRawValue()).forEach(element => {
-            if (this.form.controls[element].touched && this.form.controls[element].dirty) {
+            if ((this.form.controls[element].disabled || this.form.controls[element].touched) && this.form.controls[element].dirty) {
               changedFields.push(this.fields.find(el => el.key === element));
-            } else if (this.form.controls[element].disabled) {
-              disabledfields.push(element);
-              changedFields.push(this.fields.find(el => el.key === element));
-            }
-          });
-          disabledfields.forEach((element, index) => {
-            const findIndex = changedFields.findIndex(el => el.key === element);
-            const meta = changedFields[findIndex]['metaData'];
-            const metaDisabled = ['disabledOnUpdate', 'lookUp', 'disabled'];
-            if (!metaDisabled.some(el => meta.hasOwnProperty(el))) {
-              changedFields.splice(findIndex, 1);
             }
           });
           processedValue = this.fieldCS.toValues(changedFields, this.form.getRawValue());
         } else {
           processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue());
         }
-
+        processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.form.getRawValue(), this.customFields);
         let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
         value = this.fieldCS.setCustomFieldsData(value, this.form.getRawValue(), this.customFields);
         this.values.emit(value);
-        this.formData.emit(this.form);
-        processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.form.getRawValue(), this.customFields);
         this.processedValues.emit(processedValue);
       }
     }
