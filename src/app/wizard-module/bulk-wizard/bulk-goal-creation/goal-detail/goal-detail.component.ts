@@ -29,6 +29,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   @Input() requiredForm: any;
   @Input() validation: BulkWizardValidationService;
   @Input() finalSubmit: number;
+  newItemValue = {};
   bulkNode = 'goals';
   goalSelection: { adserver: any, goalIndex: number, existing: boolean } = { adserver: null, goalIndex: null, existing: null };
   goalData: any = {};
@@ -329,7 +330,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
         }
         if (mergeTargeting) {
           this.api.lineItemMergeAPI(this.data.id, mergeParams).subscribe(targetingMerge => {
-            Object.assign(this.getDataAdserver(), goalTemplateData);
+            Object.assign(this.getDataAdserver(), values, goalTemplateData);
             Object.assign(this.getDataAdserver(), { 'targetingJSON': targetingMerge['raw'] });
             Object.assign(this.getDataAdserver(true), { 'targetingJSON': targetingMerge['processed'] });
             this.goalData = this.getDataAdserver();
@@ -340,7 +341,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
             this.valueUpdated.emit(false);
           });
         } else {
-          Object.assign(this.getDataAdserver(), goalTemplateData);
+          Object.assign(this.getDataAdserver(),values, goalTemplateData);
           this.goalData = this.getDataAdserver();
           this.valueUpdated.emit(false);
         }
@@ -413,6 +414,15 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
       return this.getGoals(this.goalSelection.adserver, processedGoal)[this.goalSelection.goalIndex];
     }
     return {};
+  }
+
+  getItemValue() {
+    if (!Utility.deepEqual(this.newItemValue, this.getDataAdserver())) {
+      this.newItemValue = this.getDataAdserver();
+      return this.newItemValue;
+    } else {
+      return this.newItemValue;
+    }
   }
 
   get targetingPreset() {
