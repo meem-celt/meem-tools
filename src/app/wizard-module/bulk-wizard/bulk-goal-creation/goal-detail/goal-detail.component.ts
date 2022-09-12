@@ -68,12 +68,10 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   listen(event: UntypedFormGroup) {
     this.form = event;
     setTimeout(() => {
-      console.log(event)
       if (event.controls.hasOwnProperty('goalTemplate') && !this.goalTemplateSubscription) {
         this.goalTemplateSubscription = event.controls['goalTemplate'].valueChanges.subscribe(
             (selectedValue) => {
                 let values = Object.assign({}, event.value);
-                console.log(values)
                 this.dataShare.showDialogBox({
                   icon: "icon2-warning",
                   title: "Alert",
