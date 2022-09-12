@@ -1,10 +1,11 @@
-import { Component, HostListener } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BasicComponent } from './search-module/basic/basic.component';
 import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
 import { DatatableConfig } from './_config/datatable.config';
+import { InitialAPIService } from './_services/initialAPI.service';
 
 @Component({
   selector: 'app-root',
@@ -21,6 +22,8 @@ export class AppComponent {
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,
+    private initialAPI: InitialAPIService,
+    private cdr: ChangeDetectorRef,
     private messagingService: MessagingService) {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationEnd) {
@@ -29,14 +32,16 @@ export class AppComponent {
         }
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.isLoginPage = true;
+          this.loaded = true;
         } else {
           this.isLoginPage = false;
+          this.loaded = false;
+          this.initialAPI.callInitialLoadAPIs().subscribe(result => {
+            this.loaded = true;
+            this.cdr.detectChanges();
+          })
           this.callFCMService();
         }
-
-        setTimeout(() => {
-          this.loaded = true;
-        }, 200);
       }
     });
     this.dataShare.getToggleGlobalSearch().subscribe(result => {
