@@ -256,37 +256,39 @@ export class WizardService {
     }
 
     redirectToNewlyCreated(successMessage: string, errorMessage: string, isError: boolean, id: string) {
-        if (this.navigationId && !isError) {
-            this.apiCount = 0;
-            this.dataShare.setLoaderState({ loading: false });
-
-            if (this.createAnother) {
-                setTimeout(() => {
-                    this.utilService.setToast(successMessage, 'success');
-                }, 500);
-                this.createAnotherFunction.function();
-            } else {
-                setTimeout(() => {
-                    this.utilService.setToast(successMessage, 'success');
-                }, 500);
-                let activeUrl: string, urlId: string;
-                [activeUrl, urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
-                if (!this.wizardData.redirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 
-                    && this.wizardData.meta.nonRedirectionRoutes.includes(activeUrl)) || (this.edit && !this.duplicateData)) {
-                    this.dataShare.setReloadtargeting(true);
-                    this.dataShare.toggleReloadDatatable(true);
-                    this.dataShare.toggleReloadTabCount(true);
-                    this.dataShare.setPageReload(true);
-                } else if (this.wizardData.redirectionURL) {
-                    this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
+        setTimeout(() => {
+            if (this.navigationId && !isError) {
+                this.apiCount = 0;
+                this.dataShare.setLoaderState({ loading: false });
+    
+                if (this.createAnother) {
+                    setTimeout(() => {
+                        this.utilService.setToast(successMessage, 'success');
+                    }, 500);
+                    this.createAnotherFunction.function();
+                } else {
+                    setTimeout(() => {
+                        this.utilService.setToast(successMessage, 'success');
+                    }, 500);
+                    let activeUrl: string, urlId: string;
+                    [activeUrl, urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+                    if (!this.wizardData.redirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 
+                        && this.wizardData.meta.nonRedirectionRoutes.includes(activeUrl)) || (this.edit && !this.duplicateData)) {
+                        this.dataShare.setReloadtargeting(true);
+                        this.dataShare.toggleReloadDatatable(true);
+                        this.dataShare.toggleReloadTabCount(true);
+                        this.dataShare.setPageReload(true);
+                    } else if (this.wizardData.redirectionURL) {
+                        this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
+                    }
+                    this.createAnotherFunction.ngOnDestroy();
                 }
-                this.createAnotherFunction.ngOnDestroy();
+            } else {
+                this.utilService.setToast(errorMessage, 'error');
+                this.apiCount = 0;
+                this.dataShare.setLoaderState({ loading: false });
             }
-        } else {
-            this.utilService.setToast(errorMessage, 'error');
-            this.apiCount = 0;
-            this.dataShare.setLoaderState({ loading: false });
-        }
+        }, 2000);
     }
 
     setKeysBasedOnAPIResponse(response, postUrlObj) {
