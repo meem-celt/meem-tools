@@ -124,6 +124,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         value = this.fieldCS.setCustomFieldsData(value, this.form.getRawValue(), this.customFields);
         this.values.emit(value);
         this.processedValues.emit(processedValue);
+        this.form.markAsUntouched();
+        this.form.markAsPristine();
       }
     }
     if (changes.externalData && changes.externalData.currentValue) {
