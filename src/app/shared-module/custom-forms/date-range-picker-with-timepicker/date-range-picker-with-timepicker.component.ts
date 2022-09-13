@@ -119,11 +119,10 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
         this.form.controls[this.fields.key].setValue(event);
         this.preselect = event;
       }
+      this.form.controls[this.fields.key].markAsDirty();
       this.formattedValue = DateRangeTimePipe.prototype.transform(this.form.controls[this.fields.key].value);
       this.form.controls[this.fields.key].markAsTouched();
     }
-
-    
     this.cdr.detectChanges();
   }
 

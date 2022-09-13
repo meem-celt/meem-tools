@@ -3,7 +3,7 @@
         <div id="textarea" #textArea class="rounded add-on d-flex align-items-center input-field"
             [style]="'opacity: ' + (show ? '0.3' : '1') + ';width: ' + (width ? width : '100%')"
             [ngClass] = "{'error':form.get(fields.key).touched && form.get(fields.key).errors, 'field-disabled': isDisabled }"
-            (click)="show = !show; form.controls[fields.key].markAsTouched(); search('')">
+            (click)="show = !show; search('')">
             <span [ngClass]="fields.metaData['dark'] ? 'tag-dark' : 'tag'"
                 class="badge-pill badge-primary mt-2 ml-1 mb-2 mr-0 d-flex align-items-center" *ngFor="let val of textareaTags">
                 <span class="text text-nowrap" *ngIf="fields.key != 'days'">{{ fields['custome_display_key'] && val[fields['custome_display_key']] ? val[fields['custome_display_key']] : val.name }}</span>
