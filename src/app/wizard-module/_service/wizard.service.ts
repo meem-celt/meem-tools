@@ -141,23 +141,19 @@ export class WizardService {
         if (getKeyFromResponse) {
             createEditUrl = eval(metaDataURL['url']);
         }
-        if (Object.keys(newSubmitFormData).length > 0) {
+        if (newSubmitFormData && Object.keys(newSubmitFormData).length) {
             let api: Observable<any>;
             if (metaDataURL['isArray']) {
                 if (newSubmitFormData[Object.keys(newSubmitFormData)[0]]?.length) {
                     let apiArray: Observable<any>[] = [];
                     newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
                     newSubmitFormData.forEach((rowData: any) => {
+                        if (metaDataURL?.addResponseKey) {
+                            rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
+                        }
                         if (rowData?.id) {
                             apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowData));
                         } else {
-                            let keys = {};
-                            if (metaDataURL?.combineKeys) {
-                                metaDataURL?.combineKeys.forEach(ele => {
-                                    keys[ele.key] = eval(ele.param);
-                                });
-                            }
-                            rowData = Object.keys(keys).length > 0 ? { ...rowData, ...keys } : rowData;
                             apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
                         }
                     });
@@ -191,7 +187,7 @@ export class WizardService {
             });
         } else {
             this.toNavigate(null, metaDataURL, id, duplicateData);
-            return false;
+            return true;
         }
     }
 
