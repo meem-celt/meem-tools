@@ -208,20 +208,18 @@ export class WizardService {
     }
 
     redirectToNewlyCreated() {
-        setTimeout(() => {
-            if (this.createAnother) {
-                this.createAnotherFunction.function();
-            } else {
-                let activeUrl = this.utilService.getIdFromRoute();
-                if (!this.wizardRedirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 
-                    && this.wizardData.meta.nonRedirectionRoutes.includes(activeUrl)) || (this.edit && !this.duplicateData)) {
-                    this.dataShare.setPageReload(true);
-                } else if (this.wizardRedirectionURL) {
-                    this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
-                }
-                this.createAnotherFunction.ngOnDestroy();
+        if (this.createAnother) {
+            this.createAnotherFunction.function();
+        } else {
+            let activeUrl = this.utilService.getIdFromRoute();
+            if (!this.wizardRedirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 
+                && this.wizardData.meta.nonRedirectionRoutes.includes(activeUrl)) || (this.edit && !this.duplicateData)) {
+                this.dataShare.setPageReload(true);
+            } else if (this.wizardRedirectionURL) {
+                this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
             }
-        }, 2000);
+            this.createAnotherFunction.ngOnDestroy();
+        }
     }
 
     setKeysBasedOnAPIResponse(response, postUrlObj) {
