@@ -225,6 +225,18 @@ export class MetaDataAutoPopulateService {
                     }
                   });
                   sessionStorage.removeItem("fixedValue");
+                  if (sessionStorage.getItem('wizard')) {
+                    let data = JSON.parse(sessionStorage.getItem('wizard'));
+                    if (data?.vtr) {
+                      delete data.vtr;
+                    }
+                  }
+                  if (sessionStorage.getItem('wizardProcessed')) {
+                    let dataProcessed = JSON.parse(sessionStorage.getItem('wizardProcessed'));
+                    if (dataProcessed?.vtr) {
+                      delete dataProcessed.vtr;
+                    }
+                  }
                 }
               }
               this.isSetCampaignAdTargetDefaultsDFP = false;
