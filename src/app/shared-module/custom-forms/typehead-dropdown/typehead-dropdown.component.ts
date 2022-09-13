@@ -186,6 +186,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.initial_state = false;
       }
     }
+    this.form.controls[this.fields.key].markAsDirty();
     this.cdr.detectChanges();
   }
 
