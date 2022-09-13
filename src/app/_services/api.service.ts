@@ -364,7 +364,7 @@ export class ApiService {
     return this.http.get<any>(this.config.brand + id + '/get_oym_revenue/', { headers: this.headers });
   }
 
-  getChannelsAdverstiserMetaDataById(id, params): Observable<any> {
+  getChannelsAdvertiserMetaDataById(id, params): Observable<any> {
     return this.http.get<any>(this.config.advertiser + id + '/?' + params, { headers: this.headers });
   }
 
@@ -976,5 +976,9 @@ export class ApiService {
     let id = data['id'];
     let params = {"is_active" : !data["is_active"]};
     return this.http.patch<any>(this.config.adservers + 'programmatic_template_partner/' + id + '/', params, { headers: this.headers });
+  }
+
+  getNewsFeeds(clientName: string){
+    return this.http.get<any>(this.config.newsFeed + clientName);
   }
 }

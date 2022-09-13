@@ -156,6 +156,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
       return;
     }
     let wizard = JSON.parse(sessionStorage.getItem('wizard'));
+    this.jump = this.activeTabIndex;
     if (this.jump == 1) {
       let process = false;
       if (wizard?.lineItems && wizard.lineItems.length > 0) {

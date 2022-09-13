@@ -35,6 +35,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   initialLookUp = false;
   initialValue;
   dialogListenerSubscriber : Subscription;
+  dynamicValueChanger = false;
   constructor(private service: ApiService,
     private route: Router,
     private cdr: ChangeDetectorRef,
@@ -106,6 +107,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
       this.fields.disabled = true;
+    }
+
+    if (this.fields.metaData && this.fields.metaData.dynamicValueChanger) {
+      this.dynamicValueChanger = true;
     }
 
     this.cdr.detectChanges();
@@ -620,6 +625,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         if (value && value.hasOwnProperty("id")) {
           if ((this.fields.metaData.hasOwnProperty('allowValueChangeAfterValueSet') && this.fields.metaData['allowValueChangeAfterValueSet'])
             || (this.form.controls[this.fields.key].value === null || this.form.controls[this.fields.key].value === undefined)) {
+              this.dynamicValueChanger = true;
             this.service.getBaseURL(this.fields.metaData['valueFieldURL'].toString().concat(value.id)).subscribe(result => {
               if (result && result.results.length > 0) {
                 const field = result.results[0][this.fields.key];
@@ -807,15 +813,15 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
   setAfterConfirm(value, dynamic = false) {
     this.initial_state = false;
-    if (!dynamic && JSON.stringify(value) === JSON.stringify(this.valueDropDown) || 
-      (!this.fields.metaData?.customNameField && value?.id === this.valueDropDown?.id)) {
+    if (!dynamic && (JSON.stringify(value) === JSON.stringify(this.valueDropDown) || 
+      !this.fields.metaData?.customNameField && value?.id === this.valueDropDown?.id) && !this.dynamicValueChanger) {
       this.valueDropDown = '';
       this.form.controls[this.fields.key].setValue(null);
       if (this.fields.required) {
         this.form.controls[this.fields.key].setErrors({ 'required': true });
       }
-    } else if ((JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
-      || JSON.stringify(value) !== JSON.stringify(this.form.controls[this.fields.key].value)) {
+    } else if (this.dynamicValueChanger || (JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
+      || (JSON.stringify(value) !== JSON.stringify(this.form.controls[this.fields.key].value))) {
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);
     }

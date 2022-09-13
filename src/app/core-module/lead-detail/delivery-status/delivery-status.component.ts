@@ -225,6 +225,8 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				this.pushInitial = false;
 			}
 		});
+
+		this.dataShare.togglePushToAdserverButtonStatus(false);
 		if (proposalData['proposal_push_status'] === 'SUCCESS' && !initialCall) {
 			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
 			this.initialCall = true;
@@ -264,6 +266,8 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				this.pushInitial = false;
 			}
 		});
+
+		this.dataShare.togglePushToAdserverButtonStatus(false);
 		if (campaignData.campaignPushStatus === 'SUCCESS' && !initialCall) {
 			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
 			this.initialCall = true;

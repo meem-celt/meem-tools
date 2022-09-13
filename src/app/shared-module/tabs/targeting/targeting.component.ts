@@ -524,7 +524,6 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-
   showFormMarker(formName, index?) {
     let isFormValid = false;
     if(index) {

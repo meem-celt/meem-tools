@@ -59,6 +59,7 @@ export class DataShareService {
     private multiInputAttributes = new BehaviorSubject<{}>({});
     private rightClickEntityDetails = new BehaviorSubject<{}>({});
     private formPaneStatus = new BehaviorSubject<{}>({});
+    private pushToAdserverButtonStatus = new Subject<boolean>();
 
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
@@ -551,5 +552,13 @@ export class DataShareService {
 
     getRightClickEntityDetails() {
         return this.rightClickEntityDetails.asObservable();
+    }
+
+    togglePushToAdserverButtonStatus(state) {
+        this.pushToAdserverButtonStatus.next(state);
+    }
+
+    getPushToAdserverButtonStatus() {
+        return this.pushToAdserverButtonStatus.asObservable();
     }
 }

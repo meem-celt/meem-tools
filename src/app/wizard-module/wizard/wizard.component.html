@@ -31,7 +31,7 @@
                         <div [ngSwitch]="activeTab.controlType" class="overflow-x-hidden" [style.height]="'calc(100% - 112px)'" 
                             [ngClass]="{'overflow-y-hidden': activeTab.controlType == 'targetingComponent'}">
                             <wizard-basic-details *ngSwitchCase="'basicDetailsComponent'" [id]="id" [summary]="showSummary"
-                                [formName]="getFormGroup" [duplicateData]="duplicateData" [submit]="submit"
+                                [formName]="formGroup" [duplicateData]="duplicateData" [submit]="submit"
                                 [sessionStorageUpdate]="sessionStorageUpdate" [loaderPosition]="loaderPosition" 
                                 (isFormValid)="setValidation($event)" (valueUpdated)="changeTab()" [reset]="reset"
                                 (outputFormListener)="listenForChange($event); listenForDeliveryDetailsChange($event)"

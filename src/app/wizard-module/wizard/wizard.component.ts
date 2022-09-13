@@ -62,6 +62,7 @@ export class WizardComponent implements OnInit {
   targetingType: string;
   disableButton = false;
   reset = 0;
+  formGroup: string;
   
   // Mixpanel
   activityStartTime = 0;
@@ -118,6 +119,7 @@ export class WizardComponent implements OnInit {
         this.wizardTabs = result[0].tab;
         this.wizardTitle = result[0]['title'];
         this.activeTab = this.wizardTabs[this.activeTabIndex];
+        this.formGroup = this.getDynamicFormName();
         this.wizardRedirectionURL = result[0].redirectionURL;
         this.targetingType = result[0]?.meta?.type ? result[0]['meta']['type'] : '';
         this.setWizardData();
@@ -237,7 +239,6 @@ export class WizardComponent implements OnInit {
   setValidation(status: boolean) {
     if (this.validations[this.activeTabIndex] !== status) {
       this.validations[this.activeTabIndex] = status;
-      this.cdr.detectChanges();
     }
     this.isProcessing = false;
   }
@@ -256,6 +257,8 @@ export class WizardComponent implements OnInit {
       this.activeTabIndex = this.changeTabIndex;
       this.activeTab = this.wizardTabs[this.activeTabIndex];
     }
+    this.formGroup = this.getDynamicFormName();
+    this.cdr.detectChanges();
   }
   
   getDynamicFormName() {
@@ -435,19 +438,6 @@ export class WizardComponent implements OnInit {
         }, 500);
       }
     }, this.firstTimeRevenueChangeListener && !this.id ? 0 : 1000);
-  }
-
-  get getFormGroup() {
-    if (this.tabConfig?.meta?.dynamicFormLoading && this.activeTab['formGroup'].includes(this.tabConfig.meta.dynamicFormLoading.formGroup)) {
-      let dynamicFormLoading = this.tabConfig.meta.dynamicFormLoading;
-      if (dynamicFormLoading.storageType && dynamicFormLoading.storageType === "sessionStorage") {
-        let storageKey = JSON.parse(sessionStorage.getItem(dynamicFormLoading.storageKey));
-        let formGroup = dynamicFormLoading.formGroup + '_' + storageKey[dynamicFormLoading.key].name.toLowerCase() + '_' + dynamicFormLoading.key.toLowerCase();
-        this.activeTab['formGroup'] = formGroup.split(' ').join('_');
-      }
-    }
-    
-    return this.getDynamicFormName();
   }
 
   // Function for Mixpanel Tracking
