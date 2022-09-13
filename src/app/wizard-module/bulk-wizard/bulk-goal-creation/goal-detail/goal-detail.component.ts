@@ -67,6 +67,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
 
   listen(event: UntypedFormGroup) {
     this.form = event;
+    this.form['dataMangedExternally'] = true;
     setTimeout(() => {
       if (event.controls.hasOwnProperty('goalTemplate') && !this.goalTemplateSubscription) {
         this.goalTemplateSubscription = event.controls['goalTemplate'].valueChanges.subscribe(

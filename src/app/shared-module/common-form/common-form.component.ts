@@ -254,7 +254,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
           this.formLoad(formName, fields, true);
           this.cdr.detectChanges();
         }, 500);
-      }, 500);
+      }, callExternalData ? 500 : 200);
     } else {
       this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
       this.formLoad(formName, fields, true);
