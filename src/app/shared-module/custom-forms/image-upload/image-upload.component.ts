@@ -4,6 +4,8 @@ import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 import { base64ToFile, ImageCroppedEvent } from 'ngx-image-cropper';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 import { Subscription } from 'rxjs';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../_service/field-control.service';
@@ -26,6 +28,7 @@ export class ImageUploadComponent {
   isDefaultImage: Boolean = false;
   formValid: Boolean = false;
   displayPicture: string;
+  maxUploadSize: number;
   docSubscription: Subscription;
   upload = false;
   @Output() public imageChanged = new EventEmitter<Boolean>();
@@ -33,6 +36,8 @@ export class ImageUploadComponent {
 
   constructor(
     private utilService: UtilsService, private modalService: BsModalService,
+    private preferences: PrefrencesService,
+    private fileSizePipe: FileSizePipe,
     private dataShare: DataShareService, private fieldCS: FieldControlService,
     private api: ApiService
   ) {
@@ -50,6 +55,23 @@ export class ImageUploadComponent {
     }
   }
 
+  ngAfterViewInit() {
+    this.preferences.getPreferences().subscribe(preferences => {
+      if (preferences) {
+        const fileExtensionsAllowedForUpload = preferences[preferences.findIndex(x => x['name'] === "file_extensions_allowed_for_upload")]['value'];
+        if (fileExtensionsAllowedForUpload?.maxUploadSize) {
+          this.maxUploadSize = fileExtensionsAllowedForUpload.maxUploadSize;
+        }
+      }
+      if (this.fields.metaData?.maxUploadSize) {
+        this.maxUploadSize = this.fields.metaData.maxUploadSize;
+      }
+    });
+    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
+      this.displayPicture = this.form.controls[this.fields.key].value;
+    }
+  }
+
   dropped(files: NgxFileDropEntry[]) {
     this.files = files;
     for (const droppedFile of files) {
@@ -57,11 +79,16 @@ export class ImageUploadComponent {
         this.fileDropped = true;
         const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
         fileEntry.file((file: File) => {
-          this.fileName = file.name;
-          let reader = new FileReader();
-          this.newImage = file;
-          this.formValid = true;
-          reader.readAsDataURL(file);
+          if (!this.maxUploadSize || this.maxUploadSize > file.size) {
+            this.fileName = file.name;
+            let reader = new FileReader();
+            this.newImage = file;
+            this.formValid = true;
+            reader.readAsDataURL(file);
+          } else {
+            this.fileDropped = false;
+            this.utilService.setToast(`File size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
+          }
         })
       } else {
         this.utilService.setToast('Allowed file types are .png and .jpeg ', 'error');
@@ -80,25 +107,14 @@ export class ImageUploadComponent {
   }
 
   closeModal() {
-    if (document.getElementsByClassName('modal-upload')?.length) {
-      if ((document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).className.includes('modal-backdrop')) {
-        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).style.removeProperty('z-index');
-      } else {
-        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.removeProperty('z-index');
-      }
-    }
     this.modalRef.hide();
     this.reuploadImage();
   }
 
   openModal() {
-    this.modalRef = this.modalService.show(this.changeImageModal, { class: 'modal-upload modal-dialog-centered modal-md', keyboard: false, ignoreBackdropClick: true });
-    document.getElementsByClassName('modal-upload')[0].parentElement.style.zIndex = '1053';
-    if (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.className.includes('modal-backdrop')) {
-      (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).style.zIndex = '1052';
-    } else {
-      (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.zIndex = '1052';
-    }
+    this.modalRef = this.modalService.show(this.changeImageModal, { class: 'modal-upload modal-dialog-centered modal-md' });
+    document.getElementsByClassName('modal-upload')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
+    document.getElementsByClassName('modal-upload')[0].parentElement.style.zIndex = '1056';
   }
 
   submitForm(data) {

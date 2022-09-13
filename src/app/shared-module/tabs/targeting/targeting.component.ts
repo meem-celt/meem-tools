@@ -889,8 +889,9 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     targetingData = targetingData['targetingJSON'];
-    this.modalService.show(TargetingSummaryComponent, { id: 25, class: 'modal-dialog-centered modal-fit-content', 
+    this.modalService.show(TargetingSummaryComponent, { id: 25, class: 'modal-targeting modal-dialog-centered modal-fit-content', 
       initialState: { summaryData: targetingData, darkMode: true, header: 'Targeting Summary', preset: this.preset, isModal: true } });
+    document.getElementsByClassName('modal-targeting')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
   }
 
   ngOnDestroy() {
