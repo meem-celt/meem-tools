@@ -693,8 +693,9 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     return targetingDetails;
   }
 
-  getSummaryPaneData(targetingDetails: any) {
+  getSummaryPaneData(summaryDetails: any) {
     this.table = [];
+    let targetingDetails = Object.assign({}, summaryDetails)
     targetingDetails = this.getTrackerOptionsData(targetingDetails);
     targetingDetails = this.setSummaryData(targetingDetails, 'included');
     targetingDetails = this.setSummaryData(targetingDetails, 'excluded');
