@@ -137,7 +137,7 @@ export class DatatableGenericFormComponent implements OnChanges {
     this.loaded = false;
     this.wizardService.submitWizard({ meta: this.elementTabMeta }, this.pageId, false, this.activityStartTime, 'Brief', '', false, { ngOnDestroy: () => { } }, this.processedValues).then(result => {
       this.activityStartTime = undefined;
-      this.loaded = false;
+      this.loaded = true;
       this.processedValues = {};
       this.cdr.detectChanges();
     });
