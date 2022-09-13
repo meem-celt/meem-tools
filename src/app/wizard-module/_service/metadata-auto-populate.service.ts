@@ -224,18 +224,20 @@ export class MetaDataAutoPopulateService {
                       }
                     }
                   });
-                  sessionStorage.removeItem("fixedValue");
+                  sessionStorage.removeItem('fixedValue');
                   if (sessionStorage.getItem('wizard')) {
                     let data = JSON.parse(sessionStorage.getItem('wizard'));
                     if (data?.vtr) {
                       delete data.vtr;
                     }
+                    sessionStorage.setItem('wizard', JSON.stringify(data));
                   }
                   if (sessionStorage.getItem('wizardProcessed')) {
                     let dataProcessed = JSON.parse(sessionStorage.getItem('wizardProcessed'));
                     if (dataProcessed?.vtr) {
                       delete dataProcessed.vtr;
                     }
+                    sessionStorage.setItem('wizardProcessed', JSON.stringify(dataProcessed));
                   }
                 }
               }
