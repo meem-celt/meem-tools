@@ -1,8 +1,9 @@
 import { Component, Input, SimpleChanges, OnChanges, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { catchError, forkJoin, Observable, of } from 'rxjs';
+import { catchError, forkJoin, Observable, of, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { WizardService } from 'src/app/wizard-module/_service/wizard.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-datatable-generic-form',
@@ -29,11 +30,23 @@ export class DatatableGenericFormComponent implements OnChanges {
   configs: any;
   title: string;
   activityStartTime: number;
+  reloadSubscription: Subscription
 
   constructor(private service: ApiService,
     private route: ActivatedRoute,
     private wizardService: WizardService,
-    private cdr: ChangeDetectorRef) { }
+    private cdr: ChangeDetectorRef,
+    private dataShare: DataShareService
+    ) { 
+
+    this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+      if(result) {
+        this.loaded = false;
+        this.tabsLoaded = false;
+        this.getActivePreset();
+      }
+    })
+  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes?.activeConfig?.currentValue && changes.activeConfig.currentValue !== changes.activeConfig.previousValue) {
@@ -156,5 +169,9 @@ export class DatatableGenericFormComponent implements OnChanges {
     this.processedValues = {};
     this.values = {};
     this.getFormValues(this.configs);
+  }
+
+  ngOnDestroy() {
+    this.reloadSubscription.unsubscribe();
   }
 }
