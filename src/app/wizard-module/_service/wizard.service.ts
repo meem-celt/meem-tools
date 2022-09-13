@@ -123,6 +123,7 @@ export class WizardService {
         let excludingKeysFromJSON = metaDataURL['exlcudeKeys'];
         let includingKeysFromJSON = metaDataURL['inlcudeKeys'];
         let isTargetingComponent = metaDataURL['isTargetingComponent'];
+        const responseFromApi = this.responseFromApi;
         if (excludingKeysFromJSON && Array.isArray(excludingKeysFromJSON)) {
             newSubmitFormData = Object.entries(submitFormData).filter(entery => !excludingKeysFromJSON.includes(entery[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
         }
@@ -136,25 +137,20 @@ export class WizardService {
             newSubmitFormData = Object.assign({}, submitFormData);
         }
         if (getKeyFromResponse) {
-            const responseFromApi = this.responseFromApi;
             createEditUrl = eval(metaDataURL['url']);
         }
-        if (Object.keys(newSubmitFormData).length > 0) {
+        if (newSubmitFormData && Object.keys(newSubmitFormData).length) {
             let api: Observable<any>;
             if (metaDataURL['isArray']) {
                 let apiArray: Observable<any>[] = [];
                 newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
                 newSubmitFormData.forEach((rowData: any) => {
+                    if (metaDataURL?.addResponseKey) {
+                        rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
+                    }
                     if (rowData?.id) {
                         apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowData));
                     } else {
-                        let keys = {};
-                        if (metaDataURL?.combineKeys) {
-                            metaDataURL?.combineKeys.forEach(ele => {
-                                keys[ele.key] = eval(ele.param);
-                            });
-                        }
-                        rowData = Object.keys(keys).length > 0 ? { ...rowData, ...keys } : rowData;
                         apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
                     }
                 });
@@ -184,7 +180,7 @@ export class WizardService {
             });
         } else {
             this.toNavigate(null, metaDataURL, id, duplicateData);
-            return false;
+            return true;
         }
     }
 
