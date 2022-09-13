@@ -12,6 +12,8 @@
     "importHelpers": true,
     "target": "es2020",
     "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "allowSyntheticDefaultImports": true,
     "typeRoots": [
       "node_modules/@types"
     ],
