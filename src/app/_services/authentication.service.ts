@@ -4,8 +4,6 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 import { AppConfig } from '../app.config';
 import { LoginModel } from '../_models/login';
-import { PageComponentActionsService } from './pageConfig.service';
-import { MessagingService } from './messaging.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthenticationService {
@@ -13,9 +11,7 @@ export class AuthenticationService {
     public currentUser: Observable<LoginModel>;
 
     constructor(private http: HttpClient,
-        private config: AppConfig,
-        private messagingService: MessagingService,
-        private pageConfig: PageComponentActionsService) {
+        private config: AppConfig) {
         this.currentUserSubject = new BehaviorSubject<LoginModel>(JSON.parse(localStorage.getItem('currentUser')));
         this.currentUser = this.currentUserSubject.asObservable();
     }
@@ -34,8 +30,6 @@ export class AuthenticationService {
                 sessionStorage.clear();
                 localStorage.setItem('currentUser', JSON.stringify(user));
                 this.currentUserSubject.next(user);
-                this.pageConfig.getPagePermissions().subscribe();
-                this.pageConfig.getPageComponentActions().subscribe();
                 return user;
         }));
     }
@@ -54,8 +48,6 @@ export class AuthenticationService {
         sessionStorage.clear();
         localStorage.setItem('currentUser', JSON.stringify(user));
         this.currentUserSubject.next(user);
-        this.pageConfig.getPagePermissions().subscribe();
-        this.pageConfig.getPageComponentActions().subscribe();
         return user;
         }));
     }

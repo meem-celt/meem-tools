@@ -64,7 +64,7 @@ export class ChangeImageModalComponent implements OnInit {
           }
         })
       } else {
-        this.utilService.setToast('Allowed file types are .png, .jpeg', 'error');
+        this.utilService.setToast('Allowed file types are .png and .jpeg ', 'error');
       }
     }
   }

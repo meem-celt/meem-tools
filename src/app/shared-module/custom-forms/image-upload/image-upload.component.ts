@@ -1,21 +1,24 @@
-import { Component, Output, ViewChild, EventEmitter, Input, AfterViewInit } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
+import { Component, Output, ViewChild, EventEmitter, Input, SimpleChanges } from '@angular/core';
+import { FormGroup } from '@angular/forms';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 import { base64ToFile, ImageCroppedEvent } from 'ngx-image-cropper';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
+import { Subscription } from 'rxjs';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { FieldControlService } from '../_service/field-control.service';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-image-upload',
   templateUrl: './image-upload.component.html',
   styleUrls: ['./image-upload.component.scss']
 })
-export class ImageUploadComponent implements AfterViewInit {
+export class ImageUploadComponent {
   @Input() fields: any;
-  @Input() form: UntypedFormGroup;
-
+  @Input() form: FormGroup;
   modalRef: BsModalRef;
   fileDropped: boolean = false;
   fileName: string;
@@ -26,16 +29,31 @@ export class ImageUploadComponent implements AfterViewInit {
   formValid: Boolean = false;
   displayPicture: string;
   maxUploadSize: number;
-
+  docSubscription: Subscription;
+  upload = false;
   @Output() public imageChanged = new EventEmitter<Boolean>();
   @ViewChild('changeImageModal', { static: true }) changeImageModal;
 
   constructor(
-    private utilService: UtilsService,
-    private modalService: BsModalService,
+    private utilService: UtilsService, private modalService: BsModalService,
     private preferences: PrefrencesService,
-    private fileSizePipe: FileSizePipe
-  ) { }
+    private fileSizePipe: FileSizePipe,
+    private dataShare: DataShareService, private fieldCS: FieldControlService,
+    private api: ApiService
+  ) {
+    this.dataShare.getUploadDocsAfterCreate().subscribe(result => {
+      if (this.upload && this.fields?.formURL) {
+        this.upload = false;
+        this.submitForm(result);
+      }
+    });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if(changes.fields.currentValue){
+      this.displayPicture = this.fields.value;
+    }
+  }
 
   ngAfterViewInit() {
     this.preferences.getPreferences().subscribe(preferences => {
@@ -73,7 +91,7 @@ export class ImageUploadComponent implements AfterViewInit {
           }
         })
       } else {
-        this.utilService.setToast('Allowed file types are .png, .jpeg', 'error');
+        this.utilService.setToast('Allowed file types are .png and .jpeg ', 'error');
       }
     }
   }
@@ -99,12 +117,22 @@ export class ImageUploadComponent implements AfterViewInit {
     document.getElementsByClassName('modal-upload')[0].parentElement.style.zIndex = '1056';
   }
 
-  uploadImage() {
+  submitForm(data) {
+    let values = {};
     let file = new File([base64ToFile(this.image64)], this.fileName);
+    values[this.fields.key] = file;
+    values = this.fieldCS.toFormDataFromJSON(values);
+    this.api.patchFormDataBaseURL(this.fields['formURL'], data.navigateId, values).subscribe((result) => { }, (error) => {
+      this.utilService.setToast(this.fields.errorLabel, 'error')
+    });
+  }
+
+  uploadImage() {
+    this.upload = true;
     this.displayPicture = this.image64;
     this.modalRef.hide();
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
-    this.form.controls[this.fields.key].setValue(file);
+    this.form.controls[this.fields.key].setErrors(null);
   }
 }

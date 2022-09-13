@@ -24,7 +24,6 @@ export class UploadModalComponent {
   formFields = [];
   editMode: boolean = false;
   insidePane: boolean = false;
-  routeURL: string = '';
   hide: boolean = false;
   navigateId: string = '';
   uploadSubscription: any;
@@ -124,7 +123,6 @@ export class UploadModalComponent {
         }else{
           this.noRedirection = false;
         }
-        this.routeURL = result['navigationUrl'];
         this.navigateId = result['navigateId'];
         this.submitForm(true);
       }
@@ -210,7 +208,6 @@ export class UploadModalComponent {
       this.editMode = false;
     }
     this.navigateId = '';
-    this.routeURL = '';
     this.dataShare.closeDialogBox();
     this.dataShare.setLoaderState({ loading: false });
   }

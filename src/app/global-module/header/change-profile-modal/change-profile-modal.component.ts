@@ -62,7 +62,7 @@ export class ChangeProfileModalComponent implements OnInit {
           }
         })
       } else {
-        this.utilService.setToast('Allowed file types are .png, .jpeg', 'error');
+        this.utilService.setToast('Allowed file types are .png and .jpeg ', 'error');
       }
     }
   }
@@ -102,9 +102,11 @@ export class ChangeProfileModalComponent implements OnInit {
       if (result) {
         let msg = this.isDefaultImage ? 'Your profile picture has been reset to default successfully!' : 'Your profile picture has been changed successfully!';
         this.closeModal();
-        this.imageChanged.emit(true);
         this.isDefaultImage = false;
         this.utilService.setToast(msg, 'success');
+        this.apiService.getUserProfileDetails().subscribe(result => {            
+          localStorage.setItem('userProfileDetails', JSON.stringify(result));
+        });
       }
     })
   }

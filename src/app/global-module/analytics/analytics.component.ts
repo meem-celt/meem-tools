@@ -30,6 +30,7 @@ export class AnalyticsComponent {
   initialLoad = true;
   currentDomain = (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
   cacheResetInterval: any;
+  userDetails: any;
   commonSidePaneToggle = false;
 
   constructor(
@@ -44,10 +45,7 @@ export class AnalyticsComponent {
     private pageConfig: PageComponentActionsService
   ) {
     this.mixpanelService.initializeMixPanel();
-    if (localStorage.getItem('/cosmetix/global/')) {
-      localStorage.removeItem('/cosmetix/global/');
-      this.preferences.getPreferences().subscribe();
-    }
+    this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
 
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
@@ -92,13 +90,9 @@ export class AnalyticsComponent {
             this.initialLoad = false;
             this.preferences.getPreferences().subscribe(preferences => {
               if (preferences) {
-                this.service.getUserProfileDetails().subscribe(user => {
-                  this.setUserIdWithDomain(user);
-                  this.fullStoryUser(preferences, user);
-                  this.userPilot(preferences, user);
-                  this.loadHotjar(preferences,user);
-                });
-                
+                this.fullStoryUser(preferences, this.userDetails);
+                this.userPilot(preferences, this.userDetails);
+                this.loadHotjar(preferences, this.userDetails);
               }
             });
           } else {
@@ -238,7 +232,7 @@ export class AnalyticsComponent {
     }
   }
     
-  loadHotjar(preferences,users) {
+  loadHotjar(preferences, user) {
     if (preferences) {
       const hotjarId = preferences[preferences.findIndex(x => x['name'] === "hotjarId")]['value'];
       const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
@@ -246,10 +240,10 @@ export class AnalyticsComponent {
       if (hotjarId && hotjarEnabled && hotjarSV) {
         hotjar(hotjarId, hotjarSV);
       }
-      const userId = users.id || null;
+      const userId = user.id || null;
       const clientDomain = this.currentDomain;
-      if(userId && clientDomain){
-        hotjarIdentify(userId,clientDomain);
+      if (userId && clientDomain) {
+        hotjarIdentify(userId, clientDomain);
       }
     }
   }
