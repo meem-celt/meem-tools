@@ -141,21 +141,24 @@ export class WizardService {
         if (getKeyFromResponse) {
             createEditUrl = eval(metaDataURL['url']);
         }
-        if (newSubmitFormData) {
+        if (Object.keys(newSubmitFormData).length > 0) {
             let api: Observable<any>;
             if (metaDataURL['isArray']) {
                 if (newSubmitFormData[Object.keys(newSubmitFormData)[0]]?.length) {
                     let apiArray: Observable<any>[] = [];
                     newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
                     newSubmitFormData.forEach((rowData: any) => {
-                        let rowSubmitData = { ...rowData };
-                        if (metaDataURL?.addResponseKey) {
-                            rowSubmitData[metaDataURL.addResponseKey] = responseFromApi;
-                        }
                         if (rowData?.id) {
-                            apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowSubmitData));
+                            apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowData));
                         } else {
-                            apiArray.push(this.service.postBaseURL(createEditUrl, rowSubmitData));
+                            let keys = {};
+                            if (metaDataURL?.combineKeys) {
+                                metaDataURL?.combineKeys.forEach(ele => {
+                                    keys[ele.key] = eval(ele.param);
+                                });
+                            }
+                            rowData = Object.keys(keys).length > 0 ? { ...rowData, ...keys } : rowData;
+                            apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
                         }
                     });
                     api = forkJoin(apiArray);
