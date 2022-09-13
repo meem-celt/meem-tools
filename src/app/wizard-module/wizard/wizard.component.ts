@@ -168,12 +168,34 @@ export class WizardComponent implements OnInit {
     }
   }
 
-  updateData(result: any) {
+  async updateData(result: any) {
     sessionStorage.setItem("wizard", JSON.stringify(result));
-    if (this.tabConfig?.meta?.validations && !this.id) {
+    if (this.tabConfig?.meta?.validations && (!this.id || this.duplicateData)) {
       this.validations = this.tabConfig.meta.validations;
+    } else if (this.id && !this.duplicateData) {
+      this.validations = [];
+      for (let i = 0; i < this.wizardTabs.length; i++) {
+        if (this.wizardTabs[i].controlType == 'targetingComponent') {
+          let preset = '';
+          if (this.wizardTabs[i]?.meta?.preset) {
+            preset = this.wizardTabs[i].meta.preset;
+          } else if (this.wizardTabs[i]?.meta?.targetingType) {
+            preset = this.wizardTabs[i].meta.targetingType;
+          } else {
+            if (result['server']['name'] === 'Fixed') {
+              this.validations.push(true);
+              continue;
+            } else {
+              preset = `targeting_goal_${result['server']['name']}`;
+            }
+          }
+          this.validations.push(await this.wizardService.targetingValidation(result, preset));
+        } else {
+          this.validations.push(await this.wizardService.formGroupValidation(result, this.getDynamicFormName()));
+        }
+      }
     } else {
-      this.validations = Array(this.wizardTabs.length).fill(!!this.id);
+      this.validations = Array(this.wizardTabs.length).fill(false);
     }
     this.setSummaryData();
     this.loaded = true;

@@ -43,7 +43,7 @@ export class ChangeImageModalComponent {
           reader.readAsDataURL(file);
         })
       } else {
-        this.utilService.setToast('Allowed file types are .png, .jpeg', 'error');
+        this.utilService.setToast('Allowed file types are .png and .jpeg ', 'error');
       }
     }
   }
