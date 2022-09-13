@@ -223,6 +223,7 @@ export class MetaDataAutoPopulateService {
                       }
                     }
                   });
+                  sessionStorage.removeItem("fixedValue");
                 }
               }
               this.isSetCampaignAdTargetDefaultsDFP = false;

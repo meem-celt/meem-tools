@@ -421,15 +421,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     return {};
   }
 
-  getItemValue() {
-    if (!Utility.deepEqual(this.newItemValue, this.getDataAdserver())) {
-      this.newItemValue = this.getDataAdserver();
-      return this.newItemValue;
-    } else {
-      return this.newItemValue;
-    }
-  }
-
   get targetingPreset() {
     return this.bulkOperationType === 'proposal' ? 'proposalLineItemTargetingPreset' : null;
   }
