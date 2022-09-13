@@ -455,6 +455,11 @@ export class FieldControlService {
               formGroup.controls[field['key']].setValue(field['value']);
             }
             break;
+          case (InputFieldConfig.percentageCalculator):
+            if (field['value']) {
+              formGroup.controls[field['key']].setValue(field['value']);
+            }
+            break;
           default:
             formGroup.controls[field['key']].setValue(field['value']);
             break;
