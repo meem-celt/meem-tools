@@ -6,6 +6,7 @@ import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
 import { DatatableConfig } from './_config/datatable.config';
 import { InitialAPIService } from './_services/initialAPI.service';
+import packageJson from '../../package.json';
 
 @Component({
   selector: 'app-root',
@@ -18,6 +19,7 @@ export class AppComponent {
   commonSidePaneToggle = false;
   paneData: any;
   expandSidePane: boolean;
+  version = packageJson.version;
 
   constructor(private router: Router,
     private modalService: BsModalService,
