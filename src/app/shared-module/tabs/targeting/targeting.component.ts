@@ -328,7 +328,9 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
               } else if (key.metaData.type === 'ignoreParent') {
                 let form_data = this.targetingData["custom_parameter_targeting"].find(item => item.parameterName === form_name);
                 if (form_data && form_data['ignoreParent']) {
-                  this.formValues[form_name][key.key] = form_data.ignoreParent;
+                  if (this.formValues[form_name]) {
+                    this.formValues[form_name][key.key] = form_data.ignoreParent;
+                  }
                 }
               }
             })
@@ -366,7 +368,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   isTabActive(formName) {
-    return formName.includes(this.activeTabName);
+    return formName === this.activeTabName;
   }
 
   isShowTabRequired(formName) {
@@ -521,6 +523,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       }
     }
   }
+
 
   showFormMarker(formName, index?) {
     let isFormValid = false;
