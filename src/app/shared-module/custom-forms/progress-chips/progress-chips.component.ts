@@ -65,6 +65,7 @@ export class ProgressChipsComponent implements AfterViewInit {
             this.hoverIndex = statusIndex;
             this.active = statusIndex;
             this.form.controls[this.fields.key].setValue(this.options[statusIndex].id);
+            this.form.controls[this.fields.key].markAsDirty();
           }
         }
       }
