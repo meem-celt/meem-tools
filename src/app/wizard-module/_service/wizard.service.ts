@@ -142,19 +142,24 @@ export class WizardService {
         if (newSubmitFormData && Object.keys(newSubmitFormData).length) {
             let api: Observable<any>;
             if (metaDataURL['isArray']) {
-                let apiArray: Observable<any>[] = [];
-                newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
-                newSubmitFormData.forEach((rowData: any) => {
-                    if (metaDataURL?.addResponseKey) {
-                        rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
-                    }
-                    if (rowData?.id) {
-                        apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowData));
-                    } else {
-                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
-                    }
-                });
-                api = forkJoin(apiArray);
+                if (newSubmitFormData[Object.keys(newSubmitFormData)[0]]?.length) {
+                    let apiArray: Observable<any>[] = [];
+                    newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
+                    newSubmitFormData.forEach((rowData: any) => {
+                        if (metaDataURL?.addResponseKey) {
+                            rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
+                        }
+                        if (rowData?.id) {
+                            apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowData));
+                        } else {
+                            apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
+                        }
+                    });
+                    api = forkJoin(apiArray);
+                } else {
+                    this.toNavigate(isError, metaDataURL, id, duplicateData);
+                    return true;
+                }
             } else if (id && !isTargetingComponent && !duplicateData) {
                 api = this.service.patchBaseURL(createEditUrl, id, newSubmitFormData);
             } else {
