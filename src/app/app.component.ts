@@ -48,10 +48,6 @@ export class AppComponent {
     });
   }
 
-  getPaneClass(paneType) {
-    return (paneType == DatatableConfig.REVENUEPANE || paneType == DatatableConfig.HISTORYPANE);
-  }
-
   callFCMService() {
     this.messagingService.requestPermission();
     this.messagingService.receiveMessage();
