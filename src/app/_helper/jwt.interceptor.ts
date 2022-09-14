@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor } from '@angular/common/http';
-import { Observable, BehaviorSubject, of } from 'rxjs';
+import { Observable, BehaviorSubject, throwError } from 'rxjs';
 import { AuthenticationService } from '../_services/authentication.service';
 import { filter, take, switchMap, catchError, finalize } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
@@ -31,7 +31,7 @@ export class JwtInterceptor implements HttpInterceptor {
                 this.utilService.setToast("You don't have permission to perform the action", 'error');
                 return;
             }
-            return of(error);
+            return throwError(() => error);
         }));
     }
 
@@ -74,7 +74,7 @@ export class JwtInterceptor implements HttpInterceptor {
                         if (!this.router.url.includes('/login')) {
                             this.router.navigateByUrl("/login");
                         }
-                        return of(e);
+                        return throwError(() => e);
                     }),
                     finalize(() => {
                         setTimeout(() => {
