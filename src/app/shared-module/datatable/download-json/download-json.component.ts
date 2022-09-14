@@ -61,12 +61,12 @@ export class DownloadJSONComponent implements OnChanges {
       }
     });
     this.modalService.onShow.subscribe(() => {
-      this.renderer.removeClass(document.body, 'overflow-scroll-y');
+      this.renderer.removeClass(document.body, 'overflow-y-scroll');
       this.renderer.setStyle(document.body, 'width', 'calc(100% - 6px)')
       this.isOpen = true;
     });
     this.modalService.onHide.subscribe(() => {
-      this.renderer.addClass(document.body, 'overflow-scroll-y');
+      this.renderer.addClass(document.body, 'overflow-y-scroll');
       this.renderer.setStyle(document.body, 'width', '100%')
       this.isOpen = false;
     });

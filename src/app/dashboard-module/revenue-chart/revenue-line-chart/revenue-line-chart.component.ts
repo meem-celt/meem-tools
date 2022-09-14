@@ -235,7 +235,7 @@ export class RevenueLineChartComponent {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.selectedMetrics && changes.selectedMetrics.currentValue !== undefined && this.dimensionsLoaded) {
+    if (changes.selectedMetrics && changes.selectedMetrics.currentValue !== undefined) {
       this.defaultParams.report_parameters.metrics = [changes.selectedMetrics.currentValue.value];
       // retain selected filters
       if (changes.overallParams && changes.overallParams.currentValue !== undefined) {

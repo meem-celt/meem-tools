@@ -23,7 +23,6 @@ export class DialogComponent implements OnInit {
   formValid:boolean;
   enableMessage:boolean = false;
   enableIcon:boolean = false;
-  initialLoad = false;
 
   // Mixpanel
   activityStartTime = 0;
@@ -48,14 +47,13 @@ export class DialogComponent implements OnInit {
           this.activityStartTime = new Date().getTime();
           this.dialog = dialog;
           this.isSubmit = false;
-          this.initialLoad = true;
-          this.modalService.show(this.confirmDialog, { id: 101, class: 'modal-popup modal-dialog-centered modal-md',  backdrop: 'static', keyboard: false });
-          document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1055';
-          if (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.className.includes('modal-backdrop')) {
-            (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).style.zIndex = '1054';
-          } else {
-            (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.zIndex = '1054';
+          let dialogOptions = { id: 101, class: 'modal-popup modal-dialog-centered modal-md' };
+          if (this.dialog?.isBackdropDisabled) {
+            dialogOptions = Object.assign({}, dialogOptions, { backdrop: 'static', keyboard: false });
           }
+          this.modalService.show(this.confirmDialog, dialogOptions);
+          document.getElementsByClassName('modal-popup')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
+          document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1056';
         }
       }
     });
@@ -135,11 +133,6 @@ export class DialogComponent implements OnInit {
   }
 
   closeAndDestroy() {
-    if ((document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).className.includes('modal-backdrop')) {
-      (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).style.removeProperty('z-index');
-    } else {
-      (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.removeProperty('z-index');
-    }
     this.modalService.hide(101);
     this.formConfig = null;
   }
