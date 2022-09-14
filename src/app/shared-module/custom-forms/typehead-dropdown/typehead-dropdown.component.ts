@@ -801,13 +801,13 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             text:  this.fields?.metaData?.popupBtn,
             class: "btn btn-primary sbh-14 btn-lg",
             onClick: () => {
-              this.setAfterConfirm(value && Object.keys(value).length > 0 ? value : null, dynamic);
+              this.setAfterConfirm(value, dynamic = false);
             }
           }
         ]
       });
     } else {
-      this.setAfterConfirm(value && Object.keys(value).length > 0 ? value : null, dynamic);
+      this.setAfterConfirm(value, dynamic = false);
     }
   }
 
