@@ -155,6 +155,12 @@ export class MetaDataAutoPopulateService {
           wizardProcessed = { ...wizardProcessed, ...goalTemplateData };
         }
       }
+      if (wizard?.vtr) {
+        delete wizard.vtr;
+      }
+      if (wizardProcessed?.vtr) {
+        delete wizardProcessed.vtr;
+      }
       sessionStorage.setItem("wizard", JSON.stringify(wizard));
       sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
       this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': value });
@@ -223,6 +229,7 @@ export class MetaDataAutoPopulateService {
                       }
                     }
                   });
+                  sessionStorage.removeItem('fixedValue');
                 }
               }
               this.isSetCampaignAdTargetDefaultsDFP = false;

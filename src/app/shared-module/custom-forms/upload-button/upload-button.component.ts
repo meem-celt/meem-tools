@@ -140,7 +140,7 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
       'isGenericComponent': this.fields.metaData['isGenericComponent'] ? true : false,
       'isSidePaneEditMode': this.form['isEditForm'] ? true : false,
       'docs': this.uploadDocsInfo,
-      'currentDoc': 0,
+      'currentDoc': 0
     });
   }
 

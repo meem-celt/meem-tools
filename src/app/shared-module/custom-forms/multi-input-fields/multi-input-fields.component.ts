@@ -19,7 +19,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   formLoaded: boolean = false;
   buttonText = 'Add more';
   externalCall: boolean = false;
-  activeUrl: any;
   id: any;
   attributes: any[] = [];
   title: string;
@@ -30,8 +29,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   noLabel: boolean = false;
   lookUp: any ={id:''}; 
   currentURL: string;
-  style: any;
-  initialLoad: boolean = true;
   disabled = false;
   permission: string;
   url: string;
@@ -43,20 +40,17 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.getFormGroup();
     this.dataShare.getReadOnlyMultiInput().subscribe((result: any) => {
-      this.checkUrl = result.url === this.currentURL ? false : true; 
       if (result.hasOwnProperty('readOnly')) {
-        this.readOnly = result.readOnly;
+        this.readOnly = result?.readOnly;
+        this.readOnly ? this.readOnlyFormLoaded = this.readOnly : true;
         this.formLoaded = false;
-        this.readOnlyFormLoaded = true;
-        this.currentURL = result.url;
-        this.externalCall = true;
-        if (this.initialLoad) {
-          this.initialLoad = false;
-        } else {
+        if(this.currentURL !== result.url || this.attributes.length == 0){
+          this.externalCall = true;
+          this.currentURL = result.url
           this.checkExternalCall();
         }
       }
-    })
+    });
 
     if (this.fields?.metaData) {
       if (this.fields.metaData?.buttonText) {
@@ -76,7 +70,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.title = result['results'][0].title ? result['results'][0].title : '';
         this.editButton = this.meta?.['editTitle'] ? this.meta['editTitle'] : '';
         this.url = result['results'][0].url;
-        this.style = this.meta?.style;
         this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result['results'][0]['fields']);
         this.form.setControl(this.fields.key, new UntypedFormArray([]));
         this.array = this.form.get(this.fields.key) as UntypedFormArray;
@@ -85,13 +78,12 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         }
         this.setValues();
         this.formLoaded = this.externalCall ? false : true;
-        this.checkExternalCall();
       }
     });
   }
 
   checkExternalCall() {
-    if (this.externalCall && this.currentURL && this.checkUrl) {
+    if (this.externalCall && this.currentURL) {
       this.getAttributesDetails(this.currentURL);
     }
   }
@@ -119,7 +111,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
           this.attributes = result.hasOwnProperty(param) ? result[param] : result[0][param];
           this.dataShare.setLoaderState({ loading: false });
           this.form.setControl(this.fields.key, this.setExistingValues(this.attributes));
-          this.initialLoad ? this.readOnlyFormLoaded = true: '';
         }
       })
     }

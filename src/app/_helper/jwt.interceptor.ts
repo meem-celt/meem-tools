@@ -1,20 +1,19 @@
 import { Injectable } from '@angular/core';
 import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor } from '@angular/common/http';
-import { Observable, BehaviorSubject, throwError } from 'rxjs';
-
+import { Observable, BehaviorSubject, of } from 'rxjs';
 import { AuthenticationService } from '../_services/authentication.service';
 import { filter, take, switchMap, catchError, finalize } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 import { Router } from '@angular/router';
+import { UtilsService } from '../_services/utils.service';
 
 @Injectable()
 export class JwtInterceptor implements HttpInterceptor {
     private refreshTokenInProgress = false;
     private refreshTokenSubject: BehaviorSubject<any> = new BehaviorSubject<any>(null);
 
-
     constructor(private authenticationService: AuthenticationService,
-        private router: Router) { }
+        private router: Router, private utilService: UtilsService) { }
 
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
 
@@ -23,10 +22,16 @@ export class JwtInterceptor implements HttpInterceptor {
         }
 
         return next.handle(request).pipe(catchError(error => {
-            if ((error.status === 401 || error.status === 403) && !request.url.includes('token')) {
+            if ((error.status === 401 && !request.url.includes('token')) || (error.status === 403 
+                && this.authenticationService.currentUserValue?.access_token
+                && error.error?.detail === 'CSRF Failed: CSRF token missing or incorrect.')) {
                 return this.handle401Error(request, next);
             }
-            return throwError(error);
+            if (error.status === 403) {
+                this.utilService.setToast("You don't have permission to perform the action", 'error');
+                return;
+            }
+            return of(error);
         }));
     }
 
@@ -69,7 +74,7 @@ export class JwtInterceptor implements HttpInterceptor {
                         if (!this.router.url.includes('/login')) {
                             this.router.navigateByUrl("/login");
                         }
-                        return throwError(e);
+                        return of(e);
                     }),
                     finalize(() => {
                         setTimeout(() => {

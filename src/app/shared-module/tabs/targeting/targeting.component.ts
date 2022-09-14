@@ -328,7 +328,9 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
               } else if (key.metaData.type === 'ignoreParent') {
                 let form_data = this.targetingData["custom_parameter_targeting"].find(item => item.parameterName === form_name);
                 if (form_data && form_data['ignoreParent']) {
-                  this.formValues[form_name][key.key] = form_data.ignoreParent;
+                  if (this.formValues[form_name]) {
+                    this.formValues[form_name][key.key] = form_data.ignoreParent;
+                  }
                 }
               }
             })
@@ -366,7 +368,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   isTabActive(formName) {
-    return formName.includes(this.activeTabName);
+    return formName === this.activeTabName;
   }
 
   isShowTabRequired(formName) {
@@ -622,10 +624,12 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   checkForErrors() {
-    this.form.markAllAsTouched();
     this.fieldError = false;
     let filteredObjects = Object.keys(this.form.controls).filter(control_name => this.form.controls[control_name]['status'] == 'INVALID');
     if (filteredObjects.length > 0 && this.form && this.form.controls[filteredObjects[0]].hasOwnProperty('controls')) {
+      filteredObjects.forEach(element => {
+        this.form.controls[element].markAsTouched();
+      });
       let controlledObject = this.form.controls[filteredObjects[0]];
       let errorFields = Object.entries(controlledObject['controls'][0]['controls']).filter(([key, value]) => value['status'] == 'INVALID');
       errorFields.length > 0 ? filteredObjects[0] = errorFields[0][0] : '';
@@ -885,8 +889,9 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     targetingData = targetingData['targetingJSON'];
-    this.modalService.show(TargetingSummaryComponent, { id: 25, class: 'modal-dialog-centered modal-fit-content', 
+    this.modalService.show(TargetingSummaryComponent, { id: 25, class: 'modal-targeting modal-dialog-centered modal-fit-content', 
       initialState: { summaryData: targetingData, darkMode: true, header: 'Targeting Summary', preset: this.preset, isModal: true } });
+    document.getElementsByClassName('modal-targeting')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
   }
 
   ngOnDestroy() {
