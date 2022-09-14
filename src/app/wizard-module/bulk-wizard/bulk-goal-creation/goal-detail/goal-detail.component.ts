@@ -67,6 +67,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
 
   listen(event: UntypedFormGroup) {
     this.form = event;
+    this.form['dataMangedExternally'] = true;
     setTimeout(() => {
       if (event.controls.hasOwnProperty('goalTemplate') && !this.goalTemplateSubscription) {
         this.goalTemplateSubscription = event.controls['goalTemplate'].valueChanges.subscribe(
@@ -183,16 +184,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     if (changes.selectedGoalDelete && changes.selectedGoalDelete.currentValue) {
       this.selectedGoalDelete = changes.selectedGoalDelete.currentValue;
     }
-    // if (changes?.goalIndex?.currentValue && changes?.goalIndex?.currentValue !== changes?.goalIndex?.previousValue) {
-    //   this.showData(1);
-    //   this.reset++;
-    //   this.submitForm(true);
-    //   setTimeout(() => {
-    //     this.tab = 1;
-    //     this.hide = false;
-    //     this.selectGoal = false;
-    //   }, 500);
-    // }
     if (changes?.finalSubmit?.currentValue && changes?.finalSubmit?.currentValue !== changes?.finalSubmit?.previousValue) {
       this.submit++;
     }

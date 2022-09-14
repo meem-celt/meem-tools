@@ -55,7 +55,6 @@ export class UploadModalComponent {
   copiedFormValue = [];
   acceptedFileFormats: string;
   maxUploadSize:  number;
-  initialLoad = true;
 
   @ViewChild('uploadModal', { static: true }) uploadModal;
   // @ViewChild('deleteModal', { static: true }) deleteModal;
@@ -730,7 +729,7 @@ export class UploadModalComponent {
   }
 
   openUploadModal() {
-    this.modalRef = this.modalService.show(this.uploadModal, { id: 1, class: 'modal-upload modal-dialog-centered modal-md modal-custom-width', keyboard: false, ignoreBackdropClick: true });
+    this.modalRef = this.modalService.show(this.uploadModal, { id: 1, class: 'modal-upload modal-dialog-centered modal-md modal-custom-width' });
     document.getElementsByClassName('modal-upload')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
     document.getElementsByClassName('modal-upload')[0].parentElement.style.zIndex = '1056';
   }

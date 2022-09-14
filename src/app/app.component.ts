@@ -4,6 +4,7 @@ import { forkJoin, Observable } from 'rxjs';
 import { MessagingService } from './_services/messaging.service';
 import { PageComponentActionsService } from './_services/pageConfig.service';
 import { PrefrencesService } from './_services/preferences.service';
+import { InitialAPIService } from './_services/initialAPI.service';
 import packageJson from '../../package.json';
 
 @Component({
@@ -19,6 +20,7 @@ export class AppComponent {
   constructor(private router: Router,
     private messagingService: MessagingService,
     private preferences: PrefrencesService,
+    private initialAPI: InitialAPIService,
     private pageConfig: PageComponentActionsService,
     private cdr: ChangeDetectorRef) {
     this.router.events.forEach((event:any) => {
@@ -44,6 +46,10 @@ export class AppComponent {
         }
       }
     });
+  }
+
+  getPaneClass(paneType) {
+    return (paneType == DatatableConfig.REVENUEPANE || paneType == DatatableConfig.HISTORYPANE);
   }
 
   callFCMService() {

@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, tap } from 'rxjs/operators';
-import { AppConfig } from 'src/app/app.config';
-import { LoginModel } from 'src/app/_models/login';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
-import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { AppConfig } from '../app.config';
+import { LoginModel } from '../_models/login';
+import { PrefrencesService } from './preferences.service';
+import { PageComponentActionsService } from './pageConfig.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthenticationService {

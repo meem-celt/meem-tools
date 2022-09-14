@@ -239,7 +239,6 @@ export class WizardComponent implements OnInit {
   setValidation(status: boolean) {
     if (this.validations[this.activeTabIndex] !== status) {
       this.validations[this.activeTabIndex] = status;
-      this.cdr.detectChanges();
     }
     this.isProcessing = false;
   }

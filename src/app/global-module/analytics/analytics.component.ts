@@ -49,11 +49,6 @@ export class AnalyticsComponent {
     this.mixpanelService.initializeMixPanel();
     this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
 
-    if (localStorage.getItem('/cosmetix/global/')) {
-      localStorage.removeItem('/cosmetix/global/');
-      this.preferences.getPreferences().subscribe();
-    }
-
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
