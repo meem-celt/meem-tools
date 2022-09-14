@@ -1,4 +1,4 @@
-<div *ngIf="loaded">
+<div *ngIf="loaded" [attr.voiro-version]="version">
     <app-header *ngIf='!isLoginPage'></app-header>
     <main *ngIf='!isLoginPage' class="mx-0 min-vh-100 pt-0">
         <app-top-header></app-top-header>
