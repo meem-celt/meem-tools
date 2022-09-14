@@ -48,6 +48,9 @@ export class AnalyticsComponent {
     private modalService: BsModalService
   ) {
     this.mixpanelService.initializeMixPanel();
+    if (!this.router.url.includes('/login')) {
+      this.isLoginPage = false;
+    }
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
