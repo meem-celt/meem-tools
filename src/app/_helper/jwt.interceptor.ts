@@ -16,14 +16,15 @@ export class JwtInterceptor implements HttpInterceptor {
         private router: Router, private utilService: UtilsService) { }
 
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+        const currentUserValue = localStorage.getItem('currentUser');
 
-        if (localStorage.getItem('currentUser') && JSON.parse(localStorage.getItem('currentUser'))) {
+        if (currentUserValue && JSON.parse(currentUserValue)) {
             request = this.addAuthenticationToken(request);
         }
 
         return next.handle(request).pipe(catchError(error => {
             if ((error.status === 401 && !request.url.includes('token')) || (error.status === 403 
-                && this.authenticationService.currentUserValue?.access_token
+                && JSON.parse(currentUserValue).currentUserValue?.access_token
                 && error.error?.detail === 'CSRF Failed: CSRF token missing or incorrect.')) {
                 return this.handle401Error(request, next);
             }
