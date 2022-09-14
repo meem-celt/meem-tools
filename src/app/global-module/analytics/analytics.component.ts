@@ -48,7 +48,9 @@ export class AnalyticsComponent {
   ) {
     this.mixpanelService.initializeMixPanel();
     this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
-
+    if (!this.router.url.includes('/login')) {
+      this.isLoginPage = false;
+    }
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
