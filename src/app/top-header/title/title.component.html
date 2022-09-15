@@ -83,7 +83,7 @@
         <div class="oval rounded-circle sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center"
             *ngIf="!pageDetails.data.logoImage" [style.background-color]="pageDetails.data.background_color">
             {{ pageDetails.data.name | slice: 0:1 }}</div>
-        <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" clipboard="{{pageDetails.data.name}}" appEllipses #title>{{ pageDetails.data.name }}</div>
+        <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" clipboard="{{pageDetails.data.name}}" [appEllipses]="pageDetails.data.name" #title>{{ pageDetails.data.name }}</div>
         <div class="p-1 ml-3 id-box t-10 text-center" [hidden]="sticky">{{ pageDetails.data.id }}</div>
         <div class="d-flex" *ngIf="!pageDetails.data.isHidden && isActive && !sticky">
             <i class="live_badge ml-3 "></i>
