@@ -247,6 +247,8 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   ngOnDestroy() {
-    this.metaReloadSubscription.unsubscribe();
+    if (this.metaReloadSubscription) {
+      this.metaReloadSubscription.unsubscribe();
+    }
   }
 }
