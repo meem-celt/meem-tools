@@ -1,6 +1,6 @@
 export const environment = {
   production: false,
-  host: 'https://phoenix-qa.voiro.com/',
+  host: 'https://dstv-dev-staging.voiro.com/',
   base_url: '',
   test_user: {
     'grant_type':  'password',
