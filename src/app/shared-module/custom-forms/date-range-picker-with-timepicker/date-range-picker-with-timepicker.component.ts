@@ -203,10 +203,10 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   setMinMaxDate(meta, data) {
     if(data?.[meta?.['minDateKey']]) {
       this.minDate = new Date(data?.[meta?.['minDateKey']]);
+    }
       
-      if(meta?.pastDateDisabled) {
-        this.minDate = new Date(data?.[meta?.['minDateKey']]) < new Date() ? new Date() : new Date(data?.[meta?.['minDateKey']]);
-      } 
+    if(meta?.pastDateDisabled) {
+      this.minDate = new Date(data?.[meta?.['minDateKey']]) < new Date() ? new Date() : new Date(data?.[meta?.['minDateKey']]);
     }
 
     if(data?.[meta?.['maxDateKey']]) {
