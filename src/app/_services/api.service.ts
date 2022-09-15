@@ -973,6 +973,10 @@ export class ApiService {
     return this.http.patch<any>(this.config.gethost() + url, params, { headers: this.headers });
   }
 
+  getNewsFeeds(clientName: string){
+    return this.http.get<any>(this.config.newsFeed + clientName);
+  }
+
   getNotificationsByContent(params): Observable<any> {
     return this.http.get<any>(this.config.pushNotification + 'message/?' + params, { headers: this.headers });
   }
