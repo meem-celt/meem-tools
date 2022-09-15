@@ -2,9 +2,7 @@
 node_modules/*
 dist/*
 coverage/*
-
 .angular/*
-src/environments/*
 *firebase*
 
 ##VS-CODE

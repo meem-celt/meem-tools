@@ -77,7 +77,7 @@ export class AdvertiserDetailComponent implements OnInit, OnDestroy {
     this.advertiserLoaded = false;
     this.count = 0;
     if (this.configs) {
-      this.dataSubscription = this.service.getChannelsAdverstiserMetaDataById(this.id, this.service.toQueryParams(configs.url)).subscribe(data => {
+      this.dataSubscription = this.service.getChannelsAdvertiserMetaDataById(this.id, this.service.toQueryParams(configs.url)).subscribe(data => {
         this.advertiser = data;
         if (this.advertiser.tags) {
           this.tagCount = this.advertiser.tags.length;

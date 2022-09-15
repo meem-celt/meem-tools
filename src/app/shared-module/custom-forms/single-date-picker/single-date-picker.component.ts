@@ -125,6 +125,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
         this.preselect = event;
         this.form.controls[this.fields.key].markAsTouched();
         this.form.controls[this.fields.key].setValue(event);
+        this.form.controls[this.fields.key].markAsDirty();
       }
     }
   }
