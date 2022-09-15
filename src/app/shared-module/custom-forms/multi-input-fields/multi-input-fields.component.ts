@@ -14,6 +14,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   @Input() form: UntypedFormGroup;
   @Input() fields: any;
   @Input() formName: string;
+  checkUrl: boolean = true;
   formFields = [];
   array: UntypedFormArray;
   formLoaded: boolean = false;
@@ -32,11 +33,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   disabled = false;
   permission: string;
   url: string;
-  
-  constructor(private fieldCS: FieldControlService, 
-    private api: ApiService,
-    private cdr: ChangeDetectorRef,
-    private utilService: UtilsService,
+  constructor(private fieldCS: FieldControlService, private api: ApiService,
+    private cdr: ChangeDetectorRef, private utilService: UtilsService,
     private dataShare: DataShareService,
     private fb: UntypedFormBuilder,
     private notificationService: NotificationService) { }

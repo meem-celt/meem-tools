@@ -141,54 +141,49 @@ export class WizardService {
         if (getKeyFromResponse) {
             createEditUrl = eval(metaDataURL['url']);
         }
-        if (newSubmitFormData && Object.keys(newSubmitFormData).length) {
-            let api: Observable<any>;
-            if (metaDataURL['isArray']) {
-                if (newSubmitFormData[Object.keys(newSubmitFormData)[0]]?.length) {
-                    let apiArray: Observable<any>[] = [];
-                    newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
-                    newSubmitFormData.forEach((rowData: any) => {
-                        if (metaDataURL?.addResponseKey) {
-                            rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
-                        }
-                        if (rowData?.id) {
-                            apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowData));
-                        } else {
-                            apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
-                        }
-                    });
-                    api = forkJoin(apiArray);
-                } else {
-                    this.toNavigate(isError, metaDataURL, id, duplicateData);
-                    return true;
-                }
-            } else if (id && !isTargetingComponent && !duplicateData) {
-                api = this.service.patchBaseURL(createEditUrl, id, newSubmitFormData);
+        let api: Observable<any>;
+        if (metaDataURL['isArray']) {
+            if (newSubmitFormData[Object.keys(newSubmitFormData)[0]]?.length) {
+                let apiArray: Observable<any>[] = [];
+                newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
+                newSubmitFormData.forEach((rowData: any) => {
+                    if (metaDataURL?.addResponseKey) {
+                        rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
+                    }
+                    if (rowData?.id) {
+                        apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowData));
+                    } else {
+                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
+                    }
+                });
+                api = forkJoin(apiArray);
             } else {
-                api = this.service.postBaseURL(createEditUrl, newSubmitFormData);
-                if (metaDataURL?.patchRequest && this.responseFromApi) {
-                    api = this.service.patchBaseURL(createEditUrl, this.responseFromApi, newSubmitFormData);
-                }
-            }
-            return await firstValueFrom(api).then(result => {
-                this.setKeysBasedOnAPIResponse(result, metaDataURL);
-                if (this.apiCount == 1) {
-                    this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
-                }
                 this.toNavigate(isError, metaDataURL, id, duplicateData);
                 return true;
-            }, (error) => {
-                isError = true;
-                if (this.apiCount == 1) {
-                    this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
-                }
-                this.toNavigate(isError, metaDataURL, id, duplicateData);
-                return false;
-            });
+            }
+        } else if (id && !isTargetingComponent && !duplicateData) {
+            api = this.service.patchBaseURL(createEditUrl, id, newSubmitFormData);
         } else {
-            this.toNavigate(null, metaDataURL, id, duplicateData);
-            return true;
+            api = this.service.postBaseURL(createEditUrl, newSubmitFormData);
+            if (metaDataURL?.patchRequest && this.responseFromApi) {
+                api = this.service.patchBaseURL(createEditUrl, this.responseFromApi, newSubmitFormData);
+            }
         }
+        return await firstValueFrom(api).then(result => {
+            this.setKeysBasedOnAPIResponse(result, metaDataURL);
+            if (this.apiCount == 1) {
+                this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
+            }
+            this.toNavigate(isError, metaDataURL, id, duplicateData);
+            return true;
+        }, (error) => {
+            isError = true;
+            if (this.apiCount == 1) {
+                this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
+            }
+            this.toNavigate(isError, metaDataURL, id, duplicateData);
+            return false;
+        });
     }
 
     toNavigate(isError: boolean, metaDataURL: any, id: string, duplicateData: boolean) {
@@ -201,7 +196,7 @@ export class WizardService {
         }
         if (!this.wizardData?.meta?.api_urls?.length || this.apiCount === this.wizardData.meta.api_urls.length) {
             this.dataShare.setLoaderState({ loading: false });
-            if (this.navigationId && !isError) {
+            if (!isError) {
                 this.redirectToNewlyCreated();
             }
         }
@@ -215,7 +210,7 @@ export class WizardService {
             if (!this.wizardRedirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 
                 && this.wizardData.meta.nonRedirectionRoutes.includes(activeUrl)) || (this.edit && !this.duplicateData)) {
                 this.dataShare.setPageReload(true);
-            } else if (this.wizardRedirectionURL) {
+            } else if (this.wizardRedirectionURL && this.navigationId) {
                 this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
             }
             this.createAnotherFunction.ngOnDestroy();
