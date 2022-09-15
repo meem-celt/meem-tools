@@ -17,8 +17,8 @@ export class JwtInterceptor implements HttpInterceptor {
         private utilService: UtilsService) { }
 
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-        const currentUser = localStorage.getItem('currentUser');
-        if (currentUser && JSON.parse(currentUser)) {
+        const currentUserValue = localStorage.getItem('currentUser');
+        if (currentUserValue && JSON.parse(currentUserValue)) {
             request = this.addAuthenticationToken(request);
         }
 
