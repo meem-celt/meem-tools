@@ -252,7 +252,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       if (result.length > 0) {
         result.forEach(res => {
           res.results.forEach(config => {
-            if (this.tabConfig?.meta?.requiredForms?.length > 0 && this.tabConfig.meta.requiredForms.includes(config.array_name)) {
+            if (this.tabConfig?.meta?.requiredForms?.length > 0 && this.tabConfig.meta.requiredForms.includes(config.array_name)
+                  && this.tabConfig?.meta?.requiredFormServers.includes(goal.server.name)) {
               existMandatoryForm = true;
             }
           })
