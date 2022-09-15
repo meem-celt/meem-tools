@@ -8,7 +8,6 @@ export class EllipsesDirective implements AfterViewInit, OnChanges {
   @Input() placement: string;
   @Input() hideTooltip: boolean = false;
   @Input() recheck: boolean = false;
-  @Input() ellipsesValue: string;
   showTooltip: boolean = true;
   tooltip: HTMLElement;
   text: string;
@@ -22,11 +21,6 @@ export class EllipsesDirective implements AfterViewInit, OnChanges {
       if (!this.initialLoad) {
         this.calculate();
       }
-    }
-
-    if (changes?.ellipsesValue?.currentValue) {
-      this.cell.nativeElement.innerText = changes?.ellipsesValue?.currentValue
-      this.text = this.cell.nativeElement.innerText;
     }
     if (changes?.recheck?.currentValue && !this.initialLoad) {
       setTimeout(() => {
