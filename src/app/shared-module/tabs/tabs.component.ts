@@ -144,6 +144,7 @@ export class TabsComponent implements OnInit, OnChanges {
           this.entityTabData = tab;
           this.appendEntityTab();
           this.loadTab(tab);
+          this.cdr.detectChanges();
         }
       });
       this.dataShare.getToggleWidgets().subscribe(result => {
