@@ -7,7 +7,6 @@ export class EllipsesDirective implements AfterViewInit, OnChanges {
   @Input() appEllipses: string;
   @Input() placement: string;
   @Input() hideTooltip: boolean = false;
-  @Input() ellipsesValue: string;
   showTooltip: boolean = true;
   tooltip: HTMLElement;
   text: string;
