@@ -36,9 +36,9 @@ import { PercentageCalculatorField } from '../percentage-calculator/percentage-c
 import { DashboardDropdownField } from '../dashboard-dropdown/dashboard-dropdown.field';
 import { DashboardMultiSelectDropdownField } from '../dashboard-multi-select-dropdown/dashboard-multi-select-dropdown.field';
 import { YearRangePickerField } from '../year-range-picker/year-range-picker.field';
-import { MultiInputFieldsField } from '../multi-input-fields/multi-input-fields-field';
+import { MultiInputFieldsField } from '../multi-input-fields/multi-input-fields.field';
 import { addDays, format, lastDayOfMonth, parse } from 'date-fns';
-import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox';
+import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox.field';
 import { ApiService } from 'src/app/_services/api.service';
 import { TextboxEditorField } from '../text-box-editor/text-box-editor.field';
 import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
