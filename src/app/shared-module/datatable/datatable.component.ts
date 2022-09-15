@@ -465,7 +465,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     } else {
       setTimeout(() => {
         this.getWidth();
-      }, 200);
+      }, 0);
     }
   }
 

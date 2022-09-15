@@ -57,23 +57,16 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   ngOnInit() {
     this.setMetaGridMode();
     if (this.componentName) {
-      this.service.getComponentConfig(this.componentName).subscribe(configs => {
-        if (configs.length > 0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')) {
-          this.config = configs[0].config;
-          this.getMetaData();
-        } else if (configs.length > 0 && configs[0].config.hasOwnProperty('dataDict')) {
-          this.config = configs[0].config;
-          [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(JSON.parse(JSON.stringify(this.config)), this.data);
-          this.setData()
+      this.getConfig();
+    }
+    if (this.metaDataConfig?.isDetailPage) {
+      this.metaReloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+        if (result === true) {
+          this.metaDataLoaded = false;
+          this.getConfig();
         }
       });
     }
-    this.metaReloadSubscription = this.dataShare.getPageReload().subscribe(result => {
-      if (result === true) {
-        this.metaDataLoaded = false;
-        this.getMetaData();
-      }
-    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -86,6 +79,19 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       this.metaDataLoaded = false;
       this.getMetaData();
     }
+  }
+
+  getConfig() {
+    this.service.getComponentConfig(this.componentName).subscribe(configs => {
+      if (configs.length > 0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')) {
+        this.config = configs[0].config;
+        this.getMetaData();
+      } else if (configs.length > 0 && configs[0].config.hasOwnProperty('dataDict')) {
+        this.config = configs[0].config;
+        [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(JSON.parse(JSON.stringify(this.config)), this.data);
+        this.setData()
+      }
+    });
   }
 
   setData() {

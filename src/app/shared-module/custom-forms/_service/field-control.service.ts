@@ -48,8 +48,7 @@ import { Utility } from 'src/app/_helper/utils';
 
 @Injectable()
 export class FieldControlService {
-  constructor(private fb: UntypedFormBuilder,
-    private timePipe: FormatTimePipe) { }
+  constructor(private fb: UntypedFormBuilder) { }
 
   toFormGroupSingle(field: BaseInputField<any>) {
     let group: any = {};

@@ -23,7 +23,8 @@ export class JwtInterceptor implements HttpInterceptor {
         }
 
         return next.handle(request).pipe(catchError(error => {
-            if ((error.status === 401 && !request.url.includes('token')) || (error.status === 403 && currentUser && JSON.parse(currentUser)?.access_token
+            if ((error.status === 401 && !request.url.includes('token')) || (error.status === 403 
+                && JSON.parse(currentUserValue).currentUserValue?.access_token
                 && error.error?.detail === 'CSRF Failed: CSRF token missing or incorrect.')) {
                 return this.handle401Error(request, next);
             }

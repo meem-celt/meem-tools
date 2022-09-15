@@ -4,6 +4,7 @@ import { forkJoin, Observable } from 'rxjs';
 import { MessagingService } from './_services/messaging.service';
 import { PageComponentActionsService } from './_services/pageConfig.service';
 import { PrefrencesService } from './_services/preferences.service';
+import { DatatableConfig } from './_config/datatable.config';
 import { InitialAPIService } from './_services/initialAPI.service';
 import packageJson from '../../package.json';
 
@@ -34,14 +35,10 @@ export class AppComponent {
         } else {
           this.isLoginPage = false;
           this.loaded = false;
-          let initialApis: Observable<any>[] = [];
-          initialApis.push(this.pageConfig.getPagePermissions());
-          initialApis.push(this.pageConfig.getPageComponentActions());
-          initialApis.push(this.preferences.getPreferences());
-          forkJoin(initialApis).subscribe(result => {
+          this.initialAPI.callInitialLoadAPIs().subscribe(result => {
             this.loaded = true;
             this.cdr.detectChanges();
-          });
+          })
           this.callFCMService();
         }
       }

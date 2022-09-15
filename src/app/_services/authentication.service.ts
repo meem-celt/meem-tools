@@ -1,21 +1,18 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, tap } from 'rxjs/operators';
-import { AppConfig } from '../app.config';
-import { LoginModel } from '../_models/login';
-import { PrefrencesService } from './preferences.service';
-import { PageComponentActionsService } from './pageConfig.service';
+import { AppConfig } from 'src/app/app.config';
+import { LoginModel } from 'src/app/_models/login';
 
 @Injectable({ providedIn: 'root' })
 export class AuthenticationService {
-    constructor(private http: HttpClient, private config: AppConfig, private preferences: PrefrencesService,
-        private pageConfig: PageComponentActionsService) { }
+    constructor(private http: HttpClient, private config: AppConfig) { }
 
     login(data: any) {
         const startTime = new Date().getTime();
         return this.http.post<any>(this.config.login, data).pipe(map(user => {
             this.assignUser(startTime, user);
-            this.initialSubscribe();
+            sessionStorage.clear();
         }));
     }
 
@@ -27,7 +24,7 @@ export class AuthenticationService {
         const startTime = new Date().getTime();
         return this.http.post<any>(this.config.mfaLoginStep2, data).pipe(map(user => {
             this.assignUser(startTime, user);
-            this.initialSubscribe();
+            sessionStorage.clear();
         }));
     }
 
@@ -36,13 +33,6 @@ export class AuthenticationService {
         return this.http.post<any>(this.config.login, data).pipe(tap((user: LoginModel) => {
             this.assignUser(startTime, user);
         }));
-    }
-
-    initialSubscribe() {
-        this.preferences.getPreferences().subscribe();
-        this.pageConfig.getPagePermissions().subscribe();
-        this.pageConfig.getPageComponentActions().subscribe();
-        sessionStorage.clear();
     }
 
     assignUser(startTime: number, user: LoginModel): LoginModel {

@@ -965,10 +965,6 @@ export class ApiService {
     return this.http.post<any>(this.config.adservers + 'generate_ptp_flow_plan_urls/', params, { headers: this.headers });
   }
 
-  getNewsFeeds(clientName: string){
-    return this.http.get<any>(this.config.newsFeed + clientName);
-  }
-  
   cancelSimulationForecast(id) {
     return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/cancel_forecast/', { headers: this.headers });
   }
@@ -1000,5 +996,4 @@ export class ApiService {
   setPauseOrDNDNotification(data): Observable<any> {
     return this.http.post<any>(this.config.pushNotification +  'preference/create_or_update/', data, { headers: this.headers });
   }
-
 }

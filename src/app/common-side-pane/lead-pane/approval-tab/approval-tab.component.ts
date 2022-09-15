@@ -41,13 +41,10 @@ export class ApprovalTabComponent implements OnInit {
     let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
     userDetails?.username ? this.currentUserUsername = userDetails.username : true;
     this.service.getLead(this.id, { fields: 'approvals_dict' }).subscribe(result => {
+      this.permission = result['current_user_permission'];
       this.approverArr = result['approvals_dict'];
     });
-    this.getApprovalStatus(this.id);
     this.getTabConfig();
-    this.dataShare.getPermission().subscribe(permission => {
-      permission ? this.permission = permission : '';
-    })
   }
 
   getTabConfig() {

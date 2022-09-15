@@ -43,7 +43,6 @@ export class AnalyticsComponent {
     private preferences: PrefrencesService,
     private breadcrumbService: BreadcrumbService,
     private errorsHandling : ErrorHandlingService,
-    private pageConfig: PageComponentActionsService,
     private modalService: BsModalService
   ) {
     this.mixpanelService.initializeMixPanel();
