@@ -37,7 +37,7 @@
                                 (outputFormListener)="listenForChange($event); listenForDeliveryDetailsChange($event)"
                                 [submitWithoutErrorField]="submitWithoutErrorField"></wizard-basic-details>
                             <wizard-rate-details *ngSwitchCase="'rateDetailsComponent'" (isFormValid)="setValidation($event)"
-                                [duplicateData]="duplicateData" [submit]="submit" [formName]="activeTab.formGroup" [id]="id"
+                                [duplicateData]="duplicateData" [submit]="submit" [formName]="formGroup" [id]="id"
                                 [loaderPosition]="loaderPosition" (valueUpdated)="changeTab()"
                                 [submitWithoutErrorField]="submitWithoutErrorField"></wizard-rate-details>
                             <wizard-targeting *ngSwitchCase="'targetingComponent'" (isFormValid)="setValidation($event)" 
