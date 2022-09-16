@@ -40,7 +40,7 @@ export class DatatableGenericFormComponent implements OnChanges {
     ) { 
 
     this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
-      if(result) {
+      if (result && this.loaded) {
         this.loaded = false;
         this.tabsLoaded = false;
         this.getActivePreset();
