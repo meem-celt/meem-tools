@@ -242,11 +242,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.lookUpValueChanger(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value, true);
       }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
-        debugger
-        if(value) {
-          // this.form.controls[this.fields.key].setValue('');
-          this.lookUpValueChanger(value)
-        }
+        value ? this.lookUpValueChanger(value) : true;
       });
     }
     if (this.form.controls[this.fields.metaData['subLookUp'] && this.fields.metaData['subLookUp']['lookUpKey']]) {
@@ -969,7 +965,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (lookUpKey && url && valueMappings) {
         if (this.form.controls[lookUpKey]) {
           this.form.controls[lookUpKey].valueChanges.subscribe((value) => {
-            debugger
             if (value && typeof (value) === 'string' && valueMappings) {
               this.fields.url = url + valueMappings[value] + '&';
               this.addDateRangeParamsInUrl();
