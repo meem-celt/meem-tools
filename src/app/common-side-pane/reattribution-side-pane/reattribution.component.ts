@@ -88,7 +88,7 @@ export class ReattributionComponent {
 
   onChange(data) {
     if (data) {
-      this.readOnly = data?.structure.includes('Default') ? true : false;
+      this.readOnly = data?.structure?.includes('Default') ? true : false;
       this.urlParams['sales_person'] = data['sales_person'];
       if (this.initialChange) {
         delete data['structure'];
@@ -137,19 +137,16 @@ export class ReattributionComponent {
     let values = {}, customOrg;
     customOrg = form['customOrg'];
     values = { ...this.urlParams };
-    let patchData = this.fieldCS.toFormDataFromJSON(values);
     if (this.readOnly) {
-      this.api.setDefaultOrg(patchData).subscribe(result => {
-        this.utilService.setToast(result.message, 'success');
-      }, (error) => {
-        this.utilService.setToast(error.message, 'error');
+      this.api.setDefaultOrg(values).subscribe({
+        next: (result) => { this.utilService.setToast(result.message, 'success') },
+        error: (error) => { this.utilService.setToast(error.message, 'error') }
       })
     } else {
-      patchData.append('data', JSON.stringify(this.formatStructure(customOrg)));
-      this.api.setCustomOrg(patchData).subscribe(result => {
-        this.utilService.setToast(result.message, 'success');
-      }, (error) => {
-        this.utilService.setToast(error.message, 'error');
+      values['data'] = JSON.stringify(this.formatStructure(customOrg));
+      this.api.setCustomOrg(values).subscribe({
+        next: (result) => { this.utilService.setToast(result.message, 'success') },
+        error: (error) => { this.utilService.setToast(error.message, 'error') }
       })
     }
   }

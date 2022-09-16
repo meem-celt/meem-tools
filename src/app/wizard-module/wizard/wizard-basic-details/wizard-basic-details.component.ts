@@ -45,23 +45,17 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
     }
     Object.assign(data, event);
     sessionStorage.setItem("wizard", JSON.stringify(data));
-    setTimeout(() => {
-      this.valueUpdated.emit(true);
-    }, 200);
   }
 
   saveProcessedData(event) {
     let data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-    let changedFieldsArr = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
     if (!data) {
       data = {};
     }
-    if (!changedFieldsArr) {
-      changedFieldsArr = [];
-    }
-    changedFieldsArr = changedFieldsArr.concat(Object.keys(event));
     Object.assign(data, event);
     sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
-    sessionStorage.setItem("fieldsProcessed", JSON.stringify(changedFieldsArr));
+    setTimeout(() => {
+      this.valueUpdated.emit(true);
+    }, 200);
   }
 }

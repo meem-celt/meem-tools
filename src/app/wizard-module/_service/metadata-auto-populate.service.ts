@@ -163,7 +163,6 @@ export class MetaDataAutoPopulateService {
       }
       sessionStorage.setItem("wizard", JSON.stringify(wizard));
       sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-      sessionStorage.setItem("fieldsProcessed", JSON.stringify([]));
       this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': value });
       this.dataShare.closeDialogBox();
     }, err => {
