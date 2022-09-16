@@ -242,7 +242,11 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.lookUpValueChanger(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value, true);
       }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
-        value ? this.lookUpValueChanger(value) : true;
+        debugger
+        if(value) {
+          // this.form.controls[this.fields.key].setValue('');
+          this.lookUpValueChanger(value)
+        }
       });
     }
     if (this.form.controls[this.fields.metaData['subLookUp'] && this.fields.metaData['subLookUp']['lookUpKey']]) {
@@ -435,14 +439,18 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
       if (this.fields?.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['setDataUsingUrl']) {
         this.service.getBaseURL(url).subscribe(result => {
-          if (result?.results) {
+          if (result?.results?.length) {
             const currentValue = this.form?.controls && this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id") ? this.form.controls[this.fields.key].value : '';
             if(currentValue) {
               const value = result.results.filter(el => el.id === currentValue.id);
               if (value && value[0]) {
                 this.setValue(value[0], false);
+              } else {
+                this.setValue('');
               }
             }
+          } else {
+            this.setValue('');
           }
         });
       }
@@ -961,6 +969,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (lookUpKey && url && valueMappings) {
         if (this.form.controls[lookUpKey]) {
           this.form.controls[lookUpKey].valueChanges.subscribe((value) => {
+            debugger
             if (value && typeof (value) === 'string' && valueMappings) {
               this.fields.url = url + valueMappings[value] + '&';
               this.addDateRangeParamsInUrl();
