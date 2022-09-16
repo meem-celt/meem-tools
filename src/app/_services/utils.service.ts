@@ -1,0 +1,727 @@
+import { Injectable } from '@angular/core';
+import { ClientNameConventionService } from './clientNameConvention.service';
+import { ApiService } from './api.service';
+import { Router } from '@angular/router';
+import { DataShareService } from './dataShare.service';
+import { PageComponentActionsService } from './pageConfig.service';
+import { VoiroUtility } from '../_utility/voiro.utility';
+import { ErrorHandlingService } from './error-handling.service';
+import { environment } from 'src/environments/environment';
+import { differenceInCalendarDays, addDays, toDate } from 'date-fns';
+import { Observable } from 'rxjs';
+import { AppConfig } from '../app.config';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class UtilsService {
+  constructor(private clientNameService: ClientNameConventionService,
+    private service: ApiService,
+    private router: Router,
+    private dataShare: DataShareService,
+    private pageConfig: PageComponentActionsService,
+    private errorsHandling: ErrorHandlingService,
+    private config: AppConfig
+  ) { }
+
+  checkForClientNameConvention() {
+    let clientNameConvention = [];
+    this.clientNameService.getClientNameConventions().subscribe(result => {
+      if (result && Array.isArray(result)) {
+        clientNameConvention = result;
+      }
+    });
+    return clientNameConvention;
+  }
+
+  setClientNameConvention(name) {
+    let conventionName = name;
+    this.clientNameService.getClientNameConventions().subscribe(clientNameConventions => {
+      if (clientNameConventions && Array.isArray(clientNameConventions)) {
+        const index = clientNameConventions.findIndex(el => el.identifiers.toLowerCase() === name.toLowerCase());
+        if (index >= 0) {
+          conventionName = clientNameConventions[index]['value'].toString();
+        }
+      }
+    });
+    return conventionName;
+  }
+
+  getPageComponentActions() {
+    let pageConfig = [];
+    this.pageConfig.getPageComponentActions().subscribe(result => {
+      if (result) {
+        pageConfig = result;
+      }
+    });
+    return pageConfig;
+  }
+
+  isPageComponentActions(action) {
+    let isPageComponentAction = false;
+    const pageComponentActions = this.getPageComponentActions();
+    let index = pageComponentActions.findIndex(el => el.name.includes(action));
+    if(index > -1) {
+      isPageComponentAction = true;
+    }
+    return isPageComponentAction;
+  }
+
+  appendURLEntity(name: string) {
+    return name + this.router.url.split('/')[2];
+  }
+
+  getToasterTimeout(msgType) {
+    let timeout = 5000;
+    let pageComponentActions = this.getPageComponentActions();
+    if (pageComponentActions && pageComponentActions.length > 0) {
+      if (msgType === 'success') {
+        let index = pageComponentActions.findIndex(el => el.name.includes("isSnackbarSuccessTimeout"));
+        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 5000;
+      }
+      if (msgType === 'error') {
+        let index = pageComponentActions.findIndex(el => el.name.includes("isSnackbarErrorTimeout"));
+        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 5000;
+      }
+    }
+    return timeout;
+  }
+
+  setToast(msg: any, msgType: string, extraOptions?: any) {
+    this.dataShare.setSnackbar({action : 'add', data: {
+      msg: msg,
+      action: [
+        {
+          text: "Close",
+          onClick: (snack: any) => {
+            this.clearToast(snack.id);
+          }
+        }
+      ],
+      timeout: this.getToasterTimeout(msgType),
+      ...extraOptions
+    }});
+  }
+
+  clearToast(id?: string) {
+    if (id) {
+      this.dataShare.setSnackbar({ action: 'remove', id: id });
+    } else {
+      this.dataShare.setSnackbar({ action: 'clear' });
+    }
+  }
+
+  setErrors(res: any, title?: string) {
+    if (res.hasOwnProperty('errors')) {
+      if (res['errors'].length > 0) {
+        let errors = res.errors;
+        errors.forEach(error => {
+          let data = {
+            "name": error.name,
+            "type": error.type,
+            "id": error.id,
+            "errorsCount": error.errorList.length,
+            "lastModified": new Date(),
+            "errorDetails": error.errorList,
+            "url": this.getDetailPageUrl(error.type, error.id).toString(),
+            "errorType": 'errors'
+          }
+          this.errorsHandling.add(data);
+        });
+      }
+    }
+    if (res.hasOwnProperty('warnings')) {
+      if (res['warnings'].length > 0) {
+        let warnings = res.warnings;
+        warnings.forEach(warning => {
+          let data = {
+            "name": warning.name,
+            "type": warning.type,
+            "id": warning.id,
+            "errorsCount": warning.errorList.length,
+            "lastModified": new Date(),
+            "errorDetails": warning.errorList,
+            "url": this.getDetailPageUrl(warning.type, warning.id).toString(),
+            "errorType": 'warnings'
+          }
+          this.errorsHandling.add(data);
+        });
+      }
+    }
+    if (res.hasOwnProperty('non_field_errors')) {
+      if (res['non_field_errors'].length > 0) {
+        let data = {
+          "name": title?title:'Error',
+          "errorsCount": res['non_field_errors'].length,
+          "lastModified": new Date(),
+          "errorDetails": res.non_field_errors,
+          "errorType": 'errors'
+        }
+        this.errorsHandling.add(data);
+      }
+    }
+    if (res.hasOwnProperty('field_errors')) {
+      if (res['field_errors'].length > 0) {
+        let data = {
+          "name": title?title:'Error',
+          "errorsCount": res['field_errors'].length,
+          "lastModified": new Date(),
+          "errorDetails": res.field_errors,
+          "errorType": 'errors'
+        }
+        this.errorsHandling.add(data);
+      }
+    }
+  }
+
+  removeError(id){
+    this.errorsHandling.remove(id);
+  }
+
+  getDetailPageUrl(type: string, id: string, base_url = true, slash = false) {
+    let url = slash ? '/{prefix}/{page}/' : '{prefix}/{page}/';
+    url = url.replace('{prefix}', (['advertiser', 'brand', 'agency'].includes(type) ? 'channels' : 'core'));
+    let icon = '';
+    let tooltip = '';
+    switch(type) {
+      case 'campaign': 
+        url = url.replace('{page}', 'campaignDetail');
+        icon = 'icon2-campaign';
+        tooltip = 'Campaign';
+        break;
+      case 'campaignadtarget': 
+      case 'goal': 
+        url = url.replace('{page}', 'goalDetail');
+        break;
+      case 'lead': 
+        url = url.replace('{page}', 'leadDetail');
+        icon = 'icon2-leads';
+        tooltip = 'Lead';
+        break;
+      case 'lineitem': 
+        url = url.replace('{page}', 'lineItemDetail');
+        icon = 'icon2-line-item';
+        tooltip = 'Line Item';
+        break;
+      case 'proposal': 
+        url = url.replace('{page}', 'proposalDetail');
+        break;
+      case 'proposalLineItem': 
+        url = url.replace('{page}', 'proposalLineItemDetail');
+        break;
+      case 'advertiser': 
+        url = url.replace('{page}', 'advertiser');
+        icon = 'icon2-advertiser';
+        tooltip = 'Advertiser';
+        break;
+      case 'brand': 
+        url = url.replace('{page}', 'brand');
+        break;
+      case 'agency': 
+        url = url.replace('{page}', 'agency');
+        break;
+      default:
+        break;
+    }
+    if (base_url) {
+      return window.location.protocol + '//' + window.location.host + '/' + environment.base_url + url + id;
+    } else {
+      return {
+        url: url,
+        icon: icon,
+        tooltip: tooltip
+      };
+    }
+  }
+
+  async disableCreateorEditButton(buttonConfig, activeUrl, entityId ?: any) {
+    let returnDisabled = {
+      'isDisabled': false,
+      'snackbarMessage': '',
+      'open': false
+    };
+    const activeRoute = this.router.url.split('/');
+    const id = entityId ? entityId : activeRoute[activeRoute.length - 1];
+    if (!isNaN(Number(id)) && buttonConfig && buttonConfig['meta'] && buttonConfig['meta']['checkIfCreateOrEditDisabled']) {
+      let meta = buttonConfig['meta']['checkIfCreateOrEditDisabled'];
+      const routerlist = meta['routerList'];
+      if (routerlist) {
+        let matchRoute = activeUrl === 'isEdit' ? routerlist : routerlist.filter(route => activeUrl === route['routeUrl']);
+        if (matchRoute && matchRoute.length > 0) {
+          await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(async res => {
+            if (res && res.results) {
+              if ((meta['checkField'] && res.results[0] && !res.results[0][meta['checkField']]) || (!meta['checkField'] && !res.results[0])) {
+                returnDisabled['isDisabled'] = true;
+                returnDisabled['open'] = activeUrl === 'isEdit' && !(meta['open'] === false);
+                if (meta['snackbarUrl'] && meta['snackbarUrl']['field']) {
+                  if (res.results[0][meta['snackbarUrl']['field']]) {
+                    returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage1'];
+                  } else {
+                    returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage2'];
+                  }
+                } else if (meta['snackbarMessage']) {
+                  returnDisabled['snackbarMessage'] = meta['snackbarMessage'];
+                }
+                await this.setClientNameConventionForSentence(returnDisabled['snackbarMessage']).then((sentence) => {
+                  returnDisabled['snackbarMessage'] = sentence;
+                });
+              }
+              return returnDisabled;
+            }
+          }, err => {
+            if (err) {
+              returnDisabled['isDisabled'] = false;
+            }
+          });
+        }
+      }
+    }
+    return returnDisabled;
+  }
+
+  async setClientNameConventionForSentence(error) {
+    if (error) {
+      let clientNameConvention = [];
+      await this.clientNameService.getClientNameConventions().toPromise().then(result => {
+        if (result && Array.isArray(result)) {
+          clientNameConvention = result;
+          let errArr = error.split(" ");
+          clientNameConvention.findIndex((el, index) => {
+            if (errArr.includes(el.identifiers.toLowerCase()) || errArr.includes(el.identifiers)
+              || errArr.includes(el.identifiers.charAt(0).toUpperCase() + el.identifiers.slice(1))) {
+    
+              if (errArr.indexOf(el.identifiers.charAt(0).toUpperCase() + el.identifiers.slice(1) > -1)) {
+                let strIndex = errArr.indexOf(el.identifiers.charAt(0).toUpperCase() + el.identifiers.slice(1));
+                errArr[strIndex] = clientNameConvention[index]['value'].toString();
+              }
+    
+              if (errArr.indexOf(el.identifiers.toLowerCase())) {
+                let strIndex = errArr.indexOf(el.identifiers.toLowerCase());
+                errArr[strIndex] = clientNameConvention[index]['value'].toString();
+              }
+    
+              if (errArr.indexOf(el.identifiers)) {
+                let strIndex = errArr.indexOf(el.identifiers);
+                errArr[strIndex] = clientNameConvention[index]['value'].toString();
+              }
+            }
+          });
+          error = errArr.join(' ');
+          return error;
+        }
+      }, err => {
+        return error;
+      });
+    }
+    return error;
+  }
+
+  checkRouteToIncludeIcon(pageComponents) {
+    let enableIcons = [];
+    let topHalfIcons = {};
+    let index = pageComponents.findIndex(el => el.name.includes("topHalfIcons"));
+
+    if (index > -1) {
+      topHalfIcons = JSON.parse(pageComponents[index].name);
+      let icons = Object.keys(topHalfIcons['topHalfIcons']);
+      icons.forEach(icon => {
+        topHalfIcons['topHalfIcons'][icon].forEach(route => {
+          if (this.router.url.includes(route)) {
+            enableIcons.push(icon);
+          }
+        });
+      });
+    }
+
+    return enableIcons;
+  }
+
+  async isCreateButtonHidden(buttonConfig, activeUrl, entityId ?: any) {
+    let isDisabled = false;
+    const id = entityId ? entityId : this.getIdFromRoute();
+    if (!isNaN(Number(id)) && buttonConfig && buttonConfig['meta'] && buttonConfig['meta']['checkIfHidden']) {
+      let meta = buttonConfig['meta']['checkIfHidden'];
+      const routerlist = meta['routerList'];
+      if (routerlist) {
+        let matchRoute = routerlist.filter(route => activeUrl === route['routeUrl']);
+        if ((matchRoute && matchRoute.length > 0)) {
+          await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(async res => {
+            if (res && res.results && res.results.length === 0) {
+              isDisabled = true;
+            }
+            return isDisabled;
+          }, err => {
+            if (err) {
+              isDisabled = false;
+            }
+          });
+        }
+      }
+    }
+    return isDisabled;
+  }
+
+  async checkIfEnityEditEnabled(id, url) {
+    let isConfigDisabled = false;
+    await this.pageConfig.getButtonConfig('isEdit').toPromise().then(async result => {
+      if (result) {
+        let buttonConfig = [];
+        let editConfig = {};
+
+        result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === url) { buttonConfig.push(el) } }));
+        if (buttonConfig.length > 0) {
+          editConfig = buttonConfig[0];
+        } else {
+          editConfig = null;
+        }
+        if (editConfig && editConfig['type'] && editConfig['meta'] && editConfig['meta']['checkIfButtonDisabled']) {
+          await this.service.getBaseURL(editConfig['meta']['checkIfButtonDisabled']['url'] + id).toPromise().then(res => {
+            if (res && res.results && res.results.length > 0) {
+              isConfigDisabled = true;
+            }
+          }, err => {
+            if (err) {
+              isConfigDisabled = false;
+            }
+          });
+        }
+      }
+    });
+    return isConfigDisabled;
+  }
+
+  setDateTime(date, time) {
+    let newDate = new Date(date);
+    let hours = time.split(':')[0];
+    let mins = time.split(':')[1];
+    newDate.setHours(hours);
+    newDate.setMinutes(mins);
+    return newDate;
+  }
+
+  getMetaDataConfigsFormat(configs:any,data:any): [any[], number] {
+    let metaData = [],count=0;
+    if (configs && data) {
+      Object.entries(data).filter(([key, value]) => value === null).map(([key]) => data[key] = '');
+      Object.entries(configs.dataDict).forEach(([key]) => {
+        let metaValue;
+
+        if (configs.dataDict[key].hasOwnProperty('currency')) {
+          configs.dataDict[key]['currency'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['currency'], data);
+        }
+
+        if (configs.dataDict[key].hasOwnProperty('dependantKey')) {
+          configs.dataDict[key]['dependantKey']['value'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['dependantKey']['key'], data);
+        }
+
+        if (configs.dataDict[key].hasOwnProperty('range_keys')) {
+          metaValue = [];
+          let range_keys = Object.assign({}, configs.dataDict[key].range_keys);
+          if (range_keys.hasOwnProperty('start_date') && range_keys.hasOwnProperty('end_date') &&
+            range_keys.hasOwnProperty('start_time') && range_keys.hasOwnProperty('end_time') && Object.keys(data).length > 0) {
+            let startDate = this.getValueFromInfiniteDepth(range_keys['start_date'], data);
+            let startTime = this.getValueFromInfiniteDepth(range_keys['start_time'], data);
+            let endDate = this.getValueFromInfiniteDepth(range_keys['end_date'], data);
+            let endTime = this.getValueFromInfiniteDepth(range_keys['end_time'], data);
+            metaValue.push(this.setDateTime(startDate, startTime));
+            metaValue.push(this.setDateTime(endDate, endTime));
+          }
+        } else if (Array.isArray(configs.dataDict[key].key)) {
+          metaValue = [];
+          configs.dataDict[key].key.forEach((key: string) => {
+            let value = this.getValueFromInfiniteDepth(key, data);
+            if (value) {
+              metaValue.push(value);
+            } else {
+              metaValue.push('');
+            }
+          });
+        } else if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
+          let arrayKey = configs.dataDict[key].arrayKey.split('__');
+          metaValue = data[configs.dataDict[key].key].map(el => arrayKey[1] ? el[arrayKey[0]][arrayKey[1]] : el[arrayKey[0]]).join(", ");
+        } else if (configs.dataDict[key].hasOwnProperty('array') && !configs.dataDict[key]['array']) {
+          metaValue = this.getValueFromInfiniteDepth(configs.dataDict[key].key, data);
+        }
+        let config = configs.dataDict[key];
+        if (config?.iconsReform) {
+          config['icons'] = [this.getDetailPageUrl(this.getValueFromInfiniteDepth(config.iconsReform, data), '', false, true)];
+        }
+        metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'], pipe: configs.dataDict[key]['pipe'], tooltipPos: configs.dataDict[key].hasOwnProperty('tooltipPos') ? configs.dataDict[key]['tooltipPos'] : 'left', config: config });
+        count++;
+      });
+    }
+    metaData.sort((a, b) => a.pos - b.pos);
+    return [metaData,count];
+  }
+  
+  getIdFromRoute() {
+    const routes = this.router.url.split('/');
+    return routes[routes.length - 1];
+  }
+
+  async setInitialValueFromDropdown(fields,form) {
+    let value;
+    if(fields && fields.metaData && fields.metaData['setInitialValueFromDropdown']) {
+      let url = fields.url ? fields.url : '';
+      if(url && form && form.controls && !form.controls[fields.key].value) {
+        await this.service.getBaseURL(fields.url).toPromise().then(res => {
+          if (res && res.results && res.results.length > 0) {
+            value = res.results[0];
+            return value;
+          }
+        });   
+      } else {
+        return value;
+      }
+    }
+    return value;
+  }
+  
+  async getRORevenueValue(isChangeDataValid,lookUpKeys,form,fields) {
+    let data = {};
+    let value;
+    if(isChangeDataValid) {
+      lookUpKeys.forEach(element => {
+        data[element] = form.controls[element].value;
+     });
+     const checkForKey = fields.metaData['setValueBasedOnKeysValue']['checkForKey'];
+     const url = fields.metaData['setValueBasedOnKeysValue']['url'];
+     const mandatorykey = fields.metaData['setValueBasedOnKeysValue']['mandatorykey'];
+     if(data[checkForKey] && data[checkForKey].hasOwnProperty('id') && !data[checkForKey][mandatorykey]) {
+       data[checkForKey] =  await this.service.getBaseURL(url + data[checkForKey]['id']).toPromise().then(res => {
+          if(res && res.results) {
+            return  res.results[0];
+          }
+        });
+      }
+      let value = VoiroUtility.rateCalcForGoal(data);
+      if(value) {
+        value = fields.metaData['setValueBasedOnKeysValue']['valueDecimalPlace'] ? value.toFixed(fields.metaData['setValueBasedOnKeysValue']['valueDecimalPlace']) : value;
+        return value;
+      }
+    }
+    return value;
+  }
+  
+  addEntityTab(entityDetails) {
+    if (entityDetails.hasOwnProperty('meta') && entityDetails['meta'].hasOwnProperty('show_datatable')
+      && entityDetails['meta']['show_datatable']) {
+      this.dataShare.setEntityTab(entityDetails);
+    }
+  }
+
+  getStrWithoutUnderscores(key: string) {
+    return key.toUpperCase().split('_').join(' ');
+  }
+
+  errorToList(res: any): string[] {
+    let list = [];
+
+    if (res && res.hasOwnProperty('errors') && res['errors'].length > 0) {
+      res.errors.forEach(error => {
+        list = list.concat(error.errorList);
+      });
+    }
+
+    return list;
+  }
+
+  setMetricParamsForSimulation(passedParams, externalData) {
+    let report_parameters = {};
+    report_parameters = passedParams['report_parameters'];
+    if (passedParams && report_parameters) {
+      if (report_parameters['date_range']) {
+        report_parameters['date_range']['start_date'] = externalData['startDate'];
+        report_parameters['date_range']['end_date'] = externalData['endDate'];
+      }
+      if (report_parameters['dimension_filters'] && Array.isArray(report_parameters['dimension_filters'])) {
+        report_parameters['dimension_filters'] = [];
+        let filterDict = {'filters' : []};
+        let filter = {
+          'field': 'dimension__name',
+          'value': '',
+          'operator_string': '=',
+          'include': true
+        }
+
+        if(externalData['dimension'] && externalData['dimension']['name']) {
+          filter['value'] = externalData['dimension']['name'];
+        } else {
+          filter['value'] = externalData['dimension'] === 'Inventory' ? 'LineItem' : externalData['dimension'];
+        }
+
+        filterDict['filters'].push(filter);
+        report_parameters['dimension_filters'].push(filterDict);
+      }
+    }
+    return {'report_parameters' : report_parameters};
+  }
+  replaceDictKeys(data, mappingKeys) {
+    let obj = {};
+    Object.keys(data).forEach(key => {
+      if (data.hasOwnProperty(key)
+        && data[key] !== null
+        && data[key] !== undefined
+       ) {
+        if (mappingKeys && mappingKeys.length > 0) {
+          if (mappingKeys.indexOf(key) > -1) {
+            obj[key] = data[key];
+          }
+        } else {
+          obj[key] = data[key];
+        }
+      }
+    });
+    return obj;
+  }
+  
+  setToasterHTML(status, text , closeButtonText) {
+    let spinner = '';
+    switch(status) {
+      case('success'):
+           spinner = `<span class="icon2-ready" style="font-size: 14px;}"><span class="path1"></span><span class="path2"></span></span>`;
+       break;
+       case('generating'):
+         spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
+       break;
+       case('warning'):
+         spinner = '<div class="icon3-info fs-16 text-primary" role="status"></div>';
+     break;
+       default:
+         break;
+    }
+    this.setToast('', 'sucess', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` });
+  }
+  
+  isFileExtensionMatching(filename, extensions) {
+    if(filename) {
+      const regexString = new RegExp(extensions.replace(/,/g,'|') + "$/i");
+      if (!filename.match(regexString)) {
+        return false;
+      } else {
+        return true;
+      }
+    }
+  }
+
+  getUpdatedFieldRelatedInfo(fieldKey, data, formFields, updateFieldMeta?) {  
+    let value;
+    let name;
+    let type;
+    if(data) {
+      if (data[fieldKey]) {
+        value = data[fieldKey];
+      } else if (updateFieldMeta && updateFieldMeta[fieldKey]) {
+        value = data[updateFieldMeta[fieldKey]];
+      }
+    }
+
+    if(formFields && formFields.length >= 0) {
+      name = formFields.filter(el => el.key === fieldKey)[0] ? formFields.filter(el => el.key === fieldKey)[0]['label'] : '-';
+      type = formFields.filter(el => el.key === fieldKey)[0] ? formFields.filter(el => el.key === fieldKey)[0]['controlType'] : '-';
+    }
+    return {'name': name, 'type' : type, 'previousValue' : value};
+  }
+
+  getcommaSeparatedNumber(value, locale, options?): any {
+    return value.toLocaleString(locale, options);
+  }
+
+  getValueFromInfiniteDepth(key: string, obj: any): any {
+    let value = '';
+    if (obj && Object.keys(obj).length) {
+      let keyArray = key.split('__');
+      if (keyArray) {
+        keyArray.forEach(key => {
+          if (obj[key] || obj[key] === 0) {
+            value = obj[key];
+            obj = value;
+          } else {
+            obj = {};
+          }
+        });
+      }
+    }
+    return value;
+  }
+
+  showDialogBox(metaInfo) {
+    const SubscribeObservable = new Observable((observer) => {
+      if (metaInfo) {
+        this.dataShare.showDialogBox({
+          icon: metaInfo['icon'],
+          title: metaInfo['title'],
+          irreversible: metaInfo['irreversible'] ? true : false,
+          isBackdropDisabled: metaInfo['isBackdropDisabled'] ? true : false,
+          message: metaInfo['message'] ? metaInfo['message'] : '',
+          actions: [
+            {
+              text: metaInfo['discardText'] ? metaInfo['discardText'] : "No",
+              class: metaInfo['discardClass'] ? metaInfo['discardClass'] : "btn btn-light btn-lg sbh-14 d-color mr-2",
+              onClick: () => {
+                observer.next(false);
+              }
+            }, {
+              text: metaInfo['submitText'] ? metaInfo['submitText'] : "Yes",
+              class: metaInfo['submitClass'] ? metaInfo['submitClass'] : "btn btn-primary sbh-14 btn-lg",
+              onClick: () => {
+                observer.next(true);
+              }
+            }
+          ]
+        });
+      } else {
+        observer.next(true);
+      }
+    });
+    return SubscribeObservable;
+  }
+  
+  getUrlBasedOnContentType(type) {
+    switch(type) {
+      case 'Lead' : return this.config.lead.replace(this.config.baseUrl,'');
+      case 'Campaign' : return this.config.campaign.replace(this.config.baseUrl,'');
+      case 'Line item' : return this.config.lineItem.replace(this.config.baseUrl,'');
+      case 'Proposal' : return this.config.proposal.replace(this.config.baseUrl,'');
+      case 'Proposal line item' : return this.config.proposalLineItem.replace(this.config.baseUrl,'');
+      case 'Campaign ad target': return this.config.goal.replace(this.config.baseUrl,'');
+      case 'Advertiser': return this.config.advertiser.replace(this.config.baseUrl,'');
+      case 'Brand': return this.config.brand.replace(this.config.baseUrl,'');
+      case 'Agency': return this.config.agency.replace(this.config.baseUrl,'');
+      case 'Ticket': return this.config.ticket.replace(this.config.baseUrl,'');
+      case 'default': '';
+    }
+  }
+
+  isObjectEmpty(obj: any): boolean {
+    let isEmpty = true;
+    for(let key in obj) {
+      if(obj[key]) {
+        isEmpty = false;
+        break;
+      }
+    }
+    return isEmpty;
+  }
+  
+  isFileAllowed(fileName: string, allowedFiles: Array<string>) {
+    let isFileAllowed = false;
+    const regex = /(?:\.([^.]+))?$/;
+    const extension = regex.exec(fileName);
+    if (undefined !== extension && null !== extension) {
+      for (const ext of allowedFiles) {
+        if (ext === extension[0]) {
+          isFileAllowed = true;
+        }
+      }
+    }
+    return isFileAllowed;
+  }
+  
+  showErrorsOnPushToAdserver(context: string, id: any) {
+    this.service.getBaseURL(`core/${context}/${id}/get_failed_job_tracker_data/`).subscribe(error => {
+      this.setErrors(error);
+      this.errorsHandling.open();
+    });
+  }
+}
