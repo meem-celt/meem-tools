@@ -341,7 +341,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       }
       if (this.duplicateData) {
         this.form['isEditForm'] = false;
-      }else{
+      } else {
         this.form['isEditForm'] = true;
       }
     } else {
