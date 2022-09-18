@@ -205,6 +205,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   ngOnChanges(changes: SimpleChanges) {
+    if (changes?.externalParams?.currentValue) {
+      if (changes.externalParams.currentValue?.report_parameters) {
+        this.datas = [];
+        changes.externalParams.firstChange ? this.tableConfig() : this.fetch(0);
+      }
+    }
     if (changes.dataTableId && changes.dataTableId.currentValue !== undefined) {
       this.tableConfig();
       this.resetTable();
@@ -220,7 +226,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (changes.filters && changes.filters.currentValue) {
       this.filters = changes.filters.currentValue;
     }
-    if (changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
+    if (changes?.datatableFilterParams?.currentValue) {
       this.externalDatatableFilterParams = changes.datatableFilterParams.currentValue;
       
       // Show a column if a particular filter is set. 
@@ -338,7 +344,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     this.swapRows = [];
     this.count = 0;
     this.dataTableTitle = '';
-    this.footerTitle = '';
     this.cdr.detectChanges();
   }
 
@@ -422,42 +427,44 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   getWidth() {
-    let screenWidth = window.screen.availWidth;
-    let widthTotal = 0;
-    this.columns.forEach(column => {
-      if (screenWidth >= 1920) {
-        column.width = column.width;
-      } else if (screenWidth > 1440 && screenWidth < 1920) {
-        if (column.width <= 150) {
+    const datatableWidth = document.getElementsByClassName("phoenix-datatable");
+    if (datatableWidth.length > 0) {
+      let screenWidth = window.screen.availWidth;
+      let widthTotal = 0;
+      this.columns.forEach(column => {
+        if (screenWidth >= 1920) {
           column.width = column.width;
-        } else
-          column.width = column.width * 0.8;
-      } else if (screenWidth > 1366 && screenWidth <= 1440) {
-        if (column.width <= 150)
-          column.width = column.width;
-        else
-          column.width = column.width * 0.75;
-      } else {
-        if (column.width <= 150)
-          column.width = column.width;
-        else
-          column.width = column.width * 0.625;
+        } else if (screenWidth > 1440 && screenWidth < 1920) {
+          if (column.width <= 150) {
+            column.width = column.width;
+          } else
+            column.width = column.width * 0.8;
+        } else if (screenWidth > 1366 && screenWidth <= 1440) {
+          if (column.width <= 150)
+            column.width = column.width;
+          else
+            column.width = column.width * 0.75;
+        } else {
+          if (column.width <= 150)
+            column.width = column.width;
+          else
+            column.width = column.width * 0.625;
+        }
+        if (column.name == this.lastColumnName) {
+          column['min-width'] = column.width;
+          column.width = null;
+        }
+        widthTotal += column.width;
+      })
+      if (this.isCheckable) {
+        widthTotal += 32;
       }
-      if (column.name == this.lastColumnName) {
-        column['min-width'] = column.width;
-        column.width = null;
-      } 
-      widthTotal += column.width;
-    })
-    if (this.isCheckable) {
-      widthTotal += 32;
+      this.columns[this.columns.length - 1].width = datatableWidth[0].clientWidth - widthTotal;
+    } else {
+      setTimeout(() => {
+        this.getWidth();
+      }, 200);
     }
-    setTimeout(() => {
-      const datatableWidth = document.getElementsByClassName("phoenix-datatable");
-      if (datatableWidth.length > 0) {
-        this.columns[this.columns.length - 1].width = datatableWidth[0].clientWidth - widthTotal;
-      }
-    }, 200);
   }
 
   getUserDetails() {
@@ -653,11 +660,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.page = 1;
       }
       this.rows = [];
-      if (this.externalDatatableFilterParams) {
+      if (this.externalDatatableFilterParams && Object.keys(this.externalDatatableFilterParams).length > 0) {
         this.tableApiURL = DatatableUrlReform.urlReform(this.dataURL) + this.service.toQueryParams(this.externalDatatableFilterParams);
       }
       // If fields do not need to be passed to the table API URL, set detachFields true in Datatable Meta Config. 
-      let fields = (this.externalDatatableFilterParams || (this.dTMeta && this.dTMeta['type'] && this.dTMeta['type'].includes('detachFields'))) ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join("__")).join();
+      let fields = ((this.externalDatatableFilterParams && Object.keys(this.externalDatatableFilterParams).length > 0) ? this.externalDatatableFilterParams : (this.dTMeta && this.dTMeta['type'] && this.dTMeta['type'].includes('detachFields'))) ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join("__")).join();
       fields = this.hiddenFields ? fields + ',' + this.hiddenFields : fields;
       if (this.dataAPI) {
         this.dataAPI.unsubscribe();
@@ -703,7 +710,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             delete this.filters['programmaticPartner'];
           }
 
-          if (this.externalDatatableFilterParams['inventory_type']) {
+          if (this.externalDatatableFilterParams && this.externalDatatableFilterParams['inventory_type']) {
             this.filters['inventory_type'] = this.externalDatatableFilterParams['inventory_type'];
           } else {
             delete this.filters['inventory_type'];
@@ -712,7 +719,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
             .subscribe((result) => {
               this.count = result['recordsTotal'];
-              this.rows = [...result['results']];
+              this.rows = result?.['results'] ? [...result['results']] : [];
               this.loadingIndicator = false;
               this.initialLoad = false;
               this.outputRowCount(updateAllCount);
