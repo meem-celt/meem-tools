@@ -1,6 +1,5 @@
-<div *ngIf="fieldControl && fieldControl.invalid && (fieldControl.invalid || fieldControl.disabled)" 
-    [ngClass]="[rowForm ? 'position-absolute' : '', fields?.metaData?.['customCSS'] ? fields.metaData.customCSS : '']" 
-    class="text-danger text-capitaliaze t-12" [id]="fields.key+'_field'">
+<div *ngIf="fieldControl && fieldControl.invalid" [ngClass]="[rowForm ? 'position-absolute' : '', fields?.metaData?.['customCSS'] ? fields.metaData.customCSS : '']" 
+    class="text-danger text-capitaliaze t-12" [id]="fields.key + '_field'">
     <div *ngIf="fieldControl.errors && fieldControl.errors.minlength">
         {{ fields.errorLabel }} must be at least {{ fields.minLength }} characters long.
     </div>
@@ -18,7 +17,7 @@
         <span *ngIf="!fields?.metaData?.customError">Please enter a valid email address</span>
         <span *ngIf="fields?.metaData?.customError">{{ fields.errorLabel }}.</span>
     </div>
-    <div *ngIf="fieldControl.touched && fieldControl?.errors?.required">
+    <div *ngIf="fieldControl.touched && fieldControl.dirty && fieldControl.errors?.required">
         {{ fields?.metaData?.requiredErrorMsg ? formatText(fields.metaData.requiredErrorMsg) : formatText(fields.label) +' is a required field.' }} 
     </div>
 </div> 
