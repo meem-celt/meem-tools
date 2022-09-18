@@ -85,7 +85,8 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
             }
           });
           if (editConfig['meta']?.['roCreateCheck']) {
-            this.service.getBaseURL(editConfig['meta']['roCreateCheck']['url'].replace('$id', this.urlId)).subscribe(result => {
+            let id = this.utilsService.getIdFromRoute();
+            this.service.getBaseURL(editConfig['meta']['roCreateCheck']['url'].replace('$id', id)).subscribe(result => {
               let disabled = false;
               eval(editConfig['meta']['roCreateCheck']['eval']);
               if (disabled) {
