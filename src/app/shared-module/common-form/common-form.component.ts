@@ -85,6 +85,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
             if (filteredObjects.length > 0) {
               filteredObjects.forEach(element => {
                 this.form.controls[element].markAsTouched();
+                this.form.controls[element].markAsDirty();
               });
               const firstElementWithError = this.el.nativeElement.querySelector('#' + filteredObjects[0] + "_field");
               this.scrollTo(firstElementWithError);
