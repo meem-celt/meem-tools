@@ -62,7 +62,7 @@ export class CreativesModalComponent {
 
   ngOnInit(): void {
     if (!this.isDatatable) {
-      document.querySelector("body").style.overflow = "hidden";
+      document.querySelector("body").className = 'overflow-y-hidden';
     }
     this.adserver = this.name.replace('creatives', '');
     if (this.isDatatable) {
@@ -507,7 +507,7 @@ export class CreativesModalComponent {
 
   ngOnDestroy() {
     if (!this.isDatatable) {
-      document.querySelector("body").style.overflow = "auto";
+      document.querySelector("body").className = 'overflow-y-auto';
     }
     this.modalService.hide(12);
     this.dataShare.closeDialogBox();

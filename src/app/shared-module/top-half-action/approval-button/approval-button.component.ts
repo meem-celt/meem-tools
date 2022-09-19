@@ -103,11 +103,8 @@ export class ApprovalButtonComponent implements OnInit {
       }
     });
 
-    this.api.getUserProfileDetails().subscribe(result => {
-      if (result && result.username) {
-        this.currentUserUsername = result.username;
-      }
-    });
+    let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+    userDetails?.username ? this.currentUserUsername = userDetails.username : true;
 
     this.dataShare.getPermission().subscribe(permission=>{
       permission ? this.permission = permission : '';

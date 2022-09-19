@@ -29,6 +29,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   @Input() requiredForm: any;
   @Input() validation: BulkWizardValidationService;
   @Input() finalSubmit: number;
+  newItemValue = {};
   bulkNode = 'goals';
   goalSelection: { adserver: any, goalIndex: number, existing: boolean } = { adserver: null, goalIndex: null, existing: null };
   goalData: any = {};
@@ -66,6 +67,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
 
   listen(event: UntypedFormGroup) {
     this.form = event;
+    this.form['dataMangedExternally'] = true;
     setTimeout(() => {
       if (event.controls.hasOwnProperty('goalTemplate') && !this.goalTemplateSubscription) {
         this.goalTemplateSubscription = event.controls['goalTemplate'].valueChanges.subscribe(
@@ -182,11 +184,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     }
     if (changes.selectedGoalDelete && changes.selectedGoalDelete.currentValue) {
       this.selectedGoalDelete = changes.selectedGoalDelete.currentValue;
-    }
-    if (changes?.goalIndex?.currentValue && changes?.goalIndex?.currentValue !== changes?.goalIndex?.previousValue) {
-      this.showData(1);
-      this.reset++;
-      this.submitForm(true);
     }
     if (changes?.finalSubmit?.currentValue && changes?.finalSubmit?.currentValue !== changes?.finalSubmit?.previousValue) {
       this.submit++;
@@ -330,7 +327,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
         }
         if (mergeTargeting) {
           this.api.lineItemMergeAPI(this.data.id, mergeParams).subscribe(targetingMerge => {
-            Object.assign(this.getDataAdserver(), goalTemplateData);
+            Object.assign(this.getDataAdserver(), values, goalTemplateData);
             Object.assign(this.getDataAdserver(), { 'targetingJSON': targetingMerge['raw'] });
             Object.assign(this.getDataAdserver(true), { 'targetingJSON': targetingMerge['processed'] });
             this.goalData = this.getDataAdserver();
@@ -341,7 +338,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
             this.valueUpdated.emit(false);
           });
         } else {
-          Object.assign(this.getDataAdserver(), goalTemplateData);
+          Object.assign(this.getDataAdserver(),values, goalTemplateData);
           this.goalData = this.getDataAdserver();
           this.valueUpdated.emit(false);
         }

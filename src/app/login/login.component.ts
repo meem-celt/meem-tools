@@ -344,7 +344,7 @@ export class LoginComponent implements OnInit {
   }
 
   setUserAfterLogin() {
-    this.service.getBaseURL('core/users/me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation').subscribe(result => {            
+    this.service.getUserProfileDetails().subscribe(result => {            
       localStorage.setItem('userProfileDetails', JSON.stringify(result));
       this.mixpanelService.addSuperProperties();
       this.mixpanelService.loggedIn();

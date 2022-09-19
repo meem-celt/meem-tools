@@ -19,7 +19,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 export class TicketsComponent implements OnInit {
   page = DatatableConfig.TICKETS;
   title = 'Tickets';
-
+  userDetails: any;
   /* Variables for tickets breakdown widget */
   widgetHeight = 185;
   summaryData;
@@ -83,12 +83,7 @@ export class TicketsComponent implements OnInit {
     private mixpanelService: MixpanelService
   ) {
     this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: this.title, url: this.router.url });
-  }
-
-  getUserId() {
-    return firstValueFrom(this.service.getUserProfileDetails()).then(result => {
-      return result.id;
-    })
+    this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
   }
 
   ngOnInit(): void {
@@ -110,12 +105,11 @@ export class TicketsComponent implements OnInit {
     this.startTime = new Date().getTime();
     // Get count of tickets created today.
     let today = format(new Date(), "yyyy-MM-dd");
-    this.getUserId().then(reporter => {
-      this.service.getTicket('count', { ticket_creation_date: today, reporter }).subscribe(result => {
-        this.ticketsCreatedToday = result + '';
-        this.endTime = new Date().getTime();
-        this.mixpanelWidgetEvent('Tickets Raised Today');
-      })
+    let reporter = this.userDetails?.id;
+    this.service.getTicket('count', { ticket_creation_date: today, reporter }).subscribe(result => {
+      this.ticketsCreatedToday = result + '';
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent('Tickets Raised Today');
     })
 
     // Get count of overdue tickets.
@@ -128,55 +122,52 @@ export class TicketsComponent implements OnInit {
       firstValueFrom(this.service.getTicket('count', { expected_due_date: today })).then(result => {
         overdueToday = result;
         // Get number of tickets in each status
-
-        this.getUserId().then(result => {
-          let userId = result;
-          let submissionParams = {
-            "report_parameters": {
-              "time_dimension": "month",
-              "date_range": {
-                "start_date": format(startOfMonth(new Date()), 'yyyy-MM-dd'),
-                "end_date": format(new Date(), "yyyy-MM-dd")
-              },
-              "dimensions": [
-                "status", "status__name"
-              ],
-              "dimension_filters": [
-                {
-                  "filters": [
-                    {
-                      "field": "assignees",
-                      "value": userId,
-                      "operator_string": "=",
-                      "include": true
-                    }
-                  ],
-                  "operator_string": "or"
-                }
-              ],
-              "metrics": ["status__count"],
-              "order_by": [
-              ]
-            }
+        let userId = this.userDetails?.id;
+        let submissionParams = {
+          "report_parameters": {
+            "time_dimension": "month",
+            "date_range": {
+              "start_date": format(startOfMonth(new Date()), 'yyyy-MM-dd'),
+              "end_date": format(new Date(), "yyyy-MM-dd")
+            },
+            "dimensions": [
+              "status", "status__name"
+            ],
+            "dimension_filters": [
+              {
+                "filters": [
+                  {
+                    "field": "assignees",
+                    "value": userId,
+                    "operator_string": "=",
+                    "include": true
+                  }
+                ],
+                "operator_string": "or"
+              }
+            ],
+            "metrics": ["status__count"],
+            "order_by": [
+            ]
           }
-          this.service.getTicketMetrics(submissionParams).subscribe(result => {
-            // Initialization
-            this.summaryData = {};
-            this.widgetMappings.forEach(item => {
-              this.summaryData[item['value']] = 0;
-            })
-  
-            if (createdThisMonth > 0) 
-              this.summaryData['overdue'] = Math.round((overdueToday / createdThisMonth) * 100);
-            else 
-              this.summaryData['overdue'] = 0;
-
-            result.forEach(status => {
-              this.summaryData[this.convertToSnakeCase(status['status__name'])] = status['status__count'];
-            })
-            this.endTime = new Date().getTime();
-            this.mixpanelWidgetEvent('Tickets SLA');
+        }
+        this.service.getTicketMetrics(submissionParams).subscribe(result => {
+          // Initialization
+          this.summaryData = {};
+          this.widgetMappings.forEach(item => {
+            this.summaryData[item['value']] = 0;
           })
+
+          if (createdThisMonth > 0)
+            this.summaryData['overdue'] = Math.round((overdueToday / createdThisMonth) * 100);
+          else
+            this.summaryData['overdue'] = 0;
+
+          result.forEach(status => {
+            this.summaryData[this.convertToSnakeCase(status['status__name'])] = status['status__count'];
+          })
+          this.endTime = new Date().getTime();
+          this.mixpanelWidgetEvent('Tickets SLA');
         })
       })
     });

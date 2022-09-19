@@ -235,9 +235,11 @@ export class ActionItemPaneComponent implements OnInit {
   }
 
   onSubmit() { 
-    this.form.markAllAsTouched();
     let filteredObjects = Object.keys(this.form.controls).filter(control_name=>this.form.controls[control_name]['status']=='INVALID');
     if(filteredObjects.length>0){
+      filteredObjects.forEach(element => {
+        this.form.controls[element].markAsTouched();
+      });
       const firstElementWithError = this.el.nativeElement.querySelector('#'+filteredObjects[0]);
       this.scrollTo(firstElementWithError);
       return;

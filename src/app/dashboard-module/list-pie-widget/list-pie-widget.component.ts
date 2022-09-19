@@ -92,13 +92,14 @@ export class ListPieWidgetComponent implements OnInit {
     }
     this.selectedOption1 = this.dropdownOptions1[0];
     this.title = this.type.replace("_", " ");
-    firstValueFrom(this.service.getUserProfileDetails()).then((res) => {
-      this.reporter = res['id'];
-      firstValueFrom(this.service.getSalesPersonId(res['id'])).then((result) => {
+    let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+    this.reporter = userDetails?.id;
+    if (this.reporter) {
+      firstValueFrom(this.service.getSalesPersonId(this.reporter)).then((result) => {
         this.user = result['results'][0]['id'];
         this.getData();
       });
-    });
+    }
   }
 
   async getData() {

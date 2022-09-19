@@ -1,5 +1,5 @@
-import { ChangeDetectorRef, Component, Input, OnChanges, OnInit, SimpleChanges, Output, EventEmitter, ElementRef } from '@angular/core';
-import { UntypedFormGroup, FormBuilder } from '@angular/forms';
+import { ChangeDetectorRef, Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
+import { UntypedFormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -185,7 +185,7 @@ export class FormPaneComponent implements OnInit {
   }
   
   closeNav(id = null) {
-    let noRedirection = false;
+    let noRedirection = false, data = {};
     if (this.formMeta && this.formMeta.hasOwnProperty('noRedirectUrlCheck')) {
       this.formMeta['noRedirectUrlCheck'].forEach(ele => {
         this.router.url.includes(ele) ? noRedirection = true : '';
@@ -193,10 +193,10 @@ export class FormPaneComponent implements OnInit {
     }
     if (this.id) {
       if (this.isSavePressed) {
-        let data = {};
         if (this.formMeta) {
           data = { 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': this.id, queryParams: this.formMeta['queryParams'] };
         }
+        this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': this.id });
         this.dataShare.toggleCommonSidePaneState({ 'isOpened': false, ...data });
       }
 
@@ -211,9 +211,11 @@ export class FormPaneComponent implements OnInit {
             this.formMeta['reloadTab'] ? this.dataShare.setTabReload(this.formMeta['reloadTab']) : '';
             this.dataShare.setLoaderState({ loading: false });
           } else if (this.formMeta && this.formMeta['redirectUrl']) {
-            this.dataShare.setUploadDocsAfterCreate({ 'navigationUrl': this.formMeta['redirectUrl'], 'navigateId': id, 'noRedirection': noRedirection });
+            data = { 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': id, 'noRedirection': noRedirection };
+            this.dataShare.setUploadDocsAfterCreate(data);
           } else {
-            this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': id });
+            data = { 'activeURL': this.router.url, 'navigateId': id }
+            this.dataShare.setUploadDocsAfterCreate(data);
           }
         } else {
           this.dataShare.setLoaderState({ loading: false });
@@ -221,11 +223,9 @@ export class FormPaneComponent implements OnInit {
         }
       } else {
         if (this.isSavePressed) {
-          let data = {};
           if (this.formMeta) {
             data = { reloadTab: this.formMeta['reloadTab'], 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': id, queryParams: this.formMeta['queryParams'] };
           }
-          this.dataShare.toggleCommonSidePaneState({ 'isOpened': false, ...data });
           this.closePane.emit(false);
         }
 
@@ -237,7 +237,7 @@ export class FormPaneComponent implements OnInit {
     setTimeout(() => {
       this.dataShare.setLoaderState({ loading: false });
       this.dataShare.setUploadModalReset(true);
-      this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
+      this.dataShare.toggleCommonSidePaneState({ 'isOpened': false, ...data });
     }, 500);
   }
 
@@ -264,6 +264,7 @@ export class FormPaneComponent implements OnInit {
           onClick: () => {
             this.mixpanelWidgetEvent(false, 'SidePaneClosed', this.id ? this.id.toString() : '');
             this.closePane.emit(true);
+            this.dataShare.setUploadModalReset(true);
           }
         }
       ]
@@ -317,34 +318,14 @@ export class FormPaneComponent implements OnInit {
     if (this.formValid) {
       this.disabled = true;
       this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
-      let patchData;
-      let customFields = Object.assign({},values['customFields']);
-      delete values['customFields'];
-      values = this.formMeta && this.formMeta.hasOwnProperty('combineFields') ? this.fieldCS.combineFieldsIntoSingleField(this.formMeta, this.fields, values) : values;
-      patchData = this.fieldCS.toFormDataFromJSON(values);
-      patchData.append('customFields', JSON.stringify(customFields));
-      if (this.formMeta && this.formMeta['isExtraParams']) {
-        if (!this.formMeta['isSavePressed']) {
-          if (!this.isSavePressed) {
-            if (this.formMeta['params']) {
-              this.formMeta['params'].forEach(param => {
-                patchData.append(param.key, param.value);
-              });
-            }
-          }
-        } else {
-          if (this.isSavePressed) {
-            if (this.formMeta['params']) {
-              this.formMeta['params'].forEach(param => {
-                patchData.append(param.key, param.value);
-              });
-            }
-          }
-        }
+      if (this.formMeta?.['isExtraParams'] && this.formMeta?.['params'] && ((!this.formMeta['isSavePressed'] && !this.isSavePressed) || this.isSavePressed)) {
+        this.formMeta['params'].forEach(param => {
+          values[param.key] = param.value;
+        });
       }
 
       if (this.id) {
-        this.api.patchFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe({ next: result => {
+        this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe(() => {
           this.mixpanelWidgetEvent(true, 'NA', this.id.toString());
           this.showSnackBar(this.successSnackbarMessage);
           this.dataShare.setPageReload(true);
@@ -361,7 +342,7 @@ export class FormPaneComponent implements OnInit {
           this.showSnackBar(this.errorSnackbarMessage);
         }});
       } else {
-        this.api.postFormDataBaseURL(this.formSubmitUrl, patchData).subscribe({ next: result => {
+        this.api.postBaseURL(this.formSubmitUrl, values).subscribe((result) => {
           this.mixpanelWidgetEvent(true, 'NA', result.id);
           this.showSnackBar(this.successSnackbarMessage);
           if (this.isSavePressed) {

@@ -26,6 +26,7 @@ export class AnalyticsComponent {
   initialLoad = true;
   currentDomain = (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
   cacheResetInterval: any;
+  userDetails: any;
   commonSidePaneToggle = false;
   userPilotEnabled = false;
 
@@ -38,10 +39,11 @@ export class AnalyticsComponent {
     private service: ApiService,
     private preferences: PrefrencesService,
     private breadcrumbService: BreadcrumbService,
-    private errorsHandling : ErrorHandlingService,
-    private pageConfig: PageComponentActionsService
+    private errorsHandling : ErrorHandlingService
   ) {
     this.mixpanelService.initializeMixPanel();
+    this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
@@ -85,11 +87,8 @@ export class AnalyticsComponent {
             this.initialLoad = false;
             this.preferences.getPreferences().subscribe(preferences => {
               if (preferences) {
-                this.service.getUserProfileDetails().subscribe(user => {
-                  this.setUserIdWithDomain(user);
-                  this.userPilot(preferences, user);
-                  this.loadHotjar(preferences,user);
-                });
+                this.userPilot(preferences, this.userDetails);
+                this.loadHotjar(preferences, this.userDetails);
               }
             });
           } else if(this.userPilotEnabled) {
@@ -209,7 +208,7 @@ export class AnalyticsComponent {
     }
   }
     
-  loadHotjar(preferences,users) {
+  loadHotjar(preferences, user) {
     if (preferences) {
       const hotjarId = preferences[preferences.findIndex(x => x['name'] === "hotjarId")]['value'];
       const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
@@ -217,7 +216,7 @@ export class AnalyticsComponent {
       if (hotjarId && hotjarEnabled && hotjarSV) {
         this.hjService.hj(hotjarId, hotjarSV);
       }
-      const userId = users.id || null;
+      const userId = user.id || null;
       const clientDomain = this.currentDomain;
       if(userId && clientDomain){
         this.hjService.hj('identify', userId, {
@@ -235,7 +234,7 @@ export class AnalyticsComponent {
   
   cacheResetCheck() {
     this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true').subscribe(result => {
-      if (!localStorage.getItem('configUpdated') || !result?.[0]?.time || new Date(parseInt(localStorage.getItem('configUpdated'))) < new Date(result[0]['time'])) {
+      if (localStorage.getItem('configUpdated') && !result?.[0]?.time || new Date(parseInt(localStorage.getItem('configUpdated'))) < new Date(result[0]['time'])) {
         Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
           localStorage.removeItem(key);
         });

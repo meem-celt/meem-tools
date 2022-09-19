@@ -49,6 +49,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   errorCount = 0;
   LineItemCount = 0;
   isProcessing = false;
+  isProgressing = false;
   isCentPercentComplete = false;
   activityStartTime: number;
   mixpanelTitle: string;
@@ -68,16 +69,21 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     this.activityStartTime = new Date().getTime();
     this.getTabs(this.name);
     this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
-    document.querySelector("body").style.overflow = "hidden";
+    document.querySelector("body").className = 'overflow-y-hidden';
   }
 
 
   isAtCentPecent(value){
     this.isProcessing = !value;
     this.isCentPercentComplete=value;
+    this.isProgressing = false;
   }
 
   openModal() {
+    if (this.isProgressing) {
+      this.utilService.setToast('Bulk Operation in progress. Please wait.', 'error');
+      return;
+    }
     this.dataShare.showDialogBox({
       icon: "icon2-warning",
       title: "Discard",
@@ -146,7 +152,12 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   }
 
   handleTabChanged(jump) {
+    if (this.isProgressing) {
+      this.utilService.setToast('Bulk Operation in progress. Please wait.', 'error');
+      return;
+    }
     let wizard = JSON.parse(sessionStorage.getItem('wizard'));
+    this.jump = this.activeTabIndex;
     if (this.jump == 1) {
       let process = false;
       if (wizard?.lineItems && wizard.lineItems.length > 0) {
@@ -256,6 +267,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
   submitWizard() {
     this.isProcessing = true;
+    this.isProgressing = true;
     if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty('meta')) {
       const rawData = JSON.parse(sessionStorage.getItem('wizard'));
       const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
@@ -283,17 +295,17 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
         let api: Observable<any>;
         
         if (data['id']) {
-          let putFormData = {id: parseInt(this.id, 0)};
+          let patchData = {id: parseInt(this.id, 0)};
           
           if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['includeParamsInUrl']) {
             url = url + this.id;
           }
-    
-          if (this.wizardData['meta']['usePatchForEdit']) {
-            api = this.service.patchFormDataBaseURL(url, '', putFormData);
-          } else {
-            api = this.service.putFormDataBaseURL(url, '', putFormData);
-          }
+          
+          this.service.patchBaseURL(url, '', patchData).subscribe({
+            next: ()=>{},
+            error: ()=>{this.isFormSubmitted = false;}
+          });
+
         } else {
           let postFormData = data;
           api = this.service.postBaseURL(url, postFormData);
@@ -317,6 +329,10 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   }
 
   toNavigate() {
+    if (this.isProgressing) {
+      this.utilService.setToast('Bulk Operation in progress. Please wait.', 'error');
+      return;
+    }
     if (this.router.url.includes(this.wizardRedirectionURL)) {
       this.dataShare.setPageReload(true);
     } else {
@@ -338,13 +354,16 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     document.documentElement.style.setProperty('--height', this.dataTableHeight);
-    document.querySelector("body").style.overflow = "auto";
+    document.querySelector("body").className = 'overflow-y-auto';
     sessionStorage.removeItem("wizard");
     sessionStorage.removeItem("wizardProcessed");
     sessionStorage.removeItem("fieldsProcessed");
     sessionStorage.removeItem("wizardLineItems");
     sessionStorage.removeItem("wizardProcessedLineItems");
     sessionStorage.removeItem("wizardValidations");
+    sessionStorage.removeItem("adServer");
+    sessionStorage.removeItem("bulkOperationType");
+    sessionStorage.removeItem("clearCheck");
     this.modalService.hide(12);
   }
 }

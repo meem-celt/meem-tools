@@ -12,7 +12,7 @@
             <div class="col-12">
                 <app-common-form *ngIf="treeLoaded" [formName]="newFormName" [externalData]="externalData" [submit]="submit" 
                     [acceptExternalData]="true" [sessionStorageDelete]="true" [loaderPosition]="loaderPosition"
-                    (processedValues)="saveProcessedData($event)" (values)="submitForm($event)" 
+                    [duplicateData]="duplicateData" (processedValues)="saveProcessedData($event)" (values)="submitForm($event)" 
                     (isFormValid)="isFormValid.emit($event)" (outputFormGroup)="outputFormGroup($event)"
                     (formConfig)="formConfig($event)" [submitWithoutErrorField]="submitWithoutErrorField"></app-common-form>
             </div>

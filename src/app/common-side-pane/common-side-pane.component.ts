@@ -6,6 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { MixpanelService } from '../_services/mixpanel.service';
 
 @Component({
   selector: 'app-common-side-pane',
@@ -28,7 +29,9 @@ export class CommonSidePaneComponent implements OnInit {
     private pageConfig: PageComponentActionsService,
     private service: ApiService,
     private cdr: ChangeDetectorRef,
-    private formUtilService: FormUtilService) { }
+    private formUtilService: FormUtilService,
+    private mixpanelService: MixpanelService
+    ) { }
 
   ngOnInit(): void {
     if (this.paneData) {
@@ -45,6 +48,9 @@ export class CommonSidePaneComponent implements OnInit {
     }
     if (![DatatableConfig.REPORT, DatatableConfig.REVENUEPANE].includes(this.paneType)) {
       this.config(this.paneType);
+    }
+    if (this.paneData?.permission) {
+      this.permission = this.paneData.permission;
     }
   }
 
@@ -126,6 +132,23 @@ export class CommonSidePaneComponent implements OnInit {
         }
       ]
     });
+  }
+
+  getSidePaneName(): string {
+    const paneType = (this.paneType == DatatableConfig.APPROVALPANE)? DatatableConfig.LEAD_DETAILS: this.paneType;
+    let sidePaneName = paneType[0].toUpperCase();
+
+    for(let i=1; i < paneType.length; i++) {
+      sidePaneName += paneType.charAt(i)
+      if(paneType.charAt(i+1) && paneType.charAt(i+1) === paneType.charAt(i+1).toUpperCase()) {
+        sidePaneName += ' ';
+      }
+    }
+    if(!sidePaneName.includes("Pane")) {
+      sidePaneName += ' Pane';
+    }
+
+    return sidePaneName;
   }
 
   close() {
