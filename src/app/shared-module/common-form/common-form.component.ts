@@ -99,6 +99,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
                   });
                 }
                 this.form.controls[element].markAsTouched();
+                this.form.controls[element].markAsDirty();
               });
               const firstElementWithError = this.el.nativeElement.querySelector('#' + filteredObjects[0] + "_field");
               this.scrollTo(firstElementWithError);
