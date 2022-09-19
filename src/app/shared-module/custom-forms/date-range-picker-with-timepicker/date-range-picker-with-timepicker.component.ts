@@ -8,6 +8,7 @@ import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
+import { addDays, toDate } from 'date-fns/esm';
 
 @Component({
   selector: 'app-date-range-picker-with-timepicker',
@@ -75,6 +76,16 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     });
     if (this.fields.disabled) {
       this.setDisabledValue();
+    }
+    if (this.fields["metaData"]["minDate"] && !this.form['isEditForm']) {
+      switch (this.fields["metaData"]["minDate"]) {
+        case "today":
+          this.minDate = new Date();
+          break;
+        case Number(this.fields["metaData"]["minDate"]):
+          this.minDate = addDays(toDate(new Date()), Number(this.fields["metaData"]["minDate"]));
+          break;    
+      }
     }
     if (this.fields.metaData?.disablePastDateCreate && !this.form['isEditForm']) {
       this.minDate = new Date();
