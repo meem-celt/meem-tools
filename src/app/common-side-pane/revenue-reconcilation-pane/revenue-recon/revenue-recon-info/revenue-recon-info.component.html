@@ -50,7 +50,7 @@
         <div class="sbh-10 light-gray mt-1 d-flex flex-row">
           <span> {{ data.id }}</span>
           <span *ngIf="data?.goal_status" class="text-uppercase"> | {{ data.goal_status }} </span>
-          <div class="icon3-info-2 ic-16 sg-color cursor align-items-center ml-2" [tooltip]="HtmlContentTooltip"
+          <div class="icon3-info-3 ic-16 sg-color cursor align-items-center ml-2" [tooltip]="HtmlContentTooltip"
             contentType="template" placement="bottom" *ngIf="data?.reconciliationStatus && data.reconciliationStatus.length > 0"
             (mouseover)="toolTipReconciliationData=data.reconciliationStatus" (mouseleave)="toolTipReconciliationData=''"></div>
         </div>
