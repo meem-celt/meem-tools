@@ -44,6 +44,7 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
   metaDataConfig = {
     templateColumns: 3
   }
+  manualReconcileObj;
 
   constructor(private service: ApiService, private fieldCS: FieldControlService, private fb: UntypedFormBuilder,
     private cdr: ChangeDetectorRef, private utilService: UtilsService,private dataShare: DataShareService) {
@@ -68,6 +69,13 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
       this.formJoin = new UntypedFormGroup({ form1: this.form, form2: this.reconForm });
       this.goalReconData = changes.goalReconData.currentValue;
       this.setLeadIDtoSessionStorageForReconCurrency();
+      this.service.geReconciliationStatus().subscribe({
+        next: (result) => {
+          if (result?.results) {
+            this.manualReconcileObj = result.results.filter(el => el.name && el.name.includes('Manual'))[0];
+          }
+        }
+      });
     }
   }
 
@@ -132,7 +140,7 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
           this.reconFormFields[0].disabled = true;
           this.array.push(this.fieldCS.toFormGroup(this.reconFormFields));
           if (this.reconForm && this.subCampaignData[i]) {
-            this.formArr[i].data[0].controls["reconDateRange"].setValue(`${this.subCampaignData[i].startDate}, ${this.subCampaignData[i].endDate}`);
+            this.formArr[i].data[0].controls["reconDateRange"].setValue(`${this.subCampaignData[i].startDate},${this.subCampaignData[i].endDate}`);
             this.formArr[i].data[0].controls["reconDateRange"].disable();
             this.formArr[i].data[0].controls["reconciledBookedRevenue"].setValue(this.subCampaignData[i].overriddenBookedRevenue);
             this.formArr[i].data[0].controls["reconciledDeliveredRevenue"].setValue(this.subCampaignData[i].overriddenDeliveredRevenue);
@@ -170,23 +178,20 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
     submissionData['roRevenueValue'] = this.form.controls['roValue'].value;
     submissionData['billableMetric'] = this.form.controls['metric'].value ? this.form.controls['metric'].value.id : null;
     submissionData['isRORevenueValueLocked'] = this.locked;
-    submissionData['reconciledStatus'] = 'Manually Reconciled';
     submissionData['subCampaign'] = [];
     this.formArr.forEach((form, index) => {
       let campaign = {};
       campaign['id'] = form.id;
       const formData = form.data[0];
-
       campaign['startDate'] = formData.controls['reconDateRange'].value.split(',')[0];
       campaign['endDate'] = formData.controls['reconDateRange'].value.split(',')[1];
-      // remove space from first char. fix it later
-      campaign['endDate'] = campaign['endDate'].slice(0, 0) + campaign['endDate'].slice(1);
       campaign['overriddenBookedRevenue'] = formData.controls['reconciledBookedRevenue'].value;
       campaign['overrideBookedRevenue'] = this.overrideRevenueIdsArr[index].overrideBookedRevenue;
 
       campaign['overriddenDeliveredRevenue'] = formData.controls['reconciledDeliveredRevenue'].value;
       campaign['overrideDeliveredRevenue'] = this.overrideRevenueIdsArr[index].overrideDeliveredRevenue;
       campaign['exchangeRate'] = formData.controls['exchangeRate'].value;
+      campaign['reconciliationStatus'] = this.manualReconcileObj?.id ? this.manualReconcileObj.id : '';
       submissionData['subCampaign'].push(campaign);
     });
     this.service.setReconReport(this.pageId, submissionData).subscribe(res => {

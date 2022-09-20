@@ -569,7 +569,7 @@ export class ApiService {
   }
 
   getGoalListByLead(id, fields): Observable<any> {
-    return this.http.get<any>(this.config.goal + '?fields=id,name,revenue,modified_date,isReconciled,campaign,reconciliationStatus&depth=2&campaign__lead=' + id + '&' + fields, { headers: this.headers })
+    return this.http.get<any>(this.config.goal + '?fields=id,name,revenue,modified_date,isReconciled,campaign,reconciliationStatus,goal_status&depth=2&campaign__lead=' + id + '&' + fields, { headers: this.headers })
   }
 
   getGoalListByCamapign(id, fields): Observable<any> {
@@ -977,5 +977,9 @@ export class ApiService {
     let id = data['id'];
     let params = {"is_active" : !data["is_active"]};
     return this.http.patch<any>(this.config.adservers + 'programmatic_template_partner/' + id + '/', params, { headers: this.headers });
+  }
+
+  geReconciliationStatus(): Observable<any>  {
+    return this.http.get<any>(this.config.core + '/reconciliation_status/', { headers: this.headers });
   }
 }

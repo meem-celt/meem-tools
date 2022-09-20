@@ -95,10 +95,10 @@
 </div>
 
 <ng-template #HtmlContentTooltip>
-    <div class="m-2" *ngIf="toolTipReconciliationData">
-          <div class="d-flex flex-column justify-content-start mb-2" *ngFor="let status of toolTipReconciliationData">
-             <div class="sbh-12 fw-400 gwb-color mb-1" *ngIf="status.startDate">{{ status.startDate | date: "MMMM" }}</div>
-             <div class="sbh-10 fw-400 text-uppercase qs-color" *ngIf="status.recon_status">{{ status.recon_status }}</div>
-          </div>
-    </div>
+  <div class="m-2" *ngIf="toolTipReconciliationData" >
+        <div class="d-flex flex-column align-items-start mb-2" *ngFor="let status of toolTipReconciliationData">
+           <div class="sbh-12 fw-400 gwb-color mb-1" *ngIf="status.startDate">{{ status.startDate | date: "MMMM" }}</div>
+           <div class="sbh-10 fw-400 text-uppercase qs-color" *ngIf="status.recon_status">{{ status.recon_status }}</div>
+        </div>
+  </div>
 </ng-template>
