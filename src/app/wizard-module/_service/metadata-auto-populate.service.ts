@@ -56,7 +56,6 @@ export class MetaDataAutoPopulateService {
 
   populateFromMetadata(value) {
     let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-    let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
     switch (value['key']) {
       case 'lineItem':
       case value['lookUpKey']:  
@@ -67,10 +66,10 @@ export class MetaDataAutoPopulateService {
             if (wizard && wizard.hasOwnProperty(populateMetadataModal['lookUpKey'])) {
               const serverName = wizard && wizard[populateMetadataModal['lookUpKey']] &&  wizard[populateMetadataModal['lookUpKey']]['name'] ? wizard[populateMetadataModal['lookUpKey']]['name'] : '';
               const mappingKeys = populateMetadataModal[serverName];
-              this.getLineItemData(value, wizard, wizardProcessed, mappingKeys, mappingObj);
+              this.getLineItemData(value, wizard, mappingKeys, mappingObj);
             }
           } else {
-            this.getLineItemData(value, wizard, wizardProcessed);
+            this.getLineItemData(value, wizard);
           }
         }
         break;
@@ -109,7 +108,7 @@ export class MetaDataAutoPopulateService {
     return goalTempData;
   }
   
-  getLineItemData(value, wizard, wizardProcessed, mappingKeys?, mappingObj?) {
+  getLineItemData(value, wizard, mappingKeys?, mappingObj?) {
     this.dataShare.setLoaderState({ loading: true });
     this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true&get_raw_processed=true`).subscribe(async result => {
       let formattedResult = {};
@@ -136,15 +135,12 @@ export class MetaDataAutoPopulateService {
       formattedResult = { ...formattedResult, ...obj };
       delete formattedResult['id'];
       wizard = { ...wizard, ...formattedResult };
-      wizardProcessed = { ...wizardProcessed, ...formattedResult };
       if(value && value['meta'] && value['meta']['populateMetadataModal'] && value['meta']['populateMetadataModal']['setTargetingJSON']) {
         const meta =  value['meta']['populateMetadataModal']['setTargetingJSON'];
         const lookUpkey = meta['lookUpkey'];
         if(wizard[lookUpkey]) {
           const wizardTargetingJSON = wizard[lookUpkey][meta['wizard']];
-          const wizardProcessedTargetingJSON =  wizard[lookUpkey][meta['wizardProcessed']]
           wizard[lookUpkey] = wizardTargetingJSON;
-          wizardProcessed[lookUpkey] = wizardProcessedTargetingJSON;
         }
       }
       if (value && value['meta'] && value['meta']['populateMetadataModal'] && value['meta']['populateMetadataModal']['goalTemplate']) {
@@ -152,17 +148,12 @@ export class MetaDataAutoPopulateService {
         if (goalTemplateData) {
           Object.entries(goalTemplateData).reduce((a, [k, v]) => (v == null ? a : (a[k] = v, a)), {});
           wizard = { ...wizard, ...goalTemplateData };
-          wizardProcessed = { ...wizardProcessed, ...goalTemplateData };
         }
       }
       if (wizard?.vtr) {
         delete wizard.vtr;
       }
-      if (wizardProcessed?.vtr) {
-        delete wizardProcessed.vtr;
-      }
       sessionStorage.setItem("wizard", JSON.stringify(wizard));
-      sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
       this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': value });
       this.dataShare.closeDialogBox();
     }, err => {
