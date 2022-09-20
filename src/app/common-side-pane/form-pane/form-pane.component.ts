@@ -325,7 +325,7 @@ export class FormPaneComponent implements OnInit {
       }
 
       if (this.id) {
-        this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe(() => {
+        this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe({ next: () => {
           this.mixpanelWidgetEvent(true, 'NA', this.id.toString());
           this.showSnackBar(this.successSnackbarMessage);
           this.dataShare.setPageReload(true);
@@ -342,7 +342,7 @@ export class FormPaneComponent implements OnInit {
           this.showSnackBar(this.errorSnackbarMessage);
         }});
       } else {
-        this.api.postBaseURL(this.formSubmitUrl, values).subscribe((result) => {
+        this.api.postBaseURL(this.formSubmitUrl, values).subscribe({ next: result => {
           this.mixpanelWidgetEvent(true, 'NA', result.id);
           this.showSnackBar(this.successSnackbarMessage);
           if (this.isSavePressed) {
