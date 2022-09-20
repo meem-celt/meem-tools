@@ -54,10 +54,17 @@ export class WizardRateDetailsComponent implements OnInit {
     }
     this.rateCardSubscription = this.dataShare.getRateCardJourney().subscribe(result => {
       if (Object.entries(result).length > 0) {
+        let wizard = JSON.parse(sessionStorage.getItem('wizard'));
         this.selectedRateCardJourney = result['path'];
         if (result?.['rateCard']?.['id']) {
           this.selectedRateCardId = result['rateCard']['id'];
         }
+        wizard = {
+          ...wizard,
+          rateJourney: result['path'],
+          rateCard: result['rateCard']
+        };
+        sessionStorage.setItem('wizard', JSON.stringify(wizard));
         this.selectedRateCard = result;
         this.setFormValues();
         let type = '';
@@ -174,24 +181,18 @@ export class WizardRateDetailsComponent implements OnInit {
       discount: this.discount
     });
     sessionStorage.setItem("wizard", JSON.stringify(data));
-    setTimeout(() => {
-      this.valueUpdated.emit(true);
-    }, 200);
   }
 
   saveProcessedData(event: any) {
     let data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-    let changedFieldsArr = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
     if (!data) {
       data = {};
     }
-    if (!changedFieldsArr) {
-      changedFieldsArr = [];
-    }
-    changedFieldsArr = changedFieldsArr.concat(Object.keys(event));
     Object.assign(data, event);
     sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
-    sessionStorage.setItem("fieldsProcessed", JSON.stringify(changedFieldsArr));
+    setTimeout(() => {
+      this.valueUpdated.emit(true);
+    }, 200);
   }
 
   formConfig(fields: any) {

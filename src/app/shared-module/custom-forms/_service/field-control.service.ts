@@ -279,7 +279,7 @@ export class FieldControlService {
           }
         }
       });
-      patchData['customFields'] = formattedCustomFields;
+      Object.keys(formattedCustomFields).length > 0 ? patchData['customFields'] = formattedCustomFields : true;
     }
     return patchData;
   }
@@ -462,7 +462,9 @@ export class FieldControlService {
             break;
           case (InputFieldConfig.multiInputFields):
             if (field['value'] !== undefined && field['value'].length > 0) {
-              formGroup.controls[field['key']].setValue(field['value']);
+              setTimeout(() => {
+                formGroup.controls[field['key']].setValue(field['value']);
+              }, 1000);
             }
             break;
           case (InputFieldConfig.percentageCalculator):
@@ -763,7 +765,9 @@ export class FieldControlService {
                 let newObj = Object.assign({}, el);
                 for (let key in newObj) {
                   if (newObj[key] === undefined) {
-                    newObj[key] = null;
+                    delete newObj[key];
+                  } else if (newObj[key]?.id) {
+                    newObj[key] = newObj[key].id;
                   }
                 }
                 return newObj;
