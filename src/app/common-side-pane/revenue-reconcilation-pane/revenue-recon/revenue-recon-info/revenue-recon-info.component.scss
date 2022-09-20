@@ -49,3 +49,15 @@
     height: calc(var(--reconInfoPaneHeight));
     overflow-y: scroll;
 }
+
+.goal-not-reconciled {
+    background: rgba(255, 152, 0, 0.08) !important;
+}
+
+.unmapped-goal {
+    background: rgba(255, 152, 0, 0.05) !important;
+}
+
+.badge-round {
+    top: 13px;
+}

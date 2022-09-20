@@ -43,6 +43,7 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
   }
   locale = 'en-US';
   decimalPlaces = 2;
+  toolTipReconciliationData;
   constructor(private service: ApiService, private dataShare: DataShareService, private router: Router) {
     document.documentElement.style.setProperty('--reconInfoPaneHeight', `calc(100vh - 300px)`);
    }
