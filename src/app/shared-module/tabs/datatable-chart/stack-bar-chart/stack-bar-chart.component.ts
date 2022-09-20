@@ -8,7 +8,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 import * as ChartistTooltip from '../../../../../assets/js/chartist-plugin-tooltip';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { addDays, differenceInCalendarDays, format, sub, subDays, toDate } from 'date-fns';
+import { addDays, differenceInCalendarDays, format, sub, subDays, toDate } from 'date-fns/esm';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 
 import * as ChartistVerticalHint from '../../../../../assets/js/chartist-plugin-verticalhint';
@@ -205,7 +205,7 @@ export class StackBarChartComponent implements OnInit {
           dateRangeParam['length'] = dateRangeCount;
           dateRangeParam['date__range'] = startDateRange + ',' + endDateRange;
         }
-        this.apiService.getBaseURL(this.passedParams['url'] + this.pageId + '&' + this.apiService.toQueryParams(params) + '&' + this.apiService.toQueryParams(dateRangeParam)).subscribe(res => {
+        this.apiService.getBaseURL(this.passedParams['url'] + this.pageId + '&' + this.apiService.toQueryParams(params) + '&' + this.apiService.toQueryParams(dateRangeParam)).subscribe({ next: res => {
           this.resultArrived = true;
           if (res && res.results && Array.isArray(res.results)) {
             if (res.results.length === 0) {
@@ -301,10 +301,10 @@ export class StackBarChartComponent implements OnInit {
               }
             }
           }
-        }, err => {
+        }, error: err => {
           this.initialLoad = true;
           this.resultEmpty = true;
-        });
+        }});
       }
     }
   }

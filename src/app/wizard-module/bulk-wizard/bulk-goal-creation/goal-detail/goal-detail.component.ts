@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { combineLatest, Subscription } from 'rxjs';
+import { combineLatest, Observable, Subscription } from 'rxjs';
 import { debounceTime, startWith } from 'rxjs/operators';
 import { BulkWizardValidationService } from 'src/app/wizard-module/_service/validation.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -107,13 +107,14 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
       if (this.tabConfig.meta.hasOwnProperty('valueChangeMapping')) {
         valueChangeMapping =this.tabConfig.meta.valueChangeMapping;
       }
-      let lookUpkeysChangeListner = [];
-      lookUpkeysChangeListner = valueChangeKeys.map(el => {
-        if (el && event && event.controls && event.controls[el]) {
-          if (event.controls[el].value) {
-            return event.controls[el].valueChanges.pipe(startWith(event.controls[el].value));
+      let lookUpkeysChangeListner: Observable<any>[] = [];
+      valueChangeKeys.forEach((field: string) => {
+        if (field && event.controls?.[field]) {
+          if (event.controls[field].value) {
+            lookUpkeysChangeListner.push(event.controls[field].valueChanges.pipe(startWith(event.controls[field].value)));
+          } else {
+            lookUpkeysChangeListner.push(event.controls[field].valueChanges.pipe(startWith("")));
           }
-          return event.controls[el].valueChanges.pipe(startWith(""));
         }
       });
       this.changeListnerSubscription = combineLatest(lookUpkeysChangeListner)

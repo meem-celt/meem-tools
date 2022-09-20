@@ -6,6 +6,7 @@ import { BulkService } from '../_service/bulkprocess.service';
 import { Router } from '@angular/router';
 import { MixpanelService } from "src/app/_services/mixpanel.service";
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'bulk-wizard',
@@ -291,6 +292,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
       for (let i = 0; i < dataArr.length; i++) {
         const data = dataArr[i];
         let url = this.lineItemUrl;
+        let api: Observable<any>;
         
         if (data['id']) {
           let patchData = {id: parseInt(this.id, 0)};
@@ -306,14 +308,9 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
         } else {
           let postFormData = data;
-
-          this.service.postBaseURL(url, postFormData).subscribe(result => {
-            if (result) {
-            }
-          }, (error) => {
-            this.isFormSubmitted = false;
-          });
+          api = this.service.postBaseURL(url, postFormData);
         }
+        api.subscribe({ error: () => this.isFormSubmitted = false });
       }
     }
   }

@@ -41,16 +41,16 @@ export class GoalDetailComponent extends DetailPageComponent implements OnInit, 
       });
       this.breadcrumbService.addBreadcrumb({ type: 'Goal Detail', label: this.data.name, url: this.router.url });
     }, 300);
-    this.pageConfig.getPageComponentActions().subscribe(result => {
+    this.pageConfig.getPageComponentActions().subscribe({ next: result => {
       if (this.adServer) {
         const isDisableTargeting = result.findIndex(el => el.name === (this.adServer.toLowerCase()).concat('GoalDisableTargeting'));
         this.isTargeting = isDisableTargeting == -1;
       } else {
         this.isTargeting = true;
       }
-    }, () => {
+    }, error: () => {
       this.isTargeting = false;
-    });
+    }});
   }
 
   ngOnDestroy(): void {

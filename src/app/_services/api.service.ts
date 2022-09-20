@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AppConfig } from '../app.config';
 
@@ -281,9 +281,7 @@ export class ApiService {
 
   getRateCardElements(params) {
     let promise = new Promise((resolve, reject) => {
-      this.http
-        .get(this.config.rateCardJourney + params, { headers: this.headers })
-        .toPromise()
+      firstValueFrom(this.http.get(this.config.rateCardJourney + params, { headers: this.headers }))
         .then(res => {
           resolve(res)
         })
@@ -296,9 +294,7 @@ export class ApiService {
 
   getVPShareElements(params) {
     let promise = new Promise((resolve, reject) => {
-      this.http
-        .get(this.config.vpShare + params, { headers: this.headers })
-        .toPromise()
+      firstValueFrom(this.http.get(this.config.vpShare + params, { headers: this.headers }))
         .then(res => {
           resolve(res)
         })

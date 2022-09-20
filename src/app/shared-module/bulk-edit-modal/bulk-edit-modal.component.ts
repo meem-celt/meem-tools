@@ -100,18 +100,18 @@ export class BulkEditModalComponent implements OnInit {
       }
     });
 
-    forkJoin(observableArray).subscribe(res => {
+    forkJoin(observableArray).subscribe({ next: res => {
       this.dataShare.setLoaderState({ loading: false });
       this.utilService.setToast(this.formConfig.success_snackbar.message, 'success');
       this.defaultSelectAll = false;
       this.dataShare.setPageReload({ tableUniqueId: this.tableUniqueId });
       this.reset++;
       this.submitBtnDisabled = false;
-    }, (error: any) => {
+    }, error: (error: any) => {
       this.dataShare.setLoaderState({ loading: false });
       this.utilService.setToast(this.formConfig.error_snackbar.message, "error");
       this.submitBtnDisabled = false;
-    });
+    }});
   }
 
   setValidation(formValid: boolean) {

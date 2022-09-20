@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
 import { ClientNameConventionService } from './clientNameConvention.service';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
@@ -256,7 +256,7 @@ export class UtilsService {
       if (routerlist) {
         let matchRoute = activeUrl === 'isEdit' ? routerlist : routerlist.filter(route => activeUrl === route['routeUrl']);
         if (matchRoute && matchRoute.length > 0) {
-          await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(async res => {
+          await firstValueFrom(this.service.getBaseURL(matchRoute[0]['apiURL'] + id)).then(async res => {
             if (res && res.results) {
               if ((meta['checkField'] && res.results[0] && !res.results[0][meta['checkField']]) || (!meta['checkField'] && !res.results[0])) {
                 returnDisabled['isDisabled'] = true;
@@ -290,7 +290,7 @@ export class UtilsService {
   async setClientNameConventionForSentence(error) {
     if (error) {
       let clientNameConvention = [];
-      await this.clientNameService.getClientNameConventions().toPromise().then(result => {
+      await firstValueFrom(this.clientNameService.getClientNameConventions()).then(result => {
         if (result && Array.isArray(result)) {
           clientNameConvention = result;
           let errArr = error.split(" ");
@@ -353,7 +353,7 @@ export class UtilsService {
       if (routerlist) {
         let matchRoute = routerlist.filter(route => activeUrl === route['routeUrl']);
         if ((matchRoute && matchRoute.length > 0)) {
-          await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(async res => {
+          await firstValueFrom(this.service.getBaseURL(matchRoute[0]['apiURL'] + id)).then(async res => {
             if (res && res.results && res.results.length === 0) {
               isDisabled = true;
             }
@@ -371,7 +371,7 @@ export class UtilsService {
 
   async checkIfEnityEditEnabled(id, url) {
     let isConfigDisabled = false;
-    await this.pageConfig.getButtonConfig('isEdit').toPromise().then(async result => {
+    await firstValueFrom(this.pageConfig.getButtonConfig('isEdit')).then(async result => {
       if (result) {
         let buttonConfig = [];
         let editConfig = {};
@@ -383,7 +383,7 @@ export class UtilsService {
           editConfig = null;
         }
         if (editConfig && editConfig['type'] && editConfig['meta'] && editConfig['meta']['checkIfButtonDisabled']) {
-          await this.service.getBaseURL(editConfig['meta']['checkIfButtonDisabled']['url'] + id).toPromise().then(res => {
+          await firstValueFrom(this.service.getBaseURL(editConfig['meta']['checkIfButtonDisabled']['url'] + id)).then(res => {
             if (res && res.results && res.results.length > 0) {
               isConfigDisabled = true;
             }
@@ -484,7 +484,7 @@ export class UtilsService {
     if(fields && fields.metaData && fields.metaData['setInitialValueFromDropdown']) {
       let url = fields.url ? fields.url : '';
       if(url && form && form.controls && !form.controls[fields.key].value) {
-        await this.service.getBaseURL(fields.url).toPromise().then(res => {
+        await firstValueFrom(this.service.getBaseURL(fields.url)).then(res => {
           if (res && res.results && res.results.length > 0) {
             value = res.results[0];
             return value;
@@ -508,7 +508,7 @@ export class UtilsService {
      const url = fields.metaData['setValueBasedOnKeysValue']['url'];
      const mandatorykey = fields.metaData['setValueBasedOnKeysValue']['mandatorykey'];
      if(data[checkForKey] && data[checkForKey].hasOwnProperty('id') && !data[checkForKey][mandatorykey]) {
-       data[checkForKey] =  await this.service.getBaseURL(url + data[checkForKey]['id']).toPromise().then(res => {
+       data[checkForKey] =  await firstValueFrom(this.service.getBaseURL(url + data[checkForKey]['id'])).then(res => {
           if(res && res.results) {
             return  res.results[0];
           }

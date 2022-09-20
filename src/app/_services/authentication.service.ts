@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, tap } from 'rxjs/operators';
+import { tap } from 'rxjs/operators';
 import { AppConfig } from 'src/app/app.config';
 import { LoginModel } from 'src/app/_models/login';
 
@@ -10,7 +10,7 @@ export class AuthenticationService {
 
     login(data: any) {
         const startTime = new Date().getTime();
-        return this.http.post<any>(this.config.login, data).pipe(map(user => {
+        return this.http.post<any>(this.config.login, data).pipe(tap(user => {
             this.assignUser(startTime, user);
             sessionStorage.clear();
         }));
@@ -22,7 +22,7 @@ export class AuthenticationService {
 
     loginMFAStep2(data: any) {
         const startTime = new Date().getTime();
-        return this.http.post<any>(this.config.mfaLoginStep2, data).pipe(map(user => {
+        return this.http.post<any>(this.config.mfaLoginStep2, data).pipe(tap(user => {
             this.assignUser(startTime, user);
             sessionStorage.clear();
         }));

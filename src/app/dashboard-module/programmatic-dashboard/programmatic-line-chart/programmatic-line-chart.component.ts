@@ -2,7 +2,7 @@ import { Component, ChangeDetectorRef, Output, EventEmitter, Input, SimpleChange
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { UntypedFormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
-import { toDate, sub, format, differenceInCalendarDays, subDays, addDays } from 'date-fns';
+import { toDate, sub, format, differenceInCalendarDays, subDays, addDays } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';

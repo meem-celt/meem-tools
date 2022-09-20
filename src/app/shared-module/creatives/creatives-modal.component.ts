@@ -3,7 +3,7 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { CreativesService } from 'src/app/_services/creatives.service';
-import { Subscription, forkJoin, Observable, of } from 'rxjs';
+import { Subscription, forkJoin, Observable, of, firstValueFrom } from 'rxjs';
 import { defaultIfEmpty, tap, switchMap } from 'rxjs/operators';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
@@ -139,7 +139,7 @@ export class CreativesModalComponent {
               }
             });
           } else if (this.isDatatable) {
-            this.service.getBaseURL(this.url + '?ordering=id&noPagination=true&campaignAdTarget=' + this.urlId).toPromise().then(result => {
+            firstValueFrom(this.service.getBaseURL(this.url + '?ordering=id&noPagination=true&campaignAdTarget=' + this.urlId)).then(result => {
               this['load' + this.adserver + 'Creatives'](result).pipe(defaultIfEmpty([])).subscribe((files: any[]) => {
                 this.files = files;
                 this.files.sort((a, b) => (a.id > b.id) ? -1 : 1);
@@ -428,13 +428,13 @@ export class CreativesModalComponent {
       return;
     }
 
-    this.service.deleteBaseUrl(this.url, this.filteredFiles[index]['id']).subscribe(result => {
+    this.service.deleteBaseUrl(this.url, this.filteredFiles[index]['id']).subscribe({ next: result => {
       this.utilService.setToast((this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' deleted successfully.', 'success');
       this.deleteUnSavedCreative(index);
-    }, error => {
+    }, error: error => {
       this.utilService.setToast((this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' could not be deleted.', 'error');
       this.dataShare.closeDialogBox();
-    });
+    }});
   }
 
   deleteUnSavedCreative(index: number) {

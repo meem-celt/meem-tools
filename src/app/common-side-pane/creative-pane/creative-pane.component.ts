@@ -75,15 +75,15 @@ export class CreativePaneComponent implements OnInit {
       this.util.setToast('You do not have permission to delete this creative.', 'error');
       return;
     }
-    this.service.deleteCreative(this.id).subscribe(result => {
+    this.service.deleteCreative(this.id).subscribe({ next: result => {
       this.dataShare.closeDialogBox();
       this.closeNav();
       this.dataShare.setPageReload(true);
       this.util.setToast('Creative deleted successfully.', 'success');
-    }, error => {
+    }, error: error => {
       this.dataShare.closeDialogBox();
       this.util.setToast('Creative could not be deleted.', 'error');
-    });
+    }});
   }
 
   editPane() {

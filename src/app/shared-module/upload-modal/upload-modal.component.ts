@@ -398,17 +398,17 @@ export class UploadModalComponent {
         if (this.isGenericComponent) {
           if (this.isScreenshotComponent) {
             form.append('campaign', this.pageId);
-            this.service.uploadDocuments(this.url, form).subscribe(result => {
+            this.service.uploadDocuments(this.url, form).subscribe({ next: result => {
               if (result) {
                 this.successUpload = this.successUpload + 1;
               }
               this.checkIfAllDocsUploaded();
-            }, err => {
+            }, error: err => {
               if (err && err['error'] && err['error']['screenshot']) {
                 this.utilService.setToast(err.error.screenshot[0], 'error');
                 this.dataShare.setLoaderState({ loading: false });
               }
-            });
+            }});
           } else if (this.isChannelsComponent) {
             const id = currentId || localStorage.getItem(this.meta['storeKeyInLocalStorage']);
             this.service.uploadChannelsDocuments(this.url, id, form).subscribe(result => {
@@ -585,73 +585,38 @@ export class UploadModalComponent {
       return
     }
 
+    let deleteApi: string;
     if (this.isGenericComponent) {
       if (this.isScreenshotComponent) {
-        this.service.deleteScreenshotDoc(this.files[this.deleteId]['id']).subscribe(result => {
-          this.showDeleteSuccessToast();
-        }, error => {
-          if (error) {
-            this.showDeleteFailureToast();
-          }
-        });
+        deleteApi = 'deleteScreenshotDoc';
       } else {
-        this.service.deleteGenericDoc(this.files[this.deleteId]['id']).subscribe(result => {
-          this.showDeleteSuccessToast();
-        }, error => {
-          if (error) {
-            this.showDeleteFailureToast();
-          }
-        });
+        deleteApi = 'deleteGenericDoc';
       }
     } else {
       switch (this.formGroupName) {
         case 'uploadROLeadForm':
-        case 'uploadROLeadFormInsidePane':  
-          this.service.deleteLeadRODoc(this.files[this.deleteId]['id']).subscribe(result => {
-            this.showDeleteSuccessToast();
-          }, error => {
-            if (error) {
-              this.showDeleteFailureToast();
-            }
-          })
+        case 'uploadROLeadFormInsidePane':
+          deleteApi = 'deleteLeadRODoc';
           break;
         case 'uploadDealGridLeadForm':
-          this.service.deleteLeadDealGridDoc(this.files[this.deleteId]['id']).subscribe(result => {
-            this.showDeleteSuccessToast();
-          }, error => {
-            if (error) {
-              this.showDeleteFailureToast();
-            }
-          })
+          deleteApi = 'deleteLeadDealGridDoc';
           break;
         case 'uploadSupportingDocsLeadForm':
-          this.service.deleteLeadSupportingDoc(this.files[this.deleteId]['id']).subscribe(result => {
-            this.showDeleteSuccessToast();
-          }, error => {
-            if (error) {
-              this.showDeleteFailureToast();
-            }
-          });
+          deleteApi = 'deleteLeadSupportingDoc';
           break;
         case 'uploadTicketDocs':
-          this.service.deleteTicketDoc(this.files[this.deleteId]['id']).subscribe(result => {
-            this.showDeleteSuccessToast();
-          }, error => {
-            if (error) {
-              this.showDeleteFailureToast();
-            }
-          });
+          deleteApi = 'deleteTicketDoc';
           break;
         default:
-          this.service.deleteLeadRODoc(this.files[this.deleteId]['id']).subscribe(result => {
-            this.showDeleteSuccessToast();
-          }, error => {
-            if (error) {
-              this.showDeleteFailureToast();
-            }
-          });
+          deleteApi = 'deleteLeadRODoc';
+          break;
       }
     }
+    this.service[deleteApi].subscribe({ next: () => {
+      this.showDeleteSuccessToast();
+    }, error: () => {
+      this.showDeleteFailureToast();
+    }});
   }
 
   openDeleteModal(event) {

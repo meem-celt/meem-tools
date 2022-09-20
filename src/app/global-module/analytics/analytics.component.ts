@@ -7,7 +7,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NgxHotjarService } from 'ngx-hotjar';
-import { getTime, getDay } from 'date-fns';
+import { getTime, getDay } from 'date-fns/esm';
 import { Userpilot } from 'userpilot';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';

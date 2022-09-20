@@ -3,7 +3,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { throwError, of } from 'rxjs';
+import { of } from 'rxjs';
 
 /* Imports */
 import { AngularFireModule } from '@angular/fire';
@@ -250,7 +250,7 @@ describe('LoginComponent', () => {
         password: 'password123'
       });
       component.loginForm.updateValueAndValidity();
-      authServiceSpy = spyOn(authService, 'login').and.returnValue(throwError(error));
+      authServiceSpy = spyOn(authService, 'login').and.returnValue(of(error));
       mixpanelServiceSpy = spyOn(mixpanelService, 'loginError').and.callFake(() => of(error.error['error_description']));
       component.login();
     })
@@ -308,7 +308,7 @@ describe('LoginComponent', () => {
         password: 'password123'
       });
       component.loginForm.updateValueAndValidity();
-      spyOn(service, 'postRequestRestPassword').and.returnValue(throwError(error));
+      spyOn(service, 'postRequestRestPassword').and.returnValue(of(error));
       component.submitForgotPassword();
     })
     it('should handle the result and disable inputs', () => {
@@ -423,7 +423,7 @@ describe('LoginComponent', () => {
         re_password: 'password123'
       });
       component.loginForm.updateValueAndValidity();
-      spyOn(service, 'postRestPassword').and.returnValue(throwError(error));
+      spyOn(service, 'postRestPassword').and.returnValue(of(error));
       component.submitResetPassword();
     })
     it('should handle the result and set variables correctly', () => {
@@ -446,7 +446,7 @@ describe('LoginComponent', () => {
         re_password: 'password123'
       });
       component.loginForm.updateValueAndValidity();
-      spyOn(service, 'postRestPassword').and.returnValue(throwError(error));
+      spyOn(service, 'postRestPassword').and.returnValue(of(error));
       component.submitResetPassword();
     })
     it('should handle the result and set variables correctly', () => {
@@ -550,7 +550,7 @@ describe('LoginComponent', () => {
         password: 'password123',
       });
       component.loginForm.updateValueAndValidity();
-      spyOn(authService, 'loginMFAStep1').and.returnValue(throwError(error));
+      spyOn(authService, 'loginMFAStep1').and.returnValue(of(error));
       mixpanelServiceSpy = spyOn(mixpanelService, 'loginError');
       component.loginMFAStep1();
     })
@@ -605,7 +605,7 @@ describe('LoginComponent', () => {
         code: '123456'
       });
       component.loginForm.updateValueAndValidity();
-      spyOn(authService, 'loginMFAStep2').and.returnValue(throwError(error));
+      spyOn(authService, 'loginMFAStep2').and.returnValue(of(error));
       mixpanelServiceSpy = spyOn(mixpanelService, 'loginError');
       component.loginMFAStep2();
     })

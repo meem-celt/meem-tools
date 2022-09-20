@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
-import { format } from 'date-fns';
+import { format } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -35,7 +35,7 @@ export class LeadSummaryTabComponent implements OnInit {
     this.lineItemCount = 0;
     this.lineItemsData = [];
     const params = { 'fields' : this.fields, 'lead': this.id };
-    this.service.getLineItemCore(this.service.toQueryParams(params)).subscribe(res => {
+    this.service.getLineItemCore(this.service.toQueryParams(params)).subscribe({ next: res => {
       if (res && res.results) {
         if (res.results.length > 0) {
           this.lineItemCount = res.results.length;
@@ -63,10 +63,10 @@ export class LeadSummaryTabComponent implements OnInit {
         this.allLoaded[1] = true;
         this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
       }
-    }, () => {
+    }, error: () => {
       this.allLoaded[1] = true;
       this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
-    });
+    }});
   }
 
   closeNav() {

@@ -78,7 +78,7 @@ export class GlobalPushHistoryComponent {
   getGlobalHistoryData() {
     if (this.startHistory !== null) {
       this.scrollLoader = true;
-      this.api.getGlobalPushHistory(this.api.toQueryParams(this.params)).subscribe(result => {
+      this.api.getGlobalPushHistory(this.api.toQueryParams(this.params)).subscribe({ next: result => {
         if (result && result.results && result.results.length > 0) {
           this.gloabalPushHistoryData = this.gloabalPushHistoryData.concat(result.results);
           this.startHistory += result.results.length;
@@ -88,11 +88,11 @@ export class GlobalPushHistoryComponent {
         this.loaded = true;
         this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
         this.scrollLoader = false;
-      }, err => {
+      }, error: err => {
         this.scrollLoader = false;
         this.loaded = true;
         this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
-      });
+      }});
     }
   }
 

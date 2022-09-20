@@ -2,8 +2,9 @@ import { Component, Output, EventEmitter, Input, SimpleChanges } from '@angular/
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { report_parameters, filters, channels_revnue_parameters } from '../sales-metric.model';
-import { format, startOfMonth, startOfYear, toDate, sub } from 'date-fns';
+import { format, startOfMonth, startOfYear, toDate, sub } from 'date-fns/esm';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-channels-revenue',
@@ -80,7 +81,7 @@ export class ChannelsRevenueComponent {
   }
 
   getFYStartEnd() {
-    return this.service.getConstants().toPromise().then(result => {
+    return firstValueFrom(this.service.getConstants()).then(result => {
       let fiscalYearStartDate = result.find(el => el['fiscal_year_start_date']) ? result.find(el => el['fiscal_year_start_date'])['fiscal_year_start_date'] : [];
       this.overallDateRange.end_date = fiscalYearStartDate.find(item => item.id === "end_date") ? fiscalYearStartDate.find(item => item.id === "end_date")["name"] : format(toDate(new Date()), 'yyyy-MM-dd');
       this.overallDateRange.start_date = fiscalYearStartDate.find(item => item.id === "start_date") ? fiscalYearStartDate.find(item => item.id === "start_date")["name"] : format(startOfYear(new Date()), 'yyyy-MM-dd');
@@ -99,7 +100,7 @@ export class ChannelsRevenueComponent {
   getRevenueData(revenueParams, key) {
     this.startTime = new Date().getTime();
     let parameters = { "report_parameters": revenueParams };
-    this.service.postSalesMonthlyMetric(parameters).subscribe(res => {
+    this.service.postSalesMonthlyMetric(parameters).subscribe({ next: res => {
       this.revenueDataLoaded = true;
       if (res && res[0] && res[0].delivered_revenue__sum) {
         this.channelRevenueData[key] = res[0].delivered_revenue__sum;
@@ -107,7 +108,7 @@ export class ChannelsRevenueComponent {
       this.count++;
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
-    }, err => {this.count++; this.revenueDataLoaded = false;  return;});
+    }, error: err => {this.count++; this.revenueDataLoaded = false;  return;}});
   }
 
   // Function for Mixpanel Tracking

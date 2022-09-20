@@ -153,13 +153,13 @@ export class FormPaneComponent implements OnInit {
         })
         if (this.isUpdate) {
           if (fields.meta['setTitle'] && fields.meta['getTitleUrl']) {
-            this.api.getBaseURL(fields.meta['getTitleUrl'] + this.id + '/?fields=id,name').subscribe(res => {
+            this.api.getBaseURL(fields.meta['getTitleUrl'] + this.id + '/?fields=id,name').subscribe({ next: res => {
               if (res && res['name']) {
                 this.editEntityName = res.name;
               }
-            },(error) => {
+            }, error: error => {
               this.utilService.setErrors(error);
-            });
+            }});
           }
         }
       }
@@ -329,7 +329,7 @@ export class FormPaneComponent implements OnInit {
       }
 
       if (this.id) {
-        this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe(() => {
+        this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe( { next: () => {
           this.mixpanelWidgetEvent(true, 'NA', this.id.toString());
           this.showSnackBar(this.successSnackbarMessage);
           this.dataShare.setPageReload(true);
@@ -338,15 +338,15 @@ export class FormPaneComponent implements OnInit {
           this.reset();
           this.disabled = false;
           this.cdr.detectChanges();
-        }, (error) => {
+        }, error: error => {
           this.utilService.setErrors(error,this.title);
           this.disabled = false;
           this.mixpanelWidgetEvent(false, this.errorSnackbarMessage.message, this.id.toString());
           this.dataShare.setLoaderState({ loading: false });
           this.showSnackBar(this.errorSnackbarMessage);
-        });
+        }});
       } else {
-        this.api.postBaseURL(this.formSubmitUrl, values).subscribe((result) => {
+        this.api.postBaseURL(this.formSubmitUrl, values).subscribe({ next: result => {
           this.mixpanelWidgetEvent(true, 'NA', result.id);
           this.showSnackBar(this.successSnackbarMessage);
 
@@ -387,7 +387,7 @@ export class FormPaneComponent implements OnInit {
           this.dataShare.setLoaderState({ loading: false });
           this.dataShare.setPageReload(true);
           this.cdr.detectChanges();
-        }, (error) => {
+        }, error: error => {
           this.utilService.setErrors(error, this.title);
           this.disabled = false;
           this.dataShare.setLoaderState({ loading: false });
@@ -399,7 +399,7 @@ export class FormPaneComponent implements OnInit {
             this.mixpanelWidgetEvent(false, this.errorSnackbarMessage.message, '');
             this.showSnackBar(this.errorSnackbarMessage);
           }
-        });
+        }});
       }
     }
   }

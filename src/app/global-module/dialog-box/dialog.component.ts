@@ -101,7 +101,7 @@ export class DialogComponent implements OnInit {
         param = this[this.formConfig.meta['customParamFunction']](param);
       }
 
-      this.api.postBaseURL(url, param).subscribe(result => {
+      this.api.postBaseURL(url, param).subscribe({ next: result => {
         this.mixpanelWidgetEvent(true, 'NA', result.id);
         this.utilService.setToast(this.formConfig.success_snackbar.message, 'success');
         this.dataShareService.setPageReload(true);
@@ -109,11 +109,11 @@ export class DialogComponent implements OnInit {
         if (this.formConfig.meta['redirectionUrl']) {
           this.router.navigate([this.formConfig.meta['redirectionUrl'], result.id]);
         }
-      }, error => {
+      }, error: error => {
         this.mixpanelWidgetEvent(false, error.toString(), '');
         this.utilService.setToast(this.formConfig.error_snackbar.message, 'error');
         this.closeAndDestroy();
-      });
+      }});
     }
   }
 
