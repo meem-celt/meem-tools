@@ -54,7 +54,8 @@ export class UploadModalComponent {
   copiedDocumentIds = [];
   copiedFormValue = [];
   acceptedFileFormats: string;
-  maxUploadSize:  number;
+  maxUploadSize: number;
+  maxFiles: number;
 
   @ViewChild('uploadModal', { static: true }) uploadModal;
   // @ViewChild('deleteModal', { static: true }) deleteModal;
@@ -147,6 +148,7 @@ export class UploadModalComponent {
       this.formFields = [];
       this.acceptedFileFormats = undefined;
       this.maxUploadSize = undefined;
+      this.maxFiles = undefined;
       this.files = [];
       this.documentIds = [];
       this.overallForm = new UntypedFormArray([]);
@@ -172,6 +174,7 @@ export class UploadModalComponent {
         this.formFields = [];
         this.acceptedFileFormats = undefined;
         this.maxUploadSize = undefined;
+        this.maxFiles = undefined;
         this.files = [];
         this.copiedFiles = [];
         this.copiedFormValue = [];
@@ -198,6 +201,7 @@ export class UploadModalComponent {
       this.formFields = [];
       this.acceptedFileFormats = undefined;
       this.maxUploadSize = undefined;
+      this.maxFiles = undefined;
       this.files = [];
       this.documentIds = [];
       this.overallForm = new UntypedFormArray([]);
@@ -540,6 +544,7 @@ export class UploadModalComponent {
   openModal(formGroupName, resultDocs) {
     this.acceptedFileFormats = undefined;
     this.maxUploadSize = undefined;
+    this.maxFiles = undefined;
     this.service.getFormGroupConfiguration(formGroupName).subscribe(result => {
       if (Array.isArray(result['results'])) {
         this.view_name = result.results[0]['view_name'];
@@ -557,6 +562,7 @@ export class UploadModalComponent {
           this.acceptedFileFormats = this.acceptedFileFormats.slice(0, -2);
         }
         this.maxUploadSize = result?.results?.[0]?.meta?.maxUploadSize;
+        this.maxFiles = result?.results?.[0]?.meta?.maxFiles;
 
         //Remove fields from meta, while uploading document
         if (!this.editMode && result && result['results'] && result['results'][0] && result['results'][0].meta && result['results'][0].meta['isHiddenFields']) {
