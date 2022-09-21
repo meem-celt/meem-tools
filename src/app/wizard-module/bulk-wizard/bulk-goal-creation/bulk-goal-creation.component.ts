@@ -57,7 +57,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   targetingFormValid = [];
   requiredForm = [];
   targetingLineItems = 0;
-  currentGoalIndex = 0;
+  currentGoalIndex = 1;
   dataLoaded = false;
   goalSubmit = 0;
   constructor(private api: ApiService,
@@ -237,9 +237,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
           if (promises.length > 0) {
             await this.mergePromises(goal, promises);
           } else {
-            if (this.tabConfig?.meta?.requiredForms?.length > 0) {
-              goal.formValidationStatus[1] = false;
-            }
+            let index = this.tabConfig?.meta?.requiredForms.findIndex(ele => ele.server == goal.server.name);
+            goal.formValidationStatus[1] = index > -1 && this.tabConfig?.meta?.requiredForms[index]?.forms.length > 0 ? false : true;
           }
         })
       }
@@ -248,13 +247,13 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   async mergePromises(goal, promises) {
     Promise.all(promises).then(result => {
-      let existMandatoryForm = false;
+      let validMandatoryForm = false;
       if (result.length > 0) {
         result.forEach(res => {
           res.results.forEach(config => {
-            if (this.tabConfig?.meta?.requiredForms?.length > 0 && this.tabConfig.meta.requiredForms.includes(config.array_name)
-                  && this.tabConfig?.meta?.requiredFormServers.includes(goal.server.name)) {
-              existMandatoryForm = true;
+            let index = this.tabConfig?.meta?.requiredForms.findIndex(ele => ele.server == goal.server.name);
+            if (index == -1 || index > -1 && this.tabConfig?.meta?.requiredForms[index]?.forms.length > 0 && this.tabConfig.meta.requiredForms[index].forms.includes(config.array_name)) {
+              validMandatoryForm = true;
             }
           })
         });
@@ -292,13 +291,13 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             } else {
               TargetingFormGroup = this.fieldCS.toExistingGroup(TargetingFormGroup, formFields);
             }
-            if (!TargetingFormGroup.valid || !formValid || !existMandatoryForm) {
-              this.targetingFormValid.push(goal.name);
+            if (!TargetingFormGroup.valid || !formValid || !validMandatoryForm) {
+              this.targetingFormValid.includes(goal.name) ? true : this.targetingFormValid.push(goal.name);
             } 
           }
         });
         this.currentGoalIndex++
-        if(this.currentGoalIndex==this.targetingLineItems){
+        if (this.currentGoalIndex == this.targetingLineItems) {
           if (this.dataLoaded) {
             this.updateWizard();
           } else {
@@ -317,23 +316,20 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   updateWizard() {
     let wizard = JSON.parse(sessionStorage.getItem("wizard"));
     let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-    let lineItems = wizard.lineItems;
-    let processedData = wizardProcessed.lineItems;
-    let validForm = this.targetingFormValid.length > 0;
-    if (lineItems.length > 0 && processedData.length > 0) {
-      wizardProcessed.lineItems = this.updateWizardStatus(processedData, validForm);
-      wizard.lineItems = this.updateWizardStatus(lineItems, validForm);
+    if (wizard?.lineItems?.length > 0 && wizardProcessed?.lineItems?.length > 0) {
+      wizardProcessed.lineItems = this.updateWizardStatus(wizardProcessed.lineItems);
+      wizard.lineItems = this.updateWizardStatus(wizard.lineItems);
       sessionStorage.setItem("wizard", JSON.stringify(wizard));
       sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
       this.loadData();
     }
   }
 
-  updateWizardStatus(data: any[], valid: boolean) {
+  updateWizardStatus(data: any[]) {
     data.forEach(lineItem => {
       let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
       lineItem?.[key].forEach(goal => {
-        goal.formValidationStatus[1] = !valid && this.targetingFormValid.includes(goal.name) ? false : true;
+        goal.formValidationStatus[1] = this.targetingFormValid.includes(goal.name) ? false : true;
       })
     })
     return data;

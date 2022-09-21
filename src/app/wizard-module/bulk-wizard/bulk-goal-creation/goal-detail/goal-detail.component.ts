@@ -52,7 +52,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   isValid = [true,true];
   formValidationStatus = [];
   reset: number = 0;
-  activeTabIndex: number = 0;
   constructor(private api: ApiService, private dataShare: DataShareService) {
     this.getAdServerList();
     this.dataShare.getFormPaneStatus().subscribe((status: any) => {
@@ -227,16 +226,14 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
       this.isFirstTimeChangeForExistingObject = true;
       setTimeout(() => {
         this.tab = 1;
-        this.selectGoal = true;
         this.hide = false;
       }, 500);
     }
     if (changes.lineItemChanged && changes.lineItemChanged.currentValue &&
       changes.lineItemChanged.currentValue !== changes.lineItemChanged.previousValue) {
-        this.activeTabIndex = 0;
-      if (!(this.goalSelection.goalIndex >= 0 && this.goalSelection.adserver)) {
+        this.tab = 1;
+        this.selectGoal = false;
         this.valueUpdated.emit(true);
-      }
     }
   }
 
@@ -251,9 +248,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
 
   submitForm(event) {
     let flag = true;
-    if(this.tabChanged){
-      this.activeTabIndex = this.activeTabIndex == 1 ? 0 : 1;
-    }
     if (!this.selectedGoalDelete) {
       Object.assign(this.getDataAdserver(), event);
     } else {
@@ -262,11 +256,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
         this.selectedGoalDelete = false;
       }, 300);
     }
-    if (this.tab === this.swapTab) {
-      this.tab = 1;
-    } else {
-      this.tab = this.swapTab;
-    }
+    this.tab = this.tabChanged ? this.swapTab : 1;
     setTimeout(() => {
       this.goalSelection.adserver = this.adserverSelection;
       this.goalSelection.goalIndex = this.goalIndex;
