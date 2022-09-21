@@ -92,7 +92,7 @@ import { UploadButtonComponent } from './custom-forms/upload-button/upload-butto
 import { PageComponentActionDirective } from './_directive/pageComponentAction/page-component-action.directive';
 import { UploadModalComponent } from './upload-modal/upload-modal.component';
 import { DatatableDocumentsComponent } from './tabs/datatable-documents/datatable-documents.component';
-import { UploadComponent } from './upload-component/upload-component.component';
+import { UploadComponent } from './upload-modal/upload-component/upload-component.component';
 import { FilePreviewComponent } from './file-preview/file-preview.component';
 import { FieldFocusDirective } from './_directive/field-focus.directive';
 import { SearchFocusDirective } from './_directive/search-focus.directive';

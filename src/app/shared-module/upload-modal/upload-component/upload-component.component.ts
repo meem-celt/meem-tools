@@ -1,4 +1,4 @@
-import { Component, OnChanges, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnChanges, Input, Output, EventEmitter, SimpleChanges } from '@angular/core';
 import { NgxFileDropEntry, FileSystemFileEntry } from 'ngx-file-drop';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
@@ -21,11 +21,13 @@ export class UploadComponent implements OnChanges {
   @Input() copiedFiles: any;
   @Input() fileFormats: string;
   @Input() uploadSize: number;
+  @Input() maxFiles: number;
   files: NgxFileDropEntry[] = [];
   filesArray = [];
   activeIndex = -1;
   acceptedFileFormats = '*';
   maxUploadSize: number;
+  totalFiles: number;
 
   constructor(private preferences: PrefrencesService, private utilService: UtilsService, private fileSizePipe: FileSizePipe) { 
     this.preferences.getPreferences().subscribe(preferences => {
@@ -45,9 +47,10 @@ export class UploadComponent implements OnChanges {
     });
   }
 
-  ngOnChanges(changes) {
+  ngOnChanges(changes: SimpleChanges): void {
     if (changes && changes.inputFilesArray && changes.inputFilesArray.currentValue !== undefined) {
       this.filesArray = [...changes.inputFilesArray.currentValue];
+      this.totalFiles = this.filesArray.length;
       this.setActiveTab(this.initFileIndex);
     }
     if (changes?.fileFormats?.currentValue) {
@@ -61,29 +64,35 @@ export class UploadComponent implements OnChanges {
   dropped(files: NgxFileDropEntry[]) {
     this.files = files;
     for (const droppedFile of files) {
-      if (droppedFile.fileEntry.isFile && (this.acceptedFileFormats == '*' || this.utilService.isFileAllowed(droppedFile.fileEntry.name, this.acceptedFileFormats.split(',')))) {
-        const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
-        fileEntry.file((file: File) => {
-          if (!this.maxUploadSize || this.maxUploadSize > file.size) {
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-  
-            reader.onloadend = () => {
-              file['url'] = reader.result;
-            }
-  
-            this.filesArray.push(file);
-            // Increment active index, switch context to new file.
-            this.activeIndex = this.filesArray.length - 1;
-            this.setActiveTab(this.activeIndex);
-            this.fileUploaded.emit(file);
-          } else {
-            this.utilService.setToast(`File size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
-          }
-        });
-      } else {
+      this.totalFiles++;
+      if (!droppedFile.fileEntry.isFile) return;
+      if (this.acceptedFileFormats != '*' && !this.utilService.isFileAllowed(droppedFile.fileEntry.name, this.acceptedFileFormats.split(','))) {
         this.utilService.setToast('Allowed file types are ' + this.acceptedFileFormats.replace(/,/g, ', '), 'error');
+        return;
       }
+      if (this.maxFiles && this.maxFiles < this.totalFiles) {
+        this.utilService.setToast('Maximum number of files allowed is ' + this.maxFiles, 'error');
+        return;
+      }
+      const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
+      fileEntry.file((file: File) => {
+        if (this.maxUploadSize && this.maxUploadSize < file.size) {
+          this.utilService.setToast(`File size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
+          return;
+        }
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+
+        reader.onloadend = () => {
+          file['url'] = reader.result;
+        }
+
+        this.filesArray.push(file);
+        // Increment active index, switch context to new file.
+        this.activeIndex = this.filesArray.length - 1;
+        this.setActiveTab(this.activeIndex);
+        this.fileUploaded.emit(file);
+      });
     }
   }
 
@@ -97,11 +106,12 @@ export class UploadComponent implements OnChanges {
     }
   }
 
-  deleteFileInEditMode(i) {
+  deleteFileInEditMode(i: number) {
     this.deleteFile.emit(i);
+    this.totalFiles--;
   }
 
-  removeFile(i) {
+  removeFile(i: number) {
     this.filesArray.splice(i, 1);
     this.fileRemoved.emit(i);
     if (this.filesArray.length > 1) {
@@ -110,8 +120,10 @@ export class UploadComponent implements OnChanges {
       } else {
         this.setActiveTab(i - 1);
       }
+      this.totalFiles--;
     } else if (this.filesArray.length === 1){
       this.setActiveTab(0);
+      this.totalFiles--;
     } else {
       this.setActiveTab(-1);
     }
