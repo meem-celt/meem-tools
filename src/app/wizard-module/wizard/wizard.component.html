@@ -37,7 +37,7 @@
                                 (outputFormListener)="listenForChange($event); listenForDeliveryDetailsChange($event)"
                                 [submitWithoutErrorField]="submitWithoutErrorField"></wizard-basic-details>
                             <wizard-rate-details *ngSwitchCase="'rateDetailsComponent'" (isFormValid)="setValidation($event)"
-                                [duplicateData]="duplicateData" [submit]="submit" [formName]="activeTab.formGroup" [id]="id"
+                                [duplicateData]="duplicateData" [submit]="submit" [formName]="formGroup" [id]="id"
                                 [loaderPosition]="loaderPosition" (valueUpdated)="changeTab()"
                                 [submitWithoutErrorField]="submitWithoutErrorField"></wizard-rate-details>
                             <wizard-targeting *ngSwitchCase="'targetingComponent'" (isFormValid)="setValidation($event)" 
@@ -77,10 +77,8 @@
                             </div>
                             <ng-container *ngIf="showTargeting">
                                 <app-pane-tabs [tabs]="['Targeting']" [count]="[targetingCount]" [darkMode]="true" [small]="true"></app-pane-tabs>
-                                <div class="ml-2 mr-3">
-                                    <app-targeting-summary *ngIf="preset" [darkMode]="true" [summaryData]="targetingData" 
-                                        [preset]="preset" (targetingCount)="targetingCount = $event"></app-targeting-summary>
-                                </div>
+                                <app-targeting-summary *ngIf="preset" [darkMode]="true" [summaryData]="targetingData" 
+                                    [preset]="preset" (targetingCount)="targetingCount = $event"></app-targeting-summary>
                             </ng-container>
                         </div>
                         <div class="footer d-flex text-nowrap w-100 flex-row-reverse justify-content-between">

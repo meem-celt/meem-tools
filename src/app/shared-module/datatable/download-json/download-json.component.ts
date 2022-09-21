@@ -26,6 +26,7 @@ export class DownloadJSONComponent implements OnChanges {
   @Input() externalData: any[];
   @Input() externalParams: any;
   @Input() customPageHeader: string = '';
+  @Input() meta: any;
   modalRef: BsModalRef;
   message: string;
   showDropDown: boolean = false;
@@ -61,12 +62,12 @@ export class DownloadJSONComponent implements OnChanges {
       }
     });
     this.modalService.onShow.subscribe(() => {
-      this.renderer.removeClass(document.body, 'overflow-scroll-y');
+      this.renderer.removeClass(document.body, 'overflow-y-scroll');
       this.renderer.setStyle(document.body, 'width', 'calc(100% - 6px)')
       this.isOpen = true;
     });
     this.modalService.onHide.subscribe(() => {
-      this.renderer.addClass(document.body, 'overflow-scroll-y');
+      this.renderer.addClass(document.body, 'overflow-y-scroll');
       this.renderer.setStyle(document.body, 'width', '100%')
       this.isOpen = false;
     });
@@ -167,7 +168,16 @@ export class DownloadJSONComponent implements OnChanges {
             result += row + '\n';
           }
           this.downloadFile(result);
+        } else if (this.externalParams) {
+          this.externalParams['report_parameters']['download'] = true;
+          this.service.postBaseUrlCSV(this.downloadUrl, this.externalParams).subscribe((result) => {
+              this.downloadFile(result);
+            }, error => {
+              this.createForm();
+            })
+          this.cancel();
         } else {
+          this.downloadUrl = this.meta?.urlForDownload ? this.meta.urlForDownload : this.downloadUrl;
           if (this.urlId) {
             // get param from url 
             let downloadUrlArr = this.downloadUrl.split('&');

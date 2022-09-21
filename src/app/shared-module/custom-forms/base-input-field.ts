@@ -21,7 +21,7 @@ export class BaseInputField<T> {
   regex: string;
   isDisabledOnUpdate: boolean;
   custome_display_key: String;
-
+  formURL: String;
   constructor(options: {
     id?: number,
     value?: T,
@@ -44,7 +44,8 @@ export class BaseInputField<T> {
     maxLength?: number,
     regex?: string,
     isDisabledOnUpdate?: boolean,
-    custome_display_key?: String;
+    custome_display_key?: String,
+    formURL?: String;
   } = {}) {
     this.id = options.id;
     this.value = options.value;
@@ -67,6 +68,7 @@ export class BaseInputField<T> {
     this.maxLength = options.maxLength || 0;
     this.regex = options.regex || '';
     this.isDisabledOnUpdate = options.isDisabledOnUpdate || false;
-    this.custome_display_key = options.custome_display_key || ''
+    this.custome_display_key = options.custome_display_key || '';
+    this.formURL = options.formURL || '';
   }
 }

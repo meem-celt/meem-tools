@@ -85,7 +85,7 @@ export class WizardComponent implements OnInit {
         this.populateFromMetadataHandler(result['value']);
       }
     });
-    document.querySelector("body").style.overflow = "hidden";
+    document.querySelector("body").className = 'overflow-y-hidden';
     this.getTabs(this.name);
     this.activityStartTime = new Date().getTime();
     this.dataShare.getPermission().subscribe(permission => {
@@ -168,12 +168,34 @@ export class WizardComponent implements OnInit {
     }
   }
 
-  updateData(result: any) {
+  async updateData(result: any) {
     sessionStorage.setItem("wizard", JSON.stringify(result));
-    if (this.tabConfig?.meta?.validations && !this.id) {
+    if (this.tabConfig?.meta?.validations && (!this.id || this.duplicateData)) {
       this.validations = this.tabConfig.meta.validations;
+    } else if (this.id && !this.duplicateData) {
+      this.validations = [];
+      for (let i = 0; i < this.wizardTabs.length; i++) {
+        if (this.wizardTabs[i].controlType == 'targetingComponent') {
+          let preset = '';
+          if (this.wizardTabs[i]?.meta?.preset) {
+            preset = this.wizardTabs[i].meta.preset;
+          } else if (this.wizardTabs[i]?.meta?.targetingType) {
+            preset = this.wizardTabs[i].meta.targetingType;
+          } else {
+            if (result['server']['name'] === 'Fixed') {
+              this.validations.push(true);
+              continue;
+            } else {
+              preset = `targeting_goal_${result['server']['name']}`;
+            }
+          }
+          this.validations.push(await this.wizardService.targetingValidation(result, preset));
+        } else {
+          this.validations.push(await this.wizardService.formGroupValidation(result, this.getDynamicFormName()));
+        }
+      }
     } else {
-      this.validations = Array(this.wizardTabs.length).fill(!!this.id);
+      this.validations = Array(this.wizardTabs.length).fill(false);
     }
     this.setSummaryData();
     this.loaded = true;
@@ -250,10 +272,11 @@ export class WizardComponent implements OnInit {
   saveWizardItem() {
     this.isProcessing = true;
     this.dataShare.setLoaderState({ loading: true });
-    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, (this.createAnother ? { 'key': this.name, 'type': 'lineItemWizard' } : null), { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(() => {
-      this.reset++;
-      this.createAnother = false;
-      this.dataShare.setRateCardJourney({});
+    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, this.createAnother, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(result => {
+      if (result) {
+        this.createAnother = false;
+        this.dataShare.setRateCardJourney({});
+      }
       this.cdr.detectChanges();
     });
   }
@@ -265,12 +288,15 @@ export class WizardComponent implements OnInit {
     this.changeTabIndex = 0;
     sessionStorage.removeItem('wizard');
     sessionStorage.removeItem('wizardProcessed');
-    sessionStorage.removeItem("fieldsProcessed");
     sessionStorage.removeItem("lineItem");
     sessionStorage.removeItem("fixedValue");
     this.populated = false;
     this.updateData({});
-    this.changeTab();
+    if (this.activeTabIndex == 0) {
+      this.reset++;
+    } else {
+      this.changeTab();
+    }
   }
 
   setSummaryData() {
@@ -429,12 +455,11 @@ export class WizardComponent implements OnInit {
     this.modalService.hide(12);
     sessionStorage.removeItem('wizard');
     sessionStorage.removeItem('wizardProcessed');
-    sessionStorage.removeItem("fieldsProcessed");
     sessionStorage.removeItem("lineItem");
     sessionStorage.removeItem("fixedValue");
     this.dataShare.setRateCardJourney({});
     this.populated = false;
-    document.querySelector("body").style.overflow = "auto";
+    document.querySelector("body").className = 'overflow-y-auto';
     if (this.changeListenerSubscriber) { 
       this.changeListenerSubscriber.unsubscribe(); 
     }

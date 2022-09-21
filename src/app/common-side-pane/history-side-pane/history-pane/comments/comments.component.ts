@@ -31,7 +31,7 @@ export class CommentsComponent implements OnInit {
     private fieldCS: FieldControlService,
     private utilService: UtilsService,
     public dataShare: DataShareService) {
-      this.getUserProfile();
+      this.user = JSON.parse(localStorage.getItem('userProfileDetails'));
      }
 
   ngOnInit(): void {
@@ -78,12 +78,6 @@ export class CommentsComponent implements OnInit {
       }
     },(error) => {
       this.utilService.setErrors(error);
-    });
-  }
-
-  getUserProfile() {
-    this.api.getUserProfileDetails().subscribe(user => {
-      this.user = user;
     });
   }
 
