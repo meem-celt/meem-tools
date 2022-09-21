@@ -97,6 +97,7 @@ export class MultiselectDropdownPositionComponent implements AfterViewInit {
             this.options.map(el => { if (o.id === el.id) { found = true; } });
             if (!found) { this.options.push(o); }
           });
+          this.cdr.detectChanges();
         });
       }
     }

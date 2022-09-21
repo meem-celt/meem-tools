@@ -100,6 +100,7 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
           this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params) + '&fields=name,id')).subscribe((result) => {
             this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
             this.fetchDropdOwnData = true;
+            this.cdr.detectChanges();
           });
         }
       }
@@ -110,6 +111,7 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
           this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params) + '&fields=name,id')).subscribe((result) => {
             this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
             this.fetchDropdOwnData = true;
+            this.cdr.detectChanges();
           });
         }
       }
