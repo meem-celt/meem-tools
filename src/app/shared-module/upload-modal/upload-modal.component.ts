@@ -50,10 +50,15 @@ export class UploadModalComponent {
   isChannelsComponent;
   isSidePaneEditMode;
   noRedirection: boolean = false;
+
   // Copy for maintaining state of modal.
   copiedFiles = [];
   copiedDocumentIds = [];
   copiedFormValue = [];
+
+  // Tabs for Upload Modal
+  tabs = ["Document Details", "Supporting Documents"];
+  currentTab = 0;
 
   @ViewChild('uploadModal', { static: true }) uploadModal;
   // @ViewChild('deleteModal', { static: true }) deleteModal;
