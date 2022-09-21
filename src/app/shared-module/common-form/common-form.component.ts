@@ -105,9 +105,9 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         } else {
           processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue());
         }
-        processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.form.getRawValue(), this.customFields);
+        processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.customFields);
         let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
-        value = this.fieldCS.setCustomFieldsData(value, this.form.getRawValue(), this.customFields);
+        value = this.fieldCS.setCustomFieldsData(value, this.customFields);
         this.values.emit(value);
         this.processedValues.emit(processedValue);
         this.form.markAsUntouched();
@@ -576,10 +576,10 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
           if (this.submitOnChange && !this.externalData) {
             this.formValueSubscription = this.form.valueChanges.pipe(debounceTime(500)).subscribe(() => {
               let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
-              value = this.fieldCS.setCustomFieldsData(value, this.form.getRawValue(), this.customFields);
+              value = this.fieldCS.setCustomFieldsData(value, this.customFields);
               this.values.emit(value);
               let processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue())
-              processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.form.getRawValue(), this.customFields);
+              processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.customFields);
               this.processedValues.emit(processedValue);
             });
           }

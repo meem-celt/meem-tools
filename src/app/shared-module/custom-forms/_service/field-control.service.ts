@@ -264,17 +264,13 @@ export class FieldControlService {
     return name;
   }
 
-  setCustomFieldsData(patchData, values, customFields) {
+  setCustomFieldsData(patchData, customFields) {
     let formattedCustomFields = {};
     if (customFields && customFields.length > 0) {
       customFields.forEach(field => {
         if (field.key) {
           if (patchData[field.key]) {
-            if (Array.isArray(values[field.key])) {
-              formattedCustomFields[field.key] = values[field.key].map(item => item.id);
-            } else {
-              formattedCustomFields[field.key] = values[field.key];
-            }
+            formattedCustomFields[field.key] = patchData[field.key];
             delete patchData[field.key];
           }
         }
