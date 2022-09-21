@@ -176,6 +176,7 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
           }
         }
       }
+      this.cdr.detectChanges();
     });
   }
 

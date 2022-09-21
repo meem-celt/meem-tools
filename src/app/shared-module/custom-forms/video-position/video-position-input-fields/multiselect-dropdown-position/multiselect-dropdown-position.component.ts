@@ -170,6 +170,7 @@ export class MultiselectDropdownPositionComponent implements AfterViewInit {
         this.isMetaDataId = false;
         this.valueChange.emit(this.data);
       }
+      this.cdr.detectChanges();
     });
   }
 
