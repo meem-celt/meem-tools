@@ -25,6 +25,9 @@ export class FilePreviewComponent {
   @Input() permission: string;
   currentDoc = 0;
 
+  tabs = ["Line Items", "Supporting Documents"];
+  currentTab = 0;
+
   @ViewChild('filePreviewModal', { static: true }) filePreviewModal;
 
   constructor(

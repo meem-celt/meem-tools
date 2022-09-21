@@ -64,7 +64,7 @@
                             Approvals need to be revoked to edit this document
                         </div>
                     </div>
-                    <div class="col-body">
+                    <div class="col-body mb-2">
                         <div class="row mx-0 my-3">
                             <div class="col-5 ml-auto" *ngIf="permission=='edit' || permission=='admin'">
                                 <a (click)="openEditModal()" class="cg-color t-12 mr-4 cursor"><span
@@ -76,6 +76,7 @@
                         <app-meta-data-grid [componentName]="docFormGroup === 'uploadROLeadForm' ? 'uploadROLeadForm' : 'defaultUpload'"
                             [data]="docs[currentDoc]"></app-meta-data-grid>
                     </div>
+                    <app-pane-tabs [tabs]="tabs" [small]="true" (changeTab)="currentTab = $event"></app-pane-tabs>
                 </div>
             </div>
             <a *ngIf="docs.length > 1" (click)="navigate('l')" class="nav-oval-left">

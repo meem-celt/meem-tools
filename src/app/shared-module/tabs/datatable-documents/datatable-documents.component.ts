@@ -17,7 +17,7 @@ import { Subscription } from 'rxjs';
 export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   loaded: boolean = false;
   urlId: string;
-  activeTab:string = 'roDocs';
+  activeTab = 'roDocs';
 
   reloadSubscription: Subscription;
 
