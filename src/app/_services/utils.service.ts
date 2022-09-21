@@ -447,7 +447,7 @@ export class UtilsService {
         } else if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
           let arrayKey = configs.dataDict[key].arrayKey.split('__');
           metaValue = data[configs.dataDict[key].key].map(el => arrayKey[1] ? el[arrayKey[0]][arrayKey[1]] : el[arrayKey[0]]).join(", ");
-        } else if (configs.dataDict[key].hasOwnProperty('array') && !configs.dataDict[key]['array']) {
+        } else {
           metaValue = this.getValueFromInfiniteDepth(configs.dataDict[key].key, data);
           if (configs.dataDict[key].arrayKey) {
             metaValue = metaValue.map((el: any) => this.getValueFromInfiniteDepth(configs.dataDict[key].arrayKey, el));
