@@ -189,6 +189,7 @@ export class UploadModalComponent {
         // this.copyOverFields();
       }
     }
+    this.currentTab = 0;
     this.editMode = false;
   }
 
@@ -223,6 +224,7 @@ export class UploadModalComponent {
     }
     this.navigateId = '';
     this.routeURL = '';
+    this.currentTab = 0;
     this.dataShare.closeDialogBox();
     this.dataShare.setLoaderState({ loading: false });
   }
@@ -488,10 +490,10 @@ export class UploadModalComponent {
     } else {
       this.activeFormIndex = index + this.copiedFiles.length;
     }
-    this.cdr.detectChanges();
     setTimeout(() => {
       this.hide = false;
     }, 600);
+    this.cdr.detectChanges();
   }
 
   handleFileRemoved(index) {

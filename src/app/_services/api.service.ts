@@ -977,4 +977,8 @@ export class ApiService {
     let params = {"is_active" : !data["is_active"]};
     return this.http.patch<any>(this.config.adservers + 'programmatic_template_partner/' + id + '/', params, { headers: this.headers });
   }
+
+  getSupportingDocsForRODoc(id) {
+    return this.http.get<any>(`${this.config.genericAttachments}?content_type__model=leadrodoc&object_id=${id}`, { headers: this.headers });
+  }
 }

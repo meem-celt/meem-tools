@@ -25,7 +25,7 @@
                     </div>
                     <!-- Form Column -->
                     <div *ngIf="files.length > 0 && overallForm.length > 0 && !this.hide" class="col-7">
-                        <app-pane-tabs [tabs]="tabs" (changeTab)="currentTab = $event"></app-pane-tabs>
+                        <app-pane-tabs [tabs]="tabs" [small]="true" (changeTab)="currentTab = $event"></app-pane-tabs>
                         <div *ngIf="currentTab === 0" class="form-wrapper">
                             <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="overallForm.controls[activeFormIndex]">
                             </app-input-fields>

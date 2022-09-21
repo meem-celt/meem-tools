@@ -49,6 +49,7 @@ export class FilePreviewComponent {
   ngOnChanges(changes) {
     if (changes && changes.docs && changes.docs.currentValue) {
       this.docs = [...changes.docs.currentValue];
+      this.getTabs();
       if (changes.docFormGroup && changes.docFormGroup.currentValue) {
         this.docFormGroup = changes.docFormGroup.currentValue;
       }
@@ -76,6 +77,15 @@ export class FilePreviewComponent {
         'isScreenShotComponent': this.isScreenShotComponent,
         'recordId':  pageId
       });
+    }
+  }
+
+  getTabs() {
+    if (this.docs.length > 0) {
+      this.tabs[0] = `${this.tabs[0]} (${this.docs[this.currentDoc]['lineItems'].length})`;
+      this.service.getSupportingDocsForRODoc(this.docs[this.currentDoc]['id']).subscribe(result => {
+        this.tabs[1] = `${this.tabs[1]} (${result['recordsTotal']})`;
+      })
     }
   }
 
@@ -172,6 +182,7 @@ export class FilePreviewComponent {
         }
         break;
     }
+    this.getTabs();
   }
 
   closeDeleteModal() {
