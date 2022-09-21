@@ -23,6 +23,17 @@
         .col-body {
             padding: 0 24px;
         }
+        .details-wrapper {
+            height: 160px;
+            padding: 8px 12px;
+            overflow-y: auto;
+            .details-inner-wrapper {
+                border: 1px solid $white-lilac;
+                border-radius: 6px;
+                height: 40px;
+                padding: 8px;
+            }
+        }
     }
     .nav-oval-right,
     .nav-oval-left {

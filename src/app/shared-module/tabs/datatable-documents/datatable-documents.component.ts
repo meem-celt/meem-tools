@@ -104,11 +104,9 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   }
 
   handleDownload(document) {
-    if (this.checkIfImage(document['documentName'])) {
-      window.open(document['document'], '_blank');
-    } else {
-      window.open(document['documentUrl'], '_blank');
-    }
+    this.service.getRoAndSupportDocs(document['id']).subscribe(result => {
+      console.log(result);
+    })
   }
 
   getDocuments() {

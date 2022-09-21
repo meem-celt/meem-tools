@@ -27,6 +27,7 @@ export class FilePreviewComponent {
 
   tabs = ["Line Items", "Supporting Documents"];
   currentTab = 0;
+  supportingDocs = [];
 
   @ViewChild('filePreviewModal', { static: true }) filePreviewModal;
 
@@ -81,12 +82,20 @@ export class FilePreviewComponent {
   }
 
   getTabs() {
+    this.tabs = ["Line Items", "Supporting Documents"];
     if (this.docs.length > 0) {
       this.tabs[0] = `${this.tabs[0]} (${this.docs[this.currentDoc]['lineItems'].length})`;
       this.service.getSupportingDocsForRODoc(this.docs[this.currentDoc]['id']).subscribe(result => {
         this.tabs[1] = `${this.tabs[1]} (${result['recordsTotal']})`;
+        this.supportingDocs = result['results'];
       })
     }
+  }
+
+  downloadZip() {
+    this.service.getRoAndSupportDocs(this.docs[this.currentDoc]['id']).subscribe(result => {
+      console.log(result, 'abcd');
+    })
   }
 
   openDeleteModal() {
