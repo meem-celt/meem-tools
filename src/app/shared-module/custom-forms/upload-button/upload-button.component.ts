@@ -28,7 +28,6 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
   permission: string;
   loaded: boolean = false;
 
-
   constructor(private dataShare: DataShareService,
     private service: ApiService,
     private route: ActivatedRoute,private cdr: ChangeDetectorRef) {
@@ -126,7 +125,9 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
       'isGenericComponent': this.fields.metaData['isGenericComponent'] ? true : false,
       'isSidePaneEditMode': this.form['isEditForm'] ? true : false,
       'docs': undefined,
-      'createMode': true
+      'createMode': true,
+      'maxFiles': this.fields.metaData?.maxFiles,
+      'totalFiles': this.uploadDocsInfo?.length ? this.uploadDocsInfo.length : 0
     });
   }
 

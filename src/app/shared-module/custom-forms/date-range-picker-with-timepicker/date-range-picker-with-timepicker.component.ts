@@ -85,16 +85,17 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
       switch (this.fields["metaData"]["minDate"]) {
         case "today":
           this.minDate = new Date();
-          this.defaultMinDate = new Date();
+          this.defaultMinDate = this.minDate;
           break;
         case Number(this.fields["metaData"]["minDate"]):
           this.minDate = addDays(toDate(new Date()), Number(this.fields["metaData"]["minDate"]));
-          this.defaultMinDate = addDays(toDate(new Date()), Number(this.fields["metaData"]["minDate"]));
+          this.defaultMinDate = this.minDate;
           break;    
       }
     }
 
     this.setMinMaxByLookUp();
+    this.setMinMaxByLookUpUrl();
     this.setByDefaultValue();
     this.cdr.detectChanges();
   }
@@ -113,15 +114,56 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   setMinMaxByLookUp() {
     if (this.fields.metaData?.lookUp?.key && !this.form['isEditForm']) {
       this.form.controls[this.fields.metaData.lookUp.key].valueChanges.pipe(startWith('')).subscribe(result => {
+        if (this.defaultMinDate) {
+          this.minDate = this.defaultMinDate;
+        } else {
+          this.minDate = undefined;
+        }
+        if (this.defaultMaxDate) {
+          this.maxDate = this.defaultMaxDate;
+        } else {
+          this.maxDate = undefined;
+        }
         if (this.form.controls[this.fields.metaData.lookUp.key].value) {
           if (this.fields.metaData.lookUp?.minParam && this.form.controls[this.fields.metaData.lookUp.key].value[this.fields.metaData.lookUp.minParam]) {
             let minDate = new Date(this.form.controls[this.fields.metaData.lookUp.key].value[this.fields.metaData.lookUp.minParam]);
-            this.minDate = this.defaultMinDate ? new Date(Math.min(...[this.defaultMinDate.getTime(), minDate.getTime()])) : minDate;
+            this.minDate = this.defaultMinDate ? new Date(Math.max(...[this.defaultMinDate.getTime(), minDate.getTime()])) : minDate;
           }
           if (this.fields.metaData.lookUp?.maxParam && this.form.controls[this.fields.metaData.lookUp.key].value[this.fields.metaData.lookUp.maxParam]) {
             let maxDate = new Date(this.form.controls[this.fields.metaData.lookUp.key].value[this.fields.metaData.lookUp.maxParam]);
-            this.maxDate = this.defaultMaxDate ? new Date(Math.max(...[this.defaultMaxDate.getTime(), maxDate.getTime()])) : maxDate;
+            this.maxDate = this.defaultMaxDate ? new Date(Math.min(...[this.defaultMaxDate.getTime(), maxDate.getTime()])) : maxDate;
           }
+        }
+      });
+    }
+  }
+
+  setMinMaxByLookUpUrl() {
+    if (this.fields.metaData?.lookUpUrl?.key && this.fields.metaData?.lookUpUrl?.url && !this.form['isEditForm']) {
+      this.form.controls[this.fields.metaData.lookUpUrl.key].valueChanges.pipe(startWith('')).subscribe(result => {
+        if (this.defaultMinDate) {
+          this.minDate = this.defaultMinDate;
+        } else {
+          this.minDate = undefined;
+        }
+        if (this.defaultMaxDate) {
+          this.maxDate = this.defaultMaxDate;
+        } else {
+          this.maxDate = undefined;
+        }
+        if (this.form.controls[this.fields.metaData.lookUpUrl.key].value?.id) {
+          this.service.getBaseURL(this.fields.metaData.lookUpUrl.url + this.form.controls[this.fields.metaData.lookUpUrl.key].value.id).subscribe(rangeResult => {
+            if (rangeResult?.results?.length) {
+              if (this.fields.metaData.lookUpUrl?.minParam && rangeResult.results[0][this.fields.metaData.lookUpUrl.minParam]) {
+                let minDate = new Date(rangeResult.results[0][this.fields.metaData.lookUpUrl.minParam]);
+                this.minDate = this.defaultMinDate ? new Date(Math.max(...[this.defaultMinDate.getTime(), minDate.getTime()])) : minDate;
+              }
+              if (this.fields.metaData.lookUpUrl?.maxParam && rangeResult.results[0][this.fields.metaData.lookUpUrl.maxParam]) {
+                let maxDate = new Date(rangeResult.results[0][this.fields.metaData.lookUpUrl.maxParam]);
+                this.maxDate = this.defaultMaxDate ? new Date(Math.min(...[this.defaultMaxDate.getTime(), maxDate.getTime()])) : maxDate;
+              }
+            }
+          });
         }
       });
     }
