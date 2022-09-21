@@ -985,4 +985,8 @@ export class ApiService {
   getRoAndSupportDocs(id) {
     return this.http.get<any>(`${this.config.salesx}/leadRoDoc/${id}/getRoAndSupportDocs/`, { headers: this.headers });
   }
+
+  replaceRoDoc(id, data) {
+    return this.http.patch<any>(`${this.config.core}/leadRoDoc/${id}/`, data, { headers: new HttpHeaders() });
+  }
 }

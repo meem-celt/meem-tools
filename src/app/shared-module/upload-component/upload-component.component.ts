@@ -1,5 +1,6 @@
-import { Component, OnChanges, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnChanges, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
 import { NgxFileDropEntry, FileSystemFileEntry } from 'ngx-file-drop';
+import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -13,6 +14,7 @@ export class UploadComponent implements OnChanges {
   @Output() currentFileIndex = new EventEmitter<number>();
   @Output() fileRemoved = new EventEmitter<number>();
   @Output() deleteFile = new EventEmitter<number>();
+  @ViewChild('replaceFile') replaceFile: ElementRef;
   @Input() editMode: boolean; 
   @Input() form: any;
   @Input() initFileIndex: number;
@@ -23,7 +25,7 @@ export class UploadComponent implements OnChanges {
   activeIndex = -1;
   acceptedFileFormats = '*';
 
-  constructor(private preferences: PrefrencesService, private utilService: UtilsService) { 
+  constructor(private preferences: PrefrencesService, private utilService: UtilsService, private service: ApiService) { 
     this.preferences.getPreferences().subscribe(preferences => {
       if (preferences) {
         const fileExtensionsAllowedForUpload = preferences[preferences.findIndex(x => x['name'] === "file_extensions_allowed_for_upload")]['value'];
@@ -61,6 +63,17 @@ export class UploadComponent implements OnChanges {
       } else {
         this.utilService.setToast('Allowed file types are ' + this.acceptedFileFormats.replace(/,/g, ', '), 'error');
       }
+    }
+  }
+
+  handleFileReplace(files: any) {
+    for (let i = 0; i < files.files.length; i++) {
+      const file = files.files[i];
+      let form = new FormData();
+      form.append('document', file);
+      this.service.replaceRoDoc(this.filesArray[this.activeIndex]['id'], form).subscribe(result => {
+        this.utilService.setToast('RO Document replaced successfully', 'success');
+      })
     }
   }
 
