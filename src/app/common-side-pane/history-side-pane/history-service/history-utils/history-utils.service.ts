@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -12,7 +13,7 @@ export class HistoryUtilsService {
 
   async getCampainsByLead(url, params) {
     let data;
-    await this.api.getCampaign(url, params).toPromise().then(async res => {
+    await firstValueFrom(this.api.getCampaign(url, params)).then(async res => {
       if (res && res.results) {
         data = res.results;
         return data;
@@ -23,7 +24,7 @@ export class HistoryUtilsService {
 
   async getProposalsByLead(url, params) {
     let data;
-    await this.api.getProposal(url, params).toPromise().then(async res => {
+    await firstValueFrom(this.api.getProposal(url, params)).then(async res => {
       if (res && res.results) {
         data = res.results;
         return data;

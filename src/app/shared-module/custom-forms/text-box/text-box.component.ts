@@ -1,7 +1,7 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { UntypedFormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Subscription, combineLatest } from 'rxjs';
+import { Subscription, combineLatest, Observable } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -132,6 +132,14 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
     }
   }
 
+  togglePasswordDisplay() {
+    if (this.fields.type === 'password') {
+      this.fields.type = 'text';
+    } else {
+      this.fields.type = 'password';
+    }
+  }
+
   enableFormOnNameMatch() {
     this.form.setErrors(null);
     this.form.controls[this.fields.key].setErrors(null);
@@ -214,16 +222,16 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
         url += '&' + this.service.toQueryParams(this.params);
       }
       this.form.setErrors({ 'incorrect': true });
-      this.service.getBaseURL(url).subscribe(result => {
+      this.service.getBaseURL(url).subscribe({ next: result => {
         if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
           this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
         } else {
           this.enableFormOnNameMatch();
         }
         this.cdr.detectChanges();
-      }, (error) => {
+      }, error: error => {
         this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
-      });
+      }});
     }
   }
 
@@ -286,9 +294,13 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
     if (this.fields && this.fields.metaData && this.fields.metaData['setValueBasedOnKeysValue']) {
       const lookUpKeys = this.fields.metaData['setValueBasedOnKeysValue']['lookUpKeys'];
       let isListnerFormValid = true;
-      if (lookUpKeys && lookUpKeys.length > 0) {
-        let lookUpkeysChangeListner = [];
-        lookUpkeysChangeListner = lookUpKeys.map(el => { if (el && this.form && this.form.controls && this.form.controls[el]) { return this.form.controls[el].valueChanges.pipe() } });
+      if (lookUpKeys?.length) {
+        let lookUpkeysChangeListner: Observable<any>[] = [];
+        lookUpKeys.forEach((field: string) => {
+          if (field && this.form?.controls?.[field]) {
+            lookUpkeysChangeListner.push(this.form.controls[field].valueChanges);
+          }
+        });
         lookUpKeys.some(el => {
           if (el && this.form && this.form.controls && !this.form.controls.hasOwnProperty(el)) {
             isListnerFormValid = false;

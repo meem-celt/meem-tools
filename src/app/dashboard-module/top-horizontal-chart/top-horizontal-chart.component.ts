@@ -1,6 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
+import { BaseInputField } from '../../shared-module/custom-forms/base-input.field';
 import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
 import { FieldControlService } from '../../shared-module/custom-forms/_service/field-control.service';
@@ -10,11 +10,12 @@ import * as Chartist from 'chartist';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
 import { Utility } from '../../_helper/utils';
-import { toDate, startOfYear, startOfMonth } from 'date-fns';
+import { toDate, startOfYear, startOfMonth } from 'date-fns/esm';
 import { ChartEvent, ChartType } from 'ng-chartist';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { MixpanelService } from '../../_services/mixpanel.service';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-top-horizontal-chart',
@@ -358,7 +359,7 @@ export class TopHorizontalChartComponent implements OnInit {
 
   getData(passedParams, passedYear, index) {
     this.startTime = new Date().getTime();
-    this.apiService.getDashboardMetrics(passedParams).toPromise().then(result => {
+    firstValueFrom(this.apiService.getDashboardMetrics(passedParams)).then(result => {
       if (result.length === 0) {
         this.resultEmpty[index] = true;
       } else {

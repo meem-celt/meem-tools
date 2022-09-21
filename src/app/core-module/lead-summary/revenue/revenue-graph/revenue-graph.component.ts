@@ -1,7 +1,7 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { addMonths, subMonths, parse, startOfMonth, eachMonthOfInterval, isSameMonth, endOfMonth, format, isSameYear, isBefore, isAfter } from 'date-fns';
-import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
+import { addMonths, subMonths, parse, startOfMonth, eachMonthOfInterval, isSameMonth, endOfMonth, format, isSameYear } from 'date-fns/esm';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
@@ -43,6 +43,7 @@ export class RevenueGraphComponent implements OnChanges {
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
     private preference: PrefrencesService,
+    private cdr: ChangeDetectorRef,
     private mixpanelService: MixpanelService) {
     this.preference.getPreferences().subscribe(val => {
       const index = val.findIndex(el => el['name'] === 'initial_data_date');
@@ -403,5 +404,6 @@ export class RevenueGraphComponent implements OnChanges {
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
     this.mixpanelService.widgetUpdated('Revenue: Summary', this.expand, this.startTime, this.endTime);
+    this.cdr.detectChanges();
   }
 }

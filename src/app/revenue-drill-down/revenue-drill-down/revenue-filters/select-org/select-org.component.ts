@@ -67,7 +67,7 @@ export class SelectOrgComponent implements AfterViewInit {
     if (this.searchText) {
       params['search'] = this.searchText;
     }
-    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
+    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe({ next: result => {
       this.fetchDropdOwnData = true;
       if (result['previous'] == null) {
         this.options = result;
@@ -79,12 +79,12 @@ export class SelectOrgComponent implements AfterViewInit {
       } else {
         this.next = null;
       }
-    }, (error: HttpErrorResponse) => {
+    }, error: (error: HttpErrorResponse) => {
       if (error.status === 400) {
         this.options = [];
         this.next = null;
       }
-    });
+    }});
   }
 
   search(search) {

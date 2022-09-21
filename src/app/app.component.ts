@@ -4,6 +4,8 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { BasicComponent } from './search-module/basic/basic.component';
 import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
+import { PageComponentActionsService } from './_services/pageConfig.service';
+import { PrefrencesService } from './_services/preferences.service';
 import { DatatableConfig } from './_config/datatable.config';
 import { InitialAPIService } from './_services/initialAPI.service';
 import packageJson from '../../package.json';
@@ -29,7 +31,7 @@ export class AppComponent {
     private messagingService: MessagingService) {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationEnd) {
-        if(event['url'] === '/') {
+        if (event['url'] === '/') {
           this.router.navigateByUrl('core');
         }
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
