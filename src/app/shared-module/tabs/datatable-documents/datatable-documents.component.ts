@@ -70,31 +70,20 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     if (this.router.url.includes('leadDetail')) {
       this.isConfigDisabled = false;
 
-      this.pageConfig.getButtonConfig('isEdit').subscribe(result => {
+      this.pageConfig.getButtonConfig('/core/leadDetail').subscribe(result => {
         if (result) {
           let buttonConfig = [];
           let editConfig = {};
 
-          result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === '/core/leadDetail') { buttonConfig.push(el) } }));
+          buttonConfig = result.reverse().filter(el => el['name'] == 'Upload IO Documents' );
           editConfig = buttonConfig[0];
           
           this.utilsService.disableCreateorEditButton(editConfig, 'isEdit').then(res => {
-            if (res && res['isDisabled']) {
+            if (res?.isDisabled) {
               this.isConfigDisabled = true;
-              this.disabledMessage = 'Approvals need to be revoked to add documents for this lead';
+              this.disabledMessage = res.snackbarMessage;
             }
           });
-          if (editConfig['meta']?.['roCreateCheck']) {
-            let id = this.utilsService.getIdFromRoute();
-            this.service.getBaseURL(editConfig['meta']['roCreateCheck']['url'].replace('$id', id)).subscribe(result => {
-              let disabled = false;
-              eval(editConfig['meta']['roCreateCheck']['eval']);
-              if (disabled) {
-                this.isConfigDisabled = true;
-                this.disabledMessage = editConfig['meta']['roCreateCheck']['message'];
-              }
-            });
-          }
         }
       });
     }

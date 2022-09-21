@@ -13,14 +13,12 @@ import { UtilsService } from 'src/app/_services/utils.service';
 })
 export class UploadModalComponent {
   modalRef: BsModalRef;
-
   view_name: string = '';
   url: string = '';
   meta: any;
   formGroupName: string = '';
   isNewRecord: boolean = false;
   parentRecordId: number;
-
   formFields = [];
   editMode: boolean = false;
   insidePane: boolean = false;
@@ -33,11 +31,8 @@ export class UploadModalComponent {
   closedFromPane: boolean = false;
   deleteId = null;
   uploadOverallFormLength: number;
-  activeFormIndex: number = 0; 
-
+  activeFormIndex: number = 0;
   overallForm = new UntypedFormArray([]);
-
-  // Files Array from Event Emitter
   files = [];
   documentIds = [];
   activeFileIndex = 0;
@@ -49,16 +44,14 @@ export class UploadModalComponent {
   isChannelsComponent;
   isSidePaneEditMode;
   noRedirection: boolean = false;
-  // Copy for maintaining state of modal.
   copiedFiles = [];
   copiedDocumentIds = [];
   copiedFormValue = [];
   acceptedFileFormats: string;
   maxUploadSize: number;
   maxFiles: number;
-
+  totalFiles: number;
   @ViewChild('uploadModal', { static: true }) uploadModal;
-  // @ViewChild('deleteModal', { static: true }) deleteModal;
 
   constructor(
     private service: ApiService,
@@ -88,6 +81,8 @@ export class UploadModalComponent {
         this.isChannelsComponent = result['isChannelsComponent'];
         this.isScreenshotComponent = result['isScreenShotComponent'];
         this.isSidePaneEditMode = result['isSidePaneEditMode'];
+        this.maxFiles = result['maxFiles'];
+        this.totalFiles = result['totalFiles'];
         this.openModal(this.formGroupName, result);
       } else if (result['isOpened'] === true && this.closedFromPane) {
         // Modal was closed without uploading anything
@@ -562,7 +557,9 @@ export class UploadModalComponent {
           this.acceptedFileFormats = this.acceptedFileFormats.slice(0, -2);
         }
         this.maxUploadSize = result?.results?.[0]?.meta?.maxUploadSize;
-        this.maxFiles = result?.results?.[0]?.meta?.maxFiles;
+        if (!this.maxFiles) {
+          this.maxFiles = result?.results?.[0]?.meta?.maxFiles;
+        }
 
         //Remove fields from meta, while uploading document
         if (!this.editMode && result && result['results'] && result['results'][0] && result['results'][0].meta && result['results'][0].meta['isHiddenFields']) {

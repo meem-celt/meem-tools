@@ -22,12 +22,12 @@ export class UploadComponent implements OnChanges {
   @Input() fileFormats: string;
   @Input() uploadSize: number;
   @Input() maxFiles: number;
+  @Input() totalFiles: number;
   files: NgxFileDropEntry[] = [];
   filesArray = [];
   activeIndex = -1;
   acceptedFileFormats = '*';
   maxUploadSize: number;
-  totalFiles: number;
 
   constructor(private preferences: PrefrencesService, private utilService: UtilsService, private fileSizePipe: FileSizePipe) { 
     this.preferences.getPreferences().subscribe(preferences => {
