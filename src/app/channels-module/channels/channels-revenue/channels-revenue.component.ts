@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
+import { Component, Output, EventEmitter, Input, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { report_parameters, filters, channels_revnue_parameters } from '../sales-metric.model';
@@ -40,7 +40,8 @@ export class ChannelsRevenueComponent {
   startTime: number;
   endTime: number;
 
-  constructor(private service: ApiService, private dataShare: DataShareService, private mixpanelService: MixpanelService) { }
+  constructor(private service: ApiService, private dataShare: DataShareService, 
+    private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.id && changes.id.currentValue !== undefined) {
@@ -108,6 +109,7 @@ export class ChannelsRevenueComponent {
       this.count++;
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
+      this.cdr.detectChanges();
     }, error: err => {this.count++; this.revenueDataLoaded = false;  return;}});
   }
 

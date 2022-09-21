@@ -329,7 +329,7 @@ export class FormPaneComponent implements OnInit {
       }
 
       if (this.id) {
-        this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe( { next: () => {
+        this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe({ next: () => {
           this.mixpanelWidgetEvent(true, 'NA', this.id.toString());
           this.showSnackBar(this.successSnackbarMessage);
           this.dataShare.setPageReload(true);
