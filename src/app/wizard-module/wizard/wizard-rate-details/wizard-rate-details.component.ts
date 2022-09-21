@@ -222,7 +222,7 @@ export class WizardRateDetailsComponent implements OnInit {
     if (!changedFieldsArr) {
       changedFieldsArr = [];
     }
-    if(Object.keys(event.rateCard).length && event.rateCard.id) {
+    if(event?.rateCard && Object.keys(event?.rateCard)?.length && event?.rateCard?.id) {
       event.rateCard = event.rateCard.id;
     }
     changedFieldsArr = changedFieldsArr.concat(Object.keys(event));
