@@ -44,7 +44,7 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
   metaDataConfig = {
     templateColumns: 3
   }
-  manualReconcileObj;
+  reconcileStatusObj = {};
 
   constructor(private service: ApiService, private fieldCS: FieldControlService, private fb: UntypedFormBuilder,
     private cdr: ChangeDetectorRef, private utilService: UtilsService,private dataShare: DataShareService) {
@@ -63,6 +63,7 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
       this.locked = changes.goalReconData.currentValue.isRORevenueValueLocked;
       this.subCampaignLength = changes.goalReconData.currentValue.subCampaign.length;
       this.subCampaignData = changes.goalReconData.currentValue.subCampaign;
+      this.subCampaignData = this.subCampaignData.reverse();
       this.cdr.detectChanges();
       this.getReconForm();
       this.getReconOptionsForm();
@@ -72,7 +73,9 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
       this.service.geReconciliationStatus().subscribe({
         next: (result) => {
           if (result?.results) {
-            this.manualReconcileObj = result.results.filter(el => el.name && el.name.includes('Manual'))[0];
+            result.results.forEach(el => {
+              this.reconcileStatusObj[el.name] = el.id;
+            })
           }
         }
       });
@@ -191,7 +194,9 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
       campaign['overriddenDeliveredRevenue'] = formData.controls['reconciledDeliveredRevenue'].value;
       campaign['overrideDeliveredRevenue'] = this.overrideRevenueIdsArr[index].overrideDeliveredRevenue;
       campaign['exchangeRate'] = formData.controls['exchangeRate'].value;
-      campaign['reconciliationStatus'] = this.manualReconcileObj?.id ? this.manualReconcileObj.id : '';
+      if(this.subCampaignData?.[index]?.reconciliationStatus) {
+        campaign['reconciliationStatus'] = this.checkIfRevenueManuallyReconciled(formData, this.subCampaignData[index], this.subCampaignData[index].reconciliationStatus);
+      }
       submissionData['subCampaign'].push(campaign);
     });
     this.service.setReconReport(this.pageId, submissionData).subscribe(res => {
@@ -234,6 +239,16 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
     }
 
     return color;
+  }
+
+  checkIfRevenueManuallyReconciled(formData, subCampaignData, reconciliationStatus) {
+    let isManuallyReconciled = this.reconcileStatusObj[reconciliationStatus];
+    const formValue = formData.value;
+    if ((formData?.controls?.['reconciledBookedRevenue'].dirty && Number(subCampaignData.overriddenBookedRevenue) !== Number(formValue['reconciledBookedRevenue']))
+      || (formData?.controls?.['reconciledDeliveredRevenue'].dirty && Number(subCampaignData.overrideDeliveredRevenue) !== Number(formValue['reconciledDeliveredRevenue']))) {
+        isManuallyReconciled = this.reconcileStatusObj['Manually Reconciled'];
+    }
+    return isManuallyReconciled;
   }
 
   onCancel() {

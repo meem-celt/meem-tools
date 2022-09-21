@@ -998,6 +998,6 @@ export class ApiService {
   }
 
   geReconciliationStatus(): Observable<any>  {
-    return this.http.get<any>(this.config.core + '/reconciliation_status/', { headers: this.headers });
+    return this.http.get<any>(this.config.core + '/reconciliation_status/?fields=id,name', { headers: this.headers });
   }
 }
