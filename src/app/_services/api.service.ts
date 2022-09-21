@@ -281,16 +281,7 @@ export class ApiService {
   }
 
   getRateCardElements(params) {
-    let promise = new Promise((resolve, reject) => {
-      firstValueFrom(this.http.get(this.config.rateCardJourney + params, { headers: this.headers }))
-        .then(res => {
-          resolve(res)
-        })
-        .catch(err => {
-          reject(err)
-        })
-    })
-    return promise;
+    return this.http.get(this.config.rateCardJourney + params, { headers: this.headers });
   }
 
   getVPShareElements(params) {
