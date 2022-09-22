@@ -19,7 +19,7 @@
             <div *ngIf="data.value && data.pipe === 'icons'" class="d-flex flex-row mb-1 t-12" [ngClass]="divItemClass">
               <span *ngIf="data.value.length">
                 <ng-container *ngFor="let iconInfo of data.config.icons; let i = index">
-                  <a *ngIf="data.value[i]" [routerLink]="iconInfo.url + data.value[i]">
+                  <a *ngIf="data.value[i]" [ngStyle]="iconInfo?.style" [routerLink]="iconInfo.url + data.value[i]">
                     <span tooltip="{{iconInfo['tooltip']}}" placement="top" container="body"
                       [innerHTML]="iconInfo.icon | iconHtml : 'ic-20 icon mr-3 cursor'"></span>
                   </a>
