@@ -112,7 +112,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   }
 
   setMinMaxByLookUp() {
-    if (this.fields.metaData?.lookUp?.key && !this.form['isEditForm']) {
+    if (this.fields.metaData?.lookUp?.key) {
       this.form.controls[this.fields.metaData.lookUp.key].valueChanges.pipe(startWith('')).subscribe(result => {
         if (this.defaultMinDate) {
           this.minDate = this.defaultMinDate;
@@ -139,7 +139,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   }
 
   setMinMaxByLookUpUrl() {
-    if (this.fields.metaData?.lookUpUrl?.key && this.fields.metaData?.lookUpUrl?.url && !this.form['isEditForm']) {
+    if (this.fields.metaData?.lookUpUrl?.key && this.fields.metaData?.lookUpUrl?.url) {
       this.form.controls[this.fields.metaData.lookUpUrl.key].valueChanges.pipe(startWith('')).subscribe(result => {
         if (this.defaultMinDate) {
           this.minDate = this.defaultMinDate;
