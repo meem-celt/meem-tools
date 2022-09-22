@@ -199,14 +199,18 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
       }
       submissionData['subCampaign'].push(campaign);
     });
+    this.dataShare.setLoaderState( {loading: true, loaderPosition: 85} );
     this.service.setReconReport(this.pageId, submissionData).subscribe(res => {
       if (res) {
+        this.dataShare.setLoaderState({ loading: false });
         this.displayDataChange.emit(true);
         this.reconOptionsFormLoad = false;
         this.formArr = [];
         this.overrideRevenueIdsArr = [];
         this.utilService.setToast('Recon Data Updated Successfully', 'success', { iconClass: 'icon-approved', color: '#2F325A;' });
       }
+    }, err => {
+      this.dataShare.setLoaderState({ loading: false });
     });
   }
 
