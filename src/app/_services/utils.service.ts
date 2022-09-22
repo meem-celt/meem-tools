@@ -266,7 +266,7 @@ export class UtilsService {
             await firstValueFrom(this.service.getBaseURL(matchRoute[0]['apiURL'] + id)).then(async res => {
               if (res?.results || meta['checkExists']) {
                 if ((meta['checkField'] && res.results[0] && !res.results[0][meta['checkField']]) 
-                  || (!meta['checkField'] && ((meta['checkExists'] && res) || !res.results[0]))) {
+                  || (!meta['checkField'] && ((meta['checkExists'] && res) || (!meta['checkExists'] && !res.results.length)))) {
                   returnDisabled['isDisabled'] = true;
                   returnDisabled['open'] = activeUrl === 'isEdit' && !(meta['open'] === false);
                   if (meta['snackbarUrl'] && meta['snackbarUrl']['field']) {
