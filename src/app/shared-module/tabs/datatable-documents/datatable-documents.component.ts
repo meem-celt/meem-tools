@@ -60,7 +60,6 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.disabledConfig();
-    this.loaded = true;
     this.dataShare.getPermission().subscribe(permission=>{
       permission ? this.permission = permission : '';
     });
@@ -83,9 +82,12 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
               this.isConfigDisabled = true;
               this.disabledMessage = res.snackbarMessage;
             }
+            this.loaded = true;
           });
         }
       });
+    } else {
+      this.loaded = true;
     }
   }
 
