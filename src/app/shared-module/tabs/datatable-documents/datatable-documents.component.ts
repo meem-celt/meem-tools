@@ -85,8 +85,8 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
               this.isConfigDisabled = true;
               this.disabledMessage = res.snackbarMessage;
             }
-            this.cdr.detectChanges();
             this.loaded = true;
+            this.cdr.detectChanges();
           });
         }
       });
