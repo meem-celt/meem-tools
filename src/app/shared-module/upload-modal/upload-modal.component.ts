@@ -357,6 +357,7 @@ export class UploadModalComponent {
     this.dataShare.setLoaderState({ loading: true });
     let form;
     this.successUpload = 0;
+    const supportingFiles = [...this.supportingFiles];
     this.overallForm.setErrors({ 'invalid': true });
     let routes = this.router.url.split('/');
     this.pageId = routes[routes.length - 1];
@@ -467,9 +468,9 @@ export class UploadModalComponent {
             this.service.uploadDocuments(this.url, form).subscribe(result => {
               if (result) {
                 // Has supporting files.
-                if (this.supportingFiles[index].length > 0) {
+                if (supportingFiles[index].length > 0) {
                   let supportingSuccess = 0;
-                  this.supportingFiles[index].forEach(file => {
+                  supportingFiles[index].forEach(file => {
                     let form = new FormData();
                     form.append('content_type', '501');
                     form.append('object_id', result['id']);
@@ -478,7 +479,7 @@ export class UploadModalComponent {
                       supportingSuccess = supportingSuccess + 1;
                     })
                   })
-                  if (supportingSuccess === this.supportingFiles[index].length) {
+                  if (supportingSuccess === supportingFiles[index].length) {
                     this.utilService.setToast("RO Supporting Documents uploaded successfully", "success");
                   }
                 }
@@ -570,6 +571,7 @@ export class UploadModalComponent {
       this.supportingFiles[this.activeFileIndex] = [];
       this.supportingFiles[this.activeFileIndex] = [...this.supportingFiles[this.activeFileIndex], files];
     }
+    console.log(this.supportingFiles);
   }
 
   checkForMetaParams(form, doc) {
@@ -648,7 +650,6 @@ export class UploadModalComponent {
           }
         });
       } else {
-        console.log('here?', this.supportingFiles[this.activeFileIndex][this.deleteId]['id']);
         if (isSupportingRODoc) {
           this.service.deleteGenericDoc(this.supportingFiles[this.activeFileIndex][this.deleteId]['id']).subscribe(result => {
             this.showDeleteSuccessToast();
