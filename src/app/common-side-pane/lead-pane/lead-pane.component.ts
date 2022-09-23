@@ -44,8 +44,14 @@ export class LeadPaneComponent implements OnInit {
         if (!this.tab) {
           this.tab = conventionName + ' Summary';
         }
+        this.setApprovals();
       });
+    } else {
+      this.setApprovals();
     }
+  }
+
+  setApprovals() {
     if (!this.isPackage) {
       if (this.utilsService.isPageComponentActions('submitForApprovals')) {
         this.tabs.push('Approvals');
