@@ -3,6 +3,7 @@ import { UntypedFormArray, UntypedFormGroup } from '@angular/forms';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -51,13 +52,16 @@ export class UploadModalComponent {
   isSidePaneEditMode;
   noRedirection: boolean = false;
 
+  // Supporting Files Array
+  supportingFiles = [];
+
   // Copy for maintaining state of modal.
   copiedFiles = [];
   copiedDocumentIds = [];
   copiedFormValue = [];
 
   // Tabs for Upload Modal
-  tabs = ["Document Details", "Supporting Documents"];
+  tabs = ["Document Details"];
   currentTab = 0;
 
   @ViewChild('uploadModal', { static: true }) uploadModal;
@@ -71,6 +75,7 @@ export class UploadModalComponent {
     private cdr: ChangeDetectorRef,
     private route: ActivatedRoute,
     private router: Router,
+    private pageConfig: PageComponentActionsService,
     private utilService: UtilsService
   ) {
     this.uploadSubscription = this.dataShare.getUploadModal().subscribe(result => {
@@ -80,6 +85,7 @@ export class UploadModalComponent {
       }
       if(!this.editMode) {
         this.files = [];
+        this.supportingFiles = [];
       }
 
       if (result['isOpened'] === true && !this.closedFromPane) {
@@ -113,6 +119,12 @@ export class UploadModalComponent {
         }
       }
     });
+
+    this.pageConfig.getPageComponentActions().subscribe(result => {
+      if (result.map(el => el.name).includes('roSupportingDocs')) {
+        this.tabs.push("RO Supporting Documents");
+      }
+    })
 
     this.resetSubscription = this.dataShare.getUploadModalReset().subscribe(result => {
       if (result) {
@@ -158,6 +170,7 @@ export class UploadModalComponent {
       this.modalService.hide(1);
       this.formFields = [];
       this.files = [];
+      this.supportingFiles = [];
       this.documentIds = [];
       this.overallForm = new UntypedFormArray([]);
       this.closedFromPane = false;
@@ -181,6 +194,7 @@ export class UploadModalComponent {
       if (isReset) {
         this.formFields = [];
         this.files = [];
+        this.supportingFiles = [];
         this.copiedFiles = [];
         this.copiedFormValue = [];
         this.documentIds = [];
@@ -214,6 +228,7 @@ export class UploadModalComponent {
       this.modalService.hide(1);
       this.formFields = [];
       this.files = [];
+      this.supportingFiles = [];
       this.documentIds = [];
       this.overallForm = new UntypedFormArray([]);
       this.closedFromPane = false;
@@ -451,6 +466,22 @@ export class UploadModalComponent {
           if ((this.insidePane && this.navigateId) || !this.insidePane || this.isSidePaneEditMode) {
             this.service.uploadDocuments(this.url, form).subscribe(result => {
               if (result) {
+                // Has supporting files.
+                if (this.supportingFiles[index].length > 0) {
+                  let supportingSuccess = 0;
+                  this.supportingFiles[index].forEach(file => {
+                    let form = new FormData();
+                    form.append('content_type', '501');
+                    form.append('object_id', result['id']);
+                    form.append('file', file);
+                    this.service.postGenericAttachments(form).subscribe(result => {
+                      supportingSuccess = supportingSuccess + 1;
+                    })
+                  })
+                  if (supportingSuccess === this.supportingFiles[index].length) {
+                    this.utilService.setToast("RO Supporting Documents uploaded successfully", "success");
+                  }
+                }
                 this.successUpload = this.successUpload + 1;
               }
               this.checkIfAllDocsUploaded();
@@ -493,6 +524,7 @@ export class UploadModalComponent {
     setTimeout(() => {
       this.hide = false;
     }, 600);
+    this.currentTab = 0;
     this.cdr.detectChanges();
   }
 
@@ -529,6 +561,15 @@ export class UploadModalComponent {
       this.hide = false;
     }, 500);
     this.cdr.detectChanges();
+  }
+
+  handleFileUploadForSupportingDoc(files) {
+    if (this.supportingFiles[this.activeFileIndex]) {
+      this.supportingFiles[this.activeFileIndex] = [...this.supportingFiles[this.activeFileIndex], files];
+    } else {
+      this.supportingFiles[this.activeFileIndex] = [];
+      this.supportingFiles[this.activeFileIndex] = [...this.supportingFiles[this.activeFileIndex], files];
+    }
   }
 
   checkForMetaParams(form, doc) {
@@ -586,7 +627,7 @@ export class UploadModalComponent {
     this.openUploadModal();
   }
 
-  deleteDoc() {
+  deleteDoc(useGeneric = false, isSupportingRODoc = false) {
     if(this.isNewRecord) { //Deleting logic for new records
       this.files.splice(this.deleteId, 1);
       this.copiedFormValue.splice(this.deleteId, 1);
@@ -597,7 +638,7 @@ export class UploadModalComponent {
       return
     }
 
-    if (this.isGenericComponent) {
+    if (this.isGenericComponent || useGeneric) {
       if (this.isScreenshotComponent) {
         this.service.deleteScreenshotDoc(this.files[this.deleteId]['id']).subscribe(result => {
           this.showDeleteSuccessToast();
@@ -607,13 +648,24 @@ export class UploadModalComponent {
           }
         });
       } else {
-        this.service.deleteGenericDoc(this.files[this.deleteId]['id']).subscribe(result => {
-          this.showDeleteSuccessToast();
-        }, error => {
-          if (error) {
-            this.showDeleteFailureToast();
-          }
-        });
+        console.log('here?', this.supportingFiles[this.activeFileIndex][this.deleteId]['id']);
+        if (isSupportingRODoc) {
+          this.service.deleteGenericDoc(this.supportingFiles[this.activeFileIndex][this.deleteId]['id']).subscribe(result => {
+            this.showDeleteSuccessToast();
+          }, error => {
+            if (error) {
+              this.showDeleteFailureToast();
+            }
+          });
+        } else {
+          this.service.deleteGenericDoc(this.files[this.deleteId]['id']).subscribe(result => {
+            this.showDeleteSuccessToast();
+          }, error => {
+            if (error) {
+              this.showDeleteFailureToast();
+            }
+          });
+        }
       }
     } else {
       switch (this.formGroupName) {
@@ -666,13 +718,19 @@ export class UploadModalComponent {
     }
   }
 
-  openDeleteModal(event) {
+  openDeleteModal(event, custom_view_name = '', useGeneric = false, isSupportingRODoc = false) {
     this.deleteId = event;
+    let view_name = '';
+    if (custom_view_name) {
+      view_name = custom_view_name;
+    } else {
+      view_name = this.view_name;
+    }
     this.dataShare.showDialogBox({
       icon: "icon2-warning",
-      title: "Delete " + this.view_name.substring(0, this.view_name.length - 1),
+      title: "Delete " + view_name.substring(0, view_name.length - 1),
       irreversible: true,
-      message: "Are you sure you want to delete this " + this.view_name.substring(0, this.view_name.length - 1) + "?",
+      message: "Are you sure you want to delete this " + view_name.substring(0, view_name.length - 1) + "?",
       actions: [
         {
           text: "Cancel",
@@ -683,7 +741,7 @@ export class UploadModalComponent {
           closeable: false,
           class: "btn btn-danger sbh-14 btn-lg",
           onClick: () => {
-            this.deleteDoc();
+            this.deleteDoc(useGeneric, isSupportingRODoc);
           }
         }
       ]
@@ -718,6 +776,7 @@ export class UploadModalComponent {
     this.editMode = true;
     let docs = [...result['docs']]
     this.files = [...result['docs']];
+    this.supportingFiles = [[...result['supportingDocs']]];
     if(this.editMode && !this.isSidePaneEditMode && this.isNewRecord) { //logic for editing files in new record
       this.files = [...this.copiedFiles]
     }

@@ -60,6 +60,7 @@ export class FilePreviewComponent {
 
   openModal() {
     this.modalRef = this.modalService.show(this.filePreviewModal, { id: 1, class: 'modal-dialog-centered file-preview-modal', keyboard: false, ignoreBackdropClick: true  });
+    this.currentTab = 0;
   }
 
   openEditModal() {
@@ -73,6 +74,7 @@ export class FilePreviewComponent {
         'isOpened': true, 
         'formGroupName': this.docFormGroup, 
         'docs': [...this.docs], 
+        'supportingDocs': [...this.supportingDocs],
         'currentDoc': this.currentDoc, 
         'isGenericComponent': this.isGenericComponent, 
         'isScreenShotComponent': this.isScreenShotComponent,
@@ -94,7 +96,7 @@ export class FilePreviewComponent {
 
   downloadZip() {
     this.service.getRoAndSupportDocs(this.docs[this.currentDoc]['id']).subscribe(result => {
-      console.log(result, 'abcd');
+      this.utilService.setToast("RO and Supporting Documents downloaded successfully", "success");
     })
   }
 

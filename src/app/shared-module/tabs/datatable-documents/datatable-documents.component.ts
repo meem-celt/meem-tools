@@ -105,7 +105,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
 
   handleDownload(document) {
     this.service.getRoAndSupportDocs(document['id']).subscribe(result => {
-      console.log(result);
+      this.utilsService.setToast("RO and Supporting Documents downloaded successfully", "success");
     })
   }
 
@@ -117,6 +117,11 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     if(this.urlId) {
       this.service.getDocumentsArray(this.roDocUrl, this.urlId).subscribe(result => {
         this.roDocuments = [...result.results];
+        this.roDocuments.forEach((doc, index) => {
+          this.service.getSupportingDocsForRODoc(doc.id).subscribe(result => {
+            this.roDocuments[index]['supportingDocs'] = result.results;
+          })
+        })
       })
       this.service.getDocumentsArraySupporting(this.dealGridUrl, this.urlId).subscribe(result => {
         this.dealGridDocuments = [...result.results];
