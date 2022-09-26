@@ -69,8 +69,8 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
         this.checkIfAlreadyExist(res);
         this.checkToSumUpValuesInOtherField(res);
         this.checkForParentAndSetErrors(res);
-      }else{
-        this.fields.required ? this.form.controls[this.fields.key].setErrors({'required': true}) : true;
+      } else if (!this.form.controls[this.fields.key].invalid) {
+        this.fields.required ? this.form.controls[this.fields.key].setErrors({ 'required': true }) : true;
       }
     });
     this.addFilterParams();
