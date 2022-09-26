@@ -286,11 +286,11 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
               });
               sum = sum + Number(res);
               this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].setValue(sum);
-              this.form.controls[this.fields.key].markAsDirty();
+              this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].markAsDirty();
             }
           } else {
             this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].setValue(res);
-            this.form.controls[this.fields.key].markAsDirty();
+            this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].markAsDirty();
           }
         }
       }
