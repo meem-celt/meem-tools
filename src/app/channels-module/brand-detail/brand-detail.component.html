@@ -9,7 +9,7 @@
          <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action> 
       </div>
       <div class="row mx-0 channels-top-half" *ngIf="!expandTableView">
-        <div class="col-5 p-0 overflow-hidden" *ngIf="!expandWidget" [style.height.px]="'260'">
+        <div class="col-5 pl-0 overflow-hidden" *ngIf="!expandWidget" [style.height.px]="'260'">
           <app-meta-data-grid [entityId]="id" [componentName]="'BrandDetailComponent'" [metaDataConfig]="metaDataConfig" 
             (outputData)="getBaseData($event)"></app-meta-data-grid>
           <div class="row mx-0">
@@ -21,7 +21,7 @@
             </div>
           </div>
         </div>
-        <div class="col-7 p-0" [ngClass]="expandWidget ? 'col-12' : 'col-7'">
+        <div class="col-7 pr-0" [ngClass]="expandWidget ? 'col-12' : 'col-7'">
           <app-channels-revenue [id]='id' [field]="'brand__id'" [channelDimension]="'brand__id'"
             (expandGraph)="expandWidget = $event"></app-channels-revenue>
         </div>
