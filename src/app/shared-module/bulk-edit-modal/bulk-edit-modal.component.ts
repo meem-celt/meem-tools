@@ -100,18 +100,18 @@ export class BulkEditModalComponent implements OnInit {
       }
     });
 
-    forkJoin(observableArray).subscribe(res => {
+    forkJoin(observableArray).subscribe({ next: res => {
       this.dataShare.setLoaderState({ loading: false });
       this.utilService.setToast(this.formConfig.success_snackbar.message, 'success');
       this.defaultSelectAll = false;
-      this.dataShare.toggleReloadDatatable({ reload: true, tableUniqueId: this.tableUniqueId });
+      this.dataShare.setPageReload({ tableUniqueId: this.tableUniqueId });
       this.reset++;
       this.submitBtnDisabled = false;
-    }, (error: any) => {
+    }, error: (error: any) => {
       this.dataShare.setLoaderState({ loading: false });
       this.utilService.setToast(this.formConfig.error_snackbar.message, "error");
       this.submitBtnDisabled = false;
-    });
+    }});
   }
 
   setValidation(formValid: boolean) {
@@ -195,6 +195,6 @@ export class BulkEditModalComponent implements OnInit {
   ngOnDestroy() {
     document.querySelector("body").className = 'overflow-y-auto';
     this.modalService.hide(12);
-    this.dataShare.toggleReloadDatatable({ reload: true, tableUniqueId: '0' });
+    this.dataShare.setPageReload(true);
   }
 }

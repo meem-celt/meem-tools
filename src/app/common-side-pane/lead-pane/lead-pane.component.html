@@ -1,0 +1,30 @@
+<div class="position-relative h-100" [ngClass]="loaded ? 'd-block' : 'd-none'">
+    <div class="d-flex justify-content-between align-items-start px-4 mt-4">
+        <div *ngIf="loaded" class="d-flex flex-column w-80">
+            <div class="sbh-20 d-color ts6 cursor" appEllipses clipboard="{{name}}" [darkMode]="false" placement="left">{{ name }}</div>
+            <div class="sbh-10 d-color text-uppercase op5 mt-2 ts6">
+                {{ contextName | clientNameConvention | async }} | {{ id }}
+            </div>
+        </div>
+        <div *ngIf="isEdit" class="cursor mt-1" (click)="openEditPane.emit({ permission: permission })">
+            <span class="icon2-edit fs-16 cove-gray-color ic-12"></span>
+        </div>
+        <div class="cursor mt-1" (click)="closePane.emit(false)">
+            <span class="icon2-cross fs-16 cove-gray-color ic-12"></span>
+        </div>
+    </div>
+
+    <app-pane-tabs [tabs]="tabs" (changeTab)="tab = tabs[$event]; loaded = false"
+        [activeTabIndex]="tab === 'Approvals' ? 1 : 0"></app-pane-tabs>
+    <app-lead-summary-tab *ngIf="tab === leadTab" [id]="id" [isPackage]="isPackage" 
+        (edit)="openEditPane.emit({ permission: permission })" (outputData)="getBaseData($event)"></app-lead-summary-tab>
+    <app-approval-tab *ngIf="tab === 'Approvals'" [id]="id" (outputData)="getBaseData($event)"></app-approval-tab>
+</div>
+<div *ngIf="!loaded" class="position-absolute w-100 h-100 pane-spinner">
+    <div class="d-flex text-center align-items-center flex-column">
+        <span class="spinner-border text-primary align-middle"></span>
+        <span class="p-3 t-12 ts6 d-color">
+            Fetching {{ tab == 'Approvals' ? 'Approval' : (contextName | clientNameConvention | async) }} Details
+        </span>
+    </div>
+</div>

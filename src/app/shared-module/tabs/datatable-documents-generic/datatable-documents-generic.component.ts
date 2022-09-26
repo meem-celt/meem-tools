@@ -3,7 +3,7 @@ import { bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utili
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute } from '@angular/router';
-import { GENERIC_DOC_UPLOAD, TICKETS_UPLOAD } from '../../upload-modal/uploadConstants';
+import { GENERIC_DOC_UPLOAD, TICKETS_UPLOAD } from 'src/app/_config/uploadConstants.config';
 
 @Component({
   selector: 'app-datatable-documents-generic',
@@ -33,8 +33,8 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
   permission: string;
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService, private cdr: ChangeDetectorRef) {
-    this.reloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
-      if (result) {
+    this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+      if (result === true) {
         this.documents = [];
         if (this.meta) {
           this.formatMeta();
@@ -82,22 +82,26 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
         return this.service.getBaseURL(url + this.urlId).subscribe(result => {
           obj.docs = [...result['results']];
           this.documents.push(obj);
+          this.cdr.detectChanges();
         });
       } else if (obj.isChannelsComponent) {
         return this.service.getBaseURL(url + this.urlId + '/documents/?depth=1').subscribe(result => {
           obj.docs = [...result['results']];
           this.documents.push(obj);
+          this.cdr.detectChanges();
         });
       } else {
         this.service.getAllGenericDocs(url, this.urlId).subscribe(result => {
           obj.docs = [...result];
           this.documents.push(obj);
+          this.cdr.detectChanges();
         });
       }
     } else {
       return this.service.getBaseURL(url + this.urlId).subscribe(result => {
         obj.docs = [...result['results']];
-        this.documents.push(obj);  
+        this.documents.push(obj);
+        this.cdr.detectChanges();
       });
     }
   }
