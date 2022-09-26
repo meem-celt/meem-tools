@@ -19,9 +19,10 @@
     <app-tabs *ngIf="isTargeting" class="pl-0" [pageName]="page" [ngClass]="expandTableView ? 'col-12' : 'col-9'" 
       [displayData]="targetingData" [adServer]="adServer" [targetingType]="'goal'"
       (displayDataChange)="valueChangeDetect($event)" (isSummaryPaneHidden)="expandTableView = $event"></app-tabs>
-    <app-targeting-summary *ngIf="isTargeting && !expandTableView" class="col-3 px-0 rounded overflow-y-auto overflow-x-hidden bw-color"
-      style="margin-top: 52px;" [header]="'Goal Targeting Summary'" [summaryData]="targetingData" [preset]="'targeting_goal_' + adServer" 
-      setRelativeHeight></app-targeting-summary>
+    <div *ngIf="isTargeting && !expandTableView" class="col-3 mx-0 mt-3 pr-0 scrollClass rounded" style="margin-top: 52px;">
+      <app-targeting-summary [header]="'Goal Targeting Summary'" [summaryData]="targetingData" 
+        [preset]="'targeting_goal_' + adServer" setRelativeHeight></app-targeting-summary>
+    </div>
     <div *ngIf="isTargeting === false" class="text-center t-16 text-uppercase blue-haze-color w-100" style="margin-top: 200px">
       This goal type does not contain targeting
     </div>      
