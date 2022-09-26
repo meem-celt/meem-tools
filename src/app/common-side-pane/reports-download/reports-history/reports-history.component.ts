@@ -1,10 +1,10 @@
 import { Component, HostListener, EventEmitter, Output, Input } from '@angular/core';
 import { Subject, timer, Observable } from 'rxjs';
 import { debounceTime, switchMap } from 'rxjs/operators';
+import { share, retry, takeUntil } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 
 @Component({
   selector: 'app-reports-history',
@@ -33,18 +33,14 @@ export class ReportsHistoryComponent {
   }
   isReportGenerating = false;
   private generatingReport$: Observable<{}>;
+  private stopPolling = new Subject();
 
   constructor(private api: ApiService,
     private dataShare: DataShareService,
-    private mixpanelService: MixpanelService,
-    private notificationShare: NotificationShare) {      
-    this.getHistory();
-    this.searchObserver();
-    this.notificationShare.getReports().subscribe(value => {
-      if (value) {
-          this.getReportById(value);
-       }         
-      });
+    private mixpanelService: MixpanelService) {      
+     this.getHistory();
+     this.searchObserver();
+    
     }
 
   @HostListener('scroll')
@@ -60,30 +56,57 @@ export class ReportsHistoryComponent {
   getHistory() {
     this.loading = true;
     if (this.startHistory !== null) {
-      this.api.getReportsJob('report_history', this.params).subscribe(result => {
+      this.api.getReportsJob('report_history', this.params).subscribe( result => {
         this.loading = false;
         if (result.length > 0) {
           this.reportHistory = this.reportHistory.concat(result);
+          this.startHistory += 15;
+          const isReportGenerating = this.reportHistory.findIndex(report => report.report_status === 'generating');
+          if (isReportGenerating > -1) {
+            let params = {
+              'limit': 15,
+              'fields': "id,name,alias,start_date,end_date,time_updated,author,share_with,is_global_report,report_status,report_meta",
+              'start': 0,
+              'timer': 5000
+            }
+            params['id'] = this.reportHistory[isReportGenerating].id;
+            params['timer'] +=10000;
+            let APICount = 0;
+            this.getReport(params);
+            //firstValueFrom(this.getGeneratingReport()).then(res =>{
+            this.getGeneratingReport().subscribe(res => {
+              APICount = APICount + 1;
+              if (res && res[0] && res[0].report_status === 'completed') {
+                if (this.reportHistory && this.reportHistory[isReportGenerating]) {
+                  this.reportHistory[isReportGenerating].report_status = res[0].report_status;
+                  this.stopPolling.next(null);
+                }
+              }
+
+              // If report is not generated after even 30 sec. Stop polling
+              if (APICount == 10) {
+                this.stopPolling.next(null);
+              }
+            }, err => {
+              this.stopPolling.next(null);
+            });
+          }
+        } else {
+          this.startHistory = null;
         }
       });
     }
   }
+
+  getReport(params) {
+    this.generatingReport$ = timer(1, params['timer']).pipe(
+      switchMap(() => this.api.getReportsJob('report_history', params)),
+      retry(),
+      share(),
+      takeUntil(this.stopPolling)
+   );
+  }
   
-  getReportById(data) {
-    const index = this.reportHistory.findIndex(el => el.id.toString() === data.report_id.toString());
-    if(index > -1 ) {
-    let params = {
-      'fields': "id,name,report_status"
-    }
-    params['id'] = this.reportHistory[index].id;
-    this.api.getReportsJob('report_history', params).subscribe(res =>{
-      if (res && res[0] && res[0].report_status ) {
-          this.reportHistory[index].report_status = res[0].report_status;
-      }
-    });
-   }     
-   
-  };
 
   getGeneratingReport(): Observable<{}> {
     return this.generatingReport$;
