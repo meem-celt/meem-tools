@@ -122,6 +122,7 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
       result.results.forEach((formConfig, index) => {
         const config = formConfig;
         this.reconFormFields = this.fieldCS.toFormFieldObjects(config.fields);
+        this.reconFormFields = this.reconFormFields.sort((a, b) => a.orderingNumber - b.orderingNumber);
         this.reconForm = this.fieldCS.toExistingGroup(this.reconForm, this.reconFormFields);
         for (let i = 0; i < this.subCampaignData.length; i++) {
           let id = (this.subCampaignData[i].id).toString();
