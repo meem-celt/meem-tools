@@ -10,6 +10,7 @@ import { BulkWizardValidationService } from '../../_service/validation.service';
 import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
 import * as uuid from 'uuid';
 import { TargetingUtlity } from 'src/app/shared-module/tabs/targeting/targeting.utility';
+import { firstValueFrom } from 'rxjs';
 @Component({
   selector: 'bulk-wizard-goal-creation',
   templateUrl: './bulk-goal-creation.component.html'
@@ -149,10 +150,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     const defaultsDFPAPI = this.bulkOperationType === 'goal' ? 'campaignAdTargetDefaultsDFP' : 'proposal_lineitem_defaults_dfp';  
     this.api.getBaseURL(`core/${defaultsDFPAPI}/?`.concat(this.api.toQueryParams(params))).subscribe(result => {
       this.goalDefaultDFP = result;
-      // this.goalDefaultDFP.forEach(el => {
-      //   el['campaignType']  = el['lineItemType'];
-      //   return el;
-      // });
     });
   }
 
@@ -177,16 +174,16 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         this.existingEntityBulkOperationType = "replace";
       }
     }
-    this.api.getBaseURL(eval(this.existingBulkOperationURL) + '?' + this.api.toQueryParams(extraParams)).subscribe(result => {
+    this.api.getBaseURL(eval(this.existingBulkOperationURL) + '?' + this.api.toQueryParams(extraParams)).subscribe({ next: result => {
       if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed') 
-            && Array.isArray(result['raw']) && result['raw'].length > 0  && Array.isArray(result['processed']) && result['processed'].length > 0) {
-            this.firstLoad(result, data['leadType']['name'], data, processedData);
+        && Array.isArray(result['raw']) && result['raw'].length > 0  && Array.isArray(result['processed']) && result['processed'].length > 0) {
+        this.firstLoad(result, data['leadType']['name'], data, processedData);
       } else {
         this.loadData();
       }
-    }, error => {
+    }, error: error => {
       this.loadData();
-    });
+    }});
   }
   
   loadToFormControllerArray(processedFields, formArrayName) {
@@ -232,7 +229,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         lineItem[key].map(async goal => {
           let promises = [];
           Object.keys(goal.targetingJSON).map(key => {
-            promises.push(this.api.getFormGroupConfiguration(key).toPromise());
+            promises.push(firstValueFrom(this.api.getFormGroupConfiguration(key)));
           })
           if (promises.length > 0) {
             await this.mergePromises(goal, promises);
@@ -582,7 +579,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
               params['fields'] = params.fields + "," + Object.keys(extraParamsFields);
             }
             let currentLineItemMeta: any;
-            await this.api.getLineItem(data[j]['id'], "?" + this.api.toQueryParams(params)).toPromise().then((result) => {
+            await firstValueFrom(this.api.getLineItem(data[j]['id'], "?" + this.api.toQueryParams(params))).then((result) => {
               if (result) {
                 currentLineItemMeta = result;
               }

@@ -209,9 +209,6 @@ export class WizardService {
             let activeUrl = this.utilService.getIdFromRoute();
             if (!this.wizardRedirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 
                 && this.wizardData.meta.nonRedirectionRoutes.includes(activeUrl)) || (this.edit && !this.duplicateData)) {
-                this.dataShare.setReloadtargeting(true);
-                this.dataShare.toggleReloadDatatable(true);
-                this.dataShare.toggleReloadTabCount(true);
                 this.dataShare.setPageReload(true);
             } else if (this.wizardRedirectionURL && this.navigationId) {
                 this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
