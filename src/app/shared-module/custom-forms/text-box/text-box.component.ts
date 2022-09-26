@@ -20,7 +20,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
   changeListnerSubscriberForText: Subscription;
   decimalPlaces = 2;
   numberPattern = "/\d+/g";
-  disabled = false;
+  
   constructor(private cdr: ChangeDetectorRef, private service: ApiService,
     private dataShare: DataShareService,
     private route: Router, private utilsService: UtilsService) {
@@ -29,7 +29,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     if ((this.fields.metaData && this.fields.metaData.disableByDefault) || this.fields.disabled) {
-      this.disabled = true;
+      this.form.controls[this.fields.key].disable();
     }
     if (this.fields.metaData.defaultValue) {
       this.form.controls[this.fields.key].setValue(this.fields.metaData.defaultValue);
@@ -253,9 +253,11 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
               });
               sum = sum + Number(res);
               this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].setValue(sum);
+              this.form.controls[this.fields.key].markAsDirty();
             }
           } else {
             this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].setValue(res);
+            this.form.controls[this.fields.key].markAsDirty();
           }
         }
       }
