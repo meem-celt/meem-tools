@@ -52,7 +52,10 @@ export class ReportsHistoryComponent {
       this.getHistory();
     }
   }
-
+  ngOnDestroy() {
+    this.stopPolling.next(null); 
+  }
+  
   getHistory() {
     this.loading = true;
     if (this.startHistory !== null) {
@@ -67,10 +70,8 @@ export class ReportsHistoryComponent {
               'limit': 15,
               'fields': "id,name,alias,start_date,end_date,time_updated,author,share_with,is_global_report,report_status,report_meta",
               'start': 0,
-              'timer': 5000
+              'id': this.reportHistory[isReportGenerating].id
             }
-            params['id'] = this.reportHistory[isReportGenerating].id;
-            params['timer'] +=10000;
             let APICount = 0;
             this.getReport(params);
             //firstValueFrom(this.getGeneratingReport()).then(res =>{
@@ -84,7 +85,7 @@ export class ReportsHistoryComponent {
               }
 
               // If report is not generated after even 30 sec. Stop polling
-              if (APICount == 10) {
+              if (APICount == 60) {
                 this.stopPolling.next(null);
               }
             }, err => {
@@ -99,7 +100,7 @@ export class ReportsHistoryComponent {
   }
 
   getReport(params) {
-    this.generatingReport$ = timer(1, params['timer']).pipe(
+    this.generatingReport$ = timer(1, 5000).pipe(
       switchMap(() => this.api.getReportsJob('report_history', params)),
       retry(),
       share(),
