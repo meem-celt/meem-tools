@@ -182,7 +182,7 @@ export class WizardComponent implements OnInit {
           } else if (this.wizardTabs[i]?.meta?.targetingType) {
             preset = this.wizardTabs[i].meta.targetingType;
           } else {
-            if (result['server']['name'] === 'Fixed') {
+            if (this.tabConfig?.meta?.noTargetingServer.findIndex((ele: any) => ele == result['server']['name']) > -1) {
               this.validations.push(true);
               continue;
             } else {
