@@ -112,7 +112,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         if (this.id && !this.duplicateData) {
           let changedFields = [];
           Object.keys(this.form.getRawValue()).forEach(element => {
-            let disabled = this.form.controls[element].disabled || this.fields[element].disabled || this.fields[element].metaData?.disableByDefault;
+            let fieldConfig = this.fields.find(field => field.key == element);
+            let disabled = this.form.controls[element].disabled || fieldConfig.disabled || fieldConfig.metaData?.disableByDefault;
             if ((disabled || this.form.controls[element].touched) && this.form.controls[element].dirty) {
               changedFields.push(this.fields.find(el => el.key === element));
             }
