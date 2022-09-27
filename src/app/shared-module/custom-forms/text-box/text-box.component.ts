@@ -141,7 +141,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
     if (this.fields?.metaData?.initialDefaultValueSelfURL && !this.form['isEditForm'] && this.fields?.metaData?.lookUpKey) {
       this.service.getBaseURL(this.fields.url.replace('$id',this.urlId)).subscribe(result => {
         this.form.controls[this.fields.key].setValue(result[this.fields?.metaData['lookUpKey']]);
-      })
+      });
     }
   }
   
