@@ -99,6 +99,7 @@ export class SimpleDropdownComponent implements AfterViewInit {
   resetOptionsByTime(date, lookUpKey) {
     if (this.form?.controls?.[lookUpKey]?.touched || this.form?.controls?.[lookUpKey]?.dirty) {
       this.setValue('', true);
+      this.form.controls[this.fields.key].markAsUntouched();
     }
     if (this.fields.metaData['setCustomOptionsByTime']) {
       this.options = this.utilsService.setDropdownDataByTime(date, true);

@@ -59,6 +59,7 @@ export class DataShareService {
     private multiInputAttributes = new BehaviorSubject<{}>({});
     private rightClickEntityDetails = new BehaviorSubject<{}>({});
     private notificationAction =  new BehaviorSubject<{}>({});
+    private dialogForm = new BehaviorSubject<{}>({});;
     private formPaneStatus = new BehaviorSubject<{}>({});
 
     getFilePreviewModalState() {
@@ -561,4 +562,13 @@ export class DataShareService {
     getNotificationAction() {
         return this.notificationAction.asObservable();
     }
+
+    toggleDialogForm(state) {
+        this.dialogForm.next(state);
+    }
+
+    getDialogForm() {
+        return this.dialogForm.asObservable();
+    }
+
 }

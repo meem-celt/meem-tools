@@ -1,4 +1,6 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { NotificationValidator } from 'src/app/notification-module/notification.validator';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -8,7 +10,7 @@ import { NotificationService } from 'src/app/_services/notification.service';
   selector: 'app-notification-side-pane',
   templateUrl: './notification-side-pane.component.html'
 })
-export class NotificationSidePaneComponent implements OnInit {
+export class NotificationSidePaneComponent implements OnInit, OnDestroy {
   loaded = false;
   heading = "Notifications";
   @Output() public closePane = new EventEmitter<boolean>();
@@ -30,6 +32,7 @@ export class NotificationSidePaneComponent implements OnInit {
   actionDropDownItems = {};
   currentTabMeta;
   externalData = {};
+  dataShareSubscription: Subscription;
   constructor(private service: ApiService,
     private notificationService: NotificationService,
     private dataShare: DataShareService) {
@@ -38,6 +41,12 @@ export class NotificationSidePaneComponent implements OnInit {
           this.setDropDownItems(this.currentTabMeta);
         }
       });
+  
+    this.dataShareSubscription = this.dataShare.getDialogForm().subscribe(form => {
+      if (form?.['controls']?.['value'] && this.dataShareSubscription) {
+        NotificationValidator.setCustomValidatorForDND(form);
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -85,5 +94,9 @@ export class NotificationSidePaneComponent implements OnInit {
 
   closeNav() {
     this.closePane.emit(true);
+  }
+
+  ngOnDestroy() {
+     if(this.dataShareSubscription) { this.dataShareSubscription.unsubscribe(); }
   }
 }
