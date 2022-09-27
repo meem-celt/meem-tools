@@ -17,7 +17,7 @@
         <span *ngIf="!fields?.metaData?.customError">Please enter a valid e-mail</span>
         <span *ngIf="fields?.metaData?.customError">{{ fields.errorLabel }}.</span>
     </div>
-    <div *ngIf="fieldControl.touched && fieldControl.dirty && fieldControl.errors?.required">
+    <div *ngIf="fieldControl.touched && fieldControl.errors?.required">
         {{ fields?.metaData?.requiredErrorMsg ? formatText(fields.metaData.requiredErrorMsg) : formatText(fields.label) +' is a required field.' }} 
     </div>
 </div> 
