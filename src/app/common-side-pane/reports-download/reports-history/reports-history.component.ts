@@ -1,30 +1,29 @@
-import { Component, HostListener, EventEmitter, Output, Input } from '@angular/core';
+import { Component, HostListener, EventEmitter, Output, Input, OnDestroy } from '@angular/core';
 import { Subject, timer, Observable } from 'rxjs';
 import { debounceTime, switchMap } from 'rxjs/operators';
 import { share, retry, takeUntil } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-reports-history',
   templateUrl: './reports-history.component.html',
   styleUrls: ['./reports-history.component.scss']
 })
-export class ReportsHistoryComponent {
-  @Output() public openInformationID = new EventEmitter<number>();
+export class ReportsHistoryComponent implements OnDestroy {
+  @Output() openInformationID = new EventEmitter<number>();
   @Input() isContextualReport = false;
-  private searchSubject: Subject<any> = new Subject();
-
+  searchSubject: Subject<any> = new Subject();
   reportHistory = [];
   startHistory = 0;
   searchHistoryText = '';
   searchTerm = '';
   shareWithOpenID: number;
-  loading: boolean = false;
-
+  loading = false;
   checked = [];
-  showHistory: boolean = false;
+  showHistory = false;
   showHistoryId: number;
   params = {
     'limit': 15,
@@ -32,12 +31,13 @@ export class ReportsHistoryComponent {
     'start': 0
   }
   isReportGenerating = false;
-  private generatingReport$: Observable<{}>;
-  private stopPolling = new Subject();
+  generatingReport: Observable<{}>;
+  stopPolling: Subject<any> = new Subject();
 
   constructor(private api: ApiService,
     private dataShare: DataShareService,
-    private mixpanelService: MixpanelService) {      
+    private mixpanelService: MixpanelService,
+    private utilService: UtilsService) {      
      this.getHistory();
      this.searchObserver();
     
@@ -51,9 +51,6 @@ export class ReportsHistoryComponent {
       this.params['start'] = this.startHistory;
       this.getHistory();
     }
-  }
-  ngOnDestroy() {
-    this.stopPolling.next(null); 
   }
   
   getHistory() {
@@ -74,13 +71,13 @@ export class ReportsHistoryComponent {
             }
             let APICount = 0;
             this.getReport(params);
-            //firstValueFrom(this.getGeneratingReport()).then(res =>{
-            this.getGeneratingReport().subscribe(res => {
+            this.getGeneratingReport().subscribe({ next: res => {
               APICount = APICount + 1;
               if (res && res[0] && res[0].report_status === 'completed') {
                 if (this.reportHistory && this.reportHistory[isReportGenerating]) {
                   this.reportHistory[isReportGenerating].report_status = res[0].report_status;
                   this.stopPolling.next(null);
+                  this.utilService.clearToast();
                 }
               }
 
@@ -88,9 +85,9 @@ export class ReportsHistoryComponent {
               if (APICount == 60) {
                 this.stopPolling.next(null);
               }
-            }, err => {
+            }, error: err => {
               this.stopPolling.next(null);
-            });
+            }});
           }
         } else {
           this.startHistory = null;
@@ -100,17 +97,16 @@ export class ReportsHistoryComponent {
   }
 
   getReport(params) {
-    this.generatingReport$ = timer(1, 5000).pipe(
+    this.generatingReport = timer(1, 5000).pipe(
       switchMap(() => this.api.getReportsJob('report_history', params)),
       retry(),
       share(),
       takeUntil(this.stopPolling)
    );
   }
-  
 
   getGeneratingReport(): Observable<{}> {
-    return this.generatingReport$;
+    return this.generatingReport;
   }
 
   searchObserver() {
@@ -243,5 +239,9 @@ export class ReportsHistoryComponent {
   // Function for Mixpanel Tracking
   mixPanelReportHistoryEvent(action: string) {
     this.mixpanelService.reportHistory(action, this.searchTerm);
+  }
+
+  ngOnDestroy(): void {
+    this.stopPolling.next(null); 
   }
 }
