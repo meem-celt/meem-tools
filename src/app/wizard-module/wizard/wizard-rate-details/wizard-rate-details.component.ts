@@ -184,12 +184,14 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   saveProcessedData(event: any) {
-    let data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-    if (!data) {
-      data = {};
+    if (event) {
+      let data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+      if (!data) {
+        data = {};
+      }
+      Object.assign(data, event);
+      sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
     }
-    Object.assign(data, event);
-    sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
     setTimeout(() => {
       this.valueUpdated.emit(true);
     }, 200);
