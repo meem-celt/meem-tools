@@ -6,7 +6,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
   templateUrl: './datatable-toggle.component.html',
   styleUrls: ['./datatable-toggle.component.scss']
 })
-export class DatatableToggleComponent implements AfterViewInit {
+export class DatatableToggleComponent implements AfterViewInit,OnInit {
   width: number;
   active: boolean;
   isDisabled: boolean = false;
@@ -15,7 +15,9 @@ export class DatatableToggleComponent implements AfterViewInit {
   @Input() buttonCSS: object = {};
   @Output() valueChanged = new EventEmitter<boolean>();
   defaultButtonCSS = {"switch_width": "32px", "switch_height": "18px", "slider_width": "10px", "slider_height": "10px", };
+  
   @ViewChild('toggle') toggleRef: ElementRef;
+
 
   constructor(private cdr: ChangeDetectorRef,
     private utilsService: UtilsService) { }
@@ -31,7 +33,6 @@ export class DatatableToggleComponent implements AfterViewInit {
 
   setFieldTransform() {
     let offsetWidth = parseInt(this.toggleRef.nativeElement.getBoundingClientRect().width);
-
     if(this.buttonCSS?.['switch_width']) {
       offsetWidth = Number(this.buttonCSS['switch_width'].slice(0, this.buttonCSS['switch_width'].indexOf('px')));
     }
@@ -60,12 +61,12 @@ export class DatatableToggleComponent implements AfterViewInit {
     event.stopPropagation();
   }
 
-  get sliderProperty() {
-    return (this.width - 18).toString().concat('px');
-  }
-
   setStyleProperty() {
     this.utilsService.setToggleButtonCSS(this.buttonCSS, this.defaultButtonCSS);
+  }
+
+  get sliderProperty() {
+    return (this.width - 18).toString().concat('px');
   }
 
 }

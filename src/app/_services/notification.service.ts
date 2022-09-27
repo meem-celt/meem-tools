@@ -32,19 +32,53 @@ export class NotificationService {
     if (content_type && clickThroughUrlConfig[content_type] && content_id && !isNaN(Number(content_id))) {
       return clickThroughUrlConfig[content_type] + content_id;
     } else {
-      return 'javascript:;'
+      return [];
     }
   }
 
-  setMArkAsReadBeforeNavigation(url, notification, key) {
-    if (url && url !== 'javascript:;' && notification?.[key]) {
+  navigateToPage(notification, url, configMeta, entityTabData) {
+    if(Array.isArray(url) && url.length >= 0) {
+      const model_type = notification?.push_notification?.content_type?.model ? notification.push_notification.content_type.model : '';
+      if(configMeta['sidePaneClickThroughConfig']?.[model_type]?.['paneType']){
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
+        setTimeout(() => {
+          this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': configMeta['sidePaneClickThroughConfig'][model_type]['paneType'], currentTab : configMeta['sidePaneClickThroughConfig'][model_type]['currentTab'] });
+        }, 500);
+      }
+    } else {
+      this.router.navigateByUrl(url, { state: { entityTabData: entityTabData } });
+      if(entityTabData?.['tabConfig']) {
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
+        this.utilsService.addEntityTab(entityTabData['tabConfig']);
+      }
+    }
+  }
+
+  markNotificationAsRead(notification, key, url, configMeta, entityTabData?) {
+    if (!notification['is_read']) {
       this.service.markNotificationAsRead(notification[key], { 'is_read': true }).subscribe(res => {
-        if (res) {
-          this.router.navigateByUrl(url);
-        }
-      }, err => {
-        this.router.navigateByUrl(url);
+          this.navigateToPage(notification, url, configMeta, entityTabData);
       });
+    } else {
+      this.navigateToPage(notification, url, configMeta, entityTabData);
+    }
+  }
+
+  setMarkAsReadBeforeNavigation(url, notification, key, configMeta) {
+    if(notification?.push_notification?.is_bulk && notification?.push_notification?.context_json) {
+      const JSONData = notification.push_notification.context_json;
+      const param = JSONData.condition.concat('_' + JSONData.type);
+      this.service.getWidgetTabConfigurations(param).subscribe(config => {
+        if(config?.results?.[0]) {
+          let currentConfigMeta = config.results[0]?.meta ? config.results[0].meta : {};
+          config.results[0].countEndPoint = this.utilsService.setUrlByDateParams(currentConfigMeta, config.results[0].countEndPoint);
+          this.markNotificationAsRead(notification, key, 'core', configMeta, { 'tabConfig' : config.results[0] });
+        }
+      });
+    } else {
+      if (url && notification?.[key]) {
+        this.markNotificationAsRead(notification, key, url, configMeta);
+      }
     }
   }
 
@@ -74,8 +108,8 @@ export class NotificationService {
     let is_active = !formData?.['startTime'] || !formData?.['endTime'] ? false : (formData['option'] === 'Week Days' && (el['name'].toLowerCase() === 'saturday' || el.name.toLowerCase() === 'sunday')) || (formData?.startTime && formData?.endTime && !formData?.is_active && isCustom) ? false : true;
     let eachDayData = { "day": el.name, "is_active": is_active };
     if (isSetCustomDataInForm) {
-      eachDayData["startTime"] = this.setLocalStringTime(formData, 'startTime');
-      eachDayData["endTime"] = this.setLocalStringTime(formData, 'endTime');
+      eachDayData["startTime"] = this.setLocalStringTime(formData, 'startTime') ? this.setLocalStringTime(formData, 'startTime') : '';
+      eachDayData["endTime"] = this.setLocalStringTime(formData, 'endTime')? this.setLocalStringTime(formData, 'endTime') : '';
     } else {
       if(formData?.startTime && formData?.endTime && this.setTimeStringToDateFormat(formData, 'startTime') > this.setTimeStringToDateFormat(formData, 'endTime')) {
         return;
@@ -244,7 +278,13 @@ export class NotificationService {
             notificationData().then(res => {
               if (res?.value && (typeof (res.value) === 'object' && Object.keys(res.value).length !== 0)) {
                 if (data?.formData?.options) {
-                  data.formData.options['formExternalData'] = this.setDataForInDNDForm(res, data.notificationType ) ? this.setDataForInDNDForm(res, data.notificationType ) : {};
+                  data.formData.options['formExternalData'] = this.setDataForInDNDForm(res, data.notificationType) ? this.setDataForInDNDForm(res, data.notificationType) : {};
+                  if (data.formData.options['formExternalData']['option'] === 'Custom' &&  data.formData?.options?.['getCustomData']) {
+                    const getData = async () => await this.getIfPauseOrDNDNotificationEnabledByUser('DND',  data.formData.options['getCustomData']);
+                    getData().then(res => {
+                      data.formData.options['formExternalData']['value'] = res;
+                    });
+                  }
                 }
               }
               this.utilsService.showDialogBox(data.formData).subscribe(formData => {
@@ -357,7 +397,7 @@ export class NotificationService {
   }
 
   setWeeklyCustomDataForDNDForm(getDNDCustomDataMeta, pauseOrDNDNotificationData) {
-    if (getDNDCustomDataMeta?.['defaultValue']) {
+    if (getDNDCustomDataMeta) {
       if (pauseOrDNDNotificationData?.value && pauseOrDNDNotificationData?.option === 'Custom') {
         let getWeeklyData = async () => await this.setWeeklyData(pauseOrDNDNotificationData.value, true, true);
         pauseOrDNDNotificationData = getWeeklyData();

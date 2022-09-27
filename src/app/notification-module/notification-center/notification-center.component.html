@@ -21,7 +21,7 @@
             <div class="col-6 right-pane px-0 pt-4">
                 <app-notification-details [tab]="currentTab" [clickThroughUrlConfigs]="clickThroughUrlConfigs"
                     [isShowUnread]="isShowUnread" [searchText]="searchText" [isNotificationCenter]="true"
-                    [actionDropDownItems]="actionDropDownItems" *ngIf="currentTab">
+                    [configMeta]="currentTabMeta" [actionDropDownItems]="actionDropDownItems" *ngIf="currentTab">
                 </app-notification-details>
             </div>
         </div>

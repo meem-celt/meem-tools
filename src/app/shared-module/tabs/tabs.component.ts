@@ -102,6 +102,7 @@ export class TabsComponent implements OnInit, OnChanges {
   currentTab: any;
   loadFromSubscription: string;
   title: string;
+  entityTabDataOnNavigation;
   constructor(private service: ApiService,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
@@ -142,6 +143,11 @@ export class TabsComponent implements OnInit, OnChanges {
       });
       this.entityTabSubscription = this.dataShare.getEntityTab().subscribe(tab => {
         if (tab) {
+          const tabAlreadyExistIndex = this.result?.[0]?.tab ? this.result[0].tab.findIndex(el => el.displayName === tab['displayName']) : -1;
+          if(tabAlreadyExistIndex > -1 && this.result?.[0]?.tab?.[tabAlreadyExistIndex]?.displayName) {
+            this.loadTabFromSubscription(this.result[0].tab[tabAlreadyExistIndex].displayName);
+            return;
+          }
           this.removeEntityTab();
           this.showEntityTab = true;
           this.entityTabData = tab;
@@ -154,6 +160,12 @@ export class TabsComponent implements OnInit, OnChanges {
           this.removeEntityTab();
         }
       });
+
+      if (this.router && this.router.getCurrentNavigation()) {
+        if (this.router.getCurrentNavigation().extras && this.router.getCurrentNavigation().extras.state) {
+          this.entityTabDataOnNavigation = this.router.getCurrentNavigation().extras.state;
+        }
+      }
       
       router.events.pipe(
         filter(event => event instanceof NavigationEnd)  
@@ -251,27 +263,30 @@ export class TabsComponent implements OnInit, OnChanges {
     this.changeActiveTab.emit(activeTab);
     switch (activeTab.controlType) {
       case 'datatable':
-        if (activeTab['metaFilters'] && activeTab['metaFilters']['type'].includes('programmatic')) {
+        if (activeTab['metaFilters']?.['type'] && activeTab['metaFilters']['type'].includes('programmatic')) {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = {
             ...this.customConfig,
             url: activeTab.countEndPoint,
             name: activeTab.name
           }
-        } else if (activeTab['metaFilters'] && activeTab['metaFilters']['type'].includes('tickets-lead')) {
+        } else if (activeTab['metaFilters']?.['type'] && activeTab['metaFilters']['type'].includes('tickets-lead')) {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = {
             ...this.customConfig,
             url: activeTab.countEndPoint,
             name: activeTab.name
           }
-        } else if (activeTab['metaFilters'] && activeTab['metaFilters']['appendUserId']) {
+        } else if (activeTab['metaFilters'] && activeTab['metaFilters']?.['appendUserId']) {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = {
             ...this.customConfig,
             url: activeTab.countEndPoint + this.userId,
             name: activeTab.name
           }
+        } else if (activeTab['metaFilters'] && activeTab['metaFilters']['url']) {
+          this.activeConfig = activeTab.dataConfig;
+          this.customConfig = activeTab['metaFilters'];
         } else {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = null;
@@ -661,7 +676,20 @@ export class TabsComponent implements OnInit, OnChanges {
       } else {
         this.result[0]?.meta?.enableTitle ? this.title = this.result[0].title : '';
         this.data = [];
-        // Loop through the loop value and generate tabs
+        // Loop through the loop value and generate tabs   
+        if (this.showMax && this.entityTabDataOnNavigation?.entityTabData?.tabConfig?.displayName) {
+          const findIndex = this.result[0].tab.findIndex(el => el.displayName === this.entityTabDataOnNavigation.entityTabData.tabConfig.displayName)
+          if (findIndex === -1) {
+            this.result[0].tab.splice(this.showMax, 0, this.entityTabDataOnNavigation.entityTabData.tabConfig);
+          } else {
+            if (findIndex === 5 && this.showMax > 5) {
+              this.result[0].tab.splice(findIndex, 1);
+              this.result[0].tab.splice(this.showMax, 0, this.entityTabDataOnNavigation.entityTabData.tabConfig);
+            } else {
+              this.currentTab = this.result[0].tab[findIndex];
+            }
+          }
+        }
         this.result[0].tab.forEach((value, index) => {
           if (index < this.showMax) {
             this.data.push(value);
@@ -702,6 +730,10 @@ export class TabsComponent implements OnInit, OnChanges {
       }
       this.isShowAble = this.result[0].isShowAble;
       this.cdr.detectChanges();
+      // load dynamic tab , once all tab data is loaded
+      if (this.entityTabDataOnNavigation?.entityTabData?.tabConfig?.name) {
+        this.loadTab(this.currentTab.displayName !== this.entityTabDataOnNavigation.entityTabData.tabConfig.displayName ? this.entityTabDataOnNavigation.entityTabData.tabConfig : this.currentTab);
+      }
     }
   }
 

@@ -10,6 +10,7 @@ import { environment } from 'src/environments/environment';
 import { differenceInMinutes } from 'date-fns/esm';
 import { Observable } from 'rxjs';
 import { AppConfig } from '../app.config';
+import { Utility } from '../_helper/utils';
 
 @Injectable({
   providedIn: 'root'
@@ -775,5 +776,22 @@ export class UtilsService {
     document.documentElement.style.setProperty(`--slider_width`, buttonCSS?.['slider_width'] ? buttonCSS['slider_width'] : defaultButtonCSS['slider_width']);
     document.documentElement.style.setProperty(`--slider_height`, buttonCSS?.['slider_height'] ? buttonCSS['slider_height'] : defaultButtonCSS['slider_height']);
   }
-  
+
+  setUrlByDateParams(currentConfigMeta, url) {
+    if(currentConfigMeta?.['setParamsByDateString']?.['key']) {
+      const key = currentConfigMeta['setParamsByDateString']['key'];
+      const startDateParam = currentConfigMeta['setParamsByDateString']['startDateParam'];
+      const endDateParam = currentConfigMeta['setParamsByDateString']['endDateParam'];
+      let finalParams = {};
+      let dateFormatData = Utility.setDateFormatBasedOnString(key);
+      if(Array.isArray(dateFormatData) && dateFormatData.length === 2  && (startDateParam || endDateParam)) {
+        startDateParam ? finalParams[startDateParam] = dateFormatData[0] : '';
+        endDateParam ? finalParams[endDateParam] = dateFormatData[1] : '';
+      } else if(dateFormatData && currentConfigMeta?.['setParamsByDateString']?.['param']){
+        finalParams[currentConfigMeta['setParamsByDateString']['param']] = dateFormatData;
+      }
+      url = url ? url + (url.slice(-1) !== '?' ? '&' : '') + this.service.toQueryParams(finalParams) + '&' : '';
+    }
+    return url;
+  }
 }

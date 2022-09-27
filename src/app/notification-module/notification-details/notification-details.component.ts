@@ -19,6 +19,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   @Input() searchText: string = "";
   @Input() isNotificationCenter: false;
   @Input() actionDropDownItems: {};
+  @Input() configMeta: {};
   notificationDetailDataFetch = false;
   private subject: Subject<any> = new Subject();
   scrollLoader = false;
@@ -203,7 +204,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   }
 
   setMarkAsReadOnNav(notification) {
-     this.notificationService.setMArkAsReadBeforeNavigation(this.navigateToDetailPage(notification), notification, 'id');
+     this.notificationService.setMarkAsReadBeforeNavigation(this.navigateToDetailPage(notification), notification, 'id', this.configMeta);
   }
 
   onDropdownSelect($event) {

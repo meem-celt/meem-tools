@@ -87,7 +87,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.setValues();
         this.formLoaded = this.externalCall ? false : true;
         this.checkExternalCall();
-        this.setCustomDataByUrl();
+        this.setCustomData();
       }
     });
   }
@@ -103,6 +103,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       for (let i = 0; i < this.fields.value.length; i++) {
         this.addItem();
       }
+      this.form.setControl(this.fields.key, this.setExistingValues(this.fields.value));
     }
   }
 
@@ -143,17 +144,12 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     return this.array;
   }
 
-  setCustomDataByUrl() {
-    if (this.meta?.['setCustomDataByUrl']) {
-      const url = this.meta['setCustomDataByUrl']['url'];
-      const lookUpKey = this.meta['setCustomDataByUrl']['lookUpKey'];
-      if (url)
-        if (this.meta['setCustomDataByUrl']['setCustomDNDData']) {
-          const getData = async () => await this.notificationService.getIfPauseOrDNDNotificationEnabledByUser('DND', this.meta['setCustomDataByUrl']);
-          getData().then(res => {
-            this.form.setControl(this.fields.key, this.setExistingValues(res));
-          });
-        }
+  setCustomData() {
+    if (this.meta?.['setCustomData']) {
+      const value = this.meta['setCustomData']['value'];
+      if (value && !this.fields.value)
+        this.form.setControl(this.fields.key, this.setExistingValues(value));
+        this.cdr.detectChanges();
     }
   }
 
