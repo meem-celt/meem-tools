@@ -290,7 +290,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
   }
 
   getGenericPresetTableData(presetName: string, presetDetails: any, included = true, excluded = true, sendTableBody = false) {
-    if (presetDetails.hasOwnProperty('displayName')) {
+    if (presetDetails?.hasOwnProperty('displayName')) {
       presetDetails.displayName = presetName.replace(/([a-z])([A-Z])/g, '$1 $2');
     }
     let tableContruct = ""
@@ -595,8 +595,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         }
         tableContructBody = presetErrors;
       }
-    }
-    else if (included && (excluded == false)) {
+    } else if (included && (excluded == false)) {
       let includedPreset = presetDetails.included;
       if (includedPreset) {
         let presetList = []
