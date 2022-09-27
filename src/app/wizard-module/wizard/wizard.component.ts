@@ -6,7 +6,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { WizardService } from '../_service/wizard.service';
 import { MetaDataAutoPopulateService } from '../_service/metadata-auto-populate.service';
 import { debounceTime, startWith } from 'rxjs/operators';
-import { combineLatest, Subscription, map } from 'rxjs';
+import { combineLatest, Subscription, map, Observable } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -368,16 +368,17 @@ export class WizardComponent implements OnInit {
       const lookUpKeys = this.activeTab.meta['populateMetadataModal']['lookUpKeys'];
       const lookUpKey = this.activeTab.meta['populateMetadataModal']['key'];
       let isListnerFormValid = true;
-      if (lookUpKeys && lookUpKeys.length > 0) {
-        let lookUpkeysChangeListner = [];
-        lookUpkeysChangeListner = lookUpKeys.map(el => {
-          if (el && event && event.controls && event.controls[el]) {
-            if (event.controls[el].value) {
-              return event.controls[el].valueChanges.pipe(startWith(event.controls[el].value));
-            }
-            return event.controls[el].valueChanges.pipe(startWith(""));
+      if (lookUpKeys?.length) {
+      let lookUpkeysChangeListner: Observable<any>[] = [];
+      lookUpKeys.forEach((field: string) => {
+        if (field && event.controls?.[field]) {
+          if (event.controls[field].value) {
+            lookUpkeysChangeListner.push(event.controls[field].valueChanges.pipe(startWith(event.controls[field].value)));
+          } else {
+            lookUpkeysChangeListner.push(event.controls[field].valueChanges.pipe(startWith("")));
           }
-        });
+        }
+      });
         lookUpKeys.some(el => {
           if (el && event && event.controls && !event.controls.hasOwnProperty(el)) {
             isListnerFormValid = false;

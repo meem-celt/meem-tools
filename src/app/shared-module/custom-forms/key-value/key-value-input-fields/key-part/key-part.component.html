@@ -6,7 +6,7 @@
         [ngClass]="{'placeHolder': fields.placeHolder === getValue()}" appFieldFocus>
       <div class="input-group-btn">
         <button class="btn btn-default h-100">
-          <span [ngClass]="show? 'icon-dropdown-up' : 'icon2-dropdown'" class=" ic-20"></span>
+          <span [ngClass]="show? 'icon2-dropdown-up' : 'icon2-dropdown'" class=" ic-20"></span>
         </button>
       </div>
     </div>
@@ -14,7 +14,7 @@
       <div class="input-group inside h32">
         <div class="input-group-prepend h-100">
           <span class="input-group-text" id="basic-addon1" style="border-right: none;">
-            <i class="icon icon-search"></i>
+            <i class="icon icon2-search"></i>
           </span>
         </div>
         <input class="form-control h-100" type="text" placeholder="Search" (input)="search($event.target.value)"

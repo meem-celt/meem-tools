@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, ElementRef, Input, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
@@ -71,7 +72,7 @@ export class CommentsComponent implements OnInit {
   }
 
   getFormConfigurations(formName): void {
-    this.api.getFormGroupConfiguration(formName).toPromise().then(result => {
+    firstValueFrom(this.api.getFormGroupConfiguration(formName)).then(result => {
       if(result.results && result.results.length>0 && result.results[0].fields){
         this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, result.results[0].fields);
         this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
@@ -82,7 +83,7 @@ export class CommentsComponent implements OnInit {
   }
 
   getCommments() {
-    this.api.getBaseURL(this.tab.countEndPoint).subscribe((result)=>{
+    this.api.getBaseURL(this.tab.countEndPoint).subscribe({ next: result=>{
       this.comments = result;
       this.comments.forEach(element => {
         element['background_color'] = Utility.convertStrToHexColorCode(element['user_name']);
@@ -93,9 +94,9 @@ export class CommentsComponent implements OnInit {
       });
       this.dataShare.setLoaderState({ loading: false });
       this.loaded = true;
-    },(error)=>{
+    }, error: error=>{
       this.dataShare.setLoaderState({ loading: false });
-    })
+    }})
   }
 
   scrollToBottom(): void {
@@ -140,7 +141,6 @@ export class CommentsComponent implements OnInit {
           this.reset();
           this.getCommments();
           this.scrollToBottom();
-        }, (error: any) => {
         })
       }
     }

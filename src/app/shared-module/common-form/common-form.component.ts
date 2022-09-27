@@ -97,8 +97,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         if (this.id && !this.duplicateData) {
           let changedFields = [];
           Object.keys(this.form.getRawValue()).forEach(element => {
-            if (((!this.form['isEditForm'] && this.form.controls[element].disabled) || this.form.controls[element].touched) 
-              && this.form.controls[element].dirty) {
+            let disabled = this.form.controls[element].disabled || this.fields[element].disabled || this.fields[element].metaData?.disableByDefault;
+            if ((disabled || this.form.controls[element].touched) && this.form.controls[element].dirty) {
               changedFields.push(this.fields.find(el => el.key === element));
             }
           });
@@ -373,16 +373,16 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
                   if (this.fieldsData && this.fieldsData.hasOwnProperty(res['key'])) {
                     if (this.fieldsData[res['key']] && this.fieldsData[res['key']].name) {
                       const field = res['metaData']['addForm']['key'];
-                      this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?&fields=" + field)).subscribe(result => {
+                      this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?&fields=" + field)).subscribe({ next: result => {
                         if (result && result[field]) {
                           this.form.controls[res['metaData']['addForm']['key']].setValue(result[field]);
                         } else {
                           this.form.controls[res['metaData']['addForm']['key']].setValue('');
                         }
-                      }, err => {
+                      }, error: err => {
                         this.utilService.setErrors(err);
                         this.form.controls[res['metaData']['addForm']['key']].setValue('');
-                      });
+                      }});
                     }
                   } else {
                     this.form.controls[res['metaData']['addForm']['key']].setValue('');
@@ -503,11 +503,11 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     });
   }
 
-  getBsClasses(field) {
+  getBsClasses(field: any, index: number) {
     // If you need Input boxes to be displayed in one row use column, add col attribute in meta of inputField. 
     let css: string = '';
-      css += this.horizontalOrientation ? '' : 'w-100 ';
-      css += this.column ? field.metaData ? field.metaData.col ? field.metaData.col : '' : '' : '';
+    css += this.horizontalOrientation ? '' : 'w-100 ';
+    css += this.column && field.metaData?.col ? (field.metaData.col + (index == 0 ? ' pl-0' : '')) : '';
     return css;
   }
 

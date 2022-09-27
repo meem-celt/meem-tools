@@ -1,4 +1,5 @@
-import { AfterViewInit, Component } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -16,7 +17,7 @@ export class PtpLinksComponent implements AfterViewInit {
     { dataKey: 'label', name: 'Label', columnType: 'rawText', width: 200 },
     { dataKey: 'url', name: 'URL', columnType: 'urlLink', width: 310 }];
 
-  constructor(private service: ApiService, private utils: UtilsService) { }
+  constructor(private service: ApiService, private utils: UtilsService, private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit(): void {
     this.getData();
@@ -25,14 +26,15 @@ export class PtpLinksComponent implements AfterViewInit {
   getData() {
     this.rows = [];
     this.loaded = false;
-    this.service.getPTPAccessToken(null).toPromise().then(result => {
-      this.service.getPTPFlowPlanLinks({ 'access_token': result['access_token'] }).toPromise().then(result => {
+    firstValueFrom(this.service.getPTPAccessToken(null)).then(result => {
+      firstValueFrom(this.service.getPTPFlowPlanLinks({ 'access_token': result['access_token'] })).then(result => {
         this.formatResult(result);
-      })
+      });
     }).catch(error => {
       this.utils.setToast(error.error['error_message'], 'error');
       this.loaded = true;
-    })
+      this.cdr.detectChanges();
+    });
   }
 
   formatResult(rows) {
@@ -43,6 +45,7 @@ export class PtpLinksComponent implements AfterViewInit {
       this.rows.push(obj);
     }
     this.loaded = true;
+    this.cdr.detectChanges();
   }
 
   get emptyMessage() {

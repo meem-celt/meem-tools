@@ -33,7 +33,7 @@
                             <video *ngIf="file['type']['key'] === 'video'" [src]="file['file']['file'] || file['file']" (loadeddata)="fileLoaded(file, $event)"></video>
                         </ng-container>
                         <ng-template #icon>
-                            <span class="file-icon" [ngClass]="{ 'icon2-link': file['type']['key'] === 'videoVastURL', 
+                            <span class="file-icon" [ngClass]="{ 'icon3-link': file['type']['key'] === 'videoVastURL', 
                                 'icon2-image': ['video', 'image'].includes(file['type']['key']),
                                 'icon2-creatives': file['type']['key'] === 'Placeholder' }"></span>
                         </ng-template>
