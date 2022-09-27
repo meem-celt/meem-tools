@@ -21,9 +21,9 @@
     <app-tabs *ngIf="isTargeting" class="pl-0" [pageName]="page" [ngClass]="expandTableView ? 'col-12' : 'col-9'" 
       [displayData]="targetingData" (displayDataChange)="valueChangeDetect($event)" (expandTable)="toggleView($event)" 
       [preset]="preset"></app-tabs>
-    <div *ngIf="isTargeting && !expandTableView" class="col-3 mx-0 mt-3 pr-0 scrollClass rounded" style="margin-top: 52px;">
-      <app-targeting-summary [header]="'Line Item Targeting Summary'" [summaryData]="targetingData" 
-      [preset]="preset" setRelativeHeight></app-targeting-summary>
+    <div *ngIf="isTargeting && !expandTableView" class="col-3 mx-0 pr-0 scrollClass rounded">
+      <app-targeting-summary  class="d-block" style="margin-top: 52px;" [header]="'Line Item Targeting Summary'" [summaryData]="targetingData" 
+        [preset]="preset" setRelativeHeight></app-targeting-summary>
     </div>
     <div *ngIf="isTargeting === false" class="text-center t-16 text-uppercase blue-haze-color w-100" style="margin-top: 200px">
       This line item type does not contain targeting

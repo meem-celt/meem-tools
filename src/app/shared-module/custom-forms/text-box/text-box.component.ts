@@ -24,7 +24,8 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
   decimalPlaces = 2;
   numberPattern = "/\d+/g";
   initialLookUp = false;
-
+  disabled = false;
+  
   constructor(private cdr: ChangeDetectorRef, private service: ApiService,
     private dataShare: DataShareService,
     private route: Router, private utilsService: UtilsService) {
@@ -33,8 +34,8 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.route.url.split("?")[0]);
-    if ((this.fields.metaData && this.fields.metaData.disableByDefault) || this.fields.disabled) {
-      this.form.controls[this.fields.key].disable();
+    if (this.fields.metaData?.disableByDefault || this.fields.disabled) {
+     this.disabled = true;
     }
     if (this.fields.metaData.defaultValue) {
       this.form.controls[this.fields.key].setValue(this.fields.metaData.defaultValue);
