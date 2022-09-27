@@ -52,7 +52,14 @@ export class RevenueReconWrapperComponent implements OnInit {
           } else {
             this.filterKeys.find(ele => {
               if (ele.key == key) {
-                filter[key] = value[ele.filter];
+                if(Array.isArray(value)) {
+                  filter[key + '__in'] = []
+                  value.forEach(elem => {
+                    filter[key + '__in'].push(elem[ele.filter])
+                  })
+                } else {
+                  filter[key] = value[ele.filter];
+                }
               }
             });
           }
