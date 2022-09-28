@@ -5,7 +5,6 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { BulkWizardValidationService } from '../../../_service/validation.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'wizard-goal-listing',
@@ -39,7 +38,7 @@ export class GoalListingComponent implements OnChanges {
   activeTabIndex = 0;
   bulkNode = 'goals';
 
-  constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
+  constructor(private fieldCS: FieldControlService,
     private api: ApiService) { }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -58,7 +57,9 @@ export class GoalListingComponent implements OnChanges {
   }
 
   setFirstExistingGoalPreselected() {
-    if (this.goalSelected && this.getGoals().length > 0 && Object.keys(this.goalSelected).every(function(k) { return this.goalSelected[k] === undefined })) {
+    if (this.adServerList.length > 0 && this.adServerList[0]?.['id']) {
+      this.setGoalSelected(this.adServerList[0]?.['id'], 0)
+    } else if (this.goalSelected && this.getGoals().length > 0 && Object.keys(this.goalSelected).every(function (k) { return this.goalSelected[k] === undefined })) {
       this.setGoalSelected(this.getGoals()[0].server.id, 0)
     }
   }
