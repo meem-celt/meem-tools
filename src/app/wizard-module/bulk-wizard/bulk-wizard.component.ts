@@ -192,7 +192,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
   switchTab(jump) {
     this.changeTabFlag = jump;
-    this.submit += 1;
     this.jump += jump;
     if (this.jump == this.wizardTabs.length - 1) {
       this.isProcessing = false;
@@ -200,6 +199,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     } else {
       this.isProcessing = true;
     }
+    jump==-1 ? this.changeTab({}) : this.submit++;
     setTimeout(() => {
       this.changeTabFlag = 0;
     }, 1500);

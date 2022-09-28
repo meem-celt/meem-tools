@@ -307,7 +307,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         // set meeting type and customer type
         if (this.form && !this.form['isEditForm']) {
           if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
-            this.setValue('');
+            //this.setValue('');
           }
         }
         if (lookUp['url']) {
@@ -376,14 +376,13 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         } else {
           url = url + this.fields.metaData['lookUp']['customParamKey'] + '=' + id + '&';
         }
-        if (lookUp['wizardLookUpKey']) {
+      } else if (lookUp['wizardLookUpKey']) {
           const sessionStorageKey = lookUp.hasOwnProperty('wizardLookSessionStorageKey') ? lookUp['wizardLookSessionStorageKey'] : 'wizard';
           if (sessionStorage.getItem(sessionStorageKey)) {
             let wizard = JSON.parse(sessionStorage.getItem(sessionStorageKey));
             let id = lookUp?.lookUpNoId ? wizard[lookUp['wizardLookUpKey']] : wizard[lookUp['wizardLookUpKey']]['id'];
             url = url + lookUp['wizardLookUpCustomParamKey'] + '=' + id + '&';
           }
-        }
       } else if (this.form['isEditForm'] && lookUp['getCustomUrl']) {
         this.show = false;
         if (lookUp['getCustomUrl'].hasOwnProperty('url') && lookUp['getCustomUrl'].hasOwnProperty('key')) {
