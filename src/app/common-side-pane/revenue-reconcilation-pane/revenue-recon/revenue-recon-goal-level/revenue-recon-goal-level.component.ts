@@ -196,7 +196,7 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
       campaign['overrideDeliveredRevenue'] = this.overrideRevenueIdsArr[index].overrideDeliveredRevenue;
       campaign['exchangeRate'] = formData.controls['exchangeRate'].value;
       if(this.subCampaignData?.[index]?.reconciliationStatus) {
-        campaign['reconciliationStatus'] = this.checkIfRevenueManuallyReconciled(formData, this.subCampaignData[index], this.subCampaignData[index].reconciliationStatus);
+        campaign['reconciliationStatus'] = this.checkIfRevenueManuallyReconciled(formData, index, this.subCampaignData[index].reconciliationStatus);
       }
       submissionData['subCampaign'].push(campaign);
     });
@@ -218,6 +218,9 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
   overrideRevenue(event, j, key) {
     this.overrideRevenueIdsArr[j][key] = event.target.checked;
     this.reconForm.controls[key].setValue(event.target.checked);
+    if(this.formArr?.[j]?.data?.[0]?.controls?.[key]) {
+      this.formArr[j].data[0].controls[key].markAsTouched();
+    }
   }
 
   getLockColor() {
@@ -246,11 +249,15 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
     return color;
   }
 
-  checkIfRevenueManuallyReconciled(formData, subCampaignData, reconciliationStatus) {
+  checkIfRevenueManuallyReconciled(formData, index, reconciliationStatus) {
+    const subCampaignData = this.subCampaignData[index];
     let isManuallyReconciled = this.reconcileStatusObj[reconciliationStatus];
     const formValue = formData.value;
-    if ((formData?.controls?.['reconciledBookedRevenue'].dirty && Number(subCampaignData.overriddenBookedRevenue) !== Number(formValue['reconciledBookedRevenue']))
-      || (formData?.controls?.['reconciledDeliveredRevenue'].dirty && Number(subCampaignData.overrideDeliveredRevenue) !== Number(formValue['reconciledDeliveredRevenue']))) {
+    if(!this.overrideRevenueIdsArr[index].overrideBookedRevenue && !this.overrideRevenueIdsArr[index].overrideDeliveredRevenue && reconciliationStatus === 'Not Reconciled') {
+      isManuallyReconciled = this.reconcileStatusObj['Not Reconciled'];
+    } else if ((formData?.controls?.['reconciledBookedRevenue'].dirty && Number(subCampaignData.overriddenBookedRevenue) !== Number(formValue['reconciledBookedRevenue']))
+      || (formData?.controls?.['reconciledDeliveredRevenue'].dirty && Number(subCampaignData.overrideDeliveredRevenue) !== Number(formValue['reconciledDeliveredRevenue']))
+      || (formData?.controls?.['overrideBookedRevenue'].touched || formData?.controls?.['overrideDeliveredRevenue'].touched)) {
         isManuallyReconciled = this.reconcileStatusObj['Manually Reconciled'];
     }
     return isManuallyReconciled;
