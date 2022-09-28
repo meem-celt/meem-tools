@@ -22,12 +22,12 @@
             <accordion *ngFor="let term of accordionArray; let i = index;" class="mx-3">
                 <accordion-group [isOpen]="isAccordionOpen[i]" (isOpenChange)="toggleChevron($event, i)">
                     <div accordion-heading>
-                        <div class="row d-flex justify-content-between mx-0 pb-2 pt-1">
+                        <div class="row d-flex justify-content-between mx-0 pt-1">
                             {{ term['heading'] ? term['heading'] : '-' }}
                             <span [ngClass]="isAccordionOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
                         </div>
                     </div>
-                    <span *ngIf="isAccordionOpen[i]" class="t-12 pt-3 lg-color">
+                    <span *ngIf="isAccordionOpen[i]" class="pt-2 desc-color">
                         {{ term['description'] ? term['description'] : '-' }}
                     </span>
                 </accordion-group>
