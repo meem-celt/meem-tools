@@ -50,7 +50,7 @@
         <div class="sbh-10 light-gray mt-1 d-flex flex-row align-items-center">
           <span> {{ data.id }}</span>
           <span *ngIf="data?.goal_status" class="text-uppercase ml-1">| {{ data.goal_status }} </span>
-          <div class="icon3-info-3 ic-16 sg-color cursor align-items-center ml-2" [tooltip]="HtmlContentTooltip"
+          <div class="icon3-info-3 ic-16 sg-color cursor align-items-center ml-2 mt-n1" [tooltip]="HtmlContentTooltip"
             contentType="template" placement="bottom" *ngIf="data?.reconciliationStatus && data.reconciliationStatus.length > 0"
             (mouseover)="toolTipReconciliationData=data.reconciliationStatus" (mouseleave)="toolTipReconciliationData=''"></div>
         </div>
@@ -78,10 +78,12 @@
             getMaxCurrency(data)['symbol'] : '' }}</div>
         </div>
       </div>
-      <div class="d-flex flex-column align-items-start col-2">
-        <span [ngClass]="data?.reconciliation === 'Not Reconciled' ? 'badge-round': ''"></span>
-        <div class="t-10 light-gray col-2 text-nowrap text-nowrap mt-4 pt-3" *ngIf="data.modified_date">
-          {{ data.modified_date | formatTimeDifference}}
+      <div class="p-0 ml-1 col-2">
+        <div class="d-flex flex-column align-items-end">
+          <span [ngClass]="data?.goal_status === 'Not Reconciled' ? 'badge-round': ''"></span>
+          <div class="t-10 light-gray text-nowrap text-nowrap mt-4 pt-3" *ngIf="data.modified_date">
+            {{ data.modified_date | formatTimeDifference}}
+          </div>
         </div>
       </div>
     </div>
