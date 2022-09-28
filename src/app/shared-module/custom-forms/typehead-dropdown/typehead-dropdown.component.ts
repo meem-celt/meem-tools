@@ -145,6 +145,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               this.form.controls[this.fields.key].setValue(data.results[0]);
               this.fields.disabled = true;
             }
+          } else if (data && data.results && data.results.length === 0 && this.form['isEditForm']) {
+            this.fields.disabled = true;
           }
         });
       }
