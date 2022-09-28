@@ -150,9 +150,9 @@ export class WizardComponent implements OnInit {
     }
     this.loaderPosition = this.showSummary ? 40 : 50;
     if (this.id) {
-      let url = `${this.tabConfig['url']}${this.id}/?show_all_fields=true&depth=1`;
+      let url = `${this.tabConfig['url']}${this.id}/?depth=1`;
       if (this.tabConfig['meta'] && this.tabConfig['meta']['customGetURL']) {
-        url = `${this.tabConfig['meta']['customGetURL']}${this.id}/?show_all_fields=true&depth=1`;
+        url = `${this.tabConfig['meta']['customGetURL']}${this.id}/?depth=1`;
       }
       this.service.getBaseURL(url).subscribe(result => {
         if (this.duplicateData && result && result['name']) {

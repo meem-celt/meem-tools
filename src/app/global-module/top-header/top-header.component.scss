@@ -52,8 +52,7 @@
 }
 
 .today-date {
-    width: 100%;
-    max-width: 210px;
+    min-width: 210px;
 }
 
 :host ::ng-deep .top-quick-links {
