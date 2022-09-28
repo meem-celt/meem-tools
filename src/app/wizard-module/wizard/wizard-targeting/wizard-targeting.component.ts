@@ -36,7 +36,7 @@ export class WizardTargetingComponent implements OnInit, OnChanges {
       this.preset = this.tabMeta.targetingType;
     }
     if (this.data?.server) {
-      if (this.data['server']['name'] === 'Fixed') {
+      if (this.tabMeta?.noTargetingServer.findIndex((ele: any) => ele == this.data?.server.name) > -1) {
         this.isTargeting = false;
         this.valueUpdated.emit(true);
         this.isFormValid.emit(true);
