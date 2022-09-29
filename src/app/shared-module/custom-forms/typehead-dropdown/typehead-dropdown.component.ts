@@ -145,6 +145,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               this.form.controls[this.fields.key].setValue(data.results[0]);
               this.fields.disabled = true;
             }
+          } else if (data && data.results && data.results.length === 0 && this.form['isEditForm']) {
+            this.fields.disabled = true;
           }
         });
       }
@@ -309,7 +311,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         // set meeting type and customer type
         if (this.form && !this.form['isEditForm']) {
           if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
-            this.setValue('');
+            //this.setValue('');
           }
         }
         if (lookUp['url']) {
@@ -378,14 +380,13 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         } else {
           url = url + this.fields.metaData['lookUp']['customParamKey'] + '=' + id + '&';
         }
-        if (lookUp['wizardLookUpKey']) {
+      } else if (lookUp['wizardLookUpKey']) {
           const sessionStorageKey = lookUp.hasOwnProperty('wizardLookSessionStorageKey') ? lookUp['wizardLookSessionStorageKey'] : 'wizard';
           if (sessionStorage.getItem(sessionStorageKey)) {
             let wizard = JSON.parse(sessionStorage.getItem(sessionStorageKey));
             let id = lookUp?.lookUpNoId ? wizard[lookUp['wizardLookUpKey']] : wizard[lookUp['wizardLookUpKey']]['id'];
             url = url + lookUp['wizardLookUpCustomParamKey'] + '=' + id + '&';
           }
-        }
       } else if (this.form['isEditForm'] && lookUp['getCustomUrl']) {
         this.show = false;
         if (lookUp['getCustomUrl'].hasOwnProperty('url') && lookUp['getCustomUrl'].hasOwnProperty('key')) {
@@ -439,14 +440,18 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
       if (this.fields?.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['setDataUsingUrl']) {
         this.service.getBaseURL(url).subscribe(result => {
-          if (result?.results) {
+          if (result?.results?.length) {
             const currentValue = this.form?.controls && this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id") ? this.form.controls[this.fields.key].value : '';
             if(currentValue) {
               const value = result.results.filter(el => el.id === currentValue.id);
               if (value && value[0]) {
                 this.setValue(value[0], false);
+              } else {
+                this.setValue('');
               }
             }
+          } else {
+            this.setValue('');
           }
         });
       }

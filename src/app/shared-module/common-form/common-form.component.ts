@@ -85,6 +85,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
             if (filteredObjects.length > 0) {
               filteredObjects.forEach(element => {
                 this.form.controls[element].markAsTouched();
+                this.form.controls[element].markAsDirty();
               });
               const firstElementWithError = this.el.nativeElement.querySelector('#' + filteredObjects[0] + "_field");
               this.scrollTo(firstElementWithError);
@@ -96,7 +97,9 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         if (this.id && !this.duplicateData) {
           let changedFields = [];
           Object.keys(this.form.getRawValue()).forEach(element => {
-            if ((this.form.controls[element].disabled || this.form.controls[element].touched) && this.form.controls[element].dirty) {
+            let fieldConfig = this.fields.find(field => field.key == element);
+            let disabled = this.form.controls[element].disabled || fieldConfig.disabled || fieldConfig.metaData?.disableByDefault;
+            if ((disabled || this.form.controls[element].touched) && this.form.controls[element].dirty) {
               changedFields.push(this.fields.find(el => el.key === element));
             }
           });
@@ -247,10 +250,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       } 
       if (this.dataResetExternal) {
         combineData = Object.assign({}, data);
-      } else if (this.dataManagedExternal) {
-        combineData = Object.assign({}, this.fieldCS.getValidValue(this.fieldCS.toValuesExceptional(this.fields, this.form.value)), data);
       } else {
-        combineData = Object.assign({}, data, this.fieldCS.getValidValue(this.fieldCS.toValuesExceptional(this.fields, this.form.value)));
+        combineData = Object.assign({}, this.fieldCS.getValidValue(this.fieldCS.toValuesExceptional(this.fields, this.form.value)), data);
       }
       this.fieldCS.populateValuesToFormFields(this.fields, combineData);
       if (this.metaValues && this.metaValues['removeKeys']) {

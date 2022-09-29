@@ -433,7 +433,7 @@ export class FieldControlService {
               }else{
                 formGroup.controls[field['key']].setValue(null);
                 formGroup.controls[field['key']].markAsTouched();
-                formGroup.controls[field['key']].setErrors({'incorrect': true,'customError':'INCORRECT DATE'});
+                formGroup.controls[field['key']].setErrors({'incorrect': true,'customError':`Please enter a valid ${field?.label?.toLowerCase()}`});
               }
             }
             break;
