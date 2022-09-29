@@ -1019,7 +1019,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     switch (type) {
       case (DatatableConfig.LEADRECON): return 'leadDetail';
       case (DatatableConfig.CAMPAIGNRECON):
-      case (DatatableConfig.REVENUEPANE): return 'campaignDetail';
+      case (DatatableConfig.REVENUEPANE): return (this.footerTitle.toLowerCase().includes('goal')? 'goalDetail': 'campaignDetail');
       case (DatatableConfig.GOALRECON): return 'goalDetail';
     }
   }
@@ -1246,7 +1246,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             'key': this.rowAction.key, 'isOpened': true
           });
         } else {
-          this.formUtilService.setCreateEditForm(id, addButtonId, event?.data?.current_user_permission);
+          this.formUtilService.setCreateEditForm(id, this.getAddButtonId(detailPageUrl, addButtonId), event?.data?.current_user_permission);
         }
         break;
 
@@ -1290,7 +1290,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           historyEvent.data.name = rowData[rightClickConfig?.historyNameField]
           historyEvent.data.id = id;
         }
-        this.showHistoryPane("changeHistory", historyEvent, addButtonId, id);
+        this.showHistoryPane("changeHistory", historyEvent, this.getAddButtonId(detailPageUrl, addButtonId), id);
         break;
 
       case "comments":
@@ -1299,7 +1299,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           commentEvent.data.name = rowData[rightClickConfig?.commentNameField]
           commentEvent.data.id = id;
         }
-        this.showHistoryPane("commentsPane", commentEvent, addButtonId, id);
+        this.showHistoryPane("commentsPane", commentEvent, this.getAddButtonId(detailPageUrl, addButtonId), id);
         break;
 
       case "reconcileRevenue":
@@ -1367,6 +1367,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         }, 500);
       }
     })
+  }
+
+  getAddButtonId(detailPageUrl: string, addButtonId: string): string {
+    return (detailPageUrl? '/'+ detailPageUrl.slice(0,-1): addButtonId);
   }
 
   getRouteTypes(routeTypes) {
