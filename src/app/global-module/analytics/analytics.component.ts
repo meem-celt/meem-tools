@@ -249,6 +249,8 @@ export class AnalyticsComponent {
         });
         localStorage.setItem('configUpdated', new Date().getTime().toString());
         window.location.reload();
+      } else if (!localStorage.getItem('configUpdated')) {
+        localStorage.setItem('configUpdated', new Date().getTime().toString());
       }
     });
   }
