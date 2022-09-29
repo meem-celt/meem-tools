@@ -59,7 +59,7 @@
     }
 }
 
-::ng-deep accordion-group {
+:host ::ng-deep accordion-group {
     .card {
         width: 100%;
         background-clip: unset;
@@ -89,7 +89,7 @@
     }
 }
 
-::ng-deep {
+:host ::ng-deep {
     accordion-group .card .card-header {
         margin-left: 0;
         margin-right: 0;

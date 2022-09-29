@@ -1,6 +1,6 @@
-import { Component, OnInit, OnDestroy, Input } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, ChangeDetectorRef } from '@angular/core';
 import { bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
-import { LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_RO, LEAD_UPLOAD_SUPPORTING } from '../../upload-modal/uploadConstants';
+import { LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_RO, LEAD_UPLOAD_SUPPORTING } from 'src/app/_config/uploadConstants.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -39,9 +39,10 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   typeRo = false;
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService,
-    private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router) {
-    this.reloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
-      if (result) {
+    private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router,
+    private cdr: ChangeDetectorRef) {
+    this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+      if (result === true) {
         this.disabledConfig();
         this.getDocuments();
       }
@@ -81,6 +82,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
             if (res && res['isDisabled']) {
               this.isConfigDisabled = true;
             }
+            this.cdr.detectChanges();
           });
         }
       });
@@ -95,12 +97,15 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     if(this.urlId) {
       this.service.getDocumentsArray(this.roDocUrl, this.urlId).subscribe(result => {
         this.roDocuments = [...result.results];
+        this.cdr.detectChanges();
       })
       this.service.getDocumentsArraySupporting(this.dealGridUrl, this.urlId).subscribe(result => {
         this.dealGridDocuments = [...result.results];
+        this.cdr.detectChanges();
       })
       this.service.getDocumentsArraySupporting(this.supportingDocsUrl, this.urlId).subscribe(result => {
         this.supportingDocuments = [...result.results];
+        this.cdr.detectChanges();
       })
     }
   }

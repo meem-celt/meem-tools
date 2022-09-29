@@ -6,6 +6,7 @@ import { BulkService } from '../_service/bulkprocess.service';
 import { Router } from '@angular/router';
 import { MixpanelService } from "src/app/_services/mixpanel.service";
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'bulk-wizard',
@@ -291,6 +292,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
       for (let i = 0; i < dataArr.length; i++) {
         const data = dataArr[i];
         let url = this.lineItemUrl;
+        let api: Observable<any>;
         
         if (data['id']) {
           let patchData = {id: parseInt(this.id, 0)};
@@ -306,14 +308,9 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
         } else {
           let postFormData = data;
-
-          this.service.postBaseURL(url, postFormData).subscribe(result => {
-            if (result) {
-            }
-          }, (error) => {
-            this.isFormSubmitted = false;
-          });
+          api = this.service.postBaseURL(url, postFormData);
         }
+        api.subscribe({ error: () => this.isFormSubmitted = false });
       }
     }
   }
@@ -337,8 +334,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
       return;
     }
     if (this.router.url.includes(this.wizardRedirectionURL)) {
-      this.dataShare.toggleReloadTabCount(true);
-      this.dataShare.toggleReloadDatatable(true);
+      this.dataShare.setPageReload(true);
     } else {
       const rawData = JSON.parse(sessionStorage.getItem('wizard'));
       this.router.navigate([this.wizardRedirectionURL, rawData['lead']['id']]);
@@ -368,7 +364,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     sessionStorage.removeItem("adServer");
     sessionStorage.removeItem("bulkOperationType");
     sessionStorage.removeItem("clearCheck");
-    this.dataShare.setTabChanged(true);
     this.modalService.hide(12);
   }
 }
