@@ -30,7 +30,7 @@
                     <li *ngIf="permission=='edit' || permission=='admin'">
                         <app-create-button [permission]="permission"></app-create-button>
                     </li>
-                    <li *appPageComponentAction="'notificationsPane'" class="notification-icon">
+                    <li *appPageComponentAction="'notificationsPane'" class="notification-icon mr-3">
                         <a tooltip="{{ isPauseNotification ? 'Notifications paused until ' + pauseNotificationValue : 'Notifications'}}"
                             placement="bottom" container="body" class="cursor pr-0 pl-4 ml-1" container="body"
                             (click)="openPane('notificationsPane');">
