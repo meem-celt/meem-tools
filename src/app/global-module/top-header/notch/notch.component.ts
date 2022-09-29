@@ -60,23 +60,34 @@ export class NotchComponent implements OnInit {
     let params1 = {
       'report_parameters': {
         'date_range': {
-          'start_date': this.formatParamDate(addDays(new Date(), -6)),
-          'end_date': this.formatParamDate(new Date())
+          'start_date': this.formatParamDate(startOfMonth(new Date())),
+          'end_date': this.formatParamDate(endOfMonth(new Date()))
         },
         'dimensions': [],
         'metrics': ['delivered_revenue', 'booked_revenue', 'target'],
-        'dimension_filters': [{
-          'filters': [
-            {
-              'field': 'created_date__range',
-              'include': true,
-              'operator_string': '=',
-              'value': [this.formatParamDate(startOfMonth(new Date())), this.formatParamDate(endOfMonth(new Date()))]
-            }
-          ]
-        }]
+        'dimension_filters': []
       }
     };
+    // let params1 = {
+    //   'report_parameters': {
+    //     'date_range': {
+    //       'start_date': this.formatParamDate(addDays(new Date(), -6)),
+    //       'end_date': this.formatParamDate(new Date())
+    //     },
+    //     'dimensions': [],
+    //     'metrics': ['delivered_revenue', 'booked_revenue', 'target'],
+    //     'dimension_filters': [{
+    //       'filters': [
+    //         {
+    //           'field': 'created_date__range',
+    //           'include': true,
+    //           'operator_string': '=',
+    //           'value': [this.formatParamDate(startOfMonth(new Date())), this.formatParamDate(endOfMonth(new Date()))]
+    //         }
+    //       ]
+    //     }]
+    //   }
+    // };
     apiArray.push(this.service.postBaseURL('core/salesMonthlyMetrics/metrics/', params1)
     .pipe(catchError(error => of([params1.report_parameters.metrics.reduce((a, v) => ({ ...a, [v + '__sum']: 0}), {})]))));
     let params2 = {
@@ -154,7 +165,7 @@ export class NotchComponent implements OnInit {
       this.barData = results[1];
       this.graphData = [];
       for (let i = 0; i < 7; i++) {
-        let index = results[2].findIndex(el => el.day == this.formatParamDate(addDays(new Date(), (- + i))));
+        let index = results[2].findIndex(el => el.day == this.formatParamDate(addDays(new Date(), (-6 + i))));
         if (index > -1) {
           this.graphData.push(results[2][index]);
         } else {
