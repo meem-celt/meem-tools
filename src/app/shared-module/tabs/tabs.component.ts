@@ -282,10 +282,7 @@ export class TabsComponent implements OnInit, OnChanges {
         }
         break;
       case 'datatableGenericFormComponent':
-        if(activeTab?.metaFilters?.type.includes('sales') && activeTab?.metaFilters?.customConfigTypes.includes(this.leadType) && activeTab?.metaFilters?.tabsAdditionalCheck) {
-          this.formGroup = '';
-          this.getUpdatedTabConfigAfterChecks(activeTab['metaFilters']['tabsAdditionalCheck']);
-        }
+        this.formGroup = activeTab['meta']['config'];
         break;
     }
 

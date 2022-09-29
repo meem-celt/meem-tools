@@ -3,6 +3,7 @@ import { UntypedFormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subscription, combineLatest, Observable } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -17,6 +18,8 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
   params = {};
+  urlId: any;
+  activeUrl: any;
   changeListnerSubscriberForText: Subscription;
   decimalPlaces = 2;
   numberPattern = "/\d+/g";
@@ -29,6 +32,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
     }
 
   ngAfterViewInit() {
+    [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.route.url.split("?")[0]);
     if (this.fields.metaData?.disableByDefault || this.fields.disabled) {
      this.disabled = true;
     }
@@ -70,8 +74,11 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
         this.checkIfAlreadyExist(res);
         this.checkToSumUpValuesInOtherField(res);
         this.checkForParentAndSetErrors(res);
-      }else{
-        this.fields.required ? this.form.controls[this.fields.key].setErrors({'required': true}) : true;
+      } else {
+        this.form.controls[this.fields.key].setValue(null);
+        if (this.fields.required) {
+          this.form.controls[this.fields.key].setErrors({ 'required': true })
+        }
       }
     });
     this.addFilterParams();
@@ -86,6 +93,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
     this.setDisableBasedOnOtherFields(this.fields, this.form);
     this.cdr.detectChanges();
     this.disableOnUpdate();
+    this.setDefaultValueSelf();
   }
 
   disableOnUpdate() {
@@ -123,13 +131,21 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
           const parentEntity = this.fields.metaData['checkForExistingValueParent'];
           this.form.controls[parentEntity].valueChanges.pipe(debounceTime(100)).subscribe(res => {
             if (res && this.form.controls[this.fields.key].value) {
-              if (this.form.controls[parentEntity].dirty) {
+              if (this.form.controls[parentEntity].touched) {
                 this.checkForValueAndSetErrors(this.form.controls[this.fields.key].value);
               }
             }
           });
         }
       }
+    }
+  }
+
+  setDefaultValueSelf() {
+    if (this.fields?.metaData?.initialDefaultValueSelfURL && !this.form['isEditForm'] && this.fields?.metaData?.lookUpKey) {
+      this.service.getBaseURL(this.fields.url.replace('$id',this.urlId)).subscribe(result => {
+        this.form.controls[this.fields.key].setValue(result[this.fields?.metaData['lookUpKey']]);
+      });
     }
   }
 

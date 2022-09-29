@@ -26,6 +26,7 @@ export class DownloadJSONComponent implements OnChanges {
   @Input() externalData: any[];
   @Input() externalParams: any;
   @Input() customPageHeader: string = '';
+  @Input() meta: any;
   modalRef: BsModalRef;
   message: string;
   showDropDown: boolean = false;
@@ -176,6 +177,7 @@ export class DownloadJSONComponent implements OnChanges {
           }});
           this.cancel();
         } else {
+          this.downloadUrl = this.meta?.urlForDownload ? this.meta.urlForDownload : this.downloadUrl;
           if (this.urlId) {
             // get param from url 
             let downloadUrlArr = this.downloadUrl.split('&');
