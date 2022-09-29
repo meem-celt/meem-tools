@@ -18,17 +18,14 @@ export class MessagingService {
   }
   
   requestPermission() {
-    this.angularFireMessaging.requestToken.subscribe(
-      (token) => {
-        this.dataShare.setNotificationPermission(true);
-        this.currentToken = token;
-        this.registerDeviceWithPhoenix();
-      },
-      (err) => {
-        this.dataShare.setNotificationPermission(false);
-        console.error('Unable to get permission to notify.', err);
-      }
-    );
+    this.angularFireMessaging.requestToken.subscribe({ next: token => {
+      this.dataShare.setNotificationPermission(true);
+      this.currentToken = token;
+      this.registerDeviceWithPhoenix();
+    }, error: err => {
+      this.dataShare.setNotificationPermission(false);
+      console.error('Unable to get permission to notify.', err);
+    }});
   }
 
   registerDeviceWithPhoenix() {
