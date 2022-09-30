@@ -41,7 +41,7 @@
                                 [loaderPosition]="loaderPosition" (valueUpdated)="changeTab()"
                                 [submitWithoutErrorField]="submitWithoutErrorField"></wizard-rate-details>
                             <wizard-targeting *ngSwitchCase="'targetingComponent'" (isFormValid)="setValidation($event)" 
-                                [submit]="submit" [isDuplicateData]="duplicateData" [loaderPosition]="loaderPosition" 
+                                [submit]="submit" [noTargetingServers]="noTargetingServers" [isDuplicateData]="duplicateData" [loaderPosition]="loaderPosition" 
                                 [id]="id" [tabMeta]="activeTab.meta" (valueUpdated)="changeTab()"
                                 [targetingType]="targetingType" [submitWithoutErrorField]="submitWithoutErrorField"></wizard-targeting>
                         </div>

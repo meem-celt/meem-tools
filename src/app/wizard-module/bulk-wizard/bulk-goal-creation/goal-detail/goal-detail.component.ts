@@ -3,6 +3,7 @@ import { UntypedFormGroup } from '@angular/forms';
 import { combineLatest, Subscription } from 'rxjs';
 import { debounceTime, startWith } from 'rxjs/operators';
 import { BulkWizardValidationService } from 'src/app/wizard-module/_service/validation.service';
+import { WizardService } from 'src/app/wizard-module/_service/wizard.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -51,9 +52,12 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   currentIndex: number;
   isValid = [true,true];
   formValidationStatus = [];
+  noTargetingServers: any;
   reset: number = 0;
   activeTabIndex: number = 0;
-  constructor(private api: ApiService, private dataShare: DataShareService) {
+  constructor(private api: ApiService,
+    private dataShare: DataShareService,
+    private wizardService: WizardService,) {
     this.getAdServerList();
     this.dataShare.getFormPaneStatus().subscribe((status: any) => {
       this.isValid = status;
@@ -160,12 +164,13 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     }
   }
 
-  getAdServerList() {
+  async getAdServerList() {
+    this.noTargetingServers = await this.wizardService.getNoTargetingServers();
     this.api.getBaseURL('core/adServer/?fields=id,name&ordering=id').subscribe(result => {
       if (result.results && result.results.length > 0 && result.results[0].hasOwnProperty('id')) {
         this.adServerList = result.results;
         this.adServerList.find(adServer => {
-          if (this.tabConfig?.meta?.noTargetingServer.includes(adServer.name) && adServer.id) {
+          if (this.noTargetingServers.includes(adServer.name) && adServer.id) {
             this.noTargteingIds.push(adServer.id);
           }
         });

@@ -63,7 +63,7 @@ export class WizardComponent implements OnInit {
   disableButton = false;
   reset = 0;
   formGroup: string;
-  
+  noTargetingServers: any;
   // Mixpanel
   activityStartTime = 0;
 
@@ -78,7 +78,7 @@ export class WizardComponent implements OnInit {
     private utilsService: UtilsService
   ) { }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
       if (result['isMetaDataSet']) {
         this.dataShare.closeDialogBox();
@@ -94,6 +94,7 @@ export class WizardComponent implements OnInit {
         this.errorMessage = "you don't have permission to edit this";
       }
     });
+    this.noTargetingServers = await this.wizardService.getNoTargetingServers();
   }
 
   getCaptionDetails() {
@@ -182,7 +183,7 @@ export class WizardComponent implements OnInit {
           } else if (this.wizardTabs[i]?.meta?.targetingType) {
             preset = this.wizardTabs[i].meta.targetingType;
           } else {
-            if (this.tabConfig?.meta?.noTargetingServer.findIndex((ele: any) => ele == result['server']['name']) > -1) {
+            if (this.noTargetingServers.findIndex((server: string) => server == result['server']['name']) > -1) {
               this.validations.push(true);
               continue;
             } else {
