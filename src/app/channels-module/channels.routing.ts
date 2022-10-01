@@ -2,9 +2,9 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 import { ChannelsComponent } from './channels/channels.component';
-import { AdvertiserDetailComponent } from './channels/advertiser-detail/advertiser-detail.component';
-import { BrandDetailComponent } from './channels/brand-detail/brand-detail.component';
-import { AgencyDetailComponent } from './channels/agency-detail/agency-detail.component';
+import { AdvertiserDetailComponent } from './advertiser-detail/advertiser-detail.component';
+import { BrandDetailComponent } from './brand-detail/brand-detail.component';
+import { AgencyDetailComponent } from './agency-detail/agency-detail.component';
 import { AuthGuard } from '../_helper/auth.guard';
 
 

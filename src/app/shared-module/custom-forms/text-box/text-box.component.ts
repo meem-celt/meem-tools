@@ -1,8 +1,9 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { UntypedFormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Subscription, combineLatest } from 'rxjs';
+import { Subscription, combineLatest, Observable } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -17,10 +18,13 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
   params = {};
+  urlId: any;
+  activeUrl: any;
   changeListnerSubscriberForText: Subscription;
   decimalPlaces = 2;
   numberPattern = "/\d+/g";
   disabled = false;
+  
   constructor(private cdr: ChangeDetectorRef, private service: ApiService,
     private dataShare: DataShareService,
     private route: Router, private utilsService: UtilsService) {
@@ -28,8 +32,9 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
     }
 
   ngAfterViewInit() {
-    if ((this.fields.metaData && this.fields.metaData.disableByDefault) || this.fields.disabled) {
-      this.disabled = true;
+    [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.route.url.split("?")[0]);
+    if (this.fields.metaData?.disableByDefault || this.fields.disabled) {
+     this.disabled = true;
     }
     if (this.fields.metaData.defaultValue) {
       this.form.controls[this.fields.key].setValue(this.fields.metaData.defaultValue);
@@ -69,8 +74,11 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
         this.checkIfAlreadyExist(res);
         this.checkToSumUpValuesInOtherField(res);
         this.checkForParentAndSetErrors(res);
-      }else{
-        this.fields.required ? this.form.controls[this.fields.key].setErrors({'required': true}) : true;
+      } else {
+        this.form.controls[this.fields.key].setValue(null);
+        if (this.fields.required) {
+          this.form.controls[this.fields.key].setErrors({ 'required': true })
+        }
       }
     });
     this.addFilterParams();
@@ -85,6 +93,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
     this.setDisableBasedOnOtherFields(this.fields, this.form);
     this.cdr.detectChanges();
     this.disableOnUpdate();
+    this.setDefaultValueSelf();
   }
 
   disableOnUpdate() {
@@ -122,13 +131,29 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
           const parentEntity = this.fields.metaData['checkForExistingValueParent'];
           this.form.controls[parentEntity].valueChanges.pipe(debounceTime(100)).subscribe(res => {
             if (res && this.form.controls[this.fields.key].value) {
-              if (this.form.controls[parentEntity].dirty) {
+              if (this.form.controls[parentEntity].touched) {
                 this.checkForValueAndSetErrors(this.form.controls[this.fields.key].value);
               }
             }
           });
         }
       }
+    }
+  }
+
+  setDefaultValueSelf() {
+    if (this.fields?.metaData?.initialDefaultValueSelfURL && !this.form['isEditForm'] && this.fields?.metaData?.lookUpKey) {
+      this.service.getBaseURL(this.fields.url.replace('$id',this.urlId)).subscribe(result => {
+        this.form.controls[this.fields.key].setValue(result[this.fields?.metaData['lookUpKey']]);
+      });
+    }
+  }
+
+  togglePasswordDisplay() {
+    if (this.fields.type === 'password') {
+      this.fields.type = 'text';
+    } else {
+      this.fields.type = 'password';
     }
   }
 
@@ -214,16 +239,16 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
         url += '&' + this.service.toQueryParams(this.params);
       }
       this.form.setErrors({ 'incorrect': true });
-      this.service.getBaseURL(url).subscribe(result => {
+      this.service.getBaseURL(url).subscribe({ next: result => {
         if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
           this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
         } else {
           this.enableFormOnNameMatch();
         }
         this.cdr.detectChanges();
-      }, (error) => {
+      }, error: error => {
         this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
-      });
+      }});
     }
   }
 
@@ -245,9 +270,11 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
               });
               sum = sum + Number(res);
               this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].setValue(sum);
+              this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].markAsDirty();
             }
           } else {
             this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].setValue(res);
+            this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].markAsDirty();
           }
         }
       }
@@ -286,9 +313,13 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
     if (this.fields && this.fields.metaData && this.fields.metaData['setValueBasedOnKeysValue']) {
       const lookUpKeys = this.fields.metaData['setValueBasedOnKeysValue']['lookUpKeys'];
       let isListnerFormValid = true;
-      if (lookUpKeys && lookUpKeys.length > 0) {
-        let lookUpkeysChangeListner = [];
-        lookUpkeysChangeListner = lookUpKeys.map(el => { if (el && this.form && this.form.controls && this.form.controls[el]) { return this.form.controls[el].valueChanges.pipe() } });
+      if (lookUpKeys?.length) {
+        let lookUpkeysChangeListner: Observable<any>[] = [];
+        lookUpKeys.forEach((field: string) => {
+          if (field && this.form?.controls?.[field]) {
+            lookUpkeysChangeListner.push(this.form.controls[field].valueChanges);
+          }
+        });
         lookUpKeys.some(el => {
           if (el && this.form && this.form.controls && !this.form.controls.hasOwnProperty(el)) {
             isListnerFormValid = false;

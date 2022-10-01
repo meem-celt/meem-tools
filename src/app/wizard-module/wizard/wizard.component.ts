@@ -6,7 +6,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { WizardService } from '../_service/wizard.service';
 import { MetaDataAutoPopulateService } from '../_service/metadata-auto-populate.service';
 import { debounceTime, startWith } from 'rxjs/operators';
-import { combineLatest, Subscription, map } from 'rxjs';
+import { combineLatest, Subscription, map, Observable } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -150,9 +150,9 @@ export class WizardComponent implements OnInit {
     }
     this.loaderPosition = this.showSummary ? 40 : 50;
     if (this.id) {
-      let url = `${this.tabConfig['url']}${this.id}/?show_all_fields=true&depth=1`;
+      let url = `${this.tabConfig['url']}${this.id}/?depth=1`;
       if (this.tabConfig['meta'] && this.tabConfig['meta']['customGetURL']) {
-        url = `${this.tabConfig['meta']['customGetURL']}${this.id}/?show_all_fields=true&depth=1`;
+        url = `${this.tabConfig['meta']['customGetURL']}${this.id}/?depth=1`;
       }
       this.service.getBaseURL(url).subscribe(result => {
         if (this.duplicateData && result && result['name']) {
@@ -272,7 +272,7 @@ export class WizardComponent implements OnInit {
   saveWizardItem() {
     this.isProcessing = true;
     this.dataShare.setLoaderState({ loading: true });
-    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, (this.createAnother ? { 'key': this.name, 'type': 'lineItemWizard' } : null), { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(result => {
+    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, this.createAnother, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(result => {
       if (result) {
         this.createAnother = false;
         this.dataShare.setRateCardJourney({});
@@ -288,7 +288,6 @@ export class WizardComponent implements OnInit {
     this.changeTabIndex = 0;
     sessionStorage.removeItem('wizard');
     sessionStorage.removeItem('wizardProcessed');
-    sessionStorage.removeItem("fieldsProcessed");
     sessionStorage.removeItem("lineItem");
     sessionStorage.removeItem("fixedValue");
     this.populated = false;
@@ -373,16 +372,17 @@ export class WizardComponent implements OnInit {
       const lookUpKeys = this.activeTab.meta['populateMetadataModal']['lookUpKeys'];
       const lookUpKey = this.activeTab.meta['populateMetadataModal']['key'];
       let isListnerFormValid = true;
-      if (lookUpKeys && lookUpKeys.length > 0) {
-        let lookUpkeysChangeListner = [];
-        lookUpkeysChangeListner = lookUpKeys.map(el => {
-          if (el && event && event.controls && event.controls[el]) {
-            if (event.controls[el].value) {
-              return event.controls[el].valueChanges.pipe(startWith(event.controls[el].value));
-            }
-            return event.controls[el].valueChanges.pipe(startWith(""));
+      if (lookUpKeys?.length) {
+      let lookUpkeysChangeListner: Observable<any>[] = [];
+      lookUpKeys.forEach((field: string) => {
+        if (field && event.controls?.[field]) {
+          if (event.controls[field].value) {
+            lookUpkeysChangeListner.push(event.controls[field].valueChanges.pipe(startWith(event.controls[field].value)));
+          } else {
+            lookUpkeysChangeListner.push(event.controls[field].valueChanges.pipe(startWith("")));
           }
-        });
+        }
+      });
         lookUpKeys.some(el => {
           if (el && event && event.controls && !event.controls.hasOwnProperty(el)) {
             isListnerFormValid = false;
@@ -456,7 +456,6 @@ export class WizardComponent implements OnInit {
     this.modalService.hide(12);
     sessionStorage.removeItem('wizard');
     sessionStorage.removeItem('wizardProcessed');
-    sessionStorage.removeItem("fieldsProcessed");
     sessionStorage.removeItem("lineItem");
     sessionStorage.removeItem("fixedValue");
     this.dataShare.setRateCardJourney({});

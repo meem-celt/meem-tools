@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { firstValueFrom, Observable } from 'rxjs';
 import { ClientNameConventionService } from './clientNameConvention.service';
 import { ApiService } from './api.service';
-import { Router } from '@angular/router';
 import { DataShareService } from './dataShare.service';
 import { PageComponentActionsService } from './pageConfig.service';
 import { VoiroUtility } from '../_utility/voiro.utility';
 import { ErrorHandlingService } from './error-handling.service';
-import { environment } from 'src/environments/environment';
-import { differenceInCalendarDays, addDays, toDate } from 'date-fns';
-import { firstValueFrom, Observable } from 'rxjs';
+import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { AppConfig } from '../app.config';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -21,7 +21,8 @@ export class UtilsService {
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
     private errorsHandling: ErrorHandlingService,
-    private config: AppConfig
+    private config: AppConfig,
+    private formatTimePipe: FormatTimePipe
   ) { }
 
   checkForClientNameConvention() {
@@ -88,6 +89,11 @@ export class UtilsService {
   }
 
   setToast(msg: any, msgType: string, extraOptions?: any) {
+    if(extraOptions?.checkForNonFieldErrors){
+      if (msg?.error) {
+        msg = Object.keys(msg.error)[0] + ' ' + Object.values(msg.error)[0];
+      }
+    }
     this.dataShare.setSnackbar({action : 'add', data: {
       msg: msg,
       action: [
@@ -198,7 +204,7 @@ export class UtilsService {
         icon = 'icon2-leads';
         tooltip = 'Lead';
         break;
-      case 'lineitem': 
+      case 'lineItem': 
         url = url.replace('{page}', 'lineItemDetail');
         icon = 'icon2-line-item';
         tooltip = 'Line Item';
@@ -293,7 +299,7 @@ export class UtilsService {
   async setClientNameConventionForSentence(error) {
     if (error) {
       let clientNameConvention = [];
-      await this.clientNameService.getClientNameConventions().toPromise().then(result => {
+      await firstValueFrom(this.clientNameService.getClientNameConventions()).then(result => {
         if (result && Array.isArray(result)) {
           clientNameConvention = result;
           let errArr = error.split(" ");
@@ -356,7 +362,7 @@ export class UtilsService {
       if (routerlist) {
         let matchRoute = routerlist.filter(route => activeUrl === route['routeUrl']);
         if ((matchRoute && matchRoute.length > 0)) {
-          await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(async res => {
+          await firstValueFrom(this.service.getBaseURL(matchRoute[0]['apiURL'] + id)).then(async res => {
             if (res && res.results && res.results.length === 0) {
               isDisabled = true;
             }
@@ -374,7 +380,7 @@ export class UtilsService {
 
   async checkIfEnityEditEnabled(id, url) {
     let isConfigDisabled = false;
-    await this.pageConfig.getButtonConfig('isEdit').toPromise().then(async result => {
+    await firstValueFrom(this.pageConfig.getButtonConfig('isEdit')).then(async result => {
       if (result) {
         let buttonConfig = [];
         let editConfig = {};
@@ -386,7 +392,7 @@ export class UtilsService {
           editConfig = null;
         }
         if (editConfig && editConfig['type'] && editConfig['meta'] && editConfig['meta']['checkIfButtonDisabled']) {
-          await this.service.getBaseURL(editConfig['meta']['checkIfButtonDisabled']['url'] + id).toPromise().then(res => {
+          await firstValueFrom(this.service.getBaseURL(editConfig['meta']['checkIfButtonDisabled']['url'] + id)).then(res => {
             if (res && res.results && res.results.length > 0) {
               isConfigDisabled = true;
             }
@@ -401,12 +407,16 @@ export class UtilsService {
     return isConfigDisabled;
   }
 
-  setDateTime(date, time) {
+  setDateTime(date: string, time?: string) {
     let newDate = new Date(date);
-    let hours = time.split(':')[0];
-    let mins = time.split(':')[1];
-    newDate.setHours(hours);
-    newDate.setMinutes(mins);
+    if (time) {
+      let hours = parseInt(time.split(':')[0]);
+      let mins = parseInt(time.split(':')[1]);
+      newDate.setHours(hours);
+      newDate.setMinutes(mins);
+    } else {
+      newDate = this.formatTimePipe.transform(newDate)
+    }
     return newDate;
   }
 
@@ -415,7 +425,7 @@ export class UtilsService {
     if (configs && data) {
       Object.entries(data).filter(([key, value]) => value === null).map(([key]) => data[key] = '');
       Object.entries(configs.dataDict).forEach(([key]) => {
-        let metaValue;
+        let metaValue: any;
 
         if (configs.dataDict[key].hasOwnProperty('currency')) {
           configs.dataDict[key]['currency'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['currency'], data);
@@ -439,30 +449,38 @@ export class UtilsService {
           }
         } else if (Array.isArray(configs.dataDict[key].key)) {
           metaValue = [];
-          configs.dataDict[key].key.forEach((key: string) => {
-            let value = this.getValueFromInfiniteDepth(key, data);
-            if (value) {
-              metaValue.push(value);
-            } else {
-              metaValue.push('');
-            }
-          });
+          for (let i = 0; i < configs.dataDict[key].key.length; i++) {
+            let value = this.getValueFromInfiniteDepth(configs.dataDict[key].key[i], data);
+            metaValue.push(value ? (configs.dataDict[key]?.pipe === 'dateTimeRange' ? this.setDateTime(value) : value) : '');
+          }
         } else if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
           let arrayKey = configs.dataDict[key].arrayKey.split('__');
           metaValue = data[configs.dataDict[key].key].map(el => arrayKey[1] ? el[arrayKey[0]][arrayKey[1]] : el[arrayKey[0]]).join(", ");
-        } else if (configs.dataDict[key].hasOwnProperty('array') && !configs.dataDict[key]['array']) {
+        } else {
           metaValue = this.getValueFromInfiniteDepth(configs.dataDict[key].key, data);
+          if (configs.dataDict[key].arrayKey) {
+            metaValue = metaValue.map((el: any) => this.getValueFromInfiniteDepth(configs.dataDict[key].arrayKey, el));
+          }
+          if (['array', 'approvers'].includes(configs.dataDict[key]?.pipe)) {
+            metaValue = metaValue.join(", ");
+          }
         }
         let config = configs.dataDict[key];
         if (config?.iconsReform) {
           config['icons'] = [this.getDetailPageUrl(this.getValueFromInfiniteDepth(config.iconsReform, data), '', false, true)];
         }
-        metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'], pipe: configs.dataDict[key]['pipe'], tooltipPos: configs.dataDict[key].hasOwnProperty('tooltipPos') ? configs.dataDict[key]['tooltipPos'] : 'left', config: config });
-        count++;
+        let valid = true;
+        if (config?.conditionalShow) {
+          eval(config.conditionalShow);
+        }
+        if (valid) {
+          metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'], pipe: configs.dataDict[key]['pipe'], tooltipPos: configs.dataDict[key].hasOwnProperty('tooltipPos') ? configs.dataDict[key]['tooltipPos'] : 'left', config: config });
+          count++;
+        }
       });
     }
     metaData.sort((a, b) => a.pos - b.pos);
-    return [metaData,count];
+    return [metaData, count];
   }
   
   getIdFromRoute() {
@@ -475,7 +493,7 @@ export class UtilsService {
     if(fields && fields.metaData && fields.metaData['setInitialValueFromDropdown']) {
       let url = fields.url ? fields.url : '';
       if(url && form && form.controls && !form.controls[fields.key].value) {
-        await this.service.getBaseURL(fields.url).toPromise().then(res => {
+        await firstValueFrom(this.service.getBaseURL(fields.url)).then(res => {
           if (res && res.results && res.results.length > 0) {
             value = res.results[0];
             return value;
@@ -499,7 +517,7 @@ export class UtilsService {
      const url = fields.metaData['setValueBasedOnKeysValue']['url'];
      const mandatorykey = fields.metaData['setValueBasedOnKeysValue']['mandatorykey'];
      if(data[checkForKey] && data[checkForKey].hasOwnProperty('id') && !data[checkForKey][mandatorykey]) {
-       data[checkForKey] =  await this.service.getBaseURL(url + data[checkForKey]['id']).toPromise().then(res => {
+       data[checkForKey] =  await firstValueFrom(this.service.getBaseURL(url + data[checkForKey]['id'])).then(res => {
           if(res && res.results) {
             return  res.results[0];
           }

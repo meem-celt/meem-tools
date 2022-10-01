@@ -1,4 +1,4 @@
-import { addMonths, isAfter, isBefore, isSameMonth, subMonths } from 'date-fns';
+import { addMonths, isAfter, isBefore, isSameMonth, subMonths } from 'date-fns/esm';
 
 export class RevenueGraphUtlity {
     public static paginations(result, data, dateRange, previousAction, currentMidDate, expand, initial_date) {

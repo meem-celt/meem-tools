@@ -1,17 +1,13 @@
 <section class="quick-header" [ngClass]="sticky?'sticky':''">
     <div class="container-fluid">
-        <div class="top-quick-details">
+        <div class="d-flex align-items-center justify-content-between">
             <div class="today-date">
-                <p id="date" class="date pw-color text-nowrap">{{ dateString | date: "dd MMM '''yy" }}</p>
+                <p class="t-12 pww-color text-nowrap mb-1">{{ dateString }}</p>
                 <breadcrumb></breadcrumb>
             </div>
             <app-notch></app-notch>
             <div class="top-quick-links">
                 <ul class="d-flex flex-row mb-0 p-0 justify-content-end align-items-center">
-                    <li class="d-flex align-items-center">
-                        <i class="live_badge"></i>
-                        <a class="live-now sbh-12 text-nowrap">Live view</a>
-                    </li>
                     <li *appPageComponentAction="'newsFeed'">
                         <a class="cursor pr-0 pl-4 ml-1" (click)="openPane('NewsFeedPane')">
                             <span container="body" tooltip="News Feed" placement="bottom" class="icon3-news-feed ic-20 cg-color pb-4"></span>
@@ -26,9 +22,9 @@
                     <li>
                         <app-change-history-button></app-change-history-button>
                     </li>
-                    <li>
-                        <a tooltip="Reports" placement="bottom"  class="cursor pr-0 pl-4 ml-1" container="body" (click)="openPane('report')" *appPageComponentAction="'reportPane'">
-                            <span class="icon2-report ic-20 cg-color"><span [ngClass]="reportRead ? '': 'badge-round'"></span></span>
+                    <li *appPageComponentAction="'reportPane'">
+                        <a class="cursor px-4 ml-1" (click)="openPane('report')">
+                            <span container="body" tooltip="Reports" placement="bottom" class="icon2-report ic-20 cg-color pb-4"><span [ngClass]="reportRead ? '': 'badge-round'"></span></span>
                         </a>
                     </li>
                     <li *ngIf="permission=='edit' || permission=='admin'">

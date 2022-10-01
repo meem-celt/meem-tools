@@ -82,7 +82,7 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
         if(this.extraParamsForChart) {
            params  = {...params,...this.extraParamsForChart};
         }
-        this.apiService.getBaseURL(this.passedParams['url'] + this.pageId + '&' + this.apiService.toQueryParams(params)).subscribe(res => {
+        this.apiService.getBaseURL(this.passedParams['url'] + this.pageId + '&' + this.apiService.toQueryParams(params)).subscribe({ next: res => {
           this.initialLoad = true;
           if (res && res.results) {
             if (res.results.length === 0) {
@@ -91,9 +91,9 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
               this.metricData = res.results[0];
             }
           }
-        }, err => {
+        }, error: err => {
           this.initialLoad = true;
-        }); 
+        }}); 
       }
     }
   }

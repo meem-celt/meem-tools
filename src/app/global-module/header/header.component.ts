@@ -75,10 +75,6 @@ export class HeaderComponent implements OnInit {
     window.open(this.config.baseUrl, "_blank");
   }
 
-  getSwitchIcon() {
-    return document.getElementById('switch').matches(':hover') ? './assets/icons/SwitchWhite.svg': './assets/icons/Switch.svg'
-  }
-
   getCreateButtonConfig() {
     this.pageConfig.getButtonConfig('isSideHeader').subscribe(result => {
       if (result) {
@@ -145,7 +141,8 @@ export class HeaderComponent implements OnInit {
 
   logout() {
     this.checkForErrors();
-    this.authService.logout();
+    localStorage.clear();
+    sessionStorage.clear();
     this.router.navigateByUrl('/');
   }
 

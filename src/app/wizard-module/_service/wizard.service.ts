@@ -26,7 +26,8 @@ export class WizardService {
         private mixpanelService: MixpanelService, private utilService: UtilsService,
         private fieldCS: FieldControlService, private router: Router) { }
 
-    async submitWizard(wizardData: any, id: string, duplicateData: boolean, activityStartTime: number, wizardTitle: string, wizardRedirectionURL: string, createAnother: any, createAnotherFunction: any) {
+    async submitWizard(wizardData: any, id: string, duplicateData: boolean, activityStartTime: number, wizardTitle: string, 
+        wizardRedirectionURL: string, createAnother: boolean, createAnotherFunction: any, processedData?: any) {
         this.wizardTitle = wizardTitle;
         this.activityStartTime = activityStartTime;
         this.wizardRedirectionURL = wizardRedirectionURL;
@@ -37,24 +38,11 @@ export class WizardService {
         this.createAnotherFunction = createAnotherFunction;
         this.responseFromApi = null;
         this.navigationId = null;
-        this.dataShare.setLoaderState({ loading: true });
-        let submitFormData: any;
-        const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
-        let fieldsProcessed = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
-        if (id && !duplicateData) {
-            submitFormData = { id: parseInt(id, 0) };
-            fieldsProcessed.push('targetingJSON');
-            if (fieldsProcessed && Array.isArray(fieldsProcessed) && fieldsProcessed.length > 0) {
-                fieldsProcessed.forEach(key => {
-                    if (data.hasOwnProperty(key)) {
-                        submitFormData[key] = data[key];
-                    }
-                });
-            }
-        } else if (!id || (id && duplicateData)) {
-            submitFormData = data;
-            fieldsProcessed.push('targetingJSON');
-            Object.keys(submitFormData).filter(el => { if (!fieldsProcessed.includes(el)) { delete submitFormData[el] } });
+        let submitFormData: any = JSON.parse(sessionStorage.getItem('wizardProcessed'));
+        if (processedData) {
+            submitFormData = { ...processedData };
+        } else {
+            this.dataShare.setLoaderState({ loading: true });
         }
         this.changeParamForSubmit(submitFormData, wizardData, id, duplicateData);
         let api_urls: any[];
@@ -79,6 +67,9 @@ export class WizardService {
     }
 
     changeParamForSubmit(formData: any, wizardData: any, id: string, duplicateData: boolean) {
+        if (id && !duplicateData) {
+            formData = { id: parseInt(id, 0), ...formData };
+        }
         if (wizardData?.meta?.changeParamForSubmit) {
             wizardData['meta']['changeParamForSubmit'].forEach((el: any) => {
                 if (el['matches']) {
@@ -134,6 +125,7 @@ export class WizardService {
         let excludingKeysFromJSON = metaDataURL['exlcudeKeys'];
         let includingKeysFromJSON = metaDataURL['inlcudeKeys'];
         let isTargetingComponent = metaDataURL['isTargetingComponent'];
+        const responseFromApi = this.responseFromApi;
         if (excludingKeysFromJSON && Array.isArray(excludingKeysFromJSON)) {
             newSubmitFormData = Object.entries(submitFormData).filter(entery => !excludingKeysFromJSON.includes(entery[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
         }
@@ -147,21 +139,28 @@ export class WizardService {
             newSubmitFormData = Object.assign({}, submitFormData);
         }
         if (getKeyFromResponse) {
-            const responseFromApi = this.responseFromApi;
             createEditUrl = eval(metaDataURL['url']);
         }
         let api: Observable<any>;
         if (metaDataURL['isArray']) {
-            let apiArray: Observable<any>[];
-            newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
-            newSubmitFormData.forEach((rowData: any) => {
-                if (rowData?.id) {
-                    apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowData));
-                } else {
-                    apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
-                }
-            });
-            api = forkJoin(apiArray);
+            if (newSubmitFormData[Object.keys(newSubmitFormData)[0]]?.length) {
+                let apiArray: Observable<any>[] = [];
+                newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
+                newSubmitFormData.forEach((rowData: any) => {
+                    if (metaDataURL?.addResponseKey) {
+                        rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
+                    }
+                    if (rowData?.id) {
+                        apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowData));
+                    } else {
+                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
+                    }
+                });
+                api = forkJoin(apiArray);
+            } else {
+                this.toNavigate(isError, metaDataURL, id, duplicateData);
+                return true;
+            }
         } else if (id && !isTargetingComponent && !duplicateData) {
             api = this.service.patchBaseURL(createEditUrl, id, newSubmitFormData);
         } else {
@@ -193,13 +192,11 @@ export class WizardService {
             title = duplicateData ? 'duplicated' : (id ? 'updated' : 'created');
             successMessage = metaDataURL.successMessage.replace('created', title);
             errorMessage = metaDataURL.errorMessage.replace('created', title);
-            setTimeout(() => {
-                this.utilService.setToast(!isError ? successMessage : errorMessage, !isError ? 'success' : 'error');
-            }, 500);
+            this.utilService.setToast(!isError ? successMessage : errorMessage, !isError ? 'success' : 'error');
         }
         if (!this.wizardData?.meta?.api_urls?.length || this.apiCount === this.wizardData.meta.api_urls.length) {
             this.dataShare.setLoaderState({ loading: false });
-            if (this.navigationId && !isError) {
+            if (!isError) {
                 this.redirectToNewlyCreated();
             }
         }
@@ -210,13 +207,10 @@ export class WizardService {
             this.createAnotherFunction.function();
         } else {
             let activeUrl = this.utilService.getIdFromRoute();
-            if (!this.wizardData.redirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 
+            if (!this.wizardRedirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 
                 && this.wizardData.meta.nonRedirectionRoutes.includes(activeUrl)) || (this.edit && !this.duplicateData)) {
-                this.dataShare.setReloadtargeting(true);
-                this.dataShare.toggleReloadDatatable(true);
-                this.dataShare.toggleReloadTabCount(true);
                 this.dataShare.setPageReload(true);
-            } else if (this.wizardData.redirectionURL) {
+            } else if (this.wizardRedirectionURL && this.navigationId) {
                 this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
             }
             this.createAnotherFunction.ngOnDestroy();
@@ -303,7 +297,7 @@ export class WizardService {
 
     // Function for Mixpanel Tracking
     mixpanelWidgetEvent(success: boolean, error: string, id: string, type: string) {
-      let timeTaken = new Date().getTime() - this.activityStartTime;
-      this.mixpanelService.wizardEvent(this.wizardTitle, type, success, error, id, timeTaken);
+        let timeTaken = new Date().getTime() - this.activityStartTime;
+        this.mixpanelService.wizardEvent(this.wizardTitle, type, success, error, id, timeTaken);
     }
 }

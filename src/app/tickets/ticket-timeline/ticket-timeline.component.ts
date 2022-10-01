@@ -1,45 +1,50 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { formatDistanceToNowStrict } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
-import formatDistanceToNowStrict from 'date-fns/formatDistanceToNowStrict';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-ticket-timeline',
   templateUrl: './ticket-timeline.component.html',
   styleUrls: ['./ticket-timeline.component.scss']
 })
-export class TicketTimelineComponent {
+export class TicketTimelineComponent implements OnInit, OnChanges {
   @Input() showHeader = true;
-  @Input() id;
-  @Input() reloadTimelineSummary = false;
-
-  // Variables
-  timeline;
+  @Input() id: number;
+  timeline: any;
   component = 'TicketTimelineComponent';
   loaded: boolean = false;
   exceptions = new Array();
   keyReplace = new Array();
+  reloadSubscription: Subscription;
+
   // Mixpanel
   startTime: number;
   endTime: number;
 
-  constructor(private service: ApiService, private mixpanelService: MixpanelService) { 
-    this.service.getComponentConfig(this.component).subscribe(component=>{
-      if(component && component.length>0 && component[0].config) {
+  constructor(private service: ApiService, private mixpanelService: MixpanelService, private dataShare: DataShareService) { 
+    this.service.getComponentConfig(this.component).subscribe(component => {
+      if (component?.[0]?.config) {
         this.exceptions = component[0].config.hasOwnProperty('exceptions') ? component[0].config['exceptions'] : [];
         this.keyReplace = component[0].config.hasOwnProperty('keyReplace') ? component[0].config['keyReplace'] : [];
       }
-    })
+    });
   }
 
-  ngOnChanges(changes) {
-    if (changes && changes.id && changes.id.currentValue !== undefined) {
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.id?.currentValue) {
       this.getTicketTimeline();
     }
-    if(changes && changes.reloadTimelineSummary && changes.reloadTimelineSummary.currentValue !== undefined) {
-        this.loaded = false;
+  }
+
+  ngOnInit(): void {
+    this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+      if (result === true) {
         this.getTicketTimeline();
-    }
+      }
+    });
   }
 
   getTicketTimeline() {
