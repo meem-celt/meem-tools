@@ -50,6 +50,22 @@ describe('CommonSidePaneComponent', () => {
         expect(component).toBeTruthy();
     })
 
+    describe('ngOnInit', () => {
+        it ('should set all variables correctly', () => {
+            const paneData = {
+                paneType: 'paneType',
+                confirmOnClose: true,
+                id: 'id',
+                permission: 'permission'
+            };
+            component.paneData = paneData;
+            component.ngOnInit();
+            expect(component.paneType).toBe(paneData.paneType);
+            expect(component.confirmOnClose).toBe(paneData.confirmOnClose);
+            expect(component.id).toBe(paneData.id);
+        })
+    })
+
     describe('getEntryLevel', () => {        
         it('should return leadDetail if entry level is Lead', () => {
             expect(component.getEntryLevel('Lead')).toBe('leadDetail');
@@ -68,23 +84,6 @@ describe('CommonSidePaneComponent', () => {
             expect(closeSpy).toHaveBeenCalled();
             expect(component.permission).toBe(event.permission);
             expect(toggleEditSpy).toHaveBeenCalledWith(component.editConfig);
-        })
-    })
-
-    describe('ngOnInit', () => {
-        it ('should set all variables correctly', () => {
-            const paneData = {
-                paneType: 'paneType',
-                confirmOnClose: true,
-                id: 'id',
-                permission: 'permission'
-            };
-            component.paneData = paneData;
-            component.ngOnInit();
-            expect(component.paneType).toBe(paneData.paneType);
-            expect(component.confirmOnClose).toBe(paneData.confirmOnClose);
-            expect(component.id).toBe(paneData.id);
-            expect(component.permission).toBe(paneData.permission);
         })
     })
 })

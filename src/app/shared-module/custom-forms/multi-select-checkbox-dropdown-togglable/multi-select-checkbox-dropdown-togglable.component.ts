@@ -165,7 +165,7 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
       params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
     }
 
-    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
+    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe({ next: result => {
       this.fetchDropdOwnData = true;
       if (result['previous'] == null) {
         this.options = [];
@@ -187,11 +187,11 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
       } else {
         this.next = null;
       }
-    }, (error: HttpErrorResponse) => {
+    }, error: (error: HttpErrorResponse) => {
       this.options = [];
       this.next = null;
       this.fetchDropdOwnData = true;
-    });
+    }});
   }
 
   search(search) {

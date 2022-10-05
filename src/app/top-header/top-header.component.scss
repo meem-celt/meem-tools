@@ -1,18 +1,5 @@
 @import 'voiro-color';
 
-.day {
-    letter-spacing: 0.67;
-}
-.edit {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-}
-
-.title {
-    transition-timing-function: linear;
-}
-
 .live-now {
     color: $live-green;
     text-decoration: none;
@@ -32,23 +19,7 @@
     }
 }
 
-.sticky-title {
-    margin-bottom: 7px;
-}
-
-.icon2-report {
-    .badge-round {
-        top: 14px !important;
-        right: 7px !important;
-    }
-}
-
-.rounded-inside-icon {
-    padding: 6px;
-    color: $white-color;
-    background-color: $primary-blue;
-    border-radius: 50px;
-    &:hover {
-        color: $cove-gray;
-    }
+.badge-round {
+    top: 14px;
+    right: 27px;
 }
