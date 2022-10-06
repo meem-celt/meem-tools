@@ -486,8 +486,10 @@ export class UtilsService {
   }
   
   getIdFromRoute() {
-    const routes = this.router.url.split('/');
-    return routes[routes.length - 1];
+    let activeUrl;
+    let id;
+    [activeUrl, id] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+    return id;
   }
 
   async setInitialValueFromDropdown(fields,form) {
