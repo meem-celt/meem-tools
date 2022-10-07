@@ -6,7 +6,7 @@ import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { Subscription } from 'rxjs';
+import { firstValueFrom, Subscription } from 'rxjs';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 
@@ -103,11 +103,8 @@ export class ApprovalButtonComponent implements OnInit {
       }
     });
 
-    this.api.getUserProfileDetails().subscribe(result => {
-      if (result && result.username) {
-        this.currentUserUsername = result.username;
-      }
-    });
+    let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+    userDetails?.username ? this.currentUserUsername = userDetails.username : true;
 
     this.dataShare.getPermission().subscribe(permission=>{
       permission ? this.permission = permission : '';
@@ -119,7 +116,7 @@ export class ApprovalButtonComponent implements OnInit {
     params['fields'] = 'show_submit_for_approval_button,show_submit_to_deal_button';
     params['id'] = this.pageId;
 
-    await this.api.getLead('', params).toPromise().then(res => {
+    await firstValueFrom(this.api.getLead('', params)).then(res => {
       if (res && res['results'] && res['results'][0]) {
         this.isSidestepAllowed = res['results'][0]['show_submit_to_deal_button'];
         this.isShowApprovalButton = res['results'][0]['show_submit_for_approval_button'];
@@ -130,7 +127,7 @@ export class ApprovalButtonComponent implements OnInit {
     });
 
     if (this.isShowApprovalButton) {
-      await this.api.getApprovalStatusByLead(this.pageId).toPromise().then(result => {
+      await firstValueFrom(this.api.getApprovalStatusByLead(this.pageId)).then(result => {
         if (result) {
           if (result['no_approval_required']) {
             this.setSubmitForApproval();
@@ -193,7 +190,7 @@ export class ApprovalButtonComponent implements OnInit {
         this.buttonGroup.push({ name: this.utilService.setClientNameConvention('Submit To OMS'), value: 'Submit To OMS' });
       }
   
-      await this.api.getBaseURL('core/lead/?fields=id,name&leadType__name__in=Programmatic Guaranteed,Preferred Deal&id=' + this.pageId).toPromise().then((result) => {
+      await firstValueFrom(this.api.getBaseURL('core/lead/?fields=id,name&leadType__name__in=Programmatic Guaranteed,Preferred Deal&id=' + this.pageId)).then((result) => {
         this.leadTypeProgrammatic = (result && result['results'] && result['results'].length > 0) ? true : false;
       });
     } else {
@@ -207,7 +204,7 @@ export class ApprovalButtonComponent implements OnInit {
   submitApprovalForLead() {
     this.isSubmit = true;
     if (this.pageId) {
-      this.api.submitApprovalForLead(this.pageId, { "lead_id": this.pageId }).subscribe(res => {
+      this.api.submitApprovalForLead(this.pageId, { "lead_id": this.pageId }).subscribe({ next: res => {
         if (res) {
           this.isSubmit = false;
           this.dataShare.closeDialogBox();
@@ -220,44 +217,44 @@ export class ApprovalButtonComponent implements OnInit {
             this.dataShare.setPageReload(true);
           }
         }
-      }, err => {
+      }, error: err => {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
         this.checkForLeadApproval();
         this.loaded = false;
         this.checkErrors(err['error'], err['status'], () => { this.setSubmitForApprovalToaster('error'); });
         this.mixpanelWidgetEvent('approval', 'Submitted', false, this.utilService.errorToList(err['error']));
-      });
+      }});
     }
   }
 
   autoCreateTicket() {
     let data = { "auto_create_config_action": "EXECUTE_RO", "object_id": this.pageId };
-    this.api.autoCreateTicket(data).subscribe(result => {
+    this.api.autoCreateTicket(data).subscribe({ next: result => {
       if (result.status) {
         this.utilService.setToast(result.message, 'success');
       }
-    }, error => {
+    }, error: error => {
       this.utilService.setToast(error, 'error');
-    })
+    }});
   }
 
   submitToOms() {
     this.isSubmit = true;
     if (this.pageId) {
-      this.api.postBaseURL('core/lead/' + this.pageId + '/submit_to_deal/', { "lead_id": this.pageId }).subscribe(res => {
+      this.api.postBaseURL('core/lead/' + this.pageId + '/submit_to_deal/', { "lead_id": this.pageId }).subscribe({ next: res => {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
         this.setSubmitForApprovalToaster('success');
         this.autoCreateTicket();
         this.mixpanelWidgetEvent('approval', 'Submitted to OMS', true, ['NA']);
-      }, err => {
+      }, error: err => {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
         this.loaded = false;
         this.checkErrors(err['error'], err['status'], () => { this.setSubmitForApprovalToaster('error'); });
         this.mixpanelWidgetEvent('approval', 'Submitted to OMS', false, this.utilService.errorToList(err['error']));
-      });
+      }});
     }
   }
 
@@ -340,12 +337,12 @@ export class ApprovalButtonComponent implements OnInit {
     this.isSubmit = false;
 
     if (adServerIds && this.pageId) {
-      this.api.pushCampaignORProposalToAdServer(this.context, this.pageId, adServerIds).subscribe(result => {
+      this.api.pushCampaignORProposalToAdServer(this.context, this.pageId, adServerIds).subscribe({ next: result => {
         if (result) {
           this.dataShare.toggleCampaignPushAdServerStatus(true);
           this.mixpanelWidgetEvent('push', (this.context === 'proposal' ? 'Proposal' : 'Campaign'), true, ['NA']);
         }
-      }, (err) => {
+      }, error: err => {
         this.adServerPushInProgress = false;
         if (err && err['error'] && err['error']['errors'] && err['error']['errors'].length > 0) {
           if (err['error']['warnings']) {
@@ -355,7 +352,7 @@ export class ApprovalButtonComponent implements OnInit {
           this.utilService.setToast('This ' + this.context + ' cannot be pushed to Adserver because it contains errors', 'error');
           this.mixpanelWidgetEvent('push', (this.context === 'proposal' ? 'Proposal' : 'Campaign'), false, this.utilService.errorToList(err['error']));
         } 
-      });
+      }});
     }
   }
 
@@ -416,7 +413,7 @@ export class ApprovalButtonComponent implements OnInit {
         const isPushToAdServer = result.findIndex(el => el.name === "pushToAdServer");
         if (isPushToAdServer > -1) {
           if (this.pageId) {
-            this.api.getCampaignORProposalPushStatus(this.context, this.pageId).subscribe(pushData => {
+            this.api.getCampaignORProposalPushStatus(this.context, this.pageId).subscribe({ next: pushData => {
               if (pushData && pushData.details) {
                 this.campaignData = pushData;
                 if (this.context === 'campaign') {
@@ -446,7 +443,7 @@ export class ApprovalButtonComponent implements OnInit {
                     adServerIds = this.adServerConfig[server].id;
                   }
                   if (this.context === 'campaign') {
-                    this.api.getCampaign(this.pageId + '/validate_campaign/', { adserver_ids: adServerIds }).toPromise().then((res) => {
+                    firstValueFrom(this.api.getCampaign(this.pageId + '/validate_campaign/', { adserver_ids: adServerIds })).then((res) => {
                       if (res && res['warnings'] && res['warnings'].length > 0) {
                         if (res['errors']) {
                           delete res['errors'];
@@ -456,7 +453,7 @@ export class ApprovalButtonComponent implements OnInit {
                       }
                     });
                   } else {
-                    this.api.getProposal(this.pageId + '/validate_proposal_for_push', { adserver_ids: adServerIds }).toPromise().then((res) => {
+                    firstValueFrom(this.api.getProposal(this.pageId + '/validate_proposal_for_push', { adserver_ids: adServerIds })).then((res) => {
                       if (res && res['warnings'] && res['warnings'].length > 0) {
                         if (res['errors']) {
                           delete res['errors'];
@@ -469,11 +466,11 @@ export class ApprovalButtonComponent implements OnInit {
                 }
                 this.icon = 'icon2-pushed';
               }
-            }, err => {
+            }, error: err => {
               if (err) {
                 this.loaded = true;
               }
-            });
+            }});
           }
         }
       });

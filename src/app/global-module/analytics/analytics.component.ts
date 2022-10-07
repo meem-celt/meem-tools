@@ -1,23 +1,17 @@
 import { Component, HostListener } from '@angular/core';
 import { Router, NavigationEnd, NavigationStart, ActivatedRoute } from '@angular/router';
-import * as FullStory from '@fullstory/browser';
-import { getTime, getDay } from 'date-fns';
+import { NgxHotjarService } from 'ngx-hotjar';
+import { Userpilot } from 'userpilot';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { SearchComponent } from './../search/search.component';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { environment } from 'src/environments/environment';
-declare var userpilotSettings: any;
-declare var userpilotInitiatorSDK: any;
-declare var hotjar: any;
-declare var hotjarIdentify: any;
-
 @Component({
   selector: 'app-analytics',
   templateUrl: './analytics.component.html',
@@ -32,10 +26,13 @@ export class AnalyticsComponent {
   initialLoad = true;
   currentDomain = (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
   cacheResetInterval: any;
+  userDetails: any;
   commonSidePaneToggle = false;
   isLoginPage = true;
+  userPilotEnabled = false;
 
   constructor(
+    private hjService: NgxHotjarService,
     private mixpanelService: MixpanelService,
     private router: Router,
     private route: ActivatedRoute,
@@ -44,10 +41,11 @@ export class AnalyticsComponent {
     private preferences: PrefrencesService,
     private breadcrumbService: BreadcrumbService,
     private errorsHandling : ErrorHandlingService,
-    private pageConfig: PageComponentActionsService,
     private modalService: BsModalService
   ) {
     this.mixpanelService.initializeMixPanel();
+    this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
@@ -91,26 +89,15 @@ export class AnalyticsComponent {
           }
           if (this.initialLoad) {
             this.initialLoad = false;
-            if (localStorage.getItem('/cosmetix/global/')) {
-              localStorage.removeItem('/cosmetix/global/');
-            }
-            this.pageConfig.getPagePermissions().subscribe();
-            this.pageConfig.getPageComponentActions().subscribe();
             this.preferences.getPreferences().subscribe(preferences => {
               if (preferences) {
-                this.service.getUserProfileDetails().subscribe(user => {
-                  this.setUserIdWithDomain(user);
-                  this.fullStoryUser(preferences, user);
-                  this.userPilot(preferences, user);
-                  this.loadHotjar(preferences,user);
-                });
-                
+                this.userPilot(preferences, this.userDetails);
+                this.loadHotjar(preferences, this.userDetails);
               }
             });
-          } else {
-            userpilotInitiatorSDK.init();
-          }
-          userpilotInitiatorSDK.reload();
+          } else if(this.userPilotEnabled) {
+                Userpilot.reload();
+              }           
         }
         let url = this.router.url;
         let title = url;
@@ -213,49 +200,32 @@ export class AnalyticsComponent {
     });
   }
 
-  fullStoryUser(preferences,users) {
-    if (preferences) {
-      const fullStoryKey = preferences[preferences.findIndex(x => x['name'] === "fullStoryKey")]['value'];
-      const fullStoryEnabled = preferences[preferences.findIndex(x => x['name'] === "fullStoryEnabled")]['value'];
-      if (fullStoryEnabled && fullStoryKey && users) {
-          FullStory.init({ orgId: fullStoryKey });
-          FullStory.identify(users.email, {
-            displayName: users.username,
-            email: users.email,
-            lastLogin: users.last_login,
-            dayOfWeek: getDay(new Date(users.last_login)),
-            timeOfDay: getTime(new Date(users.last_login))
-          });
-      }
-    }
-  }
 
-  userPilot(preferences, users) {
+  userPilot(preferences, users) {    
     if (preferences && users) {
       const userPiloKey = preferences[preferences.findIndex(x => x['name'] === "userPilotKey")]['value'];
-      const UserPilotEnabled = preferences[preferences.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
-      if (userPiloKey && UserPilotEnabled) {
-        userpilotSettings = { token: userPiloKey };
-        userpilotInitiatorSDK.init();
-        userpilotInitiatorSDK.identify(users.id, { name: users.first_name, email: users.email, created_at: users.last_login });
-      } else {
-        userpilotSettings = { token: undefined };
+      this.userPilotEnabled = preferences[preferences.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
+      if (userPiloKey && this.userPilotEnabled) {
+        Userpilot.initialize(userPiloKey);
+        Userpilot.identify(users.id, { name: users.first_name, email: users.email, created_at: users.last_login });
       }
     }
   }
     
-  loadHotjar(preferences,users) {
+  loadHotjar(preferences, user) {
     if (preferences) {
       const hotjarId = preferences[preferences.findIndex(x => x['name'] === "hotjarId")]['value'];
       const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
       const hotjarSV = preferences[preferences.findIndex(x => x['name'] === "hotjarSV")]['value'];
       if (hotjarId && hotjarEnabled && hotjarSV) {
-        hotjar(hotjarId, hotjarSV);
+        this.hjService.hj(hotjarId, hotjarSV);
       }
-      const userId = users.id || null;
+      const userId = user.id || null;
       const clientDomain = this.currentDomain;
       if(userId && clientDomain){
-        hotjarIdentify(userId,clientDomain);
+        this.hjService.hj('identify', userId, {
+          'environment': clientDomain,
+      });
       }
     }
   }
@@ -268,12 +238,14 @@ export class AnalyticsComponent {
   
   cacheResetCheck() {
     this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true').subscribe(result => {
-      if (!localStorage.getItem('configUpdated') || !result?.[0]?.time || new Date(parseInt(localStorage.getItem('configUpdated'))) < new Date(result[0]['time'])) {
+      if (localStorage.getItem('configUpdated') && !result?.[0]?.time || new Date(parseInt(localStorage.getItem('configUpdated'))) < new Date(result[0]['time'])) {
         Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
           localStorage.removeItem(key);
         });
         localStorage.setItem('configUpdated', new Date().getTime().toString());
         window.location.reload();
+      } else if (!localStorage.getItem('configUpdated')) {
+        localStorage.setItem('configUpdated', new Date().getTime().toString());
       }
     });
   }

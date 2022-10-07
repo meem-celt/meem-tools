@@ -1,11 +1,13 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
-import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { MixpanelService } from '../_services/mixpanel.service';
 
 @Component({
   selector: 'app-common-side-pane',
@@ -31,7 +33,9 @@ export class CommonSidePaneComponent implements OnInit {
     private service: ApiService,
     private cdr: ChangeDetectorRef,
     private formUtilService: FormUtilService,
-    private router: Router) { }
+    private router: Router,
+    private mixpanelService: MixpanelService
+    ) { }
 
   ngOnInit(): void {
     this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
@@ -73,6 +77,9 @@ export class CommonSidePaneComponent implements OnInit {
     if (![DatatableConfig.REPORT, DatatableConfig.REVENUEPANE].includes(this.paneType)) {
       this.config(this.paneType);
     }
+    if (this.paneData?.permission) {
+      this.permission = this.paneData.permission;
+    }
   }
 
   getEntryLevel(entryLevel: string) {
@@ -92,7 +99,7 @@ export class CommonSidePaneComponent implements OnInit {
           let isEditDisabled = false;
 
           if (buttonConfig && buttonConfig['type'] && buttonConfig['meta'] && buttonConfig['meta']['checkIfButtonDisabled']) {
-            await this.service.getBaseURL(buttonConfig['meta']['checkIfButtonDisabled']['url'] + this.id).toPromise().then(res => {
+            await firstValueFrom(this.service.getBaseURL(buttonConfig['meta']['checkIfButtonDisabled']['url'] + this.id)).then(res => {
               if (res && res.results && res.results.length > 0) {
                 isEditDisabled = true;
               }
@@ -157,6 +164,23 @@ export class CommonSidePaneComponent implements OnInit {
 
   getPaneClass(paneType: string) {
     return [DatatableConfig.REVENUEPANE, DatatableConfig.HISTORYPANE, DatatableConfig.NOTIFICATIONSPANE].includes(paneType);
+  }
+  
+  getSidePaneName(): string {
+    const paneType = (this.paneType == DatatableConfig.APPROVALPANE)? DatatableConfig.LEAD_DETAILS: this.paneType;
+    let sidePaneName = paneType[0].toUpperCase();
+
+    for(let i=1; i < paneType.length; i++) {
+      sidePaneName += paneType.charAt(i)
+      if(paneType.charAt(i+1) && paneType.charAt(i+1) === paneType.charAt(i+1).toUpperCase()) {
+        sidePaneName += ' ';
+      }
+    }
+    if(!sidePaneName.includes("Pane")) {
+      sidePaneName += ' Pane';
+    }
+
+    return sidePaneName;
   }
 
   close() {

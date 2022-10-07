@@ -1,4 +1,4 @@
-<div class="top-half-button col-3 ml-3 align-right px-0" *ngIf="!pushToMultipleGoals && loaded">
+<div class="top-half-button col-3 ml-4 align-right px-0" *ngIf="!pushToMultipleGoals && loaded">
     <button *ngIf="buttonGroup.length > 1" [disabled]="permission=='view'" (click)="show = !show" (clickOutside)="show = false"
         class="btn btn-primary btn-md t-12 align-middle h-100" style="display: block !important">
         <div class="d-flex flex-row">
@@ -16,7 +16,7 @@
     </button>
 </div>
 
-<div *ngIf="pushToMultipleGoals && loaded" class="top-half-button col-3 ml-3 align-right px-0">
+<div *ngIf="pushToMultipleGoals && loaded" class="top-half-button col-3 ml-4 align-right px-0">
     <button (clickOutside)="show = false" [disabled]="permission=='view' || adServerPushInProgress" class="btn btn-primary btn-md t-12 align-middle h-100" style="display: block !important"
         (click)="adServerPush.length === 1 ? openSidePaneorModal(adServerPush[0].type) : ''">
         <div class="d-flex flex-row">

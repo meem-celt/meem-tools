@@ -1,9 +1,9 @@
-import { Component, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges } from '@angular/core';
+import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup, UntypedFormArray, UntypedFormBuilder } from '@angular/forms'
 import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
-import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-multi-input-fields',
@@ -13,14 +13,12 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   @Input() form: UntypedFormGroup;
   @Input() fields: any;
   @Input() formName: string;
-
   checkUrl: boolean = true;
   formFields = [];
   array: UntypedFormArray;
   formLoaded: boolean = false;
   buttonText = 'Add more';
   externalCall: boolean = false;
-  activeUrl: any;
   id: any;
   attributes: any[] = [];
   title: string;
@@ -31,32 +29,28 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   noLabel: boolean = false;
   lookUp: any ={id:''}; 
   currentURL: string;
-  style: any;
-  initialLoad: boolean = true;
   disabled = false;
   permission: string;
+  url: string;
   constructor(private fieldCS: FieldControlService, private api: ApiService,
-    private cdr: ChangeDetectorRef, private router: Router,
+    private cdr: ChangeDetectorRef, private utilService: UtilsService,
     private dataShare: DataShareService,
     private fb: UntypedFormBuilder) { }
 
   ngAfterViewInit() {
     this.getFormGroup();
     this.dataShare.getReadOnlyMultiInput().subscribe((result: any) => {
-      this.checkUrl = result.url === this.currentURL ? false : true; 
       if (result.hasOwnProperty('readOnly')) {
-        this.readOnly = result.readOnly;
+        this.readOnly = result?.readOnly;
+        this.readOnly ? this.readOnlyFormLoaded = this.readOnly : true;
         this.formLoaded = false;
-        this.readOnlyFormLoaded = true;
-        this.currentURL = result.url;
-        this.externalCall = true;
-        if (this.initialLoad) {
-          this.initialLoad = false;
-        } else {
+        if(this.currentURL !== result.url || this.attributes.length == 0){
+          this.externalCall = true;
+          this.currentURL = result.url
           this.checkExternalCall();
         }
       }
-    })
+    });
 
     if (this.fields?.metaData) {
       if (this.fields.metaData?.buttonText) {
@@ -75,7 +69,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.meta = result['results'][0].meta;
         this.title = result['results'][0].title ? result['results'][0].title : '';
         this.editButton = this.meta?.['editTitle'] ? this.meta['editTitle'] : '';
-        this.style = this.meta?.style;
+        this.url = result['results'][0].url;
         this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result['results'][0]['fields']);
         this.form.setControl(this.fields.key, new UntypedFormArray([]));
         this.array = this.form.get(this.fields.key) as UntypedFormArray;
@@ -84,13 +78,12 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         }
         this.setValues();
         this.formLoaded = this.externalCall ? false : true;
-        this.checkExternalCall();
       }
     });
   }
 
   checkExternalCall() {
-    if (this.externalCall && this.currentURL && this.checkUrl) {
+    if (this.externalCall && this.currentURL) {
       this.getAttributesDetails(this.currentURL);
     }
   }
@@ -100,6 +93,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       for (let i = 0; i < this.fields.value.length; i++) {
         this.addItem();
       }
+    } else {
+      this.addItem();
     }
   }
 
@@ -116,7 +111,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
           this.attributes = result.hasOwnProperty(param) ? result[param] : result[0][param];
           this.dataShare.setLoaderState({ loading: false });
           this.form.setControl(this.fields.key, this.setExistingValues(this.attributes));
-          this.initialLoad ? this.readOnlyFormLoaded = true: '';
         }
       })
     }
@@ -126,8 +120,12 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     this.array = new UntypedFormArray([]);
     attributes.forEach(ele => {
       let obj = {};
-      obj[this.meta['lParam']] = ele[this.meta['lParam']];
-      obj[this.meta['rParam']] = [ele[this.meta['rParam']]];
+      if (this.meta?.['lParam']) {
+        obj[this.meta['lParam']] = ele[this.meta['lParam']];
+        obj[this.meta['rParam']] = [ele[this.meta['rParam']]];
+      } else {
+        obj = ele;
+      }
       this.array.push(this.fb.group({
         ...obj
       })
@@ -137,7 +135,41 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   deleteItem(index: number) {
-    this.array.removeAt(index);
+    if (this.meta?.delete && index < this.array.value.length &&  this.array.value[index].id) {
+      this.dataShare.showDialogBox({
+        icon: "icon2-warning",
+        title:  "DELETE",
+        message: "Are you sure you want to delete ?",
+        actions: [
+          {
+            text: "Cancel",
+            class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+            onClick: () => {
+              return;
+             }
+          }, {
+            text:  "Delete",
+            class: "btn btn-primary sbh-14 btn-lg",
+            onClick: () => {
+              this.dataShare.setLoaderState({ loading: true });
+              this.api.deleteBaseUrl(this.url, this.array.value[index].id).subscribe({
+                next: () => {
+                  this.array.removeAt(index);
+                  this.dataShare.setLoaderState({ loading: false });
+                  this.utilService.setToast("Deleted successfully", 'success');
+                },
+                error: () => {
+                  this.dataShare.setLoaderState({ loading: false });
+                  this.utilService.setToast("Failed to delete", 'error');
+                }
+              });
+            }
+          }
+        ]
+      });
+    } else {
+      this.array.removeAt(index);
+    }
     this.cdr.detectChanges();
   }
 }

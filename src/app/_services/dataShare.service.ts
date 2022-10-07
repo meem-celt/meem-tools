@@ -1,5 +1,5 @@
 import { BehaviorSubject, Subject } from "rxjs";
-import { subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
+import { subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns/esm';
 import { Injectable } from "@angular/core";
 import { DialogModel } from "../_models/dialog.modal";
 

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AppConfig } from '../app.config';
 
@@ -280,25 +280,12 @@ export class ApiService {
   }
 
   getRateCardElements(params) {
-    let promise = new Promise((resolve, reject) => {
-      this.http
-        .get(this.config.rateCardJourney + params, { headers: this.headers })
-        .toPromise()
-        .then(res => {
-          resolve(res)
-        })
-        .catch(err => {
-          reject(err)
-        })
-    })
-    return promise;
+    return this.http.get(this.config.rateCardJourney + params, { headers: this.headers });
   }
 
   getVPShareElements(params) {
     let promise = new Promise((resolve, reject) => {
-      this.http
-        .get(this.config.vpShare + params, { headers: this.headers })
-        .toPromise()
+      firstValueFrom(this.http.get(this.config.vpShare + params, { headers: this.headers }))
         .then(res => {
           resolve(res)
         })
@@ -386,7 +373,7 @@ export class ApiService {
   }
 
   getUserProfileDetails(): Observable<any> {
-    return this.http.get<any>(this.config.users + 'me/?fields=id,username,first_name,last_name,email,display_picture,name,logo,last_login', { headers: this.headers });
+    return this.http.get<any>(this.config.users + 'me/?fields=id,username,first_name,last_name,email,display_picture,name,logo,last_login,date_joined,user_team__name,designation&depth=1', { headers: this.headers });
   }
 
   getUserTeamDetails(id): Observable<any> {
@@ -961,10 +948,6 @@ export class ApiService {
     return this.http.post<any>(this.config.adservers + 'generate_ptp_flow_plan_urls/', params, { headers: this.headers });
   }
 
-  getNewsFeeds(clientName: string){
-    return this.http.get<any>(this.config.newsFeed + clientName);
-  }
-  
   cancelSimulationForecast(id) {
     return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/cancel_forecast/', { headers: this.headers });
   }
@@ -973,5 +956,9 @@ export class ApiService {
     let id = data['id'];
     let params = {"is_active" : !data["is_active"]};
     return this.http.patch<any>(this.config.adservers + 'programmatic_template_partner/' + id + '/', params, { headers: this.headers });
+  }
+
+  getNewsFeeds(clientName: string){
+    return this.http.get<any>(this.config.newsFeed + clientName);
   }
 }

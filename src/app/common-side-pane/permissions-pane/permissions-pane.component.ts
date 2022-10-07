@@ -206,8 +206,7 @@ export class PermissionsPaneComponent implements OnInit {
     this.service.getBaseURL(url).subscribe(result => {
       this.loaded = true;
       this.historyLog = result['changelog'];
-    }, (error => {
-    }))
+    });
   }
 
   toggleChevron(isOpen: boolean, i: number) {

@@ -11,20 +11,20 @@ export class JwtInterceptor implements HttpInterceptor {
     private refreshTokenInProgress = false;
     private refreshTokenSubject: BehaviorSubject<any> = new BehaviorSubject<any>(null);
 
-    constructor(private authenticationService: AuthenticationService,
-        private router: Router) { }
+    constructor(private authenticationService: AuthenticationService, private router: Router) { }
 
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+        const currentUserValue = localStorage.getItem('currentUser');
 
-        if (localStorage.getItem('currentUser') && JSON.parse(localStorage.getItem('currentUser'))) {
+        if (currentUserValue && JSON.parse(currentUserValue)) {
             request = this.addAuthenticationToken(request);
         }
 
         return next.handle(request).pipe(catchError(error => {
-            if ((error.status === 401 || error.status === 403) && !request.url.includes('token')) {
+            if ((error.status === 401 && !request.url.includes('token')) || error.status === 403) {
                 return this.handle401Error(request, next);
             }
-            return throwError(error);
+            return throwError(() => error);
         }));
     }
 
@@ -69,7 +69,7 @@ export class JwtInterceptor implements HttpInterceptor {
                         if (!this.router.url.includes('/login')) {
                             this.router.navigateByUrl("/login");
                         }
-                        return throwError(e);
+                        return throwError(() => e);
                     }),
                     finalize(() => {
                         setTimeout(() => {

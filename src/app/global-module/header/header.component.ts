@@ -62,15 +62,13 @@ export class HeaderComponent implements OnInit {
   }
 
   getUserDetails() {
-    this.apiService.getUserProfileDetails().subscribe(result => {
-      this.logo = result.logo;
-      this.name = result.first_name + ' ' + result.last_name;
-      this.displayPicture = result.display_picture;
-
-      if (!this.displayPicture) {
-        this.ovalBgColor = this.dataShare.getRandomColor();
-      }
-    });
+    let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+    this.logo = userDetails?.logo;
+    this.name = userDetails?.first_name + ' ' + userDetails?.last_name;
+    this.displayPicture = userDetails?.display_picture;
+    if (!this.displayPicture) {
+      this.ovalBgColor = this.dataShare.getRandomColor();
+    }
   }
 
   switchToOldUI() {
@@ -135,7 +133,7 @@ export class HeaderComponent implements OnInit {
 
   logout() {
     this.checkForErrors();
-    localStorage.removeItem('currentUser');
+    localStorage.clear();
     sessionStorage.clear();
     this.router.navigateByUrl('/');
   }

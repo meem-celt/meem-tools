@@ -11,9 +11,9 @@
             </ng-container>
         </div>
         <ng-container *ngIf="topHalfActionsConfig && topHalfActions.length > 0">
-            <div class="top-half-button ml-3 align-right px-0" *appPageComponentAction="topHalfActionsConfig.key">
+            <div class="top-half-button ml-4 align-right px-0" *appPageComponentAction="topHalfActionsConfig.key">
                 <button *ngIf="topHalfActions.length > 0" (click)="show = !show" (clickOutside)="show = false"
-                    class="btn btn-md t-12 align-middle cg-color pt-2 border-0 d-block pr-0">
+                    class="btn btn-md t-12 align-middle cg-color pt-2 px-0 border-0 d-block">
                     <div class="d-flex flex-row align-items-center">
                         <span class="text-nowrap">{{topHalfActionsConfig.type}}</span>
                         <span [ngClass]="show ? 'icon2-dropdown-up' : 'icon2-dropdown'" class="ic-20"></span>
