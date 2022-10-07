@@ -1,6 +1,6 @@
 <span *ngIf="createConfig && createConfig.length === 1">
     <span *ngFor="let config of createConfig">
-        <a class="cursor px-0 ml-1 mr-0 pb-4 mt-2" (click)="toggle(config)" *appPageComponentAction="config.key"
+        <a class="cursor pl-4 pr-0 ml-1 mr-0 pb-4 mt-2" (click)="toggle(config)" *appPageComponentAction="config.key"
             [tooltip]="config.name | clientNameConvention | async" placement="bottom" container="body">
             <span class="icon2-add pww-color ic-10 bpb-color p-2 rounded-circle"></span>
         </a>
@@ -8,7 +8,7 @@
 </span>
 
 <div class="position-relative" dropdown  *ngIf="createConfig && createConfig.length > 1">
-    <a class="cursor px-0 ml-1 mr-0 mt-0" dropdownToggle>
+    <a class="cursor pl-4 pr-0 ml-1 mr-0 mt-0" dropdownToggle>
         <span class="icon2-add pww-color ic-10 bpb-color p-2 rounded-circle"></span>
     </a>
 
