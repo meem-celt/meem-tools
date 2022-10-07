@@ -193,9 +193,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.initial_state = false;
       }
     }
-    if (!this.form['isEditForm']) {
-      this.form.controls[this.fields.key].markAsDirty();
-    }
     this.cdr.detectChanges();
   }
 
@@ -684,12 +681,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
       this.show ? this.form.controls[this.fields.key].markAsTouched() : '';
       this.show = false;
-    } else {
-      if (!this.show) {
-        this.fetchDropdOwnData = false;
-      }
+    } else if (!this.show) {
+      this.fetchDropdOwnData = false;
     }
-
   }
 
   getValue() {
@@ -804,13 +798,15 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             text: "Cancel",
             class: "btn btn-light btn-lg sbh-14 d-color mr-2",
             onClick: () => {
+              this.form.controls[this.fields.key].markAsTouched();
               return;
-             }
+            }
           }, {
             text:  this.fields?.metaData?.popupBtn,
             class: "btn btn-primary sbh-14 btn-lg",
             onClick: () => {
               this.setValue(value, dynamic = false);
+              this.form.controls[this.fields.key].markAsTouched();
               this.form.controls[this.fields.key].markAsDirty();
             }
           }
@@ -818,6 +814,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       });
     } else {
       this.setValue(value, dynamic = false);
+      this.form.controls[this.fields.key].markAsTouched();
       this.form.controls[this.fields.key].markAsDirty();
     }
   }
