@@ -85,6 +85,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
             if (filteredObjects.length > 0) {
               filteredObjects.forEach(element => {
                 this.form.controls[element].markAsTouched();
+                this.form.controls[element].markAsDirty();
               });
               const firstElementWithError = this.el.nativeElement.querySelector('#' + filteredObjects[0] + "_field");
               this.scrollTo(firstElementWithError);
@@ -96,7 +97,9 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         if (this.id && !this.duplicateData) {
           let changedFields = [];
           Object.keys(this.form.getRawValue()).forEach(element => {
-            if ((this.form.controls[element].disabled || this.form.controls[element].touched) && this.form.controls[element].dirty) {
+            let fieldConfig = this.fields.find(field => field.key == element);
+            let disabled = this.form.controls[element].disabled || fieldConfig.disabled || fieldConfig.metaData?.disableByDefault;
+            if ((disabled || this.form.controls[element].touched) && this.form.controls[element].dirty) {
               changedFields.push(this.fields.find(el => el.key === element));
             }
           });
@@ -104,9 +107,9 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         } else {
           processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue());
         }
-        processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.form.getRawValue(), this.customFields);
+        processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.customFields);
         let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
-        value = this.fieldCS.setCustomFieldsData(value, this.form.getRawValue(), this.customFields);
+        value = this.fieldCS.setCustomFieldsData(value, this.customFields);
         this.values.emit(value);
         this.processedValues.emit(processedValue);
         this.form.markAsUntouched();
@@ -130,11 +133,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       if (this.showLoader) {
         this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
       }
-      if (changes.reset && !changes.reset.firstChange && this.externalData) {
-        Object.keys(this.externalData).forEach(key => {
-          delete this.externalData[key];
-        });
-      }
       let keys = this.fields.map(field => field.key);
       this.form = this.fieldCS.toFormGroup([]);
       this.fields = [];
@@ -153,7 +151,15 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       }
       this.formAPI = undefined;
       this.formsLoaded[this.formName] = false;
-      this.getFormConfigurations(this.formName);
+      if (changes.reset && !changes.reset.firstChange) {
+        this.previousValues = {};
+        if(this.externalData){
+          Object.keys(this.externalData).forEach(key => {
+            delete this.externalData[key];
+          });
+        }
+      }
+      this.formName ? this.getFormConfigurations(this.formName) : true;
     }
   }
 
@@ -244,10 +250,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       } 
       if (this.dataResetExternal) {
         combineData = Object.assign({}, data);
-      } else if (this.dataManagedExternal) {
-        combineData = Object.assign({}, this.fieldCS.getValidValue(this.fieldCS.toValuesExceptional(this.fields, this.form.value)), data);
       } else {
-        combineData = Object.assign({}, data, this.fieldCS.getValidValue(this.fieldCS.toValuesExceptional(this.fields, this.form.value)));
+        combineData = Object.assign({}, this.fieldCS.getValidValue(this.fieldCS.toValuesExceptional(this.fields, this.form.value)), data);
       }
       this.fieldCS.populateValuesToFormFields(this.fields, combineData);
       if (this.metaValues && this.metaValues['removeKeys']) {
@@ -337,7 +341,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       }
       if (this.duplicateData) {
         this.form['isEditForm'] = false;
-      }else{
+      } else {
         this.form['isEditForm'] = true;
       }
     } else {
@@ -439,7 +443,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     formData.forEach(fields => {
       fields['fields'].forEach(field => {
         if (field['isDynamic']) {
-          let subscription = this.form.controls[field['key']].valueChanges.subscribe(value => {
+          let subscription = this.form.controls[field['key']].valueChanges.pipe(startWith("")).subscribe(value => {
             Object.assign(this.currentValues, {[field['key']]: value});
             if (!value && field['controlType'] === InputFieldConfig.typeheadDropdown && field?.metaData?.defaultDynamicField) {
               this.getFormConfigurations(this.fieldCS.getDynamicFormName(field, 'default'), field['key']);
@@ -575,10 +579,10 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
           if (this.submitOnChange && !this.externalData) {
             this.formValueSubscription = this.form.valueChanges.pipe(debounceTime(500)).subscribe(() => {
               let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
-              value = this.fieldCS.setCustomFieldsData(value, this.form.getRawValue(), this.customFields);
+              value = this.fieldCS.setCustomFieldsData(value, this.customFields);
               this.values.emit(value);
               let processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue())
-              processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.form.getRawValue(), this.customFields);
+              processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.customFields);
               this.processedValues.emit(processedValue);
             });
           }

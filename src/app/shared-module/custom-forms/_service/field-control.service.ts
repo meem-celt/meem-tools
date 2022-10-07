@@ -263,22 +263,18 @@ export class FieldControlService {
     return name;
   }
 
-  setCustomFieldsData(patchData, values, customFields) {
+  setCustomFieldsData(patchData, customFields) {
     let formattedCustomFields = {};
     if (customFields && customFields.length > 0) {
       customFields.forEach(field => {
         if (field.key) {
           if (patchData[field.key]) {
-            if (Array.isArray(values[field.key])) {
-              formattedCustomFields[field.key] = values[field.key].map(item => item.id);
-            } else {
-              formattedCustomFields[field.key] = values[field.key];
-            }
+            formattedCustomFields[field.key] = patchData[field.key];
             delete patchData[field.key];
           }
         }
       });
-      patchData['customFields'] = formattedCustomFields;
+      Object.keys(formattedCustomFields).length > 0 ? patchData['customFields'] = formattedCustomFields : true;
     }
     return patchData;
   }
@@ -437,7 +433,7 @@ export class FieldControlService {
               }else{
                 formGroup.controls[field['key']].setValue(null);
                 formGroup.controls[field['key']].markAsTouched();
-                formGroup.controls[field['key']].setErrors({'incorrect': true,'customError':'INCORRECT DATE'});
+                formGroup.controls[field['key']].setErrors({'incorrect': true,'customError':`Please enter a valid ${field?.label?.toLowerCase()}`});
               }
             }
             break;
@@ -461,7 +457,9 @@ export class FieldControlService {
             break;
           case (InputFieldConfig.multiInputFields):
             if (field['value'] !== undefined && field['value'].length > 0) {
-              formGroup.controls[field['key']].setValue(field['value']);
+              setTimeout(() => {
+                formGroup.controls[field['key']].setValue(field['value']);
+              }, 1000);
             }
             break;
           case (InputFieldConfig.percentageCalculator):
@@ -762,7 +760,9 @@ export class FieldControlService {
                 let newObj = Object.assign({}, el);
                 for (let key in newObj) {
                   if (newObj[key] === undefined) {
-                    newObj[key] = null;
+                    delete newObj[key];
+                  } else if (newObj[key]?.id) {
+                    newObj[key] = newObj[key].id;
                   }
                 }
                 return newObj;
@@ -772,7 +772,7 @@ export class FieldControlService {
           }
           break;
         default:
-          values[field['key']] = formValue[field['key']];
+          formValue[field['key']] === 0 || typeof formValue[field['key']] == "boolean" || formValue[field['key']] ? values[field['key']] = formValue[field['key']] : true;
           break;
       }
     });

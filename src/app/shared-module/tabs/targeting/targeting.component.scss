@@ -1,21 +1,24 @@
 @import 'voiro-color';
 
 .tabs {
-    border-right: 1px solid $dark-gray;
-  }
+  border-right: 1px solid $dark-gray;
+}
 
 .white-background{
-    background-color: $white-color;
+  background-color: $white-color;
+  
+  &:not(.wizard-pane) {
     min-height: 425px;
+  }
 }
 
 ul {
-    list-style-type:none;
+  list-style-type:none;
 }
 
 .active {
-    background-color: $option-white;
-    color: $dark-gray;
+  background-color: $option-white;
+  color: $dark-gray;
 }
 
 .spinner {

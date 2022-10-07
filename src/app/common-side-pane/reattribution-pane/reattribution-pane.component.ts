@@ -89,7 +89,7 @@ export class ReattributionPaneComponent {
 
   onChange(data) {
     if (data) {
-      this.readOnly = data?.structure.includes('Default') ? true : false;
+      this.readOnly = data?.structure?.includes('Default') ? true : false;
       this.urlParams['sales_person'] = data['sales_person'];
       if (this.initialChange) {
         delete data['structure'];
@@ -135,12 +135,9 @@ export class ReattributionPaneComponent {
   }
 
   onSubmit(form) {
-    let values = {}, customOrg;
-    customOrg = form['customOrg'];
-    values = { ...this.urlParams };
-    let patchData = this.fieldCS.toFormDataFromJSON(values);
+    let patchData = this.fieldCS.toFormDataFromJSON({ ...this.urlParams });
     if (!this.readOnly) {
-      patchData.append('data', JSON.stringify(this.formatStructure(customOrg)));
+      patchData.append('data', JSON.stringify(this.formatStructure(form['customOrg'])));
     }
     let api = this.readOnly ? this.api.setDefaultOrg(patchData) : this.api.setCustomOrg(patchData);
     api.subscribe({ next: result => {
