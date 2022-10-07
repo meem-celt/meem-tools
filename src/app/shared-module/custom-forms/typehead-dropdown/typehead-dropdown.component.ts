@@ -499,6 +499,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           const url = this.fields.metaData['initialDefaultValueSelfURL'];
           this.service.getBaseURL(url + result['id']).subscribe(data => {
             if (data && data.results.length > 0 && data.results[0]) {
+              this.valueDropDown = '';
               this.setValue(data.results[0], true);
               if (this.fields.metaData['disable']) {
                 this.form.controls[this.fields.key].disable();
