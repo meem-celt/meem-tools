@@ -68,8 +68,6 @@ export class MessagingService {
   receiveMessage() {
     this.angularFireMessaging.messages.subscribe(
       (payload) => {
-        // console.log("new message received. ", payload);
-        // this.currentMessage.next(payload);
         this.notification(payload['data']);
       })
   }
