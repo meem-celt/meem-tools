@@ -1,12 +1,12 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
-import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { MixpanelService } from '../_services/mixpanel.service';
 
 @Component({
@@ -168,7 +168,7 @@ export class CommonSidePaneComponent implements OnInit {
   getPaneClass(paneType: string) {
     return [DatatableConfig.REVENUEPANE, DatatableConfig.HISTORYPANE, DatatableConfig.NOTIFICATIONSPANE].includes(paneType);
   }
-
+  
   getSidePaneName(): string {
     const paneType = (this.paneType == DatatableConfig.APPROVALPANE)? DatatableConfig.LEAD_DETAILS: this.paneType;
     let sidePaneName = paneType[0].toUpperCase();

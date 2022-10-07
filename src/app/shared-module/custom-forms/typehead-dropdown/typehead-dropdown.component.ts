@@ -193,7 +193,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.initial_state = false;
       }
     }
-    this.form.controls[this.fields.key].markAsDirty();
     this.cdr.detectChanges();
   }
 
@@ -500,6 +499,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           const url = this.fields.metaData['initialDefaultValueSelfURL'];
           this.service.getBaseURL(url + result['id']).subscribe(data => {
             if (data && data.results.length > 0 && data.results[0]) {
+              this.valueDropDown = '';
               this.setValue(data.results[0], true);
               if (this.fields.metaData['disable']) {
                 this.form.controls[this.fields.key].disable();
@@ -682,12 +682,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
       this.show ? this.form.controls[this.fields.key].markAsTouched() : '';
       this.show = false;
-    } else {
-      if (!this.show) {
-        this.fetchDropdOwnData = false;
-      }
+    } else if (!this.show) {
+      this.fetchDropdOwnData = false;
     }
-
   }
 
   getValue() {
@@ -783,15 +780,15 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       (value?.id && this.initialValue && this.initialValue.hasOwnProperty('id') && this.initialValue['id'] !== value['id'])) {
       this.dialogListenerSubscriber = this.utilsService.showDialogBox(this.fields.metaData['showWarningBeforeEditingData']).subscribe(res => {
         if (res) {
-          this.setValue(value);
+          this.setAfterConfirm(value);
         }
       });
     } else {
-      this.setValue(value);
+      this.setAfterConfirm(value);
     }
   }
 
-  setValue(value, dynamic = false) {
+  setAfterConfirm(value, dynamic = false) {
     if (!this.initial_value && this.form['isEditForm'] && this.fields?.metaData?.popupOnChange) {
       this.dataShare.showDialogBox({
         icon: "icon2-warning",
@@ -802,23 +799,28 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             text: "Cancel",
             class: "btn btn-light btn-lg sbh-14 d-color mr-2",
             onClick: () => {
+              this.form.controls[this.fields.key].markAsTouched();
               return;
-             }
+            }
           }, {
             text:  this.fields?.metaData?.popupBtn,
             class: "btn btn-primary sbh-14 btn-lg",
             onClick: () => {
-              this.setAfterConfirm(value, dynamic = false);
+              this.setValue(value, dynamic = false);
+              this.form.controls[this.fields.key].markAsTouched();
+              this.form.controls[this.fields.key].markAsDirty();
             }
           }
         ]
       });
     } else {
-      this.setAfterConfirm(value, dynamic = false);
+      this.setValue(value, dynamic = false);
+      this.form.controls[this.fields.key].markAsTouched();
+      this.form.controls[this.fields.key].markAsDirty();
     }
   }
 
-  setAfterConfirm(value, dynamic = false) {
+  setValue(value, dynamic = false) {
     this.initial_state = false;
     if (!dynamic && (JSON.stringify(value) === JSON.stringify(this.valueDropDown) || 
       !this.fields.metaData?.customNameField && value?.id === this.valueDropDown?.id) && !this.dynamicValueChanger) {

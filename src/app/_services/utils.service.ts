@@ -8,9 +8,9 @@ import { PageComponentActionsService } from './pageConfig.service';
 import { VoiroUtility } from '../_utility/voiro.utility';
 import { ErrorHandlingService } from './error-handling.service';
 import { differenceInMinutes } from 'date-fns/esm';
-import { Utility } from '../_helper/utils';
 import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { AppConfig } from '../app.config';
+import { Utility } from '../_helper/utils';
 import { environment } from 'src/environments/environment';
 
 @Injectable({
