@@ -13,7 +13,6 @@ export class InputLabelComponent implements AfterViewInit {
   @Input() form: UntypedFormGroup;
   @Input() horizontalOrientation: boolean;
   @Input() darkTheme: boolean;
-  @Input() multiInputFields: boolean;
   data = {};
   showLabel = true;
   infoPopup: any;
