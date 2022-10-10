@@ -21,7 +21,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
   isOpenStates = {};
   table: Array<{}>;
   order: Array<{}>;
-  
+  customDisplayName = [];
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private modalService: BsModalService) { }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -36,7 +36,14 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         this.order = result;
         result.forEach((tab: any) => {
           if (tab?.meta?.displayNameKey) {
-            this.displayNameMap[tab.meta.displayNameKey] = tab.displayName;
+            if (Array.isArray(tab.meta.displayNameKey)) {
+              this.customDisplayName = tab.meta.displayNameKey;
+              tab.meta.displayNameKey.forEach((key: string) => {
+                this.displayNameMap[key] = tab.displayName;
+              });
+            } else {
+              this.displayNameMap[tab.meta.displayNameKey] = tab.displayName;
+            }
           }
         });
         this.displayNameMap['errors'] = 'Errors';
@@ -309,8 +316,11 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
       let dayPart;
       let tagPart = {};
       let geoTargeting = {};
+      let customNames = [];
       for (let key in presetDetails) {
-        if (key.includes('allowedCountries')) {
+        if(this.customDisplayName.length>0 && this.customDisplayName.includes(key)){
+          customNames = presetDetails;
+        } else if (key.includes('allowedCountries')) {
           geoTargeting['allowedCountries'] = presetDetails.allowedCountries;
         } else if (key.includes('allowedRegions')) {
           geoTargeting['allowedRegions'] = presetDetails.allowedRegions;
@@ -355,6 +365,18 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         } else if (key.includes('noneOf')) {
           tagPart['noneOf'] = presetDetails.noneOf;
         }
+      }
+      if (customNames) {
+          Object.keys(customNames).forEach(key => {
+            if (Array.isArray(customNames[key]) && customNames[key].length > 0) {
+              let displayName = key.toUpperCase();
+              tableContructBody += `
+              <div class="d-flex my-3 mx-2">
+                <div class="sbh-10 ts6 l-color targeting-sub-title">${displayName}</div>
+                <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${customNames[key].join(', ')} </div>
+              </div>`;
+            }
+          })
       }
       if (includedPreset) {
         let presetList = []
@@ -689,7 +711,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     return trackerDetails;
   }
 
-  setSummaryData(targetingDetails: any, type: string) {
+  setSummaryData(targetingDetails: any, type: string, customDisplayName = []) {
     if (targetingDetails?.[type + 'TargetingPresets']) {
       targetingDetails[type + 'TargetingPresets'].forEach((el: any) => {
         if (targetingDetails?.[el.type.code]) {
@@ -700,7 +722,14 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           targetingDetails[el.type.code] = {};
           targetingDetails[el.type.code][type] = [];
         }
-        targetingDetails[el.type.code][type].push(el.name);
+        if(customDisplayName.length>0){
+          customDisplayName.forEach(()=>{
+            targetingDetails[el.type.code][el.type.code] = [];
+            targetingDetails[el.type.code][el.type.code].push(el.name);
+          })
+        }else{
+          targetingDetails[el.type.code][type].push(el.name);
+        }
       });
 
       delete targetingDetails[type + 'TargetingPresets'];
@@ -712,7 +741,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     this.table = [];
     let targetingDetails = Object.assign({}, summaryDetails)
     targetingDetails = this.getTrackerOptionsData(targetingDetails);
-    targetingDetails = this.setSummaryData(targetingDetails, 'included');
+    targetingDetails = this.setSummaryData(targetingDetails, 'included', this.customDisplayName);
     targetingDetails = this.setSummaryData(targetingDetails, 'excluded');
     for (let key in targetingDetails) {
       if (['frequencyCapping', 'frequencyTargeting', 'lineItemFrequencyCaps'].includes(key)) {
@@ -796,7 +825,10 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         this.isOpenStates[Object.keys(this.isOpenStates).length] = true;      
       } else {
         let temp = this.getGenericPresetTableData(key, targetingDetails[key]);
-        if (temp) {
+        let index = this.table.findIndex(ele => ele['displayName'] == this.displayNameMap[key]);
+        if (index > -1 && temp) {
+          this.table[index]['table'] = this.table[index]['table'] + temp;
+        } else if (temp) {
           this.table.push({
             'table': temp,
             'code': key,

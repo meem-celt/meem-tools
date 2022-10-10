@@ -467,9 +467,7 @@ export class FieldControlService {
             break;
           case (InputFieldConfig.multiInputFields):
             if (field['value'] !== undefined && field['value'].length > 0) {
-              setTimeout(() => {
-                formGroup.controls[field['key']].setValue(field['value']);
-              }, 1000);
+              formGroup.controls[field['key']].setValue(field['value']);
             }
             break;
           case (InputFieldConfig.percentageCalculator):

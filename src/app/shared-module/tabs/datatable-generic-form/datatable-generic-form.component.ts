@@ -82,7 +82,8 @@ export class DatatableGenericFormComponent implements OnChanges {
     }
   }
 
-  getFormValues(config: any) {
+  getFormValues(config: any, loadForm = true) {
+    this.values = loadForm ? this.values : {};
     this.title = config.title;
     this.elementTabMeta = config?.meta;
     this.tabs = config.tab.sort((a, b) => a.orderingNumber - b.orderingNumber);
@@ -98,7 +99,7 @@ export class DatatableGenericFormComponent implements OnChanges {
     forkJoin([forkJoin(apiArray), forkJoin(formApiArray)]).subscribe(results => {
       let formattedResults = results[0].map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result);
       this.values = Object.assign({}, ...formattedResults);
-      this.getFormConfiguration(results[1]);
+      loadForm ? this.getFormConfiguration(results[1]) : this.loaded = true;
       this.cdr.detectChanges()
     });
   }
@@ -149,8 +150,8 @@ export class DatatableGenericFormComponent implements OnChanges {
     this.tabSelect = true;
     this.loaded = false;
     this.wizardService.submitWizard({ meta: this.elementTabMeta }, this.pageId, false, this.activityStartTime, 'Brief', '', false, { ngOnDestroy: () => { } }, this.processedValues).then(result => {
+      result ? this.getFormValues(this.configs, false) : this.loaded = true;
       this.activityStartTime = undefined;
-      this.loaded = true;
       this.processedValues = {};
       this.cdr.detectChanges();
     });
@@ -168,7 +169,7 @@ export class DatatableGenericFormComponent implements OnChanges {
     this.loaded = false;
     this.processedValues = {};
     this.values = {};
-    this.getFormValues(this.configs);
+    this.getFormValues(this.configs, false);
   }
 
   ngOnDestroy() {

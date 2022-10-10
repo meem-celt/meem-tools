@@ -6,7 +6,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { WizardService } from '../_service/wizard.service';
 import { MetaDataAutoPopulateService } from '../_service/metadata-auto-populate.service';
 import { debounceTime, startWith } from 'rxjs/operators';
-import { combineLatest, Subscription, map, Observable } from 'rxjs';
+import { combineLatest, Subscription, map, Observable, of, catchError, forkJoin } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -150,15 +150,26 @@ export class WizardComponent implements OnInit {
     }
     this.loaderPosition = this.showSummary ? 40 : 50;
     if (this.id) {
-      let url = `${this.tabConfig['url']}${this.id}/?depth=1`;
-      if (this.tabConfig['meta'] && this.tabConfig['meta']['customGetURL']) {
-        url = `${this.tabConfig['meta']['customGetURL']}${this.id}/?depth=1`;
-      }
-      this.service.getBaseURL(url).subscribe(result => {
-        if (this.duplicateData && result && result['name']) {
-          result['name'] = 'copy_'.concat(result['name']);
+      let apiArray: Observable<any>[] = [];
+      let urls: any[];
+      if (this.tabConfig?.url) {
+        if (this.tabConfig['meta'] && this.tabConfig['meta']['customGetURL']) {
+          urls = [{ url: `${this.tabConfig['meta']['customGetURL']}$id/?show_all_fields=true&depth=1` }];
+        } else {
+          urls = [{ url: this.tabConfig.url + '/$id' }];
         }
-        this.updateData(result);
+      } else {
+        urls = this.tabConfig?.meta?.api_urls;
+      }
+      urls.forEach(ele => {
+        apiArray.push(this.service.getBaseURL((ele.url + ele.params).replace('$id', this.id)).pipe(catchError(() => of({}))));
+      });
+      forkJoin(apiArray).subscribe(results => {
+        let formattedResults = Object.assign({}, ...results.map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result));
+        if (this.duplicateData && formattedResults?.name) {
+          formattedResults['name'] = 'copy_'.concat(formattedResults['name']);
+        }
+        this.updateData(formattedResults);
       });
       if (this.tabConfig.meta?.caption) {
         this.getCaptionDetails();
