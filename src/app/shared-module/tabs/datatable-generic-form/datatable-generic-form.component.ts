@@ -89,7 +89,7 @@ export class DatatableGenericFormComponent implements OnChanges {
     this.tabs = config.tab.sort((a, b) => a.orderingNumber - b.orderingNumber);
     let apiArray: Observable<any>[] = [];
     let formApiArray: Array<Observable<any>> = [];
-    let urls = config?.url ? [{ url: config.url + '/$id' }] : config?.meta?.api_urls;
+    let urls = config?.url ? [{ url: config.url, params: '/$id/' }] : config?.meta?.api_urls;
     urls.forEach(ele => {
       apiArray.push(this.service.getBaseURL((ele.url + ele.params).replace('$id', this.pageId)).pipe(catchError(() => of({}))));
     });
