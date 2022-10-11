@@ -8,7 +8,6 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { firstValueFrom, forkJoin, Observable, map } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { UntypedFormGroup } from '@angular/forms';
-import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 @Injectable()
 export class WizardService {
@@ -26,8 +25,7 @@ export class WizardService {
 
     constructor(private dataShare: DataShareService, private service: ApiService,
         private mixpanelService: MixpanelService, private utilService: UtilsService,
-        private fieldCS: FieldControlService, private router: Router,
-        private preferences: PrefrencesService) { }
+        private fieldCS: FieldControlService, private router: Router) { }
 
     async submitWizard(wizardData: any, id: string, duplicateData: boolean, activityStartTime: number, wizardTitle: string, wizardRedirectionURL: string, createAnother: any, createAnotherFunction: any) {
         this.wizardTitle = wizardTitle;
@@ -375,14 +373,4 @@ export class WizardService {
       this.mixpanelService.wizardEvent(this.wizardTitle, type, success, error, id, timeTaken);
     }
 
-    async getNoTargetingServers() {
-        let noTargetingServers = [];
-        await firstValueFrom(this.preferences.getPreferences()).then(preferences => {
-            let index = preferences.findIndex(preference => preference['name'] == 'noTargetingServer');
-            if (index > -1) {
-                noTargetingServers = preferences[index]['value'].split(',');
-            }
-        })
-        return noTargetingServers;
-    }
 }

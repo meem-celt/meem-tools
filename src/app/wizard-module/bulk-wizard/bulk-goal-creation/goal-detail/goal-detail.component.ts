@@ -7,6 +7,7 @@ import { WizardService } from 'src/app/wizard-module/_service/wizard.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'wizard-goal-detail',
@@ -57,7 +58,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   activeTabIndex: number = 0;
   constructor(private api: ApiService,
     private dataShare: DataShareService,
-    private wizardService: WizardService,) {
+    private utilsService: UtilsService) {
     this.getAdServerList();
     this.dataShare.getFormPaneStatus().subscribe((status: any) => {
       this.isValid = status;
@@ -165,7 +166,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   }
 
   async getAdServerList() {
-    this.noTargetingServers = await this.wizardService.getNoTargetingServers();
+    this.noTargetingServers = await this.utilsService.getNoTargetingServers();
     this.api.getBaseURL('core/adServer/?fields=id,name&ordering=id').subscribe(result => {
       if (result.results && result.results.length > 0 && result.results[0].hasOwnProperty('id')) {
         this.adServerList = result.results;

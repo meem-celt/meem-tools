@@ -7,9 +7,9 @@ import { PageComponentActionsService } from './pageConfig.service';
 import { VoiroUtility } from '../_utility/voiro.utility';
 import { ErrorHandlingService } from './error-handling.service';
 import { environment } from 'src/environments/environment';
-import { differenceInCalendarDays, addDays, toDate } from 'date-fns';
-import { Observable } from 'rxjs';
+import { lastValueFrom, Observable } from 'rxjs';
 import { AppConfig } from '../app.config';
+import { PrefrencesService } from './preferences.service';
 
 @Injectable({
   providedIn: 'root'
@@ -21,7 +21,8 @@ export class UtilsService {
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
     private errorsHandling: ErrorHandlingService,
-    private config: AppConfig
+    private config: AppConfig,
+    private preferences: PrefrencesService
   ) { }
 
   checkForClientNameConvention() {
@@ -728,5 +729,16 @@ export class UtilsService {
       this.setErrors(error);
       this.errorsHandling.open();
     });
+  }
+
+  async getNoTargetingServers() {
+    let noTargetingServers = [];
+    await lastValueFrom(this.preferences.getPreferences()).then(preferences => {
+      let index = preferences.findIndex(preference => preference['name'] == 'noTargetingServer');
+      if (index > -1) {
+        noTargetingServers = preferences[index]['value'].split(',');
+      }
+    })
+    return noTargetingServers;
   }
 }

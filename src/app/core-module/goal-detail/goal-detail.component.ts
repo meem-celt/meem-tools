@@ -7,6 +7,7 @@ import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dat
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Subscription } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-goal-detail',
@@ -57,7 +58,8 @@ export class GoalDetailComponent implements OnInit {
 
   constructor(private service: ApiService, private route: ActivatedRoute, private router: Router,
     private dataShare: DataShareService, private changeDetector: ChangeDetectorRef, 
-    private breadcrumbService: BreadcrumbService, private pageConfig : PageComponentActionsService) { }
+    private breadcrumbService: BreadcrumbService, private pageConfig : PageComponentActionsService,
+    private utilsService: UtilsService) { }
 
   ngOnInit() {
     this.routeSubscription = this.route.params.subscribe(params => {
@@ -121,10 +123,10 @@ export class GoalDetailComponent implements OnInit {
       this.leadOptionsCount = result['goalOptions'].length;
       this.changeDetector.detectChanges();
       this.adServer = result['server']['name'];
-        this.pageConfig.getPageComponentActions().subscribe(result => {
+        this.pageConfig.getPageComponentActions().subscribe(async result => {
           if (this.adServer) {
-            const isDisableTargeting = result.findIndex(el => el.name === (this.adServer.toLowerCase()).concat('GoalDisableTargeting'));
-            if (isDisableTargeting > -1) {
+            let noTargetingServers = await this.utilsService.getNoTargetingServers();
+            if ( noTargetingServers.includes(this.adServer)) {
               this.isTargeting = false;
             } else {
               this.isTargeting = true;

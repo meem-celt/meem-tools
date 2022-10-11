@@ -94,7 +94,7 @@ export class WizardComponent implements OnInit {
         this.errorMessage = "you don't have permission to edit this";
       }
     });
-    this.noTargetingServers = await this.wizardService.getNoTargetingServers();
+    this.noTargetingServers = await this.utilsService.getNoTargetingServers();
   }
 
   getCaptionDetails() {
