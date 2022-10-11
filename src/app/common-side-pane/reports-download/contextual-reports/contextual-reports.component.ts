@@ -1,6 +1,6 @@
 import { Component, Input, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -76,9 +76,7 @@ export class ContextualReportsComponent implements OnChanges {
   }
 
   submitReport(ev) {
-    if (ev) {
-      this.tab = 2;
-    }
+    this.tab = 1;
   }
 
   markReportsRead() {
