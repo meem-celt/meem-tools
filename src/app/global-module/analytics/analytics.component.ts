@@ -72,7 +72,6 @@ export class AnalyticsComponent {
           this.pageLoadedEvent("Login");
           this.initialLoad = true;
           localStorage.clear();
-          sessionStorage.clear();
         } else {
           if (environment.cache) {
             if (this.cacheResetInterval) {
