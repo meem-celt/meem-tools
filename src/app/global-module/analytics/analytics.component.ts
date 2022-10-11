@@ -1,13 +1,13 @@
 import { Component, HostListener } from '@angular/core';
 import { Router, NavigationEnd, NavigationStart, ActivatedRoute } from '@angular/router';
-import { NgxHotjarService } from 'ngx-hotjar';
-import { Userpilot } from 'userpilot';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { SearchComponent } from './../search/search.component';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { NgxHotjarService } from 'ngx-hotjar';
+import { Userpilot } from 'userpilot';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -78,6 +78,7 @@ export class AnalyticsComponent {
           this.pageLoadedEvent("Login");
           this.initialLoad = true;
           this.isLoginPage = true;
+          localStorage.clear();
         } else {
           this.isLoginPage = false;
           if (environment.cache) {
@@ -98,9 +99,9 @@ export class AnalyticsComponent {
                 this.loadHotjar(preferences,this.userDetails);
               }
             });
-          } else if(this.userPilotEnabled) {
-                Userpilot.reload();
-              }           
+          } else if (this.userPilotEnabled) {
+            Userpilot.reload();
+          }           
         }
         let url = this.router.url;
         let title = url;

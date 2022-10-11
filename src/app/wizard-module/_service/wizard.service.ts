@@ -60,7 +60,7 @@ export class WizardService {
                 success = result;
             });
             if (!success) {
-                return false;
+                return this.apiCount > 1;
             }
         }
         return true;
