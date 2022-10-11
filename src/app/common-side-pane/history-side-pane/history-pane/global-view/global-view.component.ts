@@ -91,7 +91,7 @@ export class GlobalViewComponent {
         changeHistory = this.currentSearchUrl ? this.currentSearchUrl : this.globalUrl;
       }
 
-      this.api.getBaseURL(changeHistory).subscribe(result => {
+      this.api.getBaseURL(changeHistory).subscribe({ next: result => {
         if (result && result.results && result.results.length > 0) {
           if (this.tabData && this.tabData.meta && this.tabData.meta.hasOwnProperty('changeParamName')) {
             result.results = result.results.map(ele => {
@@ -121,9 +121,9 @@ export class GlobalViewComponent {
           }
         }
         this.stopLoading();
-      }, err => {
+      }, error: err => {
         this.stopLoading();
-      });
+      }});
     } else {
       this.stopLoading();
     }

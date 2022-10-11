@@ -1,4 +1,4 @@
-import { format } from 'date-fns';
+import { format } from 'date-fns/esm';
 
 export class Utility {
   static validURL(str) {

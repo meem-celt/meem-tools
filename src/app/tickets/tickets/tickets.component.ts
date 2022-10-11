@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { format, startOfMonth } from 'date-fns';
+import { format, startOfMonth } from 'date-fns/esm';
+import { firstValueFrom } from 'rxjs';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
@@ -116,9 +117,9 @@ export class TicketsComponent implements OnInit {
     let createdThisMonth = 0;
     let overdueToday = 0;
 
-    this.service.getTicket('count', { ticket_creation_date__range: monthRangeValue }).toPromise().then(result => {
+    firstValueFrom(this.service.getTicket('count', { ticket_creation_date__range: monthRangeValue })).then(result => {
       createdThisMonth = result;
-      this.service.getTicket('count', { expected_due_date: today }).toPromise().then(result => {
+      firstValueFrom(this.service.getTicket('count', { expected_due_date: today })).then(result => {
         overdueToday = result;
         // Get number of tickets in each status
         let userId = this.userDetails?.id;

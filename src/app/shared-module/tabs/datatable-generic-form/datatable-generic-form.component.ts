@@ -4,7 +4,7 @@ import { FieldControlService } from '../../custom-forms/_service/field-control.s
 import { ActivatedRoute } from '@angular/router';
 import { UntypedFormBuilder, UntypedFormGroup, UntypedFormArray } from '@angular/forms';
 import { TargetingUtlity } from '../targeting/targeting.utility';
-import { Subscription } from 'rxjs';
+import { firstValueFrom, Subscription } from 'rxjs';
 import { OrderingState } from 'src/app/_models/orderingState';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -89,7 +89,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
 
   getActivePreset() {
     if (this.activeConfig) {
-      this.service.getTabMenuList(this.activeConfig).toPromise().then(result => {
+      firstValueFrom(this.service.getTabMenuList(this.activeConfig)).then(result => {
         if (result && result.length > 0) {
           this.activePresetType = result.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
           const presets = this.activePresetType.map(f => f.form__name).filter(f => f.length > 0);
@@ -377,21 +377,21 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
       this.submitCustomFormData();
     }
     if (patchData) {
-      this.service.putFormDataBaseURL(this.submitingUrl, this.pageId, patchData).subscribe((result) => {
+      this.service.putFormDataBaseURL(this.submitingUrl, this.pageId, patchData).subscribe({ next: result => {
         if (result) {
           this.utilService.setToast(this.successToast, 'success');
           //this.setToast(this.successToast);
           this.disableUpdate.emit(false);
           this.formLoad.emit(true);
         }
-      }, err => {
+      }, error: err => {
         if (err) {
           this.utilService.setToast(this.failureToast, 'error');
           //this.setToast(this.failureToast);
           this.disableUpdate.emit(false);
           this.formLoad.emit(true);
         }
-      });
+      }});
     }
   }
 
@@ -411,18 +411,18 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
                   }
                 });
                 data['lead'] = this.pageId;
-                this.service.postFormDataBaseURL(tab.meta['postDataUrl'], data).subscribe(result => {
+                this.service.postFormDataBaseURL(tab.meta['postDataUrl'], data).subscribe({ next: result => {
                   if (result) {
                     customValuesUpdated += 1;
                     if (customValuesUpdated == customTabsValue.length) {
                       this.utilService.setToast(tab.success_snackbar.message, 'success');
                     }
                   }
-                }, err => {
+                }, error: err => {
                   if (err) {
                     this.utilService.setToast(tab.error_snackbar.message, 'error');
                   }
-                });
+                }});
               } else {
                 customValuesUpdated += 1;
               }

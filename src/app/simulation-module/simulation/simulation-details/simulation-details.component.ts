@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { firstValueFrom, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -57,7 +57,7 @@ export class SimulationDetailsComponent implements OnInit {
   async getForecastDimensions() {
     let forecastingDimensions = [];
     let params = { 'fields': 'id,name' };
-    await this.apiService.getForecastingDimension(this.apiService.toQueryParams(params)).toPromise().then(res => {
+    await firstValueFrom(this.apiService.getForecastingDimension(this.apiService.toQueryParams(params))).then(res => {
       if (res && res.results) {
         forecastingDimensions = res.results;
         return forecastingDimensions;

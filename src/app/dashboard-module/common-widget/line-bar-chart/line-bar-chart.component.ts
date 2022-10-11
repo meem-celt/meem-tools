@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, S
 import { ApiService } from 'src/app/_services/api.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
-import { addMonths, addYears, differenceInMonths, differenceInYears, format } from 'date-fns';
+import { addMonths, addYears, differenceInMonths, differenceInYears, format } from 'date-fns/esm';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { Subscription } from 'rxjs';
@@ -342,7 +342,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
-    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
+    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe({ next: result => {
       this.overallData = [...result];
       if (this.dimensionAxis && !this.cardData?.chart_meta?.hideOthers) {
         let deleteIndex = [];
@@ -396,11 +396,11 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       } else {
         this.resultsArrived(true);
       }
-    }, error => {
+    }, error: error => {
       this.resultArrived = true;
       this.resultsArrivedEvent.emit(true);
       this.resultsArrived(true);
-    });
+    }});
   }
 
   setChartData() {

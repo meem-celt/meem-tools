@@ -181,7 +181,7 @@ export class BasicComponent implements AfterViewInit {
 				});
 			}
 		}
-		this.api.getBaseURL(this.searchUrl + this.api.toQueryParams(params)).subscribe(result => {
+		this.api.getBaseURL(this.searchUrl + this.api.toQueryParams(params)).subscribe({ next: result => {
 			if (result['previous'] == null) {
 				this.advancedSearchResult = result['results'];
 			} else {
@@ -196,13 +196,13 @@ export class BasicComponent implements AfterViewInit {
 			setTimeout(res => {
 				this.advanceSearchFetch = true;
 			}, 500)
-		}, (error: HttpErrorResponse) => {
+		}, error: (error: HttpErrorResponse) => {
 			if (error.status === 400) {
 				this.advancedSearchResult = [];
 				this.nextUrl = null;
 				this.advancedResultCount = 0;
 			}
-		});
+		}});
 	}
 
 	isActiveFilter(key) {

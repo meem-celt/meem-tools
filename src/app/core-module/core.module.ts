@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
 import { CoreRoutingModule } from './core-routing.module';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
 import { LeadSummaryComponent } from './lead-summary/lead-summary.component';
@@ -11,7 +10,6 @@ import { RevenueComponent } from './lead-summary/revenue/revenue.component';
 import { LeadDetailComponent } from './lead-detail/lead-detail.component';
 import { DeliveryStatusComponent } from './lead-detail/delivery-status/delivery-status.component';
 import { DeliveryCardsComponent } from './lead-detail/delivery-status/delivery-cards/delivery-cards.component';
-import { CampaignSummaryPaneComponent } from './lead-detail/campaign-summary-pane/campaign-summary-pane.component';
 import { LineItemDetailComponent } from './line-item-detail/line-item-detail.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { GoalDetailComponent } from './goal-detail/goal-detail.component';
@@ -32,7 +30,6 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
     LeadDetailComponent,
     DeliveryStatusComponent,
     DeliveryCardsComponent,
-    CampaignSummaryPaneComponent,
     LineItemDetailComponent,
     GoalDetailComponent,
     GoalDeliveryStatusComponent,
@@ -48,8 +45,7 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
     CoreRoutingModule,
     SharedModuleModule,
     ReactiveFormsModule,
-    TooltipModule.forRoot(),
-    RouterModule
+    TooltipModule.forRoot()
   ]
 })
 export class CoreModule { }

@@ -1,6 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef, OnInit, Output, EventEmitter, HostBinding } from '@angular/core';
-import { forkJoin, Observable, Subscription } from 'rxjs';
-import { Router } from '@angular/router';
+import { forkJoin, map, Observable, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
@@ -20,6 +19,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   @HostBinding('style.max-width') maxWidth: any;
   @Output() expandEvent = new EventEmitter<any>();
   @Output() outputData = new EventEmitter<any>();
+  @Output() loaded = new EventEmitter<any>();
   @Input() data: any; //Pass the data if you have it in the component level
   @Input() entityId: any; //Pass the entityId and add the url in component config if data is not available in component level
   @Input() componentName: string = '';
@@ -27,7 +27,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     'templateColumns': 2,
     'mode': 'light',
     'isDetailPage': false,
-    'showPerformanceRecordSection': false,
     'templateRows': 2,
     'mixPanelExpanded': false,
   };
@@ -58,23 +57,16 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   ngOnInit() {
     this.setMetaGridMode();
     if (this.componentName) {
-      this.service.getComponentConfig(this.componentName).subscribe(configs => {
-        if (configs.length > 0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')) {
-          this.config = configs[0].config;
-          this.getMetaData();
-        } else if (configs.length > 0 && configs[0].config.hasOwnProperty('dataDict')) {
-          this.config = configs[0].config;
-          [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(JSON.parse(JSON.stringify(this.config)), this.data);
-          this.setData()
+      this.getConfig();
+    }
+    if (this.metaDataConfig?.isDetailPage) {
+      this.metaReloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+        if (result === true) {
+          this.metaDataLoaded = false;
+          this.getConfig();
         }
       });
     }
-    this.metaReloadSubscription = this.dataShare.getCommonMetaReload().subscribe(result => {
-      if (result) {
-        this.metaDataLoaded = false;
-        this.getMetaData();
-      }
-    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -87,6 +79,19 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       this.metaDataLoaded = false;
       this.getMetaData();
     }
+  }
+
+  getConfig() {
+    this.service.getComponentConfig(this.componentName).subscribe(configs => {
+      if (configs.length > 0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')) {
+        this.config = configs[0].config;
+        this.getMetaData();
+      } else if (configs.length > 0 && configs[0].config.hasOwnProperty('dataDict')) {
+        this.config = configs[0].config;
+        [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(JSON.parse(JSON.stringify(this.config)), this.data);
+        this.setData()
+      }
+    });
   }
 
   setData() {
@@ -108,7 +113,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     this.count = this.data_dict.length;
     this.metaCountDisplay = this.isExpanded? this.data_dict.length: this.maxMetaCount;
     this.metaDataLoaded = true;
-    this.dataShare.setLoaderState({ loading: false })
+    this.loaded.emit(true);
     this.cdr.detectChanges();
   }
 
@@ -144,18 +149,14 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   handleButtonAPI(buttonFunc) {
-    this.service[buttonFunc](this.entityId)
-      .subscribe(
-        result => {
-          this.dataShare.setCommonMetaReload(true);
-        },
-        (error: any) => {
-          this.utilService.setToast(error.error, "error");
-        },
-        () => {
-          this.dataShare.closeDialogBox();
-        }
-      )
+    this.service[buttonFunc](this.entityId).subscribe(result => {
+      this.metaDataLoaded = false;
+      this.getMetaData();
+    }, (error: any) => {
+      this.utilService.setToast(error.error, "error");
+    }, () => {
+      this.dataShare.closeDialogBox();
+    });
   }
 
   expandView(event?: any) {
@@ -182,18 +183,19 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     let api: Observable<any>;
     if (Array.isArray(this.config.url)) {
       let apiArray: Array<Observable<any>> = [];
-      this.config.url.forEach(url => {
-        apiArray.push(this.service.getMetaData(url.entity, this.entityId, url.params));
+      this.config.url.forEach((url: any) => {
+        apiArray.push(this.service.getMetaData(url.entity, this.entityId, url.params).pipe(map(data => data?.results?.[0] ? data?.results?.[0] : data)));
       });
       api = forkJoin(apiArray);
     } else {
       api = this.service.getMetaData(this.config.url.entity, this.entityId, this.config.url.params);
     }
-    api.subscribe(res => {
-      if (Array.isArray(res)) {
-        this.data = Object.assign({}, ...res);
+    api.subscribe(result => {
+      this.data = {};
+      if (Array.isArray(result)) {
+        this.data = Object.assign({}, ...result);
       } else {
-        this.data = res;
+        this.data = result;
       }
       this.outputData.emit(this.data);
       [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(JSON.parse(JSON.stringify(this.config)), this.data);
@@ -205,15 +207,23 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
 
   setMetaGridMode() {
     if (this.metaDataConfig?.isDetailPage) {
-      this.gridContainerClass = 'dark detailPage d-flex flex-column flex-wrap';
       this.divItemClass = 'w-color';
-      this.maxMetaCount = 12;
-      this.itemsInOneFlow = this.metaDataConfig.templateRows;
-      this.renderBy = 'rows';
-      this.detailPageGridItemWidth = 'calc((100%/4) - 2px)';
-
+      if (this.metaDataConfig?.column) {
+        this.gridContainerClass = 'dark detailPage d-flex flex-wrap';
+        this.metaDataConfig.templateColumns = this.metaDataConfig.templateColumns || 2;
+        this.renderBy = 'columns';
+        this.detailPageGridItemWidth = 'calc((100%/' + this.metaDataConfig.templateColumns + ') - 2px)';
+        this.itemsInOneFlow = this.metaDataConfig.templateColumns;
+        this.maxMetaCount = this.metaDataConfig.templateColumns;
+      } else {
+        this.gridContainerClass = 'dark detailPage d-flex flex-wrap flex-column';
+        this.itemsInOneFlow = this.metaDataConfig.templateRows;
+        this.renderBy = 'rows';
+        this.detailPageGridItemWidth = 'calc((100%/4) - 2px)';
+        this.itemsInOneFlow = this.metaDataConfig.templateRows;
+        this.maxMetaCount = 12;
+      }
     } else {
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 })
       this.metaDataConfig.mode = this.metaDataConfig.mode || 'light';
       this.metaDataConfig.templateColumns = this.metaDataConfig.templateColumns || 2;
       this.gridContainerClass = this.metaDataConfig.mode + ' mt-3';
@@ -228,11 +238,17 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': this.entityId, 'paneType': DatatableConfig.APPROVALPANE, 'showLeadSummary': false, 'tab': 'Approvals' });
   }
 
+  isArray(value: any) {
+    return Array.isArray(value);
+  }
+
   mixpanelWidgetEvent(title) {
     this.mixpanelService.widgetUpdated(title, this.metaDataConfig.mixPanelExpanded, this.startTime, this.endTime);
   }
 
   ngOnDestroy() {
-    this.metaReloadSubscription.unsubscribe();
+    if (this.metaReloadSubscription) {
+      this.metaReloadSubscription.unsubscribe();
+    }
   }
 }
