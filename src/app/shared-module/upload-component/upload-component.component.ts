@@ -1,5 +1,8 @@
 import { Component, OnChanges, Input, Output, EventEmitter } from '@angular/core';
-import { NgxFileDropEntry, FileSystemFileEntry, FileSystemDirectoryEntry } from 'ngx-file-drop';
+import { NgxFileDropEntry, FileSystemFileEntry } from 'ngx-file-drop';
+import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-upload-component',
@@ -7,47 +10,79 @@ import { NgxFileDropEntry, FileSystemFileEntry, FileSystemDirectoryEntry } from 
   styleUrls: ['./upload-component.component.scss']
 })
 export class UploadComponent implements OnChanges {
-  public files: NgxFileDropEntry[] = [];
-  public filesArray = [];
-  public activeIndex = -1;
-
+  @Output() fileUploaded = new EventEmitter<any>();
+  @Output() currentFileIndex = new EventEmitter<number>();
+  @Output() fileRemoved = new EventEmitter<number>();
+  @Output() deleteFile = new EventEmitter<number>();
   @Input() editMode: boolean; 
   @Input() form: any;
   @Input() initFileIndex: number;
   @Input() inputFilesArray: any;
-  @Input() copiedFiles;
+  @Input() copiedFiles: any;
+  @Input() fileFormats: string;
+  @Input() uploadSize: number;
+  files: NgxFileDropEntry[] = [];
+  filesArray = [];
+  activeIndex = -1;
+  acceptedFileFormats = '*';
+  maxUploadSize: number;
 
-  // Emitter is called whenever there is a change in the files array.
-  @Output() public fileUploaded = new EventEmitter<any>();
-  @Output() public currentFileIndex = new EventEmitter<number>();
-  @Output() public fileRemoved = new EventEmitter<number>();
-  @Output() public deleteFile = new EventEmitter<number>();
+  constructor(private preferences: PrefrencesService, private utilService: UtilsService, private fileSizePipe: FileSizePipe) { 
+    this.preferences.getPreferences().subscribe(preferences => {
+      if (preferences) {
+        const fileExtensionsAllowedForUpload = preferences[preferences.findIndex(x => x['name'] === "file_extensions_allowed_for_upload")]['value'];
+        if (fileExtensionsAllowedForUpload?.global_extensions?.length) {
+          this.acceptedFileFormats = '.';
+          fileExtensionsAllowedForUpload['global_extensions'].forEach((extension: string) => {
+            this.acceptedFileFormats += extension + ',.';
+          });
+          this.acceptedFileFormats = this.acceptedFileFormats.slice(0, -2);
+        }
+        if (fileExtensionsAllowedForUpload?.maxUploadSize) {
+          this.maxUploadSize = fileExtensionsAllowedForUpload.maxUploadSize;
+        }
+      }
+    });
+  }
 
-  constructor() { }
+  ngOnChanges(changes) {
+    if (changes && changes.inputFilesArray && changes.inputFilesArray.currentValue !== undefined) {
+      this.filesArray = [...changes.inputFilesArray.currentValue];
+      this.setActiveTab(this.initFileIndex);
+    }
+    if (changes?.fileFormats?.currentValue) {
+      this.acceptedFileFormats = changes.fileFormats.currentValue;
+    }
+    if (changes?.uploadSize?.currentValue) {
+      this.maxUploadSize = changes.uploadSize.currentValue;
+    }
+  }
 
   dropped(files: NgxFileDropEntry[]) {
     this.files = files;
     for (const droppedFile of files) {
-      if (droppedFile.fileEntry.isFile) {
+      if (droppedFile.fileEntry.isFile && (this.acceptedFileFormats == '*' || this.utilService.isFileAllowed(droppedFile.fileEntry.name, this.acceptedFileFormats.split(',')))) {
         const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
         fileEntry.file((file: File) => {
-
-          const reader = new FileReader();
-          reader.readAsDataURL(file);
-
-          reader.onloadend = () => {
-            file['url'] = reader.result;
+          if (!this.maxUploadSize || this.maxUploadSize > file.size) {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+  
+            reader.onloadend = () => {
+              file['url'] = reader.result;
+            }
+  
+            this.filesArray.push(file);
+            // Increment active index, switch context to new file.
+            this.activeIndex = this.filesArray.length - 1;
+            this.setActiveTab(this.activeIndex);
+            this.fileUploaded.emit(file);
+          } else {
+            this.utilService.setToast(`File size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
           }
-
-          this.filesArray.push(file);
-          // Increment active index, switch context to new file.
-          this.activeIndex = this.filesArray.length - 1;
-          this.setActiveTab(this.activeIndex);
-          this.fileUploaded.emit(file);
         });
       } else {
-        // It was a directory (empty directories are added, otherwise only files)
-        const fileEntry = droppedFile.fileEntry as FileSystemDirectoryEntry;
+        this.utilService.setToast('Allowed file types are ' + this.acceptedFileFormats.replace(/,/g, ', '), 'error');
       }
     }
   }
@@ -85,12 +120,5 @@ export class UploadComponent implements OnChanges {
   setActiveTab(index) {
     this.activeIndex = index;
     this.currentFileIndex.emit(this.activeIndex);
-  }
-
-  ngOnChanges(changes) {
-      if (changes && changes.inputFilesArray && changes.inputFilesArray.currentValue !== undefined) {
-        this.filesArray = [...changes.inputFilesArray.currentValue];
-        this.setActiveTab(this.initFileIndex);
-      } 
   }
 }

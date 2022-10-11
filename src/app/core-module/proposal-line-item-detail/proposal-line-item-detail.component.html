@@ -1,31 +1,26 @@
 <div class="container-fluid row col mx-0 flex-column p-0">
   <div class="top-half p-0 w-100" *ngIf="!expandTableView">
     <div class="sbh-24 w-color d-flex justify-content-between w-100 caption" @title>
-      <div class="col-6 pl-0 h-100" >
-        <app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0" backgroundAnimationColor="#22263C">
-        </app-skelton-loader>
-        <div class="d-flex align-items-center text-nowrap pb-4 loadingAnim" *ngIf="data && loaded">
-          <div class="text-14 ship-clove-color" *ngIf="data.proposal.lead.advertiser"> {{ data.proposal.lead.advertiser.name }}</div>
-          <div class="text-14 ship-clove-color pl-1" *ngIf="data.proposal.lead.brand"> - {{ data.proposal.lead.brand.name }}</div>
-          <!-- <div class="py-1 px-2 ml-2  lineItem-options m-1 align-items-center" *ngIf="data.lineItemOption">{{ data.lineItemOption.name }}</div> -->
-        </div>
+      <div class="col-6 pl-0 h-100">
+        <app-entity-options [advertiser]="data?.proposal?.lead?.advertiser?.name" [brand]="data?.proposal?.lead?.brand?.name" 
+          [loaded]="loaded"></app-entity-options>
       </div>
       <!-- top half hover icons -->
       <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action>
     </div>
     <div class="d-flex w-100 meta-delivery-comp">
-      <app-meta-data-grid *ngIf="!expandDeliveryStatus" [entityId]="id" [componentName]="'ProposalLIDetailComponent'" [metaDataConfig]="metaDataConfig"
-        (expandEvent)="onExpandMetadata($event)" [ngClass]="expandMetaData? Utility.calculateMetadataTableWidth(count): 'w-54 mr-2'"></app-meta-data-grid>
-      <delivery-status *ngIf="!expandMetaData" [id]="id" [param]="'campaign__proposal__proposalLineItem'" (expandEvent)="onExpandDeliveryStatus($event)"
-        [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'"></delivery-status>
+      <app-meta-data-grid *ngIf="!expandWidget" [entityId]="id" [componentName]="'ProposalLIDetailComponent'" 
+        [metaDataConfig]="metaDataConfig" (expandEvent)="onExpandMetadata($event)" (outputData)="getBaseData($event)"></app-meta-data-grid>
+      <delivery-status *ngIf="!expandMetaData" [id]="id" [param]="'campaign__proposal__proposalLineItem'" (expandEvent)="onExpandWidget($event)"
+        [ngClass]="expandWidget? 'col-12 px-0' : 'w-46 ml-3 col'"></delivery-status>
     </div>
   </div>
   <div class="d-flex w-100 bottom-half" appBottomHalf id="tabs">
-    <app-tabs class="pl-0" [pageName]="page" [ngClass]="expandTableView ? 'col-12' : 'col-9'" 
+    <app-tabs class="pl-0" [pageName]="page" [ngClass]="expandTableView ? 'col-12' : 'col-9'" [displayData]="targetingData"
       (displayDataChange)="valueChangeDetect($event)" (expandTable)="toggleView($event)" [preset]="preset"></app-tabs>
-    <app-targeting-summary *ngIf="!expandTableView" class="col-3 px-0 rounded scrollClass overflow-hidden"
-      style="margin-top: 52px;" [header]="'Proposal Line Item Targeting Summary'" [summaryData]="targetingData" [preset]="'targeting_goal_' + adServer" 
-      setRelativeHeight></app-targeting-summary>
+    <div *ngIf="!expandTableView" class="col-3 mx-0 pr-0 scrollClass rounded">
+      <app-targeting-summary class="d-block" style="margin-top: 52px;" [header]="'Proposal Line Item Targeting Summary'" [summaryData]="targetingData" 
+        [preset]="preset" setRelativeHeight></app-targeting-summary>
+    </div>
   </div>
 </div>
-  

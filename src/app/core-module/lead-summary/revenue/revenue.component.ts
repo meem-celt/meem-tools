@@ -1,7 +1,7 @@
 import { Component, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
-import { FormControl, FormGroup } from '@angular/forms';
-import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
-import { subMonths } from 'date-fns';
+import { UntypedFormControl, UntypedFormGroup } from '@angular/forms';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
+import { subMonths } from 'date-fns/esm';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
@@ -13,7 +13,7 @@ import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/d
 export class RevenueComponent {
   @Output() public expandGraph = new EventEmitter<boolean>();
   data: RevenueGraphData[]; 
-  targetBy = new FormControl('');
+  targetBy = new UntypedFormControl('');
   dropDownOpen = false;
   username = 'All';
   expand: boolean = false;
@@ -22,7 +22,7 @@ export class RevenueComponent {
   previousMidDate = subMonths(new Date(), 7);
   nextMidDate = null;
   previousAction: String;
-  dropDownForm: FormGroup;
+  dropDownForm: UntypedFormGroup;
   dropdownField: BaseInputField<any>[];
   activeTarget: string;
   emptyString = '';
@@ -38,6 +38,7 @@ export class RevenueComponent {
   ngAfterViewInit() {
     setTimeout(res => {
       this.loaded = true;
+      this.cdr.detectChanges();
     }, 500);
   }
     

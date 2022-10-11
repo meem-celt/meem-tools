@@ -1,5 +1,5 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input, ViewChild, ElementRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-toggle-field',
@@ -8,7 +8,7 @@ import { FormGroup } from '@angular/forms';
 })
 export class ToggleFieldComponent implements AfterViewInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Input() isTargeting: boolean;
   width: number;
   active: boolean;

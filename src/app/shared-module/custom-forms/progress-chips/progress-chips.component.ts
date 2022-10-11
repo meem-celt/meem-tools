@@ -1,5 +1,5 @@
 import { Component, Input, ChangeDetectorRef, AfterViewInit, ElementRef, ViewChildren, QueryList } from '@angular/core';
-import { FormGroup }        from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -8,17 +8,17 @@ import { ApiService } from 'src/app/_services/api.service';
   styleUrls: ['./progress-chips.component.scss']
 })
 export class ProgressChipsComponent implements AfterViewInit {
+  @ViewChildren('statusRef') statusRef: QueryList<ElementRef>;
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   active: number;
   hoverIndex: number;
   options: any[];
   maxWidth = 0;
-  @ViewChildren('statusRef') statusRef: QueryList<ElementRef>;
+  elementWidth: string;
 
   constructor(private api: ApiService,
-    private cdref: ChangeDetectorRef) {
-  }
+    private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit() {
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
@@ -32,7 +32,6 @@ export class ProgressChipsComponent implements AfterViewInit {
       }
     });
     this.getOptions();
-    this.cdref.detectChanges();
     this.getMaxWidth();
   }
 
@@ -53,29 +52,28 @@ export class ProgressChipsComponent implements AfterViewInit {
         this.active = this.options.findIndex(p => p.id == this.fields.value);
       }
       this.hoverIndex = this.active;
-      this.cdref.detectChanges();
+      this.cdr.detectChanges();
     } else {
       this.hoverIndex = this.options.length;
       this.active = this.options.length;
-      if(this.fields && this.fields.metaData && this.fields.metaData['setByDefaultStatus']) {
-        const status = this.fields.metaData['setByDefaultStatus']['status'];
-        if(status && this.options) {
-          const statusIndex = this.options.findIndex(el => el.name === status);
-          if(statusIndex > -1) {
-            this.hoverIndex = statusIndex;
-            this.active = statusIndex;
-            this.form.controls[this.fields.key].setValue(this.options[statusIndex].id);
-          }
+      const status = this.fields?.metaData?.setByDefaultStatus?.status;
+      if (status && this.options) {
+        const statusIndex = this.options.findIndex(el => el.name === status);
+        if (statusIndex > -1) {
+          this.hoverIndex = statusIndex;
+          this.active = statusIndex;
+          this.form.controls[this.fields.key].setValue(this.options[statusIndex].id);
+          this.form.controls[this.fields.key].markAsDirty();
         }
       }
     }
   }
 
-  hoverChip(index) {
+  hoverChip(index: number) {
     this.active = index;
   }
 
-  mouseEnter(index) {
+  mouseEnter(index: number) {
     this.hoverIndex = index;
   }
 
@@ -85,21 +83,17 @@ export class ProgressChipsComponent implements AfterViewInit {
 
   getMaxWidth() {
     setTimeout(() => {
-      if(this.statusRef) {
+      if (this.statusRef) {
         this.statusRef.toArray().forEach(ref => {
-          if(ref && ref.nativeElement) {
-            if(this.maxWidth <= ref.nativeElement.offsetWidth) {
-              this.maxWidth = ref.nativeElement.offsetWidth;
-            }
+          if (ref?.nativeElement && this.maxWidth <= ref.nativeElement.offsetWidth) {
+            this.maxWidth = ref.nativeElement.offsetWidth;
           }
         });
+        if (this.maxWidth > 0) {
+          this.elementWidth = this.maxWidth + 10 + 'px';
+          this.cdr.detectChanges();
+        }
       }
-    }, 1200);
-  }
-
-  getElementWidth() {
-    if(this.maxWidth > 0) {
-      return this.maxWidth + 'px';
-    } 
+    }, 750);
   }
 }

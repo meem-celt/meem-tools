@@ -1,8 +1,9 @@
 <div [formGroup]="form" class="dropdown" #dropDown dropdownDirection>
     <div (clickOutside)="show = false;" [id]="fields.key">
-        <div id="textarea" (click)="show = !show; search('')" [style]="width ? 'width: width' : ''"
-            class="rounded add-on d-flex align-items-center input-field" [style.opacity]="show ? '0.3' : '1'" #textArea
-            [ngClass] = "{'error':form.get(fields.key).touched && form.get(fields.key).errors, 'field-disabled': isDisabled }">
+        <div id="textarea" #textArea class="rounded add-on d-flex align-items-center input-field"
+            [style]="'opacity: ' + (show ? '0.3' : '1') + ';width: ' + (width ? width : '100%')"
+            [ngClass] = "{'error':form.get(fields.key).touched && form.get(fields.key).errors, 'field-disabled': isDisabled }"
+            (click)="show = !show; search('')">
             <span [ngClass]="fields.metaData['dark'] ? 'tag-dark' : 'tag'"
                 class="badge-pill badge-primary mt-2 ml-1 mb-2 mr-0 d-flex align-items-center" *ngFor="let val of textareaTags">
                 <span class="text text-nowrap" *ngIf="fields.key != 'days'">{{ fields['custome_display_key'] && val[fields['custome_display_key']] ? val[fields['custome_display_key']] : val.name }}</span>
@@ -25,7 +26,7 @@
                 <div class="input-group inside mb-2 mt-3">
                     <div class="input-group-prepend">
                         <span class="input-group-text">
-                            <i class="icon icon-search"></i>
+                            <i class="icon icon2-search"></i>
                         </span>
                     </div>
                     <input id="search" class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder"

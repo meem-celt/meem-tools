@@ -13,7 +13,7 @@ import { PrefrencesService } from './_services/preferences.service';
 import { HttpClientService } from './_services/http-client.service';
 import { CacheService } from './_services/cache.service';
 import { DataShareService } from './_services/dataShare.service';
-import { BreadcrumbService } from './_services/breadcrumb.service';
+
 import { WizardService } from './wizard-module/_service/wizard.service';
 import { PageComponentActionsService } from './_services/pageConfig.service';
 import { MessagingService } from './_services/messaging.service';
@@ -21,11 +21,12 @@ import { NotificationShare } from './_services/notitificationShare.service';
 import { FieldControlService } from './shared-module/custom-forms/_service/field-control.service';
 import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/ngx-otp-input.service';
 import { StartupService } from './_services/startUp.service';
+import { InitialAPIService } from './_services/initialAPI.service';
 
 // Component for root app
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
+
 import { TopHeaderComponent } from './top-header/top-header.component';
 import { NotchComponent } from './top-header/notch/notch.component';
 import { LoginComponent } from './login/login.component';
@@ -39,8 +40,8 @@ import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { SearchModule } from './search-module/search-module.module';
 import { ModalModule } from 'ngx-bootstrap/modal';
-import { AngularFireModule } from '@angular/fire';
-import { AngularFireMessagingModule } from '@angular/fire/messaging';
+import { AngularFireModule } from '@angular/fire/compat';
+import { AngularFireMessagingModule } from '@angular/fire/compat/messaging';
 import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 import { TitleComponent } from './top-header/title/title.component';
@@ -67,7 +68,6 @@ declare var firebaseConfig:any;
     NotchComponent,
     LoginComponent,
     TruncatePipe,
-    BreadcrumbComponent,
     TexthighlightPipe,
     CreateButtonComponent,
     TitleComponent,
@@ -103,13 +103,13 @@ declare var firebaseConfig:any;
     HttpClientService,
     CacheService,
     DataShareService,
-    BreadcrumbService,
     WizardService,
     AppConfig,
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
     FieldControlService,
     TruncatePipe,
     MessagingService,
+    InitialAPIService,
     NotificationShare,
     PageComponentActionsService,
     NgxOtpInputService,

@@ -2,6 +2,7 @@ import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 import { ApiService } from 'src/app/_services/api.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import * as _ from 'underscore';
 
@@ -23,7 +24,8 @@ export class CreativesLinksComponent implements OnInit {
   showLink = true;
   showFile = true;
 
-  constructor(private util: UtilsService, private formUtilService: FormUtilService, private service: ApiService, private fileSizePipe: FileSizePipe) { }
+  constructor(private utilService: UtilsService, private formUtilService: FormUtilService, 
+    private fileSizePipe: FileSizePipe, private preferences: PrefrencesService) { }
 
   ngOnInit(): void {
     if (this.adserver == 'DFP' && this.environmentType) {
@@ -39,18 +41,17 @@ export class CreativesLinksComponent implements OnInit {
     for (let key in this.creativeFileFormats) {
       this.acceptedFileFormats += this.creativeFileFormats[key].replace(/,/g, ',.') + ',.';
     }
-    this.acceptedFileFormats.slice(0, -2);
-
-    // Get max file upload size, if configured. 
-    this.service.getConstants().subscribe(result => {
-      const DATA_UPLOAD_MAX_MEMORY_SIZE = result.find(el => el['DATA_UPLOAD_MAX_MEMORY_SIZE']) ? result.find(el => el['DATA_UPLOAD_MAX_MEMORY_SIZE'])['DATA_UPLOAD_MAX_MEMORY_SIZE'] : [];
-      if (DATA_UPLOAD_MAX_MEMORY_SIZE && DATA_UPLOAD_MAX_MEMORY_SIZE.length > 0) {
-        this.maxUploadSize = DATA_UPLOAD_MAX_MEMORY_SIZE.find(item => item['id'] === 'DATA_UPLOAD_MAX_MEMORY_SIZE') ? DATA_UPLOAD_MAX_MEMORY_SIZE.find(item => item['id'] === 'DATA_UPLOAD_MAX_MEMORY_SIZE')['name'] : 0;
-        if (!this.maxUploadSize) {
-          this.maxUploadSize = 0;
+    this.acceptedFileFormats = this.acceptedFileFormats.slice(0, -2);
+    if (!this.maxUploadSize) {
+      this.preferences.getPreferences().subscribe(preferences => {
+        if (preferences) {
+          const fileExtensionsAllowedForUpload = preferences[preferences.findIndex(x => x['name'] === "file_extensions_allowed_for_upload")]['value'];
+          if (fileExtensionsAllowedForUpload?.maxUploadSize) {
+            this.maxUploadSize = fileExtensionsAllowedForUpload.maxUploadSize;
+          }
         }
-      }
-    });
+      });
+    }
   }
 
   handleLinkClick(type: string) {
@@ -64,22 +65,25 @@ export class CreativesLinksComponent implements OnInit {
 
       if (file.size > this.maxUploadSize && this.maxUploadSize) {
         deleteIds.push(index);
-      } else {
+        this.utilService.setToast(`File size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
+      } else if (this.utilService.isFileAllowed(file.name, this.acceptedFileFormats.split(','))) {
         const reader = new FileReader();
         reader.readAsDataURL(file);
         reader.onloadend = () => {
           files.files[index]['file'] = reader.result;
         }
+      } else {
+        deleteIds.push(index);
+        this.utilService.setToast('Allowed file types are ' + this.acceptedFileFormats.replace(/,/g, ', '), 'error');
       }
     }
 
     let fileList = [...files.files]
 
     if (deleteIds.length) {
-      this.util.setToast(`${deleteIds.length} creative${deleteIds.length > 1 ? 's' : ''} cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
       deleteIds.forEach(id => {
         fileList.splice(id, 1);
-      })
+      });
     }
     
     this.createNewBlock.emit({ event: "asset", files: fileList });

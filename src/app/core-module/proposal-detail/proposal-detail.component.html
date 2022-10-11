@@ -2,37 +2,18 @@
     <div class="top-half p-0 w-100" *ngIf="!expandTableView">
         <div class="caption d-flex w-100" @title>
             <div class="col-6 pl-0 h-100">
-                <app-skelton-loader *ngIf="!loaded" width="200" height="30" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
-                <div class="d-flex align-items-center text-nowrap pb-3 loadingAnim" *ngIf="data && loaded">
-                    <div class="t-14 ship-clove-color" *ngIf="data.lead && data.lead.advertiser"> {{ data.lead.advertiser.name }}
-                    </div>
-                    <div class="t-14 ship-clove-color pl-1" *ngIf="data.lead && data.lead.brand"> -{{ data.lead.brand.name }}
-                    </div>
-                    <div class="d-flex align-items-center" *ngIf="data.proposalOptions">
-                        <div class="py-1 px-2 ml-2 lead-options m-1 align-items-center"
-                            *ngFor="let option of data.proposalOptions | slice:0:end">{{ option.name }}</div>
-                    </div>
-                    <div class="dropdown" *ngIf="data.proposalOptions && data.proposalOptions.length - end > 0">
-                        <div class="btn btn-link text-10" (click)="expand = !expand;" (clickOutside)="expand = false">
-                            + {{data.proposalOptions.length - end }} More
-                        </div>
-                        <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center"
-                            *ngIf="expand">
-                            <div class="m-1 lead-options-2 py-1 px-2"
-                                *ngFor="let option of data.proposalOptions | slice: end:data.proposalOptions.length">
-                                {{ option.name }}</div>
-                        </div>
-                    </div>
-                </div>
+                <app-entity-options [advertiser]="data?.lead?.advertiser?.name" [brand]="data?.lead?.brand?.name" 
+                    [options]="data?.proposalOptions" [loaded]="loaded"></app-entity-options>
             </div>
             <!-- top half hover icons -->
             <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action>
         </div>
         <div class="d-flex w-100">
-            <app-meta-data-grid *ngIf="!expandDeliveryStatus" [entityId]="id" [componentName]="'ProposalDetailComponent'" [metaDataConfig]="metaDataConfig" (expandEvent)="expandMetaData = $event;"></app-meta-data-grid>
+            <app-meta-data-grid *ngIf="!expandWidget" [entityId]="id" [componentName]="'ProposalDetailComponent'" 
+                [metaDataConfig]="metaDataConfig" (expandEvent)="expandMetaData = $event;" (outputData)="getBaseData($event)"></app-meta-data-grid>
             
-            <delivery-status *ngIf="!expandMetaData" [context]="'proposal'" [id]="id" [param]="'campaign__proposal'" (expandEvent)="expandDeliveryStatus = $event;"
-                [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'"></delivery-status>
+            <delivery-status *ngIf="!expandMetaData" [context]="'proposal'" [id]="id" [param]="'campaign__proposal'" (expandEvent)="expandWidget = $event;"
+                [ngClass]="expandWidget? 'col-12 px-0' : 'w-46 ml-3 col'"></delivery-status>
         </div>
     </div>
     <div class="bottom-half d-flex w-100" id="tabs" appBottomHalf>

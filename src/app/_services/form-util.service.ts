@@ -6,12 +6,13 @@ import { CreativesModalComponent } from '../shared-module/creatives/creatives-mo
 import { BulkEditModalComponent } from '../shared-module/bulk-edit-modal/bulk-edit-modal.component';
 import { DataShareService } from './dataShare.service';
 import { UtilsService } from './utils.service';
-import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/uploadConstants';
+import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from 'src/app/_config/uploadConstants.config';
 import { Router } from '@angular/router';
 import { Utility } from 'src/app/_helper/utils';
 import { PageComponentActionsService } from './pageConfig.service';
 import { ApiService } from './api.service';
 import { DatatableConfig } from '../_config/datatable.config';
+import { firstValueFrom } from 'rxjs';
 
 @Injectable({
     providedIn: 'root'
@@ -48,7 +49,7 @@ export class FormUtilService {
 
         if (config.meta) {
             if (config.meta['checkFormType']) {
-                await this.setFormType(config).then(res => {
+                await this.setFormType(config, id).then(res => {
                     config = res;
                 });
             }
@@ -112,7 +113,6 @@ export class FormUtilService {
             case 'sidePane':
                 let options = config.key == 'createMeetingActionItems' ? { 'paneType': DatatableConfig.ACTIONITEM, 'isActionItemPane': true } : { 'paneType': DatatableConfig.FORMPANE };
                 this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, ...options, 'data':{'key': config.key, ...editData, ...configDisabled, ...extraOptions} });
-                // this.dataShare.toggleSidePaneState({ 'isOpened': true, 'key': config.key, ...editData, ...configDisabled, ...extraOptions });
                 break;
             case 'popupForm':
                 this.dataShare.showDialogBox({
@@ -135,7 +135,7 @@ export class FormUtilService {
                 this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': DOC_UPLOAD[config.formName] });
                 break;
             case 'isGenericComponent':
-                this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': GENERIC_DOC_UPLOAD[config.formName], 'isGenericComponent': true });
+                this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': GENERIC_DOC_UPLOAD[config.formName], 'isGenericComponent': true, 'isScreenShotComponent' : config.meta?.['isScreenShotComponent'] ? config.meta['isScreenShotComponent'] : false });
                 break;
             case 'link':
                 window.open(config.redirectionURL, '_blank');
@@ -169,7 +169,7 @@ export class FormUtilService {
         let exist = false;
         if (result.activeUrl && index > -1 && result.urlId) {
           let url = result.restrictUrl + this.api.toQueryParams({ object_id: result.urlId });
-          await this.api.getBaseURL(url).toPromise().then(res => {
+          await firstValueFrom(this.api.getBaseURL(url)).then(res => {
             if (res > 0) {
               this.utilService.setToast(result.restrictMsg, 'error');
               exist = true;
@@ -192,14 +192,14 @@ export class FormUtilService {
         });
     }
 
-    async setFormType(buttonConfig: any) {
+    async setFormType(buttonConfig: any, objectId?: any) {
         const route = this.router.url.split('/');
-        const id = route[route.length - 1];
+        const id = objectId || route[route.length - 1];
         const param = buttonConfig['meta']['checkFormType']['param'];
         const url = buttonConfig['meta']['checkFormType']['url'] + 'id=' + id + '&fields=' + param + '&';
         let typeConfig = buttonConfig;
 
-        await this.api.getBaseURL(url).toPromise().then(result => {
+        await firstValueFrom(this.api.getBaseURL(url)).then(result => {
             if (result && result.results) {
                 const type = result.results[0][param];
                 let config = buttonConfig['meta']['checkFormType']['formTypeMapping'].find((el: any) => el.value === type);

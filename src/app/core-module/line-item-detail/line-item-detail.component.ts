@@ -1,160 +1,62 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnInit, OnDestroy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { ApiService } from '../../_services/api.service';
-import { BreadcrumbService } from '../../_services/breadcrumb.service';
-import { DataShareService } from '../../_services/dataShare.service';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
-import { Utility } from 'src/app/_helper/utils';
-import { Subscription } from 'rxjs';
+import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-page.component';
 
 @Component({
   selector: 'app-line-item-detail',
   templateUrl: './line-item-detail.component.html',
-  styleUrls: ['./line-item-detail.component.scss'],
+  styleUrls: ['./../../shared-module/detail-page/detail-page.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [titleLoadingAnimation],
   host: {
     class: 'd-flex container-fluid'
   }
 })
-export class LineItemDetailComponent implements OnInit, OnDestroy {
-  id: number;
-  data: any;
-  end = 3;
-  count: number;
-  liOptionsCount: number;
-  expand = false;
-  expandMetaData = false;
-  expandDeliveryStatus = false;
-  isSubmitted: boolean = false;
-  expandTableView = false;
-  data_dict: {};
-  formData: any;
-  lineItemDetails: any = {};
-  page: string;
-  @ViewChild('title', { static: false }) title: ElementRef;
-  loaded = false;
-  metaDataLoaded = false;
-  preset = 'LineItemTargetingPreset';
-  dataSubscription: Subscription;
-  routeSubscription: Subscription;
-  pageReloadSubscription: Subscription;
-  isTargeting;
-  Utility = Utility;
-  metaDataConfig = {
-    templateRows: 3,
-    isDetailPage: true,
-    mixPanelExpanded: false
-  };
-
-  // Mixpanel
-  startTime: number;
-  endTime: number;
-
-  constructor(private route: ActivatedRoute,
-    private router: Router,
-    private service: ApiService,
+export class LineItemDetailComponent extends DetailPageComponent implements OnInit, OnDestroy {
+  constructor(route: ActivatedRoute,
+    router: Router,
     private breadcrumbService: BreadcrumbService,
     private dataShare: DataShareService,
-    private changeDetector: ChangeDetectorRef,
     private pageConfig: PageComponentActionsService) {
+    super(route, router);
   }
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.page = DatatableConfig.LINE_ITEM_DETAIL;
-    document.documentElement.style.setProperty('--cards-columns-count', '4');
-    this.dataShare.getTabChanged().subscribe(result => {
-      if (result) {
-        this.getLineItemDetails();
-      }
-    });
-    this.routeSubscription = this.route.params.subscribe(params => {
-      this.id = params['id'];
-
-      if (this.id) {
-        this.getData();
-        this.getLineItemDetails();
-      }
-    });
-    this.pageReloadSubscription = this.dataShare.getPageReload().subscribe(result => {
-      if (result && this.id) {
-        this.getData();
-        this.getLineItemDetails();
-      }
-    });
-  }
-
-  getLineItemDetails() {
-    if (this.id) {
-      this.service.getTargetingTabLineItemDetails(this.id).subscribe(results => {
-        if (results && results.lineItemDetails) {
-          this.lineItemDetails = results.lineItemDetails;
-        }
-      });
-    }
+    this.preset = 'LineItemTargetingPreset';
+    super.ngOnInit();
   }
   
-  getData() {
-    this.dataSubscription = this.service.getLineItemCaptionData(this.id).subscribe(result => {
-      this.data = result;
-      this.loaded = true;
-      (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
-      this.pageConfig.getPageComponentActions().subscribe(pageConfigs => {
-        if (this.data['lineitem_type']) {
-          const isDisableTargeting = pageConfigs.findIndex(el => el.name === (this.data['lineitem_type'].toLowerCase()).concat('LineItemDisableTargeting'));
-          if (isDisableTargeting > -1) {
-            this.isTargeting = false;
-          } else {
-            this.isTargeting = true;
-          }
-        } else {
-          this.isTargeting = true;
-        }
-      }, () => {
-        this.isTargeting = false;
+  getBaseData(result: any) {
+    this.data = result;
+    this.loaded = true;
+    this.targetingData = this.data?.targetingJSON;
+    this.dataShare.setPermission(this.data.current_user_permission);
+    setTimeout(() => {
+      this.dataShare.setStickyHeaderTitle({
+        'page': 'summary', 'icon': 'icon2-line-item', 'data': this.data, 'id': this.id,
+        'filterKey': 'lineItem',content_type_id:this.data['content_type_id']
       });
-      this.changeDetector.detectChanges();
-
-      if (this.data) {
-        setTimeout(() => {
-          this.dataShare.setStickyHeaderTitle({
-            'page': 'summary', 'icon': 'icon2-line-item', 'data': this.data, 'id': this.id,
-            'filterKey': 'lineItem',content_type_id:this.data['content_type_id']
-          });
-        }, 300);
+      this.breadcrumbService.addBreadcrumb({ type: 'Line Item Detail', label: this.data.name, url: this.router.url });
+    }, 300);
+    this.pageConfig.getPageComponentActions().subscribe(pageConfigs => {
+      if (this.data['lineitem_type']) {
+        const isDisableTargeting = pageConfigs.findIndex(el => el.name === (this.data['lineitem_type'].toLowerCase()).concat('LineItemDisableTargeting'));
+        this.isTargeting = isDisableTargeting == -1;
+      } else {
+        this.isTargeting = true;
       }
-      this.breadcrumbService.addBreadcrumb({ type: 'Line Item Detail', label: this.data.name, url: this.router.url })
-
+    }, () => {
+      this.isTargeting = false;
     });
   }
 
-  onExpandMetadata(event) {
-    this.expandMetaData = event;
-  }
-
-  onExpandDeliveryStatus(event) {
-    this.expandDeliveryStatus = event;
-  }
-  setElementCount(count) {
-    this.count = count;
-  }
-  toggleView(event) {
-    this.expandTableView = event;
-  }
-  expandView() {
-    this.expand = !this.expand;
-  }
-
-  valueChangeDetect(event) {
-    if (event) {
-      this.lineItemDetails = event;
-    }
-  }
-
-  ngOnDestroy() {
-    this.dataSubscription.unsubscribe();
+  ngOnDestroy(): void {
     this.routeSubscription.unsubscribe();
-    this.pageReloadSubscription.unsubscribe();
   }
 }

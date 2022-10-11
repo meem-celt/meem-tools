@@ -23,7 +23,7 @@
     </div>
 </div>
 
-<ng-template #dateRangeDialog (clickOutside)="hideModel()">
+<ng-template #dateRangeDialog>
     <div class="dropdown-content date-time-picker">
         <bs-daterangepicker-inline (bsValueChange)="onValueChange($event,'',true)" [bsValue]="preselect" [bsConfig]="bsConfig">
         </bs-daterangepicker-inline>

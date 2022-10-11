@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { FormGroup } from '@angular/forms';
-import { toDate, startOfWeek, startOfMonth, sub, endOfMonth } from 'date-fns';
+import { UntypedFormGroup } from '@angular/forms';
+import { toDate, startOfWeek, startOfMonth, sub, endOfMonth } from 'date-fns/esm';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -11,7 +11,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class ComboDatepickerComponent implements OnInit {
 
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
 
   showDropDown = false;
   showDropDown1 = false;

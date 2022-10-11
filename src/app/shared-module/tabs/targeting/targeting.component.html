@@ -47,12 +47,13 @@
                         </button>
                         <ul id="dropdown-animated" *dropdownMenu class="dropdown-menu"
                             role="menu" aria-labelledby="button-animated">
-                            <li class="cursor" role="menuitem" *ngFor="let presetType of activePresetType;" >
+                            <li class="cursor" role="menuitem" *ngFor="let presetType of activePresetType;let last=last;" >
                                 <a class="dropdown-item" 
                                     (click)="showPresetDropDown = !showPresetDropDown;
                                     onTabSelect(presetType.code, presetType.displayName ? presetType.displayName : presetType.name);">
                                   {{ presetType.displayName ? presetType.displayName : presetType.name }}
                                   <span class="px-1 danger-color" *ngIf="isShowTabRequired(presetType.code)">*</span>
+                                  <i class="targeting_count_icon icon" *ngIf="showFormMarker(presetType.code, last)"></i>
                                 </a>
                             </li>
                         </ul>

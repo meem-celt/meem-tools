@@ -1,5 +1,5 @@
 # base image
-FROM node:12.14.1
+FROM node:16.10.0
 
 # install chrome for protractor tests
 RUN wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | apt-key add -
@@ -11,10 +11,11 @@ WORKDIR /app
 
 # add `/app/node_modules/.bin` to $PATH
 ENV PATH /app/node_modules/.bin:$PATH
+ENV CHROME_BIN=/usr/bin/google-chrome
 
 # install and cache app dependencies
 COPY package.json /app/package.json
 RUN npm install
-RUN npm install -g @angular/cli@8.3.22
+RUN npm install -g @angular/cli@14.0.4
 COPY . /app
 CMD ng serve --host 0.0.0.0

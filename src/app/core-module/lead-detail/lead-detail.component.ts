@@ -1,135 +1,51 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Component, ChangeDetectionStrategy, OnInit, OnDestroy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { ApiService } from '../../_services/api.service';
-import { BreadcrumbService } from '../../_services/breadcrumb.service';
-import { DataShareService } from '../../_services/dataShare.service';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
-import { bottomHalfLoadingAnimation, titleLoadingAnimation, topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { Utility } from 'src/app/_helper/utils';
+import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-page.component';
 
 @Component({
   selector: 'app-lead-detail',
   templateUrl: './lead-detail.component.html',
-  styleUrls: ['./lead-detail.component.scss'],
-  animations: [titleLoadingAnimation, topHalfLoadingAnimation, bottomHalfLoadingAnimation],
+  styleUrls: ['./../../shared-module/detail-page/detail-page.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  animations: [titleLoadingAnimation],
   host: {
     class: 'd-flex container-fluid'
   }
 })
-
-export class LeadDetailComponent implements OnInit, OnDestroy {
-  @ViewChild('title') title: ElementRef;
-  id: number;
-  data: any;
-  data_dict: {};
-  end = 3;
-  count: number;
-  leadOptionsCount: number;
-  expand = false;
-  expandMetaData = false;
-  expandDeliveryStatus = false;
-  summaryPaneHidden: boolean;
-  expandTableView = false;
-  page: string;
-  loaded = false;
-  metaDataLoaded = false;
-  metaDataConfig = {
-    templateRows: 3,
-    isDetailPage: true
-  };
-  dataSubscription: Subscription;
-  routeSubscription: Subscription;
-  pageReloadSubscription: Subscription;
-  Utility = Utility;
-
-  // Mixpanel
-  startTime: number;
-  endTime: number;
-
-  constructor(private route: ActivatedRoute,
-    private router: Router,
-    private service: ApiService,
+export class LeadDetailComponent extends DetailPageComponent implements OnInit, OnDestroy {
+  summaryHidden: boolean;
+  
+  constructor(route: ActivatedRoute,
+    router: Router,
     private dataShare: DataShareService,
-    private changeDetector: ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService) { }
+    private breadcrumbService: BreadcrumbService) { 
+    super(route, router);
+  }
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.dataShare.toggleCampaignPushAdServerStatus(false);
     this.page = DatatableConfig.LEAD_DETAILS;
-    this.routeSubscription = this.route.params.subscribe(params => {
-      this.id = params['id'];
-
-      if (this.id) {
-        this.getLeadData();
-      }
-    });
-    this.pageReloadSubscription = this.dataShare.getPageReload().subscribe(result => {
-      if (result && this.id) {
-        this.getLeadData();
-      }
-    });
-    document.documentElement.style.setProperty('--cards-columns-count', '4');
+    super.ngOnInit();
   }
 
-  getData() {
-    this.dataSubscription = this.service.getLeadCaptionData(this.id).subscribe(result => {
-      this.data = result;
-      this.loaded = true;
-      this.changeDetector.detectChanges();
-      (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
-      if (this.data) {
-        this.data = result;
-        this.breadcrumbService.addBreadcrumb({ type: 'Lead Detail', label: this.data.name, url: this.router.url })
-        setTimeout(() => {
-          this.dataShare.setStickyHeaderTitle({
-            'page': 'summary', 'icon': 'icon2-leads', 'data': this.data, 'id': this.id,'widgetStatus' : this.data.leadStatusWidget,
-            'filterKey': 'id'
-          });
-        }, 300);
-      }
-    });
+  getBaseData(result: any) {
+    this.data = result;
+    this.loaded = true;
+    this.dataShare.setPermission(this.data.current_user_permission);
+    setTimeout(() => {
+      this.dataShare.setStickyHeaderTitle({
+        'page': 'summary', 'icon': 'icon2-leads', 'data': this.data, 'id': this.id,'widgetStatus' : this.data.leadStatusWidget,
+        'filterKey': 'id'
+      });
+      this.breadcrumbService.addBreadcrumb({ type: 'Lead Detail', label: this.data.name, url: this.router.url });
+    }, 300);
   }
 
-  hideSummaryPane(event) {
-    this.summaryPaneHidden = event;
-  }
-
-  getLeadData() {
-    this.getData();
-  }
-
-  onExpandMetadata(event) {
-    this.expandMetaData = event;
-
-  }
-  
-  onExpandDeliveryStatus(event) {
-    this.expandDeliveryStatus = event;
-  }
-
-  setElementCount(count) {
-    this.count = count;
-  }
-
-  toggleView(event) {
-    this.expandTableView = event;
-  }
-
-  expandView() {
-    this.expand = !this.expand;
-  }
-
-  reloadComponent(event) {
-    if (event) {
-      this.getLeadData();
-    }
-  }
-
-  ngOnDestroy() {
-    localStorage.removeItem('leadId');
-    this.dataSubscription.unsubscribe();
+  ngOnDestroy(): void {
     this.routeSubscription.unsubscribe();
-    this.pageReloadSubscription.unsubscribe();
   }
 }

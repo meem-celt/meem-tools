@@ -1,9 +1,9 @@
 import { Component, OnInit, Output, EventEmitter, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { format, startOfWeek } from 'date-fns';
+import { format, startOfWeek } from 'date-fns/esm';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -15,7 +15,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class TicketsFiltersComponent implements OnInit {
   form_name = 'ticketsFilters';
   formFields: any[];
-  form: FormGroup;
+  form: UntypedFormGroup;
   drilldownSub;
   initialLoad = false;
   isReset = false;

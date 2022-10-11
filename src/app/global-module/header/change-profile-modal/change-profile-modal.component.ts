@@ -1,8 +1,10 @@
-import { Component, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, ViewChild, Output, EventEmitter, OnInit } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { NgxFileDropEntry, FileSystemFileEntry } from 'ngx-file-drop';
 import { ImageCroppedEvent, base64ToFile } from 'ngx-image-cropper';
+import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 import { ApiService } from 'src/app/_services/api.service';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -10,7 +12,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
   templateUrl: './change-profile-modal.component.html',
   styleUrls: ['./change-profile-modal.component.scss']
 })
-export class ChangeProfileModalComponent {
+export class ChangeProfileModalComponent implements OnInit {
   modalRef: BsModalRef;
   fileDropped: boolean = false;
   newImage: any;
@@ -18,6 +20,7 @@ export class ChangeProfileModalComponent {
   files: NgxFileDropEntry[] = [];
   isDefaultImage: Boolean = false;
   formValid: Boolean = false;
+  maxUploadSize: number;
 
 	@Output() public imageChanged = new EventEmitter<Boolean>();
   @ViewChild('changeProfileModal', { static: true }) changeProfileModal;
@@ -25,44 +28,47 @@ export class ChangeProfileModalComponent {
   constructor(
     private utilService: UtilsService,
     private apiService: ApiService,
-    private modalService: BsModalService
+    private modalService: BsModalService,
+    private preferences: PrefrencesService,
+    private fileSizePipe: FileSizePipe
   ) { }
+
+  ngOnInit(): void {
+    this.preferences.getPreferences().subscribe(preferences => {
+      if (preferences) {
+        const fileExtensionsAllowedForUpload = preferences[preferences.findIndex(x => x['name'] === "file_extensions_allowed_for_upload")]['value'];
+        if (fileExtensionsAllowedForUpload?.maxUploadSize) {
+          this.maxUploadSize = fileExtensionsAllowedForUpload.maxUploadSize;
+        }
+      }
+    });
+  }
 
   dropped(files: NgxFileDropEntry[]) {
     this.files = files;
     for (const droppedFile of files) {
-      if (droppedFile.fileEntry.isFile && this.isFileAllowed(droppedFile.fileEntry.name)) {
+      if (droppedFile.fileEntry.isFile && this.utilService.isFileAllowed(droppedFile.fileEntry.name, ['.jpg', '.jpeg', '.png'])) {
         this.fileDropped = true;
         const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
         fileEntry.file((file: File) => {
-          let reader = new FileReader();
-          this.newImage = file;
-          this.formValid = true;
-          reader.readAsDataURL(file);
+          if (!this.maxUploadSize || this.maxUploadSize > file.size) {
+            let reader = new FileReader();
+            this.newImage = file;
+            this.formValid = true;
+            reader.readAsDataURL(file);
+          } else {
+            this.fileDropped = false;
+            this.utilService.setToast(`File size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
+          }
         })
       } else {
-        this.utilService.setToast('Allowed file types are .png, .jpeg and .tiff', 'error');
+        this.utilService.setToast('Allowed file types are .png and .jpeg ', 'error');
       }
     }
   }
 
   imageCropped(event: ImageCroppedEvent) {
     this.image64 = event.base64;
-  }
-
-  isFileAllowed(fileName: string) {
-    let isFileAllowed = false;
-    const allowedFiles = ['.tiff', '.jpg', '.jpeg', '.png'];
-    const regex = /(?:\.([^.]+))?$/;
-    const extension = regex.exec(fileName);
-    if (undefined !== extension && null !== extension) {
-      for (const ext of allowedFiles) {
-        if (ext === extension[0]) {
-          isFileAllowed = true;
-        }
-      }
-    }
-    return isFileAllowed;
   }
 
   reuploadImage() {
@@ -96,9 +102,11 @@ export class ChangeProfileModalComponent {
       if (result) {
         let msg = this.isDefaultImage ? 'Your profile picture has been reset to default successfully!' : 'Your profile picture has been changed successfully!';
         this.closeModal();
-        this.imageChanged.emit(true);
         this.isDefaultImage = false;
         this.utilService.setToast(msg, 'success');
+        this.apiService.getUserProfileDetails().subscribe(result => {            
+          localStorage.setItem('userProfileDetails', JSON.stringify(result));
+        });
       }
     })
   }

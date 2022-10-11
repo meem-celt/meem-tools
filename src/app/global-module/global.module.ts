@@ -8,11 +8,13 @@ import { AnalyticsComponent } from './analytics/analytics.component';
 import { ErrorsComponent } from './error-handler/errors/errors.component';
 import { ErrorHandlerComponent } from './error-handler/error-handler.component';
 import { DialogComponent } from './dialog-box/dialog.component';
-import { HeaderComponent } from './header/header.component';
+import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
+import { HeaderComponent } from './header/header.component';
 
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 
 import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
@@ -21,6 +23,7 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { ImageCropperModule } from 'ngx-image-cropper';
+import { NgxHotjarModule } from 'ngx-hotjar';
 
 @NgModule({
   declarations: [
@@ -29,8 +32,9 @@ import { ImageCropperModule } from 'ngx-image-cropper';
     ErrorsComponent,
     ErrorHandlerComponent,
     DialogComponent,
+    ChangeProfileModalComponent,
     HeaderComponent,
-    ChangeProfileModalComponent
+    BreadcrumbComponent
   ],
   imports: [
     CommonModule,
@@ -42,18 +46,21 @@ import { ImageCropperModule } from 'ngx-image-cropper';
     TooltipModule.forRoot(),
     BsDropdownModule.forRoot(),
     NgxFileDropModule,
-    ImageCropperModule
+    ImageCropperModule,
+    NgxHotjarModule
   ],
   exports: [
     AnalyticsComponent,
     SnackbarComponent,
     ErrorHandlerComponent,
     DialogComponent,
+    BreadcrumbComponent,
     HeaderComponent
   ],
   providers: [
     MixpanelService,
-    ErrorHandlingService
+    ErrorHandlingService,
+    BreadcrumbService
   ]
 })
 export class GlobalModule { }

@@ -1,10 +1,14 @@
-import { Component, HostListener } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BasicComponent } from './search-module/basic/basic.component';
 import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
+import { PageComponentActionsService } from './_services/pageConfig.service';
+import { PrefrencesService } from './_services/preferences.service';
 import { DatatableConfig } from './_config/datatable.config';
+import { InitialAPIService } from './_services/initialAPI.service';
+import packageJson from '../../package.json';
 
 @Component({
   selector: 'app-root',
@@ -17,26 +21,31 @@ export class AppComponent {
   commonSidePaneToggle = false;
   paneData: any;
   expandSidePane: boolean;
+  version = packageJson.version;
 
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,
+    private initialAPI: InitialAPIService,
+    private cdr: ChangeDetectorRef,
     private messagingService: MessagingService) {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationEnd) {
-        if(event['url'] === '/') {
+        if (event['url'] === '/') {
           this.router.navigateByUrl('core');
         }
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.isLoginPage = true;
+          this.loaded = true;
         } else {
           this.isLoginPage = false;
+          this.loaded = false;
+          this.initialAPI.callInitialLoadAPIs().subscribe(result => {
+            this.loaded = true;
+            this.cdr.detectChanges();
+          })
           this.callFCMService();
         }
-
-        setTimeout(() => {
-          this.loaded = true;
-        }, 200);
       }
     });
     this.dataShare.getToggleGlobalSearch().subscribe(result => {
@@ -46,7 +55,7 @@ export class AppComponent {
     });
     this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
       if (result) {
-        document.querySelector("body").style.overflow = result['isOpened'] ? 'hidden' : 'auto';
+        document.querySelector("body").className = result['isOpened'] ? 'overflow-y-hidden' : 'overflow-y-auto';
         this.expandSidePane = result.hasOwnProperty('expandSidePane') ? result['expandSidePane'] : this.getPaneClass(result['paneType']);
         if (result['isOpened']) {
           this.paneData = result;
