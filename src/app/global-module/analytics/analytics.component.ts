@@ -5,9 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NgxHotjarService } from 'ngx-hotjar';
-import { getTime, getDay } from 'date-fns/esm';
 import { Userpilot } from 'userpilot';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -73,6 +71,8 @@ export class AnalyticsComponent {
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.pageLoadedEvent("Login");
           this.initialLoad = true;
+          localStorage.clear();
+          sessionStorage.clear();
         } else {
           if (environment.cache) {
             if (this.cacheResetInterval) {
@@ -91,9 +91,9 @@ export class AnalyticsComponent {
                 this.loadHotjar(preferences, this.userDetails);
               }
             });
-          } else if(this.userPilotEnabled) {
-                Userpilot.reload();
-              }           
+          } else if (this.userPilotEnabled) {
+            Userpilot.reload();
+          }           
         }
         let url = this.router.url;
         let title = url;
