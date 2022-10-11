@@ -728,6 +728,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     targetingDetails = this.setSummaryData(targetingDetails, 'included', this.customDisplayName);
     targetingDetails = this.setSummaryData(targetingDetails, 'excluded');
     for (let key in targetingDetails) {
+      console.log(key);
       if (['frequencyCapping', 'frequencyTargeting', 'lineItemFrequencyCaps'].includes(key)) {
         let newKey = (key == 'lineItemFrequencyCaps' ? 'frequencytable' : key);
         let frequencyTable = this.getFrequencyTable(targetingDetails[key]);
@@ -797,7 +798,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           }
           this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
         }
-      } else {
+      } else if (key != 'age_gender') {
         let temp = this.getGenericPresetTableData(key, targetingDetails[key]);
         let index = this.table.findIndex(ele => ele['displayName'] == this.displayNameMap[key]);
         if (index > -1 && temp) {
