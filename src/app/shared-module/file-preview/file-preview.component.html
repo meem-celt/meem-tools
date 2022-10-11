@@ -77,7 +77,12 @@
                     </div>
                     <div class="col-body mb-2">
                         <div class="row mx-0 my-3">
-                            <div class="col-5 ml-auto" *ngIf="permission=='edit' || permission=='admin'">
+                            <div class="col-10 ml-auto p-0" *ngIf="permission=='edit' || permission=='admin'">
+                                <a class="cg-color t-12 cursor mr-4"(click)="replaceFile.click()">
+                                    <span class="ic-12 icon3-swap cg-color mr-1"></span>
+                                    Replace Document
+                                </a>
+                                <input #replaceFile type="file" style="display:none" (change)="handleFileReplace(replaceFile)">
                                 <a (click)="openEditModal()" class="cg-color t-12 mr-4 cursor"><span
                                         class="icon2-edit ic-12 cg-color mr-1"></span>Edit</a>
                                 <a (click)="openDeleteModal()" class="cg-color t-12 cursor"><span

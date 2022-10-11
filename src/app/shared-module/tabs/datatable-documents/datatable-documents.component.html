@@ -94,7 +94,7 @@
                 <div *ngIf="dealGridDocuments.length > 0" class="row m-0 my-4">
                     <div (click)="openFilePreviewModal(i, 'uploadDealGrid')"
                         *ngFor="let doc of dealGridDocuments; let i = index"
-                        class="col-12 p-0 m-0 supporting-doc-wrapper mb-3">
+                        class="col-12 p-0 m-0 supporting-doc-wrapper mb-3 mr-3">
                         <div class="row m-0 h-100">
                             <div (mouseenter)="docPreviewHover = true" (mouseleave)="docPreviewHover = false"
                                 class="col-4 supporting-doc-inner-wrapper p-0">
@@ -121,7 +121,7 @@
                 <div *ngIf="supportingDocuments.length > 0" class="row m-0 my-4">
                     <div (click)="openFilePreviewModal(i, 'uploadSupportingDocs')"
                         *ngFor="let doc of supportingDocuments; let i = index"
-                        class="col-12 p-0 m-0 supporting-doc-wrapper mb-3">
+                        class="col-12 p-0 m-0 supporting-doc-wrapper mb-3 mr-3">
                         <div class="row m-0 h-100">
                             <div (mouseenter)="docPreviewHover = true" (mouseleave)="docPreviewHover = false"
                                 class="col-4 supporting-doc-inner-wrapper p-0">

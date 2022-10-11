@@ -121,7 +121,7 @@ export class UploadModalComponent {
     });
 
     this.pageConfig.getPageComponentActions().subscribe(result => {
-      if (result.map(el => el.name).includes('roSupportingDocs')) {
+      if (result.map(el => el.name).includes('roSupportingDocs') && this.view_name === 'RO Documents') {
         this.tabs.push("RO Supporting Documents");
       }
     })
@@ -468,7 +468,7 @@ export class UploadModalComponent {
             this.service.uploadDocuments(this.url, form).subscribe(result => {
               if (result) {
                 // Has supporting files.
-                if (supportingFiles[index].length > 0) {
+                if (supportingFiles[index] && supportingFiles[index].length > 0) {
                   let supportingSuccess = 0;
                   supportingFiles[index].forEach(file => {
                     let form = new FormData();
@@ -571,7 +571,6 @@ export class UploadModalComponent {
       this.supportingFiles[this.activeFileIndex] = [];
       this.supportingFiles[this.activeFileIndex] = [...this.supportingFiles[this.activeFileIndex], files];
     }
-    console.log(this.supportingFiles);
   }
 
   checkForMetaParams(form, doc) {

@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -30,6 +30,7 @@ export class FilePreviewComponent {
   supportingDocs = [];
 
   @ViewChild('filePreviewModal', { static: true }) filePreviewModal;
+  @ViewChild('replaceFile') replaceFile: ElementRef;
 
   constructor(
     private dataShare: DataShareService,
@@ -129,6 +130,19 @@ export class FilePreviewComponent {
 
   viewFullSize(url) {
     window.open(url, "_blank");
+  }
+
+  handleFileReplace(files: any) {
+    for (let i = 0; i < files.files.length; i++) {
+      const file = files.files[i];
+      let form = new FormData();
+      form.append('document', file);
+      this.service.replaceRoDoc(this.docs[this.currentDoc]['id'], form).subscribe(result => {
+        this.utilService.setToast('RO Document replaced successfully', 'success');
+        this.closeModal();
+        this.dataShare.setTabReload('Documents');
+      })
+    }
   }
 
   checkIfImage(filename) {
