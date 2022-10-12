@@ -38,7 +38,7 @@ export class AppComponent {
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.isLoginPage = true;
           this.loaded = true;
-          lastValueFrom(this.service.getBaseURL('core/users/me/?depth=2&fields=id,username')).then(result => {
+          lastValueFrom(this.service.getBaseURL('core/users/me/?fields=id,username')).then(result => {
             this.router.navigateByUrl('core');
           });
         } else {
