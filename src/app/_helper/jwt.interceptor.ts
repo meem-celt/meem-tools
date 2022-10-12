@@ -72,7 +72,7 @@ export class JwtInterceptor implements HttpInterceptor {
                         return next.handle(this.addAuthenticationToken(request));
                     }),
                     catchError((e) => {
-                        localStorage.removeItem('currentUser');
+                        localStorage.clear();
                         sessionStorage.clear();
                         if (!this.router.url.includes('/login')) {
                             this.router.navigateByUrl("/login");
@@ -87,7 +87,7 @@ export class JwtInterceptor implements HttpInterceptor {
                     )
                 );
             } else {
-                localStorage.removeItem('currentUser');
+                localStorage.clear();
                 sessionStorage.clear();
             }
         } else {
@@ -99,7 +99,7 @@ export class JwtInterceptor implements HttpInterceptor {
                     if (currentUser.access_token) {
                         return next.handle(this.addAuthenticationToken(request));
                     } else {
-                        localStorage.removeItem('currentUser');
+                        localStorage.clear();
                         sessionStorage.clear();
                     }
                 }));
