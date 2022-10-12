@@ -71,7 +71,6 @@ export class AnalyticsComponent {
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.pageLoadedEvent("Login");
           this.initialLoad = true;
-          localStorage.clear();
         } else {
           if (environment.cache) {
             if (this.cacheResetInterval) {
