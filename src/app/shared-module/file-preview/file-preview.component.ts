@@ -86,7 +86,7 @@ export class FilePreviewComponent {
 
   getTabs() {
     this.tabs = ["Line Items", "Supporting Documents"];
-    if (this.docs.length > 0) {
+    if (this.docs.length > 0 && this.docs[this.currentDoc]['lineItems']) {
       this.tabs[0] = `${this.tabs[0]} (${this.docs[this.currentDoc]['lineItems'].length})`;
       this.service.getSupportingDocsForRODoc(this.docs[this.currentDoc]['id']).subscribe(result => {
         this.tabs[1] = `${this.tabs[1]} (${result['recordsTotal']})`;

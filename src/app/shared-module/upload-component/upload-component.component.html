@@ -11,7 +11,7 @@
                 <span *ngIf="file && file.type && !file.type.includes('image')" class="icon2-ro-doc file-icon"></span>
             </div>
             <div *ngIf="editMode" class="file-icon-wrapper">
-                <img *ngIf="checkIfImage(file.documentName || file.name)" class="image-preview" [src]="file['file'] || file['url'] || file['documentUrl']" />
+                <img *ngIf="checkIfImage(file.documentName || file.name)" class="image-preview" [src]="file['file'] || file['url'] || file['documentUrl'] || file['document']" />
                 <span *ngIf="!checkIfImage(file.documentName || file.name)" class="icon2-ro-doc file-icon"></span>
             </div>
             <div class="file-details-wrapper">
@@ -46,7 +46,7 @@
     <div class="text-center t-12 text-uppercase blue-haze-color my-4">No Documents Associated</div>
 </div>
 
-<ngx-file-drop *ngIf="!editMode" dropZoneClassName="upload-component-dropzone-wrapper" (onFileDrop)="dropped($event)" [accept]="acceptedFileFormats">
+<ngx-file-drop *ngIf="showFileUploadInEditMode" dropZoneClassName="upload-component-dropzone-wrapper" (onFileDrop)="dropped($event)" [accept]="acceptedFileFormats">
     <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
         <div class="row mt-4 mb-4 cursor upload-file justify-content-center align-items-center" (click)="openFileSelector()">
           <img src="./assets/icons/Upload.svg" />

@@ -13,6 +13,7 @@
                     <div class="col-5 p-0">
                         <app-upload-component 
                             [editMode]="editMode"
+                            [showFileUploadInEditMode]="!editMode"
                             [initFileIndex]="initFileIndexOnEdit"
                             [copiedFiles]="copiedFiles"
                             [form]="overallForm"
@@ -33,10 +34,12 @@
                         <div *ngIf="currentTab === 1">
                             <app-upload-component
                                 [editMode]="editMode"
+                                [showFileUploadInEditMode]="'true'"
                                 [inputFilesArray]="supportingFiles[activeFileIndex]"
                                 [initFileIndex]="initFileIndexOnEdit"
                                 (deleteFile)="openDeleteModal($event, 'RO Supporting Documents', true, true)"
                                 (fileUploaded)="handleFileUploadForSupportingDoc($event)"
+                                (fileRemoved)="handleFileRemovedForSupportingDoc($event)"
                             ></app-upload-component>
                         </div>
                     </div>

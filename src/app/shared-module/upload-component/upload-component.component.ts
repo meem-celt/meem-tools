@@ -16,6 +16,7 @@ export class UploadComponent implements OnChanges {
   @Output() deleteFile = new EventEmitter<number>();
   @ViewChild('replaceFile') replaceFile: ElementRef;
   @Input() editMode: boolean; 
+  @Input() showFileUploadInEditMode: boolean = false;
   @Input() form: any;
   @Input() initFileIndex: number;
   @Input() inputFilesArray: any;
