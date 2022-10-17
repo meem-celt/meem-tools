@@ -5,7 +5,6 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
 import { Subscription, combineLatest } from 'rxjs';
 import { VoiroUtility } from 'src/app/_utility/voiro.utility';
-import { differenceInDays, format } from 'date-fns';
 import { FlipkartService } from 'src/app/_services/flipkart.service';
 
 @Component({
@@ -23,7 +22,6 @@ export class WizardRateDetailsComponent implements OnInit {
   @Input() duplicateData: boolean;
   @Input() loaderPosition: number;
   formConfig: any;
-  fields: any;
   form: UntypedFormGroup;
   expandAll: boolean = false;
   collapseAll: boolean = false;
@@ -97,7 +95,7 @@ export class WizardRateDetailsComponent implements OnInit {
   addActualRateExchangeInformation(rateId: any) {
     const lead = JSON.parse(sessionStorage.getItem('wizard'))['lead'];
     this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), { 'rateId': rateId['rateCard']['id'] }).subscribe({ next: result => {
-      this.fields.fields.forEach((field: any) => {
+      this.formConfig.fields.forEach((field: any) => {
         if (field.key === "originalRate") {
           if (!field['metaData']) {
             field['metaData'] = {};
@@ -107,7 +105,7 @@ export class WizardRateDetailsComponent implements OnInit {
         }
       });
     }, error: error => {
-      this.fields.fields.forEach((field: any) => {
+      this.formConfig.fields.forEach((field: any) => {
         if (field.key === "originalRate") {
           if (!field['metaData']) {
             field['meta'] = {};
