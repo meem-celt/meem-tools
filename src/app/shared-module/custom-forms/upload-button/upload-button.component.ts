@@ -1,5 +1,5 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input, OnDestroy } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
@@ -12,7 +12,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 })
 export class UploadButtonComponent implements AfterViewInit, OnDestroy {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Input() formName: string;
   @Input() uploadFormGroup: string;
   uploadDocsInfo = [];
@@ -140,7 +140,7 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
       'isGenericComponent': this.fields.metaData['isGenericComponent'] ? true : false,
       'isSidePaneEditMode': this.form['isEditForm'] ? true : false,
       'docs': this.uploadDocsInfo,
-      'currentDoc': 0,
+      'currentDoc': 0
     });
   }
 

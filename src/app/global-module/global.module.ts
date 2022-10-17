@@ -23,6 +23,7 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { ImageCropperModule } from 'ngx-image-cropper';
+import { NgxHotjarModule } from 'ngx-hotjar';
 
 @NgModule({
   declarations: [
@@ -45,7 +46,8 @@ import { ImageCropperModule } from 'ngx-image-cropper';
     TooltipModule.forRoot(),
     BsDropdownModule.forRoot(),
     NgxFileDropModule,
-    ImageCropperModule
+    ImageCropperModule,
+    NgxHotjarModule
   ],
   exports: [
     AnalyticsComponent,

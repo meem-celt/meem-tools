@@ -1,7 +1,7 @@
 import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
-import { startOfYear, endOfYear } from 'date-fns';
+import { startOfYear, endOfYear } from 'date-fns/esm';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
 
@@ -14,7 +14,7 @@ import { Utility } from 'src/app/_helper/utils';
 export class YearRangePickerComponent implements AfterViewInit {
   @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Input() darkTheme = false;
   @Input() horizontalOrientation = false;
   bsConfig: Partial<BsDatepickerConfig> = {

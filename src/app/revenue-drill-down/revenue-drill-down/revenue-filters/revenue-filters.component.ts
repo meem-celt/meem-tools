@@ -1,9 +1,9 @@
 import { Component, OnInit, Output, EventEmitter, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
+import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns/esm';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
@@ -17,7 +17,7 @@ export class RevenueFiltersComponent implements OnInit {
   form_name = 'Revenue Drill-Down';
   filterTitle = 'Direct';
   formFields: any[];
-  form: FormGroup;
+  form: UntypedFormGroup;
   drilldownSub;
   initialLoad = false;
   isReset = false;
@@ -70,22 +70,22 @@ export class RevenueFiltersComponent implements OnInit {
               }
             }
             if (el.key === 'org' && this.form_name === 'Revenue Drill-Down') {
-              this.service.getCurrentUserInfo().subscribe(res => {
+              this.service.getCurrentUserInfo().subscribe({ next: res => {
                 this.form.controls[el.key].setValue(res);
                 this.initialLoad = true;
-              }, err => {
+              }, error: err => {
                 if (err) {
-                  this.service.getJuniorInfo().subscribe(res => {
+                  this.service.getJuniorInfo().subscribe({ next: res => {
                     if (res && res.results) {
                       this.setOrgIdFormControl(res, el.key);
                       this.initialLoad = true;
                     }
-                  }, error => {
+                  }, error: error => {
                     this.form.controls[el.key].setValue('');
                     this.initialLoad = true;
-                  });
+                  }});
                 }
-              });
+              }});
             } else {
               this.initialLoad = true;
             }

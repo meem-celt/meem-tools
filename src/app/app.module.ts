@@ -21,6 +21,7 @@ import { NotificationShare } from './_services/notitificationShare.service';
 import { FieldControlService } from './shared-module/custom-forms/_service/field-control.service';
 import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/ngx-otp-input.service';
 import { StartupService } from './_services/startUp.service';
+import { InitialAPIService } from './_services/initialAPI.service';
 
 // Component for root app
 import { AppRoutingModule } from './app-routing.module';
@@ -39,8 +40,8 @@ import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { SearchModule } from './search-module/search-module.module';
 import { ModalModule } from 'ngx-bootstrap/modal';
-import { AngularFireModule } from '@angular/fire';
-import { AngularFireMessagingModule } from '@angular/fire/messaging';
+import { AngularFireModule } from '@angular/fire/compat';
+import { AngularFireMessagingModule } from '@angular/fire/compat/messaging';
 import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 import { TitleComponent } from './top-header/title/title.component';
@@ -108,6 +109,7 @@ declare var firebaseConfig:any;
     FieldControlService,
     TruncatePipe,
     MessagingService,
+    InitialAPIService,
     NotificationShare,
     PageComponentActionsService,
     NgxOtpInputService,

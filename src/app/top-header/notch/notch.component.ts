@@ -6,7 +6,7 @@ import { Notch } from './notch';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { addDays, eachDayOfInterval } from 'date-fns';
+import { addDays, eachDayOfInterval } from 'date-fns/esm';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
@@ -150,7 +150,7 @@ export class NotchComponent {
 
   getData() {
     this.startTime = new Date().getTime();
-    this.service.getNotchData().subscribe((result) => {
+    this.service.getNotchData().subscribe({ next: result => {
       Object.keys(result).forEach((obj)=>{
         if(obj==='new_campaigns'){  
           this.resultData.new_campaigns.value = result['new_campaigns'];
@@ -218,13 +218,12 @@ export class NotchComponent {
       }
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
-    }, error => {
-      console.log(error);
+    }, error: error => {
       if (!this.ran) {
         this.ran = true;
         this.getData();
       }
-    });
+    }});
   }
 
   setLoader() {

@@ -1,5 +1,5 @@
-<div class="sbh-14 d-color p-3" *ngIf="lineItems.length > 0">Line Items</div>
-<div class="d-flex flex-column justify-content-between" [style.height]="lineItems.length > 0 ? 'calc(100% - 45px)': '100%'">
+<div class="sbh-14 d-color p-3 li-border" *ngIf="lineItems.length > 0">Line Items</div>
+<div class="d-flex flex-column justify-content-between" [style.height]="lineItems.length > 0 ? 'calc(100% - 48px)': '100%'">
     <div class="overflow-auto" [ngStyle]="{'height': isbulkUploadFile ? 'calc(100% - 165px)' : ''}">
         <div *ngFor="let lineItem of lineItems;let i=index;"
             class="d-flex align-items-center justify-content-between cursor list-wrapper"
@@ -12,11 +12,11 @@
     <div class="mt-3 px-3" *ngIf="isbulkUploadFile">
         <button type="button" class="btn btn-outline-primary btn-lg btn-block" (click)="downloadTemplate()">Download Bulk Create Template For DFP</button>
         <div class="mb-2"></div>
-        <ngx-file-drop (onFileDrop)="dropped($event)" dropZoneClassName="image-modal-dropzone-wrapper mb-3" class="wizard-line-item">
+        <ngx-file-drop (onFileDrop)="dropped($event)" dropZoneClassName="image-modal-dropzone-wrapper mb-3" class="wizard-line-item" [accept]="'.csv,.xls'">
             <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
                 <div class="row mt-4 mb-4">
-                  <img src="./assets/icons/Upload.svg" />
-                  <div class="ml-3 mt-2 t-12 d-color">
+                    <span class="ic-48 icon3-upload d-block"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>
+                    <div class="ml-3 mt-2 t-12 d-color">
                       <span class="pb-color">
                           <a style="cursor: pointer" (click)="openFileSelector()">Upload file </a>
                         </span>or just drag and drop here.

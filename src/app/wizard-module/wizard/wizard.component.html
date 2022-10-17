@@ -1,17 +1,15 @@
 <div class="wizard-modal bw-color">
     <ng-container *ngIf="activeTab && loaded; else notLoaded">
         <div class="header">
-            <div class="row m-0">
+            <div class="row m-0 d-flex align-items-center">
                 <div class="col-11 p-0 h-24">
                     <span>{{ duplicateData ? 'Duplicate' : (id ? 'Edit' : 'Create') }} {{ wizardTitle }}</span>
                     <span class="t-12 fw-100 mx-2 mt-0 p-2 font-italic note rounded ts6" *ngIf="errorMessage">
                         {{ errorMessage }} <span *ngIf="dynamicError">{{ wizardTitle }}</span>
                     </span>
                 </div>
-                <div class="col-1 p-0">
-                    <button type="button" class="close ml-auto" (click)="closeModal()">
-                        <span class="icon2-cross cove-gray-color ic-12"></span>
-                    </button>
+                <div class="col-1 p-0 d-flex flex-row-reverse">
+                    <span class="icon2-cross cg-color ic-12 cursor" (click)="closeModal()"></span>
                 </div>
             </div>
             <div *ngIf="caption" class="row m-0 mt-1">
@@ -31,7 +29,7 @@
                         <div [ngSwitch]="activeTab.controlType" class="overflow-x-hidden" [style.height]="'calc(100% - 112px)'" 
                             [ngClass]="{'overflow-y-hidden': activeTab.controlType == 'targetingComponent'}">
                             <wizard-basic-details *ngSwitchCase="'basicDetailsComponent'" [id]="id" [summary]="showSummary"
-                                [formName]="getFormGroup" [duplicateData]="duplicateData" [submit]="submit"
+                                [formName]="formGroup" [duplicateData]="duplicateData" [submit]="submit"
                                 [sessionStorageUpdate]="sessionStorageUpdate" [loaderPosition]="loaderPosition" 
                                 (isFormValid)="setValidation($event)" (valueUpdated)="changeTab()" [reset]="reset"
                                 (outputFormListener)="listenForChange($event); listenForDeliveryDetailsChange($event)"
@@ -77,10 +75,8 @@
                             </div>
                             <ng-container *ngIf="showTargeting">
                                 <app-pane-tabs [tabs]="['Targeting']" [count]="[targetingCount]" [darkMode]="true" [small]="true"></app-pane-tabs>
-                                <div class="ml-2 mr-3">
-                                    <app-targeting-summary *ngIf="preset" [darkMode]="true" [summaryData]="targetingData" 
-                                        [preset]="preset" (targetingCount)="targetingCount = $event"></app-targeting-summary>
-                                </div>
+                                <app-targeting-summary *ngIf="preset" [darkMode]="true" [summaryData]="targetingData" 
+                                    [preset]="preset" (targetingCount)="targetingCount = $event"></app-targeting-summary>
                             </ng-container>
                         </div>
                         <div class="footer d-flex text-nowrap w-100 flex-row-reverse justify-content-between">

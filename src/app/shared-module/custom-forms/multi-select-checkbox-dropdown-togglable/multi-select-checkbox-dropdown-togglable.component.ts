@@ -1,5 +1,5 @@
 import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FieldControlService } from '../_service/field-control.service';
@@ -11,7 +11,7 @@ import { FieldControlService } from '../_service/field-control.service';
 })
 export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @ViewChild('dropDown') dropDown: ElementRef;
   show = false;
   options: any = [];
@@ -165,7 +165,7 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
       params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
     }
 
-    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
+    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe({ next: result => {
       this.fetchDropdOwnData = true;
       if (result['previous'] == null) {
         this.options = [];
@@ -187,11 +187,11 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
       } else {
         this.next = null;
       }
-    }, (error: HttpErrorResponse) => {
+    }, error: (error: HttpErrorResponse) => {
       this.options = [];
       this.next = null;
       this.fetchDropdOwnData = true;
-    });
+    }});
   }
 
   search(search) {

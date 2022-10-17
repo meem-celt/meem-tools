@@ -1,5 +1,5 @@
 import { Component, OnInit, Input } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { bottomHalfLoadingAnimation } from '../../_shared-utility/dataLoadingAnimations';
 
@@ -11,7 +11,7 @@ import { bottomHalfLoadingAnimation } from '../../_shared-utility/dataLoadingAni
 })
 export class ContentTreeWrapperComponent implements OnInit {
 
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Input() insideWizard;
 
   page_name = "contentTargeting";

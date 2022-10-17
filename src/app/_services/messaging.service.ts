@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AngularFireMessaging } from '@angular/fire/messaging';
+import { AngularFireMessaging } from '@angular/fire/compat/messaging';
 import { BehaviorSubject } from 'rxjs';
 import { NotificationShare } from './notitificationShare.service';
 import { ApiService } from './api.service';
@@ -36,11 +36,11 @@ export class MessagingService {
       let data = {
         'token': this.currentToken
       }
-      this.api.registerDevice(data).subscribe(result => {
+      this.api.registerDevice(data).subscribe({ next: result => {
         console.log(`Device registered with Phoenix.`);
-      }, error => {
+      }, error: error => {
         console.log(`Device could not be registered with Phoenix.`);
-      });
+      }});
     }
   }
 
@@ -48,11 +48,11 @@ export class MessagingService {
     let data = {
       'token': this.currentToken
     }
-    this.api.deregisterDevice(data).subscribe(result => {
+    this.api.deregisterDevice(data).subscribe({ next: result => {
       console.log(`Device deregistered with Phoenix.`);
-    }, error => {
+    }, error: error => {
       console.log(`Device could not be registered with Phoenix.`);
-    });
+    }});
   }
 
   registerDeviceWithFCM(token) {
@@ -61,11 +61,11 @@ export class MessagingService {
       'active': true,
       'type': 'web'
     };
-    this.api.registerFCM(fcm).subscribe(() => {
+    this.api.registerFCM(fcm).subscribe({ next: () => {
       console.log("Registered new device");
-    }, (error) => {
+    }, error: error => {
       console.log("This device is already registered");
-    });
+    }});
   }
 
   receiveMessage() {

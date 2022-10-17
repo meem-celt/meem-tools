@@ -8,12 +8,6 @@
     .header {
         margin: 24px;
         margin-bottom: 0;
-        .close {
-            position: relative;
-            bottom: 2px;
-            color: $gainsboro;
-            opacity: 1;
-        }
     }
     .modal-body {
         padding: 16px 24px;
@@ -71,13 +65,13 @@
         height: 56px;
         padding: 24px;
         padding-bottom: 16px;
-        border-bottom: 1px solid #4a5070;
+        border-bottom: 1px solid $solitude-dark;
     }
     .footer {
         height: 56px;
         padding: 12px 24px;
         align-self: flex-end;
-        border-top: 1px solid #4a5070;
+        border-top: 1px solid $solitude-dark;
     }
     .btn-primary {
         min-width: 80px;

@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
@@ -23,7 +23,8 @@ export class WizardRateDetailsComponent implements OnInit {
   @Input() duplicateData: boolean;
   @Input() loaderPosition: number;
   formConfig: any;
-  form: FormGroup;
+  fields: any;
+  form: UntypedFormGroup;
   expandAll: boolean = false;
   collapseAll: boolean = false;
   setPrependColor: boolean = false;
@@ -95,8 +96,8 @@ export class WizardRateDetailsComponent implements OnInit {
 
   addActualRateExchangeInformation(rateId: any) {
     const lead = JSON.parse(sessionStorage.getItem('wizard'))['lead'];
-    this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), { 'rateId': rateId['rateCard']['id'] }).subscribe(result => {
-      this.formConfig.fields.forEach((field: any) => {
+    this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), { 'rateId': rateId['rateCard']['id'] }).subscribe({ next: result => {
+      this.fields.fields.forEach((field: any) => {
         if (field.key === "originalRate") {
           if (!field['metaData']) {
             field['metaData'] = {};
@@ -105,8 +106,8 @@ export class WizardRateDetailsComponent implements OnInit {
           this.form.get('originalRate').setValue(this.selectedRateCard['rateCard']['value'] * result['exchangeRate']);
         }
       });
-    }, (error) => {
-      this.formConfig.fields.forEach((field: any) => {
+    }, error: error => {
+      this.fields.fields.forEach((field: any) => {
         if (field.key === "originalRate") {
           if (!field['metaData']) {
             field['meta'] = {};
@@ -114,14 +115,14 @@ export class WizardRateDetailsComponent implements OnInit {
           field['metaData']['labelTooltip'] = null;
         }
       });
-    });
+    }});
   }
 
   searchRateCard(ev: any) {
     this.searchString = ev.target.value;
   }
 
-  outputFormGroup(event: FormGroup) {
+  outputFormGroup(event: UntypedFormGroup) {
     this.form = event;
     if (this.discountSubscription) {
       this.discountSubscription.unsubscribe();
@@ -156,7 +157,7 @@ export class WizardRateDetailsComponent implements OnInit {
         this.form.get('quantity').valueChanges.pipe(),
         this.form.get('originalRate').valueChanges.pipe()
       ]).pipe(debounceTime(500)).subscribe(change => {
-        let val = { rate: parseFloat(this.form.get('rate').value), quantity: parseInt(this.form.get('quantity').value), originalRate: parseFloat(this.form.get('originalRate').value)};
+        let val = { rate: change[0], quantity: change[1], originalRate: change[2] };
   
         if (val['rate'] || val['quantity'] || val['quantity'] === 0 || val['rate'] === 0) {
           let data = {
