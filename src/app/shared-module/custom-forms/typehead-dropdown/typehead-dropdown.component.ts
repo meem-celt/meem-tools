@@ -670,7 +670,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       });
     } else if (this.fields.metaData && this.fields.metaData['checkIfValueSetExistInDropdown']) {
       const dynamicSetValueCheckMeta = this.fields.metaData['checkIfValueSetExistInDropdown'];
-      this.checkIfValueSetExistsInDropodown(dynamicSetValueCheckMeta);
+      this.checkIfValueSetExistsInDropdown(dynamicSetValueCheckMeta);
     }
   }
 
@@ -980,7 +980,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     }
   }
 
-  checkIfValueSetExistsInDropodown(meta) {
+  checkIfValueSetExistsInDropdown(meta) {
     const lookUpParam = meta['lookUpParam'];
     let url = meta['url'];
     if (this.form && this.fields.key && this.form.controls && this.form.controls[this.fields.key]) {
@@ -996,6 +996,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
                     this.cdr.detectChanges();
                   }
                 }
+              } else {
+                if (meta['setWarning'] && meta['key'] && !result?.results?.[0]?.hasOwnProperty[meta['key']])
+                  this.form.controls[this.fields.key]['warning'] = true;
               }
             });
           }
