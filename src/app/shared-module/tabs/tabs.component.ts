@@ -506,9 +506,13 @@ export class TabsComponent implements OnInit, OnChanges {
             },
             "dimensions": ["partner__name", "partner_id"],
             "metrics": ["impressions", "inventory", "raw_revenue", "translated_revenue"],
-            "calculated_metrics": {
-              "revenue_trend": "data.apply(lambda row: get_revenue_trade_marker(datetime.date.today() + relativedelta(days=-1), 'revenue', row.partner_id), axis=1)"
-            },
+            "calculated_metrics": [
+              {
+                "name": "revenue_trend",
+                "formula": "get_revenue_trade_marker(datetime.date.today() + relativedelta(days = -1), 'revenue', partner_id)",
+                "returnType": "float"
+              }
+            ],
             "meta_in_response": "True"
           }
         }
