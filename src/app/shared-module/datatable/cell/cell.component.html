@@ -1,4 +1,4 @@
-<div class="d-flex flex-row" [tooltip]="!tooltip && truncatedText? text: null" tooltipAppendToBody=true [ngClass]="endAction ? 'show-hide-hover' : ''" class="text-12 d-color wrap-extra-text {{ isRightAliged }}" #cell>
+<div class="d-flex flex-row" [tooltip]="!tooltip && truncatedText? text: null" container="body" [ngClass]="endAction ? 'show-hide-hover' : ''" class="text-12 d-color wrap-extra-text {{ isRightAliged }}" #cell>
     <span *ngIf="cellColumn.columnType==='empty'" [ngClass]="endAction ? 'end-date' : ''"></span>
     <span *ngIf="cellColumn.columnType==='rawText'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue }}</span>
     <div *ngIf="cellColumn.columnType === 'urlLink'" [ngClass]="endAction ? 'end-date' : ''" class="d-flex flex-row">

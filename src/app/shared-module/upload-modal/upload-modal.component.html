@@ -1,11 +1,10 @@
 <ng-template #uploadModal>
     <div class="upload-modal bw-color">
-        <div class="header">
-            <h4 *ngIf="editMode" class="sbh-14 d-color pull-left">Update {{ view_name.substring(0, view_name.length - 1) }}</h4>
-            <h4 *ngIf="!editMode" class="sbh-14 d-color pull-left">Upload {{ view_name }}</h4>
-            <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModalWithoutReload()">
-                <img src="./assets/icons/ModalCross.svg" />
-            </button>
+        <div class="header align-items-center">
+            <h4 class="sbh-14 d-color pull-left mb-0">
+                {{ editMode ? ('Update ' + view_name.substring(0, view_name.length - 1)) : ('Upload ' + view_name) }}
+            </h4>
+            <span class="icon2-cross cg-color ic-12 cursor" (click)="closeModalWithoutReload()"></span>
         </div>
         <div class="modal-body">
                 <div class="row m-0">
@@ -21,7 +20,9 @@
                             (currentFileIndex)="setActiveFileIndex($event)" 
                             (deleteFile)="openDeleteModal($event)"
                             (fileUploaded)="handleFileUpload($event)" 
-                            (fileRemoved)="handleFileRemoved($event)">
+                            (fileRemoved)="handleFileRemoved($event)"
+                            [fileFormats]="acceptedFileFormats"
+                            [uploadSize]="maxUploadSize">
                         </app-upload-component>
                     </div>
                     <!-- Form Column -->
@@ -61,7 +62,7 @@
         <div class="header">
             <h4 class="sbh-14 d-color pull-left m-0">Delete {{view_name.substring(0, view_name.length - 1)}}</h4>
             <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
-                <img src="./assets/icons/ModalCross.svg" />
+                <span class="icon2-cross cg-color"></span>
             </button>
         </div>
         <div class="modal-body">

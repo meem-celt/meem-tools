@@ -3,15 +3,15 @@ import { UntypedFormGroup } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { LoginModel } from '../_models/login';
 import { AuthenticationService } from '../_services/authentication.service';
-import { TextboxField } from '../shared-module/custom-forms/text-box/textbox-field';
-import { BaseInputField } from '../shared-module/custom-forms/base-input-field';
+import { TextboxField } from '../shared-module/custom-forms/text-box/textbox.field';
+import { BaseInputField } from '../shared-module/custom-forms/base-input.field';
 import { FieldControlService } from '../shared-module/custom-forms/_service/field-control.service';
 import { environment } from '../../environments/environment';
 import { MessagingService } from '../_services/messaging.service';
 import { ApiService } from '../_services/api.service';
 import { MixpanelService } from '../_services/mixpanel.service';
 import { DataShareService } from './../_services/dataShare.service';
-import { NgxOtpField } from '../shared-module/custom-forms/ngx-otp-input/ngx-otp-field';
+import { NgxOtpField } from '../shared-module/custom-forms/ngx-otp-input/ngx-otp-input.field';
 import { StartupService } from '../_services/startUp.service';
 
 @Component({
@@ -263,15 +263,18 @@ export class LoginComponent implements OnInit {
     if (this.loginForm.valid) {
       let data = this.loginForm.value;
         data = Object.assign({}, data, environment.test_user);
-        this.authService.login(data).subscribe((result) => {
-          this.setUserAfterLogin();
-        }, (error) => {
-          this.dataShare.setLoaderState({ loading: false });
-          this.submitButtonDisabled = false;
-          if ('error_description' in error.error) {
-            this.errorMessage = error.error['error_description'];
+        this.authService.login(data).subscribe({
+          next: (result) => {
+            this.setUserAfterLogin();
+          },
+          error: (error) => {
+            this.dataShare.setLoaderState({ loading: false });
+            this.submitButtonDisabled = false;
+            if ('error_description' in error.error) {
+              this.errorMessage = error.error['error_description'];
+            }
+            this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
           }
-          this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
         })
     } else {
       this.router.navigate(['/login']);
@@ -341,7 +344,7 @@ export class LoginComponent implements OnInit {
   }
 
   setUserAfterLogin() {
-    this.service.getBaseURL('core/users/me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation').subscribe(result => {            
+    this.service.getUserProfileDetails().subscribe(result => {            
       localStorage.setItem('userProfileDetails', JSON.stringify(result));
       this.mixpanelService.addSuperProperties();
       this.mixpanelService.loggedIn();

@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { startOfMonth } from 'date-fns';
+import { startOfMonth } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -18,6 +18,7 @@ export class InputFieldsComponent implements OnInit {
   @Input() horizontalOrientation = false;
   @Input() darkTheme = false;
   @Input() reset: boolean;
+  @Input() column = false;
   preselect: any;
   isHidden = false;
   isRemoved = false;

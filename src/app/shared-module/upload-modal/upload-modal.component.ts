@@ -25,7 +25,6 @@ export class UploadModalComponent {
   formFields = [];
   editMode: boolean = false;
   insidePane: boolean = false;
-  routeURL: string = '';
   hide: boolean = false;
   navigateId: string = '';
   uploadSubscription: any;
@@ -59,6 +58,8 @@ export class UploadModalComponent {
   copiedFiles = [];
   copiedDocumentIds = [];
   copiedFormValue = [];
+  acceptedFileFormats: string;
+  maxUploadSize:  number;
 
   // Tabs for Upload Modal
   tabs = ["Document Details"];
@@ -133,7 +134,6 @@ export class UploadModalComponent {
         } else {
           this.noRedirection = false;
         }
-        this.routeURL = result['navigationUrl'];
         this.navigateId = result['navigateId'];
         this.submitForm(true);
       }
@@ -151,18 +151,13 @@ export class UploadModalComponent {
   }
 
   closeModalWithoutReload(isReset = false) {
-    if (document.getElementsByClassName('modal-upload')?.length) {
-      if ((document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).className.includes('modal-backdrop')) {
-        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).style.removeProperty('z-index');
-      } else {
-        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.removeProperty('z-index');
-      }
-    }
     if (this.modalRef && !this.insidePane) {
       this.activeFileIndex = 0;
       this.initFileIndexOnEdit = 0;
       this.modalService.hide(1);
       this.formFields = [];
+      this.acceptedFileFormats = undefined;
+      this.maxUploadSize = undefined;
       this.files = [];
       this.supportingFiles = [];
       this.documentIds = [];
@@ -187,6 +182,8 @@ export class UploadModalComponent {
       // Triggered if reset is pressed or pane is closed.
       if (isReset) {
         this.formFields = [];
+        this.acceptedFileFormats = undefined;
+        this.maxUploadSize = undefined;
         this.files = [];
         this.supportingFiles = [];
         this.copiedFiles = [];
@@ -194,7 +191,6 @@ export class UploadModalComponent {
         this.documentIds = [];
         this.overallForm = new UntypedFormArray([]);
         this.dataShare.setUploadDocsInfo({ type: 'resetUpload' });
-        // this.copyOverFields();
       }
     }
     this.currentTab = 0;
@@ -208,19 +204,14 @@ export class UploadModalComponent {
     }
     this.copiedDocumentIds = [...this.documentIds];
     this.copiedFormValue = this.overallForm.value;
-    // this.files = []
-    // this.formFields = [];
   }
 
   closeModal() {
     if (this.modalRef) {
-      if ((document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).className.includes('modal-backdrop')) {
-        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).style.removeProperty('z-index');
-      } else {
-        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.removeProperty('z-index');
-      }
       this.modalService.hide(1);
       this.formFields = [];
+      this.acceptedFileFormats = undefined;
+      this.maxUploadSize = undefined;
       this.files = [];
       this.supportingFiles = [];
       this.documentIds = [];
@@ -228,11 +219,10 @@ export class UploadModalComponent {
       this.closedFromPane = false;
       this.uploadOverallFormLength = 0;
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
-      this.dataShare.setDocumentsTab(true);
+      this.dataShare.setPageReload(true);
       this.editMode = false;
     }
     this.navigateId = '';
-    this.routeURL = '';
     this.currentTab = 0;
     this.dataShare.closeDialogBox();
     this.dataShare.setLoaderState({ loading: false });
@@ -240,11 +230,6 @@ export class UploadModalComponent {
 
   closeModalForUpload() {
     if (this.modalRef) {
-      if ((document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).className.includes('modal-backdrop')) {
-        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).style.removeProperty('z-index');
-      } else {
-        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.removeProperty('z-index');
-      }
       this.modalService.hide(1);
       this.closedFromPane = false;
       this.currentUploadIndex = this.currentUploadIndex + 1;
@@ -446,17 +431,17 @@ export class UploadModalComponent {
         if (this.isGenericComponent) {
           if (this.isScreenshotComponent) {
             form.append('campaign', this.pageId);
-            this.service.uploadDocuments(this.url, form).subscribe(result => {
+            this.service.uploadDocuments(this.url, form).subscribe({ next: result => {
               if (result) {
                 this.successUpload = this.successUpload + 1;
               }
               this.checkIfAllDocsUploaded();
-            }, err => {
+            }, error: err => {
               if (err && err['error'] && err['error']['screenshot']) {
                 this.utilService.setToast(err.error.screenshot[0], 'error');
                 this.dataShare.setLoaderState({ loading: false });
               }
-            });
+            }});
           } else if (this.isChannelsComponent) {
             const id = currentId || localStorage.getItem(this.meta['storeKeyInLocalStorage']);
             this.service.uploadChannelsDocuments(this.url, id, form).subscribe(result => {
@@ -615,6 +600,8 @@ export class UploadModalComponent {
 
   // Get the formGroupName as a parameter, cross-reference with constants file and get the form group configuration.
   openModal(formGroupName, resultDocs) {
+    this.acceptedFileFormats = undefined;
+    this.maxUploadSize = undefined;
     this.service.getFormGroupConfiguration(formGroupName).subscribe(result => {
       if (Array.isArray(result['results'])) {
         this.view_name = result.results[0]['view_name'];
@@ -624,6 +611,14 @@ export class UploadModalComponent {
         if (this.formFields.length == 0) {
           this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result.results[0]['fields']);
         }
+        if (result?.results?.[0]?.meta?.acceptedFileFormats) {
+          this.acceptedFileFormats = '.';
+          result.results[0].meta.acceptedFileFormats.forEach((extension: string) => {
+            this.acceptedFileFormats += extension + ',.';
+          });
+          this.acceptedFileFormats = this.acceptedFileFormats.slice(0, -2);
+        }
+        this.maxUploadSize = result?.results?.[0]?.meta?.maxUploadSize;
 
         //Remove fields from meta, while uploading document
         if (!this.editMode && result && result['results'] && result['results'][0] && result['results'][0].meta && result['results'][0].meta['isHiddenFields']) {
@@ -652,83 +647,39 @@ export class UploadModalComponent {
       return
     }
 
-    if (this.isGenericComponent || useGeneric) {
+    let deleteApi: string;
+    if (this.isGenericComponent) {
       if (this.isScreenshotComponent) {
-        this.service.deleteScreenshotDoc(this.files[this.deleteId]['id']).subscribe(result => {
-          this.showDeleteSuccessToast();
-        }, error => {
-          if (error) {
-            this.showDeleteFailureToast();
-          }
-        });
+        deleteApi = 'deleteScreenshotDoc';
       } else {
-        if (isSupportingRODoc) {
-          this.service.deleteGenericDoc(this.supportingFiles[this.activeFileIndex][this.deleteId]['id']).subscribe(result => {
-            this.showDeleteSuccessToast();
-          }, error => {
-            if (error) {
-              this.showDeleteFailureToast();
-            }
-          });
-        } else {
-          this.service.deleteGenericDoc(this.files[this.deleteId]['id']).subscribe(result => {
-            this.showDeleteSuccessToast();
-          }, error => {
-            if (error) {
-              this.showDeleteFailureToast();
-            }
-          });
-        }
+        deleteApi = 'deleteGenericDoc';
       }
     } else {
+      let deleteApi = '';
       switch (this.formGroupName) {
         case 'uploadROLeadForm':
         case 'uploadROLeadFormInsidePane':
-          this.service.deleteLeadRODoc(this.files[this.deleteId]['id']).subscribe(result => {
-            this.showDeleteSuccessToast();
-          }, error => {
-            if (error) {
-              this.showDeleteFailureToast();
-            }
-          })
+          deleteApi = 'deleteLeadRODoc';
           break;
         case 'uploadDealGridLeadForm':
-          this.service.deleteLeadDealGridDoc(this.files[this.deleteId]['id']).subscribe(result => {
-            this.showDeleteSuccessToast();
-          }, error => {
-            if (error) {
-              this.showDeleteFailureToast();
-            }
-          })
+          deleteApi = 'deleteLeadDealGridDoc';
           break;
         case 'uploadSupportingDocsLeadForm':
-          this.service.deleteLeadSupportingDoc(this.files[this.deleteId]['id']).subscribe(result => {
-            this.showDeleteSuccessToast();
-          }, error => {
-            if (error) {
-              this.showDeleteFailureToast();
-            }
-          });
+          deleteApi = 'deleteLeadSupportingDoc';
           break;
         case 'uploadTicketDocs':
-          this.service.deleteTicketDoc(this.files[this.deleteId]['id']).subscribe(result => {
-            this.showDeleteSuccessToast();
-          }, error => {
-            if (error) {
-              this.showDeleteFailureToast();
-            }
-          });
+          deleteApi = 'deleteTicketDoc';
           break;
         default:
-          this.service.deleteLeadRODoc(this.files[this.deleteId]['id']).subscribe(result => {
-            this.showDeleteSuccessToast();
-          }, error => {
-            if (error) {
-              this.showDeleteFailureToast();
-            }
-          });
+          deleteApi = 'deleteLeadRODoc';
+          break;
       }
     }
+    this.service[deleteApi].subscribe({ next: () => {
+      this.showDeleteSuccessToast();
+    }, error: () => {
+      this.showDeleteFailureToast();
+    }});
   }
 
   openDeleteModal(event, custom_view_name = '', useGeneric = false, isSupportingRODoc = false) {
@@ -821,13 +772,9 @@ export class UploadModalComponent {
   }
 
   openUploadModal() {
-    this.modalRef = this.modalService.show(this.uploadModal, { id: 1, class: 'modal-upload modal-dialog-centered modal-md modal-custom-width', keyboard: false, ignoreBackdropClick: true });
-    document.getElementsByClassName('modal-upload')[0].parentElement.style.zIndex = '1053';
-    if (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.className.includes('modal-backdrop')) {
-      (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).style.zIndex = '1052';
-    } else {
-      (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.zIndex = '1052';
-    }
+    this.modalRef = this.modalService.show(this.uploadModal, { id: 1, class: 'modal-upload modal-dialog-centered modal-md modal-custom-width' });
+    document.getElementsByClassName('modal-upload')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
+    document.getElementsByClassName('modal-upload')[0].parentElement.style.zIndex = '1056';
     if (this.formGroupName.includes('uploadROLeadForm')) {
       this.setUploadTabs();
     }

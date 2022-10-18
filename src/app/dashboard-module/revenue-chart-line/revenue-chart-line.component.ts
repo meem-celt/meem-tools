@@ -1,23 +1,23 @@
  
 import { Component, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
+import { BaseInputField } from '../../shared-module/custom-forms/base-input.field';
 import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
 import { FieldControlService } from '../../shared-module/custom-forms/_service/field-control.service';
 import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
-import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
+import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.field';
 import { ILineChartOptions } from 'chartist';
 import * as Chartist from 'chartist';
 import * as ChartistVerticalHint from '../../../assets/js/chartist-plugin-verticalhint';
 import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { Utility } from '../../_helper/utils';
-import { toDate, startOfYear, add, format, isSameYear } from 'date-fns';
+import { toDate, startOfYear, add, format, isSameYear, addMonths } from 'date-fns/esm';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { NumberFormat } from '../../_utility/NumberFormat';
-import { addMonths } from 'date-fns';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { DashboardUtilService } from '../../_services/dashboard-util.service';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-revenue-chart-line',
@@ -31,7 +31,7 @@ export class RevenueChartLineComponent {
   resultArrived: boolean = false;
 
   @Output() public expandDashboardGraph = new EventEmitter<{}>();
-
+  
   /* Dropdown Metric Options */
   dropdownMetrics = [
     { label: 'Target', value: 'target' },
@@ -62,7 +62,7 @@ export class RevenueChartLineComponent {
   drilldownOpen = false;
   filterForm: UntypedFormGroup;
   filterField: BaseInputField<any>[];
-
+  allFilterId = [];
   selectedDimension = this.dimensionFilterOptions[0];
   selectedDrilldown = '';
 
@@ -302,7 +302,7 @@ export class RevenueChartLineComponent {
 
   updateFilterField(newFilter) {
     if (newFilter === 'sales_person') {
-      newFilter = 'salesPerson';
+      newFilter = 'salesPerson/getJuniors';
     }
     
     let currentYearValue = this.filterForm.controls['year'].value;
@@ -439,20 +439,41 @@ export class RevenueChartLineComponent {
         }
       ]
     } else {
-      dimensionFilters.push(nullFilter);
-      this.defaultParams.report_parameters.dimension_filters = [
-        {
-          'filters': dimensionFilters,
-        }
-      ]
-    }
+      if (this.selectedDimension.value === 'sales_person') {
+          let filter = {
+            'field': this.selectedDimension.value,
+            'value': this.allFilterId,
+            'operator_string': 'in',
+            'include': true
+          }
+          dimensionFilters.push(filter);
+       
+        this.defaultParams.report_parameters.dimension_filters = [
+          {
+            'filters': dimensionFilters,
+            'operator_string': 'or'
+          }
+        ]
+      } else {
 
+        dimensionFilters.push(nullFilter);
+        this.defaultParams.report_parameters.dimension_filters = [
+          {
+            'filters': dimensionFilters,
+          }
+        ]
+      }
+    }
     this.changeDateRange();
   }
-
+  selectAll(arr) {
+    arr.forEach(element => {
+      this.allFilterId.push(element.salesPersonId);
+    });
+  };
   getData(passedParams, passedYear, totalLength) {
     this.startTime = new Date().getTime();
-    this.apiService.getDashboardMetrics(passedParams).toPromise().then(result => {
+    firstValueFrom(this.apiService.getDashboardMetrics(passedParams)).then(result => {
       this.totalDataFecth += 1;
       // If a dimension has been selected, we need to refine the API response further.
       if (this.defaultParams.report_parameters.dimensions.length > 0) {

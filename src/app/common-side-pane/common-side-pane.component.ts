@@ -1,10 +1,12 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { MixpanelService } from '../_services/mixpanel.service';
 
 @Component({
   selector: 'app-common-side-pane',
@@ -26,7 +28,10 @@ export class CommonSidePaneComponent implements OnInit {
     private notificationShare: NotificationShare,
     private pageConfig: PageComponentActionsService,
     private service: ApiService,
-    private formUtilService: FormUtilService) { }
+    private cdr: ChangeDetectorRef,
+    private formUtilService: FormUtilService,
+    private mixpanelService: MixpanelService
+    ) { }
 
   ngOnInit(): void {
     if (this.paneData) {
@@ -66,7 +71,7 @@ export class CommonSidePaneComponent implements OnInit {
           let isEditDisabled = false;
 
           if (buttonConfig && buttonConfig['type'] && buttonConfig['meta'] && buttonConfig['meta']['checkIfButtonDisabled']) {
-            await this.service.getBaseURL(buttonConfig['meta']['checkIfButtonDisabled']['url'] + this.id).toPromise().then(res => {
+            await firstValueFrom(this.service.getBaseURL(buttonConfig['meta']['checkIfButtonDisabled']['url'] + this.id)).then(res => {
               if (res && res.results && res.results.length > 0) {
                 isEditDisabled = true;
               }
@@ -79,12 +84,13 @@ export class CommonSidePaneComponent implements OnInit {
 
           this.isEdit = !isEditDisabled;
           this.editConfig = buttonConfig[0];
+          this.cdr.detectChanges();
         }
       }
     });
   }
 
-  async toggleEdit(config: any) {
+  toggleEdit(config: any) {
     if (!this.isDisabled) {
       this.isDisabled = true;
       if (config && config.type) {
@@ -96,6 +102,7 @@ export class CommonSidePaneComponent implements OnInit {
 
       setTimeout(() => {
         this.isDisabled = false;
+        this.cdr.detectChanges();
       }, 2000);
     }
   }
@@ -127,6 +134,23 @@ export class CommonSidePaneComponent implements OnInit {
     });
   }
 
+  getSidePaneName(): string {
+    const paneType = (this.paneType == DatatableConfig.APPROVALPANE)? DatatableConfig.LEAD_DETAILS: this.paneType;
+    let sidePaneName = paneType[0].toUpperCase();
+
+    for(let i=1; i < paneType.length; i++) {
+      sidePaneName += paneType.charAt(i)
+      if(paneType.charAt(i+1) && paneType.charAt(i+1) === paneType.charAt(i+1).toUpperCase()) {
+        sidePaneName += ' ';
+      }
+    }
+    if(!sidePaneName.includes("Pane")) {
+      sidePaneName += ' Pane';
+    }
+
+    return sidePaneName;
+  }
+
   close() {
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
     if (this.paneType == DatatableConfig.REPORT) {
@@ -134,6 +158,7 @@ export class CommonSidePaneComponent implements OnInit {
     } else if (this.paneType == DatatableConfig.REVENUEPANE && this.paneData['editLevel']) {
       setTimeout(() => {
         this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.REVENUEPANE, 'id': this.paneData['editLevelId'], 'page': this.getEntryLevel(this.paneData['editLevel']), 'name': this.paneData['editLevelName'] });
+        this.cdr.detectChanges();
       }, 500);
     }
   }

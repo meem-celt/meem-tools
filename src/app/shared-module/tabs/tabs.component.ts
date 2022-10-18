@@ -2,7 +2,7 @@ import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, OnIni
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { format, startOfMonth, endOfMonth } from 'date-fns';
+import { format, startOfMonth, endOfMonth } from 'date-fns/esm';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
 import { DtExtraFilterUtils } from '../datatable/_utils/dtExtrafilter';
@@ -10,6 +10,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { filter } from 'rxjs/operators';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-tabs',
@@ -24,7 +25,6 @@ export class TabsComponent implements OnInit, OnChanges {
   @Output() outputData = new EventEmitter<any>();
   @Output() selectedRows = new EventEmitter<any>();
   @Output() changeActiveTab = new EventEmitter<any>();
-  @Output() reloadComponent = new EventEmitter<any>();
   @Output() searchText = new EventEmitter<any>();
   @Output() filterParams = new EventEmitter<any>();
   @Output() dropDownActionEmitter = new EventEmitter<{}>();
@@ -55,6 +55,7 @@ export class TabsComponent implements OnInit, OnChanges {
   @Input() public filterKeys;
   @Input() tableUniqueId: string = '0';
   @Input() rowIndicator: boolean;
+  @Input() programatic: boolean = false;
   isReset = false;
   isUpdate = 0;
   isAction = true;
@@ -78,10 +79,8 @@ export class TabsComponent implements OnInit, OnChanges {
   supportingDocsUrl = '';
 
   documentsGenericMeta;
-  documentReloadSubscription;
   tabReloadSubscription;
   reloadSubscription;
-  reloadTabCountSubscription;
   enableSearch: boolean = false;
   /* For Dynamic Tab */
   dynamicTabData = [];
@@ -102,6 +101,7 @@ export class TabsComponent implements OnInit, OnChanges {
   currentTab: any;
   loadFromSubscription: string;
   title: string;
+  
   constructor(private service: ApiService,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
@@ -110,18 +110,14 @@ export class TabsComponent implements OnInit, OnChanges {
     private cdr: ChangeDetectorRef,
     private utilService: UtilsService,
     private mixpanelService: MixpanelService) {
-      this.documentReloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
-        if (result) {
+      this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+        if (result === true) {
           this.loaded = false;
           this.getTabCount();
           setTimeout(() => {
             this.loaded = true;
           }, 1500);
-        }
-      });
-      this.reloadTabCountSubscription = this.dataShare.getToggleReloadTabCount().subscribe(result => {
-        if (result) {
-          this.getTabCount();
+          this.isAction = true;
         }
       });
 
@@ -134,12 +130,6 @@ export class TabsComponent implements OnInit, OnChanges {
           }
         }
       });
-
-      this.reloadSubscription = this.dataShare.getReloadTargeting().subscribe(result => {
-        if(result) {
-         this.isAction = true;
-        }
-      });
       this.entityTabSubscription = this.dataShare.getEntityTab().subscribe(tab => {
         if (tab) {
           this.removeEntityTab();
@@ -147,6 +137,7 @@ export class TabsComponent implements OnInit, OnChanges {
           this.entityTabData = tab;
           this.appendEntityTab();
           this.loadTab(tab);
+          this.cdr.detectChanges();
         }
       });
       this.dataShare.getToggleWidgets().subscribe(result => {
@@ -180,7 +171,7 @@ export class TabsComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.pageName?.currentValue && !changes.pageName.firstChange) {
       this.getData(changes.pageName.currentValue);
-      this.pageConfig.getButtonConfig('targetingDatatable').toPromise().then(result => {
+      firstValueFrom(this.pageConfig.getButtonConfig('targetingDatatable')).then(result => {
         if (result && result[0] && result[0]['meta'] && result[0]['meta']['checkIfCreateOrEditDisabled'] && result[0]['meta']['checkIfCreateOrEditDisabled']['routerList']
         && result[0]['meta']['checkIfCreateOrEditDisabled']['routerList'].filter(el => this.router.url.includes(el.routeUrl)).length > 0) {
           let url = result[0]['meta']['checkIfCreateOrEditDisabled']['routerList'].filter(el => this.router.url.includes(el.routeUrl))[0]['routeUrl'];
@@ -210,11 +201,11 @@ export class TabsComponent implements OnInit, OnChanges {
       this.getTabContainerWidth();
     }
 
-    if (changes.loopValue?.currentValue && !changes.loopValue.firstChange) {
+    if (changes?.loopValue?.currentValue && !changes.loopValue.firstChange) {
       this.getData(this.pageName);
     }
 
-    if (changes.datatableFilterParams?.currentValue && !changes.datatableFilterParams.firstChange) {
+    if ((changes?.datatableFilterParams?.currentValue && !changes.datatableFilterParams.firstChange) || (changes?.externalParams?.currentValue  && !changes?.externalParams?.firstChange)) {
       this.loaded = false;
       this.getTabCount();
     }
@@ -587,7 +578,7 @@ export class TabsComponent implements OnInit, OnChanges {
         this.rowCount[element.name] = result.results.length;
         this.getRowCount(element.name, element.countEndPoint);
       });
-    } else {
+    } else if(!this.programatic){
       this.service.getTabCount(url).subscribe(result => {
         if (totalTabs === index + 1) {
           this.loaded = true;
@@ -610,11 +601,6 @@ export class TabsComponent implements OnInit, OnChanges {
       }
     }
   }
-
-  displayDataChangeDetech(event) {
-    this.displayDataChange.emit(event);
-  }
-
 
   formAction(action) {
     if (action === 'reset') {
@@ -782,10 +768,8 @@ export class TabsComponent implements OnInit, OnChanges {
   }
 
   ngOnDestroy() {
-    this.documentReloadSubscription.unsubscribe();
     this.tabReloadSubscription.unsubscribe();
     this.reloadSubscription.unsubscribe();
     this.entityTabSubscription.unsubscribe();
-    this.reloadTabCountSubscription.unsubscribe();
   }
 }

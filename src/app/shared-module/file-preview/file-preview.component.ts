@@ -190,7 +190,7 @@ export class FilePreviewComponent {
   dialogCallBack(event) {
     if (event) {
       this.closeModal();
-      this.dataShare.setDocumentsTab(true);
+      this.dataShare.setPageReload(true);
     }
   }
 
@@ -217,7 +217,7 @@ export class FilePreviewComponent {
   showDeleteSuccessToast() {
     this.utilService.setToast('Document deleted successfully.','success');
     this.closeModal();
-    this.dataShare.setDocumentsTab(true);
+    this.dataShare.setPageReload(true);
   }
 
   showDeleteFailureToast() {
@@ -250,20 +250,20 @@ export class FilePreviewComponent {
       }
     }
 
-    if(deleteApiName) {
+    if (deleteApiName) {
       this.service[deleteApiName](this.docs[this.currentDoc]['id']).subscribe(result => {
         this.dataShare.setUploadDocsInfo({ type: 'reloadUpload' });
-            this.dataShare.closeDialogBox();
+        this.dataShare.closeDialogBox();
         this.closeModal();
-              this.utilService.setToast('Document deleted successfully.', 'success');
-              this.dataShare.setDocumentsTab(true);
-          }, error => {
-            this.dataShare.closeDialogBox();
+        this.utilService.setToast('Document deleted successfully.', 'success');
+        this.dataShare.setPageReload(true);
+      }, error => {
+        this.dataShare.closeDialogBox();
         this.closeModal();
-            if (error) {
-              this.utilService.setToast('Document could not be deleted.', 'error');
-            }
-          });
+        if (error) {
+          this.utilService.setToast('Document could not be deleted.', 'error');
+        }
+      });
     }
   }
   

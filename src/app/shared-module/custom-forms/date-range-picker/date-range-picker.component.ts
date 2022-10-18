@@ -2,11 +2,10 @@ import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorR
 import { UntypedFormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
 import { ApiService } from 'src/app/_services/api.service';
-import { addDays, toDate } from 'date-fns';
+import { addDays, toDate, subDays } from 'date-fns/esm';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -196,6 +195,7 @@ export class DateRangePickerComponent implements AfterViewInit {
     } else {
       this.form.controls[this.fields.key].setValue(null);
     }
+    this.form.controls[this.fields.key].markAsDirty();
     this.cdr.detectChanges();
   }
 

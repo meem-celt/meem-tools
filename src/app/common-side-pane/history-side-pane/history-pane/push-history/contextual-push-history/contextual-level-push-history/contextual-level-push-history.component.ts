@@ -138,7 +138,7 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
   }
   
   getPushHistory() {
-    this.api.getContextualPushHistory(this.api.toQueryParams(this.params)).subscribe(result => {
+    this.api.getContextualPushHistory(this.api.toQueryParams(this.params)).subscribe({ next: result => {
       if (result && result.push_history_data) {
         if (this.startHistory === 0) {
           this.contextualLevelHistoryData = result;
@@ -167,9 +167,9 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
       this.loaded = true;
       this.dataShare.setLoaderState({ loading: false });
       this.scrollLoader = false;
-    }, err => {
+    }, error: err => {
       this.stopLoading();
-    });
+    }});
   }
 }
 

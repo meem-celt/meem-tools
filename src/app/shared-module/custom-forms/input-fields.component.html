@@ -1,10 +1,11 @@
-<div *ngIf="fields && !isRemoved" [ngClass]="horizontalOrientation ? 'flex-row ml-1 mr-3 align-items-center' : 'w-100 form-group flex-column mt-1 mb-3 align-items-start'"
+<div *ngIf="fields && !isRemoved" [ngClass]="horizontalOrientation ? 'flex-row ml-1 mr-3 align-items-center' : ('w-100 form-group flex-column mt-1 ' + (column ? 'mb-0' : 'mb-3') + ' align-items-start')"
     [formGroup]="form" [hidden]="isHidden" class="d-flex">
     <div *ngIf="horizontalOrientation && darkTheme" class="bsg-color mr-3 vertical-line"></div>
     <app-input-label *ngIf="!['toggle', 'uploadButton', 'imageUpload'].includes(fields.controlType)" [fields]="fields" 
         [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"
         [ngClass]="horizontalOrientation ? '' : 'w-100'"></app-input-label>
-    <div [ngSwitch]="fields.controlType" [ngClass]="horizontalOrientation ? '' : 'w-100'">
+    <div [ngSwitch]="fields.controlType" [ngClass]="horizontalOrientation ? '' : 'w-100'" 
+        (click)="form.controls[fields.key].markAsTouched()">
         <app-text-box *ngSwitchCase="'textbox'" [fields]="fields" [form]="form"></app-text-box>
         <app-contact-field *ngSwitchCase="'contact'" [fields]="fields" [form]="form"></app-contact-field>
         <app-discount-calculator *ngSwitchCase="'discountCalculator'" [fields]="fields" [form]="form"></app-discount-calculator>
