@@ -45,4 +45,22 @@ export class ParentComponent {
       }
     }
   }
+
+  setUrlDynamically(fields: any) {
+    let lookUp = fields?.metaData?.lookUp;
+    let url = fields.url;
+    if (lookUp && lookUp['setUrlDynamically']) {
+      switch (lookUp['type']) {
+        case 'sessionStorage':
+          const sessionStorageKey = lookUp.hasOwnProperty('wizardLookSessionStorageKey') ? lookUp['wizardLookSessionStorageKey'] : 'wizard';
+          if (sessionStorage.getItem(sessionStorageKey)) {
+            let wizard = JSON.parse(sessionStorage.getItem(sessionStorageKey));
+            let id = lookUp?.lookUpNoId ? wizard[lookUp['wizardLookUpKey']] : wizard[lookUp['wizardLookUpKey']]['id'];
+            url = url + lookUp['wizardLookUpParamKey'] + '=' + id + '&';
+          }
+          fields.url = url;
+          break;
+      }
+    }
+  }
 }

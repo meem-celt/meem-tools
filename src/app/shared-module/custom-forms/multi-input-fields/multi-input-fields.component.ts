@@ -124,7 +124,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     this.array = new UntypedFormArray([]);
     attributes.forEach(ele => {
       let obj = {};
-      if (this.meta?.['lParam']) {
+      if (this.meta?.['lParam'] && this.meta?.['rParam']) {
         obj[this.meta['lParam']] = ele[this.meta['lParam']];
         obj[this.meta['rParam']] = [ele[this.meta['rParam']]];
       } else {

@@ -56,9 +56,7 @@ export class GoalListingComponent implements OnChanges {
   }
 
   setFirstExistingGoalPreselected() {
-    if (this.adServerList.length > 0 && this.adServerList[0]?.['id']) {
-      this.setGoalSelected(this.adServerList[0]?.['id'], 0)
-    } else if (this.goalSelected && this.getGoals().length > 0 && Object.keys(this.goalSelected).every(function (k) { return this.goalSelected[k] === undefined })) {
+    if (this.goalSelected && this.getGoals().length > 0 && Object.keys(this.goalSelected).every(function (k) { return this.goalSelected[k] === undefined })) {
       this.setGoalSelected(this.getGoals()[0].server.id, 0)
     }
   }
