@@ -1004,6 +1004,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               }
             });
           }
+        } else {
+          if(this.form.controls[this.fields.key]['warning']) {
+            delete this.form.controls[this.fields.key]['warning'];
+          }
         }
       });
     }
