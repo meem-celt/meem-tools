@@ -17,7 +17,7 @@ import { Subscription } from 'rxjs';
 export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   loaded: boolean = false;
   urlId: string;
-  activeTab:string = 'roDocs';
+  activeTab = 'roDocs';
 
   reloadSubscription: Subscription;
 
@@ -110,11 +110,9 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   }
 
   handleDownload(document) {
-    if (this.checkIfImage(document['documentName'])) {
-      window.open(document['document'], '_blank');
-    } else {
-      window.open(document['documentUrl'], '_blank');
-    }
+    this.service.getRoAndSupportDocs(document['id']).subscribe(result => {
+      this.utilsService.setToast("RO and Supporting Documents downloaded successfully", "success");
+    })
   }
 
   getDocuments() {
@@ -125,16 +123,22 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     if(this.urlId) {
       this.service.getDocumentsArray(this.roDocUrl, this.urlId).subscribe(result => {
         this.roDocuments = [...result.results];
+        this.roDocuments.forEach((doc, index) => {
+          this.service.getSupportingDocsForRODoc(doc.id).subscribe(result => {
+            this.roDocuments[index]['supportingDocs'] = result.results;
+            this.cdr.detectChanges();
+          });
+        });
         this.cdr.detectChanges();
-      })
+      });
       this.service.getDocumentsArraySupporting(this.dealGridUrl, this.urlId).subscribe(result => {
         this.dealGridDocuments = [...result.results];
         this.cdr.detectChanges();
-      })
+      });
       this.service.getDocumentsArraySupporting(this.supportingDocsUrl, this.urlId).subscribe(result => {
         this.supportingDocuments = [...result.results];
         this.cdr.detectChanges();
-      })
+      });
     }
   }
 

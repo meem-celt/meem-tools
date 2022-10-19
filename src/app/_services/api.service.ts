@@ -961,7 +961,7 @@ export class ApiService {
   datatableToggleAPI(url: string, params: any) {
     return this.http.patch<any>(this.config.gethost() + url, params, { headers: this.headers });
   }
-
+  
   getNewsFeeds(clientName: string){
     return this.http.get<any>(this.config.newsFeed + clientName);
   }
@@ -992,5 +992,17 @@ export class ApiService {
 
   geReconciliationStatus(): Observable<any>  {
     return this.http.get<any>(this.config.core + '/reconciliation_status/?fields=id,name', { headers: this.headers });
+  }
+  
+  getSupportingDocsForRODoc(id) {
+    return this.http.get<any>(`${this.config.genericAttachments}?content_type__model=leadrodoc&object_id=${id}`, { headers: this.headers });
+  }
+
+  getRoAndSupportDocs(id) {
+    return this.http.get<any>(`${this.config.salesx}/leadRoDoc/${id}/getSupportDocsZip/`, { headers: this.headers });
+  }
+
+  replaceRoDoc(id, data) {
+    return this.http.patch<any>(`${this.config.core}/leadRoDoc/${id}/`, data, { headers: new HttpHeaders() });
   }
 }
