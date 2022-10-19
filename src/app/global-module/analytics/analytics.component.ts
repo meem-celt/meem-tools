@@ -83,6 +83,8 @@ export class AnalyticsComponent {
             this.cacheResetInterval = setInterval(() => {
               this.cacheResetCheck();
             }, 3600000);
+          } else {
+            this.clearCosmetixCache();
           }
           if (this.initialLoad) {
             this.initialLoad = false;
