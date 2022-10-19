@@ -12,6 +12,7 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { environment } from 'src/environments/environment';
+import { lastValueFrom } from 'rxjs';
 @Component({
   selector: 'app-analytics',
   templateUrl: './analytics.component.html',
@@ -233,14 +234,22 @@ export class AnalyticsComponent {
   }
   
   cacheResetCheck() {
-    this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true').subscribe(result => {
-      if (localStorage.getItem('configUpdated') && !result?.[0]?.time || new Date(parseInt(localStorage.getItem('configUpdated'))) < new Date(result[0]['time'])) {
-        Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
-          localStorage.removeItem(key);
-        });
+    lastValueFrom(this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true&fields=time')).then(result => {
+      if(Array.isArray(result) && result.length > 0 && localStorage.getItem('configUpdated') && result?.[0]?.time && new Date(parseInt(localStorage.getItem('configUpdated'))) !== new Date(result[0]['time'])) {
+        this.clearCosmetixCache();
+        localStorage.setItem('configUpdated', new Date(result[0]['time']).getTime().toString());
+      } else {
+        this.clearCosmetixCache();
         localStorage.setItem('configUpdated', new Date().getTime().toString());
-        window.location.reload();
       }
+    }).catch(error => {
+      this.clearCosmetixCache();
+    });
+  }
+
+  clearCosmetixCache() {
+    Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
+      localStorage.removeItem(key);
     });
   }
 
