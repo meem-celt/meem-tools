@@ -5,9 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NgxHotjarService } from 'ngx-hotjar';
-import { getTime, getDay } from 'date-fns/esm';
 import { Userpilot } from 'userpilot';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -94,9 +92,9 @@ export class AnalyticsComponent {
                 this.loadHotjar(preferences, this.userDetails);
               }
             });
-          } else if(this.userPilotEnabled) {
-                Userpilot.reload();
-              }           
+          } else if (this.userPilotEnabled) {
+            Userpilot.reload();
+          }           
         }
         let url = this.router.url;
         let title = url;
@@ -237,12 +235,11 @@ export class AnalyticsComponent {
   
   cacheResetCheck() {
     lastValueFrom(this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true&fields=time')).then(result => {
-      if(Array.isArray(result) && result.length > 0 && localStorage.getItem('configUpdated') && result?.[0]?.time && new Date(parseInt(localStorage.getItem('configUpdated'))) !== new Date(result[0]['time'])) {
-        this.clearCosmetixCache();
-        localStorage.setItem('configUpdated', new Date(result[0]['time']).getTime().toString());
+      if (result?.[0]?.time && localStorage.getItem('configUpdated') && new Date(parseInt(localStorage.getItem('configUpdated'))) === new Date(result[0]['time'])) {
+        
       } else {
         this.clearCosmetixCache();
-        localStorage.setItem('configUpdated', new Date().getTime().toString());
+        localStorage.setItem('configUpdated', new Date(result[0]['time']).getTime().toString());
       }
     }).catch(error => {
       this.clearCosmetixCache();

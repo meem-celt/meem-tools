@@ -30,7 +30,6 @@ export class CampaignDetailComponent extends DetailPageComponent implements OnIn
     }
 
     getBaseData(result: any) {
-        console.log(result);
         this.data = result;
         this.loaded = true;
         this.dataShare.setPermission(this.data.current_user_permission);
