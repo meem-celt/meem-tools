@@ -590,38 +590,101 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     let submissionParams = {};
     switch (this.dTMeta['type']) {
       case 'programmatic-overall':
+        
         submissionParams = {
-          "report_parameters": {
-            "date_range": {
-              "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
-              "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
+          "reports": [
+            {
+              "view": "core.views.ProgrammaticPartnerDailyDeliveryViewSet",
+              "report_parameters": {
+                "date_range": {
+                  "start_date": "2022-10-01",
+                  "end_date": "2022-10-19"
+                },
+                "dimensions": [
+                  "partner__name",
+                  "partner_id"
+                ],
+                "metrics": [
+                  "impressions",
+                  "raw_revenue",
+                  "translated_revenue"
+                ],
+                "calculated_metrics": [
+                  {
+                    "name": "translated_ecpm",
+                    "formula": "translated_revenue__sum*1000 / impressions__sum",
+                    "returnType": "float"
+                  },
+                  {
+                    "name": "raw_ecpm",
+                    "formula": "raw_revenue__sum * 1000 /impressions__sum",
+                    "returnType": "float"
+                  }
+                ]
+              }
             },
-            "dimensions": ["partner__name", "partner_id"],
-            "order_by": [{ "field_name": "-partner__name" }],
-            "metrics": ["impressions", "raw_revenue", "translated_revenue"],
-            "calculated_metrics": {
-              "translated_ecpm": "data.apply(lambda row: max(1, row.translated_revenue__sum/row.impressions__sum * 1000) if row.impressions__sum > 0 else 0, axis = 1)",
-              "raw_ecpm": "data.apply(lambda row: max(1, row.raw_revenue__sum/row.impressions__sum * 1000) if row.impressions__sum > 0 else 0, axis = 1)",
-              "revenue_trend": "data.apply(lambda row: get_revenue_trade_marker(datetime.date.today() + relativedelta(days=-1), 'revenue', row.partner_id), axis=1)"
+            {
+              "view": "core.views.ProgrammaticPartnerDailyDeliveryViewSet",
+              "report_parameters": {
+                "date_range": {
+                  "start_date": "2022-10-04",
+                  "end_date": "2022-10-10"
+                },
+                "dimensions": [
+                  "partner__name",
+                  "partner_id"
+                ],
+                "metrics": [
+                  {
+                    "name": "revenue",
+                    "alias": "revenue_for_trend"
+                  }
+                ],
+                "calculated_metrics": [
+                  {
+                    "name": "revenue__avg",
+                    "formula": "revenue_for_trend/7",
+                    "returnType": "float"
+                  }
+                ]
+              }
             },
-            "meta_in_response": "True"
-          }
-        }
-        if (this.externalDatatableFilterParams['partner__name'] && this.externalDatatableFilterParams['partner__name'].length > 0) {
-          let partnerFilters = [];
-          this.externalDatatableFilterParams['partner__name'].forEach(partner => {
-            let filter = {
-              'field': 'partner__name',
-              'value': partner,
-              'operator_string': '=',
-              'include': true
+            {
+              "view": "core.views.ProgrammaticPartnerDailyDeliveryViewSet",
+              "report_parameters": {
+                "date_range": {
+                  "start_date": "2022-10-11",
+                  "end_date": "2022-10-11"
+                },
+                "dimensions": [
+                  "partner__name",
+                  "partner_id"
+                ],                
+                "metrics": [
+                  {
+                    "name": "revenue",
+                    "alias": "today_revenue"
+                  }
+                ]
+              }
             }
-            partnerFilters.push(filter);
-          })
-
-          submissionParams['report_parameters']['dimension_filters'] = [{
-            'filters': partnerFilters,
-            'operator_string': 'or'
+          ],
+          "metrics": [
+            {
+              "name": "trend",
+              "formula": "(today_revenue-revenue__avg)/((revenue__avg+today_revenue)*1.0/2)*100",
+              "returnType": "float"
+            }
+          ]
+        };
+        if (this.externalDatatableFilterParams['partner__name']?.length) {
+          submissionParams['reports'][0]['report_parameters']['dimension_filters'] = [{
+            'filters': [{
+              'field': 'partner__name',
+              'value': this.externalDatatableFilterParams['partner__name'].join(','),
+              'operator_string': 'in',
+              'include': true
+            }]
           }];
         }
         delete this.filters["partner__name"];
