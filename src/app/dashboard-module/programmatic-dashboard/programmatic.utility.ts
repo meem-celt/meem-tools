@@ -1,9 +1,9 @@
 export class ProgrammaticUtlity {
     public static checkForCalculated_metrics(params, selectedMetric) {
         let calculated_metrics = {
-            "fill_rate": "Min(1, impressions__sum / inventory__sum) * 100",
-            "ecpm": "Max(1, translated_revenue__sum / impressions__sum * 1000)",
-            "ecpm_in_dollars": "Max(1, raw_revenue__sum / impressions__sum * 1000)",
+            "fill_rate": "(impressions__sum * 100) / inventory__sum",
+            "ecpm": "(translated_revenue__sum * 1000) / impressions__sum",
+            "ecpm_in_dollars": "(raw_revenue__sum * 1000) / impressions__sum",
         };
         if (selectedMetric.value == 'ecpm' || selectedMetric.value === 'ecpm_in_dollars' || selectedMetric.value === 'fill_rate') {
             params.report_parameters.metrics = ["impressions", "inventory", "raw_revenue", "translated_revenue"];

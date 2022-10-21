@@ -519,12 +519,12 @@ export class TabsComponent implements OnInit, OnChanges {
                 "calculated_metrics": [
                   {
                     "name": "translated_ecpm",
-                    "formula": "translated_revenue__sum*1000 / impressions__sum",
+                    "formula": "(translated_revenue__sum * 1000) / impressions__sum",
                     "returnType": "float"
                   },
                   {
                     "name": "raw_ecpm",
-                    "formula": "raw_revenue__sum * 1000 /impressions__sum",
+                    "formula": "(raw_revenue__sum * 1000) /impressions__sum",
                     "returnType": "float"
                   }
                 ]
@@ -550,7 +550,7 @@ export class TabsComponent implements OnInit, OnChanges {
                 "calculated_metrics": [
                   {
                     "name": "revenue__avg",
-                    "formula": "revenue_for_trend/7",
+                    "formula": "revenue_for_trend / 7",
                     "returnType": "float"
                   }
                 ]
@@ -579,7 +579,7 @@ export class TabsComponent implements OnInit, OnChanges {
           "metrics": [
             {
               "name": "trend",
-              "formula": "(today_revenue-revenue__avg)/((revenue__avg+today_revenue)*1.0/2)*100",
+              "formula": "(today_revenue - revenue__avg) / ((revenue__avg + today_revenue) * 1.0 / 2) * 100",
               "returnType": "float"
             }
           ]

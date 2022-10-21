@@ -612,12 +612,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                 "calculated_metrics": [
                   {
                     "name": "translated_ecpm",
-                    "formula": "translated_revenue__sum*1000 / impressions__sum",
+                    "formula": "(translated_revenue__sum * 1000) / impressions__sum",
                     "returnType": "float"
                   },
                   {
                     "name": "raw_ecpm",
-                    "formula": "raw_revenue__sum * 1000 /impressions__sum",
+                    "formula": "(raw_revenue__sum * 1000) /impressions__sum",
                     "returnType": "float"
                   }
                 ]
@@ -643,7 +643,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                 "calculated_metrics": [
                   {
                     "name": "revenue__avg",
-                    "formula": "revenue_for_trend/7",
+                    "formula": "revenue_for_trend / 7",
                     "returnType": "float"
                   }
                 ]
@@ -672,7 +672,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           "metrics": [
             {
               "name": "trend",
-              "formula": "(today_revenue-revenue__avg)/((revenue__avg+today_revenue)*1.0/2)*100",
+              "formula": "(today_revenue - revenue__avg) / ((revenue__avg + today_revenue) * 1.0 / 2) * 100",
               "returnType": "float"
             }
           ]
@@ -703,12 +703,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             "calculated_metrics": [
               {
                 "name": "ecpm",
-                "formula": "Max(1, translated_revenue__sum / impressions__sum * 1000)",
+                "formula": "(translated_revenue__sum * 1000) / impressions__sum",
                 "returnType": "float"
               },
               {
                 "name": "ecpm_in_dollars",
-                "formula": "Max(1, raw_revenue__sum / impressions__sum * 1000)",
+                "formula": "(raw_revenue__sum * 1000) / impressions__sum",
                 "returnType": "float"
               }
             ],
