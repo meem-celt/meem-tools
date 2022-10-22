@@ -239,7 +239,7 @@ export class AnalyticsComponent {
         
       } else {
         this.clearCosmetixCache();
-        localStorage.setItem('configUpdated', new Date(result[0]['time']).getTime().toString());
+        localStorage.setItem('configUpdated', (result?.[0]?.time ? new Date(result[0]['time']) : new Date()).getTime().toString());
       }
     }).catch(error => {
       this.clearCosmetixCache();
