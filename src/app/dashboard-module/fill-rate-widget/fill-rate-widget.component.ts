@@ -108,14 +108,14 @@ export class FillRateWidgetComponent implements OnInit {
       this.params['report_parameters']['metrics'] = ["fill_rate_impressions", "inventory"];
       this.params['report_parameters']['calculated_metrics'].push({
         "name": "fill_rate",
-        "formula": "Min(1, fill_rate_impressions__sum / inventory__sum) * 100",
+        "formula": "(fill_rate_impressions__sum * 100) / inventory__sum",
         "returnType": "float"
       });
     } else {
       this.params['report_parameters']['metrics'] = ["delivered_revenue", "ecpm_impressions"];
       this.params['report_parameters']['calculated_metrics'].push({
         "name": "eCPM",
-        "formula": "delivered_revenue__sum * 1000 / ecpm_impressions__sum",
+        "formula": "(delivered_revenue__sum * 1000) / ecpm_impressions__sum",
         "returnType": "float"
       });
     }

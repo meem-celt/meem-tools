@@ -806,17 +806,17 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             text:  this.fields?.metaData?.popupBtn,
             class: "btn btn-primary sbh-14 btn-lg",
             onClick: () => {
-              this.setValue(value, dynamic = false);
               this.form.controls[this.fields.key].markAsTouched();
               this.form.controls[this.fields.key].markAsDirty();
+              this.setValue(value, dynamic = false);
             }
           }
         ]
       });
     } else {
-      this.setValue(value, dynamic = false);
       this.form.controls[this.fields.key].markAsTouched();
       this.form.controls[this.fields.key].markAsDirty();
+      this.setValue(value, dynamic = false);
     }
   }
 
