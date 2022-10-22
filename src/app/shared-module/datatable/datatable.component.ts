@@ -599,11 +599,23 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             "dimensions": ["partner__name", "partner_id"],
             "order_by": [{ "field_name": "-partner__name" }],
             "metrics": ["impressions", "raw_revenue", "translated_revenue"],
-            "calculated_metrics": {
-              "translated_ecpm": "data.apply(lambda row: max(1, row.translated_revenue__sum/row.impressions__sum * 1000) if row.impressions__sum > 0 else 0, axis = 1)",
-              "raw_ecpm": "data.apply(lambda row: max(1, row.raw_revenue__sum/row.impressions__sum * 1000) if row.impressions__sum > 0 else 0, axis = 1)",
-              "revenue_trend": "data.apply(lambda row: get_revenue_trade_marker(datetime.date.today() + relativedelta(days=-1), 'revenue', row.partner_id), axis=1)"
-            },
+            "calculated_metrics": [
+              {
+                "name": "translated_ecpm",
+                "formula": "Max(1, translated_revenue__sum / impressions__sum * 1000)",
+                "returnType": "float"
+              },
+              {
+                "name": "raw_ecpm",
+                "formula": "Max(1, raw_revenue__sum / impressions__sum * 1000)",
+                "returnType": "float"
+              },
+              {
+                "name": "revenue_trend",
+                "formula": "get_revenue_trade_marker(datetime.date.today() + relativedelta(days = -1), 'revenue', partner_id)",
+                "returnType": "float"
+              }
+            ],
             "meta_in_response": "True"
           }
         }
@@ -637,10 +649,18 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             "dimensions": ["partner__name"],
             "order_by": [{ "field_name": "day" }],
             "metrics": ["impressions", "raw_revenue", "translated_revenue"],
-            "calculated_metrics": {
-              "ecpm": "data.apply(lambda row: max(1, row.translated_revenue__sum/row.impressions__sum * 1000) if row.impressions__sum > 0 else 0, axis = 1)",
-              "ecpm_in_dollars": "data.apply(lambda row: max(1, row.raw_revenue__sum/row.impressions__sum * 1000) if row.impressions__sum > 0 else 0, axis = 1)",
-            },
+            "calculated_metrics": [
+              {
+                "name": "ecpm",
+                "formula": "Max(1, translated_revenue__sum / impressions__sum * 1000)",
+                "returnType": "float"
+              },
+              {
+                "name": "ecpm_in_dollars",
+                "formula": "Max(1, raw_revenue__sum / impressions__sum * 1000)",
+                "returnType": "float"
+              }
+            ],
             "meta_in_response": "True"
           }
         }
