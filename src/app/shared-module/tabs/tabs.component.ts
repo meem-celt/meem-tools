@@ -2,15 +2,16 @@ import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, OnIni
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { format, startOfMonth, endOfMonth } from 'date-fns/esm';
+import { format, toDate, addDays } from 'date-fns/esm';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
 import { DtExtraFilterUtils } from '../datatable/_utils/dtExtrafilter';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
-import { filter } from 'rxjs/operators';
+import { filter, map } from 'rxjs/operators';
 import { firstValueFrom } from 'rxjs';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-tabs',
@@ -454,7 +455,7 @@ export class TabsComponent implements OnInit, OnChanges {
       }
       if (element['metaFilters']) {
         if (element['metaFilters']['useCustomDataConfig']) {
-          this.getCountForMetricsTabs(element, totalTabs, index);
+          this.getCountForMetricsTabs(element, totalTabs, index, url);
           return;
         }
         if (!this.teamId) {
@@ -492,7 +493,7 @@ export class TabsComponent implements OnInit, OnChanges {
     }
   }
 
-  getCountForMetricsTabs(element, totalTabs, index) {
+  getCountForMetricsTabs(element, totalTabs, index, url: string) {
     let submissionParams = {};
     let filters = {};
 
@@ -504,8 +505,8 @@ export class TabsComponent implements OnInit, OnChanges {
               "view": "core.views.ProgrammaticPartnerDailyDeliveryViewSet",
               "report_parameters": {
                 "date_range": {
-                  "start_date": "2022-10-01",
-                  "end_date": "2022-10-19"
+                  "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
+                  "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
                 },
                 "dimensions": [
                   "partner__name",
@@ -534,8 +535,8 @@ export class TabsComponent implements OnInit, OnChanges {
               "view": "core.views.ProgrammaticPartnerDailyDeliveryViewSet",
               "report_parameters": {
                 "date_range": {
-                  "start_date": "2022-10-04",
-                  "end_date": "2022-10-10"
+                  "start_date": Utility.toISOLocal(toDate(addDays(new Date(), -7))).split('T')[0],
+                  "end_date": Utility.toISOLocal(toDate(addDays(new Date(), -1))).split('T')[0]
                 },
                 "dimensions": [
                   "partner__name",
@@ -560,8 +561,8 @@ export class TabsComponent implements OnInit, OnChanges {
               "view": "core.views.ProgrammaticPartnerDailyDeliveryViewSet",
               "report_parameters": {
                 "date_range": {
-                  "start_date": "2022-10-11",
-                  "end_date": "2022-10-11"
+                  "start_date": Utility.toISOLocal(toDate(new Date())).split('T')[0],
+                  "end_date": Utility.toISOLocal(toDate(new Date())).split('T')[0]
                 },
                 "dimensions": [
                   "partner__name",
@@ -578,7 +579,7 @@ export class TabsComponent implements OnInit, OnChanges {
           ],
           "metrics": [
             {
-              "name": "trend",
+              "name": "revenue_trend",
               "formula": "(today_revenue - revenue__avg) / ((revenue__avg + today_revenue) * 1.0 / 2) * 100",
               "returnType": "float"
             }
@@ -594,15 +595,22 @@ export class TabsComponent implements OnInit, OnChanges {
             }]
           }];
         }
-        filters = {};
+    
+        this.service.postBaseURL(url.split('/').slice(0, -1).join('/') + '/', submissionParams).pipe(map(result => { return { results: result } })).subscribe((result) => {
+          if (totalTabs === index + 1) {
+            this.loaded = true;
+          }
+          this.rowCount[element.name] = result.results.length;
+          this.getRowCount(element.name, element.countEndPoint);
+        });
         break;
       case 'programmatic-partner':
         submissionParams = {
           "report_parameters": {
             "time_dimension": "day",
             "date_range": {
-              "start_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[0] : format(startOfMonth(new Date()), 'yyyy-MM-dd'),
-              "end_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[1] : format(endOfMonth(new Date()), 'yyyy-MM-dd')
+              "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
+              "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
             },
             "dimensions": ["partner__name"],
             "metrics": ["impressions", "inventory", "raw_revenue", "translated_revenue"],
@@ -610,22 +618,22 @@ export class TabsComponent implements OnInit, OnChanges {
           }
         }
         filters = { "partner__name": element['name'] }
+
+        if (this.externalDatatableFilterParams['inventory_type']) {
+          filters = { ...filters, 'inventory_type': this.externalDatatableFilterParams['inventory_type'] };
+        } else {
+          filters = { ...filters };
+        }
+    
+        this.service.getProgrammaticDeliveryDataMetrics(submissionParams, filters).subscribe(result => {
+          if (totalTabs === index + 1) {
+            this.loaded = true;
+          }
+          this.rowCount[element.name] = result.results.length;
+          this.getRowCount(element.name, element.countEndPoint);
+        })
         break;
     }
-
-    if (this.externalDatatableFilterParams['inventory_type']) {
-      filters = { ...filters, 'inventory_type': this.externalDatatableFilterParams['inventory_type'] };
-    } else {
-      filters = { ...filters };
-    }
-
-    this.service.getProgrammaticDeliveryDataMetrics(submissionParams, filters).subscribe(result => {
-      if (totalTabs === index + 1) {
-        this.loaded = true;
-      }
-      this.rowCount[element.name] = this.externalDatatableFilterParams ? parseInt(result.recordsTotal) : parseInt(result);
-      this.getRowCount(element.name, element.countEndPoint);
-    })
   }
 
   getTotalCount(element, url, totalTabs, index) {

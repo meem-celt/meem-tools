@@ -1,6 +1,6 @@
 import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, OnChanges, HostListener, OnDestroy } from '@angular/core';
 import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
-import { debounceTime } from 'rxjs/operators';
+import { debounceTime, map } from 'rxjs/operators';
 import { Subject, Subscription } from 'rxjs';
 import { ApiService } from '../../_services/api.service';
 import { Sorting } from './header-cell/header-cell.component';
@@ -19,7 +19,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { environment } from 'src/environments/environment';
-import { format } from 'date-fns/esm';
+import { format, toDate, addDays } from 'date-fns/esm';
 
 @Component({
   selector: 'app-datatable',
@@ -590,15 +590,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     let submissionParams = {};
     switch (this.dTMeta['type']) {
       case 'programmatic-overall':
-        
         submissionParams = {
           "reports": [
             {
               "view": "core.views.ProgrammaticPartnerDailyDeliveryViewSet",
               "report_parameters": {
                 "date_range": {
-                  "start_date": "2022-10-01",
-                  "end_date": "2022-10-19"
+                  "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
+                  "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
                 },
                 "dimensions": [
                   "partner__name",
@@ -627,8 +626,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               "view": "core.views.ProgrammaticPartnerDailyDeliveryViewSet",
               "report_parameters": {
                 "date_range": {
-                  "start_date": "2022-10-04",
-                  "end_date": "2022-10-10"
+                  "start_date": Utility.toISOLocal(toDate(addDays(new Date(), -7))).split('T')[0],
+                  "end_date": Utility.toISOLocal(toDate(addDays(new Date(), -1))).split('T')[0]
                 },
                 "dimensions": [
                   "partner__name",
@@ -653,8 +652,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               "view": "core.views.ProgrammaticPartnerDailyDeliveryViewSet",
               "report_parameters": {
                 "date_range": {
-                  "start_date": "2022-10-11",
-                  "end_date": "2022-10-11"
+                  "start_date": Utility.toISOLocal(toDate(new Date())).split('T')[0],
+                  "end_date": Utility.toISOLocal(toDate(new Date())).split('T')[0]
                 },
                 "dimensions": [
                   "partner__name",
@@ -671,7 +670,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           ],
           "metrics": [
             {
-              "name": "trend",
+              "name": "revenue_trend",
               "formula": "(today_revenue - revenue__avg) / ((revenue__avg + today_revenue) * 1.0 / 2) * 100",
               "returnType": "float"
             }
@@ -771,8 +770,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.isMetrics = true;
 
           if (this.filters['monthSelection__range']) {
-            submissionParams['report_parameters']['date_range']['start_date'] = this.filters['monthSelection__range'].split(',')[0];
-            submissionParams['report_parameters']['date_range']['end_date'] = this.filters['monthSelection__range'].split(',')[1];
+            if (submissionParams.hasOwnProperty('reports')) {
+              submissionParams['reports'][0]['report_parameters']['date_range']['start_date'] = this.filters['monthSelection__range'].split(',')[0];
+              submissionParams['reports'][0]['report_parameters']['date_range']['end_date'] = this.filters['monthSelection__range'].split(',')[1];
+            } else {
+              submissionParams['report_parameters']['date_range']['start_date'] = this.filters['monthSelection__range'].split(',')[0];
+              submissionParams['report_parameters']['date_range']['end_date'] = this.filters['monthSelection__range'].split(',')[1];
+            }
 
             delete this.filters['monthSelection__range'];
           } else if (this.filters['programmaticPartner']) {
@@ -786,17 +790,31 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             delete this.filters['inventory_type'];
           }
 
-          this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
-            .subscribe((result) => {
-              this.count = result['recordsTotal'];
-              this.rows = result?.['results'] ? [...result['results']] : [];
-              this.loadingIndicator = false;
-              this.initialLoad = false;
-              this.outputRowCount(updateAllCount);
-              this.toggleMinHeight();
-              this.endTime = new Date().getTime();
-              this.mixPanelDataTableUpdatedEvent();
-            });
+          if (submissionParams.hasOwnProperty('reports')) {
+            this.dataAPI = this.service.postBaseURL(this.tableApiURL.split('/').slice(0, -1).join('/') + '/', submissionParams).pipe(map(result => { return { results: result } }))
+              .subscribe((result) => {
+                this.count = result['recordsTotal'];
+                this.rows = result?.['results'] ? [...result['results']] : [];
+                this.loadingIndicator = false;
+                this.initialLoad = false;
+                this.outputRowCount(updateAllCount);
+                this.toggleMinHeight();
+                this.endTime = new Date().getTime();
+                this.mixPanelDataTableUpdatedEvent();
+              });
+          } else {
+            this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
+              .subscribe((result) => {
+                this.count = result['recordsTotal'];
+                this.rows = result?.['results'] ? [...result['results']] : [];
+                this.loadingIndicator = false;
+                this.initialLoad = false;
+                this.outputRowCount(updateAllCount);
+                this.toggleMinHeight();
+                this.endTime = new Date().getTime();
+                this.mixPanelDataTableUpdatedEvent();
+              });
+          }
         }
       } else {
         this.isMetrics = false;
