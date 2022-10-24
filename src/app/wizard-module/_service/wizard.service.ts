@@ -60,7 +60,7 @@ export class WizardService {
                 success = result;
             });
             if (!success) {
-                return false;
+                return this.apiCount > 1;
             }
         }
         return true;
@@ -151,7 +151,7 @@ export class WizardService {
                         rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
                     }
                     if (rowData?.id) {
-                        apiArray.push(this.service.patchBaseURL(createEditUrl, id, rowData));
+                        apiArray.push(this.service.patchBaseURL(createEditUrl, rowData.id, rowData));
                     } else {
                         apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
                     }

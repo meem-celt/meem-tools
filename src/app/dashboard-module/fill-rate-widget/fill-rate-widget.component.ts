@@ -31,7 +31,7 @@ export class FillRateWidgetComponent implements OnInit {
       ],
       "metrics": [],
       "dimension_filters": [],
-      "calculated_metrics": {}
+      "calculated_metrics": []
     }
   }
   rate = 0;
@@ -106,14 +106,18 @@ export class FillRateWidgetComponent implements OnInit {
     this.params['report_parameters']['dimension_filters'] = [];
     if (this.selectedOption['option']['value'] === "fillRate") {
       this.params['report_parameters']['metrics'] = ["fill_rate_impressions", "inventory"];
-      this.params['report_parameters']['calculated_metrics'] = {
-        "fill_rate": "data.apply(lambda row: min(1, row.fill_rate_impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)",
-      }
+      this.params['report_parameters']['calculated_metrics'].push({
+        "name": "fill_rate",
+        "formula": "(fill_rate_impressions__sum * 100) / inventory__sum",
+        "returnType": "float"
+      });
     } else {
       this.params['report_parameters']['metrics'] = ["delivered_revenue", "ecpm_impressions"];
-      this.params['report_parameters']['calculated_metrics'] = {
-        "eCPM": "data.apply(lambda row: ((row.delivered_revenue__sum * 1000) / row.ecpm_impressions__sum) if row.ecpm_impressions__sum > 0 else 0, axis = 1)"
-      }
+      this.params['report_parameters']['calculated_metrics'].push({
+        "name": "eCPM",
+        "formula": "(delivered_revenue__sum * 1000) / ecpm_impressions__sum",
+        "returnType": "float"
+      });
     }
     if (this.selectedOption['subOption'] == 'Overall') {
       let dimensionFilter = {

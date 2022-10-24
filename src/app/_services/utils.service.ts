@@ -9,6 +9,7 @@ import { VoiroUtility } from '../_utility/voiro.utility';
 import { ErrorHandlingService } from './error-handling.service';
 import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { AppConfig } from '../app.config';
+import { Utility } from '../_helper/utils';
 import { environment } from 'src/environments/environment';
 
 @Injectable({
@@ -484,8 +485,10 @@ export class UtilsService {
   }
   
   getIdFromRoute() {
-    const routes = this.router.url.split('/');
-    return routes[routes.length - 1];
+    let activeUrl;
+    let id;
+    [activeUrl, id] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+    return id;
   }
 
   async setInitialValueFromDropdown(fields,form) {
