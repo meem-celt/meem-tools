@@ -50,7 +50,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       this.options = this.fields.options;
     }
     this.setValueBasedOnUrl();
-    this.setUrlDynamically(this.fields);
     this.setInitialValueDynamically();
     this.setDefaultValue();
     this.setDefaultValueSelf();
