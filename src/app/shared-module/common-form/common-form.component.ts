@@ -32,7 +32,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Input() externalData: any;
   @Input() acceptExternalData: boolean;
   @Input() dataManagedExternal: boolean = false;
-  @Input() dataResetExternal: boolean = false;
   @Input() loaderPosition: number = 50;
   @Input() showLoader: boolean = true;
   @Input() horizontalOrientation = false;
@@ -63,6 +62,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   uploadFormGroup: string = '';
   addFieldsBasedOnValues = [];
   permission: string;
+  externalDataChange: boolean;
+
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
     private api: ApiService, private cdr: ChangeDetectorRef, 
     private util: UtilsService, private el: ElementRef,
@@ -132,11 +133,11 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       }
     }
     if (changes.externalData && changes.externalData.currentValue) {
+      this.externalData = changes.externalData.currentValue;
       if (!changes.externalData.firstChange && this.formName) {
-        this.externalData = changes.externalData.currentValue;
+        this.externalDataChange = true;
         this.setDataToExistingForm(this.externalData, null, null, true);
-      } else {
-        this.externalData = changes.externalData.currentValue;
+        this.externalDataChange = false;
       }
       this.cdr.detectChanges();
     }
@@ -263,10 +264,10 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         Object.assign(data, data['customFields']);
         delete data['customFields'];
       } 
-      if (this.dataResetExternal) {
-        combineData = Object.assign({}, data);
-      } else {
+      if (this.externalDataChange) {
         combineData = Object.assign({}, this.fieldCS.getValidValue(this.fieldCS.toValuesExceptional(this.fields, this.form.value)), data);
+      } else {
+        combineData = Object.assign({}, data, this.fieldCS.getValidValue(this.fieldCS.toValuesExceptional(this.fields, this.form.value)));
       }
       this.fieldCS.populateValuesToFormFields(this.fields, combineData);
       if (this.metaValues && this.metaValues['removeKeys']) {

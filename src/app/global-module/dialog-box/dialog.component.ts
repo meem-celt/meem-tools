@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnInit } from '@angular/core';
+import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UntypedFormGroup } from '@angular/forms';
@@ -6,13 +6,14 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'dialog-box',
   templateUrl: './dialog.component.html',
   styleUrls: ['./dialog.component.scss']
 })
-export class DialogComponent implements OnInit {
+export class DialogComponent implements OnInit, OnDestroy {
   @ViewChild('confirmDialog') confirmDialog;
   dialog: any;
   isSubmit = false;
@@ -23,10 +24,10 @@ export class DialogComponent implements OnInit {
   formValid: boolean;
   enableMessage: boolean = false;
   enableIcon: boolean = false;
-  initialLoad = false;
   column: boolean = false;
   isFormActive = true;
   currentFormConfig;
+  dialogSubcription: Subscription;
 
   // Mixpanel
   activityStartTime = 0;
@@ -41,7 +42,7 @@ export class DialogComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.dataShareService.getDialogBoxState().subscribe(dialog => {
+    this.dialogSubcription = this.dataShareService.getDialogBoxState().subscribe(dialog => {
       if (dialog) {
         if (dialog == 'close') {
           if (document.getElementsByClassName('modal-popup')?.length) {
@@ -160,5 +161,9 @@ export class DialogComponent implements OnInit {
     setTimeout(() => {
       this.dataShareService.toggleDialogForm($event);
     }, 500);
+  }
+  
+  ngOnDestroy(): void {
+    this.dialogSubcription.unsubscribe();
   }
 }

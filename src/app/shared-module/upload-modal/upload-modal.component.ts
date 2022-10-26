@@ -216,10 +216,10 @@ export class UploadModalComponent {
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
       this.dataShare.setPageReload(true);
       this.editMode = false;
+      this.dataShare.closeDialogBox();
     }
     this.navigateId = '';
     this.currentTab = 0;
-    this.dataShare.closeDialogBox();
     this.dataShare.setLoaderState({ loading: false });
   }
 
