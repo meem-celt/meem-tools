@@ -434,24 +434,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           }
         });
       }
-
-      if (this.fields?.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['setDataUsingUrl']) {
-        this.service.getBaseURL(url).subscribe(result => {
-          if (result?.results?.length) {
-            const currentValue = this.form?.controls && this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id") ? this.form.controls[this.fields.key].value : '';
-            if(currentValue) {
-              const value = result.results.filter(el => el.id === currentValue.id);
-              if (value && value[0]) {
-                this.setValue(value[0], false);
-              } else {
-                this.setValue('');
-              }
-            }
-          } else {
-            this.setValue('');
-          }
-        });
-      }
     }
   }
 
@@ -806,17 +788,17 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             text:  this.fields?.metaData?.popupBtn,
             class: "btn btn-primary sbh-14 btn-lg",
             onClick: () => {
-              this.setValue(value, dynamic = false);
               this.form.controls[this.fields.key].markAsTouched();
               this.form.controls[this.fields.key].markAsDirty();
+              this.setValue(value, dynamic = false);
             }
           }
         ]
       });
     } else {
-      this.setValue(value, dynamic = false);
       this.form.controls[this.fields.key].markAsTouched();
       this.form.controls[this.fields.key].markAsDirty();
+      this.setValue(value, dynamic = false);
     }
   }
 
