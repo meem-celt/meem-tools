@@ -63,6 +63,7 @@ export class WizardComponent implements OnInit {
   disableButton = false;
   reset = 0;
   formGroup: string;
+  errorFields: string[] = [];
   
   // Mixpanel
   activityStartTime = 0;
@@ -283,10 +284,18 @@ export class WizardComponent implements OnInit {
   saveWizardItem() {
     this.isProcessing = true;
     this.dataShare.setLoaderState({ loading: true });
-    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, this.createAnother, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(result => {
-      if (result) {
+    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, this.createAnother, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(async result => {
+      if (result === true) {
         this.createAnother = false;
         this.dataShare.setRateCardJourney({});
+      } else {
+        this.wizardService.navigateToError(result, this.wizardTabs).then(errorTab => {
+          this.dataShare.setLoaderState({ loading: false });
+          this.errorFields = result['non-field-errors'];
+          if (errorTab !== -1 && this.activeTabIndex != errorTab) {
+            this.handleTabChanged(errorTab);
+          }
+        });
       }
       this.cdr.detectChanges();
     });

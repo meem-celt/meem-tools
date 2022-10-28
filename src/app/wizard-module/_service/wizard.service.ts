@@ -59,8 +59,12 @@ export class WizardService {
             await this.createEditWizardData(apiUrl, submitFormData, id, duplicateData).then(result => {
                 success = result;
             });
-            if (!success) {
-                return this.apiCount > 1;
+            if (success !== true) {
+                if (this.apiCount > 1) {
+                    return true;
+                } else {
+                    return success;
+                }
             }
         }
         return true;
@@ -105,7 +109,7 @@ export class WizardService {
         }
     }
 
-    async createEditWizardData(metaDataURL: any, submitFormData: any, id: string, duplicateData: boolean): Promise<boolean> {
+    async createEditWizardData(metaDataURL: any, submitFormData: any, id: string, duplicateData: boolean): Promise<any> {
         let isError = false;
         let createEditUrl = metaDataURL['url'];
         let newSubmitFormData: any;
@@ -182,7 +186,7 @@ export class WizardService {
                 this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
             }
             this.toNavigate(isError, metaDataURL, id, duplicateData);
-            return false;
+            return error;
         });
     }
 
@@ -293,6 +297,49 @@ export class WizardService {
             validStatus = false;
         }
         return validStatus;
+    }
+
+    async navigateToError(errors: any, wizardTabs: any[]): Promise<number> {
+        if (!errors?.['non-field-errors']?.[0]) {
+            return -1;
+        }
+
+        let firstError = errors['non-field-errors'][0];
+
+        for (let i = 0; i < wizardTabs.length; i++) {
+            if (wizardTabs[i].controlType != 'targetingComponent') {
+                let dynamicFormName: string;
+                if (wizardTabs[i]?.meta?.formGroup) {
+                    let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
+                    dynamicFormName = eval(wizardTabs[i].meta.formGroup);
+                }
+                dynamicFormName = wizardTabs[i]['formGroup'];
+                if (await this.checkFormGroup(firstError, dynamicFormName)) {
+                    return i;
+                }
+            }
+        }
+
+        return -1;
+    }
+
+    async checkFormGroup(key: any, formName: string) {
+        let data = JSON.parse(sessionStorage.getItem('wizard'));
+        let formGroupConfig: any;
+        await firstValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
+            formGroupConfig = result;
+        });
+        if (formGroupConfig && Array.isArray(formGroupConfig.results) && formGroupConfig.results.length > 0) {
+            const extraFields = await this.fieldCS.getDynamicField(formGroupConfig.results[0].fields, this.service);
+            if (extraFields && extraFields.length > 0) {
+                formGroupConfig.results[0].fields.push(...extraFields);
+            }
+        }
+        let fields = this.fieldCS.toFormFieldObjects(formGroupConfig.results[0].fields);
+        fields = this.fieldCS.populateValuesToFormFields(fields, data);
+        let formGroup: UntypedFormGroup = this.fieldCS.toFormGroup(fields);
+        this.fieldCS.setValueToFormControl(formGroup, fields, data);
+        return !!fields.filter(field => field.key == key).length;
     }
 
     // Function for Mixpanel Tracking
