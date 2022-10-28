@@ -76,9 +76,7 @@ export class ContextualReportsComponent implements OnChanges {
   }
 
   submitReport(ev) {
-    if (ev) {
-      this.tab = 2;
-    }
+    this.tab = 1;
   }
 
   markReportsRead() {

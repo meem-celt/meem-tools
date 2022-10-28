@@ -21,14 +21,14 @@
             </div>
           </div>
         </div>
-        <div class="col-7 pr-0" [ngClass]="expandWidget ? 'col-12' : 'col-7'">
+        <div class="col-7 px-0" [ngClass]="expandWidget ? 'col-12' : 'col-7'">
             <app-channels-revenue [id]='id' [field]="'agency__id'" [channelDimension]="'agency__id'"
               (expandGraph)="expandWidget = $event"></app-channels-revenue>
         </div>
       </div>
     </div>
     <div class="row mx-0 w-100 bottom-half" appBottomHalf>
-      <div class="mt-3 pl-0 " [ngClass]="expandTableView? 'col-12': 'col-9'" id="tabs">
+      <div class="mt-3 px-0 " [ngClass]="expandTableView? 'col-12': 'col-9'" id="tabs">
         <app-tabs [id]="id" [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
       </div>
       <div class="col-3 mx-0 mt-3 pr-0 scrollClass rounded" *ngIf="!expandTableView">
