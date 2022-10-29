@@ -203,7 +203,8 @@ export class LoginComponent implements OnInit {
     } else if (this.mfaEnabled && this.mfaOTPPage){
       localStorage.clear();
       this.loginMFAStep2()
-    } else if (this.mfaEnabled){
+    } else if(this.mfaEnabled){
+      localStorage.clear();
       this.loginMFAStep1()
     } else {
       localStorage.clear();
