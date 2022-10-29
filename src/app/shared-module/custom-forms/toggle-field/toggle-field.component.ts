@@ -7,34 +7,35 @@ import { UntypedFormGroup } from '@angular/forms';
   styleUrls: ['./toggle-field.component.scss']
 })
 export class ToggleFieldComponent implements AfterViewInit {
+  @ViewChild('toggle') toggleRef: ElementRef;
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
   @Input() isTargeting: boolean;
   width: number;
   active: boolean;
-  isDisabled: boolean = false;
-
+  isDisabled = false;
   activeName = "ACTIVE";
   inActiveName = "INACTIVE";
-
-  @ViewChild('toggle') toggleRef: ElementRef;
 
   constructor(private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit(): void {
-      if (this.form.controls[this.fields.key].value !== undefined) {
-        this.active = Boolean(this.form.controls[this.fields.key].value);
+    if (this.form.controls[this.fields.key].value !== undefined) {
+      this.active = Boolean(this.form.controls[this.fields.key].value);
+    }
+    if (this.fields?.metaData?.disabledByDefault) {
+      this.isDisabled = true;
+    }
+    this.form.controls[this.fields.key].valueChanges.subscribe((value) => {
+      if (value!== undefined) {
+        this.active = Boolean(value);
       }
-      this.form.controls[this.fields.key].valueChanges.subscribe((value) => {
-        if (value!== undefined) {
-          this.active = Boolean(value);
-        }
-      });
-      this.setCustom();
-      setTimeout(() => {
-        this.setCustomValue();
-      }, 500);
-      this.cdr.detectChanges();
+    });
+    this.setCustom();
+    setTimeout(() => {
+      this.setCustomValue();
+    }, 500);
+    this.cdr.detectChanges();
   }
 
   setCustom() {
@@ -101,11 +102,10 @@ export class ToggleFieldComponent implements AfterViewInit {
     this.form.controls[this.fields.key].setValue(this.active);
     setTimeout(()=>{
       this.isDisabled = false;
-    },500);
+    }, 500);
   }
 
   get sliderProperty() {
     return (this.width - 25).toString().concat('px');
   }
-
 }

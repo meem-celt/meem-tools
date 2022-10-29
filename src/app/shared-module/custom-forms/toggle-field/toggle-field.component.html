@@ -1,9 +1,10 @@
-<div class="d-flex justify-content-between align-items-center mb-3" [ngClass]="isTargeting ? 'w-80' : ''">
+<div class="d-flex justify-content-between align-items-center" [ngClass]="isTargeting ? 'w-80' : ''">
     <div class="d-flex w-75">
         <app-input-label [fields]="fields" [form]="form"></app-input-label>
     </div>
     <label #toggle class="switch">
-        <input [id]="fields.key" type="checkbox" [attr.disabled]="isDisabled ? true : null" [checked]="active" (change)="active=!active;change($event);" [ngClass]="{'error':form.get(fields.key)?.errors }">
+        <input [id]="fields.key" type="checkbox" [attr.disabled]="isDisabled ? true : null" [checked]="active" 
+            (change)="active = !active; !isDisabled && change($event);" [ngClass]="{ 'error': form.get(fields.key)?.errors, 'cursor-disabled': isDisabled }">
         <div class="slider round t-12">
             <span class="on text-nowrap">{{ activeName }}</span><span class="off text-nowrap">{{ inActiveName }}</span>
         </div>
