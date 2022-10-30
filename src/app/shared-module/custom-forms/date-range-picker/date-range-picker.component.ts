@@ -166,9 +166,9 @@ export class DateRangePickerComponent implements AfterViewInit {
   }
 
   get isLabelShowAble(): boolean {
-    if (this.isDatePickerRange && this.fields.showLabel) {
+    if (this.isDatePickerRange && this.fields.label) {
       return true;
-    } else if (this.fields.showLabel && !this.preselect) {
+    } else if (this.fields.label && !this.preselect) {
       return true;
     } else {
       return false;

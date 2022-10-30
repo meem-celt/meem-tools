@@ -351,10 +351,10 @@ export class FieldControlService {
     return formFields;
   }
 
-  setTime(date, value, key, end = false) {
-    if (value[key]) {
-      let startHours = value[key].split(':')[0];
-      let startMins = value[key].split(':')[1];
+  setTime(date, value, end = false) {
+    if (value) {
+      let startHours = value.split(':')[0];
+      let startMins = value.split(':')[1];
       date.setHours(startHours);
       date.setMinutes(startMins);
     } else {
@@ -383,6 +383,15 @@ export class FieldControlService {
                   formGroup.controls[field['key']].setValue(parse(value[field['key']], 'yyyy-MM-dd', new Date()));
                 }
               }
+            }
+            break;
+          case (InputFieldConfig.singleDatePickerWithTimePicker):
+            if (field?.metaData?.['keys']) {
+              let startDate = new Date(value[field.metaData['keys']['date']]);
+              startDate = this.setTime(startDate, value[field.metaData['keys']['time']]);
+              formGroup.controls[field['key']].setValue(startDate);
+            } else {
+              formGroup.controls[field['key']].setValue(field['value']);
             }
             break;
           case (InputFieldConfig.datepickerRange):
@@ -427,13 +436,13 @@ export class FieldControlService {
                 endTime = field.metaData['range_keys']['end_time'];
                 if (value.hasOwnProperty(startKey)) {
                   startDate = new Date(value[startKey]);
-                  startDate = this.setTime(startDate, value, startTime, true);
+                  startDate = this.setTime(startDate, value[startTime]);
                 } else {
                   validDate = false;
                 }
                 if (value.hasOwnProperty(endKey)) {
                   endDate = new Date(value[endKey]);
-                  endDate = this.setTime(endDate, value, endTime);
+                  endDate = this.setTime(endDate, value[endTime], true);
                 } else {
                   validDate = false;
                 }
@@ -540,6 +549,20 @@ export class FieldControlService {
         case (InputFieldConfig.singleDatePicker):
           if (field['key'] && formValue && formValue[field['key']]) {
             values[field['key']] = format(new Date(formValue[field['key']]), "yyyy-MM-dd");
+          }
+          break;
+        case (InputFieldConfig.singleDatePickerWithTimePicker):
+          if (field?.metaData?.['keys']) {
+            let temp = {};
+            if ('date' in field['metaData']['keys']) {
+              temp[field['metaData']['keys']['date']] = format(new Date(formValue[field['key']]), "yyyy-MM-dd");
+            }
+            if ('time' in field['metaData']['keys']) {
+              temp[field['metaData']['keys']['time']] = format(new Date(formValue[field['key']]), "HH:mm:ss");
+            }
+            values = Object.assign(values, temp);
+          } else {
+            values[field['key']] = formValue[field['key']];
           }
           break;
         case (InputFieldConfig.datepickerRange):
@@ -707,8 +730,18 @@ export class FieldControlService {
           }
           break;
         case (InputFieldConfig.singleDatePickerWithTimePicker):
-          const value = formValue[field['key']];
-          values[field['key']] = format(new Date(value), "yyyy-MM-dd'T'HH:mm:ss");
+          if (field?.metaData?.['keys']) {
+            let temp = {};
+            if ('date' in field['metaData']['keys']) {
+              temp[field['metaData']['keys']['date']] = format(new Date(formValue[field['key']]), "yyyy-MM-dd");
+            }
+            if ('time' in field['metaData']['keys']) {
+              temp[field['metaData']['keys']['time']] = format(new Date(formValue[field['key']]), "HH:mm:ss");
+            }
+            values = Object.assign(values, temp);
+          } else {
+            values[field['key']] = format(new Date(formValue[field['key']]), "yyyy-MM-dd'T'HH:mm:ss");
+          }
           break;
         case (InputFieldConfig.radio):
         case (InputFieldConfig.progressChips):
@@ -806,6 +839,12 @@ export class FieldControlService {
     let keys = [];
     fields.forEach(field => {
       switch (field['controlType']) {
+        case (InputFieldConfig.singleDatePickerWithTimePicker):
+          if (field?.metaData?.['keys']) {
+            keys.push(field.metaData['keys']['date']);
+            keys.push(field.metaData['keys']['time']);
+          }
+          break;
         case (InputFieldConfig.datepickerRange):
           if ('metaData' in field && 'range_keys' in field.metaData) {
             if (field.metaData['range_keys'].hasOwnProperty('start_date')) {

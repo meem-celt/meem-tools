@@ -8,20 +8,18 @@ import { UtilsService } from 'src/app/_services/utils.service';
   styleUrls: ['./toggle-field.component.scss']
 })
 export class ToggleFieldComponent implements OnInit, AfterViewInit {
+  @ViewChild('toggle') toggleRef: ElementRef;
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
   @Input() isTargeting: boolean;
   width: number;
   active: boolean;
-  isDisabled: boolean = false;
-
+  isDisabled = false;
   activeName = "ACTIVE";
   inActiveName = "INACTIVE";
   className: string;
   buttonCSS: object = {};
   defaultButtonCSS = {"switch_width": "", "switch_height": "24px", "slider_width": "16px", "slider_height": "16px", };
-
-  @ViewChild('toggle') toggleRef: ElementRef;
 
   constructor(private cdr: ChangeDetectorRef,
     private utilsService: UtilsService) { }
@@ -31,19 +29,22 @@ export class ToggleFieldComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-      if (this.form.controls[this.fields.key].value !== undefined) {
-        this.active = Boolean(this.form.controls[this.fields.key].value);
+    if (this.form.controls[this.fields.key].value !== undefined) {
+      this.active = Boolean(this.form.controls[this.fields.key].value);
+    }
+    if (this.fields?.metaData?.disabledByDefault) {
+      this.isDisabled = true;
+    }
+    this.form.controls[this.fields.key].valueChanges.subscribe((value) => {
+      if (value!== undefined) {
+        this.active = Boolean(value);
       }
-      this.form.controls[this.fields.key].valueChanges.subscribe((value) => {
-        if (value!== undefined) {
-          this.active = Boolean(value);
-        }
-      });
-      this.setCustom();
-      setTimeout(() => {
-        this.setCustomValue();
-      }, 500);
-      this.cdr.detectChanges();
+    });
+    this.setCustom();
+    setTimeout(() => {
+      this.setCustomValue();
+    }, 500);
+    this.cdr.detectChanges();
   }
 
   setCustom() {
@@ -113,7 +114,7 @@ export class ToggleFieldComponent implements OnInit, AfterViewInit {
     this.form.controls[this.fields.key].setValue(this.active);
     setTimeout(()=>{
       this.isDisabled = false;
-    },500);
+    }, 500);
   }
 
   setStyleProperty() {
@@ -124,5 +125,4 @@ export class ToggleFieldComponent implements OnInit, AfterViewInit {
   get sliderProperty() {
     return (this.width - 25).toString().concat('px');
   }
-
 }

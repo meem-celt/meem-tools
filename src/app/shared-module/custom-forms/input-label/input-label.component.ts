@@ -14,9 +14,9 @@ export class InputLabelComponent implements AfterViewInit {
   @Input() horizontalOrientation: boolean;
   @Input() darkTheme: boolean;
   data = {};
-  showLabel = true;
   infoPopup: any;
   showPopup: boolean = false;
+  tooltipText: string;
 
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
@@ -28,11 +28,9 @@ export class InputLabelComponent implements AfterViewInit {
 
   setLabel() {
     if (this.fields.label) {
-      this.showLabel = true;
       this.appendText();
       this.changeLabelBasedOnLeadCurrency();
-    } else {
-      this.showLabel = false;
+      this.tooltipText = this.getTooltipText();
     }
   }
 
@@ -86,7 +84,7 @@ export class InputLabelComponent implements AfterViewInit {
     }
   }
 
-  get tooltipText() {
+  getTooltipText() {
     if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields.metaData.hasOwnProperty('labelTooltip') 
       && Object.keys(this.data).length > 0 && Object.keys(this.data).every(key => this.data[key])) {
       return eval(this.fields.metaData.labelTooltip);
