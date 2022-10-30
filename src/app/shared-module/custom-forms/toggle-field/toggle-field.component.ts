@@ -36,7 +36,7 @@ export class ToggleFieldComponent implements OnInit, AfterViewInit {
       this.isDisabled = true;
     }
     this.form.controls[this.fields.key].valueChanges.subscribe((value) => {
-      if (value!== undefined) {
+      if (value !== undefined) {
         this.active = Boolean(value);
       }
     });
@@ -120,9 +120,5 @@ export class ToggleFieldComponent implements OnInit, AfterViewInit {
   setStyleProperty() {
     this.buttonCSS = this.fields?.metaData?.['buttonCSS'] ? this.fields.metaData['buttonCSS'] : this.buttonCSS;
     this.utilsService.setToggleButtonCSS(this.buttonCSS, this.defaultButtonCSS);
-  }
-
-  get sliderProperty() {
-    return (this.width - 25).toString().concat('px');
   }
 }

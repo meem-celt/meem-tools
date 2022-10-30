@@ -5,8 +5,8 @@
                 [ngClass]="[noLabel ? '' : 'align-items-center',(meta?.extraCSS) ? meta.extraCSS : 'row']"
                 [style.width]="meta?.extraCSS ? '' : 'max-content'">
                 <app-input-fields *ngFor="let field of formFields;let i=index;" [ngStyle]="field?.metaData?.style" [ngClass]="[i!=0 ? 'ml-2' :'',meta?.extraCSS ? field.metaData.extraCSS : '']" [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
-                <div class="hover-options-text ml-2 cursor" (click)="deleteItem(i)" [style.display]="meta?.isRemoveButtonHidden ? 'none' : 'block'">
-                    <div class="icon2-cross ic-12 mr-2 mt-1 cg-color"></div>
+                <div class="hover-options-text ml-3 mb-2 pb-1 cursor" (click)="deleteItem(i)" [style.display]="meta?.isRemoveButtonHidden ? 'none' : 'block'">
+                    <div class="icon2-cross ic-12 cg-color"></div>
                 </div>
             </div>
         </div>
