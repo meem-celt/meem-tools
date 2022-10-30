@@ -27,7 +27,7 @@ export class ToggleFieldComponent implements AfterViewInit {
       this.isDisabled = true;
     }
     this.form.controls[this.fields.key].valueChanges.subscribe((value) => {
-      if (value!== undefined) {
+      if (value !== undefined) {
         this.active = Boolean(value);
       }
     });
@@ -103,9 +103,5 @@ export class ToggleFieldComponent implements AfterViewInit {
     setTimeout(()=>{
       this.isDisabled = false;
     }, 500);
-  }
-
-  get sliderProperty() {
-    return (this.width - 25).toString().concat('px');
   }
 }
