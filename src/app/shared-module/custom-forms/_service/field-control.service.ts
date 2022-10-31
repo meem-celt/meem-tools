@@ -269,10 +269,8 @@ export class FieldControlService {
     if (customFields?.length) {
       customFields.forEach(field => {
         if (field.key) {
-          if (patchData[field.key]) {
-            formattedCustomFields[field.key] = patchData[field.key];
-            delete patchData[field.key];
-          }
+          formattedCustomFields[field.key] = patchData[field.key];
+          delete patchData[field.key];
         }
       });
       if (Object.keys(formattedCustomFields).length) {
@@ -460,9 +458,6 @@ export class FieldControlService {
             break;
           case (InputFieldConfig.multiInputFields):
             if (field['value'] !== undefined && field['value'].length > 0) {
-              if (field?.['metaData']?.['singleField']) {
-                field['value'] = field['value'].map((el: any) => { return { [field['metaData']['singleField']]: el[field['metaData']['singleField']] } });
-              }
               formGroup.controls[field['key']].setValue(field['value']);
             }
             break;
@@ -606,9 +601,6 @@ export class FieldControlService {
                 }
                 return newObj;
               });
-              if (field?.['metaData']?.['singleField']) {
-                formValue[field['key']] = formValue[field['key']].map((el: any) => el[field['metaData']['singleField']]);
-              }
               values[field['key']] = formValue[field['key']];
             }
           }
@@ -774,9 +766,6 @@ export class FieldControlService {
                 }
                 return newObj;
               });
-              if (field?.['metaData']?.['singleField']) {
-                formValue[field['key']] = formValue[field['key']].map((el: any) => el[field['metaData']['singleField']]);
-              }
               values[field['key']] = formValue[field['key']];
             }
           }
