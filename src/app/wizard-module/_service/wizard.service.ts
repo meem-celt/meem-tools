@@ -369,5 +369,4 @@ export class WizardService {
       let timeTaken = new Date().getTime() - this.activityStartTime;
       this.mixpanelService.wizardEvent(this.wizardTitle, type, success, error, id, timeTaken);
     }
-
 }
