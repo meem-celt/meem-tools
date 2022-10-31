@@ -289,13 +289,13 @@ export class WizardComponent implements OnInit {
         this.createAnother = false;
         this.dataShare.setRateCardJourney({});
       } else {
-        this.wizardService.navigateToError(result, this.wizardTabs).then(errorTab => {
+        // this.wizardService.navigateToError(result, this.wizardTabs).then(errorTab => {
           this.dataShare.setLoaderState({ loading: false });
-          this.errorFields = result['non-field-errors'];
-          if (errorTab !== -1 && this.activeTabIndex != errorTab) {
-            this.handleTabChanged(errorTab);
-          }
-        });
+        //   this.errorFields = result['non-field-errors'];
+        //   if (errorTab !== -1 && this.activeTabIndex != errorTab) {
+        //     this.handleTabChanged(errorTab);
+        //   }
+        // });
       }
       this.cdr.detectChanges();
     });
