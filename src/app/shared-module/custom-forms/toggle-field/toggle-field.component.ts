@@ -29,6 +29,10 @@ export class ToggleFieldComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
+    if (this.fields?.metaData?.enableBySessionData && sessionStorage.getItem('wizard') 
+      && JSON.parse(sessionStorage.getItem('wizard'))?.[this.fields.metaData.enableBySessionData]) {
+        this.active = true;
+    }
     if (this.form.controls[this.fields.key].value !== undefined) {
       this.active = Boolean(this.form.controls[this.fields.key].value);
     }
