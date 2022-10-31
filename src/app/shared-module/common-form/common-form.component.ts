@@ -63,6 +63,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   addFieldsBasedOnValues = [];
   permission: string;
   externalDataChange: boolean;
+  externalCustomFieldsData: any;
 
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
     private api: ApiService, private cdr: ChangeDetectorRef, 
@@ -123,9 +124,22 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         } else {
           processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue());
         }
-        processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.customFields);
+        let processedExternalCustomFieldsData = {};
+        if (this.externalCustomFieldsData) {
+          let customFields = Object.keys(this.externalCustomFieldsData);
+          for (let i = 0; i < customFields.length; i++) {
+            if (typeof this.externalCustomFieldsData[customFields[i]] == 'object') {
+              processedExternalCustomFieldsData[customFields[i]] = this.externalCustomFieldsData[customFields[i]]['id'];
+            } else if (Array.isArray(this.externalCustomFieldsData[customFields[i]])) {
+              processedExternalCustomFieldsData[customFields[i]] = this.externalCustomFieldsData[customFields[i]].map((el: any) => el.id);
+            } else {
+              processedExternalCustomFieldsData[customFields[i]] = this.externalCustomFieldsData[customFields[i]];
+            }
+          }
+        }
+        processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.customFields, processedExternalCustomFieldsData);
         let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
-        value = this.fieldCS.setCustomFieldsData(value, this.customFields);
+        value = this.fieldCS.setCustomFieldsData(value, this.customFields, this.externalCustomFieldsData);
         this.values.emit(value);
         this.processedValues.emit(processedValue);
         this.form.markAsUntouched();
@@ -136,6 +150,9 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       this.externalData = changes.externalData.currentValue;
       if (!changes.externalData.firstChange && this.formName) {
         this.externalDataChange = true;
+        if (this.externalDataChange.hasOwnProperty('customFields')) {
+          this.externalCustomFieldsData = Object.assign({}, this.externalDataChange['customFields']);
+        }
         this.setDataToExistingForm(this.externalData, null, null, true);
         this.externalDataChange = false;
       }
@@ -602,12 +619,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
           });
           if (this.submitOnChange && !this.externalData) {
             this.formValueSubscription = this.form.valueChanges.pipe(debounceTime(500)).subscribe(() => {
-              let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
-              value = this.fieldCS.setCustomFieldsData(value, this.customFields);
-              this.values.emit(value);
-              let processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue())
-              processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.customFields);
-              this.processedValues.emit(processedValue);
+              this.values.emit(this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue()));
+              this.processedValues.emit(this.fieldCS.toValues(this.fields, this.form.getRawValue()));
             });
           }
           this.loader = false;

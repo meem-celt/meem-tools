@@ -271,7 +271,7 @@ export class FieldControlService {
     return name;
   }
 
-  setCustomFieldsData(patchData, customFields) {
+  setCustomFieldsData(patchData, customFields, externalCustomFieldsData) {
     let formattedCustomFields = {};
     if (customFields && customFields.length > 0) {
       customFields.forEach(field => {
@@ -282,7 +282,9 @@ export class FieldControlService {
           }
         }
       });
-      Object.keys(formattedCustomFields).length > 0 ? patchData['customFields'] = formattedCustomFields : true;
+      if (Object.keys(formattedCustomFields).length) {
+        patchData['customFields'] = Object.assign(externalCustomFieldsData ? externalCustomFieldsData : {}, formattedCustomFields);
+      }
     }
     return patchData;
   }
