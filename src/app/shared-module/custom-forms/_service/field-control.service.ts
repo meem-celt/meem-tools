@@ -952,7 +952,7 @@ export class FieldControlService {
   }
 
   async getFormFields(field, apiService) {
-    if (!field['metaData']['additionalFieldName']) {
+    if (!field['metaData']?.['additionalFieldName']) {
       return;
     }
     return await firstValueFrom(apiService.getFormGroupConfiguration(field['metaData']['additionalFieldName'])).then((result: any) => {
