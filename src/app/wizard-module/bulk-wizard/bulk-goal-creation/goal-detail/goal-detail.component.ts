@@ -6,6 +6,7 @@ import { BulkWizardValidationService } from 'src/app/wizard-module/_service/vali
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'wizard-goal-detail',
@@ -51,8 +52,12 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   currentIndex: number;
   isValid = [true,true];
   formValidationStatus = [];
+  noTargetingServers: any;
   reset: number = 0;
-  constructor(private api: ApiService, private dataShare: DataShareService) {
+  activeTabIndex: number = 0;
+  constructor(private api: ApiService,
+    private dataShare: DataShareService,
+    private utilsService: UtilsService) {
     this.getAdServerList();
     this.dataShare.getFormPaneStatus().subscribe((status: any) => {
       this.isValid = status;
@@ -161,12 +166,13 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     }
   }
 
-  getAdServerList() {
+  async getAdServerList() {
+    this.noTargetingServers = await this.utilsService.getNoTargetingServers();
     this.api.getBaseURL('core/adServer/?fields=id,name&ordering=id').subscribe(result => {
       if (result.results && result.results.length > 0 && result.results[0].hasOwnProperty('id')) {
         this.adServerList = result.results;
         this.adServerList.find(adServer => {
-          if (this.tabConfig?.meta?.noTargetingServer.includes(adServer.name) && adServer.id) {
+          if (this.noTargetingServers.includes(adServer.name) && adServer.id) {
             this.noTargteingIds.push(adServer.id);
           }
         });

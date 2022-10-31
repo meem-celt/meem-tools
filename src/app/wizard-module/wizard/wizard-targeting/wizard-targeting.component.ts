@@ -15,6 +15,7 @@ export class WizardTargetingComponent implements OnInit, OnChanges {
   @Input() isDuplicateData: boolean;
   @Input() loaderPosition: number;
   @Input() targetingType = 'goal';
+  @Input() noTargetingServers : Array<string>;
   targetingJSON: any;
   data: any;
   preset: string;
@@ -36,7 +37,7 @@ export class WizardTargetingComponent implements OnInit, OnChanges {
       this.preset = this.tabMeta.targetingType;
     }
     if (this.data?.server) {
-      if (this.tabMeta?.noTargetingServer.findIndex((ele: any) => ele == this.data?.server.name) > -1) {
+      if (this.noTargetingServers.findIndex((server: string) => server == this.data?.server.name) > -1) {
         this.isTargeting = false;
         this.valueUpdated.emit(true);
         this.isFormValid.emit(true);
