@@ -25,6 +25,7 @@
             [presetShowDropDown]="true"
             [targetingData]="getDataAdserver()['targetingJSON']" 
             [submitTrigger]="submit"
+            [submitWithoutErrorField]="submitWithoutErrorField"
             (targetingDataChange)="submitForm($event)"
             (processedTargetingDataChange)="saveProcessedData($event)"
             (formLoad)="statusUpdate($event)">

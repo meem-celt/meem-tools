@@ -3,7 +3,7 @@
         <div class="header">
             <div class="row m-0 d-flex align-items-center">
                 <div class="col-11 p-0 h-24">
-                    <span>{{ duplicateData ? 'Duplicate' : (id ? 'Edit' : 'Create') }} {{ wizardTitle }}</span>
+                    <span>{{ duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create') }} {{ wizardTitle }}</span>
                     <span class="t-12 fw-100 mx-2 mt-0 p-2 font-italic note rounded ts6" *ngIf="errorMessage">
                         {{ errorMessage }} <span *ngIf="dynamicError">{{ wizardTitle }}</span>
                     </span>
@@ -35,7 +35,7 @@
                                 (outputFormListener)="listenForChange($event); listenForDeliveryDetailsChange($event)"
                                 [submitWithoutErrorField]="submitWithoutErrorField"></wizard-basic-details>
                             <wizard-rate-details *ngSwitchCase="'rateDetailsComponent'" (isFormValid)="setValidation($event)"
-                                [duplicateData]="duplicateData" [submit]="submit" [formName]="activeTab.formGroup" [id]="id"
+                                [duplicateData]="duplicateData" [submit]="submit" [formName]="formGroup" [id]="id"
                                 [loaderPosition]="loaderPosition" (valueUpdated)="changeTab()"
                                 [submitWithoutErrorField]="submitWithoutErrorField"></wizard-rate-details>
                             <wizard-targeting *ngSwitchCase="'targetingComponent'" (isFormValid)="setValidation($event)" 
@@ -53,7 +53,7 @@
                                     Next
                                     <span class="ml-1 icon2-chevron-right ic-10"></span>
                                 </button>
-                                <button *ngIf="!showSummary" [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true;handleTabChanged(wizardTabs.length)" class="btn wizard-btn ml-3">{{ duplicateData ? 'Duplicate' : (id ? 'Edit' : 'Create') }} {{ wizardTitle }}</button>
+                                <button *ngIf="!showSummary" [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true;handleTabChanged(wizardTabs.length)" class="btn wizard-btn ml-3">{{ duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create') }} {{ wizardTitle }}</button>
                             </div>
                         </div>
                     </div>
@@ -80,7 +80,7 @@
                             </ng-container>
                         </div>
                         <div class="footer d-flex text-nowrap w-100 flex-row-reverse justify-content-between">
-                            <button [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true; handleTabChanged(wizardTabs.length)" class="btn btn-primary">{{ duplicateData ? 'Duplicate' : (id ? 'Edit' : 'Create') }}</button>
+                            <button [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true; handleTabChanged(wizardTabs.length)" class="btn btn-primary">{{ duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create') }}</button>
                             <button [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true; createAnother = true; handleTabChanged(wizardTabs.length)" class="btn link-btn pl-0">Save & Create Another</button>
                         </div>
                     </div>

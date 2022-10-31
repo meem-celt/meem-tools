@@ -79,6 +79,7 @@ export class ProgressChipsComponent implements AfterViewInit {
 
   mouseLeave() {
     this.hoverIndex = this.active;
+    this.form.controls[this.fields.key].markAsTouched();
   }
 
   getMaxWidth() {
