@@ -135,8 +135,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       this.externalData = changes.externalData.currentValue;
       if (!changes.externalData.firstChange && this.formName) {
         this.externalDataChange = true;
-        if (this.externalDataChange.hasOwnProperty('customFields')) {
-          this.externalCustomFieldsData = Object.assign({}, this.externalDataChange['customFields']);
+        if (this.externalData.hasOwnProperty('customFields')) {
+          this.externalCustomFieldsData = Object.assign({}, this.externalData['customFields']);
         }
         this.setDataToExistingForm(this.externalData, null, null, true);
         this.externalDataChange = false;

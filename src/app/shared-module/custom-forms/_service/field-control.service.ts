@@ -275,7 +275,7 @@ export class FieldControlService {
         }
       });
       if (Object.keys(formattedCustomFields).length) {
-        patchData['customFields'] = Object.assign(externalCustomFieldsData ? externalCustomFieldsData : {}, formattedCustomFields);
+        patchData['customFields'] = Object.assign({}, externalCustomFieldsData ? externalCustomFieldsData : {}, formattedCustomFields);
       }
     }
     return patchData;
