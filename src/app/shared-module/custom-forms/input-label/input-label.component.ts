@@ -31,6 +31,7 @@ export class InputLabelComponent implements AfterViewInit {
       this.appendText();
       this.changeLabelBasedOnLeadCurrency();
       this.tooltipText = this.getTooltipText();
+      this.setLabelBasedOnOtherFields();
     }
   }
 
@@ -96,5 +97,16 @@ export class InputLabelComponent implements AfterViewInit {
 
   setInfoPopup() {
     this.infoPopup = this.fields?.metaData?.infoPopup? this.fields?.metaData?.infoPopup: '';
+  }
+  
+  setLabelBasedOnOtherFields() {
+    const meta = this.fields?.metaData?.hasOwnProperty('setLabelByField') ? this.fields.metaData['setLabelByField'] : {};
+    if(meta['lookUpKey'] && meta['lookUpValues'] && this.form?.controls?.[meta['lookUpKey']]) {
+      this.form.controls[meta['lookUpKey']].valueChanges.subscribe(result => {
+        if(result && result.hasOwnProperty('name')) {
+           this.fields.label = meta['lookUpValues'][result['name']] ? meta['lookUpValues'][result['name']]: this.fields.label;
+        }
+      });
+    }
   }
 }
