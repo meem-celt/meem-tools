@@ -263,9 +263,10 @@ export class FieldControlService {
     return name;
   }
 
-  setCustomFieldsData(patchData, customFields, externalCustomFieldsData) {
+  setCustomFieldsData(patchData: any, customFields: any[]) {
     let formattedCustomFields = {};
-    if (customFields && customFields.length > 0) {
+    customFields = customFields.filter(field => field?.metaData?.['isCustomField']);
+    if (customFields?.length) {
       customFields.forEach(field => {
         if (field.key) {
           if (patchData[field.key]) {
@@ -275,7 +276,7 @@ export class FieldControlService {
         }
       });
       if (Object.keys(formattedCustomFields).length) {
-        patchData['customFields'] = Object.assign({}, externalCustomFieldsData ? externalCustomFieldsData : {}, formattedCustomFields);
+        patchData['customFields'] = formattedCustomFields;
       }
     }
     return patchData;

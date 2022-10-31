@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { combineLatest, Observable, Subscription } from 'rxjs';
 import { debounceTime, pairwise, startWith } from 'rxjs/operators';
@@ -6,6 +6,7 @@ import { BulkWizardValidationService } from 'src/app/wizard-module/_service/vali
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'wizard-goal-detail',
@@ -52,7 +53,8 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   isValid = [true,true];
   formValidationStatus = [];
   reset: number = 0;
-  constructor(private api: ApiService, private dataShare: DataShareService) {
+
+  constructor(private api: ApiService, private dataShare: DataShareService, private utilService: UtilsService) {
     this.getAdServerList();
     this.dataShare.getFormPaneStatus().subscribe((status: any) => {
       this.isValid = status;
@@ -248,10 +250,11 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     }
   }
 
-  submitForm(event) {
+  submitForm(event: any) {
     let flag = true;
     if (!this.selectedGoalDelete) {
-      Object.assign(this.getDataAdserver(), event);
+      let data = this.utilService.setSubmitData(this.getDataAdserver(), event);
+      Object.assign(this.getDataAdserver(), data);
     } else {
       setTimeout(() => {
         flag = false;
@@ -337,9 +340,10 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     }
   }
 
-  saveProcessedData(event) {
+  saveProcessedData(event: any) {
     if (!this.selectedGoalDelete) {
-      Object.assign(this.getDataAdserver(true), event);
+      let data = this.utilService.setSubmitData(this.getDataAdserver(true), event);
+      Object.assign(this.getDataAdserver(true), data);
     }
   }
 
