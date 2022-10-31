@@ -3,6 +3,7 @@ import { UntypedFormGroup, UntypedFormArray, UntypedFormBuilder } from '@angular
 import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-multi-input-fields',
@@ -12,6 +13,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   @Input() form: UntypedFormGroup;
   @Input() fields: any;
   @Input() formName: string;
+  checkUrl: boolean = true;
   formFields = [];
   array: UntypedFormArray;
   formLoaded: boolean = false;
@@ -30,10 +32,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   disabled = false;
   permission: string;
   url: string;
-  
-  constructor(private fieldCS: FieldControlService, 
-    private api: ApiService,
-    private cdr: ChangeDetectorRef,
+  constructor(private fieldCS: FieldControlService, private api: ApiService,
+    private cdr: ChangeDetectorRef, private utilService: UtilsService,
     private dataShare: DataShareService,
     private fb: UntypedFormBuilder) { }
 
@@ -93,6 +93,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       for (let i = 0; i < this.fields.value.length; i++) {
         this.addItem();
       }
+    } else {
+      this.addItem();
     }
   }
 
@@ -118,8 +120,12 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     this.array = new UntypedFormArray([]);
     attributes.forEach(ele => {
       let obj = {};
-      obj[this.meta['lParam']] = ele[this.meta['lParam']];
-      obj[this.meta['rParam']] = [ele[this.meta['rParam']]];
+      if (this.meta?.['lParam'] && this.meta?.['rParam']) {
+        obj[this.meta['lParam']] = ele[this.meta['lParam']];
+        obj[this.meta['rParam']] = [ele[this.meta['rParam']]];
+      } else {
+        obj = ele;
+      }
       this.array.push(this.fb.group({
         ...obj
       })
@@ -129,7 +135,41 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   deleteItem(index: number) {
-    this.array.removeAt(index);
+    if (this.meta?.delete && index < this.array.value.length &&  this.array.value[index].id) {
+      this.dataShare.showDialogBox({
+        icon: "icon2-warning",
+        title:  "DELETE",
+        message: "Are you sure you want to delete ?",
+        actions: [
+          {
+            text: "Cancel",
+            class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+            onClick: () => {
+              return;
+             }
+          }, {
+            text:  "Delete",
+            class: "btn btn-primary sbh-14 btn-lg",
+            onClick: () => {
+              this.dataShare.setLoaderState({ loading: true });
+              this.api.deleteBaseUrl(this.url, this.array.value[index].id).subscribe({
+                next: () => {
+                  this.array.removeAt(index);
+                  this.dataShare.setLoaderState({ loading: false });
+                  this.utilService.setToast("Deleted successfully", 'success');
+                },
+                error: () => {
+                  this.dataShare.setLoaderState({ loading: false });
+                  this.utilService.setToast("Failed to delete", 'error');
+                }
+              });
+            }
+          }
+        ]
+      });
+    } else {
+      this.array.removeAt(index);
+    }
     this.cdr.detectChanges();
   }
 }
