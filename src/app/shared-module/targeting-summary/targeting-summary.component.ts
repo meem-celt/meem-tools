@@ -110,7 +110,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     let frequencySelected = {};
     frequencyTableHTML += `
     <div class="d-flex my-3 mx-2">`;
-    if (frequencytableDetails?.[0]?.metric) {
+    if (!frequencytableDetails?.[0]?.metric) {
       frequencySelected['cap'] = [];
     }
     frequencytableDetails.forEach((element: any) => {
@@ -125,7 +125,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     });
     Object.keys(frequencySelected).forEach(frequency => {
       frequencyTableHTML += `
-        <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
+        <div class="sbh-10 ts6 l-color targeting-sub-title">${frequency}</div>
         <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${frequencySelected[frequency].join(", ")} </div>
       `;
     });

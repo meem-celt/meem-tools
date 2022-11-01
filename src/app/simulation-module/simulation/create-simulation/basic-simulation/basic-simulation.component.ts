@@ -376,7 +376,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                   };
                   const url = this.currentFormConfig.meta['setValueBasedOnKeysValue']['url'];
                   this.setLoader();
-                  this.service.getBaseURL(url + change[0]['id'] + '/?' + this.service.toQueryParams(params) + '&depth=1&show_all_fields=true&get_raw_processed=true').subscribe({ next: res => {
+                  this.service.getBaseURL(url + change[0]['id'] + '/?' + this.service.toQueryParams(params) + '&get_raw_processed=true').subscribe({ next: res => {
                     if (res) {
                       let formattedResult = {};
                       const targeting = async () => await this.getLineItemTargeting(change[0]['id'], wizardProcessed['dimension']);

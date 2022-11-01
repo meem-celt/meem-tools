@@ -496,6 +496,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     } else {
       this.loaded = true;
     }
+    this.cdr.detectChanges();
   }
 
   getTabCount() {
