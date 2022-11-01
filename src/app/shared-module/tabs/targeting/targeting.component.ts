@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, OnDestroy, ElementRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, OnDestroy, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, UntypedFormArray } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
@@ -61,8 +61,8 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   keyValuesTargeting;
   dayPartTargetingValues;
   timeZoneValue;
-  public keyValue: UntypedFormArray;
-  public keyValueForm: UntypedFormGroup;
+  keyValue: UntypedFormArray;
+  keyValueForm: UntypedFormGroup;
   isInvalid = false;
   targetingId;
   reloadSubscription: Subscription;
@@ -75,6 +75,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   errorPresetType: string;
   fieldErrorDetails: any;
   permission: string;
+
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private router: Router,
@@ -83,10 +84,15 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     private route: ActivatedRoute,
     private utilService: UtilsService,
     private modalService: BsModalService,
-    private el: ElementRef) {
+    private el: ElementRef,
+    private cdr: ChangeDetectorRef) { }
+
+  ngOnInit() {
+    if (this.insideWizard) {
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
+    }
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
-
     this.dataShare.getTargetingTabSelected().subscribe(res => {
       if(res) {
         this.isFormDisplayDataHidden.emit(false);
@@ -94,41 +100,23 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         this.getSubmissionData();
       }
     });
-
     this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
       if (result === true && this.router && this.router.url && (this.router.url.split('/').includes('goalDetail')
         || this.router.url.split('/').includes('lineItemDetail'))) {
         this.loaded = false;
         this.isLoadOnce = false;
         this.formReloaded = false;
-        this.initializeData();
         this.getActivePreset();
       }
     });
-  }
-
-  ngOnInit() {
-    if (this.insideWizard) {
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
-    }
-    this.dataShare.getPermission().subscribe(permission => {
-      this.permission = permission;
-    });
-    this.initializeData();
-  }
-
-  initializeData() {
     this.route.params.subscribe(params => {
       this.targetingId = params['id'];
     });
-    this.isLoadOnce = false;
-    this.initializeRequiredAPIToCache();
-  }
-
-  initializeRequiredAPIToCache() {
+    this.dataShare.getPermission().subscribe(permission => {
+      this.permission = permission;
+    });
     this.service.getWeekDays().subscribe();
   }
-
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.targetingData) {
@@ -218,6 +206,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       this.loaded = true;
       this.formReloaded = true;
       this.formLoad.emit(!this.formGroupInValid);
+      this.cdr.detectChanges();
     }, 2000);
   }
 

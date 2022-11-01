@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, OnInit, ChangeDetectorRef, AfterViewInit } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
@@ -19,7 +19,7 @@ import { Utility } from 'src/app/_helper/utils';
   styleUrls: ['./tabs.component.scss'],
   animations: [bottomHalfLoadingAnimation]
 })
-export class TabsComponent implements OnInit, OnChanges {
+export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() expandTable = new EventEmitter<Boolean>();
   @Output() displayDataChange = new EventEmitter<any>();
   @Output() isSummaryPaneHidden = new EventEmitter<Boolean>();
@@ -163,10 +163,12 @@ export class TabsComponent implements OnInit, OnChanges {
     this.getData(this.pageName);
   }
 
-  ngAfterViewChecked() {
-    if (this.initialLoaded) {
-      this.getTabContainerWidth();
-    }
+  ngAfterViewInit(): void {
+    setTimeout(() => {
+      if (this.initialLoaded) {
+        this.getTabContainerWidth();
+      }
+    }, 500);
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -793,6 +795,7 @@ export class TabsComponent implements OnInit, OnChanges {
         this.initialLoaded = true;
       }
     }
+    this.cdr.detectChanges();
   }
 
   // Function to Get Maximum Count of Tabs That can be Displayed
