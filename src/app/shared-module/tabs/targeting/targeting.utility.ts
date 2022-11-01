@@ -620,6 +620,9 @@ export class TargetingUtlity {
                                 if (!formWizard && value?.['timeUnit']?.hasOwnProperty('id')) {
                                     value['timeUnit'] = value['timeUnit'].id;
                                 }
+                                if (!formWizard && value?.['metric']?.hasOwnProperty('id')) {
+                                    value['metric'] = value['metric'].id;
+                                }
                                 valueArr.push(value);
                             }
                         });

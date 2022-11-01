@@ -103,25 +103,35 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
 
   getFrequencyTable(frequencytableDetails: any) {
     // Creates a display format for the frequencytable
-    let frequencyTableHTML = "";
-    let frequencySelected = [];
-    frequencytableDetails.forEach(element => {
-      let frequencyString = "";
-      let timeUnit = element.timeUnit;
-      if (typeof timeUnit === "object" && timeUnit.hasOwnProperty('name')) {
-        timeUnit = timeUnit.name;
-      }
-      frequencyString = element.impressions + " per " + timeUnit;
-      frequencySelected.push(frequencyString);
-    });
-    if (frequencySelected.length > 0) {
-      frequencyTableHTML += `
-      <div class="d-flex my-3 mx-2">
-        <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
-        <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${frequencySelected.join(", ")} </div>
-      <div>
-      `;
+    if (!frequencytableDetails.length) {
+      return '';
     }
+    let frequencyTableHTML = '';
+    let frequencySelected = {};
+    frequencyTableHTML += `
+    <div class="d-flex my-3 mx-2">`;
+    if (frequencytableDetails?.[0]?.metric) {
+      frequencySelected['cap'] = [];
+    }
+    frequencytableDetails.forEach((element: any) => {
+      let metric = element?.metric?.name;
+      let timeUnit = element.timeUnit?.name ? element.timeUnit.name : element.timeUnit;
+      let time = element.time ? (element.time + ' ') : '';
+      let frequencyString = element.impressions + ' per ' + time + timeUnit;
+      if (metric && !frequencySelected?.[metric]) {
+        frequencySelected[metric] = [];
+      }
+      frequencySelected[metric ? metric : 'cap'].push(frequencyString);
+    });
+    Object.keys(frequencySelected).forEach(frequency => {
+      frequencyTableHTML += `
+        <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
+        <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${frequencySelected[frequency].join(", ")} </div>
+      `;
+    });
+    frequencyTableHTML += `
+    <div>
+    `;
     return frequencyTableHTML;
   }
 

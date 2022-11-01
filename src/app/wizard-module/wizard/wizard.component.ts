@@ -232,7 +232,7 @@ export class WizardComponent implements OnInit {
     this.dataShare.showDialogBox({
       icon: "icon2-warning",
       title: "Discard",
-      message: "Are you sure you want to discard this Line Item?",
+      message: "Are you sure you want to discard changes?",
       actions: [
         {
           text: "Cancel",

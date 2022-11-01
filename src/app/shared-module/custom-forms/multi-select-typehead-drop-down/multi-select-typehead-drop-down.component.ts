@@ -68,6 +68,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.route.url.split("?")[0]);
     if (this.form.controls[this.fields.key].value) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
+      this.appendFieldInDropdownData(this.valueDropDown);
       this.calculateTagsShowAble();
       this.updateControllerValueIfOnlyIDExists();
     }
@@ -392,11 +393,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       this.fields.url = this.fields.url.includes('$urlId') ? this.fields.url.replace('$urlId', this.urlId) : this.fields.url;
       this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe({ next: result => {
         if (result.results.length > 0) {
-          if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('appendData') && this.fields['metaData']['appendData']) {
-            if (result && result['results'] && this.fields['metaData'].hasOwnProperty('appendField')) {
-              result['results'] = this.getAppendedData(result['results'], this.fields['metaData']['appendField']);
-            }
-          }
+          this.appendFieldInDropdownData(result['results']);
           if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('customField')) {
             let obj = [];
              result['results'].map(x => { 
@@ -631,6 +628,14 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
 
   get selectAllValue() {
     return this.allOptions.length > 0 && this.allOptions.length == this.valueDropDown.length;
+  }
+
+  appendFieldInDropdownData(data) {
+    if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('appendData') && this.fields['metaData']['appendData']) {
+      if (data && this.fields['metaData'].hasOwnProperty('appendField')) {
+        data = this.getAppendedData(data, this.fields['metaData']['appendField']);
+      }
+    }
   }
 
   @HostListener('scroll')
