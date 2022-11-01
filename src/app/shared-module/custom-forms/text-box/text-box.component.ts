@@ -376,5 +376,4 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
       }
     }
   }
-
 } 
