@@ -535,7 +535,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         if (presetList?.length) {
           presetList.map((preset, index) => {
             let section = 'SECTION ' + (index + 1);
-            tableContructBody += `<div class="sbh-10 ts6 l-color targeting-sub-title"> ${section} </div>`;
+            tableContructBody += `<div class="sbh-10 ts6 l-color targeting-sub-title mx-2"> ${section} </div>`;
             preset.forEach(element => {
               tableContructBody += `
               <div class="d-flex my-3 mx-2">
