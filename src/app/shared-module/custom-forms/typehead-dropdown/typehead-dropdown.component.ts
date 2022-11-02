@@ -996,7 +996,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if(lookUpKey && this.form && this.form.controls && this.form.controls[lookUpKey] && this.form['isEditForm']) {
         const val = this.form.controls[lookUpKey].value;
         if (val) {
-          this.fields['showIsRequired'] = true;
           this.fields['required'] = true;
         }
       }
