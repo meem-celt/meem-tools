@@ -379,3 +379,17 @@ input[type="number"]::-webkit-outer-spin-button {
       }
     }
 }
+
+.warning-border {
+  border-color: $warning_color !important;
+}
+
+.warning-border:focus + .warning-button {
+  border: 2px solid $warning_color !important;
+}
+
+.warning-button {
+  border: 1px solid $warning_color !important;
+  border-left: none !important;
+  box-sizing: border-box !important;
+}
