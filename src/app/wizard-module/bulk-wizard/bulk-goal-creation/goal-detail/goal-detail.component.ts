@@ -58,7 +58,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   
   constructor(private api: ApiService,
     private dataShare: DataShareService,
-    private utilsService: UtilsService) {
+    private utilService: UtilsService) {
     this.getAdServerList();
     this.dataShare.getFormPaneStatus().subscribe((status: any) => {
       this.isValid = status;
@@ -168,7 +168,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   }
 
   async getAdServerList() {
-    this.noTargetingServers = await this.utilsService.getNoTargetingServers();
+    this.noTargetingServers = await this.utilService.getNoTargetingServers();
     this.api.getBaseURL('core/adServer/?fields=id,name&ordering=id').subscribe(result => {
       if (result.results && result.results.length > 0 && result.results[0].hasOwnProperty('id')) {
         this.adServerList = result.results;
