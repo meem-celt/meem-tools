@@ -3,7 +3,7 @@
     <div class="d-flex align-items-center" [ngClass]="horizontalOrientation ? 'text-nowrap' : ''">
         <div *ngIf="fields.metaData && fields.metaData.prefixIcon" class="fs-12 mr-1" [ngClass]="fields.metaData.prefixIcon"></div>
         {{ fields.label + (horizontalOrientation ? ' - ' : '') | clientNameConvention | async }}
-        <span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span>
+        <span class="px-1 danger-color" *ngIf="fields.required">*</span>
         <a *ngIf="tooltipText" [tooltip]="tooltipText | clientNameConvention | async" container="body" triggers="hover">
             <div class="icon3-info fs-12 ml-1"></div>
         </a>
@@ -17,6 +17,5 @@
         </div>
 
     </div>
-    <span *ngIf="fields.showIsOptional">OPTIONAL</span>
     <span *ngIf="fields.metaData && fields.metaData.secondLabel">{{ fields.metaData.secondLabel | clientNameConvention | async }}</span>
 </label>

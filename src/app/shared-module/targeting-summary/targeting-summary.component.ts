@@ -342,6 +342,16 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           geoTargeting['deniedRegions'] = presetDetails.deniedRegions;
         } else if (key.includes('deniedCities')) {
           geoTargeting['deniedCities'] = presetDetails.deniedCities;
+        } else if (key.includes('includedStates')) {
+          geoTargeting['includedStates'] = presetDetails.includedStates;
+        } else if (key.includes('includedCities')) {
+          geoTargeting['includedCities'] = presetDetails.includedCities;
+        } else if (key.includes('includedPincode')) {
+          geoTargeting['includedPincode'] = presetDetails.includedPincode;
+        } else if (key.includes('includedGender')) {
+          geoTargeting['includedGender'] = presetDetails.includedGender;
+        } else if (key.includes('includedAge')) {
+          geoTargeting['includedAge'] = presetDetails.includedAge;
         } else if (key.includes('included')) {
           includedPreset = presetDetails[key];
         } else if (key.includes('excluded')) {
@@ -541,7 +551,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         if (presetList?.length) {
           presetList.map((preset, index) => {
             let section = 'SECTION ' + (index + 1);
-            tableContructBody += `<div class="sbh-10 ts6 l-color targeting-sub-title"> ${section} </div>`;
+            tableContructBody += `<div class="sbh-10 ts6 l-color targeting-sub-title mx-2"> ${section} </div>`;
             preset.forEach(element => {
               tableContructBody += `
               <div class="d-flex my-3 mx-2">

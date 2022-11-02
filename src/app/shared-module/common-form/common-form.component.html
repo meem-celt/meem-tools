@@ -1,11 +1,11 @@
 <div [ngClass]="{ 'd-none': loader, 'd-flex': !loader, 'flex-column w-100 align-items-center': !horizontalOrientation && !column, 'row col-12 pr-0 pl-3': column, 'global-filter-form': globalFilter }" >
     <ng-container *ngFor="let field of fields; let i = index; trackBy: trackByFn">
-        <app-input-fields [formName]="formName" [uploadFormGroup]="uploadFormGroup" [fields]="field" [form]="form" [darkTheme]="darkTheme"
-            [horizontalOrientation]="horizontalOrientation" [ngClass]="getBsClasses(field, i)" [column]="column"></app-input-fields>
-        <div *ngIf="subTitle && subTitlePosition(field.key)" class="d-flex flex-row align-items-center mb-3 w-100">
-            <div class="text-uppercase ts6 sbh-12 d-color text-nowrap">{{ subTitle.text }}</div>
+        <div *ngIf="subTitle?.hasOwnProperty(field.key)" class="d-flex flex-row align-items-center mb-3 w-100">
+            <div class="text-uppercase ts6 sbh-12 d-color text-nowrap">{{ subTitle[field.key] }}</div>
             <hr class="ml-2 my-0 flex-grow-1">
         </div>
+        <app-input-fields [formName]="formName" [uploadFormGroup]="uploadFormGroup" [fields]="field" [form]="form" [darkTheme]="darkTheme"
+            [horizontalOrientation]="horizontalOrientation" [ngClass]="getBsClasses(field, i)" [column]="column"></app-input-fields>
     </ng-container>
     <div *ngIf="fields.length === 0 && formConfigurationsLoaded && !horizontalOrientation" 
         class="d-flex h-100 w-100 align-items-center justify-content-center sbh-12 l-color">
