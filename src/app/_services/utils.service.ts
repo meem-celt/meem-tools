@@ -758,4 +758,20 @@ export class UtilsService {
     })
     return noTargetingServers;
   }
+  
+  setSubmitData(existingData: any, updateData: any) {
+    let returnData: any;
+    let customFieldsData: any;
+    if (!existingData) {
+      existingData = {};
+    }
+    if (existingData['customFields'] && updateData['customFields']) {
+      customFieldsData = { ...existingData["customFields"], ...updateData["customFields"] };
+    }
+    returnData = { ...existingData, ...updateData };
+    if (customFieldsData) {
+      returnData['customFields'] = customFieldsData;
+    }
+    return returnData;
+  }
 }

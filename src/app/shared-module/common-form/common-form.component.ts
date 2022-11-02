@@ -105,12 +105,13 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
             }
           });
           processedValue = this.fieldCS.toValues(changedFields, this.form.getRawValue());
+          processedValue = this.fieldCS.setCustomFieldsData(processedValue, changedFields);
         } else {
           processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue());
+          processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.fields);
         }
-        processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.customFields);
         let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
-        value = this.fieldCS.setCustomFieldsData(value, this.customFields);
+        value = this.fieldCS.setCustomFieldsData(value, this.fields);
         this.values.emit(value);
         this.processedValues.emit(processedValue);
         this.form.markAsUntouched();
@@ -279,10 +280,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       this.formLoad(formName, fields, true);
       this.cdr.detectChanges();
     }
-  }
-
-  get customFields() {
-    return this.fields.filter(field => { if (field.metaData && field.metaData['isCustomField']) { return field; } });
   }
 
   get checkValueToAddOtherField() {
@@ -579,12 +576,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
           });
           if (this.submitOnChange && !this.externalData) {
             this.formValueSubscription = this.form.valueChanges.pipe(debounceTime(500)).subscribe(() => {
-              let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
-              value = this.fieldCS.setCustomFieldsData(value, this.customFields);
-              this.values.emit(value);
-              let processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue())
-              processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.customFields);
-              this.processedValues.emit(processedValue);
+              this.values.emit(this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue()));
+              this.processedValues.emit(this.fieldCS.toValues(this.fields, this.form.getRawValue()));
             });
           }
           this.loader = false;
@@ -600,10 +593,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         this.dataShare.setLoaderState({ loading: false });
       }
     }
-  }
-
-  subTitlePosition(key: string) {
-    return this.formFieldOrderingState.find(el => el.key == key)?.orderingNumber === this.subTitle.position;
   }
 
   ngOnDestroy() {

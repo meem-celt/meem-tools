@@ -55,6 +55,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   noTargetingServers: any;
   reset: number = 0;
   activeTabIndex: number = 0;
+  
   constructor(private api: ApiService,
     private dataShare: DataShareService,
     private utilsService: UtilsService) {
@@ -253,10 +254,11 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     }
   }
 
-  submitForm(event) {
+  submitForm(event: any) {
     let flag = true;
     if (!this.selectedGoalDelete) {
-      Object.assign(this.getDataAdserver(), event);
+      let data = this.utilService.setSubmitData(this.getDataAdserver(), event);
+      Object.assign(this.getDataAdserver(), data);
     } else {
       setTimeout(() => {
         flag = false;
@@ -342,9 +344,10 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     }
   }
 
-  saveProcessedData(event) {
+  saveProcessedData(event: any) {
     if (!this.selectedGoalDelete) {
-      Object.assign(this.getDataAdserver(true), event);
+      let data = this.utilService.setSubmitData(this.getDataAdserver(true), event);
+      Object.assign(this.getDataAdserver(true), data);
     }
   }
 

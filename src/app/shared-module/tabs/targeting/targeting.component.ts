@@ -774,7 +774,6 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       }
     } else if (this.targetingType === 'campaign') {
       let params = {};
-      params['show_all_fields'] = 'true';
       params['depth'] = 2;
       this.service.getCampaign(this.targetingId.toString() + '/', params).subscribe(result => {
         this.targetingData = result;
