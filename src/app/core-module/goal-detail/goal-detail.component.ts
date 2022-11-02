@@ -5,6 +5,7 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-page.component';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-goal-detail',
@@ -17,9 +18,11 @@ import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-pa
  } 
 })
 export class GoalDetailComponent extends DetailPageComponent implements OnInit, OnDestroy {
-  constructor(route: ActivatedRoute, router: Router, private dataShare: DataShareService, 
+  constructor(route: ActivatedRoute, router: Router, 
+    private dataShare: DataShareService, 
     private breadcrumbService: BreadcrumbService, 
-    private pageConfig : PageComponentActionsService) { 
+    private pageConfig : PageComponentActionsService,
+    private utilsService : UtilsService) { 
     super(route, router);
   }
 
@@ -41,10 +44,10 @@ export class GoalDetailComponent extends DetailPageComponent implements OnInit, 
       });
       this.breadcrumbService.addBreadcrumb({ type: 'Goal Detail', label: this.data.name, url: this.router.url });
     }, 300);
-    this.pageConfig.getPageComponentActions().subscribe({ next: result => {
+    this.pageConfig.getPageComponentActions().subscribe({ next: async result => {
       if (this.adServer) {
-        const isDisableTargeting = result.findIndex(el => el.name === (this.adServer.toLowerCase()).concat('GoalDisableTargeting'));
-        this.isTargeting = isDisableTargeting == -1;
+        let noTargetingServers = await this.utilsService.getNoTargetingServers();
+        this.isTargeting = !noTargetingServers.includes(this.adServer);
       } else {
         this.isTargeting = true;
       }

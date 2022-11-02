@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { firstValueFrom, Observable } from 'rxjs';
+import { firstValueFrom, lastValueFrom, Observable } from 'rxjs';
 import { ClientNameConventionService } from './clientNameConvention.service';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
@@ -11,6 +11,7 @@ import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { AppConfig } from '../app.config';
 import { Utility } from '../_helper/utils';
 import { environment } from 'src/environments/environment';
+import { PrefrencesService } from './preferences.service';
 
 @Injectable({
   providedIn: 'root'
@@ -23,6 +24,7 @@ export class UtilsService {
     private pageConfig: PageComponentActionsService,
     private errorsHandling: ErrorHandlingService,
     private config: AppConfig,
+    private preferences: PrefrencesService,
     private formatTimePipe: FormatTimePipe
   ) { }
 
@@ -746,6 +748,17 @@ export class UtilsService {
     });
   }
 
+  async getNoTargetingServers() {
+    let noTargetingServers = [];
+    await lastValueFrom(this.preferences.getPreferences()).then(preferences => {
+      let index = preferences.findIndex(preference => preference['name'] == 'noTargetingServer');
+      if (index > -1) {
+        noTargetingServers = preferences[index]['value'].split(',');
+      }
+    })
+    return noTargetingServers;
+  }
+  
   setSubmitData(existingData: any, updateData: any) {
     let returnData: any;
     let customFieldsData: any;

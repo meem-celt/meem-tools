@@ -44,7 +44,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   selectGoal = true;
   showTargeting = true;
   adServerList = [];
-  fixedAdServerID: number;
+  noTargteingIds = [];
   goalTemplateSubscription: Subscription;
   changeListnerSubscription: Subscription;
   wizardData = {};
@@ -52,9 +52,13 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   currentIndex: number;
   isValid = [true,true];
   formValidationStatus = [];
+  noTargetingServers: any;
   reset: number = 0;
-
-  constructor(private api: ApiService, private dataShare: DataShareService, private utilService: UtilsService) {
+  activeTabIndex: number = 0;
+  
+  constructor(private api: ApiService,
+    private dataShare: DataShareService,
+    private utilsService: UtilsService) {
     this.getAdServerList();
     this.dataShare.getFormPaneStatus().subscribe((status: any) => {
       this.isValid = status;
@@ -163,16 +167,16 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     }
   }
 
-  getAdServerList() {
+  async getAdServerList() {
+    this.noTargetingServers = await this.utilsService.getNoTargetingServers();
     this.api.getBaseURL('core/adServer/?fields=id,name&ordering=id').subscribe(result => {
       if (result.results && result.results.length > 0 && result.results[0].hasOwnProperty('id')) {
         this.adServerList = result.results;
-        this.fixedAdServerID = this.adServerList.find(adServer => adServer.name.toLowerCase().includes('fixed'));
-        if (this.fixedAdServerID && this.fixedAdServerID.hasOwnProperty('id')) {
-          this.fixedAdServerID = this.fixedAdServerID['id'];
-        } else {
-          this.fixedAdServerID = null;
-        }
+        this.adServerList.find(adServer => {
+          if (this.noTargetingServers.includes(adServer.name) && adServer.id) {
+            this.noTargteingIds.push(adServer.id);
+          }
+        });
       }
     });
   }
