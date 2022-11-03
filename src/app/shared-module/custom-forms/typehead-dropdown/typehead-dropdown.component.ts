@@ -442,7 +442,14 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (this.fields.metaData && this.fields.metaData['initialDefaultValue']
         && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
           this.form.controls[this.fields.key].value === "") && (this.fields.metaData['initialDefaultValueOnEditForm'] || !this.form['isEdit'])) {
-        this.setValue(this.fields.metaData['initialDefaultValue'], true);
+        const valueMeta = this.fields.metaData['initialDefaultValue'];
+        if (valueMeta['url']) {
+          firstValueFrom(this.service.getBaseURL(valueMeta['url'])).then(result => {
+            result?.results?.[0] ? this.setValue(result?.results?.[0], true) : '';
+          });
+        } else {
+          this.setValue(this.fields.metaData['initialDefaultValue'], true);
+        }
       }
     }, 500);
   }
