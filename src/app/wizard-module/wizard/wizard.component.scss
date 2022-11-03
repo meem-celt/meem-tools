@@ -77,9 +77,3 @@
         min-width: 80px;
     }
 }
-
-.transform-icon::before {
-    content: "";
-    display: inline-block;
-    transform: rotate(180deg);       
-}

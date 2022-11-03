@@ -38,11 +38,9 @@
         grid-auto-flow: column;
         max-height: 300px;
     }
-
 }
 
 .transform-icon::before {
-    content: "";
     display: inline-block;
     transform: rotate(180deg);       
 }
