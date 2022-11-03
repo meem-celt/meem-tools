@@ -68,7 +68,12 @@
                                 <div class="row m-0 pt-3">
                                     <div class="col p-0 d-flex">
                                         <span class="ic-20 cg-color mr-1" [ngClass]="summaryIcon"></span>
-                                        <span class="t-16 w-color ml-1" appEllipses>{{ header }}</span>
+                                        <span class="t-16 w-color ml-1" style="max-width: 90%;" appEllipses>{{ header }}</span>
+                                    </div>
+                                </div>
+                                <div *ngIf="metaData?.server?.name" class="d-flex justify-content-start align-items-center my-3">
+                                    <div class="sbh-10 d-color bpw-color px-2 py-1" style="border-radius: 8px;">
+                                        {{ metaData.server.name }} 
                                     </div>
                                 </div>
                                 <app-meta-data-grid *ngIf="component" [data]="metaData" [metaDataConfig]="metaDataConfig" [componentName]="component"></app-meta-data-grid>

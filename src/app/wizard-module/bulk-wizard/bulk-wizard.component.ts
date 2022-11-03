@@ -347,11 +347,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     this.mixpanelTitle = event;
   }
 
-  @HostListener('contextmenu', ['$event'])
-  onRightClick(event) {
-    event.preventDefault();
-  }
-
   ngOnDestroy() {
     document.documentElement.style.setProperty('--height', this.dataTableHeight);
     document.querySelector("body").className = 'overflow-y-auto';
