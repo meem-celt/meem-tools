@@ -299,12 +299,13 @@ export class WizardService {
         return validStatus;
     }
 
-    async navigateToError(errors: any, wizardTabs: any[]): Promise<number> {
-        if (!errors?.['non-field-errors']?.[0]) {
-            return -1;
-        }
-
-        let firstError = errors['non-field-errors'][0];
+    async navigateToError(errors: any, wizardTabs: any[]): Promise<any> {
+        let errorFields = Object.keys(errors);
+        let errorTabs: number[] = [];
+        let firstError = {
+            tab: 0,
+            field: ''
+        };
 
         for (let i = 0; i < wizardTabs.length; i++) {
             if (wizardTabs[i].controlType != 'targetingComponent') {
@@ -314,16 +315,21 @@ export class WizardService {
                     dynamicFormName = eval(wizardTabs[i].meta.formGroup);
                 }
                 dynamicFormName = wizardTabs[i]['formGroup'];
-                if (await this.checkFormGroup(firstError, dynamicFormName)) {
-                    return i;
+                let errored = await this.checkFormGroup(errorFields, dynamicFormName);
+                if (errored) {
+                    errorTabs.push(i);
+                    if (!firstError.field) {
+                        firstError.tab = i;
+                        firstError.field = errored;
+                    }
                 }
             }
         }
 
-        return -1;
+        return [errorTabs, firstError];
     }
 
-    async checkFormGroup(key: any, formName: string) {
+    async checkFormGroup(errorFields: string[], formName: string): Promise<string | false> {
         let data = JSON.parse(sessionStorage.getItem('wizard'));
         let formGroupConfig: any;
         await firstValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
@@ -339,7 +345,11 @@ export class WizardService {
         fields = this.fieldCS.populateValuesToFormFields(fields, data);
         let formGroup: UntypedFormGroup = this.fieldCS.toFormGroup(fields);
         this.fieldCS.setValueToFormControl(formGroup, fields, data);
-        return !!fields.filter(field => field.key == key).length;
+        let errored = fields.filter(field => errorFields.includes(field.key));
+        if (errored.length) {
+            return errored[0]['key'];
+        }
+        return false;
     }
 
     // Function for Mixpanel Tracking

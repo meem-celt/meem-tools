@@ -8,6 +8,7 @@ import { MetaDataAutoPopulateService } from '../_service/metadata-auto-populate.
 import { debounceTime, startWith } from 'rxjs/operators';
 import { combineLatest, Subscription, map, Observable, of, catchError, forkJoin } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { UntypedFormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-wizard',
@@ -37,7 +38,7 @@ export class WizardComponent implements OnInit {
   loaded = false;
   isProcessing = false;
   targetingCount = 0;
-  targetingData: any;
+  summaryData: any;
   metaData: any;
   metaDataConfig: any = {
     mode: 'dark'
@@ -56,7 +57,7 @@ export class WizardComponent implements OnInit {
   firstTimeRevenueChangeListener = true;
   initialValue: any;
   populated = false;
-  dynamicError: Boolean = false;
+  dynamicError = false;
   modalSubscription: Subscription;
   wizardRedirectionURL: string;
   targetingType: string;
@@ -65,7 +66,10 @@ export class WizardComponent implements OnInit {
   formGroup: string;
   errorFields: string[] = [];
   errorCount = 0;
-  summaryTabs = ['Targeting'];
+  errorFieldSubscriptions: any = {};
+  activeSummaryTab = 0;
+  errorSummary: any;
+  currentTabFormGroup: UntypedFormGroup;
   
   // Mixpanel
   activityStartTime = 0;
@@ -159,7 +163,7 @@ export class WizardComponent implements OnInit {
         if (this.tabConfig['meta'] && this.tabConfig['meta']['customGetURL']) {
           urls = [{ url: this.tabConfig['meta']['customGetURL'], params: '$id/?show_all_fields=true&depth=1' }];
         } else {
-          urls = [{ url: this.tabConfig.url, params: '/$id/' }];
+          urls = [{ url: this.tabConfig.url, params: '/$id/?depth=1' }];
         }
       } else {
         urls = this.tabConfig?.meta?.api_urls;
@@ -287,15 +291,41 @@ export class WizardComponent implements OnInit {
     this.isProcessing = true;
     this.dataShare.setLoaderState({ loading: true });
     this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, this.createAnother, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(async result => {
+      this.errorFields = [];
+      this.errorCount = 0;
+      Object.keys(this.errorFieldSubscriptions).forEach(errorField => {
+        this.errorFieldSubscriptions[errorField].unsubscribe();
+        delete this.errorFieldSubscriptions[errorField];
+      });
+      this.errorSummary = {};
       if (result === true) {
+        this.setTargetSummaryData(0);
         this.createAnother = false;
         this.dataShare.setRateCardJourney({});
       } else {
-        this.wizardService.navigateToError(result, this.wizardTabs).then(errorTab => {
+        Object.keys(result).forEach(errorField => {
+          if (typeof result[errorField] != 'string') {
+            delete result[errorField];
+          }
+        });
+        this.wizardService.navigateToError(result, this.wizardTabs).then(([errorTabs, firstError]) => {
           this.dataShare.setLoaderState({ loading: false });
-          this.errorFields = result['non-field-errors'];
-          if (errorTab !== -1 && this.activeTabIndex != errorTab) {
-            this.handleTabChanged(errorTab);
+          this.errorFields = Object.keys(result);
+          this.errorCount = errorTabs.length;
+          if (this.errorCount) {
+            this.errorSummary = {
+              errors: result
+            };
+            this.setTargetSummaryData(1);
+            errorTabs.forEach((tab: number) => {
+              this.validations[tab] = false;
+            });
+            if (this.activeTabIndex != firstError.tab) {
+              this.handleTabChanged(firstError.tab);
+            } else {
+              this.setErrors(this.currentTabFormGroup);
+              this.dataShare.setLoaderState({ loading: false });
+            }
           }
         });
       }
@@ -328,7 +358,7 @@ export class WizardComponent implements OnInit {
     } else {
       this.header = '';
     }
-    this.targetingData = this.metaData?.targetingJSON;
+    this.summaryData = this.metaData?.targetingJSON;
   }
 
   populateFromMetadataHandler(value: any) {
@@ -389,7 +419,7 @@ export class WizardComponent implements OnInit {
     }
   }
 
-  listenForChange(event: any) {
+  listenForChange(event: UntypedFormGroup) {
     if (this.activeTab && this.activeTab.meta && this.activeTab.meta['populateMetadataModal']) {
       const lookUpKeys = this.activeTab.meta['populateMetadataModal']['lookUpKeys'];
       const lookUpKey = this.activeTab.meta['populateMetadataModal']['key'];
@@ -453,7 +483,7 @@ export class WizardComponent implements OnInit {
     }
   }
 
-  listenForDeliveryDetailsChange(event) {
+  listenForDeliveryDetailsChange(event: UntypedFormGroup) {
     setTimeout(() => {
       if (this.activeTab && this.activeTab.meta && this.activeTab.meta['setcampaignAdTargetDefaults']) {
         this.firstTimeRevenueChangeListener = false;
@@ -464,6 +494,31 @@ export class WizardComponent implements OnInit {
         }, 500);
       }
     }, this.firstTimeRevenueChangeListener && !this.id ? 0 : 1000);
+  }
+
+  setErrors(event: UntypedFormGroup) {
+    this.currentTabFormGroup = event;
+    for (let i = 0; i < this.errorFields.length; i++) {
+      let formField = this.currentTabFormGroup.controls[this.errorFields[i]];
+      if (formField) {
+        formField.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFields[i]] });
+        this.errorFieldSubscriptions[this.errorFields[i]] = formField.valueChanges.subscribe(result => {
+          formField.setErrors(null);
+          this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
+          delete this.errorFieldSubscriptions[this.errorFields[i]];
+          this.errorFields.splice(i, 1);
+        });
+      }
+    }
+  }
+
+  setTargetSummaryData(tab: number) {
+    if (tab == 0) {
+      this.summaryData = { ...this.metaData?.targetingJSON };
+    } else {
+      this.summaryData = { ...this.errorSummary };
+    }
+    this.activeSummaryTab = tab;
   }
 
   // Function for Mixpanel Tracking

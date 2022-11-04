@@ -32,11 +32,11 @@
                                 [formName]="formGroup" [duplicateData]="duplicateData" [submit]="submit"
                                 [sessionStorageUpdate]="sessionStorageUpdate" [loaderPosition]="loaderPosition" 
                                 (isFormValid)="setValidation($event)" (valueUpdated)="changeTab()" [reset]="reset"
-                                (outputFormListener)="listenForChange($event); listenForDeliveryDetailsChange($event)"
+                                (outputFormListener)="listenForChange($event); listenForDeliveryDetailsChange($event); setErrors($event)"
                                 [submitWithoutErrorField]="submitWithoutErrorField"></wizard-basic-details>
                             <wizard-rate-details *ngSwitchCase="'rateDetailsComponent'" (isFormValid)="setValidation($event)"
                                 [duplicateData]="duplicateData" [submit]="submit" [formName]="formGroup" [id]="id"
-                                [loaderPosition]="loaderPosition" (valueUpdated)="changeTab()"
+                                [loaderPosition]="loaderPosition" (valueUpdated)="changeTab()" (outputFormListener)="setErrors($event)"
                                 [submitWithoutErrorField]="submitWithoutErrorField"></wizard-rate-details>
                             <wizard-targeting *ngSwitchCase="'targetingComponent'" (isFormValid)="setValidation($event)" 
                                 [submit]="submit" [isDuplicateData]="duplicateData" [loaderPosition]="loaderPosition" 
@@ -74,9 +74,10 @@
                                 <app-meta-data-grid *ngIf="component" [data]="metaData" [metaDataConfig]="metaDataConfig" [componentName]="component"></app-meta-data-grid>
                             </div>
                             <ng-container *ngIf="showTargeting">
-                                <app-pane-tabs [tabs]="summaryTabs" [count]="[targetingCount, errorCount]" [darkMode]="true" [small]="true"></app-pane-tabs>
-                                <app-targeting-summary *ngIf="preset" [darkMode]="true" [summaryData]="targetingData" 
-                                    [preset]="preset" (targetingCount)="targetingCount = $event"></app-targeting-summary>
+                                <app-pane-tabs [tabs]="errorCount ? ['Targeting', 'Errors'] : ['Targeting']" [darkMode]="true" [small]="true"
+                                    [count]="[targetingCount, errorCount]" (changeTab)="setTargetSummaryData($event)" [activeTabIndex]="activeSummaryTab"></app-pane-tabs>
+                                <app-targeting-summary *ngIf="preset" [darkMode]="true" [summaryData]="summaryData" [preset]="preset" 
+                                    (targetingCount)="activeSummaryTab == 0 && targetingCount = $event"></app-targeting-summary>
                             </ng-container>
                         </div>
                         <div class="footer d-flex text-nowrap w-100 flex-row-reverse justify-content-between">
