@@ -95,6 +95,12 @@ export class BreadcrumbService {
                     breadCrumb.push({ type: 'Lead Detail', url: 'core/leadDetail/' + this.titleData['lead']['id'], label: this.titleData['lead']['name'] });
                 }
                 break;
+            case (route.includes('adDetail') && !route.includes('leadadDetail')):
+                if (this.titleData) {
+                    parentExist = true;
+                    breadCrumb.push({ type: 'Goal Detail', url: 'core/goalDetail/' + this.titleData['campaignAdTarget']['id'], label: this.titleData['campaignAdTarget']['name'] });
+                }
+                break;
         }
         if (parentExist) {
             breadCrumbs.splice(1);
