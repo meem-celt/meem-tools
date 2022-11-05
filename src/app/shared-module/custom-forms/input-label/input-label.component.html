@@ -3,7 +3,7 @@
     <div class="d-flex align-items-center">
         <div *ngIf="fields?.metaData?.prefixIcon" class="fs-12 mr-1" [ngClass]="fields.metaData.prefixIcon"></div>
         {{ (fields.label | clientNameConvention | async) + (horizontalOrientation ? ' - ' : '') }}
-        <span *ngIf="fields.required && fields?.metaData?.hideRequired" class="px-1 danger-color">*</span>
+        <span *ngIf="fields.required && !fields?.metaData?.hideRequired" class="px-1 danger-color">*</span>
         <a *ngIf="tooltipText" [tooltip]="tooltipText | clientNameConvention | async" container="body" triggers="hover">
             <div class="icon3-info fs-12 ml-1"></div>
         </a>

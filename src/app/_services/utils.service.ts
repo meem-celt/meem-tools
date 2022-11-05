@@ -445,6 +445,9 @@ export class UtilsService {
             let value = this.getValueFromInfiniteDepth(configs.dataDict[key].key[i], data);
             metaValue.push(value ? (configs.dataDict[key]?.pipe === 'dateTimeRange' ? this.setDateTime(value) : value) : '');
           }
+          if (!metaValue.filter(val => val).length) {
+            metaValue = [];
+          }
         } else if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
           let arrayKey = configs.dataDict[key].arrayKey.split('__');
           metaValue = data[configs.dataDict[key].key].map(el => arrayKey[1] ? el[arrayKey[0]][arrayKey[1]] : el[arrayKey[0]]).join(", ");
@@ -664,6 +667,9 @@ export class UtilsService {
           }
         });
       }
+    }
+    if (typeof value == 'object') {
+      value = '';
     }
     return value;
   }
