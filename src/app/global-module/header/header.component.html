@@ -48,7 +48,7 @@
           <li *appPageComponentAction="'createNew'" class="dropdown" dropdown container="body" [isAnimated]="false"
             #dropdownNew="bs-dropdown">
             <a dropdownToggle [tooltip]="dropdownNew.isOpen ? '' : 'Create New'" placement="right"
-              triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false" delay="500">
+              triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false">
               <span class="icon2-add cg-color"></span>
             </a>
             <ul *dropdownMenu class="dropdown-menu menu-right top create-new-menu" style="cursor: default">
@@ -63,21 +63,21 @@
             </ul>
           </li>
           <li *appPageComponentAction="'globalSearch'">
-            <a tooltip="Search" container="body" [adaptivePosition]="false" delay="500" placement="right"
+            <a tooltip="Search" container="body" [adaptivePosition]="false" placement="right"
               triggers="hover" (click)="openSearch()">
               <span class="icon2-search cg-color"></span>
             </a>
           </li>
           <li *appPageComponentAction="'mentionAndMore'">
             <a tooltip="Mentions & More" containerClass="text-nowrap" placement="right" container="body"
-              triggers="hover" [adaptivePosition]="false" delay="500">
+              triggers="hover" [adaptivePosition]="false">
               <span class="badge-round p-0"></span>
               <span class="icon2-mention cg-color "></span>
             </a>
           </li>
           <li class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownTools="bs-dropdown">
             <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right"
-              triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false" delay="500"
+              triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false"
               [ngClass]="toolsActive ? 'active' : ''">
               <span class="icon2-tool cg-color"></span>
             </a>
@@ -105,31 +105,31 @@
         <ul class="main-navigation pt-1">
           <li *appPageComponentAction="'pinBoard'">
             <a tooltip="Pinboard" containerClass="text-nowrap" placement="right" container="body" triggers="hover"
-              [adaptivePosition]="false" delay="500">
+              [adaptivePosition]="false">
               <span class="icon2-pinboard cg-color"></span>
             </a>
           </li>
           <li *appPageComponentAction="'settings'">
             <a tooltip="Settings" containerClass="text-nowrap" placement="right" container="body" triggers="hover"
-              [adaptivePosition]="false" delay="500" routerLink='/settings' routerLinkActive="active">
+              [adaptivePosition]="false" routerLink='/settings' routerLinkActive="active">
               <span class="icon2-settings cg-color"></span>
             </a>
           </li>
           <li *appPageComponentAction="'training'">
             <a tooltip="Training" containerClass="text-nowrap" placement="right" container="body" triggers="hover"
-              [adaptivePosition]="false" delay="500" routerLink='/training' routerLinkActive="active">
+              [adaptivePosition]="false" routerLink='/training' routerLinkActive="active">
               <span class="icon2-support cg-color"></span>
             </a>
           </li>
           <li *appPageComponentAction="'switchToOldUI'">
             <a id="switch" tooltip="Switch to old UI" containerClass="text-nowrap" placement="right" container="body"
-              triggers="hover" [adaptivePosition]="false" delay="500" (click)="switchToOldUI()">
+              triggers="hover" [adaptivePosition]="false" (click)="switchToOldUI()">
               <span class="icon3-switch cg-color"></span>
             </a>
           </li>
           <li class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownProfile="bs-dropdown">
             <a dropdownToggle [tooltip]="dropdownProfile.isOpen ? '' : 'Profile'" placement="right"
-              triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false" delay="500">
+              triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false">
               <img src="./assets/images/avatar.svg" alt="avatar">
             </a>
             <ul *dropdownMenu class="dropdown-menu menu-container-right rounded overflow-hidden">

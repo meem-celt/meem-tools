@@ -158,7 +158,7 @@ export class WizardComponent implements OnInit {
         if (this.tabConfig['meta'] && this.tabConfig['meta']['customGetURL']) {
           urls = [{ url: this.tabConfig['meta']['customGetURL'], params: '$id/?depth=1' }];
         } else {
-          urls = [{ url: this.tabConfig.url, params: '/$id/' }];
+          urls = [{ url: this.tabConfig.url, params: '/$id/?depth=1' }];
         }
       } else {
         urls = this.tabConfig?.meta?.api_urls;
