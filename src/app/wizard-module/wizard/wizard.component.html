@@ -2,9 +2,9 @@
     <ng-container *ngIf="activeTab && loaded; else notLoaded">
         <div class="header">
             <div class="row m-0 d-flex align-items-center">
-                <div class="col-11 p-0 h-24">
+                <div class="col-11 p-0 h-24 d-flex">
                     <span>{{ duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create') }} {{ wizardTitle | clientNameConvention | async }}</span>
-                    <span class="t-12 fw-100 mx-2 mt-0 p-2 font-italic note rounded ts6" *ngIf="errorMessage">
+                    <span class="t-12 fw-100 mx-3 mt-0 p-2 font-italic note rounded ts6" *ngIf="errorMessage">
                         {{ errorMessage }} <span *ngIf="dynamicError">{{ wizardTitle | clientNameConvention | async }}</span>
                     </span>
                 </div>
