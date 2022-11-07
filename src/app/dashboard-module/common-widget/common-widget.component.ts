@@ -54,7 +54,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   searchable = false;
   tabs = [];
   tabIndex: number;
-  calculatedMetrics = {};
   activeChart = 0;
 
   constructor(private cdr: ChangeDetectorRef) { }
@@ -100,14 +99,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       }
     }
     if (this.cardData.chart_meta?.calculatedMetrics) {
-      if (Array.isArray(this.cardData.chart_meta.calculatedMetrics)) {
-        this.cardData.chart_meta.calculatedMetrics.forEach((metric: any) => {
-          this.calculatedMetrics = Object.assign(this.calculatedMetrics, metric);
-        });
-      } else {
-        this.calculatedMetrics = Object.assign(this.calculatedMetrics, this.cardData.chart_meta.calculatedMetrics);
-      }
-      this.params.report_parameters['calculated_metrics'] = Object.assign({}, this.calculatedMetrics);
+      this.params.report_parameters['calculated_metrics'] = [...this.cardData.chart_meta.calculatedMetrics];
     }
     if (this.cardData.chart_meta?.dimensionFilters) {
       this.params.report_parameters.dimension_filters = [...this.cardData.chart_meta.dimensionFilters];
@@ -270,9 +262,9 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
             }
 
             if (this.cardData?.chart_meta?.replaceCalculatedMetrics && key == this.cardData.chart_meta.replaceCalculatedMetrics.key) {
-              this.params.report_parameters['calculated_metrics'] = Object.assign({}, this.calculatedMetrics);
-              Object.keys(this.params.report_parameters['calculated_metrics']).forEach(metric => {
-                this.params.report_parameters['calculated_metrics'][metric] = this.params.report_parameters['calculated_metrics'][metric].replace('{0}', this.subFilter[key][this.cardData.chart_meta.replaceCalculatedMetrics.field]);
+              this.params.report_parameters['calculated_metrics'] = [...this.cardData.chart_meta.calculatedMetrics];
+              this.params.report_parameters['calculated_metrics'].forEach((metric: any, index: number) => {
+                this.params.report_parameters['calculated_metrics'][index]['formula'] = this.params.report_parameters['calculated_metrics'][index]['formula'].replace('{0}', this.subFilter[key][this.cardData.chart_meta.replaceCalculatedMetrics.field]);
               });
             }
           }

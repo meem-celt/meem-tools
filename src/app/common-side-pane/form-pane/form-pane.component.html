@@ -4,7 +4,7 @@
             <div class="d-flex justify-content-between align-items-start mx-4 py-4">
                 <div class="d-flex flex-column w-75">
                     <div class="sbh-20 d-color cursor d-flex flex-row text-nowrap">
-                        {{ title }}
+                        {{ isDuplicate ? 'Duplicate' : (id ? 'Update' : 'Create') }} {{ title | clientNameConvention | async }}
                         <ng-container *ngIf="editEntityName">
                             <span class="px-1">|</span>
                             <div style="max-width: 300px;">
@@ -34,16 +34,16 @@
 
 <ng-template #mainTab>
     <div class="d-flex flex-column">
-        <div class="d-flex align-items-center justify-content-end px-0 mx-4" *ngIf="isSave">
+        <div class="d-flex align-items-center justify-content-end px-0 mx-4" *ngIf="!id">
             <button type="button" class="btn btn-link btn-sm" (click)="reset()">Reset</button>
         </div>
         <div class="mx-4">
             <div class="t-12 fw-400 p-2 ml-0 mr-3 mb-2 mt-2 font-italic note rounded" *ngIf="errorMessage">
-                {{ errorMessage }}  <span *ngIf="dynamicErrorMsg"> {{ title.toLowerCase().replace('edit','') }}</span>
+                {{ errorMessage }}  <span *ngIf="dynamicErrorMsg"> {{ title | clientNameConvention | async }}</span>
             </div>
         </div>
         <div class="px-4 pt-2 pb-0" style="overflow-y: auto;"
-            [style.height]="isSave ? 'calc(100vh - 162px)' : isUpdate && isAnotherTab ? 'calc(100vh - 162px)' :  errorMessage ? 'calc(100vh - 170px)' : 'calc(100vh - 140px)'">
+            [style.height]="errorMessage ? 'calc(100vh - 170px)' : 'calc(100vh - 162px)'">
             <app-common-form [id]="id" [formName]="formName" (formConfiguration)="loadForm($event)" (processedValues)="onSubmit($event)"
                  [reset]="resetVal" [submit]="submit" [loaderPosition]="expandSidePane ? 80 : 85"></app-common-form>
         </div>
@@ -51,25 +51,11 @@
         <hr class="my-0">
 
         <footer class="footer mx-4 py-3">
-            <div class="d-flex justify-content-end" *ngIf="isSave">
+            <div class="d-flex justify-content-end">
                 <button type="button" (click)="isSavePressed=false;submitForm()" class="btn btn-link btn-md"
-                    style="min-height:40px" *ngIf="!isAnotherButton">Save & Create New</button>
-                <button type="button" (click)="isSavePressed=false;submitForm()" class="btn btn-link btn-md"
-                    style="min-height:40px" *ngIf="isAnotherButton">{{ buttonTitle }}</button>
+                    style="min-height:40px" *ngIf="!formMeta?.['hideCreateNew']">Save & Create New</button>
                 <button type="button" (click)="isRestrictToOne?checkForRestrictions():submitForm();isSavePressed=true;"
-                    class="btn btn-primary btn-md sbh-14" style="min-height:40px"> {{ customSubmitButtonName || title }}</button>
-            </div>
-            <div class="d-flex justify-content-end" *ngIf="isUpdate">
-                <button type="submit" [disabled]="disabled || isConfigDisabled || permission=='view'"
-                    (click)="isSavePressed=true;submitForm()" class="btn btn-primary btn-lg btn-block"
-                    *ngIf="!isAnotherButton">Update</button>
-
-                <button type="button" [disabled]="disabled || permission=='view'"
-                    (click)="isSavePressed=false;submitForm()" class="btn btn-link btn-md" style="min-height:40px"
-                    *ngIf="isAnotherButton">{{ buttonTitle }}</button>
-                <button type="button" [disabled]="disabled || permission=='view'"
-                    (click)="isSavePressed=true;submitForm()" class="btn btn-primary btn-md sbh-14"
-                    style="min-height:40px" *ngIf="isAnotherButton"> {{ customSubmitButtonName || title }}</button>
+                    class="btn btn-primary btn-md sbh-14" style="min-height:40px"> {{ customSubmitButtonName || (isDuplicate ? 'Duplicate' : (id ? 'Update' : 'Create')) }}</button>
             </div>
         </footer>
     </div>

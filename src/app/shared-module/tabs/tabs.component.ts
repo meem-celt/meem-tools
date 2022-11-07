@@ -106,6 +106,8 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   loadFromSubscription: string;
   title: string;
   entityTabDataOnNavigation;
+  firstTab = true;
+  
   constructor(private service: ApiService,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
@@ -323,7 +325,11 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
       this.limit = !isNaN(activeTab['meta']['limit']) ? activeTab['meta']['limit'] : this.limit;
     }
 
-    this.mixPanelTabClickedEvent(activeTab);
+    if (this.firstTab) {
+      this.mixPanelTabClickedEvent(activeTab);
+    } else {
+      this.firstTab = false;
+    }
   }
 
   filterTabs(data, option) {

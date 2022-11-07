@@ -30,7 +30,7 @@ export class GoalListingComponent implements OnChanges {
   showListing = {};
   form: UntypedFormGroup = this.fieldCS.toFormGroup([]);
   fields: BaseInputField<any>[];
-  adServerList: number[] = [];
+  adServerList: any[] = [];
   goalTemplateFormGroup: any = {};
   goalTemplateData: any = {};
   goalSelected = {};
@@ -64,7 +64,9 @@ export class GoalListingComponent implements OnChanges {
   getAdServerList(adServerName) {
     this.api.getBaseURL('core/adServer/?fields=id,name&ordering=id&name__in='.concat(adServerName)).subscribe(result => {
       if (result.results) {
-        this.adServerList = result.results;
+        this.adServerList = adServerName.split(',');
+        this.adServerList = this.adServerList.filter((server: string) => result.results.find((el: any) => el.name == server));
+        this.adServerList = this.adServerList.map((server: string) => result.results.find((el: any) => el.name == server));
         this.adServerList.forEach(el => {
           Object.assign(this.showListing, { [el['name']]: true });
         });

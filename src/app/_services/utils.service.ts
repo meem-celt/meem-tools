@@ -457,12 +457,16 @@ export class UtilsService {
             let value = this.getValueFromInfiniteDepth(configs.dataDict[key].key[i], data);
             metaValue.push(value ? (configs.dataDict[key]?.pipe === 'dateTimeRange' ? this.setDateTime(value) : value) : '');
           }
+          if (!metaValue.filter(val => val).length) {
+            metaValue = [];
+          }
         } else if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
           let arrayKey = configs.dataDict[key].arrayKey.split('__');
           metaValue = data[configs.dataDict[key].key].map(el => arrayKey[1] ? el[arrayKey[0]][arrayKey[1]] : el[arrayKey[0]]).join(", ");
         } else {
           metaValue = this.getValueFromInfiniteDepth(configs.dataDict[key].key, data);
           if (configs.dataDict[key].arrayKey) {
+            console.log(metaValue, configs.dataDict[key].key, data);
             metaValue = metaValue.map((el: any) => this.getValueFromInfiniteDepth(configs.dataDict[key].arrayKey, el));
           }
           if (['array', 'approvers'].includes(configs.dataDict[key]?.pipe)) {
@@ -677,6 +681,9 @@ export class UtilsService {
         });
       }
     }
+    if (!Array.isArray(value) && typeof value == 'object') {
+      value = '';
+    }
     return value;
   }
 
@@ -834,7 +841,7 @@ export class UtilsService {
     })
     return noTargetingServers;
   }
-
+  
   setSubmitData(existingData: any, updateData: any) {
     let returnData: any;
     let customFieldsData: any;
@@ -846,6 +853,7 @@ export class UtilsService {
     }
     returnData = { ...existingData, ...updateData };
     if (customFieldsData) {
+      Object.keys(customFieldsData).forEach(key => (customFieldsData[key] === undefined || customFieldsData[key] === null) && delete customFieldsData[key]);
       returnData['customFields'] = customFieldsData;
     }
     return returnData;

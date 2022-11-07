@@ -55,8 +55,10 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   noTargetingServers: any;
   reset: number = 0;
   activeTabIndex: number = 0;
-
-  constructor(private api: ApiService, private dataShare: DataShareService, private utilService: UtilsService) {
+  
+  constructor(private api: ApiService,
+    private dataShare: DataShareService,
+    private utilService: UtilsService) {
     this.getAdServerList();
     this.dataShare.getFormPaneStatus().subscribe((status: any) => {
       this.isValid = status;
@@ -239,7 +241,11 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
       changes.lineItemChanged.currentValue !== changes.lineItemChanged.previousValue) {
         this.tab = 1;
         this.selectGoal = false;
-        this.valueUpdated.emit(true);
+        this.goalTemplateSubscription = null;
+        this.submitWithoutErrorField += 1;
+        setTimeout(() => {
+          this.valueUpdated.emit(true);
+        }, 300);
     }
   }
 

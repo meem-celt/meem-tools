@@ -131,24 +131,25 @@ export class WizardComponent implements OnInit {
   }
 
   setWizardData() {
-    if (this.tabConfig?.meta) {
-      if (this.tabConfig.meta?.summary) {
-        this.showSummary = true;
-        if (this.tabConfig.meta.summary?.targeting) {
-          this.showTargeting = true;
-        }
-        if (this.tabConfig.meta.summary?.icon) {
-          this.summaryIcon = this.tabConfig.meta.summary.icon;
-        }
-        if (this.tabConfig.meta.summary?.header) {
-          this.headerKey = this.tabConfig.meta.summary.header;
-        }
-        if (this.tabConfig.meta.summary?.component) {
-          this.component = this.tabConfig.meta.summary.component;
+    if (this.tabConfig?.meta?.summary) {
+      this.showSummary = true;
+      if (this.tabConfig.meta.summary?.targeting) {
+        this.showTargeting = true;
+        this.preset = '';
+        if (this.tabConfig.meta?.preset) {
+          this.preset = this.tabConfig.meta.preset;
+        } else if (this.metaData?.server?.name && this.noTargetingServers.findIndex((server: string) => server == this.metaData['server']['name']) == -1) {
+          this.preset = `targeting_goal_${this.metaData['server']['name']}`;
         }
       }
-      if (this.tabConfig.meta?.preset) {
-        this.preset = this.tabConfig.meta.preset;
+      if (this.tabConfig.meta.summary?.icon) {
+        this.summaryIcon = this.tabConfig.meta.summary.icon;
+      }
+      if (this.tabConfig.meta.summary?.header) {
+        this.headerKey = this.tabConfig.meta.summary.header;
+      }
+      if (this.tabConfig.meta.summary?.component) {
+        this.component = this.tabConfig.meta.summary.component;
       }
     }
     this.loaderPosition = this.showSummary ? 40 : 50;
@@ -159,7 +160,7 @@ export class WizardComponent implements OnInit {
         if (this.tabConfig['meta'] && this.tabConfig['meta']['customGetURL']) {
           urls = [{ url: this.tabConfig['meta']['customGetURL'], params: '$id/?depth=1' }];
         } else {
-          urls = [{ url: this.tabConfig.url, params: '/$id/' }];
+          urls = [{ url: this.tabConfig.url, params: '/$id/?depth=1' }];
         }
       } else {
         urls = this.tabConfig?.meta?.api_urls;
@@ -327,6 +328,14 @@ export class WizardComponent implements OnInit {
       this.header = this.metaData[this.headerKey];
     } else {
       this.header = '';
+    }
+    if (this.showTargeting) {
+      this.preset = '';
+      if (this.tabConfig.meta?.preset) {
+        this.preset = this.tabConfig.meta.preset;
+      } else if (this.metaData?.server?.name && this.noTargetingServers.findIndex((server: string) => server == this.metaData['server']['name']) == -1) {
+        this.preset = `targeting_goal_${this.metaData['server']['name']}`;
+      }
     }
     this.targetingData = this.metaData?.targetingJSON;
   }

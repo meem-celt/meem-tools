@@ -7,14 +7,14 @@ import { Component, ElementRef, Input, OnChanges, SimpleChanges, ViewChild } fro
 export class SummaryComponent implements OnChanges {
   @ViewChild('metaElement') metaElement: ElementRef;
   @Input() data: any;
-  @Input() componentName: string;
-  name = "Goal";
+  @Input() bulkOperationType: string;
   targetingCount = 0;
   metaData = [];
   summaryData: any;
   tab = 0;
   activeTabIndex = 0;
   errors: number = 0;
+
   ngOnChanges (changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue) {
       this.data = changes.data.currentValue;

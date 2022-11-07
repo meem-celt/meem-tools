@@ -31,6 +31,12 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
+    this.displayNameMap['errors'] = 'Errors';
+    if (!this.preset) {
+      this.getSummaryPaneData(this.summaryData !== undefined ? this.summaryData : {});
+      this.loaded = true;
+      return;
+    }
     this.service.getTabMenuList(this.preset).subscribe(result => {
       if (result?.length) {
         this.order = result;
@@ -46,7 +52,6 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
             }
           }
         });
-        this.displayNameMap['errors'] = 'Errors';
         this.getSummaryPaneData(this.summaryData !== undefined ? this.summaryData : {});
       }
       this.loaded = true;
