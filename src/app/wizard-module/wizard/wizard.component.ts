@@ -204,7 +204,7 @@ export class WizardComponent implements OnInit {
           }
           this.validations.push(await this.wizardService.targetingValidation(result, preset));
         } else {
-          this.validations.push(await this.wizardService.formGroupValidation(result, this.getDynamicFormName()));
+          this.validations.push(await this.wizardService.formGroupValidation(result, this.getDynamicFormName(i)));
         }
       }
     } else {
@@ -274,12 +274,13 @@ export class WizardComponent implements OnInit {
     this.cdr.detectChanges();
   }
   
-  getDynamicFormName() {
-    if (this.activeTab?.meta?.formGroup) {
+  getDynamicFormName(tabIndex?: number) {
+    let formGroupTab = this.wizardTabs[tabIndex !== undefined ? tabIndex : this.activeTabIndex];
+    if (formGroupTab?.meta?.formGroup) {
       let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
-      return eval(this.activeTab.meta.formGroup);
+      return eval(formGroupTab.meta.formGroup);
     }
-    return this.activeTab['formGroup'];
+    return formGroupTab['formGroup'];
   }
 
   saveWizardItem() {
