@@ -1,0 +1,19 @@
+<div class="container-fluid row col mx-0 flex-column p-0">
+  <div class="top-half p-0 w-100 d-flex flex-column">
+    <div class="caption d-flex w-100" @title>
+      <div class="col-6 pl-0 h-100">
+        <app-entity-options [advertiser]="data?.campaignAdTarget?.name" 
+          [options]="data?.adOptions" [loaded]="loaded"></app-entity-options>
+      </div>
+    </div>
+    <div class="d-flex w-100 h-100 meta-delivery-comp">
+      <app-meta-data-grid *ngIf="!expandWidget" [entityId]="id" [componentName]="'AdDetailComponent'" 
+        [metaDataConfig]="metaDataConfig" (expandEvent)="onExpandMetadata($event)" (outputData)="getBaseData($event)"></app-meta-data-grid>
+      <app-ad-delivery-status *ngIf="!expandMetaData" [ngClass]="expandWidget? 'col-12 px-0' : 'w-46 pr-0 col'"
+        (expandEvent)="onExpandWidget($event)"></app-ad-delivery-status>
+    </div>
+  </div>
+  <div class="d-flex w-100 bottom-half" id="tabs" appBottomHalf>
+     <app-tabs [pageName]="page" class="px-0 col-12"></app-tabs>
+  </div>
+</div>

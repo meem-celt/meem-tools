@@ -32,6 +32,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   disabled = false;
   permission: string;
   url: string;
+  maxLimit: number;
+
   constructor(private fieldCS: FieldControlService, private api: ApiService,
     private cdr: ChangeDetectorRef, private utilService: UtilsService,
     private dataShare: DataShareService,
@@ -44,7 +46,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.readOnly = result?.readOnly;
         this.readOnly ? this.readOnlyFormLoaded = this.readOnly : true;
         this.formLoaded = false;
-        if(this.currentURL !== result.url || this.attributes.length == 0){
+        if (this.currentURL !== result.url || this.attributes.length == 0){
           this.externalCall = true;
           this.currentURL = result.url
           this.checkExternalCall();
@@ -56,8 +58,11 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       if (this.fields.metaData?.buttonText) {
         this.buttonText = this.fields.metaData.buttonText;
       }
+      if (this.fields.metaData?.maxLimit) {
+        this.maxLimit = this.fields.metaData.maxLimit;
+      }
     }
-    this.dataShare.getPermission().subscribe(permission=>{
+    this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
     })
   }

@@ -452,7 +452,8 @@ export class CreativesModalComponent {
   }
 
   setData(event: any) {
-    Object.assign(this.files.filter(el => ((this.selectedTab == 'Creatives repository' || this.id) ? el['isImport'] : !el['isImport']))[this.activeFileIndex], event);
+    let data = this.utilService.setSubmitData(this.files.filter(el => ((this.selectedTab == 'Creatives repository' || this.id) ? el['isImport'] : !el['isImport']))[this.activeFileIndex], event);
+    Object.assign(this.files.filter(el => ((this.selectedTab == 'Creatives repository' || this.id) ? el['isImport'] : !el['isImport']))[this.activeFileIndex], data);
     if (this.functionName) {
       if (this.functionParam !== undefined) {
         this[this.functionName](this.functionParam);

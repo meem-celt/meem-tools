@@ -47,12 +47,10 @@ export class TextAreaComponent implements AfterViewInit {
     if (new Date().getTime() - new Date(value).getTime() > 0) {
       this.form.controls[this.fields.key].setErrors({ 'required': true });
       this.form.controls[this.fields.key].setValue(val);
-      this.fields['showIsRequired'] = true;
       this.fields['required'] = true;
     } else {
       this.form.controls[this.fields.key].setValidators(null);
       this.form.controls[this.fields.key].setValue(val);
-      this.fields['showIsRequired'] = false;
       this.fields['required'] = false;
     }
   }

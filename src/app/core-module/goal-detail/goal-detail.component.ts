@@ -1,10 +1,10 @@
-import { Component, ChangeDetectionStrategy, OnInit, OnDestroy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-page.component';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-goal-detail',
@@ -14,12 +14,14 @@ import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-pa
   animations: [titleLoadingAnimation],
   host: {
     class:'d-flex container-fluid'
- } 
+  }
 })
 export class GoalDetailComponent extends DetailPageComponent implements OnInit, OnDestroy {
-  constructor(route: ActivatedRoute, router: Router, private dataShare: DataShareService, 
+  constructor(route: ActivatedRoute, router: Router, 
+    private dataShare: DataShareService, 
     private breadcrumbService: BreadcrumbService, 
-    private pageConfig : PageComponentActionsService) { 
+    private cdr : ChangeDetectorRef,
+    private utilsService : UtilsService) { 
     super(route, router);
   }
 
@@ -28,7 +30,7 @@ export class GoalDetailComponent extends DetailPageComponent implements OnInit, 
     super.ngOnInit();
   }
 
-  getBaseData(result: any) {
+  async getBaseData(result: any) {
     this.data = result;
     this.loaded = true;
     this.adServer = this.data?.server?.name;
@@ -41,16 +43,9 @@ export class GoalDetailComponent extends DetailPageComponent implements OnInit, 
       });
       this.breadcrumbService.addBreadcrumb({ type: 'Goal Detail', label: this.data.name, url: this.router.url });
     }, 300);
-    this.pageConfig.getPageComponentActions().subscribe({ next: result => {
-      if (this.adServer) {
-        const isDisableTargeting = result.findIndex(el => el.name === (this.adServer.toLowerCase()).concat('GoalDisableTargeting'));
-        this.isTargeting = isDisableTargeting == -1;
-      } else {
-        this.isTargeting = true;
-      }
-    }, error: () => {
-      this.isTargeting = false;
-    }});
+    let noTargetingServers = await this.utilsService.getNoTargetingServers();
+    this.isTargeting = !noTargetingServers.includes(this.adServer);
+    this.cdr.detectChanges();
   }
 
   ngOnDestroy(): void {

@@ -63,7 +63,7 @@ export class WizardComponent implements OnInit {
   disableButton = false;
   reset = 0;
   formGroup: string;
-  
+  noTargetingServers: any;
   // Mixpanel
   activityStartTime = 0;
 
@@ -78,7 +78,7 @@ export class WizardComponent implements OnInit {
     private utilsService: UtilsService
   ) { }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
       if (result['isMetaDataSet']) {
         this.dataShare.closeDialogBox();
@@ -94,6 +94,7 @@ export class WizardComponent implements OnInit {
         this.errorMessage = "you don't have permission to edit this";
       }
     });
+    this.noTargetingServers = await this.utilsService.getNoTargetingServers();
   }
 
   getCaptionDetails() {
@@ -128,24 +129,25 @@ export class WizardComponent implements OnInit {
   }
 
   setWizardData() {
-    if (this.tabConfig?.meta) {
-      if (this.tabConfig.meta?.summary) {
-        this.showSummary = true;
-        if (this.tabConfig.meta.summary?.targeting) {
-          this.showTargeting = true;
-        }
-        if (this.tabConfig.meta.summary?.icon) {
-          this.summaryIcon = this.tabConfig.meta.summary.icon;
-        }
-        if (this.tabConfig.meta.summary?.header) {
-          this.headerKey = this.tabConfig.meta.summary.header;
-        }
-        if (this.tabConfig.meta.summary?.component) {
-          this.component = this.tabConfig.meta.summary.component;
+    if (this.tabConfig?.meta?.summary) {
+      this.showSummary = true;
+      if (this.tabConfig.meta.summary?.targeting) {
+        this.showTargeting = true;
+        this.preset = '';
+        if (this.tabConfig.meta?.preset) {
+          this.preset = this.tabConfig.meta.preset;
+        } else if (this.metaData?.server?.name && this.noTargetingServers.findIndex((server: string) => server == this.metaData['server']['name']) == -1) {
+          this.preset = `targeting_goal_${this.metaData['server']['name']}`;
         }
       }
-      if (this.tabConfig.meta?.preset) {
-        this.preset = this.tabConfig.meta.preset;
+      if (this.tabConfig.meta.summary?.icon) {
+        this.summaryIcon = this.tabConfig.meta.summary.icon;
+      }
+      if (this.tabConfig.meta.summary?.header) {
+        this.headerKey = this.tabConfig.meta.summary.header;
+      }
+      if (this.tabConfig.meta.summary?.component) {
+        this.component = this.tabConfig.meta.summary.component;
       }
     }
     this.loaderPosition = this.showSummary ? 40 : 50;
@@ -154,9 +156,9 @@ export class WizardComponent implements OnInit {
       let urls: any[];
       if (this.tabConfig?.url) {
         if (this.tabConfig['meta'] && this.tabConfig['meta']['customGetURL']) {
-          urls = [{ url: this.tabConfig['meta']['customGetURL'], params: '$id/?show_all_fields=true&depth=1' }];
+          urls = [{ url: this.tabConfig['meta']['customGetURL'], params: '$id/?depth=1' }];
         } else {
-          urls = [{ url: this.tabConfig.url, params: '/$id/' }];
+          urls = [{ url: this.tabConfig.url, params: '/$id/?depth=1' }];
         }
       } else {
         urls = this.tabConfig?.meta?.api_urls;
@@ -193,7 +195,7 @@ export class WizardComponent implements OnInit {
           } else if (this.wizardTabs[i]?.meta?.targetingType) {
             preset = this.wizardTabs[i].meta.targetingType;
           } else {
-            if (result['server']['name'] === 'Fixed') {
+            if (this.noTargetingServers.findIndex((server: string) => server == result['server']['name']) > -1) {
               this.validations.push(true);
               continue;
             } else {
@@ -229,7 +231,7 @@ export class WizardComponent implements OnInit {
     this.dataShare.showDialogBox({
       icon: "icon2-warning",
       title: "Discard",
-      message: "Are you sure you want to discard this Line Item?",
+      message: "Are you sure you want to discard changes?",
       actions: [
         {
           text: "Cancel",
@@ -316,6 +318,14 @@ export class WizardComponent implements OnInit {
       this.header = this.metaData[this.headerKey];
     } else {
       this.header = '';
+    }
+    if (this.showTargeting) {
+      this.preset = '';
+      if (this.tabConfig.meta?.preset) {
+        this.preset = this.tabConfig.meta.preset;
+      } else if (this.metaData?.server?.name && this.noTargetingServers.findIndex((server: string) => server == this.metaData['server']['name']) == -1) {
+        this.preset = `targeting_goal_${this.metaData['server']['name']}`;
+      }
     }
     this.targetingData = this.metaData?.targetingJSON;
   }
