@@ -436,8 +436,6 @@ export class FieldControlService {
                 formGroup.controls[field['key']].setValue([startDate, endDate]);
               }else{
                 formGroup.controls[field['key']].setValue(null);
-                formGroup.controls[field['key']].markAsTouched();
-                formGroup.controls[field['key']].setErrors({'incorrect': true,'customError':'INCORRECT DATE'});
               }
             }
             break;
