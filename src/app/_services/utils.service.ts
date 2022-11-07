@@ -454,6 +454,7 @@ export class UtilsService {
         } else {
           metaValue = this.getValueFromInfiniteDepth(configs.dataDict[key].key, data);
           if (configs.dataDict[key].arrayKey) {
+            console.log(metaValue, configs.dataDict[key].key, data);
             metaValue = metaValue.map((el: any) => this.getValueFromInfiniteDepth(configs.dataDict[key].arrayKey, el));
           }
           if (['array', 'approvers'].includes(configs.dataDict[key]?.pipe)) {
@@ -668,7 +669,7 @@ export class UtilsService {
         });
       }
     }
-    if (typeof value == 'object') {
+    if (!Array.isArray(value) && typeof value == 'object') {
       value = '';
     }
     return value;
