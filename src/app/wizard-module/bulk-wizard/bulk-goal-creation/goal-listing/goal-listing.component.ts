@@ -289,7 +289,7 @@ export class GoalListingComponent implements OnChanges {
           }
           let rawData = Object.assign({}, ad_server_defaults, result, extraParams, goalMapData, goalTemplateData);
           let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(result), extraParams, goalMapData, goalTemplateData);
-          processedData = this.validation.formValidataion(processedData, true);
+          processedData = this.fieldCS.getValidValue(this.validation.formValidataion(processedData, true));
           let index = this.tabConfig?.meta?.requiredForms.findIndex(ele => ele.server == rawData?.server?.name);
           let targetingValid = index > -1 && this.tabConfig?.meta?.requiredForms[index]?.forms.length > 0 ? this.validation.validateTargeting(this.requiredForm, rawData) : true;
           rawData = this.validation.formValidataion(rawData, false, overAllExtraFieldsValues, targetingValid);
