@@ -330,7 +330,7 @@ export class FieldControlService {
   getValidValue(value) {
     let data = {};
     Object.keys(value).forEach(key => {
-      if (value.hasOwnProperty(key) && value[key]) {
+      if (value.hasOwnProperty(key) && (value[key] || value[key] === false)) {
         data[key] = value[key];
       }
     });
