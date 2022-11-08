@@ -18,7 +18,6 @@ export class LeadSummaryTabComponent implements OnInit {
   lineItemsData = [];
   fields = 'id,name,value,startDate,endDate,discount,rate,quantity,display_value,currency';
   allLoaded = [false, false];
-
   constructor(private service: ApiService, private router: Router) { }
 
   ngOnInit(): void {

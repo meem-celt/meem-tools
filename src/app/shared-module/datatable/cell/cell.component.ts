@@ -86,7 +86,6 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     })
   }
 
-
   ngAfterViewChecked() {
     if (this.cellColumn.value !== null && this.cellColumn.value
       && typeof (this.cellColumn.value) === 'string') {
