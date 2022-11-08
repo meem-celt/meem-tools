@@ -46,7 +46,8 @@ export class WizardRateDetailsComponent implements OnInit {
     private dataShare: DataShareService,
     private service: ApiService,
     private cdr: ChangeDetectorRef,
-    private flipkartService: FlipkartService
+    private flipkartService: FlipkartService,
+    private apiService: ApiService
     ) { }
 
   ngOnInit(): void {
@@ -197,6 +198,13 @@ export class WizardRateDetailsComponent implements OnInit {
       }
       if (this.form.controls['platform_type']) {
         this.form.get('platform_type').setValue(this.selectedRateCard['platform_type_name'] ? this.selectedRateCard['platform_type_id'] : '');
+      }
+      if(this.formConfig?.meta?.enableFlipkartLogics && this.selectedRateCard?.journey?.id) {
+        this.apiService.getRateCardProperty(this.selectedRateCard?.journey?.id).subscribe(res=> {
+          if(res?.results?.[0]) {
+            this.form.get('lineItemDateRange').setValue([new Date(res.results[0].startDate), new Date(res.results[0].endDate)]);
+          }
+        })
       }
       this.addActualRateExchangeInformation(this.selectedRateCard);
       this.setBillableMetric();
