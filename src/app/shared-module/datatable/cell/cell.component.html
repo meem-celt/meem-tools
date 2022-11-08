@@ -68,7 +68,7 @@
         <div class="t-10 l-color">{{ cellValue | date: "hh:mm:aa" }}</div>
     </span>
     <span *ngIf="cellColumn.columnType==='icon'" [ngClass]="endAction ? 'end-date' : ''"
-        [innerHTML]="cellValue | typeIcon" tooltip="{{cellTooltip ? cellTooltip : cellValue  ? (cellValue| titlecase) : 'Direct'}}" placement="top"
+        [innerHTML]="cellValue | typeIcon" tooltip="{{cellValue  ? (cellValue| titlecase) : 'Direct'}}" placement="top"
         container="body"></span>
     <span *ngIf="cellColumn.columnType==='status'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status"
         [innerHTML]="cellValue | statusHTML"></span>

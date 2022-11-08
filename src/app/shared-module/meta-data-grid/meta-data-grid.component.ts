@@ -19,7 +19,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   @HostBinding('style.max-width') maxWidth: any;
   @Output() expandEvent = new EventEmitter<any>();
   @Output() outputData = new EventEmitter<any>();
-  @Output() componentConfig = new EventEmitter<any>();
   @Output() loaded = new EventEmitter<any>();
   @Input() data: any; //Pass the data if you have it in the component level
   @Input() entityId: any; //Pass the entityId and add the url in component config if data is not available in component level
@@ -199,7 +198,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
         this.data = result;
       }
       this.outputData.emit(this.data);
-      this.componentConfig.emit(this.config);
       [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(JSON.parse(JSON.stringify(this.config)), this.data);
       this.setData();
       this.endTime = new Date().getTime();
