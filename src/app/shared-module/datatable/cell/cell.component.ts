@@ -28,6 +28,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
 
   endAction: boolean;
   tooltip: HTMLElement;
+  cellTooltip: string;
   offset = 10;
   text: string;
   truncatedText: string;
@@ -86,6 +87,13 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     })
   }
 
+  ngAfterViewInit() {
+    if (this.cellColumn?.columnType === 'icon' && this.cellColumn?.meta?.aliasNames && Array.isArray(this.cellColumn.meta.aliasNames) && this.cellColumn.meta.aliasNames.length > 0) {
+      let node = this.cellColumn.meta.aliasNames.find(ele => ele.value == this.cellValue);
+      this.cellValue = node && node.alias ? node.alias : this.cellValue;
+      this.cellTooltip = node && node.value ? node.value : undefined;
+    }
+  }
 
   ngAfterViewChecked() {
     if (this.cellColumn.value !== null && this.cellColumn.value

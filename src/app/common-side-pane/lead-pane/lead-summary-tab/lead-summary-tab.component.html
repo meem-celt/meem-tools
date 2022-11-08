@@ -2,10 +2,10 @@
   <div class="mx-4">
     <div class="d-flex" *ngIf="!isPackage && leadDetails">
       <div *ngIf="leadDetails && leadDetails.leadType && leadDetails.leadType.name" class="p-1 mt-3 typeIcon" placement="top"
-        [innerHTML]="leadDetails.leadType.name | typeIcon" tooltip="{{leadDetails.leadType.name}}" container="body"></div>
+        [innerHTML]="leadName | typeIcon" tooltip="{{leadDetails.leadType.name}}" container="body"></div>
       <div *ngIf="leadDetails && leadDetails.leadStatusWidget" class="ml-3 mt-3 w-30 pt-1" [innerHTML]="leadDetails.leadStatusWidget | statusHTML"></div>
     </div>
-    <app-meta-data-grid [entityId]="id" [componentName]="'LeadPaneSummary'" (outputData)="getBaseData($event)"></app-meta-data-grid>
+    <app-meta-data-grid [entityId]="id" [componentName]="'LeadPaneSummary'" (componentConfig)="updateConfig($event)" (outputData)="getBaseData($event)"></app-meta-data-grid>
   </div>
   <app-pane-tabs [tabs]="['Line Items']" [count]="[lineItemCount]" [small]="true"></app-pane-tabs>
   <div class="mx-4">

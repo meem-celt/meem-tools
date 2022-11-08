@@ -18,7 +18,7 @@ export class LeadSummaryTabComponent implements OnInit {
   lineItemsData = [];
   fields = 'id,name,value,startDate,endDate,discount,rate,quantity,display_value,currency';
   allLoaded = [false, false];
-
+  leadName: string;
   constructor(private service: ApiService, private router: Router) { }
 
   ngOnInit(): void {
@@ -67,6 +67,15 @@ export class LeadSummaryTabComponent implements OnInit {
       this.allLoaded[1] = true;
       this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
     }});
+  }
+
+  updateConfig(config) {
+    if (config && config?.aliasNames && Array.isArray(config.aliasNames) && config?.aliasNames.length > 0) {
+      let node = config?.aliasNames.find(ele => ele.value == this.leadDetails.leadType.name);
+      this.leadName = node && node.alias ? node.alias : this.leadDetails.leadType.name;
+    }else{
+      this.leadName = this.leadDetails.leadType.name;
+    }
   }
 
   closeNav() {
