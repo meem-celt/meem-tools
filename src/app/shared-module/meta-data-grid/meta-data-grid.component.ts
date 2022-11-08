@@ -23,6 +23,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   @Input() data: any; //Pass the data if you have it in the component level
   @Input() entityId: any; //Pass the entityId and add the url in component config if data is not available in component level
   @Input() componentName: string = '';
+  @Input() currentTab;
   @Input() metaDataConfig: any = {
     'templateColumns': 2,
     'mode': 'light',
@@ -39,6 +40,15 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   gridContainerClass: string = 'light mt-3';
   divItemClass: string = 'd-color';
   maxMetaCount: number = 6;
+  isTerminologyStateOpen = {};
+  popUpHeading;
+  firstColumnHeading;
+  secondColumnHeading
+  targeting;
+  rate_popup;
+  isShowPopUp = false;
+  popUpData: object;
+  isTerminologyComponent = false;
   renderBy: string = 'columns';
   itemsInOneFlow: number = 2;
   isExpanded: boolean = false;
@@ -116,6 +126,27 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     this.loaded.emit(true);
     this.cdr.detectChanges();
   }
+
+  toggleChevron(isOpen: boolean, i: number) {
+    this.isTerminologyStateOpen[i] = isOpen;
+  }
+   
+  setPopUp(){    
+    if (this.config && this.config['isShowPopUp']) {
+      this.isTerminologyComponent = true;
+      this.setPopupData(this.config['isShowPopUp']);       
+    }
+  }
+
+  setPopupData(popUpMeta) {          
+          this.popUpHeading = this.data.rateDetails;
+          this.firstColumnHeading=popUpMeta['column1'];
+          this.secondColumnHeading=popUpMeta['column2'];
+          this.targeting = this.data.rate_card_name;
+          this.rate_popup = this.data.rate;                    
+        }    
+  
+    
 
   handleButtonClick(data) {
     if (data.config.showDialog) {

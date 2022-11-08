@@ -4,6 +4,7 @@ import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ApiService } from 'src/app/_services/api.service';
+import { ChangeHistoryButtonComponent } from 'src/app/top-header/change-history-button/change-history-button.component';
 
 @Component({
   selector: 'app-cell',
@@ -24,6 +25,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @Input() hoverIcon: any;
   @Input() changedData: any;
   @Input() pageComponentActions = [];
+  @Input() currentTab;
 
 
   endAction: boolean;
@@ -39,6 +41,16 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   currencyFormat = '';
   currency: string = '';
   rate: number;
+  isTerminologyStateOpen = {};
+  popUpHeading;
+  targeting;
+  rate_popup;
+  lineItemId;
+  isShowPopUp = false;  
+  loaded = false;
+  firstColumnHeading;
+  secondColumnHeading;
+  isTerminologyComponent = false;
   quantity: number;
   dropDown: boolean = false;
   selectedOption: string;
@@ -74,6 +86,12 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     if (changes.cellColumn && changes.cellColumn.currentValue && changes.cellColumn.currentValue !== undefined) {
         this.decimalPlaces = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('decimalPlaces') ? Number(this.cellColumn.meta['decimalPlaces']) : 0;
         this.currencyFormat = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('currencyFormat') ? this.cellColumn.meta['currencyFormat'] : '';
+    }
+    if(changes.cellColumn.currentValue['dataKey']==='id'){
+      this.lineItemId = this.cellValue;
+    }
+    if (this.currentTab.meta && this.currentTab.meta['isShowTerminology']) {
+      this.isTerminologyComponent = true;
     }
   }
 
@@ -161,6 +179,30 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     let currentRowData = this.changedData[this.rowIndex];
     let data = {rowData: [currentRowData],selectedOption:this.selectedOption};
     this.dropDownActionEmitter.emit(data);
+  }
+  
+  setPopUp(){       
+    if (this.cellColumn && this.cellColumn.meta['isShowPopUp']) {
+      this.isTerminologyComponent = true;
+      this.setPopupData(this.cellColumn.meta['isShowPopUp']);
+    }
+  }
+
+  setPopupData(popUpMeta) {
+        let currentRowData = this.changedData[this.rowIndex];          
+        this.popUpHeading = currentRowData.rateDetails;
+        this.firstColumnHeading=popUpMeta['column1'];
+        this.secondColumnHeading=popUpMeta['column2'];
+        this.targeting = currentRowData['rate_card_name'];
+        this.rate_popup = currentRowData.rate;        
+        this.loaded = true;
+      }
+       
+
+
+
+  toggleChevron(isOpen: boolean, i: number) {
+    this.isTerminologyStateOpen[i] = isOpen;
   }
 
   reCalculateEndAction() {
