@@ -289,6 +289,18 @@ export class BulkService {
           return output;
         }
     }
+
+    getExtraFields(value, tabConfig, currentServer) {
+        let overAllExtraFieldsValues = {};
+        const overAllExtraFieldsMeta = tabConfig?.['meta']?.['overAllExtraFields'] ? tabConfig['meta']['overAllExtraFields'] : {};
+        const overAllExtraFields = (overAllExtraFieldsMeta.hasOwnProperty(currentServer)) ? overAllExtraFieldsMeta[currentServer] : Array.isArray(overAllExtraFieldsMeta) ? overAllExtraFieldsMeta : [];
+        overAllExtraFields.forEach(key => {
+            if (value && value.hasOwnProperty(key) && value[key]) {
+                overAllExtraFieldsValues[key] = value[key];
+            }
+        });
+        return overAllExtraFieldsValues;
+    }
   
     // Function for Mixpanel Tracking
     mixpanelWidgetEvent(success: boolean, error: string, id: string, type: string) {

@@ -66,7 +66,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     private fieldCS: FieldControlService,
     private mixpanelService: MixpanelService,
     private dataShare: DataShareService,
-    private fb: FormBuilder) { 
+    private fb: FormBuilder,
+    private bulkService :BulkService) { 
       this.dataShare.setLoaderState({ loading: true });
       this.validation = new BulkWizardValidationService(this.fieldCS, this.api, this.dataShare);
     }
@@ -560,7 +561,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             ) || !lineItemData['server'])
             el = Object.assign(lineItemData, el);
         }
-        temp.push(this.validation.formValidataion(el, processed, this.getExtraFields(el)));
+        temp.push(this.validation.formValidataion(el, processed, this.bulkService.getExtraFields(el, this.tabConfig, el?.['server']?.['name'] ? el['server']['name'] : '')));
       });
       if (this.isAutoCreate) {
         let goalNumber = this.goalMax(entityData, data[j]['name']);
@@ -651,7 +652,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
               delete value['name'];
             }
             value = Object.assign(extraData, value);
-            const goal = this.validation.formValidataion(value, processed, this.getExtraFields(value));
+            const goal = this.validation.formValidataion(value, processed, this.bulkService.getExtraFields(value, this.tabConfig, value?.['server']?.['name'] ? value['server']['name'] : ''));
             if (goal) {
               temp.push(goal);
             }
@@ -662,19 +663,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       output.push(data[j]);
     }
     return output;
-  }
-
-  getExtraFields(value) {
-    let overAllExtraFieldsValues = {};
-    const currentServer = value?.['server']?.['name'] ? value['server']['name'] : '';
-    const overAllExtraFieldsMeta = this.tabConfig?.['meta']?.['overAllExtraFields'] ? this.tabConfig['meta']['overAllExtraFields'] : {};
-    const overAllExtraFields = (overAllExtraFieldsMeta.hasOwnProperty(currentServer)) ? overAllExtraFieldsMeta[currentServer] : Array.isArray(overAllExtraFieldsMeta) ? overAllExtraFieldsMeta : [];
-    overAllExtraFields.forEach(key => {
-      if (value && value.hasOwnProperty(key) && value[key]) {
-        overAllExtraFieldsValues[key] = value[key];
-      }
-    });
-    return overAllExtraFieldsValues;
   }
 
   goalMax(data: any, name: string) {

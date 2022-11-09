@@ -2,6 +2,7 @@ import { Component, Input, EventEmitter, Output, OnChanges, SimpleChanges } from
 import { UntypedFormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { BulkService } from 'src/app/wizard-module/_service/bulkprocess.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { BulkWizardValidationService } from '../../../_service/validation.service';
@@ -39,7 +40,8 @@ export class GoalListingComponent implements OnChanges {
   bulkNode = 'goals';
 
   constructor(private fieldCS: FieldControlService,
-    private api: ApiService) { }
+    private api: ApiService,
+    private bulkService :BulkService) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue && JSON.stringify(changes.data.previousValue) !== JSON.stringify(changes.data.currentValue)) {
@@ -280,14 +282,7 @@ export class GoalListingComponent implements OnChanges {
             goalMapData = this.getCampaignType(result['revenueType']['id']);
           }
           let overAllExtraFieldsValues = {};
-          const currentServer = adserver?.['name'] ? adserver['name'] : '';
-          const overAllExtraFieldsMeta = this.tabConfig?.['meta']?.['overAllExtraFields'] ? this.tabConfig['meta']['overAllExtraFields'] : {};
-          const overAllExtraFields = (overAllExtraFieldsMeta.hasOwnProperty(currentServer)) ? overAllExtraFieldsMeta[currentServer] : Array.isArray(overAllExtraFieldsMeta) ? overAllExtraFieldsMeta : [];
-          overAllExtraFields.forEach(key => {
-            if (result && result.hasOwnProperty(key) && result[key]) {
-              overAllExtraFieldsValues[key] = result[key];
-            }
-          });
+          overAllExtraFieldsValues = this.bulkService.getExtraFields(result, this.tabConfig, adserver?.['name'] ? adserver['name'] : '');
           let rawData = Object.assign({}, ad_server_defaults, result, extraParams, goalMapData, goalTemplateData);
           let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(result), extraParams, goalMapData, goalTemplateData);
           processedData = this.fieldCS.getValidValue(this.validation.formValidataion(processedData, true));
