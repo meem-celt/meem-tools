@@ -6,7 +6,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { WizardService } from '../_service/wizard.service';
 import { MetaDataAutoPopulateService } from '../_service/metadata-auto-populate.service';
 import { debounceTime, startWith } from 'rxjs/operators';
-import { combineLatest, Subscription, map, Observable, of, catchError, forkJoin } from 'rxjs';
+import { combineLatest, Subscription, map, Observable, of, catchError, forkJoin, lastValueFrom } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { UntypedFormGroup } from '@angular/forms';
 
@@ -308,10 +308,23 @@ export class WizardComponent implements OnInit {
             delete result[errorField];
           }
         });
-        this.wizardService.navigateToError(result, this.wizardTabs).then(([errorTabs, firstError]) => {
+        let promises: Array<Promise<any>> = [];
+        promises.push(lastValueFrom(this.service.getBaseURL('/cosmetix/formFieldAttributionConfiguration/?fields=key,label&label__in=' + Object.keys(result).join(','))));
+        promises.push(this.wizardService.navigateToError(result, this.wizardTabs));
+        Promise.all(promises).then(promiseResult => {
+          let fields = promiseResult[0][0];
+          let errorTabs = promiseResult[1][0];
+          let firstError = promiseResult[1][1];
           this.dataShare.setLoaderState({ loading: false });
           this.errorFields = Object.keys(result);
           this.errorCount = errorTabs.length;
+          Object.keys(result).forEach(errorField => {
+            let labelField = fields.results.find((field: any) => field.key == errorField && field.label);
+            if (labelField) {
+              result[labelField.label] = result[errorField];
+              delete result[errorField];
+            }
+          });
           if (this.errorCount) {
             this.errorSummary = {
               errors: result
@@ -327,7 +340,7 @@ export class WizardComponent implements OnInit {
               this.dataShare.setLoaderState({ loading: false });
             }
           }
-        });
+        })
       }
       this.cdr.detectChanges();
     });
