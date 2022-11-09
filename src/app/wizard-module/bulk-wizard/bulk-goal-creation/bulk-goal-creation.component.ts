@@ -11,6 +11,7 @@ import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
 import * as uuid from 'uuid';
 import { TargetingUtlity } from 'src/app/shared-module/tabs/targeting/targeting.utility';
 import { firstValueFrom } from 'rxjs';
+import { BulkWizardUtility } from '../../_utils/bulk-wizard.utils';
 @Component({
   selector: 'bulk-wizard-goal-creation',
   templateUrl: './bulk-goal-creation.component.html'
@@ -66,8 +67,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     private fieldCS: FieldControlService,
     private mixpanelService: MixpanelService,
     private dataShare: DataShareService,
-    private fb: FormBuilder,
-    private bulkService :BulkService) { 
+    private fb: FormBuilder) { 
       this.dataShare.setLoaderState({ loading: true });
       this.validation = new BulkWizardValidationService(this.fieldCS, this.api, this.dataShare);
     }
@@ -561,7 +561,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             ) || !lineItemData['server'])
             el = Object.assign(lineItemData, el);
         }
-        temp.push(this.validation.formValidataion(el, processed, this.bulkService.getExtraFields(el, this.tabConfig, el?.['server']?.['name'] ? el['server']['name'] : '')));
+        temp.push(this.validation.formValidataion(el, processed, BulkWizardUtility.getExtraFields(el, this.tabConfig, el?.['server']?.['name'] ? el['server']['name'] : '')));
       });
       if (this.isAutoCreate) {
         let goalNumber = this.goalMax(entityData, data[j]['name']);
@@ -652,7 +652,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
               delete value['name'];
             }
             value = Object.assign(extraData, value);
-            const goal = this.validation.formValidataion(value, processed, this.bulkService.getExtraFields(value, this.tabConfig, value?.['server']?.['name'] ? value['server']['name'] : ''));
+            const goal = this.validation.formValidataion(value, processed, BulkWizardUtility.getExtraFields(value, this.tabConfig, value?.['server']?.['name'] ? value['server']['name'] : ''));
             if (goal) {
               temp.push(goal);
             }

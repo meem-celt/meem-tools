@@ -3,6 +3,7 @@ import { UntypedFormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { BulkService } from 'src/app/wizard-module/_service/bulkprocess.service';
+import { BulkWizardUtility } from 'src/app/wizard-module/_utils/bulk-wizard.utils';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { BulkWizardValidationService } from '../../../_service/validation.service';
@@ -40,8 +41,7 @@ export class GoalListingComponent implements OnChanges {
   bulkNode = 'goals';
 
   constructor(private fieldCS: FieldControlService,
-    private api: ApiService,
-    private bulkService :BulkService) { }
+    private api: ApiService) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue && JSON.stringify(changes.data.previousValue) !== JSON.stringify(changes.data.currentValue)) {
@@ -282,7 +282,7 @@ export class GoalListingComponent implements OnChanges {
             goalMapData = this.getCampaignType(result['revenueType']['id']);
           }
           let overAllExtraFieldsValues = {};
-          overAllExtraFieldsValues = this.bulkService.getExtraFields(result, this.tabConfig, adserver?.['name'] ? adserver['name'] : '');
+          overAllExtraFieldsValues = BulkWizardUtility.getExtraFields(result, this.tabConfig, adserver?.['name'] ? adserver['name'] : '');
           let rawData = Object.assign({}, ad_server_defaults, result, extraParams, goalMapData, goalTemplateData);
           let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(result), extraParams, goalMapData, goalTemplateData);
           processedData = this.fieldCS.getValidValue(this.validation.formValidataion(processedData, true));
