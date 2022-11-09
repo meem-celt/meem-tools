@@ -776,7 +776,6 @@ export class UtilsService {
     }
     returnData = { ...existingData, ...updateData };
     if (customFieldsData) {
-      Object.keys(customFieldsData).forEach(key => (customFieldsData[key] === undefined || customFieldsData[key] === null) && delete customFieldsData[key]);
       returnData['customFields'] = customFieldsData;
     }
     return returnData;
