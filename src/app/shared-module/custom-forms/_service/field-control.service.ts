@@ -283,12 +283,16 @@ export class FieldControlService {
   populateValuesToFormFields(formFields, values) {
     formFields.forEach(field => {
       if (values.hasOwnProperty(field['key'])) {
-        field['value'] = values[field['key']];
+        if (typeof values[field['key']] != 'object' || Object.keys(values[field['key']]).length) {
+          field['value'] = values[field['key']];
+        }
       } else {
         let split_field = field['key'].split('__');
         // Max depth is 1
         if (values.hasOwnProperty(split_field[0]) && values[split_field[0]] && values[split_field[0]].hasOwnProperty(split_field[1])) {
-          field['value'] = values[split_field[0]][split_field[1]];
+          if (typeof values[field['key']] != 'object' || Object.keys(values[split_field[0]][split_field[1]]).length) {
+            field['value'] = values[split_field[0]][split_field[1]];
+          }
         }
       }
     });
