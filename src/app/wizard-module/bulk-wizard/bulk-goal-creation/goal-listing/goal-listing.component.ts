@@ -280,13 +280,14 @@ export class GoalListingComponent implements OnChanges {
             goalMapData = this.getCampaignType(result['revenueType']['id']);
           }
           let overAllExtraFieldsValues = {};
-          if (this.tabConfig['meta'].hasOwnProperty('overAllExtraFields') && this.tabConfig['meta']['overAllExtraFields'] && Array.isArray(this.tabConfig['meta']['overAllExtraFields'])) {
-            this.tabConfig['meta']['overAllExtraFields'].forEach(key => {
-              if (result && result.hasOwnProperty(key) && result[key]) {
-                overAllExtraFieldsValues[key] = result[key];
-              }
-            });
-          }
+          const currentServer = adserver?.['name'] ? adserver['name'] : '';
+          const overAllExtraFieldsMeta = this.tabConfig?.['meta']?.['overAllExtraFields'] ? this.tabConfig['meta']['overAllExtraFields'] : {};
+          const overAllExtraFields = (overAllExtraFieldsMeta.hasOwnProperty(currentServer)) ? overAllExtraFieldsMeta[currentServer] : Array.isArray(overAllExtraFieldsMeta) ? overAllExtraFieldsMeta : [];
+          overAllExtraFields.forEach(key => {
+            if (result && result.hasOwnProperty(key) && result[key]) {
+              overAllExtraFieldsValues[key] = result[key];
+            }
+          });
           let rawData = Object.assign({}, ad_server_defaults, result, extraParams, goalMapData, goalTemplateData);
           let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(result), extraParams, goalMapData, goalTemplateData);
           processedData = this.fieldCS.getValidValue(this.validation.formValidataion(processedData, true));

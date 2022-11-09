@@ -666,13 +666,14 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   getExtraFields(value) {
     let overAllExtraFieldsValues = {};
-    if (this.tabConfig['meta'].hasOwnProperty('overAllExtraFields') && this.tabConfig['meta'].overAllExtraFields && Array.isArray(this.tabConfig['meta'].overAllExtraFields)) {
-      this.tabConfig['meta'].overAllExtraFields.forEach(key => {
-        if (value && value.hasOwnProperty(key) && value[key]) {
-          overAllExtraFieldsValues[key] = value[key];
-        }
-      });
-    }
+    const currentServer = value?.['server']?.['name'] ? value['server']['name'] : '';
+    const overAllExtraFieldsMeta = this.tabConfig?.['meta']?.['overAllExtraFields'] ? this.tabConfig['meta']['overAllExtraFields'] : {};
+    const overAllExtraFields = (overAllExtraFieldsMeta.hasOwnProperty(currentServer)) ? overAllExtraFieldsMeta[currentServer] : Array.isArray(overAllExtraFieldsMeta) ? overAllExtraFieldsMeta : [];
+    overAllExtraFields.forEach(key => {
+      if (value && value.hasOwnProperty(key) && value[key]) {
+        overAllExtraFieldsValues[key] = value[key];
+      }
+    });
     return overAllExtraFieldsValues;
   }
 
