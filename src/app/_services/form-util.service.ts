@@ -12,7 +12,7 @@ import { Utility } from 'src/app/_helper/utils';
 import { PageComponentActionsService } from './pageConfig.service';
 import { ApiService } from './api.service';
 import { DatatableConfig } from '../_config/datatable.config';
-import { firstValueFrom } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
 
 @Injectable({
     providedIn: 'root'
@@ -169,7 +169,7 @@ export class FormUtilService {
         let exist = false;
         if (result.activeUrl && index > -1 && result.urlId) {
           let url = result.restrictUrl + this.api.toQueryParams({ object_id: result.urlId });
-          await firstValueFrom(this.api.getBaseURL(url)).then(res => {
+          await lastValueFrom(this.api.getBaseURL(url)).then(res => {
             if (res > 0) {
               this.utilService.setToast(result.restrictMsg, 'error');
               exist = true;
@@ -199,7 +199,7 @@ export class FormUtilService {
         const url = buttonConfig['meta']['checkFormType']['url'] + 'id=' + id + '&fields=' + param + '&';
         let typeConfig = buttonConfig;
 
-        await firstValueFrom(this.api.getBaseURL(url)).then(result => {
+        await lastValueFrom(this.api.getBaseURL(url)).then(result => {
             if (result && result.results) {
                 const type = result.results[0][param];
                 let config = buttonConfig['meta']['checkFormType']['formTypeMapping'].find((el: any) => el.value === type);

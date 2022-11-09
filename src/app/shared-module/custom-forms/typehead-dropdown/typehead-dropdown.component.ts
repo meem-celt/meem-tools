@@ -7,7 +7,7 @@ import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ParentComponent } from 'src/app/shared-module/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
-import { firstValueFrom, Subscription } from 'rxjs';
+import { lastValueFrom, Subscription } from 'rxjs';
 import { addDays, toDate, isFuture, isPast, isToday } from 'date-fns/esm';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -445,7 +445,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         const valueMeta = this.fields.metaData['initialDefaultValue'];
         if (valueMeta['name'] && !valueMeta['id'] && this.fields.url) {
           const url = this.fields.url + '&name=' + valueMeta['name'] + '&';
-          firstValueFrom(this.service.getBaseURL(url)).then(result => {
+          lastValueFrom(this.service.getBaseURL(url)).then(result => {
             result?.results?.[0] ? this.setValue(result?.results?.[0], true) : '';
           });
         } else {
@@ -1034,9 +1034,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (this.fields && this.fields.metaData && this.fields.metaData['setDefaultLoggedInOrgUser']) {
       this.service.getCurrentUserInfo().subscribe(user => {
         if (user && user.id) {
-          firstValueFrom(this.service.getUserTeamDetails(user.id)).then(team => {
+          lastValueFrom(this.service.getUserTeamDetails(user.id)).then(team => {
             if (team.results && team.results.length) {
-              firstValueFrom(this.service.getSalesPersonId(team.results[0].user)).then(salesPersonId => {
+              lastValueFrom(this.service.getSalesPersonId(team.results[0].user)).then(salesPersonId => {
                 user['salesPersonId'] = salesPersonId.results[0].id;
                 this.form.controls[this.fields.key].setValue(user);
                 this.cdr.detectChanges();

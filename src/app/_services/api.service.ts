@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { firstValueFrom, Observable } from 'rxjs';
+import { lastValueFrom, Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AppConfig } from '../app.config';
 
@@ -286,7 +286,7 @@ export class ApiService {
 
   getVPShareElements(params) {
     let promise = new Promise((resolve, reject) => {
-      firstValueFrom(this.http.get(this.config.vpShare + params, { headers: this.headers }))
+      lastValueFrom(this.http.get(this.config.vpShare + params, { headers: this.headers }))
         .then(res => {
           resolve(res)
         })
