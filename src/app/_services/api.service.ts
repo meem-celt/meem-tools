@@ -958,8 +958,20 @@ export class ApiService {
     let params = {"is_active" : !data["is_active"]};
     return this.http.patch<any>(this.config.adservers + 'programmatic_template_partner/' + id + '/', params, { headers: this.headers });
   }
-
+  
   getNewsFeeds(clientName: string){
     return this.http.get<any>(this.config.newsFeed + clientName);
+  }
+
+  getSupportingDocsForRODoc(id) {
+    return this.http.get<any>(`${this.config.genericAttachments}?content_type__model=leadrodoc&object_id=${id}`, { headers: this.headers });
+  }
+
+  getRoAndSupportDocs(id) {
+    return this.http.get<any>(`${this.config.salesx}/leadRoDoc/${id}/getSupportDocsZip/`, { headers: this.headers });
+  }
+
+  replaceRoDoc(id, data) {
+    return this.http.patch<any>(`${this.config.core}/leadRoDoc/${id}/`, data, { headers: new HttpHeaders() });
   }
 }
