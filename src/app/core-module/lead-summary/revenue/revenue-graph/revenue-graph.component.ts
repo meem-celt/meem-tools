@@ -80,7 +80,6 @@ export class RevenueGraphComponent implements OnChanges {
   }
 
   loadData(event) {
-    // console.log(event);
     this.currentMidDate = event.date;
     this.previousAction = event.action;
     this.toggleORload();

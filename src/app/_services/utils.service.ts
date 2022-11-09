@@ -1,14 +1,16 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { firstValueFrom, Observable } from 'rxjs';
 import { ClientNameConventionService } from './clientNameConvention.service';
 import { ApiService } from './api.service';
-import { Router } from '@angular/router';
 import { DataShareService } from './dataShare.service';
 import { PageComponentActionsService } from './pageConfig.service';
 import { VoiroUtility } from '../_utility/voiro.utility';
 import { ErrorHandlingService } from './error-handling.service';
-import { environment } from 'src/environments/environment';
-import { firstValueFrom, Observable } from 'rxjs';
+import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { AppConfig } from '../app.config';
+import { Utility } from '../_helper/utils';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -20,7 +22,8 @@ export class UtilsService {
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
     private errorsHandling: ErrorHandlingService,
-    private config: AppConfig
+    private config: AppConfig,
+    private formatTimePipe: FormatTimePipe
   ) { }
 
   checkForClientNameConvention() {
@@ -394,12 +397,16 @@ export class UtilsService {
     return isConfigDisabled;
   }
 
-  setDateTime(date, time) {
+  setDateTime(date: string, time?: string) {
     let newDate = new Date(date);
-    let hours = time.split(':')[0];
-    let mins = time.split(':')[1];
-    newDate.setHours(hours);
-    newDate.setMinutes(mins);
+    if (time) {
+      let hours = parseInt(time.split(':')[0]);
+      let mins = parseInt(time.split(':')[1]);
+      newDate.setHours(hours);
+      newDate.setMinutes(mins);
+    } else {
+      newDate = this.formatTimePipe.transform(newDate)
+    }
     return newDate;
   }
 
@@ -408,7 +415,7 @@ export class UtilsService {
     if (configs && data) {
       Object.entries(data).filter(([key, value]) => value === null).map(([key]) => data[key] = '');
       Object.entries(configs.dataDict).forEach(([key]) => {
-        let metaValue;
+        let metaValue: any;
 
         if (configs.dataDict[key].hasOwnProperty('currency')) {
           configs.dataDict[key]['currency'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['currency'], data);
@@ -432,14 +439,13 @@ export class UtilsService {
           }
         } else if (Array.isArray(configs.dataDict[key].key)) {
           metaValue = [];
-          configs.dataDict[key].key.forEach((key: string) => {
-            let value = this.getValueFromInfiniteDepth(key, data);
-            if (value) {
-              metaValue.push(value);
-            } else {
-              metaValue.push('');
-            }
-          });
+          for (let i = 0; i < configs.dataDict[key].key.length; i++) {
+            let value = this.getValueFromInfiniteDepth(configs.dataDict[key].key[i], data);
+            metaValue.push(value ? (configs.dataDict[key]?.pipe === 'dateTimeRange' ? this.setDateTime(value) : value) : '');
+          }
+        } else if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
+          let arrayKey = configs.dataDict[key].arrayKey.split('__');
+          metaValue = data[configs.dataDict[key].key].map(el => arrayKey[1] ? el[arrayKey[0]][arrayKey[1]] : el[arrayKey[0]]).join(", ");
         } else {
           metaValue = this.getValueFromInfiniteDepth(configs.dataDict[key].key, data);
           if (configs.dataDict[key].arrayKey) {
@@ -468,8 +474,10 @@ export class UtilsService {
   }
   
   getIdFromRoute() {
-    const routes = this.router.url.split('/');
-    return routes[routes.length - 1];
+    let activeUrl;
+    let id;
+    [activeUrl, id] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+    return id;
   }
 
   async setInitialValueFromDropdown(fields,form) {
