@@ -27,7 +27,6 @@ export class DataShareService {
     private navTabReload = new BehaviorSubject<string>('');
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     private uploadDocsAfterCreate = new BehaviorSubject<{}>({});
-    public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
     private hasNotificationPermissions = new BehaviorSubject<boolean>(false);
     private uploadDocsInfo = new BehaviorSubject<[]>([]);
@@ -309,14 +308,6 @@ export class DataShareService {
 
     getDropDownStateForFilter() {
         return this.isShowDropDown.asObservable();
-    }
-
-    toggleErrorHandlingVisible(state) {
-        this.isErrorHandlingVisible.next(state);
-    }
-
-    getErrorHandlingVisible() {
-        return this.isErrorHandlingVisible.asObservable();
     }
 
     toggleCampaignPushAdServerStatus(state) {
