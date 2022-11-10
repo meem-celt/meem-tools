@@ -642,22 +642,24 @@ export class FieldControlService {
   }
 
   initialDefaultValueStartDateToday(field, formValue, processed = false) {
-    if (field?.metaData?.lookUp && field.metaData?.lookUp.hasOwnProperty('setValueForToday') && field.metaData?.lookUp.setValueForToday.hasOwnProperty('value')) {
-      if (field.metaData?.lookUp?.lookUpKey && field.metaData?.lookUp?.startDate && field.metaData.lookUp?.dateRangeLookUp) {
-        var val = formValue[field.metaData.lookUp.lookUpKey];
-        if (val.length > 1 && val[0] && isSameDay(new Date(), new Date(val[0]))) {
-          var initial_value = field.metaData.lookUp.setValueForToday.value
-          if (!processed) {
-            return initial_value;
-          } else if (initial_value.hasOwnProperty('id')) {
-            return initial_value['id'];
-          } else if (Number.isInteger(initial_value)) {
-            return initial_value;
+    if (!formValue.hasOwnProperty(field['key']) || (formValue.hasOwnProperty(field['key']) && !formValue[field['key']])) {
+      if (field?.metaData?.lookUp && field.metaData?.lookUp.hasOwnProperty('setValueForToday') && field.metaData?.lookUp.setValueForToday.hasOwnProperty('value')) {
+        if (field.metaData?.lookUp?.lookUpKey && field.metaData?.lookUp?.startDate && field.metaData.lookUp?.dateRangeLookUp) {
+          var val = formValue[field.metaData.lookUp.lookUpKey];
+          if (val.length > 1 && val[0] && isSameDay(new Date(), new Date(val[0]))) {
+            var initial_value = field.metaData.lookUp.setValueForToday.value
+            if (!processed) {
+              return initial_value;
+            } else if (initial_value.hasOwnProperty('id')) {
+              return initial_value['id'];
+            } else if (Number.isInteger(initial_value)) {
+              return initial_value;
+            }
           }
         }
       }
+      return false;
     }
-    return false;
   }
 
   toValues(formFields: BaseInputField<any>[], formValue: any) {
