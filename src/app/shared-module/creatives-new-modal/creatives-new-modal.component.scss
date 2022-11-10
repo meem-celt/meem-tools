@@ -1,0 +1,26 @@
+@import 'voiro-color';
+
+.creatives-modal {
+    width: 100%;
+    border-radius: 6px;
+
+    .header {
+        padding: 19px 24px 12px;
+        display: flex;
+        flex: 1 1 auto;
+        justify-content: space-between;
+        border-bottom: 1px solid $section-border;
+    }
+    
+    .has-header {
+        height: calc(100% - 52px);
+    }
+    
+    .has-header-2 {
+        height: calc(100% - 100px);
+    }
+
+    &.datatable-height {
+        height: 437px;
+    }
+}

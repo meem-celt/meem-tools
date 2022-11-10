@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { lastValueFrom, lastValueFrom, Observable } from 'rxjs';
+import { lastValueFrom, Observable } from 'rxjs';
 import { ClientNameConventionService } from './clientNameConvention.service';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
@@ -750,7 +750,6 @@ export class UtilsService {
   showErrorsOnPushToAdserver(context: string, id: any) {
     this.service.getBaseURL(`core/${context}/${id}/get_failed_job_tracker_data/`).subscribe(error => {
       this.setErrors(error);
-      this.errorsHandling.open();
     });
   }
 
