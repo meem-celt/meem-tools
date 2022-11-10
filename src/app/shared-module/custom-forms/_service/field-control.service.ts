@@ -45,6 +45,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { TextboxEditorField } from '../text-box-editor/text-box-editor.field';
 import { Utility } from 'src/app/_helper/utils';
 import { firstValueFrom } from 'rxjs';
+import { isSameDay } from 'date-fns/esm';
 
 @Injectable()
 export class FieldControlService {
@@ -610,9 +611,19 @@ export class FieldControlService {
                   }
                 }
                 return newObj;
-              });
+              }); 
               values[field['key']] = formValue[field['key']];
             }
+          }
+          break;
+        case (InputFieldConfig.typeheadDropdown):
+          var initial_value = this.initialDefaultValueStartDateToday(field, formValue, true);
+          if (field['metaData']['forAPI']) {
+            values[field['metaData']['forAPI']] = formValue[field['key']]['id'];
+          } else if(initial_value) {
+            values[field['key']] = initial_value;
+          } else {
+            values[field['key']] = formValue[field['key']];
           }
           break;
         default:
@@ -641,17 +652,41 @@ export class FieldControlService {
     return values;
   }
 
+  initialDefaultValueStartDateToday(field, formValue, processed = false) {
+    if (!formValue.hasOwnProperty(field['key']) || (formValue.hasOwnProperty(field['key']) && !formValue[field['key']])) {
+      if (field?.metaData?.lookUp && field.metaData?.lookUp.hasOwnProperty('setValueForToday') && field.metaData?.lookUp.setValueForToday.hasOwnProperty('value')) {
+        if (field.metaData?.lookUp?.lookUpKey && field.metaData?.lookUp?.startDate && field.metaData.lookUp?.dateRangeLookUp) {
+          var val = formValue[field.metaData.lookUp.lookUpKey];
+          if (val && val.length > 1 && val[0] && isSameDay(new Date(), new Date(val[0]))) {
+            var initial_value = field.metaData.lookUp.setValueForToday.value
+            if (processed) {
+              return initial_value;
+            } else if (initial_value.hasOwnProperty('id')) {
+              return initial_value['id'];
+            } else if (Number.isInteger(initial_value)) {
+              return initial_value;
+            }
+          }
+        }
+      }
+      return false;
+    }
+  }
+
   toValues(formFields: BaseInputField<any>[], formValue: any) {
     let values = {};
     formFields.forEach((field) => {
       switch (field['controlType']) {
         case (InputFieldConfig.typeheadDropdown):
+          var initial_value = this.initialDefaultValueStartDateToday(field, formValue);
             if (field['metaData'].hasOwnProperty('customFieldForPost') && formValue[field['key']] && formValue[field['key']].hasOwnProperty(field['metaData']['customFieldForPost'])) {
               values[field['key']] = formValue[field['key']][field['metaData']['customFieldForPost']]
             } else if (formValue[field['key']] && formValue[field['key']].hasOwnProperty("id")) {
               values[field['key']] = formValue[field['key']]['id'];
             } else if (formValue[field['key']] && (typeof formValue[field['key']] === 'string' || typeof formValue[field['key']] === 'number' )) {
               values[field['key']] = formValue[field['key']];
+            } else if (initial_value) {
+              values[field['key']] = initial_value;
             } else if ((formValue[field['key']] === null || formValue[field['key']] === undefined)) {
               values[field['key']] = null;
             }
