@@ -145,12 +145,16 @@ export class WizardService {
         if (metaDataURL['isArray']) {
             if (newSubmitFormData[Object.keys(newSubmitFormData)[0]]?.length) {
                 let apiArray: Observable<any>[] = [];
-                if(metaDataURL['isMergeArray'] && newSubmitFormData?.[Object.keys(newSubmitFormData)?.[0]] && newSubmitFormData?.[Object.keys(newSubmitFormData)?.[1]]) {
-                    Array.prototype.push.apply(newSubmitFormData[Object.keys(newSubmitFormData)[0]],newSubmitFormData[Object.keys(newSubmitFormData)[1]]);
-                    newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
-                } else {
-                    newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
+                if(newSubmitFormData.length > 0 && metaDataURL.addResponseKey) {
+                    const data = metaDataURL.addResponseKey ? newSubmitFormData[metaDataURL.addResponseKey] : [];
+                    Object.keys(newSubmitFormData).forEach((el) => {
+                        if(el !== metaDataURL.addResponseKey) {
+                            Array.prototype.push.apply(data,newSubmitFormData[el]);
+                        }
+                    });
                 }
+
+                newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
                 newSubmitFormData.forEach((rowData: any) => {
                     if (metaDataURL?.addResponseKey) {
                         rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
