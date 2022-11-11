@@ -43,13 +43,11 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   rate: number;
   isTerminologyStateOpen = {};
   popUpHeading;
-  targeting;
-  rate_popup;
-  lineItemId;
   isShowPopUp = false;  
   loaded = false;
-  firstColumnHeading;
-  secondColumnHeading;
+  columnHeading=[]; 
+  values=[];
+  popUpData:any = {};
   isTerminologyComponent = false;
   quantity: number;
   dropDown: boolean = false;
@@ -87,9 +85,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
         this.decimalPlaces = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('decimalPlaces') ? Number(this.cellColumn.meta['decimalPlaces']) : 0;
         this.currencyFormat = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('currencyFormat') ? this.cellColumn.meta['currencyFormat'] : '';
     }
-    if(changes.cellColumn.currentValue['dataKey']==='id'){
-      this.lineItemId = this.cellValue;
-    }
+    
     if (this.currentTab.meta && this.currentTab.meta['isShowTerminology']) {
       this.isTerminologyComponent = true;
     }
@@ -189,17 +185,15 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   setPopupData(popUpMeta) {
-        let currentRowData = this.changedData[this.rowIndex];          
-        this.popUpHeading = currentRowData.rateDetails;
-        this.firstColumnHeading=popUpMeta['column1'];
-        this.secondColumnHeading=popUpMeta['column2'];
-        this.targeting = currentRowData['rate_card_name'];
-        this.rate_popup = currentRowData.rate;        
-        this.loaded = true;
+        let currentRowData = this.changedData[this.rowIndex];        
+        for(let i=0; i<popUpMeta.values.length; i++){
+          this.values[i]= currentRowData[popUpMeta.values[i]];
+        }        
+        this.popUpData['theme']=popUpMeta.theme;
+        this.popUpData['popUpHeading']=currentRowData[popUpMeta.Title];
+        this.popUpData['columnHeading']=popUpMeta.headings;
+        this.popUpData['values']=this.values;
       }
-       
-
-
 
   toggleChevron(isOpen: boolean, i: number) {
     this.isTerminologyStateOpen[i] = isOpen;

@@ -42,12 +42,11 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   maxMetaCount: number = 6;
   isTerminologyStateOpen = {};
   popUpHeading;
-  firstColumnHeading;
-  secondColumnHeading
-  targeting;
-  rate_popup;
+  columnHeading=[]; 
+  values=[];
+  values_final: any[] =[];
   isShowPopUp = false;
-  popUpData: object;
+  popUpData: any={};
   isTerminologyComponent = false;
   renderBy: string = 'columns';
   itemsInOneFlow: number = 2;
@@ -138,15 +137,15 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     }
   }
 
-  setPopupData(popUpMeta) {          
-          this.popUpHeading = this.data.rateDetails;
-          this.firstColumnHeading=popUpMeta['column1'];
-          this.secondColumnHeading=popUpMeta['column2'];
-          this.targeting = this.data.rate_card_name;
-          this.rate_popup = this.data.rate;                    
-        }    
-  
-    
+  setPopupData(popUpMeta) {       
+          for(let i=0; i<popUpMeta.values.length; i++){
+            this.values[i]= this.data[popUpMeta.values[i]];
+          }
+          this.popUpData['theme']=popUpMeta.theme;
+          this.popUpData['popUpHeading']=this.data[popUpMeta.Title];
+          this.popUpData['columnHeading']=popUpMeta.headings;
+          this.popUpData['values']=this.values;
+      }    
 
   handleButtonClick(data) {
     if (data.config.showDialog) {

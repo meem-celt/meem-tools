@@ -19,8 +19,7 @@
         container="body" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatNumber: "":{'style':
         'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': (maximumFractionDigits
         ? maximumFractionDigits : 0)} }}</span>
-        <span *ngIf="cellColumn.columnType==='currency' && cellColumn.dataKey==='rate'" class="icon3-info fs-16 mr-3 cursor" (click)="$event.stopPropagation(); isShowPopUp = !isShowPopUp;  setPopUp();"(clickOutside)="isShowPopUp = false;"></span>
-    
+        <app-popup-info *ngIf="cellColumn.columnType==='currency' && cellColumn.dataKey==='rate'" (click)="$event.stopPropagation();" (mouseover)="setPopUp();" [data]="popUpData"></app-popup-info> 
     <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormat'" tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency, 'maximumFractionDigits': (cellValue &&
     cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}" placement="top" container="body"
         [ngClass]="endAction ? 'end-date' : ''">{{
@@ -47,31 +46,7 @@
         'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits':
         maximumFractionDigits} |
         formatCurrency: currency): '-' }}
-    </span>    
-    <!-- Popup Component -->
-    <div class="position-absolute darktheme bd-color" *ngIf="isShowPopUp"(click)="$event.stopPropagation();">
-        <div class="header align-items-center">
-            <span class="sbh-10 sg-color pull-left ts6 ">{{popUpHeading}}</span>
-            <span class="icon2-cross cg-color ic-12 cursor" (click)="isShowPopUp = false;$event.stopPropagation();"></span>
-        </div>
-        <div class="divider-line"></div>
-        <div class="modal-body m-0">
-            <table class="table">
-              <thead>
-                <tr>
-                    <th class="sbh-10 text-uppercase ts6 l-color" scope="col">{{firstColumnHeading}}</th>
-                    <th class="sbh-10 text-uppercase ts6 l-color" scope="col">{{secondColumnHeading}}</th>                        
-                </tr>
-            </thead>      
-            <tbody>
-                <tr *ngIf="isShowPopUp">
-                    <td class="t-12 td">{{targeting}}</td>
-                    <td class="t-12 td">{{rate_popup}}</td>
-                </tr>
-            </tbody>
-            </table>
-        </div>
-        </div> 
+    </span>   
     <span *ngIf="cellColumn.columnType==='revenueTrend'"
         tooltip="{{ cellValue ? cellValue.toFixed(2) : 0 }}% vs. previous {{reference_period}} days" placement="top"
         container="body" [ngClass]="{'end-date' : endAction, 'trend-up': cellValue > 0, 'trend-down': cellValue < 0}">
