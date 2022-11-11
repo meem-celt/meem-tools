@@ -1,0 +1,53 @@
+<div class="wizard-modal bw-color">
+    <div class="d-flex justify-content-between p-4 border-bottom flex-grow-1 flex-shrink-1">
+        <div class="d-flex pull-left mb-0 align-items-center">
+            <span class="sbh-20 d-color pr-3">Creatives</span>
+            <span class="type-header sbh-12 d-color p-2 text-uppercase">ad type: {{ adData.type.toUpperCase() }}</span>
+        </div>
+        <div class="d-flex ml-auto">
+            <button *ngIf="adData.type == 'image'" class="btn wizard-btn" (click)="bulk.click()">
+                Bulk Upload
+            </button>
+            <input #bulk type="file" [hidden]="true" multiple [accept]="acceptFileTypes" (change)="bulkUpload(bulk)" />
+            <button type="button" class="close ml-3" aria-label="Close" (click)="closeModal()">
+                <span class="icon2-cross fs-16 sg-color ic-12"></span>
+            </button>
+        </div>
+    </div>
+    <div class="d-flex">
+        <div class="col-3 border-right">
+            <div>
+                <app-common-form [formName]="'vmax_creative_' + adData.type"></app-common-form>
+            </div>
+        </div>
+        <div class="col-9 d-flex flex-wrap">
+            <ng-container *ngIf="adData.type == 'image'">
+                <div *ngFor="let size of sizes; let i = index" class="col-6">
+                    <div class="d-flex justify-content-between mt-3 mb-2">
+                        <span class="sbh-14 d-color">{{ size.name }}</span>
+                        <span class="sbh-12 cg-color">{{ size.height }} x {{ size.width }}</span>
+                    </div>
+                    <ngx-file-drop dropZoneClassName="upload-component-dropzone-wrapper" (onFileDrop)="dropped($event, i)" [accept]="acceptFileTypes">
+                        <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
+                            <div class="row mt-4 mb-4 cursor upload-file justify-content-center align-items-center" (click)="openFileSelector()">
+                                <span class="ic-48 icon3-upload d-block"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>
+                                <div class="ml-3 mt-2 t-12 d-color">
+                                  <span class="pb-color"><a>Upload file </a></span>or just drag and drop here.
+                                  <br>
+                                  <span class="t-10 cg-color">Supported formats: {{ acceptFileTypes }}</span>
+                                  <span class="t-10 cg-color">Max file size: {{ size.size | fileSize }}</span>
+                                </div>
+                            </div>
+                        </ng-template>
+                    </ngx-file-drop>
+                </div>
+            </ng-container>
+        </div>
+    </div>
+    <!-- <ng-template #notLoaded>
+        <app-skelton-loader mClass="h-100" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+    </ng-template>
+    <ng-template #empty>
+        <creatives-empty-state [adserver]="adserver"></creatives-empty-state>
+    </ng-template> -->
+</div>

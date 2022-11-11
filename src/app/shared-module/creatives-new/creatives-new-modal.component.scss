@@ -1,0 +1,28 @@
+@import 'voiro-color';
+
+.type-header {
+    border: 1px solid $ghost;
+    border-radius: 5px;
+    letter-spacing: 1px;
+}
+
+.upload-component-dropzone-wrapper {
+    margin: 10px 0 20px;
+}
+
+.wizard-btn {
+    min-width: 80px;
+    height: 32px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 6px;
+    border: 1px solid $primary-blue;
+    color: $primary-blue;
+    &:hover {
+        background-color: $primary-blue;
+        color: $white-color;
+        .btn-icon {
+            color: $white-color;
+        }
+    }
+}

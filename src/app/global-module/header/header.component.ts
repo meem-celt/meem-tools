@@ -59,6 +59,7 @@ export class HeaderComponent implements OnInit {
     this.getUserDetails();
     this.getCreateButtonConfig();
     this.getRedirectButtonConfig();
+    this.formUtilService.setCreateEntityForm({ type: 'creativesNewModal' }, false, {}, {});
   }
 
   getUserDetails() {

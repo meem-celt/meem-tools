@@ -3,6 +3,7 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { BulkWizardComponent } from './../wizard-module/bulk-wizard/bulk-wizard.component';
 import { WizardComponent } from './../wizard-module/wizard/wizard.component';
 import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal.component';
+import { CreativesNewModalComponent } from '../shared-module/creatives-new/creatives-new-modal.component';
 import { BulkEditModalComponent } from '../shared-module/bulk-edit-modal/bulk-edit-modal.component';
 import { DataShareService } from './dataShare.service';
 import { UtilsService } from './utils.service';
@@ -102,6 +103,13 @@ export class FormUtilService {
                 this.modalService.show(CreativesModalComponent, {
                   id: 12, class: 'modal-dialog-centered modal-md popup-modal-width',
                   ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
+                });
+                break;
+            case 'creativesNewModal':
+                // , initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
+                this.modalService.show(CreativesNewModalComponent, {
+                    id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+                    ignoreBackdropClick: true, keyboard: false
                 });
                 break;
             case 'bulkEditModal':
