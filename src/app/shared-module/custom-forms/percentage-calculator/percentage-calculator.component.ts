@@ -47,8 +47,7 @@ export class PercentageCalculatorComponent implements AfterViewInit {
   }
 
   calculatePercentage() {
-    const dataMangedExternally = this.form['dataMangedExternally'] ?? false;
-    this.form.controls[this.parentField].valueChanges.pipe(startWith(dataMangedExternally ?? false)).subscribe(result => {
+    this.form.controls[this.parentField].valueChanges.pipe(startWith(1)).subscribe(result => {
       if (this.form.controls[this.parentField].value && result) {
         if (this.form.controls[this.fields.key].value !== null && this.form.controls[this.fields.key].value !== undefined && !isNaN(this.form.controls[this.fields.key].value)) {
           if (this.fixedValue !== undefined) {

@@ -6,7 +6,7 @@
     letter-spacing: 1px;
 }
 
-.upload-component-dropzone-wrapper {
+:host ::ng-deep .upload-component-dropzone-wrapper {
     margin: 10px 0 20px;
 }
 
