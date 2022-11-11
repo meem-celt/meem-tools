@@ -145,7 +145,12 @@ export class WizardService {
         if (metaDataURL['isArray']) {
             if (newSubmitFormData[Object.keys(newSubmitFormData)[0]]?.length) {
                 let apiArray: Observable<any>[] = [];
-                newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
+                if(metaDataURL['isMergeArray'] && newSubmitFormData?.[Object.keys(newSubmitFormData)?.[0]] && newSubmitFormData?.[Object.keys(newSubmitFormData)?.[1]]) {
+                    Array.prototype.push.apply(newSubmitFormData[Object.keys(newSubmitFormData)[0]],newSubmitFormData[Object.keys(newSubmitFormData)[1]]);
+                    newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
+                } else {
+                    newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
+                }
                 newSubmitFormData.forEach((rowData: any) => {
                     if (metaDataURL?.addResponseKey) {
                         rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
@@ -164,6 +169,9 @@ export class WizardService {
         } else if (id && !isTargetingComponent && !duplicateData) {
             api = this.service.patchBaseURL(createEditUrl, id, newSubmitFormData);
         } else {
+            if (metaDataURL?.addResponseKey) {
+                newSubmitFormData = { ...newSubmitFormData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
+            }
             api = this.service.postBaseURL(createEditUrl, newSubmitFormData);
             if (metaDataURL?.patchRequest && this.responseFromApi) {
                 api = this.service.patchBaseURL(createEditUrl, this.responseFromApi, newSubmitFormData);
@@ -218,12 +226,16 @@ export class WizardService {
     }
 
     setKeysBasedOnAPIResponse(response, postUrlObj) {
-      if (response && postUrlObj['setKeyFromResponse'] && postUrlObj['setResponseKey']) {
-        this.responseFromApi = response[postUrlObj['setResponseKey']];
-      }
-      if (response && postUrlObj['setNavigation'] && postUrlObj['setNavigationKey']) {
-        this.navigationId = response[postUrlObj['setNavigationKey']];
-      }
+        if (response && postUrlObj['setKeyFromResponse'] && postUrlObj['setResponseKey']) {
+            if (Array.isArray(response)) {
+                this.responseFromApi = response.map(el => el[postUrlObj['setResponseKey']]);
+            } else {
+                this.responseFromApi = response[postUrlObj['setResponseKey']];
+            }
+        }
+        if (response && postUrlObj['setNavigation'] && postUrlObj['setNavigationKey']) {
+            this.navigationId = response[postUrlObj['setNavigationKey']];
+        }
     }
 
     async formGroupValidation(data: any, formName: string) {
