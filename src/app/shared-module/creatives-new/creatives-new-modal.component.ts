@@ -14,7 +14,10 @@ import { UtilsService } from 'src/app/_services/utils.service';
 })
 export class CreativesNewModalComponent {
   adData = {
-    type: 'image'
+    type: {
+      id: 1,
+      name: 'image'
+    }
   };
   acceptFileTypes = '*';
   sizes: any[] = [];
@@ -33,7 +36,7 @@ export class CreativesNewModalComponent {
   ngOnInit(): void {
     // this.service.getAdDetails(this.utilService.getIdFromRoute()).subscribe(result => {
     //   this.adData = result;
-      if (this.adData.type == 'image') {
+      if (this.adData.type.name == 'image') {
         this.acceptFileTypes = '.jpg,.jpeg,.png';
         this.sizes = [{
           name: 'Interstitial Portrait',
@@ -55,10 +58,40 @@ export class CreativesNewModalComponent {
           height: 1024,
           width: 768,
           size: 103424
+        },{
+          name: 'Banner',
+          height: 350,
+          width: 50,
+          size: 103424
+        },{
+          name: 'Banner',
+          height: 728,
+          width: 90,
+          size: 103424
+        },{
+          name: 'Billboards',
+          height: 300,
+          width: 250,
+          size: 103424
+        }];
+      } else if (this.adData.type.name == 'image') {
+        this.acceptFileTypes = '.mp4';
+        this.sizes = [{
+          name: 'Standard Definition',
+          height: 320,
+          width: 480,
+          size: 103424
+        },{
+          name: 'High Definition',
+          height: 768,
+          width: 1024,
+          size: 103424
         }];
       }
       this.creativeSubmitData = [...this.sizes];
-      this.dataShare.setLoaderState({ loading: false });
+      setTimeout(() => {
+        this.dataShare.setLoaderState({ loading: false });
+      }, 500);
     // });
   }
 
@@ -100,20 +133,33 @@ export class CreativesNewModalComponent {
       return;
     }
     const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
-    console.log(fileEntry);
     fileEntry.file((file: File) => {
-      console.log(file);
       if (this.sizes[index]['size'] && file.size > this.sizes[index]['size']) {
         this.utilService.setToast(`File cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.sizes[index]['size'])}`, 'error');
         return;
       }
       const reader = new FileReader();
       reader.readAsDataURL(file);
-      reader.onloadend = () => {
-        file['file'] = reader.result;
+      reader.onload = (event: any) => {
+        console.log(reader);
+        if (this.adData.type.name == 'image') {
+          let image = new Image();
+          image.src = event.target.result;
+          image.onload = (imageFile: any) => {
+            if (this.sizes[index]['height'] != imageFile.currentTarget['height'] || this.sizes[index]['width'] != imageFile.currentTarget['width']) {
+              this.utilService.setToast(`File cannot be uploaded as the dimension is not ${this.sizes[index]['height'] + ' x ' + this.sizes[index]['width']}`, 'error');
+              // return;
+            }
+          };
+        }
+        this.creativeSubmitData[index]['file'] = event.target.result;
       }
       // this.handleFileUpload(file);
     });
+  }
+
+  submit() {
+
   }
 
   ngOnDestroy(): void {

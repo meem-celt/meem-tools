@@ -1,7 +1,6 @@
-import { Component, Input, AfterViewInit, Output, EventEmitter } from '@angular/core';
+import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-radio',
@@ -15,9 +14,7 @@ export class RadioComponent implements AfterViewInit {
   disabled: boolean = false;
   vertical = false;
 
-  constructor(private service: ApiService,
-    private dataShare: DataShareService) {
-  }
+  constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit() {
     this.getOptions();
@@ -26,6 +23,7 @@ export class RadioComponent implements AfterViewInit {
 
   getOptions() {
     this.service.getBaseURL(this.fields.url).subscribe(result => {
+      console.log(result['results']);
       this.options = result['results'];
       if (this.fields.metaData['defaultValue'] && !this.form.controls[this.fields.key].value) {
         const option = this.options.filter(el => el.name === this.fields.metaData['defaultValue']);
@@ -43,6 +41,7 @@ export class RadioComponent implements AfterViewInit {
       if (this.fields.metaData['vertical']) {
         this.vertical = true;
       }
+      this.cdr.detectChanges();
     });
   }
 
