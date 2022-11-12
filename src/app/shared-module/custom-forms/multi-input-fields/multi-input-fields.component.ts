@@ -68,7 +68,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   getFormGroup() {
-    let formName  = this.formName + '_'  + this.fields.key;
+    const dynamicFieldPrefix = this.fields?.metaData?.['dynamicFieldPrefix'] ? this.fields?.metaData?.['dynamicFieldPrefix'] + '_' : '';
+    let formName  = this.formName + '_' + dynamicFieldPrefix + this.fields.key;
     this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
       if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
         this.meta = result['results'][0].meta;
