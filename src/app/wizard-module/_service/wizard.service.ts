@@ -143,12 +143,12 @@ export class WizardService {
         }
         let api: Observable<any>;
         if (metaDataURL['isArray']) {
-            if (newSubmitFormData[Object.keys(newSubmitFormData)[0]]?.length) {
-                let reformedData = [];
+            let reformedData = [];
+            Object.keys(newSubmitFormData).forEach(el => {
+                reformedData.push(...newSubmitFormData[el]);
+            });
+            if (reformedData?.length) {
                 let apiArray: Observable<any>[] = [];
-                Object.keys(newSubmitFormData).forEach(el => {
-                    reformedData.push(...newSubmitFormData[el]);
-                });
                 reformedData.forEach((rowData: any) => {
                     if (metaDataURL?.addResponseKey) {
                         rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
