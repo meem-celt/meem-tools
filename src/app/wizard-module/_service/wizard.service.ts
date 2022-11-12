@@ -182,21 +182,21 @@ export class WizardService {
                 api = this.service.patchBaseURL(createEditUrl, this.responseFromApi, newSubmitFormData);
             }
         }
-        // return await firstValueFrom(api).then(result => {
-        //     this.setKeysBasedOnAPIResponse(result, metaDataURL);
-        //     if (this.apiCount == 1) {
-        //         this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
-        //     }
-        //     this.toNavigate(isError, metaDataURL, id, duplicateData);
-        //     return true;
-        // }, (error) => {
-        //     isError = true;
-        //     if (this.apiCount == 1) {
-        //         this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
-        //     }
-        //     this.toNavigate(isError, metaDataURL, id, duplicateData);
-        //     return false;
-        // });
+        return await firstValueFrom(api).then(result => {
+            this.setKeysBasedOnAPIResponse(result, metaDataURL);
+            if (this.apiCount == 1) {
+                this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
+            }
+            this.toNavigate(isError, metaDataURL, id, duplicateData);
+            return true;
+        }, (error) => {
+            isError = true;
+            if (this.apiCount == 1) {
+                this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
+            }
+            this.toNavigate(isError, metaDataURL, id, duplicateData);
+            return false;
+        });
     }
 
     toNavigate(isError: boolean, metaDataURL: any, id: string, duplicateData: boolean) {
