@@ -145,13 +145,14 @@ export class WizardService {
         if (metaDataURL['isArray']) {
             if (newSubmitFormData[Object.keys(newSubmitFormData)[0]]?.length) {
                 let apiArray: Observable<any>[] = [];
-                if(Object.keys(newSubmitFormData).length > 0 && metaDataURL?.['mergingDictKey']) {
-                    newSubmitFormData = metaDataURL['mergingDictKey'] ? newSubmitFormData[metaDataURL['mergingDictKey']] : [];
+                if (Object.keys(newSubmitFormData).length > 1) {
+                    let combineData = [];
                     Object.keys(newSubmitFormData).forEach((el) => {
-                        if(el !== metaDataURL['mergingDictKey']) {
-                            Array.prototype.push.apply(newSubmitFormData,newSubmitFormData[el]);
+                        if (el !== metaDataURL['mergingDictKey']) {
+                            combineData = [...metaDataURL['mergingDictKey'] ? newSubmitFormData[metaDataURL['mergingDictKey']] : newSubmitFormData[Object.keys(newSubmitFormData)[0]], ...newSubmitFormData[el]];
                         }
                     });
+                    newSubmitFormData = combineData;
                 } else {
                     newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
                 }
@@ -181,21 +182,21 @@ export class WizardService {
                 api = this.service.patchBaseURL(createEditUrl, this.responseFromApi, newSubmitFormData);
             }
         }
-        return await firstValueFrom(api).then(result => {
-            this.setKeysBasedOnAPIResponse(result, metaDataURL);
-            if (this.apiCount == 1) {
-                this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
-            }
-            this.toNavigate(isError, metaDataURL, id, duplicateData);
-            return true;
-        }, (error) => {
-            isError = true;
-            if (this.apiCount == 1) {
-                this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
-            }
-            this.toNavigate(isError, metaDataURL, id, duplicateData);
-            return false;
-        });
+        // return await firstValueFrom(api).then(result => {
+        //     this.setKeysBasedOnAPIResponse(result, metaDataURL);
+        //     if (this.apiCount == 1) {
+        //         this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
+        //     }
+        //     this.toNavigate(isError, metaDataURL, id, duplicateData);
+        //     return true;
+        // }, (error) => {
+        //     isError = true;
+        //     if (this.apiCount == 1) {
+        //         this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
+        //     }
+        //     this.toNavigate(isError, metaDataURL, id, duplicateData);
+        //     return false;
+        // });
     }
 
     toNavigate(isError: boolean, metaDataURL: any, id: string, duplicateData: boolean) {
