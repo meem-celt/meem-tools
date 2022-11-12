@@ -145,7 +145,7 @@ export class WizardService {
         if (metaDataURL['isArray']) {
             if (newSubmitFormData[Object.keys(newSubmitFormData)[0]]?.length) {
                 let apiArray: Observable<any>[] = [];
-                if(newSubmitFormData.length > 0 && metaDataURL?.['mergingDictKey']) {
+                if(Object.keys(newSubmitFormData).length > 0 && metaDataURL?.['mergingDictKey']) {
                     newSubmitFormData = metaDataURL['mergingDictKey'] ? newSubmitFormData[metaDataURL['mergingDictKey']] : [];
                     Object.keys(newSubmitFormData).forEach((el) => {
                         if(el !== metaDataURL['mergingDictKey']) {
