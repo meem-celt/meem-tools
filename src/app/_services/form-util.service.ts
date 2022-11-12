@@ -106,7 +106,6 @@ export class FormUtilService {
                 });
                 break;
             case 'creativesNewModal':
-                // , initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
                 this.modalService.show(CreativesNewModalComponent, {
                     id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
                     ignoreBackdropClick: true, keyboard: false

@@ -39,9 +39,6 @@ export class ErrorHandlerComponent implements OnInit {
     this.errorHandling.get().subscribe(error => {
       if (error['action'] === 'add') {
         this.addError(error['data']);
-        if (!this.show) {
-          this.show = true;
-        }
       } else if (error['action'] === 'clear') {
         this.removeAllErrors();
       } else if (error['action'] === 'remove') {
