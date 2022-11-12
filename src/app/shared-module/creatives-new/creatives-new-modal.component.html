@@ -5,12 +5,12 @@
             <span class="type-header sbh-12 d-color p-2 text-uppercase">ad type: {{ adData.type.name.toUpperCase() }}</span>
         </div>
         <div class="d-flex ml-auto align-items-center">
-            <button *ngIf="adData.type.name == 'image'" class="btn wizard-btn" (click)="bulk.click()">
+            <button *ngIf="adData.type.name == 'Image'" class="btn wizard-btn" (click)="bulk.click()">
                 Bulk Upload
             </button>
             <input #bulk type="file" [hidden]="true" multiple [accept]="acceptFileTypes" (change)="bulkUpload(bulk)" />
             <button type="button" class="close ml-4 mr-2" aria-label="Close" (click)="closeModal()">
-                <span class="icon2-cross fs-16 sg-color ic-12"></span>
+                <span class="icon2-cross fs-16 sg-color"></span>
             </button>
         </div>
     </div>
@@ -21,24 +21,29 @@
             </div>
         </div>
         <div class="col-9 d-flex flex-wrap">
-            <ng-container *ngIf="adData.type.name == 'image'">
+            <ng-container *ngIf="adData.type.name == 'Image'">
                 <div *ngFor="let size of sizes; let i = index" class="col-6">
                     <div class="d-flex justify-content-between mt-3 mb-2">
                         <span class="sbh-14 d-color">{{ size.name }}</span>
                         <span class="sbh-12 cg-color">{{ size.height }} x {{ size.width }}</span>
                     </div>
                     <div class="mt-2 mb-3">
-                        <ngx-file-drop dropZoneClassName="upload-component-dropzone-wrapper" (onFileDrop)="dropped($event, i)" [accept]="acceptFileTypes">
+                        <div *ngIf="creativeSubmitData[i]['file']" class="file-wrapper d-flex align-items-center justify-content-center position-relative">
+                            <span class="icon2-cross ic-12 pww-color position-absolute cursor" (click)="clearFile(i)"></span>
+                            <img *ngIf="adData.type.name == 'Image'" [src]="creativeSubmitData[i]['file']" [height]="size.height" [width]="size.width" />
+                            <video *ngIf="adData.type.name == 'Video'" [src]="creativeSubmitData[i]['file']" controls></video>
+                        </div>
+                        <ngx-file-drop *ngIf="!creativeSubmitData[i]['file']" dropZoneClassName="upload-component-dropzone-wrapper" (onFileDrop)="dropped($event, i)" [accept]="acceptFileTypes">
                             <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
                                 <div class="row mt-4 mb-4 cursor upload-file justify-content-center align-items-center" (click)="openFileSelector()">
                                     <span class="ic-48 icon3-upload d-block"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>
                                     <div class="ml-3 mt-2 t-12 d-color">
-                                      <span class="pb-color"><a>Upload file </a></span>or just drag and drop here.
-                                      <br>
-                                      <br>
-                                      <span class="t-10 cg-color">Supported formats: {{ acceptFileTypes }}</span>
-                                      <br>
-                                      <span class="t-10 cg-color">Max file size: {{ size.size | fileSize }}</span>
+                                        <span class="pb-color"><a>Upload file </a></span>or just drag and drop here.
+                                        <br>
+                                        <br>
+                                        <span class="t-10 cg-color">Supported formats: {{ acceptFileTypes }}</span>
+                                        <br>
+                                        <span class="t-10 cg-color">Max file size: {{ size.size | fileSize }}</span>
                                     </div>
                                 </div>
                             </ng-template>
@@ -53,10 +58,4 @@
             Save
         </button>
     </div>
-    <!-- <ng-template #notLoaded>
-        <app-skelton-loader mClass="h-100" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
-    </ng-template>
-    <ng-template #empty>
-        <creatives-empty-state [adserver]="adserver"></creatives-empty-state>
-    </ng-template> -->
 </div>

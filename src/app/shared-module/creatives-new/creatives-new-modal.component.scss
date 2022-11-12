@@ -26,3 +26,23 @@
         }
     }
 }
+
+.file-wrapper {
+    height: 250px;
+	background: #fafaff;
+}
+
+.icon2-cross.position-absolute {
+    top: 10px;
+    right: 10px;
+    width: 20px;
+    height: 20px;
+    border-radius: 18px;
+    background-color: #9092a9;
+    padding-left: 4px;
+    padding-top: 4px;
+}
+
+img {
+    object-fit: contain;
+}

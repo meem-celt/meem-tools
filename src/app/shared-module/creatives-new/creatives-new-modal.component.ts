@@ -13,12 +13,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreativesNewModalComponent {
-  adData = {
-    type: {
-      id: 1,
-      name: 'image'
-    }
-  };
+  adData: any;
   acceptFileTypes = '*';
   sizes: any[] = [];
   adSubmitData: any;
@@ -34,9 +29,9 @@ export class CreativesNewModalComponent {
   ) { }
 
   ngOnInit(): void {
-    // this.service.getAdDetails(this.utilService.getIdFromRoute()).subscribe(result => {
-    //   this.adData = result;
-      if (this.adData.type.name == 'image') {
+    this.service.getAdDetails(this.utilService.getIdFromRoute()).subscribe(result => {
+      this.adData = result;
+      if (this.adData.type.name == 'Image') {
         this.acceptFileTypes = '.jpg,.jpeg,.png';
         this.sizes = [{
           name: 'Interstitial Portrait',
@@ -74,25 +69,21 @@ export class CreativesNewModalComponent {
           width: 250,
           size: 103424
         }];
-      } else if (this.adData.type.name == 'image') {
+      } else if (this.adData.type.name == 'Video') {
         this.acceptFileTypes = '.mp4';
         this.sizes = [{
           name: 'Standard Definition',
-          height: 320,
-          width: 480,
           size: 103424
         },{
           name: 'High Definition',
-          height: 768,
-          width: 1024,
           size: 103424
         }];
       }
-      this.creativeSubmitData = [...this.sizes];
+      this.creativeSubmitData = [...this.sizes.map(el => { return {} })];
       setTimeout(() => {
         this.dataShare.setLoaderState({ loading: false });
       }, 500);
-    // });
+    });
   }
 
   closeModal() {
@@ -141,8 +132,7 @@ export class CreativesNewModalComponent {
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onload = (event: any) => {
-        console.log(reader);
-        if (this.adData.type.name == 'image') {
+        if (this.adData.type.name == 'Image') {
           let image = new Image();
           image.src = event.target.result;
           image.onload = (imageFile: any) => {
@@ -153,9 +143,15 @@ export class CreativesNewModalComponent {
           };
         }
         this.creativeSubmitData[index]['file'] = event.target.result;
+        this.cdr.detectChanges();
+        console.log(this.creativeSubmitData);
       }
       // this.handleFileUpload(file);
     });
+  }
+
+  clearFile(index: number) {
+    delete this.creativeSubmitData[index]['file'];
   }
 
   submit() {
