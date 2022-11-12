@@ -91,10 +91,25 @@ export class CreativesNewModalComponent {
       } else if (this.adData.type.name == 'Rich Media (HTML)') {
         this.acceptFileTypes = '.html';
         this.sizes = [{
-          name: 'Standard Definition',
+          name: 'Interstitial Portrait',
           size: 103424
         },{
-          name: 'High Definition',
+          name: 'Interstitial Portrait',
+          size: 103424
+        },{
+          name: 'Interstitial Landscape',
+          size: 103424
+        },{
+          name: 'Interstitial Landscape',
+          size: 103424
+        },{
+          name: 'Banner',
+          size: 103424
+        },{
+          name: 'Banner',
+          size: 103424
+        },{
+          name: 'Billboards',
           size: 103424
         }];
       } else {
