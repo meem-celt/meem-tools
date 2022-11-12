@@ -1,4 +1,5 @@
 import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { UntypedFormGroup } from '@angular/forms';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { NgxFileDropEntry } from 'ngx-file-drop';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
@@ -13,11 +14,20 @@ import { UtilsService } from 'src/app/_services/utils.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreativesNewModalComponent {
-  adData: any;
+  // adData: any;
+  adData = {
+    type: {
+      name: 'Image'
+    }
+  };
   acceptFileTypes = '*';
   sizes: any[] = [];
-  adSubmitData: any;
+  adSubmitData = {};
   creativeSubmitData: any[] = [];
+  creativeSubmitProcessedData: any[] = [];
+  isExternalUrl: boolean;
+  isOverrideMacro: boolean;
+  isUrlClick = {};
 
   constructor(
     private service: ApiService,
@@ -29,10 +39,10 @@ export class CreativesNewModalComponent {
   ) { }
 
   ngOnInit(): void {
-    this.service.getAdDetails(this.utilService.getIdFromRoute()).subscribe(result => {
-      this.adData = result;
+    // this.service.getAdDetails(this.utilService.getIdFromRoute()).subscribe(result => {
+      // this.adData = result;
       if (this.adData.type.name == 'Image') {
-        this.acceptFileTypes = '.jpg,.jpeg,.png';
+        this.acceptFileTypes = '.jpg,.jpeg,.png,.gif';
         this.sizes = [{
           name: 'Interstitial Portrait',
           height: 320,
@@ -69,7 +79,7 @@ export class CreativesNewModalComponent {
           width: 250,
           size: 103424
         }];
-      } else if (this.adData.type.name == 'Video') {
+      } else if (this.adData.type.name == 'Video / Audio') {
         this.acceptFileTypes = '.mp4';
         this.sizes = [{
           name: 'Standard Definition',
@@ -78,12 +88,23 @@ export class CreativesNewModalComponent {
           name: 'High Definition',
           size: 103424
         }];
+      } else if (this.adData.type.name == 'Rich Media (HTML)') {
+        this.acceptFileTypes = '.html';
+        this.sizes = [{
+          name: 'Standard Definition',
+          size: 103424
+        },{
+          name: 'High Definition',
+          size: 103424
+        }];
+      } else {
+        // add native logic once akhil completes
       }
       this.creativeSubmitData = [...this.sizes.map(el => { return {} })];
       setTimeout(() => {
         this.dataShare.setLoaderState({ loading: false });
       }, 500);
-    });
+    // });
   }
 
   closeModal() {
@@ -144,14 +165,33 @@ export class CreativesNewModalComponent {
         }
         this.creativeSubmitData[index]['file'] = event.target.result;
         this.cdr.detectChanges();
-        console.log(this.creativeSubmitData);
       }
-      // this.handleFileUpload(file);
     });
   }
 
   clearFile(index: number) {
     delete this.creativeSubmitData[index]['file'];
+  }
+
+  listener(formGroup: UntypedFormGroup) {
+    formGroup.controls['via'].valueChanges.subscribe(result => {
+      this.isExternalUrl = result != 'File Upload';
+    });
+    formGroup.controls['overrideMacro'].valueChanges.subscribe(result => {
+      this.isOverrideMacro = result;
+    });
+  }
+
+  adFormSubmit(data: any) {
+    this.adSubmitData = this.utilService.setSubmitData(this.adSubmitData, data);
+  }
+
+  creativeFormSubmit(data: any, index: number, processed = false) {
+    if (processed) {
+      this.creativeSubmitProcessedData[index] = this.utilService.setSubmitData(this.creativeSubmitProcessedData[index], data);
+    } else {
+      this.creativeSubmitData[index] = this.utilService.setSubmitData(this.creativeSubmitData[index], data);
+    }
   }
 
   submit() {

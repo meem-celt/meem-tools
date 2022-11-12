@@ -4,7 +4,7 @@
     </div>
     <label #toggle class="switch">
         <input [id]="fields.key" type="checkbox" [attr.disabled]="isDisabled ? true : null" [checked]="active" 
-            (change)="active = !active; !isDisabled && change($event);">
+            (change)="active = !active; !isDisabled && change();">
         <div class="slider round t-12 mb-0" [ngClass]="{ 'cursor-disabled': isDisabled }">
             <span *ngIf="activeName" class="on text-nowrap">{{ activeName }}</span><span *ngIf="inActiveName" class="off text-nowrap">{{ inActiveName }}</span>
         </div>
