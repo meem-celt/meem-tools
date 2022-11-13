@@ -600,7 +600,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     if(this.metaValues?.['addExtraDataByKey']?.['lookUpKey'] && Array.isArray(this.externalData?.[this.metaValues?.['addExtraDataByKey']?.['lookUpKey']])
     && Array.isArray(this.metaValues?.['addExtraDataByKey']?.['mappingKeys'])) {
       const key = this.metaValues?.['addExtraDataByKey']['lookUpKey'];
-      console.log(key)
       this.metaValues?.['addExtraDataByKey']?.['mappingKeys'].forEach(el => {
         if(el?.['key'] && el?.['mappedKey']) {
           !this.externalData?.[el['key']] ? this.externalData[el['key']] = [] : '';
