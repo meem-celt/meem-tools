@@ -250,6 +250,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         Object.assign(data, data['customFields']);
         delete data['customFields'];
       } 
+      this.addExtraDataByKey();
       if (this.externalDataChange) {
         combineData = Object.assign({}, this.fieldCS.getValidValue(this.fieldCS.toValuesExceptional(this.fields, this.form.value)), data);
       } else {
@@ -592,6 +593,20 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       if (this.showLoader) {
         this.dataShare.setLoaderState({ loading: false });
       }
+    }
+  }
+
+  addExtraDataByKey() {
+    if(this.metaValues?.['addExtraDataByKey']?.['lookUpKey'] && Array.isArray(this.externalData?.[this.metaValues?.['addExtraDataByKey']?.['lookUpKey']])
+    && Array.isArray(this.metaValues?.['addExtraDataByKey']?.['mappingKeys'])) {
+      const key = this.metaValues?.['addExtraDataByKey']['lookUpKey'];
+      console.log(key)
+      this.metaValues?.['addExtraDataByKey']?.['mappingKeys'].forEach(el => {
+        if(el?.['key'] && el?.['mappedKey']) {
+          !this.externalData?.[el['key']] ? this.externalData[el['key']] = [] : '';
+          this.externalData[key].map(m => m?.[el['mappedKey']] === el['mappedValue'] ? this.externalData[el['key']].push(m) : '');
+        }
+      });
     }
   }
 
