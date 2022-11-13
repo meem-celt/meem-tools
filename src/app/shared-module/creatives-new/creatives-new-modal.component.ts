@@ -2,6 +2,7 @@ import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/
 import { UntypedFormGroup } from '@angular/forms';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { NgxFileDropEntry } from 'ngx-file-drop';
+import { forkJoin, Observable } from 'rxjs';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -14,20 +15,17 @@ import { UtilsService } from 'src/app/_services/utils.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreativesNewModalComponent {
-  // adData: any;
-  adData = {
-    type: {
-      name: 'Image'
-    }
-  };
   acceptFileTypes = '*';
   sizes: any[] = [];
+  adData: any;
   adSubmitData = {};
+  creativeData: any[] = [];
   creativeSubmitData: any[] = [];
-  creativeSubmitProcessedData: any[] = [];
   isExternalUrl: boolean;
   isOverrideMacro: boolean;
   isUrlClick = {};
+  submitTrigger = 0;
+  modalLoaded = false;
 
   constructor(
     private service: ApiService,
@@ -39,87 +37,39 @@ export class CreativesNewModalComponent {
   ) { }
 
   ngOnInit(): void {
-    // this.service.getAdDetails(this.utilService.getIdFromRoute()).subscribe(result => {
-      // this.adData = result;
-      if (this.adData.type.name == 'Image') {
-        this.acceptFileTypes = '.jpg,.jpeg,.png,.gif';
-        this.sizes = [{
-          name: 'Interstitial Portrait',
-          height: 320,
-          width: 480,
-          size: 103424
-        },{
-          name: 'Interstitial Portrait',
-          height: 768,
-          width: 1024,
-          size: 103424
-        },{
-          name: 'Interstitial Landscape',
-          height: 480,
-          width: 320,
-          size: 103424
-        },{
-          name: 'Interstitial Landscape',
-          height: 1024,
-          width: 768,
-          size: 103424
-        },{
-          name: 'Banner',
-          height: 350,
-          width: 50,
-          size: 103424
-        },{
-          name: 'Banner',
-          height: 728,
-          width: 90,
-          size: 103424
-        },{
-          name: 'Billboards',
-          height: 300,
-          width: 250,
-          size: 103424
-        }];
-      } else if (this.adData.type.name == 'Video / Audio') {
+    this.dataShare.setLoaderState({ loading: true });
+    this.service.getAdDetails(this.utilService.getIdFromRoute(), '/?depth=2&fields=id,customFields,type,creatives,ad_template').subscribe(adResult => {
+      this.adData = adResult;
+      delete this.adData['creatives'];
+      let apiArray: Array<Observable<any>> = [];
+      apiArray.push(this.service.getComponentConfig('VMaxCreative'));
+      apiArray.push(this.service.getBaseURL('/adservers/vmaxAdDimension/?ad_type=' + this.adData.type.id));
+      forkJoin(apiArray).subscribe(result => {
+        this.sizes = result[0][this.adData.type.name];
+        let vmaxAdDimension = result[1]['results'][0];
         this.acceptFileTypes = '.mp4';
-        this.sizes = [{
-          name: 'Standard Definition',
-          size: 103424
-        },{
-          name: 'High Definition',
-          size: 103424
-        }];
-      } else if (this.adData.type.name == 'Rich Media (HTML)') {
-        this.acceptFileTypes = '.html';
-        this.sizes = [{
-          name: 'Interstitial Portrait',
-          size: 103424
-        },{
-          name: 'Interstitial Portrait',
-          size: 103424
-        },{
-          name: 'Interstitial Landscape',
-          size: 103424
-        },{
-          name: 'Interstitial Landscape',
-          size: 103424
-        },{
-          name: 'Banner',
-          size: 103424
-        },{
-          name: 'Banner',
-          size: 103424
-        },{
-          name: 'Billboards',
-          size: 103424
-        }];
-      } else {
-        // add native logic once akhil completes
-      }
-      this.creativeSubmitData = [...this.sizes.map(el => { return {} })];
-      setTimeout(() => {
+        this.creativeSubmitData = [...this.sizes.map(el => { 
+          return { 
+            oms_ad: this.adData.id, 
+            file_type: vmaxAdDimension.find((dimension: any) => dimension.name == el.name).id 
+          };
+        })];
         this.dataShare.setLoaderState({ loading: false });
-      }, 500);
-    // });
+        this.modalLoaded = true;
+      });
+      // if (this.adData.type.name == 'Video / Audio') {
+      //   this.acceptFileTypes = '.mp4';
+      //   this.sizes = [{
+      //     name: 'Standard Definition',
+      //     size: 103424
+      //   },{
+      //     name: 'High Definition',
+      //     size: 103424
+      //   }];
+      // } else {
+      //   // add native logic once akhil completes
+      // }
+    });
   }
 
   closeModal() {
@@ -190,7 +140,7 @@ export class CreativesNewModalComponent {
 
   listener(formGroup: UntypedFormGroup) {
     formGroup.controls['via'].valueChanges.subscribe(result => {
-      this.isExternalUrl = result != 'File Upload';
+      this.isExternalUrl = result?.name != 'File Upload';
     });
     formGroup.controls['overrideMacro'].valueChanges.subscribe(result => {
       this.isOverrideMacro = result;
@@ -202,15 +152,29 @@ export class CreativesNewModalComponent {
   }
 
   creativeFormSubmit(data: any, index: number, processed = false) {
-    if (processed) {
-      this.creativeSubmitProcessedData[index] = this.utilService.setSubmitData(this.creativeSubmitProcessedData[index], data);
-    } else {
-      this.creativeSubmitData[index] = this.utilService.setSubmitData(this.creativeSubmitData[index], data);
-    }
+    let variable = processed ? 'creativeSubmitData' : 'creativeSubmitData';
+    this[variable][index] = this.utilService.setSubmitData(this[variable][index], data);
   }
 
   submit() {
-
+    this.dataShare.setLoaderState({ loading: true });
+    let apiArray: Array<Observable<any>> = [];
+    apiArray.push(this.service.patchBaseURL('/core/ad/', this.adData.id, this.adSubmitData));
+    this.creativeData.forEach((creative: any, index: number) => {
+      let form = new FormData();
+      Object.keys(this.creativeSubmitData[index]).forEach(key => {
+        form.append(key, this.creativeSubmitData[index][key]);
+      });
+      if (creative.id) {
+        apiArray.push(this.service.patchFormDataBaseURL('/adservers/vmax_creative/', creative.id, form));
+      } else {
+        apiArray.push(this.service.postFormDataBaseURL('/adservers/vmax_creative/', form));
+      }
+    });
+    forkJoin(apiArray).subscribe(result => {
+      this.dataShare.setLoaderState({ loading: false });
+      this.utilService.setToast('Creatives updated successfully', 'success');
+    });
   }
 
   ngOnDestroy(): void {

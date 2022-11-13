@@ -264,8 +264,8 @@ export class ApiService {
     return this.http.get<any>(this.config.channelsAdvertiser, { headers: this.headers });
   }
 
-  getAdDetails(id) : Observable<any> {
-    return this.http.get<any>(this.config.ad + id + '/?depth=2', { headers: this.headers })
+  getAdDetails(id: number, params: string) : Observable<any> {
+    return this.http.get<any>(this.config.ad + id + params, { headers: this.headers })
   }
 
   getChannelsAgency(): Observable<any> {
