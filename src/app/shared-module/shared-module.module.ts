@@ -393,7 +393,8 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     SpecificLoaderComponent,
     RightClickDropdownComponent,
     CampaignSummaryPaneComponent,
-    EntityOptionsComponent
+    EntityOptionsComponent,
+    PopupInfoComponent
   ],
   providers: [
     FormatNumberPipe,

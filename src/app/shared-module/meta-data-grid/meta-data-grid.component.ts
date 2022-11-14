@@ -20,6 +20,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   @Output() expandEvent = new EventEmitter<any>();
   @Output() outputData = new EventEmitter<any>();
   @Output() loaded = new EventEmitter<any>();
+  @Output() configs = new EventEmitter<any>();
   @Input() data: any; //Pass the data if you have it in the component level
   @Input() entityId: any; //Pass the entityId and add the url in component config if data is not available in component level
   @Input() componentName: string = '';
@@ -44,16 +45,15 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   popUpHeading;
   columnHeading=[]; 
   values=[];
-  values_final: any[] =[];
   isShowPopUp = false;
   popUpData: any={};
-  isTerminologyComponent = false;
   renderBy: string = 'columns';
   itemsInOneFlow: number = 2;
   isExpanded: boolean = false;
   metaDataLoaded: boolean = false;
   detailPageGridItemWidth: string = 'calc((100%/4) - 2px)'
   metaReloadSubscription: Subscription;
+  
 
   constructor(
     private cdr: ChangeDetectorRef,
@@ -92,7 +92,8 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
 
   getConfig() {
     this.service.getComponentConfig(this.componentName).subscribe(configs => {
-      if (configs.length > 0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')) {
+      this.configs.emit(configs.length > 0 && configs[0]?.config ? configs[0].config : '');
+      if (configs.length > 0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')) {        
         this.config = configs[0].config;
         this.getMetaData();
       } else if (configs.length > 0 && configs[0].config.hasOwnProperty('dataDict')) {
@@ -132,7 +133,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
    
   setPopUp(){    
     if (this.config && this.config['isShowPopUp']) {
-      this.isTerminologyComponent = true;
       this.setPopupData(this.config['isShowPopUp']);       
     }
   }
