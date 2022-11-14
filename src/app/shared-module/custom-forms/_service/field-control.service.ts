@@ -263,18 +263,19 @@ export class FieldControlService {
     return name;
   }
 
-  setCustomFieldsData(patchData, customFields) {
+  setCustomFieldsData(patchData: any, customFields: any[]) {
     let formattedCustomFields = {};
-    if (customFields && customFields.length > 0) {
+    customFields = customFields.filter(field => field?.metaData?.['isCustomField']);
+    if (customFields?.length) {
       customFields.forEach(field => {
         if (field.key) {
-          if (patchData[field.key]) {
-            formattedCustomFields[field.key] = patchData[field.key];
-            delete patchData[field.key];
-          }
+          formattedCustomFields[field.key] = patchData[field.key];
+          delete patchData[field.key];
         }
       });
-      Object.keys(formattedCustomFields).length > 0 ? patchData['customFields'] = formattedCustomFields : true;
+      if (Object.keys(formattedCustomFields).length) {
+        patchData['customFields'] = formattedCustomFields;
+      }
     }
     return patchData;
   }
@@ -329,7 +330,7 @@ export class FieldControlService {
   getValidValue(value) {
     let data = {};
     Object.keys(value).forEach(key => {
-      if (value.hasOwnProperty(key) && value[key]) {
+      if (value.hasOwnProperty(key) && (value[key] || value[key] === false)) {
         data[key] = value[key];
       }
     });
@@ -343,10 +344,10 @@ export class FieldControlService {
     return formFields;
   }
 
-  setTime(date, value, key, end = false) {
-    if (value[key]) {
-      let startHours = value[key].split(':')[0];
-      let startMins = value[key].split(':')[1];
+  setTime(date, value, end = false) {
+    if (value) {
+      let startHours = value.split(':')[0];
+      let startMins = value.split(':')[1];
       date.setHours(startHours);
       date.setMinutes(startMins);
     } else {
@@ -417,13 +418,13 @@ export class FieldControlService {
                 endTime = field.metaData['range_keys']['end_time'];
                 if (value.hasOwnProperty(startKey)) {
                   startDate = new Date(value[startKey]);
-                  startDate = this.setTime(startDate, value, startTime);
+                  startDate = this.setTime(startDate, value[startTime]);
                 } else {
                   validDate = false;
                 }
                 if (value.hasOwnProperty(endKey)) {
                   endDate = new Date(value[endKey]);
-                  endDate = this.setTime(endDate, value, endTime, true);
+                  endDate = this.setTime(endDate, value[endTime], true);
                 } else {
                   validDate = false;
                 }
@@ -931,7 +932,7 @@ export class FieldControlService {
   }
 
   async getFormFields(field, apiService) {
-    if (!field['metaData']['additionalFieldName']) {
+    if (!field['metaData']?.['additionalFieldName']) {
       return;
     }
     return await firstValueFrom(apiService.getFormGroupConfiguration(field['metaData']['additionalFieldName'])).then((result: any) => {

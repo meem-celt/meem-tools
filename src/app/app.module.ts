@@ -48,7 +48,6 @@ import { TitleComponent } from './top-header/title/title.component';
 import { GlobalFilterComponent } from './top-header/title/global-filter/global-filter.component';
 import { ObjectStatusComponent } from './top-header/object-status/object-status.component';
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
-import { FooterComponent } from './footer/footer.component';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
@@ -74,7 +73,6 @@ declare var firebaseConfig:any;
     GlobalFilterComponent,
     ObjectStatusComponent,
     EditButtonComponent,
-    FooterComponent,
     ChangeHistoryButtonComponent,
     CommentButtonComponent
   ],

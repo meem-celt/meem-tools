@@ -10,6 +10,7 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { environment } from 'src/environments/environment';
+
 @Component({
   selector: 'app-analytics',
   templateUrl: './analytics.component.html',
@@ -27,6 +28,7 @@ export class AnalyticsComponent {
   userDetails: any;
   commonSidePaneToggle = false;
   userPilotEnabled = false;
+  isLoginPage = true;
 
   constructor(
     private hjService: NgxHotjarService,
@@ -41,7 +43,9 @@ export class AnalyticsComponent {
   ) {
     this.mixpanelService.initializeMixPanel();
     this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
-
+    if (!this.router.url.includes('/login')) {
+      this.isLoginPage = false;
+    }
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
@@ -71,7 +75,9 @@ export class AnalyticsComponent {
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.pageLoadedEvent("Login");
           this.initialLoad = true;
+          this.isLoginPage = true;
         } else {
+          this.isLoginPage = false;
           if (environment.cache) {
             if (this.cacheResetInterval) {
               clearInterval(this.cacheResetInterval);
