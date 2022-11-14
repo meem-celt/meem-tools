@@ -7,7 +7,7 @@ import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/ske
 import { format, formatDistance, addDays, subDays, isSameDay, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, isPast, differenceInDays, differenceInSeconds } from 'date-fns/esm';
 import { environment } from 'src/environments/environment';
 import { MixpanelService } from '../../_services/mixpanel.service';
-import { firstValueFrom } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-list-pie-widget',
@@ -95,7 +95,7 @@ export class ListPieWidgetComponent implements OnInit {
     let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
     this.reporter = userDetails?.id;
     if (this.reporter) {
-      firstValueFrom(this.service.getSalesPersonId(this.reporter)).then((result) => {
+      lastValueFrom(this.service.getSalesPersonId(this.reporter)).then((result) => {
         this.user = result['results'][0]['id'];
         this.getData();
       });
@@ -198,7 +198,7 @@ export class ListPieWidgetComponent implements OnInit {
           url = url.replace("{4}", "?fields=id,due_date,status__name,assignee__user,action_summary&depth=2&");
         }
         
-        await firstValueFrom(this.service.getListPieWidgetData(url)).then((result) => {
+        await lastValueFrom(this.service.getListPieWidgetData(url)).then((result) => {
           this.dropdownCount = result["recordsTotal"];
           this.data = result["results"];
           this.next = result["next"];
@@ -214,7 +214,7 @@ export class ListPieWidgetComponent implements OnInit {
     } else {
       if (this.type == 'special_dates') {
         let url = this.config['dataUrl'][this.selectedOption4['value']].replace("{0}", dates).replace("{1}", this.user);
-        await firstValueFrom(this.service.getListPieWidgetData(url)).then((result) => {
+        await lastValueFrom(this.service.getListPieWidgetData(url)).then((result) => {
           this.dropdownCount = result["recordsTotal"];
           let newData = result["results"];
           this.next = result["next"];
@@ -227,7 +227,7 @@ export class ListPieWidgetComponent implements OnInit {
         });
       } else {
         let url = this.config['dataUrl'].replace("{0}", dates).replace("{1}", this.user);
-        await firstValueFrom(this.service.getListPieWidgetData(url)).then((result) => {
+        await lastValueFrom(this.service.getListPieWidgetData(url)).then((result) => {
           this.dropdownCount = result["recordsTotal"];
           this.data = result["results"];
           this.next = result["next"];
@@ -277,7 +277,7 @@ export class ListPieWidgetComponent implements OnInit {
           dates2 = format(date3, 'yyyy-MM-dd') + ',' + format(date4, 'yyyy-MM-dd');
           
           let countUrl = this.config['dataUrl'][data1[i]['value']].replace("{0}", dates2).replace("{3}", view).replace("{4}", "count/?");
-          await firstValueFrom(this.service.getListPieWidgetData(countUrl)).then((result) => {
+          await lastValueFrom(this.service.getListPieWidgetData(countUrl)).then((result) => {
             this.count[data1[i]['title']] = result;
             if (result && parseInt(result) > 0) {
               pieData.push({ 'name': data1[i]['title'], 'data': result, 'className': color });
@@ -303,7 +303,7 @@ export class ListPieWidgetComponent implements OnInit {
           today = format(date, 'yyyy-MM-dd') + ',' + format(date, 'yyyy-MM-dd');
         }
         let countUrl = this.config['dataUrl'][data2[i]['value']].replace("{0}", today).replace("{3}", view).replace("{4}", "count/?");
-        await firstValueFrom(this.service.getListPieWidgetData(countUrl)).then((result) => {
+        await lastValueFrom(this.service.getListPieWidgetData(countUrl)).then((result) => {
           this.count[data2[i]['title']] = result;
         });
       }
@@ -356,7 +356,7 @@ export class ListPieWidgetComponent implements OnInit {
       this.disabled = true;
       let newData = [];
 
-      await firstValueFrom(this.service.getListPieWidgetDataNext(this.next)).then((result) => {
+      await lastValueFrom(this.service.getListPieWidgetDataNext(this.next)).then((result) => {
         this.dropdownCount = result["recordsTotal"];
         newData = result["results"];
         this.next = result["next"];

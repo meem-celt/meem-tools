@@ -5,7 +5,7 @@ import { RateMatrixModalComponent } from './rate-matrix-modal/rate-matrix-modal.
 import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
-import { firstValueFrom, Subscription } from 'rxjs';
+import { lastValueFrom, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-rate-card-tree',
@@ -144,7 +144,7 @@ export class RateCardTreeComponent implements OnInit {
   getNodes() {
     this.search = false;
     let params = `?noPagination=true&isHidden=false&ordering=level,id&level=0&fields=id,name,level,has_children,rates,isHidden`;
-    firstValueFrom(this.service.getRateCardElements(params)).then(cards => {
+    lastValueFrom(this.service.getRateCardElements(params)).then(cards => {
       this.nodes = cards;
       this.preselectRateCard(this.rateCardJourney);
       this.cdr.detectChanges();
@@ -154,7 +154,7 @@ export class RateCardTreeComponent implements OnInit {
   getChildNodes(level: number, id: number) {
     this.search = false;
     let params = `?noPagination=true&ordering=level,id&isHidden=false&level=${level}&fields=id,name,level,has_children,isHidden,rates${id === 0 ? '' : `&parent=${id}`}`;
-    return firstValueFrom(this.service.getRateCardElements(params)).then(cards => {
+    return lastValueFrom(this.service.getRateCardElements(params)).then(cards => {
       return cards;
     });
   }

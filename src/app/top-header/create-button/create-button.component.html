@@ -16,7 +16,7 @@
         role="menu" aria-labelledby="button-config" >
         <span *ngFor="let config of createConfig">
             <li role="menuitem" *appPageComponentAction="config.key" class="">
-                <span class="dropdown-item cursor sbh-12 text-capitalize py-2" (click)="toggle(config)">{{ config.name }}</span>
+                <span class="dropdown-item cursor sbh-12 text-capitalize py-2" (click)="toggle(config)">{{ config?.meta?.['customName'] ? config.meta['customName'] : config.name }}</span>
             </li>
         </span>
     </span>

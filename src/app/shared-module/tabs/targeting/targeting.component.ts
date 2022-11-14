@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, OnDestroy, ElementRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, OnDestroy, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, UntypedFormArray } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
@@ -75,6 +75,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   errorPresetType: string;
   fieldErrorDetails: any;
   permission: string;
+  isDataPulledFromServer = true;
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private router: Router,
@@ -83,7 +84,8 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     private route: ActivatedRoute,
     private utilService: UtilsService,
     private modalService: BsModalService,
-    private el: ElementRef) {
+    private el: ElementRef,
+    private cdr: ChangeDetectorRef) {
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
 
@@ -827,6 +829,27 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     this.modalService.show(TargetingSummaryComponent, { id: 25, class: 'modal-targeting modal-dialog-centered modal-fit-content', 
       initialState: { summaryData: targetingData, darkMode: true, header: 'Targeting Summary', preset: this.preset, isModal: true } });
     document.getElementsByClassName('modal-targeting')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
+  }
+
+  setToasterForPullData(toastMessage, messageType) {
+    this.isDataPulledFromServer = true;
+    this.cdr.detectChanges();
+    toastMessage ? this.utilService.setToast(toastMessage, messageType) : '';
+  }
+
+  pullDataFromAdServer() {
+    const currentTab = this.getActiveTab();
+    if (currentTab?.['meta']?.['pullDataFromAdServer']?.['url']) {
+      const pullDataMeta = currentTab?.['meta']?.['pullDataFromAdServer'];
+      this.isDataPulledFromServer = false;
+      this.service.getBaseURL(pullDataMeta['url']).subscribe({
+        next: res => {
+          this.setToasterForPullData(pullDataMeta['successMessage'], 'success');
+        }, error: err => {
+          this.setToasterForPullData(pullDataMeta['errorMessage'], 'error');
+        }
+      });
+    }
   }
 
   ngOnDestroy() {
