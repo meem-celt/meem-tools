@@ -33,7 +33,7 @@
                         <div *ngIf="creativeData[i]['file'] || creativeSubmitData[i]['file'] || (isOverrideMacro && (isUrlClick[i] || isExternalUrl))" 
                             class="file-wrapper d-flex align-items-center justify-content-center position-relative">
                             <span *ngIf="isOverrideMacro && !isUrlClick[i]" class="icon3-link ic-12 pww-color position-absolute cursor" (click)="isUrlClick[i] = !isUrlClick[i]"></span>
-                            <span *ngIf="!isExternalUrl" class="icon2-cross ic-12 pww-color position-absolute cursor" (click)="closeWrapper(i)"></span>
+                            <span *ngIf="!isExternalUrl" class="icon2-cross ic-10 pww-color position-absolute cursor" (click)="closeWrapper(i)"></span>
                             <ng-container *ngIf="(creativeData[i]['file'] || creativeSubmitData[i]['file']) && !isUrlClick[i]">
                                 <img *ngIf="adSubmitData?.['type']?.['name'] === 'Image'" [src]="creativeSubmitData[i]['file'] ? creativeSubmitData[i]['file']['file'] : creativeData[i]['file']" [height]="sizes[i].height" [width]="sizes[i].width" />
                                 <video *ngIf="adSubmitData?.['via']?.['name'] === 'Video'" [src]="creativeSubmitData[i]['file'] ? creativeSubmitData[i]['file']['file'] : creativeData[i]['file']" controls></video>

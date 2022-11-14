@@ -284,7 +284,7 @@ export class FieldControlService {
   populateValuesToFormFields(formFields, values) {
     formFields.forEach(field => {
       if (values.hasOwnProperty(field['key'])) {
-        if (typeof values[field['key']] != 'object' || Object.keys(values[field['key']]).length) {
+        if (typeof values[field['key']] != 'object' || (values[field['key']] && Object.keys(values[field['key']]).length)) {
           field['value'] = values[field['key']];
         }
       } else {

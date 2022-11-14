@@ -86,6 +86,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.setValues();
         MultiInputFormValidator.setCustomValidatorsForMultiInputForm(this.array, result['results']);
         this.formLoaded = this.externalCall ? false : true;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -109,7 +110,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
 
   addItem() {
     this.array.push(this.fieldCS.toFormGroup(this.formFields));
-    this.cdr.detectChanges();
   }
 
   getAttributesDetails(url: any) {
@@ -166,6 +166,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
                   this.array.removeAt(index);
                   this.dataShare.setLoaderState({ loading: false });
                   this.utilService.setToast("Deleted successfully", 'success');
+                  this.cdr.detectChanges();
                 },
                 error: () => {
                   this.dataShare.setLoaderState({ loading: false });
