@@ -2,7 +2,7 @@ import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/
 import { UntypedFormGroup } from '@angular/forms';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { NgxFileDropEntry } from 'ngx-file-drop';
-import { forkJoin, Observable } from 'rxjs';
+import { forkJoin, Observable, pairwise } from 'rxjs';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -19,6 +19,7 @@ export class CreativesNewModalComponent {
   sizes: any[] = [];
   adData: any;
   adSubmitData = {};
+  adSubmitProcessedData = {};
   creativeData: any[] = [];
   creativeSubmitData: any[] = [];
   isExternalUrl: boolean;
@@ -26,6 +27,8 @@ export class CreativesNewModalComponent {
   isUrlClick = {};
   submitTrigger = 0;
   modalLoaded = false;
+  apiResponse: any;
+  firstViaChange = true;
 
   constructor(
     private service: ApiService,
@@ -38,37 +41,21 @@ export class CreativesNewModalComponent {
 
   ngOnInit(): void {
     this.dataShare.setLoaderState({ loading: true });
-    this.service.getAdDetails(this.utilService.getIdFromRoute(), '/?depth=2&fields=id,customFields,type,creatives,ad_template').subscribe(adResult => {
+    this.service.getAdDetails(this.utilService.getIdFromRoute(), '/?depth=2&fields=id,customFields,creatives,type,ad_template,vmax_via').subscribe(adResult => {
       this.adData = adResult;
       delete this.adData['creatives'];
+      this.adSubmitData = { ...this.adData };
       let apiArray: Array<Observable<any>> = [];
+      apiArray.push(this.service.getBaseURL('adservers/vmax_creative/?depth=1&oms_ad=' + this.adData.id));
+      apiArray.push(this.service.getBaseURL('adservers/vmaxAdDimension/?depth=1&fields=file_type&ad_type=' + this.adData.type.id));
       apiArray.push(this.service.getComponentConfig('VMaxCreative'));
-      apiArray.push(this.service.getBaseURL('/adservers/vmaxAdDimension/?ad_type=' + this.adData.type.id));
       forkJoin(apiArray).subscribe(result => {
-        this.sizes = result[0][this.adData.type.name];
-        let vmaxAdDimension = result[1]['results'][0];
-        this.acceptFileTypes = '.mp4';
-        this.creativeSubmitData = [...this.sizes.map(el => { 
-          return { 
-            oms_ad: this.adData.id, 
-            file_type: vmaxAdDimension.find((dimension: any) => dimension.name == el.name).id 
-          };
-        })];
+        this.apiResponse = result;
+        this.setInitialData();
         this.dataShare.setLoaderState({ loading: false });
         this.modalLoaded = true;
+        this.cdr.detectChanges();
       });
-      // if (this.adData.type.name == 'Video / Audio') {
-      //   this.acceptFileTypes = '.mp4';
-      //   this.sizes = [{
-      //     name: 'Standard Definition',
-      //     size: 103424
-      //   },{
-      //     name: 'High Definition',
-      //     size: 103424
-      //   }];
-      // } else {
-      //   // add native logic once akhil completes
-      // }
     });
   }
 
@@ -126,55 +113,108 @@ export class CreativesNewModalComponent {
               this.utilService.setToast(`File cannot be uploaded as the dimension is not ${this.sizes[index]['height'] + ' x ' + this.sizes[index]['width']}`, 'error');
               // return;
             }
+            this.creativeSubmitData[index]['height'] = imageFile.currentTarget['height'];
+            this.creativeSubmitData[index]['width'] = imageFile.currentTarget['width'];
           };
         }
-        this.creativeSubmitData[index]['file'] = event.target.result;
+        file['file'] = reader.result;
+        this.creativeSubmitData[index]['file'] = file;
+        this.creativeSubmitData[index]['name'] = file.name;
+        this.creativeSubmitData[index]['fileSize'] = file.size;
         this.cdr.detectChanges();
       }
     });
   }
 
-  clearFile(index: number) {
-    delete this.creativeSubmitData[index]['file'];
+  closeWrapper(index: number) {
+    if (this.isUrlClick[index]) {
+      this.submitTrigger++;
+      setTimeout(() => {
+        this.isUrlClick[index] = !this.isUrlClick[index];
+        this.cdr.detectChanges();
+      }, 500);
+    } else {
+      if (this.creativeSubmitData[index]['file']) {
+        delete this.creativeSubmitData[index]['file'];
+      } else {
+        delete this.creativeData[index]['file'];
+      }
+    }
   }
 
   listener(formGroup: UntypedFormGroup) {
-    formGroup.controls['via'].valueChanges.subscribe(result => {
-      this.isExternalUrl = result?.name != 'File Upload';
+    formGroup.controls['via'].valueChanges.pipe(pairwise()).subscribe(([previousValue, currentValue]) => {
+      this.isExternalUrl = currentValue?.name != 'File Upload';
+      if (!this.firstViaChange && previousValue != currentValue) {
+        this.setInitialData(true);
+      } else {
+        this.firstViaChange = false;
+      }
     });
     formGroup.controls['overrideMacro'].valueChanges.subscribe(result => {
       this.isOverrideMacro = result;
     });
   }
 
-  adFormSubmit(data: any) {
-    this.adSubmitData = this.utilService.setSubmitData(this.adSubmitData, data);
+  setInitialData(via = false) {
+    let size = this.apiResponse[2][0]['config'][this.adData.type.name];
+    if (!size.hasOwnProperty('data')) {
+      if (size[this.adData?.via?.name ? this.adData?.via?.name : 'Video']) {
+        size = size[this.adData?.via?.name ? this.adData?.via?.name : 'Video'];
+      } else if (size[this.adData?.ad_template?.name]) {
+        size = size[this.adData?.ad_template?.name];
+      }
+    }
+    let vmaxAdDimension = this.apiResponse[1]['results'][0]['file_type'];
+    this.sizes = size['data'] ? size['data'] : [];
+    this.acceptFileTypes = size['acceptFileTypes'];
+    this.creativeData = [...this.sizes.map(el => {
+      let existing = via ? null : this.apiResponse[0]['results'].find((exist: any) => exist.file_type.name == el.name);
+      return existing ? existing : {
+        oms_ad: this.adData.id,
+        file_type: vmaxAdDimension.find((dimension: any) => dimension.name == el.name).id
+      };
+    })];
+    this.creativeSubmitData = [...this.creativeData.map(el => { return {} })];
+  }
+
+  adFormSubmit(data: any, processed = false) {
+    let variable = processed ? 'adSubmitProcessedData' : 'adSubmitData';
+    this[variable] = this.utilService.setSubmitData(this[variable], data);
   }
 
   creativeFormSubmit(data: any, index: number, processed = false) {
-    let variable = processed ? 'creativeSubmitData' : 'creativeSubmitData';
+    let variable = processed ? 'creativeSubmitData' : 'creativeData';
     this[variable][index] = this.utilService.setSubmitData(this[variable][index], data);
   }
 
   submit() {
+    this.submitTrigger++;
     this.dataShare.setLoaderState({ loading: true });
-    let apiArray: Array<Observable<any>> = [];
-    apiArray.push(this.service.patchBaseURL('/core/ad/', this.adData.id, this.adSubmitData));
-    this.creativeData.forEach((creative: any, index: number) => {
-      let form = new FormData();
-      Object.keys(this.creativeSubmitData[index]).forEach(key => {
-        form.append(key, this.creativeSubmitData[index][key]);
+    setTimeout(() => {
+      let apiArray: Array<Observable<any>> = [];
+      apiArray.push(this.service.patchBaseURL('core/ad/', this.adData.id, this.adSubmitProcessedData));
+      this.creativeData.forEach((creative: any, index: number) => {
+        if (!Object.keys(this.creativeSubmitData[index]).length) {
+          return;
+        }
+        let form = new FormData();
+        Object.keys(this.creativeSubmitData[index]).forEach(key => {
+          form.append(key, this.creativeSubmitData[index][key]);
+        });
+        if (creative.id) {
+          apiArray.push(this.service.patchFormDataBaseURL('adservers/vmax_creative/', creative.id, form));
+        } else {
+          form.append('oms_ad', this.creativeData[index]?.oms_ad?.id ? this.creativeData[index]?.oms_ad?.id : this.creativeData[index]?.oms_ad);
+          form.append('file_type', this.creativeData[index]?.file_type?.id ? this.creativeData[index]?.file_type?.id : this.creativeData[index]?.file_type);
+          apiArray.push(this.service.postFormDataBaseURL('adservers/vmax_creative/', form));
+        }
       });
-      if (creative.id) {
-        apiArray.push(this.service.patchFormDataBaseURL('/adservers/vmax_creative/', creative.id, form));
-      } else {
-        apiArray.push(this.service.postFormDataBaseURL('/adservers/vmax_creative/', form));
-      }
-    });
-    forkJoin(apiArray).subscribe(result => {
-      this.dataShare.setLoaderState({ loading: false });
-      this.utilService.setToast('Creatives updated successfully', 'success');
-    });
+      forkJoin(apiArray).subscribe(result => {
+        this.dataShare.setLoaderState({ loading: false });
+        this.utilService.setToast('Creatives updated successfully', 'success');
+      });
+    }, 500);
   }
 
   ngOnDestroy(): void {

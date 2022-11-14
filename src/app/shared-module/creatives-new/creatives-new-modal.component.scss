@@ -7,6 +7,7 @@
 }
 
 :host ::ng-deep .upload-component-dropzone-wrapper {
+    position: relative;
     margin: 0;
 }
 
@@ -39,6 +40,17 @@
     height: 20px;
     border-radius: 18px;
     background-color: #9092a9;
+    padding-left: 4px;
+    padding-top: 4px;
+}
+
+.icon3-link.position-absolute {
+    top: 10px;
+    left: 10px;
+    width: 20px;
+    height: 20px;
+    border-radius: 18px;
+    background-color: $primary-blue;
     padding-left: 4px;
     padding-top: 4px;
 }

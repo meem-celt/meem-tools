@@ -281,10 +281,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       this.cdr.detectChanges();
     }
   }
-
-  get checkValueToAddOtherField() {
-    return this.fields.filter(field => { if (field.metaData && field.metaData['checkValueToAddOtherField']) { return field; } });
-  }
   
   getEditData(keys: any, formName: string, fields: any) {
     let dynamicFieldsKey = [];
@@ -359,7 +355,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   }
 
   checkForAddingNewField() {
-    this.addFieldsBasedOnValues = this.checkValueToAddOtherField;
+    this.addFieldsBasedOnValues = this.fields.filter(field => field.metaData?.checkValueToAddOtherField);
     if (this.addFieldsBasedOnValues && this.addFieldsBasedOnValues.length > 0) {
       this.addFieldsBasedOnValues.forEach(res => {
         if (res && res['metaData']['checkValueToAddOtherField']) {
@@ -534,12 +530,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     return false;
   }
 
-  get defaultValuesOnEdit() {
-    if (this.metaValues && this.metaValues.hasOwnProperty('setDefaultValueOnEdit')) {
-      return this.metaValues['setDefaultValueOnEdit'];
-    }
-  }
-
   trackByFn(index: number, field: any) {
     return field.id;
   }
@@ -574,10 +564,14 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
               this.isFormValid.emit(this.form.valid);
             }
           });
-          if (this.submitOnChange && !this.externalData) {
+          if (this.submitOnChange) {
             this.formValueSubscription = this.form.valueChanges.pipe(debounceTime(500)).subscribe(() => {
-              this.values.emit(this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue()));
-              this.processedValues.emit(this.fieldCS.toValues(this.fields, this.form.getRawValue()));
+              let processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue());
+              processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.fields);
+              let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
+              value = this.fieldCS.setCustomFieldsData(value, this.fields);
+              this.values.emit(value);
+              this.processedValues.emit(processedValue);
             });
           }
           this.loader = false;

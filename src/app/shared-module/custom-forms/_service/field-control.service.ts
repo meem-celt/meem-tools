@@ -741,6 +741,14 @@ export class FieldControlService {
           values[field['key']] = format(new Date(value), "yyyy-MM-dd'T'HH:mm:ss");
           break;
         case (InputFieldConfig.radio):
+          if (formValue[field['key']]) {
+            if (field['metaData']?.['useIdName']) {
+              values[field['key']] = formValue[field['key']]['id'];
+            } else {
+              values[field['key']] = formValue[field['key']];
+            }
+          }
+          break;
         case (InputFieldConfig.progressChips):
           if (formValue[field['key']]) {
             values[field['key']] = formValue[field['key']];

@@ -17,31 +17,32 @@ export class RadioComponent implements AfterViewInit {
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit() {
+    if (this.fields.metaData['vertical']) {
+      this.vertical = true;
+    }
     this.getOptions();
     this.disableOnUpdate();
   }
 
   getOptions() {
     this.service.getBaseURL(this.fields.url).subscribe(result => {
-      console.log(result['results']);
       this.options = result['results'];
-      if (this.fields.metaData['defaultValue'] && !this.form.controls[this.fields.key].value) {
-        const option = this.options.filter(el => el.name === this.fields.metaData['defaultValue']);
-        if (option.length > 0) {
-          /* If you want to emit name and not id for options, set useName in metadata */
-          if (this.fields.metaData['useIdName']) {
-            this.form.controls[this.fields.key].setValue(option[0]);
-          } else if (this.fields.metaData['useName']) {
-            this.form.controls[this.fields.key].setValue(option[0].name);
-          } else {
-            this.form.controls[this.fields.key].setValue(option[0].id);
+      setTimeout(() => {
+        if (this.fields.metaData['defaultValue'] && !this.form.controls[this.fields.key].value) {
+          const option = this.options.filter(el => el.name === this.fields.metaData['defaultValue']);
+          if (option.length > 0) {
+            /* If you want to emit name and not id for options, set useName in metadata */
+            if (this.fields.metaData['useIdName']) {
+              this.form.controls[this.fields.key].setValue(option[0]);
+            } else if (this.fields.metaData['useName']) {
+              this.form.controls[this.fields.key].setValue(option[0].name);
+            } else {
+              this.form.controls[this.fields.key].setValue(option[0].id);
+            }
           }
         }
-      }
-      if (this.fields.metaData['vertical']) {
-        this.vertical = true;
-      }
-      this.cdr.detectChanges();
+        this.cdr.detectChanges();
+      }, 500);
     });
   }
 
