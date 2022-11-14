@@ -831,27 +831,6 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     document.getElementsByClassName('modal-targeting')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
   }
 
-  setToasterForPullData(toastMessage, messageType) {
-    this.isDataPulledFromServer = true;
-    this.cdr.detectChanges();
-    toastMessage ? this.utilService.setToast(toastMessage, messageType) : '';
-  }
-
-  pullDataFromAdServer() {
-    const currentTab = this.getActiveTab();
-    if (currentTab?.['meta']?.['pullDataFromAdServer']?.['url']) {
-      const pullDataMeta = currentTab?.['meta']?.['pullDataFromAdServer'];
-      this.isDataPulledFromServer = false;
-      this.service.getBaseURL(pullDataMeta['url']).subscribe({
-        next: res => {
-          this.setToasterForPullData(pullDataMeta['successMessage'], 'success');
-        }, error: err => {
-          this.setToasterForPullData(pullDataMeta['errorMessage'], 'error');
-        }
-      });
-    }
-  }
-
   ngOnDestroy() {
     this.reloadSubscription.unsubscribe();
   }
