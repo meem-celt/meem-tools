@@ -9,6 +9,7 @@
             </div>
         </div>
     </div>
+    <div *ngIf="array?.['customError']" class="text-danger text-capitaliaze t-12">{{ array['customError'] }}</div>
     <button *ngIf="!disabled && (!maxLimit || array.length != maxLimit)" [disabled]="permission=='view'" type="button" (click)="addItem()" [ngClass]="meta?.isAddButtonHidden ? 'd-none': 'd-block btn btn-link p-0 shadow-none'">
         <span class="pb-color t-12"> + {{ buttonText }} </span>
     </button>

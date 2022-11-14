@@ -4,6 +4,7 @@ import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { MultiInputFormValidator } from './multi-input-feilds.validator';
 
 @Component({
   selector: 'app-multi-input-fields',
@@ -83,6 +84,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
           this.noLabel = this.meta.noLabel;
         }
         this.setValues();
+        MultiInputFormValidator.setCustomValidatorsForMultiInputForm(this.array, result['results']);
         this.formLoaded = this.externalCall ? false : true;
       }
     });
