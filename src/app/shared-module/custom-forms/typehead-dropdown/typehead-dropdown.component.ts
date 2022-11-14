@@ -40,7 +40,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     private route: Router,
     private cdr: ChangeDetectorRef,
     private utilsService: UtilsService,
-    private dataShare: DataShareService) {
+    private dataShare: DataShareService,
+    public utilService: UtilsService) {
     super();
   }
 

@@ -781,4 +781,20 @@ export class UtilsService {
     }
     return returnData;
   }
+
+  getAdditionalDataByURL(metaData) {
+    if (metaData?.['getAdditionalDataByURL']?.['url']) {
+      const pullDataMeta = metaData?.['getAdditionalDataByURL'];
+      this.dataShare.setLoaderState({ loading: true });
+      this.service.getBaseURL(pullDataMeta['url']).subscribe({
+        next: res => {
+          this.dataShare.setLoaderState({ loading: false });
+          pullDataMeta['successMessage'] ? this.setToast(pullDataMeta['successMessage'], 'success') : '';
+        }, error: err => {
+          this.dataShare.setLoaderState({ loading: false });
+          pullDataMeta['errorMessage'] ? this.setToast(pullDataMeta['errorMessage'], 'error') : '';
+        }
+      });
+    }
+  }
 }
