@@ -111,7 +111,7 @@ export class CreativesNewModalComponent {
           image.onload = (imageFile: any) => {
             if (this.sizes[index]['height'] != imageFile.currentTarget['height'] || this.sizes[index]['width'] != imageFile.currentTarget['width']) {
               this.utilService.setToast(`File cannot be uploaded as the dimension is not ${this.sizes[index]['height'] + ' x ' + this.sizes[index]['width']}`, 'error');
-              // return;
+              return;
             }
             this.creativeSubmitData[index]['height'] = imageFile.currentTarget['height'];
             this.creativeSubmitData[index]['width'] = imageFile.currentTarget['width'];
@@ -143,17 +143,21 @@ export class CreativesNewModalComponent {
   }
 
   listener(formGroup: UntypedFormGroup) {
-    formGroup.controls['via'].valueChanges.pipe(pairwise()).subscribe(([previousValue, currentValue]) => {
-      this.isExternalUrl = currentValue?.name != 'File Upload';
-      if (!this.firstViaChange && previousValue != currentValue) {
-        this.setInitialData(true);
-      } else {
-        this.firstViaChange = false;
-      }
-    });
-    formGroup.controls['overrideMacro'].valueChanges.subscribe(result => {
-      this.isOverrideMacro = result;
-    });
+    if (formGroup.controls?.['vmax_via']) {
+      formGroup.controls['vmax_via'].valueChanges.pipe(pairwise()).subscribe(([previousValue, currentValue]) => {
+        this.isExternalUrl = currentValue?.name != 'File Upload';
+        if (!this.firstViaChange && previousValue != currentValue) {
+          this.setInitialData(true);
+        } else {
+          this.firstViaChange = false;
+        }
+      });
+    }
+    if (formGroup.controls?.['overrideMacro']) {
+      formGroup.controls['overrideMacro'].valueChanges.subscribe(result => {
+        this.isOverrideMacro = result;
+      });
+    }
   }
 
   setInitialData(via = false) {
@@ -200,7 +204,11 @@ export class CreativesNewModalComponent {
         }
         let form = new FormData();
         Object.keys(this.creativeSubmitData[index]).forEach(key => {
-          form.append(key, this.creativeSubmitData[index][key]);
+          let value = this.creativeSubmitData[index][key];
+          if (typeof value == 'object' && value) {
+            value = JSON.stringify(value);
+          }
+          form.append(key, value);
         });
         if (creative.id) {
           apiArray.push(this.service.patchFormDataBaseURL('adservers/vmax_creative/', creative.id, form));
