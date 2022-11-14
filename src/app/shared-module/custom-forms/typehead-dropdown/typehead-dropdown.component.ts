@@ -243,7 +243,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.lookUpValueChanger(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value, true);
       }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
-        value ? this.lookUpValueChanger(value) : true;
+        value ? this.lookUpValueChanger(value) : this.lookUpValueChanger(null);
       });
     }
     if (this.form.controls[this.fields.metaData['subLookUp'] && this.fields.metaData['subLookUp']['lookUpKey']]) {
@@ -706,7 +706,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       let field_url = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']] && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value[this.fields.metaData['lookUp']['setUrlByFieldInCreate']];
       if (field_url) {
         this.fields.disabled = false;
-        url = url + field_url + '/?fields=id,name&';
+        url = url + field_url ;
+        url = url.includes('/?') ?  url+'/?fields=id,name&' : url+'&fields=id,name&';
       }
       else {
         this.fields.disabled = true;
