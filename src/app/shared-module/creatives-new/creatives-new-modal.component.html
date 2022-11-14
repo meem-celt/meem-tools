@@ -3,8 +3,7 @@
         <div class="d-flex justify-content-between p-4 border-bottom flex-grow-1 flex-shrink-1">
             <div class="d-flex pull-left mb-0 align-items-center">
                 <span class="sbh-20 d-color mr-3">Creatives</span>
-                <span class="type-header sbh-12 d-color p-2 text-uppercase mr-3">ad type: {{ adData.type.name.toUpperCase() }}</span>
-                <span *ngIf="adData?.ad_template" class="type-header sbh-12 d-color p-2 text-uppercase">ad template: {{ adData.ad_template.name.toUpperCase() }}</span>
+                <span class="type-header sbh-12 d-color p-2 text-uppercase">ad type: {{ adData.type.name.toUpperCase() }}</span>
             </div>
             <div class="d-flex ml-auto align-items-center">
                 <!-- <button *ngIf="adData.type.name == 'Image'" class="btn wizard-btn" (click)="bulk.click()">
@@ -35,7 +34,7 @@
                             <span *ngIf="isOverrideMacro && !isUrlClick[i]" class="icon3-link ic-12 pww-color position-absolute cursor" (click)="isUrlClick[i] = !isUrlClick[i]"></span>
                             <span *ngIf="!isExternalUrl" class="icon2-cross ic-10 pww-color position-absolute cursor" (click)="closeWrapper(i)"></span>
                             <ng-container *ngIf="(creativeData[i]['file'] || creativeSubmitData[i]['file']) && !isUrlClick[i]">
-                                <img *ngIf="adSubmitData?.['type']?.['name'] === 'Image'" [src]="creativeSubmitData[i]['file'] ? creativeSubmitData[i]['file']['file'] : creativeData[i]['file']" [height]="sizes[i].height" [width]="sizes[i].width" />
+                                <img *ngIf="['Image','Native'].includes(adSubmitData?.['type']?.['name'])" [src]="creativeSubmitData[i]['file'] ? creativeSubmitData[i]['file']['file'] : creativeData[i]['file']" [height]="sizes[i].height" [width]="sizes[i].width" />
                                 <video *ngIf="adSubmitData?.['via']?.['name'] === 'Video'" [src]="creativeSubmitData[i]['file'] ? creativeSubmitData[i]['file']['file'] : creativeData[i]['file']" controls></video>
                                 <audio *ngIf="adSubmitData?.['via']?.['name'] === 'Audio'" [src]="creativeSubmitData[i]['file'] ? creativeSubmitData[i]['file']['file'] : creativeData[i]['file']" controls></audio>
                             </ng-container>

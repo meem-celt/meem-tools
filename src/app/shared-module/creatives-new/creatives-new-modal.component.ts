@@ -111,7 +111,7 @@ export class CreativesNewModalComponent {
           image.onload = (imageFile: any) => {
             if (this.sizes[index]['height'] != imageFile.currentTarget['height'] || this.sizes[index]['width'] != imageFile.currentTarget['width']) {
               this.utilService.setToast(`File cannot be uploaded as the dimension is not ${this.sizes[index]['height'] + ' x ' + this.sizes[index]['width']}`, 'error');
-              return;
+              // return;
             }
             this.creativeSubmitData[index]['height'] = imageFile.currentTarget['height'];
             this.creativeSubmitData[index]['width'] = imageFile.currentTarget['width'];
