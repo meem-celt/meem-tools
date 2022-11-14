@@ -42,7 +42,7 @@ import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox.field
 import { ApiService } from 'src/app/_services/api.service';
 import { TextboxEditorField } from '../text-box-editor/text-box-editor.field';
 import { Utility } from 'src/app/_helper/utils';
-import { firstValueFrom } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
 import { isSameDay } from 'date-fns/esm';
 
 @Injectable()
@@ -284,12 +284,16 @@ export class FieldControlService {
   populateValuesToFormFields(formFields, values) {
     formFields.forEach(field => {
       if (values.hasOwnProperty(field['key'])) {
-        field['value'] = values[field['key']];
+        if (typeof values[field['key']] != 'object' || Object.keys(values[field['key']]).length) {
+          field['value'] = values[field['key']];
+        }
       } else {
         let split_field = field['key'].split('__');
         // Max depth is 1
         if (values.hasOwnProperty(split_field[0]) && values[split_field[0]] && values[split_field[0]].hasOwnProperty(split_field[1])) {
-          field['value'] = values[split_field[0]][split_field[1]];
+          if (typeof values[field['key']] != 'object' || Object.keys(values[split_field[0]][split_field[1]]).length) {
+            field['value'] = values[split_field[0]][split_field[1]];
+          }
         }
       }
     });
@@ -737,6 +741,14 @@ export class FieldControlService {
           values[field['key']] = format(new Date(value), "yyyy-MM-dd'T'HH:mm:ss");
           break;
         case (InputFieldConfig.radio):
+          if (formValue[field['key']]) {
+            if (field['metaData']?.['useIdName']) {
+              values[field['key']] = formValue[field['key']]['id'];
+            } else {
+              values[field['key']] = formValue[field['key']];
+            }
+          }
+          break;
         case (InputFieldConfig.progressChips):
           if (formValue[field['key']]) {
             values[field['key']] = formValue[field['key']];
@@ -970,7 +982,7 @@ export class FieldControlService {
     if (!field['metaData']?.['additionalFieldName']) {
       return;
     }
-    return await firstValueFrom(apiService.getFormGroupConfiguration(field['metaData']['additionalFieldName'])).then((result: any) => {
+    return await lastValueFrom(apiService.getFormGroupConfiguration(field['metaData']['additionalFieldName'])).then((result: any) => {
       if (result && result.results.length > 0 && result.results[0].hasOwnProperty('fields') && result.results[0].fields.length > 0) {
         return result.results[0].fields;
       }

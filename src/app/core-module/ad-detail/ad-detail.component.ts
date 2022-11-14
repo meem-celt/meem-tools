@@ -4,6 +4,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-page.component';
+import { FormUtilService } from 'src/app/_services/form-util.service';
 
 @Component({
   selector: 'app-ad-detail',
@@ -20,12 +21,12 @@ export class AdDetailComponent extends DetailPageComponent implements OnInit {
     public route: ActivatedRoute,
     public router: Router,
     private dataShare: DataShareService,
-    private breadcrumbService: BreadcrumbService) {
+    private breadcrumbService: BreadcrumbService,
+    private formUtilService: FormUtilService) {
       super(route, router);
   }
 
   ngOnInit(): void {
-    this.page = 'adDetail';
     super.ngOnInit();
   }
 
@@ -39,6 +40,10 @@ export class AdDetailComponent extends DetailPageComponent implements OnInit {
       });
       this.breadcrumbService.addBreadcrumb({ type: 'Ad Detail', label: this.data.name, url: this.router.url });
     }, 300);
+  }
+
+  openModal() {
+    this.formUtilService.setCreateEntityForm({ type: 'creativesNewModal' }, false, {}, {});
   }
 
   ngOnDestroy(): void {

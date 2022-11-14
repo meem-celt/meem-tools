@@ -4,7 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { firstValueFrom, forkJoin, Observable, map } from 'rxjs';
+import { lastValueFrom, forkJoin, Observable, map } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { UntypedFormGroup } from '@angular/forms';
 
@@ -143,20 +143,13 @@ export class WizardService {
         }
         let api: Observable<any>;
         if (metaDataURL['isArray']) {
-            if (newSubmitFormData[Object.keys(newSubmitFormData)[0]]?.length) {
+            let reformedData = [];
+            Object.keys(newSubmitFormData).forEach(el => {
+                reformedData.push(...newSubmitFormData[el]);
+            });
+            if (reformedData?.length) {
                 let apiArray: Observable<any>[] = [];
-                if (Object.keys(newSubmitFormData).length > 1) {
-                    let combineData = [];
-                    Object.keys(newSubmitFormData).forEach((el) => {
-                        if (el !== metaDataURL['mergingDictKey']) {
-                            combineData = [...metaDataURL['mergingDictKey'] ? newSubmitFormData[metaDataURL['mergingDictKey']] : newSubmitFormData[Object.keys(newSubmitFormData)[0]], ...newSubmitFormData[el]];
-                        }
-                    });
-                    newSubmitFormData = combineData;
-                } else {
-                    newSubmitFormData = newSubmitFormData[Object.keys(newSubmitFormData)[0]];
-                }
-                newSubmitFormData.forEach((rowData: any) => {
+                reformedData.forEach((rowData: any) => {
                     if (metaDataURL?.addResponseKey) {
                         rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
                     }
@@ -182,7 +175,7 @@ export class WizardService {
                 api = this.service.patchBaseURL(createEditUrl, this.responseFromApi, newSubmitFormData);
             }
         }
-        return await firstValueFrom(api).then(result => {
+        return await lastValueFrom(api).then(result => {
             this.setKeysBasedOnAPIResponse(result, metaDataURL);
             if (this.apiCount == 1) {
                 this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
@@ -245,7 +238,7 @@ export class WizardService {
 
     async formGroupValidation(data: any, formName: string) {
         let formGroupConfig: any;
-        await firstValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
+        await lastValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
             formGroupConfig = result;
         });
         if (formGroupConfig && Array.isArray(formGroupConfig.results) && formGroupConfig.results.length > 0) {
@@ -266,7 +259,7 @@ export class WizardService {
         let observableArray: Array<Observable<any>> = [];
         let allFormConfig: any;
         
-        await firstValueFrom(this.service.getTabMenuList(preset)).then(result => {
+        await lastValueFrom(this.service.getTabMenuList(preset)).then(result => {
             presetConfig = result;
         });
 
@@ -276,7 +269,7 @@ export class WizardService {
             observableArray.push(this.service.getFormGroupConfigurationByFormNameAndId(presetForm, presetFormId).pipe(map(result => result?.results?.[0])));
         }
 
-        await firstValueFrom(forkJoin(observableArray)).then(result => {
+        await lastValueFrom(forkJoin(observableArray)).then(result => {
             allFormConfig = result.filter(form => form?.meta?.showIsRequired);
         });
 
