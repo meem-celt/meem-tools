@@ -176,7 +176,6 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     if (this.cellColumn && this.cellColumn.meta['isShowPopUp']) {
       this.isTerminologyComponent = true;
       this.setPopupData(this.cellColumn.meta['isShowPopUp']);
-      console.log(this.cellColumn.meta)
     }
   }
 
