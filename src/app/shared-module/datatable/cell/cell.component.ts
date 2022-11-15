@@ -86,7 +86,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
         this.currencyFormat = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('currencyFormat') ? this.cellColumn.meta['currencyFormat'] : '';
     }
     
-    if (this.currentTab.meta && this.currentTab.meta['isShowTerminology']) {
+    if (this.currentTab?.meta?.['isShowTerminology']) {
       this.isTerminologyComponent = true;
     }
   }
