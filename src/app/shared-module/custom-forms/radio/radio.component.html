@@ -3,7 +3,7 @@
     <div class="d-flex justify-content-start" [ngClass]="vertical ? 'flex-column' : ''">
       <div class="radio m-0" [ngClass]="i != 0 ? (vertical ? 'mt-2' : 'ml-3') : ''" *ngFor="let option of options;let i=index;">
         <!-- If you want to emit name and not id for options, set useName in metadata-->
-        <input *ngIf="fields.metaData['useIdName']" class="form-control" [id]="fields.key + i" [checked]="form.controls[fields.key] ? form.controls[fields.key].value.id === option.id ? true : false : false" [placeholder]="fields.placeHolder" [attr.name]="fields.key" type="radio" (click)="setValue(option)">
+        <input *ngIf="fields.metaData['useIdName']" class="form-control" [id]="fields.key + i" [checked]="form.controls[fields.key]?.value?.id ? form.controls[fields.key].value.id === option.id ? true : false : false" [placeholder]="fields.placeHolder" [attr.name]="fields.key" type="radio" (click)="setValue(option)">
         <input *ngIf="fields.metaData['useName']" class="form-control" [id]="fields.key + i" [checked]="form.controls[fields.key] ? form.controls[fields.key].value === option.name ? true : false : false" [placeholder]="fields.placeHolder" [attr.name]="fields.key" type="radio" (click)="setValue(option)">
         <input *ngIf="!fields.metaData['useIdName'] && !fields.metaData['useName']" class="form-control" [id]="fields.key + i" [checked]="form.controls[fields.key] ? form.controls[fields.key].value === option.id || form.controls[fields.key].value === option ? true : false : false" [placeholder]="fields.placeHolder" [attr.name]="fields.key" type="radio" (click)="setValue(option)">
         <label class="radio-label cursor t-12 d-color" [attr.for]="fields.key + i">{{ option.name | clientNameConvention | async  }} </label>

@@ -31,6 +31,8 @@
 .file-wrapper {
     height: 250px;
 	background: #fafaff;
+    border: 1px dashed #bcc0d2;
+	border-radius: 6px;
 }
 
 .icon2-cross.position-absolute {
@@ -55,6 +57,41 @@
     padding-top: 4px;
 }
 
-img {
-    object-fit: contain;
+img, video {
+    max-height: 100%;
+    max-width: 100%;
+}
+
+.audio-wrapper {
+	background: #fafaff;
+    border: 1px dashed #bcc0d2;
+
+    .icon2-cross {
+        width: 18px;
+        height: 18px;
+        border-radius: 18px;
+        background-color: #9092a9;
+        padding-left: 5px;
+        padding-top: 5px;
+    }
+}
+
+.html-icon.position-absolute {
+    top: 10px;
+    left: 10px;
+    width: 20px;
+    height: 20px;
+    border-radius: 18px;
+    background-color: $primary-blue;
+    padding-left: 3px;
+    padding-top: 2px;
+}
+
+.html-icon:not(.position-absolute) {
+    width: 60px;
+    height: 60px;
+    border-radius: 30px;
+    background-color: #228cff;
+    padding-left: 12px;
+    padding-top: 12px;
 }
