@@ -27,7 +27,7 @@
                     <div *ngFor="let creative of creativeData; let i = index" class="col-6">
                         <div class="d-flex justify-content-between mt-3 mb-2">
                             <span class="sbh-14 d-color">{{ sizes[i].displayName }}</span>
-                            <span *ngIf="sizes[i].height" class="sbh-12 cg-color">{{ sizes[i].height }} x {{ sizes[i].width }}</span>
+                            <span *ngIf="sizes[i].width" class="sbh-12 cg-color">{{ sizes[i].width }} x {{ sizes[i].height }}</span>
                         </div>
                         <div class="mt-2 mb-3">
                             <div *ngIf="creativeData[i]['file'] || creativeSubmitData[i]['file'] || (isOverrideMacro && (isUrlClick[i] || isExternalUrl))" 
@@ -79,6 +79,14 @@
                                             <br>
                                             <br>
                                             <span class="t-10 cg-color">Supported formats: {{ acceptFileTypes }}</span>
+                                            <br>
+                                            <span *ngIf="audioVaidations.size" class="t-10 cg-color">Max file size: {{ audioVaidations.size | fileSize }}</span>
+                                            <br>
+                                            <span *ngIf="audioVaidations.duration" class="t-10 cg-color">Max duration: {{ audioVaidations.duration }} secs</span>
+                                            <br>
+                                            <span class="t-10 cg-color">All audio files should be of same duration</span>
+                                            <br>
+                                            <span *ngIf="audioVaidations.bitRate" class="t-10 cg-color">Allowed bit-rates: {{ audioVaidations.bitRate.join(', ') }} kbps</span>
                                         </div>
                                     </div>
                                 </ng-template>

@@ -30,6 +30,7 @@ export class CreativesNewModalComponent {
   apiResponse: any;
   firstViaChange = true;
   vmaxAdDimension: any[] = [];
+  audioVaidations: any = {};
 
   constructor(
     private service: ApiService,
@@ -142,6 +143,16 @@ export class CreativesNewModalComponent {
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onload = (event: any) => {
+        if (this.audioVaidations['size'] && file.size > this.audioVaidations['size']) {
+          this.utilService.setToast(`File cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.audioVaidations['size'])}`, 'error');
+          return;
+        }
+        let audio = new Audio();
+        audio.src = event.target.result;
+        audio.onload = (audioFile: any) => {
+          console.log(audioFile);
+          console.log(audioFile.currentTarget);
+        };
         file['file'] = reader.result;
         let newCreative = {};
         newCreative['file'] = file;
@@ -209,6 +220,7 @@ export class CreativesNewModalComponent {
     this.acceptFileTypes = size['acceptFileTypes'];
     if (this.adSubmitData?.['vmax_via']?.name == 'Audio') {
       this.creativeData = [...this.apiResponse[0]['results']];
+      this.audioVaidations = size.validations;
     } else {
       this.creativeData = [...this.sizes.map(el => {
         let existing = via ? null : this.apiResponse[0]['results'].find((exist: any) => exist.file_type.name == el.name);
