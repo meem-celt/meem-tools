@@ -1,0 +1,23 @@
+<span class="icon3-info fs-16 mr-3 cursor align-bottom" (click)="isShowPopUp=!isShowPopUp;setPopUpData(); getXYCordinates($event)" (clickOutside)="isShowPopUp = false"></span>
+<div id="popup-element" class="position-absolute bd-color popup" [ngClass]="theme" [ngStyle]="{'left.px': left, 'top.px': top}" *ngIf="isShowPopUp">
+<div class="header popup align-items-center">
+    <span class="sbh-10 sg-color pull-left ts6 ">{{data['popUpHeading']}}</span>
+    <span class="icon2-cross cg-color ic-12 cursor" (click)="isShowPopUp = false"></span>
+</div>
+<div class="divider-line"></div>
+<div class="modal-body popup m-0" >
+    <table class="table" style=" margin-bottom: 0rem ; border-radius: 4px;">
+      <thead>
+        <tr>
+            <th *ngFor="let headings of columnHeading; let i = index;" class="sbh-10 text-uppercase l-color"  scope="col">{{headings}}</th>                                                
+        </tr>
+    </thead>
+    <div class="divider-line-vertical"></div>              
+    <tbody>
+        <tr>
+            <td *ngFor="let value of values; let i = index;" class="t-12 text-uppercase td">{{value}}</td>                        
+        </tr>
+    </tbody>
+    </table>
+</div>
+</div> 

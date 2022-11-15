@@ -20,9 +20,11 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   @Output() expandEvent = new EventEmitter<any>();
   @Output() outputData = new EventEmitter<any>();
   @Output() loaded = new EventEmitter<any>();
+  @Output() configs = new EventEmitter<any>();
   @Input() data: any; //Pass the data if you have it in the component level
   @Input() entityId: any; //Pass the entityId and add the url in component config if data is not available in component level
   @Input() componentName: string = '';
+  @Input() currentTab;
   @Input() metaDataConfig: any = {
     'templateColumns': 2,
     'mode': 'light',
@@ -39,12 +41,19 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   gridContainerClass: string = 'light mt-3';
   divItemClass: string = 'd-color';
   maxMetaCount: number = 6;
+  isTerminologyStateOpen = {};
+  popUpHeading;
+  columnHeading=[]; 
+  values=[];
+  isShowPopUp = false;
+  popUpData: any={};
   renderBy: string = 'columns';
   itemsInOneFlow: number = 2;
   isExpanded: boolean = false;
   metaDataLoaded: boolean = false;
   detailPageGridItemWidth: string = 'calc((100%/4) - 2px)'
   metaReloadSubscription: Subscription;
+  
 
   constructor(
     private cdr: ChangeDetectorRef,
@@ -83,7 +92,8 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
 
   getConfig() {
     this.service.getComponentConfig(this.componentName).subscribe(configs => {
-      if (configs.length > 0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')) {
+      this.configs.emit(configs.length > 0 && configs[0]?.config ? configs[0].config : '');
+      if (configs.length > 0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')) {        
         this.config = configs[0].config;
         this.getMetaData();
       } else if (configs.length > 0 && configs[0].config.hasOwnProperty('dataDict')) {
@@ -116,6 +126,26 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     this.loaded.emit(true);
     this.cdr.detectChanges();
   }
+
+  toggleChevron(isOpen: boolean, i: number) {
+    this.isTerminologyStateOpen[i] = isOpen;
+  }
+   
+  setPopUp(){    
+    if (this.config && this.config['isShowPopUp']) {
+      this.setPopupData(this.config['isShowPopUp']);       
+    }
+  }
+
+  setPopupData(popUpMeta) {       
+          for(let i=0; i<popUpMeta.values.length; i++){
+            this.values[i]= this.data[popUpMeta.values[i]];
+          }
+          this.popUpData['theme']=popUpMeta.theme;
+          this.popUpData['popUpHeading']=this.data[popUpMeta.Title];
+          this.popUpData['columnHeading']=popUpMeta.headings;
+          this.popUpData['values']=this.values;
+      }    
 
   handleButtonClick(data) {
     if (data.config.showDialog) {
