@@ -25,7 +25,6 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @Input() hoverIcon: any;
   @Input() changedData: any;
   @Input() pageComponentActions = [];
-  @Input() currentTab;
 
 
   endAction: boolean;
@@ -84,11 +83,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     if (changes.cellColumn && changes.cellColumn.currentValue && changes.cellColumn.currentValue !== undefined) {
         this.decimalPlaces = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('decimalPlaces') ? Number(this.cellColumn.meta['decimalPlaces']) : 0;
         this.currencyFormat = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('currencyFormat') ? this.cellColumn.meta['currencyFormat'] : '';
-    }
-    
-    if (this.currentTab?.meta?.['isShowTerminology']) {
-      this.isTerminologyComponent = true;
-    }
+    }    
   }
 
   ngOnInit() {
