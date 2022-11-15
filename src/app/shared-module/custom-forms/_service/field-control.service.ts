@@ -471,6 +471,11 @@ export class FieldControlService {
               formGroup.controls[field['key']].setValue(field['value']);
             }
             break;
+          case (InputFieldConfig.radio):
+            if (JSON.stringify(field['value']) !== JSON.stringify(formGroup.controls[field['key']].value)) {
+              formGroup.controls[field['key']].setValue(field['value']);
+            }
+            break;
           default:
             formGroup.controls[field['key']].setValue(field['value']);
             break;
