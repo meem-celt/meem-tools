@@ -62,9 +62,9 @@ export class LeadSummaryTabComponent implements OnInit {
             data['theme']=this.popUpMeta['theme'];
             data['popUpHeading']=lineItem[this.popUpMeta['Title']];
             data['columnHeading']=this.popUpMeta['headings'];
-            // for(let i=0; i<this.popUpMeta['values'].length;i++){
-            //   this.values[i] = lineItem[this.popUpMeta['values'][i]];
-            // }            
+             for(let i=0; i<this.popUpMeta['values'].length;i++){
+               this.values[i] = lineItem[this.popUpMeta['values'][i]];
+             }            
             data['values']=this.values;           
             this.lineItemsData.push(data);
           });
