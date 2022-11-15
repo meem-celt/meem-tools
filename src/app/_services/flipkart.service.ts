@@ -18,9 +18,9 @@ export class FlipkartService {
       "CPM": (val['original_value'] / val['originalRate']) * unitCostDivider,
       "CPC": val['original_value'] / val['originalRate'],
       "vCPM": (val['original_value'] / val['originalRate'])  * unitCostDivider,
-      "CPT": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
+      "CPT": 100,
       "CPTS": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
-      "CPD": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
+      "CPD": 100,
       "SOV%": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
       "defaultEquation": (val['original_value'] / val['originalRate']) * unitCostDivider,
     }
