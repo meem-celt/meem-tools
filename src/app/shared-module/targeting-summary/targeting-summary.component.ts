@@ -114,7 +114,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     let frequencyTableHTML = '';
     let frequencySelected = {};
     frequencyTableHTML += `
-    <div class="d-flex my-3 mx-2">`;
+    <div class="d-flex flex-column my-3 mx-2">`;
     if (!frequencytableDetails?.[0]?.metric) {
       frequencySelected['cap'] = [];
     }
