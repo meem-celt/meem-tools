@@ -39,7 +39,6 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   permission: string;
   isConfigDisabled = false;
   typeRo = false;
-  docView: boolean = true;
   clientDocName: string;
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router,
