@@ -755,6 +755,14 @@ export class FieldControlService {
               }
             }
             if (save) {
+              if (Array.isArray(field?.metaData?.['checkForMandatoryFields'])) {
+                const meta = field?.metaData?.['checkForMandatoryFields'];
+                formValue[field['key']] = formValue[field['key']].filter(row => {
+                  let isValid = true;
+                  meta.some(key => { if (row?.[key] === undefined || row?.[key] === null) { isValid = false; return; } });
+                  return isValid ? row : '';
+                });
+              }
               formValue[field['key']] = formValue[field['key']].map((el: any) => {
                 let newObj = Object.assign({}, el);
                 for (let key in newObj) {
