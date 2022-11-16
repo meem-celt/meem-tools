@@ -1,4 +1,4 @@
-<label *ngIf="showLabel" [id]="fields.key + 'label'" [ngClass]="horizontalOrientation ? 'my-0' : ''"
+<label *ngIf="showLabel" [id]="fields.key + 'label'" [ngClass]="[horizontalOrientation ? 'my-0' : '', fields.controlType == 'multiInputFields' ? 'sbh-12' : '']"
     [class]="'text-uppercase ts6 d-flex align-items-center justify-content-between' + (darkTheme ? ' dark' : '')">
     <div class="d-flex align-items-center">
         <div *ngIf="fields.metaData && fields.metaData.prefixIcon" class="fs-12 mr-1" [ngClass]="fields.metaData.prefixIcon"></div>

@@ -19,6 +19,7 @@ import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-pa
   }
 })
 export class TicketDetailComponent extends DetailPageComponent implements OnInit, OnDestroy {
+  ticketDetails: any;
   isFormValid = false;
   submit = 0;
   reset = 0;
@@ -52,24 +53,24 @@ export class TicketDetailComponent extends DetailPageComponent implements OnInit
 
   getBaseData(result: any) {
     this.reset++;
-    let ticketDetails = result;
-    this.dataShare.setPermission(ticketDetails.current_user_permission);
+    this.ticketDetails = result;
+    this.dataShare.setPermission(this.ticketDetails.current_user_permission);
     this.loaded = true;
     // BE issue - ask to redo to avoid this
-    if (ticketDetails['content_type']['model'] === 'lineitem') {
-      ticketDetails['content_type']['model'] = 'lineItem';
+    if (this.ticketDetails['content_type']['model'] === 'lineitem') {
+      this.ticketDetails['content_type']['model'] = 'lineItem';
     }
-    let params = this.getParams(ticketDetails['content_type']['model']);
-    this.service.getBaseURL(`core/${ticketDetails['content_type']['model']}/${ticketDetails['object_id']}/?fields=${params}`).subscribe(entityResult => {
+    let params = this.getParams(this.ticketDetails['content_type']['model']);
+    this.service.getBaseURL(`core/${this.ticketDetails['content_type']['model']}/${this.ticketDetails['object_id']}/?fields=${params}`).subscribe(entityResult => {
       if (entityResult['lead']) {
         this.data = entityResult['lead'];
       } else {
         this.data = entityResult;
       }
-      ticketDetails['name'] = this.data['name'];
+      this.ticketDetails['name'] = this.data['name'];
       setTimeout(() => {
         this.dataShare.setStickyHeaderTitle({
-          'page': 'summary', 'icon': 'icon3-ticket', 'data': ticketDetails, 'id': this.id,
+          'page': 'summary', 'icon': 'icon3-ticket', 'data': this.ticketDetails, 'id': this.id,
           'filterKey': 'id'
         });
         this.breadcrumbService.addBreadcrumb({ type: 'Ticket Detail', label: this.data.name, url: this.router.url });

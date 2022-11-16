@@ -19,9 +19,9 @@
       </div>
     </div>
   </div>
-  <div class="search-results loadingAnim" style="height: calc(100% - 75px);">
+  <div class="pt-2 px-2 pb-0 overflow-y-auto" style="height: calc(100% - 75px);">
     <div *ngIf="data.length >= 0 && getFilterCount(data | filter:searchText) > 0">
-      <div class="row search-result-card rounded cursor" *ngFor="let item of data | filter:searchText" [style.border]="getStateBorder(item['object_state'])"
+      <div class="row search-result-card mx-0 mt-0 mb-2 p-2 rounded cursor" *ngFor="let item of data | filter:searchText" [style.border]="getStateBorder(item['object_state'])"
         [routerLink]="['/core/campaignDetail/', item.id]">
         <div class="col-8">
           <div class="row">
