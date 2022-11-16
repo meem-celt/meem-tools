@@ -95,3 +95,58 @@ img, video {
     padding-left: 12px;
     padding-top: 12px;
 }
+
+.showcase {
+    max-width: 100%;
+    max-height: 100%;
+    background-color: #C6CDE9;
+}
+
+.selection {
+    user-select: none;
+    top: 10px;
+    right: 25px;
+    
+    input {
+        position: absolute;
+        opacity: 0;
+        height: 0;
+        width: 0;
+    }
+  
+    .checkmark {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 15px;
+        width: 15px;
+        background-color: rgba(0,0,0,0.35);
+        border-radius: 15px;
+        border: none;
+  
+        &:after {
+            content: "";
+            position: absolute;
+            display: none;
+            left: 5px;
+            top: 2px;
+            width: 4px;
+            height: 9px;
+            border: solid $white-color;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+    }
+  
+    &:hover input ~ .checkmark {
+        background-color: #CCC;
+    }
+  
+    input:checked ~ .checkmark {
+        background-color: $primary-blue;
+
+        &:after {
+            display: block;
+        }
+    }
+}
