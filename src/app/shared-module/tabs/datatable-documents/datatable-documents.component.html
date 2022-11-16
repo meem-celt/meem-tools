@@ -11,7 +11,13 @@
                 <span class="tab-text">Supporting Documents ({{dealGridDocuments.length +
                     supportingDocuments.length}})</span>
             </div>
-            <div class="position-relative" *ngIf="permission=='edit' || permission=='admin'" dropdown>
+            <!-- <div class="cursor ml-auto t-12 toggle d-flex justify-content-start align-items-center">
+                <span class="p-1 l-option toggle" (click)="docView=true"
+                    [ngClass]="docView ? 'active':'inactive'">Document View</span>
+                <span class="p-1 r-option toggle" (click)="docView=false" [ngClass]="docView ? 'inactive':'active'">RO
+                    Split</span>
+            </div> -->
+            <div class="ml-auto position-relative" *ngIf="permission=='edit' || permission=='admin'" dropdown>
                 <a placement="bottom" class="mr-0 pr-0 cursor" dropdownToggle>
                     <span class="icon2-add ic-8 p-2 rounded-circle"></span>
                 </a>
@@ -33,7 +39,7 @@
                 </span>
             </div>
         </div>
-        <ng-container *ngIf="activeTab === 'roDocs'">
+        <ng-container *ngIf="activeTab === 'roDocs' && docView">
             <div class="tab-inner-wrapper">
                 <div *ngIf="roDocuments.length === 0" class="row m-0 mt-2">
                     <div class="col text-uppercase text-center my-4 blue-haze-color">No {{ 'RO' | clientNameConvention |
@@ -62,6 +68,16 @@
                         <div class="row mt-1">
                             <div class="col-12 t-10 l-color">
                                 {{ doc['roDate'] | date: 'MMM d, y' }} | {{ doc['roNumber'] }}
+                            </div>
+                        </div>
+                        <div class="row ml-0 mt-3">
+                            <div class="col-6 p-0">
+                                <div class="sbh-10 ts6 d-color text-uppercase">10K</div>
+                                <div class="sbh-10 ts6 l-color text-uppercase">Exhausted value</div>
+                            </div>
+                            <div class="col-6 p-0">
+                                <div class="sbh-10 ts6 d-color text-uppercase">60K</div>
+                                <div class="sbh-10 ts6 l-color text-uppercase">Remaining value</div>
                             </div>
                         </div>
                         <div class="row mt-3">
@@ -144,5 +160,5 @@
     </div>
 </div>
 
-<app-file-preview [docs]="currentDocArray" [docFormGroup]="currentFormGroup" [permission]="permission"
-    [isConfigDisabled]="typeRo && isConfigDisabled"></app-file-preview>
+<app-file-preview (docReload)="getDocuments()" [docs]="currentDocArray" [docFormGroup]="currentFormGroup"
+    [permission]="permission" [isConfigDisabled]="typeRo && isConfigDisabled"></app-file-preview>

@@ -65,7 +65,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.addDateRangeParamsInUrl();
     this.showErrorIfInitialChanged();
     this.setDisableBasedOnOtherFields(this.fields, this.form);
-    this.setDefaultLoggedInOrgUser()
+    this.setDefaultLoggedInOrgUser();
     if (this.form) {
       setTimeout(() => {
         if(!this.form['isEditForm']) {
@@ -243,16 +243,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.lookUpValueChanger(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value, true);
       }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
-        value ? this.lookUpValueChanger(value) : true;
-      });
-    }
-    if (this.form.controls[this.fields.metaData['subLookUp'] && this.fields.metaData['subLookUp']['lookUpKey']]) {
-      this.form.controls[this.fields.metaData['subLookUp']['lookUpKey']].valueChanges.subscribe((value) => {
-        if (!value) {
-          this.setValuesForLookUp(null, this.fields.metaData['subLookUp']);
-        } else if (value) {
-          this.setValuesForLookUp(value, this.fields.metaData['subLookUp']);
-        }
+        value ? this.lookUpValueChanger(value) : this.lookUpValueChanger(null);
       });
     }
   }
@@ -706,7 +697,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       let field_url = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']] && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value[this.fields.metaData['lookUp']['setUrlByFieldInCreate']];
       if (field_url) {
         this.fields.disabled = false;
-        url = url + field_url + '/?fields=id,name&';
+        url = url + field_url;
+        url = url.toString().includes('/?') ? url+'&fields=id,name&' : url+'/?fields=id,name&';
       }
       else {
         this.fields.disabled = true;

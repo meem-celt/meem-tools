@@ -25,9 +25,33 @@
                 }
             }
         }
+        .toggle {
+            .l-option{
+                border-radius: 6px 0px 0px 6px;
+            }
+            .r-option{
+                border-radius: 0px 6px 6px 0px;
+            }
+            .active {
+                height: 24px;
+                width: 98px;
+                border: 1px solid $primary-blue;
+                background-color: $primary-blue;
+                color: $white-color;
+            }
+            .inactive {
+                height: 24px;
+                width: 98px;
+                border: 1px solid $primary-blue;
+                background-color: $white-color;
+                color: $primary-blue;
+                &:hover {
+                        font-weight: bold;
+                    }
+            }
+        }
         .position-relative {
             position: relative;
-            margin-left: auto;
             margin-right: 15px;
             top: 5px;
             left: 5px;
@@ -36,13 +60,12 @@
             }
         }
         .doc-preview-wrapper {
-            width: 235px;
+            width: 250px;
             height: 384px;
             border: 1px solid $gainsboro;
             border-radius: 6px;
             padding: 16px;
             margin-right: 16px;
-            margin-bottom: 24px;
             .doc-preview-wrapper-inner {
                 background-color: $white-lilac;
                 border: 1px solid $primary-blue;

@@ -425,6 +425,12 @@ export class UtilsService {
           configs.dataDict[key]['dependantKey']['value'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['dependantKey']['key'], data);
         }
 
+        if (configs.dataDict[key].hasOwnProperty('keys') && Array.isArray(configs.dataDict[key]['keys'])) {
+          configs.dataDict[key]['keys'].forEach((configKey: string) => {
+            data.hasOwnProperty(configKey) ? configs.dataDict[key][configKey] = data[configKey] : '';
+          });
+        }
+
         if (configs.dataDict[key].hasOwnProperty('range_keys')) {
           metaValue = [];
           let range_keys = Object.assign({}, configs.dataDict[key].range_keys);

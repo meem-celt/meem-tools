@@ -23,6 +23,8 @@ export class InputLabelComponent implements AfterViewInit {
     this.cdr.detectChanges();
   }
 
+  ngDoCheck() { } //Dont remove needs for field disabled update
+
   setLabel() {
     if (this.fields.label) {
       this.showLabel = true;

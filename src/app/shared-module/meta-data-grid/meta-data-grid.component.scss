@@ -13,6 +13,13 @@
     .grid-item {
         padding: 20px;
         background-color: $white-color;
+        .iconClass {
+                .icon-bg {
+                    border-radius: 2px;
+                    max-width: 20px;
+                    padding: 5px;
+                }
+            }
     }
     
     &.dark {
@@ -32,8 +39,8 @@
                 padding-top: 28px;
             }
         }
-    }  
-    
+    }
+
     &.detailPage {
         grid-auto-flow: column;
         max-height: 300px;
@@ -42,7 +49,7 @@
 
 .transform-icon::before {
     display: inline-block;
-    transform: rotate(180deg);       
+    transform: rotate(180deg);
 }
 
 .width-fit-content {

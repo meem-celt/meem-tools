@@ -50,7 +50,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-4 p-0">
+                <div class="col-4 p-0 d-flex flex-column">
                     <div class="header align-items-center">
                         <div class="row m-0">
                             <div *ngIf="docs[currentDoc]['title']" style="width: 250px" appEllipses
@@ -77,20 +77,20 @@
                     </div>
                     <div class="col-body mb-2">
                         <div class="row mx-0 my-3">
-                            <div class="col-10 ml-auto p-0" *ngIf="permission=='edit' || permission=='admin'">
-                                <a class="cg-color t-12 cursor mr-4" (click)="replaceFile.click()">
+                            <div class="col-12 d-flex justify-content-between px-1" *ngIf="permission=='edit' || permission=='admin'">
+                                <a class="cg-color t-12 cursor" (click)="replaceFile.click()">
                                     <span class="ic-12 icon3-swap cg-color mr-1"></span>
                                     Replace Document
                                 </a>
                                 <input #replaceFile type="file" style="display:none"
                                     (change)="handleFileReplace(replaceFile)">
-                                <a (click)="openEditModal()" class="cg-color t-12 mr-4 cursor"><span
+                                <a (click)="openEditModal()" class="cg-color t-12 cursor"><span
                                         class="icon2-edit ic-12 cg-color mr-1"></span>Edit</a>
                                 <a (click)="openDeleteModal()" class="cg-color t-12 cursor"><span
                                         class="icon2-delete ic-12 cg-color mr-1"></span>Delete</a>
                             </div>
                         </div>
-                        <app-meta-data-grid
+                        <app-meta-data-grid (componentConfigs)="updatePrototype($event)"
                             [componentName]="docFormGroup === 'uploadROLeadForm' ? 'uploadROLeadForm' : 'defaultUpload'"
                             [data]="docs[currentDoc]"></app-meta-data-grid>
                     </div>
@@ -148,8 +148,9 @@
                             </div>
                         </div>
                     </div>
-                    <div class="footer">
-                        <button class="btn btn-primary w-100">Generate RO Document</button>
+                    <div class="footer mt-auto p-2">
+                        <button class="btn btn-primary w-100" (click)="roLocked ? generateReport() : confirmGenerate() ">
+                            {{roLocked ? 'Download':'Generate'}} RO Document</button>
                     </div>
                 </div>
             </div>
