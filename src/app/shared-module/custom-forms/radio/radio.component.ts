@@ -17,11 +17,11 @@ export class RadioComponent implements AfterViewInit {
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit() {
-    if (this.fields.metaData['vertical']) {
+    if (this.fields?.metaData?.['vertical']) {
       this.vertical = true;
     }
     this.getOptions();
-    this.disableOnUpdate();
+    this.disable();
   }
 
   getOptions() {
@@ -46,8 +46,8 @@ export class RadioComponent implements AfterViewInit {
     });
   }
 
-  disableOnUpdate() {
-    if(this.form['isEditForm'] && this.fields.isDisabledOnUpdate) {
+  disable() {
+    if (this.fields?.metaData?.['disableByDefault'] || (this.form['isEditForm'] && this.fields.isDisabledOnUpdate)) {
       this.disabled = true;      
     }
   }

@@ -29,6 +29,8 @@ export class CreativesNewModalComponent {
   modalLoaded = false;
   apiResponse: any;
   firstViaChange = true;
+  vmaxAdDimension: any[] = [];
+  audioVaidations: any = {};
 
   constructor(
     private service: ApiService,
@@ -47,7 +49,7 @@ export class CreativesNewModalComponent {
       this.adSubmitData = { ...this.adData };
       let apiArray: Array<Observable<any>> = [];
       apiArray.push(this.service.getBaseURL('adservers/vmax_creative/?depth=1&oms_ad=' + this.adData.id));
-      apiArray.push(this.service.getBaseURL('adservers/vmaxAdDimension/?depth=1&fields=file_type&ad_type=' + this.adData.type.id));
+      apiArray.push(this.service.getBaseURL('adservers/vmaxAdDimension/?depth=1&fields=file_type&ad_type=' + this.adData.type.id + (this.adData?.ad_template ? ('&ad_template=' + this.adData.ad_template.id) : '')));
       apiArray.push(this.service.getComponentConfig('VMaxCreative'));
       forkJoin(apiArray).subscribe(result => {
         this.apiResponse = result;
@@ -102,28 +104,110 @@ export class CreativesNewModalComponent {
         this.utilService.setToast(`File cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.sizes[index]['size'])}`, 'error');
         return;
       }
+      let validation: string;
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onload = (event: any) => {
-        if (this.adData.type.name == 'Image') {
+        if (['Image','Native'].includes(this.adData.type.name)) {
           let image = new Image();
           image.src = event.target.result;
           image.onload = (imageFile: any) => {
-            if (this.sizes[index]['height'] != imageFile.currentTarget['height'] || this.sizes[index]['width'] != imageFile.currentTarget['width']) {
-              this.utilService.setToast(`File cannot be uploaded as the dimension is not ${this.sizes[index]['height'] + ' x ' + this.sizes[index]['width']}`, 'error');
+            if (this.sizes[index]['width'] != imageFile.currentTarget['width'] || this.sizes[index]['height'] != imageFile.currentTarget['height']) {
+              validation = `File cannot be uploaded as the dimension is not ${this.sizes[index]['width'] + ' x ' + this.sizes[index]['height']}`;
               return;
             }
-            this.creativeSubmitData[index]['height'] = imageFile.currentTarget['height'];
+            let gcd = this.gcd(imageFile.currentTarget['width'], imageFile.currentTarget['height']);
+            let aspectRatio = (imageFile.currentTarget['width'] / gcd) + ':' + (imageFile.currentTarget['height'] / gcd);
             this.creativeSubmitData[index]['width'] = imageFile.currentTarget['width'];
+            this.creativeSubmitData[index]['height'] = imageFile.currentTarget['height'];
+            this.creativeSubmitData[index]['aspectRatio'] = aspectRatio;
+          };
+        } else if (this.adData?.vmax_via?.name == 'Video') {
+          let video = new HTMLVideoElement();
+          video.src = event.target.result;
+          video.onloadedmetadata = (videoFile: any) => {
+            if (this.sizes[index]['duration'] && this.sizes[index]['duration'] < videoFile.currentTarget['duration']) {
+              validation = `File cannot be uploaded as the duration is greater than the limit of ${this.sizes[index]['duration']} secs`;
+              return;
+            }
+            let gcd = this.gcd(videoFile.currentTarget['width'], videoFile.currentTarget['height']);
+            let aspectRatio = (videoFile.currentTarget['width'] / gcd) + ':' + (videoFile.currentTarget['height'] / gcd);
+            if (this.sizes[index]['aspectRatio'] && !this.sizes[index]['aspectRatio'].includes(aspectRatio)) {
+              validation = `File cannot be uploaded as the aspect ratio is ${aspectRatio}. Allowed aspect ratios are: ${this.sizes[index]['aspectRatio'].join(', ')}`;
+              return;
+            }
+            this.creativeSubmitData[index]['width'] = videoFile.currentTarget['width'];
+            this.creativeSubmitData[index]['height'] = videoFile.currentTarget['height'];
+            this.creativeSubmitData[index]['aspectRatio'] = aspectRatio;
           };
         }
-        file['file'] = reader.result;
-        this.creativeSubmitData[index]['file'] = file;
-        this.creativeSubmitData[index]['name'] = file.name;
-        this.creativeSubmitData[index]['fileSize'] = file.size;
-        this.cdr.detectChanges();
+        if (validation) {
+          this.utilService.setToast(validation, 'error');
+          return;
+        } else {
+          file['file'] = reader.result;
+          this.creativeSubmitData[index]['file'] = file;
+          this.creativeSubmitData[index]['name'] = file.name;
+          this.creativeSubmitData[index]['fileSize'] = file.size;
+          this.cdr.detectChanges();
+        }
       }
     });
+  }
+
+  audioDropped(files: NgxFileDropEntry[]) {
+    let droppedFile = files[0];
+    if (!droppedFile?.fileEntry?.isFile) {
+      this.utilService.setToast('Please upload a valid file', 'error');
+      return;
+    }
+    if (!this.utilService.isFileAllowed(droppedFile.fileEntry.name, this.acceptFileTypes.split(','))) {
+      this.utilService.setToast('Allowed file types are ' + this.acceptFileTypes.replace(/,/g, ', '), 'error');
+      return;
+    }
+    const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
+    fileEntry.file((file: File) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = (event: any) => {
+        if (this.audioVaidations['size'] && file.size > this.audioVaidations['size']) {
+          this.utilService.setToast(`File cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.audioVaidations['size'])}`, 'error');
+          return;
+        }
+        let audio = new Audio();
+        audio.src = event.target.result;
+        audio.onloadedmetadata = (audioFile: any) => {
+          if (this.audioVaidations['duration'] && audioFile.currentTarget.duration > this.audioVaidations['duration']) {
+            this.utilService.setToast(`File cannot be uploaded as the duration is greater than the limit of ${this.audioVaidations['duration']} secs`, 'error');
+            return;
+          }
+          if (this.creativeData.length && this.creativeData[0].duration != parseInt(audioFile.currentTarget.duration)) {
+            this.utilService.setToast('All audio files must be of same size', 'error');
+            return;
+          }
+          let bitRate = Math.ceil(Math.round((file.size / 128) / audioFile.currentTarget.duration) / 16) * 16;
+          if (this.audioVaidations['bitRate']?.length && !this.audioVaidations['bitRate'].includes(bitRate)) {
+            this.utilService.setToast(`File cannot be uploaded as the bit-rate is ${bitRate} kbps. Allowed bit-rates are: ${this.audioVaidations['bitRate'].join(', ')} kbps`, 'error');
+            return;
+          }
+          file['file'] = reader.result;
+          let newCreative = {};
+          newCreative['file'] = file;
+          newCreative['name'] = file.name;
+          newCreative['fileSize'] = file.size;
+          newCreative['oms_ad'] = this.adData.id;
+          newCreative['duration'] = parseInt(audioFile.currentTarget.duration);
+          newCreative['bitrate'] = bitRate;
+          this.creativeData.push(newCreative);
+          this.creativeSubmitData.push(newCreative);
+          this.cdr.detectChanges();
+        };
+      };
+    });
+  }
+
+  openHtmlPopup(index: number) {
+
   }
 
   closeWrapper(index: number) {
@@ -135,9 +219,9 @@ export class CreativesNewModalComponent {
       }, 500);
     } else {
       if (this.creativeSubmitData[index]['file']) {
-        delete this.creativeSubmitData[index]['file'];
+        this.creativeSubmitData[index] = {};
       } else {
-        delete this.creativeData[index]['file'];
+        this.deleteConfirmation(index);
       }
     }
   }
@@ -145,9 +229,11 @@ export class CreativesNewModalComponent {
   listener(formGroup: UntypedFormGroup) {
     if (formGroup.controls?.['vmax_via']) {
       formGroup.controls['vmax_via'].valueChanges.pipe(pairwise()).subscribe(([previousValue, currentValue]) => {
-        this.isExternalUrl = currentValue?.name != 'File Upload';
+        this.isExternalUrl = ['External URL', 'Vast Wrapper'].includes(currentValue?.name);
         if (!this.firstViaChange && previousValue != currentValue) {
-          this.setInitialData(true);
+          setTimeout(() => {
+            this.setInitialData(true);
+          }, 1000);
         } else {
           this.firstViaChange = false;
         }
@@ -163,23 +249,97 @@ export class CreativesNewModalComponent {
   setInitialData(via = false) {
     let size = this.apiResponse[2][0]['config'][this.adData.type.name];
     if (!size.hasOwnProperty('data')) {
-      if (size[this.adData?.via?.name ? this.adData?.via?.name : 'Video']) {
-        size = size[this.adData?.via?.name ? this.adData?.via?.name : 'Video'];
+      if (size[this.adSubmitData?.['vmax_via']?.name ? this.adSubmitData?.['vmax_via']?.name : 'Video']) {
+        size = size[this.adSubmitData?.['vmax_via']?.name ? this.adSubmitData?.['vmax_via']?.name : 'Video'];
       } else if (size[this.adData?.ad_template?.name]) {
         size = size[this.adData?.ad_template?.name];
       }
     }
-    let vmaxAdDimension = this.apiResponse[1]['results'][0]['file_type'];
+    this.vmaxAdDimension = this.apiResponse[1]['results'][0]['file_type'];
     this.sizes = size['data'] ? size['data'] : [];
     this.acceptFileTypes = size['acceptFileTypes'];
-    this.creativeData = [...this.sizes.map(el => {
-      let existing = via ? null : this.apiResponse[0]['results'].find((exist: any) => exist.file_type.name == el.name);
-      return existing ? existing : {
-        oms_ad: this.adData.id,
-        file_type: vmaxAdDimension.find((dimension: any) => dimension.name == el.name).id
-      };
-    })];
+    if (this.adSubmitData?.['vmax_via']?.name == 'Audio') {
+      this.creativeData = [...this.apiResponse[0]['results']];
+      this.audioVaidations = size.validations;
+    } else {
+      this.creativeData = [...this.sizes.map((el, index) => {
+        let existing = via ? null : this.apiResponse[0]['results'].find((exist: any) => exist.file_type.name == el.name);
+        if (existing && ['External URL', 'Vast Wrapper'].includes(this.adSubmitData?.['vmax_via']?.name)) {
+          this.isUrlClick[index] = true;
+        }
+        return existing ? existing : {
+          oms_ad: this.adData.id,
+          file_type: this.vmaxAdDimension.find((dimension: any) => dimension.name == el.name).id
+        };
+      })];
+    }
     this.creativeSubmitData = [...this.creativeData.map(el => { return {} })];
+    this.cdr.detectChanges();
+  }
+
+  deleteAudio(index: number) {
+    if (!this.creativeSubmitData?.['file']?.file) {
+      this.deleteConfirmation(index);
+    } else {
+      this.creativeData.splice(index, 1);
+      this.creativeSubmitData.splice(index, 1);
+    }
+  }
+
+  deleteConfirmation(index: number) {
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: "Delete",
+      message: "Are you sure you want to delete this creative",
+      irreversible: true,
+      actions: [
+        {
+          text: "Cancel",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {
+            this.dataShare.closeDialogBox();
+          }
+        }, {
+          text: "Delete",
+          class: "btn btn-primary sbh-14 btn-lg",
+          closeable: false,
+          onClick: () => {
+            this.delete(index);
+          }
+        }
+      ]
+    });
+  }
+
+  delete(index: number, silent = false) {
+    this.service.deleteBaseUrl('adservers/vmax_creative/', this.creativeData[index]['id']).subscribe(result => {
+      this.dataShare.closeDialogBox();
+      if (this.adData?.['vmax_via']?.name === 'Audio') {
+        this.creativeData.splice(index, 1);
+        this.creativeSubmitData.splice(index, 1);
+      } else {
+        this.creativeData[index] = {
+          oms_ad: this.adData.id,
+          file_type: this.creativeData[index]['file_type']
+        };
+        this.creativeSubmitData[index] = {};
+      }
+      if (!silent) {
+        this.utilService.setToast('File deleted successfully.', 'success');
+      }
+      this.cdr.detectChanges();
+    });
+  }
+
+  selection(index: number) {
+    this.isUrlClick[index] = !this.isUrlClick[index];
+    if (!this.isUrlClick[index]) {
+      if (this.creativeSubmitData[index]['file']) {
+        this.creativeSubmitData[index] = {};
+      } else {
+        this.deleteConfirmation(index);
+      }
+    }
   }
 
   adFormSubmit(data: any, processed = false) {
@@ -205,7 +365,7 @@ export class CreativesNewModalComponent {
         let form = new FormData();
         Object.keys(this.creativeSubmitData[index]).forEach(key => {
           let value = this.creativeSubmitData[index][key];
-          if (typeof value == 'object' && value) {
+          if (value && Array.isArray(value)) {
             value = JSON.stringify(value);
           }
           form.append(key, value);
@@ -214,15 +374,22 @@ export class CreativesNewModalComponent {
           apiArray.push(this.service.patchFormDataBaseURL('adservers/vmax_creative/', creative.id, form));
         } else {
           form.append('oms_ad', this.creativeData[index]?.oms_ad?.id ? this.creativeData[index]?.oms_ad?.id : this.creativeData[index]?.oms_ad);
-          form.append('file_type', this.creativeData[index]?.file_type?.id ? this.creativeData[index]?.file_type?.id : this.creativeData[index]?.file_type);
+          if (!['Audio', 'Vast Wrapper'].includes(this.adSubmitData?.['vmax_via']?.name)) {
+            form.append('file_type', this.creativeData[index]?.file_type?.id ? this.creativeData[index]?.file_type?.id : this.creativeData[index]?.file_type);
+          }
           apiArray.push(this.service.postFormDataBaseURL('adservers/vmax_creative/', form));
         }
       });
       forkJoin(apiArray).subscribe(result => {
         this.dataShare.setLoaderState({ loading: false });
         this.utilService.setToast('Creatives updated successfully', 'success');
+        this.ngOnDestroy();
       });
     }, 500);
+  }
+
+  gcd(a: number, b: number): number {
+    return (b == 0) ? a : this.gcd(b, a % b);
   }
 
   ngOnDestroy(): void {

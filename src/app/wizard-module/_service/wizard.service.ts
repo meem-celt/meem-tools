@@ -168,7 +168,7 @@ export class WizardService {
             api = this.service.patchBaseURL(createEditUrl, id, newSubmitFormData);
         } else {
             if (metaDataURL?.addResponseKey) {
-                newSubmitFormData = { ...newSubmitFormData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
+                newSubmitFormData = { ...newSubmitFormData, ...{ [metaDataURL.addResponseKey]: !responseFromApi ? metaDataURL.responseKeyType === 'array' ? [] : responseFromApi : responseFromApi } };
             }
             api = this.service.postBaseURL(createEditUrl, newSubmitFormData);
             if (metaDataURL?.patchRequest && this.responseFromApi) {

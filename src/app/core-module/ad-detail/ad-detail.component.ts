@@ -1,5 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
@@ -27,6 +28,7 @@ export class AdDetailComponent extends DetailPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.page = DatatableConfig.AD_DETAIL;
     super.ngOnInit();
   }
 
