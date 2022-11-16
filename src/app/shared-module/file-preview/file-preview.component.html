@@ -150,7 +150,7 @@
                     </div>
                     <div class="footer mt-auto p-2">
                         <button class="btn btn-primary w-100" (click)="roLocked ? generateReport() : confirmGenerate() ">
-                            {{roLocked ? 'Download':'Generate'}} RO Document</button>
+                            {{roLocked ? 'Download '+clientDocName:'Generate '+clientDocName}} Document' </button>
                     </div>
                 </div>
             </div>

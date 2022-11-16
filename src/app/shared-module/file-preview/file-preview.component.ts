@@ -33,6 +33,7 @@ export class FilePreviewComponent {
   currentTab = 0;
   supportingDocs = [];
   docPrototype: any;
+  clientDocName: string;
   @ViewChild('filePreviewModal', { static: true }) filePreviewModal;
   @ViewChild('replaceFile') replaceFile: ElementRef;
 
@@ -51,6 +52,7 @@ export class FilePreviewComponent {
         this.currentDoc = result['index'];
       }
     })
+    this.clientDocName = this.utilService.setClientNameConvention("RO");
   }
 
   ngOnChanges(changes) {
@@ -93,8 +95,8 @@ export class FilePreviewComponent {
   confirmGenerate() {
     this.dataShare.showDialogBox({
       icon: "icon2-warning",
-      title: "Generate RO Doc",
-      message: "Are you sure you want to generate RO document?",
+      title: "Generate " + this.clientDocName + " Doc",
+      message: "Are you sure you want to generate " + this.clientDocName +" document?",
       actions: [
         {
           text: "Cancel",
@@ -121,8 +123,8 @@ export class FilePreviewComponent {
   }
 
   downloadZip() {
-    this.service.getRoAndSupportDocs(this.docs[this.currentDoc]['id']).subscribe(result => {
-      this.utilService.setToast("RO and Supporting Documents downloaded successfully", "success");
+    this.service.getRoAndSupportDocs(this.docs[this.currentDoc]['id']).subscribe(() => {
+      this.utilService.setToast(this.clientDocName +" and Supporting Documents downloaded successfully", "success");
     })
   }
 
@@ -179,7 +181,7 @@ export class FilePreviewComponent {
   setDocTypeTitle(form) {
     switch (form) {
       case 'uploadROLeadForm':
-        this.title = 'RO Document';
+        this.title = this.clientDocName + ' Document';
         this.clientNameConventionService.getClientNameConventions().subscribe(result => {
           if (result && Array.isArray(result)) {
             const index = result.findIndex(el => el.identifiers.toLowerCase() === this.title.toLowerCase());
@@ -296,7 +298,7 @@ export class FilePreviewComponent {
     if (configs.hasOwnProperty('postPrototype')) {
       this.docPrototype = configs?.postPrototype;
       this.docPrototype['report_parameters']['alias'] = this.docPrototype['report_parameters']['parameters']['name'] = this.docs[this.currentDoc].name + format(new Date(), 'ddMMMyy_HH:mm:ss');
-      this.docPrototype['report_parameters']['name'] =  'RO Report' ;
+      this.docPrototype['report_parameters']['name'] =  this.clientDocName +' Report' ;
       this.docPrototype['report_parameters']['parameters']['lead'] = this.docs[this.currentDoc].lead.id;
       this.docPrototype['report_parameters']['parameters']['ro_doc_id'] = this.docs[this.currentDoc].id;
     }
@@ -305,8 +307,7 @@ export class FilePreviewComponent {
   generateReport() {
     if (!this.roLocked) {
       this.service.postReportDownload(this.docPrototype).subscribe({
-        next: () => { !this.roLocked ? this.updateDoc(true, true) : [this.closeModal(), this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 })] },
-        error: () => { }
+        next: () => { !this.roLocked ? this.updateDoc(true, true) : [this.closeModal(), this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 })] }
       });
       this.mixPanelReportGeneratedEvent(this.docPrototype.report_parameters);
     } else {
@@ -317,7 +318,7 @@ export class FilePreviewComponent {
   updateDoc(data: any, lock = false) {
     let docData = lock ? { is_ro_number_locked: data } : data;
     this.service.replaceRoDoc(this.docs[this.currentDoc]['id'], docData).subscribe(() => {
-      !lock ? this.utilService.setToast('RO Document replaced successfully', 'success') : this.docReload.emit(true);
+      !lock ? this.utilService.setToast(this.clientDocName +' Document replaced successfully' , 'success') : this.docReload.emit(true);
       this.closeModal();
       !lock ? this.dataShare.setTabReload('Documents') :  this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 });
     });
