@@ -30,6 +30,7 @@ export class CreativesNewModalComponent {
   apiResponse: any;
   vmaxAdDimension: any[] = [];
   audioVaidations: any = {};
+  adForm: UntypedFormGroup;
 
   constructor(
     private service: ApiService,
@@ -224,6 +225,7 @@ export class CreativesNewModalComponent {
   }
 
   listener(formGroup: UntypedFormGroup) {
+    this.adForm = formGroup;
     if (formGroup.controls?.['vmax_via']) {
       formGroup.controls['vmax_via'].valueChanges.pipe(pairwise()).subscribe(([previousValue, currentValue]) => {
         this.isExternalUrl = ['External URL', 'Vast Wrapper'].includes(currentValue?.name);
@@ -353,6 +355,21 @@ export class CreativesNewModalComponent {
   }
 
   submit() {
+    if (this.isExternalUrl) {
+      if (!this.adForm.controls['vast_xml_url'].value) {
+        this.utilService.setToast('Please enter the external URL', 'error');
+        return;
+      }
+      if (!Object.keys(this.isUrlClick).filter(key => this.isUrlClick[key]).length) {
+        this.utilService.setToast('Please select atleast one creative', 'error');
+        return;
+      }
+    } else {
+      if (!this.creativeData.filter(creative => creative.file).length && this.creativeSubmitData.filter(creative => creative.file).length) {
+        this.utilService.setToast('Please add atleast one creative', 'error');
+        return;
+      }
+    }
     this.submitTrigger++;
     this.dataShare.setLoaderState({ loading: true });
     setTimeout(() => {
