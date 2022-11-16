@@ -107,7 +107,7 @@ export class CreativesNewModalComponent {
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onload = (event: any) => {
-        if (this.adData.type.name == 'Image') {
+        if (['Image','Native'].includes(this.adData.type.name)) {
           let image = new Image();
           image.src = event.target.result;
           image.onload = (imageFile: any) => {

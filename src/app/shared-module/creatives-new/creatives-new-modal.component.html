@@ -39,7 +39,7 @@
                                     <span class="checkmark"></span>
                                 </label>
                                 <ng-container *ngIf="(creativeData[i]['file'] || creativeSubmitData[i]['file']) && !isUrlClick[i]">
-                                    <img *ngIf="['Image','Native'].includes(adSubmitData?.['type']?.['name'])" [src]="creativeSubmitData[i]['file'] ? creativeSubmitData[i]['file']['file'] : creativeData[i]['file']" [height]="sizes[i].height > 225 ? 225 : sizes[i].height" />
+                                    <img *ngIf="['Image','Native'].includes(adSubmitData?.['type']?.['name'])" [src]="creativeSubmitData[i]['file'] ? creativeSubmitData[i]['file']['file'] : creativeData[i]['file']" />
                                     <video *ngIf="adSubmitData?.['vmax_via']?.['name'] === 'Video'" [src]="creativeSubmitData[i]['file'] ? creativeSubmitData[i]['file']['file'] : creativeData[i]['file']" controls></video>
                                     <div *ngIf="adData?.type?.name == 'Rich Media (HTML)'" class="d-flex flex-column justify-content-center align-items-center">
                                         <span class="ic-24 pww-color cursor html-icon" (click)="openHtmlPopup(i)">&lt;/&gt;</span>
