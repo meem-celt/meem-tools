@@ -104,6 +104,7 @@ export class CreativesNewModalComponent {
         this.utilService.setToast(`File cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.sizes[index]['size'])}`, 'error');
         return;
       }
+      let validation: string;
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onload = (event: any) => {
@@ -111,8 +112,8 @@ export class CreativesNewModalComponent {
           let image = new Image();
           image.src = event.target.result;
           image.onload = (imageFile: any) => {
-            if (this.sizes[index]['height'] != imageFile.currentTarget['height'] || this.sizes[index]['width'] != imageFile.currentTarget['width']) {
-              this.utilService.setToast(`File cannot be uploaded as the dimension is not ${this.sizes[index]['height'] + ' x ' + this.sizes[index]['width']}`, 'error');
+            if (this.sizes[index]['width'] != imageFile.currentTarget['width'] || this.sizes[index]['height'] != imageFile.currentTarget['height']) {
+              validation = `File cannot be uploaded as the dimension is not ${this.sizes[index]['width'] + ' x ' + this.sizes[index]['height']}`;
               return;
             }
             let gcd = this.gcd(imageFile.currentTarget['width'], imageFile.currentTarget['height']);
@@ -126,13 +127,13 @@ export class CreativesNewModalComponent {
           video.src = event.target.result;
           video.onloadedmetadata = (videoFile: any) => {
             if (this.sizes[index]['duration'] && this.sizes[index]['duration'] < videoFile.currentTarget['duration']) {
-              this.utilService.setToast(`File cannot be uploaded as the duration is greater than the limit of ${this.sizes[index]['duration']} secs`, 'error');
+              validation = `File cannot be uploaded as the duration is greater than the limit of ${this.sizes[index]['duration']} secs`;
               return;
             }
             let gcd = this.gcd(videoFile.currentTarget['width'], videoFile.currentTarget['height']);
             let aspectRatio = (videoFile.currentTarget['width'] / gcd) + ':' + (videoFile.currentTarget['height'] / gcd);
             if (this.sizes[index]['aspectRatio'] && !this.sizes[index]['aspectRatio'].includes(aspectRatio)) {
-              this.utilService.setToast(`File cannot be uploaded as the aspect ratio is ${aspectRatio}. Allowed aspect ratios are: ${this.sizes[index]['aspectRatio'].join(', ')}`, 'error');
+              validation = `File cannot be uploaded as the aspect ratio is ${aspectRatio}. Allowed aspect ratios are: ${this.sizes[index]['aspectRatio'].join(', ')}`;
               return;
             }
             this.creativeSubmitData[index]['width'] = videoFile.currentTarget['width'];
@@ -140,11 +141,16 @@ export class CreativesNewModalComponent {
             this.creativeSubmitData[index]['aspectRatio'] = aspectRatio;
           };
         }
-        file['file'] = reader.result;
-        this.creativeSubmitData[index]['file'] = file;
-        this.creativeSubmitData[index]['name'] = file.name;
-        this.creativeSubmitData[index]['fileSize'] = file.size;
-        this.cdr.detectChanges();
+        if (validation) {
+          this.utilService.setToast(validation, 'error');
+          return;
+        } else {
+          file['file'] = reader.result;
+          this.creativeSubmitData[index]['file'] = file;
+          this.creativeSubmitData[index]['name'] = file.name;
+          this.creativeSubmitData[index]['fileSize'] = file.size;
+          this.cdr.detectChanges();
+        }
       }
     });
   }
