@@ -278,7 +278,7 @@ export class CreativesNewModalComponent {
   }
 
   deleteAudio(index: number) {
-    if (!this.creativeSubmitData?.['file']?.file) {
+    if (!this.creativeData?.['file']) {
       this.deleteConfirmation(index);
     } else {
       this.creativeData.splice(index, 1);
@@ -334,10 +334,10 @@ export class CreativesNewModalComponent {
   selection(index: number) {
     this.isUrlClick[index] = !this.isUrlClick[index];
     if (!this.isUrlClick[index]) {
-      if (this.creativeSubmitData[index]['file']) {
-        this.creativeSubmitData[index] = {};
-      } else {
+      if (this.creativeData[index]['file']) {
         this.deleteConfirmation(index);
+      } else {
+        this.creativeSubmitData[index] = {};
       }
     }
   }
