@@ -342,8 +342,8 @@ export class UploadModalComponent {
   }
 
   checkForErrors() {
-    this.overallForm.markAllAsTouched();
-    return this.overallForm.status == 'INVALID' ? true : false;
+    this.overallForm.controls[this.activeFileIndex].markAllAsTouched();
+    return this.overallForm.controls[this.activeFileIndex].status == 'INVALID' ? true : false;
   }
 
   submitForm(uploadAfterCreation?: boolean) {
