@@ -43,7 +43,7 @@
                                     <video *ngIf="adSubmitData?.['vmax_via']?.['name'] === 'Video'" [src]="creativeSubmitData[i]['file'] ? creativeSubmitData[i]['file']['file'] : creativeData[i]['file']" controls></video>
                                     <ng-container *ngIf="adSubmitData?.['type']?.name == 'Rich Media (HTML)'">
                                         <ngx-doc-viewer *ngIf="!creativeSubmitData[i]['file']" [url]="creativeData[i]['file']" 
-                                            [disableContent]="'popout'" viewer="google" class="viewer-wrapper" style="height: 96%;"></ngx-doc-viewer>
+                                            [disableContent]="'popout'" viewer="google" class="viewer-wrapper h-100"></ngx-doc-viewer>
                                         <div *ngIf="creativeSubmitData[i]['file']" class="d-flex flex-column justify-content-center align-items-center">
                                             <span class="ic-24 pww-color cursor html-icon" (click)="openHtmlPopup(i)">&lt;/&gt;</span>
                                         </div>
