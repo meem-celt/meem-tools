@@ -299,7 +299,7 @@ export class FilePreviewComponent {
       this.docPrototype = configs?.postPrototype;
       this.docPrototype['report_parameters']['alias'] = this.docPrototype['report_parameters']['parameters']['name'] = this.docs[this.currentDoc].name + format(new Date(), 'ddMMMyy_HH:mm:ss');
       this.docPrototype['report_parameters']['name'] =  this.clientDocName +' Report' ;
-      this.docPrototype['report_parameters']['parameters']['lead'] = this.docs[this.currentDoc].lead.id;
+      this.docPrototype['report_parameters']['parameters']['lead'] = this.docs[this.currentDoc].lead?.id ? this.docs[this.currentDoc].lead.id : this.docs[this.currentDoc].lead;
       this.docPrototype['report_parameters']['parameters']['ro_doc_id'] = this.docs[this.currentDoc].id;
     }
   }
