@@ -45,7 +45,6 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   currentActiveIndex = 0;
   isSaveWizardData = false;
   forecastDimensions = [];
-  dataManagedExternal = false;
   isTargetingUpdating = false;
   changeTypeListnerSubscriber: Subscription;
   changeDimensionListnerSubscriber: Subscription;
@@ -322,7 +321,6 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     wizardProcessed['server'] = serverMapping[serverValue];
     wizard['targetingJSON'] = wizardProcessed['targetingJSON'] = {};
     this.simulationDetailsData = wizard;
-    this.dataManagedExternal = true;
     let targetingInfo = { 'targetingData': {}, 'targetingProcessedData': {} };
     this.targetingInfo.emit(targetingInfo);
     this.setSessionStorage(wizard, wizardProcessed);
@@ -408,7 +406,6 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                             this.targetingInfo.emit(targetingInfo);
                           }
                         }
-                        this.dataManagedExternal = true;
                         this.setSessionStorage(wizard, wizardProcessed);
                         this.disableKeysOnUpdate(event);
                         this.disableLoader();

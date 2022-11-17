@@ -34,8 +34,8 @@
                                 class="file-wrapper d-flex align-items-center justify-content-center position-relative">
                                 <span *ngIf="isOverrideMacro && !isUrlClick[i] && !isExternalUrl" class="icon3-link ic-12 pww-color position-absolute cursor" (click)="isUrlClick[i] = !isUrlClick[i]"></span>
                                 <span *ngIf="!isExternalUrl" class="icon2-cross ic-10 pww-color position-absolute cursor" (click)="closeWrapper(i)"></span>
-                                <label *ngIf="isExternalUrl" class="selection cursor position-absolute d-block">
-                                    <input type="checkbox" [checked]="isUrlClick[i]" (change)="selection(i)">
+                                <label *ngIf="isExternalUrl" class="selection cursor position-absolute d-block" (click)="selection($event, i)">
+                                    <input type="checkbox" [checked]="isUrlClick[i]">
                                     <span class="checkmark"></span>
                                 </label>
                                 <ng-container *ngIf="(creativeData[i]['file'] || creativeSubmitData[i]['file']) && !isUrlClick[i]">

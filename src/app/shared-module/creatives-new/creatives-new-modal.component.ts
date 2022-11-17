@@ -43,10 +43,11 @@ export class CreativesNewModalComponent {
 
   ngOnInit(): void {
     this.dataShare.setLoaderState({ loading: true });
-    this.service.getAdDetails(this.utilService.getIdFromRoute(), '/?depth=2&fields=id,customFields,creatives,type,ad_template,vmax_via').subscribe(adResult => {
+    this.service.getAdDetails(this.utilService.getIdFromRoute(), '/?depth=2&fields=id,customFields,creatives,type,ad_template,vmax_via,vast_xml_url').subscribe(adResult => {
       this.adData = adResult;
       delete this.adData['creatives'];
       this.adSubmitData = { ...this.adData };
+      this.isExternalUrl = ['External URL', 'Vast Wrapper'].includes(this.adSubmitData?.['vmax_via']?.name);
       let apiArray: Array<Observable<any>> = [];
       apiArray.push(this.service.getBaseURL('adservers/vmax_creative/?depth=1&oms_ad=' + this.adData.id));
       apiArray.push(this.service.getBaseURL('adservers/vmaxAdDimension/?depth=1&fields=file_type&ad_type=' + this.adData.type.id + (this.adData?.ad_template ? ('&ad_template=' + this.adData.ad_template.id) : '')));
@@ -63,19 +64,19 @@ export class CreativesNewModalComponent {
 
   closeModal() {
     this.dataShare.showDialogBox({
-      icon: "icon2-warning",
-      title: "Discard",
-      message: "Are you sure you want to discard changes?",
+      icon: 'icon2-warning',
+      title: 'Discard',
+      message: 'Are you sure you want to discard changes?',
       actions: [
         {
-          text: "Cancel",
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          text: 'Cancel',
+          class: 'btn btn-light btn-lg sbh-14 d-color mr-2',
           onClick: () => {
             this.dataShare.closeDialogBox();
           }
         }, {
-          text: "Discard",
-          class: "btn btn-primary sbh-14 btn-lg",
+          text: 'Discard',
+          class: 'btn btn-primary sbh-14 btn-lg',
           onClick: () => {
             this.ngOnDestroy();
           }
@@ -205,6 +206,32 @@ export class CreativesNewModalComponent {
   }
 
   openHtmlPopup(index: number) {
+    this.dataShare.showDialogBox({
+      title: 'Custom code',
+      formName: 'vmax_creative_html_code',
+      // formData: '',
+      darkForm: true,
+      actions: [
+        {
+          text: 'Cancel',
+          class: 'btn btn-light btn-lg sbh-14 d-color mr-2',
+          onClick: () => {
+            this.dataShare.closeDialogBox();
+          }
+        }, {
+          text: 'Save',
+          class: 'btn btn-primary sbh-14 btn-lg',
+          closeable: false,
+          submit: true,
+          onClick: (event: any) => {
+            this.saveHtml(event, index);
+          }
+        }
+      ]
+    });
+  }
+
+  saveHtml(event: any, index: number) {
 
   }
 
@@ -249,24 +276,24 @@ export class CreativesNewModalComponent {
   }
 
   setInitialData(via = false) {
-    let size = this.apiResponse[2][0]['config'][this.adData.type.name];
+    let size = this.apiResponse[2][0]['config'][this.adSubmitData?.['type'].name];
     if (!size.hasOwnProperty('data')) {
       if (size[this.adSubmitData?.['vmax_via']?.name ? this.adSubmitData?.['vmax_via']?.name : 'Video']) {
         size = size[this.adSubmitData?.['vmax_via']?.name ? this.adSubmitData?.['vmax_via']?.name : 'Video'];
-      } else if (size[this.adData?.ad_template?.name]) {
-        size = size[this.adData?.ad_template?.name];
+      } else if (size[this.adSubmitData?.['ad_template']?.name]) {
+        size = size[this.adSubmitData?.['ad_template']?.name];
       }
     }
     this.vmaxAdDimension = this.apiResponse[1]['results'][0]['file_type'];
     this.sizes = size['data'] ? size['data'] : [];
     this.acceptFileTypes = size['acceptFileTypes'];
-    if (this.adSubmitData?.['vmax_via']?.name == 'Audio') {
+    if (this.adSubmitData?.['vmax_via']?.name === 'Audio') {
       this.creativeData = [...this.apiResponse[0]['results']];
       this.audioVaidations = size.validations;
     } else {
       this.creativeData = [...this.sizes.map((el, index) => {
         let existing = via ? null : this.apiResponse[0]['results'].find((exist: any) => exist.file_type.name == el.name);
-        if (existing && ['External URL', 'Vast Wrapper'].includes(this.adSubmitData?.['vmax_via']?.name)) {
+        if (existing) {
           this.isUrlClick[index] = true;
         }
         return existing ? existing : {
@@ -290,20 +317,20 @@ export class CreativesNewModalComponent {
 
   deleteConfirmation(index: number) {
     this.dataShare.showDialogBox({
-      icon: "icon2-warning",
-      title: "Delete",
-      message: "Are you sure you want to delete this creative",
+      icon: 'icon2-warning',
+      title: 'Delete',
+      message: 'Are you sure you want to delete this creative',
       irreversible: true,
       actions: [
         {
-          text: "Cancel",
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          text: 'Cancel',
+          class: 'btn btn-light btn-lg sbh-14 d-color mr-2',
           onClick: () => {
             this.dataShare.closeDialogBox();
           }
         }, {
-          text: "Delete",
-          class: "btn btn-primary sbh-14 btn-lg",
+          text: 'Delete',
+          class: 'btn btn-danger sbh-14 btn-lg',
           closeable: false,
           onClick: () => {
             this.delete(index);
@@ -326,6 +353,9 @@ export class CreativesNewModalComponent {
         };
         this.creativeSubmitData[index] = {};
       }
+      if (this.isExternalUrl) {
+        this.isUrlClick[index] = false;
+      }
       if (!silent) {
         this.utilService.setToast('File deleted successfully.', 'success');
       }
@@ -333,14 +363,17 @@ export class CreativesNewModalComponent {
     });
   }
 
-  selection(index: number) {
-    this.isUrlClick[index] = !this.isUrlClick[index];
-    if (!this.isUrlClick[index]) {
-      if (this.creativeData[index]['file']) {
+  selection(event: any, index: number) {
+    event.preventDefault();
+    if (this.isUrlClick[index]) {
+      if (this.creativeData[index].id) {
         this.deleteConfirmation(index);
       } else {
         this.creativeSubmitData[index] = {};
+        this.isUrlClick[index] = false;
       }
+    } else {
+      this.isUrlClick[index] = true;
     }
   }
 
@@ -376,7 +409,7 @@ export class CreativesNewModalComponent {
       let apiArray: Array<Observable<any>> = [];
       apiArray.push(this.service.patchBaseURL('core/ad/', this.adData.id, this.adSubmitProcessedData));
       this.creativeData.forEach((creative: any, index: number) => {
-        if (!Object.keys(this.creativeSubmitData[index]).length) {
+        if (!(Object.keys(this.creativeSubmitData[index]).length || (this.isExternalUrl && this.isUrlClick[index]))) {
           return;
         }
         let form = new FormData();
