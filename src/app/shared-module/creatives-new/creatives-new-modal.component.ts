@@ -112,7 +112,7 @@ export class CreativesNewModalComponent {
           let image = new Image();
           image.src = event.target.result;
           image.onload = (imageFile: any) => {
-            if (this.sizes[index]['width'] != imageFile.currentTarget['width'] || this.sizes[index]['height'] != imageFile.currentTarget['height']) {
+            if ((this.sizes[index]['width'] && this.sizes[index]['height']) && (this.sizes[index]['width'] != imageFile.currentTarget['width'] || this.sizes[index]['height'] != imageFile.currentTarget['height'])) {
               this.utilService.setToast(`File cannot be uploaded as the dimension is not ${this.sizes[index]['width'] + ' x ' + this.sizes[index]['height']}`, 'error');
               return;
             }
@@ -365,7 +365,7 @@ export class CreativesNewModalComponent {
         return;
       }
     } else {
-      if (!this.creativeData.filter(creative => creative.file).length && this.creativeSubmitData.filter(creative => creative.file).length) {
+      if (!this.creativeData.filter(creative => creative.file).length && !this.creativeSubmitData.filter(creative => creative.file).length) {
         this.utilService.setToast('Please add atleast one creative', 'error');
         return;
       }
