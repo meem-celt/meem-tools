@@ -829,6 +829,7 @@ export class FieldControlService {
               values[field['key']] = formValue[field['key']];
             }
           }
+          values[field['key']] = values[field['key']] ? values[field['key']] : [];
           break;
         default:
           formValue[field['key']] === 0 || typeof formValue[field['key']] == "boolean" || formValue[field['key']] ? values[field['key']] = formValue[field['key']] : true;
