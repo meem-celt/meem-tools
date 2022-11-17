@@ -29,8 +29,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Input() submitWithoutErrorField: number;
   @Input() duplicateData: boolean;
   @Input() externalData: any;
-  @Input() acceptExternalData: boolean;
-  @Input() dataManagedExternal = false;
   @Input() loaderPosition: number = 50;
   @Input() showLoader = true;
   @Input() horizontalOrientation = false;
@@ -39,6 +37,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Input() submitOnChange: boolean;
   @Input() sessionStorageDelete = false;
   @Input() column = false;
+  acceptExternalData: boolean;
   fieldsData: any;
   subTitle: any;
   loader = false;
@@ -120,15 +119,13 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     }
     if (changes.externalData && changes.externalData.currentValue) {
       this.externalData = changes.externalData.currentValue;
+      this.acceptExternalData = true;
       if (!changes.externalData.firstChange && this.formName) {
         this.externalDataChange = true;
         this.setDataToExistingForm(this.externalData, null, null, true);
         this.externalDataChange = false;
       }
       this.cdr.detectChanges();
-    }
-    if (changes.dataManagedExternal && changes.dataManagedExternal.currentValue) {
-      this.setFormToEditMode();
     }
     if (changes.formName?.currentValue || (changes.reset && !changes.reset.firstChange && changes.reset.currentValue !== changes.reset.previousValue)) {
       this.loader = true;
@@ -284,6 +281,10 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   
   getEditData(keys: any, formName: string, fields: any) {
     let dynamicFieldsKey = [];
+    if (this.id && !this.duplicateData) {
+      this.form['isEditForm'] = true;
+      this.form['recordId'] = this.id;
+    }
     if (this.externalData && !this.id) {
       this.setDataToExistingForm(this.externalData, formName, fields);
     } else if (this.formSubmitUrl && this.id && !this.acceptExternalData) {
@@ -313,12 +314,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         "fields": keys.join(","),
         "depth": this.metaValues && this.metaValues['useCustomDepth'] ? this.metaValues['useCustomDepth'] : 1
       };
-      if (this.duplicateData) {
-        this.form['isEditForm'] = false;
-      } else {
-        this.form['isEditForm'] = true;
-        this.form['recordId'] = this.id;
-      }
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
         if (result.hasOwnProperty('customFields')) {
           Object.assign(result, result['customFields']);

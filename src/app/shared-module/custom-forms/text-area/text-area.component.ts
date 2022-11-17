@@ -10,11 +10,16 @@ import { FieldControlService } from '../_service/field-control.service';
 export class TextAreaComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
+  @Input() darkTheme = false;
   valueEntered = true;
+  rows = 5;
 
   constructor(private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) { }
 
   ngAfterViewInit() {
+    if (this.fields.metaData?.rows) {
+      this.rows = this.fields.metaData?.rows;
+    }
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
       const formArrayName = this.fields.key;
       this.form.controls[formArrayName].disable();

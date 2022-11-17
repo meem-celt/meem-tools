@@ -165,7 +165,7 @@ export class CommentsComponent implements OnInit {
           onClick: () => {}
         }, {
           text: submitText,
-          class: "btn btn-primary sbh-14 btn-lg",
+          class: "btn btn-danger sbh-14 btn-lg",
           closeable: false,
           onClick: () => {
             this.delete(id);
