@@ -19,7 +19,7 @@
         container="body" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatNumber: "":{'style':
         'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': (maximumFractionDigits
         ? maximumFractionDigits : 0)} }}</span>
-        <app-popup-info *ngIf="cellColumn.columnType==='currency' && cellColumn.dataKey==='rate'" (click)="$event.stopPropagation();" (mouseover)="setPopUp();" [data]="popUpData"></app-popup-info> 
+        <app-popup-info style="margin-left: 2px;"  *ngIf="cellColumn.columnType==='currency' && cellColumn.dataKey==='rate'" (click)="$event.stopPropagation();" (mouseover)="setPopUp();" [data]="popUpData"></app-popup-info> 
     <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormat'" tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency, 'maximumFractionDigits': (cellValue &&
     cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}" placement="top" container="body"
         [ngClass]="endAction ? 'end-date' : ''">{{
