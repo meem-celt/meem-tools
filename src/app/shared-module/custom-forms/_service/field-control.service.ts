@@ -270,7 +270,7 @@ export class FieldControlService {
     if (customFields?.length) {
       customFields.forEach(field => {
         if (field.key) {
-          formattedCustomFields[field.key] = patchData[field.key];
+          formattedCustomFields[field.key] = patchData[field.key] ? patchData[field.key] : field.key === 'multiInputFields' ? [] : patchData[field.key];
           delete patchData[field.key];
         }
       });

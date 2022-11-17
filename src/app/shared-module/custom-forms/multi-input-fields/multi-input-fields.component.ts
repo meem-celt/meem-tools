@@ -180,6 +180,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     } else {
       this.array.removeAt(index);
     }
+    this.array.markAsTouched();
+    this.array.markAsDirty();
     this.cdr.detectChanges();
   }
 }
