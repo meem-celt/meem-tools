@@ -12,6 +12,7 @@
     background: #FFFFFF;
     box-shadow: 0px 2px 8px 4px rgba(0, 0, 0, 0.07);
     border-radius: 4px;
+    z-index: 10;
 
     .divider-line {
         border: solid 1px #DADCE6;
@@ -85,6 +86,7 @@
     background: #1A1C2A;
     box-shadow: 0px 2px 4px rgba(40, 41, 61, 0.04), 0px 8px 16px rgba(96, 97, 112, 0.16);
     border-radius: 4px;    
+    z-index: 10;    
 
     .header {
         padding: 14px;
@@ -140,6 +142,6 @@
     }
 }
 
-::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row.active .popup :hover {
-    background: #1A1C2A !important;
+::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row .popup :hover {
+    background: unset !important;
 }
