@@ -49,6 +49,7 @@ export class LeadSummaryTabComponent implements OnInit {
           this.lineItemCount = res.results.length;
           res.results.forEach((lineItem) => {
             let data = {};
+            let values = [];
             const discount = typeof(lineItem.discount) === 'number' && lineItem.discount !== null  ? lineItem.discount + '%' : '-';
             data['id'] = lineItem.id;
             data['name'] = lineItem.name;
@@ -61,10 +62,10 @@ export class LeadSummaryTabComponent implements OnInit {
             data['theme']=this.popUpMeta['theme'];
             data['popUpHeading']=lineItem[this.popUpMeta['Title']];
             data['columnHeading']=this.popUpMeta['headings'];
-            // for(let i=0; i<this.popUpMeta['values'].length;i++){
-            //   this.values[i] = lineItem[this.popUpMeta['values'][i]];
-            // }            
-            data['values']=this.values;           
+             for(let i=0; i<this.popUpMeta['values'].length;i++){
+               values[i] = lineItem[this.popUpMeta['values'][i]];
+             }            
+            data['values']=values;           
             this.lineItemsData.push(data);
           });
           this.allLoaded[1] = true;
