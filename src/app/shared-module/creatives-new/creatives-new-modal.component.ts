@@ -32,6 +32,7 @@ export class CreativesNewModalComponent {
   vmaxAdDimension: any[] = [];
   audioVaidations: any = {};
   adForm: UntypedFormGroup;
+  vastValid: boolean;
 
   constructor(
     private service: ApiService,
@@ -48,7 +49,7 @@ export class CreativesNewModalComponent {
     this.service.getAdDetails(this.utilService.getIdFromRoute(), '/?depth=2&fields=id,customFields,type,ad_template,vmax_via,vast_xml_url').subscribe(adResult => {
       this.adData = adResult;
       this.adSubmitData = { ...this.adData };
-      this.isExternalUrl = ['External URL', 'Vast Wrapper'].includes(this.adSubmitData?.['vmax_via']?.name);
+      this.isExternalUrl = this.adSubmitData?.['vmax_via']?.name === 'External URL';
       let apiArray: Array<Observable<any>> = [];
       apiArray.push(this.service.getBaseURL('adservers/vmax_creative/?depth=1&oms_ad=' + this.adData.id));
       apiArray.push(this.service.getBaseURL('adservers/vmaxAdDimension/?depth=1&fields=file_type&ad_type=' + this.adData.type.id + (this.adData?.ad_template ? ('&ad_template=' + this.adData.ad_template.id) : '')));
@@ -282,7 +283,7 @@ export class CreativesNewModalComponent {
     this.adForm = formGroup;
     if (formGroup.controls?.['vmax_via']) {
       formGroup.controls['vmax_via'].valueChanges.pipe(pairwise()).subscribe(([previousValue, currentValue]) => {
-        this.isExternalUrl = ['External URL', 'Vast Wrapper'].includes(currentValue?.name);
+        this.isExternalUrl = currentValue?.name === 'External URL';
         if (previousValue != currentValue) {
           this.adSubmitData['vmax_via'] = currentValue;
           let deleteApis: Observable<any>[] = [];
@@ -335,6 +336,13 @@ export class CreativesNewModalComponent {
     if (this.adSubmitData?.['vmax_via']?.name === 'Audio') {
       this.creativeData = [...this.apiResponse[0]['results']];
       this.audioVaidations = size.validations;
+    } else if (this.adSubmitData?.['vmax_via']?.name === 'Vast Wrapper') {
+      this.creativeData = [...this.apiResponse[0]['results']];
+      if (!this.creativeData.length) {
+        this.creativeData = [{
+          oms_ad: this.adData.id
+        }];
+      }
     } else {
       this.creativeData = [...this.sizes.map((el, index) => {
         let existing = via ? null : this.apiResponse[0]['results'].find((exist: any) => exist.file_type.name == el.name);
@@ -438,6 +446,11 @@ export class CreativesNewModalComponent {
       }
       if (!Object.keys(this.isUrlClick).filter(key => this.isUrlClick[key]).length) {
         this.utilService.setToast('Please select atleast one creative', 'error');
+        return;
+      }
+    } else if (this.adSubmitData?.['vmax_via']?.name == 'Vast Wrapper') {
+      if (!this.vastValid) {
+        this.utilService.setToast('Please enter the Vast URL', 'error');
         return;
       }
     } else {

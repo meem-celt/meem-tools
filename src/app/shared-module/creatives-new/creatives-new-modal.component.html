@@ -23,7 +23,7 @@
                 </div>
             </div>
             <div class="col-9 d-flex flex-wrap h-100 overflow-auto">
-                <ng-container *ngIf="adSubmitData?.['vmax_via']?.['name'] !== 'Audio'">
+                <ng-container *ngIf="!['Audio', 'Vast Wrapper'].includes(adSubmitData?.['vmax_via']?.['name'])">
                     <div *ngFor="let creative of creativeData; let i = index" class="col-6">
                         <div class="d-flex justify-content-between mt-3 mb-2">
                             <span class="sbh-14 d-color">{{ sizes[i].displayName }}</span>
@@ -112,6 +112,14 @@
                                 <audio [src]="creativeSubmitData[i]['file'] ? creativeSubmitData[i]['bypassUrl'] : creativeData[i]['file']" controls></audio>
                             </div>
                         </div>
+                    </div>
+                </ng-container>
+                <ng-container *ngIf="adSubmitData?.['vmax_via']?.['name'] === 'Vast Wrapper'">
+                    <div class="col-4 p-3">
+                        <app-common-form formName="vmax_creative_vastWrapper" [externalData]="creativeData[0]" 
+                            [submit]="submitTrigger" (isFormValid)="vastValid = $event"
+                            [showLoader]="false" (values)="creativeFormSubmit($event, 0)" 
+                            (processedValues)="creativeFormSubmit($event, 0, true)"></app-common-form>
                     </div>
                 </ng-container>
             </div>
