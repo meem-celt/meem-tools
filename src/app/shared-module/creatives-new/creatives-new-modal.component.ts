@@ -216,9 +216,7 @@ export class CreativesNewModalComponent {
     let externalData = {
       customCode: ''
     };
-    if (this.creativeData[index].id) {
-      
-    } else if (this.creativeSubmitData[index]?.file) {
+    if (this.creativeSubmitData[index]?.file) {
       externalData.customCode = atob(this.creativeSubmitData[index].file.file.replace('data:text/html;base64,',''));
     }
     this.dataShare.showDialogBox({
