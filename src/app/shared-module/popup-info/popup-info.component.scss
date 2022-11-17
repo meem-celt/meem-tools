@@ -57,11 +57,11 @@
 .lightTheme {
     left: 40px;
     top: 18%;
-    background: #FFFFFF !important;
+    background: $white-color !important;
     box-shadow: 0px 2px 8px 4px rgba(0, 0, 0, 0.07);
 
     .divider-line {
-        border: solid 1px #DADCE6;
+        border: solid 1px $solitude;
         ;
     }
 
@@ -69,19 +69,19 @@
     .modal-body {
         .table {
             thead {
-                border: 1px solid #FFFFFF;
+                border: 1px solid $white-color;
 
                 th {
-                    border: 1px solid #FFFFFF;
-                    border-right: solid 2px #DADCE6;
+                    border: 1px solid $white-color;
+                    border-right: solid 2px $solitude;
                 }
             }
 
             tbody {
                 .td {
-                    background-color: #e6e8f0 !important;
-                    border: 1px solid #e6e8f0;
-                    border-right: solid 2px #DADCE6;
+                    background-color: $table-body-light !important;
+                    border: 1px solid $table-body-light;
+                    border-right: solid 2px $solitude;
                 }
 
             }
@@ -91,29 +91,29 @@
 
 .darkTheme {    
     right: 100px;
-    background: #1A1C2A !important;
+    background: $dashboard-row-border !important;
     box-shadow: 0px 2px 4px rgba(40, 41, 61, 0.04), 0px 8px 16px rgba(96, 97, 112, 0.16);
     .sub-header {
-        background-color: #1A1C2A !important;
+        background-color: $dashboard-row-border !important;
     }
     :hover {
-        background-color: #1A1C2A !important;
+        background-color: $dashboard-row-border !important;
     }
 
 
     .divider-line {
-        border: 1px solid #2A2F49;
+        border: 1px solid $martinique-color;
     }
 
     .modal-body {
         .table {
 
             thead {
-                color: #C6CDE9;
+                color: $table-head-dark;
 
                 th {
-                    border: 1px solid #1A1C2A;
-                    border-right: 2px solid #3A405E;
+                    border: 1px solid $dashboard-row-border;
+                    border-right: 2px solid $popup-border-dark;
                 }
             }
 
@@ -121,10 +121,10 @@
 
             tbody {
                 .td {
-                    background: #2A2F49 !important;
-                    color: #E5E7EF;
-                    border: 1px solid #1A1C2A;
-                    border-right: 2px solid #3A405E;
+                    background: $martinique-color !important;
+                    color: $pale-white-background-color;
+                    border: 1px solid $dashboard-row-border;
+                    border-right: 2px solid $popup-border-dark;
                 }
 
             }
