@@ -293,7 +293,7 @@ export class CreativesNewModalComponent {
     } else {
       this.creativeData = [...this.sizes.map((el, index) => {
         let existing = via ? null : this.apiResponse[0]['results'].find((exist: any) => exist.file_type.name == el.name);
-        if (existing) {
+        if (this.isExternalUrl && existing) {
           this.isUrlClick[index] = true;
         }
         return existing ? existing : {

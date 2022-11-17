@@ -41,7 +41,7 @@
                                 <ng-container *ngIf="(creativeData[i]['file'] || creativeSubmitData[i]['file']) && !isUrlClick[i]">
                                     <img *ngIf="['Image','Native'].includes(adSubmitData?.['type']?.['name'])" [src]="creativeSubmitData[i]['file'] ? creativeSubmitData[i]['file']['file'] : creativeData[i]['file']" />
                                     <video *ngIf="adSubmitData?.['vmax_via']?.['name'] === 'Video'" [src]="creativeSubmitData[i]['file'] ? creativeSubmitData[i]['file']['file'] : creativeData[i]['file']" controls></video>
-                                    <div *ngIf="adData?.type?.name == 'Rich Media (HTML)'" class="d-flex flex-column justify-content-center align-items-center">
+                                    <div *ngIf="adSubmitData?.['type']?.name == 'Rich Media (HTML)'" class="d-flex flex-column justify-content-center align-items-center">
                                         <span class="ic-24 pww-color cursor html-icon" (click)="openHtmlPopup(i)">&lt;/&gt;</span>
                                     </div>
                                 </ng-container>
@@ -57,7 +57,7 @@
                                 dropZoneClassName="upload-component-dropzone-wrapper" (onFileDrop)="dropped($event, i)" [accept]="acceptFileTypes">
                                 <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
                                     <span *ngIf="isOverrideMacro" class="icon3-link ic-12 pww-color position-absolute cursor" (click)="isUrlClick[i] = !isUrlClick[i]"></span>
-                                    <span *ngIf="adData?.type?.name == 'Rich Media (HTML)'" class="ic-10 pww-color position-absolute cursor html-icon" (click)="openHtmlPopup(i)">&lt;/&gt;</span>
+                                    <span *ngIf="adSubmitData?.['type']?.name == 'Rich Media (HTML)'" class="ic-10 pww-color position-absolute cursor html-icon" (click)="openHtmlPopup(i)">&lt;/&gt;</span>
                                     <div class="row mt-4 mb-4 cursor upload-file justify-content-center align-items-center" (click)="openFileSelector()">
                                         <span class="ic-48 icon3-upload d-block"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>
                                         <div class="ml-3 mt-2 t-12 d-color">
