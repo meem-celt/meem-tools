@@ -83,7 +83,7 @@
     overflow-x: visible;
     font-family: 'Roboto';
     font-style: normal;
-    background: #1A1C2A;
+    background: #1A1C2A !important;
     box-shadow: 0px 2px 4px rgba(40, 41, 61, 0.04), 0px 8px 16px rgba(96, 97, 112, 0.16);
     border-radius: 4px;    
     z-index: 10;    
@@ -95,6 +95,13 @@
         justify-content: space-between;
         padding: 8px;
         gap: 8px;
+        background-color: #1A1C2A !important;
+        .sub-header {
+            background-color: #1A1C2A !important;
+        }
+        :hover {
+            background-color: #1A1C2A !important;
+        }
 
     }
 
@@ -116,9 +123,10 @@
                 text-transform: uppercase;
                 color: #C6CDE9;
 
-                th {                                
-                 border: 1px solid #1A1C2A;
-                 border-right: 2px solid #3A405E;
+                th {       
+                    background: #2A2F49 !important;                         
+                    border: 1px solid #1A1C2A;
+                    border-right: 2px solid #3A405E;
                 }
             }  
             
@@ -126,7 +134,7 @@
 
             tbody {
                 .td {
-                    background: #2A2F49;
+                    background: #2A2F49 !important;
                     line-height: 12px;
                     letter-spacing: 0.6px;
                     text-transform: uppercase;
@@ -140,8 +148,4 @@
             }
         }
     }
-}
-
-::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row .popup :hover {
-    background: unset !important;
 }

@@ -1,7 +1,7 @@
 <span class="icon3-info fs-16 mr-3 cursor align-bottom" (click)="isShowPopUp=!isShowPopUp;setPopUpData(); getXYCordinates($event)" (clickOutside)="isShowPopUp = false"></span>
 <div id="popup-element" class="position-absolute bd-color popup" [ngClass]="theme" [ngStyle]="{'left.px': left, 'top.px': top}" *ngIf="isShowPopUp">
 <div class="header align-items-center">
-    <span class="sbh-10 sg-color pull-left ts6 ">{{data['popUpHeading']}}</span>
+    <span class="sub-header sbh-10 sg-color pull-left ts6 ">{{data['popUpHeading']}}</span>
     <span class="icon2-cross cg-color ic-12 cursor" (click)="isShowPopUp = false"></span>
 </div>
 <div class="divider-line"></div>
