@@ -91,13 +91,13 @@
                                             <br>
                                             <span class="t-10 cg-color">Supported formats: {{ acceptFileTypes }}</span>
                                             <br>
-                                            <span *ngIf="audioVaidations.size" class="t-10 cg-color">Max file size: {{ audioVaidations.size | fileSize }}</span>
+                                            <span *ngIf="vaidations.size" class="t-10 cg-color">Max file size: {{ vaidations.size | fileSize }}</span>
                                             <br>
-                                            <span *ngIf="audioVaidations.duration" class="t-10 cg-color">Max duration: {{ audioVaidations.duration }} secs</span>
+                                            <span *ngIf="vaidations.duration" class="t-10 cg-color">Max duration: {{ vaidations.duration }} secs</span>
                                             <br>
                                             <span class="t-10 cg-color">All audio files should be of same duration</span>
                                             <br>
-                                            <span *ngIf="audioVaidations.bitRate" class="t-10 cg-color">Allowed bit-rates: {{ audioVaidations.bitRate.join(', ') }} kbps</span>
+                                            <span *ngIf="vaidations.bitRate" class="t-10 cg-color">Allowed bit-rates: {{ vaidations.bitRate.join(', ') }} kbps</span>
                                         </div>
                                     </div>
                                 </ng-template>
