@@ -43,9 +43,8 @@ export class CreativesNewModalComponent {
 
   ngOnInit(): void {
     this.dataShare.setLoaderState({ loading: true });
-    this.service.getAdDetails(this.utilService.getIdFromRoute(), '/?depth=2&fields=id,customFields,creatives,type,ad_template,vmax_via,vast_xml_url').subscribe(adResult => {
+    this.service.getAdDetails(this.utilService.getIdFromRoute(), '/?depth=2&fields=id,customFields,type,ad_template,vmax_via,vast_xml_url').subscribe(adResult => {
       this.adData = adResult;
-      delete this.adData['creatives'];
       this.adSubmitData = { ...this.adData };
       this.isExternalUrl = ['External URL', 'Vast Wrapper'].includes(this.adSubmitData?.['vmax_via']?.name);
       let apiArray: Array<Observable<any>> = [];
@@ -109,7 +108,7 @@ export class CreativesNewModalComponent {
       reader.readAsDataURL(file);
       reader.onload = (event: any) => {
         file['file'] = reader.result;
-        if (['Image','Native'].includes(this.adData.type.name)) {
+        if (['Image','Native'].includes(this.adSubmitData?.['type']?.name)) {
           let image = new Image();
           image.src = event.target.result;
           image.onload = (imageFile: any) => {
@@ -127,28 +126,33 @@ export class CreativesNewModalComponent {
             this.creativeSubmitData[index]['fileSize'] = file.size;
             this.cdr.detectChanges();
           };
-        } else if (this.adData?.vmax_via?.name == 'Video') {
-          let video = new HTMLVideoElement();
+        } else if (this.adSubmitData?.['vmax_via']?.name == 'Video') {
+          let video = document.createElement('video');
           video.src = event.target.result;
           video.onloadedmetadata = (videoFile: any) => {
             if (this.sizes[index]['duration'] && this.sizes[index]['duration'] < videoFile.currentTarget['duration']) {
               this.utilService.setToast(`File cannot be uploaded as the duration is greater than the limit of ${this.sizes[index]['duration']} secs`, 'error');
               return;
             }
-            let gcd = this.gcd(videoFile.currentTarget['width'], videoFile.currentTarget['height']);
-            let aspectRatio = (videoFile.currentTarget['width'] / gcd) + ':' + (videoFile.currentTarget['height'] / gcd);
+            let gcd = this.gcd(videoFile.currentTarget['videoWidth'], videoFile.currentTarget['videoHeight']);
+            let aspectRatio = (videoFile.currentTarget['videoWidth'] / gcd) + ':' + (videoFile.currentTarget['videoHeight'] / gcd);
             if (this.sizes[index]['aspectRatio'] && !this.sizes[index]['aspectRatio'].includes(aspectRatio)) {
               this.utilService.setToast(`File cannot be uploaded as the aspect ratio is ${aspectRatio}. Allowed aspect ratios are: ${this.sizes[index]['aspectRatio'].join(', ')}`, 'error');
               return;
             }
-            this.creativeSubmitData[index]['width'] = videoFile.currentTarget['width'];
-            this.creativeSubmitData[index]['height'] = videoFile.currentTarget['height'];
+            this.creativeSubmitData[index]['width'] = videoFile.currentTarget['videoWidth'];
+            this.creativeSubmitData[index]['height'] = videoFile.currentTarget['videoHeight'];
             this.creativeSubmitData[index]['aspectRatio'] = aspectRatio;
             this.creativeSubmitData[index]['file'] = file;
             this.creativeSubmitData[index]['name'] = file.name;
             this.creativeSubmitData[index]['fileSize'] = file.size;
             this.cdr.detectChanges();
           };
+        } else if (this.adSubmitData?.['type']?.['name']) {
+          this.creativeSubmitData[index]['file'] = file;
+          this.creativeSubmitData[index]['name'] = file.name;
+          this.creativeSubmitData[index]['fileSize'] = file.size;
+          this.cdr.detectChanges();
         }
       }
     });
@@ -206,10 +210,18 @@ export class CreativesNewModalComponent {
   }
 
   openHtmlPopup(index: number) {
+    let externalData = {
+      customCode: ''
+    };
+    if (this.creativeData[index].id) {
+      
+    } else if (this.creativeSubmitData[index]?.file) {
+      externalData.customCode = atob(this.creativeSubmitData[index].file.file.replace('data:text/html;base64,',''));
+    }
     this.dataShare.showDialogBox({
       title: 'Custom code',
-      formName: 'vmax_creative_html_code',
-      // formData: '',
+      formName: 'vmax_creative_html_custom_code',
+      formData: externalData,
       darkForm: true,
       actions: [
         {
@@ -232,7 +244,19 @@ export class CreativesNewModalComponent {
   }
 
   saveHtml(event: any, index: number) {
-
+    let code = btoa(event['customCode']);
+    let data = {
+      file: {
+        file: 'data:text/html;base64,' + code,
+        lastModified: new Date().getTime(),
+        name: this.creativeSubmitData[index]?.name || ('auto_generated_file_' + new Date().getTime()),
+        size: (code.length * (3 / 4)) - (code.endsWith('==') ? 2 : 1)
+      },
+      width: this.sizes[index]['width'],
+      height: this.sizes[index]['height']
+    };
+    this.creativeSubmitData[index] = data;
+    this.dataShare.closeDialogBox();
   }
 
   closeWrapper(index: number) {
@@ -257,13 +281,31 @@ export class CreativesNewModalComponent {
       formGroup.controls['vmax_via'].valueChanges.pipe(pairwise()).subscribe(([previousValue, currentValue]) => {
         this.isExternalUrl = ['External URL', 'Vast Wrapper'].includes(currentValue?.name);
         if (previousValue != currentValue) {
+          this.adSubmitData['vmax_via'] = currentValue;
           let deleteApis: Observable<any>[] = [];
-          this.creativeData.forEach(creative => {
+          let deletedFiles: number[] = [];
+          this.creativeData.forEach((creative, index) => {
             if (creative?.id) {
               deleteApis.push(this.service.deleteBaseUrl('adservers/vmax_creative/', creative.id));
             }
+            deletedFiles.push(index);
           });
           forkJoin(deleteApis).subscribe();
+          deletedFiles.reverse().forEach(index => {
+            if (this.adSubmitData?.['vmax_via']?.name === 'Audio') {
+              this.creativeData.splice(index, 1);
+              this.creativeSubmitData.splice(index, 1);
+            } else {
+              this.creativeData[index] = {
+                oms_ad: this.adData.id,
+                file_type: this.creativeData[index]['file_type']
+              };
+              this.creativeSubmitData[index] = {};
+            }
+            if (this.isExternalUrl) {
+              this.isUrlClick[index] = false;
+            }
+          })
           this.setInitialData(true);
         }
       });
@@ -340,10 +382,10 @@ export class CreativesNewModalComponent {
     });
   }
 
-  delete(index: number, silent = false) {
+  delete(index: number) {
     this.service.deleteBaseUrl('adservers/vmax_creative/', this.creativeData[index]['id']).subscribe(result => {
       this.dataShare.closeDialogBox();
-      if (this.adData?.['vmax_via']?.name === 'Audio') {
+      if (this.adSubmitData?.['vmax_via']?.name === 'Audio') {
         this.creativeData.splice(index, 1);
         this.creativeSubmitData.splice(index, 1);
       } else {
@@ -356,9 +398,7 @@ export class CreativesNewModalComponent {
       if (this.isExternalUrl) {
         this.isUrlClick[index] = false;
       }
-      if (!silent) {
-        this.utilService.setToast('File deleted successfully.', 'success');
-      }
+      this.utilService.setToast('File deleted successfully.', 'success');
       this.cdr.detectChanges();
     });
   }
