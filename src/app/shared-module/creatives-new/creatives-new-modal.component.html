@@ -109,7 +109,7 @@
                                     <span class="t-14 d-color p-3">{{ creative.name || creativeSubmitData[i]['name'] }}</span>
                                     <span class="icon2-cross ic-8 pww-color cursor mr-3" (click)="deleteAudio(i)"></span>
                                 </div>
-                                <audio [src]="creativeSubmitData[i]['file'] ? creativeSubmitData[i]['file']['file'] : creativeData[i]['file']" controls></audio>
+                                <audio [src]="creativeSubmitData[i]['file'] ? creativeSubmitData[i]['bypassUrl'] : creativeData[i]['file']" controls></audio>
                             </div>
                         </div>
                     </div>

@@ -1,5 +1,6 @@
 import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
+import { DomSanitizer } from '@angular/platform-browser';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { NgxFileDropEntry } from 'ngx-file-drop';
 import { forkJoin, Observable, pairwise } from 'rxjs';
@@ -38,7 +39,8 @@ export class CreativesNewModalComponent {
     private modalService: BsModalService,
     private utilService: UtilsService, 
     private fileSizePipe: FileSizePipe,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private domSanitizer: DomSanitizer
   ) { }
 
   ngOnInit(): void {
@@ -185,7 +187,7 @@ export class CreativesNewModalComponent {
             return;
           }
           if (this.creativeData.length && this.creativeData[0].duration != parseInt(audioFile.currentTarget.duration)) {
-            this.utilService.setToast('All audio files must be of same size', 'error');
+            this.utilService.setToast('All audio files must be of same duration', 'error');
             return;
           }
           let bitRate = Math.ceil(Math.round((file.size / 128) / audioFile.currentTarget.duration) / 16) * 16;
@@ -196,6 +198,7 @@ export class CreativesNewModalComponent {
           file['file'] = reader.result;
           let newCreative = {};
           newCreative['file'] = file;
+          newCreative['bypassUrl'] = this.domSanitizer.bypassSecurityTrustResourceUrl(reader.result as string);
           newCreative['name'] = file.name;
           newCreative['fileSize'] = file.size;
           newCreative['oms_ad'] = this.adData.id;
@@ -349,7 +352,7 @@ export class CreativesNewModalComponent {
   }
 
   deleteAudio(index: number) {
-    if (!this.creativeData?.['file']) {
+    if (this.creativeData?.['id']) {
       this.deleteConfirmation(index);
     } else {
       this.creativeData.splice(index, 1);
