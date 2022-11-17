@@ -39,7 +39,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   permission: string;
   isConfigDisabled = false;
   typeRo = false;
-
+  clientDocName: string;
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router,
     private cdr: ChangeDetectorRef) {
@@ -49,6 +49,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
         this.getDocuments();
       }
     });
+    this.clientDocName = this.utilsService.setClientNameConvention("RO");
   }
 
   ngAfterViewInit() {

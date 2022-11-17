@@ -12,4 +12,12 @@ label {
   &.dark {
     color: $pale-white-background-color;
   }
+
+  .iconClass {
+    .icon-bg {
+      border-radius: 2px;
+      max-width: 20px;
+      padding: 5px;
+    }
+  }
 }

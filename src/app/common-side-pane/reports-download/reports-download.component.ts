@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { Utility } from 'src/app/_helper/utils';
 
@@ -9,6 +9,7 @@ import { Utility } from 'src/app/_helper/utils';
 })
 export class ReportsDownloadComponent implements OnInit {
   @Output() closePane = new EventEmitter<boolean>();
+  @Input() data: any;
   contextualReportsPages = ['leadDetail', 'campaignDetail'];
   isContextualReportPage = false;
   contextualReportParams: any;

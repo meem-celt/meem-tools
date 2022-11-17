@@ -13,8 +13,16 @@
     .grid-item {
         padding: 20px;
         background-color: $white-color;
+
+        .iconClass {
+            .icon-bg {
+                border-radius: 2px;
+                max-width: 20px;
+                padding: 5px;
+            }
+        }
     }
-    
+
     &.dark {
         border: 1px solid rgba($color: $border-color, $alpha: 0.2);
         background-color: rgba($color: $border-color, $alpha: 0.2);
@@ -32,8 +40,8 @@
                 padding-top: 28px;
             }
         }
-    }  
-    
+    }
+
     &.detailPage {
         grid-auto-flow: column;
         max-height: 300px;
@@ -42,7 +50,7 @@
 
 .transform-icon::before {
     display: inline-block;
-    transform: rotate(180deg);       
+    transform: rotate(180deg);
 }
 
 .width-fit-content {
@@ -50,25 +58,27 @@
 }
 
 .lighttheme {
-display: flex;
-flex-direction: column;
-position:absolute;
-width: 300px;
-word-wrap: normal;
-min-height: 87px;
-left: 40px;
-top: 15%;
-font-family: 'Roboto';
-font-style: normal;
-background: #FFFFFF;
-box-shadow: 0px 2px 8px 4px rgba(0, 0, 0, 0.07);
-border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    width: 300px;
+    word-wrap: normal;
+    min-height: 87px;
+    left: 40px;
+    top: 15%;
+    font-family: 'Roboto';
+    font-style: normal;
+    background: #FFFFFF;
+    box-shadow: 0px 2px 8px 4px rgba(0, 0, 0, 0.07);
+    border-radius: 6px;
 
-.divider-line{
-    border: solid 1px #DADCE6;;
+    .divider-line {
+        border: solid 1px #DADCE6;
+        ;
+    }
+
 }
 
-}
 .header {
     padding: 14px;
     display: flex;
@@ -78,55 +88,60 @@ border-radius: 6px;
     gap: 8px;
 
 }
+
 .modal-body {
     padding: 0 0px;
+
     .table {
         td {
             border: none;
         }
-        thead {            
+
+        thead {
             border: 1px solid #e6e8f0;
             border-radius: 1px;
         }
+
         tbody {
             .td {
                 background-color: #e6e8f0;
-            }          
-                
+            }
+
         }
-      }
     }
+}
 
 
 
 ::ng-deep accordion-group {
     .card {
-      margin-bottom: 0px;
+        margin-bottom: 0px;
     }
 }
 
 .warning {
-    color : $quick-sand;
+    color: $quick-sand;
 }
 
 .simulation-form {
-  min-height: 50px;
+    min-height: 50px;
 }
 
 .simulation-form-datatable {
-  margin-left: 18px;
-  padding-top: 12px;
-  margin-bottom: -24px;
+    margin-left: 18px;
+    padding-top: 12px;
+    margin-bottom: -24px;
 }
 
 .chart-icon {
-   height: 10px;
-   width: 10px;
+    height: 10px;
+    width: 10px;
 }
 
 .expand {
-   bottom: 28px;
+    bottom: 28px;
 }
-.popup-element{
-    top:100%;
+
+.popup-element {
+    top: 100%;
 }

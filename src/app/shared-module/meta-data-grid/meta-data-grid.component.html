@@ -4,7 +4,9 @@
     <div *ngFor="let data of data_dict | slice: 0: metaCountDisplay; let i = index" class="grid-item" [ngClass]="{ 'meta-empty-box': metaDataConfig.isDetailPage && !data.name && ((data_dict.length <= 12) || (data_dict.length > 12 && i!=data_dict.length-1)), 'p-0': (!data.name && !metaDataConfig.isDetailPage) }" [ngStyle]="{'width': metaDataConfig.isDetailPage? detailPageGridItemWidth: ''}">
         <span *ngIf="data.name && !(metaDataConfig.isDetailPage && i == 11 && data_dict.length > 12 && !isExpanded)" class="h-100 d-flex flex-column justify-content-between">
           <ng-container *ngIf="(!isArray(data.value) && (data.value || data.value === 0)) || (isArray(data.value) && data.value.length)">
-            <div *ngIf="!(['array', 'discount', 'dateRange', 'dateTimeRange', 'formatDate', 'formatCurrency', 'formatNumber', 'icons', 'button', 'approvers'].includes(data.pipe))" class="t-12 text-nowrap" [ngClass]="divItemClass" appEllipses placement="{{data.tooltipPos}}">{{ data.value }}</div>
+            <div *ngIf="!(['array', 'discount', 'dateRange', 'dateTimeRange', 'formatDate', 'formatCurrency', 'formatNumber', 'icons', 'button', 'approvers','textWithIcon'].includes(data.pipe))" class="t-12 text-nowrap" [ngClass]="divItemClass" appEllipses placement="{{data.tooltipPos}}">
+              {{ data.value }}
+            </div>
             <div *ngIf="data.pipe === 'discount'" tooltip="{{ data.value | formatNumberCommas : {'type':'percentage'} }}" container="body" class="t-12 w-color text-nowrap d-flex align-items-center width-fit-content" [ngClass]="data.value > 0 ? 'danger-color' : 'success-color'">{{ data.value | number: '.1-2' }} % <span [ngClass]="data.value > 0 ? 'danger-color' : 'success-color transform-icon'" class="icon2-dropdown ic-16"></span></div>
             <div *ngIf="data.pipe === 'array'" class="t-12 text-nowrap" [ngClass]="divItemClass" arrayExpand>{{ data.value }}</div>
             <div *ngIf="data.pipe === 'dateRange'" class="t-12 " [ngClass]="divItemClass">{{ data.value[0] && data.value[1] ? ((data.value[0] | formatDate) + ' - ' + (data.value[1] | formatDate)) : '-' }}</div>
@@ -32,6 +34,20 @@
             </div>
             <div *ngIf="data.pipe === 'button'" class="t-12" [ngClass]="divItemClass">
               {{ data.value }}
+            </div>
+            <div *ngIf="data.pipe === 'textWithIcon'" class="iconClass row pl-3 align-items-center">
+              <div class="t-12 text-nowrap col-7 p-0" [ngClass]="divItemClass" appEllipses placement="{{data.tooltipPos}}">
+                {{ data.value }}
+              </div>
+              <span *ngIf="data?.config?.toggleKey && data?.config.hasOwnProperty(data?.config?.toggleKey)"
+                class="ml-1 col pt-1 icon-bg"
+                [tooltip]="data.config[data.config.toggleKey] ?  data.config.labelIcon[0].name : data.config.labelIcon[1].name"
+                [style.background-color]="data.config[data.config.toggleKey] ? data.config.labelIcon[0].bgColor : data.config.labelIcon[1].bgColor">
+                <div class="ic-12" style="font-weight: 700"
+                  [ngClass]="data.config[data.config.toggleKey] ? data.config.labelIcon[0].icon : data.config.labelIcon[1].icon"
+                  [style.color]="data.config[data.config.toggleKey] ? data.config.labelIcon[0].color : data.config.labelIcon[1].color">
+                </div>
+              </span>
             </div>
           </ng-container>
           <ng-container *ngIf="!((!isArray(data.value) && (data.value || data.value === 0)) || (isArray(data.value) && data.value.length))">

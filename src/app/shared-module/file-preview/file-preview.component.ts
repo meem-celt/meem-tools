@@ -1,10 +1,12 @@
-import { Component, Input, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
+import format from 'date-fns/format';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-file-preview',
@@ -23,12 +25,15 @@ export class FilePreviewComponent {
   @Input() title = '';
   @Input() isConfigDisabled = false;
   @Input() permission: string;
-  currentDoc = 0;
 
+  @Output() docReload = new EventEmitter<boolean>();
+  currentDoc = 0;
+  roLocked: boolean;
   tabs = ["Line Items", "Supporting Documents"];
   currentTab = 0;
   supportingDocs = [];
-
+  docPrototype: any;
+  clientDocName: string;
   @ViewChild('filePreviewModal', { static: true }) filePreviewModal;
   @ViewChild('replaceFile') replaceFile: ElementRef;
 
@@ -39,6 +44,7 @@ export class FilePreviewComponent {
     private utilService: UtilsService,
     private clientNameConventionService: ClientNameConventionService,
     private router: Router,
+    private mixpanelService: MixpanelService
   ) {
     this.stateSubscription = this.dataShare.getFilePreviewModalState().subscribe(result => {
       if (result['state'] === true) {
@@ -46,11 +52,13 @@ export class FilePreviewComponent {
         this.currentDoc = result['index'];
       }
     })
+    this.clientDocName = this.utilService.setClientNameConvention("RO");
   }
 
   ngOnChanges(changes) {
     if (changes && changes.docs && changes.docs.currentValue) {
       this.docs = [...changes.docs.currentValue];
+      this.roLocked = this.docs?.[this.currentDoc]?.['is_ro_number_locked'];
       this.getTabs();
       if (changes.docFormGroup && changes.docFormGroup.currentValue) {
         this.docFormGroup = changes.docFormGroup.currentValue;
@@ -84,6 +92,25 @@ export class FilePreviewComponent {
     }
   }
 
+  confirmGenerate() {
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: "Generate " + this.clientDocName + " Doc",
+      message: "Are you sure you want to generate " + this.clientDocName +" document?",
+      actions: [
+        {
+          text: "Cancel",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {  }
+        }, {
+          text: "Generate",
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => { this.generateReport(); }
+        }
+      ]
+    });
+  }
+  
   getTabs() {
     this.tabs = ["Line Items", "Supporting Documents"];
     if (this.docs.length > 0 && this.docs[this.currentDoc]['lineItems']) {
@@ -96,8 +123,8 @@ export class FilePreviewComponent {
   }
 
   downloadZip() {
-    this.service.getRoAndSupportDocs(this.docs[this.currentDoc]['id']).subscribe(result => {
-      this.utilService.setToast("RO and Supporting Documents downloaded successfully", "success");
+    this.service.getRoAndSupportDocs(this.docs[this.currentDoc]['id']).subscribe(() => {
+      this.utilService.setToast(this.clientDocName +" and Supporting Documents downloaded successfully", "success");
     })
   }
 
@@ -137,11 +164,7 @@ export class FilePreviewComponent {
       const file = files.files[i];
       let form = new FormData();
       form.append('document', file);
-      this.service.replaceRoDoc(this.docs[this.currentDoc]['id'], form).subscribe(result => {
-        this.utilService.setToast('RO Document replaced successfully', 'success');
-        this.closeModal();
-        this.dataShare.setTabReload('Documents');
-      })
+      this.updateDoc(form);
     }
   }
 
@@ -158,7 +181,7 @@ export class FilePreviewComponent {
   setDocTypeTitle(form) {
     switch (form) {
       case 'uploadROLeadForm':
-        this.title = 'RO Document';
+        this.title = this.clientDocName + ' Document';
         this.clientNameConventionService.getClientNameConventions().subscribe(result => {
           if (result && Array.isArray(result)) {
             const index = result.findIndex(el => el.identifiers.toLowerCase() === this.title.toLowerCase());
@@ -269,5 +292,40 @@ export class FilePreviewComponent {
   
   ngOnDestroy() {
     this.stateSubscription.unsubscribe();
+  }
+
+  updatePrototype(configs: any) {
+    if (configs.hasOwnProperty('postPrototype')) {
+      this.docPrototype = configs?.postPrototype;
+      this.docPrototype['report_parameters']['alias'] = this.docPrototype['report_parameters']['parameters']['name'] = this.docs[this.currentDoc].name + format(new Date(), 'ddMMMyy_HH:mm:ss');
+      this.docPrototype['report_parameters']['name'] =  this.clientDocName +' Report' ;
+      this.docPrototype['report_parameters']['parameters']['lead'] = this.docs[this.currentDoc].lead.id;
+      this.docPrototype['report_parameters']['parameters']['ro_doc_id'] = this.docs[this.currentDoc].id;
+    }
+  }
+
+  generateReport() {
+    if (!this.roLocked) {
+      this.service.postReportDownload(this.docPrototype).subscribe({
+        next: () => { !this.roLocked ? this.updateDoc(true, true) : [this.closeModal(), this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 })] }
+      });
+      this.mixPanelReportGeneratedEvent(this.docPrototype.report_parameters);
+    } else {
+      this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 });
+    }
+  }
+
+  updateDoc(data: any, lock = false) {
+    let docData = lock ? { is_ro_number_locked: data } : data;
+    this.service.replaceRoDoc(this.docs[this.currentDoc]['id'], docData).subscribe(() => {
+      !lock ? this.utilService.setToast(this.clientDocName +' Document replaced successfully' , 'success') : this.docReload.emit(true);
+      this.closeModal();
+      !lock ? this.dataShare.setTabReload('Documents') :  this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 });
+    });
+  }
+
+  // Function for Mixpanel Tracking
+  mixPanelReportGeneratedEvent(params: any) {
+    this.mixpanelService.reportGenerated(params.parameters['fileType'], params['alias'], params['name']);
   }
 }

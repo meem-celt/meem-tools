@@ -11,7 +11,7 @@
                 <span class="tab-text">Supporting Documents ({{dealGridDocuments.length +
                     supportingDocuments.length}})</span>
             </div>
-            <div class="position-relative" *ngIf="permission=='edit' || permission=='admin'" dropdown>
+            <div class="ml-auto position-relative" *ngIf="permission=='edit' || permission=='admin'" dropdown>
                 <a placement="bottom" class="mr-0 pr-0 cursor" dropdownToggle>
                     <span class="icon2-add ic-8 p-2 rounded-circle"></span>
                 </a>
@@ -62,6 +62,16 @@
                         <div class="row mt-1">
                             <div class="col-12 t-10 l-color">
                                 {{ doc['roDate'] | date: 'MMM d, y' }} | {{ doc['roNumber'] }}
+                            </div>
+                        </div>
+                        <div class="row ml-0 mt-3">
+                            <div class="col-6 p-0">
+                                <div class="sbh-10 ts6 d-color text-uppercase">{{ doc['unconsumed_value'] }}</div>
+                                <div class="sbh-10 ts6 l-color text-uppercase">{{clientDocName}} Consumtion</div>
+                            </div>
+                            <div class="col-6 p-0">
+                                <div class="sbh-10 ts6 d-color text-uppercase">{{ doc['ro_delivery_value'] }}</div>
+                                <div class="sbh-10 ts6 l-color text-uppercase">{{clientDocName}} Delivered</div>
                             </div>
                         </div>
                         <div class="row mt-3">
@@ -144,5 +154,5 @@
     </div>
 </div>
 
-<app-file-preview [docs]="currentDocArray" [docFormGroup]="currentFormGroup" [permission]="permission"
-    [isConfigDisabled]="typeRo && isConfigDisabled"></app-file-preview>
+<app-file-preview (docReload)="getDocuments()" [docs]="currentDocArray" [docFormGroup]="currentFormGroup"
+    [permission]="permission" [isConfigDisabled]="typeRo && isConfigDisabled"></app-file-preview>

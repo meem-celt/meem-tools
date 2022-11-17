@@ -65,7 +65,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.addDateRangeParamsInUrl();
     this.showErrorIfInitialChanged();
     this.setDisableBasedOnOtherFields(this.fields, this.form);
-    this.setDefaultLoggedInOrgUser()
+    this.setDefaultLoggedInOrgUser();
     if (this.form) {
       setTimeout(() => {
         if(!this.form['isEditForm']) {
@@ -244,15 +244,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
         value ? this.lookUpValueChanger(value) : this.lookUpValueChanger(null);
-      });
-    }
-    if (this.form.controls[this.fields.metaData['subLookUp'] && this.fields.metaData['subLookUp']['lookUpKey']]) {
-      this.form.controls[this.fields.metaData['subLookUp']['lookUpKey']].valueChanges.subscribe((value) => {
-        if (!value) {
-          this.setValuesForLookUp(null, this.fields.metaData['subLookUp']);
-        } else if (value) {
-          this.setValuesForLookUp(value, this.fields.metaData['subLookUp']);
-        }
       });
     }
   }

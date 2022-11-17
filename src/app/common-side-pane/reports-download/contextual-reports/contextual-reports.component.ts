@@ -13,11 +13,11 @@ export class ContextualReportsComponent implements OnChanges {
   @Output() name = new EventEmitter<string>();
   @Output() close = new EventEmitter<boolean>();
   @Input() parameters;
+  @Input() tab = 0;
   id: number;
   page: string;
   data: any;
   contextName: string;
-  tab = 0;
   reportIDPreShow: number;
   reportTypeForm: UntypedFormGroup = this.fieldCS.toFormGroup([]);
   dropdownField: BaseInputField<any>[];
