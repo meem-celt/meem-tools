@@ -337,31 +337,30 @@ export class CreativesNewModalComponent {
     this.sizes = size['data'] ? size['data'] : [];
     this.acceptFileTypes = size['acceptFileTypes'];
     this.vaidations = size?.validations;
-    if (!via) {
-      let vmaxAdDimension = this.apiResponse[1]['results'][0]['file_type'];
-      if (this.adSubmitData?.['vmax_via']?.name === 'Audio') {
-        this.creativeData = [...this.apiResponse[0]['results']];
-      } else if (this.adSubmitData?.['vmax_via']?.name === 'Vast Wrapper') {
-        this.creativeData = [...this.apiResponse[0]['results']];
-        if (!this.creativeData.length) {
-          this.creativeData = [{
-            oms_ad: this.adData.id
-          }];
-        }
+    let vmaxAdDimension = this.apiResponse[1]['results'][0]['file_type'];
+    if (this.adSubmitData?.['vmax_via']?.name === 'Audio') {
+      this.creativeData = via ? [] : [...this.apiResponse[0]['results']];
+    } else if (this.adSubmitData?.['vmax_via']?.name === 'Vast Wrapper') {
+      if (!this.apiResponse[0]['results'].length || via) {
+        this.creativeData = [{
+          oms_ad: this.adData.id
+        }];
       } else {
-        this.creativeData = [...this.sizes.map((el, index) => {
-          let existing = via ? null : this.apiResponse[0]['results'].find((exist: any) => exist.file_type.name == el.name);
-          if (this.isExternalUrl && existing) {
-            this.isUrlClick[index] = true;
-          }
-          return existing ? existing : {
-            oms_ad: this.adData.id,
-            file_type: vmaxAdDimension.find((dimension: any) => dimension.name == el.name).id
-          };
-        })];
+        this.creativeData = [...this.apiResponse[0]['results']];
       }
-      this.creativeSubmitData = [...this.creativeData.map(el => { return {} })];
+    } else {
+      this.creativeData = [...this.sizes.map((el, index) => {
+        let existing = via ? null : this.apiResponse[0]['results'].find((exist: any) => exist.file_type.name == el.name);
+        if (this.isExternalUrl && existing) {
+          this.isUrlClick[index] = true;
+        }
+        return existing ? existing : {
+          oms_ad: this.adData.id,
+          file_type: vmaxAdDimension.find((dimension: any) => dimension.name == el.name).id
+        };
+      })];
     }
+    this.creativeSubmitData = [...this.creativeData.map(el => { return {} })];
     this.cdr.detectChanges();
   }
 
