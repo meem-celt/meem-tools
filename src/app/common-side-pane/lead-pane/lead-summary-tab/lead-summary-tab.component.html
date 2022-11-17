@@ -5,7 +5,7 @@
         [innerHTML]="leadDetails.leadType.name | typeIcon" tooltip="{{leadDetails.leadType.name}}" container="body"></div>
       <div *ngIf="leadDetails && leadDetails.leadStatusWidget" class="ml-3 mt-3 w-30 pt-1" [innerHTML]="leadDetails.leadStatusWidget | statusHTML"></div>
     </div>
-    <app-meta-data-grid [entityId]="id" [componentName]="'LeadPaneSummary'" (outputData)="getBaseData($event)" (configs)="getConfigs($event);"></app-meta-data-grid>
+    <app-meta-data-grid [entityId]="id" [componentName]="'LeadPaneSummary'" (outputData)="getBaseData($event)" (componentConfigs)="getConfigs($event);"></app-meta-data-grid>
   </div>
   <app-pane-tabs [tabs]="['Line Items']" [count]="[lineItemCount]" [small]="true"></app-pane-tabs>
   <div class="mx-4">
