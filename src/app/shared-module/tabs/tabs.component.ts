@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, OnInit, ChangeDetectorRef, AfterViewInit } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
@@ -10,7 +10,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { filter, map } from 'rxjs/operators';
-import { firstValueFrom } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
 
 @Component({
@@ -19,7 +19,7 @@ import { Utility } from 'src/app/_helper/utils';
   styleUrls: ['./tabs.component.scss'],
   animations: [bottomHalfLoadingAnimation]
 })
-export class TabsComponent implements OnInit, OnChanges {
+export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() expandTable = new EventEmitter<Boolean>();
   @Output() displayDataChange = new EventEmitter<any>();
   @Output() isSummaryPaneHidden = new EventEmitter<Boolean>();
@@ -102,6 +102,7 @@ export class TabsComponent implements OnInit, OnChanges {
   currentTab: any;
   loadFromSubscription: string;
   title: string;
+  firstTab = true;
   
   constructor(private service: ApiService,
     private dataShare: DataShareService,
@@ -163,16 +164,18 @@ export class TabsComponent implements OnInit, OnChanges {
     this.getData(this.pageName);
   }
 
-  ngAfterViewChecked() {
-    if (this.initialLoaded) {
-      this.getTabContainerWidth();
-    }
+  ngAfterViewInit(): void {
+    setTimeout(() => {
+      if (this.initialLoaded) {
+        this.getTabContainerWidth();
+      }
+    }, 500);
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.pageName?.currentValue && !changes.pageName.firstChange) {
       this.getData(changes.pageName.currentValue);
-      firstValueFrom(this.pageConfig.getButtonConfig('targetingDatatable')).then(result => {
+      lastValueFrom(this.pageConfig.getButtonConfig('targetingDatatable')).then(result => {
         if (result && result[0] && result[0]['meta'] && result[0]['meta']['checkIfCreateOrEditDisabled'] && result[0]['meta']['checkIfCreateOrEditDisabled']['routerList']
         && result[0]['meta']['checkIfCreateOrEditDisabled']['routerList'].filter(el => this.router.url.includes(el.routeUrl)).length > 0) {
           let url = result[0]['meta']['checkIfCreateOrEditDisabled']['routerList'].filter(el => this.router.url.includes(el.routeUrl))[0]['routeUrl'];
@@ -304,7 +307,11 @@ export class TabsComponent implements OnInit, OnChanges {
       this.limit = !isNaN(activeTab['meta']['limit']) ? activeTab['meta']['limit'] : this.limit;
     }
 
-    this.mixPanelTabClickedEvent(activeTab);
+    if (this.firstTab) {
+      this.mixPanelTabClickedEvent(activeTab);
+    } else {
+      this.firstTab = false;
+    }
   }
 
   filterTabs(data, option) {
@@ -477,6 +484,7 @@ export class TabsComponent implements OnInit, OnChanges {
     } else {
       this.loaded = true;
     }
+    this.cdr.detectChanges();
   }
 
   getTabCount() {
@@ -793,6 +801,7 @@ export class TabsComponent implements OnInit, OnChanges {
         this.initialLoaded = true;
       }
     }
+    this.cdr.detectChanges();
   }
 
   // Function to Get Maximum Count of Tabs That can be Displayed

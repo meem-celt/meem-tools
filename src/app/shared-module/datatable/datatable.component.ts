@@ -1159,6 +1159,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               this.outputData.emit(event.row);
             }
             break;
+
+          case (DatatableConfig.CREATIVESNEW):
+            this.formUtilService.setCreateEntityForm({ type: 'creativesNewModal' }, false, {}, {});
+            break;
         }
       }
     }

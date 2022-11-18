@@ -99,14 +99,19 @@ export class LoginComponent implements OnInit {
         label: 'USERNAME',
         required: true,
         order: 1,
+        metaData: {
+          hideRequired: true
+        }
       }),
-
       new TextboxField({
         key: 'password',
         label: 'PASSWORD',
         type: 'password',
         order: 2,
-        required: true
+        required: true,
+        metaData: {
+          hideRequired: true
+        }
       })
     ];
 
@@ -123,14 +128,16 @@ export class LoginComponent implements OnInit {
     this.mfaOTPPage = false;
     this.buttonText = 'Send reset link';
     let forgot: BaseInputField<any>[] = [
-
       new TextboxField({
         key: 'email',
         label: 'EMAIL',
         required: true,
         order: 1,
         regex: "[a-zA-Z0-9.-_-+]{1,}@[a-zA-Z0-9.-]{2,}[.]{1}[a-zA-Z]{2,}",
-        errorLabel: "Email"
+        errorLabel: "Email",
+        metaData: {
+          hideRequired: true
+        }
       }),
     ];
     this.loginFields = forgot;
@@ -145,20 +152,25 @@ export class LoginComponent implements OnInit {
     this.mfaOTPPage = false;
     this.buttonText = 'Reset Password';
     let forgot: BaseInputField<any>[] = [
-
       new TextboxField({
         key: 'password',
         label: 'new password',
         type: 'password',
         order: 1,
-        required: true
+        required: true,
+        metaData: {
+          hideRequired: true
+        }
       }),
       new TextboxField({
         key: 're_password',
         label: 're-enter new password',
         type: 'password',
         order: 2,
-        required: true
+        required: true,
+        metaData: {
+          hideRequired: true
+        }
       })
     ];
     this.loginFields = forgot;
@@ -180,6 +192,9 @@ export class LoginComponent implements OnInit {
         label: '',
         required: true,
         order: 1,
+        metaData: {
+          hideRequired: true
+        }
       }),
     ];
 
