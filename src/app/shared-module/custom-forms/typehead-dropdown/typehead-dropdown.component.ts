@@ -779,7 +779,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     }
   }
 
-  setAfterConfirm(value, dynamic = false) {
+  setAfterConfirm(value) {
     if (!this.initial_value && this.form['isEditForm'] && this.fields?.metaData?.popupOnChange) {
       this.dataShare.showDialogBox({
         icon: "icon2-warning",
@@ -799,7 +799,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             onClick: () => {
               this.form.controls[this.fields.key].markAsTouched();
               this.form.controls[this.fields.key].markAsDirty();
-              this.setValue(value, dynamic = false);
+              this.setValue(value, false);
             }
           }
         ]
@@ -807,11 +807,11 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     } else {
       this.form.controls[this.fields.key].markAsTouched();
       this.form.controls[this.fields.key].markAsDirty();
-      this.setValue(value, dynamic = false);
+      this.setValue(value, false);
     }
   }
 
-  setValue(value, dynamic = false) {
+  setValue(value, dynamic = true) {
     this.initial_state = false;
     if (!dynamic && (JSON.stringify(value) === JSON.stringify(this.valueDropDown) || 
       !this.fields.metaData?.customNameField && value?.id === this.valueDropDown?.id) && !this.dynamicValueChanger) {
