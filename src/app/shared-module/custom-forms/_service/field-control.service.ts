@@ -987,7 +987,7 @@ export class FieldControlService {
     completedFields = [...completedFields, ...dynamicFields.map(field => field.key)];
     for (let i = 0; i < dynamicFields.length; i++) {
       let dynamicField = dynamicFields[i];
-      let newFields = await this.getFormFields(fields, dynamicField, apiService);
+      let newFields = await this.getFormFields([...fields, ...additionalFields], dynamicField, apiService);
       additionalFields = [...additionalFields, ...newFields];
     }
     return await this.getDynamicField(fields, apiService, completedFields, additionalFields);
