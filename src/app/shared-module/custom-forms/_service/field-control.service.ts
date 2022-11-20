@@ -961,9 +961,9 @@ export class FieldControlService {
     return isValid;
   }
 
-  getDynamicFormName(field, value) {
-    let additionalFormName = "";
-    if (field.hasOwnProperty('dynamicFieldPrefix') && field['dynamicFieldPrefix'] && field['dynamicFieldPrefix'].length > 0) {
+  getDynamicFormName(field: BaseInputField<any>, value: any) {
+    let additionalFormName = '';
+    if (field['dynamicFieldPrefix']) {
       additionalFormName = field['dynamicFieldPrefix'].toString().concat('_');
     }
     additionalFormName += field['key'].toString().concat('_');
@@ -979,27 +979,36 @@ export class FieldControlService {
     return additionalFormName;
   }
 
-  async getDynamicField(fields, apiService: ApiService) {
-    let additionalFields = [];
-    const dynamicFields = fields.filter(field => field.isDynamic);
-    additionalFields = await dynamicFields.reduce(async (urlFn, field)  => {
-      let result = await this.getFormFields(field, apiService);
-      if(result) {
-        return result;
-      }
-        return (await urlFn).concat(field);
-    }, []);
-    return additionalFields
+  async getDynamicField(fields: BaseInputField<any>[], apiService: ApiService, completedFields: BaseInputField<any>[] = [], additionalFields: BaseInputField<any>[] = []) {
+    const dynamicFields = [...fields, ...additionalFields].filter(field => field.isDynamic && !completedFields.find(el => el.key == field.key));
+    if (!dynamicFields.length) {
+      return additionalFields;
+    }
+    completedFields = [...completedFields, ...dynamicFields];
+    for (let i = 0; i < dynamicFields.length; i++) {
+      let dynamicField = dynamicFields[i];
+      let newFields = await this.getFormFields(fields, dynamicField, apiService);
+      additionalFields = [...additionalFields, ...newFields];
+    }
+    return await this.getDynamicField(fields, apiService, completedFields, additionalFields);
   }
 
-  async getFormFields(field, apiService) {
-    if (!field['metaData']?.['additionalFieldName']) {
-      return;
+  async getFormFields(allFields: BaseInputField<any>[], field: BaseInputField<any>, apiService: ApiService) {
+    let dynamicFieldValues: any[] = [];
+    let dynamicFields: BaseInputField<any>[] = [];
+    if (field.controlType == InputFieldConfig.typeheadDropdown) {
+      dynamicFieldValues = await lastValueFrom(apiService.getBaseURL(field.url + '&noPagination=true')).then(result => {
+        return result ? result : [];
+      });
+    } else if (field.controlType == InputFieldConfig.toggle) {
+      dynamicFieldValues = [true, false];
     }
-    return await lastValueFrom(apiService.getFormGroupConfiguration(field['metaData']['additionalFieldName'])).then((result: any) => {
-      if (result && result.results.length > 0 && result.results[0].hasOwnProperty('fields') && result.results[0].fields.length > 0) {
-        return result.results[0].fields;
-      }
-    });
+    for (let i = 0; i < dynamicFieldValues.length; i++) {
+      let fields: any[] = await lastValueFrom(apiService.getFormGroupConfiguration(this.getDynamicFormName(field, dynamicFieldValues[i]))).then((result: any) => {
+        return result?.results?.length ? result.results[0].fields : [];
+      });
+      dynamicFields = [...dynamicFields, ...fields.filter(field => !dynamicFields.find(el => el.key == field.key) && !allFields.find(el => el.key == field.key))];
+    }
+    return dynamicFields;
   }
 }
