@@ -1007,7 +1007,7 @@ export class FieldControlService {
       let fields: any[] = await lastValueFrom(apiService.getFormGroupConfiguration(this.getDynamicFormName(field, dynamicFieldValues[i]))).then((result: any) => {
         return result?.results?.length ? result.results[0].fields : [];
       });
-      dynamicFields = [...dynamicFields, ...fields.filter(field => !dynamicFields.find(el => el.key == field.key) && !allFields.find(el => el.key == field.key))];
+      dynamicFields = [...dynamicFields, ...fields.filter(field => ![...dynamicFields, ...allFields].find(el => el.key == field.key))];
     }
     return dynamicFields;
   }
