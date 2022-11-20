@@ -979,12 +979,12 @@ export class FieldControlService {
     return additionalFormName;
   }
 
-  async getDynamicField(fields: BaseInputField<any>[], apiService: ApiService, completedFields: BaseInputField<any>[] = [], additionalFields: BaseInputField<any>[] = []) {
-    const dynamicFields = [...fields, ...additionalFields].filter(field => field.isDynamic && !completedFields.find(el => el.key == field.key));
+  async getDynamicField(fields: BaseInputField<any>[], apiService: ApiService, completedFields: string[] = [], additionalFields: BaseInputField<any>[] = []) {
+    const dynamicFields = [...fields, ...additionalFields].filter(field => field.isDynamic && !completedFields.includes(field.key));
     if (!dynamicFields.length) {
       return additionalFields;
     }
-    completedFields = [...completedFields, ...dynamicFields];
+    completedFields = [...completedFields, ...dynamicFields.map(field => field.key)];
     for (let i = 0; i < dynamicFields.length; i++) {
       let dynamicField = dynamicFields[i];
       let newFields = await this.getFormFields(fields, dynamicField, apiService);
