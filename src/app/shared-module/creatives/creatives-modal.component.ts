@@ -3,7 +3,7 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { CreativesService } from 'src/app/_services/creatives.service';
-import { Subscription, forkJoin, Observable, of, firstValueFrom } from 'rxjs';
+import { Subscription, forkJoin, Observable, of, lastValueFrom } from 'rxjs';
 import { defaultIfEmpty, tap, switchMap } from 'rxjs/operators';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
@@ -136,7 +136,7 @@ export class CreativesModalComponent {
               }
             });
           } else if (this.isDatatable) {
-            firstValueFrom(this.service.getBaseURL(this.url + '?ordering=id&noPagination=true&campaignAdTarget=' + this.urlId)).then(result => {
+            lastValueFrom(this.service.getBaseURL(this.url + '?ordering=id&noPagination=true&campaignAdTarget=' + this.urlId)).then(result => {
               this['load' + this.adserver + 'Creatives'](result).pipe(defaultIfEmpty([])).subscribe((files: any[]) => {
                 this.files = files;
                 this.files.sort((a, b) => (a.id > b.id) ? -1 : 1);
@@ -452,7 +452,8 @@ export class CreativesModalComponent {
   }
 
   setData(event: any) {
-    Object.assign(this.files.filter(el => ((this.selectedTab == 'Creatives repository' || this.id) ? el['isImport'] : !el['isImport']))[this.activeFileIndex], event);
+    let data = this.utilService.setSubmitData(this.files.filter(el => ((this.selectedTab == 'Creatives repository' || this.id) ? el['isImport'] : !el['isImport']))[this.activeFileIndex], event);
+    Object.assign(this.files.filter(el => ((this.selectedTab == 'Creatives repository' || this.id) ? el['isImport'] : !el['isImport']))[this.activeFileIndex], data);
     if (this.functionName) {
       if (this.functionParam !== undefined) {
         this[this.functionName](this.functionParam);

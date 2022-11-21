@@ -20,6 +20,8 @@ import { RevenueChartToggleComponent } from './revenue-chart-toggle/revenue-char
 import { RevenueGraphComponent } from './lead-summary/revenue/revenue-graph/revenue-graph.component';
 import { ProposalDetailComponent } from './proposal-detail/proposal-detail.component';
 import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/proposal-line-item-detail.component';
+import { AdDetailComponent } from './ad-detail/ad-detail.component';
+import { AdDeliveryStatusComponent } from './ad-detail/ad-delivery-status/ad-delivery-status.component';
 
 @NgModule({
   declarations: [
@@ -38,7 +40,9 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
     RevenueChartToggleComponent,
     RevenueGraphComponent,
     ProposalDetailComponent,
-    ProposalLineItemDetailComponent
+    ProposalLineItemDetailComponent,
+    AdDetailComponent,
+    AdDeliveryStatusComponent
   ],
   imports: [
     CommonModule,

@@ -1,9 +1,5 @@
 @import "voiro-color";
 
-input:focus::placeholder {
-    color: transparent !important;
-}
-
 .form-control[readonly] {
     background-color: transparent;
 }
@@ -11,83 +7,13 @@ input:focus::placeholder {
 .form-control {
     height: unset;
     color: $navbar_bg !important;
-}
 
-::placeholder {
-    color: $cove-gray !important;
-}
-
-.inside .form-control {
-    border-left: none;
-}
-
-.input-group-text {
-    background-color: transparent;
-    border: solid 1px #8990ad;
-}
-
-label {
-    color: $slate-gray-title;
-}
-
-.form-control {
-    height: unset;
-    color: $navbar_bg !important;
-}
-
-.input-group-prepend {
-    .input-group-text {
-        background-color: transparent;
-        border: solid 1px $slate-gray;
-        border-right: unset;
-        border-bottom-left-radius: 6px;
-        border-top-left-radius: 6px;
+    &.dark {
+        background-color: $valhalla-dark;
+        color: $white-color !important;
     }
 }
 
-/* Chrome, Safari, Edge, Opera */
-input::-webkit-outer-spin-button,
-input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
-
-/* Firefox */
-input[type="number"] {
-    -moz-appearance: textfield;
-}
-
-input:not(:placeholder-shown) {
-    color: $dark-gray !important;
-}
-
-input:disabled,
-input[disabled] {
-    cursor: not-allowed !important;
-}
-
-/* Chrome, Safari, Edge, Opera */
-input::-webkit-outer-spin-button,
-input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
-
-/* Firefox */
-input[type="number"] {
-    -moz-appearance: textfield;
-}
-
-input:not(:placeholder-shown) {
-    color: $dark-gray !important;
-}
-
-input:disabled,
-input[disabled] {
-    cursor: not-allowed !important;
-}
-
 ::placeholder {
     color: $cove-gray !important;
-    font-size: 12px;
 }

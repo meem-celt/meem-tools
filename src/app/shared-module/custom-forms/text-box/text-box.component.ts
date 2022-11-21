@@ -75,7 +75,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
         this.checkToSumUpValuesInOtherField(res);
         this.checkForParentAndSetErrors(res);
       } else {
-        this.form.controls[this.fields.key].setValue(null);
+        this.form.controls[this.fields.key].setValue(null, { emitEvent: false });
         if (this.fields.required) {
           this.form.controls[this.fields.key].setErrors({ 'required': true })
         }

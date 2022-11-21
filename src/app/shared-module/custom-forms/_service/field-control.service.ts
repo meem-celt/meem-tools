@@ -42,7 +42,8 @@ import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox.field
 import { ApiService } from 'src/app/_services/api.service';
 import { TextboxEditorField } from '../text-box-editor/text-box-editor.field';
 import { Utility } from 'src/app/_helper/utils';
-import { firstValueFrom } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
+import { isSameDay } from 'date-fns/esm';
 
 @Injectable()
 export class FieldControlService {
@@ -263,18 +264,19 @@ export class FieldControlService {
     return name;
   }
 
-  setCustomFieldsData(patchData, customFields) {
+  setCustomFieldsData(patchData: any, customFields: any[]) {
     let formattedCustomFields = {};
-    if (customFields && customFields.length > 0) {
+    customFields = customFields.filter(field => field?.metaData?.['isCustomField']);
+    if (customFields?.length) {
       customFields.forEach(field => {
         if (field.key) {
-          if (patchData[field.key]) {
-            formattedCustomFields[field.key] = patchData[field.key];
-            delete patchData[field.key];
-          }
+          formattedCustomFields[field.key] = patchData[field.key];
+          delete patchData[field.key];
         }
       });
-      Object.keys(formattedCustomFields).length > 0 ? patchData['customFields'] = formattedCustomFields : true;
+      if (Object.keys(formattedCustomFields).length) {
+        patchData['customFields'] = formattedCustomFields;
+      }
     }
     return patchData;
   }
@@ -282,12 +284,16 @@ export class FieldControlService {
   populateValuesToFormFields(formFields, values) {
     formFields.forEach(field => {
       if (values.hasOwnProperty(field['key'])) {
-        field['value'] = values[field['key']];
+        if (typeof values[field['key']] != 'object' || (values[field['key']] && Object.keys(values[field['key']]).length)) {
+          field['value'] = values[field['key']];
+        }
       } else {
         let split_field = field['key'].split('__');
         // Max depth is 1
         if (values.hasOwnProperty(split_field[0]) && values[split_field[0]] && values[split_field[0]].hasOwnProperty(split_field[1])) {
-          field['value'] = values[split_field[0]][split_field[1]];
+          if (typeof values[field['key']] != 'object' || Object.keys(values[split_field[0]][split_field[1]]).length) {
+            field['value'] = values[split_field[0]][split_field[1]];
+          }
         }
       }
     });
@@ -329,7 +335,7 @@ export class FieldControlService {
   getValidValue(value) {
     let data = {};
     Object.keys(value).forEach(key => {
-      if (value.hasOwnProperty(key) && value[key]) {
+      if (value.hasOwnProperty(key) && (value[key] || value[key] === false)) {
         data[key] = value[key];
       }
     });
@@ -343,10 +349,10 @@ export class FieldControlService {
     return formFields;
   }
 
-  setTime(date, value, key, end = false) {
-    if (value[key]) {
-      let startHours = value[key].split(':')[0];
-      let startMins = value[key].split(':')[1];
+  setTime(date, value, end = false) {
+    if (value) {
+      let startHours = value.split(':')[0];
+      let startMins = value.split(':')[1];
       date.setHours(startHours);
       date.setMinutes(startMins);
     } else {
@@ -417,13 +423,13 @@ export class FieldControlService {
                 endTime = field.metaData['range_keys']['end_time'];
                 if (value.hasOwnProperty(startKey)) {
                   startDate = new Date(value[startKey]);
-                  startDate = this.setTime(startDate, value, startTime);
+                  startDate = this.setTime(startDate, value[startTime]);
                 } else {
                   validDate = false;
                 }
                 if (value.hasOwnProperty(endKey)) {
                   endDate = new Date(value[endKey]);
-                  endDate = this.setTime(endDate, value, endTime, true);
+                  endDate = this.setTime(endDate, value[endTime], true);
                 } else {
                   validDate = false;
                 }
@@ -462,6 +468,11 @@ export class FieldControlService {
             break;
           case (InputFieldConfig.percentageCalculator):
             if (field['value']) {
+              formGroup.controls[field['key']].setValue(field['value']);
+            }
+            break;
+          case (InputFieldConfig.radio):
+            if (JSON.stringify(field['value']) !== JSON.stringify(formGroup.controls[field['key']].value)) {
               formGroup.controls[field['key']].setValue(field['value']);
             }
             break;
@@ -599,9 +610,19 @@ export class FieldControlService {
                   }
                 }
                 return newObj;
-              });
+              }); 
               values[field['key']] = formValue[field['key']];
             }
+          }
+          break;
+        case (InputFieldConfig.typeheadDropdown):
+          var initial_value = this.initialDefaultValueStartDateToday(field, formValue, true);
+          if (field['metaData']['forAPI']) {
+            values[field['metaData']['forAPI']] = formValue[field['key']]['id'];
+          } else if(initial_value) {
+            values[field['key']] = initial_value;
+          } else {
+            values[field['key']] = formValue[field['key']];
           }
           break;
         default:
@@ -630,17 +651,41 @@ export class FieldControlService {
     return values;
   }
 
+  initialDefaultValueStartDateToday(field, formValue, processed = false) {
+    if (!formValue.hasOwnProperty(field['key']) || (formValue.hasOwnProperty(field['key']) && !formValue[field['key']])) {
+      if (field?.metaData?.lookUp && field.metaData?.lookUp.hasOwnProperty('setValueForToday') && field.metaData?.lookUp.setValueForToday.hasOwnProperty('value')) {
+        if (field.metaData?.lookUp?.lookUpKey && field.metaData?.lookUp?.startDate && field.metaData.lookUp?.dateRangeLookUp) {
+          var val = formValue[field.metaData.lookUp.lookUpKey];
+          if (val && val.length > 1 && val[0] && isSameDay(new Date(), new Date(val[0]))) {
+            var initial_value = field.metaData.lookUp.setValueForToday.value
+            if (processed) {
+              return initial_value;
+            } else if (initial_value.hasOwnProperty('id')) {
+              return initial_value['id'];
+            } else if (Number.isInteger(initial_value)) {
+              return initial_value;
+            }
+          }
+        }
+      }
+      return false;
+    }
+  }
+
   toValues(formFields: BaseInputField<any>[], formValue: any) {
     let values = {};
     formFields.forEach((field) => {
       switch (field['controlType']) {
         case (InputFieldConfig.typeheadDropdown):
+          var initial_value = this.initialDefaultValueStartDateToday(field, formValue);
             if (field['metaData'].hasOwnProperty('customFieldForPost') && formValue[field['key']] && formValue[field['key']].hasOwnProperty(field['metaData']['customFieldForPost'])) {
               values[field['key']] = formValue[field['key']][field['metaData']['customFieldForPost']]
             } else if (formValue[field['key']] && formValue[field['key']].hasOwnProperty("id")) {
               values[field['key']] = formValue[field['key']]['id'];
             } else if (formValue[field['key']] && (typeof formValue[field['key']] === 'string' || typeof formValue[field['key']] === 'number' )) {
               values[field['key']] = formValue[field['key']];
+            } else if (initial_value) {
+              values[field['key']] = initial_value;
             } else if ((formValue[field['key']] === null || formValue[field['key']] === undefined)) {
               values[field['key']] = null;
             }
@@ -701,6 +746,14 @@ export class FieldControlService {
           values[field['key']] = format(new Date(value), "yyyy-MM-dd'T'HH:mm:ss");
           break;
         case (InputFieldConfig.radio):
+          if (formValue[field['key']]) {
+            if (field['metaData']?.['useIdName']) {
+              values[field['key']] = formValue[field['key']]['id'];
+            } else {
+              values[field['key']] = formValue[field['key']];
+            }
+          }
+          break;
         case (InputFieldConfig.progressChips):
           if (formValue[field['key']]) {
             values[field['key']] = formValue[field['key']];
@@ -754,6 +807,14 @@ export class FieldControlService {
               }
             }
             if (save) {
+              if (Array.isArray(field?.metaData?.['checkForMandatoryFields'])) {
+                const meta = field?.metaData?.['checkForMandatoryFields'];
+                formValue[field['key']] = formValue[field['key']].filter(row => {
+                  let isValid = true;
+                  meta.some(key => { if (row?.[key] === undefined || row?.[key] === null) { isValid = false; return; } });
+                  return isValid ? row : '';
+                });
+              }
               formValue[field['key']] = formValue[field['key']].map((el: any) => {
                 let newObj = Object.assign({}, el);
                 for (let key in newObj) {
@@ -768,6 +829,7 @@ export class FieldControlService {
               values[field['key']] = formValue[field['key']];
             }
           }
+          values[field['key']] = values[field['key']] ? values[field['key']] : [];
           break;
         default:
           formValue[field['key']] === 0 || typeof formValue[field['key']] == "boolean" || formValue[field['key']] ? values[field['key']] = formValue[field['key']] : true;
@@ -931,10 +993,10 @@ export class FieldControlService {
   }
 
   async getFormFields(field, apiService) {
-    if (!field['metaData']['additionalFieldName']) {
+    if (!field['metaData']?.['additionalFieldName']) {
       return;
     }
-    return await firstValueFrom(apiService.getFormGroupConfiguration(field['metaData']['additionalFieldName'])).then((result: any) => {
+    return await lastValueFrom(apiService.getFormGroupConfiguration(field['metaData']['additionalFieldName'])).then((result: any) => {
       if (result && result.results.length > 0 && result.results[0].hasOwnProperty('fields') && result.results[0].fields.length > 0) {
         return result.results[0].fields;
       }
