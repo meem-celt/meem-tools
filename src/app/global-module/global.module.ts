@@ -11,6 +11,7 @@ import { DialogComponent } from './dialog-box/dialog.component';
 import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
 import { HeaderComponent } from './header/header.component';
+import { FooterComponent } from './footer/footer.component';
 
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
@@ -34,6 +35,7 @@ import { NgxHotjarModule } from 'ngx-hotjar';
     DialogComponent,
     ChangeProfileModalComponent,
     HeaderComponent,
+    FooterComponent,
     BreadcrumbComponent
   ],
   imports: [
@@ -51,11 +53,9 @@ import { NgxHotjarModule } from 'ngx-hotjar';
   ],
   exports: [
     AnalyticsComponent,
-    SnackbarComponent,
-    ErrorHandlerComponent,
-    DialogComponent,
     BreadcrumbComponent,
-    HeaderComponent
+    HeaderComponent,
+    FooterComponent
   ],
   providers: [
     MixpanelService,

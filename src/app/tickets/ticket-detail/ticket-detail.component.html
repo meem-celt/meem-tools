@@ -12,7 +12,7 @@
                     <div class="top-half">
                         <div class="d-flex row mx-0 align-items-center form">
                             <div style="width: 60%;">
-                                <app-common-form [externalData]="ticketDetails" [acceptExternalData]="true" [formName]="page" 
+                                <app-common-form [externalData]="ticketDetails" [formName]="page" 
                                     [column]="true" (isFormValid)="isFormValid = $event" (processedValues)="submitForm($event)" 
                                     [showLoader]="false"></app-common-form>
                             </div>

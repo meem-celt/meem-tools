@@ -75,6 +75,10 @@ export class BulkWizardValidationService {
             if (current_adserver.length > 0) {
                 current_adserver = current_adserver[0];
                 let fields = this.fieldCS.toFormFieldObjects(this.formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields']);
+                if (value.hasOwnProperty('customFields')) {
+                    Object.assign(value, value['customFields']);
+                    delete value['customFields'];
+                } 
                 fields = this.fieldCS.populateValuesToFormFields(fields, value);
                 let formGroup: UntypedFormGroup = this.fieldCS.toFormGroup(fields);
                 this.fieldCS.setValueToFormControl(formGroup, fields, value);
