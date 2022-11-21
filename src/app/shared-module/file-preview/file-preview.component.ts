@@ -95,7 +95,7 @@ export class FilePreviewComponent {
   confirmGenerate() {
     this.dataShare.showDialogBox({
       icon: "icon2-warning",
-      title: "Generate " + this.clientDocName + " Doc",
+      title: "Generate " + this.clientDocName + " Document",
       message: "Are you sure you want to generate " + this.clientDocName +" document?",
       actions: [
         {
