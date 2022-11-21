@@ -55,6 +55,7 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
 import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
 import { ChartistModule } from 'ng-chartist';
 import { environment } from 'src/environments/environment';
+import { LogoService } from './_services/logo.service';
 
 export function startupServiceFactory(startupService: StartupService): Function {
   return () => startupService.load();
@@ -120,7 +121,8 @@ declare var firebaseConfig:any;
         useFactory: startupServiceFactory,
         deps: [StartupService],
         multi: true
-    }
+    },
+    LogoService
   ],
   bootstrap: [
     AppComponent

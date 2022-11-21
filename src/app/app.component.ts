@@ -4,11 +4,10 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { BasicComponent } from './search-module/basic/basic.component';
 import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
-import { PageComponentActionsService } from './_services/pageConfig.service';
-import { PrefrencesService } from './_services/preferences.service';
 import { DatatableConfig } from './_config/datatable.config';
 import { InitialAPIService } from './_services/initialAPI.service';
 import packageJson from '../../package.json';
+import { LogoService } from './_services/logo.service';
 
 @Component({
   selector: 'app-root',
@@ -28,7 +27,8 @@ export class AppComponent {
     private dataShare: DataShareService,
     private initialAPI: InitialAPIService,
     private cdr: ChangeDetectorRef,
-    private messagingService: MessagingService) {
+    private messagingService: MessagingService,
+    private logoService: LogoService) {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationEnd) {
         if (event['url'] === '/') {
@@ -45,6 +45,7 @@ export class AppComponent {
             this.cdr.detectChanges();
           })
           this.callFCMService();
+          this.logoService.load();
         }
       }
     });

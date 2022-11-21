@@ -13,6 +13,7 @@ import { MixpanelService } from '../_services/mixpanel.service';
 import { DataShareService } from './../_services/dataShare.service';
 import { NgxOtpField } from '../shared-module/custom-forms/ngx-otp-input/ngx-otp-input.field';
 import { StartupService } from '../_services/startUp.service';
+import { LogoService } from '../_services/logo.service';
 
 @Component({
   selector: 'app-login',
@@ -53,7 +54,8 @@ export class LoginComponent implements OnInit {
     private service: ApiService,
     private dataShare: DataShareService,
     private mixpanelService: MixpanelService,
-    private startUpService: StartupService) {
+    private startUpService: StartupService,
+    private logoService: LogoService) {
   } 
 
   ngOnInit() {
@@ -356,6 +358,7 @@ export class LoginComponent implements OnInit {
       this.dataShare.setLoaderState({ loading: false });
       this.submitButtonDisabled = false;
     });
+    this.logoService.load();
   }
 
   getClientBase() {
