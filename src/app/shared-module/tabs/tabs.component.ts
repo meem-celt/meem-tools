@@ -522,6 +522,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
                 ],
                 "metrics": [
                   "impressions",
+                  "inventory",
                   "raw_revenue",
                   "translated_revenue"
                 ],
@@ -604,7 +605,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
           }];
         }
     
-        this.service.postBaseURL(url.split('/').slice(0, -1).join('/') + '/', submissionParams).pipe(map(result => { return { results: result } })).subscribe((result) => {
+        this.service.postBaseURL('core/report/', submissionParams).pipe(map(result => { return { results: result } })).subscribe((result) => {
           if (totalTabs === index + 1) {
             this.loaded = true;
           }
