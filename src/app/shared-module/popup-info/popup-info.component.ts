@@ -34,9 +34,12 @@ export class PopupInfoComponent implements OnChanges {
    this.currency = this.data['currency'];
   }
 
-  getXYCordinates(event){   
-    this.left -= event.clientX;
-    this.top -= event.clientY;
+  getXYCordinates(event){
+    if(this.data.datatable){
+      this.top='auto'
+    }else{
+      this.top = event.clientY;
+    }
   }
 }
 

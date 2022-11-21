@@ -57,7 +57,7 @@
 
 .lightTheme {
     left: 40px;
-    top: 18%;
+    top: 18% !important;
     background: $white-color !important;
     box-shadow: 0px 2px 8px 4px rgba(0, 0, 0, 0.07);
 
@@ -91,7 +91,7 @@
 }
 
 .darkTheme {    
-    right: 100px;
+    right: 110px;
     background: $dashboard-row-border !important;
     box-shadow: 0px 2px 4px rgba(40, 41, 61, 0.04), 0px 8px 16px rgba(96, 97, 112, 0.16);
     .sub-header {
