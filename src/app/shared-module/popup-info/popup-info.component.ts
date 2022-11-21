@@ -12,6 +12,7 @@ export class PopupInfoComponent implements OnChanges {
   columnHeading: any[];
   values: any[];
   isShowPopUp;
+  currency;
   theme;
   left;
   top;
@@ -30,6 +31,7 @@ export class PopupInfoComponent implements OnChanges {
    this.columnHeading=this.data['columnHeading'];
    this.values=this.data['values'];
    this.theme=this.data['theme'];
+   this.currency = this.data['currency'];
   }
 
   getXYCordinates(event){   
