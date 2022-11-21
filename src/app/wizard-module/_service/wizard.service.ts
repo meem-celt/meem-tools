@@ -342,7 +342,7 @@ export class WizardService {
     async checkFormGroup(errorFields: string[], formName: string): Promise<string | false> {
         let data = JSON.parse(sessionStorage.getItem('wizard'));
         let formGroupConfig: any;
-        await firstValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
+        await lastValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
             formGroupConfig = result;
         });
         if (formGroupConfig && Array.isArray(formGroupConfig.results) && formGroupConfig.results.length > 0) {
