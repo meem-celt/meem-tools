@@ -19,7 +19,7 @@ export class LeadSummaryTabComponent implements OnInit {
   lineItemsData = [];
   popUpMeta={};
   popUpData = {};
-  fields = 'id,name,value,startDate,endDate,discount,rate,quantity,display_value,currency,rate_card_name,rateDetails';
+  fields = 'id,name,value,startDate,endDate,discount,rate,quantity,display_value,currency,rate_card_dimension_name,rateDetails';
   allLoaded = [false, false];
 
   constructor(private service: ApiService, private router: Router) { }
@@ -65,7 +65,8 @@ export class LeadSummaryTabComponent implements OnInit {
              for(let i=0; i<this.popUpMeta['values'].length;i++){
                values[i] = lineItem[this.popUpMeta['values'][i]];
              }            
-            data['values']=values;           
+            data['values']=values;
+            data['currency']=lineItem.currency.name;           
             this.lineItemsData.push(data);
           });
           console.log(this.lineItemsData);

@@ -188,6 +188,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
         this.popUpData['popUpHeading']=currentRowData[popUpMeta.Title];
         this.popUpData['columnHeading']=popUpMeta.headings;
         this.popUpData['values']=this.values;
+        this.popUpData['currency']=currentRowData.currency.name;
       }
 
   toggleChevron(isOpen: boolean, i: number) {
