@@ -61,7 +61,7 @@
                         </div>
                         <div class="row mt-1">
                             <div class="col-12 t-10 l-color">
-                                {{ doc['roDate'] | date: 'MMM d, y' }} | {{ doc['roNumber'] }}
+                                {{ doc['roDate'] ? doc['roDate'] : doc['roStartDate'] | date: 'MMM d, y' }} | {{ doc['roNumber'] }}
                             </div>
                         </div>
                         <div class="row ml-0 mt-3">
