@@ -26,6 +26,7 @@ import { GlobalFilterComponent } from './top-header/title/global-filter/global-f
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { MessagingService } from 'src/app/_services/messaging.service';
 
 import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
@@ -36,6 +37,8 @@ import { NgxFileDropModule } from 'ngx-file-drop';
 import { ImageCropperModule } from 'ngx-image-cropper';
 import { NgxHotjarModule } from 'ngx-hotjar';
 import { ChartistModule } from 'ng-chartist';
+import { NotificationShare } from '../_services/notitificationShare.service';
+import { FieldControlService } from '../shared-module/custom-forms/_service/field-control.service';
 
 @NgModule({
   declarations: [
@@ -81,7 +84,10 @@ import { ChartistModule } from 'ng-chartist';
   providers: [
     MixpanelService,
     ErrorHandlingService,
-    BreadcrumbService
+    BreadcrumbService,
+    MessagingService,
+    NotificationShare,
+    FieldControlService
   ]
 })
 export class GlobalModule { }
