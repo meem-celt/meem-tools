@@ -63,7 +63,10 @@ export class WizardService {
                 if (this.apiCount > 1) {
                     return true;
                 } else {
-                    return success;
+                    return {
+                        roRevenueValue: 'Goal Value cannot be greater than line item value'
+                    };
+                    // return success['error'];
                 }
             }
         }
@@ -319,12 +322,11 @@ export class WizardService {
 
         for (let i = 0; i < wizardTabs.length; i++) {
             if (wizardTabs[i].controlType != 'targetingComponent') {
-                let dynamicFormName: string;
+                let dynamicFormName: string = wizardTabs[i]['formGroup'];
                 if (wizardTabs[i]?.meta?.formGroup) {
                     let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
                     dynamicFormName = eval(wizardTabs[i].meta.formGroup);
                 }
-                dynamicFormName = wizardTabs[i]['formGroup'];
                 let errored = await this.checkFormGroup(errorFields, dynamicFormName);
                 if (errored) {
                     errorTabs.push(i);

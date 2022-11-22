@@ -23,7 +23,7 @@
             <div class="row h-100 m-0">
                 <div [ngClass]="showSummary ? 'col-9 p-0 pr-2' : 'col-12 p-0'" class="h-100">
                     <div *ngIf="activeTab" class="rounded bw-color h-100 d-flex flex-column wizard-form-pane">
-                        <div class="header sbh-14 d-color row m-0">
+                        <div class="header sbh-14 d-color row m-0 px-4">
                             {{ activeTab?.displayName ? activeTab.displayName : activeTab?.name }}
                         </div>
                         <div [ngSwitch]="activeTab.controlType" class="overflow-x-hidden" [style.height]="'calc(100% - 112px)'" 
@@ -61,7 +61,7 @@
                 </div>
                 <div *ngIf="showSummary" class="col-3 p-0 pl-2 h-100">
                     <div class="rounded h-100 wizard-summary-pane d-flex flex-column">
-                        <div class="header sbh-14 w-color m-0">
+                        <div class="header sbh-14 w-color m-0 px-4">
                             Summary
                         </div>
                         <div class="overflow-y-auto" [style.height]="'calc(100% - 112px)'">

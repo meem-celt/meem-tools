@@ -1,11 +1,11 @@
-import { Component, Input, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ElementRef } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { WizardService } from '../_service/wizard.service';
 import { MetaDataAutoPopulateService } from '../_service/metadata-auto-populate.service';
-import { debounceTime, startWith } from 'rxjs/operators';
+import { debounceTime, pairwise, startWith } from 'rxjs/operators';
 import { combineLatest, Subscription, map, Observable, of, catchError, forkJoin, lastValueFrom } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { UntypedFormGroup } from '@angular/forms';
@@ -66,6 +66,7 @@ export class WizardComponent implements OnInit {
   noTargetingServers: any;
   formGroup: string;
   errorFields: string[] = [];
+  errorFieldLabels: any = {};
   errorCount = 0;
   errorFieldSubscriptions: any = {};
   activeSummaryTab = 0;
@@ -82,7 +83,8 @@ export class WizardComponent implements OnInit {
     private wizardService: WizardService,
     private cdr: ChangeDetectorRef,
     private metaDataService: MetaDataAutoPopulateService,
-    private utilsService: UtilsService
+    private utilsService: UtilsService, 
+    private el: ElementRef
   ) { }
 
   async ngOnInit(): Promise<void> {
@@ -224,10 +226,13 @@ export class WizardComponent implements OnInit {
   }
 
   handleTabChanged(index: number) {
-    setTimeout(() => { this.disableButton = false }, 2000);
+    setTimeout(() => { 
+      this.disableButton = false;
+      this.cdr.detectChanges();
+    }, 1000);
     this.isProcessing = true;
     this.changeTabIndex = index;
-    if(this.activeTabIndex > index) { //when going to previous tab, no error field validation is required
+    if (this.activeTabIndex > index) { //when going to previous tab, no error field validation is required
       this.submitWithoutErrorField++;
     } else {
       this.submit++;
@@ -305,6 +310,7 @@ export class WizardComponent implements OnInit {
         this.setTargetSummaryData(0);
         this.createAnother = false;
         this.dataShare.setRateCardJourney({});
+        this.cdr.detectChanges();
       } else {
         Object.keys(result).forEach(errorField => {
           if (typeof result[errorField] != 'string') {
@@ -312,21 +318,23 @@ export class WizardComponent implements OnInit {
           }
         });
         let promises: Array<Promise<any>> = [];
-        promises.push(lastValueFrom(this.service.getBaseURL('/cosmetix/formFieldAttributionConfiguration/?fields=key,label&label__in=' + Object.keys(result).join(','))));
+        // promises.push(lastValueFrom(this.service.getBaseURL('cosmetix/formFieldAttributeConfiguration/?fields=key,label&noPagination=true&key__in=' + Object.keys(result).join(','))));
+        promises.push(lastValueFrom(this.service.getBaseURL('cosmetix/formFieldAttributeConfiguration/?fields=key,label&noPagination=true')));
         promises.push(this.wizardService.navigateToError(result, this.wizardTabs));
         Promise.all(promises).then(promiseResult => {
-          let fields = promiseResult[0][0];
+          let fields = promiseResult[0];
           let errorTabs = promiseResult[1][0];
           let firstError = promiseResult[1][1];
           this.dataShare.setLoaderState({ loading: false });
           this.errorFields = Object.keys(result);
           this.errorCount = errorTabs.length;
           Object.keys(result).forEach(errorField => {
-            let labelField = fields.results.find((field: any) => field.key == errorField && field.label);
+            let labelField = fields.find((field: any) => field.key == errorField && field.label);
             if (labelField) {
               result[labelField.label] = result[errorField];
               delete result[errorField];
             }
+            this.errorFieldLabels[errorField] = labelField?.label || errorField;
           });
           if (this.errorCount) {
             this.errorSummary = {
@@ -339,13 +347,13 @@ export class WizardComponent implements OnInit {
             if (this.activeTabIndex != firstError.tab) {
               this.handleTabChanged(firstError.tab);
             } else {
-              this.setErrors(this.currentTabFormGroup);
+              this.setErrors(this.currentTabFormGroup, true);
               this.dataShare.setLoaderState({ loading: false });
             }
           }
-        })
+          this.cdr.detectChanges();
+        });
       }
-      this.cdr.detectChanges();
     });
   }
 
@@ -382,7 +390,7 @@ export class WizardComponent implements OnInit {
         this.preset = `targeting_goal_${this.metaData['server']['name']}`;
       }
     }
-    this.summaryData = this.metaData?.targetingJSON;
+    this.setTargetSummaryData(this.activeSummaryTab);
   }
 
   populateFromMetadataHandler(value: any) {
@@ -520,17 +528,34 @@ export class WizardComponent implements OnInit {
     }, this.firstTimeRevenueChangeListener && !this.id ? 0 : 1000);
   }
 
-  setErrors(event: UntypedFormGroup) {
+  setErrors(event: UntypedFormGroup, currentPage = false) {
     this.currentTabFormGroup = event;
+    let first = true;
     for (let i = 0; i < this.errorFields.length; i++) {
       let formField = this.currentTabFormGroup.controls[this.errorFields[i]];
-      if (formField) {
-        formField.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFields[i]] });
-        this.errorFieldSubscriptions[this.errorFields[i]] = formField.valueChanges.subscribe(result => {
-          formField.setErrors(null);
-          this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
-          delete this.errorFieldSubscriptions[this.errorFields[i]];
-          this.errorFields.splice(i, 1);
+      if (formField && !this.errorFieldSubscriptions[this.errorFields[i]]) {
+        if (first) {
+          first = false;
+          setTimeout(() => {
+            const firstElementWithError = this.el.nativeElement.querySelector('#' + this.errorFields[i] + "_field");
+            if (firstElementWithError) {
+              firstElementWithError.scrollIntoView({behavior: "smooth", block:"end"});
+            }
+            this.cdr.detectChanges();
+          }, currentPage ? 0 : 2000);
+        }
+        setTimeout(() => {
+          formField.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
+          event.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
+        }, currentPage ? 0 : 1500);
+        this.errorFieldSubscriptions[this.errorFields[i]] = formField.valueChanges.pipe(pairwise()).subscribe(([previousValue, currentValue]) => {
+          if (previousValue != currentValue) {
+            formField.setErrors(null);
+            event.setErrors(null);
+            this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
+            delete this.errorFieldSubscriptions[this.errorFields[i]];
+            this.errorFields.splice(i, 1);
+          }
         });
       }
     }
