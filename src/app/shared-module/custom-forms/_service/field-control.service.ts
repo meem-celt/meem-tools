@@ -462,7 +462,7 @@ export class FieldControlService {
             }
             break;
           case (InputFieldConfig.multiInputFields):
-            if (field['value'] !== undefined && field['value'].length > 0) {
+            if (field['value'] !== undefined && Array.isArray(field['value']) && field['value'].length > 0) {
               formGroup.controls[field['key']].setValue(field['value']);
             }
             break;
@@ -583,7 +583,7 @@ export class FieldControlService {
           }
           break;
         case (InputFieldConfig.multiInputFields):
-          if (formValue[field['key']] !== undefined) {
+          if (formValue[field['key']] !== undefined && Array.isArray(formValue[field['key']])) {
             let save = false;
             let allValues = formValue[field['key']].map((el: any) => {
               let row = false;
@@ -788,7 +788,7 @@ export class FieldControlService {
           }
           break;
         case (InputFieldConfig.multiInputFields):
-          if (formValue[field['key']] !== undefined) {
+          if (formValue[field['key']] !== undefined && Array.isArray(formValue[field['key']])) {
             let save = false;
             let allValues = formValue[field['key']].map((el: any) => {
               let row = false;

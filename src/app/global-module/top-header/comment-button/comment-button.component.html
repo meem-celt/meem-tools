@@ -1,0 +1,5 @@
+<div *ngIf="enableButton">
+    <a class="cursor pr-0 pl-4 ml-1" (click)="openCommentsPane()" *appPageComponentAction="'commentsPane'">
+        <span container="body" [tooltip]="toolTip" placement="bottom" class="icon3-comment ic-20 cg-color pb-4"></span>
+    </a>
+</div>
