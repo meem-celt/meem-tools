@@ -143,11 +143,8 @@ export class HeaderComponent implements OnInit {
   }
 
   openSearch() {
-    if (this.modalService.getModalsCount() > 0) {
-      this.modalService.hide(55);
-    }
     setTimeout(() => {
-      this.modalService.show(SearchComponent, {id: 55, class: 'modal-lg modal-dialog-centered rounded' });
+      this.modalService.show(SearchComponent, {id: 12, class: 'modal-lg modal-dialog-centered rounded' });
     }, 100);
   }
 

@@ -25,13 +25,14 @@ import { TitleComponent } from './top-header/title/title.component';
 import { ObjectStatusComponent } from './top-header/title/object-status/object-status.component';
 import { GlobalFilterComponent } from './top-header/title/global-filter/global-filter.component';
 
-import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { MessagingService } from 'src/app/_services/messaging.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { FieldControlService } from '../shared-module/custom-forms/_service/field-control.service';
+import { DataShareService } from '../_services/dataShare.service';
+import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 
 import { CommonSidePaneModule } from 'src/app/common-side-pane/common-side-pane.module';
 import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
@@ -95,6 +96,7 @@ import { ChartistModule } from 'ng-chartist';
     MessagingService,
     NotificationShare,
     FieldControlService,
+    DataShareService,
     TexthighlightPipe
   ]
 })

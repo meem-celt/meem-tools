@@ -1,4 +1,4 @@
-import { Component, HostListener } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { Router, NavigationEnd, NavigationStart, ActivatedRoute } from '@angular/router';
 import { lastValueFrom } from 'rxjs';
 import { NgxHotjarService } from 'ngx-hotjar';
@@ -20,7 +20,7 @@ import { environment } from 'src/environments/environment';
   templateUrl: './analytics.component.html',
   styleUrls: ['./analytics.component.scss']
 })
-export class AnalyticsComponent {
+export class AnalyticsComponent implements OnInit {
   previousPage = '';
   currentPage = '';
   timeSpentOnPageStart1 = 0;
@@ -33,6 +33,7 @@ export class AnalyticsComponent {
   commonSidePaneToggle = false;
   userPilotEnabled = false;
   isLoginPage = true;
+  loader: any;
 
   constructor(
     private hjService: NgxHotjarService,
@@ -45,6 +46,7 @@ export class AnalyticsComponent {
     private breadcrumbService: BreadcrumbService,
     private errorsHandling : ErrorHandlingService,
     private modalService: BsModalService,
+    private cdr: ChangeDetectorRef,
     private messagingService: MessagingService
   ) {
     this.mixpanelService.initializeMixPanel();
@@ -173,6 +175,15 @@ export class AnalyticsComponent {
       this.openTabUsingQueryParams();
     }, 1000);
   }
+
+  ngOnInit(): void {
+    this.dataShare.getLoaderState().subscribe(result => {
+      if (result) {
+        this.loader = result;
+        this.cdr.detectChanges();
+      }
+    });
+  }
   
   pageLoadedEvent(currentPage: string) {
     this.previousPage = this.currentPage;
@@ -214,7 +225,6 @@ export class AnalyticsComponent {
       this.mixpanelService.addSuperProperties();
     });
   }
-
 
   userPilot(preferences, users) {    
     if (preferences && users) {
@@ -312,7 +322,7 @@ export class AnalyticsComponent {
         return;
       }
       setTimeout(() => {
-        this.modalService.show(SearchComponent, {id: 55, class: 'modal-lg modal-dialog-centered rounded' });
+        this.modalService.show(SearchComponent, {id: 12, class: 'modal-lg modal-dialog-centered rounded' });
       }, 100);
     }
   }

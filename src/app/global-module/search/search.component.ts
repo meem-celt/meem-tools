@@ -53,12 +53,11 @@ export class SearchComponent implements AfterViewInit {
 		private modalService: BsModalService,
 		private cdr: ChangeDetectorRef,
 		@Inject(DOCUMENT) private document: Document,
-		private formUtilService: FormUtilService) {
-		this.getActiveSearchModels();
-		this.renderer.setStyle(this.document.body, 'overflow-y', 'auto');
-	}
+		private formUtilService: FormUtilService) { }
 
 	ngAfterViewInit() {
+		this.getActiveSearchModels();
+		this.renderer.setStyle(this.document.body, 'overflow-y', 'auto');
 		setTimeout(() => this.inputSearchField.nativeElement.focus());
 		this.onKeySearch();
 		this.cdr.detectChanges();
@@ -252,7 +251,8 @@ export class SearchComponent implements AfterViewInit {
 	openCreateWizard(config) {
 		if (config && config.type) {
 			if (config.type !== 'link') {
-				this.modalService.hide(55);
+				this.modalService.hide(12);
+				this.renderer.setStyle(this.document.body, 'overflow-y', 'auto');
 			}
 			
 			this.formUtilService.setCreateEntityForm(config, false, {}, {});
@@ -300,8 +300,8 @@ export class SearchComponent implements AfterViewInit {
 	}
 
 	closeDialog() {
-		this.modalService.hide(1);
-		this.renderer.setStyle(this.document.body, 'overflow-y', 'scroll');
+		this.modalService.hide(12);
+		this.renderer.setStyle(this.document.body, 'overflow-y', 'auto');
 	}
 
 	getInnerHTML(data, index) {

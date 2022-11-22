@@ -42,6 +42,7 @@ export class CommonSidePaneComponent implements OnInit {
         this.expandSidePane = result.hasOwnProperty('expandSidePane') ? result['expandSidePane'] : this.getPaneClass(result['paneType']);
         if (result['isOpened']) {
           this.paneData = result;
+          this.setValues();
         } else if (result['reloadTab']) {
           this.dataShare.setTabReload(result['reloadTab']);
         } else if (result['redirectUrl']) {

@@ -20,7 +20,6 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { GlobalModule } from './global-module/global.module';
 import { WizardModule } from './wizard-module/wizard-module.module';
-import { LoaderModule } from './loader/loader.module';
 import { environment } from 'src/environments/environment';
 
 export function startupServiceFactory(startupService: StartupService): Function {
@@ -39,7 +38,6 @@ declare var firebaseConfig:any;
     WizardModule,
     AngularFireMessagingModule,
     AngularFireModule.initializeApp(environment.production ? firebaseConfig : environment.firebase),
-    LoaderModule,
     GlobalModule
   ],
   providers: [
