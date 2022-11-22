@@ -93,12 +93,12 @@ export class BulkWizardValidationService {
                         updatedtargetingJSON = updatedtargetingJSON['raw'];
                     }
                 }
-                // const finalValue = processed ? this.fieldCS.toValues(fields, formGroup.getRawValue()) : this.fieldCS.toValuesExceptional(fields, formGroup.getRawValue());
+                const finalValue = processed ? this.fieldCS.toValues(fields, formGroup.getRawValue()) : this.fieldCS.toValuesExceptional(fields, formGroup.getRawValue());
                 let formValid = { 'formValidationStatus': [] }
                 formValid.formValidationStatus.push(formGroup.valid);
                 formValid.formValidationStatus.push(newItem);
                 this.dataShare.setFormPaneStatus(formValid.formValidationStatus);
-                return Object.assign(value, formValid,
+                return Object.assign(finalValue, formValid,
                     {
                         'targetingJSON': updatedtargetingJSON, 'id': value['id'], 'name': value['name'],
                         'server': processed ? current_adserver['id'] : value['server'], 'lineItem': value['lineItem']
