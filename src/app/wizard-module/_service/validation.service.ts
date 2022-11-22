@@ -98,7 +98,7 @@ export class BulkWizardValidationService {
                 formValid.formValidationStatus.push(formGroup.valid);
                 formValid.formValidationStatus.push(newItem);
                 this.dataShare.setFormPaneStatus(formValid.formValidationStatus);
-                return Object.assign(finalValue, formValid,
+                return Object.assign(value, formValid,
                     {
                         'targetingJSON': updatedtargetingJSON, 'id': value['id'], 'name': value['name'],
                         'server': processed ? current_adserver['id'] : value['server'], 'lineItem': value['lineItem']
