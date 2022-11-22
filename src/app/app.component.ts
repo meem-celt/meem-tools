@@ -1,14 +1,14 @@
 import { ChangeDetectorRef, Component, HostListener } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
+import { lastValueFrom } from 'rxjs';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BasicComponent } from './search-module/basic/basic.component';
 import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
 import { DatatableConfig } from './_config/datatable.config';
 import { InitialAPIService } from './_services/initialAPI.service';
-import packageJson from '../../package.json';
 import { ApiService } from './_services/api.service';
-import { lastValueFrom } from 'rxjs';
+import packageJson from '../../package.json';
 
 @Component({
   selector: 'app-root',

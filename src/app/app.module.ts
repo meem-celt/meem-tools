@@ -3,7 +3,6 @@ import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
-import { ReactiveFormsModule } from '@angular/forms';
 
 // Services and helper
 import { AppConfig } from './app.config';
@@ -27,15 +26,11 @@ import { InitialAPIService } from './_services/initialAPI.service';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 
-import { LoginComponent } from './login/login.component';
 import { GlobalModule } from './global-module/global.module';
 import { WizardModule } from './wizard-module/wizard-module.module';
 
 // Shared Modules link - (Datatable)
-import { SharedModuleModule } from './shared-module/shared-module.module';
 import { TruncatePipe } from './_pipes/truncate/truncate.pipe';
-import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { SearchModule } from './search-module/search-module.module';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { AngularFireModule } from '@angular/fire/compat';
@@ -53,7 +48,6 @@ declare var firebaseConfig:any;
 @NgModule({
   declarations: [
     AppComponent,
-    LoginComponent,
     TruncatePipe,
     TexthighlightPipe
   ],
@@ -61,13 +55,9 @@ declare var firebaseConfig:any;
     BrowserModule,
     AppRoutingModule,
     HttpClientModule,
-    ReactiveFormsModule,
-    SharedModuleModule,
     WizardModule,
     SearchModule,
     BrowserAnimationsModule,
-    BsDropdownModule.forRoot(),
-    TooltipModule.forRoot(),
     ModalModule.forRoot(),
     AngularFireMessagingModule,
     AngularFireModule.initializeApp(environment.production ? firebaseConfig : environment.firebase),
@@ -93,11 +83,11 @@ declare var firebaseConfig:any;
     NgxOtpInputService,
     StartupService,
     {
-        // Provider for APP_INITIALIZER
-        provide: APP_INITIALIZER,
-        useFactory: startupServiceFactory,
-        deps: [StartupService],
-        multi: true
+      // Provider for APP_INITIALIZER
+      provide: APP_INITIALIZER,
+      useFactory: startupServiceFactory,
+      deps: [StartupService],
+      multi: true
     }
   ],
   bootstrap: [

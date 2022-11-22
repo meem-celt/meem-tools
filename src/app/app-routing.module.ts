@@ -1,8 +1,6 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
-import { LoginComponent } from './login/login.component';
 import { AuthGuard } from './_helper/auth.guard';
-
 
 const routes: Routes = [
   { path: 'core', loadChildren: () => import('./core-module/core.module'). then(m => m.CoreModule), canActivate: [AuthGuard]},
@@ -15,8 +13,8 @@ const routes: Routes = [
   { path: 'training', loadChildren: () => import('./training/training.module'). then(m => m.TrainingModule), canActivate: [AuthGuard]},
   { path: 'simulation', loadChildren: () => import('./simulation-module/simulation.module'). then(m => m.SimulationModule), canActivate: [AuthGuard]},
   { path: 'creatives', loadChildren: () => import('./creatives-repository-module/creatives-repository.module'). then(m => m.CreativesRepositoryModule), canActivate: [AuthGuard]},
-  { path: 'login', component: LoginComponent },
-  { path: 'login/:uidb36/:key', component: LoginComponent },
+  { path: 'login', loadChildren: () => import('./login-module/login.module'). then(m => m.LoginModule) },
+  { path: 'login/:uidb36/:key', loadChildren: () => import('./login-module/login.module'). then(m => m.LoginModule) },
   { path: '**', redirectTo: 'login'}
 ];
 
