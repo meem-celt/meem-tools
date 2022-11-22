@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, OnInit, OnDestroy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -22,7 +22,8 @@ export class LineItemDetailComponent extends DetailPageComponent implements OnIn
     router: Router,
     private breadcrumbService: BreadcrumbService,
     private dataShare: DataShareService,
-    private pageConfig: PageComponentActionsService) {
+    private pageConfig: PageComponentActionsService,
+    private cdr: ChangeDetectorRef) {
     super(route, router);
   }
 
@@ -44,16 +45,18 @@ export class LineItemDetailComponent extends DetailPageComponent implements OnIn
       });
       this.breadcrumbService.addBreadcrumb({ type: 'Line Item Detail', label: this.data.name, url: this.router.url });
     }, 300);
-    this.pageConfig.getPageComponentActions().subscribe(pageConfigs => {
+    this.pageConfig.getPageComponentActions().subscribe({ next: pageConfigs => {
       if (this.data['lineitem_type']) {
         const isDisableTargeting = pageConfigs.findIndex(el => el.name === (this.data['lineitem_type'].toLowerCase()).concat('LineItemDisableTargeting'));
         this.isTargeting = isDisableTargeting == -1;
       } else {
         this.isTargeting = true;
       }
-    }, () => {
+    }, error: () => {
       this.isTargeting = false;
-    });
+    }, complete: () => {
+      this.cdr.detectChanges();
+    }});
   }
 
   ngOnDestroy(): void {

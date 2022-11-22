@@ -10,6 +10,7 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { environment } from 'src/environments/environment';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-analytics',
@@ -86,6 +87,8 @@ export class AnalyticsComponent {
             this.cacheResetInterval = setInterval(() => {
               this.cacheResetCheck();
             }, 3600000);
+          } else {
+            this.clearCosmetixCache();
           }
           if (this.initialLoad) {
             this.initialLoad = false;
@@ -237,16 +240,21 @@ export class AnalyticsComponent {
   }
   
   cacheResetCheck() {
-    this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true').subscribe(result => {
-      if (localStorage.getItem('configUpdated') && !result?.[0]?.time || new Date(parseInt(localStorage.getItem('configUpdated'))) < new Date(result[0]['time'])) {
-        Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
-          localStorage.removeItem(key);
-        });
-        localStorage.setItem('configUpdated', new Date().getTime().toString());
-        window.location.reload();
-      } else if (!localStorage.getItem('configUpdated')) {
-        localStorage.setItem('configUpdated', new Date().getTime().toString());
+    lastValueFrom(this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true&fields=time')).then(result => {
+      if (result?.[0]?.time && localStorage.getItem('configUpdated') && new Date(parseInt(localStorage.getItem('configUpdated'))) === new Date(result[0]['time'])) {
+        
+      } else {
+        this.clearCosmetixCache();
+        localStorage.setItem('configUpdated', (result?.[0]?.time ? new Date(result[0]['time']) : new Date()).getTime().toString());
       }
+    }).catch(error => {
+      this.clearCosmetixCache();
+    });
+  }
+
+  clearCosmetixCache() {
+    Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
+      localStorage.removeItem(key);
     });
   }
 
