@@ -3,6 +3,8 @@ import { Router, NavigationEnd, NavigationStart, ActivatedRoute } from '@angular
 import { lastValueFrom } from 'rxjs';
 import { NgxHotjarService } from 'ngx-hotjar';
 import { Userpilot } from 'userpilot';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { SearchComponent } from '../search/search.component';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -42,6 +44,7 @@ export class AnalyticsComponent {
     private preferences: PrefrencesService,
     private breadcrumbService: BreadcrumbService,
     private errorsHandling : ErrorHandlingService,
+    private modalService: BsModalService,
     private messagingService: MessagingService
   ) {
     this.mixpanelService.initializeMixPanel();
@@ -300,6 +303,18 @@ export class AnalyticsComponent {
   callFCMService() {
     this.messagingService.requestPermission();
     this.messagingService.receiveMessage();
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKeyPress(event: KeyboardEvent) {
+    if ((event.ctrlKey || event.metaKey) && event.key == "/" && !this.isLoginPage) {
+      if (this.modalService.getModalsCount() > 0 || this.commonSidePaneToggle) {
+        return;
+      }
+      setTimeout(() => {
+        this.modalService.show(SearchComponent, {id: 55, class: 'modal-lg modal-dialog-centered rounded' });
+      }, 100);
+    }
   }
   
   @HostListener("window:beforeunload", ["$event"])

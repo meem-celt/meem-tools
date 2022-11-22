@@ -1,29 +1,26 @@
 import { Component, AfterViewInit, ViewChild, ElementRef, HostListener, Renderer2, ChangeDetectorRef, Inject } from '@angular/core';
-import { UntypedFormControl } from '@angular/forms';
-import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { SearchConfig } from '../_config/search.config';
-import { Router } from '@angular/router';
-import { DataShareService } from 'src/app/_services/dataShare.service';
-import { Utility } from 'src/app/_helper/utils';
-import { SearchHistory } from './searchHistory.model';
-import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
-import { BsModalService } from 'ngx-bootstrap/modal';
+import { UntypedFormControl } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { SearchConfig } from 'src/app/_config/search.config';
+import { Utility } from 'src/app/_helper/utils';
+import { SearchHistory } from 'src/app/_models/searchHistory.model';
+import { ApiService } from 'src/app/_services/api.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
+import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 
 @Component({
-	selector: 'app-basic',
-	templateUrl: './basic.component.html',
-	styleUrls: ['./basic.component.scss']
+	selector: 'app-search',
+	templateUrl: './search.component.html',
+	styleUrls: ['./search.component.scss']
 })
-export class BasicComponent implements AfterViewInit {
+export class SearchComponent implements AfterViewInit {
 	@ViewChild('inputSearchField', { static: true }) inputSearchField: ElementRef;
 	searchInput = new UntypedFormControl();
 	toggle = false;
 	timeout: any = null;
 	searchModels = [];
-
 	nextUrl = 0;
 
 	// advanced
@@ -46,14 +43,10 @@ export class BasicComponent implements AfterViewInit {
 	placeholder = 'anything';
 	tooltip: HTMLElement;
 	offset = 10;
-
 	featureSearchFlag = false;
 	featureSearch = [];
 
-
 	constructor(private api: ApiService,
-		private router: Router,
-		private dataShare: DataShareService,
 		private highlight: TexthighlightPipe,
 		private renderer: Renderer2,
 		private cell: ElementRef,
@@ -62,7 +55,7 @@ export class BasicComponent implements AfterViewInit {
 		@Inject(DOCUMENT) private document: Document,
 		private formUtilService: FormUtilService) {
 		this.getActiveSearchModels();
-		this.renderer.setStyle(this.document.body, 'overflow-y', 'hidden');
+		this.renderer.setStyle(this.document.body, 'overflow-y', 'auto');
 	}
 
 	ngAfterViewInit() {
@@ -80,28 +73,6 @@ export class BasicComponent implements AfterViewInit {
 			this.timeout = setTimeout(function () {
 				$this.toggleView();
 			}, 500);
-		}
-	}
-
-	@HostListener('scroll')
-	scrollHandlerBasic() {
-		this.scroller('basicResult');
-	}
-
-	@HostListener('scroll')
-	scrollHandlerAdvance() {
-		this.scroller('advancedResult');
-	}
-
-	scroller(id) {
-		let obj = document.getElementById(id);
-		let objScrollHeight = Math.round(obj.scrollTop);
-		if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight) && this.nextUrl) {
-			if (this.toggle) {
-				this.search({ 'start': this.nextUrl });
-			} else {
-				this.getSearchHistory(this.nextUrl);
-			}
 		}
 	}
 
@@ -329,7 +300,8 @@ export class BasicComponent implements AfterViewInit {
 	}
 
 	closeDialog() {
-		this.dataShare.toggleGlobalSearch(false);
+		this.modalService.hide(1);
+		this.renderer.setStyle(this.document.body, 'overflow-y', 'scroll');
 	}
 
 	getInnerHTML(data, index) {
@@ -420,7 +392,16 @@ export class BasicComponent implements AfterViewInit {
 		return false;
 	}
 
-	ngOnDestroy(){
-		this.renderer.setStyle(this.document.body, 'overflow-y', 'scroll');
+	@HostListener('scroll')
+	scroller(id: string) {
+		let obj = document.getElementById(id);
+		let objScrollHeight = Math.round(obj.scrollTop);
+		if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight) && this.nextUrl) {
+			if (this.toggle) {
+				this.search({ 'start': this.nextUrl });
+			} else {
+				this.getSearchHistory(this.nextUrl);
+			}
+		}
 	}
 }

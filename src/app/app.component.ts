@@ -1,7 +1,5 @@
-import { ChangeDetectorRef, Component, HostListener } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
-import { BsModalService } from 'ngx-bootstrap/modal';
-import { BasicComponent } from './search-module/basic/basic.component';
 import { DataShareService } from './_services/dataShare.service';
 import { DatatableConfig } from './_config/datatable.config';
 import { InitialAPIService } from './_services/initialAPI.service';
@@ -21,7 +19,6 @@ export class AppComponent {
   version = packageJson.version;
 
   constructor(private router: Router,
-    private modalService: BsModalService,
     private dataShare: DataShareService,
     private initialAPI: InitialAPIService,
     private cdr: ChangeDetectorRef) {
@@ -38,11 +35,6 @@ export class AppComponent {
             this.cdr.detectChanges();
           })
         }
-      }
-    });
-    this.dataShare.getToggleGlobalSearch().subscribe(result => {
-      if (!result) {
-        this.modalService.hide(1);
       }
     });
     this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
@@ -69,17 +61,5 @@ export class AppComponent {
 
   getPaneClass(paneType) {
     return (paneType == DatatableConfig.REVENUEPANE || paneType == DatatableConfig.HISTORYPANE);
-  }
-
-  @HostListener('window:keydown', ['$event'])
-  onKeyPress(event: KeyboardEvent) {
-    if ((event.ctrlKey || event.metaKey) && event.key == "/" && !this.isLoginPage) {
-      if (this.modalService.getModalsCount() > 0 || this.commonSidePaneToggle) {
-        return;
-      }
-      setTimeout(() => {
-        this.modalService.show(BasicComponent, {id: 55, class: 'modal-lg modal-dialog-centered rounded' });
-      }, 100);
-    }
   }
 }
