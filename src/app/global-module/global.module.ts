@@ -33,6 +33,7 @@ import { MessagingService } from 'src/app/_services/messaging.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { FieldControlService } from '../shared-module/custom-forms/_service/field-control.service';
 
+import { CommonSidePaneModule } from 'src/app/common-side-pane/common-side-pane.module';
 import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { ModalModule } from 'ngx-bootstrap/modal';
@@ -70,6 +71,7 @@ import { ChartistModule } from 'ng-chartist';
     ReactiveFormsModule,
     RouterModule,
     BrowserAnimationsModule,
+    CommonSidePaneModule,
     SharedModuleModule,
     AccordionModule.forRoot(),
     ModalModule.forRoot(),

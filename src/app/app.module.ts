@@ -8,7 +8,6 @@ import { AngularFireMessagingModule } from '@angular/fire/compat/messaging';
 // Services and helper
 import { AppConfig } from './app.config';
 import { JwtInterceptor } from './_helper/jwt.interceptor';
-import { DataShareService } from './_services/dataShare.service';
 import { PrefrencesService } from './_services/preferences.service';
 import { PageComponentActionsService } from './_services/pageConfig.service';
 import { HttpClientService } from './_services/http-client.service';
@@ -23,9 +22,6 @@ import { GlobalModule } from './global-module/global.module';
 import { WizardModule } from './wizard-module/wizard-module.module';
 import { LoaderModule } from './loader/loader.module';
 import { environment } from 'src/environments/environment';
-
-// Shared Modules link - (Datatable)
-import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
 
 export function startupServiceFactory(startupService: StartupService): Function {
   return () => startupService.load();
@@ -44,7 +40,6 @@ declare var firebaseConfig:any;
     AngularFireMessagingModule,
     AngularFireModule.initializeApp(environment.production ? firebaseConfig : environment.firebase),
     LoaderModule,
-    CommonSidePaneModule,
     GlobalModule
   ],
   providers: [
@@ -53,7 +48,6 @@ declare var firebaseConfig:any;
     CacheService,
     PageComponentActionsService,
     PrefrencesService,
-    DataShareService,
     InitialAPIService,
     StartupService,
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },

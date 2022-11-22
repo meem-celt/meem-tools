@@ -7,10 +7,6 @@
     <app-footer></app-footer>
 </main>
 
-<div class="side-pane" [ngClass]="{ 'side-pane-open': commonSidePaneToggle, 'side-pane-close': !commonSidePaneToggle, 'revenue-pane': expandSidePane }">
-    <app-common-side-pane *ngIf="commonSidePaneToggle" [paneData]="paneData" [expandSidePane]="expandSidePane"></app-common-side-pane>
-</div>
-
 <app-common-loader></app-common-loader>
 
 <app-analytics></app-analytics>
