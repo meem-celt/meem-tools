@@ -255,6 +255,10 @@ export class WizardService {
             }
         }
         let fields = this.fieldCS.toFormFieldObjects(formGroupConfig.results[0].fields);
+        if (data.hasOwnProperty('customFields')) {
+            Object.assign(data, data['customFields']);
+            delete data['customFields'];
+        } 
         fields = this.fieldCS.populateValuesToFormFields(fields, data);
         let formGroup: UntypedFormGroup = this.fieldCS.toFormGroup(fields);
         this.fieldCS.setValueToFormControl(formGroup, fields, data);

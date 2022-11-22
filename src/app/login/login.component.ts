@@ -211,7 +211,7 @@ export class LoginComponent implements OnInit {
       this.submitForgotPassword();
     } else if (this.resetPassword) {
       this.submitResetPassword();
-    } else if(this.mfaEnabled && this.mfaOTPPage){
+    } else if (this.mfaEnabled && this.mfaOTPPage){
       this.loginMFAStep2()
     } else if(this.mfaEnabled){
       localStorage.clear();
