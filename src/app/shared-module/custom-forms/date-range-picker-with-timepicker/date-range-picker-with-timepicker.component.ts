@@ -71,9 +71,15 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
 
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val === null || val === undefined) {
-        this.datePickerRangeRef.nativeElement.value = null
+        this.datePickerRangeRef.nativeElement.value = null;
       } else {
-        this.preselect = val;
+        if ((val?.[0] && this.minDate && new Date(this.minDate) > new Date(val[0])) || 
+          (val?.[1] && this.maxDate && new Date(this.maxDate) < new Date(val[1]))) {
+          this.preselect = [];
+          this.form.controls[this.fields.key].setValue(null);
+        } else {
+          this.preselect = val;
+        }
         this.formattedValue = DateRangeTimePipe.prototype.transform(this.preselect);
       }
     });
@@ -84,13 +90,13 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
       switch (this.fields["metaData"]["minDate"]) {
         case "today":
           this.minDate = new Date();
-          this.defaultMinDate = this.minDate;
           break;
         case Number(this.fields["metaData"]["minDate"]):
           this.minDate = addDays(toDate(new Date()), Number(this.fields["metaData"]["minDate"]));
-          this.defaultMinDate = this.minDate;
           break;    
       }
+      this.minDate.setHours(0,0,0,0);
+      this.defaultMinDate = this.minDate;
     }
 
     this.setMinMaxByLookUp();
@@ -127,10 +133,12 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
           if (this.fields.metaData.lookUp?.minParam && this.form.controls[this.fields.metaData.lookUp.key].value[this.fields.metaData.lookUp.minParam]) {
             let minDate = new Date(this.form.controls[this.fields.metaData.lookUp.key].value[this.fields.metaData.lookUp.minParam]);
             this.minDate = this.defaultMinDate ? new Date(Math.max(...[this.defaultMinDate.getTime(), minDate.getTime()])) : minDate;
+            this.minDate.setHours(0,0,0,0);
           }
           if (this.fields.metaData.lookUp?.maxParam && this.form.controls[this.fields.metaData.lookUp.key].value[this.fields.metaData.lookUp.maxParam]) {
             let maxDate = new Date(this.form.controls[this.fields.metaData.lookUp.key].value[this.fields.metaData.lookUp.maxParam]);
             this.maxDate = this.defaultMaxDate ? new Date(Math.min(...[this.defaultMaxDate.getTime(), maxDate.getTime()])) : maxDate;
+            this.maxDate.setHours(23,59,0,0);
           }
         }
       });
@@ -156,10 +164,12 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
               if (this.fields.metaData.lookUpUrl?.minParam && rangeResult.results[0][this.fields.metaData.lookUpUrl.minParam]) {
                 let minDate = new Date(rangeResult.results[0][this.fields.metaData.lookUpUrl.minParam]);
                 this.minDate = this.defaultMinDate ? new Date(Math.max(...[this.defaultMinDate.getTime(), minDate.getTime()])) : minDate;
+                this.minDate.setHours(0,0,0,0);
               }
               if (this.fields.metaData.lookUpUrl?.maxParam && rangeResult.results[0][this.fields.metaData.lookUpUrl.maxParam]) {
                 let maxDate = new Date(rangeResult.results[0][this.fields.metaData.lookUpUrl.maxParam]);
                 this.maxDate = this.defaultMaxDate ? new Date(Math.min(...[this.defaultMaxDate.getTime(), maxDate.getTime()])) : maxDate;
+                this.maxDate.setHours(23,59,0,0);
               }
             }
           });
