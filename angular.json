@@ -7,7 +7,7 @@
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
-          "style": "scss"
+          "style": "sass"
         }
       },
       "root": "",
@@ -15,13 +15,14 @@
       "prefix": "app",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:browser",
+          "builder": "@angular-devkit/build-angular:browser-esbuild",
           "options": {
             "outputPath": "dist/voiro-frontend",
             "index": "src/index.html",
             "main": "src/main.ts",
             "polyfills": "src/polyfills.ts",
             "tsConfig": "tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
             "assets": [
               "src/favicon.ico",
               "src/assets",
@@ -38,11 +39,12 @@
               "./node_modules/bootstrap/dist/css/bootstrap.min.css",
               "./node_modules/ngx-bootstrap/datepicker/bs-datepicker.css",
               "node_modules/chartist/dist/chartist.css",
+              "node_modules/@circlon/angular-tree-component/css/angular-tree-component.css",
               "src/styles.scss"
             ],
             "scripts": [],
             "baseHref": "/phoenix/",
-            "optimization": true,
+            "optimization": false,
             "outputHashing": "all",
             "sourceMap": false,
             "namedChunks": false,
@@ -52,8 +54,8 @@
             "budgets": [
               {
                 "type": "initial",
-                "maximumWarning": "2mb",
-                "maximumError": "5mb"
+                "maximumWarning": "15mb",
+                "maximumError": "20mb"
               },
               {
                 "type": "anyComponentStyle",
