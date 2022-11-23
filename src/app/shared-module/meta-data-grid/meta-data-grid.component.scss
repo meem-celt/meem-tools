@@ -57,62 +57,6 @@
     width: fit-content;
 }
 
-.lighttheme {
-    display: flex;
-    flex-direction: column;
-    position: absolute;
-    width: 300px;
-    word-wrap: normal;
-    min-height: 87px;
-    left: 40px;
-    top: 15%;
-    font-family: 'Roboto';
-    font-style: normal;
-    background: #FFFFFF;
-    box-shadow: 0px 2px 8px 4px rgba(0, 0, 0, 0.07);
-    border-radius: 6px;
-
-    .divider-line {
-        border: solid 1px #DADCE6;
-        ;
-    }
-
-}
-
-.header {
-    padding: 14px;
-    display: flex;
-    flex: 1 1 auto;
-    justify-content: space-between;
-    padding: 8px;
-    gap: 8px;
-
-}
-
-.modal-body {
-    padding: 0 0px;
-
-    .table {
-        td {
-            border: none;
-        }
-
-        thead {
-            border: 1px solid #e6e8f0;
-            border-radius: 1px;
-        }
-
-        tbody {
-            .td {
-                background-color: #e6e8f0;
-            }
-
-        }
-    }
-}
-
-
-
 ::ng-deep accordion-group {
     .card {
         margin-bottom: 0px;
@@ -140,8 +84,4 @@
 
 .expand {
     bottom: 28px;
-}
-
-.popup-element {
-    top: 100%;
 }
