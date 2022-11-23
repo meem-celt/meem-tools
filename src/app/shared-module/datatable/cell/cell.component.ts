@@ -83,7 +83,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     if (changes.cellColumn && changes.cellColumn.currentValue && changes.cellColumn.currentValue !== undefined) {
         this.decimalPlaces = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('decimalPlaces') ? Number(this.cellColumn.meta['decimalPlaces']) : 0;
         this.currencyFormat = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('currencyFormat') ? this.cellColumn.meta['currencyFormat'] : '';
-    }       
+    }    
   }
 
   ngOnInit() {
@@ -94,7 +94,6 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       this.grantPermission = (permission=='edit' || permission=='admin') ? true : false;
     })
   }
-
 
   ngAfterViewChecked() {
     if (this.cellColumn.value !== null && this.cellColumn.value
@@ -189,6 +188,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
         this.popUpData['columnHeading']=popUpMeta.headings;
         this.popUpData['values']=this.values;
         this.popUpData['currency']=currentRowData.currency.name;
+        this.popUpData['datatable']= true;
       }
 
   toggleChevron(isOpen: boolean, i: number) {
