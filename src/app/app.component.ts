@@ -11,9 +11,6 @@ import packageJson from '../../package.json';
 export class AppComponent {
   loaded: boolean = false;
   isLoginPage: boolean;
-  commonSidePaneToggle = false;
-  paneData: any;
-  expandSidePane: boolean;
   version = packageJson.version;
 
   constructor(private router: Router,
