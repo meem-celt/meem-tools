@@ -4,7 +4,7 @@
     flex-direction: column;
     position: absolute;
     min-width: 296px;
-    word-wrap: normal;
+    word-wrap: break-word !important;
     min-height: 87px;
     font-family: 'Roboto';
     font-style: normal;
@@ -91,7 +91,7 @@
 }
 
 .darkTheme {    
-    right: 45px;
+    right: 75px;
     background: $dashboard-row-border !important;
     box-shadow: 0px 2px 4px rgba(40, 41, 61, 0.04), 0px 8px 16px rgba(96, 97, 112, 0.16);
     .sub-header {
