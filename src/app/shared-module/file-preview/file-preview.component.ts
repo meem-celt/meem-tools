@@ -274,7 +274,7 @@ export class FilePreviewComponent {
     }
 
     if (deleteApiName) {
-      this.service[deleteApiName](this.docs[this.currentDoc]['id']).subscribe(result => {
+      this.service[deleteApiName](this.docs[this.currentDoc]['id']).subscribe(() => {
         this.dataShare.setUploadDocsInfo({ type: 'reloadUpload' });
         this.dataShare.closeDialogBox();
         this.closeModal();
