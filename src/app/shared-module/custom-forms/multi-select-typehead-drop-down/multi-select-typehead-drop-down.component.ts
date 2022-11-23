@@ -233,7 +233,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   }
 
   calculateTagsShowAble() {
-    if (this.valueDropDown && Array.isArray(this.valueDropDown) && this.textArea.nativeElement) {
+    if (Array.isArray(this.valueDropDown) && this.valueDropDown.length>0 && this.textArea.nativeElement) {
       const textareaWidth = (this.textArea.nativeElement.clientWidth - (8 * 10) - 10);
       this.valueDropDown.forEach(el => {
         let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => (el?.[this.fields?.['custome_display_key']] ? el[this.fields['custome_display_key']] : el.name)).join("").length * 6) + 54;
@@ -291,6 +291,9 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
 
   setValueIfFieldHasLookUp() {
     if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
+      if(this.fields.metaData['lookUp'].hasOwnProperty('noLookUpOnEdit') && this.fields.metaData['lookUp']['noLookUpOnEdit'] && this.form['isEditForm']){
+        return;
+      }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
         if (value) {
           this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
