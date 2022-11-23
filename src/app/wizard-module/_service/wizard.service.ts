@@ -7,6 +7,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { lastValueFrom, forkJoin, Observable, map } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { UntypedFormGroup } from '@angular/forms';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 
 @Injectable()
 export class WizardService {
@@ -21,6 +22,7 @@ export class WizardService {
     duplicateData: boolean;
     wizardData: any
     createAnotherFunction: any;
+    allFields: BaseInputField<any>[];
 
     constructor(private dataShare: DataShareService, private service: ApiService,
         private mixpanelService: MixpanelService, private utilService: UtilsService,
@@ -63,10 +65,7 @@ export class WizardService {
                 if (this.apiCount > 1) {
                     return true;
                 } else {
-                    return {
-                        roRevenueValue: 'Goal Value cannot be greater than line item value'
-                    };
-                    // return success['error'];
+                    return success['error'];
                 }
             }
         }
@@ -244,21 +243,21 @@ export class WizardService {
     }
 
     async formGroupValidation(data: any, formName: string) {
+        if (data.hasOwnProperty('customFields')) {
+            Object.assign(data, data['customFields']);
+            delete data['customFields'];
+        } 
         let formGroupConfig: any;
         await lastValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
             formGroupConfig = result;
         });
         if (formGroupConfig && Array.isArray(formGroupConfig.results) && formGroupConfig.results.length > 0) {
-            const extraFields = await this.fieldCS.getDynamicField(formGroupConfig.results[0].fields, this.service);
+            const extraFields = await this.fieldCS.getDynamicField(formGroupConfig.results[0].fields, this.service, data);
             if (extraFields && extraFields.length > 0) {
                 formGroupConfig.results[0].fields.push(...extraFields);
             }
         }
         let fields = this.fieldCS.toFormFieldObjects(formGroupConfig.results[0].fields);
-        if (data.hasOwnProperty('customFields')) {
-            Object.assign(data, data['customFields']);
-            delete data['customFields'];
-        } 
         fields = this.fieldCS.populateValuesToFormFields(fields, data);
         let formGroup: UntypedFormGroup = this.fieldCS.toFormGroup(fields);
         this.fieldCS.setValueToFormControl(formGroup, fields, data);
@@ -323,6 +322,7 @@ export class WizardService {
             tab: 0,
             field: ''
         };
+        this.allFields = [];
 
         for (let i = 0; i < wizardTabs.length; i++) {
             if (wizardTabs[i].controlType != 'targetingComponent') {
@@ -342,22 +342,27 @@ export class WizardService {
             }
         }
 
-        return [errorTabs, firstError];
+        return [errorTabs, firstError, this.allFields];
     }
 
     async checkFormGroup(errorFields: string[], formName: string): Promise<string | false> {
         let data = JSON.parse(sessionStorage.getItem('wizard'));
+        if (data.hasOwnProperty('customFields')) {
+            Object.assign(data, data['customFields']);
+            delete data['customFields'];
+        } 
         let formGroupConfig: any;
         await lastValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
             formGroupConfig = result;
         });
         if (formGroupConfig && Array.isArray(formGroupConfig.results) && formGroupConfig.results.length > 0) {
-            const extraFields = await this.fieldCS.getDynamicField(formGroupConfig.results[0].fields, this.service);
+            const extraFields = await this.fieldCS.getDynamicField(formGroupConfig.results[0].fields, this.service, data);
             if (extraFields && extraFields.length > 0) {
                 formGroupConfig.results[0].fields.push(...extraFields);
             }
         }
         let fields = this.fieldCS.toFormFieldObjects(formGroupConfig.results[0].fields);
+        this.allFields = [...this.allFields, ...fields];
         fields = this.fieldCS.populateValuesToFormFields(fields, data);
         let formGroup: UntypedFormGroup = this.fieldCS.toFormGroup(fields);
         this.fieldCS.setValueToFormControl(formGroup, fields, data);

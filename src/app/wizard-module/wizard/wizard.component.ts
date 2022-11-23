@@ -317,17 +317,13 @@ export class WizardComponent implements OnInit {
             delete result[errorField];
           }
         });
-        let promises: Array<Promise<any>> = [];
-        // promises.push(lastValueFrom(this.service.getBaseURL('cosmetix/formFieldAttributeConfiguration/?fields=key,label&noPagination=true&key__in=' + Object.keys(result).join(','))));
-        promises.push(lastValueFrom(this.service.getBaseURL('cosmetix/formFieldAttributeConfiguration/?fields=key,label&noPagination=true')));
-        promises.push(this.wizardService.navigateToError(result, this.wizardTabs));
-        Promise.all(promises).then(promiseResult => {
-          let fields = promiseResult[0];
-          let errorTabs = promiseResult[1][0];
-          let firstError = promiseResult[1][1];
+        this.wizardService.navigateToError(result, this.wizardTabs).then(promiseResult => {
+          let errorTabs = promiseResult[0];
+          let firstError = promiseResult[1];
+          let fields = promiseResult[2];
           this.dataShare.setLoaderState({ loading: false });
           this.errorFields = Object.keys(result);
-          this.errorCount = errorTabs.length;
+          this.errorCount = this.errorFields.length;
           Object.keys(result).forEach(errorField => {
             let labelField = fields.find((field: any) => field.key == errorField && field.label);
             if (labelField) {
