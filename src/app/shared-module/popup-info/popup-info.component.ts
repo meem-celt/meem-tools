@@ -36,7 +36,7 @@ export class PopupInfoComponent implements OnChanges {
 
   getXYCordinates(event){
     if(this.data.datatable){
-      this.top='auto'
+      this.top='auto';
     }else{
       this.top = event.clientY;
     }
