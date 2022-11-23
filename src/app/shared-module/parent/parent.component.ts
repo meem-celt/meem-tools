@@ -28,6 +28,9 @@ export class ParentComponent {
             form.controls[fields.key].disable();
             fields.disabled = true;
           }
+        } else {
+          form.controls[fields.key].enable();
+          fields.disabled = false;
         }
         form.controls[lookUpKey].valueChanges.subscribe((value) => {
           if (Array.isArray(lookUpValue)) {
