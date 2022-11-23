@@ -33,6 +33,9 @@ export class ParentComponent {
               form.controls[fields.key].disable();
               fields.disabled = true;
             }
+          } else {
+            form.controls[fields.key].enable();
+            fields.disabled = false;
           }
           form.controls[key].valueChanges.subscribe((value) => {
               value = value && value.hasOwnProperty('name')? value['name']: value;

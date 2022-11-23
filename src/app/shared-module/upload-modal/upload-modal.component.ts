@@ -656,7 +656,6 @@ export class UploadModalComponent {
         deleteApi = 'deleteGenericDoc';
       }
     } else {
-      let deleteApi = '';
       switch (this.formGroupName) {
         case 'uploadROLeadForm':
         case 'uploadROLeadFormInsidePane':
@@ -676,7 +675,7 @@ export class UploadModalComponent {
           break;
       }
     }
-    this.service[deleteApi].subscribe({ next: () => {
+    this.service[deleteApi](this.files[this.activeFileIndex]['id']).subscribe({ next: () => {
       this.showDeleteSuccessToast();
     }, error: () => {
       this.showDeleteFailureToast();
