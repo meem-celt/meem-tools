@@ -95,7 +95,6 @@ export class FieldControlService {
   toExistingGroup(formGroup: UntypedFormGroup, fields: BaseInputField<any>[]) {
     fields.forEach(field => {
       const value = { value: field.value, disabled: field.disabled };
-      // let control = field.required ? new FormControl(value || '', Validators.required) : new FormControl(value || '');
       let control = new UntypedFormControl(value || '', this.getValidatorList(field));
       formGroup.addControl(field.key, control);
     });
@@ -979,7 +978,7 @@ export class FieldControlService {
     return additionalFormName;
   }
 
-  async getDynamicField(fields: BaseInputField<any>[], apiService: ApiService, completedFields: string[] = [], additionalFields: BaseInputField<any>[] = []) {
+  async getDynamicField(fields: BaseInputField<any>[], apiService: ApiService, data: any, completedFields: string[] = [], additionalFields: BaseInputField<any>[] = []) {
     const dynamicFields = [...fields, ...additionalFields].filter(field => field.isDynamic && !completedFields.includes(field.key));
     if (!dynamicFields.length) {
       return additionalFields;
@@ -987,28 +986,24 @@ export class FieldControlService {
     completedFields = [...completedFields, ...dynamicFields.map(field => field.key)];
     for (let i = 0; i < dynamicFields.length; i++) {
       let dynamicField = dynamicFields[i];
-      let newFields = await this.getFormFields([...fields, ...additionalFields], dynamicField, apiService);
+      let newFields = await this.getFormFields([...fields, ...additionalFields], dynamicField, apiService, data);
       additionalFields = [...additionalFields, ...newFields];
     }
-    return await this.getDynamicField(fields, apiService, completedFields, additionalFields);
+    return await this.getDynamicField(fields, apiService, data, completedFields, additionalFields);
   }
 
-  async getFormFields(allFields: BaseInputField<any>[], field: BaseInputField<any>, apiService: ApiService) {
-    let dynamicFieldValues: any[] = [];
-    let dynamicFields: BaseInputField<any>[] = [];
-    if (field.controlType == InputFieldConfig.typeheadDropdown) {
-      dynamicFieldValues = await lastValueFrom(apiService.getBaseURL(field.url + '&noPagination=true')).then(result => {
-        return result ? result : [];
-      });
-    } else if (field.controlType == InputFieldConfig.toggle) {
-      dynamicFieldValues = [true, false];
+  async getFormFields(allFields: BaseInputField<any>[], field: BaseInputField<any>, apiService: ApiService, data: any) {
+    let fields = this.toFormFieldObjects([field]);
+    fields = this.populateValuesToFormFields(fields, data);
+    let formGroup: UntypedFormGroup = this.toFormGroup(fields);
+    this.setValueToFormControl(formGroup, fields, data);
+    if (!formGroup.controls[field.key].value) {
+      return [];
     }
-    for (let i = 0; i < dynamicFieldValues.length; i++) {
-      let fields: any[] = await lastValueFrom(apiService.getFormGroupConfiguration(this.getDynamicFormName(field, dynamicFieldValues[i]))).then((result: any) => {
-        return result?.results?.length ? result.results[0].fields : [];
-      });
-      dynamicFields = [...dynamicFields, ...fields.filter(field => ![...dynamicFields, ...allFields].find(el => el.key == field.key))];
-    }
+    let dynamicFields: BaseInputField<any>[] = await lastValueFrom(apiService.getFormGroupConfiguration(this.getDynamicFormName(field, formGroup.controls[field.key].value))).then((result: any) => {
+      return result?.results?.length ? result.results[0].fields : [];
+    });
+    dynamicFields = dynamicFields.filter(field => !allFields.find(el => el.key == field.key));
     return dynamicFields;
   }
 }

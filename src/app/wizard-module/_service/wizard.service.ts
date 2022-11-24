@@ -7,6 +7,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { lastValueFrom, forkJoin, Observable, map } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { UntypedFormGroup } from '@angular/forms';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 
 @Injectable()
 export class WizardService {
@@ -21,6 +22,7 @@ export class WizardService {
     duplicateData: boolean;
     wizardData: any
     createAnotherFunction: any;
+    allFields: BaseInputField<any>[];
 
     constructor(private dataShare: DataShareService, private service: ApiService,
         private mixpanelService: MixpanelService, private utilService: UtilsService,
@@ -59,8 +61,12 @@ export class WizardService {
             await this.createEditWizardData(apiUrl, submitFormData, id, duplicateData).then(result => {
                 success = result;
             });
-            if (!success) {
-                return this.apiCount > 1;
+            if (success !== true) {
+                if (this.apiCount > 1) {
+                    return true;
+                } else {
+                    return success['error'];
+                }
             }
         }
         return true;
@@ -105,7 +111,7 @@ export class WizardService {
         }
     }
 
-    async createEditWizardData(metaDataURL: any, submitFormData: any, id: string, duplicateData: boolean): Promise<boolean> {
+    async createEditWizardData(metaDataURL: any, submitFormData: any, id: string, duplicateData: boolean): Promise<any> {
         let isError = false;
         let createEditUrl = metaDataURL['url'];
         let newSubmitFormData: any;
@@ -188,7 +194,7 @@ export class WizardService {
                 this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
             }
             this.toNavigate(isError, metaDataURL, id, duplicateData);
-            return false;
+            return error;
         });
     }
 
@@ -237,21 +243,21 @@ export class WizardService {
     }
 
     async formGroupValidation(data: any, formName: string) {
+        if (data.hasOwnProperty('customFields')) {
+            Object.assign(data, data['customFields']);
+            delete data['customFields'];
+        } 
         let formGroupConfig: any;
         await lastValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
             formGroupConfig = result;
         });
         if (formGroupConfig && Array.isArray(formGroupConfig.results) && formGroupConfig.results.length > 0) {
-            const extraFields = await this.fieldCS.getDynamicField(formGroupConfig.results[0].fields, this.service);
+            const extraFields = await this.fieldCS.getDynamicField(formGroupConfig.results[0].fields, this.service, data);
             if (extraFields && extraFields.length > 0) {
                 formGroupConfig.results[0].fields.push(...extraFields);
             }
         }
         let fields = this.fieldCS.toFormFieldObjects(formGroupConfig.results[0].fields);
-        if (data.hasOwnProperty('customFields')) {
-            Object.assign(data, data['customFields']);
-            delete data['customFields'];
-        } 
         fields = this.fieldCS.populateValuesToFormFields(fields, data);
         let formGroup: UntypedFormGroup = this.fieldCS.toFormGroup(fields);
         this.fieldCS.setValueToFormControl(formGroup, fields, data);
@@ -307,6 +313,64 @@ export class WizardService {
             validStatus = false;
         }
         return validStatus;
+    }
+
+    async navigateToError(errors: any, wizardTabs: any[]): Promise<any> {
+        let errorFields = Object.keys(errors);
+        let errorTabs: number[] = [];
+        let firstError = {
+            tab: 0,
+            field: ''
+        };
+        this.allFields = [];
+
+        for (let i = 0; i < wizardTabs.length; i++) {
+            if (wizardTabs[i].controlType != 'targetingComponent') {
+                let dynamicFormName: string = wizardTabs[i]['formGroup'];
+                if (wizardTabs[i]?.meta?.formGroup) {
+                    let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
+                    dynamicFormName = eval(wizardTabs[i].meta.formGroup);
+                }
+                let errored = await this.checkFormGroup(errorFields, dynamicFormName);
+                if (errored) {
+                    errorTabs.push(i);
+                    if (!firstError.field) {
+                        firstError.tab = i;
+                        firstError.field = errored;
+                    }
+                }
+            }
+        }
+
+        return [errorTabs, firstError, this.allFields];
+    }
+
+    async checkFormGroup(errorFields: string[], formName: string): Promise<string | false> {
+        let data = JSON.parse(sessionStorage.getItem('wizard'));
+        if (data.hasOwnProperty('customFields')) {
+            Object.assign(data, data['customFields']);
+            delete data['customFields'];
+        } 
+        let formGroupConfig: any;
+        await lastValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
+            formGroupConfig = result;
+        });
+        if (formGroupConfig && Array.isArray(formGroupConfig.results) && formGroupConfig.results.length > 0) {
+            const extraFields = await this.fieldCS.getDynamicField(formGroupConfig.results[0].fields, this.service, data);
+            if (extraFields && extraFields.length > 0) {
+                formGroupConfig.results[0].fields.push(...extraFields);
+            }
+        }
+        let fields = this.fieldCS.toFormFieldObjects(formGroupConfig.results[0].fields);
+        this.allFields = [...this.allFields, ...fields];
+        fields = this.fieldCS.populateValuesToFormFields(fields, data);
+        let formGroup: UntypedFormGroup = this.fieldCS.toFormGroup(fields);
+        this.fieldCS.setValueToFormControl(formGroup, fields, data);
+        let errored = fields.filter(field => errorFields.includes(field.key));
+        if (errored.length) {
+            return errored[0]['key'];
+        }
+        return false;
     }
 
     // Function for Mixpanel Tracking

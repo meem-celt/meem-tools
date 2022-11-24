@@ -1,22 +1,10 @@
-<div *ngIf="loaded" [attr.voiro-version]="version">
-    <app-header *ngIf='!isLoginPage'></app-header>
-
-    <main *ngIf='!isLoginPage' class="mx-0 min-vh-100 pt-0">
+<main *ngIf="loaded" class="mx-0 min-vh-100 pt-0" [attr.voiro-version]="version">
+    <ng-container *ngIf="!isLoginPage">
+        <app-header></app-header>
         <app-top-header></app-top-header>
-        <router-outlet></router-outlet>
-    </main>
-    
-    <div *ngIf="isLoginPage">
-        <app-login></app-login>
-    </div>
-
+    </ng-container>
+    <router-outlet></router-outlet>
     <app-footer></app-footer>
-</div>
-
-<div class="side-pane" [ngClass]="{ 'side-pane-open': commonSidePaneToggle, 'side-pane-close': !commonSidePaneToggle, 'revenue-pane': expandSidePane }">
-    <app-common-side-pane *ngIf="commonSidePaneToggle" [paneData]="paneData" [expandSidePane]="expandSidePane"></app-common-side-pane>
-</div>
-
-<app-common-loader></app-common-loader>
+</main>
 
 <app-analytics></app-analytics>

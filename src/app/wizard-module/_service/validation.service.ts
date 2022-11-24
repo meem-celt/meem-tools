@@ -1,4 +1,3 @@
-import { Output } from "@angular/core";
 import { UntypedFormGroup } from "@angular/forms";
 import { FieldControlService } from "src/app/shared-module/custom-forms/_service/field-control.service";
 import { ApiService } from "src/app/_services/api.service";
@@ -9,7 +8,7 @@ export class BulkWizardValidationService {
     formGroupConfigAdServer: any = {};
     leadType: string;
     count = 0;
-
+    formGroupConfigLabels: any = {};
 
     constructor(private fieldCS: FieldControlService,
         private api: ApiService,
@@ -43,10 +42,6 @@ export class BulkWizardValidationService {
             this.adServerList.forEach(adServer => {
                 this.api.getFormGroupConfiguration(this.getFormName(leadType, adServer)).subscribe(async result => {
                     if (result && Array.isArray(result.results) && result.results.length > 0) {
-                        const extraFields = await this.fieldCS.getDynamicField(result.results[0].fields, this.api);
-                        if (extraFields && extraFields.length > 0) {
-                            result.results[0].fields.push(...extraFields);
-                        }
                         Object.assign(this.formGroupConfigAdServer, { [adServer['name']]: result });
                     }
                     this.count += 1;
@@ -64,7 +59,7 @@ export class BulkWizardValidationService {
         }
     }
 
-    formValidataion(value, processed, extraFields = {}, newItem = true) {
+    async formValidataion(value, processed, extraFields = {}, newItem = true) {
         if (value && value.hasOwnProperty('server') && value['server']) {
             let current_adserver;
             if (Number.isInteger(value['server'])) {
@@ -73,12 +68,20 @@ export class BulkWizardValidationService {
                 current_adserver = this.adServerList.filter(el => el['name'] === value['server']['name']);
             }
             if (current_adserver.length > 0) {
-                current_adserver = current_adserver[0];
-                let fields = this.fieldCS.toFormFieldObjects(this.formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields']);
                 if (value.hasOwnProperty('customFields')) {
                     Object.assign(value, value['customFields']);
                     delete value['customFields'];
                 } 
+                current_adserver = current_adserver[0];
+                let finalFields = await this.fieldCS.getDynamicField(this.formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields'], this.api, value);
+                if (finalFields?.length) {
+                    finalFields = [...this.formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields'], ...finalFields];
+                }
+                let fields = this.fieldCS.toFormFieldObjects(this.formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields']);
+                if (!this.formGroupConfigLabels[current_adserver['name']]) {
+                    this.formGroupConfigLabels[current_adserver['name']] = [];
+                }
+                this.formGroupConfigLabels[current_adserver['name']] = [...this.formGroupConfigLabels[current_adserver['name']], ...finalFields.filter(field => !this.formGroupConfigLabels[current_adserver['name']].find(el => el.key == field.key))];
                 fields = this.fieldCS.populateValuesToFormFields(fields, value);
                 let formGroup: UntypedFormGroup = this.fieldCS.toFormGroup(fields);
                 this.fieldCS.setValueToFormControl(formGroup, fields, value);
@@ -139,5 +142,29 @@ export class BulkWizardValidationService {
           }
         })
         return data;
-      }
+    }
+
+    replaceLabels(value: any, errors: any) {
+        if (value && value.hasOwnProperty('server') && value['server']) {
+            let current_adserver;
+            if (Number.isInteger(value['server'])) {
+                current_adserver = this.adServerList.filter(el => el['id'] === value['server']);
+            } else {
+                current_adserver = this.adServerList.filter(el => el['name'] === value['server']['name']);
+            }
+            if (current_adserver.length > 0) {
+                current_adserver = current_adserver[0];
+
+                Object.keys(errors).forEach(errorField => {
+                    let labelField = this.formGroupConfigLabels[current_adserver['name']].find((field: any) => field.key == errorField && field.label);
+                    if (labelField) {
+                        errors[labelField.label] = errors[errorField];
+                      delete errors[errorField];
+                    }
+                });
+            }
+        }
+
+        return errors;
+    }
 }

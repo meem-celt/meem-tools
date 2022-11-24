@@ -92,7 +92,7 @@ import { UploadButtonComponent } from './custom-forms/upload-button/upload-butto
 import { PageComponentActionDirective } from './_directive/pageComponentAction/page-component-action.directive';
 import { UploadModalComponent } from './upload-modal/upload-modal.component';
 import { DatatableDocumentsComponent } from './tabs/datatable-documents/datatable-documents.component';
-import { UploadComponent } from './upload-component/upload-component.component';
+import { UploadComponent } from './upload-modal/upload-component/upload-component.component';
 import { FilePreviewComponent } from './file-preview/file-preview.component';
 import { FieldFocusDirective } from './_directive/field-focus.directive';
 import { SearchFocusDirective } from './_directive/search-focus.directive';
@@ -136,13 +136,13 @@ import { FormatTimeDifferencePipe } from '../_pipes/format-time-difference.pipe'
 import { IconHtmlPipe } from './_pipes/icon-html/icon-html.pipe';
 
 /* Creatives Components */ 
-import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal.component';
+import { CreativesModalComponent } from './creatives/creatives-modal.component';
 import { CreativesEmptyStateComponent } from './creatives/creatives-wizard-tab/creatives-empty-state/creatives-empty-state.component';
-import { CreativesFooterComponent } from '../shared-module/creatives/creatives-footer/creatives-footer.component';
-import { CreativesLinksComponent } from '../shared-module/creatives/creatives-links/creatives-links.component';
-import { CreativesListComponent } from '../shared-module/creatives/creatives-list/creatives-list.component';
+import { CreativesFooterComponent } from './creatives/creatives-footer/creatives-footer.component';
+import { CreativesLinksComponent } from './creatives/creatives-links/creatives-links.component';
+import { CreativesListComponent } from './creatives/creatives-list/creatives-list.component';
 import { CreativesPreviewComponent } from './creatives/creatives-wizard-tab/creatives-preview/creatives-preview.component';
-import { CreativesWizardTabComponent } from '../shared-module/creatives/creatives-wizard-tab/creatives-wizard-tab.component';
+import { CreativesWizardTabComponent } from './creatives/creatives-wizard-tab/creatives-wizard-tab.component';
 import { CreativesNewModalComponent } from './creatives-new/creatives-new-modal.component';
 
 import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-editor.component';
@@ -166,8 +166,9 @@ import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive
 import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/datatable-toggle.component';
 import { SpecificLoaderComponent } from './specific-loader/specific-loader.component';
 import { RightClickDropdownComponent } from './right-click-dropdown/right-click-dropdown.component';
-import { CampaignSummaryPaneComponent } from '../shared-module/campaign-summary-pane/campaign-summary-pane.component';
-import { EntityOptionsComponent } from '../shared-module/entity-options/entity-options.component';
+import { CampaignSummaryPaneComponent } from './campaign-summary-pane/campaign-summary-pane.component';
+import { EntityOptionsComponent } from './entity-options/entity-options.component';
+import { LoaderComponent } from './loader/loader.component';
 
 @NgModule({
   declarations: [
@@ -315,7 +316,8 @@ import { EntityOptionsComponent } from '../shared-module/entity-options/entity-o
     SpecificLoaderComponent,
     RightClickDropdownComponent,
     CampaignSummaryPaneComponent,
-    EntityOptionsComponent
+    EntityOptionsComponent,
+    LoaderComponent
   ],
   imports: [
     CommonModule,
@@ -393,7 +395,8 @@ import { EntityOptionsComponent } from '../shared-module/entity-options/entity-o
     SpecificLoaderComponent,
     RightClickDropdownComponent,
     CampaignSummaryPaneComponent,
-    EntityOptionsComponent
+    EntityOptionsComponent,
+    LoaderComponent
   ],
   providers: [
     FormatNumberPipe,
