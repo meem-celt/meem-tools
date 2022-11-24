@@ -1,13 +1,14 @@
-import { Component, Input, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ElementRef } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { WizardService } from '../_service/wizard.service';
 import { MetaDataAutoPopulateService } from '../_service/metadata-auto-populate.service';
-import { debounceTime, startWith } from 'rxjs/operators';
-import { combineLatest, Subscription, map, Observable, of, catchError, forkJoin } from 'rxjs';
+import { debounceTime, pairwise, startWith } from 'rxjs/operators';
+import { combineLatest, Subscription, map, Observable, of, catchError, forkJoin, lastValueFrom } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { UntypedFormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-wizard',
@@ -37,7 +38,7 @@ export class WizardComponent implements OnInit {
   loaded = false;
   isProcessing = false;
   targetingCount = 0;
-  targetingData: any;
+  summaryData: any;
   metaData: any;
   metaDataConfig: any = {
     mode: 'dark'
@@ -56,16 +57,21 @@ export class WizardComponent implements OnInit {
   firstTimeRevenueChangeListener = true;
   initialValue: any;
   populated = false;
-  dynamicError: Boolean = false;
+  dynamicError = false;
   modalSubscription: Subscription;
   wizardRedirectionURL: string;
   targetingType: string;
   disableButton = false;
   reset = 0;
+  noTargetingServers: any;
   formGroup: string;
   errorFields: string[] = [];
-  noTargetingServers: any;
-  
+  errorFieldLabels: any = {};
+  errorCount = 0;
+  errorFieldSubscriptions: any = {};
+  activeSummaryTab = 0;
+  errorSummary: any;
+  currentTabFormGroup: UntypedFormGroup;
   // Mixpanel
   activityStartTime = 0;
 
@@ -77,7 +83,8 @@ export class WizardComponent implements OnInit {
     private wizardService: WizardService,
     private cdr: ChangeDetectorRef,
     private metaDataService: MetaDataAutoPopulateService,
-    private utilsService: UtilsService
+    private utilsService: UtilsService, 
+    private el: ElementRef
   ) { }
 
   async ngOnInit(): Promise<void> {
@@ -206,7 +213,7 @@ export class WizardComponent implements OnInit {
           }
           this.validations.push(await this.wizardService.targetingValidation(result, preset));
         } else {
-          this.validations.push(await this.wizardService.formGroupValidation(result, this.getDynamicFormName()));
+          this.validations.push(await this.wizardService.formGroupValidation(result, this.getDynamicFormName(i)));
         }
       }
     } else {
@@ -219,10 +226,13 @@ export class WizardComponent implements OnInit {
   }
 
   handleTabChanged(index: number) {
-    setTimeout(() => { this.disableButton = false }, 2000);
+    setTimeout(() => { 
+      this.disableButton = false;
+      this.cdr.detectChanges();
+    }, 1000);
     this.isProcessing = true;
     this.changeTabIndex = index;
-    if(this.activeTabIndex > index) { //when going to previous tab, no error field validation is required
+    if (this.activeTabIndex > index) { //when going to previous tab, no error field validation is required
       this.submitWithoutErrorField++;
     } else {
       this.submit++;
@@ -276,31 +286,70 @@ export class WizardComponent implements OnInit {
     this.cdr.detectChanges();
   }
   
-  getDynamicFormName() {
-    if (this.activeTab?.meta?.formGroup) {
+  getDynamicFormName(tabIndex?: number) {
+    let formGroupTab = this.wizardTabs[tabIndex !== undefined ? tabIndex : this.activeTabIndex];
+    if (formGroupTab?.meta?.formGroup) {
       let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
-      return eval(this.activeTab.meta.formGroup);
+      return eval(formGroupTab.meta.formGroup);
     }
-    return this.activeTab['formGroup'];
+    return formGroupTab['formGroup'];
   }
 
   saveWizardItem() {
     this.isProcessing = true;
     this.dataShare.setLoaderState({ loading: true });
     this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, this.createAnother, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(async result => {
+      this.errorFields = [];
+      this.errorCount = 0;
+      Object.keys(this.errorFieldSubscriptions).forEach(errorField => {
+        this.errorFieldSubscriptions[errorField].unsubscribe();
+        delete this.errorFieldSubscriptions[errorField];
+      });
+      this.errorSummary = {};
       if (result === true) {
+        this.setTargetSummaryData(0);
         this.createAnother = false;
         this.dataShare.setRateCardJourney({});
+        this.cdr.detectChanges();
       } else {
-        // this.wizardService.navigateToError(result, this.wizardTabs).then(errorTab => {
+        Object.keys(result).forEach(errorField => {
+          if (typeof result[errorField] != 'string') {
+            delete result[errorField];
+          }
+        });
+        this.wizardService.navigateToError(result, this.wizardTabs).then(promiseResult => {
+          let errorTabs = promiseResult[0];
+          let firstError = promiseResult[1];
+          let fields = promiseResult[2];
           this.dataShare.setLoaderState({ loading: false });
-        //   this.errorFields = result['non-field-errors'];
-        //   if (errorTab !== -1 && this.activeTabIndex != errorTab) {
-        //     this.handleTabChanged(errorTab);
-        //   }
-        // });
+          this.errorFields = Object.keys(result);
+          this.errorCount = this.errorFields.length;
+          Object.keys(result).forEach(errorField => {
+            let labelField = fields.find((field: any) => field.key == errorField && field.label);
+            if (labelField) {
+              result[labelField.label] = result[errorField];
+              delete result[errorField];
+            }
+            this.errorFieldLabels[errorField] = labelField?.label || errorField;
+          });
+          if (this.errorCount) {
+            this.errorSummary = {
+              errors: result
+            };
+            this.setTargetSummaryData(1);
+            errorTabs.forEach((tab: number) => {
+              this.validations[tab] = false;
+            });
+            if (this.activeTabIndex != firstError.tab) {
+              this.handleTabChanged(firstError.tab);
+            } else {
+              this.setErrors(this.currentTabFormGroup, true);
+              this.dataShare.setLoaderState({ loading: false });
+            }
+          }
+          this.cdr.detectChanges();
+        });
       }
-      this.cdr.detectChanges();
     });
   }
 
@@ -337,7 +386,7 @@ export class WizardComponent implements OnInit {
         this.preset = `targeting_goal_${this.metaData['server']['name']}`;
       }
     }
-    this.targetingData = this.metaData?.targetingJSON;
+    this.setTargetSummaryData(this.activeSummaryTab);
   }
 
   populateFromMetadataHandler(value: any) {
@@ -398,7 +447,7 @@ export class WizardComponent implements OnInit {
     }
   }
 
-  listenForChange(event: any) {
+  listenForChange(event: UntypedFormGroup) {
     if (this.activeTab && this.activeTab.meta && this.activeTab.meta['populateMetadataModal']) {
       const lookUpKeys = this.activeTab.meta['populateMetadataModal']['lookUpKeys'];
       const lookUpKey = this.activeTab.meta['populateMetadataModal']['key'];
@@ -462,7 +511,7 @@ export class WizardComponent implements OnInit {
     }
   }
 
-  listenForDeliveryDetailsChange(event) {
+  listenForDeliveryDetailsChange(event: UntypedFormGroup) {
     setTimeout(() => {
       if (this.activeTab && this.activeTab.meta && this.activeTab.meta['setcampaignAdTargetDefaults']) {
         this.firstTimeRevenueChangeListener = false;
@@ -473,6 +522,48 @@ export class WizardComponent implements OnInit {
         }, 500);
       }
     }, this.firstTimeRevenueChangeListener && !this.id ? 0 : 1000);
+  }
+
+  setErrors(event: UntypedFormGroup, currentPage = false) {
+    this.currentTabFormGroup = event;
+    let first = true;
+    for (let i = 0; i < this.errorFields.length; i++) {
+      let formField = this.currentTabFormGroup.controls[this.errorFields[i]];
+      if (formField && !this.errorFieldSubscriptions[this.errorFields[i]]) {
+        if (first) {
+          first = false;
+          setTimeout(() => {
+            const firstElementWithError = this.el.nativeElement.querySelector('#' + this.errorFields[i] + "_field");
+            if (firstElementWithError) {
+              firstElementWithError.scrollIntoView({behavior: "smooth", block:"end"});
+            }
+            this.cdr.detectChanges();
+          }, currentPage ? 0 : 2000);
+        }
+        setTimeout(() => {
+          formField.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
+          event.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
+        }, currentPage ? 0 : 1500);
+        this.errorFieldSubscriptions[this.errorFields[i]] = formField.valueChanges.pipe(pairwise()).subscribe(([previousValue, currentValue]) => {
+          if (previousValue != currentValue) {
+            formField.setErrors(null);
+            event.setErrors(null);
+            this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
+            delete this.errorFieldSubscriptions[this.errorFields[i]];
+            this.errorFields.splice(i, 1);
+          }
+        });
+      }
+    }
+  }
+
+  setTargetSummaryData(tab: number) {
+    if (tab == 0) {
+      this.summaryData = { ...this.metaData?.targetingJSON };
+    } else {
+      this.summaryData = { ...this.errorSummary };
+    }
+    this.activeSummaryTab = tab;
   }
 
   // Function for Mixpanel Tracking

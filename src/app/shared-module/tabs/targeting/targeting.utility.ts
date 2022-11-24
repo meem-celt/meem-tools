@@ -616,7 +616,7 @@ export class TargetingUtlity {
                         }
                         let valueArr = [];
                         formValues.forEach(value => {
-                            if (!Object.values(value).includes('') && Object.keys(value).some(key => value[key] !== undefined)) {
+                            if (!Object.values(value).includes('') && !Object.values(value).includes(undefined)  && Object.keys(value).some(key => value[key] !== undefined)) {
                                 if (!formWizard && value?.['timeUnit']?.hasOwnProperty('id')) {
                                     value['timeUnit'] = value['timeUnit'].id;
                                 }

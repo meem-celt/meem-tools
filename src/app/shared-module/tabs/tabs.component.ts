@@ -10,7 +10,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { filter, map } from 'rxjs/operators';
-import { firstValueFrom } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
 
 @Component({
@@ -190,7 +190,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.pageName?.currentValue && !changes.pageName.firstChange) {
       this.getData(changes.pageName.currentValue);
-      firstValueFrom(this.pageConfig.getButtonConfig('targetingDatatable')).then(result => {
+      lastValueFrom(this.pageConfig.getButtonConfig('targetingDatatable')).then(result => {
         if (result && result[0] && result[0]['meta'] && result[0]['meta']['checkIfCreateOrEditDisabled'] && result[0]['meta']['checkIfCreateOrEditDisabled']['routerList']
         && result[0]['meta']['checkIfCreateOrEditDisabled']['routerList'].filter(el => this.router.url.includes(el.routeUrl)).length > 0) {
           let url = result[0]['meta']['checkIfCreateOrEditDisabled']['routerList'].filter(el => this.router.url.includes(el.routeUrl))[0]['routeUrl'];
@@ -540,6 +540,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
                 ],
                 "metrics": [
                   "impressions",
+                  "inventory",
                   "raw_revenue",
                   "translated_revenue"
                 ],
@@ -622,7 +623,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
           }];
         }
     
-        this.service.postBaseURL(url.split('/').slice(0, -1).join('/') + '/', submissionParams).pipe(map(result => { return { results: result } })).subscribe((result) => {
+        this.service.postBaseURL('core/report/', submissionParams).pipe(map(result => { return { results: result } })).subscribe((result) => {
           if (totalTabs === index + 1) {
             this.loaded = true;
           }

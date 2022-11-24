@@ -44,7 +44,7 @@ import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox.field
 import { ApiService } from 'src/app/_services/api.service';
 import { TextboxEditorField } from '../text-box-editor/text-box-editor.field';
 import { Utility } from 'src/app/_helper/utils';
-import { firstValueFrom } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
 import { isSameDay } from 'date-fns/esm';
 
 @Injectable()
@@ -97,7 +97,6 @@ export class FieldControlService {
   toExistingGroup(formGroup: UntypedFormGroup, fields: BaseInputField<any>[]) {
     fields.forEach(field => {
       const value = { value: field.value, disabled: field.disabled };
-      // let control = field.required ? new FormControl(value || '', Validators.required) : new FormControl(value || '');
       let control = new UntypedFormControl(value || '', this.getValidatorList(field));
       formGroup.addControl(field.key, control);
     });
@@ -291,13 +290,17 @@ export class FieldControlService {
 
   populateValuesToFormFields(formFields, values) {
     formFields.forEach(field => {
-      if (values && values.hasOwnProperty(field['key'])) {
-        field['value'] = values[field['key']];
+      if (values.hasOwnProperty(field['key'])) {
+        if (typeof values[field['key']] != 'object' || (values[field['key']] && Object.keys(values[field['key']]).length)) {
+          field['value'] = values[field['key']];
+        }
       } else {
         let split_field = field['key'].split('__');
         // Max depth is 1
-        if (values && values.hasOwnProperty(split_field[0]) && values[split_field[0]] && values[split_field[0]].hasOwnProperty(split_field[1])) {
-          field['value'] = values[split_field[0]][split_field[1]];
+        if (values.hasOwnProperty(split_field[0]) && values[split_field[0]] && values[split_field[0]].hasOwnProperty(split_field[1])) {
+          if (typeof values[field['key']] != 'object' || Object.keys(values[split_field[0]][split_field[1]]).length) {
+            field['value'] = values[split_field[0]][split_field[1]];
+          }
         }
       }
     });
@@ -339,7 +342,7 @@ export class FieldControlService {
   getValidValue(value) {
     let data = {};
     Object.keys(value).forEach(key => {
-      if (value.hasOwnProperty(key) && value[key]) {
+      if (value.hasOwnProperty(key) && (value[key] || value[key] === false)) {
         data[key] = value[key];
       }
     });
@@ -468,12 +471,17 @@ export class FieldControlService {
             }
             break;
           case (InputFieldConfig.multiInputFields):
-            if (field['value'] !== undefined && field['value'].length > 0) {
+            if (field['value'] !== undefined && Array.isArray(field['value']) && field['value'].length > 0) {
               formGroup.controls[field['key']].setValue(field['value']);
             }
             break;
           case (InputFieldConfig.percentageCalculator):
             if (field['value']) {
+              formGroup.controls[field['key']].setValue(field['value']);
+            }
+            break;
+          case (InputFieldConfig.radio):
+            if (JSON.stringify(field['value']) !== JSON.stringify(formGroup.controls[field['key']].value)) {
               formGroup.controls[field['key']].setValue(field['value']);
             }
             break;
@@ -584,7 +592,7 @@ export class FieldControlService {
           }
           break;
         case (InputFieldConfig.multiInputFields):
-          if (formValue[field['key']] !== undefined) {
+          if (formValue[field['key']] !== undefined && Array.isArray(formValue[field['key']])) {
             let save = false;
             let allValues = formValue[field['key']].map((el: any) => {
               let row = false;
@@ -747,6 +755,14 @@ export class FieldControlService {
           values[field['key']] = format(new Date(value), "yyyy-MM-dd'T'HH:mm:ss");
           break;
         case (InputFieldConfig.radio):
+          if (formValue[field['key']]) {
+            if (field['metaData']?.['useIdName']) {
+              values[field['key']] = formValue[field['key']]['id'];
+            } else {
+              values[field['key']] = formValue[field['key']];
+            }
+          }
+          break;
         case (InputFieldConfig.progressChips):
           if (formValue[field['key']]) {
             values[field['key']] = formValue[field['key']];
@@ -781,7 +797,7 @@ export class FieldControlService {
           }
           break;
         case (InputFieldConfig.multiInputFields):
-          if (formValue[field['key']] !== undefined) {
+          if (formValue[field['key']] !== undefined && Array.isArray(formValue[field['key']])) {
             let save = false;
             let allValues = formValue[field['key']].map((el: any) => {
               let row = false;
@@ -800,6 +816,14 @@ export class FieldControlService {
               }
             }
             if (save) {
+              if (Array.isArray(field?.metaData?.['checkForMandatoryFields'])) {
+                const meta = field?.metaData?.['checkForMandatoryFields'];
+                formValue[field['key']] = formValue[field['key']].filter(row => {
+                  let isValid = true;
+                  meta.some(key => { if (row?.[key] === undefined || row?.[key] === null) { isValid = false; return; } });
+                  return isValid ? row : '';
+                });
+              }
               formValue[field['key']] = formValue[field['key']].map((el: any) => {
                 let newObj = Object.assign({}, el);
                 for (let key in newObj) {
@@ -814,6 +838,7 @@ export class FieldControlService {
               values[field['key']] = formValue[field['key']];
             }
           }
+          values[field['key']] = values[field['key']] ? values[field['key']] : [];
           break;
         default:
           formValue[field['key']] === 0 || typeof formValue[field['key']] == "boolean" || formValue[field['key']] ? values[field['key']] = formValue[field['key']] : true;
@@ -945,9 +970,9 @@ export class FieldControlService {
     return isValid;
   }
 
-  getDynamicFormName(field, value) {
-    let additionalFormName = "";
-    if (field.hasOwnProperty('dynamicFieldPrefix') && field['dynamicFieldPrefix'] && field['dynamicFieldPrefix'].length > 0) {
+  getDynamicFormName(field: BaseInputField<any>, value: any) {
+    let additionalFormName = '';
+    if (field['dynamicFieldPrefix']) {
       additionalFormName = field['dynamicFieldPrefix'].toString().concat('_');
     }
     additionalFormName += field['key'].toString().concat('_');
@@ -963,27 +988,32 @@ export class FieldControlService {
     return additionalFormName;
   }
 
-  async getDynamicField(fields, apiService: ApiService) {
-    let additionalFields = [];
-    const dynamicFields = fields.filter(field => field.isDynamic);
-    additionalFields = await dynamicFields.reduce(async (urlFn, field)  => {
-      let result = await this.getFormFields(field, apiService);
-      if(result) {
-        return result;
-      }
-        return (await urlFn).concat(field);
-    }, []);
-    return additionalFields
+  async getDynamicField(fields: BaseInputField<any>[], apiService: ApiService, data: any, completedFields: string[] = [], additionalFields: BaseInputField<any>[] = []) {
+    const dynamicFields = [...fields, ...additionalFields].filter(field => field.isDynamic && !completedFields.includes(field.key));
+    if (!dynamicFields.length) {
+      return additionalFields;
+    }
+    completedFields = [...completedFields, ...dynamicFields.map(field => field.key)];
+    for (let i = 0; i < dynamicFields.length; i++) {
+      let dynamicField = dynamicFields[i];
+      let newFields = await this.getFormFields([...fields, ...additionalFields], dynamicField, apiService, data);
+      additionalFields = [...additionalFields, ...newFields];
+    }
+    return await this.getDynamicField(fields, apiService, data, completedFields, additionalFields);
   }
 
-  async getFormFields(field, apiService) {
-    if (!field['metaData']?.['additionalFieldName']) {
-      return;
+  async getFormFields(allFields: BaseInputField<any>[], field: BaseInputField<any>, apiService: ApiService, data: any) {
+    let fields = this.toFormFieldObjects([field]);
+    fields = this.populateValuesToFormFields(fields, data);
+    let formGroup: UntypedFormGroup = this.toFormGroup(fields);
+    this.setValueToFormControl(formGroup, fields, data);
+    if (!formGroup.controls[field.key].value) {
+      return [];
     }
-    return await firstValueFrom(apiService.getFormGroupConfiguration(field['metaData']['additionalFieldName'])).then((result: any) => {
-      if (result && result.results.length > 0 && result.results[0].hasOwnProperty('fields') && result.results[0].fields.length > 0) {
-        return result.results[0].fields;
-      }
+    let dynamicFields: BaseInputField<any>[] = await lastValueFrom(apiService.getFormGroupConfiguration(this.getDynamicFormName(field, formGroup.controls[field.key].value))).then((result: any) => {
+      return result?.results?.length ? result.results[0].fields : [];
     });
+    dynamicFields = dynamicFields.filter(field => !allFields.find(el => el.key == field.key));
+    return dynamicFields;
   }
 }

@@ -34,8 +34,8 @@
             </div>
             <div class="col-12" *ngIf="dialog.formName">
                 <app-common-form [form]="form" [formName]="dialog.formName" [submit]="submit" [column]="column" (values)="submitForm($event)"
-                (isFormValid)="formValid=$event" (formConfig)="formConfigListener($event)" [externalData]="dialog?.formExternalData ? dialog.formExternalData : {}"
-                (formConfiguration)="currentFormConfig=$event?.[0] ? $event[0] : '';" (outputFormGroup)="getCurrentFormGroup($event)"></app-common-form>
+                    (isFormValid)="formValid=$event" (formConfig)="formConfigListener($event)" [externalData]="dialog?.formData ? dialog?.formData : (dialog?.formExternalData ? dialog.formExternalData : {})"
+                    (formConfiguration)="currentFormConfig=$event?.[0] ? $event[0] : '';" (outputFormGroup)="getCurrentFormGroup($event)"></app-common-form>
             </div>
             <span class="sbh-12 fw-400 sg-color px-3 mt-3" *ngIf="currentFormConfig?.meta?.message">{{ currentFormConfig.meta['message'] }}</span>
         </div>

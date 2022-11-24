@@ -56,7 +56,7 @@
               <div *ngIf="createConfig && createConfig.length > 0">
                 <span *ngFor="let config of createConfig">
                   <li *appPageComponentAction="config.key" class="dropdown-item t-12" role="menuitem"
-                    (click)="openCreateWizard(config)">{{ config.name.replace('Create ', '') | clientNameConvention |
+                    (click)="openCreateWizard(config)">{{ (config?.meta?.['customName'] ? config.meta['customName'] : config.name ).replace('Create ', '') | clientNameConvention |
                     async }}</li>
                 </span>
               </div>

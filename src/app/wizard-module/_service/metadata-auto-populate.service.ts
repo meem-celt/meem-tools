@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
-import { combineLatest, firstValueFrom, Observable, Subscription } from 'rxjs';
+import { combineLatest, lastValueFrom, Observable, Subscription } from 'rxjs';
 import { pairwise, startWith } from 'rxjs/operators';
 import { UntypedFormGroup } from '@angular/forms';
 
@@ -96,7 +96,7 @@ export class MetaDataAutoPopulateService {
     let server = wizard['server']['name'];
     const fields = value['meta']['populateMetadataModal']['goalTemplate'][server] ?  value['meta']['populateMetadataModal']['goalTemplate'][server].join() : '';
     if (fields) {
-      await firstValueFrom(this.service.getLineItem(value['id'], `?depth=2&server_id=${wizard['server']['id']}&fields=` + fields)).then(res => {
+      await lastValueFrom(this.service.getLineItem(value['id'], `?depth=2&server_id=${wizard['server']['id']}&fields=` + fields)).then(res => {
         if (res) {
           const mapObj = value['meta']['populateMetadataModal']['goalTemplate']['mappingKeys'];
           if (mapObj && typeof (mapObj) === 'object' && Object.keys(mapObj).length > 0) {
@@ -110,7 +110,7 @@ export class MetaDataAutoPopulateService {
   }
   
   getLineItemData(value, wizard, mappingKeys?, mappingObj?) {
-    this.dataShare.setLoaderState({ loading: true });
+    this.dataShare.setLoaderState({ loading: true, loaderPosition: 40 });
     this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&get_raw_processed=true`).subscribe({ next: async result => {
       let formattedResult = {};
       let obj = {};

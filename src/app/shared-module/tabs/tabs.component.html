@@ -30,7 +30,7 @@
 </div>
 
 <div class="loadingAnim" *ngIf="!activeControlType">
-    <app-skelton-loader height="465" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
+    <app-skelton-loader height="435" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
 </div>
 <span [ngSwitch]="activeControlType">
     <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" [tableUniqueId]="tableUniqueId"

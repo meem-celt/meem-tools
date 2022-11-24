@@ -4,11 +4,11 @@
     </div>
     <label #toggle class="switch">
         <input [id]="fields.key" type="checkbox" [attr.disabled]="isDisabled ? true : null" [checked]="active" 
-            (change)="active = !active; !isDisabled && change($event);">
+            (change)="active = !active; !isDisabled && change();">
         <div class="slider round t-12 mb-0" [ngClass]="{ 'cursor-disabled': isDisabled }">
-        <span *ngIf="!fields?.metaData?.isLabelHidden">
-            <span class="on text-nowrap">{{ activeName }}</span><span class="off text-nowrap">{{ inActiveName }}</span>
-        </span>
+            <span *ngIf="!fields?.metaData?.isLabelHidden">
+                <span class="on text-nowrap">{{ activeName }}</span><span class="off text-nowrap">{{ inActiveName }}</span>
+            </span>
         </div>
     </label>
     <div class="sbh-14 fw-400 wsp-color ml-3 mt-n2" *ngIf="fields?.metaData?.labelByFormKey && form?.controls[fields.metaData.labelByFormKey]?.value">{{ form.controls[fields.metaData.labelByFormKey].value }}</div>

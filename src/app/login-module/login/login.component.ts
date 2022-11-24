@@ -1,18 +1,18 @@
 import { Component, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
-import { LoginModel } from '../_models/login';
-import { AuthenticationService } from '../_services/authentication.service';
-import { TextboxField } from '../shared-module/custom-forms/text-box/textbox.field';
-import { BaseInputField } from '../shared-module/custom-forms/base-input.field';
-import { FieldControlService } from '../shared-module/custom-forms/_service/field-control.service';
-import { environment } from '../../environments/environment';
-import { MessagingService } from '../_services/messaging.service';
-import { ApiService } from '../_services/api.service';
-import { MixpanelService } from '../_services/mixpanel.service';
-import { DataShareService } from './../_services/dataShare.service';
-import { NgxOtpField } from '../shared-module/custom-forms/ngx-otp-input/ngx-otp-input.field';
-import { StartupService } from '../_services/startUp.service';
+import { LoginModel } from '../../_models/login';
+import { AuthenticationService } from '../../_services/authentication.service';
+import { TextboxField } from '../../shared-module/custom-forms/text-box/textbox.field';
+import { BaseInputField } from '../../shared-module/custom-forms/base-input.field';
+import { FieldControlService } from '../../shared-module/custom-forms/_service/field-control.service';
+import { environment } from '../../../environments/environment';
+import { MessagingService } from '../../_services/messaging.service';
+import { ApiService } from '../../_services/api.service';
+import { MixpanelService } from '../../_services/mixpanel.service';
+import { DataShareService } from '../../_services/dataShare.service';
+import { NgxOtpField } from '../../shared-module/custom-forms/ngx-otp-input/ngx-otp-input.field';
+import { StartupService } from '../../_services/startUp.service';
 
 @Component({
   selector: 'app-login',
@@ -59,16 +59,15 @@ export class LoginComponent implements OnInit {
 
   ngOnInit() {
     this.getClientBase();
-    this.route.firstChild.params.subscribe(
-      (params: any) => {
-        if (params.hasOwnProperty('uidb36') && params.hasOwnProperty('key')) {
-          this.uidb36 = params['uidb36'];
-          this.key = params['key'];
-          this.resetPassword = true;
-          this.createResetPasswordForm();
-        } else {
-          this.createLoginForm();
-        }
+    this.route.params.subscribe((params: any) => {
+      if (params.hasOwnProperty('uidb36') && params.hasOwnProperty('key')) {
+        this.uidb36 = params['uidb36'];
+        this.key = params['key'];
+        this.resetPassword = true;
+        this.createResetPasswordForm();
+      } else {
+        this.createLoginForm();
+      }
     });
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/core';
     document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
@@ -215,7 +214,6 @@ export class LoginComponent implements OnInit {
     } else if (this.resetPassword) {
       this.submitResetPassword();
     } else if (this.mfaEnabled && this.mfaOTPPage){
-      localStorage.clear();
       this.loginMFAStep2()
     } else if(this.mfaEnabled){
       localStorage.clear();

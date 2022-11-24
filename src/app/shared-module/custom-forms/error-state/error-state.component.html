@@ -18,6 +18,6 @@
         <span *ngIf="fields?.metaData?.customError">{{ fields.errorLabel }}.</span>
     </div>
     <div *ngIf="fieldControl.touched && fieldControl.errors?.required">
-        {{ fields?.metaData?.requiredErrorMsg ? formatText(fields.metaData.requiredErrorMsg) : formatText(fields.label) +' is a required field.' }} 
+        {{ formatText + ' is a required field.' }} 
     </div>
 </div> 

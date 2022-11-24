@@ -5,7 +5,7 @@
 </div>
 <div [formGroup]="form" class="has-feedback cursor" *ngIf="loaded">
     <label [attr.for]="fields.key" *ngIf="fields.label" class="ts6 text-uppercase d-flex">
-        <span>{{ fields.label + ' (' + uploadDocsInfo?.length + ')' }}<span class="px-1 danger-color" *ngIf="fields.required">*</span></span>
+        <span>{{ fields.label + ' (' + uploadDocsInfo?.length + ')'}}<span class="px-1 danger-color" *ngIf="fields.required">*</span></span>
         <button type="button" class="btn field-btn-upload btn-upload ml-2" (click)="openUploadModal()" *ngIf="uploadDocsInfo?.length"><span class="icon2-add ic-10 p-2 rounded-circle pb-color"></span></button>
     </label>
     <div [id]="fields.key" [ngClass]="[fields.metaData['insidePane'] ? 'pane-button' : 'normal-button', form.get(fields.key).touched && form.get(fields.key).errors ? 'error' :'']" class="upload-button-wrapper"

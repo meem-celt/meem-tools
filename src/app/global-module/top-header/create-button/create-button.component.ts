@@ -8,7 +8,7 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Utility } from 'src/app/_helper/utils';
 import { FormUtilService } from 'src/app/_services/form-util.service';
-import { firstValueFrom } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-create-button',
@@ -102,7 +102,7 @@ export class CreateButtonComponent implements OnInit {
         for (let el of button['meta']['buttonAdditionalCheck']) {
           if (this.activeUrl.includes(el['route'])) {
             let url = DatatableUrlReform.urlReform(el.url + this.urlId);
-            await firstValueFrom(this.service.getTabCount(url)).then(result => {
+            await lastValueFrom(this.service.getTabCount(url)).then(result => {
               if (result > 0) {
                 updatedButtons.push(button);
               }

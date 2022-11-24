@@ -101,19 +101,20 @@ export class ToggleFieldComponent implements OnInit, AfterViewInit {
     }
   }
 
-  setValue(value) {
+  setValue(value: boolean) {
     this.active = value;
     this.form.controls[this.fields.key].setValue(this.active);
     this.cdr.detectChanges();
   }
 
-  change(event) {
+  change() {
     this.isDisabled = true;
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
     this.form.controls[this.fields.key].setValue(this.active);
-    setTimeout(()=>{
+    setTimeout(() => {
       this.isDisabled = false;
+      this.cdr.detectChanges();
     }, 500);
   }
 

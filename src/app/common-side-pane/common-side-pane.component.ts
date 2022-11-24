@@ -1,13 +1,13 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
-import { MixpanelService } from '../_services/mixpanel.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-common-side-pane',
@@ -15,8 +15,6 @@ import { MixpanelService } from '../_services/mixpanel.service';
   styleUrls: ['./common-side-pane.component.scss']
 })
 export class CommonSidePaneComponent implements OnInit {
-  paneData: any;
-  expandSidePane: boolean;
   id: string;
   isEdit = false;
   editConfig: any;
@@ -25,7 +23,9 @@ export class CommonSidePaneComponent implements OnInit {
   paneType: string;
   confirmOnClose: boolean = false;
   permission: string;
-  isPaneOpen: boolean
+  paneData: any;
+  expandSidePane: boolean;
+  isPaneOpen: boolean;
   currentTab;
   
   constructor(private dataShare: DataShareService,
@@ -35,13 +35,12 @@ export class CommonSidePaneComponent implements OnInit {
     private cdr: ChangeDetectorRef,
     private formUtilService: FormUtilService,
     private router: Router,
-    private mixpanelService: MixpanelService
-    ) { }
+    private mixpanelService: MixpanelService) { }
 
   ngOnInit(): void {
     this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
       if (result) {
-        document.querySelector("body").style.overflowY = result['isOpened'] ? 'hidden' : 'auto';
+        document.querySelector("body").className = result['isOpened'] ? 'overflow-y-hidden' : 'overflow-y-auto';
         this.expandSidePane = result.hasOwnProperty('expandSidePane') ? result['expandSidePane'] : this.getPaneClass(result['paneType']);
         if (result['isOpened']) {
           this.paneData = result;
@@ -102,7 +101,7 @@ export class CommonSidePaneComponent implements OnInit {
           let isEditDisabled = false;
 
           if (buttonConfig && buttonConfig['type'] && buttonConfig['meta'] && buttonConfig['meta']['checkIfButtonDisabled']) {
-            await firstValueFrom(this.service.getBaseURL(buttonConfig['meta']['checkIfButtonDisabled']['url'] + this.id)).then(res => {
+            await lastValueFrom(this.service.getBaseURL(buttonConfig['meta']['checkIfButtonDisabled']['url'] + this.id)).then(res => {
               if (res && res.results && res.results.length > 0) {
                 isEditDisabled = true;
               }
@@ -198,4 +197,3 @@ export class CommonSidePaneComponent implements OnInit {
     }
   }
 }
-

@@ -54,7 +54,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   formValidationStatus = [];
   noTargetingServers: any;
   reset: number = 0;
-  activeTabIndex: number = 0;
   
   constructor(private api: ApiService,
     private dataShare: DataShareService,

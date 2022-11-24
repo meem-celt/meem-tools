@@ -5,6 +5,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { NotificationService } from 'src/app/_services/notification.service';
+import { MultiInputFormValidator } from './multi-input-feilds.validator';
 
 @Component({
   selector: 'app-multi-input-fields',
@@ -70,7 +71,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   getFormGroup() {
-    let formName  = this.formName + '_'  + this.fields.key;
+    const dynamicFieldPrefix = this.fields?.metaData?.['dynamicFieldPrefix'] ? this.fields?.metaData?.['dynamicFieldPrefix'] + '_' : '';
+    let formName  = this.formName + '_' + dynamicFieldPrefix + this.fields.key;
     this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
       if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
         this.meta = result['results'][0].meta;
@@ -84,8 +86,10 @@ export class MultiInputFieldsComponent implements AfterViewInit {
           this.noLabel = this.meta.noLabel;
         }
         this.setValues();
+        MultiInputFormValidator.setCustomValidatorsForMultiInputForm(this.array, result['results']);
         this.formLoaded = this.externalCall ? false : true;
         this.setCustomData();
+        this.cdr.detectChanges();
       }
     });
   }
@@ -109,7 +113,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
 
   addItem() {
     this.array.push(this.fieldCS.toFormGroup(this.formFields));
-    this.cdr.detectChanges();
   }
 
   getAttributesDetails(url: any) {
@@ -189,6 +192,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
                   this.array.removeAt(index);
                   this.dataShare.setLoaderState({ loading: false });
                   this.utilService.setToast("Deleted successfully", 'success');
+                  this.cdr.detectChanges();
                 },
                 error: () => {
                   this.dataShare.setLoaderState({ loading: false });
@@ -202,6 +206,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     } else {
       this.array.removeAt(index);
     }
+    this.array.markAsTouched();
+    this.array.markAsDirty();
     this.cdr.detectChanges();
   }
 }

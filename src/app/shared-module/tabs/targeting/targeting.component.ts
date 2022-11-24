@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, OnDestroy, ElementRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, OnDestroy, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, UntypedFormArray } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
@@ -75,6 +75,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   errorPresetType: string;
   fieldErrorDetails: any;
   permission: string;
+  isDataPulledFromServer = true;
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private router: Router,
@@ -83,7 +84,8 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     private route: ActivatedRoute,
     private utilService: UtilsService,
     private modalService: BsModalService,
-    private el: ElementRef) {
+    private el: ElementRef,
+    private cdr: ChangeDetectorRef) {
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
 
