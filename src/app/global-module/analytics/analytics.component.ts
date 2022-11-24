@@ -241,7 +241,7 @@ export class AnalyticsComponent {
   
   cacheResetCheck() {
     lastValueFrom(this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true&fields=time')).then(result => {
-      if (result?.[0]?.time && localStorage.getItem('configUpdated') && new Date(parseInt(localStorage.getItem('configUpdated'))) === new Date(result[0]['time'])) {
+      if (result?.[0]?.time && localStorage.getItem('configUpdated') && new Date(parseInt(localStorage.getItem('configUpdated'))).getTime().toString() === new Date(result[0]['time']).getTime().toString()) {
         
       } else {
         this.clearCosmetixCache();
