@@ -96,7 +96,7 @@ export class WizardRateDetailsComponent implements OnInit {
 
   addActualRateExchangeInformation(rateId: any) {
     const lead = JSON.parse(sessionStorage.getItem('wizard'))['lead'];
-    this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), { 'rateId': rateId['rateCard']['id'] }).subscribe({ next: result => {
+    this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), { 'rateId': rateId }).subscribe({ next: result => {
       this.fields.fields.forEach((field: any) => {
         if (field.key === "originalRate") {
           if (!field['metaData']) {
@@ -164,9 +164,9 @@ export class WizardRateDetailsComponent implements OnInit {
         this.form.get('originalRate').setValue(this.setOriginalRateValue());
       }
       if (this.form.controls['platform_type']) {
-        this.form.get('platform_type').setValue(this.selectedRateCard['platform_type_name'] ? this.selectedRateCard['platform_type_id'] : '');
+        this.form.get('platform_type').setValue(this.selectedRateCard['platform_type'] ? this.selectedRateCard['platform_type'] : null);
       }
-      this.addActualRateExchangeInformation(this.selectedRateCard);
+      this.addActualRateExchangeInformation(this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : ''));
       this.setBillableMetric();
       this.cdr.detectChanges();
     }

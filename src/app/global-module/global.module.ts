@@ -8,10 +8,20 @@ import { AnalyticsComponent } from './analytics/analytics.component';
 import { ErrorsComponent } from './error-handler/errors/errors.component';
 import { ErrorHandlerComponent } from './error-handler/error-handler.component';
 import { DialogComponent } from './dialog-box/dialog.component';
-import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
 import { HeaderComponent } from './header/header.component';
 import { FooterComponent } from './footer/footer.component';
+import { TopHeaderComponent } from './top-header/top-header.component';
+
+import { CreateButtonComponent } from './top-header/create-button/create-button.component';
+import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
+import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
+import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
+import { BreadcrumbComponent } from './top-header/breadcrumb/breadcrumb.component';
+import { NotchComponent } from './top-header/notch/notch.component';
+import { TitleComponent } from './top-header/title/title.component';
+import { ObjectStatusComponent } from './top-header/title/object-status/object-status.component';
+import { GlobalFilterComponent } from './top-header/title/global-filter/global-filter.component';
 
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
@@ -25,6 +35,7 @@ import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { ImageCropperModule } from 'ngx-image-cropper';
 import { NgxHotjarModule } from 'ngx-hotjar';
+import { ChartistModule } from 'ng-chartist';
 
 @NgModule({
   declarations: [
@@ -36,7 +47,16 @@ import { NgxHotjarModule } from 'ngx-hotjar';
     ChangeProfileModalComponent,
     HeaderComponent,
     FooterComponent,
-    BreadcrumbComponent
+    TopHeaderComponent,
+    BreadcrumbComponent,
+    NotchComponent,
+    CreateButtonComponent,
+    TitleComponent,
+    GlobalFilterComponent,
+    ObjectStatusComponent,
+    EditButtonComponent,
+    ChangeHistoryButtonComponent,
+    CommentButtonComponent
   ],
   imports: [
     CommonModule,
@@ -49,13 +69,14 @@ import { NgxHotjarModule } from 'ngx-hotjar';
     BsDropdownModule.forRoot(),
     NgxFileDropModule,
     ImageCropperModule,
-    NgxHotjarModule
+    NgxHotjarModule,
+    ChartistModule
   ],
   exports: [
     AnalyticsComponent,
-    BreadcrumbComponent,
     HeaderComponent,
-    FooterComponent
+    FooterComponent,
+    TopHeaderComponent
   ],
   providers: [
     MixpanelService,
