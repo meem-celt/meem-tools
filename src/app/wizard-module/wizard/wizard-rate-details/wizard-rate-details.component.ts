@@ -142,6 +142,8 @@ export class WizardRateDetailsComponent implements OnInit {
         };
         this.form.get('original_value').setValue(VoiroUtility.rateCalcForGoal({ rate: val['originalRate'], ...data }));
         this.form.get('value').setValue(Number(VoiroUtility.rateCalcForGoal({ rate: val['rate'], ...data }).toFixed(this.decimalPlaces)));
+        this.form.get('original_value').markAsDirty();
+        this.form.get('value').markAsDirty();
       }
       if (val['originalRate'] && (val['rate'] || val['rate'] === 0)) {
         this.discount = ((val['originalRate'] - val['rate']) / val['originalRate']) * 100;
