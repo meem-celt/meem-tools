@@ -20,19 +20,23 @@ export class DialogComponent implements OnInit, OnDestroy {
   submit = 0;
   form: UntypedFormGroup;
   formConfig: any;
-  submitFunction:any;
-  formValid:boolean;
-  enableMessage:boolean = false;
-  enableIcon:boolean = false;
+  submitFunction: any;
+  formValid: boolean;
+  enableMessage: boolean = false;
+  enableIcon: boolean = false;
   dialogSubcription: Subscription;
+  initialLoad = false;
+  column: boolean = false;
+  isFormActive = true;
+  currentFormConfig;
 
   // Mixpanel
   activityStartTime = 0;
-  
+
   constructor(
     private mixpanelService: MixpanelService,
-    private dataShareService: DataShareService, 
-    private modalService: BsModalService, 
+    private dataShareService: DataShareService,
+    private modalService: BsModalService,
     private utilService: UtilsService,
     private router: Router,
     private api: ApiService
@@ -49,13 +53,15 @@ export class DialogComponent implements OnInit, OnDestroy {
           this.activityStartTime = new Date().getTime();
           this.dialog = dialog;
           this.isSubmit = false;
-          let dialogOptions = { id: 101, class: 'modal-popup modal-dialog-centered modal-md' };
-          if (this.dialog?.isBackdropDisabled) {
-            dialogOptions = Object.assign({}, dialogOptions, { backdrop: 'static', keyboard: false });
+          this.initialLoad = true;
+          this.modalService.show(this.confirmDialog, { id: 101, class: 'modal-popup modal-dialog-centered modal-md', backdrop: 'static', keyboard: false });
+          this.isFormActive = typeof (this.dialog?.formExternalData?.['is_active']) === 'boolean' ? this.dialog.formExternalData['is_active'] : true;
+          document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1055';
+          if (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.className.includes('modal-backdrop')) {
+            (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).style.zIndex = '1054';
+          } else {
+            (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.zIndex = '1054';
           }
-          this.modalService.show(this.confirmDialog, dialogOptions);
-          document.getElementsByClassName('modal-popup')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
-          document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1056';
         }
       }
     });
@@ -70,6 +76,10 @@ export class DialogComponent implements OnInit, OnDestroy {
   }
 
   actionClick(action) {
+    if (!this.formValid && action.submit) {
+      this.submit++;
+      return;
+    }
     this.closeable(action.closeable);
 
     if (action.submit) {
@@ -84,6 +94,7 @@ export class DialogComponent implements OnInit, OnDestroy {
 
   submitForm(event) {
     if (this.submitFunction) {
+      this.dialog?.isFormActiveToggle ? event['is_active'] = this.isFormActive : '';
       this.submitFunction(event);
     } else {
       let url = this.formConfig.url.includes('{0}') ? this.formConfig.url.replace('{0}', this.dialog.id) : (this.formConfig.url + this.dialog.id);
@@ -116,6 +127,8 @@ export class DialogComponent implements OnInit, OnDestroy {
       if (this.formConfig.hasOwnProperty('meta') && this.formConfig['meta'] && this.formConfig['meta'].hasOwnProperty('dialog')) {
         this.enableIcon = this.formConfig['meta']['dialog'].hasOwnProperty('icon')?this.formConfig['meta']['dialog']['icon']:false;
         this.enableMessage = this.formConfig['meta']['dialog'].hasOwnProperty('message')?this.formConfig['meta']['dialog']['message']:false;
+        this.column = this.formConfig['meta']['dialog'].hasOwnProperty('column')?this.formConfig['meta']['dialog']['column']:false;
+        this.formConfig['meta']?.['width'] && (document.getElementsByClassName('modal-content')[0] as HTMLElement).style ? (document.getElementsByClassName('modal-content')[0] as HTMLElement).style.width = this.formConfig['meta']['width'] : '';
       }
     }
   }
@@ -135,6 +148,11 @@ export class DialogComponent implements OnInit, OnDestroy {
   }
 
   closeAndDestroy() {
+    if ((document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).className.includes('modal-backdrop')) {
+      (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).style.removeProperty('z-index');
+    } else {
+      (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.removeProperty('z-index');
+    }
     this.modalService.hide(101);
     this.formConfig = null;
   }
@@ -144,6 +162,12 @@ export class DialogComponent implements OnInit, OnDestroy {
     let title = this.dialog.title ? this.dialog.title.replace('Create ', '').replace('Edit ', '').replace('Duplicate ', '') : '';
     let timeTaken = new Date().getTime() - this.activityStartTime;
     this.mixpanelService.sidePaneEvent(title, 'Duplicate', success, error, id, timeTaken);
+  }
+
+  getCurrentFormGroup($event) {
+    setTimeout(() => {
+      this.dataShareService.toggleDialogForm($event);
+    }, 500);
   }
 
   ngOnDestroy(): void {

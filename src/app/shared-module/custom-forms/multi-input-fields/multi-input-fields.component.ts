@@ -5,6 +5,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MultiInputFormValidator } from './multi-input-feilds.validator';
+import { NotificationService } from 'src/app/_services/notification.service';
 
 @Component({
   selector: 'app-multi-input-fields',
@@ -38,7 +39,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   constructor(private fieldCS: FieldControlService, private api: ApiService,
     private cdr: ChangeDetectorRef, private utilService: UtilsService,
     private dataShare: DataShareService,
-    private fb: UntypedFormBuilder) { }
+    private fb: UntypedFormBuilder,
+    private notificationService: NotificationService) { }
 
   ngAfterViewInit() {
     this.getFormGroup();
@@ -51,6 +53,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
           this.externalCall = true;
           this.currentURL = result.url
           this.checkExternalCall();
+          this.setCustomData();
         }
       }
     });
@@ -141,6 +144,15 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       )
     })
     return this.array;
+  }
+  
+  setCustomData() {
+    if (this.meta?.['setCustomData']) {
+      const value = this.meta['setCustomData']['value'];
+      if (value && !this.fields.value)
+        this.form.setControl(this.fields.key, this.setExistingValues(value));
+        this.cdr.detectChanges();
+    }
   }
 
   deleteItem(index: number) {

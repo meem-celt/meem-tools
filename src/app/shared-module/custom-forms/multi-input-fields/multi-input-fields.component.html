@@ -1,10 +1,12 @@
 <div *ngIf="formLoaded" [formGroup]="form" [ngStyle]="readOnly ? meta?.readOnlystyle : meta?.style">
     <div *ngFor="let a of form.get(fields.key)['controls']; let i = index" [formArrayName]="fields.key">
         <div [formGroupName]="i">
-            <div class="row m-0 d-flex justify-content-start" style="width: max-content;" [ngClass]="noLabel?'':'align-items-center'">
-                <app-input-fields *ngFor="let field of formFields;let i=index;" [ngStyle]="field?.metaData?.style" [ngClass]="i!=0 ? 'ml-2' :'' " [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
-                <div class="hover-options-text ml-3 mb-2 pb-1 cursor" (click)="deleteItem(i)" [style.display]="meta?.isRemoveButtonHidden ? 'none' : 'block'">
-                    <div class="icon2-cross ic-12 cg-color"></div>
+            <div class="m-0 d-flex justify-content-start"
+                [ngClass]="[noLabel ? '' : 'align-items-center',(meta?.extraCSS) ? meta.extraCSS : 'row']"
+                [style.width]="meta?.extraCSS ? '' : 'max-content'">
+                <app-input-fields *ngFor="let field of formFields;let i=index;" [ngClass]="[i%2!=0 ? 'ml-2' :'',meta?.extraCSS ? field.metaData.extraCSS : '']" [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
+                <div class="hover-options-text ml-2 cursor" (click)="deleteItem(i)" [style.display]="meta?.isRemoveButtonHidden ? 'none' : 'block'">
+                    <div class="icon2-cross ic-12 mr-2 mt-3 cg-color"></div>
                 </div>
             </div>
         </div>

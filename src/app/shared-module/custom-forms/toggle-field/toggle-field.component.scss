@@ -23,8 +23,8 @@
   .slider:before {
     position: absolute;
     content: "";
-    height: 16px;
-    width: 16px;
+    height: calc(var(--slider_height));
+    width: calc(var(--slider_width));
     left: 4px;
     bottom: 4px;
     background-color: white;

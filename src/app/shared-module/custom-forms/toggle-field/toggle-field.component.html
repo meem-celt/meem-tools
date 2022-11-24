@@ -1,12 +1,16 @@
-<div class="d-flex justify-content-between align-items-center" [ngClass]="isTargeting ? 'w-80' : ''">
-    <div class="d-flex w-75">
-        <app-input-label [fields]="fields" [form]="form"></app-input-label>
-    </div>
-    <label #toggle class="switch">
-        <input [id]="fields.key" type="checkbox" [attr.disabled]="isDisabled ? true : null" [checked]="active" 
-            (change)="active = !active; !isDisabled && change();">
-        <div class="slider round t-12 mb-0" [ngClass]="{ 'cursor-disabled': isDisabled }">
-            <span *ngIf="activeName" class="on text-nowrap">{{ activeName }}</span><span *ngIf="inActiveName" class="off text-nowrap">{{ inActiveName }}</span>
+<div>
+    <div class="d-flex align-items-center" [ngClass]="[isTargeting ? 'w-80' : '',fields?.metaData?.mainCSS ? fields.metaData.mainCSS : 'justify-content-between mb-3']">
+        <div class="d-flex {{fields?.metaData?.className ? fields.metaData.className : 'w-75'}}">
+            <app-input-label [fields]="fields" [form]="form"></app-input-label>
         </div>
-    </label>
+        <label #toggle class="switch">
+            <input [id]="fields.key" type="checkbox" [attr.disabled]="isDisabled ? true : null" [checked]="active" (change)="active=!active;change($event);" [ngClass]="{'error':form.get(fields.key)?.errors }">
+            <div class="slider round t-12">
+            <span *ngIf="!fields?.metaData?.isLabelHidden">
+                <span class="on text-nowrap">{{ activeName }}</span><span class="off text-nowrap">{{ inActiveName }}</span>
+            </span>
+            </div>
+        </label>
+        <div class="sbh-14 fw-400 wsp-color ml-3 mt-n2" *ngIf="fields?.metaData?.labelByFormKey && form?.controls[fields.metaData.labelByFormKey]?.value">{{ form.controls[fields.metaData.labelByFormKey].value }}</div>
+    </div>
 </div>
