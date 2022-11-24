@@ -3,12 +3,11 @@
 # https://github.com/browserslist/browserslist#queries
 
 # You can see what browsers were selected by your queries by running:
-#   npx browserslist
+# npx browserslist
 
-last 4 Chrome version
-last 4 Firefox version
-last 4 Edge major versions
-last 4 Safari major versions
-last 4 iOS major versions
+last 1 Chrome version
+last 1 Firefox version
+last 2 Edge major versions
+last 2 Safari major version
+last 2 iOS major versions
 Firefox ESR
-not IE 11

@@ -7,7 +7,7 @@
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
-          "style": "sass"
+          "style": "scss"
         }
       },
       "root": "",
@@ -15,14 +15,13 @@
       "prefix": "app",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:browser-esbuild",
+          "builder": "@angular-devkit/build-angular:browser",
           "options": {
             "outputPath": "dist/voiro-frontend",
             "index": "src/index.html",
             "main": "src/main.ts",
             "polyfills": "src/polyfills.ts",
             "tsConfig": "tsconfig.app.json",
-            "inlineStyleLanguage": "scss",
             "assets": [
               "src/favicon.ico",
               "src/assets",
@@ -44,7 +43,7 @@
             ],
             "scripts": [],
             "baseHref": "/phoenix/",
-            "optimization": false,
+            "optimization": true,
             "outputHashing": "all",
             "sourceMap": false,
             "namedChunks": false,
@@ -54,8 +53,8 @@
             "budgets": [
               {
                 "type": "initial",
-                "maximumWarning": "15mb",
-                "maximumError": "20mb"
+                "maximumWarning": "2mb",
+                "maximumError": "5mb"
               },
               {
                 "type": "anyComponentStyle",
