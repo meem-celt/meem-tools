@@ -24,10 +24,8 @@
     right: 6px;
 }
 
-.notifications {
-    border-left: 1px solid $dark-slate-gray;
-    .badge-round {
-        top: 12px !important;
-        right: 0px;
-    }
+.notification-divider {
+    width: 1px;
+    height: 25px;
+    background-color: $dark-slate-gray;
 }
