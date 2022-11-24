@@ -43,6 +43,10 @@ export class BulkWizardValidationService {
                 this.api.getFormGroupConfiguration(this.getFormName(leadType, adServer)).subscribe(async result => {
                     if (result && Array.isArray(result.results) && result.results.length > 0) {
                         Object.assign(this.formGroupConfigAdServer, { [adServer['name']]: result });
+                        if (result?.['results']?.[0]?.['fields']) {
+                            this.formGroupConfigLabels[adServer['name']] = [...result['results'][0]['fields']];
+                            localStorage.setItem('formGroupConfigLabels', JSON.stringify(this.formGroupConfigLabels));
+                        }
                     }
                     this.count += 1;
                     if (this.adServerList.length === this.count) {
@@ -82,6 +86,7 @@ export class BulkWizardValidationService {
                     this.formGroupConfigLabels[current_adserver['name']] = [];
                 }
                 this.formGroupConfigLabels[current_adserver['name']] = [...this.formGroupConfigLabels[current_adserver['name']], ...finalFields.filter(field => !this.formGroupConfigLabels[current_adserver['name']].find(el => el.key == field.key))];
+                localStorage.setItem('formGroupConfigLabels', JSON.stringify(this.formGroupConfigLabels));
                 fields = this.fieldCS.populateValuesToFormFields(fields, value);
                 let formGroup: UntypedFormGroup = this.fieldCS.toFormGroup(fields);
                 this.fieldCS.setValueToFormControl(formGroup, fields, value);
@@ -145,41 +150,32 @@ export class BulkWizardValidationService {
     }
 
     replaceLabels(value: any, errors: any) {
-        if (value && value.hasOwnProperty('server') && value['server']) {
-            let current_adserver;
-            if (Number.isInteger(value['server'])) {
-                current_adserver = this.adServerList.filter(el => el['id'] === value['server']);
-            } else {
-                current_adserver = this.adServerList.filter(el => el['name'] === value['server']['name']);
+        if (value['server']) {
+            if (errors?.non_field_errors) {
+                errors.non_field_errors = errors.non_field_errors.filter(el => typeof el == 'object');
+                errors = Object.assign(errors, ...errors.non_field_errors);
+                delete errors.non_field_errors;
             }
-            if (current_adserver.length > 0) {
-                current_adserver = current_adserver[0];
-
-                if (errors?.non_field_errors) {
-                    errors.non_field_errors = errors.non_field_errors.filter(el => typeof el == 'object');
-                    errors = Object.assign(errors, ...errors.non_field_errors);
-                    delete errors.non_field_errors;
+            Object.keys(errors).forEach(errorField => {
+                if (Array.isArray(errors[errorField])) {
+                    if (errors[errorField].length) {
+                        errors[errorField] = errors[errorField][0];
+                    } else {
+                        delete errors[errorField];
+                    }
                 }
-                Object.keys(errors).forEach(errorField => {
-                    if (Array.isArray(errors[errorField])) {
-                        if (errors[errorField].length) {
-                            errors[errorField] = errors[errorField][0];
-                        } else {
-                            delete errors[errorField];
-                        }
-                    }
-                  if (typeof errors[errorField] != 'string') {
-                    delete errors[errorField];
-                  }
-                });
-                Object.keys(errors).forEach(errorField => {
-                    let labelField = this.formGroupConfigLabels[current_adserver['name']].find((field: any) => field.key == errorField && field.label);
-                    if (labelField) {
-                        errors[labelField.label] = errors[errorField];
-                      delete errors[errorField];
-                    }
-                });
-            }
+              if (typeof errors[errorField] != 'string') {
+                delete errors[errorField];
+              }
+            });
+            let formGroupConfigLabels = JSON.parse(localStorage.getItem('formGroupConfigLabels'));
+            Object.keys(errors).forEach(errorField => {
+                let labelField = formGroupConfigLabels[value['server']['name']].find((field: any) => field.key == errorField && field.label);
+                if (labelField) {
+                    errors[labelField.label] = errors[errorField];
+                  delete errors[errorField];
+                }
+            });
         }
 
         return errors;
