@@ -168,6 +168,7 @@ import { SpecificLoaderComponent } from './specific-loader/specific-loader.compo
 import { RightClickDropdownComponent } from './right-click-dropdown/right-click-dropdown.component';
 import { CampaignSummaryPaneComponent } from '../shared-module/campaign-summary-pane/campaign-summary-pane.component';
 import { EntityOptionsComponent } from '../shared-module/entity-options/entity-options.component';
+import { CommonDropdownComponent } from './common-dropdown/common-dropdown.component';
 
 @NgModule({
   declarations: [
@@ -315,7 +316,8 @@ import { EntityOptionsComponent } from '../shared-module/entity-options/entity-o
     SpecificLoaderComponent,
     RightClickDropdownComponent,
     CampaignSummaryPaneComponent,
-    EntityOptionsComponent
+    EntityOptionsComponent,
+    CommonDropdownComponent
   ],
   imports: [
     CommonModule,
@@ -393,7 +395,9 @@ import { EntityOptionsComponent } from '../shared-module/entity-options/entity-o
     SpecificLoaderComponent,
     RightClickDropdownComponent,
     CampaignSummaryPaneComponent,
-    EntityOptionsComponent
+    EntityOptionsComponent,
+    DatatableToggleComponent,
+    CommonDropdownComponent
   ],
   providers: [
     FormatNumberPipe,

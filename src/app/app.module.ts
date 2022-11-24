@@ -44,6 +44,7 @@ import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { LoaderModule } from './loader/loader.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
 import { environment } from 'src/environments/environment';
+import { NotificationService } from './_services/notification.service';
 
 export function startupServiceFactory(startupService: StartupService): Function {
   return () => startupService.load();
@@ -92,6 +93,7 @@ declare var firebaseConfig:any;
     PageComponentActionsService,
     NgxOtpInputService,
     StartupService,
+    NotificationService,
     {
         // Provider for APP_INITIALIZER
         provide: APP_INITIALIZER,

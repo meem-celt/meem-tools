@@ -1,4 +1,4 @@
-import { format } from 'date-fns/esm';
+import { endOfMonth, format, lastDayOfWeek, startOfMonth, startOfTomorrow } from 'date-fns/esm';
 
 export class Utility {
   static validURL(str) {
@@ -11,8 +11,8 @@ export class Utility {
     return !!pattern.test(str);
   }
 
-  static getRandomColor() {
-    let colors = ['#FF5252', '#FF9800', '#37DEFC'];
+  static getRandomColor(colors?) {
+    colors = colors ? colors : ['#FF5252', '#FF9800', '#37DEFC'];
     return colors[Math.floor(Math.random() * colors.length)];
   }
 
@@ -301,5 +301,28 @@ export class Utility {
       return value["id"]
     }
     return null;
+  }
+
+  static setDateFormatBasedOnString(dateString) {
+    let date;
+    switch(dateString) {
+      case('today'):
+      date = format(new Date(), 'yyyy-MM-dd');
+      return date;
+
+      case('tomorrow'):
+       date = format(startOfTomorrow(), 'yyyy-MM-dd');
+       return date;
+
+      case ('weekend'):
+        const startOfWeek = lastDayOfWeek(new Date());
+        date = [format(startOfWeek, 'yyyy-MM-dd') , format(new Date(lastDayOfWeek(new Date(), { weekStartsOn: 1 })), 'yyyy-MM-dd')];
+        return date; 
+
+      case ('currentMonth'):
+        date = [format(startOfMonth(new Date()), 'yyyy-MM-dd') , format(endOfMonth(new Date()), 'yyyy-MM-dd')];
+        return date;   
+    }
+    return date;
   }
 }

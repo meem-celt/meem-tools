@@ -49,4 +49,5 @@ export namespace DatatableConfig {
     export const CREATIVES_REPOSITORY_DETAIL: string = 'creativesRepositoryDetail';
     export const NEWSFEEDPANE = 'NewsFeedPane';
     export const CREATIVESNEW = 'creativesNewModal';
+    export const NOTIFICATIONSPANE: string = 'notificationsPane'
 }

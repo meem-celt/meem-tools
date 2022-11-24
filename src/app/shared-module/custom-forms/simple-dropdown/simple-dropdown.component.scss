@@ -76,3 +76,15 @@ border: solid 1px $cove-gray;
 input:not(:placeholder-shown) {
   color:  $dark-gray !important;
 }
+
+.dropdown-scroller {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.line {
+  border-top:1px solid $slate-gray;
+  width: 12px;
+  top: 20px;
+  right: 10px
+}
