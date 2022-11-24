@@ -11,7 +11,6 @@ import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { environment } from 'src/environments/environment';
 import { lastValueFrom } from 'rxjs';
-import { isSameDay } from 'date-fns/esm';
 
 @Component({
   selector: 'app-analytics',
@@ -242,7 +241,7 @@ export class AnalyticsComponent {
   
   cacheResetCheck() {
     lastValueFrom(this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true&fields=time')).then(result => {
-      if (!(result?.[0]?.time && localStorage.getItem('configUpdated') && isSameDay(new Date(parseInt(localStorage.getItem('configUpdated'))), new Date(result[0]['time'])))) { 
+      if (!(result?.[0]?.time && localStorage.getItem('configUpdated') && new Date(parseInt(localStorage.getItem('configUpdated'))).getTime() === new Date(result[0]['time']).getTime())) { 
         this.clearCosmetixCache();
         localStorage.setItem('configUpdated', (result?.[0]?.time ? new Date(result[0]['time']) : new Date()).getTime().toString());
       }
