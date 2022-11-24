@@ -88,7 +88,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     if (this.fields.disabled) {
       this.setDisabledValue();
     }
-    if (this.fields["metaData"]["minDate"] && !this.form['isEditForm']) {
+    if (this.fields["metaData"]["minDate"]) {
       switch (this.fields["metaData"]["minDate"]) {
         case "today":
           this.minDate = new Date();
