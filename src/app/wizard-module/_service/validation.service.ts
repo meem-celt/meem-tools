@@ -161,6 +161,13 @@ export class BulkWizardValidationService {
                     delete errors.non_field_errors;
                 }
                 Object.keys(errors).forEach(errorField => {
+                    if (Array.isArray(errors[errorField])) {
+                      if (errors[errorField].length) {
+                        errors[errorField] = errors[errorField][0];
+                      } else {
+                        delete errors[errorField];
+                      }
+                    }
                   if (typeof errors[errorField] != 'string') {
                     delete errors[errorField];
                   }
