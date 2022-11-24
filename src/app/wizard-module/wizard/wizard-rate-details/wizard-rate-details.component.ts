@@ -43,8 +43,14 @@ export class WizardRateDetailsComponent implements OnInit {
   treeLoaded = false;
   rateCardTreeDisabled: boolean = false;
 
-  constructor(private dataShare: DataShareService, private service: ApiService,
-    private cdr: ChangeDetectorRef, private utilService: UtilsService, private flipkartService: FlipkartService) { }
+  constructor(
+    private dataShare: DataShareService,
+    private service: ApiService,
+    private cdr: ChangeDetectorRef,
+    private utilService: UtilsService,
+    private flipkartService: FlipkartService,
+    private apiService: ApiService
+    ) { }
 
   ngOnInit(): void {
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 40 });
@@ -159,7 +165,7 @@ export class WizardRateDetailsComponent implements OnInit {
         this.form.get('quantity').valueChanges.pipe(),
         this.form.get('originalRate').valueChanges.pipe()
       ]).pipe(debounceTime(500)).subscribe(change => {
-        let val = { rate: parseFloat(this.form.get('rate').value), quantity: parseInt(this.form.get('quantity').value), originalRate: parseFloat(this.form.get('originalRate').value)};
+        let val = { rate: change[0], quantity: change[1], originalRate: change[2] };
   
         if (val['rate'] || val['quantity'] || val['quantity'] === 0 || val['rate'] === 0) {
           let data = {
@@ -197,7 +203,14 @@ export class WizardRateDetailsComponent implements OnInit {
       if (this.form.controls['platform_type']) {
         this.form.get('platform_type').setValue(this.selectedRateCard['platform_type'] ? this.selectedRateCard['platform_type'] : null);
       }
-      this.addActualRateExchangeInformation(this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : ''));
+      if(this.formConfig?.meta?.enableFlipkartLogics && this.selectedRateCard?.journey?.id) {
+        this.apiService.getRateCardProperty(this.selectedRateCard?.journey?.id).subscribe(res=> {
+          if(res?.results?.[0]) {
+            this.form.get('lineItemDateRange').setValue([new Date(res.results[0].startDate), new Date(res.results[0].endDate)]);
+          }
+        })
+      }
+      this.addActualRateExchangeInformation(this.selectedRateCard);
       this.setBillableMetric();
       this.cdr.detectChanges();
     }
