@@ -278,6 +278,7 @@ export class WizardComponent implements OnInit {
         this.saveWizardItem();
       }
     } else {
+      this.errorFieldSubscriptions = {};
       this.setSummaryData();
       this.activeTabIndex = this.changeTabIndex;
       this.activeTab = this.wizardTabs[this.activeTabIndex];
@@ -312,6 +313,11 @@ export class WizardComponent implements OnInit {
         this.dataShare.setRateCardJourney({});
         this.cdr.detectChanges();
       } else {
+        if (result?.non_field_errors) {
+          result.non_field_errors = result.non_field_errors.filter(el => typeof el == 'object');
+          result = Object.assign(result, ...result.non_field_errors);
+          delete result.non_field_errors;
+        }
         Object.keys(result).forEach(errorField => {
           if (typeof result[errorField] != 'string') {
             delete result[errorField];

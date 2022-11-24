@@ -155,6 +155,16 @@ export class BulkWizardValidationService {
             if (current_adserver.length > 0) {
                 current_adserver = current_adserver[0];
 
+                if (errors?.non_field_errors) {
+                    errors.non_field_errors = errors.non_field_errors.filter(el => typeof el == 'object');
+                    errors = Object.assign(errors, ...errors.non_field_errors);
+                    delete errors.non_field_errors;
+                }
+                Object.keys(errors).forEach(errorField => {
+                  if (typeof errors[errorField] != 'string') {
+                    delete errors[errorField];
+                  }
+                });
                 Object.keys(errors).forEach(errorField => {
                     let labelField = this.formGroupConfigLabels[current_adserver['name']].find((field: any) => field.key == errorField && field.label);
                     if (labelField) {
