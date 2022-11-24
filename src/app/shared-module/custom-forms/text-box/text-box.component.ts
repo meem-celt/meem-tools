@@ -344,6 +344,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
                   const value = await this.utilsService.getRORevenueValue(isChangeDataValid, lookUpKeys, this.form, this.fields);
                   if (value) {
                     this.form.controls[this.fields.key].setValue(value);
+                    this.form.controls[this.fields.key].markAsDirty();
                   }
                 }
                 if (this.form['isEditForm'] && isDisableAutopopulateOnEdit) {
@@ -365,6 +366,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
                           }
                         }
                         this.form.controls[this.fields.key].setValue(autoPopulateValue);
+                        this.form.controls[this.fields.key].markAsDirty();
                         if (this.fields.metaData['setValueBasedOnKeysValue']['disable']) {
                           this.form.controls[this.fields.key].disable();
                         }
@@ -373,6 +375,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
                     });
                   } else {
                     this.form.controls[this.fields.key].setValue(null);
+                    this.form.controls[this.fields.key].markAsDirty();
                     this.form.controls[this.fields.key].disable();
                   }
                 }
