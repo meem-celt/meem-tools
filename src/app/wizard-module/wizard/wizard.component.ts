@@ -319,6 +319,13 @@ export class WizardComponent implements OnInit {
           delete result.non_field_errors;
         }
         Object.keys(result).forEach(errorField => {
+          if (Array.isArray(result[errorField])) {
+            if (result[errorField].length) {
+              result[errorField] = result[errorField][0];
+            } else {
+              delete result[errorField];
+            }
+          }
           if (typeof result[errorField] != 'string') {
             delete result[errorField];
           }
