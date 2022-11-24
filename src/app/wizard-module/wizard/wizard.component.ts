@@ -45,7 +45,8 @@ export class WizardComponent implements OnInit {
   };
   showSummary: boolean;
   summaryIcon: string
-  showTargeting: boolean;
+  summaryTabs: string[] = [];
+  summaryCount: number[] = [];
   preset: string;
   headerKey: string;
   header: string;
@@ -63,7 +64,7 @@ export class WizardComponent implements OnInit {
   targetingType: string;
   disableButton = false;
   reset = 0;
-  noTargetingServers: any;
+  noTargetingServers: string[] = [];
   formGroup: string;
   errorFields: string[] = [];
   errorFieldLabels: any = {};
@@ -141,12 +142,15 @@ export class WizardComponent implements OnInit {
     if (this.tabConfig?.meta?.summary) {
       this.showSummary = true;
       if (this.tabConfig.meta.summary?.targeting) {
-        this.showTargeting = true;
         this.preset = '';
         if (this.tabConfig.meta?.preset) {
           this.preset = this.tabConfig.meta.preset;
         } else if (this.metaData?.server?.name && this.noTargetingServers.findIndex((server: string) => server == this.metaData['server']['name']) == -1) {
           this.preset = `targeting_goal_${this.metaData['server']['name']}`;
+        }
+        if (this.preset) {
+          this.summaryTabs = this.errorCount ? ['Targeting', 'Errors'] : ['Targeting'];
+          this.summaryCount = this.errorCount ? [this.targetingCount, this.errorCount] : [this.targetingCount];
         }
       }
       if (this.tabConfig.meta.summary?.icon) {
@@ -337,6 +341,10 @@ export class WizardComponent implements OnInit {
           this.dataShare.setLoaderState({ loading: false });
           this.errorFields = Object.keys(result);
           this.errorCount = this.errorFields.length;
+          if (!this.summaryTabs.includes('Errors')) {
+            this.summaryTabs.push('Errors');
+          }
+          this.summaryCount[this.summaryTabs.findIndex(tab => tab == 'Errors')] = this.errorCount;
           Object.keys(result).forEach(errorField => {
             let labelField = fields.find((field: any) => field.key == errorField && field.label);
             if (labelField) {
@@ -349,7 +357,7 @@ export class WizardComponent implements OnInit {
             this.errorSummary = {
               errors: result
             };
-            this.setTargetSummaryData(1);
+            this.setTargetSummaryData(this.summaryTabs.length - 1);
             errorTabs.forEach((tab: number) => {
               this.validations[tab] = false;
             });
@@ -376,6 +384,8 @@ export class WizardComponent implements OnInit {
     sessionStorage.removeItem("lineItem");
     sessionStorage.removeItem("fixedValue");
     this.populated = false;
+    this.errorCount = 0;
+    this.summaryTabs = [];
     this.updateData({});
     if (this.activeTabIndex == 0) {
       this.reset++;
@@ -391,12 +401,16 @@ export class WizardComponent implements OnInit {
     } else {
       this.header = '';
     }
-    if (this.showTargeting) {
+    if (this.tabConfig.meta.summary?.targeting) {
       this.preset = '';
       if (this.tabConfig.meta?.preset) {
         this.preset = this.tabConfig.meta.preset;
       } else if (this.metaData?.server?.name && this.noTargetingServers.findIndex((server: string) => server == this.metaData['server']['name']) == -1) {
         this.preset = `targeting_goal_${this.metaData['server']['name']}`;
+      }
+      if (this.preset) {
+        this.summaryTabs = this.errorCount ? ['Targeting', 'Errors'] : ['Targeting'];
+        this.summaryCount = this.errorCount ? [this.targetingCount, this.errorCount] : [this.targetingCount];
       }
     }
     this.setTargetSummaryData(this.activeSummaryTab);
@@ -571,12 +585,19 @@ export class WizardComponent implements OnInit {
   }
 
   setTargetSummaryData(tab: number) {
-    if (tab == 0) {
+    if (this.summaryTabs[tab] == 'Targeting') {
       this.summaryData = { ...this.metaData?.targetingJSON };
     } else {
       this.summaryData = { ...this.errorSummary };
     }
     this.activeSummaryTab = tab;
+  }
+
+  setTargetingCount(count: number) {
+    if (this.activeSummaryTab == 0 && this.summaryTabs[0] == 'Targeting') {
+      this.targetingCount = count;
+      this.summaryCount[0] = count;
+    }
   }
 
   // Function for Mixpanel Tracking
