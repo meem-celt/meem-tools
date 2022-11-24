@@ -19,7 +19,7 @@ import { NotificationValidator } from '../notification-validator';
   }
 })
 export class NotificationCenterComponent implements OnInit, OnDestroy {
-  title = 'Notification Center';
+  title = 'Notifications Center';
   tabs = [];
   count = [];
   ui_element = DatatableConfig.NOTIFICATIONSPANE;
