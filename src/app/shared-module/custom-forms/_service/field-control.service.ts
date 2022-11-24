@@ -624,6 +624,17 @@ export class FieldControlService {
             values[field['key']] = formValue[field['key']];
           }
           break;
+        case (InputFieldConfig.textbox):
+          if (['number','revenue'].includes(field?.metaData?.['type'])) {
+            if (formValue[field['key']] === null || formValue[field['key']] === undefined) {
+              values[field['key']] = 0;
+            } else {
+              values[field['key']] = parseInt(formValue[field['key']]);
+            }
+          } else {
+            values[field['key']] = formValue[field['key']];
+          }
+          break;
         default:
           if (field['metaData']['forAPI']) {
             values[field['metaData']['forAPI']] = formValue[field['key']]['id'];
@@ -829,6 +840,17 @@ export class FieldControlService {
             }
           }
           values[field['key']] = values[field['key']] ? values[field['key']] : [];
+          break;
+        case (InputFieldConfig.textbox):
+          if (['number','revenue'].includes(field?.metaData?.['type'])) {
+            if (formValue[field['key']] === null || formValue[field['key']] === undefined) {
+              values[field['key']] = 0;
+            } else {
+              values[field['key']] = parseInt(formValue[field['key']]);
+            }
+          } else {
+            values[field['key']] = formValue[field['key']];
+          }
           break;
         default:
           formValue[field['key']] === 0 || typeof formValue[field['key']] == "boolean" || formValue[field['key']] ? values[field['key']] = formValue[field['key']] : true;
