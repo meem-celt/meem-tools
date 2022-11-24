@@ -43,9 +43,10 @@ export class BulkWizardValidationService {
                 this.api.getFormGroupConfiguration(this.getFormName(leadType, adServer)).subscribe(async result => {
                     if (result && Array.isArray(result.results) && result.results.length > 0) {
                         Object.assign(this.formGroupConfigAdServer, { [adServer['name']]: result });
+                        sessionStorage.setItem('formGroupConfigAdServer', JSON.stringify(this.formGroupConfigAdServer));
                         if (result?.['results']?.[0]?.['fields']) {
                             this.formGroupConfigLabels[adServer['name']] = [...result['results'][0]['fields']];
-                            localStorage.setItem('formGroupConfigLabels', JSON.stringify(this.formGroupConfigLabels));
+                            sessionStorage.setItem('formGroupConfigLabels', JSON.stringify(this.formGroupConfigLabels));
                         }
                     }
                     this.count += 1;
@@ -77,16 +78,15 @@ export class BulkWizardValidationService {
                     delete value['customFields'];
                 } 
                 current_adserver = current_adserver[0];
-                let finalFields = await this.fieldCS.getDynamicField(this.formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields'], this.api, value);
-                if (finalFields?.length) {
-                    finalFields = [...this.formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields'], ...finalFields];
-                }
-                let fields = this.fieldCS.toFormFieldObjects(this.formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields']);
+                let formGroupConfigAdServer = JSON.parse(sessionStorage.getItem('formGroupConfigAdServer'));
+                let finalFields = await this.fieldCS.getDynamicField(formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields'], this.api, value);
+                finalFields = [...formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields'], ...finalFields];
+                let fields = this.fieldCS.toFormFieldObjects(finalFields);
                 if (!this.formGroupConfigLabels[current_adserver['name']]) {
                     this.formGroupConfigLabels[current_adserver['name']] = [];
                 }
                 this.formGroupConfigLabels[current_adserver['name']] = [...this.formGroupConfigLabels[current_adserver['name']], ...finalFields.filter(field => !this.formGroupConfigLabels[current_adserver['name']].find(el => el.key == field.key))];
-                localStorage.setItem('formGroupConfigLabels', JSON.stringify(this.formGroupConfigLabels));
+                sessionStorage.setItem('formGroupConfigLabels', JSON.stringify(this.formGroupConfigLabels));
                 fields = this.fieldCS.populateValuesToFormFields(fields, value);
                 let formGroup: UntypedFormGroup = this.fieldCS.toFormGroup(fields);
                 this.fieldCS.setValueToFormControl(formGroup, fields, value);
@@ -168,7 +168,7 @@ export class BulkWizardValidationService {
                 delete errors[errorField];
               }
             });
-            let formGroupConfigLabels = JSON.parse(localStorage.getItem('formGroupConfigLabels'));
+            let formGroupConfigLabels = JSON.parse(sessionStorage.getItem('formGroupConfigLabels'));
             Object.keys(errors).forEach(errorField => {
                 let labelField = formGroupConfigLabels[value['server']['name']].find((field: any) => field.key == errorField && field.label);
                 if (labelField) {
