@@ -48,7 +48,8 @@ export class WizardTargetingComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.submit && !changes.submit.firstChange && !this.isTargeting) {
+    if (((changes.submitWithoutErrorField && !changes.submitWithoutErrorField.firstChange) 
+      || (changes.submit && !changes.submit.firstChange)) && !this.isTargeting) {
       setTimeout(() => {
         this.valueUpdated.emit(true);
       }, 500);

@@ -84,7 +84,7 @@
                             <ng-container *ngIf="showTargeting">
                                 <app-pane-tabs [tabs]="errorCount ? ['Targeting', 'Errors'] : ['Targeting']" [darkMode]="true" [small]="true"
                                     [count]="[targetingCount, errorCount]" (changeTab)="setTargetSummaryData($event)" [activeTabIndex]="activeSummaryTab"></app-pane-tabs>
-                                <app-targeting-summary *ngIf="preset" [darkMode]="true" [summaryData]="summaryData" [preset]="preset" 
+                                <app-targeting-summary *ngIf="preset || activeSummaryTab == 1" [darkMode]="true" [summaryData]="summaryData" [preset]="preset" 
                                     (targetingCount)="activeSummaryTab == 0 && targetingCount = $event"></app-targeting-summary>
                             </ng-container>
                         </div>
