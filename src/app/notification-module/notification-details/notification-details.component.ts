@@ -9,7 +9,8 @@ import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-notification-details',
-  templateUrl: './notification-details.component.html'
+  templateUrl: './notification-details.component.html',
+  styleUrls: ['./notification-details.component.scss']
 })
 export class NotificationDetailsComponent implements OnInit, OnChanges {
   @Input() tab;

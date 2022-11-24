@@ -3,7 +3,8 @@
 .switch {
     position: relative;
     display: inline-block;
-    height: 24px;
+    height: calc(var(--switch_height));
+    width: calc(var(--switch_width));
   }
   
   .switch input {display:none;}

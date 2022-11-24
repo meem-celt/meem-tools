@@ -7,7 +7,7 @@ import { UntypedFormGroup } from '@angular/forms';
   templateUrl: './toggle-field.component.html',
   styleUrls: ['./toggle-field.component.scss']
 })
-export class ToggleFieldComponent implements AfterViewInit {
+export class ToggleFieldComponent implements OnInit, AfterViewInit {
   @ViewChild('toggle') toggleRef: ElementRef;
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
@@ -67,6 +67,7 @@ export class ToggleFieldComponent implements AfterViewInit {
 
   setFieldTransform() {
     let offsetWidth = parseInt(this.toggleRef.nativeElement.getBoundingClientRect().width);
+
     if(this.buttonCSS?.['switch_width']) {
       offsetWidth = Number(this.buttonCSS['switch_width'].slice(0, this.buttonCSS['switch_width'].indexOf('px')));
     }
@@ -106,7 +107,7 @@ export class ToggleFieldComponent implements AfterViewInit {
     this.cdr.detectChanges();
   }
 
-  change(event) {
+  change() {
     this.isDisabled = true;
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
@@ -121,4 +122,9 @@ export class ToggleFieldComponent implements AfterViewInit {
     this.buttonCSS = this.fields?.metaData?.['buttonCSS'] ? this.fields.metaData['buttonCSS'] : this.buttonCSS;
     this.utilsService.setToggleButtonCSS(this.buttonCSS, this.defaultButtonCSS);
   }
+
+  // get sliderProperty() {
+  //   return (this.width - 25).toString().concat('px');
+  // }
+
 }
