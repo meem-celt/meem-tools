@@ -65,7 +65,7 @@ export class WizardService {
                 if (this.apiCount > 1) {
                     return true;
                 } else {
-                    return success['error'];
+                    return success['status'] == 500 ? {} : success['error'];
                 }
             }
         }
