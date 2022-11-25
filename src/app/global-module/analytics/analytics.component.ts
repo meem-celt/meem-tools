@@ -1,23 +1,26 @@
-import { Component, HostListener } from '@angular/core';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { Router, NavigationEnd, NavigationStart, ActivatedRoute } from '@angular/router';
+import { lastValueFrom } from 'rxjs';
+import { NgxHotjarService } from 'ngx-hotjar';
+import { Userpilot } from 'userpilot';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { SearchComponent } from '../search/search.component';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { NgxHotjarService } from 'ngx-hotjar';
-import { Userpilot } from 'userpilot';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
+import { MessagingService } from 'src/app/_services/messaging.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { environment } from 'src/environments/environment';
-import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-analytics',
   templateUrl: './analytics.component.html',
   styleUrls: ['./analytics.component.scss']
 })
-export class AnalyticsComponent {
+export class AnalyticsComponent implements OnInit {
   previousPage = '';
   currentPage = '';
   timeSpentOnPageStart1 = 0;
@@ -30,6 +33,7 @@ export class AnalyticsComponent {
   commonSidePaneToggle = false;
   userPilotEnabled = false;
   isLoginPage = true;
+  loader: any;
 
   constructor(
     private hjService: NgxHotjarService,
@@ -40,7 +44,10 @@ export class AnalyticsComponent {
     private service: ApiService,
     private preferences: PrefrencesService,
     private breadcrumbService: BreadcrumbService,
-    private errorsHandling : ErrorHandlingService
+    private errorsHandling : ErrorHandlingService,
+    private modalService: BsModalService,
+    private cdr: ChangeDetectorRef,
+    private messagingService: MessagingService
   ) {
     this.mixpanelService.initializeMixPanel();
     this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
@@ -66,6 +73,9 @@ export class AnalyticsComponent {
         }
       }
       if (event instanceof NavigationEnd) {
+        if (event['url'] === '/') {
+          this.router.navigateByUrl('core');
+        }
         if (event.id === 1 && event.url === event.urlAfterRedirects) {
           let crumbs = JSON.parse(localStorage.getItem('breadcrumbs'));
           this.breadcrumbService.setArray(crumbs);
@@ -77,6 +87,9 @@ export class AnalyticsComponent {
           this.pageLoadedEvent("Login");
           this.initialLoad = true;
           this.isLoginPage = true;
+          lastValueFrom(this.service.getBaseURL('core/users/me/?fields=id,username')).then(result => {
+            this.router.navigateByUrl('core');
+          });
         } else {
           this.isLoginPage = false;
           if (environment.cache) {
@@ -98,6 +111,7 @@ export class AnalyticsComponent {
                 this.loadHotjar(preferences, this.userDetails);
               }
             });
+            this.callFCMService();
           } else if (this.userPilotEnabled) {
             Userpilot.reload();
           }           
@@ -161,6 +175,15 @@ export class AnalyticsComponent {
       this.openTabUsingQueryParams();
     }, 1000);
   }
+
+  ngOnInit(): void {
+    this.dataShare.getLoaderState().subscribe(result => {
+      if (result) {
+        this.loader = result;
+        this.cdr.detectChanges();
+      }
+    });
+  }
   
   pageLoadedEvent(currentPage: string) {
     this.previousPage = this.currentPage;
@@ -202,7 +225,6 @@ export class AnalyticsComponent {
       this.mixpanelService.addSuperProperties();
     });
   }
-
 
   userPilot(preferences, users) {    
     if (preferences && users) {
@@ -284,6 +306,23 @@ export class AnalyticsComponent {
         this.dataShare.setNavTabReload(params['navTabName']);
       }
     });
+  }
+
+  callFCMService() {
+    this.messagingService.requestPermission();
+    this.messagingService.receiveMessage();
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKeyPress(event: KeyboardEvent) {
+    if ((event.ctrlKey || event.metaKey) && event.key == "/" && !this.isLoginPage) {
+      if (this.modalService.getModalsCount() > 0 || this.commonSidePaneToggle) {
+        return;
+      }
+      setTimeout(() => {
+        this.modalService.show(SearchComponent, {id: 12, class: 'modal-lg modal-dialog-centered rounded' });
+      }, 100);
+    }
   }
   
   @HostListener("window:beforeunload", ["$event"])

@@ -82,7 +82,7 @@ export class DateRangePickerComponent implements AfterViewInit {
             break;  
       }
     }
-    if (this.fields["metaData"]["minDate"]) {
+    if (this.fields["metaData"]["minDate"] && !this.form['isEditForm']) {
       switch (this.fields["metaData"]["minDate"]) {
         case "today":
           this.minDate = new Date();

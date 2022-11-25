@@ -551,7 +551,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         }
         delete lineItemData['id'];
       }
-      await entityData.forEach(el => {
+      for (let k = 0; k < entityData.length; k++) {
+        let el = entityData[k];
         Object.assign(el, { 'lineItem': data[j]['id'] });
         if (entityData.length === 1 && !el['is_pushed_to_adserver']) {
           if (el && el.hasOwnProperty('server') && Number.isInteger(el['server']['id']) &&
@@ -561,8 +562,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             ) || !lineItemData['server'])
             el = Object.assign(lineItemData, el);
         }
-        temp.push(this.validation.formValidataion(el, processed, BulkWizardUtility.getExtraFields(el, this.tabConfig, el?.['server']?.['name'] ? el['server']['name'] : '')));
-      });
+        temp.push(await this.validation.formValidataion(el, processed, BulkWizardUtility.getExtraFields(el, this.tabConfig, el?.['server']?.['name'] ? el['server']['name'] : '')));
+      }
       if (this.isAutoCreate) {
         let goalNumber = this.goalMax(entityData, data[j]['name']);
         let serverNumber = 0;
@@ -634,7 +635,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             currentLineItemMeta = Utility.renameKeyWithNewName(extraFields, currentLineItemMeta);
             let goalMapData = {};
             if (revenueTypeCheck && currentLineItemMeta && currentLineItemMeta.hasOwnProperty('revenueType') && currentLineItemMeta['revenueType'] && currentLineItemMeta['revenueType'].hasOwnProperty('id')) {
-              let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService);
+              let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService, this.fieldCS);
               goalMapData = bulkService.getCampaignType(currentLineItemMeta['revenueType']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
             }
             let rawData = Object.assign({}, ad_server_defaults, currentLineItemMeta, goalMapData);
@@ -652,7 +653,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
               delete value['name'];
             }
             value = Object.assign(extraData, value);
-            const goal = this.validation.formValidataion(value, processed, BulkWizardUtility.getExtraFields(value, this.tabConfig, value?.['server']?.['name'] ? value['server']['name'] : ''));
+            const goal = await this.validation.formValidataion(value, processed, BulkWizardUtility.getExtraFields(value, this.tabConfig, value?.['server']?.['name'] ? value['server']['name'] : ''));
             if (goal) {
               temp.push(goal);
             }

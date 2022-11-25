@@ -32,6 +32,7 @@ export class CreativesNewModalComponent {
   vaidations: any = {};
   adForm: UntypedFormGroup;
   vastValid: boolean;
+  extension: string;
 
   constructor(
     private service: ApiService,
@@ -91,6 +92,14 @@ export class CreativesNewModalComponent {
   }
 
   dropped(files: NgxFileDropEntry[], index: number) {
+    if (this.adSubmitData?.['type']?.name == 'Rich Media (HTML)') {
+      let currentSize = this.sizes[index];
+      let otherIndex = this.sizes.findIndex(el => el.displayName == currentSize.displayName && el.name != currentSize.name);
+      if (this.creativeData[otherIndex]['file'] || this.creativeSubmitData[otherIndex]['file']) {
+        this.utilService.setToast('Only one file allowed for ' + currentSize.displayName, 'error');
+        return;
+      }
+    }
     let droppedFile = files[0];
     if (!droppedFile?.fileEntry?.isFile) {
       this.utilService.setToast('Please upload a valid file', 'error');
@@ -100,6 +109,17 @@ export class CreativesNewModalComponent {
       this.utilService.setToast('Allowed file types are ' + this.acceptFileTypes.replace(/,/g, ', '), 'error');
       return;
     }
+    
+    const regex = /(?:\.([^.]+))?$/;
+    const extension = regex.exec(droppedFile.fileEntry.name);
+
+    if (this.extension) {
+      if (this.extension != extension[0]) {
+        this.utilService.setToast('All files should be of same file type. Allowed file types are ' + this.acceptFileTypes.replace(/,/g, ', '), 'error');
+        return;
+      }
+    }
+
     const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
     fileEntry.file((file: File) => {
       if (this.sizes[index]['size'] && file.size > this.sizes[index]['size']) {
@@ -120,12 +140,13 @@ export class CreativesNewModalComponent {
             }
             let gcd = this.gcd(imageFile.currentTarget['width'], imageFile.currentTarget['height']);
             let aspectRatio = (imageFile.currentTarget['width'] / gcd) + ':' + (imageFile.currentTarget['height'] / gcd);
-            this.creativeSubmitData[index]['width'] = imageFile.currentTarget['width'];
-            this.creativeSubmitData[index]['height'] = imageFile.currentTarget['height'];
             this.creativeSubmitData[index]['aspectRatio'] = aspectRatio;
             this.creativeSubmitData[index]['file'] = file;
             this.creativeSubmitData[index]['name'] = file.name;
             this.creativeSubmitData[index]['fileSize'] = file.size;
+            if (!this.extension) {
+              this.extension = extension[0];
+            }
             this.cdr.detectChanges();
           };
         } else if (this.adSubmitData?.['vmax_via']?.name == 'Video') {
@@ -142,18 +163,22 @@ export class CreativesNewModalComponent {
               this.utilService.setToast(`File cannot be uploaded as the aspect ratio is ${aspectRatio}. Allowed aspect ratios are: ${this.sizes[index]['aspectRatio'].join(', ')}`, 'error');
               return;
             }
-            this.creativeSubmitData[index]['width'] = videoFile.currentTarget['videoWidth'];
-            this.creativeSubmitData[index]['height'] = videoFile.currentTarget['videoHeight'];
             this.creativeSubmitData[index]['aspectRatio'] = aspectRatio;
             this.creativeSubmitData[index]['file'] = file;
             this.creativeSubmitData[index]['name'] = file.name;
             this.creativeSubmitData[index]['fileSize'] = file.size;
+            if (!this.extension) {
+              this.extension = extension[0];
+            }
             this.cdr.detectChanges();
           };
         } else if (this.adSubmitData?.['type']?.['name']) {
           this.creativeSubmitData[index]['file'] = file;
           this.creativeSubmitData[index]['name'] = file.name;
           this.creativeSubmitData[index]['fileSize'] = file.size;
+          if (!this.extension) {
+            this.extension = extension[0];
+          }
           this.cdr.detectChanges();
         }
       }
@@ -246,18 +271,17 @@ export class CreativesNewModalComponent {
 
   saveHtml(event: any, index: number) {
     let code = btoa(event['customCode']);
-    let data = {
-      file: {
-        file: 'data:text/html;base64,' + code,
-        lastModified: new Date().getTime(),
-        name: this.creativeSubmitData[index]?.name || ('auto_generated_file_' + new Date().getTime()),
-        size: (code.length * (3 / 4)) - (code.endsWith('==') ? 2 : 1)
-      },
-      width: this.sizes[index]['width'],
-      height: this.sizes[index]['height']
+    let filename = this.creativeSubmitData[index]?.name || ('auto_generated_file_' + new Date().getTime() + '.html');
+    let fileData = {
+      lastModified: new Date().getTime(),
+      type: 'text/html',
+      webkitRelativePath: ''
     };
-    this.creativeSubmitData[index] = data;
+    let file = new File([event['customCode']], filename, fileData);
+    file['file'] = 'data:text/html;base64,' + code;
+    this.creativeSubmitData[index]['file'] = file;
     this.dataShare.closeDialogBox();
+    this.cdr.detectChanges();
   }
 
   closeWrapper(index: number) {
@@ -347,6 +371,13 @@ export class CreativesNewModalComponent {
         this.creativeData = [...this.apiResponse[0]['results']];
       }
     } else {
+      if (via) {
+        this.extension = '';
+      }
+      if (!via && this.apiResponse[0]['results'].length) {
+        const regex = /(?:\.([^.]+))?$/;
+        this.extension = regex.exec(this.apiResponse[0]['results'][0]['name'])[0];
+      }
       this.creativeData = [...this.sizes.map((el, index) => {
         let existing = via ? null : this.apiResponse[0]['results'].find((exist: any) => exist.file_type.name == el.name);
         if (this.isExternalUrl && existing) {
@@ -398,6 +429,7 @@ export class CreativesNewModalComponent {
 
   delete(index: number) {
     this.service.deleteBaseUrl('adservers/vmax_creative/', this.creativeData[index]['id']).subscribe(result => {
+      this.dataShare.setPageReload(true);
       this.dataShare.closeDialogBox();
       if (this.adSubmitData?.['vmax_via']?.name === 'Audio') {
         this.creativeData.splice(index, 1);
@@ -408,6 +440,9 @@ export class CreativesNewModalComponent {
           file_type: this.creativeData[index]['file_type']
         };
         this.creativeSubmitData[index] = {};
+        if (!this.creativeData.filter(creative => creative.file).length && !this.creativeSubmitData.filter(creative => creative.file).length) {
+          this.extension = '';
+        }
       }
       if (this.isExternalUrl) {
         this.isUrlClick[index] = false;
@@ -471,6 +506,10 @@ export class CreativesNewModalComponent {
         if (!(Object.keys(this.creativeSubmitData[index]).length || (this.isExternalUrl && this.isUrlClick[index]))) {
           return;
         }
+        if (this.sizes?.[index]?.['width'] && this.sizes?.[index]?.['height']) {
+          this.creativeSubmitData[index]['width'] = this.sizes[index]['width'];
+          this.creativeSubmitData[index]['height'] = this.sizes[index]['height'];
+        }
         let form = new FormData();
         Object.keys(this.creativeSubmitData[index]).forEach(key => {
           let value = this.creativeSubmitData[index][key];
@@ -490,6 +529,7 @@ export class CreativesNewModalComponent {
         }
       });
       forkJoin(apiArray).subscribe(result => {
+        this.dataShare.setPageReload(true);
         this.dataShare.setLoaderState({ loading: false });
         this.utilService.setToast('Creatives updated successfully', 'success');
         this.ngOnDestroy();
