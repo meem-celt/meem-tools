@@ -605,6 +605,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                 ],
                 "metrics": [
                   "impressions",
+                  "inventory",
                   "raw_revenue",
                   "translated_revenue"
                 ],
@@ -791,10 +792,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           }
 
           if (submissionParams.hasOwnProperty('reports')) {
-            this.dataAPI = this.service.postBaseURL(this.tableApiURL.split('/').slice(0, -1).join('/') + '/', submissionParams).pipe(map(result => { return { results: result } }))
+            this.dataAPI = this.service.postBaseURL('core/report/', submissionParams).pipe(map(result => { return { results: result } }))
               .subscribe((result) => {
-                this.count = result['recordsTotal'];
                 this.rows = result?.['results'] ? [...result['results']] : [];
+                this.count = this.rows.length;
                 this.loadingIndicator = false;
                 this.initialLoad = false;
                 this.outputRowCount(updateAllCount);
@@ -1158,6 +1159,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             if (event.row) {
               this.outputData.emit(event.row);
             }
+            break;
+
+          case (DatatableConfig.CREATIVESNEW):
+            this.formUtilService.setCreateEntityForm({ type: 'creativesNewModal' }, false, {}, {});
             break;
         }
       }

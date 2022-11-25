@@ -2,10 +2,10 @@
     <ng-container *ngIf="activeTab && loaded; else notLoaded">
         <div class="header">
             <div class="row m-0 d-flex align-items-center">
-                <div class="col-11 p-0 h-24">
-                    <span>{{ duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create') }} {{ wizardTitle }}</span>
-                    <span class="t-12 fw-100 mx-2 mt-0 p-2 font-italic note rounded ts6" *ngIf="errorMessage">
-                        {{ errorMessage }} <span *ngIf="dynamicError">{{ wizardTitle }}</span>
+                <div class="col-11 p-0 h-24 d-flex">
+                    <span>{{ duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create') }} {{ wizardTitle | clientNameConvention | async }}</span>
+                    <span class="t-12 fw-100 mx-3 mt-0 p-2 font-italic note rounded ts6" *ngIf="errorMessage">
+                        {{ errorMessage }} <span *ngIf="dynamicError">{{ wizardTitle | clientNameConvention | async }}</span>
                     </span>
                 </div>
                 <div class="col-1 p-0 d-flex flex-row-reverse">
@@ -39,7 +39,7 @@
                                 [loaderPosition]="loaderPosition" (valueUpdated)="changeTab()"
                                 [submitWithoutErrorField]="submitWithoutErrorField"></wizard-rate-details>
                             <wizard-targeting *ngSwitchCase="'targetingComponent'" (isFormValid)="setValidation($event)" 
-                                [submit]="submit" [isDuplicateData]="duplicateData" [loaderPosition]="loaderPosition" 
+                                [submit]="submit" [noTargetingServers]="noTargetingServers" [isDuplicateData]="duplicateData" [loaderPosition]="loaderPosition" 
                                 [id]="id" [tabMeta]="activeTab.meta" (valueUpdated)="changeTab()"
                                 [targetingType]="targetingType" [submitWithoutErrorField]="submitWithoutErrorField"></wizard-targeting>
                         </div>
@@ -53,7 +53,8 @@
                                     Next
                                     <span class="ml-1 icon2-chevron-right ic-10"></span>
                                 </button>
-                                <button *ngIf="!showSummary" [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true;handleTabChanged(wizardTabs.length)" class="btn wizard-btn ml-3">{{ duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create') }} {{ wizardTitle }}</button>
+                                <button *ngIf="!showSummary" [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true;handleTabChanged(wizardTabs.length)" 
+                                    class="btn wizard-btn ml-3">{{ duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create') }}</button>
                             </div>
                         </div>
                     </div>
@@ -68,7 +69,12 @@
                                 <div class="row m-0 pt-3">
                                     <div class="col p-0 d-flex">
                                         <span class="ic-20 cg-color mr-1" [ngClass]="summaryIcon"></span>
-                                        <span class="t-14 w-color">{{ header }}</span>
+                                        <span class="t-16 w-color ml-1 flex-grow-1" [appEllipses]="header">{{ header }}</span>
+                                    </div>
+                                </div>
+                                <div *ngIf="metaData?.server?.name" class="d-flex justify-content-start align-items-center my-3">
+                                    <div class="sbh-10 d-color bpw-color px-2 py-1" style="border-radius: 8px;">
+                                        {{ metaData.server.name }}
                                     </div>
                                 </div>
                                 <app-meta-data-grid *ngIf="component" [data]="metaData" [metaDataConfig]="metaDataConfig" [componentName]="component"></app-meta-data-grid>
@@ -81,7 +87,7 @@
                         </div>
                         <div class="footer d-flex text-nowrap w-100 flex-row-reverse justify-content-between">
                             <button [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true; handleTabChanged(wizardTabs.length)" class="btn btn-primary">{{ duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create') }}</button>
-                            <button [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true; createAnother = true; handleTabChanged(wizardTabs.length)" class="btn link-btn pl-0">Save & Create Another</button>
+                            <button [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true; createAnother = true; handleTabChanged(wizardTabs.length)" class="btn link-btn pl-0">Save & Create New</button>
                         </div>
                     </div>
                 </div>

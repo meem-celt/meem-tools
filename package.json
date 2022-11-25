@@ -1,12 +1,13 @@
 {
   "name": "voiro-frontend",
-  "version": "0.42.2",
+  "version": "0.45.1",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
     "stats": "ng build --configuration production --stats-json",
     "test": "ng test",
+    "deploy": "ng build && firebase deploy",
     "lint": "ng lint",
     "e2e": "ng e2e",
     "analyse": "webpack-bundle-analyzer --port 9000 --host 0.0.0.0 dist/voiro-frontend/stats-es2015.json"

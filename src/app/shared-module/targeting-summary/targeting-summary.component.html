@@ -6,10 +6,10 @@
     <span class="ml-2 t-14" [ngClass]="darkMode ? 'w-color' : 'd-color'">{{ header }}</span>
     <span *ngIf="isModal" class="mr-4 icon2-cross cove-gray-color ic-10 align-self-center cursor" (click)="closeSummary()"></span>
   </div>
-  <div *ngIf="table && table.length === 0" class="text-center my-4 blue-haze-color">
+  <div *ngIf="!table?.length" class="text-center my-4 blue-haze-color">
     No Targeting Selected
   </div>
-  <div *ngIf="table && table.length > 0" style="height: calc(100% - 50px)" 
+  <div *ngIf="table?.length" style="height: calc(100% - 50px)" 
     class="overflow-y-auto overflow-x-hidden" [ngClass]="darkMode ? 'dark': ''">
     <accordion *ngFor="let element of table; let i = index;">
       <accordion-group [isOpen]="isOpenStates[i]" (isOpenChange)="toggleChevron($event, i)">

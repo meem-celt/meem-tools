@@ -143,6 +143,7 @@ import { CreativesLinksComponent } from '../shared-module/creatives/creatives-li
 import { CreativesListComponent } from '../shared-module/creatives/creatives-list/creatives-list.component';
 import { CreativesPreviewComponent } from './creatives/creatives-wizard-tab/creatives-preview/creatives-preview.component';
 import { CreativesWizardTabComponent } from '../shared-module/creatives/creatives-wizard-tab/creatives-wizard-tab.component';
+import { CreativesNewModalComponent } from './creatives-new/creatives-new-modal.component';
 
 import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-editor.component';
 import { FormatDatePipe } from '../_pipes/formatDate/format-date.pipe';
@@ -283,6 +284,7 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     CreativesPreviewComponent,
     CreativesModalComponent,
     CreativesWizardTabComponent,
+    CreativesNewModalComponent,
     MultiStepProgressbarComponent,
     ContentTreeWrapperComponent,
     ContentTreeComponent,
