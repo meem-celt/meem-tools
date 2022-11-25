@@ -81,11 +81,11 @@
                                 </div>
                                 <app-meta-data-grid *ngIf="component" [data]="metaData" [metaDataConfig]="metaDataConfig" [componentName]="component"></app-meta-data-grid>
                             </div>
-                            <ng-container *ngIf="showTargeting">
-                                <app-pane-tabs [tabs]="errorCount ? ['Targeting', 'Errors'] : ['Targeting']" [darkMode]="true" [small]="true"
-                                    [count]="[targetingCount, errorCount]" (changeTab)="setTargetSummaryData($event)" [activeTabIndex]="activeSummaryTab"></app-pane-tabs>
-                                <app-targeting-summary *ngIf="preset" [darkMode]="true" [summaryData]="summaryData" [preset]="preset" 
-                                    (targetingCount)="activeSummaryTab == 0 && targetingCount = $event"></app-targeting-summary>
+                            <ng-container *ngIf="summaryTabs.length">
+                                <app-pane-tabs [tabs]="summaryTabs" [darkMode]="true" [small]="true"
+                                    [count]="summaryCount" (changeTab)="setTargetSummaryData($event)" [activeTabIndex]="activeSummaryTab"></app-pane-tabs>
+                                <app-targeting-summary [darkMode]="true" [summaryData]="summaryData" [preset]="preset" 
+                                    (targetingCount)="setTargetingCount($event)"></app-targeting-summary>
                             </ng-container>
                         </div>
                         <div class="footer d-flex text-nowrap w-100 flex-row-reverse justify-content-between">

@@ -13,9 +13,9 @@ import { BulkWizardValidationService } from '../../../_service/validation.servic
   styleUrls: ['./goal-listing.component.scss']
 })
 export class GoalListingComponent implements OnChanges {
-  @Output() public valueUpdate = new EventEmitter<boolean>();
-  @Output() public selectedGoalDelete = new EventEmitter<boolean>();
-  @Output() public goalChangeOutput = new EventEmitter<{ "adserver": string, "index": number, "existing": boolean }>();
+  @Output() valueUpdate = new EventEmitter<boolean>();
+  @Output() selectedGoalDelete = new EventEmitter<boolean>();
+  @Output() goalChangeOutput = new EventEmitter<{ "adserver": string, "index": number, "existing": boolean }>();
   @Input() data: any;
   @Input() processedData: any;
   @Input() adServerFilters: string;
@@ -30,7 +30,6 @@ export class GoalListingComponent implements OnChanges {
   existing = true;
   submit = true;
   showListing = {};
-  form: UntypedFormGroup = this.fieldCS.toFormGroup([]);
   fields: BaseInputField<any>[];
   adServerList: any[] = [];
   goalTemplateFormGroup: any = {};

@@ -60,7 +60,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
       this.setDefaultValue();
     }, 500);
 
-    if (this.fields.metaData && this.fields.metaData['minDate'] && !this.form['isEditForm']) {
+    if (this.fields.metaData && this.fields.metaData['minDate']) {
       switch (this.fields.metaData['minDate']) {
         case "today":
           this.minDate = new Date();

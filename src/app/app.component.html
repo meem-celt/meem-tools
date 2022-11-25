@@ -1,10 +1,13 @@
-<main *ngIf="loaded" class="mx-0 min-vh-100 pt-0" [attr.voiro-version]="version">
-    <ng-container *ngIf="!isLoginPage">
-        <app-header></app-header>
-        <app-top-header></app-top-header>
-    </ng-container>
-    <router-outlet></router-outlet>
-    <app-footer></app-footer>
-</main>
+<ng-container *ngIf="loaded">
+    <main class="mx-0 min-vh-100 pt-0" [attr.voiro-version]="version">
+        <ng-container *ngIf="!isLoginPage">
+            <app-header></app-header>
+            <app-top-header></app-top-header>
+        </ng-container>
+        <router-outlet></router-outlet>
+        <app-footer *ngIf="isLoginPage"></app-footer>
+    </main>
+    <app-footer *ngIf="!isLoginPage"></app-footer>
+</ng-container>
 
 <app-analytics></app-analytics>

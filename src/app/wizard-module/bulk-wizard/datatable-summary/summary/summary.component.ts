@@ -1,49 +1,56 @@
-import { Component, ElementRef, Input, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'wizard-summary',
   templateUrl: './summary.component.html'
 })
 export class SummaryComponent implements OnChanges {
-  @ViewChild('metaElement') metaElement: ElementRef;
   @Input() data: any;
   @Input() bulkOperationType: string;
-  targetingCount = 0;
+  noTargetingServers: string[];
   metaData = [];
   summaryData: any;
-  tab = 0;
   activeTabIndex = 0;
-  errors: number = 0;
+  preset: string;
+  tabs: string[];
+  count: number[];
 
-  ngOnChanges (changes: SimpleChanges) {
-    if (changes.data && changes.data.currentValue) {
-      this.data = changes.data.currentValue;
-      if(this.data?.targetingJSON?.errors){
-        this.activeTabIndex = 1;
-      }
-      this.setTargetSummaryData(this.activeTabIndex);
+  constructor(private utilsService: UtilsService) { }
+
+  async ngOnChanges (changes: SimpleChanges) {
+    if (changes?.data?.currentValue) {
+      this.tabs = [];
+      this.count = [];
+      this.preset = '';
+      await this.utilsService.getNoTargetingServers().then(result => {
+        this.noTargetingServers = result;
+        if (this.data?.server?.name && this.noTargetingServers.findIndex((server: string) => server == this.data['server']['name']) == -1) {
+          this.preset = `targeting_goal_${this.data['server']['name']}`;
+          this.tabs.push('Targeting');
+          this.count.push(0);
+        }
+        this.data = changes.data.currentValue;
+        if (this.data?.targetingJSON?.errors) {
+          this.tabs.push('Errors');
+          this.count.push(Object.keys(this.data.targetingJSON.errors).length);
+          this.activeTabIndex = this.tabs.length - 1;
+        }
+        this.setTargetSummaryData(this.activeTabIndex);
+      });
     }
   }
 
-  setTargetSummaryData(tab) {
+  setTargetSummaryData(tab: number) {
     let targetData = { ...this.data['targetingJSON'] };
-    if (tab == 0) {
+    if (this.tabs[tab] == 'Targeting') {
       delete targetData['errors'];
       this.summaryData = targetData;
     } else {
-      this.summaryData = {};
-      this.summaryData['errors'] = targetData['errors'];
-      this.errors = Object.keys(targetData['errors']).length;
+      this.summaryData = {
+        errors: targetData['errors']
+      };
     }
     this.activeTabIndex = tab
-  }
-
-
-  get metaHeight() {
-    if (this.metaElement &&  this.metaElement.nativeElement) {
-      return this.metaElement.nativeElement.offsetHeight + 100;
-    } else {
-      return 0;
-    }
   }
 }

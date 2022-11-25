@@ -15,6 +15,9 @@
     background-color: $wizard-summary-pane-bg-color;
     border-bottom: 1px solid $solitude-dark;
   }
+  .error accordion-group .card {
+    border-bottom: none !important;
+  }
 }
 
 .header-border {
