@@ -1,8 +1,8 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core'
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ChangeDetectorRef } from '@angular/core'
+import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
-import { Router } from '@angular/router';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -40,7 +40,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	pushInitial = true;
 	trackedData = [];
 
-	constructor(private service: ApiService, private dataShare: DataShareService,
+	constructor(private service: ApiService, private dataShare: DataShareService, private cdr: ChangeDetectorRef,
 		private router: Router, private errorsHandling: ErrorHandlingService, public utils: UtilsService,
 		private notificationShare: NotificationShare, private mixpanelService: MixpanelService) { }
 
@@ -182,7 +182,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 
 	refreshPushStatus() {
 		this.startTime = new Date().getTime();
-		this.service.getPushStatus(this.context, this.id).subscribe(result => {
+		this.service.getPushStatus(this.context, this.id).subscribe({ next: result => {
 			if (result && result.campaignPushStatus) {
 				this.formatCampaignData(result, this.initialCall);
 			} else if (result && result['proposal_push_status']) {
@@ -190,9 +190,9 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			}
 			this.endTime = new Date().getTime();
 			this.mixpanelWidgetEvent();
-		}, (error) => {
+		}, error: error => {
 			this.utils.setErrors(error);
-		})
+		}});
 	}
 
 	formatProposalData(proposalData, initialCall) {
@@ -281,6 +281,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	// Function for Mixpanel Tracking
 	mixpanelWidgetEvent() {
 		this.mixpanelService.widgetUpdated(this.componentStatus, this.expandDeliveryStatus, this.startTime, this.endTime);
+		this.cdr.detectChanges();
 	}
 
 	mixpanelPushEvent(type: string, data: any) {

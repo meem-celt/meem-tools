@@ -10,6 +10,8 @@ import { BulkWizardValidationService } from '../../_service/validation.service';
 import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
 import * as uuid from 'uuid';
 import { TargetingUtlity } from 'src/app/shared-module/tabs/targeting/targeting.utility';
+import { lastValueFrom } from 'rxjs';
+import { BulkWizardUtility } from '../../_utils/bulk-wizard.utils';
 @Component({
   selector: 'bulk-wizard-goal-creation',
   templateUrl: './bulk-goal-creation.component.html'
@@ -57,7 +59,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   targetingFormValid = [];
   requiredForm = [];
   targetingLineItems = 0;
-  currentGoalIndex = 0;
+  currentGoalIndex = 1;
   dataLoaded = false;
   goalSubmit = 0;
   constructor(private api: ApiService,
@@ -149,10 +151,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     const defaultsDFPAPI = this.bulkOperationType === 'goal' ? 'campaignAdTargetDefaultsDFP' : 'proposal_lineitem_defaults_dfp';  
     this.api.getBaseURL(`core/${defaultsDFPAPI}/?`.concat(this.api.toQueryParams(params))).subscribe(result => {
       this.goalDefaultDFP = result;
-      // this.goalDefaultDFP.forEach(el => {
-      //   el['campaignType']  = el['lineItemType'];
-      //   return el;
-      // });
     });
   }
 
@@ -177,16 +175,16 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         this.existingEntityBulkOperationType = "replace";
       }
     }
-    this.api.getBaseURL(eval(this.existingBulkOperationURL) + '?' + this.api.toQueryParams(extraParams)).subscribe(result => {
+    this.api.getBaseURL(eval(this.existingBulkOperationURL) + '?' + this.api.toQueryParams(extraParams)).subscribe({ next: result => {
       if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed') 
-            && Array.isArray(result['raw']) && result['raw'].length > 0  && Array.isArray(result['processed']) && result['processed'].length > 0) {
-            this.firstLoad(result, data['leadType']['name'], data, processedData);
+        && Array.isArray(result['raw']) && result['raw'].length > 0  && Array.isArray(result['processed']) && result['processed'].length > 0) {
+        this.firstLoad(result, data['leadType']['name'], data, processedData);
       } else {
         this.loadData();
       }
-    }, error => {
+    }, error: error => {
       this.loadData();
-    });
+    }});
   }
   
   loadToFormControllerArray(processedFields, formArrayName) {
@@ -232,14 +230,13 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         lineItem[key].map(async goal => {
           let promises = [];
           Object.keys(goal.targetingJSON).map(key => {
-            promises.push(this.api.getFormGroupConfiguration(key).toPromise());
+            promises.push(lastValueFrom(this.api.getFormGroupConfiguration(key)));
           })
           if (promises.length > 0) {
             await this.mergePromises(goal, promises);
           } else {
-            if (this.tabConfig?.meta?.requiredForms?.length > 0) {
-              goal.formValidationStatus[1] = false;
-            }
+            let index = this.tabConfig?.meta?.requiredForms.findIndex(ele => ele.server == goal.server.name);
+            goal.formValidationStatus[1] = index > -1 && this.tabConfig?.meta?.requiredForms[index]?.forms.length > 0 ? false : true;
           }
         })
       }
@@ -248,12 +245,13 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   async mergePromises(goal, promises) {
     Promise.all(promises).then(result => {
-      let existMandatoryForm = false;
+      let validMandatoryForm = false;
       if (result.length > 0) {
         result.forEach(res => {
           res.results.forEach(config => {
-            if (this.tabConfig?.meta?.requiredForms?.length > 0 && this.tabConfig.meta.requiredForms.includes(config.array_name)) {
-              existMandatoryForm = true;
+            let index = this.tabConfig?.meta?.requiredForms.findIndex(ele => ele.server == goal.server.name);
+            if (index == -1 || index > -1 && this.tabConfig?.meta?.requiredForms[index]?.forms.length > 0 && this.tabConfig.meta.requiredForms[index].forms.includes(config.array_name)) {
+              validMandatoryForm = true;
             }
           })
         });
@@ -291,13 +289,13 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             } else {
               TargetingFormGroup = this.fieldCS.toExistingGroup(TargetingFormGroup, formFields);
             }
-            if (!TargetingFormGroup.valid || !formValid || !existMandatoryForm) {
-              this.targetingFormValid.push(goal.name);
+            if (!TargetingFormGroup.valid || !formValid || !validMandatoryForm) {
+              this.targetingFormValid.includes(goal.name) ? true : this.targetingFormValid.push(goal.name);
             } 
           }
         });
         this.currentGoalIndex++
-        if(this.currentGoalIndex==this.targetingLineItems){
+        if (this.currentGoalIndex == this.targetingLineItems) {
           if (this.dataLoaded) {
             this.updateWizard();
           } else {
@@ -316,23 +314,20 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   updateWizard() {
     let wizard = JSON.parse(sessionStorage.getItem("wizard"));
     let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-    let lineItems = wizard.lineItems;
-    let processedData = wizardProcessed.lineItems;
-    let validForm = this.targetingFormValid.length > 0;
-    if (lineItems.length > 0 && processedData.length > 0) {
-      wizardProcessed.lineItems = this.updateWizardStatus(processedData, validForm);
-      wizard.lineItems = this.updateWizardStatus(lineItems, validForm);
+    if (wizard?.lineItems?.length > 0 && wizardProcessed?.lineItems?.length > 0) {
+      wizardProcessed.lineItems = this.updateWizardStatus(wizardProcessed.lineItems);
+      wizard.lineItems = this.updateWizardStatus(wizard.lineItems);
       sessionStorage.setItem("wizard", JSON.stringify(wizard));
       sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
       this.loadData();
     }
   }
 
-  updateWizardStatus(data: any[], valid: boolean) {
+  updateWizardStatus(data: any[]) {
     data.forEach(lineItem => {
       let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
       lineItem?.[key].forEach(goal => {
-        goal.formValidationStatus[1] = !valid && this.targetingFormValid.includes(goal.name) ? false : true;
+        goal.formValidationStatus[1] = this.targetingFormValid.includes(goal.name) ? false : true;
       })
     })
     return data;
@@ -566,7 +561,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             ) || !lineItemData['server'])
             el = Object.assign(lineItemData, el);
         }
-        temp.push(this.validation.formValidataion(el, processed, this.getExtraFields(el)));
+        temp.push(this.validation.formValidataion(el, processed, BulkWizardUtility.getExtraFields(el, this.tabConfig, el?.['server']?.['name'] ? el['server']['name'] : '')));
       });
       if (this.isAutoCreate) {
         let goalNumber = this.goalMax(entityData, data[j]['name']);
@@ -585,7 +580,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
               params['fields'] = params.fields + "," + Object.keys(extraParamsFields);
             }
             let currentLineItemMeta: any;
-            await this.api.getLineItem(data[j]['id'], "?" + this.api.toQueryParams(params)).toPromise().then((result) => {
+            await lastValueFrom(this.api.getLineItem(data[j]['id'], "?" + this.api.toQueryParams(params))).then((result) => {
               if (result) {
                 currentLineItemMeta = result;
               }
@@ -657,7 +652,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
               delete value['name'];
             }
             value = Object.assign(extraData, value);
-            const goal = this.validation.formValidataion(value, processed, this.getExtraFields(value));
+            const goal = this.validation.formValidataion(value, processed, BulkWizardUtility.getExtraFields(value, this.tabConfig, value?.['server']?.['name'] ? value['server']['name'] : ''));
             if (goal) {
               temp.push(goal);
             }
@@ -668,18 +663,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       output.push(data[j]);
     }
     return output;
-  }
-
-  getExtraFields(value) {
-    let overAllExtraFieldsValues = {};
-    if (this.tabConfig['meta'].hasOwnProperty('overAllExtraFields') && this.tabConfig['meta'].overAllExtraFields && Array.isArray(this.tabConfig['meta'].overAllExtraFields)) {
-      this.tabConfig['meta'].overAllExtraFields.forEach(key => {
-        if (value && value.hasOwnProperty(key) && value[key]) {
-          overAllExtraFieldsValues[key] = value[key];
-        }
-      });
-    }
-    return overAllExtraFieldsValues;
   }
 
   goalMax(data: any, name: string) {

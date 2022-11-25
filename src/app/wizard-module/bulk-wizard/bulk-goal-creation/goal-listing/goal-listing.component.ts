@@ -1,11 +1,12 @@
 import { Component, Input, EventEmitter, Output, OnChanges, SimpleChanges } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { BulkService } from 'src/app/wizard-module/_service/bulkprocess.service';
+import { BulkWizardUtility } from 'src/app/wizard-module/_utils/bulk-wizard.utils';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { BulkWizardValidationService } from '../../../_service/validation.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'wizard-goal-listing',
@@ -15,13 +16,13 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class GoalListingComponent implements OnChanges {
   @Output() public valueUpdate = new EventEmitter<boolean>();
   @Output() public selectedGoalDelete = new EventEmitter<boolean>();
-  @Output() public goalChangeOutput = new EventEmitter<{"adserver": string, "index": number, "existing": boolean}>();
+  @Output() public goalChangeOutput = new EventEmitter<{ "adserver": string, "index": number, "existing": boolean }>();
   @Input() data: any;
   @Input() processedData: any;
   @Input() adServerFilters: string;
   @Input() operationTitle: string;
   @Input() bulkOperationType: string;
-  @Input() tabConfig: string;
+  @Input() tabConfig: any;
   @Input() goalDefaultDFP: any;
   @Input() validation: BulkWizardValidationService;
   @Input() leadType: any;
@@ -32,14 +33,14 @@ export class GoalListingComponent implements OnChanges {
   showListing = {};
   form: UntypedFormGroup = this.fieldCS.toFormGroup([]);
   fields: BaseInputField<any>[];
-  adServerList: number[] = [];
+  adServerList: any[] = [];
   goalTemplateFormGroup: any = {};
   goalTemplateData: any = {};
   goalSelected = {};
   activeTabIndex = 0;
   bulkNode = 'goals';
 
-  constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
+  constructor(private fieldCS: FieldControlService,
     private api: ApiService) { }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -58,7 +59,7 @@ export class GoalListingComponent implements OnChanges {
   }
 
   setFirstExistingGoalPreselected() {
-    if (this.goalSelected && this.getGoals().length > 0 && Object.keys(this.goalSelected).every(function(k) { return this.goalSelected[k] === undefined })) {
+    if (this.goalSelected && this.getGoals().length > 0 && Object.keys(this.goalSelected).every(function (k) { return this.goalSelected[k] === undefined })) {
       this.setGoalSelected(this.getGoals()[0].server.id, 0)
     }
   }
@@ -66,23 +67,25 @@ export class GoalListingComponent implements OnChanges {
   getAdServerList(adServerName) {
     this.api.getBaseURL('core/adServer/?fields=id,name&ordering=id&name__in='.concat(adServerName)).subscribe(result => {
       if (result.results) {
-        this.adServerList = result.results;
+        this.adServerList = adServerName.split(',');
+        this.adServerList = this.adServerList.filter((server: string) => result.results.find((el: any) => el.name == server));
+        this.adServerList = this.adServerList.map((server: string) => result.results.find((el: any) => el.name == server));
         this.adServerList.forEach(el => {
-          Object.assign(this.showListing, {[el['name']]: true});
+          Object.assign(this.showListing, { [el['name']]: true });
         });
       }
     });
   }
 
   setFormGroupTemplate(form: UntypedFormGroup, adserver) {
-    Object.assign(this.goalTemplateFormGroup, {[adserver]: form});
+    Object.assign(this.goalTemplateFormGroup, { [adserver]: form });
     setTimeout(() => {
       if (this.goalTemplateFormGroup[adserver].controls.hasOwnProperty('goalTemplate')) {
         this.goalTemplateFormGroup[adserver].controls['goalTemplate'].valueChanges.subscribe(result => {
           if (result) {
             this.savePresetDataToCurrentGoal(result, adserver);
           } else {
-            Object.assign(this.goalTemplateData, {[adserver]: {}});
+            Object.assign(this.goalTemplateData, { [adserver]: {} });
           }
         });
       }
@@ -104,9 +107,9 @@ export class GoalListingComponent implements OnChanges {
       if (result.hasOwnProperty('name')) {
         delete result['name'];
       }
-      Object.assign(result, {'goalTemplate': data});
-      Object.assign(this.goalTemplateData, {[server]: result});
-    });    
+      Object.assign(result, { 'goalTemplate': data });
+      Object.assign(this.goalTemplateData, { [server]: result });
+    });
   }
 
   getFilteredGoalExistingORNot() {
@@ -194,9 +197,9 @@ export class GoalListingComponent implements OnChanges {
     if (data.length > 0) {
       let output = {};
       for (let [key, value] of Object.entries(data[0])) {
-          if (key && value) {
-            output[key] = value['id']
-          }
+        if (key && value) {
+          output[key] = value['id']
+        }
       }
       return output;
     }
@@ -215,7 +218,7 @@ export class GoalListingComponent implements OnChanges {
       extraFields = this.tabConfig['meta']['lineItemDetailsExtraParams'][adserver.name]
       params['fields'] = params.fields + "," + Object.keys(extraFields);
     }
-    let extraParams = {'lineItem': this.data['id'], 'server': adserver };
+    let extraParams = { 'lineItem': this.data['id'], 'server': adserver };
     let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
     if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig['meta'].hasOwnProperty('checkForLeadType')) {
       let checkTypeMeta = this.tabConfig['meta']['checkForLeadType'];
@@ -258,44 +261,40 @@ export class GoalListingComponent implements OnChanges {
     let goalTemplateMergeParams = {};
     if (goalTemplateData && Object.keys(goalTemplateData).length > 0) {
       goalTemplateMergeParams['server_id'] = adserver.id,
-      goalTemplateMergeParams['merge_targeting'] = true;
+        goalTemplateMergeParams['merge_targeting'] = true;
       goalTemplateMergeParams['goal_template_id'] = goalTemplateData['goalTemplate']['id'];
       goalTemplateMergeParams['get_raw_processed'] = true;
     }
     this.api.getLineItem(this.data.id, "?" + this.api.toQueryParams(Object.assign({}, params, goalTemplateMergeParams)))
-    .subscribe((result) => {
-      if (result) {
-        let goalMapData;
-        let ad_server_defaults = {};
-        let ad_server_defaults_processed = {};
-        if (result.hasOwnProperty('ad_server_defaults') && result['ad_server_defaults']) {
-          ad_server_defaults = Object.assign({}, result['ad_server_defaults']);
+      .subscribe((result) => {
+        if (result) {
+          let goalMapData;
+          let ad_server_defaults = {};
+          let ad_server_defaults_processed = {};
+          if (result.hasOwnProperty('ad_server_defaults') && result['ad_server_defaults']) {
+            ad_server_defaults = Object.assign({}, result['ad_server_defaults']);
+          }
+          if (result.hasOwnProperty('ad_server_defaults_processed') && result['ad_server_defaults_processed']) {
+            ad_server_defaults_processed = Object.assign({}, result['ad_server_defaults_processed']);
+          }
+          result = Utility.renameKeyWithNewName(extraFields, result);
+          if (result && result['revenueType']) {
+            goalMapData = this.getCampaignType(result['revenueType']['id']);
+          }
+          let overAllExtraFieldsValues = {};
+          overAllExtraFieldsValues = BulkWizardUtility.getExtraFields(result, this.tabConfig, adserver?.['name'] ? adserver['name'] : '');
+          let rawData = Object.assign({}, ad_server_defaults, result, extraParams, goalMapData, goalTemplateData);
+          let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(result), extraParams, goalMapData, goalTemplateData);
+          processedData = this.fieldCS.getValidValue(this.validation.formValidataion(processedData, true));
+          let index = this.tabConfig?.meta?.requiredForms.findIndex(ele => ele.server == rawData?.server?.name);
+          let targetingValid = index > -1 && this.tabConfig?.meta?.requiredForms[index]?.forms.length > 0 ? this.validation.validateTargeting(this.requiredForm, rawData) : true;
+          rawData = this.validation.formValidataion(rawData, false, overAllExtraFieldsValues, targetingValid);
+          this.addRawPushGoalData(adserver, rawData);
+          this.addProcessGoal(adserver, processedData);
+          this.goalSelected = {};
+          this.setGoalSelected(adserver.id, this.getGoals(adserver).length - 1);
         }
-        if (result.hasOwnProperty('ad_server_defaults_processed') && result['ad_server_defaults_processed']) {
-          ad_server_defaults_processed = Object.assign({}, result['ad_server_defaults_processed']);
-        }
-        result = Utility.renameKeyWithNewName(extraFields, result);
-        if (result && result['revenueType']) {
-          goalMapData = this.getCampaignType(result['revenueType']['id']);
-        }
-        let overAllExtraFieldsValues = {};
-        if (this.tabConfig['meta'].hasOwnProperty('overAllExtraFields') && this.tabConfig['meta']['overAllExtraFields'] && Array.isArray(this.tabConfig['meta']['overAllExtraFields'])) {
-          this.tabConfig['meta']['overAllExtraFields'].forEach(key => {
-            if (result && result.hasOwnProperty(key) && result[key]) {
-              overAllExtraFieldsValues[key] = result[key];
-            }
-          });
-        }
-        let rawData = Object.assign({}, ad_server_defaults, result, extraParams, goalMapData, goalTemplateData);
-        let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(result), extraParams, goalMapData, goalTemplateData);
-        processedData = this.validation.formValidataion(processedData, true);
-        rawData = this.validation.formValidataion(rawData, false, overAllExtraFieldsValues, this.validation.validateTargeting(this.requiredForm, rawData));
-        this.addRawPushGoalData(adserver, rawData);
-        this.addProcessGoal(adserver, processedData);
-        this.goalSelected = {};
-        this.setGoalSelected(adserver.id, this.getGoals(adserver).length - 1);
-      }
-    });
+      });
   }
 
   addRawPushGoalData(server, default_data) {
@@ -328,8 +327,8 @@ export class GoalListingComponent implements OnChanges {
   getSelectedGoal(adserver) {
     if (this.goalSelected) {
       if (this.goalSelected.hasOwnProperty(adserver)) {
-        if (this.goalSelected[adserver] && this.goalSelected[adserver].hasOwnProperty('existing') 
-            && this.goalSelected[adserver]['existing'] === this.existing) {
+        if (this.goalSelected[adserver] && this.goalSelected[adserver].hasOwnProperty('existing')
+          && this.goalSelected[adserver]['existing'] === this.existing) {
           return this.goalSelected[adserver]['index'];
         } else {
           return null;
@@ -340,22 +339,22 @@ export class GoalListingComponent implements OnChanges {
     }
   }
 
-  setGoalSelected(adserver, index) { 
+  setGoalSelected(adserver, index) {
     if (index === this.getSelectedGoal(adserver)) {
       return;
     }
     sessionStorage.removeItem('fixedValue');
     this.goalSelected = {};
-    sessionStorage.setItem("adServer", JSON.stringify({ server: adserver}));
-    Object.assign(this.goalSelected, {[adserver]: {'index': index, 'existing': this.existing}});
-    this.goalChangeOutput.emit({adserver: adserver, index: index, existing: this.existing});
+    sessionStorage.setItem("adServer", JSON.stringify({ server: adserver }));
+    Object.assign(this.goalSelected, { [adserver]: { 'index': index, 'existing': this.existing } });
+    this.goalChangeOutput.emit({ adserver: adserver, index: index, existing: this.existing });
   }
 
   getDeleteData(processed, server) {
     if (processed) {
       if (this.existing) {
         return this.processedData[this.bulkNode].filter(el => el.server !== server).concat(
-            this.processedData[this.bulkNode].filter(el => el.server === server && !el.hasOwnProperty("id")))
+          this.processedData[this.bulkNode].filter(el => el.server === server && !el.hasOwnProperty("id")))
       } else {
         return this.processedData[this.bulkNode].filter(el => el.server !== server).concat(
           this.processedData[this.bulkNode].filter(el => el.server === server && el.hasOwnProperty("id")))
@@ -363,7 +362,7 @@ export class GoalListingComponent implements OnChanges {
     } else {
       if (this.existing) {
         return this.data[this.bulkNode].filter(el => el.server.id !== server).concat(
-            this.data[this.bulkNode].filter(el => el.server.id === server && !el.hasOwnProperty("id")))
+          this.data[this.bulkNode].filter(el => el.server.id === server && !el.hasOwnProperty("id")))
       } else {
         return this.data[this.bulkNode].filter(el => el.server.id !== server).concat(
           this.data[this.bulkNode].filter(el => el.server.id === server && el.hasOwnProperty("id")))
@@ -375,10 +374,10 @@ export class GoalListingComponent implements OnChanges {
     if (this.goalSelected && this.goalSelected[server] && this.goalSelected[server]['index'] === index && this.goalSelected[server]['existing'] === this.existing) {
       this.goalSelected[server] = undefined;
       this.selectedGoalDelete.emit(true);
-      this.goalChangeOutput.emit({adserver: null, index: null, existing: null});
+      this.goalChangeOutput.emit({ adserver: null, index: null, existing: null });
     } else {
       if (index && this.goalSelected[server] && index < this.goalSelected[server]['index']) {
-        this.goalSelected[server]['index'] = this.goalSelected[server]['index'] - 1; 
+        this.goalSelected[server]['index'] = this.goalSelected[server]['index'] - 1;
       }
     }
     if (this.data && this.data.hasOwnProperty(this.bulkNode) && this.data.goals.length > 0) {

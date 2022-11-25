@@ -3,15 +3,15 @@ import { UntypedFormGroup } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { LoginModel } from '../_models/login';
 import { AuthenticationService } from '../_services/authentication.service';
-import { TextboxField } from '../shared-module/custom-forms/text-box/textbox-field';
-import { BaseInputField } from '../shared-module/custom-forms/base-input-field';
+import { TextboxField } from '../shared-module/custom-forms/text-box/textbox.field';
+import { BaseInputField } from '../shared-module/custom-forms/base-input.field';
 import { FieldControlService } from '../shared-module/custom-forms/_service/field-control.service';
 import { environment } from '../../environments/environment';
 import { MessagingService } from '../_services/messaging.service';
 import { ApiService } from '../_services/api.service';
 import { MixpanelService } from '../_services/mixpanel.service';
 import { DataShareService } from './../_services/dataShare.service';
-import { NgxOtpField } from '../shared-module/custom-forms/ngx-otp-input/ngx-otp-field';
+import { NgxOtpField } from '../shared-module/custom-forms/ngx-otp-input/ngx-otp-input.field';
 import { StartupService } from '../_services/startUp.service';
 
 @Component({
@@ -99,14 +99,19 @@ export class LoginComponent implements OnInit {
         label: 'USERNAME',
         required: true,
         order: 1,
+        metaData: {
+          hideRequired: true
+        }
       }),
-
       new TextboxField({
         key: 'password',
         label: 'PASSWORD',
         type: 'password',
         order: 2,
-        required: true
+        required: true,
+        metaData: {
+          hideRequired: true
+        }
       })
     ];
 
@@ -123,14 +128,16 @@ export class LoginComponent implements OnInit {
     this.mfaOTPPage = false;
     this.buttonText = 'Send reset link';
     let forgot: BaseInputField<any>[] = [
-
       new TextboxField({
         key: 'email',
         label: 'EMAIL',
         required: true,
         order: 1,
         regex: "[a-zA-Z0-9.-_-+]{1,}@[a-zA-Z0-9.-]{2,}[.]{1}[a-zA-Z]{2,}",
-        errorLabel: "Email"
+        errorLabel: "Email",
+        metaData: {
+          hideRequired: true
+        }
       }),
     ];
     this.loginFields = forgot;
@@ -145,20 +152,25 @@ export class LoginComponent implements OnInit {
     this.mfaOTPPage = false;
     this.buttonText = 'Reset Password';
     let forgot: BaseInputField<any>[] = [
-
       new TextboxField({
         key: 'password',
         label: 'new password',
         type: 'password',
         order: 1,
-        required: true
+        required: true,
+        metaData: {
+          hideRequired: true
+        }
       }),
       new TextboxField({
         key: 're_password',
         label: 're-enter new password',
         type: 'password',
         order: 2,
-        required: true
+        required: true,
+        metaData: {
+          hideRequired: true
+        }
       })
     ];
     this.loginFields = forgot;
@@ -180,6 +192,9 @@ export class LoginComponent implements OnInit {
         label: '',
         required: true,
         order: 1,
+        metaData: {
+          hideRequired: true
+        }
       }),
     ];
 
@@ -196,11 +211,13 @@ export class LoginComponent implements OnInit {
       this.submitForgotPassword();
     } else if (this.resetPassword) {
       this.submitResetPassword();
-    } else if(this.mfaEnabled && this.mfaOTPPage){
+    } else if (this.mfaEnabled && this.mfaOTPPage){
       this.loginMFAStep2()
     } else if(this.mfaEnabled){
+      localStorage.clear();
       this.loginMFAStep1()
     } else {
+      localStorage.clear();
       this.login();
     }
   }
@@ -263,15 +280,18 @@ export class LoginComponent implements OnInit {
     if (this.loginForm.valid) {
       let data = this.loginForm.value;
         data = Object.assign({}, data, environment.test_user);
-        this.authService.login(data).subscribe((result) => {
-          this.setUserAfterLogin();
-        }, (error) => {
-          this.dataShare.setLoaderState({ loading: false });
-          this.submitButtonDisabled = false;
-          if ('error_description' in error.error) {
-            this.errorMessage = error.error['error_description'];
+        this.authService.login(data).subscribe({
+          next: (result) => {
+            this.setUserAfterLogin();
+          },
+          error: (error) => {
+            this.dataShare.setLoaderState({ loading: false });
+            this.submitButtonDisabled = false;
+            if ('error_description' in error.error) {
+              this.errorMessage = error.error['error_description'];
+            }
+            this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
           }
-          this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
         })
     } else {
       this.router.navigate(['/login']);

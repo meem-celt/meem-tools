@@ -4,17 +4,13 @@ import { Router, NavigationEnd, NavigationStart, ActivatedRoute } from '@angular
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import * as FullStory from '@fullstory/browser';
-import { getTime, getDay } from 'date-fns';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { NgxHotjarService } from 'ngx-hotjar';
+import { Userpilot } from 'userpilot';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { environment } from 'src/environments/environment';
-declare var userpilotSettings: any;
-declare var userpilotInitiatorSDK: any;
-declare var hotjar: any;
-declare var hotjarIdentify: any;
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-analytics',
@@ -32,8 +28,11 @@ export class AnalyticsComponent {
   cacheResetInterval: any;
   userDetails: any;
   commonSidePaneToggle = false;
+  userPilotEnabled = false;
+  isLoginPage = true;
 
   constructor(
+    private hjService: NgxHotjarService,
     private mixpanelService: MixpanelService,
     private router: Router,
     private route: ActivatedRoute,
@@ -41,12 +40,13 @@ export class AnalyticsComponent {
     private service: ApiService,
     private preferences: PrefrencesService,
     private breadcrumbService: BreadcrumbService,
-    private errorsHandling : ErrorHandlingService,
-    private pageConfig: PageComponentActionsService
+    private errorsHandling : ErrorHandlingService
   ) {
     this.mixpanelService.initializeMixPanel();
     this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
-
+    if (!this.router.url.includes('/login')) {
+      this.isLoginPage = false;
+    }
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
@@ -76,7 +76,9 @@ export class AnalyticsComponent {
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.pageLoadedEvent("Login");
           this.initialLoad = true;
+          this.isLoginPage = true;
         } else {
+          this.isLoginPage = false;
           if (environment.cache) {
             if (this.cacheResetInterval) {
               clearInterval(this.cacheResetInterval);
@@ -85,20 +87,20 @@ export class AnalyticsComponent {
             this.cacheResetInterval = setInterval(() => {
               this.cacheResetCheck();
             }, 3600000);
+          } else {
+            this.clearCosmetixCache();
           }
           if (this.initialLoad) {
             this.initialLoad = false;
             this.preferences.getPreferences().subscribe(preferences => {
               if (preferences) {
-                this.fullStoryUser(preferences, this.userDetails);
                 this.userPilot(preferences, this.userDetails);
                 this.loadHotjar(preferences, this.userDetails);
               }
             });
-          } else {
-            userpilotInitiatorSDK.init();
-          }
-          userpilotInitiatorSDK.reload();
+          } else if (this.userPilotEnabled) {
+            Userpilot.reload();
+          }           
         }
         let url = this.router.url;
         let title = url;
@@ -201,33 +203,14 @@ export class AnalyticsComponent {
     });
   }
 
-  fullStoryUser(preferences,users) {
-    if (preferences) {
-      const fullStoryKey = preferences[preferences.findIndex(x => x['name'] === "fullStoryKey")]['value'];
-      const fullStoryEnabled = preferences[preferences.findIndex(x => x['name'] === "fullStoryEnabled")]['value'];
-      if (fullStoryEnabled && fullStoryKey && users) {
-          FullStory.init({ orgId: fullStoryKey });
-          FullStory.identify(users.email, {
-            displayName: users.username,
-            email: users.email,
-            lastLogin: users.last_login,
-            dayOfWeek: getDay(new Date(users.last_login)),
-            timeOfDay: getTime(new Date(users.last_login))
-          });
-      }
-    }
-  }
 
-  userPilot(preferences, users) {
+  userPilot(preferences, users) {    
     if (preferences && users) {
       const userPiloKey = preferences[preferences.findIndex(x => x['name'] === "userPilotKey")]['value'];
-      const UserPilotEnabled = preferences[preferences.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
-      if (userPiloKey && UserPilotEnabled) {
-        userpilotSettings = { token: userPiloKey };
-        userpilotInitiatorSDK.init();
-        userpilotInitiatorSDK.identify(users.id, { name: users.first_name, email: users.email, created_at: users.last_login });
-      } else {
-        userpilotSettings = { token: undefined };
+      this.userPilotEnabled = preferences[preferences.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
+      if (userPiloKey && this.userPilotEnabled) {
+        Userpilot.initialize(userPiloKey);
+        Userpilot.identify(users.id, { name: users.first_name, email: users.email, created_at: users.last_login });
       }
     }
   }
@@ -238,12 +221,14 @@ export class AnalyticsComponent {
       const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
       const hotjarSV = preferences[preferences.findIndex(x => x['name'] === "hotjarSV")]['value'];
       if (hotjarId && hotjarEnabled && hotjarSV) {
-        hotjar(hotjarId, hotjarSV);
+        this.hjService.hj(hotjarId, hotjarSV);
       }
       const userId = user.id || null;
       const clientDomain = this.currentDomain;
-      if (userId && clientDomain) {
-        hotjarIdentify(userId, clientDomain);
+      if(userId && clientDomain){
+        this.hjService.hj('identify', userId, {
+          'environment': clientDomain,
+      });
       }
     }
   }
@@ -255,15 +240,21 @@ export class AnalyticsComponent {
   }
   
   cacheResetCheck() {
-    this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true').subscribe(result => {
-      if (!localStorage.getItem('configUpdated') || !result?.[0]?.time || new Date(parseInt(localStorage.getItem('configUpdated'))) < new Date(result[0]['time'])) {
-        Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
-          localStorage.removeItem(key);
-        });
-        localStorage.setItem('configUpdated', new Date().getTime().toString());
-        this.pageConfig.getPagePermissions().subscribe();
-        this.pageConfig.getPageComponentActions().subscribe();
+    lastValueFrom(this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true&fields=time')).then(result => {
+      if (result?.[0]?.time && localStorage.getItem('configUpdated') && new Date(parseInt(localStorage.getItem('configUpdated'))) === new Date(result[0]['time'])) {
+        
+      } else {
+        this.clearCosmetixCache();
+        localStorage.setItem('configUpdated', (result?.[0]?.time ? new Date(result[0]['time']) : new Date()).getTime().toString());
       }
+    }).catch(error => {
+      this.clearCosmetixCache();
+    });
+  }
+
+  clearCosmetixCache() {
+    Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
+      localStorage.removeItem(key);
     });
   }
 

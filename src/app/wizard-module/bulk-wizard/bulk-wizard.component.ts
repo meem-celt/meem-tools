@@ -6,6 +6,7 @@ import { BulkService } from '../_service/bulkprocess.service';
 import { Router } from '@angular/router';
 import { MixpanelService } from "src/app/_services/mixpanel.service";
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'bulk-wizard',
@@ -122,13 +123,13 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   setWizardData() {
     if (this.id) {
       if (this.wizardData['meta'] && this.wizardData['meta']['customGetURL']) {
-        this.service.getBaseURL(`${this.wizardData['meta']['customGetURL']}${this.id}/?show_all_fields=true&depth=1`).subscribe(result => {
+        this.service.getBaseURL(`${this.wizardData['meta']['customGetURL']}${this.id}/?depth=1`).subscribe(result => {
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
           this.sessionStorageUpdate = true;
         })
       } else {
-        this.service.getBaseURL(`${this.wizardData['url']}${this.id}/?show_all_fields=true&depth=1`).subscribe(result => {
+        this.service.getBaseURL(`${this.wizardData['url']}${this.id}/?depth=1`).subscribe(result => {
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
           this.sessionStorageUpdate = true;
@@ -191,7 +192,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
   switchTab(jump) {
     this.changeTabFlag = jump;
-    this.submit += 1;
     this.jump += jump;
     if (this.jump == this.wizardTabs.length - 1) {
       this.isProcessing = false;
@@ -199,6 +199,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     } else {
       this.isProcessing = true;
     }
+    jump==-1 ? this.changeTab({}) : this.submit++;
     setTimeout(() => {
       this.changeTabFlag = 0;
     }, 1500);
@@ -291,6 +292,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
       for (let i = 0; i < dataArr.length; i++) {
         const data = dataArr[i];
         let url = this.lineItemUrl;
+        let api: Observable<any>;
         
         if (data['id']) {
           let patchData = {id: parseInt(this.id, 0)};
@@ -306,14 +308,9 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
         } else {
           let postFormData = data;
-
-          this.service.postBaseURL(url, postFormData).subscribe(result => {
-            if (result) {
-            }
-          }, (error) => {
-            this.isFormSubmitted = false;
-          });
+          api = this.service.postBaseURL(url, postFormData);
         }
+        api.subscribe({ error: () => this.isFormSubmitted = false });
       }
     }
   }
@@ -337,8 +334,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
       return;
     }
     if (this.router.url.includes(this.wizardRedirectionURL)) {
-      this.dataShare.toggleReloadTabCount(true);
-      this.dataShare.toggleReloadDatatable(true);
+      this.dataShare.setPageReload(true);
     } else {
       const rawData = JSON.parse(sessionStorage.getItem('wizard'));
       this.router.navigate([this.wizardRedirectionURL, rawData['lead']['id']]);
@@ -351,24 +347,17 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     this.mixpanelTitle = event;
   }
 
-  @HostListener('contextmenu', ['$event'])
-  onRightClick(event) {
-    event.preventDefault();
-  }
-
   ngOnDestroy() {
     document.documentElement.style.setProperty('--height', this.dataTableHeight);
     document.querySelector("body").className = 'overflow-y-auto';
     sessionStorage.removeItem("wizard");
     sessionStorage.removeItem("wizardProcessed");
-    sessionStorage.removeItem("fieldsProcessed");
     sessionStorage.removeItem("wizardLineItems");
     sessionStorage.removeItem("wizardProcessedLineItems");
     sessionStorage.removeItem("wizardValidations");
     sessionStorage.removeItem("adServer");
     sessionStorage.removeItem("bulkOperationType");
     sessionStorage.removeItem("clearCheck");
-    this.dataShare.setTabChanged(true);
     this.modalService.hide(12);
   }
 }

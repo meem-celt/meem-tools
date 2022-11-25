@@ -128,7 +128,7 @@ export class TableChartComponent implements OnChanges, OnDestroy {
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
-    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, params).subscribe(result => {
+    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, params).subscribe({ next: result => {
       this.tableValue = [...this.tableValue, ...result.results];
       let nullValue = this.tableValue.findIndex((el: any) => el[this.cardData.dimension] == null);
       if (nullValue > -1) {
@@ -154,9 +154,9 @@ export class TableChartComponent implements OnChanges, OnDestroy {
       } else {
         this.resultsArrived(true);
       }
-    }, error => {
+    }, error: error => {
       this.resultsArrived(true);
-    });
+    }});
   }
 
   onScroll(event: any) {

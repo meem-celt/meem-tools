@@ -6,16 +6,16 @@
     <span class="ml-2 t-14" [ngClass]="darkMode ? 'w-color' : 'd-color'">{{ header }}</span>
     <span *ngIf="isModal" class="mr-4 icon2-cross cove-gray-color ic-10 align-self-center cursor" (click)="closeSummary()"></span>
   </div>
-  <div *ngIf="table && table.length === 0" class="text-center my-4 blue-haze-color">
+  <div *ngIf="!table?.length" class="text-center my-4 blue-haze-color">
     No Targeting Selected
   </div>
-  <div *ngIf="table && table.length > 0" style="height: calc(100% - 50px)" 
+  <div *ngIf="table?.length" style="height: calc(100% - 50px)" 
     class="overflow-y-auto overflow-x-hidden" [ngClass]="darkMode ? 'dark': ''">
     <accordion *ngFor="let element of table; let i = index;">
       <accordion-group [isOpen]="isOpenStates[i]" (isOpenChange)="toggleChevron($event, i)">
         <button class="btn w-100 px-0 mx-0 mb-1 d-flex justify-content-between align-items-center" accordion-heading type="button">
-          <div [ngClass]="darkMode ? 'w-color' : 'd-color'" class="float-left sbh-12 pl-0 text-captilize ml-4">{{ element.displayName }}</div>
-          <span class="float-right pull-right mr-4">
+          <div [ngClass]="darkMode ? 'w-color' : 'd-color'" class="float-left sbh-12 pl-0 text-captilize ml-2">{{ element.displayName }}</div>
+          <span class="float-right pull-right mr-2">
             <span class="cg-color ic-16" [ngClass]="isOpenStates[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
           </span>
         </button>

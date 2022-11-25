@@ -2,8 +2,9 @@ import { Injectable } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
-import { combineLatest, Subscription } from 'rxjs';
+import { combineLatest, lastValueFrom, Observable, Subscription } from 'rxjs';
 import { pairwise, startWith } from 'rxjs/operators';
+import { UntypedFormGroup } from '@angular/forms';
 
 @Injectable({
   providedIn: 'root'
@@ -56,7 +57,6 @@ export class MetaDataAutoPopulateService {
 
   populateFromMetadata(value) {
     let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-    let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
     switch (value['key']) {
       case 'lineItem':
       case value['lookUpKey']:  
@@ -67,10 +67,10 @@ export class MetaDataAutoPopulateService {
             if (wizard && wizard.hasOwnProperty(populateMetadataModal['lookUpKey'])) {
               const serverName = wizard && wizard[populateMetadataModal['lookUpKey']] &&  wizard[populateMetadataModal['lookUpKey']]['name'] ? wizard[populateMetadataModal['lookUpKey']]['name'] : '';
               const mappingKeys = populateMetadataModal[serverName];
-              this.getLineItemData(value, wizard, wizardProcessed, mappingKeys, mappingObj);
+              this.getLineItemData(value, wizard, mappingKeys, mappingObj);
             }
           } else {
-            this.getLineItemData(value, wizard, wizardProcessed);
+            this.getLineItemData(value, wizard);
           }
         }
         break;
@@ -96,7 +96,7 @@ export class MetaDataAutoPopulateService {
     let server = wizard['server']['name'];
     const fields = value['meta']['populateMetadataModal']['goalTemplate'][server] ?  value['meta']['populateMetadataModal']['goalTemplate'][server].join() : '';
     if (fields) {
-      await this.service.getLineItem(value['id'], `?depth=2&server_id=${wizard['server']['id']}&show_all_fields=true&fields=` + fields).toPromise().then(res => {
+      await lastValueFrom(this.service.getLineItem(value['id'], `?depth=2&server_id=${wizard['server']['id']}&fields=` + fields)).then(res => {
         if (res) {
           const mapObj = value['meta']['populateMetadataModal']['goalTemplate']['mappingKeys'];
           if (mapObj && typeof (mapObj) === 'object' && Object.keys(mapObj).length > 0) {
@@ -109,9 +109,9 @@ export class MetaDataAutoPopulateService {
     return goalTempData;
   }
   
-  getLineItemData(value, wizard, wizardProcessed, mappingKeys?, mappingObj?) {
+  getLineItemData(value, wizard, mappingKeys?, mappingObj?) {
     this.dataShare.setLoaderState({ loading: true });
-    this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true&get_raw_processed=true`).subscribe(async result => {
+    this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&get_raw_processed=true`).subscribe({ next: async result => {
       let formattedResult = {};
       let obj = {};
       Object.keys(result).forEach(key => {
@@ -136,15 +136,12 @@ export class MetaDataAutoPopulateService {
       formattedResult = { ...formattedResult, ...obj };
       delete formattedResult['id'];
       wizard = { ...wizard, ...formattedResult };
-      wizardProcessed = { ...wizardProcessed, ...formattedResult };
       if(value && value['meta'] && value['meta']['populateMetadataModal'] && value['meta']['populateMetadataModal']['setTargetingJSON']) {
         const meta =  value['meta']['populateMetadataModal']['setTargetingJSON'];
         const lookUpkey = meta['lookUpkey'];
         if(wizard[lookUpkey]) {
           const wizardTargetingJSON = wizard[lookUpkey][meta['wizard']];
-          const wizardProcessedTargetingJSON =  wizard[lookUpkey][meta['wizardProcessed']]
           wizard[lookUpkey] = wizardTargetingJSON;
-          wizardProcessed[lookUpkey] = wizardProcessedTargetingJSON;
         }
       }
       if (value && value['meta'] && value['meta']['populateMetadataModal'] && value['meta']['populateMetadataModal']['goalTemplate']) {
@@ -152,36 +149,31 @@ export class MetaDataAutoPopulateService {
         if (goalTemplateData) {
           Object.entries(goalTemplateData).reduce((a, [k, v]) => (v == null ? a : (a[k] = v, a)), {});
           wizard = { ...wizard, ...goalTemplateData };
-          wizardProcessed = { ...wizardProcessed, ...goalTemplateData };
         }
       }
       if (wizard?.vtr) {
         delete wizard.vtr;
       }
-      if (wizardProcessed?.vtr) {
-        delete wizardProcessed.vtr;
-      }
       sessionStorage.setItem("wizard", JSON.stringify(wizard));
-      sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-      sessionStorage.setItem("fieldsProcessed", JSON.stringify([]));
       this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': value });
       this.dataShare.closeDialogBox();
-    }, err => {
+    }, error: () => {
       this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': value });
       this.dataShare.closeDialogBox();
-    });
+    }});
   }
   
-  setcampaignAdTargetDefaults(event: any, meta: any, isEdit = false) {
+  setcampaignAdTargetDefaults(event: UntypedFormGroup, meta: any, isEdit = false) {
     const valueChangeListner = meta['valueChangeListner'].split(",");
-    if (event && event.controls && valueChangeListner) {
-      let lookUpkeysChangeListner = [];
-      lookUpkeysChangeListner = valueChangeListner.map(el => {
-        if (el && event && event.controls && event.controls[el]) {
-          if (event.controls[el].value) {
-            return event.controls[el].valueChanges.pipe(startWith(event.controls[el].value));
+    if (event?.controls && valueChangeListner?.length) {
+      let lookUpkeysChangeListner: Observable<any>[] = [];
+      valueChangeListner.forEach((field: string) => {
+        if (field && event.controls?.[field]) {
+          if (event.controls[field].value) {
+            lookUpkeysChangeListner.push(event.controls[field].valueChanges.pipe(startWith(event.controls[field].value)));
+          } else {
+            lookUpkeysChangeListner.push(event.controls[field].valueChanges.pipe(startWith("")));
           }
-          return event.controls[el].valueChanges.pipe(startWith(""));
         }
       });
       if (lookUpkeysChangeListner.includes(undefined)) {
@@ -206,7 +198,7 @@ export class MetaDataAutoPopulateService {
                   }
               });
             }
-            this.service.getBaseURL(meta['url'] + res['id'] + '&' + this.service.toQueryParams(params)).subscribe(data => {
+            this.service.getBaseURL(meta['url'] + res['id'] + '&' + this.service.toQueryParams(params)).subscribe({ next: data => {
               if (data && data.results && data.results.length > 0) {
                 let filterRes = data.results;
                 let mappingObj = meta['mappingObj'];
@@ -234,11 +226,9 @@ export class MetaDataAutoPopulateService {
                 }
               }
               this.isSetCampaignAdTargetDefaultsDFP = false;
-            }, (err) => {
-              if (err) {
-                this.isSetCampaignAdTargetDefaultsDFP = false;
-              }
-            });
+            }, error: () => {
+              this.isSetCampaignAdTargetDefaultsDFP = false;
+            }});
           } else {
             this.isSetCampaignAdTargetDefaultsDFP = false;
           }

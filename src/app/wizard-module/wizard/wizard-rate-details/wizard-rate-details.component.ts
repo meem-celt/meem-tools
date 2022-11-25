@@ -5,6 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
 import { Subscription, combineLatest } from 'rxjs';
 import { VoiroUtility } from 'src/app/_utility/voiro.utility';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'wizard-rate-details',
@@ -41,7 +42,7 @@ export class WizardRateDetailsComponent implements OnInit {
   treeLoaded = false;
 
   constructor(private dataShare: DataShareService, private service: ApiService,
-    private cdr: ChangeDetectorRef) { }
+    private cdr: ChangeDetectorRef, private utilService: UtilsService) { }
 
   ngOnInit(): void {
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 40 });
@@ -54,10 +55,17 @@ export class WizardRateDetailsComponent implements OnInit {
     }
     this.rateCardSubscription = this.dataShare.getRateCardJourney().subscribe(result => {
       if (Object.entries(result).length > 0) {
+        let wizard = JSON.parse(sessionStorage.getItem('wizard'));
         this.selectedRateCardJourney = result['path'];
         if (result?.['rateCard']?.['id']) {
           this.selectedRateCardId = result['rateCard']['id'];
         }
+        wizard = {
+          ...wizard,
+          rateJourney: result['path'],
+          rateCard: result['rateCard']
+        };
+        sessionStorage.setItem('wizard', JSON.stringify(wizard));
         this.selectedRateCard = result;
         this.setFormValues();
         let type = '';
@@ -88,7 +96,7 @@ export class WizardRateDetailsComponent implements OnInit {
 
   addActualRateExchangeInformation(rateId: any) {
     const lead = JSON.parse(sessionStorage.getItem('wizard'))['lead'];
-    this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), { 'rateId': rateId['rateCard']['id'] }).subscribe(result => {
+    this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), { 'rateId': rateId }).subscribe({ next: result => {
       this.fields.fields.forEach((field: any) => {
         if (field.key === "originalRate") {
           if (!field['metaData']) {
@@ -98,7 +106,7 @@ export class WizardRateDetailsComponent implements OnInit {
           this.form.get('originalRate').setValue(this.selectedRateCard['rateCard']['value'] * result['exchangeRate']);
         }
       });
-    }, (error) => {
+    }, error: error => {
       this.fields.fields.forEach((field: any) => {
         if (field.key === "originalRate") {
           if (!field['metaData']) {
@@ -107,7 +115,7 @@ export class WizardRateDetailsComponent implements OnInit {
           field['metaData']['labelTooltip'] = null;
         }
       });
-    });
+    }});
   }
 
   searchRateCard(ev: any) {
@@ -120,11 +128,11 @@ export class WizardRateDetailsComponent implements OnInit {
       this.discountSubscription.unsubscribe();
     }
     this.discountSubscription = combineLatest([
-      this.form.get('rate').valueChanges.pipe(),
-      this.form.get('quantity').valueChanges.pipe(),
-      this.form.get('originalRate').valueChanges.pipe()
+      this.form.get('rate').valueChanges,
+      this.form.get('quantity').valueChanges,
+      this.form.get('originalRate').valueChanges
     ]).pipe(debounceTime(500)).subscribe(change => {
-      let val = { rate: this.form.get('rate').value, quantity: this.form.get('quantity').value, originalRate: this.form.get('originalRate').value };
+      let val = { rate: change[0], quantity: change[1], originalRate: change[2] };
       if (val['rate'] || val['quantity'] || val['quantity'] === 0 || val['rate'] === 0) {
         let data = {
           quantity: val['quantity'],
@@ -156,42 +164,30 @@ export class WizardRateDetailsComponent implements OnInit {
         this.form.get('originalRate').setValue(this.setOriginalRateValue());
       }
       if (this.form.controls['platform_type']) {
-        this.form.get('platform_type').setValue(this.selectedRateCard['platform_type_name'] ? this.selectedRateCard['platform_type_id'] : '');
+        this.form.get('platform_type').setValue(this.selectedRateCard['platform_type'] ? this.selectedRateCard['platform_type'] : null);
       }
-      this.addActualRateExchangeInformation(this.selectedRateCard);
+      this.addActualRateExchangeInformation(this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : ''));
       this.setBillableMetric();
       this.cdr.detectChanges();
     }
   }
 
   submitForm(event: any) {
-    let data = JSON.parse(sessionStorage.getItem("wizard"));
-    if (!data) {
-      data = {};
+    if (event) {
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizard")), event);
+      Object.assign(data, { discount: this.discount });
+      sessionStorage.setItem("wizard", JSON.stringify(data));
     }
-    Object.assign(data, event);
-    Object.assign(data, {
-      discount: this.discount
-    });
-    sessionStorage.setItem("wizard", JSON.stringify(data));
-    setTimeout(() => {
-      this.valueUpdated.emit(true);
-    }, 200);
   }
 
   saveProcessedData(event: any) {
-    let data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-    let changedFieldsArr = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
-    if (!data) {
-      data = {};
+    if (event) {
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event);
+      sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
     }
-    if (!changedFieldsArr) {
-      changedFieldsArr = [];
-    }
-    changedFieldsArr = changedFieldsArr.concat(Object.keys(event));
-    Object.assign(data, event);
-    sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
-    sessionStorage.setItem("fieldsProcessed", JSON.stringify(changedFieldsArr));
+    setTimeout(() => {
+      this.valueUpdated.emit(true);
+    }, 200);
   }
 
   formConfig(fields: any) {

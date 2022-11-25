@@ -21,7 +21,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
   isOpenStates = {};
   table: Array<{}>;
   order: Array<{}>;
-  
+  customDisplayName = [];
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private modalService: BsModalService) { }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -31,15 +31,27 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
+    this.displayNameMap['errors'] = 'Errors';
+    if (!this.preset) {
+      this.getSummaryPaneData(this.summaryData !== undefined ? this.summaryData : {});
+      this.loaded = true;
+      return;
+    }
     this.service.getTabMenuList(this.preset).subscribe(result => {
       if (result?.length) {
         this.order = result;
         result.forEach((tab: any) => {
           if (tab?.meta?.displayNameKey) {
-            this.displayNameMap[tab.meta.displayNameKey] = tab.displayName;
+            if (Array.isArray(tab.meta.displayNameKey)) {
+              this.customDisplayName = tab.meta.displayNameKey;
+              tab.meta.displayNameKey.forEach((key: string) => {
+                this.displayNameMap[key] = tab.displayName;
+              });
+            } else {
+              this.displayNameMap[tab.meta.displayNameKey] = tab.displayName;
+            }
           }
         });
-        this.displayNameMap['errors'] = 'Errors';
         this.getSummaryPaneData(this.summaryData !== undefined ? this.summaryData : {});
       }
       this.loaded = true;
@@ -67,7 +79,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
       });
       if (presetList?.length) {
         contentTableHTML += `
-          <div class="row my-3 mx-4">
+          <div class="row my-3 mx-2">
             <div class="col-5 sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
             <div class="col-7">
               ${presetList.map(item => `<div class="t-12 mb-2 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${item}</div>`).join('')}
@@ -83,7 +95,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
       });
       if (presetList?.length) {
         contentTableHTML += `
-          <div class="row my-3 mx-4">
+          <div class="row my-3 mx-2">
             <div class="col-5 sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
             <div class="col-7">
               ${presetList.map(item => `<div class="t-12 mb-2 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${item}</div>`).join('')}
@@ -96,25 +108,37 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
 
   getFrequencyTable(frequencytableDetails: any) {
     // Creates a display format for the frequencytable
-    let frequencyTableHTML = "";
-    let frequencySelected = [];
-    frequencytableDetails.forEach(element => {
-      let frequencyString = "";
-      let timeUnit = element.timeUnit;
-      if (typeof timeUnit === "object" && timeUnit.hasOwnProperty('name')) {
-        timeUnit = timeUnit.name;
-      }
-      frequencyString = element.impressions + " per " + timeUnit;
-      frequencySelected.push(frequencyString);
-    });
-    if (frequencySelected.length > 0) {
-      frequencyTableHTML += `
-      <div class="d-flex my-3 mx-4">
-        <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
-        <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${frequencySelected.join(", ")} </div>
-      <div>
-      `;
+    if (!frequencytableDetails.length) {
+      return '';
     }
+    let frequencyTableHTML = '';
+    let frequencySelected = {};
+    frequencyTableHTML += `
+    <div class="d-flex flex-column my-3 mx-2">`;
+    if (!frequencytableDetails?.[0]?.metric) {
+      frequencySelected['cap'] = [];
+    }
+    frequencytableDetails.forEach((element: any) => {
+      let metric = element?.metric?.name;
+      let timeUnit = element.timeUnit?.name ? element.timeUnit.name : element.timeUnit;
+      let time = element.time ? (element.time + ' ') : '';
+      let frequencyString = element.impressions + ' per ' + time + timeUnit;
+      if (metric && !frequencySelected?.[metric]) {
+        frequencySelected[metric] = [];
+      }
+      frequencySelected[metric ? metric : 'cap'].push(frequencyString);
+    });
+    Object.keys(frequencySelected).forEach(frequency => {
+      frequencyTableHTML += `
+        <div class="m-0 d-flex flex-row">
+          <div class="sbh-10 ts6 l-color targeting-sub-title">${frequency}</div>
+          <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${frequencySelected[frequency].join(", ")} </div>
+        </div>
+      `;
+    });
+    frequencyTableHTML += `
+    <div>
+    `;
     return frequencyTableHTML;
   }
 
@@ -132,7 +156,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     });
     if (ipRulesAllowed.length > 0) {
       ipRulesTableHTML += `
-          <div class="d-flex my-3 mx-4">
+          <div class="d-flex my-3 mx-2">
             <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOW</div>
             <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${ipRulesAllowed.join(", ")} </div>
           </div>
@@ -140,7 +164,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     }
     if (ipRulesDenied.length > 0) {
       ipRulesTableHTML += `
-          <div class="d-flex my-3 mx-4">
+          <div class="d-flex my-3 mx-2">
             <div class="sbh-10 ts6 l-color targeting-sub-title">DENY</div>
             <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${ipRulesDenied.join(", ")} </div>
           </div>
@@ -169,7 +193,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
       });
       if (presetList?.length) {
         tableConstructBody += `
-          <div class="d-flex my-3 mx-4">
+          <div class="d-flex my-3 mx-2">
             <div class="sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
             <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
           </div>`;
@@ -182,7 +206,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
       });
       if (presetList?.length) {
         tableConstructBody += `
-          <div class="d-flex my-3 mx-4">
+          <div class="d-flex my-3 mx-2">
             <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
             <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
           </div>`;
@@ -266,21 +290,21 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     if (cityStr || state || others) {
       if (cityStr) {
         geoTableHTML += `
-          <div class="d-flex align-items-center mx-4">
+          <div class="d-flex align-items-center mx-2">
             <div class="sbh-10 ts6 l-color targeting-sub-title">CITY</div>
             <div class="t-12 op8 ${this.darkMode ? 'w-color' : 'd-color'}">${cityStr} </div>
           </div>`;
       }
       if (state) {
         geoTableHTML += `
-          <div class="d-flex align-items-center mx-4">
+          <div class="d-flex align-items-center mx-2">
             <div class="sbh-10 ts6 l-color targeting-sub-title">STATE</div>
             <div class="t-12 op8 ${this.darkMode ? 'w-color' : 'd-color'}">${state} </div>
           </div>`;
       }
       if (others) {
         geoTableHTML += `
-          <div class="d-flex align-items-center mx-4">
+          <div class="d-flex align-items-center mx-2">
             <div class="sbh-10 ts6 l-color targeting-sub-title">OTHERS</div>
             <div class="t-12 op8 ${this.darkMode ? 'w-color' : 'd-color'}">${others} </div>
           </div>`;
@@ -290,7 +314,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
   }
 
   getGenericPresetTableData(presetName: string, presetDetails: any, included = true, excluded = true, sendTableBody = false) {
-    if (presetDetails.hasOwnProperty('displayName')) {
+    if (presetDetails?.hasOwnProperty('displayName')) {
       presetDetails.displayName = presetName.replace(/([a-z])([A-Z])/g, '$1 $2');
     }
     let tableContruct = ""
@@ -308,8 +332,11 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
       let dayPart;
       let tagPart = {};
       let geoTargeting = {};
+      let customNames = [];
       for (let key in presetDetails) {
-        if (key.includes('allowedCountries')) {
+        if(this.customDisplayName.length>0 && this.customDisplayName.includes(key)){
+          customNames = presetDetails;
+        } else if (key.includes('allowedCountries')) {
           geoTargeting['allowedCountries'] = presetDetails.allowedCountries;
         } else if (key.includes('allowedRegions')) {
           geoTargeting['allowedRegions'] = presetDetails.allowedRegions;
@@ -321,6 +348,16 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           geoTargeting['deniedRegions'] = presetDetails.deniedRegions;
         } else if (key.includes('deniedCities')) {
           geoTargeting['deniedCities'] = presetDetails.deniedCities;
+        } else if (key.includes('includedStates')) {
+          geoTargeting['includedStates'] = presetDetails.includedStates;
+        } else if (key.includes('includedCities')) {
+          geoTargeting['includedCities'] = presetDetails.includedCities;
+        } else if (key.includes('includedPincode')) {
+          geoTargeting['includedPincode'] = presetDetails.includedPincode;
+        } else if (key.includes('includedGender')) {
+          geoTargeting['includedGender'] = presetDetails.includedGender;
+        } else if (key.includes('includedAge')) {
+          geoTargeting['includedAge'] = presetDetails.includedAge;
         } else if (key.includes('included')) {
           includedPreset = presetDetails[key];
         } else if (key.includes('excluded')) {
@@ -353,6 +390,18 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           tagPart['noneOf'] = presetDetails.noneOf;
         }
       }
+      if (customNames) {
+          Object.keys(customNames).forEach(key => {
+            if (Array.isArray(customNames[key]) && customNames[key].length > 0) {
+              let displayName = key.toUpperCase();
+              tableContructBody += `
+              <div class="d-flex my-3 mx-2">
+                <div class="sbh-10 ts6 l-color targeting-sub-title">${displayName}</div>
+                <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${customNames[key].join(', ')} </div>
+              </div>`;
+            }
+          })
+      }
       if (includedPreset) {
         let presetList = []
         includedPreset.forEach(element => {
@@ -360,7 +409,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         });
         if (presetList?.length) {
           tableContructBody += `
-            <div class="d-flex my-3 mx-4">
+            <div class="d-flex my-3 mx-2">
               <div class="sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
               <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -373,7 +422,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         });
         if (presetList?.length) {
           tableContructBody += `
-            <div class="d-flex my-3 mx-4">
+            <div class="d-flex my-3 mx-2">
               <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
               <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -386,7 +435,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         });
         if (presetList?.length) {
           tableContructBody += `
-            <div class="d-flex my-3 mx-4">
+            <div class="d-flex my-3 mx-2">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED AD UNITS</div>
               <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -399,7 +448,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         });
         if (presetList?.length) {
           tableContructBody += `
-            <div class="d-flex my-3 mx-4">
+            <div class="d-flex my-3 mx-2">
               <div class="sbh-10 ts6 l-color targeting-sub-title">DENIED AD UNITS</div>
               <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -412,7 +461,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         });
         if (presetList?.length) {
           tableContructBody += `
-            <div class="d-flex my-3 mx-4">
+            <div class="d-flex my-3 mx-2">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED PLACEMENTS</div>
               <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -425,7 +474,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         });
         if (presetList?.length) {
           tableContructBody += `
-            <div class="d-flex my-3 mx-4">
+            <div class="d-flex my-3 mx-2">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED</div>
               <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -438,7 +487,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         });
         if (presetList?.length) {
           tableContructBody += `
-            <div class="d-flex my-3 mx-4">
+            <div class="d-flex my-3 mx-2">
               <div class="sbh-10 ts6 l-color targeting-sub-title">DENIED</div>
               <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -458,7 +507,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         if (presetList?.length) {
           let videoPosText = (presetList.join(', ')).split(", ").join(",<br/>");
           tableContructBody += `
-            <div class="d-flex my-3 mx-4">
+            <div class="d-flex my-3 mx-2">
               <div class="sbh-10 ts6 l-color targeting-sub-title">TARGETING</div>
               <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto text-capitalize">${videoPosText} </div>
             </div>`;
@@ -493,10 +542,10 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         if (presetList?.length) {
           presetList.map((preset, index) => {
             let section = 'SECTION ' + (index + 1);
-            tableContructBody += `<div class="sbh-10 ts6 l-color targeting-sub-title"> ${section} </div>`;
+            tableContructBody += `<div class="sbh-10 ts6 l-color targeting-sub-title mx-2"> ${section} </div>`;
             preset.forEach(element => {
               tableContructBody += `
-              <div class="d-flex my-3 mx-4">
+              <div class="d-flex my-3 mx-2">
                 <div class="sbh-10 ts6 l-color targeting-sub-title text-capitalize"> ${element.keyRel} </div>
                 <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto mb-0 text-capitalize">${element.value} </div>
               </div>`;
@@ -523,7 +572,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
             let timeText = preset[0];
             let dayPartText = preset[1];
             tableContructBody += `
-            <div class="d-flex my-3 mx-4">
+            <div class="d-flex my-3 mx-2">
               <div class="sbh-10 ts6 l-color targeting-sub-title"> ${targeting} </div>
               <div class = "d-flex flex-column">
               <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto mb-0 text-capitalize" >${timeText} </div>
@@ -541,7 +590,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           });
           if (presetList?.length) {
             tableContructBody += `
-            <div class="d-flex my-3 mx-4">
+            <div class="d-flex my-3 mx-2">
               <div class="sbh-10 ts6 l-color targeting-sub-title">${((key.replace(/([A-Z])/g, " $1")).toUpperCase())}</div>
               <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -564,7 +613,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           }, []);
           if (filteredArr && filteredArr.length > 0) {
             tableContructBody += `
-            <div class="d-flex my-3 mx-4">
+            <div class="d-flex my-3 mx-2">
               <div class="sbh-10 ts6 l-color targeting-sub-title">${((key.replace(/([A-Z])/g, " $1")).toUpperCase())}</div>
               <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${filteredArr.join(', ')} </div>
             </div>`;
@@ -574,13 +623,12 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
       if (presetName == 'errors') {
         let presetErrors = '';
         for (const [key, value] of Object.entries(presetDetails)) {
-          presetErrors += `<div class="d-flex my-3 mx-4"><div class="sbh-10 ts6 text-uppercase danger-color targeting-sub-title">${key}</div>
+          presetErrors += `<div class="d-flex my-3 mx-2"><div class="sbh-10 ts6 text-uppercase danger-color targeting-sub-title">${key}</div>
                   <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${value}</div></div>`
         }
         tableContructBody = presetErrors;
       }
-    }
-    else if (included && (excluded == false)) {
+    } else if (included && (excluded == false)) {
       let includedPreset = presetDetails.included;
       if (includedPreset) {
         let presetList = []
@@ -589,7 +637,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         });
         if (presetList?.length) {
           tableContructBody += `
-            <div class="d-flex my-3 mx-4">
+            <div class="d-flex my-3 mx-2">
               <div class="sbh-10 ts6 l-color targeting-sub-title">${presetDetails.displayName}</div>
               <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
@@ -615,7 +663,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     let trackerArray = [];
     if (trackerDetails?.subBrand) {
       trackerTableHTML += `
-        <div class="d-flex my-3 mx-4">
+        <div class="d-flex my-3 mx-2">
           <div class="sbh-10 ts6 l-color targeting-sub-title">Sub Brand</div>
           <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${trackerDetails.subBrand} </div>
         </div>
@@ -623,7 +671,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     }
     if (trackerDetails?.estimatedReach) {
       trackerTableHTML += `
-        <div class="d-flex my-3 mx-4">
+        <div class="d-flex my-3 mx-2">
           <div class="sbh-10 ts6 l-color targeting-sub-title">Estimated Reach</div>
           <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${trackerDetails.estimatedReach} </div>
         </div>
@@ -631,7 +679,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     }
     if (trackerDetails?.clickThroughURL) {
       trackerTableHTML += `
-        <div class="d-flex my-3 mx-4">
+        <div class="d-flex my-3 mx-2">
           <div class="sbh-10 ts6 l-color targeting-sub-title">Landing Page URL</div>
           <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${trackerDetails.clickThroughURL} </div>
         </div>
@@ -644,7 +692,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     });
     if (trackerArray.length) {
       trackerTableHTML += `
-        <div class="d-flex my-3 mx-4">
+        <div class="d-flex my-3 mx-2">
           <div class="sbh-10 ts6 l-color targeting-sub-title">Tracker Options</div>
           <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${trackerArray.join(',')} </div>
         </div>
@@ -674,7 +722,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     return trackerDetails;
   }
 
-  setSummaryData(targetingDetails: any, type: string) {
+  setSummaryData(targetingDetails: any, type: string, customDisplayName = []) {
     if (targetingDetails?.[type + 'TargetingPresets']) {
       targetingDetails[type + 'TargetingPresets'].forEach((el: any) => {
         if (targetingDetails?.[el.type.code]) {
@@ -685,7 +733,14 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           targetingDetails[el.type.code] = {};
           targetingDetails[el.type.code][type] = [];
         }
-        targetingDetails[el.type.code][type].push(el.name);
+        if(customDisplayName.length>0){
+          customDisplayName.forEach(()=>{
+            targetingDetails[el.type.code][el.type.code] = [];
+            targetingDetails[el.type.code][el.type.code].push(el.name);
+          })
+        }else{
+          targetingDetails[el.type.code][type].push(el.name);
+        }
       });
 
       delete targetingDetails[type + 'TargetingPresets'];
@@ -697,7 +752,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     this.table = [];
     let targetingDetails = Object.assign({}, summaryDetails)
     targetingDetails = this.getTrackerOptionsData(targetingDetails);
-    targetingDetails = this.setSummaryData(targetingDetails, 'included');
+    targetingDetails = this.setSummaryData(targetingDetails, 'included', this.customDisplayName);
     targetingDetails = this.setSummaryData(targetingDetails, 'excluded');
     for (let key in targetingDetails) {
       if (['frequencyCapping', 'frequencyTargeting', 'lineItemFrequencyCaps'].includes(key)) {
@@ -756,7 +811,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
       } else if (key === "freeText") {
         if (targetingDetails[key]) {
           var temp = `
-          <div class="d-flex my-3 mx-4">
+          <div class="d-flex my-3 mx-2">
             <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${targetingDetails[key]} </div>
           </div>
           `;
@@ -769,9 +824,12 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           }
           this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
         }
-      } else {
+      } else if (key != 'age_gender') {
         let temp = this.getGenericPresetTableData(key, targetingDetails[key]);
-        if (temp) {
+        let index = this.table.findIndex(ele => ele['displayName'] == this.displayNameMap[key]);
+        if (index > -1 && temp) {
+          this.table[index]['table'] = this.table[index]['table'] + temp;
+        } else if (temp) {
           this.table.push({
             'table': temp,
             'code': key,

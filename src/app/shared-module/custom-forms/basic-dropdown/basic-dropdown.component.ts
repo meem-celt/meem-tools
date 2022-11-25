@@ -70,7 +70,7 @@ export class BasicDropdownComponent implements AfterViewInit {
       return;
     }
     params['start'] = this.next;
-    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
+    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe({ next: result => {
       if (result['previous'] == null) {
         this.options = result['results'];
       } else {
@@ -81,12 +81,12 @@ export class BasicDropdownComponent implements AfterViewInit {
       } else {
         this.next = null;
       }
-    }, (error: HttpErrorResponse) => {
+    }, error: (error: HttpErrorResponse) => {
       if (error.status === 400) {
         this.options = [];
         this.next = null;
       }
-    });
+    }});
   }
 
   setValue(value) {

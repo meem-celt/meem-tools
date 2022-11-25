@@ -1,0 +1,28 @@
+<div class="container-fluid row col mx-0 p-0">
+    <div class="w-100 main">
+        <div class="row mx-0 col-12 p-0">
+            <div class="caption d-flex w-100" @title>
+                <div class="col-6 pl-0 h-100">
+                    <app-entity-options [advertiser]="data?.advertiser?.name" [brand]="data?.brand?.name" 
+                      [loaded]="loaded"></app-entity-options>
+                </div>
+            </div>
+            <div class="d-flex col flex-column p-0">
+                <div class="top-half">
+                    <div class="row mx-0 d-flex justify-content-between">
+                        <app-meta-data-grid [entityId]="id" [componentName]="'CreativesDetailComponent'" [metaDataConfig]="metaDataConfig" 
+                            (expandEvent)="expandMetaData = $event" (outputData)="getBaseData($event)"></app-meta-data-grid>
+                        <div *ngIf="!expandMetaData && data && (data.type.key == 'image' || data.type.key == 'video')" 
+                            class="w-46 pr-0 col card rounded bvh-color d-flex justify-content-center align-items-center">
+                            <img *ngIf="data.type.key == 'image'" [src]="data.file.file" alt="" class="bordered-image">
+                            <video *ngIf="data.type.key == 'video'" [src]="data.file.file" class="bordered-image"></video>
+                        </div>
+                    </div>
+                </div>
+                <div class="mx-0 p-0 mt-3" appBottomHalf id="tabs">
+                    <app-tabs [pageName]="page"></app-tabs>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

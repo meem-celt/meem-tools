@@ -7,6 +7,8 @@ import { MessagingService } from './_services/messaging.service';
 import { DatatableConfig } from './_config/datatable.config';
 import { InitialAPIService } from './_services/initialAPI.service';
 import packageJson from '../../package.json';
+import { ApiService } from './_services/api.service';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-root',
@@ -26,15 +28,19 @@ export class AppComponent {
     private dataShare: DataShareService,
     private initialAPI: InitialAPIService,
     private cdr: ChangeDetectorRef,
+    private service: ApiService,
     private messagingService: MessagingService) {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationEnd) {
-        if(event['url'] === '/') {
+        if (event['url'] === '/') {
           this.router.navigateByUrl('core');
         }
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.isLoginPage = true;
           this.loaded = true;
+          lastValueFrom(this.service.getBaseURL('core/users/me/?fields=id,username')).then(result => {
+            this.router.navigateByUrl('core');
+          });
         } else {
           this.isLoginPage = false;
           this.loaded = false;

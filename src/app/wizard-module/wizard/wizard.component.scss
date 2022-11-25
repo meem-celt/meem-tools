@@ -8,12 +8,6 @@
     .header {
         margin: 24px;
         margin-bottom: 0;
-        .close {
-            position: relative;
-            bottom: 2px;
-            color: $gainsboro;
-            opacity: 1;
-        }
     }
     .modal-body {
         padding: 16px 24px;
@@ -82,10 +76,4 @@
     .btn-primary {
         min-width: 80px;
     }
-}
-
-.transform-icon::before {
-    content: "";
-    display: inline-block;
-    transform: rotate(180deg);       
 }

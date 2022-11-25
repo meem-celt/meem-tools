@@ -32,8 +32,6 @@ export class FormPaneComponent implements OnInit {
   restrictMsg: string;
   fields: any[] = [];
   form: UntypedFormGroup;
-  isSave = false;
-  isUpdate = false;
   formMeta = {};
   addMore: string = "";
   successSnackbarMessage?: SnackBarMessage;
@@ -52,8 +50,6 @@ export class FormPaneComponent implements OnInit {
   parentEntityData = [];
   tabs = [];
   tab: number = 0;
-  isAnotherButton = false;
-  buttonTitle;
   editEntityName;
   saved = false;
   permission: string;
@@ -65,7 +61,8 @@ export class FormPaneComponent implements OnInit {
   uploadDocumentRequiredFields = {};
   resetVal = 0;
   submit=0;
-  expandSidePane: Boolean = false;
+  expandSidePane = false;
+  isDuplicate = false;
   // Mixpanel
   activityStartTime = 0;
 
@@ -88,6 +85,7 @@ export class FormPaneComponent implements OnInit {
       this.name = this.data.data['name'];
       this.isConfigDisabled = this.data.data['isConfigDisabled'];
       this.errorMessage = this.data.data['errorMessage'];
+      this.isDuplicate = this.data.data['duplicateData'];
     }
     this.form = this.fieldCS.toFormGroup([]);
     this.initialLoad = false;
@@ -124,12 +122,10 @@ export class FormPaneComponent implements OnInit {
         this.initialLoad = true;
         this.loader = true;
         this.dataShare.setLoaderState({ loading: false });
-        this.title = fields.title;
+        this.title = fields.title.replace('Create ', '').replace('Edit ', '').replace('Duplicate ', '');
       }
       if (fields.isMainForm) {
         this.formSubmitUrl = fields.url;
-        this.isSave = fields.isSave;
-        this.isUpdate = fields.isUpdate;
         this.formMeta = fields.meta;
         this.successSnackbarMessage = fields.success_snackbar;
         this.errorSnackbarMessage = fields.error_snackbar;
@@ -150,21 +146,17 @@ export class FormPaneComponent implements OnInit {
         fields.meta['tabs'].forEach(tab=>{
           this.tabs.push(tab.name);
         })
-        if (this.isUpdate) {
+        if (this.id) {
           if (fields.meta['setTitle'] && fields.meta['getTitleUrl']) {
-            this.api.getBaseURL(fields.meta['getTitleUrl'] + this.id + '/?fields=id,name').subscribe(res => {
+            this.api.getBaseURL(fields.meta['getTitleUrl'] + this.id + '/?fields=id,name').subscribe({ next: res => {
               if (res && res['name']) {
                 this.editEntityName = res.name;
               }
-            },(error) => {
+            }, error: error => {
               this.utilService.setErrors(error);
-            });
+            }});
           }
         }
-      }
-      if (fields.meta && fields.meta['isAnotherButton']) {
-        this.isAnotherButton = true;
-        this.buttonTitle = fields.meta['buttonTitle'];
       }
     });
     if (formData.length > 0 && formData[0]?.meta) {
@@ -202,9 +194,7 @@ export class FormPaneComponent implements OnInit {
 
       this.dataShare.setLoaderState({ loading: false });
       this.closePane.emit(false);
-      // Reload the page.
       this.dataShare.setPageReload(true);
-      this.dataShare.setCommonMetaReload(true);
       this.id = null;
     } else {
       if (this.hasUploadComponent) {
@@ -231,9 +221,7 @@ export class FormPaneComponent implements OnInit {
           this.closePane.emit(false);
         }
 
-        // Reload the page.
         this.dataShare.setPageReload(true);
-        this.dataShare.setCommonMetaReload(true);
         this.dataShare.setLoaderState({ loading: false });
       }
       this.saved = false;
@@ -328,60 +316,58 @@ export class FormPaneComponent implements OnInit {
         });
       }
 
-      if (this.id) {
-        this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe(() => {
+      if (this.id && !this.isDuplicate) {
+        this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe({ next: () => {
           this.mixpanelWidgetEvent(true, 'NA', this.id.toString());
           this.showSnackBar(this.successSnackbarMessage);
-          this.dataShare.toggleReloadDatatable(true);
           this.dataShare.setPageReload(true);
           this.saved = true;
           this.closeNav();
           this.reset();
           this.disabled = false;
           this.cdr.detectChanges();
-        }, (error) => {
+        }, error: error => {
           this.utilService.setErrors(error,this.title);
           this.disabled = false;
           this.mixpanelWidgetEvent(false, this.errorSnackbarMessage.message, this.id.toString());
           this.dataShare.setLoaderState({ loading: false });
           this.showSnackBar(this.errorSnackbarMessage);
-        });
+        }});
       } else {
-        this.api.postBaseURL(this.formSubmitUrl, values).subscribe((result) => {
+        this.api.postBaseURL(this.formSubmitUrl, values).subscribe({ next: result => {
           this.mixpanelWidgetEvent(true, 'NA', result.id);
           this.showSnackBar(this.successSnackbarMessage);
           if (this.isSavePressed) {
             if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
               localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
             }
-            this.dataShare.toggleReloadDatatable(true);
+            this.dataShare.setPageReload(true);
             this.saved = true;
             this.closeNav(result.id);
           } else {
-            if (this.isAnotherButton) {
-              this.saved = true;
-              this.closeNav(result.id);
-            } else {
-              if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
-                localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
-              }
-              if(this.index>0){
-                this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': result.id, 'noRedirection': true });
-              }
+            // if (this.isAnotherButton) {
+            //   this.saved = true;
+            //   this.closeNav(result.id);
+            // }
+            if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
+              localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
+            }
+            if (this.index > 0) {
+              this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': result.id, 'noRedirection': true });
             }
           }
           this.reset();
           this.disabled = false;
           this.dataShare.setLoaderState({ loading: false });
-          this.dataShare.toggleReloadDatatable(true);
+          this.dataShare.setPageReload(true);
           this.cdr.detectChanges();
-        }, (error) => {
+        }, error: error => {
           this.utilService.setErrors(error, this.title);
           this.disabled = false;
           this.mixpanelWidgetEvent(false, this.errorSnackbarMessage.message, '');
           this.dataShare.setLoaderState({ loading: false });
           this.showSnackBar(this.errorSnackbarMessage);
-        });
+        }});
       }
     }
   }
@@ -392,7 +378,7 @@ export class FormPaneComponent implements OnInit {
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent(success: boolean, error: string, id: string) {
-    let title = this.title.replace('Create ', '').replace('Edit ', '');
+    let title = this.title;
     let type = this.id ? 'Update' : 'Create';
     let timeTaken = new Date().getTime() - this.activityStartTime;
     this.mixpanelService.sidePaneEvent(title, type, success, error, id, timeTaken);

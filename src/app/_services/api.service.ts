@@ -1,12 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { lastValueFrom, Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AppConfig } from '../app.config';
 
-import { TodaySummary } from '../core-module/lead-summary/today/todaySummary';
-import { Info } from '../core-module/lead-summary/info/info';
 import { LoginModel } from '../_models/login';
-import { Notch } from '../top-header/notch/notch';
+import { Notch } from '../global-module/top-header/notch/notch';
 import { GoalStateObject } from '../core-module/lead-detail/delivery-status/delivery-status'
 import { LineItemTargetingObject } from '../_models/lineItemDetail';
 import { DataTableConfirgurations } from '../shared-module/datatable/_models/datatable.model';
@@ -33,14 +31,6 @@ export class ApiService {
 
   postLead(data): Observable<any> {
     return this.http.post<any>(this.config.lead, data, { headers: this.headers });
-  }
-
-  getTodaySection(): Observable<TodaySummary> {
-    return this.http.get<TodaySummary>(this.config.todaySection, { headers: this.headers });
-  }
-
-  getSummaryInfo(): Observable<Info> {
-    return this.http.get<Info>(this.config.summaryInfo, { headers: this.headers });
   }
 
   getTabCount(endPoint): Observable<any> {
@@ -274,8 +264,8 @@ export class ApiService {
     return this.http.get<any>(this.config.channelsAdvertiser, { headers: this.headers });
   }
 
-  getAdDetails(id) : Observable<any> {
-    return this.http.get<any>(this.config.ad + id + '/?show_all_fields=true&depth=2', { headers: this.headers })
+  getAdDetails(id: number, params: string) : Observable<any> {
+    return this.http.get<any>(this.config.ad + id + params, { headers: this.headers })
   }
 
   getChannelsAgency(): Observable<any> {
@@ -291,25 +281,12 @@ export class ApiService {
   }
 
   getRateCardElements(params) {
-    let promise = new Promise((resolve, reject) => {
-      this.http
-        .get(this.config.rateCardJourney + params, { headers: this.headers })
-        .toPromise()
-        .then(res => {
-          resolve(res)
-        })
-        .catch(err => {
-          reject(err)
-        })
-    })
-    return promise;
+    return this.http.get(this.config.rateCardJourney + params, { headers: this.headers });
   }
 
   getVPShareElements(params) {
     let promise = new Promise((resolve, reject) => {
-      this.http
-        .get(this.config.vpShare + params, { headers: this.headers })
-        .toPromise()
+      lastValueFrom(this.http.get(this.config.vpShare + params, { headers: this.headers }))
         .then(res => {
           resolve(res)
         })
