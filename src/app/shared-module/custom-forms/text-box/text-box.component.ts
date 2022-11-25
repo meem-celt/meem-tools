@@ -76,8 +76,8 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
         this.checkForParentAndSetErrors(res);
       } else {
         this.form.controls[this.fields.key].setValue(null, { emitEvent: false });
-        if (this.fields.required) {
-          this.form.controls[this.fields.key].setErrors({ 'required': true })
+        if (!this.form.controls[this.fields.key].invalid) {
+          this.fields.required ? this.form.controls[this.fields.key].setErrors({ 'required': true }) : true;
         }
       }
     });
