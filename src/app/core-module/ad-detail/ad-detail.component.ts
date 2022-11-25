@@ -43,6 +43,8 @@ export class AdDetailComponent extends DetailPageComponent implements OnInit {
   }
 
   ngOnDestroy(): void {
-    this.routeSubscription.unsubscribe();
+    if (this.routeSubscription) {
+      this.routeSubscription.unsubscribe();
+    }
   }
 }
