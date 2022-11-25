@@ -45,15 +45,13 @@
                     </div>
                 </div>
                 <div class="col-4 p-0">
-                    <div class="header">
+                    <div class="header align-items-center">
                         <div class="row m-0">
                             <div *ngIf="docs[currentDoc]['title']" style="width: 250px" appEllipses class="sbh-14 d-color text-nowrap">
                                 {{docs[currentDoc]['title'] ? docs[currentDoc]['title'] : '-'}}</div>
                             <div *ngIf="!docs[currentDoc]['title']" style="width: 250px" appEllipses class="sbh-14 d-color text-nowrap">
                                 {{docs[currentDoc]['name'] ? docs[currentDoc]['name'] : '-'}}</div>
-                            <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
-                                <img src="./assets/icons/ModalCross.svg" />
-                            </button>
+                            <span class="icon2-cross cg-color ic-12 cursor" (click)="closeModal()"></span>
                         </div>
                         <div class="row m-0">
                             <span class="sbh-10 l-color text-uppercase">{{title}} | {{docs[currentDoc]['id']}}</span>

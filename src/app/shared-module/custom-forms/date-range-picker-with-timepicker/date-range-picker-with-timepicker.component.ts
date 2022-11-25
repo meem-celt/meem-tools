@@ -3,12 +3,13 @@ import { UntypedFormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DateRangeTimePipe } from 'src/app/shared-module/_pipes/dateRangeTimePipe/dateRangeTime.pipe';
-import subDays from 'date-fns/subDays';
+import { subDays } from 'date-fns/esm';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
-import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
+import { addDays, toDate } from 'date-fns/esm';
+import { startWith } from 'rxjs';
 
 @Component({
   selector: 'app-date-range-picker-with-timepicker',
@@ -17,27 +18,27 @@ import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 })
 
 export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
+  @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
+  @ViewChild('dp') datepicker: BsDaterangepickerDirective;
   @ViewChild('dateRangeDialog') dateRangeDialog;
-  modalRef: BsModalRef;
   @Output() public isOpened = new EventEmitter<boolean>(false);
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
   @Input() preselect: any = [];
   @Input() datepickerOpen: boolean = false;
-
-  @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
-  @ViewChild('dp') datepicker: BsDaterangepickerDirective;
-
+  modalRef: BsModalRef;
   today = new Date();
   tempDate = subDays(this.today, 7).toISOString().split('T')[0].concat(',', this.today.toISOString().split('T')[0]);
-
   bsConfig: Partial<BsDatepickerConfig>;
-
   disabledValue: string;
   setHeight: string = 'h40';
   onValueChangeDate: any;
   showDropDown = false;
   formattedValue;
+  defaultMinDate: Date;
+  defaultMaxDate: Date;
+  minDate: Date;
+  maxDate: Date;
 
   constructor(private dataShare: DataShareService, private service: ApiService,
     private cdr: ChangeDetectorRef, private modalService: BsModalService) {
@@ -64,23 +65,42 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     this.dataShare.toggleIsDirectiveClose(event);
   }
 
-
   ngAfterViewInit() {
     this.getHeight();
     this.fields["queryOperator"] = "__range";
 
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val === null || val === undefined) {
-        this.datePickerRangeRef.nativeElement.value = null
+        this.datePickerRangeRef.nativeElement.value = null;
       } else {
-        this.preselect = val;
+        if ((val?.[0] && this.minDate && new Date(this.minDate) > new Date(val[0])) || 
+          (val?.[1] && this.maxDate && new Date(this.maxDate) < new Date(val[1]))) {
+          this.preselect = [];
+          this.form.controls[this.fields.key].setValue(null);
+        } else {
+          this.preselect = val;
+        }
         this.formattedValue = DateRangeTimePipe.prototype.transform(this.preselect);
       }
     });
     if (this.fields.disabled) {
       this.setDisabledValue();
     }
+    if (this.fields["metaData"]["minDate"]) {
+      switch (this.fields["metaData"]["minDate"]) {
+        case "today":
+          this.minDate = new Date();
+          break;
+        case Number(this.fields["metaData"]["minDate"]):
+          this.minDate = addDays(toDate(new Date()), Number(this.fields["metaData"]["minDate"]));
+          break;    
+      }
+      this.minDate.setHours(0,0,0,0);
+      this.defaultMinDate = this.minDate;
+    }
 
+    this.setMinMaxByLookUp();
+    this.setMinMaxByLookUpUrl();
     this.setByDefaultValue();
     this.cdr.detectChanges();
   }
@@ -96,13 +116,71 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     }
   }
 
+  setMinMaxByLookUp() {
+    if (this.fields.metaData?.lookUp?.key) {
+      this.form.controls[this.fields.metaData.lookUp.key].valueChanges.pipe(startWith('')).subscribe(result => {
+        if (this.defaultMinDate) {
+          this.minDate = this.defaultMinDate;
+        } else {
+          this.minDate = undefined;
+        }
+        if (this.defaultMaxDate) {
+          this.maxDate = this.defaultMaxDate;
+        } else {
+          this.maxDate = undefined;
+        }
+        if (this.form.controls[this.fields.metaData.lookUp.key].value) {
+          if (this.fields.metaData.lookUp?.minParam && this.form.controls[this.fields.metaData.lookUp.key].value[this.fields.metaData.lookUp.minParam]) {
+            let minDate = new Date(this.form.controls[this.fields.metaData.lookUp.key].value[this.fields.metaData.lookUp.minParam]);
+            this.minDate = this.defaultMinDate ? new Date(Math.max(...[this.defaultMinDate.getTime(), minDate.getTime()])) : minDate;
+            this.minDate.setHours(0,0,0,0);
+          }
+          if (this.fields.metaData.lookUp?.maxParam && this.form.controls[this.fields.metaData.lookUp.key].value[this.fields.metaData.lookUp.maxParam]) {
+            let maxDate = new Date(this.form.controls[this.fields.metaData.lookUp.key].value[this.fields.metaData.lookUp.maxParam]);
+            this.maxDate = this.defaultMaxDate ? new Date(Math.min(...[this.defaultMaxDate.getTime(), maxDate.getTime()])) : maxDate;
+            this.maxDate.setHours(23,59,0,0);
+          }
+        }
+      });
+    }
+  }
+
+  setMinMaxByLookUpUrl() {
+    if (this.fields.metaData?.lookUpUrl?.key && this.fields.metaData?.lookUpUrl?.url) {
+      this.form.controls[this.fields.metaData.lookUpUrl.key].valueChanges.pipe(startWith('')).subscribe(result => {
+        if (this.defaultMinDate) {
+          this.minDate = this.defaultMinDate;
+        } else {
+          this.minDate = undefined;
+        }
+        if (this.defaultMaxDate) {
+          this.maxDate = this.defaultMaxDate;
+        } else {
+          this.maxDate = undefined;
+        }
+        if (this.form.controls[this.fields.metaData.lookUpUrl.key].value?.id) {
+          this.service.getBaseURL(this.fields.metaData.lookUpUrl.url + this.form.controls[this.fields.metaData.lookUpUrl.key].value.id).subscribe(rangeResult => {
+            if (rangeResult?.results?.length) {
+              if (this.fields.metaData.lookUpUrl?.minParam && rangeResult.results[0][this.fields.metaData.lookUpUrl.minParam]) {
+                let minDate = new Date(rangeResult.results[0][this.fields.metaData.lookUpUrl.minParam]);
+                this.minDate = this.defaultMinDate ? new Date(Math.max(...[this.defaultMinDate.getTime(), minDate.getTime()])) : minDate;
+                this.minDate.setHours(0,0,0,0);
+              }
+              if (this.fields.metaData.lookUpUrl?.maxParam && rangeResult.results[0][this.fields.metaData.lookUpUrl.maxParam]) {
+                let maxDate = new Date(rangeResult.results[0][this.fields.metaData.lookUpUrl.maxParam]);
+                this.maxDate = this.defaultMaxDate ? new Date(Math.min(...[this.defaultMaxDate.getTime(), maxDate.getTime()])) : maxDate;
+                this.maxDate.setHours(23,59,0,0);
+              }
+            }
+          });
+        }
+      });
+    }
+  }
+
   showDialog() {
     this.modalRef = this.modalService.show(this.dateRangeDialog, { id: 22, class: 'modal-date-picker modal-dialog-centered modal-md',  backdrop: false, keyboard: false });
     document.getElementsByClassName('modal-date-picker')[0].parentElement.style.zIndex = '1053';
-  }
-  
-  hideModel(){
-    this.modalRef.hide();
   }
 
   getHeight() {
@@ -121,9 +199,9 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
         this.form.controls[this.fields.key].setValue(event);
         this.preselect = event;
       }
+      this.form.controls[this.fields.key].markAsDirty();
       this.formattedValue = DateRangeTimePipe.prototype.transform(this.form.controls[this.fields.key].value);
     }
-    
     this.cdr.detectChanges();
   }
 

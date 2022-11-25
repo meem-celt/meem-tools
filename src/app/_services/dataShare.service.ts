@@ -1,5 +1,5 @@
 import { BehaviorSubject, Subject } from "rxjs";
-import { subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
+import { subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns/esm';
 import { Injectable } from "@angular/core";
 import { DialogModel } from "../_models/dialog.modal";
 
@@ -12,12 +12,8 @@ export class DataShareService {
     private stickyHeaderTitle = new BehaviorSubject<{}>({});
     private toggleDialogFormModal = new BehaviorSubject<{}>({ 'isOpened': false, 'editObject': null, 'formGroupName': null });
     private datepickerClose = new BehaviorSubject<boolean>(true);
-    private tabChanged = new BehaviorSubject<boolean>(true);
     private resetUploadModal = new BehaviorSubject<boolean>(true);
-    private reloadTabCount = new BehaviorSubject<boolean>(false);
-    private reloadDatatable = new BehaviorSubject<boolean>(false);
     private refreshOrgLogo = new BehaviorSubject<boolean>(false);
-    private globalSearchToggle = new BehaviorSubject<boolean>(true);
     private dropDownData = new BehaviorSubject<{}>({});
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private togglePopulateMetadataModal = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null, 'key': null });
@@ -25,14 +21,13 @@ export class DataShareService {
     private selectedRateCardJourney = new BehaviorSubject<{}>({});
     private selectedDrilldown = new BehaviorSubject<{}>({ label: 'Regular', value: 'regular' });
     private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName': null });
-    private pageReload = new BehaviorSubject<boolean>(false);
+    private pageReload = new BehaviorSubject<any>(false);
     private tabReload = new BehaviorSubject<string>('');
     private navTabReload = new BehaviorSubject<string>('');
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     private uploadDocsAfterCreate = new BehaviorSubject<{}>({});
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
-    private reloadData = new BehaviorSubject<boolean>(false);
     private hasNotificationPermissions = new BehaviorSubject<boolean>(false);
     private uploadDocsInfo = new BehaviorSubject<[]>([]);
     private reloadBulkUploadDatatableSummaryStatus = new Subject<boolean>();
@@ -40,7 +35,6 @@ export class DataShareService {
     private dialogBox = new BehaviorSubject<{}>(null);
     private checkApprovalStatus = new BehaviorSubject<boolean>(false);
     private isDocumentUploaded = new BehaviorSubject<number>(0);
-    private reloadTargeting = new BehaviorSubject<boolean>(false);
     private entityTab = new BehaviorSubject<{}>(null);
     private entityTabReload = new BehaviorSubject<{}>(null);
     private loader = new BehaviorSubject<{}>({ loading: false });
@@ -50,15 +44,13 @@ export class DataShareService {
     private globalFilter = new BehaviorSubject<{}>({});
     private simulationTargetingData = new BehaviorSubject<{}>({});
     private targetingTabSelected = new BehaviorSubject<{}>({});
-    private creativeList = new Subject<boolean>();
-    private reloadCreativePage = new Subject<boolean>();
-    private commonMetaReload = new Subject<boolean>();
     private rightClickDropdown = new Subject<boolean>();
     private historyPaneDetails = new BehaviorSubject<{}>({});
     private permission = new BehaviorSubject<string>('');
     private multiInputAttributes = new BehaviorSubject<{}>({});
     private rightClickEntityDetails = new BehaviorSubject<{}>({});
     private formPaneStatus = new BehaviorSubject<{}>({});
+    private pushToAdserverButtonStatus = new Subject<boolean>();
 
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
@@ -81,8 +73,9 @@ export class DataShareService {
     getPageReload() {
         return this.pageReload.asObservable();
     }
-    setPageReload(state) {
+    setPageReload(state: any) {
         this.pageReload.next(state);
+        setTimeout(() => { this.pageReload.next(false); }, 3000);
     }
     getTabReload() {
         return this.tabReload.asObservable();
@@ -95,12 +88,6 @@ export class DataShareService {
     }
     setNavTabReload(state) {
         this.navTabReload.next(state);
-    }
-    setDocumentsTab(state) {
-        this.reloadData.next(state);
-    }
-    getDocumentsTab() {
-        return this.reloadData.asObservable();
     }
     getUploadModalReset() {
         return this.resetUploadModal.asObservable();
@@ -147,14 +134,6 @@ export class DataShareService {
         return this.toggleIsPaneClosedable.asObservable();
     }
 
-    setTabChanged(status) {
-        this.tabChanged.next(status);
-    }
-
-    getTabChanged() {
-        return this.tabChanged.asObservable();
-    }
-
     setDrilldown(state) {
         this.selectedDrilldown.next(state);
     }
@@ -179,37 +158,12 @@ export class DataShareService {
         return this.stickyHeaderTitle.asObservable();
     }
 
-    toggleReloadTabCount(state) {
-        this.reloadTabCount.next(state);
-    }
-
-    getToggleReloadTabCount() {
-        return this.reloadTabCount.asObservable();
-    }
-
-    toggleReloadDatatable(state) {
-        this.reloadDatatable.next(state);
-        setTimeout(() => { this.reloadDatatable.next(false); }, 3000);
-    }
-
-    getToggleReloadDatatable() {
-        return this.reloadDatatable.asObservable();
-    }
-
-    toggleGlobalSearch(state) {
-        this.globalSearchToggle.next(state);
-    }
-
     toggleNewOrgLogo(state) {
         this.refreshOrgLogo.next(state);
     }
 
     getNewOrgLogo() {
         return this.refreshOrgLogo.asObservable();
-    }
-
-    getToggleGlobalSearch() {
-        return this.globalSearchToggle.asObservable();
     }
 
     setDropdownData(data) {
@@ -391,21 +345,13 @@ export class DataShareService {
     getBulkUploadDatatableSummaryStatus(){
         return this.reloadBulkUploadDatatableSummaryStatus.asObservable();
     }
-
+    
     setBulkUploadCompltedStatus(status: boolean){
         this.bulkUploadCompletedStatus.next(status);
     }
 
     getBulkUploadCompltedStatus(){
         return this.bulkUploadCompletedStatus.asObservable();
-    }
-
-    setReloadtargeting(state) {
-        this.reloadTargeting.next(state);
-    }
-
-    getReloadTargeting() {
-        return this.reloadTargeting.asObservable();
     }
 
     getApprovalRequiredStatus() {
@@ -482,29 +428,6 @@ export class DataShareService {
         return this.simulationTargetingData.asObservable();
     }
     
-    setCreativeList(state) {
-        this.creativeList.next(state);
-    }
-
-    getCreativeList() {
-        return this.creativeList.asObservable();
-    }
-
-    setReloadCreativePage(state) {
-        this.reloadCreativePage.next(state);
-    }
-
-    getReloadCreativePage() {
-        return this.reloadCreativePage.asObservable();
-    }
-    getCommonMetaReload() {
-        return this.commonMetaReload.asObservable();
-    }
-
-    setCommonMetaReload(state) {
-        this.commonMetaReload.next(state);
-    }
-    
     setRightClickDropdown(state) {
         this.rightClickDropdown.next(state);
     }
@@ -551,5 +474,13 @@ export class DataShareService {
 
     getRightClickEntityDetails() {
         return this.rightClickEntityDetails.asObservable();
+    }
+
+    togglePushToAdserverButtonStatus(state) {
+        this.pushToAdserverButtonStatus.next(state);
+    }
+
+    getPushToAdserverButtonStatus() {
+        return this.pushToAdserverButtonStatus.asObservable();
     }
 }

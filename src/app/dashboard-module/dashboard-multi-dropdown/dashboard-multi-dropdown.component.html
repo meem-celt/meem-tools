@@ -5,7 +5,7 @@
         {{ selectedOption && selectedOption['option'] && selectedOption['option']['name'] }} 
         <span *ngIf="!disabled" [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
     </button>
-    <span class="sbh-12 cg-color text-nowrap" appEllipses> | {{ selectedOption && selectedOption['subOption'] }}</span>
+    <span class="custom-width sbh-12 cg-color text-nowrap" appEllipses> | {{ selectedOption && selectedOption['subOption'] }}</span>
     <ng-container *ngIf="!disabled">
         <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
             <ng-container *ngFor="let option of dropdownOptions; let index = index">

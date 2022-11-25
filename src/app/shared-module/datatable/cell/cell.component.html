@@ -1,4 +1,4 @@
-<div class="d-flex flex-row" [tooltip]="!tooltip && truncatedText? text: null" tooltipAppendToBody=true [ngClass]="endAction ? 'show-hide-hover' : ''" class="text-12 d-color wrap-extra-text {{ isRightAliged }}" #cell>
+<div class="d-flex flex-row" [tooltip]="!tooltip && truncatedText? text: null" container="body" [ngClass]="endAction ? 'show-hide-hover' : ''" class="text-12 d-color wrap-extra-text {{ isRightAliged }}" #cell>
     <span *ngIf="cellColumn.columnType==='empty'" [ngClass]="endAction ? 'end-date' : ''"></span>
     <span *ngIf="cellColumn.columnType==='rawText'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue }}</span>
     <div *ngIf="cellColumn.columnType === 'urlLink'" [ngClass]="endAction ? 'end-date' : ''" class="d-flex flex-row">
@@ -19,6 +19,7 @@
         container="body" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatNumber: "":{'style':
         'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': (maximumFractionDigits
         ? maximumFractionDigits : 0)} }}</span>
+        <app-popup-info style="margin-left: 2px;" class="align-items-center" *ngIf="cellColumn.columnType==='currency' && cellColumn.dataKey==='rate'" (click)="$event.stopPropagation();" (mouseover)="setPopUp();" [data]="popUpData"></app-popup-info> 
     <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormat'" tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency, 'maximumFractionDigits': (cellValue &&
     cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}" placement="top" container="body"
         [ngClass]="endAction ? 'end-date' : ''">{{
@@ -45,7 +46,7 @@
         'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits':
         maximumFractionDigits} |
         formatCurrency: currency): '-' }}
-    </span>
+    </span>   
     <span *ngIf="cellColumn.columnType==='revenueTrend'"
         tooltip="{{ cellValue ? cellValue.toFixed(2) : 0 }}% vs. previous {{reference_period}} days" placement="top"
         container="body" [ngClass]="{'end-date' : endAction, 'trend-up': cellValue > 0, 'trend-down': cellValue < 0}">
