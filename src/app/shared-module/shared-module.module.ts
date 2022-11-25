@@ -166,9 +166,10 @@ import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive
 import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/datatable-toggle.component';
 import { SpecificLoaderComponent } from './specific-loader/specific-loader.component';
 import { RightClickDropdownComponent } from './right-click-dropdown/right-click-dropdown.component';
-import { CampaignSummaryPaneComponent } from './campaign-summary-pane/campaign-summary-pane.component';
-import { EntityOptionsComponent } from './entity-options/entity-options.component';
+import { CampaignSummaryPaneComponent } from '../shared-module/campaign-summary-pane/campaign-summary-pane.component';
+import { EntityOptionsComponent } from '../shared-module/entity-options/entity-options.component';
 import { LoaderComponent } from './loader/loader.component';
+import { PopupInfoComponent } from './popup-info/popup-info.component';
 
 @NgModule({
   declarations: [
@@ -317,7 +318,8 @@ import { LoaderComponent } from './loader/loader.component';
     RightClickDropdownComponent,
     CampaignSummaryPaneComponent,
     EntityOptionsComponent,
-    LoaderComponent
+    LoaderComponent,
+    PopupInfoComponent
   ],
   imports: [
     CommonModule,
@@ -396,7 +398,8 @@ import { LoaderComponent } from './loader/loader.component';
     RightClickDropdownComponent,
     CampaignSummaryPaneComponent,
     EntityOptionsComponent,
-    LoaderComponent
+    LoaderComponent,
+    PopupInfoComponent
   ],
   providers: [
     FormatNumberPipe,
