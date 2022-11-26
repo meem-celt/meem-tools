@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { format } from 'date-fns';
+import { format } from 'date-fns/esm';
+import { lastValueFrom } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { SnackBarMessage } from 'src/app/_models/snackbar';
 import { ApiService } from 'src/app/_services/api.service';
@@ -101,7 +102,7 @@ export class ActionItemPaneComponent implements OnInit {
   }
 
   getFormConfigurations(formName): void {
-    this.api.getFormGroupConfiguration(formName).toPromise().then(result => {
+    lastValueFrom(this.api.getFormGroupConfiguration(formName)).then(result => {
       this.loadForm(result.results);
     },(error) => {
       this.utilService.setErrors(error);
@@ -163,7 +164,7 @@ export class ActionItemPaneComponent implements OnInit {
       this.loader = false;
       this.form['isEditForm'] = true;
       this.form['recordId'] = this.id;
-      this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
+      this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe({ next: result => {
         // Append custom fields to results
         if (result.hasOwnProperty('customFields')) {
           Object.assign(result, result['customFields']);
@@ -179,9 +180,9 @@ export class ActionItemPaneComponent implements OnInit {
           this.dataShare.setLoaderState({ loading: false });
           this.loader = true;
         }, 1200);
-      },(error) => {
+      }, error: error => {
         this.utilService.setErrors(error);
-      });
+      }});
     }
   }
 
@@ -234,9 +235,11 @@ export class ActionItemPaneComponent implements OnInit {
   }
 
   onSubmit() { 
-    this.form.markAllAsTouched();
     let filteredObjects = Object.keys(this.form.controls).filter(control_name=>this.form.controls[control_name]['status']=='INVALID');
     if(filteredObjects.length>0){
+      filteredObjects.forEach(element => {
+        this.form.controls[element].markAsTouched();
+      });
       const firstElementWithError = this.el.nativeElement.querySelector('#'+filteredObjects[0]);
       this.scrollTo(firstElementWithError);
       return;
@@ -274,26 +277,26 @@ export class ActionItemPaneComponent implements OnInit {
       }
 
       if (this.id) {
-        this.api.patchFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
+        this.api.patchFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe({ next: result => {
           this.showSnackBar(this.successSnackbarMessage);
-          this.dataShare.toggleReloadDatatable(true);
+          this.dataShare.setPageReload(true);
           this.saved = true;
           this.close();
           this.reset();
           this.disabled = false;
           this.dataShare.setLoaderState({ loading: false });
           this.cdr.detectChanges();
-        }, (error) => {
+        }, error: error => {
           this.utilService.setErrors(error,this.title);
           this.disabled = false;
           this.dataShare.setLoaderState({ loading: false });
           this.showSnackBar(this.errorSnackbarMessage);
-        });
+        }});
       } else {
-        this.api.postFormDataBaseURL(this.formSubmitUrl, patchData).subscribe((result) => {
+        this.api.postFormDataBaseURL(this.formSubmitUrl, patchData).subscribe({ next: result => {
           this.showSnackBar(this.successSnackbarMessage);
           if (this.isSavePressed) {
-            this.dataShare.toggleReloadDatatable(true);
+            this.dataShare.setPageReload(true);
             this.saved = true;
             this.isSavePressed = false;
           } else {
@@ -302,13 +305,13 @@ export class ActionItemPaneComponent implements OnInit {
           this.reset();
           this.disabled = false;
           this.dataShare.setLoaderState({ loading: false });
-          this.dataShare.toggleReloadDatatable(true);
+          this.dataShare.setPageReload(true);
           this.cdr.detectChanges();
-        }, (error) => {
+        }, error: error => {
           this.utilService.setErrors(error, this.title);
           this.disabled = false;
           this.dataShare.setLoaderState({ loading: false });
-        });
+        }});
       }
     }
   }
@@ -320,7 +323,7 @@ export class ActionItemPaneComponent implements OnInit {
   getEntityData(id) {
     this.form['editEntityId'] = id;
     this.parentEntityData = [];
-    this.api.getBaseURL('core/dsrmeeting/?id=' + id + '&fields=salesPerson,advertiser__name,brand__name,meetingType__name,meetingDateTime,responseType__name&depth=2').subscribe(res => {
+    this.api.getBaseURL('core/dsrmeeting/?id=' + id + '&fields=salesPerson,advertiser__name,brand__name,meetingType__name,meetingDateTime,responseType__name&depth=2').subscribe({ next: res => {
       if (res && res.results && res.results[0]) {
         Object.keys(res.results[0]).forEach(el => {
           let data;
@@ -341,9 +344,9 @@ export class ActionItemPaneComponent implements OnInit {
           this.parentEntityData.push(data);
         });
       }
-    },(error) => {
+    }, error: error => {
       this.utilService.setErrors(error);
-    });
+    }});
   }
 
   checkForActionItemData() {

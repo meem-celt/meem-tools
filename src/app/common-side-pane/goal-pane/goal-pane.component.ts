@@ -1,6 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -15,39 +14,30 @@ export class GoalPaneComponent implements OnInit {
   @Input() data: any;
   id: number;
   goal: any;
-  goalSummaryCount;
-  goalSummary;
-  goalLoaded = false;
-  metaLoaded = false;
-  goalSummaryLoaded = false;
+  targetingCount = 0;
+  targetingData: any;
   adServer: string;
+  allLoaded = [false, false];
+  permission: string;
+  isTargeting: boolean;
 
-  constructor(private utilService: UtilsService, private service: ApiService, private router: Router) { }
+  constructor(private utilService: UtilsService, private router: Router) { }
 
   ngOnInit(): void {
-    this.getBaseData();
-    this.getTargetingData();
+    this.id = this.data.id;
   }
 
-  getBaseData() {
-    this.id = this.data.id;
-    const params = { 'fields': 'id,name,server,revenue,object_state', 'depth': 1 };
-    this.service.getGoal(this.id.toString(), params).subscribe(result => {
-      this.goal = result;
-      this.adServer = this.goal?.server?.name;
-      this.goalLoaded = true;
-      this.metaLoaded = true;
-    });
-  }
- 
-  getTargetingData() {
-    this.service.getGoalTargetingData(this.id).subscribe((result: any) => {
-      if (result) {
-        this.goalSummaryCount = Object.keys(result).length;
-        this.goalSummary = result;
-        this.goalSummaryLoaded = true;
-      }
-    });
+  async getBaseData(result: any) {
+    this.goal = result;
+    this.adServer = this.goal.server?.name;
+    this.targetingData = this.goal.targetingJSON;
+    this.permission = this.goal.current_user_permission;
+    this.allLoaded[0] = true;
+    let noTargetingServers = await this.utilService.getNoTargetingServers();
+    this.isTargeting = !noTargetingServers.includes(this.adServer);
+    if (!this.isTargeting) {
+      this.allLoaded[1] = true;
+    }
   }
 
   getTitleState(state: any) {
@@ -62,15 +52,11 @@ export class GoalPaneComponent implements OnInit {
     return this.utilService.getStrWithoutUnderscores(str);
   }
 
-  closeNav(doRedirection: Boolean = false) {
+  closeNav(doRedirection = false) {
     this.closePane.emit(false);
 
-    if(doRedirection) {
+    if (doRedirection) {
       this.router.navigate(['/core/goalDetail/', this.id]);
     }
-  }
-
-  openEditPaneTrigger() {
-    this.openEditPane.emit(false);
   }
 }

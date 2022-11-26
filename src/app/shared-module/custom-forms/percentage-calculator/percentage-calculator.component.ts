@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, Input, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { toDate } from 'date-fns/esm';
-import { startWith } from 'rxjs/operators';
+import { lastValueFrom, startWith } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -32,7 +32,7 @@ export class PercentageCalculatorComponent implements AfterViewInit {
           let month = Utility.toISOLocal(toDate(new Date())).split('T')[0];
           url = url.replace('{0}', month);
         }
-        this.service.getBaseURL(url).toPromise().then(result => {
+        lastValueFrom(this.service.getBaseURL(url)).then(result => {
           if (result && result['percentage']) {
             this.defaultValue = Number(result['percentage']);
           } else {
@@ -48,7 +48,7 @@ export class PercentageCalculatorComponent implements AfterViewInit {
 
   calculatePercentage() {
     this.form.controls[this.parentField].valueChanges.pipe(startWith(1)).subscribe(result => {
-      if (this.form.controls[this.parentField].value) {
+      if (this.form.controls[this.parentField].value && result) {
         if (this.form.controls[this.fields.key].value !== null && this.form.controls[this.fields.key].value !== undefined && !isNaN(this.form.controls[this.fields.key].value)) {
           if (this.fixedValue !== undefined) {
             let value = (this.fixedValue / this.form.controls[this.parentField].value) * 100;

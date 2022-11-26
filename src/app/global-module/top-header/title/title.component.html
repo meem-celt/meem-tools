@@ -1,0 +1,112 @@
+<app-skelton-loader *ngIf="!pageDetailsLoaded && !channelLoader" width="600" height="38" backgroundColor="#2E3146"
+    backgroundAnimationColor="#22263C" top="16" mClass="mb-1">
+</app-skelton-loader>
+<div class="d-flex align-items-center" *ngIf="!pageDetailsLoaded && channelLoader" style="padding-top: 28px;">
+    <app-skelton-loader *ngIf="!pageDetailsLoaded" width="30" height="30" circle="true" backgroundColor="#2E3146"
+        backgroundAnimationColor="#22263C">
+    </app-skelton-loader>
+    <app-skelton-loader *ngIf="!pageDetailsLoaded" width="600" height="38" backgroundColor="#2E3146"
+        backgroundAnimationColor="#22263C" mClass="ml-1">
+    </app-skelton-loader>
+</div>
+<div class="mb-1" *ngIf="pageDetails && pageDetailsLoaded" style="padding-top: 16px;">
+    <div *ngIf="pageDetails && pageDetails.data && pageDetails.page === 'summary'">
+        <span *ngTemplateOutlet="mainContent"></span>
+    </div>
+    <div *ngIf="pageDetails && pageDetails.data && pageDetails.page === 'channel'">
+        <span *ngTemplateOutlet="channel"></span>
+    </div>
+    <div *ngIf="pageDetails && pageDetails.title">
+        <span *ngTemplateOutlet="pages"></span>
+    </div>
+</div>
+
+<!-- Lead, line item and Goal page -->
+<ng-template #mainContent>
+    <div class="d-flex align-items-center">
+        <div *ngIf="pageDetails.icon" class="{{ pageDetails.icon }} ic-24 w-color"></div>
+        <div *ngIf="!pageDetails.icon && pageDetails.iconHTML" [innerHTML]="pageDetails.iconHTML" ></div>
+        <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" clipboard="{{pageDetails.data.name}}" [appEllipses]="pageDetails.data.name">{{ pageDetails.data.name }}</div>
+        <div class="p-1 ml-3 id-box t-10 text-center" *ngIf="pageDetails.id" [hidden]="sticky">{{ pageDetails.id }}
+        </div>
+
+        <!-- For Proposal and Proposal Line Item -->
+        <div *ngIf="(pageDetails.data.proposalOptions || pageDetails.data.proposalLineItemOptions) && pageDetails.data.object_state">
+            <div class="d-flex" *ngIf="pageDetails.data.object_state">
+                <i class="live_badge ml-3 " *ngIf="getTitleState(pageDetails.data.object_state)" [ngClass]="{'bgDanger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"></i>
+                <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'danger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"
+                    *ngIf="getTitleState(pageDetails.data.object_state)">{{getTitleState(pageDetails.data.object_state)}}</div>
+            </div>
+        </div>
+
+        <!-- For Lead page -->
+        <div *ngIf="pageDetails.data && pageDetails.data.leadType && pageDetails.data.leadType.name"
+            [innerHTML]="pageDetails.data.leadType.name | typeIcon : 'ml-3 vhl-color lg-color'"
+            tooltip="{{pageDetails.data.leadType.name}}" placement="top" container="body">
+        </div>
+
+        <!-- For Goal page  -->
+        <div class="p-1 ml-3 delivered-box t-10 text-nowrap text-uppercase" [hidden]="sticky" *ngIf="pageDetails.data.campaign && pageDetails.data.campaign
+            && pageDetails.data.campaign.lead && pageDetails.data.campaign.lead.leadType && pageDetails.data.campaign.lead.leadType.name">
+            {{ pageDetails.data.campaign.lead.leadType.name | slice:0:1 }}
+        </div>
+        <div *ngIf="pageDetails.data.leadData && pageDetails.data.object_state">
+            <div class="d-flex" *ngIf="pageDetails.data.object_state">
+                <i class="live_badge ml-3 " *ngIf="getTitleState(pageDetails.data.object_state)" [ngClass]="{'bgDanger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"></i>
+                <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'danger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"
+                    *ngIf="getTitleState(pageDetails.data.object_state)">{{getTitleState(pageDetails.data.object_state)}}</div>
+            </div>
+        </div>
+        
+         <!-- For Campaign page  -->
+        <div *ngIf="pageDetails && pageDetails.data && pageDetails.data.adServer" class="d-flex" [style.visibility]="!sticky ? 'visible' : 'hidden'">
+            <div *ngFor="let adServer of pageDetails.data.adServer">
+                <div class="p-1 ml-3 id-box t-10" *ngIf="adServer">{{ adServer }}</div>
+            </div>
+            <div class="d-flex" *ngIf="pageDetails.data.object_state">
+                <i class="live_badge ml-3 " *ngIf="getTitleState(pageDetails.data.object_state)" [ngClass]="{'bgDanger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"></i>
+                <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'danger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"
+                    *ngIf="getTitleState(pageDetails.data.object_state)">{{getTitleState(pageDetails.data.object_state)}}</div>
+            </div>
+        </div>
+
+        <app-object-status *ngIf="appObjectState" [widgetStatus]="widgetStatus"></app-object-status>
+    </div>
+</ng-template>
+
+<!-- Advertiser, Agency and Brand page -->
+<ng-template #channel>
+    <div class="t-10 ts6" style="color: #8990ad" [style.visibility]="!sticky ? 'visible' : 'hidden'">
+        {{pageDetails.name }}</div>
+    <div class="d-flex align-items-center loadingAnim">
+        <img class="oval rounded-circle" [src]="pageDetails.data.logoImage" *ngIf="pageDetails.data.logoImage">
+        <div class="oval rounded-circle sbh-10 text-uppercase w-color d-flex align-items-center justify-content-center"
+            *ngIf="!pageDetails.data.logoImage" [style.background-color]="pageDetails.data.background_color">
+            {{ pageDetails.data.name | slice: 0:1 }}</div>
+        <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" clipboard="{{pageDetails.data.name}}" [appEllipses]="pageDetails.data.name" #title>{{ pageDetails.data.name }}</div>
+        <div class="p-1 ml-3 id-box t-10 text-center" [hidden]="sticky">{{ pageDetails.data.id }}</div>
+        <div class="d-flex" *ngIf="!pageDetails.data.isHidden && isActive && !sticky">
+            <i class="live_badge ml-3 "></i>
+            <div class="px-1 t-12 live font-weight-bold">ACTIVE</div>
+        </div>
+    </div>
+</ng-template>
+
+<ng-template #pages>
+    <div class="d-flex flex-row align-items-center">
+        <div *ngIf="pageDetails.icon" [ngClass]="pageDetails.icon" class="mr-2 ic-24"></div>
+        <div class="h-24 pw-color">
+            {{ pageDetails.title + (pageDetails.page == 'dashboard' ? ' Dashboard' : '') }}
+        </div>
+        <div class="ml-3" *ngIf="pageDetails.page === 'revenueDrillDown'">
+            <app-drilldown-toggle *appPageComponentAction="'programmaticDashboard'" [dropdownOptions]="drilldownOptions" [defaultOption]="selectedDrilldown"
+            (optionChanged)="changeDrilldown($event)"></app-drilldown-toggle>
+        </div>
+        <div class="t-12 l-color ml-3 font-italic" *ngIf="pageDetails.page === 'dashboard'">
+            All revenue in {{ " " | formatCurrency }}
+        </div>
+        <div *ngIf="showGlobalFilter" class="ml-3 flex-basis-0 flex-grow-1">
+            <app-global-filter [pageName]="pageDetails.title"></app-global-filter>
+        </div>
+    </div>
+</ng-template>

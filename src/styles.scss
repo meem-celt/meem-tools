@@ -1,9 +1,4 @@
 /* You can add global styles to this file, and also import other style files */
-@import '~@swimlane/ngx-datatable/index.css';
-@import '~@swimlane/ngx-datatable/themes/bootstrap.scss';
-@import '~@swimlane/ngx-datatable/assets/icons.css';
-@import '~@circlon/angular-tree-component/css/angular-tree-component.css';
-
 @import 'icomoon';
 @import 'icomoon-2';
 @import 'icomoon-3';
@@ -402,69 +397,22 @@ header {
 main {
 	width: calc(100% - 70px);
 	float: right;
-	// padding: 0 40px;
-	// position: relative;
-	// overflow: hidden;
-	// padding-top: 90px;
 
 	.quick-header {
-		// width: calc(100% - 70px);
-		// float: right;
-		// height: auto;
-		// padding: 0 40px;
-		// position: relative;
-		// overflow: hidden;
-		// padding-top: 90px;
-
-
-		// display: flex;
-		// align-items: center;
-		// justify-content: space-between;
-		// color: $white-color;
-		// margin-bottom: 16px;
-		// margin: 0 -40px;
-		// padding: 0 40px;
 		position: sticky;
 		top: 0;
 		z-index: 1001;
-		// margin-top: 0;
-
-		// transition: all 0.3s ease-in;
+		
 		&.sticky {
 			background-image: radial-gradient(circle at 100% 100%, $nav_menu_item_border, #181a27) !important;
-			// background-size: 100vh 100vh;r
 			box-shadow: 0 2px 5px 0 rgba(0, 0, 0, .16), 0 2px 5px 0 rgba(0, 0, 0, .23) !important;
 			padding-bottom: 16px;
 			margin-bottom: -16px;
 		}
 	}
 
-	.top-quick-details {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
-
 	.today-date {
-		// max-width: 312px;
-		// width: 100%;
-		width: 100%;
-		max-width: 210px;
-
-		.date {
-			font-size: 12px;
-			color: #ffffff;
-			margin-bottom: 8px;
-		}
-
-		.day {
-			display: block;
-			font-size: 10px;
-			font-weight: 500;
-			letter-spacing: 0.67px;
-			color: #676976;
-			text-transform: uppercase;
-		}
+		min-width: 210px;
 	}
 
 	.quick-graph-details {
@@ -679,13 +627,6 @@ main {
 	}
 
 	.top-quick-links {
-		span.badge-round {
-			top: 3px;
-			right: 2px;
-			// top: 12px;
-			// right: 12px;
-		}
-
 		ul {
 			list-style: none;
 
@@ -713,11 +654,6 @@ main {
 							}
 						}
 					}
-
-					span.icon {
-						font-size: 20px;
-					}
-
 				}
 			}
 		}
@@ -1793,77 +1729,6 @@ i.icon.negotiation {
 	}
 }
 
-.round-btn-with-icon {
-	border-radius: 50%;
-	width: 24px;
-	height: 24px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	min-width: 26px;
-	min-height: 26px;
-	position: relative;
-	font-family: icomoon !important;
-	font-weight: 400 !important;
-	outline: none;
-	box-shadow: none !important;
-
-	&:hover {
-		color: white !important;
-		font-weight: 400 !important;
-
-	}
-
-	&.--add-btn {
-		background: $nav_menu_item_hover;
-		color: white;
-		position: relative;
-
-		// &::after{
-		// 	content: "add lead list";
-		// 	position: absolute;
-		// 	bottom: 0;
-		// 	white-space: nowrap;
-		// 	left: 0;
-		// 	font-size: 10px;
-		// }
-		&:hover {
-			// opacity: 0.8;
-		}
-	}
-
-	&.--history-btn {
-		background: transparent;
-		color: #676976;
-
-		&::before {
-			font-size: 20px;
-			font-weight: 400 !important;
-			position: absolute;
-			content: "\e904";
-			top: 2px;
-			right: 1px;
-		}
-
-	}
-
-	&.--chat-btn {
-		background: transparent;
-		color: #676976;
-
-		&::before {
-			font-size: 20px;
-			font-weight: 400 !important;
-			position: absolute;
-			content: "\e908";
-			top: 4px;
-			right: 2px;
-		}
-
-	}
-}
-
-
 //CSS for Datepicker Chevrons
 .datepicker-left-90 {
 	left: 90px !important;
@@ -1871,6 +1736,14 @@ i.icon.negotiation {
 
 .datepicker-left-120 {
 	left: 120px !important;
+}
+
+.datepicker-left-160 {
+	left: 160px !important;
+}
+
+.datepicker-left-180 {
+	left: 180px !important;
 }
 
 .datepicker-right-90 {
@@ -2754,10 +2627,6 @@ main::after {
 	}
 }
 
-.rounded {
-	border-radius: 6px !important;
-}
-
 .chart_tooltip {
 	z-index: 1;
 	pointer-events: none;
@@ -3050,7 +2919,7 @@ ul.dropdown-menu {
 		background-color: #22263c;
 	}
 	accordion-group .card {
-		border-bottom: 1px solid #4a5070;;
+		border-bottom: 1px solid $solitude-dark;;
 	}
 }
 
@@ -3253,6 +3122,11 @@ td > .btn-default {
     border-radius: 2px;
 }
 
+.overflow-hidden {
+	overflow-x: hidden;
+	overflow-y: hidden;
+}
+
 .overflow-x-auto {
 	overflow-x: auto;
 }
@@ -3277,6 +3151,10 @@ td > .btn-default {
 	overflow-y: hidden;
 }
 
+.overflow-hidden {
+	overflow: hidden;
+}
+
 .vertical-line {
 	width: 1px;
 	height: 30px;
@@ -3289,4 +3167,17 @@ td > .btn-default {
 .field-disabled {
 	background-color: $graywhite-color;
 	pointer-events: none;
+}
+
+.pointer-disable {
+	pointer-events: none;
+}
+
+.ngx-datatable.bootstrap .datatable-header .datatable-header-cell {
+	padding: .75rem;
+	border-bottom: 1px solid #d1d4d7;
+}
+
+.ngx-datatable.bootstrap .datatable-body .datatable-body-row .datatable-body-cell {
+	padding: .75rem;
 }

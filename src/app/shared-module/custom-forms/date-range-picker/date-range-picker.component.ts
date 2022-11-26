@@ -2,11 +2,10 @@ import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorR
 import { UntypedFormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
 import { ApiService } from 'src/app/_services/api.service';
-import { addDays, toDate } from 'date-fns';
+import { addDays, toDate, subDays } from 'date-fns/esm';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -73,6 +72,9 @@ export class DateRangePickerComponent implements AfterViewInit {
     if (this.fields["metaData"]["left120"]) {
       this.bsConfig.containerClass += ' datepicker-left-120';
     }
+    if (this.fields["metaData"]["customClass"]) {
+      this.bsConfig.containerClass += this.fields["metaData"]["customClass"];
+    }
     if (this.fields["metaData"]["maxDate"]) {
       switch (this.fields["metaData"]["maxDate"]) {
         case "today":
@@ -83,7 +85,7 @@ export class DateRangePickerComponent implements AfterViewInit {
             break;  
       }
     }
-    if (this.fields["metaData"]["minDate"]) {
+    if (this.fields["metaData"]["minDate"] && !this.form['isEditForm']) {
       switch (this.fields["metaData"]["minDate"]) {
         case "today":
           this.minDate = new Date();
@@ -154,9 +156,9 @@ export class DateRangePickerComponent implements AfterViewInit {
   }
 
   get isLabelShowAble(): boolean {
-    if (this.isDatePickerRange && this.fields.showLabel) {
+    if (this.isDatePickerRange && this.fields.label) {
       return true;
-    } else if (this.fields.showLabel && !this.preselect) {
+    } else if (this.fields.label && !this.preselect) {
       return true;
     } else {
       return false;
@@ -196,6 +198,7 @@ export class DateRangePickerComponent implements AfterViewInit {
     } else {
       this.form.controls[this.fields.key].setValue(null);
     }
+    this.form.controls[this.fields.key].markAsDirty();
     this.cdr.detectChanges();
   }
 
