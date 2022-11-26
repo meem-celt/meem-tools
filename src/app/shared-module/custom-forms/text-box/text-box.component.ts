@@ -40,7 +40,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
       this.form.controls[this.fields.key].setValue(this.fields.metaData.defaultValue);
     }
     if (this.fields.metaData && this.fields.metaData.type) {
-      this.fields.type = this.fields.metaData.type;
+      this.fields.type = ['number', 'revenue'].includes(this.fields.metaData.type)? "text": this.fields.metaData.type;
     }
     if (this.fields.metaData && this.fields.metaData.filePreview) {
       this.dataShare.getUploadDocsInfo().subscribe(result => {
