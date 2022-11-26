@@ -139,10 +139,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   disableCreateEntity = false;
   dataTableHeight: string;
   dataTableHeightClass: string;
+  dataTableMeta: any = {};
+  rightClickData: any;
   // Mixpanel
   startTime: number;
   endTime: number;
-  dataTableMeta: any = {};
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -545,6 +546,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             } else {
               delete this.filters['search_fields'];
             }
+          }
+          if (this.dataTableConfig?.['rightClickDropdownOptions']?.length) {
+            this.rightClickData = { 'dropdownOptions': this.dataTableConfig?.['rightClickDropdownOptions'] };
           }
 
           this.searchShowable = result.search;
@@ -1296,15 +1300,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   onTableContextMenu(event) {
-    if (this.dataTableConfig?.['rightClickDropdownOptions']
-      && this.dataTableConfig?.['rightClickDropdownOptions'].length) {
+    if (this.dataTableConfig?.['rightClickDropdownOptions']?.length) {
       event['event'].preventDefault();
-      const rightClickData = {
+      this.rightClickData = {
         'data': event?.content,
-        'event': event?.event,
-        'dropdownOptions': this.dataTableConfig?.['rightClickDropdownOptions'],
-      }
-      this.dataShare.setRightClickDropdown(rightClickData);
+        'event': event?.event
+      };
     }
   }
 

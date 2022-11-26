@@ -13,6 +13,7 @@
     .grid-item {
         padding: 20px;
         background-color: $white-color;
+        display: flex;
 
         .iconClass {
             .icon-bg {
@@ -33,11 +34,10 @@
 
         &.detailPage {
             .grid-item {
-                height: calc((100%/3));
                 background-color: $valhalla;
-                min-height: 86px;
-                padding-bottom: 12px;
-                padding-top: 28px;
+                height: 84px;
+                padding-bottom: 25px;
+                padding-top: 25px;
             }
         }
     }

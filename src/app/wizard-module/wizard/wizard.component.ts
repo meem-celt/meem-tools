@@ -58,7 +58,6 @@ export class WizardComponent implements OnInit {
   firstTimeRevenueChangeListener = true;
   initialValue: any;
   populated = false;
-  dynamicError = false;
   modalSubscription: Subscription;
   wizardRedirectionURL: string;
   targetingType: string;
@@ -100,8 +99,8 @@ export class WizardComponent implements OnInit {
     this.activityStartTime = new Date().getTime();
     this.dataShare.getPermission().subscribe(permission => {
       if (permission == 'view') {
-        this.isConfigDisabled = this.dynamicError = true;
-        this.errorMessage = "you don't have permission to edit this";
+        this.isConfigDisabled = true;
+        this.errorMessage = 'You don\'t have permission to edit this ' + this.wizardTitle;
       }
     });
     this.noTargetingServers = await this.utilsService.getNoTargetingServers();
@@ -318,7 +317,7 @@ export class WizardComponent implements OnInit {
         this.cdr.detectChanges();
       } else {
         if (result?.non_field_errors) {
-          result.non_field_errors = result.non_field_errors.filter(el => typeof el == 'object');
+          result.non_field_errors = result.non_field_errors.filter((el: any) => typeof el == 'object');
           result = Object.assign(result, ...result.non_field_errors);
           delete result.non_field_errors;
         }
@@ -556,7 +555,10 @@ export class WizardComponent implements OnInit {
     let first = true;
     for (let i = 0; i < this.errorFields.length; i++) {
       let formField = this.currentTabFormGroup.controls[this.errorFields[i]];
-      if (formField && !this.errorFieldSubscriptions[this.errorFields[i]]) {
+      if (formField) {
+        if (this.errorFieldSubscriptions[this.errorFields[i]]) {
+          this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
+        }
         if (first) {
           first = false;
           setTimeout(() => {
@@ -568,6 +570,7 @@ export class WizardComponent implements OnInit {
           }, currentPage ? 0 : 2000);
         }
         setTimeout(() => {
+          formField.markAsTouched();
           formField.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
           event.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
         }, currentPage ? 0 : 1500);

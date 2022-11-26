@@ -97,6 +97,12 @@ $cyan-blue : #007bff;
 $barley-white : #FFF4CD;
 $quick-sand : #8C93B8;
 $solitude-dark: #4A5070;
+
+//pop-up colors
+$table-head-dark: #C6CDE9;
+$popup-border-dark: #3A405E;
+$popup-border-light: #DEE2E6;
+
 :root {
     --blue: $primary-blue;
 }
@@ -114,9 +120,3 @@ $md-checkbox-border-width: 1px;
 $md-checkbox-border-radius: 2px;
 $md-checkmark-width: 0.125em;
 $md-checkbox-label-padding: .75em;
-
-//pop-up colors
-$table-body-light: #e6e8f0;
-$table-head-dark: #C6CDE9;
-$popup-border-dark: #3A405E;
-

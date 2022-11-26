@@ -4,7 +4,6 @@ import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ApiService } from 'src/app/_services/api.service';
-import { ChangeHistoryButtonComponent } from 'src/app/top-header/change-history-button/change-history-button.component';
 
 @Component({
   selector: 'app-cell',
@@ -13,9 +12,8 @@ import { ChangeHistoryButtonComponent } from 'src/app/top-header/change-history-
 })
 export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @ViewChild('cell') cell: ElementRef;
-  @Output() public changeCheckBox = new EventEmitter<Boolean>();
-  @Output() public endActionEmitter = new EventEmitter<{}>();
-  @Output() public dropDownActionEmitter = new EventEmitter<{}>();
+  @Output() endActionEmitter = new EventEmitter<{}>();
+  @Output() dropDownActionEmitter = new EventEmitter<{}>();
   @Input() cellValue: any;
   @Input() rowIndex: number;
   @Input() endKey: number;
@@ -25,8 +23,6 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @Input() hoverIcon: any;
   @Input() changedData: any;
   @Input() pageComponentActions = [];
-
-
   endAction: boolean;
   tooltip: HTMLElement;
   offset = 10;
@@ -40,19 +36,19 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   currencyFormat = '';
   currency: string = '';
   rate: number;
-  isTerminologyStateOpen = {};
   popUpHeading;
   isShowPopUp = false;  
   loaded = false;
   columnHeading=[]; 
   values=[];
   popUpData:any = {};
-  isTerminologyComponent = false;
   quantity: number;
   dropDown: boolean = false;
   selectedOption: string;
   grantPermission: boolean;
   maximumFractionDigits: number = 0;
+  isRightAliged = '';
+
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
@@ -92,7 +88,8 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     });
     this.dataShare.getPermission().subscribe(permission=>{
       this.grantPermission = (permission=='edit' || permission=='admin') ? true : false;
-    })
+    });
+    this.isRightAliged = this.cellColumn.isRightAliged ? 'justify-content-end' : '';
   }
 
   ngAfterViewChecked() {
@@ -170,29 +167,21 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     let data = {rowData: [currentRowData],selectedOption:this.selectedOption};
     this.dropDownActionEmitter.emit(data);
   }
-  
-  setPopUp(){       
-    if (this.cellColumn && this.cellColumn.meta['isShowPopUp']) {
-      this.isTerminologyComponent = true;
-      this.setPopupData(this.cellColumn.meta['isShowPopUp']);
+
+  setPopupData() {
+    let popUpMeta = this.cellColumn.meta['isShowPopUp'];
+    let currentRowData = this.changedData[this.rowIndex];        
+    for (let i = 0; i < popUpMeta.values.length; i++) {
+      this.values[i] = currentRowData[popUpMeta.values[i]];
     }
-  }
-
-  setPopupData(popUpMeta) {
-        let currentRowData = this.changedData[this.rowIndex];        
-        for(let i=0; i<popUpMeta.values.length; i++){
-          this.values[i]= currentRowData[popUpMeta.values[i]];
-        }        
-        this.popUpData['theme']=popUpMeta.theme;
-        this.popUpData['popUpHeading']=currentRowData[popUpMeta.Title];
-        this.popUpData['columnHeading']=popUpMeta.headings;
-        this.popUpData['values']=this.values;
-        this.popUpData['currency']=currentRowData.currency.name;
-        this.popUpData['datatable']= true;
-      }
-
-  toggleChevron(isOpen: boolean, i: number) {
-    this.isTerminologyStateOpen[i] = isOpen;
+    this.popUpData = {
+      theme: popUpMeta.theme,
+      popUpHeading: currentRowData[popUpMeta.title],
+      columnHeading: popUpMeta.headings,
+      values: this.values,
+      currency: currentRowData.currency.name,
+      datatable: true
+    };
   }
 
   reCalculateEndAction() {
@@ -216,14 +205,6 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       }
     }
     this.cdref.detectChanges();
-  }
-
-  checkBox(event) {
-    this.changeCheckBox.emit(event);
-  }
-
-  get isRightAliged() {
-    return this.cellColumn.isRightAliged ? 'justify-content-end' : '';
   }
 
   actionEmitter(event, type, formName?: any) {
@@ -317,24 +298,24 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   handleToggleEvent() {
-    if (this.cellColumn?.meta?.toggleAPIFunction) {
-      this.service[this.cellColumn.meta.toggleAPIFunction](this.changedData[this.rowIndex]).subscribe(result => {
-        if (this.cellColumn?.meta?.toggleAPIFunctionHandler) {
-          this[this.cellColumn?.meta?.toggleAPIFunctionHandler](result);
+    const toggleConfig = this.cellColumn?.meta?.toggleConfig;
+
+    if(toggleConfig) {
+      const url = toggleConfig.url + this.changedData[this.rowIndex]['id'] + '/';
+      const params = {[toggleConfig.field] : !this.changedData[this.rowIndex][toggleConfig.field]};
+
+      this.service.datatableToggleAPI(url, params).subscribe(result => {
+        this.changedData[this.rowIndex][toggleConfig.field] = result?.[toggleConfig.field];
+        const nameField = toggleConfig.successMsg.match(/{{(.*)}}/).pop(); //Getting name field from successMsg
+
+        if (result?.[toggleConfig.field]) {
+          this.util.setToast(toggleConfig.successMsg.replace('{{'+nameField+'}}', result[nameField]), 'succcess');
         } else {
-          return;
+          this.util.setToast(toggleConfig.errorMsg.replace('{{'+nameField+'}}', result[nameField]), 'success');
         }
-      })
+      });
     }
   }
-
-  toggleIndirectPartnerResponseHandler(result) {
-    if (result["is_active"]) {
-      this.util.setToast(`${result["name"]} has been successfully activated as a yield partner`, 'succcess');
-    } else {
-      this.util.setToast(`${result["name"]} has been successfully inactivated as a yield partner`, 'success');
-    }
-  } 
 
   checkForTooltip(cellColumn) {
     let tooltip = '';
