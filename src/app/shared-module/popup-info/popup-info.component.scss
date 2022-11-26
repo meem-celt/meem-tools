@@ -1,4 +1,9 @@
 @import 'voiro-color';
+
+.icon3-info {
+    transform: translateY(-2px);
+}
+
 .popup {
     min-width: 296px;
     word-wrap: break-word !important;
@@ -14,36 +19,34 @@
         .table {
             margin-bottom: 0rem !important;
         }
-
     }
 }
 
 .lightTheme {
     left: 40px;
-    top: 18% !important;
     background: $white-color !important;
     box-shadow: 0px 2px 8px 4px rgba(0, 0, 0, 0.07);
+    transform: translateY(-100px);
+
+    .header {
+        border-bottom: solid 1px $popup-border-light;
+    }
 
     .modal-body {
         .table {
             thead {
-                border: 1px solid $white-color;
-
                 th {
-                    border: 1px solid  $white-color;
-                    border-right: solid 1px $solitude;
-                    border-top: 1px solid  $solitude;
+                    border: none;
+                    border-right: solid 1px $popup-border-light;
                 }
             }
 
             tbody {
                 .td {
-                    background-color: $table-body-light !important;
-                    border: 1px solid $table-body-light;
-                    border-right: solid 1px $solitude;
-                    overflow: hidden;
+                    background-color: $option-white !important;
+                    border: none;
+                    border-right: solid 1px $popup-border-light;
                 }
-
             }
         }
     }
@@ -53,37 +56,30 @@
     right: 75px;
     background: $dashboard-row-border !important;
     box-shadow: 0px 2px 4px rgba(40, 41, 61, 0.04), 0px 8px 16px rgba(96, 97, 112, 0.16);
-    .sub-header {
-        background-color: $dashboard-row-border !important;
-    }
-    :hover {
-        background-color: $dashboard-row-border !important;
+    transform: translateY(20px);
+
+    .header {
+        border-bottom: solid 1px $popup-border-dark;
     }
 
     .modal-body {
         .table {
-
             thead {
                 color: $table-head-dark;
 
                 th {
-                    border: 1px solid $dashboard-row-border;
+                    border: none;
                     border-right: 1px solid $popup-border-dark;
-                    border-top: 1px solid $popup-border-dark;
                 }
             }
-
-
 
             tbody {
                 .td {
                     background: $martinique-color !important;
                     color: $pale-white-background-color;
-                    border: 1px solid $dashboard-row-border;
+                    border: none;
                     border-right: 1px solid $popup-border-dark;
-                    overflow: hidden !important;
                 }
-
             }
         }
     }

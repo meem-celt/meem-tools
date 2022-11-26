@@ -125,22 +125,18 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     this.cdr.detectChanges();
   }
 
-  setPopUp(){    
-    if (this.config && this.config['isShowPopUp']) {
-      this.setPopupData(this.config['isShowPopUp']);       
+  setPopupData(popUpMeta: any) {       
+    for (let i = 0; i < popUpMeta.values.length; i++) {
+      this.values[i] = this.data[popUpMeta.values[i]];
     }
-  }
-
-  setPopupData(popUpMeta) {       
-          for(let i=0; i<popUpMeta.values.length; i++){
-            this.values[i]= this.data[popUpMeta.values[i]];
-          }
-          this.popUpData['theme']=popUpMeta.theme;
-          this.popUpData['popUpHeading']=this.data[popUpMeta.Title];
-          this.popUpData['columnHeading']=popUpMeta.headings;
-          this.popUpData['values']=this.values;
-          this.popUpData['currency']=this.data.currency.name;
-      }    
+    this.popUpData = {
+      theme: popUpMeta.theme,
+      popUpHeading: this.data[popUpMeta.title],
+      columnHeading: popUpMeta.headings,
+      values: this.values,
+      currency: this.data.currency.name
+    };
+  }    
 
   handleButtonClick(data) {
     if (data.config.showDialog) {

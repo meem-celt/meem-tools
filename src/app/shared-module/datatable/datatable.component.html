@@ -59,7 +59,7 @@
     </span>
 </div>
 
-<right-click-dropdown (selectedOption)="handleRightClickSelection($event)"></right-click-dropdown>
+<right-click-dropdown (selectedOption)="handleRightClickSelection($event)" [rightClickData]="rightClickData"></right-click-dropdown>
 
 <div class="datatable phoenix-datatable" @bottom-half>
     <div class="loadingAnim" *ngIf="!loaded">

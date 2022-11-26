@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnInit, Output, EventEmitter, ElementRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
@@ -7,6 +7,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { SnackBarMessage } from 'src/app/_models/snackbar';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { pairwise } from 'rxjs';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 
 @Component({
   selector: 'app-form-pane',
@@ -24,7 +26,6 @@ export class FormPaneComponent implements OnInit {
   errorMessage: string;
   title: string = "";
   subTitle;
-  initialLoad = false;
   loader = false;
   isFormReset = false;
   formSubmitUrl: string;
@@ -39,7 +40,6 @@ export class FormPaneComponent implements OnInit {
   isSavePressed: boolean;
   previousValues: {} = {};
   currentValues: {} = {};
-  disabled = false;
   fieldsData;
   customFields;
   addFieldsBasedOnValues;
@@ -53,8 +53,6 @@ export class FormPaneComponent implements OnInit {
   customSubmitButtonName = '';
   editEntityName;
   saved = false;
-  permission: string;
-  dynamicErrorMsg: Boolean = false;
   formValid = true;
   index: any;
   errorField: string;
@@ -64,6 +62,10 @@ export class FormPaneComponent implements OnInit {
   submit=0;
   expandSidePane = false;
   isDuplicate = false;
+  errorFields: string[] = [];
+  errorSummary: any;
+  errorFieldSubscriptions: any = {};
+  labelFields: BaseInputField<any>[];
   // Mixpanel
   activityStartTime = 0;
 
@@ -72,7 +74,8 @@ export class FormPaneComponent implements OnInit {
     private fieldCS: FieldControlService,
     private api: ApiService,
     private cdr: ChangeDetectorRef,
-    private mixpanelService: MixpanelService,
+    private mixpanelService: MixpanelService, 
+    private el: ElementRef,
     private utilService: UtilsService) {
       this.dataShare.getDocumentUploadIndex().subscribe(index => {
         this.index = index;
@@ -88,17 +91,13 @@ export class FormPaneComponent implements OnInit {
       this.errorMessage = this.data.data['errorMessage'];
       this.isDuplicate = this.data.data['duplicateData'];
     }
-    this.form = this.fieldCS.toFormGroup([]);
-    this.initialLoad = false;
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
-    this.loader = false;
     this.formName = this.formName;
     this.activityStartTime = new Date().getTime();
     this.dataShare.getPermission().subscribe(permission => {
-      permission ? this.permission = permission : '';
       if (permission == 'view') {
-        this.isConfigDisabled = this.dynamicErrorMsg = true;
-        this.errorMessage = "You don't have permission to edit this ";
+        this.isConfigDisabled = true;
+        this.errorMessage = 'You don\'t have permission to edit this ' + this.title;
       }
     });
   }
@@ -119,8 +118,7 @@ export class FormPaneComponent implements OnInit {
   
   loadForm(formData) {
     formData.forEach(fields => {
-      if (!this.initialLoad) {
-        this.initialLoad = true;
+      if (!this.loader) {
         this.loader = true;
         this.dataShare.setLoaderState({ loading: false });
         this.title = fields.title.replace('Create ', '').replace('Edit ', '').replace('Duplicate ', '');
@@ -162,6 +160,7 @@ export class FormPaneComponent implements OnInit {
       if (fields.meta && fields.meta['customSubmitButtonName']) {
        this.customSubmitButtonName = fields.meta['customSubmitButtonName'];
       }
+      this.labelFields = fields['fields'];
     });
     if (formData.length > 0 && formData[0]?.meta) {
       this.hasUploadComponent = formData[0]?.meta?.hasUploadComponent ? true : false;
@@ -297,22 +296,19 @@ export class FormPaneComponent implements OnInit {
     this.submit +=1;
   }
 
-  onSubmit(values) {
+  onSubmit(values: any) {
     if (this.hasUploadComponent && this.uploadDocumentRequiredFields) {
-      this.disabled = true;
       if (this.uploadDocumentRequired(this.form.value) && this.index <= 0) {
         this.formValid = false;
         let msg = this.uploadError + ' ' + this.errorField;
         this.utilService.setToast(msg, 'error');
         setTimeout(() => {
-          this.disabled = false;
-        },this.utilService.getToasterTimeout('error'));
+        }, this.utilService.getToasterTimeout('error'));
       } else {
         this.formValid = true;
       }
     }
     if (this.formValid) {
-      this.disabled = true;
       this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
       if (this.formMeta?.['isExtraParams'] && this.formMeta?.['params'] && ((!this.formMeta['isSavePressed'] && !this.isSavePressed) || this.isSavePressed)) {
         this.formMeta['params'].forEach(param => {
@@ -323,26 +319,21 @@ export class FormPaneComponent implements OnInit {
       if (this.id && !this.isDuplicate) {
         this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe({ next: () => {
           this.mixpanelWidgetEvent(true, 'NA', this.id.toString());
-          this.showSnackBar(this.successSnackbarMessage);
+          this.utilService.setToast(this.successSnackbarMessage, 'success');
           this.dataShare.setPageReload(true);
           this.saved = true;
           this.closeNav();
           this.reset();
-          this.disabled = false;
           this.cdr.detectChanges();
         }, error: error => {
-          this.utilService.setErrors(error,this.title);
-          this.disabled = false;
-          this.mixpanelWidgetEvent(false, this.errorSnackbarMessage.message, this.id.toString());
-          this.dataShare.setLoaderState({ loading: false });
-          this.showSnackBar(this.errorSnackbarMessage);
+          this.errorHandling(error);
         }});
       } else {
         this.api.postBaseURL(this.formSubmitUrl, values).subscribe({ next: result => {
           this.mixpanelWidgetEvent(true, 'NA', result.id);
-          this.showSnackBar(this.successSnackbarMessage);
+          this.utilService.setToast(this.successSnackbarMessage, 'success');
 
-          if(this.formMeta?.['sequentialRequestConfig']) {
+          if (this.formMeta?.['sequentialRequestConfig']) {
             const sequentialRequestConfig = this.formMeta?.['sequentialRequestConfig'];
             const fieldName = sequentialRequestConfig?.['url'].match(/{{(.*)}}/).pop();
             const url = sequentialRequestConfig?.['url'].replace('{{'+fieldName+'}}', result[fieldName])
@@ -370,29 +361,83 @@ export class FormPaneComponent implements OnInit {
             }
           }
           this.reset();
-          this.disabled = false;
           this.dataShare.setLoaderState({ loading: false });
           this.dataShare.setPageReload(true);
           this.cdr.detectChanges();
         }, error: error => {
-          this.utilService.setErrors(error, this.title);
-          this.disabled = false;
-          this.dataShare.setLoaderState({ loading: false });
-
-          if(error?.error?.non_field_errors) {
-            this.mixpanelWidgetEvent(false, error.error.non_field_errors[0], '');
-            this.utilService.setToast(error.error.non_field_errors[0], 'error');
-          } else {
-            this.mixpanelWidgetEvent(false, this.errorSnackbarMessage.message, '');
-            this.showSnackBar(this.errorSnackbarMessage);
-          }
+          this.errorHandling(error);
         }});
       }
     }
   }
 
-  showSnackBar(message: SnackBarMessage) {
-    this.utilService.setToast(message.message, 'error', { iconClass: message.icon_class, timeout: message.time_out });
+  errorHandling(error: any) {
+    if (error.status != 500) {
+      let result = error.error;
+      if (result?.non_field_errors) {
+        result.non_field_errors = result.non_field_errors.filter((el: any) => typeof el == 'object');
+        result = Object.assign(result, ...result.non_field_errors);
+        delete result.non_field_errors;
+      }
+      Object.keys(result).forEach(errorField => {
+        if (Array.isArray(result[errorField])) {
+          if (result[errorField].length) {
+            result[errorField] = result[errorField][0];
+          } else {
+            delete result[errorField];
+          }
+        }
+        if (typeof result[errorField] != 'string') {
+          delete result[errorField];
+        }
+      });
+      this.errorFields = Object.keys(result);
+      this.errorSummary = { ...result };
+      this.errorFields.forEach(error => {
+        let field = this.labelFields.find(labelField => labelField.key == error);
+        this.errorSummary[field.label] = this.errorSummary[error];
+        delete this.errorSummary[error];
+      });
+      this.setErrors(this.form);
+    }
+
+    Object.entries(this.errorSummary).forEach(error => {
+      this.utilService.setToast(error.join(': '), 'error');
+    });
+    this.mixpanelWidgetEvent(false, Object.entries(this.errorSummary).map(error => error.join(': ')).join(', '), '');
+    this.dataShare.setLoaderState({ loading: false });
+  }
+
+  setErrors(event: UntypedFormGroup) {
+    this.form = event;
+    let first = true;
+    for (let i = 0; i < this.errorFields.length; i++) {
+      let formField = this.form.controls[this.errorFields[i]];
+      if (formField) {
+        if (this.errorFieldSubscriptions[this.errorFields[i]]) {
+          this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
+        }
+        if (first) {
+          first = false;
+          const firstElementWithError = this.el.nativeElement.querySelector('#' + this.errorFields[i] + "_field");
+          if (firstElementWithError) {
+            firstElementWithError.scrollIntoView({behavior: "smooth", block:"end"});
+          }
+          this.cdr.detectChanges();
+        }
+        formField.setErrors({ 'incorrect': true, 'customError': this.errorSummary[this.errorFields[i]] });
+        event.setErrors({ 'incorrect': true, 'customError': this.errorSummary[this.errorFields[i]] });
+        this.errorFieldSubscriptions[this.errorFields[i]] = formField.valueChanges.pipe(pairwise()).subscribe(([previousValue, currentValue]) => {
+          if (previousValue != currentValue) {
+            formField.setErrors(null);
+            event.setErrors(null);
+            this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
+            delete this.errorFieldSubscriptions[this.errorFields[i]];
+            this.errorFields.splice(i, 1);
+          }
+        });
+      }
+    }
   }
 
   // Function for Mixpanel Tracking

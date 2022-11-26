@@ -44,7 +44,6 @@ export class DataShareService {
     private globalFilter = new BehaviorSubject<{}>({});
     private simulationTargetingData = new BehaviorSubject<{}>({});
     private targetingTabSelected = new BehaviorSubject<{}>({});
-    private rightClickDropdown = new Subject<boolean>();
     private historyPaneDetails = new BehaviorSubject<{}>({});
     private permission = new BehaviorSubject<string>('');
     private multiInputAttributes = new BehaviorSubject<{}>({});
@@ -426,14 +425,6 @@ export class DataShareService {
 
     getSimulationTargetingData() {
         return this.simulationTargetingData.asObservable();
-    }
-    
-    setRightClickDropdown(state) {
-        this.rightClickDropdown.next(state);
-    }
-
-    getRightClickDropdown() {
-        return this.rightClickDropdown.asObservable();
     }
 
     setHistoryPaneDetails(state) {

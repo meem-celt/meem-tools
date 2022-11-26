@@ -1,21 +1,26 @@
-<span class="icon3-info fs-16 ml-1 cursor align-middle" (click)="isShowPopUp=!isShowPopUp;setPopUpData(); getXYCordinates($event);" (clickOutside)="isShowPopUp = false"></span>
-<div id="popup-element" class="position-absolute d-flex flex-column bd-color popup rounded" [ngClass]="theme" [ngStyle]="{'top.px': top}" (click)="$event.stopPropagation();" *ngIf="isShowPopUp">
-<div class="header d-flex align-items-center justify-content-between ">
-    <span class="sub-header t-12 sg-color pull-left ts6 ">{{popUpHeading}}</span>
-    <span class="icon2-cross cg-color ic-8 cursor" (click)="isShowPopUp = false"></span>
+<span class="icon3-info fs-16 ml-1 cursor align-middle position-absolute"
+    (click)="isShowPopUp = !isShowPopUp; setPopUpData(); getXYCordinates($event);"
+    (clickOutside)="isShowPopUp = false"></span>
+<div class="position-absolute d-flex flex-column bd-color popup rounded overflow-hidden" [ngClass]="theme"
+    [ngStyle]="{ 'top.px': top }" (click)="$event.stopPropagation();" *ngIf="isShowPopUp">
+    <div class="header d-flex align-items-center justify-content-between ">
+        <span class="sub-header t-12 sg-color pull-left ts6 ">{{ popUpHeading }}</span>
+        <span class="icon2-cross cg-color ic-8 cursor" (click)="isShowPopUp = false"></span>
+    </div>
+    <div class="modal-body m-0 rounded" style="overflow: hidden;">
+        <table class="table" style=" margin-bottom: 0rem;">
+            <thead>
+                <tr>
+                    <th *ngFor="let headings of columnHeading; let i = index;" class="sbh-10 ts6 text-uppercase l-color"
+                        style="padding-left: 8px !important" scope="col">{{headings}}</th>
+                    </tr>
+            </thead>
+            <tbody>
+                <tr>
+                <td *ngFor="let value of values; let i = index" class="sbh-10 ts6 text-uppercase td"
+                    style="padding-left: 8px !important">{{ i == 1 ? (value | formatNumberCommas : { 'type': 'currency', 'currency': currency }) : value }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 </div>
-<div class="modal-body m-0 rounded"  style="overflow: hidden;">
-    <table class="table" style=" margin-bottom: 0rem;">
-      <thead>
-        <tr>
-            <th *ngFor="let headings of columnHeading; let i = index;" class="sbh-10 ts6 text-uppercase l-color" style="padding-left: 8px !important" scope="col">{{headings}}</th>                                                
-        </tr>
-    </thead>             
-    <tbody>
-        <tr>
-            <td *ngFor="let value of values; let i = index;" class="sbh-10 ts6 text-uppercase td" style="padding-left: 8px !important">{{i==1? (value | formatNumberCommas : {'type':'currency' ,'currency':currency}) :value}}</td>                        
-        </tr>
-    </tbody>
-    </table>
-</div>
-</div> 
