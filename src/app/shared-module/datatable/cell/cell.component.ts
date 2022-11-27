@@ -14,9 +14,8 @@ import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe
 })
 export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @ViewChild('cell') cell: ElementRef;
-  @Output() public changeCheckBox = new EventEmitter<Boolean>();
-  @Output() public endActionEmitter = new EventEmitter<{}>();
-  @Output() public dropDownActionEmitter = new EventEmitter<{}>();
+  @Output() endActionEmitter = new EventEmitter<{}>();
+  @Output() dropDownActionEmitter = new EventEmitter<{}>();
   @Input() cellValue: any;
   @Input() rowIndex: number;
   @Input() endKey: number;
@@ -26,8 +25,6 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @Input() hoverIcon: any;
   @Input() changedData: any;
   @Input() pageComponentActions = [];
-
-
   endAction: boolean;
   tooltip: HTMLElement;
   offset = 10;
@@ -41,11 +38,19 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   currencyFormat = '';
   currency: string = '';
   rate: number;
+  popUpHeading;
+  isShowPopUp = false;  
+  loaded = false;
+  columnHeading=[]; 
+  values=[];
+  popUpData:any = {};
   quantity: number;
   dropDown: boolean = false;
   selectedOption: string;
   grantPermission: boolean;
   maximumFractionDigits: number = 0;
+  isRightAliged = '';
+
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
@@ -77,7 +82,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     if (changes.cellColumn && changes.cellColumn.currentValue && changes.cellColumn.currentValue !== undefined) {
         this.decimalPlaces = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('decimalPlaces') ? Number(this.cellColumn.meta['decimalPlaces']) : 0;
         this.currencyFormat = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('currencyFormat') ? this.cellColumn.meta['currencyFormat'] : '';
-    }
+    }    
   }
 
   ngOnInit() {
@@ -86,9 +91,9 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     });
     this.dataShare.getPermission().subscribe(permission=>{
       this.grantPermission = (permission=='edit' || permission=='admin') ? true : false;
-    })
+    });
+    this.isRightAliged = this.cellColumn.isRightAliged ? 'justify-content-end' : '';
   }
-
 
   ngAfterViewChecked() {
     if (this.cellColumn.value !== null && this.cellColumn.value
@@ -154,7 +159,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       } else if (value.length === 1) {
         return value[0];
       } else {
-        return ''
+        return '-'
       }
     }
   }
@@ -185,6 +190,22 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     this.dropDownActionEmitter.emit(data);
   }
 
+  setPopupData() {
+    let popUpMeta = this.cellColumn.meta['isShowPopUp'];
+    let currentRowData = this.changedData[this.rowIndex];        
+    for (let i = 0; i < popUpMeta.values.length; i++) {
+      this.values[i] = currentRowData[popUpMeta.values[i]];
+    }
+    this.popUpData = {
+      theme: popUpMeta.theme,
+      popUpHeading: currentRowData[popUpMeta.title],
+      columnHeading: popUpMeta.headings,
+      values: this.values,
+      currency: currentRowData.currency.name,
+      datatable: true
+    };
+  }
+
   reCalculateEndAction() {
     this.endAction = false;
     if (this.cellColumn.name === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons.length !== 0) {
@@ -206,14 +227,6 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       }
     }
     this.cdref.detectChanges();
-  }
-
-  checkBox(event) {
-    this.changeCheckBox.emit(event);
-  }
-
-  get isRightAliged() {
-    return this.cellColumn.isRightAliged ? 'justify-content-end' : '';
   }
 
   actionEmitter(event, type, formName?: any) {

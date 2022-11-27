@@ -1,7 +1,7 @@
 import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { Route, Router } from '@angular/router';
-import { combineLatest, firstValueFrom, Observable, Subscription } from 'rxjs';
+import { combineLatest, lastValueFrom, Observable, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -45,7 +45,6 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   currentActiveIndex = 0;
   isSaveWizardData = false;
   forecastDimensions = [];
-  dataManagedExternal = false;
   isTargetingUpdating = false;
   changeTypeListnerSubscriber: Subscription;
   changeDimensionListnerSubscriber: Subscription;
@@ -322,7 +321,6 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     wizardProcessed['server'] = serverMapping[serverValue];
     wizard['targetingJSON'] = wizardProcessed['targetingJSON'] = {};
     this.simulationDetailsData = wizard;
-    this.dataManagedExternal = true;
     let targetingInfo = { 'targetingData': {}, 'targetingProcessedData': {} };
     this.targetingInfo.emit(targetingInfo);
     this.setSessionStorage(wizard, wizardProcessed);
@@ -376,7 +374,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                   };
                   const url = this.currentFormConfig.meta['setValueBasedOnKeysValue']['url'];
                   this.setLoader();
-                  this.service.getBaseURL(url + change[0]['id'] + '/?' + this.service.toQueryParams(params) + '&depth=1&show_all_fields=true&get_raw_processed=true').subscribe({ next: res => {
+                  this.service.getBaseURL(url + change[0]['id'] + '/?' + this.service.toQueryParams(params) + '&get_raw_processed=true').subscribe({ next: res => {
                     if (res) {
                       let formattedResult = {};
                       const targeting = async () => await this.getLineItemTargeting(change[0]['id'], wizardProcessed['dimension']);
@@ -408,7 +406,6 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                             this.targetingInfo.emit(targetingInfo);
                           }
                         }
-                        this.dataManagedExternal = true;
                         this.setSessionStorage(wizard, wizardProcessed);
                         this.disableKeysOnUpdate(event);
                         this.disableLoader();
@@ -539,7 +536,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   async getForecastDimensions() {
     let forecastingDimensions = [];
     let params = { 'fields': 'id,name' };
-    await firstValueFrom(this.service.getForecastingDimension(this.service.toQueryParams(params))).then(res => {
+    await lastValueFrom(this.service.getForecastingDimension(this.service.toQueryParams(params))).then(res => {
       if (res && res.results) {
         forecastingDimensions = res.results;
         return forecastingDimensions;
@@ -551,7 +548,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   async getLineItemTargeting(id, dimension) {
     let lineItemTargeting = {};
     if (dimension === 'Inventory') {
-      await firstValueFrom(this.service.getTargetingTabLineItemDetails(id)).then(res => {
+      await lastValueFrom(this.service.getTargetingTabLineItemDetails(id)).then(res => {
         if (res) {
           lineItemTargeting = res;
         }
@@ -566,7 +563,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
       if (event && event.controls && event.controls[updateDataKey] && event.controls[updateDataKey].value
         && (event.controls[updateDataKey].value).hasOwnProperty("id") && url) {
         const params = this.currentFormConfig.meta['checkForChangeInServer']['fieldParams'] ? { 'fields': this.currentFormConfig.meta['checkForChangeInServer']['fieldParams'] } : {};
-        await firstValueFrom(this.service.getBaseURL(url + event.controls[updateDataKey].value['id'] + '/?' + this.service.toQueryParams(params))).then(res => {
+        await lastValueFrom(this.service.getBaseURL(url + event.controls[updateDataKey].value['id'] + '/?' + this.service.toQueryParams(params))).then(res => {
           goalTargeting = res['targetingJSON'];
           return goalTargeting;
         });

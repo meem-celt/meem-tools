@@ -4,7 +4,7 @@
             [ngClass]="{'error': form.get(fields.key).touched && form.get(fields.key)?.errors }" [placeholder]="fields.placeHolder"
             [formControlName]="fields.key" autocomplete="off" (input)="onInput($event)" 
             formatNumberCommas [commaConfig]="{'type': 'revenue', 'disableCommaSeparation': fields?.metaData?.disableCommaSeparation}">
-        <input
+        <input [id]="fields.key + '_percentage'"
             [ngClass]="{'discount-mode-styles' : !fields.metaData['discountMode'],'error':  form.get(fields.key).touched && form.get(fields.key)?.errors }"
             [type]="'number'" class="form-control input-field discount-field"
             [disabled]="!fields.metaData['discountMode'] || disabled" [(ngModel)]="discount" [ngModelOptions]="{'standalone': true}"

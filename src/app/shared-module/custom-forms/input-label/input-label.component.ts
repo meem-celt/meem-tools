@@ -17,6 +17,7 @@ export class InputLabelComponent implements AfterViewInit {
   showLabel = true;
   infoPopup: any;
   showPopup: boolean = false;
+  tooltipText: string;
 
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
@@ -28,11 +29,10 @@ export class InputLabelComponent implements AfterViewInit {
 
   setLabel() {
     if (this.fields.label) {
-      this.showLabel = true;
       this.appendText();
       this.changeLabelBasedOnLeadCurrency();
-    } else {
-      this.showLabel = false;
+      this.tooltipText = this.getTooltipText();
+      this.setLabelBasedOnOtherFields();
     }
   }
 
@@ -86,7 +86,7 @@ export class InputLabelComponent implements AfterViewInit {
     }
   }
 
-  get tooltipText() {
+  getTooltipText() {
     if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields.metaData.hasOwnProperty('labelTooltip') 
       && Object.keys(this.data).length > 0 && Object.keys(this.data).every(key => this.data[key])) {
       return eval(this.fields.metaData.labelTooltip);
@@ -98,5 +98,16 @@ export class InputLabelComponent implements AfterViewInit {
 
   setInfoPopup() {
     this.infoPopup = this.fields?.metaData?.infoPopup? this.fields?.metaData?.infoPopup: '';
+  }
+  
+  setLabelBasedOnOtherFields() {
+    const meta = this.fields?.metaData?.hasOwnProperty('setLabelByField') ? this.fields.metaData['setLabelByField'] : {};
+    if(meta['lookUpKey'] && meta['lookUpValues'] && this.form?.controls?.[meta['lookUpKey']]) {
+      this.form.controls[meta['lookUpKey']].valueChanges.subscribe(result => {
+        if(result && result.hasOwnProperty('name')) {
+           this.fields.label = meta['lookUpValues'][result['name']] ? meta['lookUpValues'][result['name']]: this.fields.label;
+        }
+      });
+    }
   }
 }

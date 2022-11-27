@@ -15,11 +15,14 @@
         }}</span>
     <span *ngIf="cellColumn.columnType==='array'" [ngClass]="endAction ? 'end-date' : ''">{{
         getArrayCellValue(cellValue) }}</span>
-    <span *ngIf="cellColumn.columnType==='currency'"
-        tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency} }}" placement="top"
-        container="body" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatNumber: "":{'style':
-        'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': (maximumFractionDigits
-        ? maximumFractionDigits : 0)} | formatCurrency: currency }}</span>
+    <ng-container *ngIf="cellColumn.columnType==='currency'">
+        <span tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency} }}" placement="top"
+            container="body" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatNumber: "":{'style':
+            'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': (maximumFractionDigits
+            ? maximumFractionDigits : 0)} }} | formatCurrency: currency</span>
+        <app-popup-info *ngIf="cellColumn.meta['isShowPopUp']" style="margin-left: 2px;" class="align-items-center" 
+            (click)="$event.stopPropagation();" (mouseover)="setPopupData()" [data]="popUpData"></app-popup-info> 
+    </ng-container>
     <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormat'" tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency, 'maximumFractionDigits': (cellValue &&
     cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}" placement="top" container="body" [ngClass]="endAction ? 'end-date' : ''">{{
         cellValue | formatNumber: "":{'style':'currency', 'currency': currency,
@@ -42,7 +45,9 @@
         formatCurrency: currency): '-' }}
     </span> 
     <span *ngIf="cellColumn.columnType==='currencyInUSD'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat | formatCurrency: 'USD' }} </span>
-    <span *ngIf="cellColumn.columnType==='revenueTrend'" tooltip="{{ cellValue ? cellValue.toFixed(2) : 0 }}% vs. previous {{reference_period}} days" placement="top" container="body" [ngClass]="{'end-date' : endAction, 'trend-up': cellValue > 0, 'trend-down': cellValue < 0}">
+    <span *ngIf="cellColumn.columnType==='revenueTrend'"
+        tooltip="{{ cellValue ? cellValue.toFixed(2) : 0 }}% vs. previous {{reference_period}} days" placement="top"
+        container="body" [ngClass]="{'end-date' : endAction, 'trend-up': cellValue > 0, 'trend-down': cellValue < 0}">
         {{ cellValue ? cellValue.toFixed(2) : 0 }}% vs. previous {{reference_period}} days
         <span [ngClass]="{'icon2-dropdown-up': cellValue > 0, 'icon2-dropdown': cellValue < 0}"></span>
     </span>
@@ -78,8 +83,8 @@
     <span *ngIf="cellColumn.columnType==='meta'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status">
         <div class="meta-column-icons" *ngFor="let icon of cellValue">
             <span [ngClass]="icon.active ? 'd-color' : 'l-color'" class="meta-column-icon {{icon.icon}}"></span>
-            <span class="meta-column-text" *ngIf="icon.text && !icon.type">{{ icon.text | timeFormat | date: "hh:mm
-                aa"}}, {{ icon.text | timeFormat | date: "dd MMM '''yy"}}</span>
+            <span class="meta-column-text" *ngIf="icon.text && !icon.type">{{ icon.text | timeFormat | date: "hh:mm aa"}}, 
+                {{ icon.text | timeFormat | date: "dd MMM '''yy"}}</span>
             <span class="meta-column-text" *ngIf="icon.text && icon.type && icon.type === 'button' ? !endAction : ''">
                 <button (click)="actionEmitter($event, icon.action)"
                     class="hover-button px-3 py-1 ml-3 rounded sbh-14 title-case">{{icon.text}}</button>
@@ -182,8 +187,7 @@
                     {{ getContentValue(contentTypeValue[columnValue.key],columnValue.size) }}
                 </span>
                 <span class="sbh-10 fw-400 manatee-color" *ngIf="columnValue && columnValue.type ==='date'">
-                    {{ contentTypeValue[columnValue.key] ? (contentTypeValue[columnValue.key] | timeFormat | date: "dd
-                    MMM '''yy hh:mm:aa") : '-' }}</span>
+                    {{ contentTypeValue[columnValue.key] ? (contentTypeValue[columnValue.key] | timeFormat | date: "dd MMM '''yy hh:mm:aa") : '-' }}</span>
             </div>
         </div>
     </span>
@@ -236,7 +240,7 @@
     </app-multi-step-progressbar>
     <div class="end-action-buttons" *ngIf="endAction">
         <ng-container *ngFor="let icon of hoverIcons">
-            <a *ngIf="(!icon.hasOwnProperty('isKeyHasValue') && grantPermission) || ((icon?.isKeyHasValue && contentTypeValue && contentTypeValue[icon.key]) && grantPermission)" 
+            <a *ngIf="grantPermission && (!icon.hasOwnProperty('isKeyHasValue') || (icon?.isKeyHasValue && contentTypeValue && contentTypeValue[icon.key]))" 
                 [hidden]="hoverIcon && hoverIcon.hasOwnProperty(icon.action) && !hoverIcon[icon.action]"
                 (click)="actionEmitter($event, icon.action, icon.wizard)" tooltip="{{icon.name | titlecase}}" placement="top"
                 container="body"><span [ngClass]="icon.icon"></span></a>

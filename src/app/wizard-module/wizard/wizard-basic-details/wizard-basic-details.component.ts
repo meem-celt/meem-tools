@@ -1,6 +1,7 @@
 import { Component, OnInit, OnChanges, Input, EventEmitter, Output, SimpleChanges } from '@angular/core';
-import { format } from 'date-fns';
 import { FlipkartService } from 'src/app/_services/flipkart.service';
+import { UtilsService } from 'src/app/_services/utils.service';
+
 @Component({
   selector: 'wizard-basic-details',
   templateUrl: './wizard-basic-details.component.html'
@@ -21,9 +22,7 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
   externalData: any;
   formConfiguration: any;
 
-  constructor(
-    private flipkartService: FlipkartService
-  ) { }
+  constructor(private flipkartService: FlipkartService, private utilService: UtilsService) { }
 
   ngOnInit(): void {
     this.loadForm();
@@ -62,22 +61,16 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
     }
   }
 
-  submitForm(event) {
-    let data = JSON.parse(sessionStorage.getItem("wizard"));
-    if (!data) {
-      data = {};
+  submitForm(event: any) {
+    if (event) {
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizard")), event);
+      sessionStorage.setItem("wizard", JSON.stringify(data));
     }
-    Object.assign(data, event);
-    sessionStorage.setItem("wizard", JSON.stringify(data));
   }
 
-  saveProcessedData(event) {
+  saveProcessedData(event: any) {
     if (event) {
-      let data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-      if (!data) {
-        data = {};
-      }
-      Object.assign(data, event);
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event);
       sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
     }
     setTimeout(() => {

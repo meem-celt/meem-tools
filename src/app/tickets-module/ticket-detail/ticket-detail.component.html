@@ -11,8 +11,11 @@
                 <div class="d-flex col flex-column p-0" id="ticket-detail">
                     <div class="top-half">
                         <div class="d-flex row mx-0 align-items-center form">
-                            <app-common-form [id]="id" [formName]="page" [column]="true" (isFormValid)="isFormValid = $event"
-                                (processedValues)="submitForm($event)" [showLoader]="false"></app-common-form>
+                            <div style="width: 60%;">
+                                <app-common-form [externalData]="ticketDetails" [formName]="page" 
+                                    [column]="true" (isFormValid)="isFormValid = $event" (processedValues)="submitForm($event)" 
+                                    [showLoader]="false"></app-common-form>
+                            </div>
                             <button type="button" [disabled]="!isFormValid" class="btn btn-lg sbh-14 pb-color update-button mb-2" 
                                 (click)="submit = submit + 1">Update</button>
                             <!-- top half hover icons -->

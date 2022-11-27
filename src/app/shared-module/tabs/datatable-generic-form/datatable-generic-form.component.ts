@@ -4,6 +4,7 @@ import { catchError, forkJoin, Observable, of, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { WizardService } from 'src/app/wizard-module/_service/wizard.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-datatable-generic-form',
@@ -36,7 +37,8 @@ export class DatatableGenericFormComponent implements OnChanges {
     private route: ActivatedRoute,
     private wizardService: WizardService,
     private cdr: ChangeDetectorRef,
-    private dataShare: DataShareService
+    private dataShare: DataShareService, 
+    private utilService: UtilsService
     ) { 
 
     this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
@@ -82,13 +84,14 @@ export class DatatableGenericFormComponent implements OnChanges {
     }
   }
 
-  getFormValues(config: any) {
+  getFormValues(config: any, loadForm = true) {
+    this.values = loadForm ? this.values : {};
     this.title = config.title;
     this.elementTabMeta = config?.meta;
     this.tabs = config.tab.sort((a, b) => a.orderingNumber - b.orderingNumber);
     let apiArray: Observable<any>[] = [];
     let formApiArray: Array<Observable<any>> = [];
-    let urls = config?.url ? [{ url: config.url + '/$id' }] : config?.meta?.api_urls;
+    let urls = config?.url ? [{ url: config.url, params: '/$id/' }] : config?.meta?.api_urls;
     urls.forEach(ele => {
       apiArray.push(this.service.getBaseURL((ele.url + ele.params).replace('$id', this.pageId)).pipe(catchError(() => of({}))));
     });
@@ -98,7 +101,7 @@ export class DatatableGenericFormComponent implements OnChanges {
     forkJoin([forkJoin(apiArray), forkJoin(formApiArray)]).subscribe(results => {
       let formattedResults = results[0].map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result);
       this.values = Object.assign({}, ...formattedResults);
-      this.getFormConfiguration(results[1]);
+      loadForm ? this.getFormConfiguration(results[1]) : this.loaded = true;
       this.cdr.detectChanges()
     });
   }
@@ -127,20 +130,14 @@ export class DatatableGenericFormComponent implements OnChanges {
   }
 
   updateValues(event: any) {
-    if (!this.values) {
-      this.values = {};
-    }
-    Object.keys(event).length == 0 ? this.allFormConfigurations[this.tabs[this.activeIndex].formGroup][0].fields.forEach((field: any) => delete this.values[field.key]) : true;
-    this.values = {...this.values, ...event};
+    !event || Object.keys(event).length == 0 ? this.allFormConfigurations[this.tabs[this.activeIndex].formGroup][0].fields.forEach((field: any) => delete this.values[field.key]) : true;
+    this.values = this.utilService.setSubmitData(this.values, event);
     this.activeTabStatus[this.activeIndex] = this.isFormEmpty(this.allFormConfigurations[this.tabs[this.activeIndex].formGroup][0].fields);
   }
 
   storeValues(event: any) {
     this.activeIndex = this.index;
-    if (!this.processedValues) {
-      this.processedValues = {};
-    }
-    this.processedValues = {...this.processedValues, ...event};
+    this.processedValues = this.utilService.setSubmitData(this.processedValues, event);
     !this.tabSelect ? this.onSubmit() : true;
     this.cdr.detectChanges();
   }
@@ -149,8 +146,8 @@ export class DatatableGenericFormComponent implements OnChanges {
     this.tabSelect = true;
     this.loaded = false;
     this.wizardService.submitWizard({ meta: this.elementTabMeta }, this.pageId, false, this.activityStartTime, 'Brief', '', false, { ngOnDestroy: () => { } }, this.processedValues).then(result => {
+      result ? this.getFormValues(this.configs, false) : this.loaded = true;
       this.activityStartTime = undefined;
-      this.loaded = true;
       this.processedValues = {};
       this.cdr.detectChanges();
     });
@@ -168,7 +165,7 @@ export class DatatableGenericFormComponent implements OnChanges {
     this.loaded = false;
     this.processedValues = {};
     this.values = {};
-    this.getFormValues(this.configs);
+    this.getFormValues(this.configs, false);
   }
 
   ngOnDestroy() {

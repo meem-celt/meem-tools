@@ -9,8 +9,9 @@
                         <span *ngIf="data.value.realValue" class="sbh-12 d-color" style="font-weight: 400;"
                             tooltip="{{ data.value.realValue | formatNumberCommas : {'type':'currency', 'currency': data.value.currency} }}" placement="top">
                             {{ data.value.value }}
-                        </span>
-                        <span *ngIf="!data.value.realValue" class="sbh-12 d-color" style="font-weight: 400;">{{ data.value.value }}</span>
+                        </span>                        
+                        <span *ngIf="!data.value.realValue" class="sbh-12 d-color" style="font-weight: 400;">{{ data.value.value }}
+                            <app-popup-info *ngIf="data.value.key==='info-icon'" (click)="$event.stopPropagation()" [data]="lineItem"></app-popup-info></span>
                         <span class="text-uppercase sbh-10 l-color mt-1">{{ data.value.name }}</span>
                     </div>
                 </div>

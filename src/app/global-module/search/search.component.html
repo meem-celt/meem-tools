@@ -59,7 +59,7 @@
                 <span class="text-uppercase sbh-10 l-color p-0 ts6 my-2">Recently Visited
                     ({{basicSearchHistory.length}})</span>
             </div>
-            <div class="results-box cursor" id="basicResult" (scroll)="scrollHandlerBasic()">
+            <div class="results-box cursor" id="basicResult" (scroll)="scroller('basicResult')">
                 <div class="search-item d-flex align-items-center p-2 my-1" *ngFor="let result of basicSearchHistory;let i = index"
                     (click)="actionOnSearch(result)"  (mouseenter)="onMouseEnter(result,i)" id="data-row-{{i}}" (mouseleave)="onMouseLeave()">
                     <div *ngIf="result.value && result.value.hasOwnProperty('logoImage')" class="d-flex flex-row w-100 align-middle align-items-center">
@@ -149,7 +149,7 @@
                     <span class="text-uppercase sbh-10 l-color pt-2 ts6">Recently Visited
                         ({{modelWiseSearchHistory.length}})</span>
                 </div>
-                <div class="results-box cursor" id="basicResult" (scroll)="scrollHandlerBasic()">
+                <div class="results-box cursor" id="basicResult" (scroll)="scroller('basicResult')">
                     <div class="search-item d-flex align-items-center p-2 my-1"
                         *ngFor="let result of modelWiseSearchHistory;let i = index" (click)="actionOnSearch(result)"
                         (mouseenter)="onMouseEnter(result,i)" id="data-row-{{i}}" (mouseleave)="onMouseLeave()">
@@ -184,7 +184,7 @@
                 class="p-3 text-center rounded-right rounded-left bpw-color">
                 <div *ngTemplateOutlet="spinner"></div>
             </div>
-            <div class="results-box mt-3" id="advancedResult" (scroll)="scrollHandlerAdvance()"
+            <div class="results-box mt-3" id="advancedResult" (scroll)="scroller('advancedResult')"
                 *ngIf="advanceSearchFetch && this.searchInput.value && advancedSearchResult">
                 <span class="text-uppercase sbh-10 l-color ts6">Search Results ({{advancedResultCount}})</span>
                 <div *ngIf="advancedSearchResult.length === 0"

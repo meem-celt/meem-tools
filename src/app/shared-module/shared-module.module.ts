@@ -138,13 +138,14 @@ import { FormatTimeDifferencePipe } from '../_pipes/format-time-difference.pipe'
 import { IconHtmlPipe } from './_pipes/icon-html/icon-html.pipe';
 
 /* Creatives Components */ 
-import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal.component';
+import { CreativesModalComponent } from './creatives/creatives-modal.component';
 import { CreativesEmptyStateComponent } from './creatives/creatives-wizard-tab/creatives-empty-state/creatives-empty-state.component';
-import { CreativesFooterComponent } from '../shared-module/creatives/creatives-footer/creatives-footer.component';
-import { CreativesLinksComponent } from '../shared-module/creatives/creatives-links/creatives-links.component';
-import { CreativesListComponent } from '../shared-module/creatives/creatives-list/creatives-list.component';
+import { CreativesFooterComponent } from './creatives/creatives-footer/creatives-footer.component';
+import { CreativesLinksComponent } from './creatives/creatives-links/creatives-links.component';
+import { CreativesListComponent } from './creatives/creatives-list/creatives-list.component';
 import { CreativesPreviewComponent } from './creatives/creatives-wizard-tab/creatives-preview/creatives-preview.component';
-import { CreativesWizardTabComponent } from '../shared-module/creatives/creatives-wizard-tab/creatives-wizard-tab.component';
+import { CreativesWizardTabComponent } from './creatives/creatives-wizard-tab/creatives-wizard-tab.component';
+import { CreativesNewModalComponent } from './creatives-new/creatives-new-modal.component';
 
 import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-editor.component';
 import { FormatDatePipe } from '../_pipes/formatDate/format-date.pipe';
@@ -168,10 +169,12 @@ import { SpecificLoaderComponent } from './specific-loader/specific-loader.compo
 import { RightClickDropdownComponent } from './right-click-dropdown/right-click-dropdown.component';
 import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/datatable-toggle.component';
 import { CommonDropdownComponent } from './common-dropdown/common-dropdown.component';
+import { FormatNumberCommasDirective } from './_directive/format-number-commas/format-number-commas.directive';
 import { CampaignSummaryPaneComponent } from '../shared-module/campaign-summary-pane/campaign-summary-pane.component';
 import { EntityOptionsComponent } from '../shared-module/entity-options/entity-options.component';
+import { LoaderComponent } from './loader/loader.component';
+import { PopupInfoComponent } from './popup-info/popup-info.component';
 import { TerminologyComponent } from './Terminology/terminology.component';
-import { FormatNumberCommasDirective } from './_directive/format-number-commas/format-number-commas.directive';
 
 @NgModule({
   declarations: [
@@ -288,6 +291,7 @@ import { FormatNumberCommasDirective } from './_directive/format-number-commas/f
     CreativesPreviewComponent,
     CreativesModalComponent,
     CreativesWizardTabComponent,
+    CreativesNewModalComponent,
     MultiStepProgressbarComponent,
     ContentTreeWrapperComponent,
     ContentTreeComponent,
@@ -319,10 +323,12 @@ import { FormatNumberCommasDirective } from './_directive/format-number-commas/f
     RightClickDropdownComponent,
     DatatableToggleComponent,
     CommonDropdownComponent,
+    TerminologyComponent,
+    FormatNumberCommasDirective,
     CampaignSummaryPaneComponent,
     EntityOptionsComponent,
-    TerminologyComponent,
-    FormatNumberCommasDirective
+    LoaderComponent,
+    PopupInfoComponent
   ],
   imports: [
     CommonModule,
@@ -402,7 +408,9 @@ import { FormatNumberCommasDirective } from './_directive/format-number-commas/f
     DatatableToggleComponent,
     CommonDropdownComponent,
     CampaignSummaryPaneComponent,
-    EntityOptionsComponent
+    EntityOptionsComponent,
+    LoaderComponent,
+    PopupInfoComponent
   ],
   providers: [
     FormatNumberPipe,

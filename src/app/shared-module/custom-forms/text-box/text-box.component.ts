@@ -75,8 +75,11 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
         this.checkIfAlreadyExist(res);
         this.checkToSumUpValuesInOtherField(res);
         this.checkForParentAndSetErrors(res);
-      } else if (!this.form.controls[this.fields.key].invalid) {
-        this.fields.required ? this.form.controls[this.fields.key].setErrors({ 'required': true }) : true;
+      } else {
+        this.form.controls[this.fields.key].setValue(null, { emitEvent: false });
+        if (!this.form.controls[this.fields.key].invalid) {
+          this.fields.required ? this.form.controls[this.fields.key].setErrors({ 'required': true }) : true;
+        }
       }
     });
     this.addFilterParams();
@@ -250,9 +253,9 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
         url += '&' + this.service.toQueryParams(this.params);
       }
       
-      if(this.form.controls[this.fields.key].valid) {
+      if (this.form.controls[this.fields.key].valid) {
         this.form.setErrors({ 'incorrect': true });
-        this.service.getBaseURL(url).subscribe({ next: result => {
+        this.service.getBaseURL(url).subscribe({next: result => {
           if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
             this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
           } else {
@@ -352,6 +355,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
                   const value = await this.utilsService.getRORevenueValue(isChangeDataValid, lookUpKeys, this.form, this.fields);
                   if (value) {
                     this.form.controls[this.fields.key].setValue(value);
+                    this.form.controls[this.fields.key].markAsDirty();
                   }
                 }
                 if (this.form['isEditForm'] && isDisableAutopopulateOnEdit) {
@@ -373,6 +377,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
                           }
                         }
                         this.form.controls[this.fields.key].setValue(autoPopulateValue);
+                        this.form.controls[this.fields.key].markAsDirty();
                         if (this.fields.metaData['setValueBasedOnKeysValue']['disable']) {
                           this.form.controls[this.fields.key].disable();
                         }
@@ -381,6 +386,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
                     });
                   } else {
                     this.form.controls[this.fields.key].setValue(null);
+                    this.form.controls[this.fields.key].markAsDirty();
                     this.form.controls[this.fields.key].disable();
                   }
                 }

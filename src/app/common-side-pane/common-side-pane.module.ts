@@ -7,7 +7,7 @@ import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
-import { TicketsModule } from 'src/app/tickets/tickets.module';
+import { TicketsModule } from 'src/app/tickets-module/tickets.module';
 
 import { CommonSidePaneComponent } from './common-side-pane.component';
 
