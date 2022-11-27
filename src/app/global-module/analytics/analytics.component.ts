@@ -245,7 +245,7 @@ export class AnalyticsComponent implements OnInit {
       if (hotjarId && hotjarEnabled && hotjarSV) {
         this.hjService.hj(hotjarId, hotjarSV);
       }
-      const userId = user.id || null;
+      const userId = user?.id || null;
       const clientDomain = this.currentDomain;
       if(userId && clientDomain){
         this.hjService.hj('identify', userId, {

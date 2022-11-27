@@ -108,6 +108,7 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
 import { CommonFormComponent } from './common-form/common-form.component';
 import { DoubleClickFieldComponent } from './double-click-field/double-click-field.component';
 import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-generic/datatable-documents-generic.component';
+import { NgxOtpInputService } from './custom-forms/ngx-otp-input/ngx-otp-input.service';
 import { ClientNameConventionService } from '../_services/clientNameConvention.service';
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
 import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
@@ -421,7 +422,8 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     DateRangeTimePipe,
     FileSizePipe,
     FormatDatePipe,
-    FormatNumberCommasPipe
+    FormatNumberCommasPipe,
+    NgxOtpInputService
   ],
 })
 export class SharedModuleModule { }
