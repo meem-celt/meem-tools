@@ -1,14 +1,14 @@
 import { Component, AfterViewInit, ViewChild, ElementRef, HostListener, Renderer2, ChangeDetectorRef, Inject } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
-import { UntypedFormControl } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
+import { UntypedFormControl } from '@angular/forms';
+import { DOCUMENT } from '@angular/common';
 import { BsModalService } from 'ngx-bootstrap/modal';
+import { SearchConfig } from 'src/app/_config/search.config';
+import { Utility } from 'src/app/_helper/utils';
+import { SearchHistory } from 'src/app/_models/searchHistory.model';
 import { ApiService } from 'src/app/_services/api.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
-import { SearchConfig } from 'src/app/_config/search.config';
-import { SearchHistory } from 'src/app/_models/searchHistory.model';
 import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
-import { Utility } from 'src/app/_helper/utils';
 
 @Component({
 	selector: 'app-search',
@@ -49,12 +49,11 @@ export class SearchComponent implements AfterViewInit {
 		private modalService: BsModalService,
 		private cdr: ChangeDetectorRef,
 		@Inject(DOCUMENT) private document: Document,
-		private formUtilService: FormUtilService) {
-		this.getActiveSearchModels();
-		this.renderer.setStyle(this.document.body, 'overflow-y', 'hidden');
-	}
+		private formUtilService: FormUtilService) { }
 
 	ngAfterViewInit() {
+		this.getActiveSearchModels();
+		this.renderer.setStyle(this.document.body, 'overflow-y', 'auto');
 		setTimeout(() => this.inputSearchField.nativeElement.focus());
 		this.onKeySearch();
 		this.cdr.detectChanges();
@@ -69,28 +68,6 @@ export class SearchComponent implements AfterViewInit {
 			this.timeout = setTimeout(function () {
 				$this.toggleView();
 			}, 500);
-		}
-	}
-
-	@HostListener('scroll')
-	scrollHandlerBasic() {
-		this.scroller('basicResult');
-	}
-
-	@HostListener('scroll')
-	scrollHandlerAdvance() {
-		this.scroller('advancedResult');
-	}
-
-	scroller(id) {
-		let obj = document.getElementById(id);
-		let objScrollHeight = Math.round(obj.scrollTop);
-		if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight) && this.nextUrl) {
-			if (this.toggle) {
-				this.search({ 'start': this.nextUrl });
-			} else {
-				this.getSearchHistory(this.nextUrl);
-			}
 		}
 	}
 
@@ -170,7 +147,7 @@ export class SearchComponent implements AfterViewInit {
 				});
 			}
 		}
-		this.api.getBaseURL(this.searchUrl + this.api.toQueryParams(params)).subscribe(result => {
+		this.api.getBaseURL(this.searchUrl + this.api.toQueryParams(params)).subscribe({ next: result => {
 			if (result['previous'] == null) {
 				this.advancedSearchResult = result['results'];
 			} else {
@@ -185,13 +162,13 @@ export class SearchComponent implements AfterViewInit {
 			setTimeout(res => {
 				this.advanceSearchFetch = true;
 			}, 500)
-		}, (error: HttpErrorResponse) => {
+		}, error: (error: HttpErrorResponse) => {
 			if (error.status === 400) {
 				this.advancedSearchResult = [];
 				this.nextUrl = null;
 				this.advancedResultCount = 0;
 			}
-		});
+		}});
 	}
 
 	isActiveFilter(key) {
@@ -270,7 +247,8 @@ export class SearchComponent implements AfterViewInit {
 	openCreateWizard(config) {
 		if (config && config.type) {
 			if (config.type !== 'link') {
-				this.modalService.hide(55);
+				this.modalService.hide(12);
+				this.renderer.setStyle(this.document.body, 'overflow-y', 'auto');
 			}
 			
 			this.formUtilService.setCreateEntityForm(config, false, {}, {});
@@ -318,7 +296,8 @@ export class SearchComponent implements AfterViewInit {
 	}
 
 	closeDialog() {
-        this.modalService.hide(1);
+		this.modalService.hide(12);
+		this.renderer.setStyle(this.document.body, 'overflow-y', 'auto');
 	}
 
 	getInnerHTML(data, index) {
@@ -409,7 +388,16 @@ export class SearchComponent implements AfterViewInit {
 		return false;
 	}
 
-	ngOnDestroy(){
-		this.renderer.setStyle(this.document.body, 'overflow-y', 'scroll');
+	@HostListener('scroll')
+	scroller(id: string) {
+		let obj = document.getElementById(id);
+		let objScrollHeight = Math.round(obj.scrollTop);
+		if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight) && this.nextUrl) {
+			if (this.toggle) {
+				this.search({ 'start': this.nextUrl });
+			} else {
+				this.getSearchHistory(this.nextUrl);
+			}
+		}
 	}
 }

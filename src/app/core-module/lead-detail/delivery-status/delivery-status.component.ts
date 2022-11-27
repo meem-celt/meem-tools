@@ -182,7 +182,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 
 	refreshPushStatus() {
 		this.startTime = new Date().getTime();
-		this.service.getPushStatus(this.context, this.id).subscribe(result => {
+		this.service.getPushStatus(this.context, this.id).subscribe({ next: result => {
 			if (result && result.campaignPushStatus) {
 				this.formatCampaignData(result, this.initialCall);
 			} else if (result && result['proposal_push_status']) {
@@ -190,9 +190,9 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			}
 			this.endTime = new Date().getTime();
 			this.mixpanelWidgetEvent();
-		}, (error) => {
+		}, error: error => {
 			this.utils.setErrors(error);
-		})
+		}});
 	}
 
 	formatProposalData(proposalData, initialCall) {

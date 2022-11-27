@@ -1,6 +1,6 @@
 import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { addMonths, subMonths, parse, startOfMonth, eachMonthOfInterval, isSameMonth, endOfMonth, format, isSameYear, isBefore, isAfter } from 'date-fns';
+import { addMonths, subMonths, parse, startOfMonth, eachMonthOfInterval, isSameMonth, endOfMonth, format, isSameYear } from 'date-fns/esm';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -80,7 +80,6 @@ export class RevenueGraphComponent implements OnChanges {
   }
 
   loadData(event) {
-    // console.log(event);
     this.currentMidDate = event.date;
     this.previousAction = event.action;
     this.toggleORload();

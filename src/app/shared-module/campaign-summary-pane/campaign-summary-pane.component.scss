@@ -2,32 +2,25 @@
 
 #result_panel {
     border-radius: 4px;
-    .search-results {
-        overflow-x: hidden;
-        margin: 8px;
-        .search-result-card {
-            height: 48px;
-            border: solid 1px #e9e9eb;
+    .search-result-card {
+        height: 48px;
+        border: solid 1px #e9e9eb;
+        .row {
             margin: 0;
-            margin-bottom: 8px;
-            padding: 8px;
-            .row {
-                margin: 0;
-            }
-            .col-8,.col-4,.col {
-                padding: 0;
-            }
-            .display-id {
-                opacity: 0.8;
-                margin: 2px 0 5px 0;
-            }
-            .state-pill {
-                border-radius: 8.5px;
-                height: 18px;
-                width: 56px;
-                margin: auto;
-                margin-right: 0;
-            }
+        }
+        .col-8,.col-4,.col {
+            padding: 0;
+        }
+        .display-id {
+            opacity: 0.8;
+            margin: 2px 0 5px 0;
+        }
+        .state-pill {
+            border-radius: 8.5px;
+            height: 18px;
+            width: 56px;
+            margin: auto;
+            margin-right: 0;
         }
     }
 }

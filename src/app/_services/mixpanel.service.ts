@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import mixpanel from 'mixpanel-browser';
-import { differenceInDays } from 'date-fns';
+import { differenceInDays } from 'date-fns/esm';
 import { StartupService } from './startUp.service';
 @Injectable({
   providedIn: 'root'
@@ -196,6 +196,24 @@ export class MixpanelService {
       'FailureReason': error
     };
     this.track('WizardEvent', obj);
+  }
+
+  sidePaneTabChangedEvent(tabName: string, sidePaneName: string) {
+    let obj = {
+      'Tab': tabName,
+      'SidePaneName': sidePaneName
+    };
+   this.track('SidePaneTabChangedEvent', obj);
+  }
+
+  sidePaneSourceEvent(sidePaneName: string) {
+    if(this.currentPage) {
+      let obj = {
+        'Page': this.currentPage,
+        'SidePaneName': sidePaneName
+      };
+      this.track('SidePaneSourceEvent', obj);
+    }
   }
 
   /***************** TOP ACTION EVENTS **************/

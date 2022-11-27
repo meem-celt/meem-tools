@@ -2,13 +2,14 @@
 node_modules/*
 dist/*
 coverage/*
-
 .angular/*
 *firebase*
+npm-debug.log
 
 ##VS-CODE
 .vscode-root/*
 .vscode/*
+.editorconfig
 
 ### OSX ###
 .DS_Store

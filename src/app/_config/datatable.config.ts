@@ -6,6 +6,7 @@ export namespace DatatableConfig {
     export const PROPOSAL_LINE_ITEM_DETAIL: string = 'proposalLineItemDetail';
     export const CAMPAIGN_DETAIL: string = 'campaignDetail';
     export const PROPOSAL_DETAIL: string = 'proposalDetail';
+    export const AD_DETAIL: string = 'adDetail';
     export const ARCHIVE: string = 'archive';
     export const UNARCHIVE: string = 'unarchive';
     export const DELETE: string = 'delete';
@@ -48,4 +49,6 @@ export namespace DatatableConfig {
     export const CREATIVES_REPOSITORY_DETAIL: string = 'creativesRepositoryDetail';
     export const NOTIFICATIONSPANE = 'notificationsPane';
     export const NEWSFEEDPANE = 'NewsFeedPane';
+    export const CREATIVESNEW = 'creativesNewModal';
+    export const NOTIFICATIONSPANE = 'notificationsPane';
 }

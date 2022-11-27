@@ -13,11 +13,11 @@ import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { NumberFormat } from '../../_utility/NumberFormat';
 import { Utility } from '../../_helper/utils';
-import { toDate, startOfYear, isSameYear } from 'date-fns';
+import { toDate, startOfYear, isSameYear, addMonths } from 'date-fns/esm';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
-import { addMonths } from 'date-fns';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { DashboardUtilService } from '../../_services/dashboard-util.service';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-revenue-chart-bar',
@@ -451,7 +451,7 @@ export class RevenueChartBarComponent implements OnInit {
 
   async getData(params, passedYear) {
     this.startTime = new Date().getTime();
-    await this.apiService.getDashboardMetrics(params).toPromise().then(result => {
+    await lastValueFrom(this.apiService.getDashboardMetrics(params)).then(result => {
       /* If this is the first graph, add labels */
       let newGraphLabels = [];
       let revenueGraphList = [];

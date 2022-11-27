@@ -128,7 +128,7 @@ export class ApprovalTabComponent implements OnInit {
         }
 
         this.isLeadApproving = true;
-        this.service.setApprovalStatus(this.id, data).subscribe(res => {
+        this.service.setApprovalStatus(this.id, data).subscribe({ next: res => {
           if (res) {
             this.approvalTable = [];
             this.initialLoad = false;
@@ -139,19 +139,19 @@ export class ApprovalTabComponent implements OnInit {
             this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been ' + (this.approverAction === 'Approve' ? 'approved' : 'rejected') + ' successfully','success');
             this.mixpanelWidgetEvent(true, ['NA']);
           }
-        }, err => {
+        }, error: err => {
           this.isLeadApproving = false;
           this.dataShare.closeDialogBox();
           this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been ' + (this.approverAction === 'Approve' ? 'approved' : 'rejected'),'error');
           this.mixpanelWidgetEvent(false, this.utilService.errorToList(err['error']));
-        });
+        }});
       } else {
         this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' does not have approver id','error');
       }
     } else {
       if(this.approverAction === 'Revoke') {
         this.isLeadApproving = true;
-        this.service.revokeLeadApprovals(this.id).subscribe(res => {
+        this.service.revokeLeadApprovals(this.id).subscribe({ next: res => {
           if(res) {
             this.initialLoad = false;
             this.isLeadApproving = false;
@@ -163,14 +163,14 @@ export class ApprovalTabComponent implements OnInit {
             this.dataShare.setApprovalRequiredStatus(true);
             this.mixpanelWidgetEvent(true, ['NA']);
           }
-        }, err => {
+        }, error: err => {
           if(err) {
             this.isLeadApproving = false;
             this.dataShare.closeDialogBox();
             this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been revoked', 'error');
             this.mixpanelWidgetEvent(false, this.utilService.errorToList(err['error']));
           }
-        });
+        }});
       }
     }
   }

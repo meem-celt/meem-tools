@@ -12,11 +12,11 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { MultiSelectCheckboxDropdownSmallField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.field';
 import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.field';
 import { Utility } from 'src/app/_helper/utils';
-import { toDate, startOfYear, add, format, isSameYear } from 'date-fns';
+import { toDate, startOfYear, add, format, isSameYear, addMonths } from 'date-fns/esm';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
-import { addMonths } from 'date-fns';
 import { MixpanelService } from '../../../_services/mixpanel.service';
 import { DashboardUtilService } from '../../../_services/dashboard-util.service';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-revenue-line-chart',
@@ -235,7 +235,7 @@ export class RevenueLineChartComponent {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.selectedMetrics && changes.selectedMetrics.currentValue !== undefined && this.dimensionsLoaded) {
+    if (changes.selectedMetrics && changes.selectedMetrics.currentValue !== undefined) {
       this.defaultParams.report_parameters.metrics = [changes.selectedMetrics.currentValue.value];
       // retain selected filters
       if (changes.overallParams && changes.overallParams.currentValue !== undefined) {
@@ -502,7 +502,7 @@ export class RevenueLineChartComponent {
 
   getData(passedParams, passedYear, totalLength) {
     this.startTime = new Date().getTime();
-    this.apiService.getDashboardMetrics(passedParams).toPromise().then(result => {
+    lastValueFrom(this.apiService.getDashboardMetrics(passedParams)).then(result => {
       this.totalDataFecth += 1;
       // If a dimension has been selected, we need to refine the API response further.
       if (this.defaultParams.report_parameters.dimensions.length > 0) {

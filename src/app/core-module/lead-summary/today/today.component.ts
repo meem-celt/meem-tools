@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { catchError, forkJoin, Observable, of } from 'rxjs';
-import { format } from 'date-fns';
+import { format } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';

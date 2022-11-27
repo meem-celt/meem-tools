@@ -1,5 +1,5 @@
 <ng-template #confirmDialog>
-    <div class="container bw-color" (clickOutside)="dialog['isBackdropDisabled'] || initialLoad ? initialLoad = false : closeAndDestroy()">
+    <div class="container bw-color">
         <div class="position-absolute w-100 h-100 spinner d-flex justify-content-center align-items-center" *ngIf="isSubmit">
             <div>
                 <span class="spinner-border text-primary"></span>
@@ -25,8 +25,9 @@
                 </ng-container>
             </div>
             <div class="col-12" *ngIf="dialog.formName">
-                <app-common-form [form]="form" [formName]="dialog.formName" [submit]="submit" (values)="submitForm($event)"
-                  (isFormValid)="formValid=$event"  (formConfig)="formConfigListener($event)"></app-common-form>
+                <app-common-form [form]="form" [formName]="dialog.formName" [submit]="submit" [darkTheme]="dialog?.darkForm"
+                    [externalData]="dialog?.formData" (values)="submitForm($event)" (isFormValid)="formValid=$event" 
+                    (formConfig)="formConfigListener($event)"></app-common-form>
             </div>
         </div>
         

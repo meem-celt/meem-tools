@@ -7,6 +7,7 @@ import { Utility } from 'src/app/_helper/utils';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-top-half-action',
@@ -51,7 +52,7 @@ export class TopHalfActionComponent implements OnInit {
               let checkIfButtonDisabled = icon.meta['checkIfButtonDisabled'].find(el => el.route == this.activeUrl);
 
               if (checkIfButtonDisabled) {
-                await this.api.getBaseURL(checkIfButtonDisabled['url'] + this.urlId).toPromise().then(res => {
+                await lastValueFrom(this.api.getBaseURL(checkIfButtonDisabled['url'] + this.urlId)).then(res => {
                   if (res && res.results && res.results.length > 0) {
                     disabled = true;
                   }

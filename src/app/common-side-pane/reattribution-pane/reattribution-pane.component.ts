@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
+import { Observable } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -61,14 +62,14 @@ export class ReattributionPaneComponent {
   getLineItemAttributions() {
     let data = {};
     this.urlParams.hasOwnProperty('lead') ? data['lead_id'] = this.urlParams.lead : (this.urlParams.hasOwnProperty('lineItem') ? data['lineitem_id'] = this.urlParams.lineItem : '');
-    this.api.getLineItemAttributions(this.api.toQueryParams(data)).subscribe(attributes => {
+    this.api.getLineItemAttributions(this.api.toQueryParams(data)).subscribe({ next: attributes => {
       this.lineItemAttribution = attributes;
       this.dataShare.setLoaderState({ loading: false });
       this.loaded = true;
-    },(error)=>{
+    }, error: error=>{
       this.utilService.setToast(error.statusText,'error')
       this.dataShare.setLoaderState({ loading: false });
-    })
+    }});
   }
 
   formConfig(event) {
@@ -88,7 +89,7 @@ export class ReattributionPaneComponent {
 
   onChange(data) {
     if (data) {
-      this.readOnly = data?.structure.includes('Default') ? true : false;
+      this.readOnly = data?.structure?.includes('Default') ? true : false;
       this.urlParams['sales_person'] = data['sales_person'];
       if (this.initialChange) {
         delete data['structure'];
@@ -134,24 +135,16 @@ export class ReattributionPaneComponent {
   }
 
   onSubmit(form) {
-    let values = {}, customOrg;
-    customOrg = form['customOrg'];
-    values = { ...this.urlParams };
-    let patchData = this.fieldCS.toFormDataFromJSON(values);
-    if (this.readOnly) {
-      this.api.setDefaultOrg(patchData).subscribe(result => {
-        this.utilService.setToast(result.message, 'success');
-      }, (error) => {
-        this.utilService.setToast(error.message, 'error');
-      })
-    } else {
-      patchData.append('data', JSON.stringify(this.formatStructure(customOrg)));
-      this.api.setCustomOrg(patchData).subscribe(result => {
-        this.utilService.setToast(result.message, 'success');
-      }, (error) => {
-        this.utilService.setToast(error.message, 'error');
-      })
+    let patchData = this.fieldCS.toFormDataFromJSON({ ...this.urlParams });
+    if (!this.readOnly) {
+      patchData.append('data', JSON.stringify(this.formatStructure(form['customOrg'])));
     }
+    let api = this.readOnly ? this.api.setDefaultOrg(patchData) : this.api.setCustomOrg(patchData);
+    api.subscribe({ next: result => {
+      this.utilService.setToast(result.message, 'success');
+    }, error: error => {
+      this.utilService.setToast(error.message, 'error');
+    }});
   }
 
   formatStructure(data: any) {

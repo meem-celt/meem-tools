@@ -30,8 +30,8 @@
         </span>
 
         <span *ngIf="downloadAble">
-            <app-download-json [customPageHeader]="customPageHeader" [useExternalDataForDownload]="useExternalDataForDownload" [externalData]="externalData" [isMetrics]="isMetrics"
-                [customColumns]="customColumns" [externalParams]="externalParams" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="tableApiURL"
+            <app-download-json [customPageHeader]="customPageHeader" [meta]="dTMeta" [useExternalDataForDownload]="useExternalDataForDownload" [externalData]="externalData" [isMetrics]="isMetrics"
+                [customColumns]="customColumns" [externalParams]="externalParams" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="downloadUrl ? downloadUrl : tableApiURL"
                 [title]="getPluralForm(footerTitle)" [filters]="filters" [urlId]="urlId" [currentTab]="currentTab">
             </app-download-json>
         </span>

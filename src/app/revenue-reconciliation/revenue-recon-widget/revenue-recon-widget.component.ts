@@ -1,5 +1,5 @@
 import { Component, Input, SimpleChanges } from '@angular/core';
-import { endOfMonth, format, startOfMonth } from 'date-fns';
+import { endOfMonth, format, startOfMonth } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -51,7 +51,7 @@ export class RevenueReconWidget {
   }
 
   getMetaData() {
-    this.service.getDashboardMetrics(this.params, {}).subscribe(result => {
+    this.service.getDashboardMetrics(this.params, {}).subscribe({ next: result => {
       if (result.length > 0) {
         this.metaData.sort((a, b) => a.pos - b.pos);
         this.metaData.map(ele => ele['value'] = Number(result[0][ele['key']].toFixed(2)));
@@ -60,9 +60,9 @@ export class RevenueReconWidget {
       } else {
         this.setDefaultValues();
       }
-    }, (error => {
+    }, error: error => {
       this.setDefaultValues();
-    }));
+    }});
   }
 
   setDefaultValues() {

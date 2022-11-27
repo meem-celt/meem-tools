@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, OnDestroy, ElementRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, OnDestroy, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, UntypedFormArray } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
@@ -75,6 +75,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   errorPresetType: string;
   fieldErrorDetails: any;
   permission: string;
+  isDataPulledFromServer = true;
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private router: Router,
@@ -83,7 +84,8 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     private route: ActivatedRoute,
     private utilService: UtilsService,
     private modalService: BsModalService,
-    private el: ElementRef) {
+    private el: ElementRef,
+    private cdr: ChangeDetectorRef) {
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
 
@@ -131,7 +133,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
 
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.targetingData?.firstChange) {
+    if (changes.targetingData) {
       if (this.adServer && !this.preset) {
         this.preset = `targeting_${this.targetingType}_${this.adServer}`;
       }
@@ -311,7 +313,9 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
               } else if (key.metaData.type === 'ignoreParent') {
                 let form_data = this.targetingData["custom_parameter_targeting"].find(item => item.parameterName === form_name);
                 if (form_data && form_data['ignoreParent']) {
-                  this.formValues[form_name][key.key] = form_data.ignoreParent;
+                  if (this.formValues[form_name]) {
+                    this.formValues[form_name][key.key] = form_data.ignoreParent;
+                  }
                 }
               }
             })
@@ -349,7 +353,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   isTabActive(formName) {
-    return formName.includes(this.activeTabName);
+    return formName === this.activeTabName;
   }
 
   isShowTabRequired(formName) {
@@ -605,10 +609,12 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   checkForErrors() {
-    this.form.markAllAsTouched();
     this.fieldError = false;
     let filteredObjects = Object.keys(this.form.controls).filter(control_name => this.form.controls[control_name]['status'] == 'INVALID');
     if (filteredObjects.length > 0 && this.form && this.form.controls[filteredObjects[0]].hasOwnProperty('controls')) {
+      filteredObjects.forEach(element => {
+        this.form.controls[element].markAsTouched();
+      });
       let controlledObject = this.form.controls[filteredObjects[0]];
       let errorFields = Object.entries(controlledObject['controls'][0]['controls']).filter(([key, value]) => value['status'] == 'INVALID');
       errorFields.length > 0 ? filteredObjects[0] = errorFields[0][0] : '';
@@ -654,7 +660,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       } else {
         type = 'Line Item';
         submissionData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations);
-        api = this.service.patchLineItem(this.targetingId, submissionData['targetingJSON']);
+        api = this.service.patchLineItem(this.targetingData.id, submissionData['targetingJSON']);
       }
       api.subscribe({
         next: (result) => {
@@ -770,7 +776,6 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       }
     } else if (this.targetingType === 'campaign') {
       let params = {};
-      params['show_all_fields'] = 'true';
       params['depth'] = 2;
       this.service.getCampaign(this.targetingId.toString() + '/', params).subscribe(result => {
         this.targetingData = result;
@@ -821,8 +826,9 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     targetingData = targetingData['targetingJSON'];
-    this.modalService.show(TargetingSummaryComponent, { id: 25, class: 'modal-dialog-centered modal-fit-content', 
+    this.modalService.show(TargetingSummaryComponent, { id: 25, class: 'modal-targeting modal-dialog-centered modal-fit-content', 
       initialState: { summaryData: targetingData, darkMode: true, header: 'Targeting Summary', preset: this.preset, isModal: true } });
+    document.getElementsByClassName('modal-targeting')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
   }
 
   ngOnDestroy() {

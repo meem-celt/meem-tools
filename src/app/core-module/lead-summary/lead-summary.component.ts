@@ -36,7 +36,7 @@ export class LeadSummaryComponent implements OnInit {
   }
 
   setTitle() {
-    this.clientNameConventionService.getClientNameConventions().subscribe(result => {
+    this.clientNameConventionService.getClientNameConventions().subscribe({ next: result => {
       if (result && Array.isArray(result)) {
         const index = result.findIndex(el => el.identifiers.toLowerCase() === this.title.toLowerCase());
         if (index >= 0) {
@@ -44,13 +44,10 @@ export class LeadSummaryComponent implements OnInit {
         }
       }
       this.dataShare.setPermission('admin');
+    }, complete: () => {
       this.dataShare.setStickyHeaderTitle({ 'page': 'leadSummary', 'title': this.title });
       this.breadcrumbService.addBreadcrumb({ type: 'Lead Summary', label: this.title, url: this.router.url });
-    }, error => {
-      this.dataShare.setStickyHeaderTitle({ 'page': 'leadSummary', 'title': this.title });
-      this.breadcrumbService.addBreadcrumb({ type: 'Lead Summary', label: this.title, url: this.router.url });
-    }, () => {
       this.cdr.detectChanges();
-    });
+    }});
   }
 }
