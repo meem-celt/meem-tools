@@ -71,7 +71,9 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
 
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val === null || val === undefined) {
-        this.datePickerRangeRef.nativeElement.value = null;
+        if (this.datePickerRangeRef) {
+          this.datePickerRangeRef.nativeElement.value = null;
+        }
       } else {
         if ((val?.[0] && this.minDate && new Date(this.minDate) > new Date(val[0])) || 
           (val?.[1] && this.maxDate && new Date(this.maxDate) < new Date(val[1]))) {
