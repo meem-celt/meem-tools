@@ -159,7 +159,7 @@ export class WizardRateDetailsComponent implements OnInit {
         this.form.get('quantity').valueChanges.pipe(),
         this.form.get('originalRate').valueChanges.pipe()
       ]).pipe(debounceTime(500)).subscribe(change => {
-        let val = { rate: parseFloat(this.form.get('rate').value), quantity: parseInt(this.form.get('quantity').value), originalRate: parseFloat(this.form.get('originalRate').value)};
+        let val = { rate: change[0], quantity: change[1], originalRate: change[2] };
   
         if (val['rate'] || val['quantity'] || val['quantity'] === 0 || val['rate'] === 0) {
           let data = {
@@ -170,6 +170,8 @@ export class WizardRateDetailsComponent implements OnInit {
           };
           this.form.get('original_value').setValue(VoiroUtility.rateCalcForGoal({ rate: val['originalRate'], ...data }));
           this.form.get('value').setValue(Number(VoiroUtility.rateCalcForGoal({ rate: val['rate'], ...data }).toFixed(this.decimalPlaces)));
+          this.form.get('original_value').markAsDirty();
+          this.form.get('value').markAsDirty();
         }
         if (val['originalRate'] && (val['rate'] || val['rate'] === 0)) {
           this.discount = ((val['originalRate'] - val['rate']) / val['originalRate']) * 100;
@@ -195,7 +197,14 @@ export class WizardRateDetailsComponent implements OnInit {
       if (this.form.controls['platform_type']) {
         this.form.get('platform_type').setValue(this.selectedRateCard['platform_type'] ? this.selectedRateCard['platform_type'] : null);
       }
-      this.addActualRateExchangeInformation(this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : ''));
+      if(this.formConfig?.meta?.enableFlipkartLogics && this.selectedRateCard?.journey?.id) {
+        this.service.getRateCardProperty(this.selectedRateCard?.journey?.id).subscribe(res=> {
+          if(res?.results?.[0]) {
+            this.form.get('lineItemDateRange').setValue([new Date(res.results[0].startDate), new Date(res.results[0].endDate)]);
+          }
+        })
+      }
+      this.addActualRateExchangeInformation(this.selectedRateCard);
       this.setBillableMetric();
       this.cdr.detectChanges();
     }
@@ -211,7 +220,7 @@ export class WizardRateDetailsComponent implements OnInit {
 
   saveProcessedData(event: any) {
     if (event) {
-      if(Object.keys(event.rateCard).length && event.rateCard.id) {
+      if (Object.keys(event.rateCard).length && event.rateCard.id) {
         event.rateCard = event.rateCard.id;
       }
       let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event);

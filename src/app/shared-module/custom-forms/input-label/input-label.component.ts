@@ -14,7 +14,6 @@ export class InputLabelComponent implements AfterViewInit {
   @Input() horizontalOrientation: boolean;
   @Input() darkTheme: boolean;
   data = {};
-  showLabel = true;
   infoPopup: any;
   showPopup: boolean = false;
   tooltipText: string;

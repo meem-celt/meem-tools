@@ -24,7 +24,6 @@ export class DialogComponent implements OnInit, OnDestroy {
   formValid: boolean;
   enableMessage: boolean = false;
   enableIcon: boolean = false;
-  initialLoad = false;
   column: boolean = false;
   isFormActive = true;
   currentFormConfig;

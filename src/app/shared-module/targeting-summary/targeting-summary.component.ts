@@ -840,6 +840,16 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           }
           this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
         }
+      } else if (key === "request_targeting_platform") {
+        let temp = this.getGenericPresetTableData(key, targetingDetails[key]);
+        if (temp) {
+          this.table.push({
+            'table': temp,
+            'code': key,
+            'displayName': "Request Targeting Platform"
+          });
+        }
+        this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
       } else if (key != 'age_gender') {
         let temp = this.getGenericPresetTableData(key, targetingDetails[key]);
         let index = this.table.findIndex(ele => ele['displayName'] == this.displayNameMap[key]);

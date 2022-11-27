@@ -73,7 +73,6 @@ import { ChartistModule } from 'ng-chartist';
     CommonModule,
     ReactiveFormsModule,
     RouterModule,
-    ReactiveFormsModule,
     BrowserAnimationsModule,
     CommonSidePaneModule,
     SharedModuleModule,

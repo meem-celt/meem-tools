@@ -7,7 +7,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
   templateUrl: './toggle-field.component.html',
   styleUrls: ['./toggle-field.component.scss']
 })
-export class ToggleFieldComponent implements AfterViewInit {
+export class ToggleFieldComponent implements OnInit, AfterViewInit {
   @ViewChild('toggle') toggleRef: ElementRef;
   @Input() fields: any;
   @Input() form: UntypedFormGroup;

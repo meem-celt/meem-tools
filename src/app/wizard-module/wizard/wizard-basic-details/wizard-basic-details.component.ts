@@ -22,7 +22,7 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
   externalData: any;
   formConfiguration: any;
 
-  constructor(private flipkartService: FlipkartService, private utilService: UtilsService) { }
+  constructor(private utilService: UtilsService, private flipkartService: FlipkartService) { }
 
   ngOnInit(): void {
     this.loadForm();

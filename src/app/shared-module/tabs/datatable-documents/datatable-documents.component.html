@@ -2,18 +2,18 @@
 <div id="datatable-documents-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half>
     <div class="loadingAnim column-wrapper">
         <div class="row tabs-row">
-            <div class="tab" [ngClass]="activeTab === 'roDocs' ? 'active-tab' : ''" (click)="setActiveTab('roDocs')">
+            <div class="ml-4 tab" [ngClass]="activeTab === 'roDocs' ? 'active-tab' : ''" (click)="setActiveTab('roDocs')">
                 <span class="tab-text">{{ 'RO' | clientNameConvention | async }} Documents
                     ({{roDocuments.length}})</span>
             </div>
-            <div class="tab" [ngClass]="activeTab === 'supportingDocs' ? 'active-tab' : ''"
+            <div class="ml-4 tab" [ngClass]="activeTab === 'supportingDocs' ? 'active-tab' : ''"
                 (click)="setActiveTab('supportingDocs')">
                 <span class="tab-text">Supporting Documents ({{dealGridDocuments.length +
                     supportingDocuments.length}})</span>
             </div>
             <div class="position-relative" *ngIf="permission=='edit' || permission=='admin'" dropdown>
                 <a placement="bottom" class="mr-0 pr-0 cursor" dropdownToggle>
-                    <span class="icon2-add ic-10 p-2 rounded-circle"></span>
+                    <span class="icon2-add ic-8 p-2 rounded-circle"></span>
                 </a>
                 <span id="dropdown-config" *dropdownMenu class="dropdown-menu dropdown-menu-right" role="menu"
                     aria-labelledby="button-config">
@@ -94,7 +94,7 @@
                 <div *ngIf="dealGridDocuments.length > 0" class="row m-0 my-4">
                     <div (click)="openFilePreviewModal(i, 'uploadDealGrid')"
                         *ngFor="let doc of dealGridDocuments; let i = index"
-                        class="col-12 p-0 m-0 supporting-doc-wrapper mb-3">
+                        class="col-12 p-0 m-0 supporting-doc-wrapper mb-3 mr-3">
                         <div class="row m-0 h-100">
                             <div (mouseenter)="docPreviewHover = true" (mouseleave)="docPreviewHover = false"
                                 class="col-4 supporting-doc-inner-wrapper p-0">
@@ -121,7 +121,7 @@
                 <div *ngIf="supportingDocuments.length > 0" class="row m-0 my-4">
                     <div (click)="openFilePreviewModal(i, 'uploadSupportingDocs')"
                         *ngFor="let doc of supportingDocuments; let i = index"
-                        class="col-12 p-0 m-0 supporting-doc-wrapper mb-3">
+                        class="col-12 p-0 m-0 supporting-doc-wrapper mb-3 mr-3">
                         <div class="row m-0 h-100">
                             <div (mouseenter)="docPreviewHover = true" (mouseleave)="docPreviewHover = false"
                                 class="col-4 supporting-doc-inner-wrapper p-0">

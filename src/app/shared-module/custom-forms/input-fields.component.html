@@ -1,6 +1,6 @@
 <div *ngIf="fields && !isRemoved" [ngClass]="horizontalOrientation ? 'flex-row ml-1 mr-3 align-items-center' : ('w-100 form-group flex-column mt-1 ' + (column ? 'mb-0' : 'mb-3') + ' align-items-start')"
     [formGroup]="form" [hidden]="isHidden" class="d-flex">
-    <div *ngIf="horizontalOrientation && darkTheme && !hideVerticalBar" class="bsg-color mr-3 vertical-line"></div>
+    <div *ngIf="horizontalOrientation && darkTheme" class="bsg-color mr-3 vertical-line"></div>
     <app-input-label *ngIf="!['toggle', 'uploadButton', 'imageUpload'].includes(fields.controlType)" [fields]="fields" 
         [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"
         [ngClass]="horizontalOrientation ? '' : 'w-100'"></app-input-label>
