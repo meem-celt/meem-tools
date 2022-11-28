@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { format } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
@@ -8,13 +8,12 @@ import { ApiService } from 'src/app/_services/api.service';
   templateUrl: './lead-summary-tab.component.html',
   styleUrls: ['./lead-summary-tab.component.scss']
 })
-export class LeadSummaryTabComponent implements OnInit {
+export class LeadSummaryTabComponent {
   @Output() edit = new EventEmitter<boolean>();
   @Output() outputData = new EventEmitter<any>();
   @Input() id: string;
   @Input() isPackage = false; 
   configs: {};
-  values =[];
   leadDetails: any;
   lineItemCount = 0;
   lineItemsData = [];
@@ -24,21 +23,17 @@ export class LeadSummaryTabComponent implements OnInit {
   allLoaded = [false, false];
   constructor(private service: ApiService, private router: Router) { }
 
-  ngOnInit(): void {
-    this.getLineItems();
-  }
-
   getBaseData(result: any) {
     this.leadDetails = result;  
     this.allLoaded[0] = true;
     this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
   }
   
-  getConfigs(config){
-    if(config && config['isShowPopUp']){
-      this.popUpMeta=config['isShowPopUp'];
-    }   
+  getConfigs(config: any){
+    this.popUpMeta = config['isShowPopUp'];
+    this.getLineItems();
   }
+  
   getLineItems() {
     this.lineItemCount = 0;
     this.lineItemsData = [];
@@ -62,9 +57,12 @@ export class LeadSummaryTabComponent implements OnInit {
             data['theme']=this.popUpMeta['theme'];
             data['popUpHeading']=lineItem[this.popUpMeta['Title']];
             data['columnHeading']=this.popUpMeta['headings'];
-             for(let i=0; i<this.popUpMeta['values'].length;i++){
-               values[i] = lineItem[this.popUpMeta['values'][i]];
-             }            
+            if(this.popUpMeta?.['values']){
+              for (let i = 0; i < this.popUpMeta['values'].length; i++) {
+                values[i] = lineItem[this.popUpMeta['values'][i]];
+              }
+              data['values'] = values;
+            }            
             data['values']=values;
             data['currency']=lineItem.currency.name;           
             this.lineItemsData.push(data);

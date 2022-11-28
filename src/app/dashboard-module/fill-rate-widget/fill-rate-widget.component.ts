@@ -5,7 +5,7 @@ import { Utility } from '../../_helper/utils';
 import { toDate, startOfMonth, startOfYear } from 'date-fns/esm';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { PrefrencesService } from '../../_services/preferences.service';
-import { firstValueFrom } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-fill-rate-widget',
@@ -56,7 +56,7 @@ export class FillRateWidgetComponent implements OnInit {
   }
 
   async getMetricOptions() {
-    await firstValueFrom(this.preferences.getPreferences()).then(result => {
+    await lastValueFrom(this.preferences.getPreferences()).then(result => {
       const fillRate = result.findIndex(x => x['name'] === "dimension_wise_fill_rate_args");
       const ecpm = result.findIndex(x => x['name'] === "dimension_wise_ecpm_args");
       if (result[fillRate] && (typeof result[fillRate]['value'] == 'object' ? Object.keys(result[fillRate]['value']).length > 0 : result[fillRate]['value'])) {
@@ -150,7 +150,7 @@ export class FillRateWidgetComponent implements OnInit {
     this.setParams();
     this.resultArrived = false;
     this.rate = 0;
-    firstValueFrom(this.apiService.getFillRateMetrics(this.params)).then(result => {
+    lastValueFrom(this.apiService.getFillRateMetrics(this.params)).then(result => {
       if (result.length > 0) {
         if (this.selectedOption['option']['value'] === 'fillRate') {
           this.rate = result.reduce((a, b) => a + b['fill_rate'], 0);
@@ -167,7 +167,7 @@ export class FillRateWidgetComponent implements OnInit {
         }
         timestampParams += '&month=' + Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
 
-        firstValueFrom(this.apiService.getFillRateTimestamp(timestampParams)).then(result => {
+        lastValueFrom(this.apiService.getFillRateTimestamp(timestampParams)).then(result => {
           if (result && result.results && result.results.length > 0) {
             this.updatedTimeStamp = new Date(result.results[0].modified_date);
             this.resultEmpty = false;

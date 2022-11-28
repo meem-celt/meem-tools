@@ -139,10 +139,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   disableCreateEntity = false;
   dataTableHeight: string;
   dataTableHeightClass: string;
+  dataTableMeta: any = {};
+  rightClickData: any;
   // Mixpanel
   startTime: number;
   endTime: number;
-  dataTableMeta: any = {};
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -546,6 +547,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               delete this.filters['search_fields'];
             }
           }
+          if (this.dataTableConfig?.['rightClickDropdownOptions']?.length) {
+            this.rightClickData = { 'dropdownOptions': this.dataTableConfig?.['rightClickDropdownOptions'] };
+          }
 
           this.searchShowable = result.search;
           this.downloadAble = result.download;
@@ -605,6 +609,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                 ],
                 "metrics": [
                   "impressions",
+                  "inventory",
                   "raw_revenue",
                   "translated_revenue"
                 ],
@@ -791,10 +796,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           }
 
           if (submissionParams.hasOwnProperty('reports')) {
-            this.dataAPI = this.service.postBaseURL(this.tableApiURL.split('/').slice(0, -1).join('/') + '/', submissionParams).pipe(map(result => { return { results: result } }))
+            this.dataAPI = this.service.postBaseURL('core/report/', submissionParams).pipe(map(result => { return { results: result } }))
               .subscribe((result) => {
-                this.count = result['recordsTotal'];
                 this.rows = result?.['results'] ? [...result['results']] : [];
+                this.count = this.rows.length;
                 this.loadingIndicator = false;
                 this.initialLoad = false;
                 this.outputRowCount(updateAllCount);
@@ -1159,6 +1164,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               this.outputData.emit(event.row);
             }
             break;
+
+          case (DatatableConfig.CREATIVESNEW):
+            this.formUtilService.setCreateEntityForm({ type: 'creativesNewModal' }, false, {}, {});
+            break;
         }
       }
     }
@@ -1291,15 +1300,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   onTableContextMenu(event) {
-    if (this.dataTableConfig?.['rightClickDropdownOptions']
-      && this.dataTableConfig?.['rightClickDropdownOptions'].length) {
+    if (this.dataTableConfig?.['rightClickDropdownOptions']?.length) {
       event['event'].preventDefault();
-      const rightClickData = {
+      this.rightClickData = {
         'data': event?.content,
-        'event': event?.event,
-        'dropdownOptions': this.dataTableConfig?.['rightClickDropdownOptions'],
-      }
-      this.dataShare.setRightClickDropdown(rightClickData);
+        'event': event?.event
+      };
     }
   }
 

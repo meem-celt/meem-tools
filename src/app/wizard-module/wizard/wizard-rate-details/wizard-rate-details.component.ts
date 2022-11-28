@@ -6,6 +6,7 @@ import { debounceTime } from 'rxjs/operators';
 import { Subscription, combineLatest } from 'rxjs';
 import { VoiroUtility } from 'src/app/_utility/voiro.utility';
 import { FlipkartService } from 'src/app/_services/flipkart.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'wizard-rate-details',
@@ -47,7 +48,7 @@ export class WizardRateDetailsComponent implements OnInit {
     private service: ApiService,
     private cdr: ChangeDetectorRef,
     private flipkartService: FlipkartService,
-    private apiService: ApiService
+    private apiService: ApiService, private utilService: UtilsService
     ) { }
 
   ngOnInit(): void {
@@ -102,7 +103,7 @@ export class WizardRateDetailsComponent implements OnInit {
 
   addActualRateExchangeInformation(rateId: any) {
     const lead = JSON.parse(sessionStorage.getItem('wizard'))['lead'];
-    this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), { 'rateId': rateId['rateCard']['id'] }).subscribe({ next: result => {
+    this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), { 'rateId': rateId }).subscribe({ next: result => {
       this.formConfig.fields.forEach((field: any) => {
         if (field.key === "originalRate") {
           if (!field['metaData']) {
@@ -197,7 +198,7 @@ export class WizardRateDetailsComponent implements OnInit {
         this.form.get('originalRate').setValue(this.setOriginalRateValue());
       }
       if (this.form.controls['platform_type']) {
-        this.form.get('platform_type').setValue(this.selectedRateCard['platform_type_name'] ? this.selectedRateCard['platform_type_id'] : '');
+        this.form.get('platform_type').setValue(this.selectedRateCard['platform_type'] ? this.selectedRateCard['platform_type'] : null);
       }
       if(this.formConfig?.meta?.enableFlipkartLogics && this.selectedRateCard?.journey?.id) {
         this.apiService.getRateCardProperty(this.selectedRateCard?.journey?.id).subscribe(res=> {
@@ -206,34 +207,29 @@ export class WizardRateDetailsComponent implements OnInit {
           }
         })
       }
-      this.addActualRateExchangeInformation(this.selectedRateCard);
+      
+      this.addActualRateExchangeInformation(this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : ''));
       this.setBillableMetric();
       this.cdr.detectChanges();
     }
   }
 
   submitForm(event: any) {
-    let data = JSON.parse(sessionStorage.getItem("wizard"));
-    if (!data) {
-      data = {};
+    if (event) {
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizard")), event);
+      Object.assign(data, { discount: this.discount });
+      sessionStorage.setItem("wizard", JSON.stringify(data));
     }
-    Object.assign(data, event);
-    Object.assign(data, {
-      discount: this.discount
-    });
-    sessionStorage.setItem("wizard", JSON.stringify(data));
   }
 
   saveProcessedData(event: any) {
     if (event) {
-      let data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-      if (!data) {
-        data = {};
-      }
+      
       if(event?.rateCard && Object.keys(event?.rateCard)?.length && event?.rateCard?.id) {
         event.rateCard = event.rateCard.id;
       }
-      Object.assign(data, event);
+      
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event);
       sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
     }
     setTimeout(() => {

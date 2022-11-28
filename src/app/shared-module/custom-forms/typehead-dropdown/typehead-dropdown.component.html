@@ -49,4 +49,9 @@
             </div>
         </div>
     </div>
+    <button type="button"
+        (click)="fields?.['metaData']?.['getAdditionalDataByURL'] ? utilService.getAdditionalDataByURL(fields.metaData) : ''"
+        *ngIf="fields?.['metaData']?.['getAdditionalDataByURL']" class="btn btn-link p-0 shadow-none">
+        <span class="add t-12">{{ fields.metaData['getAdditionalDataByURL']?.['buttonText'] }} </span>
+    </button>
 </div>
