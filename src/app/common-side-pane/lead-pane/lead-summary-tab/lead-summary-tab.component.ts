@@ -58,9 +58,12 @@ export class LeadSummaryTabComponent {
             data['theme']=this.popUpMeta['theme'];
             data['popUpHeading']=lineItem[this.popUpMeta['Title']];
             data['columnHeading']=this.popUpMeta['headings'];
-             for(let i=0; i<this.popUpMeta['values'].length;i++){
-               values[i] = lineItem[this.popUpMeta['values'][i]];
-             }            
+            if(this.popUpMeta?.['values']){
+              for (let i = 0; i < this.popUpMeta['values'].length; i++) {
+                values[i] = lineItem[this.popUpMeta['values'][i]];
+              }
+              data['values'] = values;
+            }            
             data['values']=values;
             data['currency']=lineItem.currency.name;           
             this.lineItemsData.push(data);
