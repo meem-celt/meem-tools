@@ -32,7 +32,9 @@ export class RightClickDropdownComponent implements OnChanges {
   }
 
   closeDropdown() {
-    this.scrollListener();
+    if (this.scrollListener) {
+      this.scrollListener();
+    }
     this.showDropdown = false;
     this.cdr.detectChanges();
   }
