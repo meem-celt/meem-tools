@@ -14,12 +14,14 @@ import { UtilsService } from 'src/app/_services/utils.service';
 })
 export class UploadModalComponent {
   modalRef: BsModalRef;
+
   view_name: string = '';
   url: string = '';
   meta: any;
   formGroupName: string = '';
   isNewRecord: boolean = false;
   parentRecordId: number;
+
   formFields = [];
   editMode: boolean = false;
   insidePane: boolean = false;
@@ -33,7 +35,10 @@ export class UploadModalComponent {
   deleteId = null;
   uploadOverallFormLength: number;
   activeFormIndex: number = 0;
+
   overallForm = new UntypedFormArray([]);
+
+  // Files Array from Event Emitter
   files = [];
   documentIds = [];
   activeFileIndex = 0;
@@ -45,14 +50,23 @@ export class UploadModalComponent {
   isChannelsComponent;
   isSidePaneEditMode;
   noRedirection: boolean = false;
+
+  // Supporting Files Array
+  supportingFiles = [];
+
+  // Copy for maintaining state of modal.
   copiedFiles = [];
   copiedDocumentIds = [];
   copiedFormValue = [];
   acceptedFileFormats: string;
-  maxUploadSize: number;
-  maxFiles: number;
-  totalFiles: number;
+  maxUploadSize:  number;
+
+  // Tabs for Upload Modal
+  tabs = ["Document Details"];
+  currentTab = 0;
+
   @ViewChild('uploadModal', { static: true }) uploadModal;
+  // @ViewChild('deleteModal', { static: true }) deleteModal;
 
   constructor(
     private service: ApiService,
@@ -84,8 +98,6 @@ export class UploadModalComponent {
         this.isChannelsComponent = result['isChannelsComponent'];
         this.isScreenshotComponent = result['isScreenShotComponent'];
         this.isSidePaneEditMode = result['isSidePaneEditMode'];
-        this.maxFiles = result['maxFiles'];
-        this.totalFiles = result['totalFiles'];
         this.openModal(this.formGroupName, result);
       } else if (result['isOpened'] === true && this.closedFromPane) {
         // Modal was closed without uploading anything
@@ -146,7 +158,6 @@ export class UploadModalComponent {
       this.formFields = [];
       this.acceptedFileFormats = undefined;
       this.maxUploadSize = undefined;
-      this.maxFiles = undefined;
       this.files = [];
       this.supportingFiles = [];
       this.documentIds = [];
@@ -173,7 +184,6 @@ export class UploadModalComponent {
         this.formFields = [];
         this.acceptedFileFormats = undefined;
         this.maxUploadSize = undefined;
-        this.maxFiles = undefined;
         this.files = [];
         this.supportingFiles = [];
         this.copiedFiles = [];
@@ -202,7 +212,6 @@ export class UploadModalComponent {
       this.formFields = [];
       this.acceptedFileFormats = undefined;
       this.maxUploadSize = undefined;
-      this.maxFiles = undefined;
       this.files = [];
       this.supportingFiles = [];
       this.documentIds = [];
@@ -594,7 +603,6 @@ export class UploadModalComponent {
   openModal(formGroupName, resultDocs) {
     this.acceptedFileFormats = undefined;
     this.maxUploadSize = undefined;
-    this.maxFiles = undefined;
     this.service.getFormGroupConfiguration(formGroupName).subscribe(result => {
       if (Array.isArray(result['results'])) {
         this.view_name = result.results[0]['view_name'];
@@ -612,9 +620,6 @@ export class UploadModalComponent {
           this.acceptedFileFormats = this.acceptedFileFormats.slice(0, -2);
         }
         this.maxUploadSize = result?.results?.[0]?.meta?.maxUploadSize;
-        if (!this.maxFiles) {
-          this.maxFiles = result?.results?.[0]?.meta?.maxFiles;
-        }
 
         //Remove fields from meta, while uploading document
         if (!this.editMode && result && result['results'] && result['results'][0] && result['results'][0].meta && result['results'][0].meta['isHiddenFields']) {
