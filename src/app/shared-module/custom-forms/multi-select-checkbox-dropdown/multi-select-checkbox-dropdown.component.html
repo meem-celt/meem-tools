@@ -17,7 +17,7 @@
       <input class="custom-control-input" type="checkbox" id="item{{option.id}}{{fields.key}}"
         (change)="updateSelection($event, option.id)" [checked]="checkIfAlreadySelected(option.id)">
       <label class="align-items-center d-flex custom-control-label t-12 d-color" for="item{{option.id}}{{fields.key}}">
-        {{option.name?option.name:option.id}}
+        {{option.name? option.name: option.id}}
       </label>
     </div>
     <div class="d-flex align-items-center justify-content-center d-color sbh-12"

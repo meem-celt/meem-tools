@@ -99,7 +99,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
       'start': this.offset
     };
     if(this.fields.metaData['customKeySearch']){
-      let customKey = this.fields.metaData['customKeySearch']
+      let customKey = this.fields.metaData['customKeySearch'];
       params[customKey]= this.searchTerm;
     }
     else if(this.searchTerm && this.searchTerm.length > 0) {
