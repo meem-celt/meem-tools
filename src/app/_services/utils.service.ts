@@ -533,8 +533,8 @@ export class UtilsService {
         });
       }
       // check if line item has revenueType as 'CPCV' and goal has ad server as DFP.
-      if (sessionStorage.getItem('fixedValue') && data?.hasOwnProperty('quantity') && !isNaN(form?.controls?.['vtr']?.value)) {
-        data['quantity'] = Number(sessionStorage.getItem('fixedValue'));
+      if (data?.hasOwnProperty('quantity') && !isNaN(form?.controls?.['vtr']?.value)) {
+        data['quantity'] = ((data['quantity'] * form?.controls?.['vtr']?.value) / 100).toFixed(0);
       }
       let value = VoiroUtility.rateCalcForGoal(data);
       if(value) {
