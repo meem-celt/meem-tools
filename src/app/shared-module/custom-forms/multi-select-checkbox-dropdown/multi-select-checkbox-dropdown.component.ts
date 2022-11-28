@@ -98,7 +98,11 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
       'limit': 10,
       'start': this.offset
     };
-    if (this.searchTerm && this.searchTerm.length > 0) {
+    if(this.fields.metaData['customKeySearch']){
+      let customKey = this.fields.metaData['customKeySearch']
+      params[customKey]= this.searchTerm;
+    }
+    else if(this.searchTerm && this.searchTerm.length > 0) {
       params['search'] = this.searchTerm;
     }
     if (this.fields.url) {
@@ -133,7 +137,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
       values = this.form.controls[this.fields.key].value;
       if (values.length > 0) {
-        const isAll = this.options.filter(el => el["name"].toLowerCase() == 'all');
+        const isAll = this.options.filter(el => el["name"]?.toLowerCase() == 'all');
         if (isAll.length > 0 && object_id == isAll[0]["id"] && event.target.checked) {
           values = isAll;
         } else {
