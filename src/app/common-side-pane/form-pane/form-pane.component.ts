@@ -319,7 +319,7 @@ export class FormPaneComponent implements OnInit {
       if (this.id && !this.isDuplicate) {
         this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe({ next: () => {
           this.mixpanelWidgetEvent(true, 'NA', this.id.toString());
-          this.utilService.setToast(this.successSnackbarMessage, 'success');
+          this.utilService.setToast(this.successSnackbarMessage.message, 'success');
           this.dataShare.setPageReload(true);
           this.saved = true;
           this.closeNav();
@@ -331,7 +331,7 @@ export class FormPaneComponent implements OnInit {
       } else {
         this.api.postBaseURL(this.formSubmitUrl, values).subscribe({ next: result => {
           this.mixpanelWidgetEvent(true, 'NA', result.id);
-          this.utilService.setToast(this.successSnackbarMessage, 'success');
+          this.utilService.setToast(this.successSnackbarMessage.message, 'success');
 
           if (this.formMeta?.['sequentialRequestConfig']) {
             const sequentialRequestConfig = this.formMeta?.['sequentialRequestConfig'];
