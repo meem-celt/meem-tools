@@ -2673,10 +2673,6 @@ main::after {
 	margin-top: 25vh;
 }
 
-.myClass {
-    cursor: pointer;
-}
-
 .backdrop {
 	position: fixed;
     top: 0;
@@ -2684,7 +2680,7 @@ main::after {
     right: 0;
     bottom: 0;
     background-color: black;
-    opacity: 0.5;
+    opacity: 0.3;
     z-index: 2000;
 	transition: 0.5s ease-in-out;
 }
