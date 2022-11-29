@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component, Input, OnInit, Output, EventEmitter, ElementRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
-import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { SnackBarMessage } from 'src/app/_models/snackbar';
@@ -71,7 +70,6 @@ export class FormPaneComponent implements OnInit {
 
   constructor(private dataShare: DataShareService,
     private router: Router,
-    private fieldCS: FieldControlService,
     private api: ApiService,
     private cdr: ChangeDetectorRef,
     private mixpanelService: MixpanelService, 
@@ -372,6 +370,7 @@ export class FormPaneComponent implements OnInit {
   }
 
   errorHandling(error: any) {
+    this.utilService.setToast(this.errorSnackbarMessage.message, 'error');
     if (error.status != 500) {
       let result = error.error;
       if (result?.non_field_errors) {
