@@ -36,7 +36,6 @@ import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 
 import { CommonSidePaneModule } from 'src/app/common-side-pane/common-side-pane.module';
 import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
-
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
@@ -72,7 +71,6 @@ import { ChartistModule } from 'ng-chartist';
     CommonModule,
     ReactiveFormsModule,
     RouterModule,
-    ReactiveFormsModule,
     BrowserAnimationsModule,
     CommonSidePaneModule,
     SharedModuleModule,
