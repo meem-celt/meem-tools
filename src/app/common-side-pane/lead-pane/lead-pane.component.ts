@@ -21,7 +21,6 @@ export class LeadPaneComponent implements OnInit {
   tabs: string[] = [];
   leadTab: string;
   permission: string;
-  activeTabIndex = 0;
   
   constructor(private clientNameService: ClientNameConventionService, private utilsService: UtilsService) { }
 
