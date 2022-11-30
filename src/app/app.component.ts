@@ -8,6 +8,8 @@ import { DatatableConfig } from './_config/datatable.config';
 import { InitialAPIService } from './_services/initialAPI.service';
 import packageJson from '../../package.json';
 import { LogoService } from './_services/logo.service';
+import { ApiService } from './_services/api.service';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-root',
@@ -27,6 +29,7 @@ export class AppComponent {
     private dataShare: DataShareService,
     private initialAPI: InitialAPIService,
     private cdr: ChangeDetectorRef,
+    private service: ApiService,
     private messagingService: MessagingService,
     private logoService: LogoService) {
     this.router.events.forEach((event:any) => {
@@ -37,6 +40,9 @@ export class AppComponent {
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.isLoginPage = true;
           this.loaded = true;
+          lastValueFrom(this.service.getBaseURL('core/users/me/?fields=id,username')).then(result => {
+            this.router.navigateByUrl('core');
+          });
         } else {
           this.isLoginPage = false;
           this.loaded = false;

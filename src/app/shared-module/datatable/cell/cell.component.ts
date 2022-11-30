@@ -151,7 +151,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       } else if (value.length === 1) {
         return value[0];
       } else {
-        return ''
+        return '-'
       }
     }
   }
