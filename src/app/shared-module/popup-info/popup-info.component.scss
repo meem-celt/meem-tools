@@ -61,6 +61,10 @@
     .header {
         border-bottom: solid 1px $popup-border-dark;
     }
+    
+    :hover, .header {
+        background-color: $dashboard-row-border !important;
+    }
 
     .modal-body {
         .table {

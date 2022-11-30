@@ -256,7 +256,7 @@ export class AnalyticsComponent implements OnInit {
   }
 
   setUserIdWithDomain(user) {
-    if(user?.id && this.currentDomain) {
+    if (user?.id && this.currentDomain) {
       user.id = this.currentDomain + '_' + user.id;
     }
   }

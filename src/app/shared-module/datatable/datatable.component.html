@@ -114,7 +114,7 @@
                 <ngx-datatable-column *ngFor="let column of columns;" name="{{column.name}}" prop="{{column.dataKey}}"
                     [minWidth]="column.width" [maxWidth]="column.width" [sortable]="column.isSortable"
                     [resizeable]="false" [headerClass]="column.width ? '' : 'p-0'"
-                    [cellClass]="column.width ? '' : 'myClass p-0' ">
+                    [cellClass]="column.width ? '' : 'cursor p-0' ">
 
                     <!-- start of header cell call back -->
                     <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
