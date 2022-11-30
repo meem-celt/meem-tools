@@ -311,7 +311,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
         if (result?.[toggleConfig.field]) {
           this.util.setToast(toggleConfig.successMsg.replace('{{'+nameField+'}}', result[nameField]), 'succcess');
         } else {
-          this.util.setToast(toggleConfig.errorMsg.replace('{{'+nameField+'}}', result[nameField]), 'success');
+          this.util.setToast(toggleConfig.errorMsg.replace('{{'+nameField+'}}', result[nameField]));
         }
       });
     }

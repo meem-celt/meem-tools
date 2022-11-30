@@ -44,20 +44,14 @@ export class HistoryUtilsService {
     return titleData;
   }
 
-  getPushHistoryParams(result, params, type?) {
-    const campaign_content_type = result.findIndex(el => el.name.includes("campaign_content_type"));
-    const proposal_content_type = result.findIndex(el => el.name.includes("proposal_content_type"));
-    const globalPushHistoryScrollLimit = result.findIndex(el => el.name.includes("globalPushHistoryScrollLimit"));
-    const contextualPushHistoryScrollLimit = result.findIndex(el => el.name.includes("contextualPushHistoryScrollLimit"));
-    params['campaign_content_type'] = campaign_content_type > -1 ? ((result[campaign_content_type].name.split('=')[1])) : 'campaign';
-    params['proposal_content_type'] = proposal_content_type > -1 ? ((result[proposal_content_type].name.split('=')[1])) : 'proposal';
+  getPushHistoryParams(params, type?) {
+    params['campaign_content_type'] = 'campaign';
+    params['proposal_content_type'] = 'proposal';
     if (type === 'contextualPushHistory') {
-      params['limit'] = contextualPushHistoryScrollLimit > -1 ? Number((result[contextualPushHistoryScrollLimit].name.split('=')[1])) : 5;
+      params['limit'] = 5;
     } else {
-      params['limit'] = globalPushHistoryScrollLimit > -1 ? Number((result[globalPushHistoryScrollLimit].name.split('=')[1])) : 15;
+      params['limit'] = 15;
     }
-    
     return params;
   }
-
 }

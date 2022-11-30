@@ -165,12 +165,12 @@ export class MultiInputFieldsComponent implements AfterViewInit {
                 next: () => {
                   this.array.removeAt(index);
                   this.dataShare.setLoaderState({ loading: false });
-                  this.utilService.setToast("Deleted successfully", 'success');
+                  this.utilService.setToast("Deleted successfully");
                   this.cdr.detectChanges();
                 },
                 error: () => {
                   this.dataShare.setLoaderState({ loading: false });
-                  this.utilService.setToast("Failed to delete", 'error');
+                  this.utilService.setToast("Failed to delete");
                 }
               });
             }

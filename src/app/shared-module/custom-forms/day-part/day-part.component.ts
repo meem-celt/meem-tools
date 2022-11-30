@@ -555,7 +555,7 @@ export class DayPartComponent implements OnInit {
 
   setSnackBAr(msg) {
     if (msg !== '') {
-      this.utilService.setToast(msg, 'error');
+      this.utilService.setToast(msg);
     }
   }
 

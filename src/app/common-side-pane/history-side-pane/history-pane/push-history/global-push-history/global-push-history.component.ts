@@ -31,9 +31,7 @@ export class GlobalPushHistoryComponent {
     private pageConfig: PageComponentActionsService,
     private dataShare: DataShareService,
     private historyUtils: HistoryUtilsService) {
-      this.pageConfig.getPageComponentActions().subscribe(result => {
-          this.historyUtils.getPushHistoryParams(result,this.params);
-      });
+      this.historyUtils.getPushHistoryParams(this.params);
   }
 
   ngAfterViewInit() {
