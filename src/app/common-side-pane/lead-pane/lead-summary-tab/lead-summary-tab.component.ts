@@ -56,7 +56,7 @@ export class LeadSummaryTabComponent {
               { 'name': 'value', 'value': lineItem['display_value'] ? lineItem['display_value'] : lineItem['value'], 'realValue': lineItem['value'], 'currency': lineItem?.currency?.name }
             ]            
             data['theme']=this.popUpMeta['theme'];
-            data['popUpHeading']=lineItem[this.popUpMeta['Title']];
+            data['popUpHeading']=lineItem[this.popUpMeta['title']];
             data['columnHeading']=this.popUpMeta['headings'];
             if(this.popUpMeta?.['values']){
               for (let i = 0; i < this.popUpMeta['values'].length; i++) {
