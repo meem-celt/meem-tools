@@ -58,7 +58,6 @@ export class LeadPaneComponent implements OnInit {
         this.tabs.push('Approvals');
         if (!this.showLeadSummary && !this.tab) {
           this.tab = 'Approvals';
-          this.activeTabIndex = 1;
         }
       }
     }
