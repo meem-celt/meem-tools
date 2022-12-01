@@ -7,13 +7,12 @@
     </span>
 </span>
 
-<div class="position-relative" dropdown  *ngIf="createConfig && createConfig.length > 1">
+<div *ngIf="createConfig && createConfig.length > 1" class="position-relative" dropdown>
     <a class="cursor ml-4 pr-0 pl-1 mr-0 mt-0" dropdownToggle>
         <span class="icon2-add pww-color ic-10 bpb-color p-2 rounded-circle"></span>
     </a>
 
-    <span id="dropdown-config" *dropdownMenu [ngClass]="router.url.includes('/core/leadDetail') ? 'dropdown-menu-left-175' : 'dropdown-menu-left'" class="dropdown-menu"
-        role="menu" aria-labelledby="button-config" >
+    <span *dropdownMenu class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="button-config" >
         <span *ngFor="let config of createConfig">
             <li role="menuitem" *appPageComponentAction="config.key" class="">
                 <span class="dropdown-item cursor sbh-12 text-capitalize py-2" (click)="toggle(config)">{{ config?.meta?.['customName'] ? config.meta['customName'] : config.name }}</span>

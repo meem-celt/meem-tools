@@ -1,8 +1,10 @@
 import { lastValueFrom } from "rxjs";
+import { FieldControlService } from "src/app/shared-module/custom-forms/_service/field-control.service";
 import { Utility } from "src/app/_helper/utils";
 import { ApiService } from "src/app/_services/api.service";
 import { DataShareService } from "src/app/_services/dataShare.service";
 import { MixpanelService } from "src/app/_services/mixpanel.service";
+import { BulkWizardValidationService } from "./validation.service";
 
 export class BulkService {
     config: any;
@@ -11,10 +13,14 @@ export class BulkService {
     mixpanelTitle: string;
     activityStartTime: number;
     goalsCompleted: boolean = true;
+    validation: BulkWizardValidationService;
 
     constructor(private apiService: ApiService,
-       private dataShare: DataShareService,
-       private mixpanelService: MixpanelService) { }
+        private dataShare: DataShareService,
+        private mixpanelService: MixpanelService,
+        private fieldCS: FieldControlService) { 
+        this.validation = new BulkWizardValidationService(this.fieldCS, this.apiService, this.dataShare);
+    }
 
     process(data, rawData, path) {
         if (path.length === 0) {
@@ -181,7 +187,8 @@ export class BulkService {
             let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
             lineItem?.[key].forEach(goal => {
                 if (goal.name == condition && error) {
-                    goal['targetingJSON']['errors'] = value;
+                    let validation = new BulkWizardValidationService(this.fieldCS, this.apiService, this.dataShare);
+                    goal['targetingJSON']['errors'] = validation.replaceLabels(goal, value);
                 } else if (goal.name == condition) {
                     goal['id'] = value;
                 }

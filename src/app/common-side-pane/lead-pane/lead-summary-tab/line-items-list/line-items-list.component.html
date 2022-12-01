@@ -1,7 +1,7 @@
 <ng-container *ngIf="lineItemData && lineItemData.length > 0">
     <div *ngFor="let lineItem of lineItemData">
         <a (click)="!isPackage && navigate(lineItem.id)">
-            <div class="mt-4 pl-2 line-item rounded cursor">
+            <div class="mt-4 pl-2 line-item rounded cursor position-relative">
                 <div class="sbh-12 d-color pt-2" style="max-width: 300px;" appEllipses>{{ lineItem.name }}</div>
                 <div class="t-10 pt-1" style="color: #696B7B;">{{ lineItem.id }}</div>
                 <div class="d-flex flex-row pt-3 pb-2 mr-4 justify-content-between">
@@ -9,8 +9,9 @@
                         <span *ngIf="data.value.realValue" class="sbh-12 d-color" style="font-weight: 400;"
                             tooltip="{{ data.value.realValue | formatNumberCommas : {'type':'currency', 'currency': data.value.currency} }}" placement="top">
                             {{ data.value.value }}
-                        </span>
-                        <span *ngIf="!data.value.realValue" class="sbh-12 d-color" style="font-weight: 400;">{{ data.value.value }}</span>
+                        </span>                        
+                        <span *ngIf="!data.value.realValue" class="sbh-12 d-color" style="font-weight: 400;">{{ data.value.value }}
+                            <app-popup-info *ngIf="data.value.key==='info-icon'" (click)="$event.stopPropagation()" [data]="lineItem"></app-popup-info></span>
                         <span class="text-uppercase sbh-10 l-color mt-1">{{ data.value.name }}</span>
                     </div>
                 </div>

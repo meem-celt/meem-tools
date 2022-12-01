@@ -13,9 +13,10 @@
         <app-meta-data-grid *ngIf="data" [data]="data" 
             [componentName]="bulkOperationType ? 'BulkGoalWizardSummary' : 'BulkProposalLIWizardSummary'"></app-meta-data-grid>
     </div>
-    <app-pane-tabs [tabs]="data?.targetingJSON?.errors ? ['Targeting', 'Errors']: ['Targeting']" 
-        [activeTabIndex]="activeTabIndex" (changeTab)="setTargetSummaryData($event); tab=$event;" [count]="[targetingCount,errors]">
-    </app-pane-tabs>
-    <app-targeting-summary [summaryData]="summaryData" [preset]="'targeting_goal_' + data.server.name"
-        (targetingCount)="tab==0 ? targetingCount = $event : true;"></app-targeting-summary>
+    <ng-container *ngIf="tabs.length">
+        <app-pane-tabs [tabs]="tabs" [activeTabIndex]="activeTabIndex" [count]="count" 
+            (changeTab)="setTargetSummaryData($event)"></app-pane-tabs>
+        <app-targeting-summary [summaryData]="summaryData" [preset]="preset"
+            (targetingCount)="activeTabIndex == 0 && tabs[0] == 'Targeting' && count[0] = $event"></app-targeting-summary>
+    </ng-container>
 </div>

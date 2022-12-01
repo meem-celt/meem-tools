@@ -40,7 +40,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
       this.form.controls[this.fields.key].setValue(this.fields.metaData.defaultValue);
     }
     if (this.fields.metaData && this.fields.metaData.type) {
-      this.fields.type = this.fields.metaData.type;
+      this.fields.type = ['number', 'revenue'].includes(this.fields.metaData.type)? "text": this.fields.metaData.type;
     }
     if (this.fields.metaData && this.fields.metaData.filePreview) {
       this.dataShare.getUploadDocsInfo().subscribe(result => {
@@ -76,8 +76,8 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
         this.checkForParentAndSetErrors(res);
       } else {
         this.form.controls[this.fields.key].setValue(null, { emitEvent: false });
-        if (this.fields.required) {
-          this.form.controls[this.fields.key].setErrors({ 'required': true })
+        if (!this.form.controls[this.fields.key].invalid) {
+          this.fields.required ? this.form.controls[this.fields.key].setErrors({ 'required': true }) : true;
         }
       }
     });
@@ -238,18 +238,21 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
       if (this.fields.metaData.hasOwnProperty("filtersParams")) {
         url += '&' + this.service.toQueryParams(this.params);
       }
-      this.form.setErrors({ 'incorrect': true });
-      this.service.getBaseURL(url).subscribe({ next: result => {
-        if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
-          this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
-        } else {
-          this.enableFormOnNameMatch();
+      
+      if (this.form.controls[this.fields.key].valid) {
+        this.form.setErrors({ 'incorrect': true });
+        this.service.getBaseURL(url).subscribe({next: result => {
+          if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
+            this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
+          } else {
+            this.enableFormOnNameMatch();
+          }
+          this.cdr.detectChanges();
+          }, error: error => {
+            this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
+          }});
         }
-        this.cdr.detectChanges();
-      }, error: error => {
-        this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
-      }});
-    }
+      }
   }
 
   checkToSumUpValuesInOtherField(res) {
@@ -338,6 +341,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
                   const value = await this.utilsService.getRORevenueValue(isChangeDataValid, lookUpKeys, this.form, this.fields);
                   if (value) {
                     this.form.controls[this.fields.key].setValue(value);
+                    this.form.controls[this.fields.key].markAsDirty();
                   }
                 }
                 if (this.form['isEditForm'] && isDisableAutopopulateOnEdit) {
@@ -359,6 +363,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
                           }
                         }
                         this.form.controls[this.fields.key].setValue(autoPopulateValue);
+                        this.form.controls[this.fields.key].markAsDirty();
                         if (this.fields.metaData['setValueBasedOnKeysValue']['disable']) {
                           this.form.controls[this.fields.key].disable();
                         }
@@ -367,6 +372,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
                     });
                   } else {
                     this.form.controls[this.fields.key].setValue(null);
+                    this.form.controls[this.fields.key].markAsDirty();
                     this.form.controls[this.fields.key].disable();
                   }
                 }
@@ -376,5 +382,4 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
       }
     }
   }
-
 } 
