@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef, AfterViewInit } from '@angular/core';
-import { DataShareService } from './../_services/dataShare.service';
+import { Component, ChangeDetectorRef, AfterViewInit, Input } from '@angular/core';
+import { DataShareService } from '../../_services/dataShare.service';
 
 @Component({
   selector: 'app-common-loader',
@@ -7,9 +7,10 @@ import { DataShareService } from './../_services/dataShare.service';
   styleUrls: ['./loader.component.scss']
 })
 export class LoaderComponent implements AfterViewInit {
-  loading = false;
-  loaderPosition = 50;
-  loaderSize = 4;
+  @Input() global = false;
+  @Input() loading = false;
+  @Input() loaderPosition = 50;
+  @Input() loaderSize = 3;
 
   constructor(private dataShare: DataShareService, private cdr: ChangeDetectorRef) { }
 

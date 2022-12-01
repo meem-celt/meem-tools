@@ -7,24 +7,24 @@ import { of } from 'rxjs';
 
 /* Imports */
 import { AngularFireModule } from '@angular/fire/compat';
-import { environment } from '../../environments/environment';
+import { environment } from '../../../environments/environment';
 import { ReactiveFormsModule } from '@angular/forms';
-import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
-import { AppConfig } from '../app.config';
+import { FormatTimePipe } from '../../_pipes/formatTime/format-time.pipe';
+import { AppConfig } from '../../app.config';
 
 /* Services */
-import { AuthenticationService } from '../_services/authentication.service';
-import { MessagingService } from '../_services/messaging.service';
-import { DataShareService } from '../_services/dataShare.service';
-import { NotificationShare } from '../_services/notitificationShare.service';
-import { HttpClientService } from '../_services/http-client.service';
-import { CacheService } from '../_services/cache.service';
-import { PageComponentActionsService } from '../_services/pageConfig.service';
-import { FieldControlService } from '../shared-module/custom-forms/_service/field-control.service';
-import { PrefrencesService } from '../_services/preferences.service';
-import { StartupService } from '../_services/startUp.service';
-import { ApiService } from '../_services/api.service';
-import { MixpanelService } from '../_services/mixpanel.service';
+import { AuthenticationService } from '../../_services/authentication.service';
+import { MessagingService } from '../../_services/messaging.service';
+import { DataShareService } from '../../_services/dataShare.service';
+import { NotificationShare } from '../../_services/notitificationShare.service';
+import { HttpClientService } from '../../_services/http-client.service';
+import { CacheService } from '../../_services/cache.service';
+import { PageComponentActionsService } from '../../_services/pageConfig.service';
+import { FieldControlService } from '../../shared-module/custom-forms/_service/field-control.service';
+import { PrefrencesService } from '../../_services/preferences.service';
+import { StartupService } from '../../_services/startUp.service';
+import { ApiService } from '../../_services/api.service';
+import { MixpanelService } from '../../_services/mixpanel.service';
 
 import { LoginComponent } from './login.component';
 

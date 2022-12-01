@@ -1,10 +1,9 @@
 import { Component, ViewChild, ElementRef, OnInit } from '@angular/core';
-import { AuthenticationService } from 'src/app/_services/authentication.service';
 import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { BasicComponent } from 'src/app/search-module/basic/basic.component';
-import { AppConfig } from 'src/app/app.config';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
+import { SearchComponent } from '../search/search.component';
+import { AppConfig } from 'src/app/app.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
@@ -20,10 +19,10 @@ import { LogoService } from 'src/app/_services/logo.service';
 export class HeaderComponent implements OnInit {
   @ViewChild('changeProfileModal', { static: false }) changeProfileModal: ChangeProfileModalComponent;
   @ViewChild('scrollElement', { static: false }) scrollElement: ElementRef;
-  displayPicture: string = '';
-  logo: string = '';
-  name: string = '';
-  ovalBgColor: string = '';
+  displayPicture = '';
+  logo = '';
+  name = '';
+  ovalBgColor = '';
   isScrollabled = false;
   createConfig = [];
   dashboardConfig = [];
@@ -33,7 +32,7 @@ export class HeaderComponent implements OnInit {
   redirectURLConfig = [];
   logoCounter = 0;
   
-  constructor(private authService: AuthenticationService,
+  constructor(
     private apiService: ApiService,
     public router: Router,
     private config: AppConfig,
@@ -165,11 +164,8 @@ export class HeaderComponent implements OnInit {
   }
 
   openSearch() {
-    if (this.modalService.getModalsCount() > 0) {
-      this.modalService.hide(55);
-    }
     setTimeout(() => {
-      this.modalService.show(BasicComponent, {id: 55, class: 'modal-lg modal-dialog-centered rounded' });
+      this.modalService.show(SearchComponent, {id: 12, class: 'modal-lg modal-dialog-centered rounded' });
     }, 100);
   }
 
