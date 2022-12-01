@@ -8,7 +8,7 @@
             </div>
             <div class="ml-4 tab" [ngClass]="activeTab === 'supportingDocs' ? 'active-tab' : ''"
                 (click)="setActiveTab('supportingDocs')">
-                <span class="tab-text">Supporting Documents ({{dealGridDocuments.length +
+                <span class="tab-text">Additional Documents ({{dealGridDocuments.length +
                     supportingDocuments.length}})</span>
             </div>
             <div class="ml-auto position-relative" *ngIf="permission=='edit' || permission=='admin'" dropdown>
@@ -28,7 +28,7 @@
                     </li>
                     <li role="menuitem">
                         <span class="dropdown-item cursor t-12 text-capitalize py-2"
-                            (click)="openUploadModal('uploadSupportingDocs')">Upload Supporting Documents</span>
+                            (click)="openUploadModal('uploadSupportingDocs')">Upload Additional Documents</span>
                     </li>
                 </span>
             </div>
@@ -124,10 +124,10 @@
                     </div>
                 </div>
                 <div class="row m-0">
-                    <span class="sbh-14 d-color">Supporting Documents ({{supportingDocuments.length}})</span>
+                    <span class="sbh-14 d-color">Additional Documents ({{supportingDocuments.length}})</span>
                 </div>
                 <div *ngIf="supportingDocuments.length === 0" class="row m-0">
-                    <div class="col text-uppercase text-center my-4 blue-haze-color">No Supporting Documents</div>
+                    <div class="col text-uppercase text-center my-4 blue-haze-color">No Additional Documents</div>
                 </div>
                 <div *ngIf="supportingDocuments.length > 0" class="row m-0 my-4">
                     <div (click)="openFilePreviewModal(i, 'uploadSupportingDocs')"

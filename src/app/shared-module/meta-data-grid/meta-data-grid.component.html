@@ -34,7 +34,7 @@
               {{ data.value }}
             </div>
             <div *ngIf="data.pipe === 'textWithIcon'" class="iconClass row pl-3 align-items-center">
-              <div class="t-12 text-nowrap col-7 p-0" [ngClass]="divItemClass" appEllipses placement="{{data.tooltipPos}}">
+              <div class="t-12 text-nowrap col-9 p-0" [ngClass]="divItemClass" appEllipses placement="{{data.tooltipPos}}">
                 {{ data.value }}
               </div>
               <span *ngIf="data?.config?.toggleKey && data?.config.hasOwnProperty(data?.config?.toggleKey)"
