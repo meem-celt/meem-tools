@@ -42,14 +42,15 @@
                 <div *ngIf="roDocuments.length > 0" class="row m-0 mt-2">
                     <div (click)="openFilePreviewModal(i, 'uploadRODocuments')"
                         *ngFor="let doc of roDocuments; let i=index" class="doc-preview-wrapper">
-                        <div (mouseenter)="docPreviewHover = true" (mouseleave)="docPreviewHover = false"
-                            class="doc-preview-wrapper-inner">
-                            <span *ngIf="docPreviewHover; else fileIcon"
-                                (click)="handleDownload(doc); $event.stopPropagation()"
-                                class="icon2-download file-icon"></span>
-                            <ng-template #fileIcon>
-                                <span *ngIf="!docPreviewHover" class="icon2-ro-doc file-icon"></span>
-                            </ng-template>
+                        <div  class="doc-preview-wrapper-inner d-flex justify-content-center align-items-center">
+                            <div class="icon" (mouseenter)="docPreviewHover = true" (mouseleave)="docPreviewHover = false">
+                                <span *ngIf="docPreviewHover; else fileIcon"
+                                    (click)="handleDownload(doc); $event.stopPropagation()"
+                                    class="icon2-download file-icon"></span>
+                                <ng-template #fileIcon>
+                                    <span *ngIf="!docPreviewHover" class="icon2-ro-doc file-icon"></span>
+                                </ng-template>
+                            </div>
                         </div>
                         <div class="row mt-2">
                             <div appEllipses class="col-7 sbh-10 d-color text-nowrap">

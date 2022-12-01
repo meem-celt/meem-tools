@@ -36,8 +36,7 @@
                             <app-upload-component
                                 [editMode]="editMode"
                                 [showFileUploadInEditMode]="'true'"
-                                [inputFilesArray]="supportingFiles[activeFileIndex]"
-                                [initFileIndex]="initFileIndexOnEdit"
+                                [inputFilesArray]="filterSupportingDocs()"
                                 (deleteFile)="openDeleteModal($event, 'RO Supporting Documents', true, true)"
                                 (fileUploaded)="handleFileUploadForSupportingDoc($event)"
                                 (fileRemoved)="handleFileRemovedForSupportingDoc($event)"

@@ -960,7 +960,7 @@ export class ApiService {
   }
 
   getSupportingDocsForRODoc(id) {
-    return this.http.get<any>(`${this.config.genericAttachments}?content_type__model=leadrodoc&object_id=${id}`, { headers: this.headers });
+    return this.http.get<any>(`${this.config.genericAttachments}?content_type_name=Generic attachments&object_id__in=${id}`, { headers: this.headers });
   }
 
   getRoAndSupportDocs(id) {

@@ -117,30 +117,32 @@
                         </div>
                         <div *ngIf="currentTab === 1">
                             <div class="details-wrapper" *ngIf="supportingDocs && supportingDocs.length > 0">
-                                <div *ngFor="let doc of supportingDocs"
-                                    class="row m-0 mt-2 details-inner-wrapper details-h-60 p-0">
-                                    <div class="file-icon-wrapper">
-                                        <img *ngIf="checkIfImage(doc.documentName)" class="image-preview"
-                                            [src]="doc['file']" />
-                                        <span *ngIf="!checkIfImage(doc.documentName)"
-                                            class="icon2-ro-doc file-icon"></span>
-                                    </div>
-                                    <div class="file-details-wrapper">
-                                        <div class="row m-0">
-                                            <div appEllipses class="col-12 text-nowrap p-0 t-12 d-color">
-                                                {{doc['documentName']}}
-                                            </div>
-                                            <div class="col-12 mt-2 p-0 t-10 l-color">
-                                                {{doc['created_date'] | date: "dd MMM '''yy"}}
+                                <ng-container *ngFor="let doc of supportingDocs" >
+                                    <div *ngIf="docs[currentDoc]['id'] == doc['object_id']"
+                                        class="row m-0 mt-2 details-inner-wrapper details-h-60 p-0">
+                                        <div class="file-icon-wrapper">
+                                            <img *ngIf="checkIfImage(doc.documentName)" class="image-preview"
+                                                [src]="doc['file']" />
+                                            <span *ngIf="!checkIfImage(doc.documentName)"
+                                                class="icon2-ro-doc file-icon"></span>
+                                        </div>
+                                        <div class="file-details-wrapper">
+                                            <div class="row m-0">
+                                                <div appEllipses class="col-12 text-nowrap p-0 t-12 d-color">
+                                                    {{doc['documentName']}}
+                                                </div>
+                                                <div class="col-12 mt-2 p-0 t-10 l-color">
+                                                    {{doc['created_date'] | date: "dd MMM '''yy"}}
+                                                </div>
                                             </div>
                                         </div>
+                                        <div class="file-download-icon-wrapper">
+                                            <a [href]="doc['file']" [download]="doc['documentName']" class="cursor">
+                                                <span class="ic-16 icon2-download cg-color"></span>
+                                            </a>
+                                        </div>
                                     </div>
-                                    <div class="file-download-icon-wrapper">
-                                        <a [href]="doc['file']" [download]="doc['documentName']" class="cursor">
-                                            <span class="ic-16 icon2-download cg-color"></span>
-                                        </a>
-                                    </div>
-                                </div>
+                                </ng-container>
                             </div>
                             <div class="details-wrapper" *ngIf="supportingDocs.length === 0">
                                 <div class="text-center t-12 text-uppercase blue-haze-color my-4">No Supporting

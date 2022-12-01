@@ -510,6 +510,10 @@ export class UploadModalComponent {
     }
   }
 
+  filterSupportingDocs(){
+    return this.supportingFiles.filter(ele=>ele.object_id==this.files[this.activeFileIndex].id);
+  }
+  
   setActiveFileIndex(index) {
     this.hide = true;
     this.activeFileIndex = index;
@@ -740,7 +744,7 @@ export class UploadModalComponent {
     this.editMode = true;
     let docs = [...result['docs']]
     this.files = [...result['docs']];
-    this.supportingFiles = [[...result['supportingDocs']]];
+    this.supportingFiles = result['supportingDocs'];
     if (this.editMode && !this.isSidePaneEditMode && this.isNewRecord) { //logic for editing files in new record
       this.files = [...this.copiedFiles]
     }
@@ -758,15 +762,16 @@ export class UploadModalComponent {
       this.overallForm.push(newForm);
       this.overallForm.patchValue(this.copiedFormValue);
     })
-    this.activeFileIndex = result['currentDoc'];
-    this.initFileIndexOnEdit = result['currentDoc'];
+    this.activeFileIndex = this.initFileIndexOnEdit = result['currentDoc'];
     this.hide = false;
   }
 
   setUploadTabs() {
     this.pageConfig.getPageComponentActions().subscribe(result => {
       if (result.map(el => el.name).includes('roSupportingDocs')) {
-        this.tabs.push("RO Supporting Documents");
+        if(!this.tabs.includes('RO Supporting Documents')){
+          this.tabs.push("RO Supporting Documents");
+        }
       }
     })
   }
