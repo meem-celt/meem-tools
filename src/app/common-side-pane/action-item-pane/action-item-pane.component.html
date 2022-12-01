@@ -22,7 +22,7 @@
             <div class="d-flex align-items-center justify-content-end px-0 mx-4" *ngIf="isSave">
                 <button type="button" class="btn btn-link btn-sm" (click)="reset()">Reset</button>
             </div>
-            <div class="side-pane-content px-4 pb-0" style="overflow-y: auto;" [style.height]="isSave ? 'calc(100vh - 185px)' : isUpdate && isAnotherTab ? 'calc(100vh - 185px)' :  'calc(100vh - 160px)'">
+            <div class="side-pane-content pb-0" style="overflow-y: auto;" [style.height]="isSave ? 'calc(100vh - 185px)' : isUpdate && isAnotherTab ? 'calc(100vh - 185px)' :  'calc(100vh - 160px)'">
                 <div>
                     <span *ngTemplateOutlet="actionItem"></span>
                     <span *ngTemplateOutlet="actionItemDetails"></span>

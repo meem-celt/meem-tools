@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Subject } from 'rxjs/internal/Subject';
 import { debounceTime } from 'rxjs/operators';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
   selector: 'app-action-items',
@@ -13,7 +14,6 @@ import { debounceTime } from 'rxjs/operators';
 export class ActionItemsComponent implements OnInit,OnChanges {
   @Input() id;
   @Input() formName;
-  createFormKey;
   editFormKey;
   submitingUrl;
   actionItemsArr = [];
@@ -55,7 +55,6 @@ export class ActionItemsComponent implements OnInit,OnChanges {
         if (result && result.results) {
           result.results.forEach(fields => {
             if (fields.meta && fields.meta['isAnotherTab']) {
-              this.createFormKey = fields.meta['createFormKey'];
               this.editFormKey = fields.meta['editFormKey'];
               this.submitingUrl = fields.meta['submitingUrl']
             }
@@ -84,9 +83,7 @@ export class ActionItemsComponent implements OnInit,OnChanges {
   }
 
   addActionItem() {
-    if (this.createFormKey) {
-      this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, 'key': this.createFormKey, 'isActionItemPane': true, 'parentEntityId': this.parentEntityId });
-    }
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, 'paneType': DatatableConfig.ACTIONITEM, 'isActionItemPane': true, 'data': { 'key': 'createMeetingActionItems' } });
   }
 
   onKeyUp(searchTextValue: string) {
