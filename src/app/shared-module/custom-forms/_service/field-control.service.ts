@@ -629,7 +629,7 @@ export class FieldControlService {
             if (formValue[field['key']] === null || formValue[field['key']] === undefined) {
               values[field['key']] = 0;
             } else {
-              values[field['key']] = parseInt(formValue[field['key']]);
+              values[field['key']] = Number(formValue[field['key']]);
             }
           } else {
             values[field['key']] = formValue[field['key']];
