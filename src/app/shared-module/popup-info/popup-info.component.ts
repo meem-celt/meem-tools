@@ -21,7 +21,7 @@ export class PopupInfoComponent implements OnChanges {
     }
   }
  
-  setPopUpData() {
+  setPopUpData() {   
     this.popUpHeading = this.data['popUpHeading'];
     this.columnHeading = this.data['columnHeading'];
     this.values = this.data['values'];
