@@ -1,4 +1,4 @@
-<span class="icon3-info fs-16 ml-1 cursor align-middle position-absolute"
+<span class="icon3-info fs-16 ml-1 cursor align-middle position-absolute" *ngIf="popUpHeading"
     (click)="isShowPopUp = !isShowPopUp; setPopUpData(); getXYCordinates($event);"
     (clickOutside)="isShowPopUp = false"></span>
 <div class="position-absolute d-flex flex-column bd-color popup rounded overflow-hidden" [ngClass]="theme"
