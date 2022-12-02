@@ -178,8 +178,8 @@ export class ApprovalButtonComponent implements OnInit {
     });
   }
 
-  setSubmitText(name: string, value: string) {
-    this.buttonGroup = [{ name: this.utilService.setClientNameConvention(name), value: value }];
+  async setSubmitText(name: string, value: string) {
+    this.buttonGroup = [{ name: await this.utilService.setClientNameConvention(name), value: value }];
     this.loaded = true;
     this.cdr.detectChanges();
   }
@@ -477,7 +477,7 @@ export class ApprovalButtonComponent implements OnInit {
     }
   }
 
-  openSidePaneorModal(option: string) {
+  async openSidePaneorModal(option: string) {
     this.show = false;
 
     if (option === 'Approve') {
@@ -488,7 +488,7 @@ export class ApprovalButtonComponent implements OnInit {
       switch (option) {
         case 'Submit':
           this.confirmModalText = 'Are you sure you want to submit this ' + this.utilService.setClientNameConvention(this.typeName) + ' and its corresponding line items to OMS?';
-          this.submitText = this.utilService.setClientNameConvention('Submit To OMS');
+          this.submitText = await this.utilService.setClientNameConvention('Submit To OMS');
           break;
         case 'Submit To OMS':
           if (this.leadTypeProgrammatic) {
@@ -496,19 +496,19 @@ export class ApprovalButtonComponent implements OnInit {
           } else {
             this.confirmModalText = 'Are you sure you want to sidestep approvals? Doing this will allow you to create campaigns and goals in the system. Please note that this is only temporary and approvals are required to push to Adserver.';
           }
-          this.submitText = this.utilService.setClientNameConvention('Submit To OMS');
+          this.submitText = await this.utilService.setClientNameConvention('Submit To OMS');
           break;
         case 'Revoke Approvals':
           this.confirmModalText = 'Are you sure you want to revoke approvals? This action will remove the approvals and the ' + this.utilService.setClientNameConvention(this.typeName) + ' has to be re-submitted for approvals.';
           this.submitText = 'Revoke';
           break;
         case 'Submit For Approval':
-          if (this.utilService.setClientNameConvention('Submit For Approval') == 'Push To DAM') {
+          if (await this.utilService.setClientNameConvention('Submit For Approval') == 'Push To DAM') {
             this.confirmModalText = 'Are you sure you want to push the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items to DAM?';
           } else {
             this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
           }
-          this.submitText = this.utilService.setClientNameConvention('ApprovalConfirmButtonText') !== 'ApprovalConfirmButtonText' ? this.utilService.setClientNameConvention('ApprovalConfirmButtonText') : 'Submit';
+          this.submitText = (await this.utilService.setClientNameConvention('ApprovalConfirmButtonText') !== 'ApprovalConfirmButtonText') ? await this.utilService.setClientNameConvention('ApprovalConfirmButtonText') : 'Submit';
           break;
         default:
           this.adServer = option;
@@ -531,7 +531,7 @@ export class ApprovalButtonComponent implements OnInit {
     }
   }
 
-  setSubmitForApprovalToaster(msg) {
+  async setSubmitForApprovalToaster(msg) {
     if (msg === 'success') {
       switch (this.buttonText) {
         case ('Submit To OMS'):
@@ -545,7 +545,7 @@ export class ApprovalButtonComponent implements OnInit {
           this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been submitted successfully', 'error');
           break;
         default:
-          if (this.utilService.setClientNameConvention('Submit For Approval') == 'Push To DAM') {
+          if (await this.utilService.setClientNameConvention('Submit For Approval') == 'Push To DAM') {
             this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' pushed to DAM successfully', 'success');
           } else {
             this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been submitted for approvals successfully', 'error');
@@ -561,7 +561,7 @@ export class ApprovalButtonComponent implements OnInit {
           this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted', 'error');
           break;
         default:
-          if (this.utilService.setClientNameConvention('Submit For Approval') == 'Push To DAM') {
+          if (await this.utilService.setClientNameConvention('Submit For Approval') == 'Push To DAM') {
             this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been pushed to DAM', 'error');
           } else {
             this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals', 'error');
