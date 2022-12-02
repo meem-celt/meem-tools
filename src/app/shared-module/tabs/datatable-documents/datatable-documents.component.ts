@@ -49,7 +49,6 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
         this.getDocuments();
       }
     });
-    this.clientDocName = this.utilsService.setClientNameConvention("RO");
   }
 
   ngAfterViewInit() {
@@ -107,16 +106,16 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   }
 
   handleDownload(document) {
-    this.service.getRoAndSupportDocs(document['id']).subscribe(result => {
+    this.service.getRoAndSupportDocs(document['id']).subscribe(() => {
       this.utilsService.setToast("RO and Supporting Documents downloaded successfully", "success");
     })
   }
 
-  getDocuments() {
+  async getDocuments() {
     this.roDocuments = [];
     this.dealGridDocuments = [];
     this.supportingDocuments = [];
-
+    this.clientDocName = await this.utilsService.setClientNameConvention("RO");
     if(this.urlId) {
       this.service.getDocumentsArray(this.roDocUrl, this.urlId).subscribe(result => {
         this.roDocuments = [...result.results];

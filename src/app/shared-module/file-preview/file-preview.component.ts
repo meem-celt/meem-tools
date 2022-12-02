@@ -52,7 +52,6 @@ export class FilePreviewComponent {
         this.currentDoc = result['index'];
       }
     })
-    this.clientDocName = this.utilService.setClientNameConvention("RO");
   }
 
   ngOnChanges(changes) {
@@ -67,7 +66,8 @@ export class FilePreviewComponent {
     }
   }
 
-  openModal() {
+  async openModal() {
+    this.clientDocName = await this.utilService.setClientNameConvention("RO");
     this.modalRef = this.modalService.show(this.filePreviewModal, { id: 1, class: 'modal-dialog-centered file-preview-modal', keyboard: false, ignoreBackdropClick: true  });
     this.currentTab = 0;
   }
