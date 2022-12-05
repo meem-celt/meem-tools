@@ -157,7 +157,7 @@ export class ApprovalTabComponent implements OnInit {
             this.isLeadApproving = false;
             this.approvalTable = [];
             this.dataShare.closeDialogBox();
-            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been revoked', 'success');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been revoked');
             this.dataShare.setPageReload(true);
             this.getApprovalStatus();
             this.dataShare.setApprovalRequiredStatus(true);
@@ -167,7 +167,7 @@ export class ApprovalTabComponent implements OnInit {
           if(err) {
             this.isLeadApproving = false;
             this.dataShare.closeDialogBox();
-            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been revoked', 'error');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been revoked');
             this.mixpanelWidgetEvent(false, this.utilService.errorToList(err['error']));
           }
         }});

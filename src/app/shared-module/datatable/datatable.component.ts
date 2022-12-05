@@ -1095,11 +1095,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     this.service.postBaseURL('core/lead/' + id + '/copy/', { copy_depth: copy_depth }).subscribe({ next: result => {
       this.router.navigate(['/core/leadDetail', result.id]).then(() => {
         this.dataShare.closeDialogBox();
-        this.utilService.setToast(config.success_snackbar.message, 'success');
+        this.utilService.setToast(config.success_snackbar.message);
       });
     }, error: () => {
       this.dataShare.closeDialogBox();
-      this.utilService.setToast(config.error_snackbar.message, 'error');
+      this.utilService.setToast(config.error_snackbar.message);
     }});
   }
 
@@ -1360,12 +1360,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         const fieldName = event.option?.meta?.copyFieldName;
         const snackbarFieldName = event.option?.meta?.snackbarFieldName || "name";
         navigator.clipboard.writeText(rowData[fieldName]);
-        this.utilService.setToast(this.footerTitle + ' ' + snackbarFieldName + ' copied', 'success');
+        this.utilService.setToast(this.footerTitle + ' ' + snackbarFieldName + ' copied');
         break;
 
       case "copyLink":
         navigator.clipboard.writeText(window.location.protocol + "//" + window.location.host + "/" + environment.base_url + detailPageUrl + id);
-        this.utilService.setToast(this.footerTitle + ' link copied', 'success');
+        this.utilService.setToast(this.footerTitle + ' link copied');
         break;
 
       case "viewApprovals":
@@ -1555,21 +1555,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   checkCreateFromDataTable() {
     if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       this.isCreateFromDatatable = false;
-      const config = 'create' + this.footerTitle.replace(/\s/g, "") + 'FromDatatable';
-      this.pageConfig.getPageComponentActions().subscribe(async result => {
-        const isCreateEntityFromDatatable = result.findIndex(el => el.name === config);
-        if (isCreateEntityFromDatatable > -1) {
-          if (this.footerTitle) {
-            const config = this.buttonConfig.filter(el => el['meta']['title'] === this.footerTitle)[0];
-            if (config && config.hasOwnProperty('id')) {
-              const isHidden = await this.utilService.isCreateButtonHidden(config, this.activeUrl);
-              this.isCreateFromDatatable = isHidden ? false : true;
-            }
-          } else {
-            this.isCreateFromDatatable = true;
-          }
+      if (this.footerTitle) {
+        const config = this.buttonConfig.filter(el => el['meta']['title'] === this.footerTitle)[0];
+        if (config && config.hasOwnProperty('id')) {
+          this.utilService.isCreateButtonHidden(config, this.activeUrl).then(isHidden => {
+            this.isCreateFromDatatable = !isHidden;
+          });
         }
-      });
+      } else {
+        this.isCreateFromDatatable = true;
+      }
     }
   }
 
@@ -1579,28 +1574,28 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       id = id.join(',');
       this.service.bulkArchiveDatatableEndActionsRow(url, id).subscribe({ next: result => {
         this.dataShare.closeDialogBox();
-        this.utilService.setToast(this.footerTitle + 's archived successfully', 'success');
+        this.utilService.setToast(this.footerTitle + 's archived successfully');
         this.fetch(this.offset, true);
       }, error: error => {
         this.dataShare.closeDialogBox();
         this.fetch(this.offset, true);
         if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
-          this.utilService.setToast(error["error"]['message'], 'error');
+          this.utilService.setToast(error["error"]['message']);
         } else {
-          this.utilService.setToast('Either Configurations missing or check for error', 'error');
+          this.utilService.setToast('Either Configurations missing or check for error');
         }
       }});
     } else {
       this.service.archiveDatatableEndActionsRow(url, id).subscribe({ next: result => {
         this.dataShare.closeDialogBox();
-        this.utilService.setToast(this.footerTitle + ' archived successfully', 'success');
+        this.utilService.setToast(this.footerTitle + ' archived successfully');
         this.fetch(this.offset, true);
       }, error: error => {
         this.dataShare.closeDialogBox();
         if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
-          this.utilService.setToast(error["error"]['message'], 'error');
+          this.utilService.setToast(error["error"]['message']);
         } else {
-          this.utilService.setToast('Either Configurations missing or check for error', 'error');
+          this.utilService.setToast('Either Configurations missing or check for error');
         }
       }});
     }
@@ -1609,14 +1604,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   delete(id: string, url: string) {
     this.service.deleteDatatableEndActionsRow(url, id).subscribe({ next: result => {
       this.dataShare.closeDialogBox();
-      this.utilService.setToast(this.footerTitle + ' deleted successfully', 'success');
+      this.utilService.setToast(this.footerTitle + ' deleted successfully');
       this.fetch(this.offset, true);
     }, error: error => {
       this.dataShare.closeDialogBox();
       if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
-        this.utilService.setToast(error["error"]['message'], 'error');
+        this.utilService.setToast(error["error"]['message']);
       } else {
-        this.utilService.setToast('Either Configurations missing or check for error', 'error');
+        this.utilService.setToast('Either Configurations missing or check for error');
       }
     }});
   }
@@ -1624,14 +1619,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   unarchive(id: string, url: string) {
     this.service.unArchiveDatatableEndActionsRow(url, id).subscribe({ next: result => {
       this.dataShare.closeDialogBox();
-      this.utilService.setToast(this.footerTitle + ' unarchived successfully', 'success');
+      this.utilService.setToast(this.footerTitle + ' unarchived successfully');
       this.fetch(this.offset, true);
     }, error: error => {
       this.dataShare.closeDialogBox();
       if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
-        this.utilService.setToast(error["error"]['message'], 'error');
+        this.utilService.setToast(error["error"]['message']);
       } else {
-        this.utilService.setToast('Either Configurations missing or check for error', 'error');
+        this.utilService.setToast('Either Configurations missing or check for error');
       }
     }});
   }

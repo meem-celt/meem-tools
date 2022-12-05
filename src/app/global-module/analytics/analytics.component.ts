@@ -276,6 +276,7 @@ export class AnalyticsComponent implements OnInit {
     Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
       localStorage.removeItem(key);
     });
+    location.reload();
   }
 
   openTabUsingQueryParams() {
