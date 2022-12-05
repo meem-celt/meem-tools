@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { format } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
@@ -8,28 +8,32 @@ import { ApiService } from 'src/app/_services/api.service';
   templateUrl: './lead-summary-tab.component.html',
   styleUrls: ['./lead-summary-tab.component.scss']
 })
-export class LeadSummaryTabComponent implements OnInit {
+export class LeadSummaryTabComponent {
   @Output() edit = new EventEmitter<boolean>();
   @Output() outputData = new EventEmitter<any>();
   @Input() id: string;
-  @Input() isPackage = false;
+  @Input() isPackage = false; 
+  configs: {};
   leadDetails: any;
   lineItemCount = 0;
   lineItemsData = [];
-  fields = 'id,name,value,startDate,endDate,discount,rate,quantity,display_value,currency';
+  popUpMeta={};
+  popUpData = {};
+  fields = 'id,name,value,startDate,endDate,discount,rate,quantity,display_value,currency,rate_card_dimension_name,rateDetails';
   allLoaded = [false, false];
   constructor(private service: ApiService, private router: Router) { }
 
-  ngOnInit(): void {
-    this.getLineItems();
-  }
-
   getBaseData(result: any) {
-    this.leadDetails = result;
+    this.leadDetails = result;  
     this.allLoaded[0] = true;
     this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
   }
-
+  
+  getConfigs(config: any){
+    this.popUpMeta = config['isShowPopUp'];
+    this.getLineItems();
+  }
+  
   getLineItems() {
     this.lineItemCount = 0;
     this.lineItemsData = [];
@@ -40,15 +44,30 @@ export class LeadSummaryTabComponent implements OnInit {
           this.lineItemCount = res.results.length;
           res.results.forEach((lineItem) => {
             let data = {};
+            let values = [];
             const discount = typeof(lineItem.discount) === 'number' && lineItem.discount !== null  ? lineItem.discount + '%' : '-';
             data['id'] = lineItem.id;
             data['name'] = lineItem.name;
             data['value'] = lineItem.value;
             data['info'] = [
               { 'name': 'start-end', 'value': `${format(new Date(lineItem['startDate']), "dd MMM' ''").concat(format(new Date(lineItem['startDate']), 'yy'))} - ${format(new Date(lineItem['endDate']), "dd MMM' ''").concat(format(new Date(lineItem['endDate']), 'yy'))}` },
-              { 'name': 'RATE / QTY (DISC.)', 'value': `${lineItem.rate} / ${lineItem.quantity} (${discount})` },
+              { 'name': 'RATE / QTY (DISC.)', 'value': `${lineItem.rate} / ${lineItem.quantity} (${discount})`, 'key':'info-icon' },
               { 'name': 'value', 'value': lineItem['display_value'] ? lineItem['display_value'] : lineItem['value'], 'realValue': lineItem['value'], 'currency': lineItem?.currency?.name }
-            ]
+            ]            
+            if (this.popUpMeta && this.popUpMeta.hasOwnProperty('values')){
+              data['theme'] = this.popUpMeta['theme'];
+              data['popUpHeading'] = lineItem[this.popUpMeta['title']];
+              data['columnHeading'] = this.popUpMeta['headings'];
+              if (this.popUpMeta?.['values']) {
+                for (let i = 0; i < this.popUpMeta['values'].length; i++) {
+                  values[i] = lineItem[this.popUpMeta['values'][i]];
+                }
+                data['values'] = values;
+              }
+              data['values'] = values;
+              data['currency'] = lineItem.currency.name;
+            }
+                       
             this.lineItemsData.push(data);
           });
           this.allLoaded[1] = true;

@@ -1,5 +1,5 @@
 import { AfterViewInit, ChangeDetectorRef, Component } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -26,8 +26,8 @@ export class PtpLinksComponent implements AfterViewInit {
   getData() {
     this.rows = [];
     this.loaded = false;
-    firstValueFrom(this.service.getPTPAccessToken(null)).then(result => {
-      firstValueFrom(this.service.getPTPFlowPlanLinks({ 'access_token': result['access_token'] })).then(result => {
+    lastValueFrom(this.service.getPTPAccessToken(null)).then(result => {
+      lastValueFrom(this.service.getPTPFlowPlanLinks({ 'access_token': result['access_token'] })).then(result => {
         this.formatResult(result);
       });
     }).catch(error => {

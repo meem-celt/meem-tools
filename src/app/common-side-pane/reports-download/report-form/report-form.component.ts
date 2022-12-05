@@ -19,10 +19,10 @@ export class ReportFormComponent implements OnInit, OnChanges {
   @Input() parameters;
   @Input() id;
   disabled: boolean = false;
-  reportTypeForm: UntypedFormGroup = this.fieldCS.toFormGroup([]);
+  reportTypeForm: UntypedFormGroup;
   dropdownField: BaseInputField<any>[];
 
-  reportFilterForm: UntypedFormGroup = this.fieldCS.toFormGroup([]);
+  reportFilterForm: UntypedFormGroup;
   reportFields: any[];
 
   reportGenerationURL: string;
@@ -40,6 +40,8 @@ export class ReportFormComponent implements OnInit, OnChanges {
     private el: ElementRef) { }
 
   ngOnInit() {
+    this.reportTypeForm = this.fieldCS.toFormGroup([]); 
+    this.reportFilterForm = this.fieldCS.toFormGroup([]);
     this.baseForm();
     this.formChangeListener();
   }
