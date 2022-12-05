@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { MixpanelService } from "src/app/_services/mixpanel.service";
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Observable } from 'rxjs';
+import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 
 @Component({
   selector: 'bulk-wizard',
@@ -59,7 +60,8 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     private service: ApiService,
     private dataShare: DataShareService,
     private mixpanelService: MixpanelService,
-    private utilService: UtilsService) {
+    private utilService: UtilsService,
+    private fieldCS: FieldControlService) {
     this.dataShare.getBulkUploadCompltedStatus().subscribe(result => {
       this.bulkSuccess = result ? true : false;
     });
@@ -123,13 +125,13 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   setWizardData() {
     if (this.id) {
       if (this.wizardData['meta'] && this.wizardData['meta']['customGetURL']) {
-        this.service.getBaseURL(`${this.wizardData['meta']['customGetURL']}${this.id}/?show_all_fields=true&depth=1`).subscribe(result => {
+        this.service.getBaseURL(`${this.wizardData['meta']['customGetURL']}${this.id}/?depth=1`).subscribe(result => {
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
           this.sessionStorageUpdate = true;
         })
       } else {
-        this.service.getBaseURL(`${this.wizardData['url']}${this.id}/?show_all_fields=true&depth=1`).subscribe(result => {
+        this.service.getBaseURL(`${this.wizardData['url']}${this.id}/?depth=1`).subscribe(result => {
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
           this.sessionStorageUpdate = true;
@@ -277,7 +279,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
         const mataDataAPI = checkForLeadType['value'][leadType];
         this.activeWizardTab.meta = mataDataAPI ? this.activeWizardTab['meta'][mataDataAPI] : this.activeWizardTab['meta'][checkForLeadType['value']['default']];
       }
-      let bulkService = new BulkService(this.service, this.dataShare, this.mixpanelService);
+      let bulkService = new BulkService(this.service, this.dataShare, this.mixpanelService, this.fieldCS);
       bulkService.mixpanelTitle = this.mixpanelTitle;
       bulkService.activityStartTime = this.activityStartTime;
       bulkService.processData(this.activeWizardTab.meta, data, rawData);
@@ -345,11 +347,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
   titleEvent(event: string) {
     this.mixpanelTitle = event;
-  }
-
-  @HostListener('contextmenu', ['$event'])
-  onRightClick(event) {
-    event.preventDefault();
   }
 
   ngOnDestroy() {

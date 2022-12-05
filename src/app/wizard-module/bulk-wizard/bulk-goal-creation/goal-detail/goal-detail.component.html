@@ -1,14 +1,13 @@
-<app-pane-tabs *ngIf="!selectGoal" [activeTabIndex]="tab-1" (changeTab)="showData($event + 1)" [submitForm]="true" [isValid]="isValid" [reset]="reset"
-    [tabs]="fixedAdServerID == goalSelection.adserver ? ['Basic Details'] : ['Basic Details', 'Targeting']"></app-pane-tabs>
+<app-pane-tabs *ngIf="!selectGoal" [activeTabIndex]="tab - 1" (changeTab)="showData($event + 1)" [submitForm]="true" [isValid]="isValid" [reset]="reset"
+    [tabs]="noTargteingIds.includes(goalSelection.adserver) ? ['Basic Details'] : ['Basic Details', 'Targeting']"></app-pane-tabs>
 <div *ngIf="!hide &&!selectGoal" [ngSwitch]="tab" class="" style="height: calc(100% - 48px);">
-    <div *ngSwitchCase="'1'" class="d-flex h-100 overflow-auto p-3">
+    <div *ngSwitchCase="'1'" class="d-flex h-100 overflow-auto py-3 px-4">
         <div class="col-6 p-0 h-100">
             <app-common-form
                 [formName]="formName"
                 [externalData]="getDataAdserver()"
                 [submit]="submit"
                 [submitWithoutErrorField]="submitWithoutErrorField"
-                [acceptExternalData]="true"
                 (outputFormGroup)="listen($event)"
                 (processedValues)="saveProcessedData($event)"
                 (values)="submitForm($event)"
