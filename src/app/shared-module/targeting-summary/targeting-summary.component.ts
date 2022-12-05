@@ -31,6 +31,12 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
+    this.displayNameMap['errors'] = 'Errors';
+    if (!this.preset) {
+      this.getSummaryPaneData(this.summaryData !== undefined ? this.summaryData : {});
+      this.loaded = true;
+      return;
+    }
     this.service.getTabMenuList(this.preset).subscribe(result => {
       if (result?.length) {
         this.order = result;
@@ -46,7 +52,6 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
             }
           }
         });
-        this.displayNameMap['errors'] = 'Errors';
         this.getSummaryPaneData(this.summaryData !== undefined ? this.summaryData : {});
       }
       this.loaded = true;
@@ -103,25 +108,37 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
 
   getFrequencyTable(frequencytableDetails: any) {
     // Creates a display format for the frequencytable
-    let frequencyTableHTML = "";
-    let frequencySelected = [];
-    frequencytableDetails.forEach(element => {
-      let frequencyString = "";
-      let timeUnit = element.timeUnit;
-      if (typeof timeUnit === "object" && timeUnit.hasOwnProperty('name')) {
-        timeUnit = timeUnit.name;
-      }
-      frequencyString = element.impressions + " per " + timeUnit;
-      frequencySelected.push(frequencyString);
-    });
-    if (frequencySelected.length > 0) {
-      frequencyTableHTML += `
-      <div class="d-flex my-3 mx-2">
-        <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
-        <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${frequencySelected.join(", ")} </div>
-      <div>
-      `;
+    if (!frequencytableDetails.length) {
+      return '';
     }
+    let frequencyTableHTML = '';
+    let frequencySelected = {};
+    frequencyTableHTML += `
+    <div class="d-flex flex-column my-3 mx-2">`;
+    if (!frequencytableDetails?.[0]?.metric) {
+      frequencySelected['cap'] = [];
+    }
+    frequencytableDetails.forEach((element: any) => {
+      let metric = element?.metric?.name;
+      let timeUnit = element.timeUnit?.name ? element.timeUnit.name : element.timeUnit;
+      let time = element.time ? (element.time + ' ') : '';
+      let frequencyString = element.impressions + ' per ' + time + timeUnit;
+      if (metric && !frequencySelected?.[metric]) {
+        frequencySelected[metric] = [];
+      }
+      frequencySelected[metric ? metric : 'cap'].push(frequencyString);
+    });
+    Object.keys(frequencySelected).forEach(frequency => {
+      frequencyTableHTML += `
+        <div class="m-0 d-flex flex-row">
+          <div class="sbh-10 ts6 l-color targeting-sub-title">${frequency}</div>
+          <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${frequencySelected[frequency].join(", ")} </div>
+        </div>
+      `;
+    });
+    frequencyTableHTML += `
+    <div>
+    `;
     return frequencyTableHTML;
   }
 
@@ -331,6 +348,16 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           geoTargeting['deniedRegions'] = presetDetails.deniedRegions;
         } else if (key.includes('deniedCities')) {
           geoTargeting['deniedCities'] = presetDetails.deniedCities;
+        } else if (key.includes('includedStates')) {
+          geoTargeting['includedStates'] = presetDetails.includedStates;
+        } else if (key.includes('includedCities')) {
+          geoTargeting['includedCities'] = presetDetails.includedCities;
+        } else if (key.includes('includedPincode')) {
+          geoTargeting['includedPincode'] = presetDetails.includedPincode;
+        } else if (key.includes('includedGender')) {
+          geoTargeting['includedGender'] = presetDetails.includedGender;
+        } else if (key.includes('includedAge')) {
+          geoTargeting['includedAge'] = presetDetails.includedAge;
         } else if (key.includes('included')) {
           includedPreset = presetDetails[key];
         } else if (key.includes('excluded')) {
@@ -515,7 +542,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         if (presetList?.length) {
           presetList.map((preset, index) => {
             let section = 'SECTION ' + (index + 1);
-            tableContructBody += `<div class="sbh-10 ts6 l-color targeting-sub-title"> ${section} </div>`;
+            tableContructBody += `<div class="sbh-10 ts6 l-color targeting-sub-title mx-2"> ${section} </div>`;
             preset.forEach(element => {
               tableContructBody += `
               <div class="d-flex my-3 mx-2">

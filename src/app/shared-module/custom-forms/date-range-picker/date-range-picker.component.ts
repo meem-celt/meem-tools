@@ -72,6 +72,9 @@ export class DateRangePickerComponent implements AfterViewInit {
     if (this.fields["metaData"]["left120"]) {
       this.bsConfig.containerClass += ' datepicker-left-120';
     }
+    if (this.fields["metaData"]["customClass"]) {
+      this.bsConfig.containerClass += this.fields["metaData"]["customClass"];
+    }
     if (this.fields["metaData"]["maxDate"]) {
       switch (this.fields["metaData"]["maxDate"]) {
         case "today":
@@ -82,7 +85,7 @@ export class DateRangePickerComponent implements AfterViewInit {
             break;  
       }
     }
-    if (this.fields["metaData"]["minDate"]) {
+    if (this.fields["metaData"]["minDate"] && !this.form['isEditForm']) {
       switch (this.fields["metaData"]["minDate"]) {
         case "today":
           this.minDate = new Date();
@@ -153,9 +156,9 @@ export class DateRangePickerComponent implements AfterViewInit {
   }
 
   get isLabelShowAble(): boolean {
-    if (this.isDatePickerRange && this.fields.showLabel) {
+    if (this.isDatePickerRange && this.fields.label) {
       return true;
-    } else if (this.fields.showLabel && !this.preselect) {
+    } else if (this.fields.label && !this.preselect) {
       return true;
     } else {
       return false;

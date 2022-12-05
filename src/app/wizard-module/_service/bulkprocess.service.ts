@@ -1,8 +1,10 @@
-import { firstValueFrom } from "rxjs";
+import { lastValueFrom } from "rxjs";
+import { FieldControlService } from "src/app/shared-module/custom-forms/_service/field-control.service";
 import { Utility } from "src/app/_helper/utils";
 import { ApiService } from "src/app/_services/api.service";
 import { DataShareService } from "src/app/_services/dataShare.service";
 import { MixpanelService } from "src/app/_services/mixpanel.service";
+import { BulkWizardValidationService } from "./validation.service";
 
 export class BulkService {
     config: any;
@@ -11,10 +13,14 @@ export class BulkService {
     mixpanelTitle: string;
     activityStartTime: number;
     goalsCompleted: boolean = true;
+    validation: BulkWizardValidationService;
 
     constructor(private apiService: ApiService,
-       private dataShare: DataShareService,
-       private mixpanelService: MixpanelService) { }
+        private dataShare: DataShareService,
+        private mixpanelService: MixpanelService,
+        private fieldCS: FieldControlService) { 
+        this.validation = new BulkWizardValidationService(this.fieldCS, this.apiService, this.dataShare);
+    }
 
     process(data, rawData, path) {
         if (path.length === 0) {
@@ -154,7 +160,7 @@ export class BulkService {
             }
             let newSubmitFormData = this.getDataFromObject(submitFormData, metaDataURL);
             if (newSubmitFormData && !newSubmitFormData.hasOwnProperty('id')) {
-                return await firstValueFrom(this.apiService.postBaseURL(url, newSubmitFormData)).then(result => {
+                return await lastValueFrom(this.apiService.postBaseURL(url, newSubmitFormData)).then(result => {
                     this.updateGoalData(result['id'], newSubmitFormData.name);
                     return { 'status': true, 'result': result, type: 'Create', id: result['id'], 'errorMessage': '' };
                 }, error => {
@@ -164,7 +170,7 @@ export class BulkService {
                     return { 'status': false, 'result': error, type: 'Create', id: '', 'errorMessage': error.error ? error.error.toString() : '' };
                 });
             } else {
-                return await firstValueFrom(this.apiService.patchBaseURL(url, newSubmitFormData['id'], newSubmitFormData)).then(result => {
+                return await lastValueFrom(this.apiService.patchBaseURL(url, newSubmitFormData['id'], newSubmitFormData)).then(result => {
                     return { 'status': true, 'result': result, type: 'Update', id: newSubmitFormData['id'], 'errorMessage': '' };
                 }, error => {
                     if (typeof error.error === 'object' && Object.keys(error.error).length > 0 && !metaDataURL?.checkToBypassAPI) {
@@ -181,7 +187,8 @@ export class BulkService {
             let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
             lineItem?.[key].forEach(goal => {
                 if (goal.name == condition && error) {
-                    goal['targetingJSON']['errors'] = value;
+                    let validation = new BulkWizardValidationService(this.fieldCS, this.apiService, this.dataShare);
+                    goal['targetingJSON']['errors'] = validation.replaceLabels(goal, value);
                 } else if (goal.name == condition) {
                     goal['id'] = value;
                 }
