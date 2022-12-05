@@ -17,10 +17,10 @@ export class PopupInfoComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.data) {
-      this.setPopUpData();      
+      this.setPopUpData();
     }
   }
- 
+
   setPopUpData() {
     this.popUpHeading = this.data['popUpHeading'];
     this.columnHeading = this.data['columnHeading'];
