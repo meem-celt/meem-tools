@@ -9,6 +9,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { lastValueFrom, Subscription } from 'rxjs';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-approval-button',
@@ -60,7 +61,8 @@ export class ApprovalButtonComponent implements OnInit {
     private preferences: PrefrencesService,
     private utilService: UtilsService,
     private cdr: ChangeDetectorRef,
-    private mixpanelService: MixpanelService
+    private mixpanelService: MixpanelService,
+    private userService: UserService
   ) {
     this.excludedRoutes.forEach(route => {
       if (router.url.includes(route)) {
@@ -103,7 +105,7 @@ export class ApprovalButtonComponent implements OnInit {
       }
     });
 
-    let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+    let userDetails = { ...this.userService.userProfileDetails };
     userDetails?.username ? this.currentUserUsername = userDetails.username : true;
 
     this.dataShare.getPermission().subscribe(permission=>{
