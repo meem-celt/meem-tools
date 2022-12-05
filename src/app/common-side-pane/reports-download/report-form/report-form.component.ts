@@ -235,7 +235,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
           this.baseForm();
           this.formChangeListener();
           this.submitted.emit(true);
-          this.utilService.setToast('', 'success', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp;</span><span class="t-14 l-color">' + params['name'] + '</span>' });
+          this.utilService.setToast('', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp;</span><span class="t-14 l-color">' + params['name'] + '</span>' });
         }, error: error => {
           this.sumbitted = false;
         }});
@@ -256,7 +256,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
         this.baseForm();
         this.formChangeListener();
         this.submitted.emit(true); 
-        this.utilService.setToast('', 'success', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp;</span><span class="t-14 l-color">' + params['name'] + '</span>' });
+        this.utilService.setToast('', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp;</span><span class="t-14 l-color">' + params['name'] + '</span>' });
       },
       error: () => {
         this.sumbitted = false;

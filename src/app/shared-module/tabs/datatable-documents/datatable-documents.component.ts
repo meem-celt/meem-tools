@@ -118,7 +118,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     switch (form) {
       case 'uploadRODocuments':
         if (this.isConfigDisabled) {
-          this.utilsService.setToast(this.disabledMessage, 'error');
+          this.utilsService.setToast(this.disabledMessage);
         } else {
           this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO });
         }

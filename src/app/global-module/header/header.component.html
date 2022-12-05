@@ -85,7 +85,7 @@
               <div class="sbh-14 d-color p-3">Tools</div>
               <div style="overflow-y: scroll;">
                 <ng-container *ngFor="let tool of toolConfig">
-                  <li role="menuitem" *appPageComponentAction="tool.key">
+                  <li role="menuitem">
                     <a class="dropdown-item" href="#" [routerLink]="tool.redirectionURL" routerLinkActive="active">
                       {{tool.name}}
                     </a>

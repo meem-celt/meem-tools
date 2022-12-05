@@ -234,10 +234,10 @@ export class ApprovalButtonComponent implements OnInit {
   //   let data = { "auto_create_config_action": "EXECUTE_RO", "object_id": this.pageId };
   //   this.api.autoCreateTicket(data).subscribe({ next: result => {
   //     if (result.status) {
-  //       this.utilService.setToast(result.message, 'success');
+  //       this.utilService.setToast(result.message);
   //     }
   //   }, error: error => {
-  //     this.utilService.setToast(error, 'error');
+  //     this.utilService.setToast(error);
   //   }});
   // }
 
@@ -270,7 +270,7 @@ export class ApprovalButtonComponent implements OnInit {
     }
     
     if (res && status && ![401, 403].includes(status) && res['message']) {
-      this.utilService.setToast(res['message'], 'error');
+      this.utilService.setToast(res['message']);
     } else {
       messageFunction();
     }
@@ -351,7 +351,7 @@ export class ApprovalButtonComponent implements OnInit {
             delete err['error']['warnings'];
           }
           this.checkErrors(err['error'], err['status'], () => { }, true);
-          this.utilService.setToast('This ' + this.context + ' cannot be pushed to Adserver because it contains errors', 'error');
+          this.utilService.setToast('This ' + this.context + ' cannot be pushed to Adserver because it contains errors');
           this.mixpanelWidgetEvent('push', (this.context === 'proposal' ? 'Proposal' : 'Campaign'), false, this.utilService.errorToList(err['error']));
         } 
       }});
@@ -364,7 +364,7 @@ export class ApprovalButtonComponent implements OnInit {
       if (res) {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
-        this.utilService.setToast('Approvals have been revoked successfully', 'success');
+        this.utilService.setToast('Approvals have been revoked successfully');
         this.checkForLeadApproval();
         this.dataShare.setPageReload(true);
         this.mixpanelWidgetEvent('approval', 'Revoked', true, ['NA']);
@@ -373,7 +373,7 @@ export class ApprovalButtonComponent implements OnInit {
       if (err) {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
-        this.checkErrors(err['error'], err['status'], () => { this.utilService.setToast('Approvals have not been revoked', 'error'); });
+        this.checkErrors(err['error'], err['status'], () => { this.utilService.setToast('Approvals have not been revoked'); });
         this.mixpanelWidgetEvent('approval', 'Revoked', false, this.utilService.errorToList(err['error']));
       }
     });
@@ -401,7 +401,7 @@ export class ApprovalButtonComponent implements OnInit {
     this.isSubmit = false;
     this.adServerPushInProgress = false;
     this.dataShare.closeDialogBox();
-    this.utilService.setToast('There is some problem with configuration. Please Check configuration', 'error');
+    this.utilService.setToast('There is some problem with configuration. Please Check configuration');
   }
 
   checkPushToAdServer() {
@@ -411,71 +411,66 @@ export class ApprovalButtonComponent implements OnInit {
       this.context = 'campaign';
     }
     if (this.context) {
-      this.pageConfig.getPageComponentActions().subscribe(result => {
-        const isPushToAdServer = result.findIndex(el => el.name === "pushToAdServer");
-        if (isPushToAdServer > -1) {
-          if (this.pageId) {
-            this.api.getCampaignORProposalPushStatus(this.context, this.pageId).subscribe({ next: pushData => {
-              if (pushData && pushData.details) {
-                this.campaignData = pushData;
-                if (this.context === 'campaign') {
-                  this.pushToMultipleGoals = pushData.goalsCount > 0 ? true : false;
-                } else {
-                  this.pushToMultipleGoals = pushData.hasOwnProperty('proposal_li_count') ? Boolean(pushData['proposal_li_count']) : false;
-                }
-                pushData.adServers = pushData.adServers.filter(el => el !== 'Fixed');
-                this.pushToMultipleGoals = pushData.adServers.length > 0 ? true : false;
-                this.loaded = true;
-                if (pushData.adServers.length > 0) {
-                  pushData.adServers.forEach(adServer => {
-                    const server = { type: adServer, name: `Push to ${adServer}` };
-                    this.adServerPush.push(server);
-                  });
-                  this.buttonText = this.utilService.setClientNameConvention('Push To Adserver');
+      if (this.pageId) {
+        this.api.getCampaignORProposalPushStatus(this.context, this.pageId).subscribe({ next: pushData => {
+          if (pushData && pushData.details) {
+            this.campaignData = pushData;
+            if (this.context === 'campaign') {
+              this.pushToMultipleGoals = pushData.goalsCount > 0 ? true : false;
+            } else {
+              this.pushToMultipleGoals = pushData.hasOwnProperty('proposal_li_count') ? Boolean(pushData['proposal_li_count']) : false;
+            }
+            pushData.adServers = pushData.adServers.filter(el => el !== 'Fixed');
+            this.pushToMultipleGoals = pushData.adServers.length > 0 ? true : false;
+            this.loaded = true;
+            if (pushData.adServers.length > 0) {
+              pushData.adServers.forEach(adServer => {
+                const server = { type: adServer, name: `Push to ${adServer}` };
+                this.adServerPush.push(server);
+              });
+              this.buttonText = this.utilService.setClientNameConvention('Push To Adserver');
 
-                  let adServerIds = '';
-                  if (pushData.adServers.length > 1) {
-                    adServerIds = pushData.adServers.map(el => {
-                      if (this.adServerConfig[el.replace(/\s/g, "").toLowerCase()]) {
-                      return this.adServerConfig[el.replace(/\s/g, "").toLowerCase()].id;
-                      }
-                    }).join();
-                  } else {
-                    let server = (pushData.adServers[0].replace(/\s/g, "")).toLowerCase();
-                    adServerIds = this.adServerConfig[server].id;
+              let adServerIds = '';
+              if (pushData.adServers.length > 1) {
+                adServerIds = pushData.adServers.map(el => {
+                  if (this.adServerConfig[el.replace(/\s/g, "").toLowerCase()]) {
+                  return this.adServerConfig[el.replace(/\s/g, "").toLowerCase()].id;
                   }
-                  if (this.context === 'campaign') {
-                    lastValueFrom(this.api.getCampaign(this.pageId + '/validate_campaign/', { adserver_ids: adServerIds })).then((res) => {
-                      if (res && res['warnings'] && res['warnings'].length > 0) {
-                        if (res['errors']) {
-                          delete res['errors'];
-                        }
-              
-                        this.utilService.setErrors(res);
-                      }
-                    });
-                  } else {
-                    lastValueFrom(this.api.getProposal(this.pageId + '/validate_proposal_for_push', { adserver_ids: adServerIds })).then((res) => {
-                      if (res && res['warnings'] && res['warnings'].length > 0) {
-                        if (res['errors']) {
-                          delete res['errors'];
-                        }
-              
-                        this.utilService.setErrors(res);
-                      }
-                    });
+                }).join();
+              } else {
+                let server = (pushData.adServers[0].replace(/\s/g, "")).toLowerCase();
+                adServerIds = this.adServerConfig[server].id;
+              }
+              if (this.context === 'campaign') {
+                lastValueFrom(this.api.getCampaign(this.pageId + '/validate_campaign/', { adserver_ids: adServerIds })).then((res) => {
+                  if (res && res['warnings'] && res['warnings'].length > 0) {
+                    if (res['errors']) {
+                      delete res['errors'];
+                    }
+          
+                    this.utilService.setErrors(res);
                   }
-                }
-                this.icon = 'icon2-pushed';
+                });
+              } else {
+                lastValueFrom(this.api.getProposal(this.pageId + '/validate_proposal_for_push', { adserver_ids: adServerIds })).then((res) => {
+                  if (res && res['warnings'] && res['warnings'].length > 0) {
+                    if (res['errors']) {
+                      delete res['errors'];
+                    }
+          
+                    this.utilService.setErrors(res);
+                  }
+                });
               }
-            }, error: err => {
-              if (err) {
-                this.loaded = true;
-              }
-            }});
+            }
+            this.icon = 'icon2-pushed';
           }
-        }
-      });
+        }, error: err => {
+          if (err) {
+            this.loaded = true;
+          }
+        }});
+      }
     }
   }
 
@@ -538,35 +533,35 @@ export class ApprovalButtonComponent implements OnInit {
       switch (this.buttonText) {
         case ('Submit To OMS'):
           if (this.leadTypeProgrammatic) {
-            this.utilService.setToast('Approvals have been successfully sidestepped. You will now be able to create proposals and proposal lineitems', 'success');
+            this.utilService.setToast('Approvals have been successfully sidestepped. You will now be able to create proposals and proposal lineitems');
           } else {
-            this.utilService.setToast('Approvals have been successfully sidestepped. You will now be able to create campaigns and goals', 'success');
+            this.utilService.setToast('Approvals have been successfully sidestepped. You will now be able to create campaigns and goals');
           }
           break;
         case ('Submit'):
-          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been submitted successfully', 'error');
+          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been submitted successfully');
           break;
         default:
           if (this.utilService.setClientNameConvention('Submit For Approval') == 'Push To DAM') {
-            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' pushed to DAM successfully', 'success');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' pushed to DAM successfully');
           } else {
-            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been submitted for approvals successfully', 'error');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been submitted for approvals successfully');
           }
           break;
       }
     } else {
       switch (this.buttonText) {
         case ('Submit To OMS'):
-          this.utilService.setToast('Approvals have not been sidestepped', 'error');
+          this.utilService.setToast('Approvals have not been sidestepped');
           break;
         case ('Submit'):
-          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted', 'error');
+          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted');
           break;
         default:
           if (this.utilService.setClientNameConvention('Submit For Approval') == 'Push To DAM') {
-            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been pushed to DAM', 'error');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been pushed to DAM');
           } else {
-            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals', 'error');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals');
           }
           break;
       }
