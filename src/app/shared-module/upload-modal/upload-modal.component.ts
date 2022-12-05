@@ -315,18 +315,20 @@ export class UploadModalComponent {
           this.service.updateLeadDocuments(this.url, this.documentIds[index], form).subscribe(result => {
             if (result) {
               // Has supporting files.
-              if (this.supportingFiles[index] && this.supportingFiles[index].length > 0) {
+              if (this.supportingFiles.length > 0) {
                 let supportingSuccess = 0;
-                this.supportingFiles[index].forEach(file => {
-                  let form = new FormData();
-                  form.append('content_type', '501');
-                  form.append('object_id', result['id']);
-                  form.append('file', file);
-                  this.service.postGenericAttachments(form).subscribe(result => {
-                    supportingSuccess = supportingSuccess + 1;
-                  })
+                this.supportingFiles.forEach(file => {
+                  if (file.object_id == result['id']) {
+                    let form = new FormData();
+                    form.append('content_type', '501');
+                    form.append('object_id', result['id']);
+                    form.append('file', file);
+                    this.service.postGenericAttachments(form).subscribe(() => {
+                      supportingSuccess = supportingSuccess + 1;
+                    })
+                  }
                 })
-                if (supportingSuccess === this.supportingFiles[index].length) {
+                if (supportingSuccess === this.supportingFiles.length) {
                   this.utilService.setToast("RO Supporting Documents uploaded successfully", "success");
                 }
               }
@@ -464,9 +466,9 @@ export class UploadModalComponent {
             this.service.uploadDocuments(this.url, form).subscribe(result => {
               if (result) {
                 // Has supporting files.
-                if (supportingFiles[index] && supportingFiles[index].length > 0) {
+                if (supportingFiles.length > 0) {
                   let supportingSuccess = 0;
-                  supportingFiles[index].forEach(file => {
+                  supportingFiles.forEach(file => {
                     let form = new FormData();
                     form.append('content_type', '501');
                     form.append('object_id', result['id']);
@@ -568,12 +570,8 @@ export class UploadModalComponent {
   }
 
   handleFileUploadForSupportingDoc(files) {
-    if (this.supportingFiles[this.activeFileIndex]) {
-      this.supportingFiles[this.activeFileIndex] = [...this.supportingFiles[this.activeFileIndex], files];
-    } else {
-      this.supportingFiles[this.activeFileIndex] = [];
-      this.supportingFiles[this.activeFileIndex] = [...this.supportingFiles[this.activeFileIndex], files];
-    }
+    files['object_id'] = this.files[this.activeFileIndex].id;
+    this.supportingFiles.push(files);
   }
 
   checkForMetaParams(form, doc) {
