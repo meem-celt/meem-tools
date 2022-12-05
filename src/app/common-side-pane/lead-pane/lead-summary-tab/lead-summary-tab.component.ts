@@ -55,17 +55,20 @@ export class LeadSummaryTabComponent {
               { 'name': 'RATE / QTY (DISC.)', 'value': `${lineItem.rate} / ${lineItem.quantity} (${discount})`, 'key':'info-icon' },
               { 'name': 'value', 'value': lineItem['display_value'] ? lineItem['display_value'] : lineItem['value'], 'realValue': lineItem['value'], 'currency': lineItem?.currency?.name }
             ]            
-            data['theme']=this.popUpMeta['theme'];
-            data['popUpHeading']=lineItem[this.popUpMeta['Title']];
-            data['columnHeading']=this.popUpMeta['headings'];
-            if(this.popUpMeta?.['values']){
-              for (let i = 0; i < this.popUpMeta['values'].length; i++) {
-                values[i] = lineItem[this.popUpMeta['values'][i]];
+            if (this.popUpMeta && this.popUpMeta.hasOwnProperty('values')){
+              data['theme'] = this.popUpMeta['theme'];
+              data['popUpHeading'] = lineItem[this.popUpMeta['title']];
+              data['columnHeading'] = this.popUpMeta['headings'];
+              if (this.popUpMeta?.['values']) {
+                for (let i = 0; i < this.popUpMeta['values'].length; i++) {
+                  values[i] = lineItem[this.popUpMeta['values'][i]];
+                }
+                data['values'] = values;
               }
               data['values'] = values;
-            }            
-            data['values']=values;
-            data['currency']=lineItem.currency.name;           
+              data['currency'] = lineItem.currency.name;
+            }
+                       
             this.lineItemsData.push(data);
           });
           this.allLoaded[1] = true;
