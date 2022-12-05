@@ -7,7 +7,6 @@ import { forkJoin, Observable } from 'rxjs';
     providedIn: 'root'
 })
 export class InitialAPIService {
-
     constructor(
         public pageConfig: PageComponentActionsService, 
         public preferences: PrefrencesService
