@@ -68,6 +68,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.route.url.split("?")[0]);
     if (this.form.controls[this.fields.key].value) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
+      this.appendFieldInDropdownData(this.valueDropDown);
       this.calculateTagsShowAble();
       this.updateControllerValueIfOnlyIDExists();
     }
@@ -232,7 +233,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   }
 
   calculateTagsShowAble() {
-    if (this.valueDropDown && Array.isArray(this.valueDropDown) && this.textArea.nativeElement) {
+    if (Array.isArray(this.valueDropDown) && this.valueDropDown.length>0 && this.textArea.nativeElement) {
       const textareaWidth = (this.textArea.nativeElement.clientWidth - (8 * 10) - 10);
       this.valueDropDown.forEach(el => {
         let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => (el?.[this.fields?.['custome_display_key']] ? el[this.fields['custome_display_key']] : el.name)).join("").length * 6) + 54;
@@ -290,6 +291,9 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
 
   setValueIfFieldHasLookUp() {
     if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
+      if(this.fields.metaData['lookUp'].hasOwnProperty('noLookUpOnEdit') && this.fields.metaData['lookUp']['noLookUpOnEdit'] && this.form['isEditForm']){
+        return;
+      }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
         if (value) {
           this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
@@ -393,11 +397,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       this.fields.url = this.fields.url.includes('$urlId') ? this.fields.url.replace('$urlId', this.urlId) : this.fields.url;
       this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe({ next: result => {
         if (result.results.length > 0) {
-          if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('appendData') && this.fields['metaData']['appendData']) {
-            if (result && result['results'] && this.fields['metaData'].hasOwnProperty('appendField')) {
-              result['results'] = this.getAppendedData(result['results'], this.fields['metaData']['appendField']);
-            }
-          }
+          this.appendFieldInDropdownData(result['results']);
           if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('customField')) {
             let obj = [];
              result['results'].map(x => { 
@@ -466,7 +466,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
               if (!prevValue && typeof selectedValue === 'object') {
                 this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
               }
-              if ((typeof prevValue === 'object' && prevValue.id !== selectedValue.id) || (typeof prevValue === 'number' && prevValue !== selectedValue.id && prevValue !== 1)) {
+              if (prevValue && (typeof prevValue === 'object' && prevValue.id !== selectedValue.id) || (typeof prevValue === 'number' && prevValue !== selectedValue.id && prevValue !== 1)) {
                 this.updateValue(null);
               }
               if ((prevValue === 1) || (prevValue && selectedValue && prevValue.hasOwnProperty('id')
@@ -632,6 +632,14 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
 
   get selectAllValue() {
     return this.allOptions.length > 0 && this.allOptions.length == this.valueDropDown.length;
+  }
+
+  appendFieldInDropdownData(data) {
+    if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('appendData') && this.fields['metaData']['appendData']) {
+      if (data && this.fields['metaData'].hasOwnProperty('appendField')) {
+        data = this.getAppendedData(data, this.fields['metaData']['appendField']);
+      }
+    }
   }
 
   @HostListener('scroll')

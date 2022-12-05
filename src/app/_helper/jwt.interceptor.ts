@@ -5,15 +5,13 @@ import { AuthenticationService } from '../_services/authentication.service';
 import { filter, take, switchMap, catchError, finalize } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 import { Router } from '@angular/router';
-import { UtilsService } from '../_services/utils.service';
 
 @Injectable()
 export class JwtInterceptor implements HttpInterceptor {
     private refreshTokenInProgress = false;
     private refreshTokenSubject: BehaviorSubject<any> = new BehaviorSubject<any>(null);
 
-    constructor(private authenticationService: AuthenticationService,
-        private router: Router, private utilService: UtilsService) { }
+    constructor(private authenticationService: AuthenticationService, private router: Router) { }
 
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
         const currentUserValue = localStorage.getItem('currentUser');
@@ -23,14 +21,8 @@ export class JwtInterceptor implements HttpInterceptor {
         }
 
         return next.handle(request).pipe(catchError(error => {
-            if ((error.status === 401 && !request.url.includes('token')) || (error.status === 403 
-                && JSON.parse(currentUserValue).currentUserValue?.access_token
-                && error.error?.detail === 'CSRF Failed: CSRF token missing or incorrect.')) {
+            if ((error.status === 401 && !request.url.includes('token')) || error.status === 403) {
                 return this.handle401Error(request, next);
-            }
-            if (error.status === 403) {
-                this.utilService.setToast("You don't have permission to perform the action", 'error');
-                return;
             }
             return throwError(() => error);
         }));
@@ -72,7 +64,7 @@ export class JwtInterceptor implements HttpInterceptor {
                         return next.handle(this.addAuthenticationToken(request));
                     }),
                     catchError((e) => {
-                        localStorage.removeItem('currentUser');
+                        localStorage.clear();
                         sessionStorage.clear();
                         if (!this.router.url.includes('/login')) {
                             this.router.navigateByUrl("/login");
@@ -87,7 +79,7 @@ export class JwtInterceptor implements HttpInterceptor {
                     )
                 );
             } else {
-                localStorage.removeItem('currentUser');
+                localStorage.clear();
                 sessionStorage.clear();
             }
         } else {
@@ -99,7 +91,7 @@ export class JwtInterceptor implements HttpInterceptor {
                     if (currentUser.access_token) {
                         return next.handle(this.addAuthenticationToken(request));
                     } else {
-                        localStorage.removeItem('currentUser');
+                        localStorage.clear();
                         sessionStorage.clear();
                     }
                 }));

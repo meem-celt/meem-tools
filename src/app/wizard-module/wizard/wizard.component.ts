@@ -1,13 +1,14 @@
-import { Component, Input, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ElementRef } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { WizardService } from '../_service/wizard.service';
 import { MetaDataAutoPopulateService } from '../_service/metadata-auto-populate.service';
-import { debounceTime, startWith } from 'rxjs/operators';
-import { combineLatest, Subscription, map, Observable } from 'rxjs';
+import { debounceTime, pairwise, startWith } from 'rxjs/operators';
+import { combineLatest, Subscription, map, Observable, of, catchError, forkJoin, lastValueFrom } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { UntypedFormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-wizard',
@@ -37,14 +38,15 @@ export class WizardComponent implements OnInit {
   loaded = false;
   isProcessing = false;
   targetingCount = 0;
-  targetingData: any;
+  summaryData: any;
   metaData: any;
   metaDataConfig: any = {
     mode: 'dark'
   };
   showSummary: boolean;
   summaryIcon: string
-  showTargeting: boolean;
+  summaryTabs: string[] = [];
+  summaryCount: number[] = [];
   preset: string;
   headerKey: string;
   header: string;
@@ -56,14 +58,20 @@ export class WizardComponent implements OnInit {
   firstTimeRevenueChangeListener = true;
   initialValue: any;
   populated = false;
-  dynamicError: Boolean = false;
   modalSubscription: Subscription;
   wizardRedirectionURL: string;
   targetingType: string;
   disableButton = false;
   reset = 0;
+  noTargetingServers: string[] = [];
   formGroup: string;
-  
+  errorFields: string[] = [];
+  errorFieldLabels: any = {};
+  errorCount = 0;
+  errorFieldSubscriptions: any = {};
+  activeSummaryTab = 0;
+  errorSummary: any;
+  currentTabFormGroup: UntypedFormGroup;
   // Mixpanel
   activityStartTime = 0;
 
@@ -75,10 +83,11 @@ export class WizardComponent implements OnInit {
     private wizardService: WizardService,
     private cdr: ChangeDetectorRef,
     private metaDataService: MetaDataAutoPopulateService,
-    private utilsService: UtilsService
+    private utilsService: UtilsService, 
+    private el: ElementRef
   ) { }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
       if (result['isMetaDataSet']) {
         this.dataShare.closeDialogBox();
@@ -90,10 +99,11 @@ export class WizardComponent implements OnInit {
     this.activityStartTime = new Date().getTime();
     this.dataShare.getPermission().subscribe(permission => {
       if (permission == 'view') {
-        this.isConfigDisabled = this.dynamicError = true;
-        this.errorMessage = "you don't have permission to edit this";
+        this.isConfigDisabled = true;
+        this.errorMessage = 'You don\'t have permission to edit this ' + this.wizardTitle;
       }
     });
+    this.noTargetingServers = await this.utilsService.getNoTargetingServers();
   }
 
   getCaptionDetails() {
@@ -128,37 +138,52 @@ export class WizardComponent implements OnInit {
   }
 
   setWizardData() {
-    if (this.tabConfig?.meta) {
-      if (this.tabConfig.meta?.summary) {
-        this.showSummary = true;
-        if (this.tabConfig.meta.summary?.targeting) {
-          this.showTargeting = true;
+    if (this.tabConfig?.meta?.summary) {
+      this.showSummary = true;
+      if (this.tabConfig.meta.summary?.targeting) {
+        this.preset = '';
+        if (this.tabConfig.meta?.preset) {
+          this.preset = this.tabConfig.meta.preset;
+        } else if (this.metaData?.server?.name && this.noTargetingServers.findIndex((server: string) => server == this.metaData['server']['name']) == -1) {
+          this.preset = `targeting_goal_${this.metaData['server']['name']}`;
         }
-        if (this.tabConfig.meta.summary?.icon) {
-          this.summaryIcon = this.tabConfig.meta.summary.icon;
-        }
-        if (this.tabConfig.meta.summary?.header) {
-          this.headerKey = this.tabConfig.meta.summary.header;
-        }
-        if (this.tabConfig.meta.summary?.component) {
-          this.component = this.tabConfig.meta.summary.component;
+        if (this.preset) {
+          this.summaryTabs = this.errorCount ? ['Targeting', 'Errors'] : ['Targeting'];
+          this.summaryCount = this.errorCount ? [this.targetingCount, this.errorCount] : [this.targetingCount];
         }
       }
-      if (this.tabConfig.meta?.preset) {
-        this.preset = this.tabConfig.meta.preset;
+      if (this.tabConfig.meta.summary?.icon) {
+        this.summaryIcon = this.tabConfig.meta.summary.icon;
+      }
+      if (this.tabConfig.meta.summary?.header) {
+        this.headerKey = this.tabConfig.meta.summary.header;
+      }
+      if (this.tabConfig.meta.summary?.component) {
+        this.component = this.tabConfig.meta.summary.component;
       }
     }
     this.loaderPosition = this.showSummary ? 40 : 50;
     if (this.id) {
-      let url = `${this.tabConfig['url']}${this.id}/?show_all_fields=true&depth=1`;
-      if (this.tabConfig['meta'] && this.tabConfig['meta']['customGetURL']) {
-        url = `${this.tabConfig['meta']['customGetURL']}${this.id}/?show_all_fields=true&depth=1`;
-      }
-      this.service.getBaseURL(url).subscribe(result => {
-        if (this.duplicateData && result && result['name']) {
-          result['name'] = 'copy_'.concat(result['name']);
+      let apiArray: Observable<any>[] = [];
+      let urls: any[];
+      if (this.tabConfig?.url) {
+        if (this.tabConfig['meta'] && this.tabConfig['meta']['customGetURL']) {
+          urls = [{ url: this.tabConfig['meta']['customGetURL'], params: '$id/?depth=1' }];
+        } else {
+          urls = [{ url: this.tabConfig.url, params: '/$id/?depth=1' }];
         }
-        this.updateData(result);
+      } else {
+        urls = this.tabConfig?.meta?.api_urls;
+      }
+      urls.forEach(ele => {
+        apiArray.push(this.service.getBaseURL((ele.url + ele.params).replace('$id', this.id)).pipe(catchError(() => of({}))));
+      });
+      forkJoin(apiArray).subscribe(results => {
+        let formattedResults = Object.assign({}, ...results.map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result));
+        if (this.duplicateData && formattedResults?.name) {
+          formattedResults['name'] = 'copy_'.concat(formattedResults['name']);
+        }
+        this.updateData(formattedResults);
       });
       if (this.tabConfig.meta?.caption) {
         this.getCaptionDetails();
@@ -182,7 +207,7 @@ export class WizardComponent implements OnInit {
           } else if (this.wizardTabs[i]?.meta?.targetingType) {
             preset = this.wizardTabs[i].meta.targetingType;
           } else {
-            if (result['server']['name'] === 'Fixed') {
+            if (this.noTargetingServers.findIndex((server: string) => server == result['server']['name']) > -1) {
               this.validations.push(true);
               continue;
             } else {
@@ -191,7 +216,7 @@ export class WizardComponent implements OnInit {
           }
           this.validations.push(await this.wizardService.targetingValidation(result, preset));
         } else {
-          this.validations.push(await this.wizardService.formGroupValidation(result, this.getDynamicFormName()));
+          this.validations.push(await this.wizardService.formGroupValidation(result, this.getDynamicFormName(i)));
         }
       }
     } else {
@@ -204,10 +229,13 @@ export class WizardComponent implements OnInit {
   }
 
   handleTabChanged(index: number) {
-    setTimeout(() => { this.disableButton = false }, 2000);
+    setTimeout(() => { 
+      this.disableButton = false;
+      this.cdr.detectChanges();
+    }, 1000);
     this.isProcessing = true;
     this.changeTabIndex = index;
-    if(this.activeTabIndex > index) { //when going to previous tab, no error field validation is required
+    if (this.activeTabIndex > index) { //when going to previous tab, no error field validation is required
       this.submitWithoutErrorField++;
     } else {
       this.submit++;
@@ -218,7 +246,7 @@ export class WizardComponent implements OnInit {
     this.dataShare.showDialogBox({
       icon: "icon2-warning",
       title: "Discard",
-      message: "Are you sure you want to discard this Line Item?",
+      message: "Are you sure you want to discard changes?",
       actions: [
         {
           text: "Cancel",
@@ -253,6 +281,7 @@ export class WizardComponent implements OnInit {
         this.saveWizardItem();
       }
     } else {
+      this.errorFieldSubscriptions = {};
       this.setSummaryData();
       this.activeTabIndex = this.changeTabIndex;
       this.activeTab = this.wizardTabs[this.activeTabIndex];
@@ -261,22 +290,86 @@ export class WizardComponent implements OnInit {
     this.cdr.detectChanges();
   }
   
-  getDynamicFormName() {
-    if (this.activeTab?.meta?.formGroup) {
+  getDynamicFormName(tabIndex?: number) {
+    let formGroupTab = this.wizardTabs[tabIndex !== undefined ? tabIndex : this.activeTabIndex];
+    if (formGroupTab?.meta?.formGroup) {
       let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
-      return eval(this.activeTab.meta.formGroup);
+      return eval(formGroupTab.meta.formGroup);
     }
-    return this.activeTab['formGroup'];
+    return formGroupTab['formGroup'];
   }
 
   saveWizardItem() {
     this.isProcessing = true;
     this.dataShare.setLoaderState({ loading: true });
-    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, (this.createAnother ? { 'key': this.name, 'type': 'lineItemWizard' } : null), { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(() => {
-      this.reset++;
-      this.createAnother = false;
-      this.dataShare.setRateCardJourney({});
-      this.cdr.detectChanges();
+    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, this.createAnother, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(async result => {
+      this.errorFields = [];
+      this.errorCount = 0;
+      Object.keys(this.errorFieldSubscriptions).forEach(errorField => {
+        this.errorFieldSubscriptions[errorField].unsubscribe();
+        delete this.errorFieldSubscriptions[errorField];
+      });
+      this.errorSummary = {};
+      if (result === true) {
+        this.setTargetSummaryData(0);
+        this.createAnother = false;
+        this.dataShare.setRateCardJourney({});
+        this.cdr.detectChanges();
+      } else {
+        if (result?.non_field_errors) {
+          result.non_field_errors = result.non_field_errors.filter((el: any) => typeof el == 'object');
+          result = Object.assign(result, ...result.non_field_errors);
+          delete result.non_field_errors;
+        }
+        Object.keys(result).forEach(errorField => {
+          if (Array.isArray(result[errorField])) {
+            if (result[errorField].length) {
+              result[errorField] = result[errorField][0];
+            } else {
+              delete result[errorField];
+            }
+          }
+          if (typeof result[errorField] != 'string') {
+            delete result[errorField];
+          }
+        });
+        this.wizardService.navigateToError(result, this.wizardTabs).then(promiseResult => {
+          let errorTabs = promiseResult[0];
+          let firstError = promiseResult[1];
+          let fields = promiseResult[2];
+          this.dataShare.setLoaderState({ loading: false });
+          this.errorFields = Object.keys(result);
+          this.errorCount = this.errorFields.length;
+          if (!this.summaryTabs.includes('Errors')) {
+            this.summaryTabs.push('Errors');
+          }
+          this.summaryCount[this.summaryTabs.findIndex(tab => tab == 'Errors')] = this.errorCount;
+          Object.keys(result).forEach(errorField => {
+            let labelField = fields.find((field: any) => field.key == errorField && field.label);
+            if (labelField) {
+              result[labelField.label] = result[errorField];
+              delete result[errorField];
+            }
+            this.errorFieldLabels[errorField] = labelField?.label || errorField;
+          });
+          if (this.errorCount) {
+            this.errorSummary = {
+              errors: result
+            };
+            this.setTargetSummaryData(this.summaryTabs.length - 1);
+            errorTabs.forEach((tab: number) => {
+              this.validations[tab] = false;
+            });
+            if (this.activeTabIndex != firstError.tab) {
+              this.handleTabChanged(firstError.tab);
+            } else {
+              this.setErrors(this.currentTabFormGroup, true);
+              this.dataShare.setLoaderState({ loading: false });
+            }
+          }
+          this.cdr.detectChanges();
+        });
+      }
     });
   }
 
@@ -287,12 +380,17 @@ export class WizardComponent implements OnInit {
     this.changeTabIndex = 0;
     sessionStorage.removeItem('wizard');
     sessionStorage.removeItem('wizardProcessed');
-    sessionStorage.removeItem("fieldsProcessed");
     sessionStorage.removeItem("lineItem");
     sessionStorage.removeItem("fixedValue");
     this.populated = false;
+    this.errorCount = 0;
+    this.summaryTabs = [];
     this.updateData({});
-    this.changeTab();
+    if (this.activeTabIndex == 0) {
+      this.reset++;
+    } else {
+      this.changeTab();
+    }
   }
 
   setSummaryData() {
@@ -302,7 +400,19 @@ export class WizardComponent implements OnInit {
     } else {
       this.header = '';
     }
-    this.targetingData = this.metaData?.targetingJSON;
+    if (this.tabConfig.meta.summary?.targeting) {
+      this.preset = '';
+      if (this.tabConfig.meta?.preset) {
+        this.preset = this.tabConfig.meta.preset;
+      } else if (this.metaData?.server?.name && this.noTargetingServers.findIndex((server: string) => server == this.metaData['server']['name']) == -1) {
+        this.preset = `targeting_goal_${this.metaData['server']['name']}`;
+      }
+      if (this.preset) {
+        this.summaryTabs = this.errorCount ? ['Targeting', 'Errors'] : ['Targeting'];
+        this.summaryCount = this.errorCount ? [this.targetingCount, this.errorCount] : [this.targetingCount];
+      }
+    }
+    this.setTargetSummaryData(this.activeSummaryTab);
   }
 
   populateFromMetadataHandler(value: any) {
@@ -363,7 +473,7 @@ export class WizardComponent implements OnInit {
     }
   }
 
-  listenForChange(event: any) {
+  listenForChange(event: UntypedFormGroup) {
     if (this.activeTab && this.activeTab.meta && this.activeTab.meta['populateMetadataModal']) {
       const lookUpKeys = this.activeTab.meta['populateMetadataModal']['lookUpKeys'];
       const lookUpKey = this.activeTab.meta['populateMetadataModal']['key'];
@@ -427,18 +537,70 @@ export class WizardComponent implements OnInit {
     }
   }
 
-  listenForDeliveryDetailsChange(event) {
+  listenForDeliveryDetailsChange(event: UntypedFormGroup) {
     setTimeout(() => {
       if (this.activeTab && this.activeTab.meta && this.activeTab.meta['setcampaignAdTargetDefaults']) {
         this.firstTimeRevenueChangeListener = false;
         const meta = this.activeTab.meta['setcampaignAdTargetDefaults'];
         this.metaDataService.setcampaignAdTargetDefaults(event, meta, this.id ? true : false);
         setTimeout(() => {
-          this.sessionStorageUpdate += 1;
           this.cdr.detectChanges();
         }, 500);
       }
     }, this.firstTimeRevenueChangeListener && !this.id ? 0 : 1000);
+  }
+
+  setErrors(event: UntypedFormGroup, currentPage = false) {
+    this.currentTabFormGroup = event;
+    let first = true;
+    for (let i = 0; i < this.errorFields.length; i++) {
+      let formField = this.currentTabFormGroup.controls[this.errorFields[i]];
+      if (formField) {
+        if (this.errorFieldSubscriptions[this.errorFields[i]]) {
+          this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
+        }
+        if (first) {
+          first = false;
+          setTimeout(() => {
+            const firstElementWithError = this.el.nativeElement.querySelector('#' + this.errorFields[i] + "_field");
+            if (firstElementWithError) {
+              firstElementWithError.scrollIntoView({behavior: "smooth", block:"end"});
+            }
+            this.cdr.detectChanges();
+          }, currentPage ? 0 : 2000);
+        }
+        setTimeout(() => {
+          formField.markAsTouched();
+          formField.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
+          event.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
+        }, currentPage ? 0 : 1500);
+        this.errorFieldSubscriptions[this.errorFields[i]] = formField.valueChanges.pipe(pairwise()).subscribe(([previousValue, currentValue]) => {
+          if (previousValue != currentValue) {
+            formField.setErrors(null);
+            event.setErrors(null);
+            this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
+            delete this.errorFieldSubscriptions[this.errorFields[i]];
+            this.errorFields.splice(i, 1);
+          }
+        });
+      }
+    }
+  }
+
+  setTargetSummaryData(tab: number) {
+    if (this.summaryTabs[tab] == 'Targeting') {
+      this.summaryData = { ...this.metaData?.targetingJSON };
+    } else {
+      this.summaryData = { ...this.errorSummary };
+    }
+    this.activeSummaryTab = tab;
+  }
+
+  setTargetingCount(count: number) {
+    if (this.activeSummaryTab == 0 && this.summaryTabs[0] == 'Targeting') {
+      this.targetingCount = count;
+      this.summaryCount[0] = count;
+    }
   }
 
   // Function for Mixpanel Tracking
@@ -452,7 +614,6 @@ export class WizardComponent implements OnInit {
     this.modalService.hide(12);
     sessionStorage.removeItem('wizard');
     sessionStorage.removeItem('wizardProcessed');
-    sessionStorage.removeItem("fieldsProcessed");
     sessionStorage.removeItem("lineItem");
     sessionStorage.removeItem("fixedValue");
     this.dataShare.setRateCardJourney({});

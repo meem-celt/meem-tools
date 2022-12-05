@@ -1,6 +1,6 @@
 import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, OnChanges, HostListener, OnDestroy } from '@angular/core';
 import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
-import { debounceTime } from 'rxjs/operators';
+import { debounceTime, map } from 'rxjs/operators';
 import { Subject, Subscription } from 'rxjs';
 import { ApiService } from '../../_services/api.service';
 import { Sorting } from './header-cell/header-cell.component';
@@ -19,7 +19,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { environment } from 'src/environments/environment';
-import { format } from 'date-fns/esm';
+import { format, toDate, addDays } from 'date-fns/esm';
 
 @Component({
   selector: 'app-datatable',
@@ -139,10 +139,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   disableCreateEntity = false;
   dataTableHeight: string;
   dataTableHeightClass: string;
+  dataTableMeta: any = {};
+  rightClickData: any;
   // Mixpanel
   startTime: number;
   endTime: number;
-  dataTableMeta: any = {};
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -546,6 +547,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               delete this.filters['search_fields'];
             }
           }
+          if (this.dataTableConfig?.['rightClickDropdownOptions']?.length) {
+            this.rightClickData = { 'dropdownOptions': this.dataTableConfig?.['rightClickDropdownOptions'] };
+          }
 
           this.searchShowable = result.search;
           this.downloadAble = result.download;
@@ -591,37 +595,100 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     switch (this.dTMeta['type']) {
       case 'programmatic-overall':
         submissionParams = {
-          "report_parameters": {
-            "date_range": {
-              "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
-              "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
+          "reports": [
+            {
+              "view": "core.views.ProgrammaticPartnerDailyDeliveryViewSet",
+              "report_parameters": {
+                "date_range": {
+                  "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
+                  "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
+                },
+                "dimensions": [
+                  "partner__name",
+                  "partner_id"
+                ],
+                "metrics": [
+                  "impressions",
+                  "inventory",
+                  "raw_revenue",
+                  "translated_revenue"
+                ],
+                "calculated_metrics": [
+                  {
+                    "name": "translated_ecpm",
+                    "formula": "(translated_revenue__sum * 1000) / impressions__sum",
+                    "returnType": "float"
+                  },
+                  {
+                    "name": "raw_ecpm",
+                    "formula": "(raw_revenue__sum * 1000) /impressions__sum",
+                    "returnType": "float"
+                  }
+                ]
+              }
             },
-            "dimensions": ["partner__name", "partner_id"],
-            "order_by": [{ "field_name": "-partner__name" }],
-            "metrics": ["impressions", "raw_revenue", "translated_revenue"],
-            "calculated_metrics": {
-              "translated_ecpm": "data.apply(lambda row: max(1, row.translated_revenue__sum/row.impressions__sum * 1000) if row.impressions__sum > 0 else 0, axis = 1)",
-              "raw_ecpm": "data.apply(lambda row: max(1, row.raw_revenue__sum/row.impressions__sum * 1000) if row.impressions__sum > 0 else 0, axis = 1)",
-              "revenue_trend": "data.apply(lambda row: get_revenue_trade_marker(datetime.date.today() + relativedelta(days=-1), 'revenue', row.partner_id), axis=1)"
+            {
+              "view": "core.views.ProgrammaticPartnerDailyDeliveryViewSet",
+              "report_parameters": {
+                "date_range": {
+                  "start_date": Utility.toISOLocal(toDate(addDays(new Date(), -7))).split('T')[0],
+                  "end_date": Utility.toISOLocal(toDate(addDays(new Date(), -1))).split('T')[0]
+                },
+                "dimensions": [
+                  "partner__name",
+                  "partner_id"
+                ],
+                "metrics": [
+                  {
+                    "name": "revenue",
+                    "alias": "revenue_for_trend"
+                  }
+                ],
+                "calculated_metrics": [
+                  {
+                    "name": "revenue__avg",
+                    "formula": "revenue_for_trend / 7",
+                    "returnType": "float"
+                  }
+                ]
+              }
             },
-            "meta_in_response": "True"
-          }
-        }
-        if (this.externalDatatableFilterParams['partner__name'] && this.externalDatatableFilterParams['partner__name'].length > 0) {
-          let partnerFilters = [];
-          this.externalDatatableFilterParams['partner__name'].forEach(partner => {
-            let filter = {
-              'field': 'partner__name',
-              'value': partner,
-              'operator_string': '=',
-              'include': true
+            {
+              "view": "core.views.ProgrammaticPartnerDailyDeliveryViewSet",
+              "report_parameters": {
+                "date_range": {
+                  "start_date": Utility.toISOLocal(toDate(new Date())).split('T')[0],
+                  "end_date": Utility.toISOLocal(toDate(new Date())).split('T')[0]
+                },
+                "dimensions": [
+                  "partner__name",
+                  "partner_id"
+                ],                
+                "metrics": [
+                  {
+                    "name": "revenue",
+                    "alias": "today_revenue"
+                  }
+                ]
+              }
             }
-            partnerFilters.push(filter);
-          })
-
-          submissionParams['report_parameters']['dimension_filters'] = [{
-            'filters': partnerFilters,
-            'operator_string': 'or'
+          ],
+          "metrics": [
+            {
+              "name": "revenue_trend",
+              "formula": "(today_revenue - revenue__avg) / ((revenue__avg + today_revenue) * 1.0 / 2) * 100",
+              "returnType": "float"
+            }
+          ]
+        };
+        if (this.externalDatatableFilterParams['partner__name']?.length) {
+          submissionParams['reports'][0]['report_parameters']['dimension_filters'] = [{
+            'filters': [{
+              'field': 'partner__name',
+              'value': this.externalDatatableFilterParams['partner__name'].join(','),
+              'operator_string': 'in',
+              'include': true
+            }]
           }];
         }
         delete this.filters["partner__name"];
@@ -637,10 +704,18 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             "dimensions": ["partner__name"],
             "order_by": [{ "field_name": "day" }],
             "metrics": ["impressions", "raw_revenue", "translated_revenue"],
-            "calculated_metrics": {
-              "ecpm": "data.apply(lambda row: max(1, row.translated_revenue__sum/row.impressions__sum * 1000) if row.impressions__sum > 0 else 0, axis = 1)",
-              "ecpm_in_dollars": "data.apply(lambda row: max(1, row.raw_revenue__sum/row.impressions__sum * 1000) if row.impressions__sum > 0 else 0, axis = 1)",
-            },
+            "calculated_metrics": [
+              {
+                "name": "ecpm",
+                "formula": "(translated_revenue__sum * 1000) / impressions__sum",
+                "returnType": "float"
+              },
+              {
+                "name": "ecpm_in_dollars",
+                "formula": "(raw_revenue__sum * 1000) / impressions__sum",
+                "returnType": "float"
+              }
+            ],
             "meta_in_response": "True"
           }
         }
@@ -700,8 +775,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.isMetrics = true;
 
           if (this.filters['monthSelection__range']) {
-            submissionParams['report_parameters']['date_range']['start_date'] = this.filters['monthSelection__range'].split(',')[0];
-            submissionParams['report_parameters']['date_range']['end_date'] = this.filters['monthSelection__range'].split(',')[1];
+            if (submissionParams.hasOwnProperty('reports')) {
+              submissionParams['reports'][0]['report_parameters']['date_range']['start_date'] = this.filters['monthSelection__range'].split(',')[0];
+              submissionParams['reports'][0]['report_parameters']['date_range']['end_date'] = this.filters['monthSelection__range'].split(',')[1];
+            } else {
+              submissionParams['report_parameters']['date_range']['start_date'] = this.filters['monthSelection__range'].split(',')[0];
+              submissionParams['report_parameters']['date_range']['end_date'] = this.filters['monthSelection__range'].split(',')[1];
+            }
 
             delete this.filters['monthSelection__range'];
           } else if (this.filters['programmaticPartner']) {
@@ -715,17 +795,31 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             delete this.filters['inventory_type'];
           }
 
-          this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
-            .subscribe((result) => {
-              this.count = result['recordsTotal'];
-              this.rows = result?.['results'] ? [...result['results']] : [];
-              this.loadingIndicator = false;
-              this.initialLoad = false;
-              this.outputRowCount(updateAllCount);
-              this.toggleMinHeight();
-              this.endTime = new Date().getTime();
-              this.mixPanelDataTableUpdatedEvent();
-            });
+          if (submissionParams.hasOwnProperty('reports')) {
+            this.dataAPI = this.service.postBaseURL('core/report/', submissionParams).pipe(map(result => { return { results: result } }))
+              .subscribe((result) => {
+                this.rows = result?.['results'] ? [...result['results']] : [];
+                this.count = this.rows.length;
+                this.loadingIndicator = false;
+                this.initialLoad = false;
+                this.outputRowCount(updateAllCount);
+                this.toggleMinHeight();
+                this.endTime = new Date().getTime();
+                this.mixPanelDataTableUpdatedEvent();
+              });
+          } else {
+            this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
+              .subscribe((result) => {
+                this.count = result['recordsTotal'];
+                this.rows = result?.['results'] ? [...result['results']] : [];
+                this.loadingIndicator = false;
+                this.initialLoad = false;
+                this.outputRowCount(updateAllCount);
+                this.toggleMinHeight();
+                this.endTime = new Date().getTime();
+                this.mixPanelDataTableUpdatedEvent();
+              });
+          }
         }
       } else {
         this.isMetrics = false;
@@ -1070,6 +1164,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               this.outputData.emit(event.row);
             }
             break;
+
+          case (DatatableConfig.CREATIVESNEW):
+            this.formUtilService.setCreateEntityForm({ type: 'creativesNewModal' }, false, {}, {});
+            break;
         }
       }
     }
@@ -1202,15 +1300,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   onTableContextMenu(event) {
-    if (this.dataTableConfig?.['rightClickDropdownOptions']
-      && this.dataTableConfig?.['rightClickDropdownOptions'].length) {
+    if (this.dataTableConfig?.['rightClickDropdownOptions']?.length) {
       event['event'].preventDefault();
-      const rightClickData = {
+      this.rightClickData = {
         'data': event?.content,
-        'event': event?.event,
-        'dropdownOptions': this.dataTableConfig?.['rightClickDropdownOptions'],
-      }
-      this.dataShare.setRightClickDropdown(rightClickData);
+        'event': event?.event
+      };
     }
   }
 

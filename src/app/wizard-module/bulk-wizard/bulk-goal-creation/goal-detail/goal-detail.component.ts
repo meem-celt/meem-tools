@@ -1,11 +1,12 @@
-import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { combineLatest, Observable, Subscription } from 'rxjs';
-import { debounceTime, startWith } from 'rxjs/operators';
+import { debounceTime, pairwise, startWith } from 'rxjs/operators';
 import { BulkWizardValidationService } from 'src/app/wizard-module/_service/validation.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'wizard-goal-detail',
@@ -43,7 +44,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   selectGoal = true;
   showTargeting = true;
   adServerList = [];
-  fixedAdServerID: number;
+  noTargteingIds = [];
   goalTemplateSubscription: Subscription;
   changeListnerSubscription: Subscription;
   wizardData = {};
@@ -51,9 +52,12 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   currentIndex: number;
   isValid = [true,true];
   formValidationStatus = [];
+  noTargetingServers: any;
   reset: number = 0;
-  activeTabIndex: number = 0;
-  constructor(private api: ApiService, private dataShare: DataShareService) {
+  
+  constructor(private api: ApiService,
+    private dataShare: DataShareService,
+    private utilService: UtilsService) {
     this.getAdServerList();
     this.dataShare.getFormPaneStatus().subscribe((status: any) => {
       this.isValid = status;
@@ -67,18 +71,18 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
 
   listen(event: UntypedFormGroup) {
     this.form = event;
-    this.form['dataMangedExternally'] = true;
     setTimeout(() => {
       if (event.controls.hasOwnProperty('goalTemplate') && !this.goalTemplateSubscription) {
         this.goalTemplateSubscription = event.controls['goalTemplate'].valueChanges.subscribe(
             (selectedValue) => {
+              if(event?.touched && selectedValue) {
                 let values = Object.assign({}, event.value);
                 this.dataShare.showDialogBox({
                   icon: "icon2-warning",
                   title: "Alert",
                   irreversible: true,
                   isBackdropDisabled: true,
-                  message: "Are you sure you want to the merge targeting?",
+                  message: "Are you sure you want to merge the targeting?",
                   actions: [
                     {
                       text: "No",
@@ -96,6 +100,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
                   ]
                 });
               }
+              }
           );
       }
     }, 1000);
@@ -104,15 +109,15 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
       && this.tabConfig.meta['valueChangeListner'].hasOwnProperty(this.bulkOperationType)
       && Array.isArray(this.tabConfig.meta['valueChangeListner'][this.bulkOperationType])) {
       const valueChangeKeys = this.tabConfig.meta['valueChangeListner'][this.bulkOperationType];
-      let valueChangeMapping;
+      let valueChangeMapping: any;
       if (this.tabConfig.meta.hasOwnProperty('valueChangeMapping')) {
-        valueChangeMapping =this.tabConfig.meta.valueChangeMapping;
+        valueChangeMapping = this.tabConfig.meta.valueChangeMapping;
       }
       let lookUpkeysChangeListner: Observable<any>[] = [];
       valueChangeKeys.forEach((field: string) => {
         if (field && event.controls?.[field]) {
           if (event.controls[field].value) {
-            lookUpkeysChangeListner.push(event.controls[field].valueChanges.pipe(startWith(event.controls[field].value)));
+            lookUpkeysChangeListner.push(event.controls[field].valueChanges.pipe(pairwise()));
           } else {
             lookUpkeysChangeListner.push(event.controls[field].valueChanges.pipe(startWith("")));
           }
@@ -120,8 +125,8 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
       });
       this.changeListnerSubscription = combineLatest(lookUpkeysChangeListner)
         .pipe(debounceTime(500))
-        .subscribe((value) => {
-          if (!value) {
+        .subscribe(([,next]) => {
+          if (!next) {
             return;
           }
           if (this.isFirstTimeChangeForExistingObject) {
@@ -154,23 +159,22 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
               });
               Object.assign(this.getDataAdserver(), newData);
               this.goalData = this.getDataAdserver();
-              this.valueUpdated.emit(false);
             }, 700);
           }
         });
     }
   }
 
-  getAdServerList() {
+  async getAdServerList() {
+    this.noTargetingServers = await this.utilService.getNoTargetingServers();
     this.api.getBaseURL('core/adServer/?fields=id,name&ordering=id').subscribe(result => {
       if (result.results && result.results.length > 0 && result.results[0].hasOwnProperty('id')) {
         this.adServerList = result.results;
-        this.fixedAdServerID = this.adServerList.find(adServer => adServer.name.toLowerCase().includes('fixed'));
-        if (this.fixedAdServerID && this.fixedAdServerID.hasOwnProperty('id')) {
-          this.fixedAdServerID = this.fixedAdServerID['id'];
-        } else {
-          this.fixedAdServerID = null;
-        }
+        this.adServerList.find(adServer => {
+          if (this.noTargetingServers.includes(adServer.name) && adServer.id) {
+            this.noTargteingIds.push(adServer.id);
+          }
+        });
       }
     });
   }
@@ -228,16 +232,18 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
       this.isFirstTimeChangeForExistingObject = true;
       setTimeout(() => {
         this.tab = 1;
-        this.selectGoal = true;
         this.hide = false;
       }, 500);
     }
     if (changes.lineItemChanged && changes.lineItemChanged.currentValue &&
       changes.lineItemChanged.currentValue !== changes.lineItemChanged.previousValue) {
-        this.activeTabIndex = 0;
-      if (!(this.goalSelection.goalIndex >= 0 && this.goalSelection.adserver)) {
-        this.valueUpdated.emit(true);
-      }
+        this.tab = 1;
+        this.selectGoal = false;
+        this.goalTemplateSubscription = null;
+        this.submitWithoutErrorField += 1;
+        setTimeout(() => {
+          this.valueUpdated.emit(true);
+        }, 300);
     }
   }
 
@@ -250,24 +256,18 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     }
   }
 
-  submitForm(event) {
+  submitForm(event: any) {
     let flag = true;
-    if(this.tabChanged){
-      this.activeTabIndex = this.activeTabIndex == 1 ? 0 : 1;
-    }
     if (!this.selectedGoalDelete) {
-      Object.assign(this.getDataAdserver(), event);
+      let data = this.utilService.setSubmitData(this.getDataAdserver(), event);
+      Object.assign(this.getDataAdserver(), data);
     } else {
       setTimeout(() => {
         flag = false;
         this.selectedGoalDelete = false;
       }, 300);
     }
-    if (this.tab === this.swapTab) {
-      this.tab = 1;
-    } else {
-      this.tab = this.swapTab;
-    }
+    this.tab = this.tabChanged ? this.swapTab : 1;
     setTimeout(() => {
       this.goalSelection.adserver = this.adserverSelection;
       this.goalSelection.goalIndex = this.goalIndex;
@@ -346,9 +346,10 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     }
   }
 
-  saveProcessedData(event) {
+  saveProcessedData(event: any) {
     if (!this.selectedGoalDelete) {
-      Object.assign(this.getDataAdserver(true), event);
+      let data = this.utilService.setSubmitData(this.getDataAdserver(true), event);
+      Object.assign(this.getDataAdserver(true), data);
     }
   }
 
