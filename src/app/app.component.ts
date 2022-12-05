@@ -27,7 +27,7 @@ export class AppComponent {
           this.initialAPI.callInitialLoadAPIs().subscribe(result => {
             this.loaded = true;
             this.cdr.detectChanges();
-          })
+          });
         }
       }
     });

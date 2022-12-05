@@ -1,9 +1,10 @@
-import { ChangeDetectorRef, Component, ElementRef, Input, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, ElementRef, Input, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UserService } from 'src/app/_services/user.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -28,14 +29,13 @@ export class CommentsComponent implements OnInit {
   status:any;
   button: string;
   constructor(private api: ApiService,
-    private cdr: ChangeDetectorRef,
+    private userService: UserService,
     private fieldCS: FieldControlService,
     private utilService: UtilsService,
-    public dataShare: DataShareService) {
-      this.user = JSON.parse(localStorage.getItem('userProfileDetails'));
-     }
+    public dataShare: DataShareService) { }
 
   ngOnInit(): void {
+    this.user = { ...this.userService.userProfileDetails };
     this.form = this.fieldCS.toFormGroup([]);
     this.commentStatus = {
       "Approved": { icon: "icon-approved", text: "Approved", type: "pipeline" },
