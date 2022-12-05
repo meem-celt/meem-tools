@@ -7,6 +7,7 @@ import { Subscription, forkJoin, Observable, of, lastValueFrom } from 'rxjs';
 import { defaultIfEmpty, tap, switchMap } from 'rxjs/operators';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'creatives-modal',
@@ -57,6 +58,7 @@ export class CreativesModalComponent {
     private modalService: BsModalService,
     private fileSizePipe: FileSizePipe,
     private creativesService: CreativesService,
+    private userService: UserService,
     private cdr: ChangeDetectorRef
   ) { }
 
@@ -190,7 +192,7 @@ export class CreativesModalComponent {
       'file': null,
       'name': `Creative${this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport'])).length}`,
       'campaignAdTarget': this.urlId,
-      'created_by': JSON.parse(localStorage.getItem('userProfileDetails'))['id'],
+      'created_by': this.userService.userProfileDetails['id'],
       'advertiser': this.advertiser,
       'brand': this.brand,
       'dfpCompany': this.dfpCompany

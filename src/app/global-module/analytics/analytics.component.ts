@@ -14,6 +14,7 @@ import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { MessagingService } from 'src/app/_services/messaging.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { environment } from 'src/environments/environment';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-analytics',
@@ -47,10 +48,11 @@ export class AnalyticsComponent implements OnInit {
     private errorsHandling : ErrorHandlingService,
     private modalService: BsModalService,
     private cdr: ChangeDetectorRef,
-    private messagingService: MessagingService
+    private messagingService: MessagingService, 
+    private userService: UserService
   ) {
     this.mixpanelService.initializeMixPanel();
-    this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+    this.userDetails = { ...this.userService.userProfileDetails };
     if (!this.router.url.includes('/login')) {
       this.isLoginPage = false;
     }
@@ -58,7 +60,7 @@ export class AnalyticsComponent implements OnInit {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
         if (!this.mixpanelService.superProperties) {
-          if (localStorage.getItem('userProfileDetails')) {
+          if (this.userService.userProfileDetails) {
             this.mixpanelService.addSuperProperties();
           } else if (localStorage.getItem('currentUser')) {
             this.newSuperProperties();
@@ -114,6 +116,7 @@ export class AnalyticsComponent implements OnInit {
             this.callFCMService();
           } else if (this.userPilotEnabled) {
             Userpilot.reload();
+            this.userService.load().subscribe();
           }           
         }
         let url = this.router.url;
@@ -214,14 +217,7 @@ export class AnalyticsComponent implements OnInit {
   }
 
   newSuperProperties() {
-    this.service.getBaseURL('core/users/me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation').subscribe(result => {            
-      localStorage.setItem('userProfileDetails', JSON.stringify(result));
-      this.service.getBaseURL('core/org_user/?fields=team&id=' + result['id']).subscribe(teamResult => {
-        if (teamResult?.results?.length && teamResult.results[0]?.team) {
-          let newData = Object.assign({}, result, { team: teamResult.results[0].team });
-          localStorage.setItem('userProfileDetails', JSON.stringify(newData));
-        }
-      });
+    this.userService.load().subscribe(result => {
       this.mixpanelService.addSuperProperties();
     });
   }

@@ -4,6 +4,7 @@ import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeCon
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-approval-tab',
@@ -34,12 +35,12 @@ export class ApprovalTabComponent implements OnInit {
   constructor(private service: ApiService,
     private dataShare: DataShareService,
     private utilService: UtilsService,
-    private mixpanelService: MixpanelService) { }
+    private mixpanelService: MixpanelService,
+    private userService: UserService) { }
 
   ngOnInit(): void {
     this.approvalTable = [];
-    let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
-    this.currentUserUsername = userDetails.username;
+    this.currentUserUsername = this.userService.userProfileDetails?.username;
     this.service.getLead(this.id, { fields: 'name,current_user_permission,approvals_dict' }).subscribe(result => {
       this.permission = result['current_user_permission'];
       this.approverArr = result['approvals_dict'];

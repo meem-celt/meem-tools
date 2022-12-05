@@ -5,6 +5,7 @@ import { ImageCroppedEvent, base64ToFile } from 'ngx-image-cropper';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { UserService } from 'src/app/_services/user.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -30,6 +31,7 @@ export class ChangeProfileModalComponent implements OnInit {
     private apiService: ApiService,
     private modalService: BsModalService,
     private preferences: PrefrencesService,
+    private userService: UserService,
     private fileSizePipe: FileSizePipe
   ) { }
 
@@ -104,9 +106,7 @@ export class ChangeProfileModalComponent implements OnInit {
         this.closeModal();
         this.isDefaultImage = false;
         this.utilService.setToast(msg, 'success');
-        this.apiService.getUserProfileDetails().subscribe(result => {            
-          localStorage.setItem('userProfileDetails', JSON.stringify(result));
-        });
+        this.userService.load().subscribe();
       }
     })
   }

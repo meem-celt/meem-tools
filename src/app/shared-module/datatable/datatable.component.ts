@@ -20,6 +20,7 @@ import { MixpanelService } from '../../_services/mixpanel.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { environment } from 'src/environments/environment';
 import { format, toDate, addDays } from 'date-fns/esm';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-datatable',
@@ -153,6 +154,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     private pageConfig: PageComponentActionsService,
     private utilService: UtilsService,
     private mixpanelService: MixpanelService,
+    private userService: UserService,
     private formUtilService: FormUtilService
   ) {
     this.dataTableHeight = this.minHeight ? document.documentElement.style.getPropertyValue('--minHeight') : document.documentElement.style.getPropertyValue('--height');
@@ -468,7 +470,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   getUserDetails() {
-    let data = JSON.parse(localStorage.getItem('userProfileDetails'));
+    let data = { ...this.userService.userProfileDetails };
     this.userId = data?.id;
     this.teamId = data?.team;
   }
