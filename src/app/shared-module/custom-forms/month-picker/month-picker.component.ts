@@ -3,6 +3,7 @@ import { UntypedFormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDatepickerViewMode, BsDatepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
+import { startOfMonth } from 'date-fns/esm';
 
 @Component({
   selector: 'app-month-picker',
@@ -13,7 +14,7 @@ export class MonthPickerComponent implements AfterViewInit {
   @Input() darkTheme: boolean;
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
-  @Input() preselect: any;
+  preselect = startOfMonth(new Date());
   bsConfig: Partial<BsDatepickerConfig>;
   datepickerOpen: boolean = false;
   inputValue: string = new Date().toISOString().split('T')[0];
@@ -43,14 +44,6 @@ export class MonthPickerComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     this.fields["queryOperator"] = "";
-    if (this.fields.value && this.fields.value.split(',').length == 1) {
-      const value = new Date(new Date(this.fields.value).getTime() - new Date(this.fields.value).getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
-      this.inputValue = value;
-    }
-    this.form.controls[this.fields.key].setValue(this.inputValue);
-    if (this.fields.disabled) {
-      this.setDisabledValue();
-    }
     this.dataShare.getDropDownStateForFilter().subscribe(res => {
       if (res && !this.datepickerOpen) {
         this.datepicker.hide()
@@ -61,17 +54,26 @@ export class MonthPickerComponent implements AfterViewInit {
         this.datepicker.hide();
       }
     });
+    this.setDefaultValue()
     this.cdr.detectChanges();
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    let value = null;
-    if (changes && changes.preselect) {
-      value = new Date(changes.preselect.currentValue.getTime() - changes.preselect.currentValue.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
-      this.form.controls[this.fields.key].setValue(value);
-      this.inputValue = value;
-      this.initialValue = changes.preselect.currentValue;
+    if (changes.fields?.currentValue?.value) {
+      const value = changes.fields.currentValue.value;
+      this.inputValue = Utility.monthFormatting(value)
     }
+  }
+
+  setDefaultValue() {
+    setTimeout(() => {
+      if(!this.form.controls[this.fields.key].value) {
+        const value = new Date(this.preselect.getTime() - this.preselect.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+        this.initialValue = this.preselect;
+        this.inputValue = Utility.monthFormatting(value);
+        this.form.controls[this.fields.key].setValue(value);
+      }
+    }, 500);
   }
 
   onValueChange(event) {
@@ -88,11 +90,5 @@ export class MonthPickerComponent implements AfterViewInit {
       this.datepickerOpen = true;
     }
     this.dataShare.toggleIsDirectiveClose(event);
-  }
-
-  setDisabledValue() {
-    if (this.form.controls[this.fields.key]) {
-      this.disabledValue = Utility.monthFormatting(this.form.controls[this.fields.key].value);
-    }
   }
 }
