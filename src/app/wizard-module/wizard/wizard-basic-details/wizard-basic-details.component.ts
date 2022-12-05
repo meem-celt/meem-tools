@@ -1,4 +1,6 @@
 import { Component, OnInit, OnChanges, Input, EventEmitter, Output, SimpleChanges } from '@angular/core';
+import { format } from 'date-fns';
+import { FlipkartService } from 'src/app/_services/flipkart.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -19,8 +21,12 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
   @Input() summary: boolean;
   @Input() reset: number;
   externalData: any;
+  formConfiguration: any;
 
-  constructor(private utilService: UtilsService) { }
+  constructor(
+    private flipkartService: FlipkartService,
+    private utilService: UtilsService
+  ) { }
 
   ngOnInit(): void {
     this.loadForm();
@@ -39,10 +45,30 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
     this.externalData = JSON.parse(sessionStorage.getItem("wizard"));
   }
 
-  submitForm(event: any) {
-    if (event) {
-      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizard")), event);
-      sessionStorage.setItem("wizard", JSON.stringify(data));
+  outputFormGroup(event) {
+    this.outputFormListener.emit(event)
+    if(this.formConfiguration?.meta?.enableFlipkartLogics) {
+      let form = event;
+      const meta = this.formConfiguration.meta
+
+      if(meta.lineItemNameFields?.length) {
+        meta.lineItemNameFields?.forEach(control => {
+          form.get(control).valueChanges.subscribe(res => {
+            setTimeout(() => {
+              if(form.get(control).dirty) {
+                this.flipkartService.setLineItemName(form, this.externalData);
+              }
+            },);
+          })
+        })
+      }
+    }
+  }
+
+  submitForm(event) {
+    let data = JSON.parse(sessionStorage.getItem("wizard"));
+    if (!data) {
+      data = {};
     }
   }
 

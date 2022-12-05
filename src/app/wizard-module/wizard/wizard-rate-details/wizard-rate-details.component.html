@@ -14,7 +14,8 @@
                     [sessionStorageDelete]="true" [loaderPosition]="loaderPosition"
                     [duplicateData]="duplicateData" (processedValues)="saveProcessedData($event)" (values)="submitForm($event)" 
                     (isFormValid)="isFormValid.emit($event)" (outputFormGroup)="outputFormGroup($event)"
-                    (formConfig)="formConfig($event)" [submitWithoutErrorField]="submitWithoutErrorField"></app-common-form>
+                    (formConfig)="formConfiguration($event)" [submitWithoutErrorField]="submitWithoutErrorField">
+                </app-common-form>
             </div>
         </div>
         <div class="col-9 rate-card-wrapper">
@@ -42,7 +43,7 @@
             <div class="row t-12 tree-wrapper">
                 <app-rate-card-tree (treeLoaded)="treeLoaded = $event" [rateCardJourney]="selectedRateCardJourney" [rateCardId]="selectedRateCardId"
                     [collapseAll]="collapseAll" [expandAll]="expandAll" (resetExpandCollapse)="resetExpandCollapse($event)" 
-                    [searchString]="searchString" [initialLoad]="treeLoaded"></app-rate-card-tree>
+                    [searchString]="searchString" [initialLoad]="treeLoaded" [disabled]="rateCardTreeDisabled"></app-rate-card-tree>
             </div>
         </div>
     </div>
