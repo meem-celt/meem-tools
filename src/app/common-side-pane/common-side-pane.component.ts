@@ -1,18 +1,19 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { lastValueFrom } from 'rxjs';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-common-side-pane',
   templateUrl: './common-side-pane.component.html'
 })
 export class CommonSidePaneComponent implements OnInit {
-  @Input() paneData: any;
-  @Input() expandSidePane: boolean;
   id: string;
   isEdit = false;
   editConfig: any;
@@ -21,14 +22,44 @@ export class CommonSidePaneComponent implements OnInit {
   paneType: string;
   confirmOnClose: boolean = false;
   permission: string;
+  paneData: any;
+  expandSidePane: boolean;
+  isPaneOpen: boolean;
   
   constructor(private dataShare: DataShareService,
     private notificationShare: NotificationShare,
     private pageConfig: PageComponentActionsService,
     private service: ApiService,
-    private formUtilService: FormUtilService) { }
+    private cdr: ChangeDetectorRef,
+    private formUtilService: FormUtilService,
+    private router: Router,
+    private mixpanelService: MixpanelService) { }
 
   ngOnInit(): void {
+    this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
+      if (result) {
+        document.querySelector("body").className = result['isOpened'] ? 'overflow-y-hidden' : 'overflow-y-auto';
+        this.expandSidePane = result.hasOwnProperty('expandSidePane') ? result['expandSidePane'] : this.getPaneClass(result['paneType']);
+        if (result['isOpened']) {
+          this.paneData = result;
+          this.setValues();
+        } else if (result['reloadTab']) {
+          this.dataShare.setTabReload(result['reloadTab']);
+        } else if (result['redirectUrl']) {
+          setTimeout(() => {
+            if (result['queryParams']) {
+              this.router.navigate([result['redirectUrl']], { queryParams: result['queryParams'] });
+            } else {
+              this.router.navigate([result['redirectUrl'], result['navigateId']]);
+            }
+          }, 2000);
+        }
+        this.isPaneOpen = result['isOpened'];
+      }
+    });
+  }
+
+  setValues() {
     if (this.paneData) {
       this.paneType = this.paneData['paneType']; 
       this.confirmOnClose = this.paneData?.confirmOnClose;
@@ -47,6 +78,7 @@ export class CommonSidePaneComponent implements OnInit {
     if (this.paneData?.permission) {
       this.permission = this.paneData.permission;
     }
+    this.mixpanelService.sidePaneSourceEvent(this.getSidePaneName());
   }
 
   getEntryLevel(entryLevel: string) {
@@ -66,7 +98,7 @@ export class CommonSidePaneComponent implements OnInit {
           let isEditDisabled = false;
 
           if (buttonConfig && buttonConfig['type'] && buttonConfig['meta'] && buttonConfig['meta']['checkIfButtonDisabled']) {
-            await this.service.getBaseURL(buttonConfig['meta']['checkIfButtonDisabled']['url'] + this.id).toPromise().then(res => {
+            await lastValueFrom(this.service.getBaseURL(buttonConfig['meta']['checkIfButtonDisabled']['url'] + this.id)).then(res => {
               if (res && res.results && res.results.length > 0) {
                 isEditDisabled = true;
               }
@@ -79,12 +111,13 @@ export class CommonSidePaneComponent implements OnInit {
 
           this.isEdit = !isEditDisabled;
           this.editConfig = buttonConfig[0];
+          this.cdr.detectChanges();
         }
       }
     });
   }
 
-  async toggleEdit(config: any) {
+  toggleEdit(config: any) {
     if (!this.isDisabled) {
       this.isDisabled = true;
       if (config && config.type) {
@@ -96,6 +129,7 @@ export class CommonSidePaneComponent implements OnInit {
 
       setTimeout(() => {
         this.isDisabled = false;
+        this.cdr.detectChanges();
       }, 2000);
     }
   }
@@ -127,6 +161,27 @@ export class CommonSidePaneComponent implements OnInit {
     });
   }
 
+  getPaneClass(paneType: string) {
+    return [DatatableConfig.REVENUEPANE, DatatableConfig.HISTORYPANE, DatatableConfig.NOTIFICATIONSPANE].includes(paneType);
+  }
+
+  getSidePaneName(): string {
+    const paneType = (this.paneType == DatatableConfig.APPROVALPANE)? DatatableConfig.LEAD_DETAILS: this.paneType;
+    let sidePaneName = paneType[0].toUpperCase();
+
+    for(let i=1; i < paneType.length; i++) {
+      sidePaneName += paneType.charAt(i)
+      if(paneType.charAt(i+1) && paneType.charAt(i+1) === paneType.charAt(i+1).toUpperCase()) {
+        sidePaneName += ' ';
+      }
+    }
+    if(!sidePaneName.includes("Pane")) {
+      sidePaneName += ' Pane';
+    }
+
+    return sidePaneName;
+  }
+
   close() {
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
     if (this.paneType == DatatableConfig.REPORT) {
@@ -134,8 +189,8 @@ export class CommonSidePaneComponent implements OnInit {
     } else if (this.paneType == DatatableConfig.REVENUEPANE && this.paneData['editLevel']) {
       setTimeout(() => {
         this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.REVENUEPANE, 'id': this.paneData['editLevelId'], 'page': this.getEntryLevel(this.paneData['editLevel']), 'name': this.paneData['editLevelName'] });
+        this.cdr.detectChanges();
       }, 500);
     }
   }
 }
-

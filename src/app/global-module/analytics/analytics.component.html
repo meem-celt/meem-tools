@@ -1,0 +1,12 @@
+<app-error-handler *ngIf="!isLoginPage"></app-error-handler>
+
+<app-upload-modal></app-upload-modal>
+
+<app-snackbar></app-snackbar>
+
+<app-common-side-pane></app-common-side-pane>
+
+<app-common-loader [global]="true" [loading]="loader['loading']" [loaderPosition]="loader['loaderPosition']" 
+    [loaderSize]="loader['loaderSize']"></app-common-loader>
+
+<dialog-box></dialog-box>

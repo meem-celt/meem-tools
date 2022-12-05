@@ -1,15 +1,17 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { lastValueFrom, Observable } from 'rxjs';
 import { ClientNameConventionService } from './clientNameConvention.service';
 import { ApiService } from './api.service';
-import { Router } from '@angular/router';
 import { DataShareService } from './dataShare.service';
 import { PageComponentActionsService } from './pageConfig.service';
 import { VoiroUtility } from '../_utility/voiro.utility';
 import { ErrorHandlingService } from './error-handling.service';
-import { environment } from 'src/environments/environment';
-import { differenceInCalendarDays, addDays, toDate } from 'date-fns';
-import { Observable } from 'rxjs';
+import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { AppConfig } from '../app.config';
+import { Utility } from '../_helper/utils';
+import { environment } from 'src/environments/environment';
+import { PrefrencesService } from './preferences.service';
 
 @Injectable({
   providedIn: 'root'
@@ -21,7 +23,9 @@ export class UtilsService {
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
     private errorsHandling: ErrorHandlingService,
-    private config: AppConfig
+    private config: AppConfig,
+    private preferences: PrefrencesService,
+    private formatTimePipe: FormatTimePipe
   ) { }
 
   checkForClientNameConvention() {
@@ -34,7 +38,7 @@ export class UtilsService {
     return clientNameConvention;
   }
 
-  setClientNameConvention(name) {
+  setClientNameConvention(name: string) {
     let conventionName = name;
     this.clientNameService.getClientNameConventions().subscribe(clientNameConventions => {
       if (clientNameConventions && Array.isArray(clientNameConventions)) {
@@ -203,7 +207,7 @@ export class UtilsService {
         icon = 'icon2-leads';
         tooltip = 'Lead';
         break;
-      case 'lineitem': 
+      case 'lineItem': 
         url = url.replace('{page}', 'lineItemDetail');
         icon = 'icon2-line-item';
         tooltip = 'Line Item';
@@ -248,36 +252,47 @@ export class UtilsService {
     const activeRoute = this.router.url.split('/');
     const id = entityId ? entityId : activeRoute[activeRoute.length - 1];
     if (!isNaN(Number(id)) && buttonConfig && buttonConfig['meta'] && buttonConfig['meta']['checkIfCreateOrEditDisabled']) {
-      let meta = buttonConfig['meta']['checkIfCreateOrEditDisabled'];
-      const routerlist = meta['routerList'];
-      if (routerlist) {
-        let matchRoute = activeUrl === 'isEdit' ? routerlist : routerlist.filter(route => activeUrl === route['routeUrl']);
-        if (matchRoute && matchRoute.length > 0) {
-          await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(async res => {
-            if (res && res.results) {
-              if ((meta['checkField'] && res.results[0] && !res.results[0][meta['checkField']]) || (!meta['checkField'] && !res.results[0])) {
-                returnDisabled['isDisabled'] = true;
-                returnDisabled['open'] = activeUrl === 'isEdit' && !(meta['open'] === false);
-                if (meta['snackbarUrl'] && meta['snackbarUrl']['field']) {
-                  if (res.results[0][meta['snackbarUrl']['field']]) {
-                    returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage1'];
-                  } else {
-                    returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage2'];
+      let metaList = [];
+      if (Array.isArray(buttonConfig['meta']['checkIfCreateOrEditDisabled'])) {
+        metaList = buttonConfig['meta']['checkIfCreateOrEditDisabled'];
+      } else {
+        metaList = [buttonConfig['meta']['checkIfCreateOrEditDisabled']];
+      }
+      for (let i = 0; i < metaList.length; i++) {
+        let meta = metaList[i];
+        const routerlist = meta['routerList'];
+        if (routerlist) {
+          let matchRoute = activeUrl === 'isEdit' ? routerlist : routerlist.filter(route => activeUrl === route['routeUrl']);
+          if (matchRoute && matchRoute.length > 0) {
+            await lastValueFrom(this.service.getBaseURL(matchRoute[0]['apiURL'] + id)).then(async res => {
+              if (res?.results || meta['checkExists']) {
+                if ((meta['checkField'] && res.results[0] && !res.results[0][meta['checkField']]) 
+                  || (!meta['checkField'] && ((meta['checkExists'] && res) || (!meta['checkExists'] && !res.results.length)))) {
+                  returnDisabled['isDisabled'] = true;
+                  returnDisabled['open'] = activeUrl === 'isEdit' && !(meta['open'] === false);
+                  if (meta['snackbarUrl'] && meta['snackbarUrl']['field']) {
+                    if (res.results[0][meta['snackbarUrl']['field']]) {
+                      returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage1'];
+                    } else {
+                      returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage2'];
+                    }
+                  } else if (meta['snackbarMessage']) {
+                    returnDisabled['snackbarMessage'] = meta['snackbarMessage'];
                   }
-                } else if (meta['snackbarMessage']) {
-                  returnDisabled['snackbarMessage'] = meta['snackbarMessage'];
+                  await this.setClientNameConventionForSentence(returnDisabled['snackbarMessage']).then((sentence) => {
+                    returnDisabled['snackbarMessage'] = sentence;
+                  });
                 }
-                await this.setClientNameConventionForSentence(returnDisabled['snackbarMessage']).then((sentence) => {
-                  returnDisabled['snackbarMessage'] = sentence;
-                });
               }
-              return returnDisabled;
-            }
-          }, err => {
-            if (err) {
-              returnDisabled['isDisabled'] = false;
-            }
-          });
+            }, err => {
+              if (err) {
+                returnDisabled['isDisabled'] = false;
+              }
+            });
+          }
+        }
+        if (returnDisabled['isDisabled']) {
+          return returnDisabled;
         }
       }
     }
@@ -287,7 +302,7 @@ export class UtilsService {
   async setClientNameConventionForSentence(error) {
     if (error) {
       let clientNameConvention = [];
-      await this.clientNameService.getClientNameConventions().toPromise().then(result => {
+      await lastValueFrom(this.clientNameService.getClientNameConventions()).then(result => {
         if (result && Array.isArray(result)) {
           clientNameConvention = result;
           let errArr = error.split(" ");
@@ -350,7 +365,7 @@ export class UtilsService {
       if (routerlist) {
         let matchRoute = routerlist.filter(route => activeUrl === route['routeUrl']);
         if ((matchRoute && matchRoute.length > 0)) {
-          await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(async res => {
+          await lastValueFrom(this.service.getBaseURL(matchRoute[0]['apiURL'] + id)).then(async res => {
             if (res && res.results && res.results.length === 0) {
               isDisabled = true;
             }
@@ -368,7 +383,7 @@ export class UtilsService {
 
   async checkIfEnityEditEnabled(id, url) {
     let isConfigDisabled = false;
-    await this.pageConfig.getButtonConfig('isEdit').toPromise().then(async result => {
+    await lastValueFrom(this.pageConfig.getButtonConfig('isEdit')).then(async result => {
       if (result) {
         let buttonConfig = [];
         let editConfig = {};
@@ -380,7 +395,7 @@ export class UtilsService {
           editConfig = null;
         }
         if (editConfig && editConfig['type'] && editConfig['meta'] && editConfig['meta']['checkIfButtonDisabled']) {
-          await this.service.getBaseURL(editConfig['meta']['checkIfButtonDisabled']['url'] + id).toPromise().then(res => {
+          await lastValueFrom(this.service.getBaseURL(editConfig['meta']['checkIfButtonDisabled']['url'] + id)).then(res => {
             if (res && res.results && res.results.length > 0) {
               isConfigDisabled = true;
             }
@@ -395,12 +410,16 @@ export class UtilsService {
     return isConfigDisabled;
   }
 
-  setDateTime(date, time) {
+  setDateTime(date: string, time?: string) {
     let newDate = new Date(date);
-    let hours = time.split(':')[0];
-    let mins = time.split(':')[1];
-    newDate.setHours(hours);
-    newDate.setMinutes(mins);
+    if (time) {
+      let hours = parseInt(time.split(':')[0]);
+      let mins = parseInt(time.split(':')[1]);
+      newDate.setHours(hours);
+      newDate.setMinutes(mins);
+    } else {
+      newDate = this.formatTimePipe.transform(newDate)
+    }
     return newDate;
   }
 
@@ -409,7 +428,7 @@ export class UtilsService {
     if (configs && data) {
       Object.entries(data).filter(([key, value]) => value === null).map(([key]) => data[key] = '');
       Object.entries(configs.dataDict).forEach(([key]) => {
-        let metaValue;
+        let metaValue: any;
 
         if (configs.dataDict[key].hasOwnProperty('currency')) {
           configs.dataDict[key]['currency'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['currency'], data);
@@ -433,35 +452,48 @@ export class UtilsService {
           }
         } else if (Array.isArray(configs.dataDict[key].key)) {
           metaValue = [];
-          configs.dataDict[key].key.forEach((key: string) => {
-            let value = this.getValueFromInfiniteDepth(key, data);
-            if (value) {
-              metaValue.push(value);
-            } else {
-              metaValue.push('');
-            }
-          });
+          for (let i = 0; i < configs.dataDict[key].key.length; i++) {
+            let value = this.getValueFromInfiniteDepth(configs.dataDict[key].key[i], data);
+            metaValue.push(value ? (configs.dataDict[key]?.pipe === 'dateTimeRange' ? this.setDateTime(value) : value) : '');
+          }
+          if (!metaValue.filter(val => val).length) {
+            metaValue = [];
+          }
         } else if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
           let arrayKey = configs.dataDict[key].arrayKey.split('__');
           metaValue = data[configs.dataDict[key].key].map(el => arrayKey[1] ? el[arrayKey[0]][arrayKey[1]] : el[arrayKey[0]]).join(", ");
-        } else if (configs.dataDict[key].hasOwnProperty('array') && !configs.dataDict[key]['array']) {
+        } else {
           metaValue = this.getValueFromInfiniteDepth(configs.dataDict[key].key, data);
+          if (configs.dataDict[key].arrayKey) {
+            metaValue = metaValue.map((el: any) => this.getValueFromInfiniteDepth(configs.dataDict[key].arrayKey, el));
+          }
+          if (['array', 'approvers'].includes(configs.dataDict[key]?.pipe)) {
+            metaValue = metaValue.join(", ");
+          }
         }
         let config = configs.dataDict[key];
         if (config?.iconsReform) {
           config['icons'] = [this.getDetailPageUrl(this.getValueFromInfiniteDepth(config.iconsReform, data), '', false, true)];
         }
-        metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'], pipe: configs.dataDict[key]['pipe'], tooltipPos: configs.dataDict[key].hasOwnProperty('tooltipPos') ? configs.dataDict[key]['tooltipPos'] : 'left', config: config });
-        count++;
+        let valid = true;
+        if (config?.conditionalShow) {
+          eval(config.conditionalShow);
+        }
+        if (valid) {
+          metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'], pipe: configs.dataDict[key]['pipe'], tooltipPos: configs.dataDict[key].hasOwnProperty('tooltipPos') ? configs.dataDict[key]['tooltipPos'] : 'left', config: config });
+          count++;
+        }
       });
     }
     metaData.sort((a, b) => a.pos - b.pos);
-    return [metaData,count];
+    return [metaData, count];
   }
   
   getIdFromRoute() {
-    const routes = this.router.url.split('/');
-    return routes[routes.length - 1];
+    let activeUrl;
+    let id;
+    [activeUrl, id] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+    return id;
   }
 
   async setInitialValueFromDropdown(fields,form) {
@@ -469,7 +501,7 @@ export class UtilsService {
     if(fields && fields.metaData && fields.metaData['setInitialValueFromDropdown']) {
       let url = fields.url ? fields.url : '';
       if(url && form && form.controls && !form.controls[fields.key].value) {
-        await this.service.getBaseURL(fields.url).toPromise().then(res => {
+        await lastValueFrom(this.service.getBaseURL(fields.url)).then(res => {
           if (res && res.results && res.results.length > 0) {
             value = res.results[0];
             return value;
@@ -493,7 +525,7 @@ export class UtilsService {
      const url = fields.metaData['setValueBasedOnKeysValue']['url'];
      const mandatorykey = fields.metaData['setValueBasedOnKeysValue']['mandatorykey'];
      if(data[checkForKey] && data[checkForKey].hasOwnProperty('id') && !data[checkForKey][mandatorykey]) {
-       data[checkForKey] =  await this.service.getBaseURL(url + data[checkForKey]['id']).toPromise().then(res => {
+       data[checkForKey] =  await lastValueFrom(this.service.getBaseURL(url + data[checkForKey]['id'])).then(res => {
           if(res && res.results) {
             return  res.results[0];
           }
@@ -647,6 +679,9 @@ export class UtilsService {
         });
       }
     }
+    if (!Array.isArray(value) && typeof value == 'object') {
+      value = '';
+    }
     return value;
   }
 
@@ -726,7 +761,49 @@ export class UtilsService {
   showErrorsOnPushToAdserver(context: string, id: any) {
     this.service.getBaseURL(`core/${context}/${id}/get_failed_job_tracker_data/`).subscribe(error => {
       this.setErrors(error);
-      this.errorsHandling.open();
     });
+  }
+
+  async getNoTargetingServers() {
+    let noTargetingServers = [];
+    await lastValueFrom(this.preferences.getPreferences()).then(preferences => {
+      let index = preferences.findIndex(preference => preference['name'] == 'noTargetingServer');
+      if (index > -1) {
+        noTargetingServers = preferences[index]['value'].split(',');
+      }
+    })
+    return noTargetingServers;
+  }
+  
+  setSubmitData(existingData: any, updateData: any) {
+    let returnData: any;
+    let customFieldsData: any;
+    if (!existingData) {
+      existingData = {};
+    }
+    if (existingData['customFields'] && updateData['customFields']) {
+      customFieldsData = { ...existingData["customFields"], ...updateData["customFields"] };
+    }
+    returnData = { ...existingData, ...updateData };
+    if (customFieldsData) {
+      returnData['customFields'] = customFieldsData;
+    }
+    return returnData;
+  }
+
+  getAdditionalDataByURL(metaData) {
+    if (metaData?.['getAdditionalDataByURL']?.['url']) {
+      const pullDataMeta = metaData?.['getAdditionalDataByURL'];
+      this.dataShare.setLoaderState({ loading: true });
+      this.service.getBaseURL(pullDataMeta['url']).subscribe({
+        next: res => {
+          this.dataShare.setLoaderState({ loading: false });
+          pullDataMeta['successMessage'] ? this.setToast(pullDataMeta['successMessage'], 'success') : '';
+        }, error: err => {
+          this.dataShare.setLoaderState({ loading: false });
+          pullDataMeta['errorMessage'] ? this.setToast(pullDataMeta['errorMessage'], 'error') : '';
+        }
+      });
+    }
   }
 }

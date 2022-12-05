@@ -112,6 +112,10 @@
     color: $warning_color !important;
 }
 
+.warning-color-dark, .wn-color-dark {
+    color: $tango-orange !important;
+}
+
 .midnight-express-color, .me-color {
     color: $midnight-express !important;
 }
@@ -179,6 +183,10 @@
 
 .background-danger_color , .bdc-color {
     background-color: $danger_color  !important;
+}
+
+.background-valhalla , .bvh-color {
+    background-color: $valhalla  !important;
 }
 
 .background-valhalla-light , .vhl-color {

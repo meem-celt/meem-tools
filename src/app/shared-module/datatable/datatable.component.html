@@ -2,21 +2,24 @@
     <app-skelton-loader *ngIf="!loaded && darkBackground" width='100' height="30" backgroundColor='#2E3146' bottom='0'
         backgroundAnimationColor='#22263C'>
     </app-skelton-loader>
-    
+
     <span class="align-right px-0">
-        <button *ngIf="dropDownOptions.length > 0" [disabled]="selected.length==0" (click)="show = !show" (clickOutside)="show = false"
-            class="btn btn-md t-12 align-middle cg-color p-0 border-0 d-block">
+        <button *ngIf="dropDownOptions.length > 0" [disabled]="selected.length==0" (click)="show = !show"
+            (clickOutside)="show = false" class="btn btn-md t-12 align-middle cg-color p-0 border-0 d-block">
             <div class="d-flex flex-row align-items-center">
-                <span class="text-nowrap" [ngClass]="!darkBackground?'text-primary':''">{{ selectedOption ? selectedOption : dataTableDisplayName }}</span>
+                <span class="text-nowrap" [ngClass]="!darkBackground?'text-primary':''">{{ selectedOption ?
+                    selectedOption : dataTableDisplayName }}</span>
                 <span [ngClass]="show ? 'icon2-dropdown-up' : 'icon2-dropdown'" class="ic-20"></span>
             </div>
         </button>
-        <div class="positon-absolute pb-1 dropDown-right dropdown-content mt-2" *ngIf="dropDownOptions.length > 0 && show">
+        <div class="positon-absolute pb-1 dropDown-right dropdown-content mt-2"
+            *ngIf="dropDownOptions.length > 0 && show">
             <ng-container *ngFor="let option of dropDownOptions;let last=last;">
-                    <div class="dropdown-options px-3 py-2 cursor" (click)="dropDownOptionChange(option)" 
-                        [ngClass]="[option.display_name?'dropdown-with-subtext':'',selectedOption && selectedOption == option.label?'text-primary':'',last ? 'dropdown-border':'']">{{ option.label }}
-                        <span class="t-8 text-wrap" *ngIf="option.display_name"> <br>{{ option.display_name }}</span>
-                    </div>
+                <div class="dropdown-options px-3 py-2 cursor" (click)="dropDownOptionChange(option)"
+                    [ngClass]="[option.display_name?'dropdown-with-subtext':'',selectedOption && selectedOption == option.label?'text-primary':'',last ? 'dropdown-border':'']">
+                    {{ option.label }}
+                    <span class="t-8 text-wrap" *ngIf="option.display_name"> <br>{{ option.display_name }}</span>
+                </div>
             </ng-container>
         </div>
     </span>
@@ -27,8 +30,8 @@
         </span>
 
         <span *ngIf="downloadAble">
-            <app-download-json [customPageHeader]="customPageHeader" [useExternalDataForDownload]="useExternalDataForDownload" [externalData]="externalData" [isMetrics]="isMetrics"
-                [customColumns]="customColumns" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="tableApiURL"
+            <app-download-json [customPageHeader]="customPageHeader" [meta]="dTMeta" [useExternalDataForDownload]="useExternalDataForDownload" [externalData]="externalData" [isMetrics]="isMetrics"
+                [customColumns]="customColumns" [externalParams]="externalParams" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="downloadUrl ? downloadUrl : tableApiURL"
                 [title]="getPluralForm(footerTitle)" [filters]="filters" [urlId]="urlId" [currentTab]="currentTab">
             </app-download-json>
         </span>
@@ -36,15 +39,14 @@
             <app-column-selection [minSelectionAllowed]="minColumnsShowable" [maxSelectionAllowed]="maxColumnsShowable"
                 [tableId]="dataTableId" (changeSelectionColumn)="columnSelection($event)"></app-column-selection>
         </span>
-        <span (clickOutside)="searchClickOutside()"
-            class="d-inline-flex mb-2">
+        <span (clickOutside)="searchClickOutside()" class="d-inline-flex mb-2">
             <span *ngIf="searchShowable">
-                <a href="Javascript:;" (click)="searchInput = !searchInput;enableSearch.emit(searchInput)"> <span class="icon2-search ic-16 pl-0"
-                        [ngClass]="searchInput ? 'w-color' : 'sg-color'"></span></a>
+                <a href="Javascript:;" (click)="searchInput = true; enableSearch.emit(searchInput)"> <span
+                        class="icon2-search ic-16 pl-0" [ngClass]="searchInput ? 'w-color' : 'sg-color'"></span></a>
             </span>
             <span *ngIf="searchInput" class="pl-0">
                 <span *ngIf="searchValue.length > 0" class="icon2-cross ic-8 l-color search-cross cursor"
-                    (click)="filters['search']='';fetch(0);searchValue='';searchText.emit(' ')"></span>
+                    (click)="filters['search'] = ''; fetch(0); searchValue = ''; searchText.emit(' ')"></span>
                 <input class="material-text-field" type="text" placeholder="Search"
                     [ngClass]="darkBackground ? 'pw-color' : 'd-color'" (ngModelChange)="onValueChanges($event)"
                     [(ngModel)]="searchValue" appPrefixFocus>
@@ -54,11 +56,11 @@
     <span *ngIf="selected.length > 0" class="mr-2">
         <bulk-edit-btn *ngIf="isBulkEditable" [selectedRows]="selected" [bulkEditConfig]="dataTableMeta?.bulkEditConfig"></bulk-edit-btn>
         <span *ngIf="isBulkArchivable" class="icon2-archive ic-16 sg-color cursor" (click)="bulkAction('archive')"></span>
-        <!-- <a class="table-delete-btn" (click)="actionEmitter($event, 'delete')"><span class="icon-table-delete"></span></a> -->
     </span>
 </div>
 
-<right-click-dropdown (selectedOption)="handleRightClickSelection($event)"></right-click-dropdown>
+<right-click-dropdown *ngIf="dataTableConfig?.['rightClickDropdownOptions']?.length" [rightClickData]="rightClickData" 
+    (selectedOption)="handleRightClickSelection($event)"></right-click-dropdown>
 
 <div class="datatable phoenix-datatable" @bottom-half>
     <div class="loadingAnim" *ngIf="!loaded">
@@ -89,8 +91,9 @@
                             <label for="{{ 'check_box_th' + tableUniqueId }}"></label>
                         </div>
                         <div class="custom-control custom-checkbox" *ngIf="isIndeterminate">
-                            <input type="checkbox" class="custom-control-input" id="{{ 'check_box_th' + tableUniqueId }}" [checked]="isHeaderChecked"
-                                    (change)="selectAll($event)" [indeterminate]="isIndeterminate" >
+                            <input type="checkbox" class="custom-control-input"
+                                id="{{ 'check_box_th' + tableUniqueId }}" [checked]="isHeaderChecked"
+                                (change)="selectAll($event)" [indeterminate]="isIndeterminate">
                             <label class="custom-control-label" for="{{ 'check_box_th' + tableUniqueId }}"></label>
                         </div>
                         <!-- <input id="check_box_th" type="checkbox" [checked]="isHeaderChecked"
@@ -108,11 +111,10 @@
                 </ngx-datatable-column>
                 <!-- Checkbox End -->
 
-                <ngx-datatable-column *ngFor="let column of columns;" name="{{column.name}}"
-                    prop="{{column.dataKey}}" [minWidth]="column.width" [maxWidth]="column.width"
-                    [sortable]="column.isSortable" [resizeable]="false"
-                    [headerClass]="column.width ? '' : 'p-0'"
-                    [cellClass]="column.width ? '' : 'myClass p-0' ">
+                <ngx-datatable-column *ngFor="let column of columns;" name="{{column.name}}" prop="{{column.dataKey}}"
+                    [minWidth]="column.width" [maxWidth]="column.width" [sortable]="column.isSortable"
+                    [resizeable]="false" [headerClass]="column.width ? '' : 'p-0'"
+                    [cellClass]="column.width ? '' : 'cursor p-0' ">
 
                     <!-- start of header cell call back -->
                     <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
@@ -128,9 +130,11 @@
                     <!-- Start of row cell call back -->
                     <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
-                        <app-cell (dropDownActionEmitter)="dropDownActionEmitter.emit($event)" [rowIndex]="getRowIndex(row)" [hoverIcons]="hoverIcons" [hoverIcon]="row.hoverIcon"
-                            [cellValue]="value" (endActionEmitter)="endAction($event)" [endKey]="lastColumnName" [pageComponentActions]="pageComponentActions"
-                            [endCellColumn]="lastColumnFieldType" [cellColumn]="column" [changedData]="rows"></app-cell>
+                        <app-cell (dropDownActionEmitter)="dropDownActionEmitter.emit($event)"
+                            [rowIndex]="getRowIndex(row)" [hoverIcons]="hoverIcons" [hoverIcon]="row.hoverIcon"
+                            [cellValue]="value" (endActionEmitter)="endAction($event)" [endKey]="lastColumnName"
+                            [pageComponentActions]="pageComponentActions" [endCellColumn]="lastColumnFieldType"
+                            [cellColumn]="column" [changedData]="rows"></app-cell>
                     </ng-template>
                     <!-- end of row cell call back -->
                 </ngx-datatable-column>
@@ -144,8 +148,8 @@
                             <div class="page-count p-0 d-color t-10" *ngIf="count">
                                 <span> Displaying {{ ((page * limit) - limit) + 1 }} - {{ ((page * limit) - limit) +
                                     rowCount}} out of
-                                    {{ count }} {{ (count === 1 ? footerTitle : getPluralForm(footerTitle)) |
-                                    clientNameConvention | async }}</span>
+                                    {{ count }} {{ footerTitle ? ((count === 1 ? footerTitle : getPluralForm(footerTitle)) |
+                                    clientNameConvention | async) : '' }}</span>
                                 &nbsp;&nbsp;
                                 <span *ngIf="selected.length > 0">|
                                     &nbsp;&nbsp; {{ selected.length }}

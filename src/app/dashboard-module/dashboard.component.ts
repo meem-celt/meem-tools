@@ -4,7 +4,6 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { GridStack } from 'gridstack';
-import 'gridstack/dist/h5/gridstack-dd-native';
 import { Subscription } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
@@ -58,7 +57,6 @@ export class DashboardComponent implements OnInit {
       }
     });
     document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
-    this.dataShare.toggleErrorHandlingVisible(true);
   }
   
   handleExpandDashboardGraph(id: number) {
@@ -130,6 +128,5 @@ export class DashboardComponent implements OnInit {
     }
     this.globalFilterSubscription.unsubscribe();
     this.routeSubscription.unsubscribe();
-    this.dataShare.toggleErrorHandlingVisible(false);
   }
 }

@@ -1,7 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
-import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
-import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -19,16 +17,13 @@ export class ContextualReportsComponent implements OnChanges {
   contextName: string;
   tab = 0;
   reportIDPreShow: number;
-  reportTypeForm: UntypedFormGroup = this.fieldCS.toFormGroup([]);
   dropdownField: BaseInputField<any>[];
-  reportFilterForm: UntypedFormGroup = this.fieldCS.toFormGroup([]);;
   reportFields: any[];
   reportGenerationURL: string;
   reportGenerationView: string;
   searchHistoryText = '';
 
   constructor(private api: ApiService,
-    private fieldCS: FieldControlService,
     private dataShare: DataShareService) {
   }
 
@@ -76,9 +71,7 @@ export class ContextualReportsComponent implements OnChanges {
   }
 
   submitReport(ev) {
-    if (ev) {
-      this.tab = 2;
-    }
+    this.tab = 1;
   }
 
   markReportsRead() {
