@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { firstValueFrom, Observable } from 'rxjs';
+import { lastValueFrom, Observable } from 'rxjs';
 import { ClientNameConventionService } from './clientNameConvention.service';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
@@ -11,6 +11,7 @@ import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { AppConfig } from '../app.config';
 import { Utility } from '../_helper/utils';
 import { environment } from 'src/environments/environment';
+import { PrefrencesService } from './preferences.service';
 
 @Injectable({
   providedIn: 'root'
@@ -23,6 +24,7 @@ export class UtilsService {
     private pageConfig: PageComponentActionsService,
     private errorsHandling: ErrorHandlingService,
     private config: AppConfig,
+    private preferences: PrefrencesService,
     private formatTimePipe: FormatTimePipe
   ) { }
 
@@ -250,36 +252,47 @@ export class UtilsService {
     const activeRoute = this.router.url.split('/');
     const id = entityId ? entityId : activeRoute[activeRoute.length - 1];
     if (!isNaN(Number(id)) && buttonConfig && buttonConfig['meta'] && buttonConfig['meta']['checkIfCreateOrEditDisabled']) {
-      let meta = buttonConfig['meta']['checkIfCreateOrEditDisabled'];
-      const routerlist = meta['routerList'];
-      if (routerlist) {
-        let matchRoute = activeUrl === 'isEdit' ? routerlist : routerlist.filter(route => activeUrl === route['routeUrl']);
-        if (matchRoute && matchRoute.length > 0) {
-          await firstValueFrom(this.service.getBaseURL(matchRoute[0]['apiURL'] + id)).then(async res => {
-            if (res && res.results) {
-              if ((meta['checkField'] && res.results[0] && !res.results[0][meta['checkField']]) || (!meta['checkField'] && !res.results[0])) {
-                returnDisabled['isDisabled'] = true;
-                returnDisabled['open'] = activeUrl === 'isEdit' && !(meta['open'] === false);
-                if (meta['snackbarUrl'] && meta['snackbarUrl']['field']) {
-                  if (res.results[0][meta['snackbarUrl']['field']]) {
-                    returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage1'];
-                  } else {
-                    returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage2'];
+      let metaList = [];
+      if (Array.isArray(buttonConfig['meta']['checkIfCreateOrEditDisabled'])) {
+        metaList = buttonConfig['meta']['checkIfCreateOrEditDisabled'];
+      } else {
+        metaList = [buttonConfig['meta']['checkIfCreateOrEditDisabled']];
+      }
+      for (let i = 0; i < metaList.length; i++) {
+        let meta = metaList[i];
+        const routerlist = meta['routerList'];
+        if (routerlist) {
+          let matchRoute = activeUrl === 'isEdit' ? routerlist : routerlist.filter(route => activeUrl === route['routeUrl']);
+          if (matchRoute && matchRoute.length > 0) {
+            await lastValueFrom(this.service.getBaseURL(matchRoute[0]['apiURL'] + id)).then(async res => {
+              if (res?.results || meta['checkExists']) {
+                if ((meta['checkField'] && res.results[0] && !res.results[0][meta['checkField']]) 
+                  || (!meta['checkField'] && ((meta['checkExists'] && res) || (!meta['checkExists'] && !res.results.length)))) {
+                  returnDisabled['isDisabled'] = true;
+                  returnDisabled['open'] = activeUrl === 'isEdit' && !(meta['open'] === false);
+                  if (meta['snackbarUrl'] && meta['snackbarUrl']['field']) {
+                    if (res.results[0][meta['snackbarUrl']['field']]) {
+                      returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage1'];
+                    } else {
+                      returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage2'];
+                    }
+                  } else if (meta['snackbarMessage']) {
+                    returnDisabled['snackbarMessage'] = meta['snackbarMessage'];
                   }
-                } else if (meta['snackbarMessage']) {
-                  returnDisabled['snackbarMessage'] = meta['snackbarMessage'];
+                  await this.setClientNameConventionForSentence(returnDisabled['snackbarMessage']).then((sentence) => {
+                    returnDisabled['snackbarMessage'] = sentence;
+                  });
                 }
-                await this.setClientNameConventionForSentence(returnDisabled['snackbarMessage']).then((sentence) => {
-                  returnDisabled['snackbarMessage'] = sentence;
-                });
               }
-              return returnDisabled;
-            }
-          }, err => {
-            if (err) {
-              returnDisabled['isDisabled'] = false;
-            }
-          });
+            }, err => {
+              if (err) {
+                returnDisabled['isDisabled'] = false;
+              }
+            });
+          }
+        }
+        if (returnDisabled['isDisabled']) {
+          return returnDisabled;
         }
       }
     }
@@ -289,7 +302,7 @@ export class UtilsService {
   async setClientNameConventionForSentence(error) {
     if (error) {
       let clientNameConvention = [];
-      await firstValueFrom(this.clientNameService.getClientNameConventions()).then(result => {
+      await lastValueFrom(this.clientNameService.getClientNameConventions()).then(result => {
         if (result && Array.isArray(result)) {
           clientNameConvention = result;
           let errArr = error.split(" ");
@@ -352,7 +365,7 @@ export class UtilsService {
       if (routerlist) {
         let matchRoute = routerlist.filter(route => activeUrl === route['routeUrl']);
         if ((matchRoute && matchRoute.length > 0)) {
-          await firstValueFrom(this.service.getBaseURL(matchRoute[0]['apiURL'] + id)).then(async res => {
+          await lastValueFrom(this.service.getBaseURL(matchRoute[0]['apiURL'] + id)).then(async res => {
             if (res && res.results && res.results.length === 0) {
               isDisabled = true;
             }
@@ -370,7 +383,7 @@ export class UtilsService {
 
   async checkIfEnityEditEnabled(id, url) {
     let isConfigDisabled = false;
-    await firstValueFrom(this.pageConfig.getButtonConfig('isEdit')).then(async result => {
+    await lastValueFrom(this.pageConfig.getButtonConfig('isEdit')).then(async result => {
       if (result) {
         let buttonConfig = [];
         let editConfig = {};
@@ -382,7 +395,7 @@ export class UtilsService {
           editConfig = null;
         }
         if (editConfig && editConfig['type'] && editConfig['meta'] && editConfig['meta']['checkIfButtonDisabled']) {
-          await firstValueFrom(this.service.getBaseURL(editConfig['meta']['checkIfButtonDisabled']['url'] + id)).then(res => {
+          await lastValueFrom(this.service.getBaseURL(editConfig['meta']['checkIfButtonDisabled']['url'] + id)).then(res => {
             if (res && res.results && res.results.length > 0) {
               isConfigDisabled = true;
             }
@@ -443,6 +456,9 @@ export class UtilsService {
             let value = this.getValueFromInfiniteDepth(configs.dataDict[key].key[i], data);
             metaValue.push(value ? (configs.dataDict[key]?.pipe === 'dateTimeRange' ? this.setDateTime(value) : value) : '');
           }
+          if (!metaValue.filter(val => val).length) {
+            metaValue = [];
+          }
         } else if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
           let arrayKey = configs.dataDict[key].arrayKey.split('__');
           metaValue = data[configs.dataDict[key].key].map(el => arrayKey[1] ? el[arrayKey[0]][arrayKey[1]] : el[arrayKey[0]]).join(", ");
@@ -485,7 +501,7 @@ export class UtilsService {
     if(fields && fields.metaData && fields.metaData['setInitialValueFromDropdown']) {
       let url = fields.url ? fields.url : '';
       if(url && form && form.controls && !form.controls[fields.key].value) {
-        await firstValueFrom(this.service.getBaseURL(fields.url)).then(res => {
+        await lastValueFrom(this.service.getBaseURL(fields.url)).then(res => {
           if (res && res.results && res.results.length > 0) {
             value = res.results[0];
             return value;
@@ -509,7 +525,7 @@ export class UtilsService {
      const url = fields.metaData['setValueBasedOnKeysValue']['url'];
      const mandatorykey = fields.metaData['setValueBasedOnKeysValue']['mandatorykey'];
      if(data[checkForKey] && data[checkForKey].hasOwnProperty('id') && !data[checkForKey][mandatorykey]) {
-       data[checkForKey] =  await firstValueFrom(this.service.getBaseURL(url + data[checkForKey]['id'])).then(res => {
+       data[checkForKey] =  await lastValueFrom(this.service.getBaseURL(url + data[checkForKey]['id'])).then(res => {
           if(res && res.results) {
             return  res.results[0];
           }
@@ -663,6 +679,9 @@ export class UtilsService {
         });
       }
     }
+    if (!Array.isArray(value) && typeof value == 'object') {
+      value = '';
+    }
     return value;
   }
 
@@ -743,5 +762,48 @@ export class UtilsService {
     this.service.getBaseURL(`core/${context}/${id}/get_failed_job_tracker_data/`).subscribe(error => {
       this.setErrors(error);
     });
+  }
+
+  async getNoTargetingServers() {
+    let noTargetingServers = [];
+    await lastValueFrom(this.preferences.getPreferences()).then(preferences => {
+      let index = preferences.findIndex(preference => preference['name'] == 'noTargetingServer');
+      if (index > -1) {
+        noTargetingServers = preferences[index]['value'].split(',');
+      }
+    })
+    return noTargetingServers;
+  }
+  
+  setSubmitData(existingData: any, updateData: any) {
+    let returnData: any;
+    let customFieldsData: any;
+    if (!existingData) {
+      existingData = {};
+    }
+    if (existingData['customFields'] && updateData['customFields']) {
+      customFieldsData = { ...existingData["customFields"], ...updateData["customFields"] };
+    }
+    returnData = { ...existingData, ...updateData };
+    if (customFieldsData) {
+      returnData['customFields'] = customFieldsData;
+    }
+    return returnData;
+  }
+
+  getAdditionalDataByURL(metaData) {
+    if (metaData?.['getAdditionalDataByURL']?.['url']) {
+      const pullDataMeta = metaData?.['getAdditionalDataByURL'];
+      this.dataShare.setLoaderState({ loading: true });
+      this.service.getBaseURL(pullDataMeta['url']).subscribe({
+        next: res => {
+          this.dataShare.setLoaderState({ loading: false });
+          pullDataMeta['successMessage'] ? this.setToast(pullDataMeta['successMessage'], 'success') : '';
+        }, error: err => {
+          this.dataShare.setLoaderState({ loading: false });
+          pullDataMeta['errorMessage'] ? this.setToast(pullDataMeta['errorMessage'], 'error') : '';
+        }
+      });
+    }
   }
 }

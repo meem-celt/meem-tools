@@ -14,11 +14,12 @@ export class GoalPaneComponent implements OnInit {
   @Input() data: any;
   id: number;
   goal: any;
-  targetingCount: number;
+  targetingCount = 0;
   targetingData: any;
   adServer: string;
   allLoaded = [false, false];
   permission: string;
+  isTargeting: boolean;
 
   constructor(private utilService: UtilsService, private router: Router) { }
 
@@ -26,12 +27,17 @@ export class GoalPaneComponent implements OnInit {
     this.id = this.data.id;
   }
 
-  getBaseData(result: any) {
+  async getBaseData(result: any) {
     this.goal = result;
     this.adServer = this.goal.server?.name;
     this.targetingData = this.goal.targetingJSON;
     this.permission = this.goal.current_user_permission;
     this.allLoaded[0] = true;
+    let noTargetingServers = await this.utilService.getNoTargetingServers();
+    this.isTargeting = !noTargetingServers.includes(this.adServer);
+    if (!this.isTargeting) {
+      this.allLoaded[1] = true;
+    }
   }
 
   getTitleState(state: any) {
