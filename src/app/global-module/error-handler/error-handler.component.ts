@@ -39,19 +39,14 @@ export class ErrorHandlerComponent implements OnInit {
     this.errorHandling.get().subscribe(error => {
       if (error['action'] === 'add') {
         this.addError(error['data']);
+        this.openErrorComponent();
       } else if (error['action'] === 'clear') {
         this.removeAllErrors();
       } else if (error['action'] === 'remove') {
         this.removeError(error['id']);
       } else if (error['action'] === 'open') {
-        if (!this.show) {
-          this.show = true;
-        }
+        this.openErrorComponent();
       }
-    });
-
-    this.dataShare.getErrorHandlingVisible().subscribe(res => {
-      this.hide = res ? true : false;
     });
     document.documentElement.style.setProperty('--margin_right', '0px');
     let errorsTable = JSON.parse(sessionStorage.getItem('errorTable'));
@@ -239,6 +234,15 @@ export class ErrorHandlerComponent implements OnInit {
   changeTab(tab: string) {
     this.tab = tab;
     this.mixpanelEvent('tabClick', tab);
+  }
+
+  openErrorComponent() {
+    if (!this.show) {
+      this.show = true;
+    }
+    if (!this.getFilterCount(this.errorsData, this.tab)) {
+      this.tab == 'errors' ? 'warnings' : 'errors';
+    }
   }
 
   // Function for Mixpanel Tracking

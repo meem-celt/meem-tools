@@ -21,7 +21,6 @@ export class LeadSummaryTabComponent {
   popUpData = {};
   fields = 'id,name,value,startDate,endDate,discount,rate,quantity,display_value,currency,rate_card_dimension_name,rateDetails';
   allLoaded = [false, false];
-
   constructor(private service: ApiService, private router: Router) { }
 
   getBaseData(result: any) {

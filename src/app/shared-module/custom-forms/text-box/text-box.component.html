@@ -1,6 +1,6 @@
 <div class="input-group" [formGroup]="form">
         <input [type]="fields.type" [id]="fields.key" class="form-control input-field"
-                [placeholder]="fields.placeHolder | clientNameConvention | async" [formControlName]="fields.key"
+                [placeholder]="fields?.metaData?.customPlaceholderOnDisable && form?.get(fields.key)?.disabled && !form?.get(fields.key)?.value ? fields.metaData.customPlaceholderOnDisable : fields.placeHolder | clientNameConvention | async"
                 autocomplete="off" (input)="onInput($event)" appFieldFocus formatNumberCommas [commaConfig]="{'type': fields?.metaData?.type, 'disableCommaSeparation': fields?.metaData?.disableCommaSeparation}"
                 [ngClass]="{ 'field-focus-error' : form.get(fields.key).errors?.customError,'error':form.get(fields.key).touched && form.get(fields.key).errors,'field-disabled': disabled, 'password-append': fields.key === 'password' }">
         <div *ngIf="fields.key === 'password'" class="input-group-append cursor">
