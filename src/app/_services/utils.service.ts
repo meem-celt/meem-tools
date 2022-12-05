@@ -38,18 +38,9 @@ export class UtilsService {
     return clientNameConvention;
   }
 
-  async setClientNameConvention(name: string) {
+  setClientNameConvention(name: string) {
     let conventionName = name;
-    let promise = new Promise(async (resolve, reject) => {
-      await lastValueFrom(this.clientNameService.getClientNameConventions())
-        .then(async res => {
-          resolve(res)
-        })
-        .catch(err => {
-          reject(err)
-        })
-    })
-    await promise.then(clientNameConventions => {
+    this.clientNameService.getClientNameConventions().subscribe(clientNameConventions => {
       if (clientNameConventions && Array.isArray(clientNameConventions)) {
         const index = clientNameConventions.findIndex(el => el.identifiers.toLowerCase() === name.toLowerCase());
         if (index >= 0) {

@@ -111,7 +111,7 @@ export class ApprovalTabComponent implements OnInit {
     this.isApprovalStateOpen[i] = $event;
   }
 
-  async approveOrRejectLead(appendData?:any) {
+  approveOrRejectLead(appendData?:any) {
     if (this.approverGroup) {
       const approver = this.approverArr.filter(approver => approver.group_name === this.approverGroup);
       if (approver && approver[0].approver_id) {
@@ -128,7 +128,7 @@ export class ApprovalTabComponent implements OnInit {
         }
 
         this.isLeadApproving = true;
-        this.service.setApprovalStatus(this.id, data).subscribe({ next: async res => {
+        this.service.setApprovalStatus(this.id, data).subscribe({ next: res => {
           if (res) {
             this.approvalTable = [];
             this.initialLoad = false;
@@ -136,38 +136,38 @@ export class ApprovalTabComponent implements OnInit {
             this.dataShare.closeDialogBox();
             this.getApprovalStatus();
             this.dataShare.setPageReload(true);
-            this.utilService.setToast(await this.utilService.setClientNameConvention(this.typeName) + ' has been ' + (this.approverAction === 'Approve' ? 'approved' : 'rejected') + ' successfully','success');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been ' + (this.approverAction === 'Approve' ? 'approved' : 'rejected') + ' successfully','success');
             this.mixpanelWidgetEvent(true, ['NA']);
           }
-        }, error: async err => {
+        }, error: err => {
           this.isLeadApproving = false;
           this.dataShare.closeDialogBox();
-          this.utilService.setToast(await this.utilService.setClientNameConvention(this.typeName) + ' has not been ' + (this.approverAction === 'Approve' ? 'approved' : 'rejected'),'error');
+          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been ' + (this.approverAction === 'Approve' ? 'approved' : 'rejected'),'error');
           this.mixpanelWidgetEvent(false, this.utilService.errorToList(err['error']));
         }});
       } else {
-        this.utilService.setToast(await this.utilService.setClientNameConvention(this.typeName) + ' does not have approver id','error');
+        this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' does not have approver id','error');
       }
     } else {
       if(this.approverAction === 'Revoke') {
         this.isLeadApproving = true;
-        this.service.revokeLeadApprovals(this.id).subscribe({ next: async res => {
+        this.service.revokeLeadApprovals(this.id).subscribe({ next: res => {
           if(res) {
             this.initialLoad = false;
             this.isLeadApproving = false;
             this.approvalTable = [];
             this.dataShare.closeDialogBox();
-            this.utilService.setToast(await this.utilService.setClientNameConvention(this.typeName) + ' has been revoked', 'success');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been revoked', 'success');
             this.dataShare.setPageReload(true);
             this.getApprovalStatus();
             this.dataShare.setApprovalRequiredStatus(true);
             this.mixpanelWidgetEvent(true, ['NA']);
           }
-        }, error: async err => {
+        }, error: err => {
           if(err) {
             this.isLeadApproving = false;
             this.dataShare.closeDialogBox();
-            this.utilService.setToast(await this.utilService.setClientNameConvention(this.typeName) + ' has not been revoked', 'error');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been revoked', 'error');
             this.mixpanelWidgetEvent(false, this.utilService.errorToList(err['error']));
           }
         }});
@@ -175,17 +175,17 @@ export class ApprovalTabComponent implements OnInit {
     }
   }
 
-  async openConfirmModal(group: string, buttonName: string, event?: any) {
+  openConfirmModal(group: string, buttonName: string, event?: any) {
     let enableComments = false, form: any;
     switch (buttonName) {
       case ('Approve'):
-        this.confirmModalText = 'Are you sure you want to approve ' + await this.utilService.setClientNameConvention(this.typeName) + ' and its corresponding line items?';
+        this.confirmModalText = 'Are you sure you want to approve ' + this.utilService.setClientNameConvention(this.typeName) + ' and its corresponding line items?';
         this.submitText = 'Approve';
         this.title = 'Approval';
         this.approverAction = 'Approve';
         break;
       case ('Reject'):
-        this.confirmModalText = 'Are you sure you want to reject ' + await this.utilService.setClientNameConvention(this.typeName) + ' and its corresponding line items?';
+        this.confirmModalText = 'Are you sure you want to reject ' + this.utilService.setClientNameConvention(this.typeName) + ' and its corresponding line items?';
         this.submitText = 'Reject';
         this.title = 'Rejection';
         this.approverAction = 'Reject';

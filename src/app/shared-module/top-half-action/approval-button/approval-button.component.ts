@@ -178,8 +178,8 @@ export class ApprovalButtonComponent implements OnInit {
     });
   }
 
-  async setSubmitText(name: string, value: string) {
-    this.buttonGroup = [{ name: await this.utilService.setClientNameConvention(name), value: value }];
+  setSubmitText(name: string, value: string) {
+    this.buttonGroup = [{ name: this.utilService.setClientNameConvention(name), value: value }];
     this.loaded = true;
     this.cdr.detectChanges();
   }
@@ -413,7 +413,7 @@ export class ApprovalButtonComponent implements OnInit {
         const isPushToAdServer = result.findIndex(el => el.name === "pushToAdServer");
         if (isPushToAdServer > -1) {
           if (this.pageId) {
-            this.api.getCampaignORProposalPushStatus(this.context, this.pageId).subscribe({ next: async pushData => {
+            this.api.getCampaignORProposalPushStatus(this.context, this.pageId).subscribe({ next: pushData => {
               if (pushData && pushData.details) {
                 this.campaignData = pushData;
                 if (this.context === 'campaign') {
@@ -429,7 +429,7 @@ export class ApprovalButtonComponent implements OnInit {
                     const server = { type: adServer, name: `Push to ${adServer}` };
                     this.adServerPush.push(server);
                   });
-                  this.buttonText = await this.utilService.setClientNameConvention('Push To Adserver');
+                  this.buttonText = this.utilService.setClientNameConvention('Push To Adserver');
 
                   let adServerIds = '';
                   if (pushData.adServers.length > 1) {
@@ -477,7 +477,7 @@ export class ApprovalButtonComponent implements OnInit {
     }
   }
 
-  async openSidePaneorModal(option: string) {
+  openSidePaneorModal(option: string) {
     this.show = false;
 
     if (option === 'Approve') {
@@ -487,28 +487,28 @@ export class ApprovalButtonComponent implements OnInit {
 
       switch (option) {
         case 'Submit':
-          this.confirmModalText = 'Are you sure you want to submit this ' + await this.utilService.setClientNameConvention(this.typeName) + ' and its corresponding line items to OMS?';
-          this.submitText = await this.utilService.setClientNameConvention('Submit To OMS');
+          this.confirmModalText = 'Are you sure you want to submit this ' + this.utilService.setClientNameConvention(this.typeName) + ' and its corresponding line items to OMS?';
+          this.submitText = this.utilService.setClientNameConvention('Submit To OMS');
           break;
         case 'Submit To OMS':
           if (this.leadTypeProgrammatic) {
-            this.confirmModalText = 'Are you sure you want to sidestep approvals? Doing this will allow you to create proposals and proposal lineitems for this ' + await this.utilService.setClientNameConvention(this.typeName) + '. Please note that the ' + await this.utilService.setClientNameConvention(this.typeName) + ' needs to be approved before pushing to the Adserver.';
+            this.confirmModalText = 'Are you sure you want to sidestep approvals? Doing this will allow you to create proposals and proposal lineitems for this ' + this.utilService.setClientNameConvention(this.typeName) + '. Please note that the ' + this.utilService.setClientNameConvention(this.typeName) + ' needs to be approved before pushing to the Adserver.';
           } else {
             this.confirmModalText = 'Are you sure you want to sidestep approvals? Doing this will allow you to create campaigns and goals in the system. Please note that this is only temporary and approvals are required to push to Adserver.';
           }
-          this.submitText = await this.utilService.setClientNameConvention('Submit To OMS');
+          this.submitText = this.utilService.setClientNameConvention('Submit To OMS');
           break;
         case 'Revoke Approvals':
-          this.confirmModalText = 'Are you sure you want to revoke approvals? This action will remove the approvals and the ' + await this.utilService.setClientNameConvention(this.typeName) + ' has to be re-submitted for approvals.';
+          this.confirmModalText = 'Are you sure you want to revoke approvals? This action will remove the approvals and the ' + this.utilService.setClientNameConvention(this.typeName) + ' has to be re-submitted for approvals.';
           this.submitText = 'Revoke';
           break;
         case 'Submit For Approval':
-          if (await this.utilService.setClientNameConvention('Submit For Approval') == 'Push To DAM') {
-            this.confirmModalText = 'Are you sure you want to push the ' + await this.utilService.setClientNameConvention(this.typeName) + ' and all the line items to DAM?';
+          if (this.utilService.setClientNameConvention('Submit For Approval') == 'Push To DAM') {
+            this.confirmModalText = 'Are you sure you want to push the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items to DAM?';
           } else {
-            this.confirmModalText = 'Are you sure you want to submit the ' + await this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
+            this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
           }
-          this.submitText = (await this.utilService.setClientNameConvention('ApprovalConfirmButtonText') !== 'ApprovalConfirmButtonText') ? await this.utilService.setClientNameConvention('ApprovalConfirmButtonText') : 'Submit';
+          this.submitText = (this.utilService.setClientNameConvention('ApprovalConfirmButtonText') !== 'ApprovalConfirmButtonText') ? this.utilService.setClientNameConvention('ApprovalConfirmButtonText') : 'Submit';
           break;
         default:
           this.adServer = option;
