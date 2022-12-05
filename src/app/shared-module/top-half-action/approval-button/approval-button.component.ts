@@ -531,7 +531,7 @@ export class ApprovalButtonComponent implements OnInit {
     }
   }
 
-  async setSubmitForApprovalToaster(msg) {
+  setSubmitForApprovalToaster(msg) {
     if (msg === 'success') {
       switch (this.buttonText) {
         case ('Submit To OMS'):
@@ -542,13 +542,13 @@ export class ApprovalButtonComponent implements OnInit {
           }
           break;
         case ('Submit'):
-          this.utilService.setToast(await this.utilService.setClientNameConvention(this.typeName) + ' has been submitted successfully', 'error');
+          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been submitted successfully', 'error');
           break;
         default:
-          if (await this.utilService.setClientNameConvention('Submit For Approval') == 'Push To DAM') {
-            this.utilService.setToast(await this.utilService.setClientNameConvention(this.typeName) + ' pushed to DAM successfully', 'success');
+          if (this.utilService.setClientNameConvention('Submit For Approval') == 'Push To DAM') {
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' pushed to DAM successfully', 'success');
           } else {
-            this.utilService.setToast(await this.utilService.setClientNameConvention(this.typeName) + ' has been submitted for approvals successfully', 'error');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been submitted for approvals successfully', 'error');
           }
           break;
       }
@@ -558,13 +558,13 @@ export class ApprovalButtonComponent implements OnInit {
           this.utilService.setToast('Approvals have not been sidestepped', 'error');
           break;
         case ('Submit'):
-          this.utilService.setToast(await this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted', 'error');
+          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted', 'error');
           break;
         default:
-          if (await this.utilService.setClientNameConvention('Submit For Approval') == 'Push To DAM') {
-            this.utilService.setToast(await this.utilService.setClientNameConvention(this.typeName) + ' has not been pushed to DAM', 'error');
+          if (this.utilService.setClientNameConvention('Submit For Approval') == 'Push To DAM') {
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been pushed to DAM', 'error');
           } else {
-            this.utilService.setToast(await this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals', 'error');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals', 'error');
           }
           break;
       }
