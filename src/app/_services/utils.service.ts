@@ -38,7 +38,7 @@ export class UtilsService {
     return clientNameConvention;
   }
 
-  setClientNameConvention(name) {
+  setClientNameConvention(name: string) {
     let conventionName = name;
     this.clientNameService.getClientNameConventions().subscribe(clientNameConventions => {
       if (clientNameConventions && Array.isArray(clientNameConventions)) {
