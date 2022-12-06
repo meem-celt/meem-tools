@@ -7,16 +7,18 @@
                 <div class="d-flex flex-row pt-3 pb-2 mr-4 justify-content-between">
                     <div class="d-flex flex-column" *ngFor="let data of lineItem.info | dictToArray: end">
                         <span *ngIf="data.value.realValue" class="sbh-12 d-color" style="font-weight: 400;"
-                            tooltip="{{ data.value.realValue | formatNumberCommas : {'type':'currency', 'currency': data.value.currency} }}" placement="top">
+                            tooltip="{{ data.value.realValue | formatNumberCommas : {'type':'currency', 'currency': data.value.currency} }}"
+                            placement="top">
                             {{ data.value.value }}
-                        </span>                        
+                        </span>
                         <span>
-                            <span *ngIf="!data.value.realValue" class="sbh-12 d-color" style="font-weight: 400;">{{ data.value.value }}</span>
+                            <span *ngIf="!data.value.realValue" class="sbh-12 d-color" style="font-weight: 400;">{{
+                                data.value.value }}</span>
                             <span *ngIf="data.value.key==='info-icon'" style="margin-top: 2.5px"
                                 class="icon3-info fs-16 ml-1 cursor position-absolute align-bottom"
-                                (mouseenter)="$event.stopPropagation();isShowPopUp=true;setPopupData($event, lineItem);"
-                                (mouseleave)="isShowPopUp = false;setPopupData($event, lineItem);"></span>
-                            </span>
+                                (mouseenter)="setPopupData($event, lineItem,true);"
+                                (mouseleave)="setPopupData($event, lineItem,false);"></span>
+                        </span>
                         <span class="text-uppercase sbh-10 l-color mt-1">{{ data.value.name }}</span>
                     </div>
                 </div>

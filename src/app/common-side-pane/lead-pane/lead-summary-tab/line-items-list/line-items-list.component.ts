@@ -12,14 +12,8 @@ export class LineItemsListComponent {
   @Input() lineItemData: any;
   @Input() isPackage: boolean;
   end = 3;
-  popUpHeading;
-  isShowPopUp = false;
-  loaded = false;
-  columnHeading = [];
-  position;
-  values = [];
   popUpData: any = {};
-  
+
 
   constructor(private router: Router, private dataShare: DataShareService) { }
 
@@ -27,28 +21,21 @@ export class LineItemsListComponent {
     this.router.navigate(['/core/lineItemDetail/', id]);
   }
 
-  setPopupData(event, data) {
+  setPopupData(event, data, isShowPopUp) {
+    event.stopPropagation();
     let popUpMeta = data;
-    if (popUpMeta.values) {
-      for (let i = 0; i < popUpMeta.values.length; i++) {
-        this.values[i] = popUpMeta.values[i];
-      }
-    }
     this.popUpData = {
-      isShowPopUp: this.isShowPopUp,
+      isShowPopUp: isShowPopUp,
       theme: popUpMeta.theme,
       popUpHeading: popUpMeta.popUpHeading,
       columnHeading: popUpMeta.columnHeading,
-      values: this.values,
+      values: popUpMeta.values,
       currency: popUpMeta.currency,
       datatable: false
-    };
-    if(event){
-      this.position = event;
-      }       
+    }
     this.dataShare.setPopUpInfo({
       data: this.popUpData,
-      event: this.position
+      event: event
     })
-    }    
   }
+}

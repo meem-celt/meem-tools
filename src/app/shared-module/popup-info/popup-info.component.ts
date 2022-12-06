@@ -6,26 +6,25 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './popup-info.component.html',
   styleUrls: ['./popup-info.component.scss']
 })
-export class PopupInfoComponent implements OnInit { 
-  @Input() data: any = {};
+export class PopupInfoComponent implements OnInit {
   popUpHeading: any;
+  isShowPopUp: boolean;
   columnHeading: any[];
   values: any[];
-  isShowPopUp : boolean;
   theme: string;
   currency: string;
   top: number;
   left: number;
 
-  constructor(private dataShare: DataShareService) {   
+  constructor(private dataShare: DataShareService) {
   }
   ngOnInit(): void {
-    this.dataShare.getPopUpInfo().subscribe((result: any)=>{
-      if(result){
+    this.dataShare.getPopUpInfo().subscribe((result: any) => {
+      if (result) {
         this.setPopUpData(result);
-      }      
+      }
     })
-  } 
+  }
   setPopUpData(result) {
     this.isShowPopUp = result.data.isShowPopUp;
     this.popUpHeading = result.data['popUpHeading'];
@@ -33,19 +32,20 @@ export class PopupInfoComponent implements OnInit {
     this.values = result.data['values'];
     this.theme = result.data['theme'];
     this.currency = result.data['currency'];
-    this.getXYCordinates(result.event);
-    if(result.data.datatable==false){
+    if (result.data.datatable == false) {
       this.setXYWidth(result.event);
+    } else {
+      this.getXYCordinates(result.event);
     }
   }
 
-  getXYCordinates(data: any){
+  getXYCordinates(data: any) {
     this.left = data.pageX;
-    this.top = data.pageY;     
+    this.top = data.pageY;
   }
 
-  setXYWidth(data){
-   this.left = data.pageX - 296;
-   this.top = data.pageY;
+  setXYWidth(data) {
+    this.left = data.pageX - 296;
+    this.top = data.pageY;
   }
 }

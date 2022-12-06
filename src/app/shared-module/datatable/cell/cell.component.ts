@@ -36,11 +36,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   currencyFormat = '';
   currency: string = '';
   rate: number;
-  popUpHeading;
-  isShowPopUp = false;
   loaded = false;
-  columnHeading = [];
-  position;
   values = [];
   popUpData: any = {};
   quantity: number;
@@ -90,7 +86,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     this.dataShare.getPermission().subscribe(permission => {
       this.grantPermission = (permission == 'edit' || permission == 'admin') ? true : false;
     });
-    this.isRightAliged = this.cellColumn.isRightAliged ? 'justify-content-end' : '';    
+    this.isRightAliged = this.cellColumn.isRightAliged ? 'justify-content-end' : '';
   }
 
   ngAfterViewChecked() {
@@ -169,7 +165,8 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     this.dropDownActionEmitter.emit(data);
   }
 
-  setPopupData(event) {
+  setPopupData(event, isShowPopUp) {
+    event.stopPropagation();
     if (this.cellColumn.meta && this.cellColumn.meta['isShowPopUp']) {
       let popUpMeta = this.cellColumn.meta['isShowPopUp'];
       let currentRowData = this.changedData[this.rowIndex];
@@ -179,7 +176,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
         }
       }
       this.popUpData = {
-        isShowPopUp: this.isShowPopUp,
+        isShowPopUp: isShowPopUp,
         theme: popUpMeta.theme,
         popUpHeading: currentRowData[popUpMeta.title],
         columnHeading: popUpMeta.headings,
@@ -187,12 +184,9 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
         currency: currentRowData.currency.name,
         datatable: true
       };
-      if (event) {
-        this.position = event;
-      }
       this.dataShare.setPopUpInfo({
         data: this.popUpData,
-        event: this.position
+        event: event
       })
     }
   }
