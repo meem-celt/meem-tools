@@ -90,7 +90,7 @@
                                         class="icon2-delete ic-12 cg-color mr-1"></span>Delete</a>
                             </div>
                         </div>
-                        <app-meta-data-grid (componentConfigs)="updatePrototype($event)"
+                        <app-meta-data-grid (configs)="updatePrototype($event)"
                             [componentName]="docFormGroup === 'uploadROLeadForm' ? 'uploadROLeadForm' : 'defaultUpload'"
                             [data]="docs[currentDoc]"></app-meta-data-grid>
                     </div>

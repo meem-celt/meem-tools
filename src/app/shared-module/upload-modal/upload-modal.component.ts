@@ -62,9 +62,9 @@ export class UploadModalComponent {
   maxUploadSize:  number;
 
   // Tabs for Upload Modal
-  tabs = ["Document Details"];
+  tabs = [];
   currentTab = 0;
-
+  title: string;
   @ViewChild('uploadModal', { static: true }) uploadModal;
   // @ViewChild('deleteModal', { static: true }) deleteModal;
 
@@ -543,8 +543,9 @@ export class UploadModalComponent {
       this.dataShare.setDocumentUploadIndex(this.currentUploadIndex);
     }
   }
-  handleFileRemovedForSupportingDoc(index) {
-    this.supportingFiles[this.activeFileIndex].splice(index, 1);  
+
+  handleFileRemovedForSupportingDoc(index: number) {
+    this.supportingFiles.splice(index, 1);  
   }
 
   handleFileUpload(files) {
@@ -571,6 +572,7 @@ export class UploadModalComponent {
 
   handleFileUploadForSupportingDoc(files) {
     files['object_id'] = this.files[this.activeFileIndex].id;
+    files['unique_id'] = this.supportingFiles.length;
     this.supportingFiles.push(files);
   }
 
@@ -608,6 +610,7 @@ export class UploadModalComponent {
     this.service.getFormGroupConfiguration(formGroupName).subscribe(result => {
       if (Array.isArray(result['results'])) {
         this.view_name = result.results[0]['view_name'];
+        this.title = result.results[0]['title'];
         this.url = result.results[0]['url'];
         this.meta = result.results[0]['meta'];
         // Filter out form fields
@@ -640,6 +643,7 @@ export class UploadModalComponent {
   }
 
   deleteDoc(useGeneric = false, isSupportingRODoc = false) {
+    let deleteId;
     if (this.isNewRecord) { //Deleting logic for new records
       this.files.splice(this.deleteId, 1);
       this.copiedFormValue.splice(this.deleteId, 1);
@@ -651,11 +655,13 @@ export class UploadModalComponent {
     }
 
     let deleteApi: string;
-    if (this.isGenericComponent) {
+    if (this.isGenericComponent || isSupportingRODoc) {
       if (this.isScreenshotComponent) {
         deleteApi = 'deleteScreenshotDoc';
+        deleteId = this.files[this.activeFileIndex]['id'];
       } else {
         deleteApi = 'deleteGenericDoc';
+        deleteId = this.deleteId;
       }
     } else {
       switch (this.formGroupName) {
@@ -676,12 +682,22 @@ export class UploadModalComponent {
           deleteApi = 'deleteLeadRODoc';
           break;
       }
+      deleteId = this.files[this.activeFileIndex]['id'];
     }
-    this.service[deleteApi](this.files[this.activeFileIndex]['id']).subscribe({ next: () => {
-      this.showDeleteSuccessToast();
-    }, error: () => {
-      this.showDeleteFailureToast();
-    }});
+    this.service[deleteApi](deleteId).subscribe({
+      next: () => {
+        if (deleteApi == 'deleteGenericDoc') {
+          this.showDeleteSuccessToast(false);
+          let index = this.supportingFiles.findIndex(ele => ele.id = deleteId);
+          index > -1 ? this.supportingFiles.splice(index, 1) : '';
+        } else {
+          this.showDeleteSuccessToast();
+        }
+      },
+      error: () => {
+        this.showDeleteFailureToast();
+      }
+    });
   }
 
   openDeleteModal(event, custom_view_name = '', useGeneric = false, isSupportingRODoc = false) {
@@ -704,7 +720,7 @@ export class UploadModalComponent {
           onClick: () => { }
         }, {
           text: "Delete",
-          closeable: false,
+          closeable: isSupportingRODoc ? true : false,
           class: "btn btn-danger sbh-14 btn-lg",
           onClick: () => {
             this.deleteDoc(useGeneric, isSupportingRODoc);
@@ -718,10 +734,10 @@ export class UploadModalComponent {
     this.modalService.hide(2);
   }
 
-  showDeleteSuccessToast() {
+  showDeleteSuccessToast(close = true) {
     this.dataShare.setUploadDocsInfo({ type: 'reloadUpload' });
     this.utilService.setToast('Document deleted successfully.', 'success');
-    this.closeModal();
+    close ? this.closeModal() : this.dataShare.setPageReload(true);;
   }
 
   showDeleteFailureToast() {
@@ -775,6 +791,7 @@ export class UploadModalComponent {
   }
 
   openUploadModal() {
+    this.tabs = ["Document Details"];
     this.modalRef = this.modalService.show(this.uploadModal, { id: 1, class: 'modal-upload modal-dialog-centered modal-md modal-custom-width' });
     document.getElementsByClassName('modal-upload')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
     document.getElementsByClassName('modal-upload')[0].parentElement.style.zIndex = '1056';

@@ -111,11 +111,11 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     })
   }
 
-  async getDocuments() {
+  getDocuments() {
     this.roDocuments = [];
     this.dealGridDocuments = [];
     this.supportingDocuments = [];
-    this.clientDocName = await this.utilsService.setClientNameConvention("RO");
+    this.clientDocName = this.utilsService.setClientNameConvention("RO");
     if(this.urlId) {
       this.service.getDocumentsArray(this.roDocUrl, this.urlId).subscribe(result => {
         this.roDocuments = [...result.results];

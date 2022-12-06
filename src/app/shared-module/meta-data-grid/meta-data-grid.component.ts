@@ -20,7 +20,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   @Output() expandEvent = new EventEmitter<any>();
   @Output() outputData = new EventEmitter<any>();
   @Output() loaded = new EventEmitter<any>();
-  @Output() componentConfigs = new EventEmitter<any>();
+  @Output() configs = new EventEmitter<any>();
   @Input() data: any; //Pass the data if you have it in the component level
   @Input() entityId: any; //Pass the entityId and add the url in component config if data is not available in component level
   @Input() componentName: string = '';
@@ -84,7 +84,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
 
   getConfig() {
     this.service.getComponentConfig(this.componentName).subscribe(configs => {
-      this.componentConfigs.emit(configs.length > 0 && configs[0]?.config ? configs[0].config : '');
+      this.configs.emit(configs.length > 0 && configs[0]?.config ? configs[0].config : '');
       if (configs.length > 0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')) {
         this.config = configs[0].config;
         this.getMetaData();

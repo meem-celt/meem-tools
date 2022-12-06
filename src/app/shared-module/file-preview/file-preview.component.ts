@@ -322,6 +322,7 @@ export class FilePreviewComponent {
     this.service.replaceRoDoc(this.docs[this.currentDoc]['id'], docData).subscribe(() => {
       !lock ? this.utilService.setToast(this.clientDocName +' Document replaced successfully' , 'success') : this.docReload.emit(true);
       this.closeModal();
+      this.dataShare.setPageReload(true);
       !lock ? this.dataShare.setTabReload('Documents') :  this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 });
     });
   }
