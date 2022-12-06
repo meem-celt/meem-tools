@@ -2,6 +2,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { format } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-lead-summary-tab',
@@ -22,7 +23,7 @@ export class LeadSummaryTabComponent {
   fields = 'id,name,value,startDate,endDate,discount,rate,quantity,display_value,currency,rate_card_dimension_name,rateDetails';
   allLoaded = [false, false];
 
-  constructor(private service: ApiService, private router: Router) { }
+  constructor(private service: ApiService, private router: Router, private dataShare: DataShareService) { }
 
   getBaseData(result: any) {
     this.leadDetails = result;  
@@ -65,7 +66,7 @@ export class LeadSummaryTabComponent {
               data['values'] = values;
             }            
             data['values']=values;
-            data['currency']=lineItem.currency.name;           
+            data['currency']=lineItem.currency.name;                      
             this.lineItemsData.push(data);
           });
           this.allLoaded[1] = true;

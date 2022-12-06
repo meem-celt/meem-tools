@@ -7,7 +7,7 @@
 .popup {
     min-width: 296px;
     word-wrap: break-word !important;
-    z-index: 10;
+    z-index: 2000;
 
     .header {
         padding: 8px;
@@ -23,7 +23,6 @@
 }
 
 .lightTheme {
-    left: 40px;
     background: $white-color !important;
     box-shadow: 0px 2px 8px 4px rgba(0, 0, 0, 0.07);
     transform: translateY(-100px);
@@ -53,13 +52,11 @@
 }
 
 .darkTheme {    
-    right: 80px;
     background: $dashboard-row-border !important;
     box-shadow: 0px 2px 4px rgba(40, 41, 61, 0.04), 0px 8px 16px rgba(96, 97, 112, 0.16);
     transform: translateY(20px);
 
     .header {
-        max-inline-size: 500px;
         border-bottom: solid 1px $popup-border-dark;
     }
     
@@ -80,7 +77,6 @@
 
             tbody {
                 .td {
-                    max-inline-size: 500px;
                     background: $martinique-color !important;
                     color: $pale-white-background-color;
                     border: none;

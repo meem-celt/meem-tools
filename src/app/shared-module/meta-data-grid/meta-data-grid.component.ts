@@ -44,8 +44,9 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   popUpHeading;
   columnHeading=[]; 
   values=[];
-  isShowPopUp = false;
+  isShowPopUp: boolean;
   popUpData: any={};
+  position;
   renderBy: string = 'columns';
   itemsInOneFlow: number = 2;
   isExpanded: boolean = false;
@@ -125,18 +126,31 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     this.cdr.detectChanges();
   }
 
-  setPopupData(popUpMeta: any) {       
-    for (let i = 0; i < popUpMeta.values.length; i++) {
-      this.values[i] = this.data[popUpMeta.values[i]];
-    }
+  setPopupData(event) { 
+    let popUpMeta = this.config.isShowPopUp;
+    if(popUpMeta.values){
+      for (let i = 0; i < popUpMeta.values.length; i++) {
+        this.values[i] = this.data[popUpMeta.values[i]];
+      }
+    }    
     this.popUpData = {
+      isShowPopUp:this.isShowPopUp,
       theme: popUpMeta.theme,
       popUpHeading: this.data[popUpMeta.title],
       columnHeading: popUpMeta.headings,
       values: this.values,
-      currency: this.data.currency.name
+      currency: this.data.currency.name,      
+      datatable: false   
     };
-  }    
+    if(event){
+      this.position = event;
+      }       
+    this.dataShare.setPopUpInfo({
+      data: this.popUpData,
+      event: this.position
+    })
+    }
+     
 
   handleButtonClick(data) {
     if (data.config.showDialog) {

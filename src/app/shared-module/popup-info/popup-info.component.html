@@ -1,8 +1,5 @@
-<span class="icon3-info fs-16 ml-1 cursor align-middle position-absolute"
-    (click)="isShowPopUp = !isShowPopUp; setPopUpData(); getXYCordinates($event);"
-    (clickOutside)="isShowPopUp = false"></span>
 <div class="position-absolute d-flex flex-column bd-color popup rounded overflow-hidden" [ngClass]="theme"
-    [ngStyle]="{ 'top.px': top }" (click)="$event.stopPropagation();" *ngIf="isShowPopUp">
+    [ngStyle]="{'left.px': left, 'top.px': top }" *ngIf="isShowPopUp" (clickOutside)="isShowPopUp=false">
     <div class="header d-flex align-items-center overflow-y-auto justify-content-between ">
         <span class="sub-header t-12 sg-color pull-left ts6 ">{{ popUpHeading }}</span>
         <span class="icon2-cross cg-color ic-8 cursor" (click)="isShowPopUp = false"></span>
