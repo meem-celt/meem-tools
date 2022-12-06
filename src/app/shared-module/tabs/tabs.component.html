@@ -12,7 +12,7 @@
         {{ (d.displayName ? d.displayName : d.name) | clientNameConvention | async }} {{ getRowCount(d.name, d.countEndPoint) }}
     </a>
     <div dropdown  class="dropdown" *ngIf="dynamicTabData.length > 0">
-        <a (click)="loadTab(selectedTabOption, true)" class="nav-link loadingAnim cursor" [ngClass]="active == selectedTabOption.name ? 'active' : ''">
+        <a (click)="loadTab(selectedTabOption, true)" class="nav-link loadingAnim cursor" [ngClass]="[active == selectedTabOption.name ? 'active': '', darkBackground ? 'nav-link-hover-light' : 'nav-link-hover-dark']">
             {{ (selectedTabOption.displayName ? selectedTabOption.displayName : selectedTabOption.name) | clientNameConvention | async }} {{ getRowCount(selectedTabOption.name, selectedTabOption.countEndPoint) }}
             <span class="ic-14 cursor" (clickOutside)="isDynamicTabExpanded = false" *ngIf="dynamicTabData.length >1"
                 (click)="isDynamicTabExpanded = !isDynamicTabExpanded; $event.stopPropagation()" dropdownToggle
