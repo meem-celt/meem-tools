@@ -26,9 +26,9 @@
             <!-- <app-popup-info *ngIf="cellColumn?.meta?.['isShowPopUp']" style="margin-left: 2px;" class="align-items-center" 
                     (click)="$event.stopPropagation();" (mouseover)="setPopupData()" [data]="popUpData"></app-popup-info> -->
             <span *ngIf="cellColumn?.meta?.['isShowPopUp']" style="margin-right: 0px"
-                class="icon3-info fs-16 ml-1 cursor position-absolute"
-                (click)="isShowPopUp = !isShowPopUp; $event.stopPropagation();setPopupData($event);"
-                (clickOutside)="isShowPopUp = false"></span>
+                class="icon3-info fs-16 ml-1 cursor position-absolute align-middle"
+                (mouseenter) = "$event.stopPropagation();isShowPopUp=true;setPopupData($event);"
+                (mouseleave) = "isShowPopUp = false;setPopupData($event);"></span>
         </span>
     </ng-container>
     <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormat'" tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency, 'maximumFractionDigits': (cellValue &&

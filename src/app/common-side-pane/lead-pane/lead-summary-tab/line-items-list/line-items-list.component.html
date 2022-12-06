@@ -12,11 +12,11 @@
                         </span>                        
                         <span>
                             <span *ngIf="!data.value.realValue" class="sbh-12 d-color" style="font-weight: 400;">{{ data.value.value }}</span>
-                             <span *ngIf="data.value.key==='info-icon'" style="margin-left: 2px"
-                                class="icon3-info fs-16 ml-1 cursor position-absolute"
-                                (click)="isShowPopUp = !isShowPopUp; $event.stopPropagation(); setPopupData($event, lineItem);"
-                                (clickOutside)="isShowPopUp = false"></span>
-                        </span> 
+                            <span *ngIf="data.value.key==='info-icon'" style="margin-top: 2.5px"
+                                class="icon3-info fs-16 ml-1 cursor position-absolute align-bottom"
+                                (mouseenter)="$event.stopPropagation();isShowPopUp=true;setPopupData($event, lineItem);"
+                                (mouseleave)="isShowPopUp = false;setPopupData($event, lineItem);"></span>
+                            </span>
                         <span class="text-uppercase sbh-10 l-color mt-1">{{ data.value.name }}</span>
                     </div>
                 </div>

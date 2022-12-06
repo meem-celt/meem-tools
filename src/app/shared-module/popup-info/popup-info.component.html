@@ -2,7 +2,6 @@
     [ngStyle]="{'left.px': left, 'top.px': top }" *ngIf="isShowPopUp" (clickOutside)="isShowPopUp=false">
     <div class="header d-flex align-items-center overflow-y-auto justify-content-between ">
         <span class="sub-header t-12 sg-color pull-left ts6 ">{{ popUpHeading }}</span>
-        <span class="icon2-cross cg-color ic-8 cursor" (click)="isShowPopUp = false"></span>
     </div>
     <div class="modal-body m-0 rounded" style="overflow: hidden;">
         <table class="table" style=" margin-bottom: 0rem;">

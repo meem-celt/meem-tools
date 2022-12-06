@@ -41,16 +41,11 @@ export class PopupInfoComponent implements OnInit {
 
   getXYCordinates(data: any){
     this.left = data.pageX;
-    this.top = data.pageY;
-    // let screenWidth = window.innerWidth;
-    // let totalWidth = document.getElementsByClassName('popup').length;
-    // if(this.left+totalWidth>screenWidth){
-    //   this.left -=totalWidth;
-    // }  
+    this.top = data.pageY;     
   }
 
   setXYWidth(data){
-   this.left = data.pageX- 296;
+   this.left = data.pageX - 296;
    this.top = data.pageY;
   }
 }
