@@ -123,11 +123,12 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     this.cdr.detectChanges();
   }
 
-  setPopupData(event, isShowPopUp) {
+  setPopupData(event:any, isShowPopUp:boolean) {
     let popUpMeta = this.config.isShowPopUp;
+    let values =[];
     if (popUpMeta.values) {
       for (let i = 0; i < popUpMeta.values.length; i++) {
-        this.values[i] = this.data[popUpMeta.values[i]];
+        values[i] = this.data[popUpMeta.values[i]];
       }
     }
     this.popUpData = {
@@ -135,7 +136,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       theme: popUpMeta.theme,
       popUpHeading: this.data[popUpMeta.title],
       columnHeading: popUpMeta.headings,
-      values: this.values,
+      values: values,
       currency: this.data.currency.name
     }
     this.dataShare.setPopUpInfo({

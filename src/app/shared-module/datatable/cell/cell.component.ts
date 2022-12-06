@@ -37,7 +37,6 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   currency: string = '';
   rate: number;
   loaded = false;
-  values = [];
   popUpData: any = {};
   quantity: number;
   dropDown: boolean = false;
@@ -165,14 +164,15 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     this.dropDownActionEmitter.emit(data);
   }
 
-  setPopupData(event, isShowPopUp) {
+  setPopupData(event:any, isShowPopUp:boolean) {
     event.stopPropagation();
     if (this.cellColumn.meta && this.cellColumn.meta['isShowPopUp']) {
       let popUpMeta = this.cellColumn.meta['isShowPopUp'];
       let currentRowData = this.changedData[this.rowIndex];
+      let values =[];
       if (popUpMeta.values) {
         for (let i = 0; i < popUpMeta.values.length; i++) {
-          this.values[i] = currentRowData[popUpMeta.values[i]];
+          values[i] = currentRowData[popUpMeta.values[i]];
         }
       }
       this.popUpData = {
@@ -180,7 +180,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
         theme: popUpMeta.theme,
         popUpHeading: currentRowData[popUpMeta.title],
         columnHeading: popUpMeta.headings,
-        values: this.values,
+        values: values,
         currency: currentRowData.currency.name,
         datatable: true
       };

@@ -21,7 +21,7 @@ export class LineItemsListComponent {
     this.router.navigate(['/core/lineItemDetail/', id]);
   }
 
-  setPopupData(event, data, isShowPopUp) {
+  setPopupData(event: any, data: any, isShowPopUp:boolean) {
     event.stopPropagation();
     let popUpMeta = data;
     this.popUpData = {
