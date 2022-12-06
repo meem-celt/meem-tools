@@ -228,11 +228,11 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 
 		this.dataShare.togglePushToAdserverButtonStatus(false);
 		if (proposalData['proposal_push_status'] === 'SUCCESS' && !initialCall) {
-			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
+			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver');
 			this.initialCall = true;
 		} else if (proposalData['proposal_push_status'] === 'FAILED' && !initialCall) {
 			this.utils.showErrorsOnPushToAdserver(this.context, this.id);
-			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has not been pushed to Adserver', 'error');
+			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has not been pushed to Adserver');
 			this.initialCall = true;
 		}
 	}
@@ -269,11 +269,11 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 
 		this.dataShare.togglePushToAdserverButtonStatus(false);
 		if (campaignData.campaignPushStatus === 'SUCCESS' && !initialCall) {
-			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
+			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver');
 			this.initialCall = true;
 		} else if (campaignData.campaignPushStatus === 'FAILED' && !initialCall) {
 			this.utils.showErrorsOnPushToAdserver(this.context, this.id);
-			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has not been pushed to Adserver', 'error');
+			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has not been pushed to Adserver');
 			this.initialCall = true;
 		}
 	}

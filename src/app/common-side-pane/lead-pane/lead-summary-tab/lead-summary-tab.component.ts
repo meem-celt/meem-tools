@@ -39,24 +39,24 @@ export class LeadSummaryTabComponent {
   getLineItems() {
     this.lineItemCount = 0;
     this.lineItemsData = [];
-    const params = { 'fields': this.fields, 'lead': this.id };
-    this.service.getLineItemCore(this.service.toQueryParams(params)).subscribe({
-      next: res => {
-        if (res && res.results) {
-          if (res.results.length > 0) {
-            this.lineItemCount = res.results.length;
-            res.results.forEach((lineItem) => {
-              let data = {};
-              let values = [];
-              const discount = typeof (lineItem.discount) === 'number' && lineItem.discount !== null ? lineItem.discount + '%' : '-';
-              data['id'] = lineItem.id;
-              data['name'] = lineItem.name;
-              data['value'] = lineItem.value;
-              data['info'] = [
-                { 'name': 'start-end', 'value': `${format(new Date(lineItem['startDate']), "dd MMM' ''").concat(format(new Date(lineItem['startDate']), 'yy'))} - ${format(new Date(lineItem['endDate']), "dd MMM' ''").concat(format(new Date(lineItem['endDate']), 'yy'))}` },
-                { 'name': 'RATE / QTY (DISC.)', 'value': `${lineItem.rate} / ${lineItem.quantity} (${discount})`, 'key': 'info-icon' },
-                { 'name': 'value', 'value': lineItem['display_value'] ? lineItem['display_value'] : lineItem['value'], 'realValue': lineItem['value'], 'currency': lineItem?.currency?.name }
-              ]
+    const params = { 'fields' : this.fields, 'lead': this.id };
+    this.service.getLineItemCore(this.service.toQueryParams(params)).subscribe({ next: res => {
+      if (res && res.results) {
+        if (res.results.length > 0) {
+          this.lineItemCount = res.results.length;
+          res.results.forEach((lineItem) => {
+            let data = {};
+            let values = [];
+            const discount = typeof(lineItem.discount) === 'number' && lineItem.discount !== null  ? lineItem.discount + '%' : '-';
+            data['id'] = lineItem.id;
+            data['name'] = lineItem.name;
+            data['value'] = lineItem.value;
+            data['info'] = [
+              { 'name': 'start-end', 'value': `${format(new Date(lineItem['startDate']), "dd MMM' ''").concat(format(new Date(lineItem['startDate']), 'yy'))} - ${format(new Date(lineItem['endDate']), "dd MMM' ''").concat(format(new Date(lineItem['endDate']), 'yy'))}` },
+              { 'name': 'RATE / QTY (DISC.)', 'value': `${lineItem.rate} / ${lineItem.quantity} (${discount})`, 'key':'info-icon' },
+              { 'name': 'value', 'value': lineItem['display_value'] ? lineItem['display_value'] : lineItem['value'], 'realValue': lineItem['value'], 'currency': lineItem?.currency?.name }
+            ]            
+            if (this.popUpMeta){
               data['theme'] = this.popUpMeta['theme'];
               data['popUpHeading'] = lineItem[this.popUpMeta['title']];
               data['columnHeading'] = this.popUpMeta['headings'];
@@ -66,26 +66,25 @@ export class LeadSummaryTabComponent {
                 }
                 data['values'] = values;
               }
-              data['values'] = values;
               data['currency'] = lineItem.currency.name;
-              this.lineItemsData.push(data);
-            });
-            this.allLoaded[1] = true;
-            this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
-          } else {
-            this.lineItemCount = res.results.length;
-            this.allLoaded[1] = true;
-            this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
-          }
+            }         
+            this.lineItemsData.push(data);
+          });
+          this.allLoaded[1] = true;
+          this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
         } else {
+          this.lineItemCount = res.results.length;
           this.allLoaded[1] = true;
           this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
         }
-      }, error: () => {
+      } else {
         this.allLoaded[1] = true;
         this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
       }
-    });
+    }, error: () => {
+      this.allLoaded[1] = true;
+      this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
+    }});
   }
 
   closeNav() {

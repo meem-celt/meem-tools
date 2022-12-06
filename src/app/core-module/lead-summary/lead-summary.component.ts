@@ -9,7 +9,6 @@ import { ClientNameConventionService } from 'src/app/_services/clientNameConvent
   selector: 'app-lead-summary',
   templateUrl: './lead-summary.component.html',
   styleUrls: ['./lead-summary.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'd-flex container-fluid'
   }

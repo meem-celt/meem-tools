@@ -35,7 +35,9 @@ import { CheckboxField } from '../checkbox/checkbox.field';
 import { PercentageCalculatorField } from '../percentage-calculator/percentage-calculator.field';
 import { DashboardDropdownField } from '../dashboard-dropdown/dashboard-dropdown.field';
 import { DashboardMultiSelectDropdownField } from '../dashboard-multi-select-dropdown/dashboard-multi-select-dropdown.field';
+import { YearPickerField } from '../year-picker/year-picker.field';
 import { YearRangePickerField } from '../year-range-picker/year-range-picker.field';
+import { FinancialYearPickerField } from '../financial-year-picker/financial-year-picker.field';
 import { MultiInputFieldsField } from '../multi-input-fields/multi-input-fields.field';
 import { addDays, format, lastDayOfMonth, parse } from 'date-fns/esm';
 import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox.field';
@@ -228,6 +230,12 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.yearRangePicker):
         control = new YearRangePickerField(field);
+        break;
+      case (InputFieldConfig.financialYearPicker):
+        control = new FinancialYearPickerField(field);
+        break;
+      case (InputFieldConfig.yearPicker):
+        control = new YearPickerField(field);
         break;
       case (InputFieldConfig.multiInputFields):
         control = new MultiInputFieldsField(field);
@@ -629,7 +637,7 @@ export class FieldControlService {
             if (formValue[field['key']] === null || formValue[field['key']] === undefined) {
               values[field['key']] = 0;
             } else {
-              values[field['key']] = parseInt(formValue[field['key']]);
+              values[field['key']] = Number(formValue[field['key']]);
             }
           } else {
             values[field['key']] = formValue[field['key']];
@@ -846,7 +854,7 @@ export class FieldControlService {
             if (formValue[field['key']] === null || formValue[field['key']] === undefined) {
               values[field['key']] = 0;
             } else {
-              values[field['key']] = parseInt(formValue[field['key']]);
+              values[field['key']] = Number(formValue[field['key']]);
             }
           } else {
             values[field['key']] = formValue[field['key']];
@@ -993,7 +1001,7 @@ export class FieldControlService {
     } else if (field['controlType'] === InputFieldConfig.radio) {
       additionalFormName += value.toString().replaceAll(' ', '');
     } else if (field['controlType'] === InputFieldConfig.dashboardDropdown) {
-      additionalFormName += value[field['metaData']['labelField']].toString();
+      additionalFormName += value[field?.['metaData']?.['labelField'] || 'name'].toString();
     } else {
       additionalFormName += value.toString();
     }

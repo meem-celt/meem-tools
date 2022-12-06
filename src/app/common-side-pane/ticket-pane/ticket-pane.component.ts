@@ -16,18 +16,14 @@ export class TicketPaneComponent implements OnInit {
   loaded = false;
   name: string;
   status: string;
-  subTab: number;
-  tabs = [];
+  subTab = 0;
+  tabs = ['Timeline'];
   permission: string;
   
   constructor(private service: ApiService, private utilsService: UtilsService) { }
 
   ngOnInit(): void {
     this.id = this.data.id;
-    if (this.utilsService.isPageComponentActions('ticketsTimeline')) {
-      this.tabs.push('Timeline');
-      this.subTab = 0;
-    }
   }
 
   getBaseData(result: any) {

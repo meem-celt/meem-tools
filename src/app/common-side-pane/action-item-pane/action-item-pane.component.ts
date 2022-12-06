@@ -317,7 +317,7 @@ export class ActionItemPaneComponent implements OnInit {
   }
 
   showSnackBar(message: SnackBarMessage) {
-    this.utilService.setToast(message.message, 'error', { iconClass: message.icon_class, timeout: message.time_out });
+    this.utilService.setToast(message.message, { iconClass: message.icon_class, timeout: message.time_out });
   }
 
   getEntityData(id) {

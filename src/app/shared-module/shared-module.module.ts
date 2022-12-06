@@ -108,6 +108,7 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
 import { CommonFormComponent } from './common-form/common-form.component';
 import { DoubleClickFieldComponent } from './double-click-field/double-click-field.component';
 import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-generic/datatable-documents-generic.component';
+import { NgxOtpInputService } from './custom-forms/ngx-otp-input/ngx-otp-input.service';
 import { ClientNameConventionService } from '../_services/clientNameConvention.service';
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
 import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
@@ -118,7 +119,9 @@ import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
 import { PercentageCalculatorComponent } from './custom-forms/percentage-calculator/percentage-calculator.component';
 import { DashboardDropdownComponent } from './custom-forms/dashboard-dropdown/dashboard-dropdown.component';
 import { DashboardMutliSelectDropdownComponent } from './custom-forms/dashboard-multi-select-dropdown/dashboard-multi-select-dropdown.component';
+import { YearPickerComponent } from './custom-forms/year-picker/year-picker.component';
 import { YearRangePickerComponent } from './custom-forms/year-range-picker/year-range-picker.component';
+import { FinancialYearPickerComponent } from './custom-forms/financial-year-picker/financial-year-picker.component';
 import { MultiInputFieldsComponent } from './custom-forms/multi-input-fields/multi-input-fields.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 
@@ -166,6 +169,7 @@ import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive
 import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/datatable-toggle.component';
 import { SpecificLoaderComponent } from './specific-loader/specific-loader.component';
 import { RightClickDropdownComponent } from './right-click-dropdown/right-click-dropdown.component';
+import { TerminologyComponent } from './Terminology/terminology.component';
 import { FormatNumberCommasDirective } from './_directive/format-number-commas/format-number-commas.directive';
 import { CampaignSummaryPaneComponent } from '../shared-module/campaign-summary-pane/campaign-summary-pane.component';
 import { EntityOptionsComponent } from '../shared-module/entity-options/entity-options.component';
@@ -276,7 +280,9 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     PercentageCalculatorComponent,
     DashboardDropdownComponent,
     DashboardMutliSelectDropdownComponent,
+    YearPickerComponent,
     YearRangePickerComponent,
+    FinancialYearPickerComponent,
     MultiInputFieldsComponent,
     FormatTimePipe,
     CreativesEmptyStateComponent,
@@ -317,6 +323,7 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     DatatableToggleComponent,
     SpecificLoaderComponent,
     RightClickDropdownComponent,
+    TerminologyComponent,
     FormatNumberCommasDirective,
     CampaignSummaryPaneComponent,
     EntityOptionsComponent,
@@ -417,7 +424,8 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     DateRangeTimePipe,
     FileSizePipe,
     FormatDatePipe,
-    FormatNumberCommasPipe
+    FormatNumberCommasPipe,
+    NgxOtpInputService
   ],
 })
 export class SharedModuleModule { }

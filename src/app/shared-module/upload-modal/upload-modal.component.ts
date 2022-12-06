@@ -404,7 +404,7 @@ export class UploadModalComponent {
               this.checkIfAllDocsUploaded();
             }, error: err => {
               if (err && err['error'] && err['error']['screenshot']) {
-                this.utilService.setToast(err.error.screenshot[0], 'error');
+                this.utilService.setToast(err.error.screenshot[0]);
                 this.dataShare.setLoaderState({ loading: false });
               }
             }});
@@ -444,7 +444,7 @@ export class UploadModalComponent {
 
   checkIfAllDocsUploaded(edit = false) {
     if (this.uploadOverallFormLength && this.successUpload && (this.successUpload === this.uploadOverallFormLength)) {
-      this.utilService.setToast(edit ? 'Document metadata has been edited.' : 'Document uploaded successfully.', 'success');
+      this.utilService.setToast(edit ? 'Document metadata has been edited.' : 'Document uploaded successfully.');
       this.uploadOverallFormLength = 0;
       // if (this.isSidePaneEditMode) {
         this.dataShare.setUploadDocsInfo({ type: 'reloadUpload',value: this.overallForm.value });
@@ -652,12 +652,12 @@ export class UploadModalComponent {
 
   showDeleteSuccessToast() {
     this.dataShare.setUploadDocsInfo({ type: 'reloadUpload' });
-    this.utilService.setToast('Document deleted successfully.', 'success');
+    this.utilService.setToast('Document deleted successfully.');
     this.closeModal();
   }
 
   showDeleteFailureToast() {
-    this.utilService.setToast('Document could not be deleted.', 'error');
+    this.utilService.setToast('Document could not be deleted.');
     this.closeModal();
   }
 

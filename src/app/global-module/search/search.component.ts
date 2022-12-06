@@ -22,8 +22,6 @@ export class SearchComponent implements AfterViewInit {
 	timeout: any = null;
 	searchModels = [];
 	nextUrl = 0;
-
-	// advanced
 	showDropDown = false;
 	activeModel: any;
 	activeFilter: Array<string> = [];
@@ -31,8 +29,6 @@ export class SearchComponent implements AfterViewInit {
 	searchUrl: string;
 	advancedSearchResult: Array<any> = new Array<any>();
 	advancedResultCount: number;
-
-	//basic
 	basicSearchHistory: Array<any> = new Array<any>();
 	modelWiseSearchHistory: Array<any> = new Array<any>();
 	modelSearchResult = {};

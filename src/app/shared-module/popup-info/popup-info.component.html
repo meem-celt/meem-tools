@@ -14,8 +14,7 @@
             <tbody>
                 <tr>
                     <td *ngFor="let value of values; let i = index" class="sbh-10 ts6 text-uppercase td"
-                        style="padding-left: 8px !important">{{ i == 1 ? (value | formatNumberCommas : { 'type':
-                        'currency', 'currency': currency }) : value }}</td>
+                        style="padding-left: 8px !important">{{ i == 1 ? (value | formatNumberCommas : { 'type':'currency', 'currency': currency }) : value }}</td>
                 </tr>
             </tbody>
         </table>

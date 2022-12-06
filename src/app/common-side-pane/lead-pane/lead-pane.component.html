@@ -7,9 +7,9 @@
             </div>
         </div>
         <div *ngIf="isEdit" class="cursor mt-1" (click)="openEditPane.emit({ permission: permission })">
-            <span class="icon2-edit fs-16 cove-gray-color ic-12"></span>
+            <span class="icon3-edit fs-16 cove-gray-color ic-16"></span>
         </div>
-        <div class="cursor mt-1" (click)="closePane.emit(false)">
+        <div class="cursor" (click)="closePane.emit(false)">
             <span class="icon2-cross fs-16 cove-gray-color ic-12"></span>
         </div>
     </div>

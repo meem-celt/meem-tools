@@ -102,7 +102,7 @@ export class BulkEditModalComponent implements OnInit {
 
     forkJoin(observableArray).subscribe({ next: res => {
       this.dataShare.setLoaderState({ loading: false });
-      this.utilService.setToast(this.formConfig.success_snackbar.message, 'success');
+      this.utilService.setToast(this.formConfig.success_snackbar.message);
       this.defaultSelectAll = false;
       this.dataShare.setPageReload({ tableUniqueId: this.tableUniqueId });
       this.reset++;
