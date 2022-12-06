@@ -12,8 +12,7 @@ import { UserService } from 'src/app/_services/user.service';
 @Component({
   selector: 'creatives-modal',
   templateUrl: './creatives-modal.component.html',
-  styleUrls: ['./creatives-modal.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./creatives-modal.component.scss']
 })
 export class CreativesModalComponent {
   @Output() rowCount = new EventEmitter<number>();
