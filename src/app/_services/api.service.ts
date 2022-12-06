@@ -970,4 +970,12 @@ export class ApiService {
   replaceRoDoc(id, data) {
     return this.http.patch<any>(`${this.config.core}/leadRoDoc/${id}/`, data, { headers: new HttpHeaders() });
   }
+
+  replaceSupportingDoc(id, data) {
+    return this.http.patch<any>(`${this.config.salesx}/leadSupportDoc/${id}/`, data, { headers: new HttpHeaders() });
+  }
+
+  replaceLeadDealGridDoc(id, data) {
+    return this.http.patch<any>(`${this.config.salesx}/leadDealGridDoc/${id}/`, data, { headers: new HttpHeaders() });
+  }
 }

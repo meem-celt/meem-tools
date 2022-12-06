@@ -34,6 +34,7 @@ export class FilePreviewComponent {
   supportingDocs = [];
   docPrototype: any;
   clientDocName: string;
+  replaceApi='';
   @ViewChild('filePreviewModal', { static: true }) filePreviewModal;
   @ViewChild('replaceFile') replaceFile: ElementRef;
 
@@ -192,12 +193,15 @@ export class FilePreviewComponent {
             }
           }
         });
+        this.replaceApi = 'replaceRoDoc';
         break;
       case 'uploadDealGridLeadForm':
         this.title = 'Deal Grid Document';
+        this.replaceApi = 'replaceLeadDealGridDoc';
         break;
       case 'uploadSupportingDocsLeadForm':
         this.title = 'Supporting Document';
+        this.replaceApi = 'replaceSupportingDoc';
         break;
       case 'uploadTicketDocs':
         this.title = 'Ticket Attachment';
@@ -319,7 +323,7 @@ export class FilePreviewComponent {
 
   updateDoc(data: any, lock = false) {
     let docData = lock ? { is_ro_number_locked: data } : data;
-    this.service.replaceRoDoc(this.docs[this.currentDoc]['id'], docData).subscribe(() => {
+    this.service[this.replaceApi](this.docs[this.currentDoc]['id'], docData).subscribe(() => {
       !lock ? this.utilService.setToast(this.clientDocName +' Document replaced successfully' , 'success') : this.docReload.emit(true);
       this.closeModal();
       this.dataShare.setPageReload(true);
