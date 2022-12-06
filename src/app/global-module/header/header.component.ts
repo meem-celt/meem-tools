@@ -9,6 +9,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
+import { LogoService } from 'src/app/_services/logo.service';
 
 @Component({
   selector: 'app-header',
@@ -29,6 +30,7 @@ export class HeaderComponent implements OnInit {
   toolsPages = [];
   toolConfig = [];
   redirectURLConfig = [];
+  logoCounter = 0;
   
   constructor(
     private apiService: ApiService,
@@ -38,7 +40,15 @@ export class HeaderComponent implements OnInit {
     private modalService: BsModalService,
     private errorsHandling : ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
-    private formUtilService: FormUtilService) { }
+    private formUtilService: FormUtilService,
+    private logoService: LogoService) {
+      this.dataShare.getNewOrgLogo().subscribe(result => {
+        if (result) {
+          this.getUserDetails();
+          this.dataShare.toggleNewOrgLogo(false);
+        }
+      })
+    }
 
   ngOnInit(): void {
     this.dataShare.getNewOrgLogo().subscribe(result => {
@@ -54,12 +64,23 @@ export class HeaderComponent implements OnInit {
   }
 
   getUserDetails() {
+    this.setLogo()
     let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
-    this.logo = userDetails?.logo;
     this.name = userDetails?.first_name + ' ' + userDetails?.last_name;
-    this.displayPicture = userDetails?.display_picture;
-    if (!this.displayPicture) {
-      this.ovalBgColor = this.dataShare.getRandomColor();
+  }
+
+  setLogo() {
+    if (this.logoService.logoData || this.logoCounter > 10) {
+      this.logo = this.logoService.logoData?.logo;
+      this.displayPicture = this.logoService.logoData?.display_picture;
+      if (!this.displayPicture) {
+        this.ovalBgColor = this.dataShare.getRandomColor();
+      }
+    } else {
+      setTimeout(() => {
+        this.logoCounter += 1;
+        this.setLogo();
+      }, 300);
     }
   }
 

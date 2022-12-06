@@ -21,6 +21,7 @@ import { AppComponent } from './app.component';
 import { GlobalModule } from './global-module/global.module';
 import { WizardModule } from './wizard-module/wizard-module.module';
 import { environment } from 'src/environments/environment';
+import { LogoService } from './_services/logo.service';
 import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/ngx-otp-input.service';
 
 export function startupServiceFactory(startupService: StartupService): Function {
@@ -51,7 +52,8 @@ declare var firebaseConfig:any;
     StartupService,
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
     { provide: APP_INITIALIZER, useFactory: startupServiceFactory, deps: [StartupService], multi: true },
-    NgxOtpInputService
+    NgxOtpInputService,
+    LogoService
   ],
   bootstrap: [
     AppComponent
