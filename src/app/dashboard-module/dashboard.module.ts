@@ -7,9 +7,12 @@ import { DashboardComponent } from './dashboard.component';
 import { CommonWidgetComponent } from './common-widget/common-widget.component';
 import { CustomChartComponent } from './common-widget/custom-chart/custom-chart.component';
 import { TableChartComponent } from './common-widget/table-chart/table-chart.component';
+import { ChartCellComponent } from './common-widget/table-chart/chart-cell/chart-cell.component';
 import { DonutPieChartComponent } from './common-widget/donut-pie-chart/donut-pie-chart.component';
 import { LineBarChartComponent } from './common-widget/line-bar-chart/line-bar-chart.component';
 import { ScorecardChartComponent } from './common-widget/scorecard-chart/scorecard-chart.component';
+import { ProgressChartComponent } from './common-widget/progress-chart/progress-chart.component';
+import { MultiTableChartComponent } from './common-widget/multi-table-chart/multi-table-chart.component';
 import { MultiSelectCheckboxDropdownSmallComponent } from './multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { RevenueChartComponent } from './revenue-chart/revenue-chart.component';
 import { NumberWidgetComponent } from './number-widget/number-widget.component';
@@ -25,6 +28,7 @@ import { DashboardMultiDropdownComponent } from './dashboard-multi-dropdown/dash
 
 import { ChartistModule } from 'ng-chartist';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
+import { GridsterComponent, GridsterItemComponent } from 'angular-gridster2';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { DashboardRoutingModule } from './dashboard-routing.module';
 import { DashboardLoaderComponent } from './dashboard-loader/dashboard-loader.component';
@@ -41,6 +45,7 @@ import { RevenueDailyComponent } from './revenue-daily/revenue-daily.component';
 import { RevenueLineDailyComponent } from './revenue-daily/revenue-line-daily/revenue-line-daily.component';
 import { RevenueBarDailyComponent } from './revenue-daily/revenue-bar-daily/revenue-bar-daily.component';
 import { NgxEchartsModule } from 'ngx-echarts';
+import { SearchTableChartPipe } from 'src/app/_pipes/search-table-chart.pipe';
 
 @NgModule({
   declarations: [
@@ -72,9 +77,13 @@ import { NgxEchartsModule } from 'ngx-echarts';
     CommonWidgetComponent,
     CustomChartComponent,
     TableChartComponent,
+    ChartCellComponent,
     DonutPieChartComponent,
     LineBarChartComponent,
-    ScorecardChartComponent
+    ScorecardChartComponent,
+    ProgressChartComponent,
+    MultiTableChartComponent,
+    SearchTableChartPipe
   ],
   imports: [
     SharedModuleModule,
@@ -83,6 +92,8 @@ import { NgxEchartsModule } from 'ngx-echarts';
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
+    GridsterComponent,
+    GridsterItemComponent,
     BsDropdownModule.forRoot(),
     TooltipModule.forRoot(),
     NgxEchartsModule.forRoot({
@@ -92,7 +103,8 @@ import { NgxEchartsModule } from 'ngx-echarts';
   exports: [
     FormsModule,
     ReactiveFormsModule,
-    DashboardDropdownComponent
-  ]
+    DashboardDropdownComponent,
+    CommonWidgetComponent
+  ],
 })
 export class DashboardModule { }

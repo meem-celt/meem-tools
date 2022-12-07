@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { startOfMonth } from 'date-fns';
+import { startOfMonth } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -18,9 +18,11 @@ export class InputFieldsComponent implements OnInit {
   @Input() horizontalOrientation = false;
   @Input() darkTheme = false;
   @Input() reset: boolean;
+  @Input() column = false;
   preselect: any;
   isHidden = false;
   isRemoved = false;
+  hideVerticalBar = false;
 
   constructor(private api: ApiService) { }
 
@@ -35,6 +37,9 @@ export class InputFieldsComponent implements OnInit {
       }
       if (this.fields.metaData.isHidden || this.fields.metaData.hidden) {
         this.isHidden = true;
+      }
+      if (this.fields.metaData.hideVerticalBar) {
+        this.hideVerticalBar = true;
       }
       if (this.fields.metaData.isRemoved) {
         this.isRemoved = true;

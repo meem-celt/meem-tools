@@ -1,6 +1,6 @@
 import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, EmbeddedViewRef, EventEmitter, Output, ComponentFactoryResolver, Renderer2, Injector, ApplicationRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { addMinutes } from 'date-fns';
+import { addMinutes } from 'date-fns/esm';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { Utility } from 'src/app/_helper/utils';
 import { FieldControlService } from '../_service/field-control.service';

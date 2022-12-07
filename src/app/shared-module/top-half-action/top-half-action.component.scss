@@ -1,0 +1,9 @@
+@import 'voiro-color';
+
+.action a, .btn {
+  transition: none;
+  
+  &:hover {
+    color: $white-color !important;
+  }
+}

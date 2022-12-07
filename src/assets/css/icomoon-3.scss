@@ -1,10 +1,9 @@
 @font-face {
   font-family: 'icomoon';
-  src:  url('../../assets/fonts/icomoon-3/icomoon.eot?oahuv8');
-  src:  url('../../assets/fonts/icomoon-3/icomoon.eot?oahuv8#iefix') format('embedded-opentype'),
-    url('../../assets/fonts/icomoon-3/icomoon.ttf?oahuv8') format('truetype'),
-    url('../../assets/fonts/icomoon-3/icomoon.woff?oahuv8') format('woff'),
-    url('../../assets/fonts/icomoon-3/icomoon.svg?oahuv8#icomoon') format('svg');
+  src:
+    url('../../assets/fonts/icomoon-3/icomoon.ttf?ulqx0n') format('truetype'),
+    url('../../assets/fonts/icomoon-3/icomoon.woff?ulqx0n') format('woff'),
+    url('../../assets/fonts/icomoon-3/icomoon.svg?ulqx0n#icomoon') format('svg');
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -25,6 +24,98 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+.icon3-snooze .path1:before {
+  content: "\e739";
+  color: rgb(108, 116, 153);
+}
+.icon3-snooze .path2:before {
+  content: "\e73a";
+  margin-left: -1em;
+  color: rgb(255, 255, 255);
+}
+.icon3-info-3:before {
+  content: "\e745";
+  color: #838baa;
+}
+.icon3-snoozed-notification .path1:before {
+  content: "\e741";
+  color: rgb(108, 116, 153);
+}
+.icon3-snoozed-notification .path2:before {
+  content: "\e742";
+  margin-left: -1em;
+  color: rgb(108, 116, 153);
+}
+.icon3-snoozed-notification .path3:before {
+  content: "\e743";
+  margin-left: -1em;
+  color: rgb(255, 152, 0);
+}
+.icon3-snoozed-notification .path4:before {
+  content: "\e744";
+  margin-left: -1em;
+  color: rgb(255, 255, 255);
+}
+.icon3-triple-icon:before {
+  content: "\e740";
+  color: #6c7499;
+}
+.icon3-edit:before {
+  content: "\e738";
+}
+.icon3-info-2:before {
+  content: "\e737";
+}
+.icon3-news-feed:before {
+  content: "\e736";
+  color: #8990ad;
+}
+.icon3-hide:before {
+  content: "\e735";
+  color: #6c7499;
+}
+.icon3-show:before {
+  content: "\e734";
+  color: #6c7499;
+}
+.icon3-bell:before {
+  content: "\e733";
+}
+.icon3-bar-graph:before {
+  content: "\e732";
+  color: #fff;
+}
+.icon3-line-graph:before {
+  content: "\e731";
+  color: #fff;
+}
+.icon3-list-view:before {
+  content: "\e730";
+  color: #838baa;
+}
+.icon3-pie-chart:before {
+  content: "\e729";
+  color: #fff;
+}
+.icon3-Upload .path1:before {
+  content: "\e725";
+  color: rgb(228, 241, 255);
+}
+.icon3-Upload .path2:before {
+  content: "\e726";
+  margin-left: -1em;
+  color: rgb(108, 116, 153);
+}
+.icon3-Upload .path3:before {
+  content: "\e727";
+  margin-left: -1em;
+  color: rgb(108, 116, 153);
+}
+.icon3-Upload .path4:before {
+  content: "\e728";
+  margin-left: -1em;
+  color: rgb(108, 116, 153);
+}
 .icon3-back:before {
   content: "\e724";
 }
@@ -50,28 +141,31 @@
   content: "\e719";
   color: rgb(255, 82, 82);
 }
-.icon3-switch:before {
-  content: "\e900";
+.icon3-warning .path2:before {
+  content: "\e71a";
+  margin-left: -1em;
+  color: rgb(255, 255, 255);
+}
+.icon3-warning .path3:before {
+  content: "\e71b";
+  margin-left: -1em;
+  color: rgb(255, 255, 255);
+}
+.icon3-wedding:before {
+  content: "\e718";
+  color: #5569ff;
+}
+.icon3-birthday:before {
+  content: "\e717";
+  color: #ffaf4d;
+}
+.icon3-bulk-add:before {
+  content: "\e716";
   color: #8990ad;
-}
-.icon3-clipboard:before {
-  content: "\e901";
-}
-.icon3-ticket-light:before {
-  content: "\e880";
-  color: #6c7499;
-}
-.icon3-dropdown:before {
-  content: "\e700";
-  color: #e5e7ef;
 }
 .icon3-info:before {
   content: "\e715";
   color: #228cff;
-}
-.icon3-dropdown1:before {
-  content: "\e714";
-  color: #e5e7ef;
 }
 .icon3-pending-in-queue:before {
   content: "\e713";
@@ -91,12 +185,10 @@
 }
 .icon3-proposal .path1:before {
   content: "\e709";
-  color: rgb(137, 144, 173);
 }
 .icon3-proposal .path2:before {
   content: "\e70a";
   margin-left: -1em;
-  color: rgb(137, 144, 173);
 }
 .icon3-proposal .path3:before {
   content: "\e70b";
@@ -110,12 +202,10 @@
 }
 .icon3-proposal-line-item .path1:before {
   content: "\e704";
-  color: rgb(137, 144, 173);
 }
 .icon3-proposal-line-item .path2:before {
   content: "\e705";
   margin-left: -1em;
-  color: rgb(137, 144, 173);
 }
 .icon3-proposal-line-item .path3:before {
   content: "\e706";
@@ -133,10 +223,10 @@
   color: rgb(255, 255, 255);
 }
 .icon3-stats-dots:before {
-  content: "\e701";
+  content: "\e699";
 }
 .icon3-stats-bars:before {
-  content: "\e702";
+  content: "\e698";
 }
 .icon3-ticket:before {
   content: "\e697";

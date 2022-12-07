@@ -2,9 +2,10 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { ApiService } from '../../_services/api.service';
 import { Utility } from '../../_helper/utils';
-import { toDate, startOfMonth, startOfYear } from 'date-fns';
+import { toDate, startOfMonth, startOfYear } from 'date-fns/esm';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { PrefrencesService } from '../../_services/preferences.service';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-fill-rate-widget',
@@ -30,7 +31,7 @@ export class FillRateWidgetComponent implements OnInit {
       ],
       "metrics": [],
       "dimension_filters": [],
-      "calculated_metrics": {}
+      "calculated_metrics": []
     }
   }
   rate = 0;
@@ -55,7 +56,7 @@ export class FillRateWidgetComponent implements OnInit {
   }
 
   async getMetricOptions() {
-    await this.preferences.getPreferences().toPromise().then(result => {
+    await lastValueFrom(this.preferences.getPreferences()).then(result => {
       const fillRate = result.findIndex(x => x['name'] === "dimension_wise_fill_rate_args");
       const ecpm = result.findIndex(x => x['name'] === "dimension_wise_ecpm_args");
       if (result[fillRate] && (typeof result[fillRate]['value'] == 'object' ? Object.keys(result[fillRate]['value']).length > 0 : result[fillRate]['value'])) {
@@ -105,14 +106,18 @@ export class FillRateWidgetComponent implements OnInit {
     this.params['report_parameters']['dimension_filters'] = [];
     if (this.selectedOption['option']['value'] === "fillRate") {
       this.params['report_parameters']['metrics'] = ["fill_rate_impressions", "inventory"];
-      this.params['report_parameters']['calculated_metrics'] = {
-        "fill_rate": "data.apply(lambda row: min(1, row.fill_rate_impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)",
-      }
+      this.params['report_parameters']['calculated_metrics'].push({
+        "name": "fill_rate",
+        "formula": "(fill_rate_impressions__sum * 100) / inventory__sum",
+        "returnType": "float"
+      });
     } else {
       this.params['report_parameters']['metrics'] = ["delivered_revenue", "ecpm_impressions"];
-      this.params['report_parameters']['calculated_metrics'] = {
-        "eCPM": "data.apply(lambda row: ((row.delivered_revenue__sum * 1000) / row.ecpm_impressions__sum) if row.ecpm_impressions__sum > 0 else 0, axis = 1)"
-      }
+      this.params['report_parameters']['calculated_metrics'].push({
+        "name": "eCPM",
+        "formula": "(delivered_revenue__sum * 1000) / ecpm_impressions__sum",
+        "returnType": "float"
+      });
     }
     if (this.selectedOption['subOption'] == 'Overall') {
       let dimensionFilter = {
@@ -145,7 +150,7 @@ export class FillRateWidgetComponent implements OnInit {
     this.setParams();
     this.resultArrived = false;
     this.rate = 0;
-    this.apiService.getFillRateMetrics(this.params).toPromise().then(result => {
+    lastValueFrom(this.apiService.getFillRateMetrics(this.params)).then(result => {
       if (result.length > 0) {
         if (this.selectedOption['option']['value'] === 'fillRate') {
           this.rate = result.reduce((a, b) => a + b['fill_rate'], 0);
@@ -162,7 +167,7 @@ export class FillRateWidgetComponent implements OnInit {
         }
         timestampParams += '&month=' + Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
 
-        this.apiService.getFillRateTimestamp(timestampParams).toPromise().then(result => {
+        lastValueFrom(this.apiService.getFillRateTimestamp(timestampParams)).then(result => {
           if (result && result.results && result.results.length > 0) {
             this.updatedTimeStamp = new Date(result.results[0].modified_date);
             this.resultEmpty = false;

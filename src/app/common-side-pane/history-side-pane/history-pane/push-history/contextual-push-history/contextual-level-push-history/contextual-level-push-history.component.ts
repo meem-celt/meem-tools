@@ -5,7 +5,6 @@ import { HistoryUtilsService } from 'src/app/common-side-pane/history-side-pane/
 import { FilterPipe } from 'src/app/_pipes/filter/filter.pipe';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 @Component({
   selector: 'app-contextual-level-push-history',
@@ -38,12 +37,9 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
   private subject: Subject<any> = new Subject();
   constructor(private api: ApiService,
     private textFilter: FilterPipe,
-    private pageConfig: PageComponentActionsService,
     private dataShare: DataShareService,
     private historyUtils: HistoryUtilsService) {
-    this.pageConfig.getPageComponentActions().subscribe(result => {
-       this.contextualParams = this.historyUtils.getPushHistoryParams(result, this.contextualParams, 'contextualPushHistory');
-    });
+    this.contextualParams = this.historyUtils.getPushHistoryParams(this.contextualParams, 'contextualPushHistory');
 
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       if (searchTextValue && searchTextValue['text'] && searchTextValue['text'].target) {
@@ -138,7 +134,7 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
   }
   
   getPushHistory() {
-    this.api.getContextualPushHistory(this.api.toQueryParams(this.params)).subscribe(result => {
+    this.api.getContextualPushHistory(this.api.toQueryParams(this.params)).subscribe({ next: result => {
       if (result && result.push_history_data) {
         if (this.startHistory === 0) {
           this.contextualLevelHistoryData = result;
@@ -167,9 +163,9 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
       this.loaded = true;
       this.dataShare.setLoaderState({ loading: false });
       this.scrollLoader = false;
-    }, err => {
+    }, error: err => {
       this.stopLoading();
-    });
+    }});
   }
 }
 

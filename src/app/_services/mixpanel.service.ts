@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import mixpanel from 'mixpanel-browser';
-import { differenceInDays } from 'date-fns';
+import { differenceInDays } from 'date-fns/esm';
 import { StartupService } from './startUp.service';
+import { UserService } from './user.service';
 @Injectable({
   providedIn: 'root'
 })
@@ -17,7 +18,7 @@ export class MixpanelService {
   currentDomain = (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
   mixpanelEnabled = false;
 
-  constructor(private startUpService: StartupService) { }
+  constructor(private startUpService: StartupService, private userService: UserService) { }
 
   initializeMixPanel() {
     const base_data = this.startUpService.startupData;
@@ -28,7 +29,7 @@ export class MixpanelService {
   }
 
   addSuperProperties() {
-    this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+    this.userDetails = { ...this.userService.userProfileDetails };
     this.superProperties = {
       UserId: this.currentDomain ? this.currentDomain + '_' + this.userDetails['id'] : this.userDetails['id'],
       RegistrationDate: this.userDetails['date_joined'],
@@ -196,6 +197,24 @@ export class MixpanelService {
       'FailureReason': error
     };
     this.track('WizardEvent', obj);
+  }
+
+  sidePaneTabChangedEvent(tabName: string, sidePaneName: string) {
+    let obj = {
+      'Tab': tabName,
+      'SidePaneName': sidePaneName
+    };
+   this.track('SidePaneTabChangedEvent', obj);
+  }
+
+  sidePaneSourceEvent(sidePaneName: string) {
+    if(this.currentPage) {
+      let obj = {
+        'Page': this.currentPage,
+        'SidePaneName': sidePaneName
+      };
+      this.track('SidePaneSourceEvent', obj);
+    }
   }
 
   /***************** TOP ACTION EVENTS **************/

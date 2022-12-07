@@ -59,7 +59,7 @@ export class FilePreviewComponent {
 
   openEditModal() {
     if (this.isConfigDisabled) {
-      this.utilService.setToast('Approvals need to be revoked to edit this document', 'error');
+      this.utilService.setToast('Approvals need to be revoked to edit this document');
     } else {
       this.closeModal();
       let routes = this.router.url.split('/');
@@ -78,7 +78,7 @@ export class FilePreviewComponent {
 
   openDeleteModal() {
     if (this.isConfigDisabled) {
-      this.utilService.setToast('Approvals need to be revoked to delete this document', 'error');
+      this.utilService.setToast('Approvals need to be revoked to delete this document');
     } else {
       this.dataShare.showDialogBox({
         icon: "icon2-warning",
@@ -152,7 +152,7 @@ export class FilePreviewComponent {
   dialogCallBack(event) {
     if (event) {
       this.closeModal();
-      this.dataShare.setDocumentsTab(true);
+      this.dataShare.setPageReload(true);
     }
   }
 
@@ -178,7 +178,7 @@ export class FilePreviewComponent {
   showDeleteSuccessToast() {
     this.utilService.setToast('Document deleted successfully.','success');
     this.closeModal();
-    this.dataShare.setDocumentsTab(true);
+    this.dataShare.setPageReload(true);
   }
 
   showDeleteFailureToast() {
@@ -211,20 +211,20 @@ export class FilePreviewComponent {
       }
     }
 
-    if(deleteApiName) {
+    if (deleteApiName) {
       this.service[deleteApiName](this.docs[this.currentDoc]['id']).subscribe(result => {
         this.dataShare.setUploadDocsInfo({ type: 'reloadUpload' });
-            this.dataShare.closeDialogBox();
+        this.dataShare.closeDialogBox();
         this.closeModal();
-              this.utilService.setToast('Document deleted successfully.', 'success');
-              this.dataShare.setDocumentsTab(true);
-          }, error => {
-            this.dataShare.closeDialogBox();
+        this.utilService.setToast('Document deleted successfully.');
+        this.dataShare.setPageReload(true);
+      }, error => {
+        this.dataShare.closeDialogBox();
         this.closeModal();
-            if (error) {
-              this.utilService.setToast('Document could not be deleted.', 'error');
-            }
-          });
+        if (error) {
+          this.utilService.setToast('Document could not be deleted.');
+        }
+      });
     }
   }
   

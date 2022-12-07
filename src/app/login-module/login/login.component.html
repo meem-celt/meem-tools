@@ -1,0 +1,60 @@
+<div style="height: calc(100vh - 63px)">
+    <div class="d-flex flex-column align-items-center justify-content-center h-100">
+        <div class="mb-5">
+            <img src="./assets/images/voiro_logo.png">
+        </div>
+        <div class="col-4 bw-color p-5 rounded">
+            <div class="d-flex links mb-5" *ngIf="mfaOTPPage">
+                <span class="icon3-Back pr-1 d-flex align-items-center"></span>
+                <button class="btn btn-link p-0" (click)="createLoginForm()">Go back</button>
+            </div>
+            <div *ngIf="client" class="d-flex align-items-center justify-content-between">
+                <span class="d-color t-28" *ngIf="!resetPassword && !mfaOTPPage"> {{ forgotPassword || forgotPasswordSuccess ? 'Forgot password' :  'Login to ' + client.client_id }}</span>
+                <span class="d-color t-28" *ngIf="resetPassword && !mfaOTPPage">Reset Password</span>
+                <span class="d-color t-28" *ngIf="mfaOTPPage">Authenticate your account</span>
+                <img [src]="client.client_logo" width="60" height="60" *ngIf="client.client_logo && !mfaOTPPage">
+                <img src="./assets/images/voiro_logo.svg" alt="" width="60" height="60" *ngIf="!client.client_logo && !mfaOTPPage">
+            </div>
+            <div class="t-14 cg-color mt-5" [ngClass]="forgotPassword && !forgotPasswordSuccess && !resetPassword ? 'd-block' : 'd-none'">
+                Forgotten your password? Enter your e-mail address below, and we'll send you an e-mail with a link allowing you to reset it.
+            </div>
+            <div class="t-14 cg-color mt-5" [ngClass]="mfaOTPPage ? 'd-block' : 'd-none'">
+                Please enter the 6-digit OTP sent to your email.
+            </div>
+
+            <div class="cg-color mt-5" [ngClass]="forgotPasswordSuccess ? 'd-block' : 'd-none'">
+                <div class="sbh-16">
+                    {{ resetPasswordSuccess ? 'Password reset successfully' : 'Please check your email!' }} 
+                </div>
+                <div>
+                    {{ resetPasswordSuccess ? '' : 'If the provided username exists in the system, we will send an email with password reset instructions.' }} 
+                </div>
+            </div>
+
+            <div *ngIf="!forgotPasswordSuccess" class="mt-5">
+                <app-common-form [submit]="submitForm" [fields]="loginFields" (values)="submit()" (outputFormGroup)="loginForm = $event"></app-common-form>
+                <button type="submit" class="btn btn-primary btn-block mt-2" [disabled]="submitButtonDisabled"
+                    (click)="submitForm = submitForm + 1">{{ buttonText }}</button>
+            </div>
+
+            <div class="mt-3">
+                <div class="d-flex justify-content-center links" *ngIf="!forgotPassword && !resetPassword && !mfaOTPPage">
+                    <button class="btn btn-link" (click)="createForgotForm()">Forgot your password?</button>
+                </div>
+                <div class="d-flex justify-content-center links" *ngIf="(forgotPassword || resetPassword)">
+                    <button class="btn btn-link" (click)="createLoginForm()">Go to Login</button>
+                </div>
+                <div class="d-flex justify-content-center links" *ngIf="!forgotPassword && !resetPassword && mfaOTPPage">
+                    <button class="btn btn-link" (click)="resendCode()">Resend Code</button>
+                </div>
+            </div>
+
+            <div *ngIf="errorMessage && !successMessage" class="mt-2 alert alert-danger text-center">
+                {{ errorMessage }}
+            </div>
+            <div *ngIf="!errorMessage && successMessage" class="mt-2 alert alert-success text-center">
+                {{ successMessage }}
+            </div>
+        </div>
+    </div>
+</div>

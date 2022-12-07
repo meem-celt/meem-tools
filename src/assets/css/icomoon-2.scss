@@ -1,7 +1,6 @@
 @font-face {
   font-family: 'icomoon';
-  src:  url('../../assets/fonts/icomoon-2/icomoon.eot?1hagfd');
-  src:  url('../../assets/fonts/icomoon-2/icomoon.eot?1hagfd#iefix') format('embedded-opentype'),
+  src:  
     url('../../assets/fonts/icomoon-2/icomoon.ttf?1hagfd') format('truetype'),
     url('../../assets/fonts/icomoon-2/icomoon.woff?1hagfd') format('woff'),
     url('../../assets/fonts/icomoon-2/icomoon.svg?1hagfd#icomoon') format('svg');
@@ -223,9 +222,6 @@
 .icon2-lock:before {
   content: "\e816";
 }
-.icon2-link:before {
-  content: "\e817";
-}
 .icon2-leads:before {
   content: "\e819";
 }
@@ -240,9 +236,6 @@
 }
 .icon2-expand:before {
   content: "\e81d";
-}
-.icon2-edit:before {
-  content: "\e81e";
 }
 .icon2-duplicate:before {
   content: "\e81f";

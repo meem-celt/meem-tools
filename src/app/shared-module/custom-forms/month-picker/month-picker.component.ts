@@ -36,7 +36,7 @@ export class MonthPickerComponent implements AfterViewInit {
       this._bsDatePicker.dateInputFormat = 'MMM \'YY';
     }
     this._bsDatePicker.isAnimated = true;
-    this._bsDatePicker.adaptivePosition = true;
+    this._bsDatePicker.adaptivePosition = false;
     this._bsDatePicker.showWeekNumbers = false;
     this._bsDatePicker.minMode = this.minMode;
     this._bsDatePicker.monthLabel = 'MMM';

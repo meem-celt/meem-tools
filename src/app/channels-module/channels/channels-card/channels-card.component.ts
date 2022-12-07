@@ -1,4 +1,5 @@
 import { Component, Input, ChangeDetectorRef, OnChanges, SimpleChanges } from '@angular/core';
+import { forkJoin, Observable, tap } from 'rxjs';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -30,15 +31,14 @@ export class ChannelsCardComponent implements OnChanges {
     if (changes.data && changes.data.currentValue) {
       this.data = changes.data.currentValue;
       if (this.data) {
-        Object.keys(this.objectStates).forEach((obj) => {
-          this.service.getObjectStateCount(this.link,this.objectStates[obj]['key']).subscribe(res => {
-            this.objectStates[obj]['count'] = res;
-          });
-        });
         this.data.result.forEach(element => {
           element['background_color'] = this.getRandomColor();
         });
-        this.cdr.detectChanges();
+        let subscriptions: Observable<any>[] = [];
+        Object.keys(this.objectStates).forEach(obj => {
+          subscriptions.push(this.service.getObjectStateCount(this.link, this.objectStates[obj]['key']).pipe(tap(res => this.objectStates[obj]['count'] = res)));
+        });
+        forkJoin(subscriptions).subscribe(res => this.cdr.detectChanges());
       }
     }
   }

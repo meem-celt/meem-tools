@@ -27,8 +27,8 @@ export class FormatNumberCommasPipe implements PipeTransform {
       });
     }
 
-  transform(value: unknown, options?: any): unknown {
-    value = value || 0;
+  transform(value: any, options?: any): any {
+    value = value? parseFloat(value.toString().replace(',', '')) : 0;
     const type  = options?.type;
     let formattedValue = value;
     let currencySymbol = '';
@@ -52,6 +52,11 @@ export class FormatNumberCommasPipe implements PipeTransform {
 
       case 'number':
         formattedValue = this.util.getcommaSeparatedNumber(value, this.numberLocale, options);
+        break;
+      
+      case 'revenue':
+        formattedValue = this.util.getcommaSeparatedNumber(value, this.currencyLocale, options);
+        break;
 
       default:
         formattedValue = this.util.getcommaSeparatedNumber(value, this.numberLocale, options);

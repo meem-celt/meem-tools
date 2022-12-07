@@ -21,7 +21,7 @@
     </div>
 </div>
 
-<app-pane-tabs [tabs]="['Revenue Recon', 'Recon History']" (changeTab)="tab = $event + 1"></app-pane-tabs>
+<app-pane-tabs [tabs]="tabs" (changeTab)="changeTab($event)"></app-pane-tabs>
 
 <div *ngIf="tab === 1" [ngClass]="contextName === 'Goal' ? 'overflow-y-scroll' : 'overflow-y-hidden'"
     [style]="'height: calc(100vh - ' + (contextName === 'Goal' ? (goalName ? 250 : 190) : 110) + 'px);'">

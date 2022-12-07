@@ -181,6 +181,10 @@
     background-color: $danger_color  !important;
 }
 
+.background-valhalla , .bvh-color {
+    background-color: $valhalla  !important;
+}
+
 .background-valhalla-light , .vhl-color {
     background-color: $valhalla-light  !important;
 }
@@ -217,15 +221,6 @@
     background-color: #1e90ff;
     border-color: #1e90ff;
     border-radius: 4px;
-}
-
-.sub-header-16, .sbh-16 {
-    font-size: 16px;
-    font-weight: 500;
-    font-stretch: normal;
-    font-style: normal;
-    line-height: normal;
-    letter-spacing: normal;
 }
 
 // header with 500 

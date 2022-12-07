@@ -24,6 +24,12 @@
   font-size: 16px;
 }
 
+.icon-size-8, .ic-8 {
+  font-size: 8px;
+  width: 8px;
+  height: 8px;
+}
+
 .icon-size-10, .ic-10 {
   font-size: 10px;
   width: 10px;
@@ -66,172 +72,12 @@
   font-size: 24px;
 }
 
-.icon-line-graph {
-  content: url("/assets/images/icons/Line-Graph/line-graph.svg");
+.icon-size-48, .ic-48 {
+  font-size: 48px;
 }
 
-.icon-bar-graph {
-  content: url("/assets/images/icons/Bar-Graph/bar-graph.svg");
+.icon-size-40, .ic-40 {
+  font-size: 40px;
+  width: 40px;
+  height: 40px;
 }
-
-.icon-previous {
-  content: url("/assets/images/icons/Previous/previous.svg");
-}
-
-.icon-next {
-  content: url("/assets/images/icons/Next/next.svg");
-}
-
-/* .pencil-icon{
-  content: url("/assets/images/icons/Edit/Edit@3x.svg");
-  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
-}
-.pencil-icon:hover{
-  filter: none;
-}
-.chevron-up{
-  content: url("/assets/images/icons/Chevron - Up/Chevron - Up@3x.svg");
-  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
-}
-.chevron-down{
-  content: url("/assets/images/icons/Chevron - Down/Chevron - Down@3x.svg");
-  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
-}
-.pin-board-icon{
-  content: url("/assets/images/icons/Pinboard/Pinboard@3x.svg");
-  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
-}
-.pin-board-icon:hover{
-  filter: none;
-}
-.download-icon{
-  content: url("/assets/images/icons/Download/Download@3x.svg");
-  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
-}
-.download-icon:hover{
-  filter: none;
-}
-.archive-icon{
-  content: url("/assets/images/icons/Archive/Archive@3x.svg");
-  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
-}
-.archive-icon:hover{
-  filter: none;
-}
-.duplicate-icon{
-  content: url("/assets/images/icons/Duplicate/Duplicate@3x.svg");
-  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
-}
-.duplicate-icon:hover{
-  filter: none;
-}
-.delete-icon{
-  content: url("/assets/images/icons/Delete/Delete@3x.svg");
-  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
-}
-.delete-icon:hover{
-  filter: none;
-}
-
-.close-circle-icon{
-  content: url("/assets/images/icons/Close - Circle/Close - Circle@3x.svg");
-  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
-}
-.close-circle-icon:hover{
-  filter: none;
-}
-.icon-delete:before {
-    content: "\e119";
-}
-.icon-cross:before {
-  font-size: 8px;
-  content: "\e827";
-}
-.icon-cross:before:hover {
-  filter: none;
-}
-
-.calendar-icon {
-  content: url("/assets/images/icons/Calendar/Calendar@3x.svg");
-  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
-} */
-
-/* .calendar-icon:hover {
-  filter: none;
-}
-
-.dropdown-icon {
-  content: url("/assets/images/icons/Dropdown/Dropdown@3x.svg");
-  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
-} */
-
-.tick:before {
-  content:'\2714';
-  display:inline-block;
-  padding:0 6px 0 0;
-}
-
-.icon-dropdown-up {
-  content: url("/assets/images/icons/Dropdown/Dropdown.svg");
-  filter:  brightness(0%);
-}
-
-/* 
-.icon-error {
-  content: url("./assets/images/icons/Error/Errors.png");
-} */
-
-
-/* .cross-icon {
-  content: url("/assets/images/icons/Cross/Cross@3x.svg");
-  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
-}
-
-.revenue-icon {
-  content: url("/assets/images/icons/Revenue/Revenue Icon.svg");
-}
-/* .icon-leads {
-.cross-icon {
-  content: url("/assets/images/icons/Cross/Cross@3x.svg");
-  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
-}
-
-.add-icon {
-  content: url("/assets/images/icons/Add/Add@3x.svg");
-}
-
-.error-close-circle-icon{
-  content: url("/assets/images/icons/Close - Circle/Close - Circle@3x.svg");
-  filter: invert(20%) sepia(100%) saturate(7483%) hue-rotate(3deg) brightness(101%) contrast(117%);
-}
-.icon-leads {
-.icon2-leads {
-  content: url("/assets/images/icons/Leads/Leads@3x.svg");
-  filter: invert(57%) sepia(57%) saturate(6839%) hue-rotate(199deg) brightness(107%) contrast(101%);
-}
-
-.icon-line-item {
-  content: url("/assets/images/icons/Line item/Line item@3x.svg");
-}
-
-.icon-lineItem {
-  content: url("/assets/images/icons/Line item/Line item@3x.svg");
-  filter: invert(57%) sepia(57%) saturate(6839%) hue-rotate(199deg) brightness(107%) contrast(101%);
-}
-
-.icon-goals {
-  content: url("/assets/images/icons/Goals/Goals@3x.svg");
-}
-
-.icon-ro-doc {
-  content: url("/assets/images/icons/RO Document/RO Document@3x.svg");
-}
- 
-.performace-icon {
-  content: url("/assets/images/icons/Performance/Performance@3x.svg");
-}
-  
-.archive-icon {
-  content: url("/assets/images/icons/Archive/Archive@3x.svg");
-  filter: invert(63%) sepia(15%) saturate(596%) hue-rotate(190deg) brightness(85%) contrast(85%);
-} */

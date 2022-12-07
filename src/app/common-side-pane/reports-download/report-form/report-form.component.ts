@@ -1,12 +1,12 @@
 import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges, ElementRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
-import { TypeheadDropdownField } from 'src/app/shared-module/custom-forms/typehead-dropdown/typehead-dropdown-field';
+import { TypeheadDropdownField } from 'src/app/shared-module/custom-forms/typehead-dropdown/typehead-dropdown.field';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { format } from 'date-fns';
+import { format } from 'date-fns/esm';
 
 @Component({
   selector: 'app-report-form',
@@ -19,10 +19,10 @@ export class ReportFormComponent implements OnInit, OnChanges {
   @Input() parameters;
   @Input() id;
   disabled: boolean = false;
-  reportTypeForm: UntypedFormGroup = this.fieldCS.toFormGroup([]);
+  reportTypeForm: UntypedFormGroup;
   dropdownField: BaseInputField<any>[];
 
-  reportFilterForm: UntypedFormGroup = this.fieldCS.toFormGroup([]);
+  reportFilterForm: UntypedFormGroup;
   reportFields: any[];
 
   reportGenerationURL: string;
@@ -40,6 +40,8 @@ export class ReportFormComponent implements OnInit, OnChanges {
     private el: ElementRef) { }
 
   ngOnInit() {
+    this.reportTypeForm = this.fieldCS.toFormGroup([]); 
+    this.reportFilterForm = this.fieldCS.toFormGroup([]);
     this.baseForm();
     this.formChangeListener();
   }
@@ -225,7 +227,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
         params['url'] = this.reportGenerationURL;
         params['view'] = this.reportGenerationView;
   
-        this.api.postReportDownload({ 'report_parameters': params }).subscribe(() => {
+        this.api.postReportDownload({ 'report_parameters': params }).subscribe({ next: () => {
           this.sumbitted = false;
           // this.reportTypeForm.reset();
           this.reportFilterForm.reset();
@@ -233,10 +235,10 @@ export class ReportFormComponent implements OnInit, OnChanges {
           this.baseForm();
           this.formChangeListener();
           this.submitted.emit(true);
-          this.utilService.setToast('', 'success', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp;</span><span class="t-14 l-color">' + params['name'] + '</span>' });
-        }, error => {
+          this.utilService.setToast('', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp;</span><span class="t-14 l-color">' + params['name'] + '</span>' });
+        }, error: error => {
           this.sumbitted = false;
-        });
+        }});
         this.mixPanelReportGeneratedEvent(params);
       }
     }
@@ -254,7 +256,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
         this.baseForm();
         this.formChangeListener();
         this.submitted.emit(true); 
-        this.utilService.setToast('', 'success', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp;</span><span class="t-14 l-color">' + params['name'] + '</span>' });
+        this.utilService.setToast('', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp;</span><span class="t-14 l-color">' + params['name'] + '</span>' });
       },
       error: () => {
         this.sumbitted = false;

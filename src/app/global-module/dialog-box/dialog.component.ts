@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnInit } from '@angular/core';
+import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UntypedFormGroup } from '@angular/forms';
@@ -6,13 +6,14 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'dialog-box',
   templateUrl: './dialog.component.html',
   styleUrls: ['./dialog.component.scss']
 })
-export class DialogComponent implements OnInit {
+export class DialogComponent implements OnInit, OnDestroy {
   @ViewChild('confirmDialog') confirmDialog;
   dialog: any;
   isSubmit = false;
@@ -23,7 +24,7 @@ export class DialogComponent implements OnInit {
   formValid:boolean;
   enableMessage:boolean = false;
   enableIcon:boolean = false;
-  initialLoad = false;
+  dialogSubcription: Subscription;
 
   // Mixpanel
   activityStartTime = 0;
@@ -38,7 +39,7 @@ export class DialogComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.dataShareService.getDialogBoxState().subscribe(dialog => {
+    this.dialogSubcription = this.dataShareService.getDialogBoxState().subscribe(dialog => {
       if (dialog) {
         if (dialog == 'close') {
           if (document.getElementsByClassName('modal-popup')?.length) {
@@ -48,14 +49,13 @@ export class DialogComponent implements OnInit {
           this.activityStartTime = new Date().getTime();
           this.dialog = dialog;
           this.isSubmit = false;
-          this.initialLoad = true;
-          this.modalService.show(this.confirmDialog, { id: 101, class: 'modal-popup modal-dialog-centered modal-md',  backdrop: 'static', keyboard: false });
-          document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1055';
-          if (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.className.includes('modal-backdrop')) {
-            (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).style.zIndex = '1054';
-          } else {
-            (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.zIndex = '1054';
+          let dialogOptions = { id: 101, class: 'modal-popup modal-dialog-centered modal-md' };
+          if (this.dialog?.isBackdropDisabled) {
+            dialogOptions = Object.assign({}, dialogOptions, { backdrop: 'static', keyboard: false });
           }
+          this.modalService.show(this.confirmDialog, dialogOptions);
+          document.getElementsByClassName('modal-popup')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
+          document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1056';
         }
       }
     });
@@ -93,19 +93,19 @@ export class DialogComponent implements OnInit {
         param = this[this.formConfig.meta['customParamFunction']](param);
       }
 
-      this.api.postBaseURL(url, param).subscribe(result => {
+      this.api.postBaseURL(url, param).subscribe({ next: result => {
         this.mixpanelWidgetEvent(true, 'NA', result.id);
-        this.utilService.setToast(this.formConfig.success_snackbar.message, 'success');
-        this.dataShareService.toggleReloadDatatable(true);
+        this.utilService.setToast(this.formConfig.success_snackbar.message);
+        this.dataShareService.setPageReload(true);
         this.closeAndDestroy();
         if (this.formConfig.meta['redirectionUrl']) {
           this.router.navigate([this.formConfig.meta['redirectionUrl'], result.id]);
         }
-      }, error => {
+      }, error: error => {
         this.mixpanelWidgetEvent(false, error.toString(), '');
-        this.utilService.setToast(this.formConfig.error_snackbar.message, 'error');
+        this.utilService.setToast(this.formConfig.error_snackbar.message);
         this.closeAndDestroy();
-      });
+      }});
     }
   }
 
@@ -135,11 +135,6 @@ export class DialogComponent implements OnInit {
   }
 
   closeAndDestroy() {
-    if ((document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).className.includes('modal-backdrop')) {
-      (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).style.removeProperty('z-index');
-    } else {
-      (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.removeProperty('z-index');
-    }
     this.modalService.hide(101);
     this.formConfig = null;
   }
@@ -149,5 +144,9 @@ export class DialogComponent implements OnInit {
     let title = this.dialog.title ? this.dialog.title.replace('Create ', '').replace('Edit ', '').replace('Duplicate ', '') : '';
     let timeTaken = new Date().getTime() - this.activityStartTime;
     this.mixpanelService.sidePaneEvent(title, 'Duplicate', success, error, id, timeTaken);
+  }
+
+  ngOnDestroy(): void {
+    this.dialogSubcription.unsubscribe();
   }
 }

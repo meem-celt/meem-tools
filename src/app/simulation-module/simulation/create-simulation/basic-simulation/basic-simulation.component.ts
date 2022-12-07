@@ -1,7 +1,7 @@
 import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { Route, Router } from '@angular/router';
-import { combineLatest, Subscription } from 'rxjs';
+import { combineLatest, lastValueFrom, Observable, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -45,7 +45,6 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   currentActiveIndex = 0;
   isSaveWizardData = false;
   forecastDimensions = [];
-  dataManagedExternal = false;
   isTargetingUpdating = false;
   changeTypeListnerSubscriber: Subscription;
   changeDimensionListnerSubscriber: Subscription;
@@ -74,8 +73,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   }
 
   ngOnInit(): void {
-    const params = {}
-    this.service.getAdServer(this.service.toQueryParams({ 'fields': 'id,name' })).subscribe(res => {
+    this.service.getAdServer('fields=id,name').subscribe(res => {
       if (res && res.results) {
         this.adServerData = res.results;
       }
@@ -221,7 +219,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
             this.createUpdateSimulation(data);
           }
         } else {
-          this.utilService.setToast('Please configure dimension', 'error');
+          this.utilService.setToast('Please configure dimension');
         }
       } else {
         if (this.isSaveWizardData) {
@@ -246,27 +244,27 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
           this.removeKeysFromTargetingDict(data['targeting_dict'], this.wizardData[0]['meta'][lookUpKey]['excludeKeysFromSimulationTargeting']);
         }
       }
-      this.service.createSimulation(data).subscribe(res => {
+      this.service.createSimulation(data).subscribe({ next: res => {
         this.isCreateEditSimulation = false;
         if (res && res.id) {
           let forecastParams = {};
           forecastParams['targeting_dict'] = res && res['targeting_dict'] ? res['targeting_dict'] : {};
-          this.service.setSimulationForecastTargeting(res.id, forecastParams).subscribe(result => { });
+          this.service.setSimulationForecastTargeting(res.id, forecastParams).subscribe();
           this.mixpanelWidgetEvent(true, res.id);
         }
         if (res && (res.status === 'success' || res.status === 'Success' || res.status === 'SUCCESS')) {
-          this.utilService.setToasterHTML('success', 'Generating Simulation', 'Dismiss');
+          this.utilService.setToasterHTML('success', 'Generating Simulation');
         }
 
         if (res && (res.status === 'queued' || res.status === 'Queued' || res.status === 'QUEUED')) {
-          this.utilService.setToasterHTML('generating', 'Generating Simulation', 'Dismiss');
+          this.utilService.setToasterHTML('generating', 'Generating Simulation');
         }
         const currentTabOnLoad = wizard['dimension'] === 'Campaign' ? 'Goal' : wizard['dimension'];
         this.router.navigate(['/simulation'], { state: { currentTabOnLoad: currentTabOnLoad } });
-      }, err => {
+      }, error: err => {
         this.isCreateEditSimulation = false;
         this.mixpanelWidgetEvent(false);
-      });
+      }});
     }
   }
 
@@ -323,7 +321,6 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     wizardProcessed['server'] = serverMapping[serverValue];
     wizard['targetingJSON'] = wizardProcessed['targetingJSON'] = {};
     this.simulationDetailsData = wizard;
-    this.dataManagedExternal = true;
     let targetingInfo = { 'targetingData': {}, 'targetingProcessedData': {} };
     this.targetingInfo.emit(targetingInfo);
     this.setSessionStorage(wizard, wizardProcessed);
@@ -335,9 +332,13 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
       const lookUpKeys = this.currentFormConfig.meta['setValueBasedOnKeysValue']['lookUpKeys'];
       const lookUpKey = this.currentFormConfig.meta['setValueBasedOnKeysValue']['key'];
       let isListnerFormValid = true;
-      if (lookUpKeys && lookUpKeys.length > 0) {
-        let lookUpkeysChangeListner = [];
-        lookUpkeysChangeListner = lookUpKeys.map(el => { if (el && event && event.controls && event.controls[el]) { return event.controls[el].valueChanges.pipe() } });
+      if (lookUpKeys?.length) {
+        let lookUpkeysChangeListner: Observable<any>[] = [];
+        lookUpKeys.forEach((field: string) => {
+          if (field && event?.controls?.[field]) {
+            lookUpkeysChangeListner.push(event.controls[field].valueChanges);
+          }
+        });
         lookUpKeys.some(el => {
           if (el && event && event.controls && !event.controls.hasOwnProperty(el)) {
             isListnerFormValid = false;
@@ -373,7 +374,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                   };
                   const url = this.currentFormConfig.meta['setValueBasedOnKeysValue']['url'];
                   this.setLoader();
-                  this.service.getBaseURL(url + change[0]['id'] + '/?' + this.service.toQueryParams(params) + '&depth=1&show_all_fields=true&get_raw_processed=true').subscribe(res => {
+                  this.service.getBaseURL(url + change[0]['id'] + '/?' + this.service.toQueryParams(params) + '&get_raw_processed=true').subscribe({ next: res => {
                     if (res) {
                       let formattedResult = {};
                       const targeting = async () => await this.getLineItemTargeting(change[0]['id'], wizardProcessed['dimension']);
@@ -405,7 +406,6 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                             this.targetingInfo.emit(targetingInfo);
                           }
                         }
-                        this.dataManagedExternal = true;
                         this.setSessionStorage(wizard, wizardProcessed);
                         this.disableKeysOnUpdate(event);
                         this.disableLoader();
@@ -413,9 +413,9 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                         this.disableLoader();
                       });
                     }
-                  }, err => {
+                  }, error: err => {
                     this.disableLoader();
-                  });
+                  }});
                 } else {
                   if (change && change[0] && change[0]['id'] && Object.keys(change[0]).length === 2) {
                     this.disableKeysOnUpdate(event);
@@ -436,9 +436,13 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
       const lookUpKeys = this.currentFormConfig.meta['checkForChangeInValue']['lookUpKeys'];
       const lookUpKey = this.currentFormConfig.meta['checkForChangeInValue']['key'];
       let isListnerFormValid = true;
-      if (lookUpKeys && lookUpKeys.length > 0) {
-        let lookUpkeysChangeListner = [];
-        lookUpkeysChangeListner = lookUpKeys.map(el => { if (el && event && event.controls && event.controls[el]) { return event.controls[el].valueChanges.pipe() } });
+      if (lookUpKeys?.length) {
+        let lookUpkeysChangeListner: Observable<any>[] = [];
+        lookUpKeys.forEach((field: string) => {
+          if (field && event?.controls?.[field]) {
+            lookUpkeysChangeListner.push(event.controls[field].valueChanges);
+          }
+        });
         lookUpKeys.some(el => {
           if (el && event && event.controls && !event.controls.hasOwnProperty(el)) {
             isListnerFormValid = false;
@@ -484,9 +488,13 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
       const lookUpKeys = this.currentFormConfig.meta['checkForChangeInServer']['lookUpKeys'];
       const lookUpKey = this.currentFormConfig.meta['checkForChangeInServer']['key'];
       let isListnerFormValid = true;
-      if (lookUpKeys && lookUpKeys.length > 0) {
-        let lookUpkeysChangeListner = [];
-        lookUpkeysChangeListner = lookUpKeys.map(el => { if (el && event && event.controls && event.controls[el]) { return event.controls[el].valueChanges.pipe() } });
+      if (lookUpKeys?.length) {
+        let lookUpkeysChangeListner: Observable<any>[] = [];
+        lookUpKeys.forEach((field: string) => {
+          if (field && event?.controls?.[field]) {
+            lookUpkeysChangeListner.push(event.controls[field].valueChanges);
+          }
+        });
         lookUpKeys.some(el => {
           if (el && event && event.controls && !event.controls.hasOwnProperty(el)) {
             isListnerFormValid = false;
@@ -528,7 +536,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   async getForecastDimensions() {
     let forecastingDimensions = [];
     let params = { 'fields': 'id,name' };
-    await this.service.getForecastingDimension(this.service.toQueryParams(params)).toPromise().then(res => {
+    await lastValueFrom(this.service.getForecastingDimension(this.service.toQueryParams(params))).then(res => {
       if (res && res.results) {
         forecastingDimensions = res.results;
         return forecastingDimensions;
@@ -540,7 +548,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   async getLineItemTargeting(id, dimension) {
     let lineItemTargeting = {};
     if (dimension === 'Inventory') {
-      await this.service.getTargetingTabLineItemDetails(id).toPromise().then(res => {
+      await lastValueFrom(this.service.getTargetingTabLineItemDetails(id)).then(res => {
         if (res) {
           lineItemTargeting = res;
         }
@@ -555,7 +563,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
       if (event && event.controls && event.controls[updateDataKey] && event.controls[updateDataKey].value
         && (event.controls[updateDataKey].value).hasOwnProperty("id") && url) {
         const params = this.currentFormConfig.meta['checkForChangeInServer']['fieldParams'] ? { 'fields': this.currentFormConfig.meta['checkForChangeInServer']['fieldParams'] } : {};
-        await this.service.getBaseURL(url + event.controls[updateDataKey].value['id'] + '/?' + this.service.toQueryParams(params)).toPromise().then(res => {
+        await lastValueFrom(this.service.getBaseURL(url + event.controls[updateDataKey].value['id'] + '/?' + this.service.toQueryParams(params))).then(res => {
           goalTargeting = res['targetingJSON'];
           return goalTargeting;
         });

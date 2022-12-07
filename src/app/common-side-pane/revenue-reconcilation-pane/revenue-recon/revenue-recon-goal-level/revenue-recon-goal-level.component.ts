@@ -189,7 +189,7 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
         this.reconOptionsFormLoad = false;
         this.formArr = [];
         this.overrideRevenueIdsArr = [];
-        this.utilService.setToast('Recon Data Updated Successfully', 'success', { iconClass: 'icon-approved', color: '#2F325A;' });
+        this.utilService.setToast('Recon Data Updated Successfully', { iconClass: 'icon-approved', color: '#2F325A;' });
       }
     });
   }
@@ -218,4 +218,18 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     sessionStorage.removeItem("recon");
   }  
+
+  getColSize(key) {
+    const data = {
+      "reconDateRange": "flex-grow-1 col-12",
+      "actualBookedRevenue": "col-4-5",
+      "reconciledBookedRevenue": "col-7-5",
+      "overrideBookedRevenue": "d-none",
+      "actualDeliveredRevenue": "col-4-5",
+      "reconciledDeliveredRevenue": "col-7-5",
+      "overrideDeliveredRevenue": "d-none",
+      "exchangeRate": "col-4-5"
+    };
+    return data[key];
+  }
 }

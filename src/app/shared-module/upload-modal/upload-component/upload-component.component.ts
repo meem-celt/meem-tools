@@ -1,0 +1,136 @@
+import { Component, OnChanges, Input, Output, EventEmitter, SimpleChanges } from '@angular/core';
+import { NgxFileDropEntry, FileSystemFileEntry } from 'ngx-file-drop';
+import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { UtilsService } from 'src/app/_services/utils.service';
+
+@Component({
+  selector: 'app-upload-component',
+  templateUrl: './upload-component.component.html',
+  styleUrls: ['./upload-component.component.scss']
+})
+export class UploadComponent implements OnChanges {
+  @Output() fileUploaded = new EventEmitter<any>();
+  @Output() currentFileIndex = new EventEmitter<number>();
+  @Output() fileRemoved = new EventEmitter<number>();
+  @Output() deleteFile = new EventEmitter<number>();
+  @Input() editMode: boolean; 
+  @Input() form: any;
+  @Input() initFileIndex: number;
+  @Input() inputFilesArray: any;
+  @Input() copiedFiles: any;
+  @Input() fileFormats: string;
+  @Input() uploadSize: number;
+  @Input() maxFiles: number;
+  @Input() totalFiles: number;
+  files: NgxFileDropEntry[] = [];
+  filesArray = [];
+  activeIndex = -1;
+  acceptedFileFormats = '*';
+  maxUploadSize: number;
+
+  constructor(private preferences: PrefrencesService, private utilService: UtilsService, private fileSizePipe: FileSizePipe) { 
+    this.preferences.getPreferences().subscribe(preferences => {
+      if (preferences) {
+        const fileExtensionsAllowedForUpload = preferences[preferences.findIndex(x => x['name'] === "file_extensions_allowed_for_upload")]['value'];
+        if (fileExtensionsAllowedForUpload?.global_extensions?.length) {
+          this.acceptedFileFormats = '.';
+          fileExtensionsAllowedForUpload['global_extensions'].forEach((extension: string) => {
+            this.acceptedFileFormats += extension + ',.';
+          });
+          this.acceptedFileFormats = this.acceptedFileFormats.slice(0, -2);
+        }
+        if (fileExtensionsAllowedForUpload?.maxUploadSize) {
+          this.maxUploadSize = fileExtensionsAllowedForUpload.maxUploadSize;
+        }
+      }
+    });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes && changes.inputFilesArray && changes.inputFilesArray.currentValue !== undefined) {
+      this.filesArray = [...changes.inputFilesArray.currentValue];
+      this.totalFiles = this.filesArray.length;
+      this.setActiveTab(this.initFileIndex);
+    }
+    if (changes?.fileFormats?.currentValue) {
+      this.acceptedFileFormats = changes.fileFormats.currentValue;
+    }
+    if (changes?.uploadSize?.currentValue) {
+      this.maxUploadSize = changes.uploadSize.currentValue;
+    }
+  }
+
+  dropped(files: NgxFileDropEntry[]) {
+    this.files = files;
+    for (const droppedFile of files) {
+      this.totalFiles++;
+      if (!droppedFile.fileEntry.isFile) return;
+      if (this.acceptedFileFormats != '*' && !this.utilService.isFileAllowed(droppedFile.fileEntry.name, this.acceptedFileFormats.split(','))) {
+        this.utilService.setToast('Allowed file types are ' + this.acceptedFileFormats.replace(/,/g, ', '));
+        return;
+      }
+      if (this.maxFiles && this.maxFiles < this.totalFiles) {
+        this.utilService.setToast('Maximum number of files allowed is ' + this.maxFiles);
+        return;
+      }
+      const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
+      fileEntry.file((file: File) => {
+        if (this.maxUploadSize && this.maxUploadSize < file.size) {
+          this.utilService.setToast(`File size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`);
+          return;
+        }
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+
+        reader.onloadend = () => {
+          file['url'] = reader.result;
+        }
+
+        this.filesArray.push(file);
+        // Increment active index, switch context to new file.
+        this.activeIndex = this.filesArray.length - 1;
+        this.setActiveTab(this.activeIndex);
+        this.fileUploaded.emit(file);
+      });
+    }
+  }
+
+  checkIfImage(filename) {
+    if(filename) {
+      if (!filename.match(/.(jpg|jpeg|png|gif)$/i)) {
+        return false;
+      } else {
+        return true;
+      }
+    }
+  }
+
+  deleteFileInEditMode(i: number) {
+    this.deleteFile.emit(i);
+    this.totalFiles--;
+  }
+
+  removeFile(i: number) {
+    this.filesArray.splice(i, 1);
+    this.fileRemoved.emit(i);
+    if (this.filesArray.length > 1) {
+      if (i === 0) {
+        this.setActiveTab(0);
+      } else {
+        this.setActiveTab(i - 1);
+      }
+      this.totalFiles--;
+    } else if (this.filesArray.length === 1){
+      this.setActiveTab(0);
+      this.totalFiles--;
+    } else {
+      this.setActiveTab(-1);
+    }
+  }
+
+  setActiveTab(index) {
+    this.activeIndex = index;
+    this.currentFileIndex.emit(this.activeIndex);
+  }
+}
