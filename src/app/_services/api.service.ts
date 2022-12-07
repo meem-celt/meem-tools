@@ -41,6 +41,10 @@ export class ApiService {
     return this.cacheHttp.get<DataTableConfirgurations>({ url: this.config.dataTableConfig + id + '/getDatatableConfigurations/', headers: this.headers });
   }
 
+  getDataTableConfigurations(name: string): Observable<any> {
+    return this.cacheHttp.get<any>({ url: this.config.dataTableConfig + '/?name=' + name, headers: this.headers });
+  }
+
   getDataTableRows(endPoint, offset, filters, limit) {
     const url = this.config.baseUrl + endPoint + '&length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters);
     return this.http.get(url, { headers: this.headers });
@@ -255,7 +259,9 @@ export class ApiService {
   toQueryParams(options) {
     let params = new URLSearchParams();
     for (let key in options) {
-      params.set(key, options[key])
+      if(options[key]) {
+        params.set(key, options[key])
+      }
     }
     return params.toString();
   }
@@ -773,7 +779,7 @@ export class ApiService {
   }
 
   getSalesPersonId(userId: string) {
-    return this.http.get<any>(this.config.baseUrl + 'core/salesPerson/?fields=id&user=' + userId, { headers: this.headers });
+    return this.http.get<any>(this.config.baseUrl + 'core/salesPerson/?fields=id,name&user=' + userId, { headers: this.headers });
   }
 
   generateLeadIONumber(leadId: string) {

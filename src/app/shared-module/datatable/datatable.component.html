@@ -28,7 +28,9 @@
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="reloadDataTable($event);">
             </app-filter>
         </span>
-
+        <span *ngIf="terminologyData?.['accordions']?.length">
+            <terminology [data]="terminologyData" ></terminology>
+        </span>
         <span *ngIf="downloadAble">
             <app-download-json [customPageHeader]="customPageHeader" [meta]="dTMeta" [useExternalDataForDownload]="useExternalDataForDownload" [externalData]="externalData" [isMetrics]="isMetrics"
                 [customColumns]="customColumns" [externalParams]="externalParams" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="downloadUrl ? downloadUrl : tableApiURL"

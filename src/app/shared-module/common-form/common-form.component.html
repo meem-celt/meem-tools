@@ -1,4 +1,4 @@
-<div *ngIf="form" [formGroup]="form" [ngClass]="{ 'd-none': loader, 'd-flex': !loader, 'flex-column w-100': !horizontalOrientation && !column, 'row col-12 pr-0 pl-3': column }" class="align-items-center">
+<div *ngIf="form" [formGroup]="form" [ngClass]="{ 'd-none': loader, 'd-flex': !loader, 'flex-column w-100': !horizontalOrientation && !column, 'row col-12 pr-0 pl-3': column, 'global-filter-form': globalFilter }" class="align-items-center">
     <ng-container *ngFor="let field of fields; let i = index; trackBy: trackByFn">
         <div *ngIf="subTitle?.hasOwnProperty(field.key)" class="d-flex flex-row align-items-center mb-3 w-100">
             <div class="text-uppercase ts6 sbh-12 d-color text-nowrap">{{ subTitle[field.key] }}</div>

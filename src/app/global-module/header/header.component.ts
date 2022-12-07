@@ -34,7 +34,7 @@ export class HeaderComponent implements OnInit {
   constructor(
     private apiService: ApiService,
     public router: Router,
-    private config: AppConfig,
+    public config: AppConfig,
     private dataShare: DataShareService,
     private modalService: BsModalService,
     private errorsHandling : ErrorHandlingService,
@@ -102,7 +102,7 @@ export class HeaderComponent implements OnInit {
   }
 
   getDashboardConfig() {
-    this.apiService.getDashboard('fields=id,display_name').subscribe((result: any) => {
+    this.apiService.getDashboard('fields=id,display_name,hideFromDashboardDropdown').subscribe((result: any) => {
       if (result && result.length > 0) {
         this.dashboardConfig = result.reverse();
       } else {
@@ -125,16 +125,8 @@ export class HeaderComponent implements OnInit {
     });
   }
 
-  openDashboard(dashboardID: string) {
-    this.router.navigateByUrl('/dashboard/' + dashboardID);
-  }
-  
-  openRedirectURL(url) {
-    window.open(this.config.baseUrl + url, '_blank');
-  }
-
-  openCreateWizard(config) {
-    if (config && config.type) {
+  openCreateWizard(config: any) {
+    if (config?.type) {
       this.formUtilService.setCreateEntityForm(config, false, {}, {});
     }
   }  

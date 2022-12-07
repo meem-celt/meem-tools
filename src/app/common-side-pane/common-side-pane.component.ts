@@ -11,7 +11,8 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-common-side-pane',
-  templateUrl: './common-side-pane.component.html'
+  templateUrl: './common-side-pane.component.html',
+  styleUrls: ['./common-side-pane.component.scss']
 })
 export class CommonSidePaneComponent implements OnInit {
   id: string;
