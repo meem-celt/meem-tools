@@ -33,6 +33,9 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
   metricKeys: string[];
   subValueAllowed = false;
   subValueArrived = false;
+  hideFooter: boolean = false;
+  noShortForm: boolean = false;
+  color: string = '#d8d8d8';
 
   // Mixpanel
   startTime: number;
@@ -48,10 +51,12 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
       this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
     });
-    if (this.cardData.chart_meta?.isPercentage) {
-      this.isPercentage = true;
-    }
+    
+    this.isPercentage = this.cardData.chart_meta?.isPercentage? true : false;
     this.subText = this.cardData.chart_meta?.subText;
+    this.hideFooter = this.cardData.chart_meta?.hideFooter || false;
+    this.color = (this.cardData.colors?.length && this.cardData.colors?.[0]) || '#d8d8d8';
+    this.noShortForm = this.cardData.chart_meta?.noShortForm || false;
   }
 
   ngOnChanges(changes: SimpleChanges): void {

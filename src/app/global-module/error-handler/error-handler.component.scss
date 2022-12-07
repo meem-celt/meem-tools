@@ -53,7 +53,7 @@
     max-height: 550px;
 }
 
-::ng-deep div.panel-body {
+:host ::ng-deep div.panel-body {
     .targeting-sub-title {
         min-width: 140px;
     }

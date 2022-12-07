@@ -115,7 +115,7 @@ export class HeaderComponent implements OnInit {
   }
 
   getDashboardConfig() {
-    this.apiService.getDashboard('fields=id,display_name').subscribe((result: any) => {
+    this.apiService.getDashboard('fields=id,display_name,hideFromDashboardDropdown').subscribe((result: any) => {
       if (result && result.length > 0) {
         this.dashboardConfig = result.reverse();
       } else {

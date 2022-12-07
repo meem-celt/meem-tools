@@ -62,7 +62,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     this.searchSubscription = this.searchSubject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
     });
-    this.height = (this.cardData.height * 108) - 20;
+    this.height = this.cardData.chart_meta?.height || (this.cardData.height * 108) - 20;
     this.setInitialValues();
     this.formName = this.cardData?.sub_filter_form;
     this.formBottom = this.cardData.chart_meta?.formBottom;
