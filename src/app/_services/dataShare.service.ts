@@ -49,12 +49,19 @@ export class DataShareService {
     private rightClickEntityDetails = new BehaviorSubject<{}>({});
     private formPaneStatus = new BehaviorSubject<{}>({});
     private pushToAdserverButtonStatus = new Subject<boolean>();
+    private popUpInfo = new BehaviorSubject<{}>({});
 
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
     }
     setFilePreviewModalState(state) {
         this.toggleFilePreviewModal.next(state);
+    }
+    getPopUpInfo() {
+        return this.popUpInfo.asObservable();
+    }
+    setPopUpInfo(state) {
+        this.popUpInfo.next(state);
     }
     getNotificationPermission() {
         return this.hasNotificationPermissions.asObservable();
