@@ -123,8 +123,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     this.cdr.detectChanges();
   }
 
-  setPopupData(event:any, isShowPopUp:boolean, data:any) {
-    let popUpMeta = data;
+  setPopupData(event:any, isShowPopUp:boolean, popUpMeta:any) {
     let values =[];
     if (popUpMeta.values) {
       for (let i = 0; i < popUpMeta.values.length; i++) {
