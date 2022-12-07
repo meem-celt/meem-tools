@@ -66,7 +66,6 @@ export class LoginComponent implements OnInit {
       }
     });
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/core';
-    document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
   }
 
   createLoginForm() {

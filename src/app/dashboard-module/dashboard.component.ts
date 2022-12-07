@@ -55,7 +55,6 @@ export class DashboardComponent implements OnInit {
         this.getDashboard(id);
       }
     });
-    document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
   }
 
   handleExpandDashboardGraph(index: number) {
