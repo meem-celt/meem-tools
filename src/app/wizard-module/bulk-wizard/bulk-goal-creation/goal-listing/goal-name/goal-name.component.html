@@ -7,7 +7,7 @@
     
     <div class="d-flex align-items-center" *ngIf="!editMode">
         <a (click)="editMode=true;$event.preventDefault();$event.stopPropagation();" 
-                class="cursor d-color ic-16 d-color mr-3 delete-btn"><span class="icon2-edit"></span></a>
+                class="cursor d-color ic-18 d-color mr-3 delete-btn"><span class="icon3-edit"></span></a>
         <a (click)="delete();$event.preventDefault();$event.stopPropagation();" *ngIf="!existing"
                 class="cursor d-color ic-16 d-color mr-3 delete-btn"><span class="icon2-delete"></span></a>
         <div *ngIf="isSelected"

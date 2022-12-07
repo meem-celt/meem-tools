@@ -31,6 +31,7 @@ export class DashboardComponent implements OnInit {
   globalFilterSubscription: Subscription;
   globalFilter: any;
   globalFilterChanged = 0;
+  recheck = 0;
 
   constructor(private route: ActivatedRoute,
     private breadcrumbService: BreadcrumbService,
@@ -57,7 +58,6 @@ export class DashboardComponent implements OnInit {
       }
     });
     document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
-    this.dataShare.toggleErrorHandlingVisible(true);
   }
   
   handleExpandDashboardGraph(id: number) {
@@ -89,9 +89,10 @@ export class DashboardComponent implements OnInit {
     }
 
     setTimeout(() => {
+      this.recheck = this.recheck + 1;
       window.scroll({ top: 0, left: 0, behavior: 'smooth' });
+      this.cdr.detectChanges();
     }, 50);
-    this.cdr.detectChanges();
   }
 
   getDashboard(id: string) {
@@ -129,6 +130,5 @@ export class DashboardComponent implements OnInit {
     }
     this.globalFilterSubscription.unsubscribe();
     this.routeSubscription.unsubscribe();
-    this.dataShare.toggleErrorHandlingVisible(false);
   }
 }

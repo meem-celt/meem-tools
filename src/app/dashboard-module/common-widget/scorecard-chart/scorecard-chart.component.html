@@ -6,10 +6,18 @@
     </div>
     <div class="footer-row m-0 l-color t-12 p-3 w-100 bdf-color">
         <span [ngClass]="showSubValue ? '' : 'op0'">
-            <span *ngIf="showSubValue" [ngClass]="subValue >= 0 ? 'success-color' : 'danger-color'">
-                {{ (subValue >= 0 ? '+' : '') + subValue }}%
-            </span> 
-             from previous year
+            <ng-container *ngIf="subText">
+                <span [ngClass]="subText?.class ? subText.class : 'w-color'">
+                    {{ subValue | numberFormat: decimalsFormat : currencyFormat }}
+                </span> 
+                 {{ subText.text }}
+            </ng-container>
+            <ng-container *ngIf="!subText">
+                <span [ngClass]="showSubValue ? (subValue >= 0 ? 'success-color' : 'danger-color') : ''">
+                    {{ showSubValue ? (subValue >= 0 ? '+' + subValue : subValue) : 0 }}%
+                </span> 
+                 from previous year
+            </ng-container>
         </span>
     </div>
 </div>
