@@ -41,7 +41,7 @@
               data.config.maximumFractionDigits : 2 } | formatCurrency: data.config.currency }}</span>
             <span *ngIf="data?.config?.['isShowPopUp']" style="margin-top: 2.5px"
               class="icon3-info-3 fs-16 ml-1 cursor position-absolute align-middle"
-              (mouseenter)="setPopupData($event,true);" (mouseleave)="setPopupData($event,false);"></span>
+              (mouseenter)="setPopupData($event,true,data.config['isShowPopUp']);" (mouseleave)="setPopupData($event,false,data.config['isShowPopUp']);"></span>
           </span>
         </div>
         <div *ngIf="data.pipe === 'formatNumber'" tooltip="{{ data.value | formatNumberCommas : {'type':'number'} }}"
