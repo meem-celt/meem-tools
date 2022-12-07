@@ -380,7 +380,7 @@ export class ApiService {
   }
 
   getUserProfileDetails(): Observable<any> {
-    return this.http.get<any>(this.config.users + 'me/?fields=id,username,first_name,last_name,email,display_picture,name,logo,last_login,date_joined,user_team__name,designation&depth=1', { headers: this.headers });
+    return this.http.get<any>(this.config.users + 'me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation', { headers: this.headers });
   }
 
   getUserTeamDetails(id): Observable<any> {

@@ -543,6 +543,19 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       this.formsLoaded[formName] = loaded;
   
       if (loaded && fields) {
+        if (this.submitOnChange) {
+          if (this.formValueSubscription) {
+            this.formValueSubscription.unsubscribe();
+          }
+          this.formValueSubscription = this.form.valueChanges.pipe(debounceTime(500)).subscribe(() => {
+            let processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue());
+            processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.fields);
+            let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
+            value = this.fieldCS.setCustomFieldsData(value, this.fields);
+            this.values.emit(value);
+            this.processedValues.emit(processedValue);
+          });
+        }
         let allLoaded = true;
   
         fields.forEach((field: any) => {
@@ -568,16 +581,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
               this.isFormValid.emit(this.form.valid);
             }
           });
-          if (this.submitOnChange) {
-            this.formValueSubscription = this.form.valueChanges.pipe(debounceTime(500)).subscribe(() => {
-              let processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue());
-              processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.fields);
-              let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
-              value = this.fieldCS.setCustomFieldsData(value, this.fields);
-              this.values.emit(value);
-              this.processedValues.emit(processedValue);
-            });
-          }
           this.loader = false;
           if (this.showLoader) {
             this.dataShare.setLoaderState({ loading: false });

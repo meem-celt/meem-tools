@@ -189,7 +189,7 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
         this.reconOptionsFormLoad = false;
         this.formArr = [];
         this.overrideRevenueIdsArr = [];
-        this.utilService.setToast('Recon Data Updated Successfully', 'success', { iconClass: 'icon-approved', color: '#2F325A;' });
+        this.utilService.setToast('Recon Data Updated Successfully', { iconClass: 'icon-approved', color: '#2F325A;' });
       }
     });
   }

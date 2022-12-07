@@ -9,7 +9,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
-import { LogoService } from 'src/app/_services/logo.service';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-header',
@@ -30,7 +30,6 @@ export class HeaderComponent implements OnInit {
   toolsPages = [];
   toolConfig = [];
   redirectURLConfig = [];
-  logoCounter = 0;
   
   constructor(
     private apiService: ApiService,
@@ -41,7 +40,7 @@ export class HeaderComponent implements OnInit {
     private errorsHandling : ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
     private formUtilService: FormUtilService,
-    private logoService: LogoService) {
+    private userService: UserService) {
       this.dataShare.getNewOrgLogo().subscribe(result => {
         if (result) {
           this.getUserDetails();
@@ -64,23 +63,11 @@ export class HeaderComponent implements OnInit {
   }
 
   getUserDetails() {
-    this.setLogo()
-    let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
-    this.name = userDetails?.first_name + ' ' + userDetails?.last_name;
-  }
-
-  setLogo() {
-    if (this.logoService.logoData || this.logoCounter > 10) {
-      this.logo = this.logoService.logoData?.logo;
-      this.displayPicture = this.logoService.logoData?.display_picture;
-      if (!this.displayPicture) {
-        this.ovalBgColor = this.dataShare.getRandomColor();
-      }
-    } else {
-      setTimeout(() => {
-        this.logoCounter += 1;
-        this.setLogo();
-      }, 300);
+    this.name = this.userService.userProfileDetails?.first_name + ' ' + this.userService.userProfileDetails?.last_name;
+    this.logo = this.userService.userProfileDetails?.logo;
+    this.displayPicture = this.userService.userProfileDetails?.display_picture;
+    if (!this.displayPicture) {
+      this.ovalBgColor = this.dataShare.getRandomColor();
     }
   }
 

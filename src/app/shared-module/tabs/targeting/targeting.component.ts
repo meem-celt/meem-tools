@@ -597,9 +597,9 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  setToast(msg, type) {
+  setToast(msg: string) {
     this.formLoad.emit(true);
-    this.utilService.setToast(msg, type);
+    this.utilService.setToast(msg);
   }
 
   scrollTo(el: Element): void {
@@ -666,10 +666,10 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         next: (result) => {
           this.disableUpdate.emit(false);
           this.targetingDataChange.emit({ targetingJSON: result });
-          this.setToast(type + ' targeting has been updated', 'success');
+          this.setToast(type + ' targeting has been updated');
         }, error: () => {
           this.disableUpdate.emit(false);
-          this.setToast(type + ' targeting has not been updated', 'error');
+          this.setToast(type + ' targeting has not been updated');
         }
       });
     }

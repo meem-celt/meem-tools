@@ -6,8 +6,7 @@ import { ApiService } from 'src/app/_services/api.service';
 @Component({
   selector: 'app-dashboard-multi-select-dropdown',
   templateUrl: './dashboard-multi-select-dropdown.component.html',
-  styleUrls: ['./dashboard-multi-select-dropdown.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./dashboard-multi-select-dropdown.component.scss']
 })
 export class DashboardMutliSelectDropdownComponent implements OnInit {
   @ViewChild('dropdownList') dropdownList: ElementRef;
