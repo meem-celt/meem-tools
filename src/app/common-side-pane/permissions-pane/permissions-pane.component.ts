@@ -57,6 +57,7 @@ export class PermissionsPaneComponent implements OnInit {
       }
       setTimeout(() => {
         this.loaded = true;
+        this.cdr.detectChanges();
       }, 500);
       this.getDropDownOptions();
       this.getPermissions();

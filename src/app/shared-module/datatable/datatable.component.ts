@@ -769,6 +769,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                 this.checkCreateFromDataTable();
                 this.endTime = new Date().getTime();
                 this.mixPanelDataTableUpdatedEvent();
+                this.cdr.detectChanges();
               });
           } else {
             this.rows = this.datas.slice(this.offset, this.offset + this.limit);
@@ -811,6 +812,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                 this.toggleMinHeight();
                 this.endTime = new Date().getTime();
                 this.mixPanelDataTableUpdatedEvent();
+                this.cdr.detectChanges();
               });
           } else {
             this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
@@ -823,6 +825,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                 this.toggleMinHeight();
                 this.endTime = new Date().getTime();
                 this.mixPanelDataTableUpdatedEvent();
+                this.cdr.detectChanges();
               });
           }
         }
@@ -842,6 +845,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             }
             this.endTime = new Date().getTime();
             this.mixPanelDataTableUpdatedEvent();
+            this.cdr.detectChanges();
           });
       }
     } else {

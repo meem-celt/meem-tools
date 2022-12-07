@@ -16,11 +16,11 @@ export class PopupInfoComponent implements OnInit {
   top: number;
   left: number;
 
-  constructor(private dataShare: DataShareService) {
-  }
+  constructor(private dataShare: DataShareService) { }
+
   ngOnInit(): void {
     this.dataShare.getPopUpInfo().subscribe((result: any) => {
-      if (result) {
+      if (result?.data) {
         this.setPopUpData(result);
       }
     })

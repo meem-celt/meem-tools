@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CompactType, GridsterConfig, GridsterItem, GridType } from 'angular-gridster2';
 import { endOfMonth, format, startOfMonth } from 'date-fns/esm';
 import { Subscription } from 'rxjs';
@@ -11,8 +11,6 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./revenue-recon-wrapper.component.scss']
 })
 export class RevenueReconWrapperComponent implements OnInit, OnDestroy {
-  title = 'Revenue Recon';
-  page = 'revenueRecon';
   limit: any;
   params: any;
   tabConfig: any;
@@ -27,12 +25,12 @@ export class RevenueReconWrapperComponent implements OnInit, OnDestroy {
     maxCols: 3,
     gridType: GridType.VerticalFixed,
     compactType: CompactType.CompactUpAndLeft,
-    fixedRowHeight: 196,
+    fixedRowHeight: 130,
     setGridSize: true,
     margin: 20
   };
 
-  constructor(private dataShare: DataShareService, private service: ApiService) { }
+  constructor(private dataShare: DataShareService, private service: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(filters => {
@@ -63,8 +61,8 @@ export class RevenueReconWrapperComponent implements OnInit, OnDestroy {
       this.formFilters = Object.assign({},filter);
     });
     this.getDashboardConfig();
-    this.getTabData(this.page);
-    this.dataShare.setStickyHeaderTitle({ 'page': 'revenueRecon', 'title': this.title });
+    this.getTabData('revenueRecon');
+    this.dataShare.setStickyHeaderTitle({ 'page': 'revenueRecon', 'title': 'Revenue Recon' });
   }
 
   updateParams(value) {
@@ -106,12 +104,13 @@ export class RevenueReconWrapperComponent implements OnInit, OnDestroy {
         }
       }
       this.tabConfig = result;
+      this.cdr.detectChanges();
     });
   }
 
   getDashboardConfig() {
-    this.service.getDashboard('fields=id,display_name,cards&name='+ this.page).subscribe((result: any) => {
-      if (result && result.length > 0) {
+    this.service.getDashboard('fields=id,display_name,cards&name=RevenueRecon').subscribe((result: any) => {
+      if (result?.length) {
         this.serializedData = result[0]['cards'];
         this.dashboard = this.serializedData.map(card => {
           return {
@@ -121,6 +120,7 @@ export class RevenueReconWrapperComponent implements OnInit, OnDestroy {
             rows: card.height / 2
           };
         });
+        this.cdr.detectChanges();
       }
     });
   }

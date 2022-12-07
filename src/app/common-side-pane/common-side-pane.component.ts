@@ -56,6 +56,7 @@ export class CommonSidePaneComponent implements OnInit {
           }, 2000);
         }
         this.isPaneOpen = result['isOpened'];
+        this.cdr.detectChanges();
       }
     });
   }
@@ -190,7 +191,6 @@ export class CommonSidePaneComponent implements OnInit {
     } else if (this.paneType == DatatableConfig.REVENUEPANE && this.paneData['editLevel']) {
       setTimeout(() => {
         this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.REVENUEPANE, 'id': this.paneData['editLevelId'], 'page': this.getEntryLevel(this.paneData['editLevel']), 'name': this.paneData['editLevelName'] });
-        this.cdr.detectChanges();
       }, 500);
     }
   }

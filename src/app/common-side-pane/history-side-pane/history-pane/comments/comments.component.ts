@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, Input, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -34,7 +34,8 @@ export class CommentsComponent implements OnInit {
     private userService: UserService,
     private fieldCS: FieldControlService,
     private utilService: UtilsService,
-    public dataShare: DataShareService) { }
+    public dataShare: DataShareService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.user = { ...this.userService.userProfileDetails };
@@ -79,9 +80,11 @@ export class CommentsComponent implements OnInit {
       if(result.results && result.results.length>0 && result.results[0].fields){
         this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, result.results[0].fields);
         this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
+        this.cdr.detectChanges();
       }
     },(error) => {
       this.utilService.setErrors(error);
+      this.cdr.detectChanges();
     });
   }
 
@@ -97,8 +100,10 @@ export class CommentsComponent implements OnInit {
       });
       this.dataShare.setLoaderState({ loading: false });
       this.loaded = true;
+      this.cdr.detectChanges();
     }, error: error=>{
       this.dataShare.setLoaderState({ loading: false });
+      this.cdr.detectChanges();
     }})
   }
 

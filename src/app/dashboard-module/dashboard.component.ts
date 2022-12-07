@@ -10,7 +10,6 @@ import { Utility } from 'src/app/_helper/utils';
 @Component({
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
-  styleUrls: ['./dashboard.component.scss'],
   host: {
     class: 'd-flex flex-column container-fluid dashwrap'
   }

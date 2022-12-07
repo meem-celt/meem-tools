@@ -3145,3 +3145,18 @@ td > .btn-default {
 .ngx-datatable.bootstrap .datatable-body .datatable-body-row .datatable-body-cell {
 	padding: .75rem;
 }
+
+.gridSize {
+    background-color: transparent;
+}
+
+gridster-item {
+    background-color: $dashboard-widget-bg !important;
+    border-radius: 6px;
+	overflow: hidden;
+
+    .grid-stack-item-content {
+        position: unset;
+    }
+}
+
