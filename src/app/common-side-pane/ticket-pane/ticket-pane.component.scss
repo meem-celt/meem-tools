@@ -1,0 +1,28 @@
+@import 'voiro-color';
+
+.status-badge {
+    font-size: 10px;
+    font-weight: 500;
+    color: $dark-gray;
+    line-height: 12px;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: #E3E7F5;
+    height: 20px;
+}
+
+footer {
+    position: fixed;
+    bottom: 0;
+    width: 30%;
+    min-width: 400px;
+    background-color: $white-color;
+    padding: 1rem 0 1rem 0;
+    margin-top: 30px;
+}
+
+button{
+  border-radius: 6px;
+  border: solid 1px $primary-blue;
+}

@@ -1,26 +1,27 @@
-<div *ngIf="formLoaded" [formGroup]="form" [ngStyle]="style">
+<div *ngIf="formLoaded" [formGroup]="form" [ngStyle]="readOnly ? meta?.readOnlystyle : meta?.style">
     <div *ngFor="let a of form.get(fields.key)['controls']; let i = index" [formArrayName]="fields.key">
         <div [formGroupName]="i">
             <div class="row m-0 d-flex justify-content-start" style="width: max-content;" [ngClass]="noLabel?'':'align-items-center'">
-                <app-input-fields *ngFor="let field of formFields;let i=index;" [ngClass]="i%2!=0 ? 'ml-2' :'' " [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
-                <div class="hover-options-text ml-2 cursor" (click)="deleteItem(i)">
-                    <div class="icon2-cross ic-12 mr-2 mt-3 cg-color"></div>
+                <app-input-fields *ngFor="let field of formFields;let i=index;" [ngStyle]="field?.metaData?.style" [ngClass]="i!=0 ? 'ml-2' :'' " [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
+                <div class="hover-options-text ml-3 mb-2 pb-1 cursor" (click)="deleteItem(i)" [style.display]="meta?.isRemoveButtonHidden ? 'none' : 'block'">
+                    <div class="icon2-cross ic-12 cg-color"></div>
                 </div>
             </div>
         </div>
     </div>
-    <button *ngIf="!disabled" [disabled]="permission=='view'" type="button" (click)="addItem()" class="btn btn-link p-0 shadow-none">
+    <div *ngIf="array?.['customError']" class="text-danger text-capitaliaze t-12">{{ array['customError'] }}</div>
+    <button *ngIf="!disabled && (!maxLimit || array.length != maxLimit)" [disabled]="permission=='view'" type="button" (click)="addItem()" [ngClass]="meta?.isAddButtonHidden ? 'd-none': 'd-block btn btn-link p-0 shadow-none'">
         <span class="pb-color t-12"> + {{ buttonText }} </span>
     </button>
 </div>
 <div *ngIf="readOnlyFormLoaded && meta && attributes">
     <div class="pb-3 pt-2  d-flex align-items-center justify-content-between" [ngStyle]="{'width': externalCall ? '500px' : ''}" >
         <span class="sbh-12 text-uppercase">{{title}}</span>
-        <button type="button" [disabled]="permission=='view'" class="icon3-edit p-0 btn btn-link btn-sm" *ngIf="!readOnly" (click)="formLoaded=true;readOnlyFormLoaded=false;checkUrl=true;checkExternalCall()">
+        <button type="button" [disabled]="permission=='view'" class="icon2-edit p-0 btn btn-link btn-sm" *ngIf="!readOnly" (click)="formLoaded=true;readOnlyFormLoaded=false;checkExternalCall()">
             {{editButton}}
         </button>
     </div>
-    <div [ngStyle]="style" *ngIf="attributes.length>0">
+    <div [ngStyle]="meta?.readOnlystyle" *ngIf="attributes.length>0">
         <div class="d-flex flex-row pb-3" *ngFor="let data of attributes">
             <div class="col-3 pl-0 t-10 l-color text-uppercase">
                 {{ data[meta['lParam']] }}

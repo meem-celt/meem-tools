@@ -1,12 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { lastValueFrom, Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AppConfig } from '../app.config';
 
-import { TodaySummary } from '../core-module/lead-summary/today/todaySummary';
-import { Info } from '../core-module/lead-summary/info/info';
 import { LoginModel } from '../_models/login';
-import { Notch } from '../top-header/notch/notch';
+import { Notch } from '../global-module/top-header/notch/notch';
 import { GoalStateObject } from '../core-module/lead-detail/delivery-status/delivery-status'
 import { LineItemTargetingObject } from '../_models/lineItemDetail';
 import { DataTableConfirgurations } from '../shared-module/datatable/_models/datatable.model';
@@ -33,14 +31,6 @@ export class ApiService {
 
   postLead(data): Observable<any> {
     return this.http.post<any>(this.config.lead, data, { headers: this.headers });
-  }
-
-  getTodaySection(): Observable<TodaySummary> {
-    return this.http.get<TodaySummary>(this.config.todaySection, { headers: this.headers });
-  }
-
-  getSummaryInfo(): Observable<Info> {
-    return this.http.get<Info>(this.config.summaryInfo, { headers: this.headers });
   }
 
   getTabCount(endPoint): Observable<any> {
@@ -280,8 +270,8 @@ export class ApiService {
     return this.http.get<any>(this.config.channelsAdvertiser, { headers: this.headers });
   }
 
-  getAdDetails(id) : Observable<any> {
-    return this.http.get<any>(this.config.ad + id + '/?show_all_fields=true&depth=2', { headers: this.headers })
+  getAdDetails(id: number, params: string) : Observable<any> {
+    return this.http.get<any>(this.config.ad + id + params, { headers: this.headers })
   }
 
   getChannelsAgency(): Observable<any> {
@@ -297,25 +287,12 @@ export class ApiService {
   }
 
   getRateCardElements(params) {
-    let promise = new Promise((resolve, reject) => {
-      this.http
-        .get(this.config.rateCardJourney + params, { headers: this.headers })
-        .toPromise()
-        .then(res => {
-          resolve(res)
-        })
-        .catch(err => {
-          reject(err)
-        })
-    })
-    return promise;
+    return this.http.get(this.config.rateCardJourney + params, { headers: this.headers });
   }
 
   getVPShareElements(params) {
     let promise = new Promise((resolve, reject) => {
-      this.http
-        .get(this.config.vpShare + params, { headers: this.headers })
-        .toPromise()
+      lastValueFrom(this.http.get(this.config.vpShare + params, { headers: this.headers }))
         .then(res => {
           resolve(res)
         })
@@ -370,7 +347,7 @@ export class ApiService {
     return this.http.get<any>(this.config.brand + id + '/get_oym_revenue/', { headers: this.headers });
   }
 
-  getChannelsAdverstiserMetaDataById(id, params): Observable<any> {
+  getChannelsAdvertiserMetaDataById(id, params): Observable<any> {
     return this.http.get<any>(this.config.advertiser + id + '/?' + params, { headers: this.headers });
   }
 
@@ -403,7 +380,7 @@ export class ApiService {
   }
 
   getUserProfileDetails(): Observable<any> {
-    return this.http.get<any>(this.config.users + 'me/?fields=id,username,first_name,last_name,email,display_picture,name,logo,last_login', { headers: this.headers });
+    return this.http.get<any>(this.config.users + 'me/?fields=id,username,first_name,last_name,email,display_picture,name,logo,last_login,date_joined,user_team__name,designation&depth=1', { headers: this.headers });
   }
 
   getUserTeamDetails(id): Observable<any> {
@@ -594,11 +571,11 @@ export class ApiService {
   }
 
   getProgrammaticMetrics(params, metic, limit): Observable<any> {
-    return this.http.get<any>(this.config.core + '/programmatic_delivery_data/?depth=1&length=' + limit + '&fields=date,partner__name,partner__id,' + metic + '&ordering=date&' + params, { headers: this.headers });
+    return this.http.get<any>(this.config.core + '/programmatic_delivery_data/?depth=1&partner__is_active=true&length=' + limit + '&fields=date,partner__name,partner__id,' + metic + '&ordering=date&' + params, { headers: this.headers });
   }
 
   getProgrammaticSalesMetrics(params): Observable<any> {
-    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/', params, { headers: this.headers });
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?partner__is_active=true&', params, { headers: this.headers });
   }
 
   getProgrammaticPartners(): Observable<any> {
@@ -606,7 +583,7 @@ export class ApiService {
   }
 
   getProgrammaticDeliveryDataMetrics(params, filters = {}): Observable<any> {
-    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/' + '?' + this.toQueryParams(filters), params, { headers: this.headers });
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/' + '?partner__is_active=true&' + this.toQueryParams(filters), params, { headers: this.headers });
   }
 
   getProgrammaticDeliveryDataMetricsCSV(params, filters = {}): Observable<any> {
@@ -614,7 +591,7 @@ export class ApiService {
       'Content-Type': 'application/json; charset=utf-8',
       'Accept': '*/*'
     });
-    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/' + '?' + this.toQueryParams(filters), params, { headers: headers, responseType: 'blob' as 'json' });
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/' + '?partner__is_active=true&' + this.toQueryParams(filters), params, { headers: headers, responseType: 'blob' as 'json' });
   }
 
   postBaseUrlCSV(url, data): Observable<any> {
@@ -626,7 +603,7 @@ export class ApiService {
   }
 
   getProgrammaticDeliveryDataMetricsForDataTable(params, offset, filters, limit): Observable<any> {
-    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?partner__is_active=true&formatCurrency=false&' + 'length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters), params, { headers: this.headers });
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?partner__is_active=true&partner__is_active=true&formatCurrency=false&' + 'length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters), params, { headers: this.headers });
   }
 
   getLIneItemsByLeadId(id, fields) {
@@ -974,17 +951,15 @@ export class ApiService {
     return this.http.post<any>(this.config.adservers + 'generate_ptp_flow_plan_urls/', params, { headers: this.headers });
   }
 
-  getNewsFeeds(id: string, page: number, searchedWord: string){
-    return this.http.get<any>('https://api-end-point.herokuapp.com/get_news_feed_v2.php?start_index=' + page + '&feed_count=10&name=' + id + '&keyword=' + searchedWord);
-  }
-  
   cancelSimulationForecast(id) {
     return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/cancel_forecast/', { headers: this.headers });
   }
 
-  toggleProgrammaticPartnerStatus(data) {
-    let id = data['id'];
-    let params = {"is_active" : !data["is_active"]};
-    return this.http.patch<any>(this.config.adservers + 'programmatic_template_partner/' + id + '/', params, { headers: this.headers });
+  datatableToggleAPI(url: string, params: any) {
+    return this.http.patch<any>(this.config.gethost() + url, params, { headers: this.headers });
+  }
+
+  getNewsFeeds(clientName: string){
+    return this.http.get<any>(this.config.newsFeed + clientName);
   }
 }

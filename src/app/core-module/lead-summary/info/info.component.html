@@ -4,7 +4,7 @@
     <app-skelton-loader *ngIf="!loaded" height="94" mClass='mb-3' backgroundColor="#2E3146"
         backgroundAnimationColor='#22263C'></app-skelton-loader>
     <app-skelton-loader *ngIf="!loaded" height="94" backgroundColor="#2E3146"
-    backgroundAnimationColor='#22263C'></app-skelton-loader>
+        backgroundAnimationColor='#22263C'></app-skelton-loader>
     <div class="col card rounded" [ngClass]="i>1?'':'mb-3'" *ngFor="let widget of widgetsData; let i = index;" @top-half>
         <div class="row mx-0 p-0 mt-3 pt-1 mb-2 align-items-center">
             <span class="icon" [ngClass]="getCustomCss(widget,'icon')"></span><span

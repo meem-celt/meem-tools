@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { Snack } from 'src/app/_models/snackbar';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -7,11 +8,14 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './snackbar.component.html',
   styleUrls: ['./snackbar.component.scss']
 })
-export class SnackbarComponent {
+export class SnackbarComponent implements OnInit, OnDestroy {
   snacks: Array<Snack> = [];
+  snackbarSubscription: Subscription;
 
-  constructor(private dataShare: DataShareService) {
-    this.dataShare.getSnackbar().subscribe(snack => {
+  constructor(private dataShare: DataShareService) { }
+
+  ngOnInit(): void {
+    this.snackbarSubscription = this.dataShare.getSnackbar().subscribe(snack => {
       if (snack) {
         if (snack.action === 'add') {
           this.add(snack.data);
@@ -127,5 +131,9 @@ export class SnackbarComponent {
     } else {
       return '#fff';
     }
+  }
+
+  ngOnDestroy(): void {
+    this.snackbarSubscription.unsubscribe();
   }
 }

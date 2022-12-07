@@ -1,12 +1,12 @@
 import { Component, ChangeDetectorRef, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { UntypedFormGroup } from '@angular/forms';
-import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
-import { toDate, sub, format, differenceInCalendarDays, subDays, addDays } from 'date-fns';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
+import { toDate, sub, format, differenceInCalendarDays, subDays, addDays } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
+import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.field';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
 import { ILineChartOptions } from 'chartist';
 import * as Chartist from 'chartist';
@@ -72,7 +72,7 @@ export class ProgrammaticLineChartComponent {
     { label: 'Fill Rate (%)', value: 'fill_rate', 'apiKey' : 'fill_rate' }
   ];
 
-  selectedMetric = this.metrcicDropdown[0];
+  selectedMetric = this.metrcicDropdown[1];
   inlast_input_value = 0;
 
   revenueGraphData = { series: [], labels: [] };

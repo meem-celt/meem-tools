@@ -1,6 +1,6 @@
 <ng-template #uploadModal>
     <div class="upload-modal bw-color">
-        <div class="header">
+        <div class="header align-items-center">
             <h4 class="sbh-14 d-color pull-left mb-0">
                 {{ editMode ? ('Update ' + view_name.substring(0, view_name.length - 1)) : ('Upload ' + view_name) }}
             </h4>
@@ -19,7 +19,11 @@
                             (currentFileIndex)="setActiveFileIndex($event)" 
                             (deleteFile)="openDeleteModal($event)"
                             (fileUploaded)="handleFileUpload($event)" 
-                            (fileRemoved)="handleFileRemoved($event)">
+                            (fileRemoved)="handleFileRemoved($event)"
+                            [fileFormats]="acceptedFileFormats"
+                            [uploadSize]="maxUploadSize"
+                            [maxFiles]="maxFiles"
+                            [totalFiles]="totalFiles">
                         </app-upload-component>
                     </div>
                     <!-- Form Column -->

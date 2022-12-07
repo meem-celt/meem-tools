@@ -1,0 +1,10 @@
+<app-skelton-loader *ngIf="!loaded" height="100%" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
+<div class="outer-rectangle w-100 h-100 rounded" *ngIf="loaded" @top-half>
+  <div class="col d-flex align-items-center justify-content-between p-3 loadingAnim">
+    <span class="t-14 w-color text-capitalize">Ad Delivery Status</span>
+  </div>
+  <div class="divider-line"></div>
+  <div class="d-flex align-items-center justify-content-center flex-column loadingAnim status-widget">
+    <div class="sbh-12 cg-color text-uppercase">No Delivery Status Available</div>
+  </div>
+</div>

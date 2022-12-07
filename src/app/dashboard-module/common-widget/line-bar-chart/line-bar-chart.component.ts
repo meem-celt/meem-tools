@@ -386,7 +386,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
     } else {
       api = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params);
     }
-    this.dataSubscription = api.subscribe(result => {
+    this.dataSubscription = api.subscribe({ next: result => {
       this.overallData = [];
       if (this.cardData.chart_meta?.timeGraph) {
         let timeDimension = this.cardData.chart_meta.timeGraph.toLowerCase();
@@ -507,11 +507,11 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       } else {
         this.resultsArrived(true);
       }
-    }, error => {
+    }, error: error => {
       this.resultArrived = true;
       this.resultsArrivedEvent.emit(true);
       this.resultsArrived(true);
-    });
+    }});
   }
 
   setChartData() {

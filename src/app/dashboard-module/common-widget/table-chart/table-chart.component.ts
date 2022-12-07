@@ -161,7 +161,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
     } else {
       api = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params);
     }
-    this.dataSubscription = api.subscribe(result => {
+    this.dataSubscription = api.subscribe({ next: result => {
       this.tableValue = [];
       if (this.cardData.chart_meta?.timeGraph) {
         let dimension = this.params.report_parameters.dimensions[0];
@@ -236,9 +236,9 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
       } else {
         this.resultsArrived(true);
       }
-    }, error => {
+    }, error: error => {
       this.resultsArrived(true);
-    });
+    }});
   }
 
   clubArray(arr: Array<any>) {

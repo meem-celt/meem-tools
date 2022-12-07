@@ -1,16 +1,15 @@
-import { Component, NgZone, OnInit } from '@angular/core';
-import { endOfMonth, format, startOfMonth } from 'date-fns';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { endOfMonth, format, startOfMonth } from 'date-fns/esm';
+import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { GridStack } from 'gridstack';
-import 'gridstack/dist/h5/gridstack-dd-native';
 
 @Component({
   selector: 'revenue-recon-wrapper',
   templateUrl: './revenue-recon-wrapper.component.html',
   styleUrls: ['./revenue-recon-wrapper.component.scss']
 })
-export class RevenueReconWrapperComponent implements OnInit {
+export class RevenueReconWrapperComponent implements OnInit, OnDestroy {
   title = "Revenue Recon";
   page = "revenueRecon";
   dashboardName = "RevenueRecon";
@@ -26,6 +25,7 @@ export class RevenueReconWrapperComponent implements OnInit {
   internalFilter: boolean = false;
   initialLoad = false;
   dashboardCards: any[] = [];
+  dashboardFilterSubscription: Subscription;
   dashboardFilters: any;
   dashboardFilterChanged = 0;
   gridstackRef: any;
@@ -34,11 +34,11 @@ export class RevenueReconWrapperComponent implements OnInit {
     animate: false
   };
 
-  constructor(private dataShare: DataShareService, private service: ApiService, private zone: NgZone,) { }
+  constructor(private dataShare: DataShareService, private service: ApiService) { }
 
   ngOnInit(): void {
     this.getDashboardConfig();
-    this.dataShare.getGlobalFilter().subscribe(filters => {
+    this.dashboardFilterSubscription = this.dataShare.getGlobalFilter().subscribe(filters => {
       this.setDashboardFilters(filters);
       this.internalFilter = false;
       let filter = {};
@@ -125,8 +125,12 @@ export class RevenueReconWrapperComponent implements OnInit {
 
   setGridStack() {
     setTimeout(() => {
-      this.zone.runOutsideAngular(() => this.gridstackRef = GridStack.init(this.options));
+      // this.zone.runOutsideAngular(() => this.gridstackRef = GridStack.init(this.options));
       this.initialLoad = true;
     }, 250);
+  }
+
+  ngOnDestroy(): void {
+    this.dashboardFilterSubscription.unsubscribe();
   }
 }

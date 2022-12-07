@@ -1,55 +1,55 @@
 import { Injectable } from '@angular/core';
 import { UntypedFormControl, UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
-import { BaseInputField } from '../base-input-field';
-import { TypeheadDropdownField } from '../typehead-dropdown/typehead-dropdown-field';
-import { MultiSelectCheckboxDropdownField } from '../multi-select-checkbox-dropdown/multi-select-checkbox-dropdown-field';
-import { MultiSelectCheckboxDropdownTogglableField } from '../multi-select-checkbox-dropdown-togglable/multi-select-checkbox-dropdown-togglable-field';
-import { SingleDatePickerField } from '../single-date-picker/single-date-picker-field';
-import { SingleDatePickerWithTimePickerField } from '../single-date-picker-with-timepicker/single-date-picker-with-timepicker-field';
-import { TextboxField } from '../text-box/textbox-field';
-import { DatePickerRangeField } from '../date-range-picker/datepicker-range-field';
+import { BaseInputField } from '../base-input.field';
+import { TypeheadDropdownField } from '../typehead-dropdown/typehead-dropdown.field';
+import { MultiSelectCheckboxDropdownField } from '../multi-select-checkbox-dropdown/multi-select-checkbox-dropdown.field';
+import { MultiSelectCheckboxDropdownTogglableField } from '../multi-select-checkbox-dropdown-togglable/multi-select-checkbox-dropdown-togglable.field';
+import { SingleDatePickerField } from '../single-date-picker/single-date-picker.field';
+import { SingleDatePickerWithTimePickerField } from '../single-date-picker-with-timepicker/single-date-picker-with-timepicker.field';
+import { TextboxField } from '../text-box/textbox.field';
+import { DatePickerRangeField } from '../date-range-picker/datepicker-range.field';
 import { TagField } from '../tags/tags.field';
 import { ProgressChipsField } from '../progress-chips/progess-chips.field';
-import { MultiSelectTypeheadDropdownField } from '../multi-select-typehead-drop-down/multi-select-typehead-dropdown-field';
+import { MultiSelectTypeheadDropdownField } from '../multi-select-typehead-drop-down/multi-select-typehead-drop-down.field';
 import { InputFieldConfig } from '../../_config/input-field.config';
-import { MultiSelectCheckboxField } from '../multi-select-checkbox/multi-select-checkbox-field';
-import { ValueRangeField } from '../value-range/value-range-field';
-import { SimpleDropdownField } from '../simple-dropdown/simple-dropdown-field';
+import { MultiSelectCheckboxField } from '../multi-select-checkbox/multi-select-checkbox.field';
+import { ValueRangeField } from '../value-range/value-range.field';
+import { SimpleDropdownField } from '../simple-dropdown/simple-dropdown.field';
 import { RadioField } from '../radio/radio.field'
-import { MultiSelectCheckBoxOptionField } from '../multi-select-checkbox-options/multi-select-checkbox-option';
-import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
-import { ComboDatepickerField } from '../combo-datepicker/combo-datePicker';
-import { TimePickerField } from '../day-part/day-part-input-fields/time-picker/time-picker-field';
+import { MultiSelectCheckBoxOptionField } from '../multi-select-checkbox-options/multi-select-checkbox-options.field';
+import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.field';
+import { ComboDatepickerField } from '../combo-datepicker/combo-datepicker.field';
+import { TimePickerField } from '../day-part/day-part-input-fields/time-picker/time-picker.field';
 import { DiscountCalculatorField } from '../discount-calculator/discount-calculator.field';
 import { UploadButtonField } from '../upload-button/upload-button.field';
-import { DatePickerRangeWithTimepickerField } from '../date-range-picker-with-timepicker/datepicker-range-with-timepicker-field';
-import { ComboFormDatepickerField } from '../combo-form-datepicker/combo-form-datepicker';
-import { MonthPickerField } from '../month-picker/month-picker';
-import { MonthRangePickerField } from '../month-range-picker/month-range-picker';
-import { BasicDropdownField } from '../basic-dropdown/basic-dropdown';
-import { ImageUploadField } from '../image-upload/image-upload';
-import { ToggleField } from '../toggle-field/toggle-field';
-import { TextAreaField } from '../text-area/text-area';
-import { ContactField } from '../contact-field/contact-field';
+import { DatePickerRangeWithTimepickerField } from '../date-range-picker-with-timepicker/datepicker-range-with-timepicker.field';
+import { ComboFormDatepickerField } from '../combo-form-datepicker/combo-form-datepicker.field';
+import { MonthPickerField } from '../month-picker/month-picker.field';
+import { MonthRangePickerField } from '../month-range-picker/month-range-picker.field';
+import { BasicDropdownField } from '../basic-dropdown/basic-dropdown.field';
+import { ImageUploadField } from '../image-upload/image-upload.field';
+import { ToggleField } from '../toggle-field/toggle-field.field';
+import { TextAreaField } from '../text-area/text-area.field';
+import { ContactField } from '../contact-field/contact-field.field';
 import { CheckboxField } from '../checkbox/checkbox.field';
 import { PercentageCalculatorField } from '../percentage-calculator/percentage-calculator.field';
-import { DashboardDropdownField } from '../dashboard-dropdown/dashboard-dropdown-field';
-import { DashboardMultiSelectDropdownField } from '../dashboard-multi-select-dropdown/dashboard-multi-select-dropdown-field';
-import { YearPickerField } from '../year-picker/year-picker';
+import { DashboardDropdownField } from '../dashboard-dropdown/dashboard-dropdown.field';
+import { DashboardMultiSelectDropdownField } from '../dashboard-multi-select-dropdown/dashboard-multi-select-dropdown.field';
+import { YearPickerField } from '../year-picker/year-picker.field';
 import { YearRangePickerField } from '../year-range-picker/year-range-picker.field';
-import { FinancialYearPickerField } from '../financial-year-picker/financial-year-picker';
-import { MultiInputFieldsField } from '../multi-input-fields/multi-input-fields-field';
-import { format, lastDayOfMonth, parse } from 'date-fns';
-import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox';
+import { FinancialYearPickerField } from '../financial-year-picker/financial-year-picker.field';
+import { MultiInputFieldsField } from '../multi-input-fields/multi-input-fields.field';
+import { addDays, format, lastDayOfMonth, parse } from 'date-fns/esm';
+import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox.field';
 import { ApiService } from 'src/app/_services/api.service';
-import { TextboxEditorField } from '../text-box-editor/textBoxEditor-field';
-import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
+import { TextboxEditorField } from '../text-box-editor/text-box-editor.field';
 import { Utility } from 'src/app/_helper/utils';
+import { lastValueFrom } from 'rxjs';
+import { isSameDay } from 'date-fns/esm';
 
 @Injectable()
 export class FieldControlService {
-  constructor(private fb: UntypedFormBuilder,
-    private timePipe: FormatTimePipe) { }
+  constructor(private fb: UntypedFormBuilder) { }
 
   toFormGroupSingle(field: BaseInputField<any>) {
     let group: any = {};
@@ -97,7 +97,6 @@ export class FieldControlService {
   toExistingGroup(formGroup: UntypedFormGroup, fields: BaseInputField<any>[]) {
     fields.forEach(field => {
       const value = { value: field.value, disabled: field.disabled };
-      // let control = field.required ? new FormControl(value || '', Validators.required) : new FormControl(value || '');
       let control = new UntypedFormControl(value || '', this.getValidatorList(field));
       formGroup.addControl(field.key, control);
     });
@@ -272,22 +271,19 @@ export class FieldControlService {
     return name;
   }
 
-  setCustomFieldsData(patchData, values, customFields) {
+  setCustomFieldsData(patchData: any, customFields: any[]) {
     let formattedCustomFields = {};
-    if (customFields && customFields.length > 0) {
+    customFields = customFields.filter(field => field?.metaData?.['isCustomField']);
+    if (customFields?.length) {
       customFields.forEach(field => {
         if (field.key) {
-          if (patchData[field.key]) {
-            if (Array.isArray(values[field.key])) {
-              formattedCustomFields[field.key] = values[field.key].map(item => item.id);
-            } else {
-              formattedCustomFields[field.key] = values[field.key];
-            }
-            delete patchData[field.key];
-          }
+          formattedCustomFields[field.key] = patchData[field.key];
+          delete patchData[field.key];
         }
       });
-      patchData['customFields'] = formattedCustomFields;
+      if (Object.keys(formattedCustomFields).length) {
+        patchData['customFields'] = formattedCustomFields;
+      }
     }
     return patchData;
   }
@@ -295,12 +291,16 @@ export class FieldControlService {
   populateValuesToFormFields(formFields, values) {
     formFields.forEach(field => {
       if (values.hasOwnProperty(field['key'])) {
-        field['value'] = values[field['key']];
+        if (typeof values[field['key']] != 'object' || (values[field['key']] && Object.keys(values[field['key']]).length)) {
+          field['value'] = values[field['key']];
+        }
       } else {
         let split_field = field['key'].split('__');
         // Max depth is 1
         if (values.hasOwnProperty(split_field[0]) && values[split_field[0]] && values[split_field[0]].hasOwnProperty(split_field[1])) {
-          field['value'] = values[split_field[0]][split_field[1]];
+          if (typeof values[field['key']] != 'object' || Object.keys(values[split_field[0]][split_field[1]]).length) {
+            field['value'] = values[split_field[0]][split_field[1]];
+          }
         }
       }
     });
@@ -342,7 +342,7 @@ export class FieldControlService {
   getValidValue(value) {
     let data = {};
     Object.keys(value).forEach(key => {
-      if (value.hasOwnProperty(key) && value[key]) {
+      if (value.hasOwnProperty(key) && (value[key] || value[key] === false)) {
         data[key] = value[key];
       }
     });
@@ -354,6 +354,24 @@ export class FieldControlService {
       field['disabled'] = flag;
     });
     return formFields;
+  }
+
+  setTime(date, value, end = false) {
+    if (value) {
+      let startHours = value.split(':')[0];
+      let startMins = value.split(':')[1];
+      date.setHours(startHours);
+      date.setMinutes(startMins);
+    } else {
+      if (end) {
+        date.setHours('23');
+        date.setMinutes('59');
+      } else {
+        date.setHours('00');
+        date.setMinutes('00');
+      }
+    }
+    return date;
   }
 
   setValueToFormControl(formGroup: UntypedFormGroup, formFields, value = null) {
@@ -385,13 +403,15 @@ export class FieldControlService {
             break;
           case (InputFieldConfig.datepickerRangeWithTimepicker):
             if ('metaData' in field && 'range_keys' in field.metaData && value !== null) {
-              let startKey, startTime, endKey, endTime, startDate, endDate;
+              let startKey, startTime, endKey, endTime, startDate, endDate, validDate= true;
               if (field.metaData['range_keys'].hasOwnProperty("start_dateTime") &&
                 field.metaData['range_keys'].hasOwnProperty("end_dateTime")) {
                 startKey = field.metaData['range_keys']['start_dateTime'];
                 startTime = field.metaData['range_keys']['start_dateTime'];
                 endKey = field.metaData['range_keys']['end_dateTime'];
                 endTime = field.metaData['range_keys']['end_dateTime'];
+                value[startKey] = value[startKey] ? value[startKey] : new Date();
+                value[endKey] = value[endKey] ? value[endKey] : addDays(new Date(), 1);
                 startDate = new Date(value[startKey].toString().replace("Z", "")); // new Date(value[startKey]);
                 endDate = new Date(value[endKey].toString().replace("Z", "")); // new Date(value[endKey]);
                 let regex = new RegExp(/(?:.*)(?:[01]\d|2[0123]):(?:[012345]\d):(?:[012345]\d)(?:.*)/);
@@ -410,33 +430,23 @@ export class FieldControlService {
                 endTime = field.metaData['range_keys']['end_time'];
                 if (value.hasOwnProperty(startKey)) {
                   startDate = new Date(value[startKey]);
-                  if (value[startTime]) {
-                    let startHours = value[startTime].split(':')[0];
-                    let startMins = value[startTime].split(':')[1];
-  
-                    startDate.setHours(startHours);
-                    startDate.setMinutes(startMins);
-                  } else {
-                    startDate.setHours('00');
-                    startDate.setMinutes('00');
-                  }
+                  startDate = this.setTime(startDate, value[startTime]);
+                } else {
+                  validDate = false;
                 }
                 if (value.hasOwnProperty(endKey)) {
                   endDate = new Date(value[endKey]);
-                  if (value[endTime]) {
-                    let endHours = value[endTime].split(':')[0];
-                    let endMins = value[endTime].split(':')[1];
-
-                    endDate.setHours(endHours);
-                    endDate.setMinutes(endMins);
-                  } else {
-                    endDate.setHours('23');
-                    endDate.setMinutes('59');
-                  }
+                  endDate = this.setTime(endDate, value[endTime], true);
+                } else {
+                  validDate = false;
                 }
               }
-              if (startDate && endDate) {
+              if (startDate && endDate && validDate) {
                 formGroup.controls[field['key']].setValue([startDate, endDate]);
+              }else{
+                formGroup.controls[field['key']].setValue(null);
+                formGroup.controls[field['key']].markAsTouched();
+                formGroup.controls[field['key']].setErrors({'incorrect': true,'customError':`Please enter a valid ${field?.label?.toLowerCase()}`});
               }
             }
             break;
@@ -459,7 +469,17 @@ export class FieldControlService {
             }
             break;
           case (InputFieldConfig.multiInputFields):
-            if (field['value'] !== undefined && field['value'].length > 0) {
+            if (field['value'] !== undefined && Array.isArray(field['value']) && field['value'].length > 0) {
+              formGroup.controls[field['key']].setValue(field['value']);
+            }
+            break;
+          case (InputFieldConfig.percentageCalculator):
+            if (field['value']) {
+              formGroup.controls[field['key']].setValue(field['value']);
+            }
+            break;
+          case (InputFieldConfig.radio):
+            if (JSON.stringify(field['value']) !== JSON.stringify(formGroup.controls[field['key']].value)) {
               formGroup.controls[field['key']].setValue(field['value']);
             }
             break;
@@ -570,7 +590,7 @@ export class FieldControlService {
           }
           break;
         case (InputFieldConfig.multiInputFields):
-          if (formValue[field['key']] !== undefined) {
+          if (formValue[field['key']] !== undefined && Array.isArray(formValue[field['key']])) {
             let save = false;
             let allValues = formValue[field['key']].map((el: any) => {
               let row = false;
@@ -597,9 +617,30 @@ export class FieldControlService {
                   }
                 }
                 return newObj;
-              });
+              }); 
               values[field['key']] = formValue[field['key']];
             }
+          }
+          break;
+        case (InputFieldConfig.typeheadDropdown):
+          var initial_value = this.initialDefaultValueStartDateToday(field, formValue, true);
+          if (field['metaData']['forAPI']) {
+            values[field['metaData']['forAPI']] = formValue[field['key']]['id'];
+          } else if(initial_value) {
+            values[field['key']] = initial_value;
+          } else {
+            values[field['key']] = formValue[field['key']];
+          }
+          break;
+        case (InputFieldConfig.textbox):
+          if (['number','revenue'].includes(field?.metaData?.['type'])) {
+            if (formValue[field['key']] === null || formValue[field['key']] === undefined) {
+              values[field['key']] = 0;
+            } else {
+              values[field['key']] = Number(formValue[field['key']]);
+            }
+          } else {
+            values[field['key']] = formValue[field['key']];
           }
           break;
         default:
@@ -628,17 +669,41 @@ export class FieldControlService {
     return values;
   }
 
+  initialDefaultValueStartDateToday(field, formValue, processed = false) {
+    if (!formValue.hasOwnProperty(field['key']) || (formValue.hasOwnProperty(field['key']) && !formValue[field['key']])) {
+      if (field?.metaData?.lookUp && field.metaData?.lookUp.hasOwnProperty('setValueForToday') && field.metaData?.lookUp.setValueForToday.hasOwnProperty('value')) {
+        if (field.metaData?.lookUp?.lookUpKey && field.metaData?.lookUp?.startDate && field.metaData.lookUp?.dateRangeLookUp) {
+          var val = formValue[field.metaData.lookUp.lookUpKey];
+          if (val && val.length > 1 && val[0] && isSameDay(new Date(), new Date(val[0]))) {
+            var initial_value = field.metaData.lookUp.setValueForToday.value
+            if (processed) {
+              return initial_value;
+            } else if (initial_value.hasOwnProperty('id')) {
+              return initial_value['id'];
+            } else if (Number.isInteger(initial_value)) {
+              return initial_value;
+            }
+          }
+        }
+      }
+      return false;
+    }
+  }
+
   toValues(formFields: BaseInputField<any>[], formValue: any) {
     let values = {};
     formFields.forEach((field) => {
       switch (field['controlType']) {
         case (InputFieldConfig.typeheadDropdown):
+          var initial_value = this.initialDefaultValueStartDateToday(field, formValue);
             if (field['metaData'].hasOwnProperty('customFieldForPost') && formValue[field['key']] && formValue[field['key']].hasOwnProperty(field['metaData']['customFieldForPost'])) {
               values[field['key']] = formValue[field['key']][field['metaData']['customFieldForPost']]
             } else if (formValue[field['key']] && formValue[field['key']].hasOwnProperty("id")) {
               values[field['key']] = formValue[field['key']]['id'];
             } else if (formValue[field['key']] && (typeof formValue[field['key']] === 'string' || typeof formValue[field['key']] === 'number' )) {
               values[field['key']] = formValue[field['key']];
+            } else if (initial_value) {
+              values[field['key']] = initial_value;
             } else if ((formValue[field['key']] === null || formValue[field['key']] === undefined)) {
               values[field['key']] = null;
             }
@@ -699,6 +764,14 @@ export class FieldControlService {
           values[field['key']] = format(new Date(value), "yyyy-MM-dd'T'HH:mm:ss");
           break;
         case (InputFieldConfig.radio):
+          if (formValue[field['key']]) {
+            if (field['metaData']?.['useIdName']) {
+              values[field['key']] = formValue[field['key']]['id'];
+            } else {
+              values[field['key']] = formValue[field['key']];
+            }
+          }
+          break;
         case (InputFieldConfig.progressChips):
           if (formValue[field['key']]) {
             values[field['key']] = formValue[field['key']];
@@ -710,7 +783,7 @@ export class FieldControlService {
           if (formValue[field['key']]) {
             if (formValue[field['key']].length > 0 && formValue[field['key']][0].hasOwnProperty('id') && !field['metaData']['useObject']) {
               values[field['key']] = formValue[field['key']].filter(el => el.id).map(el => el.id);
-            } else if(formValue[field['key']].length > 0 && Number.isInteger(formValue[field['key']][0])) {
+            } else if ((formValue[field['key']].length > 0 && Number.isInteger(formValue[field['key']][0])) || formValue[field['key']].length == 0) {
               values[field['key']] = formValue[field['key']];
             }
           }
@@ -733,7 +806,7 @@ export class FieldControlService {
           }
           break;
         case (InputFieldConfig.multiInputFields):
-          if (formValue[field['key']] !== undefined) {
+          if (formValue[field['key']] !== undefined && Array.isArray(formValue[field['key']])) {
             let save = false;
             let allValues = formValue[field['key']].map((el: any) => {
               let row = false;
@@ -752,11 +825,21 @@ export class FieldControlService {
               }
             }
             if (save) {
+              if (Array.isArray(field?.metaData?.['checkForMandatoryFields'])) {
+                const meta = field?.metaData?.['checkForMandatoryFields'];
+                formValue[field['key']] = formValue[field['key']].filter(row => {
+                  let isValid = true;
+                  meta.some(key => { if (row?.[key] === undefined || row?.[key] === null) { isValid = false; return; } });
+                  return isValid ? row : '';
+                });
+              }
               formValue[field['key']] = formValue[field['key']].map((el: any) => {
                 let newObj = Object.assign({}, el);
                 for (let key in newObj) {
                   if (newObj[key] === undefined) {
-                    newObj[key] = null;
+                    delete newObj[key];
+                  } else if (newObj[key]?.id) {
+                    newObj[key] = newObj[key].id;
                   }
                 }
                 return newObj;
@@ -764,9 +847,21 @@ export class FieldControlService {
               values[field['key']] = formValue[field['key']];
             }
           }
+          values[field['key']] = values[field['key']] ? values[field['key']] : [];
+          break;
+        case (InputFieldConfig.textbox):
+          if (['number','revenue'].includes(field?.metaData?.['type'])) {
+            if (formValue[field['key']] === null || formValue[field['key']] === undefined) {
+              values[field['key']] = 0;
+            } else {
+              values[field['key']] = Number(formValue[field['key']]);
+            }
+          } else {
+            values[field['key']] = formValue[field['key']];
+          }
           break;
         default:
-          values[field['key']] = formValue[field['key']];
+          formValue[field['key']] === 0 || typeof formValue[field['key']] == "boolean" || formValue[field['key']] ? values[field['key']] = formValue[field['key']] : true;
           break;
       }
     });
@@ -895,9 +990,9 @@ export class FieldControlService {
     return isValid;
   }
 
-  getDynamicFormName(field, value) {
-    let additionalFormName = "";
-    if (field.hasOwnProperty('dynamicFieldPrefix') && field['dynamicFieldPrefix'] && field['dynamicFieldPrefix'].length > 0) {
+  getDynamicFormName(field: BaseInputField<any>, value: any) {
+    let additionalFormName = '';
+    if (field['dynamicFieldPrefix']) {
       additionalFormName = field['dynamicFieldPrefix'].toString().concat('_');
     }
     additionalFormName += field['key'].toString().concat('_');
@@ -913,28 +1008,32 @@ export class FieldControlService {
     return additionalFormName;
   }
 
-  async getDynamicField(fields, apiService: ApiService) {
-    let additionalFields = [];
-    const dynamicFields = fields.filter(field => field.isDynamic);
-    additionalFields = await dynamicFields.reduce(async (urlFn, field)  => {
-      let result = await this.getFormFields(field, apiService);
-      if(result) {
-        return result;
-      }
-        return (await urlFn).concat(field);
-    }, []);
-    return additionalFields
+  async getDynamicField(fields: BaseInputField<any>[], apiService: ApiService, data: any, completedFields: string[] = [], additionalFields: BaseInputField<any>[] = []) {
+    const dynamicFields = [...fields, ...additionalFields].filter(field => field.isDynamic && !completedFields.includes(field.key));
+    if (!dynamicFields.length) {
+      return additionalFields;
+    }
+    completedFields = [...completedFields, ...dynamicFields.map(field => field.key)];
+    for (let i = 0; i < dynamicFields.length; i++) {
+      let dynamicField = dynamicFields[i];
+      let newFields = await this.getFormFields([...fields, ...additionalFields], dynamicField, apiService, data);
+      additionalFields = [...additionalFields, ...newFields];
+    }
+    return await this.getDynamicField(fields, apiService, data, completedFields, additionalFields);
   }
 
-  async getFormFields(field, apiService) {
-    if (!field['metaData']['additionalFieldName']) {
-      return;
+  async getFormFields(allFields: BaseInputField<any>[], field: BaseInputField<any>, apiService: ApiService, data: any) {
+    let fields = this.toFormFieldObjects([field]);
+    fields = this.populateValuesToFormFields(fields, data);
+    let formGroup: UntypedFormGroup = this.toFormGroup(fields);
+    this.setValueToFormControl(formGroup, fields, data);
+    if (!formGroup.controls[field.key].value) {
+      return [];
     }
-    return await apiService.getFormGroupConfiguration(field['metaData']['additionalFieldName']).toPromise().then(result => {
-      if (result && result.results.length > 0 && result.results[0].hasOwnProperty('fields') && result.results[0].fields.length > 0) {
-        return result.results[0].fields;
-      }
+    let dynamicFields: BaseInputField<any>[] = await lastValueFrom(apiService.getFormGroupConfiguration(this.getDynamicFormName(field, formGroup.controls[field.key].value))).then((result: any) => {
+      return result?.results?.length ? result.results[0].fields : [];
     });
+    dynamicFields = dynamicFields.filter(field => !allFields.find(el => el.key == field.key));
+    return dynamicFields;
   }
-  
 }

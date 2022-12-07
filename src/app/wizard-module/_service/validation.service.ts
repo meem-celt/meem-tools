@@ -1,4 +1,3 @@
-import { Output } from "@angular/core";
 import { UntypedFormGroup } from "@angular/forms";
 import { FieldControlService } from "src/app/shared-module/custom-forms/_service/field-control.service";
 import { ApiService } from "src/app/_services/api.service";
@@ -9,7 +8,7 @@ export class BulkWizardValidationService {
     formGroupConfigAdServer: any = {};
     leadType: string;
     count = 0;
-
+    formGroupConfigLabels: any = {};
 
     constructor(private fieldCS: FieldControlService,
         private api: ApiService,
@@ -43,11 +42,12 @@ export class BulkWizardValidationService {
             this.adServerList.forEach(adServer => {
                 this.api.getFormGroupConfiguration(this.getFormName(leadType, adServer)).subscribe(async result => {
                     if (result && Array.isArray(result.results) && result.results.length > 0) {
-                        const extraFields = await this.fieldCS.getDynamicField(result.results[0].fields, this.api);
-                        if (extraFields && extraFields.length > 0) {
-                            result.results[0].fields.push(...extraFields);
-                        }
                         Object.assign(this.formGroupConfigAdServer, { [adServer['name']]: result });
+                        sessionStorage.setItem('formGroupConfigAdServer', JSON.stringify(this.formGroupConfigAdServer));
+                        if (result?.['results']?.[0]?.['fields']) {
+                            this.formGroupConfigLabels[adServer['name']] = [...result['results'][0]['fields']];
+                            sessionStorage.setItem('formGroupConfigLabels', JSON.stringify(this.formGroupConfigLabels));
+                        }
                     }
                     this.count += 1;
                     if (this.adServerList.length === this.count) {
@@ -64,7 +64,7 @@ export class BulkWizardValidationService {
         }
     }
 
-    formValidataion(value, processed, extraFields = {}, newItem = true) {
+    async formValidataion(value, processed, extraFields = {}, newItem = true) {
         if (value && value.hasOwnProperty('server') && value['server']) {
             let current_adserver;
             if (Number.isInteger(value['server'])) {
@@ -73,8 +73,20 @@ export class BulkWizardValidationService {
                 current_adserver = this.adServerList.filter(el => el['name'] === value['server']['name']);
             }
             if (current_adserver.length > 0) {
+                if (value.hasOwnProperty('customFields')) {
+                    Object.assign(value, value['customFields']);
+                    delete value['customFields'];
+                } 
                 current_adserver = current_adserver[0];
-                let fields = this.fieldCS.toFormFieldObjects(this.formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields']);
+                let formGroupConfigAdServer = JSON.parse(sessionStorage.getItem('formGroupConfigAdServer'));
+                let finalFields = await this.fieldCS.getDynamicField(formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields'], this.api, value);
+                finalFields = [...formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields'], ...finalFields];
+                let fields = this.fieldCS.toFormFieldObjects(finalFields);
+                if (!this.formGroupConfigLabels[current_adserver['name']]) {
+                    this.formGroupConfigLabels[current_adserver['name']] = [];
+                }
+                this.formGroupConfigLabels[current_adserver['name']] = [...this.formGroupConfigLabels[current_adserver['name']], ...finalFields.filter(field => !this.formGroupConfigLabels[current_adserver['name']].find(el => el.key == field.key))];
+                sessionStorage.setItem('formGroupConfigLabels', JSON.stringify(this.formGroupConfigLabels));
                 fields = this.fieldCS.populateValuesToFormFields(fields, value);
                 let formGroup: UntypedFormGroup = this.fieldCS.toFormGroup(fields);
                 this.fieldCS.setValueToFormControl(formGroup, fields, value);
@@ -91,7 +103,7 @@ export class BulkWizardValidationService {
                 }
                 const finalValue = processed ? this.fieldCS.toValues(fields, formGroup.getRawValue()) : this.fieldCS.toValuesExceptional(fields, formGroup.getRawValue());
                 let formValid = { 'formValidationStatus': [] }
-                formValid.formValidationStatus.push(formGroup.valid ? true : false);
+                formValid.formValidationStatus.push(formGroup.valid);
                 formValid.formValidationStatus.push(newItem);
                 this.dataShare.setFormPaneStatus(formValid.formValidationStatus);
                 return Object.assign(finalValue, formValid,
@@ -135,5 +147,37 @@ export class BulkWizardValidationService {
           }
         })
         return data;
-      }
+    }
+
+    replaceLabels(value: any, errors: any) {
+        if (value['server']) {
+            if (errors?.non_field_errors) {
+                errors.non_field_errors = errors.non_field_errors.filter(el => typeof el == 'object');
+                errors = Object.assign(errors, ...errors.non_field_errors);
+                delete errors.non_field_errors;
+            }
+            Object.keys(errors).forEach(errorField => {
+                if (Array.isArray(errors[errorField])) {
+                    if (errors[errorField].length) {
+                        errors[errorField] = errors[errorField][0];
+                    } else {
+                        delete errors[errorField];
+                    }
+                }
+              if (typeof errors[errorField] != 'string') {
+                delete errors[errorField];
+              }
+            });
+            let formGroupConfigLabels = JSON.parse(sessionStorage.getItem('formGroupConfigLabels'));
+            Object.keys(errors).forEach(errorField => {
+                let labelField = formGroupConfigLabels[value['server']['name']].find((field: any) => field.key == errorField && field.label);
+                if (labelField) {
+                    errors[labelField.label] = errors[errorField];
+                  delete errors[errorField];
+                }
+            });
+        }
+
+        return errors;
+    }
 }

@@ -1,11 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { lastValueFrom } from 'rxjs';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
-import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-common-side-pane',
@@ -13,8 +15,6 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
   styleUrls: ['./common-side-pane.component.scss']
 })
 export class CommonSidePaneComponent implements OnInit {
-  paneData: any;
-  expandSidePane: boolean;
   id: string;
   isEdit = false;
   editConfig: any;
@@ -23,19 +23,23 @@ export class CommonSidePaneComponent implements OnInit {
   paneType: string;
   confirmOnClose: boolean = false;
   permission: string;
-  isPaneOpen: boolean
+  paneData: any;
+  expandSidePane: boolean;
+  isPaneOpen: boolean;
   
   constructor(private dataShare: DataShareService,
     private notificationShare: NotificationShare,
     private pageConfig: PageComponentActionsService,
     private service: ApiService,
+    private cdr: ChangeDetectorRef,
     private formUtilService: FormUtilService,
-    private router: Router) { }
+    private router: Router,
+    private mixpanelService: MixpanelService) { }
 
   ngOnInit(): void {
     this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
       if (result) {
-        document.querySelector("body").style.overflowY = result['isOpened'] ? 'hidden' : 'auto';
+        document.querySelector("body").className = result['isOpened'] ? 'overflow-y-hidden' : 'overflow-y-auto';
         this.expandSidePane = result.hasOwnProperty('expandSidePane') ? result['expandSidePane'] : this.getPaneClass(result['paneType']);
         if (result['isOpened']) {
           this.paneData = result;
@@ -75,6 +79,7 @@ export class CommonSidePaneComponent implements OnInit {
     if (this.paneData?.permission) {
       this.permission = this.paneData.permission;
     }
+    this.mixpanelService.sidePaneSourceEvent(this.getSidePaneName());
   }
 
   getEntryLevel(entryLevel: string) {
@@ -94,7 +99,7 @@ export class CommonSidePaneComponent implements OnInit {
           let isEditDisabled = false;
 
           if (buttonConfig && buttonConfig['type'] && buttonConfig['meta'] && buttonConfig['meta']['checkIfButtonDisabled']) {
-            await this.service.getBaseURL(buttonConfig['meta']['checkIfButtonDisabled']['url'] + this.id).toPromise().then(res => {
+            await lastValueFrom(this.service.getBaseURL(buttonConfig['meta']['checkIfButtonDisabled']['url'] + this.id)).then(res => {
               if (res && res.results && res.results.length > 0) {
                 isEditDisabled = true;
               }
@@ -161,6 +166,23 @@ export class CommonSidePaneComponent implements OnInit {
     return [DatatableConfig.REVENUEPANE, DatatableConfig.HISTORYPANE, DatatableConfig.NOTIFICATIONSPANE].includes(paneType);
   }
 
+  getSidePaneName(): string {
+    const paneType = (this.paneType == DatatableConfig.APPROVALPANE)? DatatableConfig.LEAD_DETAILS: this.paneType;
+    let sidePaneName = paneType[0].toUpperCase();
+
+    for(let i=1; i < paneType.length; i++) {
+      sidePaneName += paneType.charAt(i)
+      if(paneType.charAt(i+1) && paneType.charAt(i+1) === paneType.charAt(i+1).toUpperCase()) {
+        sidePaneName += ' ';
+      }
+    }
+    if(!sidePaneName.includes("Pane")) {
+      sidePaneName += ' Pane';
+    }
+
+    return sidePaneName;
+  }
+
   close() {
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
     if (this.paneType == DatatableConfig.REPORT) {
@@ -173,4 +195,3 @@ export class CommonSidePaneComponent implements OnInit {
     }
   }
 }
-

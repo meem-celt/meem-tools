@@ -1,0 +1,40 @@
+<div class="container-fluid pt-1">
+  <div class="row col flex-column p-0 mx-0">
+    <div class="top-half w-100 p-0">
+      <div class="caption d-flex w-100" @title>
+        <div class="col-6 pl-0 h-100">
+          <app-entity-options [options]="data?.tags" [loaded]="loaded"></app-entity-options>
+        </div>
+        <!-- top half hover icons -->
+        <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action>
+      </div>
+      <div class="row mx-0 channels-top-half" *ngIf="!expandTableView">
+        <div class="col-5 pl-0 overflow-hidden" *ngIf="!expandWidget" [style.height.px]="'260'">
+          <app-meta-data-grid [entityId]="id" [componentName]="'AdvertiserDetailComponent'" [metaDataConfig]="metaDataConfig" 
+            (outputData)="getBaseData($event)"></app-meta-data-grid>
+          <div class="row mx-0">
+            <div class="col p-0 mx-0 mb-0 mt-3 performance d-flex flex-wrap rounded w-100 overflow-hidden" [style.height.px]="'157'">
+              <button [disabled]="true" class="px-3 text-center rounded performance-button m-auto h-25">
+                <span class="icon2-performance m-auto l-color"></span>
+                <span class="sbh-14 pl-2 text-white m-auto"> Performance Record</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="col-7 px-0" [ngClass]="expandWidget ? 'col-12' : 'col-7'">
+          <app-channels-revenue [id]='id' [field]="'advertiser__id'" [channelDimension]="'advertiser__id'" 
+            (expandGraph)="expandWidget = $event"></app-channels-revenue>
+        </div>
+      </div>
+    </div>
+    <div class="row mx-0 w-100 bottom-half" appBottomHalf>
+      <div class="mt-3 px-0" [ngClass]="expandTableView? 'col-12': 'col-9'" id="tabs">
+        <app-tabs [id]="id" [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
+      </div>
+      <div class="col-3 mx-0 mt-3 pr-0 scrollClass rounded" *ngIf="!expandTableView">
+        <app-campaign-summary-pane setRelativeHeight style="display:block;margin-top: 30px" [id]="id" 
+          [param]="'deal__advertiser'"></app-campaign-summary-pane>
+      </div>
+    </div>
+  </div>
+</div>
