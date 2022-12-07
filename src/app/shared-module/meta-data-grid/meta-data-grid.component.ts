@@ -124,7 +124,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   setPopupData(event:any, isShowPopUp:boolean) {
-    let popUpMeta = this.config.isShowPopUp;
+    let popUpMeta = this.config.dataDict.Rate.isShowPopUp;
     let values =[];
     if (popUpMeta.values) {
       for (let i = 0; i < popUpMeta.values.length; i++) {

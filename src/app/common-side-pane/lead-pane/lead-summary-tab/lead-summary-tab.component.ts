@@ -53,10 +53,11 @@ export class LeadSummaryTabComponent {
             data['value'] = lineItem.value;
             data['info'] = [
               { 'name': 'start-end', 'value': `${format(new Date(lineItem['startDate']), "dd MMM' ''").concat(format(new Date(lineItem['startDate']), 'yy'))} - ${format(new Date(lineItem['endDate']), "dd MMM' ''").concat(format(new Date(lineItem['endDate']), 'yy'))}` },
-              { 'name': 'RATE / QTY (DISC.)', 'value': `${lineItem.rate} / ${lineItem.quantity} (${discount})`, 'key':'info-icon' },
+              { 'name': 'RATE / QTY (DISC.)', 'value': `${lineItem.rate} / ${lineItem.quantity} (${discount})`},
               { 'name': 'value', 'value': lineItem['display_value'] ? lineItem['display_value'] : lineItem['value'], 'realValue': lineItem['value'], 'currency': lineItem?.currency?.name }
             ]            
             if (this.popUpMeta){
+              data['info'][1]= {'name': 'RATE / QTY (DISC.)', 'value': `${lineItem.rate} / ${lineItem.quantity} (${discount})`,'key':'info-icon'}
               data['theme'] = this.popUpMeta['theme'];
               data['popUpHeading'] = lineItem[this.popUpMeta['title']];
               data['columnHeading'] = this.popUpMeta['headings'];
