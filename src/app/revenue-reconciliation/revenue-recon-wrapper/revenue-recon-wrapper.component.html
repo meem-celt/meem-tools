@@ -1,21 +1,19 @@
-<div *ngIf="initialLoad" class="container-fluid pl-0 pr-0">
+<div class="container-fluid pl-0 pr-0">
     <div class="row col mx-0 p-0">
         <div class="top-half w-100 ml-5">
-            <div class="grid-stack">
-                <ng-container *ngFor="let item of dashboardCards; let i = index">
-                    <div *ngIf="!item.is_deleted" [id]="'gsid' + i" class="grid-stack-item" gs-no-resize="true" gs-no-move="true"
-                        [(attr.gs-x)]="item.x_axis" [attr.gs-y]="item.y_axis" [attr.gs-w]="item.width" [attr.gs-h]="item.height">
-                        <div class="grid-stack-item-content">
-                            <dashboard-common-widget *ngIf="initialLoad" [cardData]="item" [globalFilter]="dashboardFilters"
-                                [globalFilterChanged]="dashboardFilterChanged"></dashboard-common-widget>
-                        </div>
+            <gridster *ngIf="dashboard?.length" [options]="options">
+                <gridster-item *ngFor="let item of dashboard; let i = index" [item]="item">
+                    <div class="gridster-item-content">
+                        <dashboard-common-widget [cardData]="serializedData[i]"
+                            [globalFilter]="globalFilter" [globalFilterChanged]="globalFilterChanged">
+                        </dashboard-common-widget>
                     </div>
-                </ng-container>
-            </div>
+                </gridster-item>
+            </gridster>
         </div>
         <div class="bottom-half mx-0 p-0 mt-4 ml-5" style="width: 94%;" id="tabs" appBottomHalf>
             <app-tabs *ngIf="tabConfig" [filterKeys]="filterKeys" [filters]="formFilters" [programatic]="true" [externalTabConfig]="tabConfig"
-            [externalParams]="params" [darkBackground]="true" [limit]="limit || 10"
+                [externalParams]="params" [darkBackground]="true" [limit]="limit || 10"
                 (searchText)="filterSearchTextData($event)"></app-tabs>
         </div>
     </div>

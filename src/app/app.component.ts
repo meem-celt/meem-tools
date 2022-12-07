@@ -9,8 +9,9 @@ import packageJson from '../../package.json';
   styleUrls: ['./app.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AppComponent {
-  loaded: boolean = false;
+export class AppComponent  {
+  loaded = false;
+  initialLoad = false;
   isLoginPage: boolean;
   version = packageJson.version;
 
@@ -22,11 +23,13 @@ export class AppComponent {
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.isLoginPage = true;
           this.loaded = true;
+          this.cdr.detectChanges();
         } else {
           this.isLoginPage = false;
           this.loaded = false;
           this.initialAPI.callInitialLoadAPIs().subscribe(result => {
             this.loaded = true;
+            this.initialLoad = true;
             this.cdr.detectChanges();
           });
         }

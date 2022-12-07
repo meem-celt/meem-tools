@@ -274,7 +274,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   downloadFile() {
-    this.utilService.setToast('', 'success', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The data is being downloaded &nbsp;&nbsp;</span><span class="t-14 l-color">' + this.cardData.title + '</span>' });
+    this.utilService.setToast('', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The data is being downloaded &nbsp;&nbsp;</span><span class="t-14 l-color">' + this.cardData.title + '</span>' });
     let time_dimension = this.timely ? (this.timely.substring(0, 1) + this.timely.substring(1).replace('ly', '')) : '';
     let response = [
       this.datatableConfig.meta.downloadFields.map((field: any) => field.name == 'time_dimension' ? time_dimension : field.name),
@@ -292,7 +292,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
     link.setAttribute('download', this.cardData.title + '.csv');
     link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
     this.utilService.clearToast();
-    this.utilService.setToast(this.cardData.title + ' downloaded successfully', 'success');
+    this.utilService.setToast(this.cardData.title + ' downloaded successfully');
   }
 
   formatDownloadData(value: any, type: string) {
@@ -415,12 +415,12 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
         const fieldName = this.datatableConfig.meta?.copyFieldName;
         const snackbarFieldName = this.datatableConfig.meta?.snackbarFieldName || (this.datatableConfig.footerTitle + ' name');
         navigator.clipboard.writeText(rowData[fieldName]);
-        this.utilService.setToast(snackbarFieldName + ' copied', 'success');
+        this.utilService.setToast(snackbarFieldName + ' copied');
         break;
 
       case "copyLink":
         navigator.clipboard.writeText(window.location.protocol + "//" + window.location.host + "/" + environment.base_url + detailPageUrl + id);
-        this.utilService.setToast(this.datatableConfig.footerTitle + ' link copied', 'success');
+        this.utilService.setToast(this.datatableConfig.footerTitle + ' link copied');
         break;
 
       case "viewApprovals":
@@ -569,7 +569,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   delete(id: string, url: string) {
     this.service.deleteDatatableEndActionsRow(url, id).subscribe((result) => {
       this.dataShare.closeDialogBox();
-      this.utilService.setToast(this.datatableConfig.footerTitle + ' deleted successfully', 'success');
+      this.utilService.setToast(this.datatableConfig.footerTitle + ' deleted successfully');
     }, error => {
       this.dataShare.closeDialogBox();
       if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
@@ -583,7 +583,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   archive(id: string, url: string) {
     this.service.archiveDatatableEndActionsRow(url, id).subscribe((result) => {
       this.dataShare.closeDialogBox();
-      this.utilService.setToast(this.datatableConfig.footerTitle + ' archived successfully', 'success');
+      this.utilService.setToast(this.datatableConfig.footerTitle + ' archived successfully');
     }, error => {
       this.dataShare.closeDialogBox();
       if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {

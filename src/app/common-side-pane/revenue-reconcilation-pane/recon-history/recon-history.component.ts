@@ -1,9 +1,7 @@
-import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { Router } from '@angular/router';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -24,13 +22,15 @@ export class ReconHistoryComponent implements OnInit {
   currencyFormat: string;
   initialLoad = false;
   editLevel: string;
-  constructor(private dataShare: DataShareService, private router: Router, private service: ApiService, private preference: PrefrencesService) {
+
+  constructor(private dataShare: DataShareService, private service: ApiService, 
+    private preference: PrefrencesService, private cdr: ChangeDetectorRef) { }
+
+  ngOnInit(): void {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
   }
-  ngOnInit(): void { }
-
 
   getFormattedHistoryValue(value, field) {
     if (field === 'isRORevenueValueLocked' || field === 'overrideDeliveredRevenue' || field === 'overrideBookedRevenue') {
@@ -57,8 +57,9 @@ export class ReconHistoryComponent implements OnInit {
             }
             this.reconReportHistoryByGoal = res;
           }
-          setTimeout(res => {
+          setTimeout(() => {
             this.initialLoad = true;
+            this.cdr.detectChanges();
           }, 200);
         });
       } else if (changes.contextName.currentValue === 'Lead' || changes.contextName.currentValue === 'Campaign') {
@@ -74,8 +75,9 @@ export class ReconHistoryComponent implements OnInit {
           this.reconReportHistoryByLead.map(report => {
             report = ReconReportsTimeConversion.getTimeDifference(report, report['modified_date']);
           });
-          setTimeout(res => {
+          setTimeout(() => {
             this.initialLoad = true;
+            this.cdr.detectChanges();
           }, 200);
         });
       }

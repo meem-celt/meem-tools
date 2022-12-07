@@ -63,6 +63,7 @@ export class HeaderComponent implements OnInit {
   }
 
   getUserDetails() {
+    console.log(this.userService.userProfileDetails);
     this.name = this.userService.userProfileDetails?.first_name + ' ' + this.userService.userProfileDetails?.last_name;
     this.logo = this.userService.userProfileDetails?.logo;
     this.displayPicture = this.userService.userProfileDetails?.display_picture;
