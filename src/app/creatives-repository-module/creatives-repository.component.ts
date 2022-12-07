@@ -6,7 +6,6 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 @Component({
   selector: 'app-creatives-repository',
   templateUrl: './creatives-repository.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'd-flex container-fluid'
   }

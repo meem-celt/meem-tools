@@ -10,7 +10,6 @@ import { UtilsService } from 'src/app/_services/utils.service';
   selector: 'app-goal-detail',
   templateUrl: './goal-detail.component.html',
   styleUrls: ['./../../shared-module/detail-page/detail-page.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [titleLoadingAnimation],
   host: {
     class:'d-flex container-fluid'

@@ -72,6 +72,7 @@ export class RightClickDropdownComponent implements OnChanges {
     }
 
     this.options = sortedOption;
+    this.cdr.detectChanges();
   }
 
   getXYCordinates(data: any){

@@ -1,9 +1,7 @@
-import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { Router } from '@angular/router';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -24,30 +22,26 @@ export class ReconHistoryComponent implements OnInit {
   currencyFormat: string;
   initialLoad = false;
   editLevel: string;
-  constructor(private dataShare: DataShareService, private router: Router, private service: ApiService, private preference: PrefrencesService) {
+
+  constructor(private dataShare: DataShareService, private service: ApiService, 
+    private preference: PrefrencesService, private cdr: ChangeDetectorRef) { }
+
+  ngOnInit(): void {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
   }
-  ngOnInit(): void { }
 
-
-  getReportKeyValueChanges(report, reportChanges) {
-    report.value = reportChanges.value;
-    if (reportChanges.key === 'isRORevenueValueLocked' || reportChanges.key === 'overrideDeliveredRevenue' || reportChanges.key === 'overrideBookedRevenue') {
-      report.value = reportChanges.value === true ? 'Enabled' : 'Disabled';
-    } else if (reportChanges.key === 'ro Revenue Value') {
-      let max_currency = Math.max.apply(null, [reportChanges.value]);
-      max_currency = NumberFormat.nFormatter(reportChanges.value, 0, this.currencyFormat);
-      report.value = Number(NumberFormat.nFormatter(reportChanges.value, 2, 'en-US', max_currency.si)) + ' ' + max_currency.symbol;
-    } else if (reportChanges.key === 'billableMetric') {
+  getFormattedHistoryValue(value, field) {
+    if (field === 'isRORevenueValueLocked' || field === 'overrideDeliveredRevenue' || field === 'overrideBookedRevenue') {
+      value = value === true ? 'Enabled' : 'Disabled';
+    } else if (field === 'billableMetric') {
       this.service.getBillableMetric().subscribe(res => {
-        const billableMetric = res.results.filter(el => el.id === reportChanges.value);
-        report.value = billableMetric.length >= 1 ? billableMetric[0].name : ''
+        const billableMetric = res.results.filter(el => el.id === value);
+        value = billableMetric.length >= 1 ? billableMetric[0].name : ''
       });
     }
-    report.key = reportChanges.key.replace(/([a-z0-9])([A-Z])/g, '$1 $2');
-    return report;
+    return value
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -55,32 +49,17 @@ export class ReconHistoryComponent implements OnInit {
       if (changes.contextName.currentValue === 'Goal') {
         const params = { 'key': 'id', 'value': changes.pageId.currentValue };
         this.service.getreconReportHistoryByGoal(this.service.toQueryParams(params)).subscribe(res => {
-          const newReportHistoryArr = [];
-          this.reconReportHistoryByGoal = res.reverse();
-          this.reconReportHistoryByGoal.map((report, index) => {
-            if (report.changes.length > 1) {
-              report.changes.map((reportChanges, indexReport) => {
-                if (indexReport > 0) {
-                  let newReport = this.getReportKeyValueChanges(report, reportChanges);
-                  newReportHistoryArr.push({ 'index': index, 'data': newReport });
-                } else {
-                  this.getReportKeyValueChanges(report, reportChanges);
-                }
-              });
-            } else {
-              report.changes.map(reportChanges => {
-                this.getReportKeyValueChanges(report, reportChanges);
-              });
+          if(res?.length) {
+            for(let history of res) {
+              ReconReportsTimeConversion.getTimeDifference(history, history['history_date']);
+              history.old_value = this.getFormattedHistoryValue(history.old_value, history.field)
+              history.new_value = this.getFormattedHistoryValue(history.new_value, history.field)
             }
-          });
-          newReportHistoryArr.map(data => {
-            this.reconReportHistoryByGoal.splice(data.index, 0, data.data);
-          });
-          this.reconReportHistoryByGoal.map(report => {
-            report = ReconReportsTimeConversion.getTimeDifference(report, report['history_date']);
-          });
-          setTimeout(res => {
+            this.reconReportHistoryByGoal = res;
+          }
+          setTimeout(() => {
             this.initialLoad = true;
+            this.cdr.detectChanges();
           }, 200);
         });
       } else if (changes.contextName.currentValue === 'Lead' || changes.contextName.currentValue === 'Campaign') {
@@ -96,8 +75,9 @@ export class ReconHistoryComponent implements OnInit {
           this.reconReportHistoryByLead.map(report => {
             report = ReconReportsTimeConversion.getTimeDifference(report, report['modified_date']);
           });
-          setTimeout(res => {
+          setTimeout(() => {
             this.initialLoad = true;
+            this.cdr.detectChanges();
           }, 200);
         });
       }

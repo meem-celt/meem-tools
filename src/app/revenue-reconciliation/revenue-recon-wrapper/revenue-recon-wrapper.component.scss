@@ -1,0 +1,9 @@
+@import 'voiro-color';
+
+.top-half {
+    margin-right: calc(3rem - 15px);
+    height: 140px;
+    .grid-stack-item-content {
+        background-color: $widget-light;
+    }
+}

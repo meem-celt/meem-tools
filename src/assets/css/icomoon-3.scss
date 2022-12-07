@@ -1,9 +1,9 @@
 @font-face {
   font-family: 'icomoon';
   src:
-    url('../../assets/fonts/icomoon-3/icomoon.ttf?dq4g9') format('truetype'),
-    url('../../assets/fonts/icomoon-3/icomoon.woff?dq4g9') format('woff'),
-    url('../../assets/fonts/icomoon-3/icomoon.svg?dq4g9#icomoon') format('svg');
+    url('../../assets/fonts/icomoon-3/icomoon.ttf?ulqx0n') format('truetype'),
+    url('../../assets/fonts/icomoon-3/icomoon.woff?ulqx0n') format('woff'),
+    url('../../assets/fonts/icomoon-3/icomoon.svg?ulqx0n#icomoon') format('svg');
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -24,12 +24,40 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+.icon3-snooze .path1:before {
+  content: "\e739";
+  color: rgb(108, 116, 153);
+}
+.icon3-snooze .path2:before {
+  content: "\e73a";
+  margin-left: -1em;
+  color: rgb(255, 255, 255);
+}
+.icon3-info-3:before {
+  content: "\e745";
+  color: #838baa;
+}
+.icon3-snoozed-notification .path1:before {
+  content: "\e741";
+  color: rgb(108, 116, 153);
+}
+.icon3-snoozed-notification .path2:before {
+  content: "\e742";
+  margin-left: -1em;
+  color: rgb(108, 116, 153);
+}
+.icon3-snoozed-notification .path3:before {
+  content: "\e743";
+  margin-left: -1em;
+  color: rgb(255, 152, 0);
+}
+.icon3-snoozed-notification .path4:before {
+  content: "\e744";
+  margin-left: -1em;
+  color: rgb(255, 255, 255);
+}
 .icon3-triple-icon:before {
   content: "\e740";
-  color: #6c7499;
-}
-.icon3-snooze:before {
-  content: "\e739";
   color: #6c7499;
 }
 .icon3-edit:before {

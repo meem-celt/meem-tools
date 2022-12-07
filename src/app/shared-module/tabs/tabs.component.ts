@@ -12,6 +12,7 @@ import { MixpanelService } from '../../_services/mixpanel.service';
 import { filter, map } from 'rxjs/operators';
 import { lastValueFrom } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-tabs',
@@ -111,6 +112,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef,
     private utilService: UtilsService,
+    private userService: UserService,
     private mixpanelService: MixpanelService) {
       this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
         if (result === true) {
@@ -233,7 +235,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   getUserDetails() {
-    let data = JSON.parse(localStorage.getItem('userProfileDetails'));
+    let data = { ...this.userService.userProfileDetails };
     this.userId = data?.id;
     this.teamId = data?.team;
   }

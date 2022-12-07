@@ -9,6 +9,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-header',
@@ -33,12 +34,20 @@ export class HeaderComponent implements OnInit {
   constructor(
     private apiService: ApiService,
     public router: Router,
-    private config: AppConfig,
+    public config: AppConfig,
     private dataShare: DataShareService,
     private modalService: BsModalService,
     private errorsHandling : ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
-    private formUtilService: FormUtilService) { }
+    private formUtilService: FormUtilService,
+    private userService: UserService) {
+      this.dataShare.getNewOrgLogo().subscribe(result => {
+        if (result) {
+          this.getUserDetails();
+          this.dataShare.toggleNewOrgLogo(false);
+        }
+      })
+    }
 
   ngOnInit(): void {
     this.dataShare.getNewOrgLogo().subscribe(result => {
@@ -54,10 +63,10 @@ export class HeaderComponent implements OnInit {
   }
 
   getUserDetails() {
-    let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
-    this.logo = userDetails?.logo;
-    this.name = userDetails?.first_name + ' ' + userDetails?.last_name;
-    this.displayPicture = userDetails?.display_picture;
+    console.log(this.userService.userProfileDetails);
+    this.name = this.userService.userProfileDetails?.first_name + ' ' + this.userService.userProfileDetails?.last_name;
+    this.logo = this.userService.userProfileDetails?.logo;
+    this.displayPicture = this.userService.userProfileDetails?.display_picture;
     if (!this.displayPicture) {
       this.ovalBgColor = this.dataShare.getRandomColor();
     }
@@ -94,7 +103,7 @@ export class HeaderComponent implements OnInit {
   }
 
   getDashboardConfig() {
-    this.apiService.getDashboard('fields=id,display_name').subscribe((result: any) => {
+    this.apiService.getDashboard('fields=id,display_name,hideFromDashboardDropdown').subscribe((result: any) => {
       if (result && result.length > 0) {
         this.dashboardConfig = result.reverse();
       } else {
@@ -117,16 +126,8 @@ export class HeaderComponent implements OnInit {
     });
   }
 
-  openDashboard(dashboardID: string) {
-    this.router.navigateByUrl('/dashboard/' + dashboardID);
-  }
-  
-  openRedirectURL(url) {
-    window.open(this.config.baseUrl + url, '_blank');
-  }
-
-  openCreateWizard(config) {
-    if (config && config.type) {
+  openCreateWizard(config: any) {
+    if (config?.type) {
       this.formUtilService.setCreateEntityForm(config, false, {}, {});
     }
   }  

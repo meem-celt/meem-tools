@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { InitialAPIService } from './_services/initialAPI.service';
 import packageJson from '../../package.json';
@@ -6,10 +6,12 @@ import packageJson from '../../package.json';
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss']
+  styleUrls: ['./app.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AppComponent {
-  loaded: boolean = false;
+export class AppComponent  {
+  loaded = false;
+  initialLoad = false;
   isLoginPage: boolean;
   version = packageJson.version;
 
@@ -21,13 +23,15 @@ export class AppComponent {
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.isLoginPage = true;
           this.loaded = true;
+          this.cdr.detectChanges();
         } else {
           this.isLoginPage = false;
           this.loaded = false;
           this.initialAPI.callInitialLoadAPIs().subscribe(result => {
             this.loaded = true;
+            this.initialLoad = true;
             this.cdr.detectChanges();
-          })
+          });
         }
       }
     });

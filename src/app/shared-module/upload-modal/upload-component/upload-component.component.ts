@@ -67,17 +67,17 @@ export class UploadComponent implements OnChanges {
       this.totalFiles++;
       if (!droppedFile.fileEntry.isFile) return;
       if (this.acceptedFileFormats != '*' && !this.utilService.isFileAllowed(droppedFile.fileEntry.name, this.acceptedFileFormats.split(','))) {
-        this.utilService.setToast('Allowed file types are ' + this.acceptedFileFormats.replace(/,/g, ', '), 'error');
+        this.utilService.setToast('Allowed file types are ' + this.acceptedFileFormats.replace(/,/g, ', '));
         return;
       }
       if (this.maxFiles && this.maxFiles < this.totalFiles) {
-        this.utilService.setToast('Maximum number of files allowed is ' + this.maxFiles, 'error');
+        this.utilService.setToast('Maximum number of files allowed is ' + this.maxFiles);
         return;
       }
       const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
       fileEntry.file((file: File) => {
         if (this.maxUploadSize && this.maxUploadSize < file.size) {
-          this.utilService.setToast(`File size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
+          this.utilService.setToast(`File size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`);
           return;
         }
         const reader = new FileReader();

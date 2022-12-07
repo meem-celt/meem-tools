@@ -1,21 +1,23 @@
 @import "voiro-color";
 
 .input-group-btn {
-    border-top-right-radius: 6px;
-    border-bottom-right-radius: 6px;
-    border: solid 1px $light-gray;
-    background-color: $patten-blue;
+    &:not(.dark) {
+        border-top-right-radius: 6px;
+        border-bottom-right-radius: 6px;
+        border: solid 1px $light-gray;
+        background-color: $patten-blue;
+    }
+    &.dark {
+        color: $slate-gray;
+    }
+    &.horizontal {
+        height: 16px;
+    }
 }
 
-// .control-label {
-//     visibility: hidden;
-// }
-
-// ::ng-deep .bs-datepicker-container{
-//     padding: 0;
-//     box-shadow: 0 2px 8px 8px rgba(0, 0, 0, 0.08);
-//     background-color: $white-color;
-// }
+.input-group.horizontal {
+    width: 120px;
+}
 
 ::ng-deep .theme-default .bs-datepicker-head {
     background-color: transparent;
@@ -66,19 +68,6 @@
     padding: 0 8px;
 }
 
-// ::ng-deep .bs-calendar-container:before {
-//     font-size: 14px;
-//     font-weight: 500;
-//     border-radius: 4px;
-//     font-stretch: normal;
-//     font-style: normal;
-//     letter-spacing: normal;
-//     color: $dark-gray;
-//     padding: 1em;
-//     line-height: 4em;
-//     content: "Select Start Date";
-// }
-
 ::ng-deep .date-range-picker-text {
     display: grid;
 }
@@ -100,23 +89,23 @@
     border-top: 1px solid $white-lilac;
 }
 
-// .input-focus-blue {
-//     border: 1px solid #228cff;
-// }
-
 .form-control {
     border-right: none !important;
-    // height: unset;
     font-size: 12px;
     &::placeholder {
         color: $slate-gray !important;
         font-size: 12px;
     }
-}
 
-// .control-label {
-//     visibility: hidden;
-// }
+    &.horizontal {
+        flex: 0 0 125px;
+        height: 14px;
+    }
+
+    &.dark:focus {
+        background-color: transparent;
+    }
+}
 
 ::ng-deep .bs-datepicker-head button.current {
     padding: 0 8px;
