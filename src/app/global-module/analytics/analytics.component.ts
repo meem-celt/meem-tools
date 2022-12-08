@@ -138,9 +138,9 @@ export class AnalyticsComponent implements OnInit {
         } else {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
         }
-        if (event['url'].includes('/dashboard')) {
+        if (event['url'].includes('/dashboard') || event['url'].includes('/login')) {
           document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
-        } else if (event['url'].includes('/settings') || event['url'].includes('/login')) {
+        } else if (event['url'].includes('/settings')) {
           document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
         }
       }

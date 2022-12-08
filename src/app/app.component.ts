@@ -11,7 +11,6 @@ import packageJson from '../../package.json';
 })
 export class AppComponent  {
   loaded = false;
-  initialLoad = false;
   isLoginPage: boolean;
   version = packageJson.version;
 
@@ -29,7 +28,6 @@ export class AppComponent  {
           this.loaded = false;
           this.initialAPI.callInitialLoadAPIs().subscribe(result => {
             this.loaded = true;
-            this.initialLoad = true;
             this.cdr.detectChanges();
           });
         }

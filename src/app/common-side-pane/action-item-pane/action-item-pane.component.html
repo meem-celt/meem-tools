@@ -1,96 +1,28 @@
-<div class="" style="overflow: hidden;" backdrop (clickBackDrop)="dialogToClose()">
-    <div class="container h-100 pane-container px-0" *ngIf="loader">
-        <div class="w-100 bw-color sticky-top">
-            <div class="d-flex justify-content-between align-items-start mx-4 py-4">
-                <div class="d-flex flex-column w-75">
-                    <div class="sbh-20 d-color cursor d-flex flex-row text-nowrap">
-                        {{ title  }}
-                        <span *ngIf="editEntityName" class="px-1">|</span>
-                        <div *ngIf="editEntityName" style="max-width: 300px;">
-                            <div appEllipses placement="left">{{ editEntityName }}</div>
-                        </div>
-                    </div>
-                    <span class="sbh-10 l-color mt-2 text-uppercase ts6" *ngIf="subTitle">
-                        {{ subTitle }}
-                    </span>
-                </div>
-                <div class="cursor" (click)="dialogToClose();"><span class="icon2-cross l-color ic-12"></span></div>
-            </div>
-            <hr class="my-2 mb-3">
-        </div> 
-        <div class="d-flex flex-column">
-            <div class="d-flex align-items-center justify-content-end px-0 mx-4" *ngIf="isSave">
-                <button type="button" class="btn btn-link btn-sm" (click)="reset()">Reset</button>
-            </div>
-            <div class="side-pane-content px-4 pb-0" style="overflow-y: auto;" [style.height]="isSave ? 'calc(100vh - 185px)' : isUpdate && isAnotherTab ? 'calc(100vh - 185px)' :  'calc(100vh - 160px)'">
-                <div>
-                    <span *ngTemplateOutlet="actionItem"></span>
-                    <span *ngTemplateOutlet="actionItemDetails"></span>
-                </div>
-            </div>
-            <hr class="my-0">
-        
-            <footer class="footer mx-4 py-3">
-                <div class="d-flex justify-content-end" *ngIf="isUpdate">
-                    <button type="submit"
-                        (click)="onSubmit()" class="btn btn-primary btn-lg btn-block">Update</button>
-                </div>
-                <div class="d-flex justify-content-end" *ngIf="isSave">
-                    <button type="button"  (click)="onSubmit();isSavePressed=true;"
-                       class="btn btn-link btn-md" style="min-height:40px">Save & Create New</button>
-                   <!-- <button type="button"  (click)="onSubmit()"
-                       class="btn btn-link btn-md" style="min-height:40px" >{{ buttonTitle }}</button> -->
-                    <button type="button"  (click)="onSubmit()"
-                        class="btn btn-primary btn-md sbh-14" style="min-height:40px"> {{ title }}</button>
-                </div>
-            </footer>
-        </div>
+<div class="h-100" [ngClass]="!loaded ? 'd-block' : 'd-none'">
+    <div class="d-flex justify-content-between align-items-start px-4 mt-4">
+      <div *ngIf="actionItemdata" class="d-flex flex-column w-80">
+        <div class="sbh-20 d-color ts6 cursor" appEllipses clipboard="{{actionItemdata.name}}" [darkMode]="false">{{ actionItemdata.name }}</div>
+        <div class="sbh-10 d-color text-uppercase op5 mt-2 ts6">ACTION ITEM | {{ id }}</div>
+      </div>
+      <div *ngIf="isEdit" class="cursor mt-1" (click)="openEditPane.emit({ permission: permission })">
+        <span class="icon2-edit cove-gray-color ic-12"></span>
+      </div>
+      <div class="cursor mt-1" (click)="closeNav()">
+        <span class="icon2-cross cove-gray-color ic-12"></span>
+      </div>
+    </div>
+    <hr>
+  
+    <div [style.height]="'calc(100% - 155px)'" class="overflow-y-auto">
+      <div class="mx-4 mt-4 mb-3">
+        <app-meta-data-grid [entityId]="id" [componentName]="'ActionItemPaneSummary'" (outputData)="getBaseData($event)"></app-meta-data-grid>
+      </div>
     </div>
 </div>
-
-
-<ng-template #actionItem>
-    <accordion class="main-row" style="width: 85%;">
-        <accordion-group [isOpen]="isStateOpen" (isOpenChange)="toggleChevron($event)">
-          <div class="d-flex flex-row align-items-center mb-3" accordion-heading>
-            <div class="text-nowrap px-0 t-14 d-color">Meeting Details</div>
-            <hr class="ml-3 mr-2" [style.width.px] = "350" [style.visibility]="'hidden'">
-            <span class="float-right pull-right ml-3 mr-1">
-              <span [ngClass]="isStateOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
-            </span>
-   
-          </div>
-               <div *ngFor="let field of fields;let i = index; trackBy: trackByFn">
-                  <div *ngIf="field && field['isActionItemField']">
-                      <app-input-fields [fields]="field" [form]="form"></app-input-fields>
-                  </div>
-              </div> 
-          <div class="mt-3 mr-2 grid-container" *ngIf=" parentEntityData && parentEntityData.length > 0">
-              <div class="grid-item" *ngFor="let data of parentEntityData">
-                  <div class="t-12 d-color" *ngIf="data && data.value">{{ data.value }}</div>
-                  <div class="t-12 d-color" *ngIf="data && !data.value">-</div>
-                  <div class="sbh-10 pt-1 l-color ts6 text-uppercase" *ngIf="data && data.name">{{ data.name }}</div>
-              </div>
-          </div>
-        </accordion-group>
-      </accordion>
- </ng-template>
+<div *ngIf="!loaded" class="position-absolute w-100 h-100 pane-spinner">
+    <div class="d-flex text-center align-items-center flex-column">
+      <span class="spinner-border text-primary align-middle"></span>
+      <span class="p-3 t-12 ts6 d-color ">Fetching Action Item Details</span>
+    </div>
+</div>
   
- <ng-template #actionItemDetails>
-    <accordion  style="width: 85%;">
-        <accordion-group [isOpen]="isDetailsStateOpen" (isOpenChange)="toggleDetailsChevron($event)">
-            <div class="d-flex flex-row align-items-center mb-0" accordion-heading>
-                <div class="text-nowrap px-0 t-14 d-color">Action Item Details</div>
-                <hr class="ml-3 mr-2" [style.width.px] = "330">
-                <span class="float-right pull-right ml-3 mr-1">
-                    <span [ngClass]="isDetailsStateOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
-                </span>
-             </div>
-             <div *ngFor="let field of fields;let i = index; trackBy: trackByFn" class="my-3">
-                <div *ngIf="field && !field['isActionItemField']">
-                    <app-input-fields [fields]="field" [form]="form"></app-input-fields>
-                </div>
-            </div> 
-        </accordion-group>
-    </accordion>
- </ng-template>
