@@ -1,12 +1,10 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-action-item-pane',
   templateUrl: './action-item-pane.component.html',
   styleUrls: ['./action-item-pane.component.scss']
 })
-
 export class ActionItemPaneComponent implements OnInit {
   @Output() openEditPane = new EventEmitter<any>();
   @Output() closePane = new EventEmitter<boolean>();
@@ -16,8 +14,6 @@ export class ActionItemPaneComponent implements OnInit {
   actionItemdata: any;
   loaded = false;
   permission: string;
-
-  constructor () { }
 
   ngOnInit(): void {
     this.id = this.data.id;

@@ -4,8 +4,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-global-filter',
-  templateUrl: './global-filter.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  templateUrl: './global-filter.component.html'
 })
 export class GlobalFilterComponent implements OnInit {
   @Input() pageName: string;

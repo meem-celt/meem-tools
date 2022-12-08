@@ -94,8 +94,8 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
     this.checkForClientNameConvention();
   }
 
-  openConfirmModal(text, team = null) {
-    var title: string;
+  openConfirmModal(text: string, team = null) {
+    let title: string;
     switch (text) {
       case 'isNotifyTeam':
         this.selectedTeam = team;
@@ -196,7 +196,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
         this.mixpanelWidgetEvent(this.buttonText, this.selectedTeam, true, 'NA');
       }, error: error => {
         this.isSubmit = false;
-        this.utilService.setToast(error.error.message, 'error');
+        this.utilService.setToast(error.error.message);
         this.dataShare.closeDialogBox();
         this.mixpanelWidgetEvent(this.buttonText, this.selectedTeam, false, error.error.message);
       }});

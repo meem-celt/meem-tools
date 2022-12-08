@@ -1,4 +1,4 @@
-<ng-container *ngIf="loaded">
+<ng-container *ngIf="initialLoad || loaded">
     <main [attr.voiro-version]="version" class="mx-0 min-vh-100 pt-0" [ngClass]="isLoginPage ? 'w-100' : ''">
         <ng-container *ngIf="!isLoginPage">
             <app-header></app-header>

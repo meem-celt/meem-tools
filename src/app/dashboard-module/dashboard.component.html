@@ -1,16 +1,9 @@
-<div id="dashboard-wrapper" class="container-fluid row col mx-0 flex-column p-0">
-    <div class="scroll-container">
-        <div class="grid-stack">
-            <ng-container *ngFor="let item of serializedData; let i = index">
-                <div *ngIf="!item.is_deleted" [id]="'gsid' + i" class="grid-stack-item" gs-no-resize="true" gs-no-move="true"
-                    [(attr.gs-x)]="item.x_axis" [attr.gs-y]="item.y_axis" [attr.gs-w]="item.width" [attr.gs-h]="item.height"
-                    [hidden]="this.expanded[0]['id'] != -1 && this.expanded[0]['id'] != i">
-                    <div class="grid-stack-item-content">
-                        <dashboard-common-widget *ngIf="initialLoad" (expandEmit)="handleExpandDashboardGraph(i)" [cardData]="item" 
-                            [globalFilter]="globalFilter" [globalFilterChanged]="globalFilterChanged"></dashboard-common-widget>
-                    </div>
-                </div>
-            </ng-container>
+<gridster *ngIf="dashboard?.length" [options]="options">
+    <gridster-item *ngFor="let item of dashboard; let i = index" [item]="item">
+        <div class="gridster-item-content">
+            <dashboard-common-widget (expandEmit)="handleExpandDashboardGraph(i)" [cardData]="newSerializedData[i]"
+                [globalFilter]="globalFilter" [globalFilterChanged]="globalFilterChanged" [recheck]="recheck">
+            </dashboard-common-widget>
         </div>
-    </div>
-</div>
+    </gridster-item>
+</gridster>

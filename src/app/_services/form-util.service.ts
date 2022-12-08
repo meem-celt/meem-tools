@@ -75,7 +75,7 @@ export class FormUtilService {
                     open = res['open'];
                     if (res['snackbarMessage']) {
                         configDisabled['errorMessage'] = res['snackbarMessage'];
-                        this.utilService.setToast(res['snackbarMessage'], 'error');
+                        this.utilService.setToast(res['snackbarMessage']);
                     }
                 }
             });
@@ -178,7 +178,7 @@ export class FormUtilService {
           let url = result.restrictUrl + this.api.toQueryParams({ object_id: result.urlId });
           await lastValueFrom(this.api.getBaseURL(url)).then(res => {
             if (res > 0) {
-              this.utilService.setToast(result.restrictMsg, 'error');
+              this.utilService.setToast(result.restrictMsg);
               exist = true;
             }
           })

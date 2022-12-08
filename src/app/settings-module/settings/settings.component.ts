@@ -35,8 +35,6 @@ export class SettingsComponent implements OnInit, AfterViewInit {
     this.dataShare.setStickyHeaderTitle({ 'page': 'settings', 'title': this.title });
     this.dataShare.setPermission('admin');
     this.breadcrumbService.addBreadcrumb({type: 'Settings', label: this.title, url: this.router.url });
-    document.getElementsByTagName('body')[0].style.background = 'linear-gradient(180deg, #1a1c2a 40%, #dfdfe6 40%)';
-    document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
     this.navTabReloadSubscription = this.dataShare.getNavTabReload().subscribe(result => {
       if (result) {
         this.loadTabFromSubscription(result);

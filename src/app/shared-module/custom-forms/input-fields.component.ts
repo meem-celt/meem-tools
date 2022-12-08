@@ -22,11 +22,11 @@ export class InputFieldsComponent implements OnInit {
   preselect: any;
   isHidden = false;
   isRemoved = false;
+  hideVerticalBar = false;
 
   constructor(private api: ApiService) { }
 
   ngOnInit(): void {
-    this.preselect = startOfMonth(new Date());
     if (this.fields.metaData) {
       if (this.fields.controlType == 'multiSelectDropDown' && this.fields.metaData['localStorageKey'] && this.fields.metaData['localStorageKeyField']) {
         if (localStorage.getItem(this.fields.metaData['localStorageKey'])) {
@@ -37,6 +37,9 @@ export class InputFieldsComponent implements OnInit {
       }
       if (this.fields.metaData.isHidden || this.fields.metaData.hidden) {
         this.isHidden = true;
+      }
+      if (this.fields.metaData.hideVerticalBar) {
+        this.hideVerticalBar = true;
       }
       if (this.fields.metaData.isRemoved) {
         this.isRemoved = true;

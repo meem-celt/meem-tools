@@ -72,6 +72,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
         } else {
           this.options.push.apply(this.options, [...result.results]);
         }
+        this.cdr.detectChanges();
       });
     } else {
       this.service.getTypeHeadSearch(this.fields.url + 'limit=10&start=' + this.offset).subscribe((result) => {
@@ -85,6 +86,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
         if (this.firstOption && this.offset === 0) {
           this.options.splice(0, 0, this.firstOption);
         }
+        this.cdr.detectChanges();
       });
     }
   }

@@ -38,7 +38,7 @@ export class UtilsService {
     return clientNameConvention;
   }
 
-  setClientNameConvention(name) {
+  setClientNameConvention(name: string) {
     let conventionName = name;
     this.clientNameService.getClientNameConventions().subscribe(clientNameConventions => {
       if (clientNameConventions && Array.isArray(clientNameConventions)) {
@@ -91,7 +91,7 @@ export class UtilsService {
     return timeout;
   }
 
-  setToast(msg: any, msgType: string, extraOptions?: any) {
+  setToast(msg: any, extraOptions?: any) {
     if(extraOptions?.checkForNonFieldErrors){
       if (msg?.error) {
         msg = Object.keys(msg.error)[0] + ' ' + Object.values(msg.error)[0];
@@ -107,7 +107,7 @@ export class UtilsService {
           }
         }
       ],
-      timeout: this.getToasterTimeout(msgType),
+      timeout: 5000,
       ...extraOptions
     }});
   }
@@ -612,7 +612,7 @@ export class UtilsService {
     return obj;
   }
   
-  setToasterHTML(status, text , closeButtonText) {
+  setToasterHTML(status: string, text: string) {
     let spinner = '';
     switch(status) {
       case('success'):
@@ -627,7 +627,7 @@ export class UtilsService {
        default:
          break;
     }
-    this.setToast('', 'sucess', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` });
+    this.setToast('', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` });
   }
   
   isFileExtensionMatching(filename, extensions) {
@@ -799,10 +799,10 @@ export class UtilsService {
       this.service.getBaseURL(pullDataMeta['url']).subscribe({
         next: res => {
           this.dataShare.setLoaderState({ loading: false });
-          pullDataMeta['successMessage'] ? this.setToast(pullDataMeta['successMessage'], 'success') : '';
+          pullDataMeta['successMessage'] ? this.setToast(pullDataMeta['successMessage']) : '';
         }, error: err => {
           this.dataShare.setLoaderState({ loading: false });
-          pullDataMeta['errorMessage'] ? this.setToast(pullDataMeta['errorMessage'], 'error') : '';
+          pullDataMeta['errorMessage'] ? this.setToast(pullDataMeta['errorMessage']) : '';
         }
       });
     }
