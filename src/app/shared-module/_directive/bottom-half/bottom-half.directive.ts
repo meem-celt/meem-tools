@@ -1,12 +1,12 @@
-import { Directive, AfterViewInit } from '@angular/core';
+import { Directive, AfterViewChecked } from '@angular/core';
 
 @Directive({
   selector: '[appBottomHalf]'
 })
-export class BottomHalfDirective implements AfterViewInit {
+export class BottomHalfDirective implements AfterViewChecked {
   sticky = false;
 
-  ngAfterViewInit(): void {
+  ngAfterViewChecked(): void {
     const topHalf = document.getElementsByClassName("top-half");
     if (topHalf.length) {
       const topHalfBound = topHalf[0].getBoundingClientRect();
