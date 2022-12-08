@@ -1,29 +1,31 @@
-import { Component, ViewChild, OnInit } from '@angular/core';
-import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
+import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
+import { BsModalService } from 'ngx-bootstrap/modal';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'dialog-box',
   templateUrl: './dialog.component.html',
   styleUrls: ['./dialog.component.scss']
 })
-export class DialogComponent implements OnInit {
+export class DialogComponent implements OnInit, OnDestroy {
   @ViewChild('confirmDialog') confirmDialog;
-  modalRef: BsModalRef;
   dialog: any;
   isSubmit = false;
   submit = 0;
-  form: FormGroup;
+  form: UntypedFormGroup;
   formConfig: any;
   submitFunction:any;
   formValid:boolean;
   enableMessage:boolean = false;
   enableIcon:boolean = false;
+  dialogSubcription: Subscription;
+
   // Mixpanel
   activityStartTime = 0;
   
@@ -37,23 +39,26 @@ export class DialogComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.dataShareService.getDialogBoxState().subscribe(dialog => {
+    this.dialogSubcription = this.dataShareService.getDialogBoxState().subscribe(dialog => {
       if (dialog) {
         if (dialog == 'close') {
-          if (this.modalRef) {
+          if (document.getElementsByClassName('modal-popup')?.length) {
             this.closeAndDestroy();
           }
         } else {
           this.activityStartTime = new Date().getTime();
           this.dialog = dialog;
           this.isSubmit = false;
-          setTimeout(() => {
-            this.modalRef = this.modalService.show(this.confirmDialog, { id: 22, class: 'modal-dialog-centered modal-md',  backdrop: 'static', keyboard: false });
-          }, 50);
+          let dialogOptions = { id: 101, class: 'modal-popup modal-dialog-centered modal-md' };
+          if (this.dialog?.isBackdropDisabled) {
+            dialogOptions = Object.assign({}, dialogOptions, { backdrop: 'static', keyboard: false });
+          }
+          this.modalService.show(this.confirmDialog, dialogOptions);
+          document.getElementsByClassName('modal-popup')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
+          document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1056';
         }
       }
     });
-    
   }
 
   closeable(isClose) {
@@ -88,19 +93,19 @@ export class DialogComponent implements OnInit {
         param = this[this.formConfig.meta['customParamFunction']](param);
       }
 
-      this.api.postBaseURL(url, param).subscribe(result => {
+      this.api.postBaseURL(url, param).subscribe({ next: result => {
         this.mixpanelWidgetEvent(true, 'NA', result.id);
-        this.closeAndDestroy();
         this.utilService.setToast(this.formConfig.success_snackbar.message, 'success');
-
+        this.dataShareService.setPageReload(true);
+        this.closeAndDestroy();
         if (this.formConfig.meta['redirectionUrl']) {
           this.router.navigate([this.formConfig.meta['redirectionUrl'], result.id]);
         }
-      }, error => {
+      }, error: error => {
         this.mixpanelWidgetEvent(false, error.toString(), '');
-        this.closeAndDestroy();
         this.utilService.setToast(this.formConfig.error_snackbar.message, 'error');
-      });
+        this.closeAndDestroy();
+      }});
     }
   }
 
@@ -130,8 +135,7 @@ export class DialogComponent implements OnInit {
   }
 
   closeAndDestroy() {
-    this.modalRef.hide();
-    this.modalRef = null;
+    this.modalService.hide(101);
     this.formConfig = null;
   }
 
@@ -140,5 +144,9 @@ export class DialogComponent implements OnInit {
     let title = this.dialog.title ? this.dialog.title.replace('Create ', '').replace('Edit ', '').replace('Duplicate ', '') : '';
     let timeTaken = new Date().getTime() - this.activityStartTime;
     this.mixpanelService.sidePaneEvent(title, 'Duplicate', success, error, id, timeTaken);
+  }
+
+  ngOnDestroy(): void {
+    this.dialogSubcription.unsubscribe();
   }
 }

@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, Input, ChangeDetectorRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { environment } from 'src/environments/environment';
 
 @Component({
@@ -9,7 +9,7 @@ import { environment } from 'src/environments/environment';
 })
 export class CreateButtonFormFieldComponent implements AfterViewInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   showButton = false;
   config: createButtonFieldInterface;
 
@@ -22,8 +22,7 @@ export class CreateButtonFormFieldComponent implements AfterViewInit {
 
   getConfig() {
     const keys = ['name', 'key', 'paramsName'];
-    if (this.fields.metaData.hasOwnProperty("createRightPane") 
-          && keys.every(key => this.fields.metaData["createRightPane"].hasOwnProperty(key))) {
+    if (this.fields?.metaData?.createRightPane && keys.every(key => this.fields.metaData["createRightPane"].hasOwnProperty(key))) {
       this.showButton = true;
       this.config = this.fields.metaData["createRightPane"];
     }

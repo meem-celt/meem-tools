@@ -1,28 +1,28 @@
-import { Component, Output, EventEmitter, ChangeDetectorRef, Input, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Output, EventEmitter, ChangeDetectorRef, Input, SimpleChanges } from '@angular/core';
 import { ChartType, ChartEvent } from 'ng-chartist';
-import { FormGroup } from '@angular/forms';
-import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
+import { UntypedFormGroup } from '@angular/forms';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 import { IBarChartOptions } from 'chartist';
 import * as Chartist from 'chartist';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { MultiSelectCheckboxDropdownSmallField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
-import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
+import { MultiSelectCheckboxDropdownSmallField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.field';
+import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.field';
 import * as ChartistTooltip from '../../../../assets/js/chartist-plugin-tooltip';
 import { topHalfLoadingAnimation } from '../../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../../_utility/NumberFormat';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
-import { addMonths, isSameYear } from 'date-fns';
+import { addMonths, isSameYear } from 'date-fns/esm';
 import { MixpanelService } from '../../../_services/mixpanel.service';
 import { DashboardUtilService } from '../../../_services/dashboard-util.service';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-revenue-bar-chart',
   templateUrl: './revenue-bar-chart.component.html',
   styleUrls: ['./revenue-bar-chart.component.scss'],
-  animations: [topHalfLoadingAnimation],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  animations: [topHalfLoadingAnimation]
 })
 export class RevenueBarChartComponent {
   type: ChartType = 'Bar';
@@ -59,7 +59,7 @@ export class RevenueBarChartComponent {
   /* Filter Form */
   dateRangeBarOpen = false;
   drilldownOpen = false;
-  filterForm: FormGroup;
+  filterForm: UntypedFormGroup;
   filterField: BaseInputField<any>[];
 
   selectedDimension;
@@ -211,7 +211,7 @@ export class RevenueBarChartComponent {
 
     // Get Dimension Filter Options
     let params = 'label,value,filter_value,plural_form,url_field';
-    this.apiService.getDropdownOptions(params, this.uiElement__name).subscribe(result => {
+    this.apiService.getDropdownOptions(params, 'uiElement__name='+this.uiElement__name).subscribe(result => {
       this.dimensionFilterOptions = result;
       if (!this.selectedDimension) {
         this.selectedDimension = this.dimensionFilterOptions[0];
@@ -233,7 +233,7 @@ export class RevenueBarChartComponent {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.selectedMetrics && changes.selectedMetrics.currentValue !== undefined && this.dimensionsLoaded) {
+    if (changes.selectedMetrics && changes.selectedMetrics.currentValue !== undefined) {
       this.defaultParams.report_parameters.metrics = [changes.selectedMetrics.currentValue.value];
 
       // retain selected filters
@@ -518,7 +518,7 @@ export class RevenueBarChartComponent {
         });
       }
     }
-    await this.apiService.getDashboardMetrics(params).toPromise().then(result => {
+    await lastValueFrom(this.apiService.getDashboardMetrics(params)).then(result => {
       /* If this is the first graph, add labels */
       let newGraphLabels = [];
       let revenueGraphList = [];

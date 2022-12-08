@@ -21,7 +21,6 @@ export class SimulationTargetingFormComponent implements OnInit, AfterViewInit {
   @Output() public isOverallTargetingValid = new EventEmitter<boolean>();
   server: string;
   data: any;
-  isTargeting = false;
   dataPickUpKey: string;
   preset: string;
 
@@ -30,37 +29,25 @@ export class SimulationTargetingFormComponent implements OnInit, AfterViewInit {
   
   ngOnInit(): void {
     this.data = JSON.parse(sessionStorage.getItem('simulationWizard'));
-    if (this.data && this.data.hasOwnProperty('server')) {
-      if(this.data['server']['name'] === 'Fixed') {
-         this.isTargeting = false;
-         this.valueUpdated.emit(true);
-         this.targetingLoad.emit(true);
-      } else {
-        this.isTargeting = true;
-        this.server = this.data['server']['name'];
-     }
-    }
+    this.server = this.data['ad_server'] !== 'Invidi' ? 'DFP' : this.data['ad_server'];
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if(changes && changes.submit && changes.submit.currentValue !== undefined) {
-      if(!this.isTargeting) {
-        this.valueUpdated.emit(true);
-      }
-    }
     if (changes && changes.tabMeta && changes.tabMeta.currentValue) {
       let data = JSON.parse(sessionStorage.getItem('simulationWizard'));
       this.tabMeta = changes.tabMeta.currentValue;
       if (this.tabMeta.hasOwnProperty('lookUpKey') && this.tabMeta['lookUpKey'] ) {
         const mappingKeys = this.tabMeta['mappingKeys'];
         const lookupKey = this.tabMeta['lookUpKey'];
+        const server  = data?.['ad_server']  ? data['ad_server'] === 'GAM' ? 'DFP' : data['ad_server'] : ''; 
         switch (data[lookupKey]) {
           case ('Inventory'):
             this.targetingType = undefined;
-            this.preset = mappingKeys[data[lookupKey]];
+            this.preset = mappingKeys[data[lookupKey]] ? mappingKeys[data[lookupKey]].concat('_'+ server) : '';
             this.dataShare.toggleSimulationTargetingData({});
             return;
           case ('Goal'):
+          case ('Campaign'):  
             this.targetingType = mappingKeys[data[lookupKey]];
             this.dataShare.toggleSimulationTargetingData({});
             return;

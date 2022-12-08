@@ -1,0 +1,381 @@
+import { Injectable } from '@angular/core';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { ApiService } from 'src/app/_services/api.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { Router } from '@angular/router';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { lastValueFrom, forkJoin, Observable, map } from 'rxjs';
+import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { UntypedFormGroup } from '@angular/forms';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
+
+@Injectable()
+export class WizardService {
+    apiCount = 0;
+    activityStartTime = 0;
+    responseFromApi: any;
+    navigationId: any;
+    wizardTitle: string;
+    wizardRedirectionURL: string;
+    createAnother: boolean;
+    edit: boolean;
+    duplicateData: boolean;
+    wizardData: any
+    createAnotherFunction: any;
+    allFields: BaseInputField<any>[];
+
+    constructor(private dataShare: DataShareService, private service: ApiService,
+        private mixpanelService: MixpanelService, private utilService: UtilsService,
+        private fieldCS: FieldControlService, private router: Router) { }
+
+    async submitWizard(wizardData: any, id: string, duplicateData: boolean, activityStartTime: number, wizardTitle: string, 
+        wizardRedirectionURL: string, createAnother: boolean, createAnotherFunction: any, processedData?: any) {
+        this.wizardTitle = wizardTitle;
+        this.activityStartTime = activityStartTime;
+        this.wizardRedirectionURL = wizardRedirectionURL;
+        this.createAnother = createAnother;
+        this.edit = !!id;
+        this.duplicateData = duplicateData;
+        this.wizardData = wizardData;
+        this.createAnotherFunction = createAnotherFunction;
+        this.responseFromApi = null;
+        this.navigationId = null;
+        let submitFormData: any = JSON.parse(sessionStorage.getItem('wizardProcessed'));
+        if (processedData) {
+            submitFormData = { ...processedData };
+        } else {
+            this.dataShare.setLoaderState({ loading: true });
+        }
+        this.changeParamForSubmit(submitFormData, wizardData, id, duplicateData);
+        let api_urls: any[];
+        this.apiCount = 0;
+        if (wizardData?.meta?.api_urls) {
+            api_urls = wizardData.meta.api_urls;
+        } else {
+            api_urls = [{ url: wizardData.url, setNavigation: true, setNavigationKey: 'id', orderingSequence: 1 }];
+        }
+        for (let i = 0; i < api_urls.length; i++) {
+            this.apiCount += 1;
+            let success: boolean;
+            let apiUrl = api_urls.find(el => el?.hasOwnProperty('orderingSequence') && el.orderingSequence === i + 1);
+            await this.createEditWizardData(apiUrl, submitFormData, id, duplicateData).then(result => {
+                success = result;
+            });
+            if (success !== true) {
+                if (this.apiCount > 1) {
+                    return true;
+                } else {
+                    return success['status'] == 500 ? {} : success['error'];
+                }
+            }
+        }
+        return true;
+    }
+
+    changeParamForSubmit(formData: any, wizardData: any, id: string, duplicateData: boolean) {
+        if (id && !duplicateData) {
+            formData = { id: parseInt(id, 0), ...formData };
+        }
+        if (wizardData?.meta?.changeParamForSubmit) {
+            wizardData['meta']['changeParamForSubmit'].forEach((el: any) => {
+                if (el['matches']) {
+                    let id: any;
+                    if (typeof formData[el['matches']['key']] === 'object') {
+                        id = formData[el['matches']['key']]['id']
+                    } else {
+                        id = formData[el['matches']['key']]
+                    }
+                    if (el['matches']['value'] === id) {
+                        if (el['value']) {
+                            formData[el['value']] = formData[el['key']]
+                            delete formData[el['key']];
+                        } else {
+                            delete formData[el['key']];
+                        }
+                    }
+                } else {
+                    let newData = this.utilService.getValueFromInfiniteDepth(el['key'], formData);
+                    if (newData) {
+                        formData[el['value']] = newData;
+                    }
+                    if (!el['keep']) {
+                        delete formData[el['key']];
+                    }
+                }
+            });
+        }
+        if (id && !duplicateData && wizardData?.meta?.removeOnEdit) {
+            wizardData['meta']['removeOnEdit'].forEach((key: string) => {
+                delete formData[key];
+            });
+        }
+    }
+
+    async createEditWizardData(metaDataURL: any, submitFormData: any, id: string, duplicateData: boolean): Promise<any> {
+        let isError = false;
+        let createEditUrl = metaDataURL['url'];
+        let newSubmitFormData: any;
+        if (metaDataURL['checkToBypassAPI']) {
+            const data = JSON.parse(sessionStorage.getItem("wizard"));
+            let searchKey = metaDataURL['checkToBypassAPI']['key'];
+            let mappedKey = metaDataURL['checkToBypassAPI']['mappedKey'];
+            if (searchKey && data[searchKey] && typeof (data[searchKey]) === 'object') {
+                if (data[searchKey].hasOwnProperty(mappedKey) && data[searchKey][mappedKey] === metaDataURL['checkToBypassAPI']['value']) {
+                    isError = false;
+                    this.toNavigate(isError, metaDataURL, id, duplicateData);
+                    return true;
+                }
+            }
+        }
+        const getKeyFromResponse = metaDataURL['getKeyFromResponse'];
+        let excludingKeysFromJSON = metaDataURL['exlcudeKeys'];
+        let includingKeysFromJSON = metaDataURL['inlcudeKeys'];
+        let isTargetingComponent = metaDataURL['isTargetingComponent'];
+        const responseFromApi = this.responseFromApi;
+        if (excludingKeysFromJSON && Array.isArray(excludingKeysFromJSON)) {
+            newSubmitFormData = Object.entries(submitFormData).filter(entery => !excludingKeysFromJSON.includes(entery[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+        }
+        if (includingKeysFromJSON && Array.isArray(includingKeysFromJSON)) {
+            newSubmitFormData = Object.entries(submitFormData).filter(entery => includingKeysFromJSON.includes(entery[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+            if (isTargetingComponent) {
+                newSubmitFormData = newSubmitFormData['targetingJSON'];
+            }
+        }
+        if (!excludingKeysFromJSON && !includingKeysFromJSON) {
+            newSubmitFormData = Object.assign({}, submitFormData);
+        }
+        if (getKeyFromResponse) {
+            createEditUrl = eval(metaDataURL['url']);
+        }
+        let api: Observable<any>;
+        if (metaDataURL['isArray']) {
+            let reformedData = [];
+            Object.keys(newSubmitFormData).forEach(el => {
+                reformedData.push(...newSubmitFormData[el]);
+            });
+            if (reformedData?.length) {
+                let apiArray: Observable<any>[] = [];
+                reformedData.forEach((rowData: any) => {
+                    if (metaDataURL?.addResponseKey) {
+                        rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
+                    }
+                    if (rowData?.id) {
+                        apiArray.push(this.service.patchBaseURL(createEditUrl, rowData.id, rowData));
+                    } else {
+                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
+                    }
+                });
+                api = forkJoin(apiArray);
+            } else {
+                this.toNavigate(isError, metaDataURL, id, duplicateData);
+                return true;
+            }
+        } else if (id && !isTargetingComponent && !duplicateData) {
+            api = this.service.patchBaseURL(createEditUrl, id, newSubmitFormData);
+        } else {
+            if (metaDataURL?.addResponseKey) {
+                newSubmitFormData = { ...newSubmitFormData, ...{ [metaDataURL.addResponseKey]: !responseFromApi ? metaDataURL.responseKeyType === 'array' ? [] : responseFromApi : responseFromApi } };
+            }
+            api = this.service.postBaseURL(createEditUrl, newSubmitFormData);
+            if (metaDataURL?.patchRequest && this.responseFromApi) {
+                api = this.service.patchBaseURL(createEditUrl, this.responseFromApi, newSubmitFormData);
+            }
+        }
+        return await lastValueFrom(api).then(result => {
+            this.setKeysBasedOnAPIResponse(result, metaDataURL);
+            if (this.apiCount == 1) {
+                this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
+            }
+            this.toNavigate(isError, metaDataURL, id, duplicateData);
+            return true;
+        }, (error) => {
+            isError = true;
+            if (this.apiCount == 1) {
+                this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
+            }
+            this.toNavigate(isError, metaDataURL, id, duplicateData);
+            return error;
+        });
+    }
+
+    toNavigate(isError: boolean, metaDataURL: any, id: string, duplicateData: boolean) {
+        if (metaDataURL?.successMessage && metaDataURL?.errorMessage && isError !== null) {
+            let successMessage: string, errorMessage: string, title: string;
+            title = duplicateData ? 'duplicated' : (id ? 'updated' : 'created');
+            successMessage = metaDataURL.successMessage.replace('created', title);
+            errorMessage = metaDataURL.errorMessage.replace('created', title);
+            this.utilService.setToast(!isError ? successMessage : errorMessage, !isError ? 'success' : 'error');
+        }
+        if (!this.wizardData?.meta?.api_urls?.length || this.apiCount === this.wizardData.meta.api_urls.length) {
+            this.dataShare.setLoaderState({ loading: false });
+            if (!isError) {
+                this.redirectToNewlyCreated();
+            }
+        }
+    }
+
+    redirectToNewlyCreated() {
+        if (this.createAnother) {
+            this.createAnotherFunction.function();
+        } else {
+            let activeUrl = this.utilService.getIdFromRoute();
+            if (!this.wizardRedirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 
+                && this.wizardData.meta.nonRedirectionRoutes.includes(activeUrl)) || (this.edit && !this.duplicateData)) {
+                this.dataShare.setPageReload(true);
+            } else if (this.wizardRedirectionURL && this.navigationId) {
+                this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
+            }
+            this.createAnotherFunction.ngOnDestroy();
+        }
+    }
+
+    setKeysBasedOnAPIResponse(response, postUrlObj) {
+        if (response && postUrlObj['setKeyFromResponse'] && postUrlObj['setResponseKey']) {
+            if (Array.isArray(response)) {
+                this.responseFromApi = response.map(el => el[postUrlObj['setResponseKey']]);
+            } else {
+                this.responseFromApi = response[postUrlObj['setResponseKey']];
+            }
+        }
+        if (response && postUrlObj['setNavigation'] && postUrlObj['setNavigationKey']) {
+            this.navigationId = response[postUrlObj['setNavigationKey']];
+        }
+    }
+
+    async formGroupValidation(data: any, formName: string) {
+        if (data.hasOwnProperty('customFields')) {
+            Object.assign(data, data['customFields']);
+            delete data['customFields'];
+        } 
+        let formGroupConfig: any;
+        await lastValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
+            formGroupConfig = result;
+        });
+        if (formGroupConfig && Array.isArray(formGroupConfig.results) && formGroupConfig.results.length > 0) {
+            const extraFields = await this.fieldCS.getDynamicField(formGroupConfig.results[0].fields, this.service, data);
+            if (extraFields && extraFields.length > 0) {
+                formGroupConfig.results[0].fields.push(...extraFields);
+            }
+        }
+        let fields = this.fieldCS.toFormFieldObjects(formGroupConfig.results[0].fields);
+        fields = this.fieldCS.populateValuesToFormFields(fields, data);
+        let formGroup: UntypedFormGroup = this.fieldCS.toFormGroup(fields);
+        this.fieldCS.setValueToFormControl(formGroup, fields, data);
+        return formGroup.valid;
+    }
+
+    async targetingValidation(data: any, preset: string) {
+        let presetConfig: any;
+        let observableArray: Array<Observable<any>> = [];
+        let allFormConfig: any;
+        
+        await lastValueFrom(this.service.getTabMenuList(preset)).then(result => {
+            presetConfig = result;
+        });
+
+        for (let i = 0; i < presetConfig.length; i++) {
+            const presetFormId = presetConfig[i].form;
+            const presetForm = presetConfig[i].form__name;
+            observableArray.push(this.service.getFormGroupConfigurationByFormNameAndId(presetForm, presetFormId).pipe(map(result => result?.results?.[0])));
+        }
+
+        await lastValueFrom(forkJoin(observableArray)).then(result => {
+            allFormConfig = result.filter(form => form?.meta?.showIsRequired);
+        });
+
+        return this.processEachTargetingForm(data, allFormConfig);
+    }
+
+    processEachTargetingForm(data: any, forms: Array<any>) {
+        let validStatus = true;
+        if (forms.length > 0 && data?.targetingJSON) {
+            for (let i = 0; i < forms.length; i++) {
+                let form = forms[i];
+                let exists = false;
+                let processed = data?.targetingJSON?.processed ? data.targetingJSON.processed : data.targetingJSON;
+                for (let j = 0; j < form.fields.length; j++) {
+                    let field = form.fields[j];
+                    let targetingKeyArray = Object.values(processed);
+                    for (let k = 0; k < targetingKeyArray.length; k++) {
+                        let target = targetingKeyArray[k];
+                        if (target.hasOwnProperty(field.key)) {
+                            exists = true;
+                        }
+                    }
+                }
+                if (!exists) {
+                    validStatus = false;
+                }
+            }
+        } else if (forms.length == 0) {
+            validStatus = true;
+        } else {
+            validStatus = false;
+        }
+        return validStatus;
+    }
+
+    async navigateToError(errors: any, wizardTabs: any[]): Promise<any> {
+        let errorFields = Object.keys(errors);
+        let errorTabs: number[] = [];
+        let firstError = {
+            tab: 0,
+            field: ''
+        };
+        this.allFields = [];
+
+        for (let i = 0; i < wizardTabs.length; i++) {
+            if (wizardTabs[i].controlType != 'targetingComponent') {
+                let dynamicFormName: string = wizardTabs[i]['formGroup'];
+                if (wizardTabs[i]?.meta?.formGroup) {
+                    let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
+                    dynamicFormName = eval(wizardTabs[i].meta.formGroup);
+                }
+                let errored = await this.checkFormGroup(errorFields, dynamicFormName);
+                if (errored) {
+                    errorTabs.push(i);
+                    if (!firstError.field) {
+                        firstError.tab = i;
+                        firstError.field = errored;
+                    }
+                }
+            }
+        }
+
+        return [errorTabs, firstError, this.allFields];
+    }
+
+    async checkFormGroup(errorFields: string[], formName: string): Promise<string | false> {
+        let data = JSON.parse(sessionStorage.getItem('wizard'));
+        if (data.hasOwnProperty('customFields')) {
+            Object.assign(data, data['customFields']);
+            delete data['customFields'];
+        } 
+        let formGroupConfig: any;
+        await lastValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
+            formGroupConfig = result;
+        });
+        if (formGroupConfig && Array.isArray(formGroupConfig.results) && formGroupConfig.results.length > 0) {
+            const extraFields = await this.fieldCS.getDynamicField(formGroupConfig.results[0].fields, this.service, data);
+            if (extraFields && extraFields.length > 0) {
+                formGroupConfig.results[0].fields.push(...extraFields);
+            }
+        }
+        let fields = this.fieldCS.toFormFieldObjects(formGroupConfig.results[0].fields);
+        this.allFields = [...this.allFields, ...fields];
+        fields = this.fieldCS.populateValuesToFormFields(fields, data);
+        let formGroup: UntypedFormGroup = this.fieldCS.toFormGroup(fields);
+        this.fieldCS.setValueToFormControl(formGroup, fields, data);
+        let errored = fields.filter(field => errorFields.includes(field.key));
+        if (errored.length) {
+            return errored[0]['key'];
+        }
+        return false;
+    }
+
+    // Function for Mixpanel Tracking
+    mixpanelWidgetEvent(success: boolean, error: string, id: string, type: string) {
+        let timeTaken = new Date().getTime() - this.activityStartTime;
+        this.mixpanelService.wizardEvent(this.wizardTitle, type, success, error, id, timeTaken);
+    }
+}

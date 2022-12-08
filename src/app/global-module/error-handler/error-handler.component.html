@@ -1,8 +1,8 @@
 <div class="d-flex container-fluid" id="error" #target (clickOutside)="show = false;">
   <div class="wrapper" *ngIf="errorTable && errorTable.length > 0 && !hide">
-    <div class="cursor rounded-circle icon-error" (click)="show = !show;updateTimeStamp();"
+    <div class="cursor rounded-circle icon2-error" (click)="show = !show;updateTimeStamp();"
       [ngClass]="!show ? 'd-block' : 'd-none'">
-      <img src="./assets/images/icons/Error/Errors.png" />
+      <img src="./assets/images/Errors.png" />
     </div>
     <div class="count-circle position-absolute rounded-circle sbh-14 pww-color bdc-color cursor count-circle-1"
       (click)="show = !show;updateTimeStamp()" [ngClass]="{'d-block': !show, 'd-none': show}">
@@ -15,23 +15,9 @@
       </div>
     </div>
     <div class="caption-copy-wrap bab-color rounded" *ngIf="show">
-      <div class="row d-flex justify-content-between align-items-end mt-3 ml-2 mr-3 mb-1 loadingAnim" style="max-height: 22px;">
-        <div class="sbh-16 d-color" [ngClass]="searchInput ? 'mb-1' : 'mb-0'">
-          <div class="pane-tabs">
-            <div class="t-14 pb-2 d-flex justify-content-start">
-              <div class="cursor row d-flex ml-1">
-                <span class="icon3-warning mr-2" style="font-size: 16px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
-                <span class="ts6" [ngClass]="tab=== 'errors' ? 'active': 'cove-gray-color'" (click)="changeTab('errors')">
-                  Errors ({{ getFilterCount(errorsData | filter:searchText,'errors') }})</span>
-              </div> 
-              <div class="cursor row d-flex ml-5">
-                <span class="icon3-warning-circle mr-2" style="font-size: 16px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
-                <span class="ts6" [ngClass]="tab=== 'warnings' ? 'active': 'cove-gray-color'" (click)="changeTab('warnings')">
-                  Warnings ({{ getFilterCount(errorsData | filter:searchText,'warnings') }})</span>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div class="row d-flex justify-content-between align-items-end mt-2 ml-2 mr-4 loadingAnim">
+        <app-pane-tabs [tabs]="tabs" (changeTab)="tab = tabs[$event].toLowerCase()" [small]="true" [icons]="icons"
+          [count]="[getFilterCount(errorsData | filter:searchText, 'errors'), getFilterCount(errorsData | filter:searchText, 'warnings')]"></app-pane-tabs>
         <div class="col text-right">
           <div class="row">
             <div class="col float-right px-0 mr-3 text-nowrap" *ngIf="!searchInput">

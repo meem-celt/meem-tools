@@ -10,14 +10,8 @@ import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/d
   animations: [topHalfLoadingAnimation]
 })
 export class AdDeliveryStatusComponent implements OnInit {
-
-  constructor() {}
-
-  @Output() public expandEvent = new EventEmitter<Boolean>();
-
-  deliveryData = {};
-  expandDeliveryStatus: Boolean;
-  width = "60%";
+  @Output() expandEvent = new EventEmitter<Boolean>();
+  expandDeliveryStatus: boolean;
   loaded = false;
 
   ngOnInit() {

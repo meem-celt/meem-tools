@@ -35,7 +35,7 @@ export class SkeltonLoaderComponent {
   }
   
   getBackgroundAnimationClass() {
-     let backGroundClass =  Object.keys(this.animationClass).filter(el => el === this.backgroundAnimationColor);
-    return this.animationClass[backGroundClass[0]];
- } 
+    let backGroundClass =  Object.keys(this.animationClass).filter(el => el === this.backgroundAnimationColor);
+    return backGroundClass.length ? this.animationClass[backGroundClass[0]] : '';
+  } 
 }

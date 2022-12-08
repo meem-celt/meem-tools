@@ -1,0 +1,20 @@
+import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+
+@Component({
+  selector: 'wizard-goal-status',
+  templateUrl: './goal-status.component.html',
+  host:{
+    class: 'mr-2 mt-2'
+  }
+})
+export class GoalStatusComponent implements OnChanges {
+  @Input() status;
+
+  ngOnChanges(changes: SimpleChanges) {
+    this.status = changes.status.currentValue;
+  }
+
+  get goalStatus() {
+    return !this.status['formValidationStatus'].includes(false);
+  }
+}

@@ -1,49 +1,77 @@
+<div class="creatives-search row m-0 d-flex justify-content-between">
+    <ng-container *ngIf="!edit">
+        <div class="d-flex">
+            <a><span class="icon2-search ic-14 pl-0 sg-color"></span></a>
+            <input class="material-text-field sg-color" type="text" placeholder="Search Creatives" appPrefixFocus
+                (ngModelChange)="onValueChanges($event)" [(ngModel)]="searchValue" />
+        </div>
+        <div class="btn-group creatives-dropdown" dropdown>
+            <button (clickOutside)="isExpanded = false" (click)="isExpanded = !isExpanded" aria-controls="dropdown-basic"
+                id="button-basic" dropdownToggle type="button" class="btn p-0 ml-1 text-nowrap sg-color t-12">
+                {{ 'Type: ' + selectedType.label }} 
+                <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
+            </button>
+            <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
+                <li *ngFor="let type of creativeTypes" role="menuitem">
+                    <a class="dropdown-item t-12 py-2" (click)="selectedType = type">{{ type.label }}</a>
+                </li>
+            </ul>
+        </div>
+    </ng-container>
+</div>
 <div class="creatives-list m-0">
     <div *ngIf="files.length > 0">
-        <div (click)="setActiveFileIndex(i)" *ngFor="let file of files; let i = index" class="left-file-preview"
-            [ngClass]="i === activeFileIndex ? 'active-file' : ''">
-            <div class="left-file-preview-inner">
-                <div class="file-icon-wrapper">
-                    <!-- <img *ngIf="isCreativeRepository" [src]="file && file[file] || file[file]['url']"/> -->
-                    <span *ngIf="isCreativeRepository"
-                        [ngClass]="{
-                            'icon2-link': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value']['key'] === 'videoVastURL',
-                            'icon2-image': ((overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value']['key'] === 'image') || (overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value']['key'] === 'video')),
-                            'icon2-creatives': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value']['key'] === 'Placeholder'
-                        }"
-                        class="file-icon">
-                    </span>
-                    <span *ngIf="!isCreativeRepository"
-                        [ngClass]="{
-                            'icon2-link': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value'] === 'Third-Party Ad', 
-                            'icon2-creatives': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value'] === 'Placeholder', 
-                            'icon2-image': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value'] === 'Standard'
-                        }"
-                        class="file-icon">
-                    </span>
-                </div>
-                <div class="file-details-wrapper">
-                    <div style="max-width: 150px;" class="d-color t-14 mb-2" appEllipses>
-                        {{ overallForm && overallForm.controls[i] && overallForm.controls[i].controls['name']['value']}}
+        <ng-container *ngFor="let file of files; let i = index">
+            <div *ngIf="(!searchValue || file['name'].toLowerCase().includes(searchValue.toLowerCase())) && (!selectedType.key || file['type']['key'] == selectedType.key)" 
+                class="left-file-preview position-relative" [ngClass]="i === activeFileIndex ? 'bpw-color' : ''" 
+                (click)="i !== activeFileIndex && setActiveFileIndex(i)">
+                <input *ngIf="file['isImport'] && !file['id']" type="checkbox" [(ngModel)]="file['isSelected']" class="mr-2 t-10 align-self-center" (click)="$event.stopPropagation()" />
+                <div class="left-file-preview-inner">
+                    <div class="file-icon-wrapper overflow-hidden">
+                        <ng-container *ngIf="file['file'] && ['image', 'video'].includes(file['type']['key']); else icon">
+                            <img *ngIf="file['type']['key'] === 'image'" [src]="file['file']['file'] || file['file']" (load)="fileLoaded(file, $event)" />
+                            <video *ngIf="file['type']['key'] === 'video'" [src]="file['file']['file'] || file['file']" (loadeddata)="fileLoaded(file, $event)"></video>
+                        </ng-container>
+                        <ng-template #icon>
+                            <span class="file-icon" [ngClass]="{ 'icon3-link': file['type']['key'] === 'videoVastURL', 
+                                'icon2-image': ['video', 'image'].includes(file['type']['key']),
+                                'icon2-creatives': file['type']['key'] === 'Placeholder' }"></span>
+                        </ng-template>
                     </div>
-                    <div *ngIf="overallForm && overallForm.controls[i] && overallForm.controls[i].controls['name']['value'] === 'Standard'" class="row m-0">
-                        <div class="cg-color t-10 mr-2">{{ file['imgDimensions'] ? file['imgDimensions'] + ' | ': ''}}
+                    <div class="file-details-wrapper d-flex flex-column justify-content-between pb-1">
+                        <div class="d-flex flex-column justify-content-start">
+                            <div style="max-width: 150px;" class="d-color t-14 mb-1" [appEllipses]="file['name']">
+                                {{ file['name'] }}
+                            </div>
+                            <div class="row m-0 sg-color t-10">
+                                <ng-container *ngIf="['video', 'image'].includes(file['type']['key'])">
+                                    <div>{{ (file['fileFormat'] ? file['fileFormat'] + ' | ' : '') + (file['dimensions'] ? file['dimensions'] + ' | ' : '') + (file['size'] ? file['size'] : '') }}</div>
+                                </ng-container>
+                                <ng-container *ngIf="file['type']['key'] === 'videoVastURL' && file?.vast_uri">
+                                    <div style="max-width: 150px;" [appEllipses]="file.vast_uri">{{ file.vast_uri }}</div>
+                                </ng-container>
+                            </div>
                         </div>
-                        <div class="cg-color t-10">{{ file.file.size | fileSize }}</div>
-                    </div>
-                    <div *ngIf="overallForm && overallForm['controls'][i]" class="mt-3 t-10 cg-color">
-                        <span *ngIf="overallForm['controls'][i]['valid'] && !overallForm['controls'][i]['pristine'] && !creativesService.isFormInvalidBasedOnType(overallForm['controls'][i].controls.type.value, files[i])"><span
-                                class="ic-10 icon2-check mr-1 badge-incomplete-pending"></span>Details Complete. Pending Save.</span>
-                        <span *ngIf="!overallForm['controls'][i]['valid'] || creativesService.isFormInvalidBasedOnType(overallForm['controls'][i].controls.type.value, files[i])"><span
-                                class="ic-10 icon2-fail mr-1 badge-incomplete"></span>Details Incomplete</span>
-                        <span *ngIf="overallForm['controls'][i]['valid'] && overallForm['controls'][i]['pristine']"><span
-                                class="ic-10 icon2-check mr-1 badge-complete"></span>Saved</span>
+                        <div class="t-10 sg-color">
+                            <span *ngIf="file['isValid'].includes(false) && (file['isSelected'] || !file['isImport'])">
+                                <span class="ic-10 icon2-fail mr-1 badge-incomplete"></span>
+                                Details Incomplete
+                            </span>
+                            <span *ngIf="!file['isValid'].includes(false) && (file['isSelected'] || !file['isImport'])">
+                                <span class="ic-10 icon2-check mr-1 badge-complete"></span>
+                                Details Complete
+                            </span>
+                        </div>
                     </div>
                 </div>
+                <span *ngIf="!file['isImport']" (click)="handleFileRemoved(i, $event)" class="remove-oval">---</span>
+                <span *ngIf="i === activeFileIndex" class="icon2-chevron-right t-10 align-self-center ml-2 active-icon"></span>
             </div>
-            <span (click)="handleFileRemoved(i, $event)" class="remove-oval">---</span>
-            <span *ngIf="i === activeFileIndex"
-                class="icon2-chevron-right t-10 align-self-center ml-2 active-icon"></span>
-        </div>
+        </ng-container>
+        <ng-container *ngIf="searchEmpty">
+            <div class="mt-4 t-14 sg-color text-center">
+                No search results found
+            </div>
+        </ng-container>
     </div>
 </div>

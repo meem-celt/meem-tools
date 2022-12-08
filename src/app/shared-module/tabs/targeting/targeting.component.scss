@@ -1,41 +1,24 @@
-// .footer {
-//     position: absolute;
-//     right: 0;
-//     bottom: 0;
-//     width: calc(100% - 200px);
-// } 
-
-
 @import 'voiro-color';
 
 .tabs {
-    border-right: 1px solid $dark-gray;
-  }
+  border-right: 1px solid $dark-gray;
+}
 
 .white-background{
-    background-color: $white-color;
+  background-color: $white-color;
+  
+  &:not(.wizard-pane) {
     min-height: 425px;
+  }
 }
 
 ul {
-    list-style-type:none;
+  list-style-type:none;
 }
 
 .active {
-    background-color: $option-white;
-    color: $dark-gray;
-}
-
-.form-elements {
-  overflow: auto;
-  overflow-x: hidden;
-  margin: 0 auto;
-}
-
-.targeting-form-height {
-  // min-height: 300px;
-  // max-height: 300px;
-  height: calc(100% - 110px);
+  background-color: $option-white;
+  color: $dark-gray;
 }
 
 .spinner {
@@ -44,21 +27,11 @@ ul {
 } 
 
 .targeting {
-  max-height: 440px;;
+  max-height: 437px;
 }
 
 .wizard-pane {
   height: 640px
-}
-
-.wizard-pane-tabs {
-  // height: 100%;
-  overflow-y: auto;
-}
-
-.targeting-tabs {
-  overflow-y: auto;
-  max-height: 350px;
 }
 
 /* The container <div> - needed to position the dropdown content */

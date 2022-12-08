@@ -1,0 +1,449 @@
+import { ChangeDetectorRef, Component, Input, OnInit, Output, EventEmitter, ElementRef } from '@angular/core';
+import { UntypedFormGroup } from '@angular/forms';
+import { Router } from '@angular/router';
+import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { SnackBarMessage } from 'src/app/_models/snackbar';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { pairwise } from 'rxjs';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
+
+@Component({
+  selector: 'app-form-pane',
+  templateUrl: './form-pane.component.html',
+  styleUrls: ['./form-pane.component.scss']
+})
+export class FormPaneComponent implements OnInit {
+  @Output() closePane = new EventEmitter<boolean>();
+  @Input() data: any;
+  formName: string;
+  id: number;
+  name: string;
+  parentEntityId: string;
+  isConfigDisabled: Boolean;
+  errorMessage: string;
+  title: string = "";
+  subTitle;
+  loader = false;
+  isFormReset = false;
+  formSubmitUrl: string;
+  isRestrictToOne: boolean = false;
+  restrictMsg: string;
+  fields: any[] = [];
+  form: UntypedFormGroup;
+  formMeta = {};
+  addMore: string = "";
+  successSnackbarMessage?: SnackBarMessage;
+  errorSnackbarMessage?: SnackBarMessage;
+  isSavePressed: boolean;
+  previousValues: {} = {};
+  currentValues: {} = {};
+  fieldsData;
+  customFields;
+  addFieldsBasedOnValues;
+  hasUploadComponent: boolean = false;
+  uploadFormGroup: string = '';
+  hasAdditionalFields = false;
+  isAnotherTab = false;
+  parentEntityData = [];
+  tabs = [];
+  tab: number = 0;
+  customSubmitButtonName = '';
+  editEntityName;
+  saved = false;
+  formValid = true;
+  index: any;
+  errorField: string;
+  uploadError: string;
+  uploadDocumentRequiredFields = {};
+  resetVal = 0;
+  submit=0;
+  expandSidePane = false;
+  isDuplicate = false;
+  errorFields: string[] = [];
+  errorSummary: any;
+  errorFieldSubscriptions: any = {};
+  labelFields: BaseInputField<any>[];
+  // Mixpanel
+  activityStartTime = 0;
+
+  constructor(private dataShare: DataShareService,
+    private router: Router,
+    private api: ApiService,
+    private cdr: ChangeDetectorRef,
+    private mixpanelService: MixpanelService, 
+    private el: ElementRef,
+    private utilService: UtilsService) {
+      this.dataShare.getDocumentUploadIndex().subscribe(index => {
+        this.index = index;
+      });
+    }
+
+  ngOnInit() {
+    if (this.data?.data) {
+      this.formName = this.data.data['key'];
+      this.id = this.data.data['id'];
+      this.name = this.data.data['name'];
+      this.isConfigDisabled = this.data.data['isConfigDisabled'];
+      this.errorMessage = this.data.data['errorMessage'];
+      this.isDuplicate = this.data.data['duplicateData'];
+    }
+    this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
+    this.formName = this.formName;
+    this.activityStartTime = new Date().getTime();
+    this.dataShare.getPermission().subscribe(permission => {
+      if (permission == 'view') {
+        this.isConfigDisabled = true;
+        this.errorMessage = 'You don\'t have permission to edit this ' + this.title;
+      }
+    });
+  }
+
+  checkForRestrictions() {
+    if (this.isRestrictToOne && this.form.value.hasOwnProperty('object_id') && this.form.value['object_id'] && this.form.value['object_id']['id']) {
+      this.api.getTicket('count', { object_id: this.form.value['object_id']['id'] }).subscribe(res => {
+        if (res > 0) {
+          this.utilService.setToast(this.restrictMsg + ' ' + this.form.value['content_type']['name'], 'error');
+        } else {
+          this.submit+=1;
+        }
+      })
+    } else {
+      this.submit+=1;
+    }
+  }
+  
+  loadForm(formData) {
+    formData.forEach(fields => {
+      if (!this.loader) {
+        this.loader = true;
+        this.dataShare.setLoaderState({ loading: false });
+        this.title = fields.title.replace('Create ', '').replace('Edit ', '').replace('Duplicate ', '');
+      }
+      if (fields.isMainForm) {
+        this.formSubmitUrl = fields.url;
+        this.formMeta = fields.meta;
+        this.successSnackbarMessage = fields.success_snackbar;
+        this.errorSnackbarMessage = fields.error_snackbar;
+      }
+      
+      // Check if edit
+      if (this.formSubmitUrl && this.id && !this.isFormReset) {
+        fields['fields'] = fields['fields'].filter(field => !field['metaData'] || !field['metaData']['hiddenOnEdit']);
+      }
+
+      if (fields.meta && fields.meta.hasOwnProperty('isRestrictToOne') && fields.meta['isRestrictToOne']) {
+        this.isRestrictToOne = fields.meta['isRestrictToOne'];
+        this.restrictMsg = fields.meta['restrictMsg']
+      }
+
+      if (fields.meta && fields.meta['isAnotherTab']) {
+        this.isAnotherTab = true;
+        fields.meta['tabs'].forEach(tab=>{
+          this.tabs.push(tab.name);
+        })
+        if (this.id) {
+          if (fields.meta['setTitle'] && fields.meta['getTitleUrl']) {
+            this.api.getBaseURL(fields.meta['getTitleUrl'] + this.id + '/?fields=id,name').subscribe({ next: res => {
+              if (res && res['name']) {
+                this.editEntityName = res.name;
+              }
+            }, error: error => {
+              this.utilService.setErrors(error);
+            }});
+          }
+        }
+      }
+      if (fields.meta && fields.meta['customSubmitButtonName']) {
+       this.customSubmitButtonName = fields.meta['customSubmitButtonName'];
+      }
+      this.labelFields = fields['fields'];
+    });
+    if (formData.length > 0 && formData[0]?.meta) {
+      this.hasUploadComponent = formData[0]?.meta?.hasUploadComponent ? true : false;
+    }
+    if(formData.length > 0 && formData[0]?.meta?.uploadDocumntRequiredFields){
+      this.uploadDocumentRequiredFields = formData[0]['meta']['uploadDocumntRequiredFields'];
+      let result = formData[0]['fields'].find( ({ key }) => key === 'documents' );
+      this.uploadError = result.errorLabel;
+    } else {
+      this.uploadDocumentRequiredFields = {};
+      this.uploadError = '';
+    }
+  }
+
+  changeTab(tab){
+    this.tab = tab;
+  }
+  
+  closeNav(id = null) {
+    let noRedirection = false, data = {};
+    if (this.formMeta && this.formMeta.hasOwnProperty('noRedirectUrlCheck')) {
+      this.formMeta['noRedirectUrlCheck'].forEach(ele => {
+        this.router.url.includes(ele) ? noRedirection = true : '';
+      });
+    }
+    if (this.id) {
+      if (this.isSavePressed) {
+        if (this.formMeta) {
+          data = { 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': this.id, queryParams: this.formMeta['queryParams'] };
+        }
+        this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': this.id });
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': false, ...data });
+      }
+
+      this.dataShare.setLoaderState({ loading: false });
+      this.closePane.emit(false);
+      this.dataShare.setPageReload(true);
+      this.id = null;
+    } else {
+      if (this.hasUploadComponent) {
+        if (this.isSavePressed && this.saved) {
+          if (noRedirection) {
+            this.formMeta['reloadTab'] ? this.dataShare.setTabReload(this.formMeta['reloadTab']) : '';
+            this.dataShare.setLoaderState({ loading: false });
+          } else if (this.formMeta && this.formMeta['redirectUrl']) {
+            data = { 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': id, 'noRedirection': noRedirection };
+            this.dataShare.setUploadDocsAfterCreate(data);
+          } else {
+            data = { 'activeURL': this.router.url, 'navigateId': id }
+            this.dataShare.setUploadDocsAfterCreate(data);
+          }
+        } else {
+          this.dataShare.setLoaderState({ loading: false });
+          this.closePane.emit(false);
+        }
+      } else {
+        if (this.isSavePressed) {
+          if (this.formMeta) {
+            data = { reloadTab: this.formMeta['reloadTab'], 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': id, queryParams: this.formMeta['queryParams'] };
+          }
+          this.closePane.emit(false);
+        }
+
+        this.dataShare.setPageReload(true);
+        this.dataShare.setLoaderState({ loading: false });
+      }
+      this.saved = false;
+    }
+    setTimeout(() => {
+      this.dataShare.setLoaderState({ loading: false });
+      this.dataShare.setUploadModalReset(true);
+      this.dataShare.toggleCommonSidePaneState({ 'isOpened': false, ...data });
+    }, 500);
+  }
+
+  dialogToClose() {
+    if (this.isConfigDisabled) {
+      this.mixpanelWidgetEvent(false, 'SidePaneClosed', this.id ? this.id.toString() : '');
+      this.closePane.emit(false);
+      this.dataShare.setUploadModalReset(true);
+      return;
+    }
+
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: "Discard",
+      message: "Are you sure you want to discard changes?",
+      actions: [
+        {
+          text: "Cancel",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => { }
+        }, {
+          text: "Discard",
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => {
+            this.mixpanelWidgetEvent(false, 'SidePaneClosed', this.id ? this.id.toString() : '');
+            this.closePane.emit(true);
+            this.dataShare.setUploadModalReset(true);
+          }
+        }
+      ]
+    });
+  }
+
+  reset() {
+    this.resetVal +=1 ;
+    this.formName = '';
+    setTimeout(()=>{
+      this.formName = this.data?.data?.key;
+    },100);
+    this.dataShare.setDocumentUploadIndex(0);
+  }
+
+  uploadDocumentRequired(values) {
+    let flag = false;
+    this.errorField = '';
+    Object.entries(this.uploadDocumentRequiredFields).forEach(
+      ([key, value]) => {
+        this.errorField += value;
+        if (values.hasOwnProperty(key) && values[key] && typeof values[key] === 'object' && values[key].name) {
+          if (values[key].name === value) {
+            flag = true;
+          } else {
+            return false;
+          }
+        }
+      });
+      return flag;
+  }
+
+  submitForm(){
+    this.submit +=1;
+  }
+
+  onSubmit(values: any) {
+    if (this.hasUploadComponent && this.uploadDocumentRequiredFields) {
+      if (this.uploadDocumentRequired(this.form.value) && this.index <= 0) {
+        this.formValid = false;
+        let msg = this.uploadError + ' ' + this.errorField;
+        this.utilService.setToast(msg, 'error');
+        setTimeout(() => {
+        }, this.utilService.getToasterTimeout('error'));
+      } else {
+        this.formValid = true;
+      }
+    }
+    if (this.formValid) {
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
+      if (this.formMeta?.['isExtraParams'] && this.formMeta?.['params'] && ((!this.formMeta['isSavePressed'] && !this.isSavePressed) || this.isSavePressed)) {
+        this.formMeta['params'].forEach(param => {
+          values[param.key] = param.value;
+        });
+      }
+
+      if (this.id && !this.isDuplicate) {
+        this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe({ next: () => {
+          this.mixpanelWidgetEvent(true, 'NA', this.id.toString());
+          this.utilService.setToast(this.successSnackbarMessage.message, 'success');
+          this.dataShare.setPageReload(true);
+          this.saved = true;
+          this.closeNav();
+          this.reset();
+          this.cdr.detectChanges();
+        }, error: error => {
+          this.errorHandling(error);
+        }});
+      } else {
+        this.api.postBaseURL(this.formSubmitUrl, values).subscribe({ next: result => {
+          this.mixpanelWidgetEvent(true, 'NA', result.id);
+          this.utilService.setToast(this.successSnackbarMessage.message, 'success');
+
+          if (this.formMeta?.['sequentialRequestConfig']) {
+            const sequentialRequestConfig = this.formMeta?.['sequentialRequestConfig'];
+            const fieldName = sequentialRequestConfig?.['url'].match(/{{(.*)}}/).pop();
+            const url = sequentialRequestConfig?.['url'].replace('{{'+fieldName+'}}', result[fieldName])
+            
+            this.api.getBaseURL(url).subscribe(result => {
+              this.utilService.setToast(result.message, 'success');
+            }, (error) => {
+              this.utilService.setToast(sequentialRequestConfig.errorMsg, 'error');
+            });
+          }
+
+          if (this.isSavePressed) {
+            if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
+              localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
+            }
+            this.dataShare.setPageReload(true);
+            this.saved = true;
+            this.closeNav(result.id);
+          } else {
+            if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
+              localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
+            }
+            if (this.index > 0) {
+              this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': result.id, 'noRedirection': true });
+            }
+          }
+          this.reset();
+          this.dataShare.setLoaderState({ loading: false });
+          this.dataShare.setPageReload(true);
+          this.cdr.detectChanges();
+        }, error: error => {
+          this.errorHandling(error);
+        }});
+      }
+    }
+  }
+
+  errorHandling(error: any) {
+    this.utilService.setToast(this.errorSnackbarMessage.message, 'error');
+    if (error.status != 500) {
+      let result = error.error;
+      if (result?.non_field_errors) {
+        result.non_field_errors = result.non_field_errors.filter((el: any) => typeof el == 'object');
+        result = Object.assign(result, ...result.non_field_errors);
+        delete result.non_field_errors;
+      }
+      Object.keys(result).forEach(errorField => {
+        if (Array.isArray(result[errorField])) {
+          if (result[errorField].length) {
+            result[errorField] = result[errorField][0];
+          } else {
+            delete result[errorField];
+          }
+        }
+        if (typeof result[errorField] != 'string') {
+          delete result[errorField];
+        }
+      });
+      this.errorFields = Object.keys(result);
+      this.errorSummary = { ...result };
+      this.errorFields.forEach(error => {
+        let field = this.labelFields.find(labelField => labelField.key == error);
+        this.errorSummary[field.label] = this.errorSummary[error];
+        delete this.errorSummary[error];
+      });
+      this.setErrors(this.form);
+    }
+
+    Object.entries(this.errorSummary).forEach(error => {
+      this.utilService.setToast(error.join(': '), 'error');
+    });
+    this.mixpanelWidgetEvent(false, Object.entries(this.errorSummary).map(error => error.join(': ')).join(', '), '');
+    this.dataShare.setLoaderState({ loading: false });
+  }
+
+  setErrors(event: UntypedFormGroup) {
+    this.form = event;
+    let first = true;
+    for (let i = 0; i < this.errorFields.length; i++) {
+      let formField = this.form.controls[this.errorFields[i]];
+      if (formField) {
+        if (this.errorFieldSubscriptions[this.errorFields[i]]) {
+          this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
+        }
+        if (first) {
+          first = false;
+          const firstElementWithError = this.el.nativeElement.querySelector('#' + this.errorFields[i] + "_field");
+          if (firstElementWithError) {
+            firstElementWithError.scrollIntoView({behavior: "smooth", block:"end"});
+          }
+          this.cdr.detectChanges();
+        }
+        formField.setErrors({ 'incorrect': true, 'customError': this.errorSummary[this.errorFields[i]] });
+        event.setErrors({ 'incorrect': true, 'customError': this.errorSummary[this.errorFields[i]] });
+        this.errorFieldSubscriptions[this.errorFields[i]] = formField.valueChanges.pipe(pairwise()).subscribe(([previousValue, currentValue]) => {
+          if (previousValue != currentValue) {
+            formField.setErrors(null);
+            event.setErrors(null);
+            this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
+            delete this.errorFieldSubscriptions[this.errorFields[i]];
+            this.errorFields.splice(i, 1);
+          }
+        });
+      }
+    }
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(success: boolean, error: string, id: string) {
+    let title = this.title;
+    let type = this.id ? 'Update' : 'Create';
+    let timeTaken = new Date().getTime() - this.activityStartTime;
+    this.mixpanelService.sidePaneEvent(title, type, success, error, id, timeTaken);
+  }
+}

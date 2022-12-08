@@ -1,13 +1,10 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener, OnChanges, SimpleChanges, OnInit } from '@angular/core';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
-import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
-import { DatePipe } from '@angular/common';
 import { UtilsService } from 'src/app/_services/utils.service';
-​
+import { ApiService } from 'src/app/_services/api.service';
+
 @Component({
   selector: 'app-cell',
   templateUrl: './cell.component.html',
@@ -15,8 +12,8 @@ import { UtilsService } from 'src/app/_services/utils.service';
 })
 export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @ViewChild('cell') cell: ElementRef;
-  @Output() public changeCheckBox = new EventEmitter<Boolean>();
-  @Output() public endActionEmitter = new EventEmitter<{}>();
+  @Output() endActionEmitter = new EventEmitter<{}>();
+  @Output() dropDownActionEmitter = new EventEmitter<{}>();
   @Input() cellValue: any;
   @Input() rowIndex: number;
   @Input() endKey: number;
@@ -26,8 +23,6 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @Input() hoverIcon: any;
   @Input() changedData: any;
   @Input() pageComponentActions = [];
-
-
   endAction: boolean;
   tooltip: HTMLElement;
   offset = 10;
@@ -37,17 +32,28 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   cellRef: ElementRef;
   reference_period;
   contentTypeValue;
+  decimalPlaces: number = 0;
+  currencyFormat = '';
   currency: string = '';
   rate: number;
+  popUpHeading;
+  isShowPopUp = false;  
+  loaded = false;
+  columnHeading=[]; 
+  values=[];
+  popUpData:any = {};
   quantity: number;
+  dropDown: boolean = false;
+  selectedOption: string;
+  grantPermission: boolean;
   maximumFractionDigits: number = 0;
+  isRightAliged = '';
+
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
-    private pageConfig: PageComponentActionsService,
+    private service: ApiService,
     private dataShare: DataShareService,
-    private datePipe: FormatDatePipe,
-    private timePipe: FormatTimePipe,
     private util: UtilsService
     ) { }
 
@@ -69,14 +75,22 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
         this.contentTypeValue = this.changedData[this.rowIndex];
       }
     }
+
+    if (changes.cellColumn && changes.cellColumn.currentValue && changes.cellColumn.currentValue !== undefined) {
+        this.decimalPlaces = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('decimalPlaces') ? Number(this.cellColumn.meta['decimalPlaces']) : 0;
+        this.currencyFormat = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('currencyFormat') ? this.cellColumn.meta['currencyFormat'] : '';
+    }    
   }
 
   ngOnInit() {
     this.preferences.getPreferences().subscribe(result => {
       this.reference_period = result.find(x => x['name'] === "trade_marker_reference_period")['value'];
     });
+    this.dataShare.getPermission().subscribe(permission=>{
+      this.grantPermission = (permission=='edit' || permission=='admin') ? true : false;
+    });
+    this.isRightAliged = this.cellColumn.isRightAliged ? 'justify-content-end' : '';
   }
-
 
   ngAfterViewChecked() {
     if (this.cellColumn.value !== null && this.cellColumn.value
@@ -104,7 +118,8 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     }
     if(this.rowIndex >=0 && this.cellColumn  && this.cellColumn.columnType &&
       (this.cellColumn.columnType === 'rawTextMultivalues'|| this.cellColumn.columnType === 'multiValues') &&  this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
-          this.contentTypeValue = this.changedData[this.rowIndex];
+        this.cellColumn?.meta?.dropDown ? this.selectedOption = this.cellValue : '';
+        this.contentTypeValue = this.changedData[this.rowIndex];
     }
     if(this.cellColumn?.meta?.currencyLookup) {
       this.currency = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.currencyLookup,this.changedData[this.rowIndex]);
@@ -141,9 +156,32 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       } else if (value.length === 1) {
         return value[0];
       } else {
-        return ''
+        return '-'
       }
     }
+  }
+
+  dropDownOptionChange(option) {
+    this.selectedOption = option.value;
+    let currentRowData = this.changedData[this.rowIndex];
+    let data = {rowData: [currentRowData],selectedOption:this.selectedOption};
+    this.dropDownActionEmitter.emit(data);
+  }
+
+  setPopupData() {
+    let popUpMeta = this.cellColumn.meta['isShowPopUp'];
+    let currentRowData = this.changedData[this.rowIndex];        
+    for (let i = 0; i < popUpMeta.values.length; i++) {
+      this.values[i] = currentRowData[popUpMeta.values[i]];
+    }
+    this.popUpData = {
+      theme: popUpMeta.theme,
+      popUpHeading: currentRowData[popUpMeta.title],
+      columnHeading: popUpMeta.headings,
+      values: this.values,
+      currency: currentRowData.currency.name,
+      datatable: true
+    };
   }
 
   reCalculateEndAction() {
@@ -167,14 +205,6 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       }
     }
     this.cdref.detectChanges();
-  }
-
-  checkBox(event) {
-    this.changeCheckBox.emit(event);
-  }
-
-  get isRightAliged() {
-    return this.cellColumn.isRightAliged ? 'text-right' : '';
   }
 
   actionEmitter(event, type, formName?: any) {
@@ -220,89 +250,6 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     }
   }
 
-  @HostListener('mouseenter') onMouseEnter() {
-    if (!this.tooltip && this.truncatedText) { this.show(); }
-  }
-
-  @HostListener('mouseleave') onMouseLeave() {
-    if (this.tooltip && this.truncatedText) { this.hide(); }
-  }
-
-  @HostListener('click') onMouseClick() {
-    if (this.tooltip && this.truncatedText) { this.hide(); }
-  }
-
-  show() {
-    this.create();
-    this.setPosition();
-    this.renderer.addClass(this.tooltip, 'tooltip');
-    this.renderer.addClass(this.tooltip, 'ng-tooltip-show');
-  }
-
-  hide() {
-    this.renderer.removeClass(this.tooltip, 'ng-tooltip-show');
-    window.setTimeout(() => {
-      if (this.tooltip) {
-        this.renderer.removeChild(document.body, this.tooltip);
-        this.tooltip = null;
-      }
-    }, 500);
-  }
-
-  create() {
-    this.tooltip = this.renderer.createElement('span');
-    this.renderer.appendChild(
-      this.tooltip,
-      this.renderer.createText(this.text) // textNode
-    );
-    this.renderer.appendChild(document.body, this.tooltip);
-    this.renderer.addClass(this.tooltip, 'ng-tooltip');
-  }
-
-  setPosition() {
-    let paddingTop = 0;
-    const hostPos = this.cell.nativeElement.getBoundingClientRect();
-    const tooltipPos = this.tooltip.getBoundingClientRect();
-    const scrollPos = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-    let style = getComputedStyle(this.cell.nativeElement);
-    if (style.paddingTop) {
-      paddingTop = parseInt(style.paddingTop.split('p')[0]);
-    }
-    //topPosition
-    let topForTopTooltip = hostPos.top - tooltipPos.height - this.offset + scrollPos + paddingTop;
-    let leftForTopTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
-
-    // bottom position    
-    let topForBottomTooltip = hostPos.top + scrollPos + paddingTop + parseInt(style.height);
-    let leftForBottomTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
-
-    // right position
-    let topForRightTooltip = hostPos.top - this.offset + scrollPos + paddingTop;
-    let leftForRightTooltip = hostPos.left + parseInt(style.width);
-
-    //left position
-    let topForLeftTooltip = hostPos.top - this.offset + scrollPos + paddingTop;
-    let leftForLeftTooltip = hostPos.left + (hostPos.width - tooltipPos.width) - parseInt(style.width);
-
-    if (topForTopTooltip > 0 && leftForTopTooltip > 0) {
-      this.renderer.setStyle(this.tooltip, 'top', `${topForTopTooltip}px`);
-      this.renderer.setStyle(this.tooltip, 'left', `${leftForTopTooltip}px`);
-      this.renderer.addClass(this.tooltip, `ng-tooltip-top`);
-    } else if (topForBottomTooltip > 0 && leftForBottomTooltip > 0) {
-      this.renderer.setStyle(this.tooltip, 'top', `${topForBottomTooltip}px`);
-      this.renderer.setStyle(this.tooltip, 'left', `${leftForBottomTooltip}px`);
-      this.renderer.addClass(this.tooltip, `ng-tooltip-bottom`);
-    } else if (topForLeftTooltip > 0 && leftForLeftTooltip > 0) {
-      this.renderer.setStyle(this.tooltip, 'top', `${topForLeftTooltip}px`);
-      this.renderer.setStyle(this.tooltip, 'left', `${leftForLeftTooltip}px`);
-      this.renderer.addClass(this.tooltip, `ng-tooltip-right`);
-    } else if (topForRightTooltip > 0 && leftForRightTooltip > 0) {
-      this.renderer.setStyle(this.tooltip, 'top', `${topForRightTooltip}px`);
-      this.renderer.setStyle(this.tooltip, 'left', `${leftForRightTooltip}px`);
-      this.renderer.addClass(this.tooltip, `ng-tooltip-left`);
-    }
-  }
-
   checkIsBoolean(value) {
     if (value instanceof Array) {
       return Boolean(value.length)
@@ -310,7 +257,6 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       return Boolean(value);
     }
   }
-
 
   getContentValue(content,size:number = 15) {
     let currentValue: any,truncatedText: string;
@@ -351,6 +297,26 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     }
   }
 
+  handleToggleEvent() {
+    const toggleConfig = this.cellColumn?.meta?.toggleConfig;
+
+    if(toggleConfig) {
+      const url = toggleConfig.url + this.changedData[this.rowIndex]['id'] + '/';
+      const params = {[toggleConfig.field] : !this.changedData[this.rowIndex][toggleConfig.field]};
+
+      this.service.datatableToggleAPI(url, params).subscribe(result => {
+        this.changedData[this.rowIndex][toggleConfig.field] = result?.[toggleConfig.field];
+        const nameField = toggleConfig.successMsg.match(/{{(.*)}}/).pop(); //Getting name field from successMsg
+
+        if (result?.[toggleConfig.field]) {
+          this.util.setToast(toggleConfig.successMsg.replace('{{'+nameField+'}}', result[nameField]), 'succcess');
+        } else {
+          this.util.setToast(toggleConfig.errorMsg.replace('{{'+nameField+'}}', result[nameField]), 'success');
+        }
+      });
+    }
+  }
+
   checkForTooltip(cellColumn) {
     let tooltip = '';
     if (this.contentTypeValue && cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && cellColumn.value['lookUpColumn']['columnType'] === 'toolTip'
@@ -367,5 +333,9 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       }
     }
     return tooltip;
+  }
+
+  openInNewTab(link) {
+    window.open(link, '_blank');
   }
 }

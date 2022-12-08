@@ -3,12 +3,12 @@ import { FormGroup } from '@angular/forms';
 import * as Chartist from 'chartist';
 import { IBarChartOptions } from 'chartist';
 import { ChartType, ChartEvent } from 'ng-chartist';
-import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 import { ApiService } from 'src/app/_services/api.service';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 import * as ChartistTooltip from '../../../../../assets/js/chartist-plugin-tooltip';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { addDays, differenceInCalendarDays, format, sub, subDays, toDate } from 'date-fns';
+import { addDays, differenceInCalendarDays, format, sub, subDays, toDate } from 'date-fns/esm';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 
 import * as ChartistVerticalHint from '../../../../../assets/js/chartist-plugin-verticalhint';
@@ -136,6 +136,7 @@ export class StackBarChartComponent implements OnInit {
   diffInDateRange;
   resultArrived = false;
   toolTipMetricsDict = {};
+  extraParamsForChart = {};
 
   constructor(private apiService: ApiService,
     private utilsService: UtilsService,
@@ -172,6 +173,11 @@ export class StackBarChartComponent implements OnInit {
               this.disableNextRangeButton = true;
             }
             this.diffInDateRange = (differenceInCalendarDays(new Date(this.endDateRange), new Date(this.startDateRange)) + 1);
+            if (this.currentTab?.meta?.['extraParamForm']?.['checkForChangeInParam'] && this.currentTab?.meta?.['extraParamForm']?.['paramKey']) {
+              const key = this.currentTab.meta['extraParamForm']['paramKey'];
+              const defaultParamValue = this.currentTab.meta['extraParamForm']['defaultParamValue'] ? this.currentTab.meta['extraParamForm']['defaultParamValue'] : {};
+              this.extraParamsForChart = defaultParamValue;
+            } 
             this.getMetricData(this.startDateRange, this.endDateRange);
           }
         }
@@ -189,14 +195,17 @@ export class StackBarChartComponent implements OnInit {
         this.revenueGraphData.series = [];
         this.revenueGraphData.labels = [];
         this.revenueGraphLabels = [];
-        const params = this.passedParams['params']  ? this.passedParams['params'] : {};
+        let params = this.passedParams['params']  ? this.passedParams['params'] : {};
+        if(this.extraParamsForChart) {
+            params  = {...params,...this.extraParamsForChart};
+        }
         let dateRangeCount = (differenceInCalendarDays(new Date(endDateRange), new Date(startDateRange)) + 1);
         let dateRangeParam = {};
         if(this.passedParams['isDateRangeFilter'] && startDateRange && endDateRange) {
           dateRangeParam['length'] = dateRangeCount;
           dateRangeParam['date__range'] = startDateRange + ',' + endDateRange;
         }
-        this.apiService.getBaseURL(this.passedParams['url'] + this.pageId + '&' + this.apiService.toQueryParams(params) + '&' + this.apiService.toQueryParams(dateRangeParam)).subscribe(res => {
+        this.apiService.getBaseURL(this.passedParams['url'] + this.pageId + '&' + this.apiService.toQueryParams(params) + '&' + this.apiService.toQueryParams(dateRangeParam)).subscribe({ next: res => {
           this.resultArrived = true;
           if (res && res.results && Array.isArray(res.results)) {
             if (res.results.length === 0) {
@@ -227,11 +236,12 @@ export class StackBarChartComponent implements OnInit {
                 const dataIndex = res.results.findIndex(el => el && el['date'] === label);
                 if(dataIndex > -1) {
                   let metricsData = Object.assign({}, res.results[dataIndex] ? res.results[dataIndex] : {});
+                  this.setMaxData(this.passedParams, metricsData, 'chart');
                   metricsData["day"] = label;
                   this.metricsArr.forEach((metric, metricIndex) => {
                     if(res.results[dataIndex] && res.results[dataIndex][metric]) {
                       metricsData[metric] = metricsData[metric];
-                      const data = { meta: metricsData, value: Number(res.results[dataIndex][metric]), 'extraData': metricsData };
+                      const data = { meta: metricsData, value: Number(metricsData[metric]), 'extraData': metricsData };
                       revenueGraphList[metricIndex][graphIndex] = data;
                     }
                   });
@@ -291,10 +301,10 @@ export class StackBarChartComponent implements OnInit {
               }
             }
           }
-        }, err => {
+        }, error: err => {
           this.initialLoad = true;
           this.resultEmpty = true;
-        });
+        }});
       }
     }
   }
@@ -316,6 +326,7 @@ export class StackBarChartComponent implements OnInit {
       if (meta && meta.includes('&quot')) {
         meta = JSON.parse(meta.replace(/&quot;/g, '"'));
         meta = meta && meta['data'] ? meta['data'] : meta;
+        this.setMaxData(this.passedParams, meta, 'tooltip');
       }
       let metricHTML = '';
       this.metricsArr.forEach(metric => {
@@ -379,6 +390,22 @@ export class StackBarChartComponent implements OnInit {
     this.revenueGraphLabels = [];
     this.resultEmpty = true;
     this.getMetricData(this.currentStartDateRange, this.currentEndDateRange);
+  }
+
+  setExtraParamsForChart(params) {
+    if (params && JSON.stringify(params) !== JSON.stringify(this.extraParamsForChart)) {
+      this.extraParamsForChart = params;
+      this.getMetricData(this.currentStartDateRange, this.currentEndDateRange);
+    }
+  }
+
+  setMaxData(passedParams, metricsData, type) {
+    const maxKey = passedParams['maxKey'] ? passedParams['maxKey'] : '';
+    const minKey = passedParams['minKey'] ? passedParams['minKey'] : '';
+    if (maxKey && minKey && !isNaN(metricsData[maxKey]) && !isNaN(metricsData[minKey])) {
+      metricsData[maxKey] = (type === 'chart') ? Number(metricsData[maxKey]) - Number(metricsData[minKey]) : Number(metricsData[maxKey]) + Number(metricsData[minKey]);
+      return metricsData;
+    }
   }
 
   ngOnDestroy() {

@@ -1,8 +1,9 @@
 <div [formGroup]="form" style="width: max-content;">
-    <label class="labl mb-0 pb-1"  *ngFor="let opt of options; let i=index" (input)="hoverChip(i)" (mouseenter) ="mouseEnter(i) "  (mouseleave) ="mouseLeave()">
+    <label class="labl mb-0 pb-1" [id]="fields.key"  *ngFor="let opt of options; let i=index" (input)="hoverChip(i)" 
+        (mouseenter) ="mouseEnter(i)"  (mouseleave) ="mouseLeave()">
         <input type="radio" [formControlName]="fields.key" [value]="opt.id"/>
         <div><span class="text-10 badge badge-pill badge"
-                [ngClass]="i < hoverIndex  || (i === options.length - 1 && hoverIndex < options.length - 1) ? 'active': 'inactive'"
-                #statusRef [style.width]="getElementWidth()">{{ opt.name | titlecase }} </span></div>
+            [ngClass]="i < hoverIndex  || (i === options.length - 1 && hoverIndex < options.length - 1) ? 'active' : 'inactive'"
+            #statusRef [style.width]="elementWidth">{{ opt.name | titlecase }} </span></div>
     </label>
 </div>

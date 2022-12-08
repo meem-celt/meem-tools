@@ -1,18 +1,17 @@
 <app-skelton-loader *ngIf="!loaded && !insideWizard" height="440" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
 <div id="line-item-targeting-wrapper simulation-border" class="white-background row rounded m-0 h-100"
-    [ngClass]="{'wizard-pane': insideWizard, 'targeting': !insideWizard, 'simulation-border' : isSimulationTargeting}" *ngIf="loaded">
-    <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded">
+    [ngClass]="{'wizard-pane': insideWizard, 'targeting': !insideWizard, 'simulation-border' : isSimulationTargeting, 'pointer-disable' : !isDataPulledFromServer}" *ngIf="loaded">
+    <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded || !isDataPulledFromServer">
         <div class="d-flex text-center align-items-center">
             <span class="spinner-border text-primary align-middle"></span>
         </div>
     </div>
-    <div *ngIf="!presetShowDropDown" class="border-right loadingAnim" style="width: 200px;"
-        [style.visibility]="formReloaded ? 'visible' : 'hidden'"
-        [ngClass]="{'h-100': insideWizard, 'd-none': isSimulationTargeting}">
+    <div *ngIf="!presetShowDropDown" class="border-right loadingAnim h-100 col-3 p-0" style="width: 200px;"
+        [style.visibility]="formReloaded ? 'visible' : 'hidden'" 
+        [ngClass]="{'d-none': isSimulationTargeting}">
         <div class="px-3 py-4 sbh-12 mg-color">TARGETING CATEGORIES</div>
-        <hr class="mt-0">
-        <div [ngClass]="insideWizard ? 'wizard-pane-tabs' : 'targeting-tabs'">
+        <div [style.height]="'calc(100% - 56px)'" class="overflow-y-auto">
             <div *ngFor="let presetType of activePresetType; let i = index"
                 (click)="onTabSelect(presetType.code, presetType.displayName ? presetType.displayName : presetType.name)" class="cursor p-3"
                 [ngClass]="isTabActive(presetType.code) ? 'active' :''">
@@ -22,76 +21,63 @@
                         <span class="px-1 danger-color" *ngIf="isShowTabRequired(presetType.code)">*</span>
                         <i class="targeting_count_icon icon" *ngIf="showFormMarker(presetType.code, i)"></i></span>
                     <span [ngClass]="isTabActive(presetType.code) ? 'd-block': 'd-none'"
-                        class="icon2-chevron-right ic-10 d-color"></span>
+                        class="icon2-chevron-right ic-10 d-color mr-2"></span>
                 </div>
             </div>
         </div>
     </div>
-    <div class="p-0 loadingAnim h-100 overflow-y" *ngIf="form" [style.width]="presetShowDropDown || isSimulationTargeting ? '100%' : 'calc(100% - 200px)'"
-        [style.visibility]="formReloaded ? 'visible' : 'hidden'">
+    <div *ngIf="form" class="px-2 loadingAnim overflow-y" [style.width]="presetShowDropDown || isSimulationTargeting ? '100%' : 'calc(100% - 200px)'"
+        [style.visibility]="formReloaded ? 'visible' : 'hidden'" [style.height]="insideWizard ? '100%' : 'calc(100% - 62px)'" [ngClass]="{ 'col-9': !presetShowDropDown && !isSimulationTargeting }">
         <form [formGroup]="form" autocomplete="off" class="h-100">
-            <div class="px-3 pt-3 pb-2" *ngIf="getActiveTab()">
+            <div class="px-3 py-4" *ngIf="getActiveTab()">
                 <div class="d-flex flex-row justify-content-between">
                     <div class="t-14 d-color" *ngIf="!presetShowDropDown">
-                        {{tabName}}
+                        {{ tabName }}
                     </div>
                     <div *ngIf="isSimulationTargeting">
                         <span class="t-12 fw-400 pb-color mr-4 cursor" [ngClass]= "{'component-disable op5' : isDisableClickOnTargeting}" (click)="resetForm()">Clear All</span>
                         <span class="icon2-cross ml-auto mr-2 ic-12 cursor cg-color" (click)="isFormDisplayDataHidden.emit(true)"></span>
                     </div>
                 </div>
-                <div class="btn-group" dropdown *ngIf="presetShowDropDown">
-                    <button id="button-animated" dropdownToggle type="button" class="btn btn-outline-primary dropdown-toggle"
-                            aria-controls="dropdown-animated">
-                            {{ tabName }} <span class="caret"></span>
-                    </button>
-                    <ul id="dropdown-animated" *dropdownMenu class="dropdown-menu"
-                        role="menu" aria-labelledby="button-animated">
-                        <li class="cursor" role="menuitem" *ngFor="let presetType of activePresetType;" >
-                            <a class="dropdown-item" 
-                                (click)="showPresetDropDown = !showPresetDropDown;
-                                onTabSelect(presetType.code, presetType.displayName ? presetType.displayName : presetType.name);">
-                              {{ presetType.displayName ? presetType.displayName : presetType.name }}
-                            </a>
-                        </li>
-                    </ul>
-                  </div>
-                <!-- <div class="dropdown rounded d-flex align-items-center justify-content-center"
-                    *ngIf="presetShowDropDown" (clickOutside) = "showPresetDropDown = false">
-                    <div class="d-flex justify-content-between align-items-center cursor h-100 w-100 p-2 rounded preset-dropdown"
-                        (click)="showPresetDropDown = !showPresetDropDown">
-                        <div class="d-flex mr-2 sbh-14 pb-color text-nowrap">{{ tabName }}</div>
-                        <div [ngClass]="showPresetDropDown? 'icon2-dropdown-up': 'icon2-dropdown'" class="ic-8 pb-color"></div>
+                <div *ngIf="presetShowDropDown" class="d-flex justify-content-between">
+                    <div class="btn-group" dropdown>
+                        <button id="button-animated" dropdownToggle type="button" class="btn btn-outline-primary dropdown-toggle"
+                                aria-controls="dropdown-animated">
+                                {{ tabName }} <span class="caret"></span>
+                        </button>
+                        <ul id="dropdown-animated" *dropdownMenu class="dropdown-menu"
+                            role="menu" aria-labelledby="button-animated">
+                            <li class="cursor" role="menuitem" *ngFor="let presetType of activePresetType;let last=last;" >
+                                <a class="dropdown-item" 
+                                    (click)="showPresetDropDown = !showPresetDropDown;
+                                    onTabSelect(presetType.code, presetType.displayName ? presetType.displayName : presetType.name);">
+                                  {{ presetType.displayName ? presetType.displayName : presetType.name }}
+                                  <span class="px-1 danger-color" *ngIf="isShowTabRequired(presetType.code)">*</span>
+                                  <i class="targeting_count_icon icon" *ngIf="showFormMarker(presetType.code, last)"></i>
+                                </a>
+                            </li>
+                        </ul>
                     </div>
-                    <div class="dropdown-content" *ngIf="showPresetDropDown">
-                        <div class="p-3 t-14 d-color d-flex align-items-center dropdown-item cursor"
-                            *ngFor="let presetType of activePresetType"
-                            (click)="showPresetDropDown = !showPresetDropDown;onTabSelect(presetType.code, presetType.displayName ? presetType.displayName : presetType.name);"
-                            [ngClass]="isTabActive(presetType.code) ? 'active-item': ''">
-                            <span class="text-nowrap">{{ presetType.displayName ? presetType.displayName : presetType.name }}</span>
-                        </div>
-                    </div>
-                </div> -->
-                <div class="t-10 l-color pt-1" [ngClass]="insideWizard ? 'pt-3' : 'pt-1'">
+                    <span class="pb-color t-12 cursor align-self-center" (click)="showSummary()">Show targeting summary</span>
+                </div>
+                <div *ngIf="getActiveTab()['description']" [ngClass]="insideWizard ? 'pt-3' : 'pt-1'" class="t-10 l-color">
                     {{ getActiveTab()['description'] }}
                 </div>
             </div>
-            <br *ngIf="presetShowDropDown">
             <hr *ngIf="isSimulationTargeting" class="mt-0">
             <div class="t-10 l-color pt-3" *ngIf="isSimulationTargeting && getActiveTab()['description']">{{ getActiveTab()['description'] }}</div>
-            <div class="form-elements" [ngClass]="{'h-100': insideWizard, 'targeting-form-height': !insideWizard,
-             'overflow-hidden' : isContentTreeTargeting(formFields), 'component-disable' : isDisableClickOnTargeting}" >
+            <div [ngClass]="{'overflow-hidden' : isContentTreeTargeting(formFields), 'component-disable' : isDisableClickOnTargeting}" >
                 <div class="p-3 h-100">
-                    <div class="h-100 overflow-y" *ngIf="isFormArray">
+                    <div class="h-100" *ngIf="isFormArray">
                         <div *ngIf="formFields">
                             <app-form-array [formFields]="formFields" [form]="form" [formArrayName]="formArrayName"
-                                [arrayGroup]="arrayGroup" (dayPartTargeting)="getdayPartTargeting($event)"
+                                [arrayGroup]="arrayGroup" (dayPartTargeting)="getdayPartTargeting($event)" [mini]="mini"
                                 (timeZone)="getTimeZone($event)" (isDayPartTargetingValid)="isFormValid($event)"
                                 *ngIf="formArrayName !== 'keyValueTargeting' && form.get(formArrayName)">
                             </app-form-array>
                             <app-form-array [formFields]="formFields" [form]="keyValueForm"
                                 [formArrayName]="formArrayName" [arrayGroup]="arrayGroup"
-                                (keyValuesTargeting)="getkeyValuesTargeting($event)"
+                                (keyValuesTargeting)="getkeyValuesTargeting($event)" [mini]="mini"
                                 *ngIf="formArrayName === 'keyValueTargeting' && form.get(formArrayName)">
                             </app-form-array>
                         </div>
@@ -100,19 +86,19 @@
                         <app-content-tree-wrapper [insideWizard]="insideWizard" [form]="form"></app-content-tree-wrapper>
                     </div>
                     <div class="" *ngIf="!isFormArray && !isTrackerAndUrl(formFields) && !isContentTreeTargeting(formFields) && !isInvidiGlobalTargeting(formFields)">
-                        <app-input-fields *ngFor="let field of formFields" [isTargeting]="isTargeting" [fields]="field" [form]="form"
+                        <app-input-fields *ngFor="let field of formFields" [isTargeting]="isTargeting" id="{{field.key}}" [fields]="field" [form]="form"
                             (valueChanges)="getExcludingParamsValue($event)"></app-input-fields>
                     </div>
                     <div class="d-flex flex-row" *ngIf="!isFormArray && isTrackerAndUrl(formFields)">
                         <div class="col-5 px-0">
                             <div *ngFor="let field of formFields">
-                                <app-input-fields *ngIf="field.key != 'trackerOption'" [isTargeting]="isTargeting" [fields]="field" [form]="form">
+                                <app-input-fields *ngIf="field.key != 'trackerOption'" id="{{field.key}}" [isTargeting]="isTargeting" [fields]="field" [form]="form">
                                 </app-input-fields>
                             </div>
                         </div>
                         <div class="col-7 ml-5 pl-5">
                             <div *ngFor="let field of formFields">
-                                <app-tracker-part *ngIf="field.key == 'trackerOption'" [fields]="field" [form]="form">
+                                <app-tracker-part *ngIf="field.key == 'trackerOption'" id="{{field.key}}" [fields]="field" [form]="form">
                                 </app-tracker-part>
                             </div>
                         </div>
@@ -122,13 +108,13 @@
                     <div class="d-flex flex-row" *ngIf="!isFormArray && isInvidiGlobalTargeting(formFields)">
                         <div class="col-5 px-0">
                             <div *ngFor="let field of formFields">
-                                <app-input-fields *ngIf="field.key != 'vpOverrideOptions'" [isTargeting]="isTargeting" [fields]="field" [form]="form">
+                                <app-input-fields *ngIf="field.key != 'vpOverrideOptions'" id="{{field.key}}" [isTargeting]="isTargeting" [fields]="field" [form]="form">
                                 </app-input-fields>
                             </div>
                         </div>
                         <div class="col-7 ml-5 pl-5">
                             <div *ngFor="let field of formFields">
-                                <app-input-fields *ngIf="field.key == 'vpOverrideOptions'" [isTargeting]="isTargeting" [fields]="field" [form]="form">
+                                <app-input-fields *ngIf="field.key == 'vpOverrideOptions'" id="{{field.key}}" [isTargeting]="isTargeting" [fields]="field" [form]="form">
                                 </app-input-fields>
                             </div>
                         </div>

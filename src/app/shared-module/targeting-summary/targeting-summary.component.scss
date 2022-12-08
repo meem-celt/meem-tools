@@ -1,0 +1,35 @@
+@import 'voiro-color';
+
+.modalSummary {
+  width: 300px;
+  height: 60vh;
+  background-color: $wizard-summary-pane-bg-color;
+}
+
+:host ::ng-deep {
+  accordion-group .card {
+    background-color: $white-color;
+    border-bottom: 1px solid $solitude;
+  }
+  .dark accordion-group .card {
+    background-color: $wizard-summary-pane-bg-color;
+    border-bottom: 1px solid $solitude-dark;
+  }
+  .error accordion-group .card {
+    border-bottom: none !important;
+  }
+}
+
+.header-border {
+  height: 50px;
+  padding: 16px;
+  border-bottom: 1px solid;
+
+  &.border-g-color {
+    border-color: $solitude-dark;
+  }
+
+  &.border-sl-color {
+    border-color: $solitude;
+  }
+}

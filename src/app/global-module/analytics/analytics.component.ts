@@ -1,38 +1,59 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
+import { Router, NavigationEnd, NavigationStart, ActivatedRoute } from '@angular/router';
+import { lastValueFrom } from 'rxjs';
+import { NgxHotjarService } from 'ngx-hotjar';
+import { Userpilot } from 'userpilot';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { SearchComponent } from '../search/search.component';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { Router, NavigationEnd, NavigationStart } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import * as FullStory from '@fullstory/browser';
-import { getTime, getDay } from 'date-fns';
-declare var userpilotSettings: any;
-declare var userpilotInitiatorSDK: any;
-declare var hotjar: any;
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
+import { MessagingService } from 'src/app/_services/messaging.service';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-analytics',
   templateUrl: './analytics.component.html',
   styleUrls: ['./analytics.component.scss']
 })
-export class AnalyticsComponent {
-  mixPanelProjectToken;
+export class AnalyticsComponent implements OnInit {
   previousPage = '';
   currentPage = '';
   timeSpentOnPageStart1 = 0;
   timeSpentOnPageStart2 = 0;
   timeSpentOnPageEnd = 0;
   initialLoad = true;
+  currentDomain = (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
+  cacheResetInterval: any;
+  userDetails: any;
+  commonSidePaneToggle = false;
+  userPilotEnabled = false;
+  isLoginPage = true;
+  loader: any;
 
   constructor(
+    private hjService: NgxHotjarService,
     private mixpanelService: MixpanelService,
     private router: Router,
+    private route: ActivatedRoute,
     private dataShare: DataShareService,
     private service: ApiService,
     private preferences: PrefrencesService,
+    private breadcrumbService: BreadcrumbService,
+    private errorsHandling : ErrorHandlingService,
+    private modalService: BsModalService,
+    private cdr: ChangeDetectorRef,
+    private messagingService: MessagingService
   ) {
     this.mixpanelService.initializeMixPanel();
-
+    this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+    if (!this.router.url.includes('/login')) {
+      this.isLoginPage = false;
+    }
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
@@ -44,61 +65,122 @@ export class AnalyticsComponent {
           }
           this.getSessionData();
         }
+        if (this.router.navigated) {
+          this.errorsHandling.clear();
+        }
+        if (this.commonSidePaneToggle) {
+          this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
+        }
       }
       if (event instanceof NavigationEnd) {
+        if (event['url'] === '/') {
+          this.router.navigateByUrl('core');
+        }
+        if (event.id === 1 && event.url === event.urlAfterRedirects) {
+          let crumbs = JSON.parse(localStorage.getItem('breadcrumbs'));
+          this.breadcrumbService.setArray(crumbs);
+        }
         this.timeSpentOnPageStart2 = this.timeSpentOnPageStart1;
         this.timeSpentOnPageStart1 = new Date().getTime();
 
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.pageLoadedEvent("Login");
           this.initialLoad = true;
+          this.isLoginPage = true;
+          lastValueFrom(this.service.getBaseURL('core/users/me/?fields=id,username')).then(result => {
+            this.router.navigateByUrl('core');
+          });
         } else {
+          this.isLoginPage = false;
+          if (environment.cache) {
+            if (this.cacheResetInterval) {
+              clearInterval(this.cacheResetInterval);
+            }
+            this.cacheResetCheck();
+            this.cacheResetInterval = setInterval(() => {
+              this.cacheResetCheck();
+            }, 3600000);
+          } else {
+            this.clearCosmetixCache();
+          }
           if (this.initialLoad) {
             this.initialLoad = false;
             this.preferences.getPreferences().subscribe(preferences => {
               if (preferences) {
-                this.service.getUserProfileDetails().subscribe(user => {
-                  this.fullStoryUser(preferences, user);
-                  this.userPilot(preferences, user);
-                });
-                this.loadHotjar(preferences);
+                this.userPilot(preferences, this.userDetails);
+                this.loadHotjar(preferences, this.userDetails);
               }
             });
-          } else {
-            userpilotInitiatorSDK.init();
+            this.callFCMService();
+          } else if (this.userPilotEnabled) {
+            Userpilot.reload();
+          }           
+        }
+        let url = this.router.url;
+        let title = url;
+        if (!title.includes('dashboard')) {
+          if (title.split('/').length == 4) {
+            let titleArray = title.split('/');
+            titleArray.pop();
+            title = titleArray.join('/');
           }
-          userpilotInitiatorSDK.reload();
+          this.pageLoadedEvent(title);
+        }
+        if (event['url'].includes('/tickets') || event['url'].includes('/revenueDrilldown')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
+        } else if (event['url'].includes('/dashboard')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
+        } else {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
         }
       }
     });
 
+    this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
+      if (result) {
+        this.commonSidePaneToggle = result['isOpened'];
+      }
+    });
+    
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
-      if (result['title']) {
-        this.pageLoadedEvent(result['title']);
-      } else if (result['name']) {
-        this.pageLoadedEvent(result['name']);
-      } else if (result['data']) {
-        let url = this.router.url;
-        if (url.includes('leadDetail') || url.includes('lineItemDetail') || url.includes('goalDetail')) {
-          let name = '';
-  
-          if (url.includes('leadDetail')) {
-            name = 'Lead';
-          } else if (url.includes('lineItemDetail')) {
-            name = 'LineItem';
-          } else {
-            name = 'Goal';
-          }
-
-          let obj = {
-            'Entity': name,
-            'ID': result['id'],
-            'Name': result['data']['name'],
-            'LoadTime': this.timeSpentOnPageStart1 - this.timeSpentOnPageEnd,
-          };
-          this.pageLoadedEvent(name + 'Detail');
-          this.mixpanelService.detailPageLoad('DetailPageLoad', obj);
+      let url = this.router.url;
+      let title = url;
+      if (title.includes('dashboard')) {
+        if (result['title']) {
+          title = result['title'];
+        } else {
+          title = 'dashboard';
         }
+        this.pageLoadedEvent(title);
+      }
+      if (result['data'] && (url.includes('leadDetail') || url.includes('lineItemDetail') || url.includes('goalDetail'))) {
+        let name = '';
+        if (url.includes('leadDetail')) {
+          name = 'Lead';
+        } else if (url.includes('lineItemDetail')) {
+          name = 'LineItem';
+        } else {
+          name = 'Goal';
+        }
+        let obj = {
+          'Entity': name,
+          'ID': result['id'],
+          'Name': result['data']['name'],
+          'LoadTime': this.timeSpentOnPageStart1 - this.timeSpentOnPageEnd,
+        };
+        this.mixpanelService.detailPageLoad('DetailPageLoad', obj);
+      }
+    });
+    setTimeout(() => {
+      this.openTabUsingQueryParams();
+    }, 1000);
+  }
+
+  ngOnInit(): void {
+    this.dataShare.getLoaderState().subscribe(result => {
+      if (result) {
+        this.loader = result;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -118,15 +200,12 @@ export class AnalyticsComponent {
       timeSpentOnPageStart1: this.timeSpentOnPageStart1,
       timeSpentOnPageStart2: this.timeSpentOnPageStart2
     };
-
     sessionStorage.setItem('mixpanelAnalytics', JSON.stringify(obj));
   }
 
   getSessionData() {
     if (sessionStorage.getItem('mixpanelAnalytics')) {
-      let obj;
-      obj = JSON.parse(sessionStorage.getItem('mixpanelAnalytics'));
-  
+      let obj = JSON.parse(sessionStorage.getItem('mixpanelAnalytics'));
       this.previousPage = obj.previousPage;
       this.currentPage = obj.currentPage;
       this.timeSpentOnPageStart1 = obj.timeSpentOnPageStart1;
@@ -137,49 +216,117 @@ export class AnalyticsComponent {
   newSuperProperties() {
     this.service.getBaseURL('core/users/me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation').subscribe(result => {            
       localStorage.setItem('userProfileDetails', JSON.stringify(result));
+      this.service.getBaseURL('core/org_user/?fields=team&id=' + result['id']).subscribe(teamResult => {
+        if (teamResult?.results?.length && teamResult.results[0]?.team) {
+          let newData = Object.assign({}, result, { team: teamResult.results[0].team });
+          localStorage.setItem('userProfileDetails', JSON.stringify(newData));
+        }
+      });
       this.mixpanelService.addSuperProperties();
     });
   }
 
-  fullStoryUser(preferences,users) {
-    if (preferences) {
-      const fullStoryKey = preferences[preferences.findIndex(x => x['name'] === "fullStoryKey")]['value'];
-      const fullStoryEnabled = preferences[preferences.findIndex(x => x['name'] === "fullStoryEnabled")]['value'];
-      if (fullStoryEnabled && fullStoryKey && users) {
-          FullStory.init({ orgId: fullStoryKey });
-          FullStory.identify(users.email, {
-            displayName: users.username,
-            email: users.email,
-            lastLogin: users.last_login,
-            dayOfWeek: getDay(new Date(users.last_login)),
-            timeOfDay: getTime(new Date(users.last_login))
-          });
-      }
-    }
-  }
-
-  userPilot(preferences, users) {
+  userPilot(preferences, users) {    
     if (preferences && users) {
       const userPiloKey = preferences[preferences.findIndex(x => x['name'] === "userPilotKey")]['value'];
-      const UserPilotEnabled = preferences[preferences.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
-      if (userPiloKey && UserPilotEnabled) {
-        userpilotSettings = { token: userPiloKey };
-        userpilotInitiatorSDK.init();
-        userpilotInitiatorSDK.identify(users.id, { name: users.first_name, email: users.email, created_at: users.last_login });
-      } else {
-        userpilotSettings = { token: undefined };
+      this.userPilotEnabled = preferences[preferences.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
+      if (userPiloKey && this.userPilotEnabled) {
+        Userpilot.initialize(userPiloKey);
+        Userpilot.identify(users.id, { name: users.first_name, email: users.email, created_at: users.last_login });
       }
     }
   }
     
-  loadHotjar(preferences) {
+  loadHotjar(preferences, user) {
     if (preferences) {
       const hotjarId = preferences[preferences.findIndex(x => x['name'] === "hotjarId")]['value'];
       const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
       const hotjarSV = preferences[preferences.findIndex(x => x['name'] === "hotjarSV")]['value'];
       if (hotjarId && hotjarEnabled && hotjarSV) {
-        hotjar(hotjarId, hotjarSV);
+        this.hjService.hj(hotjarId, hotjarSV);
+      }
+      const userId = user?.id || null;
+      const clientDomain = this.currentDomain;
+      if(userId && clientDomain){
+        this.hjService.hj('identify', userId, {
+          'environment': clientDomain,
+      });
       }
     }
+  }
+
+  setUserIdWithDomain(user) {
+    if (user?.id && this.currentDomain) {
+      user.id = this.currentDomain + '_' + user.id;
+    }
+  }
+  
+  cacheResetCheck() {
+    lastValueFrom(this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true&fields=time')).then(result => {
+      if (!(result?.[0]?.time && localStorage.getItem('configUpdated') && parseInt(localStorage.getItem('configUpdated')) === new Date(result[0]['time']).getTime())) { 
+        this.clearCosmetixCache();
+        localStorage.setItem('configUpdated', (result?.[0]?.time ? new Date(result[0]['time']) : new Date()).getTime().toString());
+      }
+    }).catch(error => {
+      this.clearCosmetixCache();
+    });
+  }
+
+  clearCosmetixCache() {
+    Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
+      localStorage.removeItem(key);
+    });
+  }
+
+  openTabUsingQueryParams() {
+    this.route.queryParams.subscribe(params => {
+      // open form side pane
+      if (params.hasOwnProperty('createRightPane') && params['createRightPane'] !== null) {
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.FORMPANE, 'data': { 'key': params['createRightPane'], 'id': params['editId'] } });
+      }
+      // open side pane
+      if (params.hasOwnProperty('sidePane') && params['sidePane'] !== null) {
+        let paneData = Object.assign({}, params);
+        if (params.hasOwnProperty('dtTabName')) {
+          delete paneData['dtTabName'];
+        }
+        if (params.hasOwnProperty('navTabName')) {
+          delete paneData['navTabName'];
+        }
+        let paneType = paneData['sidePane'];
+        delete paneData['sidePane'];
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': paneType, ...paneData });
+      }
+      // open datatable tab
+      if (params['dtTabName']) {
+        this.dataShare.setTabReload({ dtTabName: params['dtTabName'], fromQuery: true });
+      }
+      // set side nav active
+      if (params['navTabName']) {
+        this.dataShare.setNavTabReload(params['navTabName']);
+      }
+    });
+  }
+
+  callFCMService() {
+    this.messagingService.requestPermission();
+    this.messagingService.receiveMessage();
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKeyPress(event: KeyboardEvent) {
+    if ((event.ctrlKey || event.metaKey) && event.key == "/" && !this.isLoginPage) {
+      if (this.modalService.getModalsCount() > 0 || this.commonSidePaneToggle) {
+        return;
+      }
+      setTimeout(() => {
+        this.modalService.show(SearchComponent, {id: 12, class: 'modal-lg modal-dialog-centered rounded' });
+      }, 100);
+    }
+  }
+  
+  @HostListener("window:beforeunload", ["$event"])
+  applicationClose(event: any) {
+    this.pageLoadedEvent('/');
   }
 }

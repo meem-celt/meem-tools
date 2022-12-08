@@ -24,8 +24,16 @@
             <div class="pr-0 col-9 simulation-tab" appBottomHalf [ngClass]="expandTable ? 'col-12' : 'col-9'" *ngIf="page" id="revenue-drilldown">
                 <div class="d-flex col flex-column pr-0" >
                     <div id="tabs" class="mx-0 p-0 mt-4 h-100" appBottomHalf>
-                        <app-tabs [pageName]="page" [limit]="10" [simulationData]="simulationDetailsData"
-                        [minHeight]="'550px'" (expandTable)="toggleView($event)">
+                        <div *ngIf="simulationDetailsData && simulationDetailsData['status'] == 'CANCELLED'"
+                            class="chart-datatable rounded bw-color h-100 h-75 text-center d-flex align-items-center justify-content-center flex-column">
+                            <img src="assets/images/DashboardEmptyState.svg" alt="Dashboard Empty" class="mb-3" />
+                            <br />
+                            <span class="t-10 cg-color">Unfortunately, there is no data available to be shown in this
+                                section.</span>
+                        </div>
+                        <app-tabs [pageName]="page" [limit]="10" [simulationData]="simulationDetailsData" [minHeight]="'550px'"
+                            (expandTable)="toggleView($event)"
+                            *ngIf="!simulationDetailsData || (simulationDetailsData && simulationDetailsData['status'] !== 'CANCELLED')">
                         </app-tabs>
                     </div>
                 </div>
@@ -34,8 +42,4 @@
                 class="position-absolute right-0 btn btn-lg sbh-14 pb-color discard-button"> {{ id ? 'Back to Simulation tab' : 'Cancel' }} </button>
         </div>
     </div>
-</div>
-
-<div class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-lead-goal-pane [id]="goalClickId" appPaneClose *ngIf="goalPaneToggle" ></app-lead-goal-pane>
 </div>

@@ -1,15 +1,14 @@
 import { Component, OnInit, SimpleChanges, Output, EventEmitter, Input } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-revenue-reconcilation-pane',
   templateUrl: './revenue-reconcilation-pane.component.html',
-  styleUrls: ['./revenue-reconcilation-pane.component.scss']
 })
 export class RevenueReconcilationPaneComponent implements OnInit {
-  @Output() public closePane = new EventEmitter<boolean>();
+  @Output() closePane = new EventEmitter<boolean>();
   @Input() parameters;
   id: number;
   page: string;
@@ -22,10 +21,13 @@ export class RevenueReconcilationPaneComponent implements OnInit {
   leadId;
   nameFromDrllDownTab;
   leadNameClick;
+  tabs = ['Revenue Recon', 'Recon History'];
 
-  constructor(private dataShare: DataShareService, private router: Router) {
-    document.documentElement.style.setProperty('--goalPaneHeight', 'calc(100vh - 250px)');
-     }
+  constructor(
+    private dataShare: DataShareService,
+    private router: Router,
+    private mixpanelService: MixpanelService
+    ) { }
 
   ngOnInit(): void {
     this.id = this.parameters['id'];
@@ -87,6 +89,11 @@ export class RevenueReconcilationPaneComponent implements OnInit {
         this.leadNameClick = this.leadPageName ? this.leadPageName : this.data.name;
       }
     });
+  }
+
+  changeTab(event) {
+    this.tab = event + 1;
+    this.mixpanelService.sidePaneTabChangedEvent(this.tabs[event], this.data.name);
   }
 
   close() {

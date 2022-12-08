@@ -1,6 +1,4 @@
-import { format } from 'date-fns';
-import { storage } from 'firebase';
-import { data } from 'jquery';
+import { format } from 'date-fns/esm';
 
 export class Utility {
   static validURL(str) {
@@ -271,6 +269,18 @@ export class Utility {
         Object.keys(x).reduce(function(isEqual, key) {
           return isEqual && Utility.deepEqual(x[key], y[key]);
         }, true) : (x === y);
+  }
+
+  static arrayDeepEqual(x, y) {
+    if (Array.isArray(x) && Array.isArray(y) && x.length == y.length) {
+      let checkEqual = [];
+      for (let i = 0; i < x.length; i++) {
+        checkEqual.push(this.deepEqual(x[i], y[i]));
+      }
+      return !checkEqual.includes(false);
+    } else {
+      return false;
+    }
   }
 
   

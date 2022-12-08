@@ -1,8 +1,8 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
-import { addMonths, addYears, differenceInMonths, differenceInYears, format } from 'date-fns';
+import { addMonths, addYears, differenceInMonths, differenceInYears, format } from 'date-fns/esm';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { Subscription } from 'rxjs';
@@ -11,8 +11,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 @Component({
   selector: 'dashboard-line-bar-chart',
   templateUrl: './line-bar-chart.component.html',
-  styleUrls: ['./line-bar-chart.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./line-bar-chart.component.scss']
 })
 export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
   @Output() loadedEvent = new EventEmitter<any>();
@@ -192,6 +191,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
   lineSeries: any;
   barSeries: any;
   dataSubscription: Subscription;
+  decimalsFormat: number;
 
   // Mixpanel
   startTime: number;
@@ -206,6 +206,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
   ngOnInit(): void {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+      this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
     });
     this.colors = [...this.cardData.colors];
     if (this.cardData.chart_meta) {
@@ -341,7 +342,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
-    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
+    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe({ next: result => {
       this.overallData = [...result];
       if (this.dimensionAxis && !this.cardData?.chart_meta?.hideOthers) {
         let deleteIndex = [];
@@ -378,7 +379,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
         });
       });
       this.maxValue = Math.max.apply(null, allArray);
-      this.maxValue = NumberFormat.nFormatter(this.maxValue, 2, this.currencyFormat);
+      this.maxValue = NumberFormat.nFormatter(this.maxValue, this.decimalsFormat, this.currencyFormat);
       if (this.dimensionAxis) {
         this.totalLength = this.overallData.length;
       } else {
@@ -395,11 +396,11 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       } else {
         this.resultsArrived(true);
       }
-    }, error => {
+    }, error: error => {
       this.resultArrived = true;
       this.resultsArrivedEvent.emit(true);
       this.resultsArrived(true);
-    });
+    }});
   }
 
   setChartData() {
@@ -609,7 +610,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   formatValue(value: number) {
-    return Number(NumberFormat.nFormatter(value, 2, this.currencyFormat, this.maxValue.si));
+    return Number(NumberFormat.nFormatter(value, this.decimalsFormat, this.currencyFormat, this.maxValue.si));
   }
 
   navigate(direction: string) {

@@ -1,0 +1,65 @@
+<div class="" style="overflow: hidden;" backdrop (clickBackDrop)="dialogToClose()">
+    <div class="container h-100 pane-container px-0">
+        <div class="w-100 bw-color sticky-top" *ngIf="loader">
+            <div class="d-flex justify-content-between align-items-start mx-4 py-4">
+                <div class="d-flex flex-column w-75">
+                    <div class="sbh-20 d-color cursor d-flex flex-row text-nowrap">
+                        {{ isDuplicate ? 'Duplicate' : (id ? 'Update' : 'Create') }} {{ title | clientNameConvention | async }}
+                        <ng-container *ngIf="editEntityName">
+                            <span class="px-1">|</span>
+                            <div style="max-width: 300px;">
+                                <div appEllipses placement="left">{{ editEntityName }}</div>
+                            </div>
+                        </ng-container>
+                    </div>
+                    <span class="sbh-10 l-color mt-2 text-uppercase ts6" *ngIf="subTitle">
+                        {{ subTitle }}
+                    </span>
+                </div>
+                <div class="cursor"
+                    (click)="dialogToClose(); mixpanelWidgetEvent(false, 'SidePaneClosed', id ? id.toString() : '');"><span
+                        class="icon2-cross l-color ic-12"></span></div>
+            </div>
+            <app-pane-tabs *ngIf="tabs.length>0" [tabs]="tabs" (changeTab)="changeTab($event)"> </app-pane-tabs>
+        </div>
+        <div *ngIf="(tab === 0 || !isAnotherTab)">
+            <div *ngTemplateOutlet="mainTab"></div>
+        </div>
+
+        <div *ngIf="tab === 1" class="pt-2">
+            <app-action-items [id]="id" [formName]="formName"></app-action-items>
+        </div>
+    </div>
+</div>
+
+<ng-template #mainTab>
+    <div class="d-flex flex-column">
+        <ng-container *ngIf="loader">
+            <div class="d-flex align-items-center justify-content-end px-0 mx-4" *ngIf="!id">
+                <button type="button" class="btn btn-link btn-sm px-0" (click)="reset()">Reset</button>
+            </div>
+            <div class="mx-4">
+                <div class="t-12 fw-400 p-2 ml-0 mr-3 mb-2 mt-2 font-italic note rounded" *ngIf="errorMessage">
+                    {{ errorMessage | clientNameConvention | async }}
+                </div>
+            </div>
+        </ng-container>
+
+        <div class="px-4 pt-2 pb-0" style="overflow-y: auto;" [style.height]="errorMessage ? 'calc(100vh - 170px)' : 'calc(100vh - 162px)'">
+            <app-common-form [id]="id" [formName]="formName" (formConfiguration)="loadForm($event)" (processedValues)="onSubmit($event)"
+                [reset]="resetVal" [submit]="submit" [loaderPosition]="expandSidePane ? 80 : 85" (outputFormGroup)="setErrors($event)"></app-common-form>
+        </div>
+
+        <ng-container *ngIf="loader">
+            <hr class="my-0">
+            <footer class="footer mx-4 py-3">
+                <div class="d-flex justify-content-end">
+                    <button type="button" (click)="isSavePressed=false;submitForm()" class="btn btn-link btn-md"
+                        style="min-height:40px" *ngIf="!formMeta?.['hideCreateNew']">Save & Create New</button>
+                    <button type="button" (click)="isRestrictToOne?checkForRestrictions():submitForm();isSavePressed=true;"
+                        class="btn btn-primary btn-md sbh-14" style="min-height:40px"> {{ customSubmitButtonName || (isDuplicate ? 'Duplicate' : (id ? 'Update' : 'Create')) }}</button>
+                </div>
+            </footer>
+        </ng-container>
+    </div>
+</ng-template>

@@ -1,0 +1,10 @@
+<app-pane-tabs [tabs]="['Generate Report', 'Report History']" [activeTabIndex]="tab - 1"
+    (changeTab)="tab = $event + 1; tab == 1 ? reportIDPreShow = undefined : markReportsRead()"></app-pane-tabs>
+
+<div *ngIf="tab === 1" class="px-4 overflow-y-scroll overflow-x-hidden" style="height: calc(100% - 180px);">
+    <app-report-form (submitted)="submitReport($event)" [id]="reportIDPreShow"></app-report-form>
+</div>
+
+<div *ngIf="tab === 2">
+    <app-reports-history (openInformationID)="showInformation($event)" [isContextualReport]="false"></app-reports-history>
+</div>

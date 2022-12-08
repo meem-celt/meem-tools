@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, Input, ViewChild } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -11,7 +11,7 @@ import { ApiService } from 'src/app/_services/api.service';
 export class BasicDropdownComponent implements AfterViewInit {
 
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @ViewChild('dropDown') dropDown: ElementRef;
   show = false;
   options: any = [];
@@ -70,7 +70,7 @@ export class BasicDropdownComponent implements AfterViewInit {
       return;
     }
     params['start'] = this.next;
-    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
+    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe({ next: result => {
       if (result['previous'] == null) {
         this.options = result['results'];
       } else {
@@ -81,12 +81,12 @@ export class BasicDropdownComponent implements AfterViewInit {
       } else {
         this.next = null;
       }
-    }, (error: HttpErrorResponse) => {
+    }, error: (error: HttpErrorResponse) => {
       if (error.status === 400) {
         this.options = [];
         this.next = null;
       }
-    });
+    }});
   }
 
   setValue(value) {

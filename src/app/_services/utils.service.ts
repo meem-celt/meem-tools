@@ -1,13 +1,17 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { lastValueFrom, Observable } from 'rxjs';
 import { ClientNameConventionService } from './clientNameConvention.service';
 import { ApiService } from './api.service';
-import { Router } from '@angular/router';
 import { DataShareService } from './dataShare.service';
 import { PageComponentActionsService } from './pageConfig.service';
 import { VoiroUtility } from '../_utility/voiro.utility';
 import { ErrorHandlingService } from './error-handling.service';
+import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
+import { AppConfig } from '../app.config';
+import { Utility } from '../_helper/utils';
 import { environment } from 'src/environments/environment';
-import { differenceInCalendarDays, addDays, toDate } from 'date-fns';
+import { PrefrencesService } from './preferences.service';
 
 @Injectable({
   providedIn: 'root'
@@ -18,7 +22,10 @@ export class UtilsService {
     private router: Router,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
-    private errorsHandling: ErrorHandlingService
+    private errorsHandling: ErrorHandlingService,
+    private config: AppConfig,
+    private preferences: PrefrencesService,
+    private formatTimePipe: FormatTimePipe
   ) { }
 
   checkForClientNameConvention() {
@@ -64,23 +71,32 @@ export class UtilsService {
     return isPageComponentAction;
   }
 
+  appendURLEntity(name: string) {
+    return name + this.router.url.split('/')[2];
+  }
+
   getToasterTimeout(msgType) {
-    let timeout = 2000;
+    let timeout = 5000;
     let pageComponentActions = this.getPageComponentActions();
     if (pageComponentActions && pageComponentActions.length > 0) {
       if (msgType === 'success') {
         let index = pageComponentActions.findIndex(el => el.name.includes("isSnackbarSuccessTimeout"));
-        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 2000;
+        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 5000;
       }
       if (msgType === 'error') {
         let index = pageComponentActions.findIndex(el => el.name.includes("isSnackbarErrorTimeout"));
-        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 2000;
+        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 5000;
       }
     }
     return timeout;
   }
 
   setToast(msg: any, msgType: string, extraOptions?: any) {
+    if(extraOptions?.checkForNonFieldErrors){
+      if (msg?.error) {
+        msg = Object.keys(msg.error)[0] + ' ' + Object.values(msg.error)[0];
+      }
+    }
     this.dataShare.setSnackbar({action : 'add', data: {
       msg: msg,
       action: [
@@ -116,7 +132,7 @@ export class UtilsService {
             "errorsCount": error.errorList.length,
             "lastModified": new Date(),
             "errorDetails": error.errorList,
-            "url": this.getDetailPageUrl(error.type, error.id),
+            "url": this.getDetailPageUrl(error.type, error.id).toString(),
             "errorType": 'errors'
           }
           this.errorsHandling.add(data);
@@ -134,7 +150,7 @@ export class UtilsService {
             "errorsCount": warning.errorList.length,
             "lastModified": new Date(),
             "errorDetails": warning.errorList,
-            "url": this.getDetailPageUrl(warning.type, warning.id),
+            "url": this.getDetailPageUrl(warning.type, warning.id).toString(),
             "errorType": 'warnings'
           }
           this.errorsHandling.add(data);
@@ -171,20 +187,59 @@ export class UtilsService {
     this.errorsHandling.remove(id);
   }
 
-  getDetailPageUrl(type,id) {
-    let coreurl = window.location.protocol + "//" + window.location.host + '/' + environment.base_url +"core/{page}/" + id;
-    let channelurl = window.location.protocol + "//" + window.location.host + '/' +  environment.base_url +"channels/{page}/" + id;
-    switch(type){
-      case 'campaign': coreurl = coreurl.replace('{page}','campaignDetail'); return coreurl;
-      case 'campaignadtarget': coreurl = coreurl.replace('{page}','goalDetail'); return coreurl;
-      case 'lead': coreurl = coreurl.replace('{page}','leadDetail'); return coreurl;
-      case 'lineitem': coreurl = coreurl.replace('{page}','lineItemDetail'); return coreurl;
-      case 'proposal': coreurl = coreurl.replace('{page}','proposalDetail'); return coreurl;
-      case 'proposalLineItem': coreurl = coreurl.replace('{page}','proposalLineItemDetail'); return coreurl;
-      case 'advertiser': channelurl = channelurl.replace('{page}','advertiser'); return channelurl;
-      case 'brand': channelurl = channelurl.replace('{page}','brand'); return channelurl;
-      case 'agency': channelurl = channelurl.replace('{page}','agency'); return channelurl;
-      case 'goal': coreurl = coreurl.replace('{page}','goalDetail'); return coreurl;
+  getDetailPageUrl(type: string, id: string, base_url = true, slash = false) {
+    let url = slash ? '/{prefix}/{page}/' : '{prefix}/{page}/';
+    url = url.replace('{prefix}', (['advertiser', 'brand', 'agency'].includes(type) ? 'channels' : 'core'));
+    let icon = '';
+    let tooltip = '';
+    switch(type) {
+      case 'campaign': 
+        url = url.replace('{page}', 'campaignDetail');
+        icon = 'icon2-campaign';
+        tooltip = 'Campaign';
+        break;
+      case 'campaignadtarget': 
+      case 'goal': 
+        url = url.replace('{page}', 'goalDetail');
+        break;
+      case 'lead': 
+        url = url.replace('{page}', 'leadDetail');
+        icon = 'icon2-leads';
+        tooltip = 'Lead';
+        break;
+      case 'lineItem': 
+        url = url.replace('{page}', 'lineItemDetail');
+        icon = 'icon2-line-item';
+        tooltip = 'Line Item';
+        break;
+      case 'proposal': 
+        url = url.replace('{page}', 'proposalDetail');
+        break;
+      case 'proposalLineItem': 
+        url = url.replace('{page}', 'proposalLineItemDetail');
+        break;
+      case 'advertiser': 
+        url = url.replace('{page}', 'advertiser');
+        icon = 'icon2-advertiser';
+        tooltip = 'Advertiser';
+        break;
+      case 'brand': 
+        url = url.replace('{page}', 'brand');
+        break;
+      case 'agency': 
+        url = url.replace('{page}', 'agency');
+        break;
+      default:
+        break;
+    }
+    if (base_url) {
+      return window.location.protocol + '//' + window.location.host + '/' + environment.base_url + url + id;
+    } else {
+      return {
+        url: url,
+        icon: icon,
+        tooltip: tooltip
+      };
     }
   }
 
@@ -197,36 +252,47 @@ export class UtilsService {
     const activeRoute = this.router.url.split('/');
     const id = entityId ? entityId : activeRoute[activeRoute.length - 1];
     if (!isNaN(Number(id)) && buttonConfig && buttonConfig['meta'] && buttonConfig['meta']['checkIfCreateOrEditDisabled']) {
-      let meta = buttonConfig['meta']['checkIfCreateOrEditDisabled'];
-      const routerlist = meta['routerList'];
-      if (routerlist) {
-        let matchRoute = activeUrl === 'isEdit' ? routerlist : routerlist.filter(route => activeUrl === route['routeUrl']);
-        if (matchRoute && matchRoute.length > 0) {
-          await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(async res => {
-            if (res && res.results) {
-              if ((meta['checkField'] && res.results[0] && !res.results[0][meta['checkField']]) || (!meta['checkField'] && !res.results[0])) {
-                returnDisabled['isDisabled'] = true;
-                returnDisabled['open'] = activeUrl === 'isEdit' && !(meta['open'] === false);
-                if (meta['snackbarUrl'] && meta['snackbarUrl']['field']) {
-                  if (res.results[0][meta['snackbarUrl']['field']]) {
-                    returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage1'];
-                  } else {
-                    returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage2'];
+      let metaList = [];
+      if (Array.isArray(buttonConfig['meta']['checkIfCreateOrEditDisabled'])) {
+        metaList = buttonConfig['meta']['checkIfCreateOrEditDisabled'];
+      } else {
+        metaList = [buttonConfig['meta']['checkIfCreateOrEditDisabled']];
+      }
+      for (let i = 0; i < metaList.length; i++) {
+        let meta = metaList[i];
+        const routerlist = meta['routerList'];
+        if (routerlist) {
+          let matchRoute = activeUrl === 'isEdit' ? routerlist : routerlist.filter(route => activeUrl === route['routeUrl']);
+          if (matchRoute && matchRoute.length > 0) {
+            await lastValueFrom(this.service.getBaseURL(matchRoute[0]['apiURL'] + id)).then(async res => {
+              if (res?.results || meta['checkExists']) {
+                if ((meta['checkField'] && res.results[0] && !res.results[0][meta['checkField']]) 
+                  || (!meta['checkField'] && ((meta['checkExists'] && res) || (!meta['checkExists'] && !res.results.length)))) {
+                  returnDisabled['isDisabled'] = true;
+                  returnDisabled['open'] = activeUrl === 'isEdit' && !(meta['open'] === false);
+                  if (meta['snackbarUrl'] && meta['snackbarUrl']['field']) {
+                    if (res.results[0][meta['snackbarUrl']['field']]) {
+                      returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage1'];
+                    } else {
+                      returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage2'];
+                    }
+                  } else if (meta['snackbarMessage']) {
+                    returnDisabled['snackbarMessage'] = meta['snackbarMessage'];
                   }
-                } else if (meta['snackbarMessage']) {
-                  returnDisabled['snackbarMessage'] = meta['snackbarMessage'];
+                  await this.setClientNameConventionForSentence(returnDisabled['snackbarMessage']).then((sentence) => {
+                    returnDisabled['snackbarMessage'] = sentence;
+                  });
                 }
-                await this.setClientNameConventionForSentence(returnDisabled['snackbarMessage']).then((sentence) => {
-                  returnDisabled['snackbarMessage'] = sentence;
-                });
               }
-              return returnDisabled;
-            }
-          }, err => {
-            if (err) {
-              returnDisabled['isDisabled'] = false;
-            }
-          });
+            }, err => {
+              if (err) {
+                returnDisabled['isDisabled'] = false;
+              }
+            });
+          }
+        }
+        if (returnDisabled['isDisabled']) {
+          return returnDisabled;
         }
       }
     }
@@ -236,7 +302,7 @@ export class UtilsService {
   async setClientNameConventionForSentence(error) {
     if (error) {
       let clientNameConvention = [];
-      await this.clientNameService.getClientNameConventions().toPromise().then(result => {
+      await lastValueFrom(this.clientNameService.getClientNameConventions()).then(result => {
         if (result && Array.isArray(result)) {
           clientNameConvention = result;
           let errArr = error.split(" ");
@@ -292,14 +358,14 @@ export class UtilsService {
 
   async isCreateButtonHidden(buttonConfig, activeUrl, entityId ?: any) {
     let isDisabled = false;
-    const id = entityId ? entityId : this.getIdFroRoute();
+    const id = entityId ? entityId : this.getIdFromRoute();
     if (!isNaN(Number(id)) && buttonConfig && buttonConfig['meta'] && buttonConfig['meta']['checkIfHidden']) {
       let meta = buttonConfig['meta']['checkIfHidden'];
       const routerlist = meta['routerList'];
       if (routerlist) {
         let matchRoute = routerlist.filter(route => activeUrl === route['routeUrl']);
         if ((matchRoute && matchRoute.length > 0)) {
-          await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(async res => {
+          await lastValueFrom(this.service.getBaseURL(matchRoute[0]['apiURL'] + id)).then(async res => {
             if (res && res.results && res.results.length === 0) {
               isDisabled = true;
             }
@@ -317,7 +383,7 @@ export class UtilsService {
 
   async checkIfEnityEditEnabled(id, url) {
     let isConfigDisabled = false;
-    await this.pageConfig.getButtonConfig('isEdit').toPromise().then(async result => {
+    await lastValueFrom(this.pageConfig.getButtonConfig('isEdit')).then(async result => {
       if (result) {
         let buttonConfig = [];
         let editConfig = {};
@@ -329,7 +395,7 @@ export class UtilsService {
           editConfig = null;
         }
         if (editConfig && editConfig['type'] && editConfig['meta'] && editConfig['meta']['checkIfButtonDisabled']) {
-          await this.service.getBaseURL(editConfig['meta']['checkIfButtonDisabled']['url'] + id).toPromise().then(res => {
+          await lastValueFrom(this.service.getBaseURL(editConfig['meta']['checkIfButtonDisabled']['url'] + id)).then(res => {
             if (res && res.results && res.results.length > 0) {
               isConfigDisabled = true;
             }
@@ -344,46 +410,90 @@ export class UtilsService {
     return isConfigDisabled;
   }
 
+  setDateTime(date: string, time?: string) {
+    let newDate = new Date(date);
+    if (time) {
+      let hours = parseInt(time.split(':')[0]);
+      let mins = parseInt(time.split(':')[1]);
+      newDate.setHours(hours);
+      newDate.setMinutes(mins);
+    } else {
+      newDate = this.formatTimePipe.transform(newDate)
+    }
+    return newDate;
+  }
+
   getMetaDataConfigsFormat(configs:any,data:any): [any[], number] {
     let metaData = [],count=0;
     if (configs && data) {
       Object.entries(data).filter(([key, value]) => value === null).map(([key]) => data[key] = '');
       Object.entries(configs.dataDict).forEach(([key]) => {
-        let metaValue;
+        let metaValue: any;
 
-        if(configs.dataDict[key].hasOwnProperty('currency')) {
+        if (configs.dataDict[key].hasOwnProperty('currency')) {
           configs.dataDict[key]['currency'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['currency'], data);
         }
 
-        if(configs.dataDict[key].hasOwnProperty('dependantKey')) {
+        if (configs.dataDict[key].hasOwnProperty('dependantKey')) {
           configs.dataDict[key]['dependantKey']['value'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['dependantKey']['key'], data);
         }
 
-        if(Array.isArray(configs.dataDict[key].key)) {
+        if (configs.dataDict[key].hasOwnProperty('range_keys')) {
           metaValue = [];
-          configs.dataDict[key].key.forEach(key => {
-            let value = this.getValueFromInfiniteDepth(key, data);
-            if(value) {
-              metaValue.push(value);
-            }
-          })
+          let range_keys = Object.assign({}, configs.dataDict[key].range_keys);
+          if (range_keys.hasOwnProperty('start_date') && range_keys.hasOwnProperty('end_date') &&
+            range_keys.hasOwnProperty('start_time') && range_keys.hasOwnProperty('end_time') && Object.keys(data).length > 0) {
+            let startDate = this.getValueFromInfiniteDepth(range_keys['start_date'], data);
+            let startTime = this.getValueFromInfiniteDepth(range_keys['start_time'], data);
+            let endDate = this.getValueFromInfiniteDepth(range_keys['end_date'], data);
+            let endTime = this.getValueFromInfiniteDepth(range_keys['end_time'], data);
+            metaValue.push(this.setDateTime(startDate, startTime));
+            metaValue.push(this.setDateTime(endDate, endTime));
+          }
+        } else if (Array.isArray(configs.dataDict[key].key)) {
+          metaValue = [];
+          for (let i = 0; i < configs.dataDict[key].key.length; i++) {
+            let value = this.getValueFromInfiniteDepth(configs.dataDict[key].key[i], data);
+            metaValue.push(value ? (configs.dataDict[key]?.pipe === 'dateTimeRange' ? this.setDateTime(value) : value) : '');
+          }
+          if (!metaValue.filter(val => val).length) {
+            metaValue = [];
+          }
         } else if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
           let arrayKey = configs.dataDict[key].arrayKey.split('__');
           metaValue = data[configs.dataDict[key].key].map(el => arrayKey[1] ? el[arrayKey[0]][arrayKey[1]] : el[arrayKey[0]]).join(", ");
-        } else if (configs.dataDict[key].hasOwnProperty('array') && !configs.dataDict[key]['array']) {
+        } else {
           metaValue = this.getValueFromInfiniteDepth(configs.dataDict[key].key, data);
+          if (configs.dataDict[key].arrayKey) {
+            metaValue = metaValue.map((el: any) => this.getValueFromInfiniteDepth(configs.dataDict[key].arrayKey, el));
+          }
+          if (['array', 'approvers'].includes(configs.dataDict[key]?.pipe)) {
+            metaValue = metaValue.join(", ");
+          }
         }
-        metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'] ,pipe: configs.dataDict[key]['pipe'], config:configs.dataDict[key]});
-        count++;
+        let config = configs.dataDict[key];
+        if (config?.iconsReform) {
+          config['icons'] = [this.getDetailPageUrl(this.getValueFromInfiniteDepth(config.iconsReform, data), '', false, true)];
+        }
+        let valid = true;
+        if (config?.conditionalShow) {
+          eval(config.conditionalShow);
+        }
+        if (valid) {
+          metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'], pipe: configs.dataDict[key]['pipe'], tooltipPos: configs.dataDict[key].hasOwnProperty('tooltipPos') ? configs.dataDict[key]['tooltipPos'] : 'left', config: config });
+          count++;
+        }
       });
     }
     metaData.sort((a, b) => a.pos - b.pos);
-    return [metaData,count];
+    return [metaData, count];
   }
   
-  getIdFroRoute() {
-    const routes = this.router.url.split('/');
-    return routes[routes.length - 1];
+  getIdFromRoute() {
+    let activeUrl;
+    let id;
+    [activeUrl, id] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+    return id;
   }
 
   async setInitialValueFromDropdown(fields,form) {
@@ -391,7 +501,7 @@ export class UtilsService {
     if(fields && fields.metaData && fields.metaData['setInitialValueFromDropdown']) {
       let url = fields.url ? fields.url : '';
       if(url && form && form.controls && !form.controls[fields.key].value) {
-        await this.service.getBaseURL(fields.url).toPromise().then(res => {
+        await lastValueFrom(this.service.getBaseURL(fields.url)).then(res => {
           if (res && res.results && res.results.length > 0) {
             value = res.results[0];
             return value;
@@ -415,7 +525,7 @@ export class UtilsService {
      const url = fields.metaData['setValueBasedOnKeysValue']['url'];
      const mandatorykey = fields.metaData['setValueBasedOnKeysValue']['mandatorykey'];
      if(data[checkForKey] && data[checkForKey].hasOwnProperty('id') && !data[checkForKey][mandatorykey]) {
-       data[checkForKey] =  await this.service.getBaseURL(url + data[checkForKey]['id']).toPromise().then(res => {
+       data[checkForKey] =  await lastValueFrom(this.service.getBaseURL(url + data[checkForKey]['id'])).then(res => {
           if(res && res.results) {
             return  res.results[0];
           }
@@ -554,20 +664,73 @@ export class UtilsService {
     return value.toLocaleString(locale, options);
   }
 
-  getValueFromInfiniteDepth(key, obj): any {
+  getValueFromInfiniteDepth(key: string, obj: any): any {
     let value = '';
-    let keyArray = key.split('__');
-    if(keyArray) {
-      keyArray.forEach(key => {
-        if(obj && Object.keys(obj).length) {
-          value = obj[key]
-          obj = value;
-        } else {
-          value = '';
-        }
-      });
-  }
+    if (obj && Object.keys(obj).length) {
+      let keyArray = key.split('__');
+      if (keyArray) {
+        keyArray.forEach(key => {
+          if (obj[key] || obj[key] === 0) {
+            value = obj[key];
+            obj = value;
+          } else {
+            obj = {};
+          }
+        });
+      }
+    }
+    if (!Array.isArray(value) && typeof value == 'object') {
+      value = '';
+    }
     return value;
+  }
+
+  showDialogBox(metaInfo) {
+    const SubscribeObservable = new Observable((observer) => {
+      if (metaInfo) {
+        this.dataShare.showDialogBox({
+          icon: metaInfo['icon'],
+          title: metaInfo['title'],
+          irreversible: metaInfo['irreversible'] ? true : false,
+          isBackdropDisabled: metaInfo['isBackdropDisabled'] ? true : false,
+          message: metaInfo['message'] ? metaInfo['message'] : '',
+          actions: [
+            {
+              text: metaInfo['discardText'] ? metaInfo['discardText'] : "No",
+              class: metaInfo['discardClass'] ? metaInfo['discardClass'] : "btn btn-light btn-lg sbh-14 d-color mr-2",
+              onClick: () => {
+                observer.next(false);
+              }
+            }, {
+              text: metaInfo['submitText'] ? metaInfo['submitText'] : "Yes",
+              class: metaInfo['submitClass'] ? metaInfo['submitClass'] : "btn btn-primary sbh-14 btn-lg",
+              onClick: () => {
+                observer.next(true);
+              }
+            }
+          ]
+        });
+      } else {
+        observer.next(true);
+      }
+    });
+    return SubscribeObservable;
+  }
+  
+  getUrlBasedOnContentType(type) {
+    switch(type) {
+      case 'Lead' : return this.config.lead.replace(this.config.baseUrl,'');
+      case 'Campaign' : return this.config.campaign.replace(this.config.baseUrl,'');
+      case 'Line item' : return this.config.lineItem.replace(this.config.baseUrl,'');
+      case 'Proposal' : return this.config.proposal.replace(this.config.baseUrl,'');
+      case 'Proposal line item' : return this.config.proposalLineItem.replace(this.config.baseUrl,'');
+      case 'Campaign ad target': return this.config.goal.replace(this.config.baseUrl,'');
+      case 'Advertiser': return this.config.advertiser.replace(this.config.baseUrl,'');
+      case 'Brand': return this.config.brand.replace(this.config.baseUrl,'');
+      case 'Agency': return this.config.agency.replace(this.config.baseUrl,'');
+      case 'Ticket': return this.config.ticket.replace(this.config.baseUrl,'');
+      case 'default': '';
+    }
   }
 
   isObjectEmpty(obj: any): boolean {
@@ -580,7 +743,68 @@ export class UtilsService {
     }
     return isEmpty;
   }
+  
+  isFileAllowed(fileName: string, allowedFiles: Array<string>) {
+    let isFileAllowed = false;
+    const regex = /(?:\.([^.]+))?$/;
+    const extension = regex.exec(fileName);
+    if (undefined !== extension && null !== extension) {
+      for (const ext of allowedFiles) {
+        if (ext === extension[0]) {
+          isFileAllowed = true;
+        }
+      }
+    }
+    return isFileAllowed;
+  }
+  
+  showErrorsOnPushToAdserver(context: string, id: any) {
+    this.service.getBaseURL(`core/${context}/${id}/get_failed_job_tracker_data/`).subscribe(error => {
+      this.setErrors(error);
+      this.errorsHandling.open();
+    });
+  }
 
+  async getNoTargetingServers() {
+    let noTargetingServers = [];
+    await lastValueFrom(this.preferences.getPreferences()).then(preferences => {
+      let index = preferences.findIndex(preference => preference['name'] == 'noTargetingServer');
+      if (index > -1) {
+        noTargetingServers = preferences[index]['value'].split(',');
+      }
+    })
+    return noTargetingServers;
+  }
+  
+  setSubmitData(existingData: any, updateData: any) {
+    let returnData: any;
+    let customFieldsData: any;
+    if (!existingData) {
+      existingData = {};
+    }
+    if (existingData['customFields'] && updateData['customFields']) {
+      customFieldsData = { ...existingData["customFields"], ...updateData["customFields"] };
+    }
+    returnData = { ...existingData, ...updateData };
+    if (customFieldsData) {
+      returnData['customFields'] = customFieldsData;
+    }
+    return returnData;
+  }
 
-
+  getAdditionalDataByURL(metaData) {
+    if (metaData?.['getAdditionalDataByURL']?.['url']) {
+      const pullDataMeta = metaData?.['getAdditionalDataByURL'];
+      this.dataShare.setLoaderState({ loading: true });
+      this.service.getBaseURL(pullDataMeta['url']).subscribe({
+        next: res => {
+          this.dataShare.setLoaderState({ loading: false });
+          pullDataMeta['successMessage'] ? this.setToast(pullDataMeta['successMessage'], 'success') : '';
+        }, error: err => {
+          this.dataShare.setLoaderState({ loading: false });
+          pullDataMeta['errorMessage'] ? this.setToast(pullDataMeta['errorMessage'], 'error') : '';
+        }
+      });
+    }
+  }
 }

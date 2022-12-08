@@ -1,6 +1,5 @@
 import { AfterContentInit, Component, Input } from '@angular/core';
-import { FormGroup } from '@angular/forms';
-import { ApiService } from 'src/app/_services/api.service';
+import { UntypedFormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-discount-calculator',
@@ -9,12 +8,9 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class DiscountCalculatorComponent implements AfterContentInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
-
+  @Input() form: UntypedFormGroup;
   discount = 0;
   tooltipDiscount = 0;
-
-  constructor(private service: ApiService) { }
 
   ngAfterContentInit() {
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {

@@ -14,6 +14,8 @@ export class DialogModel {
     actions: Array<Action>;
     isBackdropDisabled?: boolean;
     formName?: string;
+    formData?: any;
+    darkForm?: boolean;
     id?: string;
     duplicateData?: boolean;
 }

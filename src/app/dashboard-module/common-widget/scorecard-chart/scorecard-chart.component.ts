@@ -1,18 +1,16 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
-import { toDate, addYears, differenceInMonths } from 'date-fns';
+import { toDate, addYears, differenceInMonths } from 'date-fns/esm';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'dashboard-scorecard-chart',
-  templateUrl: './scorecard-chart.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  templateUrl: './scorecard-chart.component.html'
 })
-export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
+export class ScorecardChartComponent implements OnChanges, OnDestroy {
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() resultsArrivedEvent = new EventEmitter<any>();
   @Output() emptyEvent = new EventEmitter<any>();
@@ -24,11 +22,13 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
-  mainValue: string;
+  decimalsFormat: number;
+  mainValue: number;
   subValue: number;
   showSubValue: boolean;
   dataSubscription: Subscription;
   dataSubscription2: Subscription;
+  isPercentage: boolean;
 
   // Mixpanel
   startTime: number;
@@ -42,7 +42,11 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
   ngOnInit(): void {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+      this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
     });
+    if (this.cardData.chart_meta?.isPercentage) {
+      this.isPercentage = true;
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -66,19 +70,22 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
-    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
+    let metricKey = this.cardData.metrics[0].key + '__sum';
+    if (this.cardData.chart_meta?.calculatedMetrics?.length) {
+      metricKey = this.cardData.chart_meta.calculatedMetrics[0]['name'];
+    }
+    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe({ next: result => {
       if (result && result[0]) {
         result = result[0];
-        currentYearValue = (result[this.cardData.metrics[0].key + '__sum'] ? result[this.cardData.metrics[0].key + '__sum'] : 0);
-        let value = NumberFormat.nFormatter(currentYearValue, 2, this.currencyFormat);
-        this.mainValue = value['value'] + ' ' + value['symbol'];
+        currentYearValue = (result[metricKey] ? result[metricKey] : 0);
+        this.mainValue = currentYearValue;
         this.resultsArrived(false);
       } else {
         this.resultsArrived(true);
       }
-    }, error => {
+    }, error: error => {
       this.resultsArrived(true);
-    });
+    }});
     let subParams = Object.assign({}, this.params);
     let start_date = new Date(subParams.report_parameters.date_range.start_date);
     let end_date = new Date(subParams.report_parameters.date_range.end_date);
@@ -91,7 +98,7 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
       }
       this.dataSubscription2 = this.apiService.postBaseURL(this.cardData.dataURL.data.url, subParams).subscribe(result => {
         result.forEach((row: any) => {
-          previousYearValue += row[this.cardData.metrics[0].key + '__sum'] ? row[this.cardData.metrics[0].key + '__sum'] : 0;
+          previousYearValue += row[metricKey] ? row[metricKey] : 0;
         });
         if (previousYearValue !== 0) {
           this.subValue = parseFloat((((currentYearValue - previousYearValue) / previousYearValue) * 100).toFixed(2));

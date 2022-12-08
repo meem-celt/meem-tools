@@ -16,6 +16,7 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
   @Input() externalData;
   @Input() expand: Boolean = false;
   @Output() public expandable = new EventEmitter<Boolean>();
+  @Output() public extraParamsForChartEvent = new EventEmitter<{}>();
   isExpandable: Boolean = false;
   extraKeyMapping;
   passedParams = {};
@@ -31,12 +32,20 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
   private routeSub: Subscription;
   pageId;
   warning;
+  extraParamFormName;
+  currentFormConfig;
+  initialLoadExtraParam = false;
+  extraParamsForChart = {};
   constructor(private apiService: ApiService,
     private utilsService: UtilsService,
     private route: ActivatedRoute,) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes && changes.currentTab && changes.currentTab.currentValue !== undefined) {
+      if(this.currentTab?.meta?.['extraParamForm']?.['formName']) {
+          this.extraParamFormName = this.currentTab.meta['extraParamForm']['formName'];
+      }
+
       if (this.currentTab.meta && this.currentTab.meta['extraKeyMapping']) {
         this.extraKeyMapping = this.currentTab.meta['extraKeyMapping'];
         this.isExpandable = this.currentTab.meta['isExpandable'];
@@ -45,9 +54,10 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
       if (this.currentTab.meta && this.currentTab.meta['legendsParams']) {
         this.passedParams = this.currentTab.meta['legendsParams'];
       }
-      if(this.currentTab.meta && this.currentTab.meta['showWarning']) {
-        if(this.currentTab.meta['showWarning']['text']) {
-          this.warning = this.currentTab.meta['showWarning']['text'];
+      if (this.currentTab.meta && this.currentTab.meta['showWarning'] && this.externalData) {
+        if (this.currentTab.meta['showWarning']['text'] && this.currentTab.meta['showWarning']['lookUpKey']) {
+          const server = this.externalData[this.currentTab.meta['showWarning']['lookUpKey']] ? this.externalData[this.currentTab.meta['showWarning']['lookUpKey']] : '';
+          this.warning = this.currentTab.meta['showWarning']['text'][server] ? this.currentTab.meta['showWarning']['text'][server] : '';
         }
       }
 
@@ -68,8 +78,11 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
   getMetricData() {
     if (this.externalData) {
       if (this.passedParams && this.passedParams['url']) {
-        const params = this.passedParams['params']  ? this.passedParams['params'] : {};
-        this.apiService.getBaseURL(this.passedParams['url'] + this.pageId + '&' + this.apiService.toQueryParams(params)).subscribe(res => {
+        let params = this.passedParams['params']  ? this.passedParams['params'] : {};
+        if(this.extraParamsForChart) {
+           params  = {...params,...this.extraParamsForChart};
+        }
+        this.apiService.getBaseURL(this.passedParams['url'] + this.pageId + '&' + this.apiService.toQueryParams(params)).subscribe({ next: res => {
           this.initialLoad = true;
           if (res && res.results) {
             if (res.results.length === 0) {
@@ -78,9 +91,9 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
               this.metricData = res.results[0];
             }
           }
-        }, err => {
+        }, error: err => {
           this.initialLoad = true;
-        }); 
+        }}); 
       }
     }
   }
@@ -111,9 +124,9 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
     if (data && data.numKey && data.denKey) {
       if (this.metricData && this.metricData[data.numKey] >= 0 && this.metricData[data.denKey] > 0) {
         if(this.metricData[data.numKey] >= this.metricData[data.denKey]) {
-          return 100;
+          return '100%';
         } else {
-          return ((this.metricData[data.numKey] / this.metricData[data.denKey]) * 100).toFixed(2);
+          return ((this.metricData[data.numKey] / this.metricData[data.denKey]) * 100).toFixed(2) + '%';
         }
       } else {
         return '-';
@@ -144,6 +157,30 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
         return calculation >= 0 ? calculation.toFixed(0) : 0;
       } else {
         return '-';
+      }
+    }
+  }
+
+  outputFormListener(event) {
+    if (event?.controls && this.currentTab?.meta?.['extraParamForm']?.['checkForChangeInParam']) {
+      const lookUpKey = this.currentTab.meta['extraParamForm']['checkForChangeInParam']?.['lookUpKey'] ? this.currentTab.meta['extraParamForm']['checkForChangeInParam']?.['lookUpKey'] : '';
+      if (lookUpKey && event.controls[lookUpKey]) {
+        event.controls[lookUpKey].valueChanges.subscribe(value => {
+          if (this.currentTab?.meta?.['extraParamForm']?.['paramKey']) {
+            const key = this.currentTab.meta['extraParamForm']['paramKey'];
+            const paramType = this.currentTab.meta['extraParamForm']['paramType'];
+            const defaultParamValue = this.currentTab.meta['extraParamForm']['defaultParamValue'] ? this.currentTab.meta['extraParamForm']['defaultParamValue'] : {};
+            let extraParamsForChart = {};
+            if (value && value[0] && value?.[0]?.name && key && paramType) {
+              if (value[0].name === 'All') {
+                extraParamsForChart = defaultParamValue;
+              } else {
+                extraParamsForChart[key] = value.map(el => el[paramType]).join(",");
+              }
+            }
+            this.extraParamsForChartEvent.emit(extraParamsForChart);
+          }
+        });
       }
     }
   }

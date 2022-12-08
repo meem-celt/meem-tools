@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { Router } from '@angular/router';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
@@ -20,23 +20,10 @@ export class RevenueDrillDownComponent implements OnInit {
   page = DatatableConfig.REVENUE_DRILLDOWN;
   summaryData;
   revenueReconciledHeader = {};
-  revenueReconciledData;
   pipelineData;
   datatableFilterParams = {};
-  revenueReconcilationToggle: boolean;
-  revenueReconcilationEditToggle: boolean;
-  lineItemClickId: number;
-  goalClickId: number;
-  lineItemPaneToggle: boolean;
-  editButtonToggle: boolean;
-  goalPaneToggle: boolean;
-  leadDetailInfo: any;
-  leadInfoAtGoalLevel: any;
-  contextualPageName: string;
-  goalClickName: String;
-  reconEditTab;
-  reconTab;
   expandTableView = false;
+  currencyPrefix: string = '';
   title = 'Revenue Drill-down';
 
   /* Inputs for loop value on tabs */
@@ -55,7 +42,7 @@ export class RevenueDrillDownComponent implements OnInit {
       label: 'Revenue (in USD)',
       isMain: true,
       isBar: false,
-      value: 'revenue_in_dollars__sum'
+      value: 'raw_revenue__sum'
     },
     {
       label: 'Impressions',
@@ -110,29 +97,13 @@ export class RevenueDrillDownComponent implements OnInit {
   constructor(private preferences: PrefrencesService, private service: ApiService, 
     private dataShare: DataShareService, private router: Router, 
     private breadcrumbService: BreadcrumbService, private mixpanelService: MixpanelService) {
-    this.dataShare.getLineItemPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.lineItemPaneToggle = result['isOpened'];
-        this.lineItemClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
+      this.preferences.getPreferences().subscribe(result => {
+        const currency_index = result.findIndex(x => x['name'] ==="currency");
+        if(result[currency_index]) {
+            this.currencyPrefix = result[currency_index]['value'];
         }
-      }
-    });
-    this.dataShare.getGoalPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.goalPaneToggle = result['isOpened'];
-        this.goalClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-  }
+      });
+    }
 
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'revenueDrillDown', 'title': this.title });
@@ -155,19 +126,19 @@ export class RevenueDrillDownComponent implements OnInit {
           this.datatableFilterParams = event;
           this.getRevenueSummaryData(this.datatableFilterParams);
         } else {
-          this.service.getCurrentUserInfo().subscribe(res => {
+          this.service.getCurrentUserInfo().subscribe({ next: res => {
             if (res && res.id) {
               this.datatableFilterParams = event;
               this.datatableFilterParams['orgId'] = res.id;
               this.getRevenueSummaryData(this.datatableFilterParams);
             }
-          }, err => {
+          }, error: err => {
             if (err) {
               this.datatableFilterParams = event;
               this.datatableFilterParams['orgId'] = '';
               this.getRevenueSummaryData(this.datatableFilterParams);
             }
-          });
+          }});
         }
       } else {
         this.datatableFilterParams = event;
@@ -206,7 +177,7 @@ export class RevenueDrillDownComponent implements OnInit {
       const formatCurrencyPipe = new FormatCurrencyPipe(this.preferences);
 
       this.revenueReconciledHeader = {
-        title: `Revenue (in ${formatCurrencyPipe.transform(" ")}) `,
+        title: `Revenue (in ${this.currencyPrefix}) `,
         subtitle: params['partner__name'] ? params['partner__name'].length > 1 ? `${params['partner__name'][0]} + ${params['partner__name'].length - 1} partners selected` : params['partner__name'] : 'Overall'
       }
 
@@ -219,7 +190,7 @@ export class RevenueDrillDownComponent implements OnInit {
           "metrics": [
             "impressions",
             "inventory",
-            "revenue_in_dollars",
+            "raw_revenue",
           ]
         }
       }
@@ -231,7 +202,7 @@ export class RevenueDrillDownComponent implements OnInit {
             "end_date": params['date__range'].split(',')[1]
           },
           "metrics": [
-            "revenue"
+            "translated_revenue"
           ]
         }
       }
@@ -264,11 +235,11 @@ export class RevenueDrillDownComponent implements OnInit {
       delete newParams['date__range'];
 
       this.service.getProgrammaticDeliveryDataMetrics(submissionParams, newParams).subscribe(res => {
-        this.summaryData = res.length > [0] ? res[0] : { "impressions__sum": null, "inventory__sum": null, "revenue_in_dollars__sum": null };
+        this.summaryData = res.length > [0] ? res[0] : { "impressions__sum": null, "inventory__sum": null, "raw_revenue__sum": null };
       })
 
       this.service.getProgrammaticDeliveryDataMetrics(submissionParamsForPipeline, newParams).subscribe(res => {
-        this.pipelineData = res.length > 0 && res[0]['revenue__sum'] ? (res[0]['revenue__sum']).toString() : '0';
+        this.pipelineData = res.length > 0 && res[0]['translated_revenue__sum'] ? (res[0]['translated_revenue__sum']).toString() : '0';
       })
     }
   }

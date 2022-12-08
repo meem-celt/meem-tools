@@ -1,19 +1,20 @@
-import { Component, Input } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { Component, Input, OnInit } from '@angular/core';
+import { AbstractControl, UntypedFormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-error-state',
-  templateUrl: './error-state.component.html',
-  styleUrls: ['./error-state.component.scss']
+  templateUrl: './error-state.component.html'
 })
-export class ErrorStateComponent {
+export class ErrorStateComponent implements OnInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Input() rowForm: any;
+  fieldControl: AbstractControl;
+  formatText: string;
 
-  constructor() { }
-
-  get fieldControl() {
-    return this.form.get(this.fields.key);
+  ngOnInit(): void {
+    this.fieldControl = this.form.get(this.fields.key);
+    let text = this.fields?.metaData?.requiredErrorMsg || this.fields.label || this.fields.errorLabel;
+    this.formatText = text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
   }
 }

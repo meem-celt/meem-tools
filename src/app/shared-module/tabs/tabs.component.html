@@ -1,7 +1,9 @@
 <app-skelton-loader *ngIf="!loaded" class="d-inline-flex justify-content-start" height="30" width='500'
     backgroundColor="{{darkBackground? '#2E3146': '#fff'}}" bottom='0' backgroundAnimationColor="{{darkBackground? '#22263C': '#fff'}}">
 </app-skelton-loader>
-
+<span *ngIf="title && !enableSearch" class="sbh-10 mt-2 d-inline-flex justify-content-start text-uppercase ts6 sg-color px-0">
+    {{title}}
+</span>
 <div [id]="'dynamicTabs' + pageName" class="d-inline-flex justify-content-start" *ngIf="loaded" @bottom-half >
     <a [style.visibility]="!isShowAble? 'hidden': 'visible'" *ngFor="let d of data" class="nav-link loadingAnim"
         [ngClass]="[active == d.name ? 'active': '', darkBackground ? 'nav-link-hover-light' : 'nav-link-hover-dark']"
@@ -28,20 +30,20 @@
 </div>
 
 <div class="loadingAnim" *ngIf="!activeControlType">
-    <app-skelton-loader height="465" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
+    <app-skelton-loader height="435" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
 </div>
 <span [ngSwitch]="activeControlType">
-    <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" 
+    <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" [tableUniqueId]="tableUniqueId"
         [customConfig]="customConfig" [footerTitle]="activeConfig && activeConfig['dt_name']"
         [datatableFilterParams] = "datatableFilterParams" [filterKeys]="filterKeys" [minHeight]="minHeight" [limit]="limit" 
         [darkBackground]="darkBackground" [externalParams]="externalParams" [externalData]="externalData" [downloadUrl]="downloadUrl" (outputData)="outputData.emit($event);" 
-        (rowCount)="updateCount($event)" (expandTable)="toggleView($event)" (reloadComponent)="reloadComponent.emit($event)" 
-        (searchText)="searchText.emit($event)" (filterParams)="filterParams.emit($event)" (selectedRows)="selectedRows.emit($event)"
+        (dropDownActionEmitter)="dropDownActionEmitter.emit($event)" (rowCount)="updateCount($event)" (expandTable)="toggleView($event)" 
+        (enableSearch)="enableSearch=$event"(searchText)="searchText.emit($event)" (filterParams)="filterParams.emit($event)" (selectedRows)="selectedRows.emit($event)"
         [currentTab]="currentTab" [simulationData]="simulationData" [isTabInSidePane]="isTabInSidePane" 
-        [tableUniqueId]="tableUniqueId" [defaultSelectAll]="defaultSelectAll"> 
+        [tableUniqueId]="tableUniqueId" [defaultSelectAll]="defaultSelectAll" [rowIndicator]="rowIndicator"> 
     </app-datatable>
     <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData" 
-    (targetingDataChange)="displayDataChangeDetech($event)" [preset]="preset"  [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
+    (targetingDataChange)="displayDataChange.emit($event)" [preset]="preset"  [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
     (disableUpdate)="isTargetingButtonDisabled = $event" [targetingType] = "targetingType"  [adServer] = "adServer"
     [isSimulationTargeting]="isSimulationTargeting">
     </app-targeting>
@@ -49,24 +51,13 @@
     <app-datatable-documents-generic *ngSwitchCase="'datatableDocumentsGeneric'" [meta]="documentsGenericMeta"></app-datatable-documents-generic>
     <app-datatable-documents *ngSwitchCase="'datatableDocuments'" [roDocUrl]="roDocUrl" [dealGridUrl]="dealGridUrl" [supportingDocsUrl]="supportingDocsUrl"></app-datatable-documents>
     <app-datatable-chart *ngSwitchCase="'chartComponent'" [currentTab]="currentTab" [externalData]="simulationData" (expandTable)="toggleView($event)"></app-datatable-chart>
-    <app-datatable-generic-form *ngSwitchCase="'datatableGenericFormComponent'" [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
-    (disableUpdate)="isTargetingButtonDisabled = $event" [activeConfig]="formGroup"></app-datatable-generic-form>
-    <creatives-modal *ngSwitchCase="'creativesModal'"></creatives-modal>
+    <app-datatable-generic-form *ngSwitchCase="'datatableGenericFormComponent'" [permission]="permission" [activeConfig]="formGroup"></app-datatable-generic-form>
+    <creatives-modal *ngSwitchCase="'creativesModal'" [isDatatable]="true" [name]="'creatives' + adServer"
+        (rowCount)="updateCount($event)"></creatives-modal>
     <!-- targeting's footer-->
-    <div class="d-flex justify-content-end mt-1 p-3 border-top footer" *ngSwitchCase="'targetingComponent'" [style.visibility]="!isAction ? 'visible' : 'hidden'">
+    <div class="d-flex justify-content-end mr-1 p-3 col-9 border-top footer" *ngSwitchCase="'targetingComponent'" [style.visibility]="!isAction ? 'visible' : 'hidden'">
         <button class="btn btn-link btn-md pr-3" (click)="formAction('reset')">Cancel</button>
         <button type="submit" class="btn btn-primary btn-md mr-3" (click)="formAction('update')"
-            [disabled]="isTargetingButtonDisabled">Update</button>
-    </div>
-    <div *ngSwitchCase="'datatableGenericFormComponent'">
-        <span *ngTemplateOutlet="datatable_footer"></span>
+            [disabled]="permission=='view'">Update</button>
     </div>
 </span>
-
-<ng-template #datatable_footer>
-    <div class="d-flex justify-content-end mt-1 p-3 border-top footer"
-        [style.visibility]="!isAction ? 'visible' : 'hidden'">
-        <button class="btn btn-link btn-md pr-3" (click)="formAction('reset')">Cancel</button>
-        <button type="submit" class="btn btn-primary btn-md mr-3" (click)="formAction('update')" [disabled]="isTargetingButtonDisabled">Update</button>
-    </div>
-</ng-template>

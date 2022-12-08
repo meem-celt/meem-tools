@@ -1,9 +1,10 @@
-import { AfterViewInit, ChangeDetectorRef, Component, Input, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { AfterViewInit, ChangeDetectorRef, Component, Input, OnDestroy } from '@angular/core';
+import { UntypedFormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-upload-button',
@@ -12,7 +13,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 })
 export class UploadButtonComponent implements AfterViewInit, OnDestroy {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Input() formName: string;
   @Input() uploadFormGroup: string;
   uploadDocsInfo = [];
@@ -25,18 +26,22 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
   isFilePreview = false;
   docTitle;
   private routeSub: Subscription;
-
+  permission: string;
   loaded: boolean = false;
 
-
   constructor(private dataShare: DataShareService,
-    private service: ApiService,
+    private service: ApiService, private utilService: UtilsService,
     private route: ActivatedRoute,private cdr: ChangeDetectorRef) {
     this.dataShare.getUploadDocsInfo().subscribe(result => {
       if (result['type']) {
         switch (result['type']) {
           case ('getDocsInfo'):
             this.uploadDocsInfo = result['value'];
+            if (this.uploadDocsInfo.length > 0) {
+              this.form.controls[this.fields.key].setErrors(null);
+            } else {
+              (this.fields?.required) ? this.form.controls[this.fields.key].setErrors({ required: true }) : '';
+            }
             break;
           case ('reloadUpload'):
             this.getDocsInfo();
@@ -57,7 +62,11 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
       this.docTitle = this.fields.metaData['docTitle'] ? this.fields.metaData['docTitle'] : '';
       this.isFilePreview = this.fields.metaData['isFilePreview'] ? true : false;
     }
+    this.dataShare.getPermission().subscribe(permission=>{
+      this.permission = permission;
+    })
     this.getDocsInfo();
+    this.cdr.detectChanges();
   }
 
   getDocsInfo() {
@@ -107,6 +116,11 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
   }
 
   openUploadModal() {
+    if (this.fields.metaData?.maxFiles && this.fields.metaData.maxFiles <= (this.uploadDocsInfo?.length ? this.uploadDocsInfo.length : 0)) {
+      this.utilService.setToast('Maximum number of files allowed is ' + this.fields.metaData.maxFiles, 'error');
+      return;
+    }
+    this.form.controls[this.fields.key].markAsTouched();
     this.dataShare.setUploadModal({
       'isOpened': true,
       'formGroupName': this.uploadFormGroup,
@@ -116,7 +130,9 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
       'isGenericComponent': this.fields.metaData['isGenericComponent'] ? true : false,
       'isSidePaneEditMode': this.form['isEditForm'] ? true : false,
       'docs': undefined,
-      'createMode': true
+      'createMode': true,
+      'maxFiles': this.fields.metaData?.maxFiles,
+      'totalFiles': this.uploadDocsInfo?.length ? this.uploadDocsInfo.length : 0
     });
   }
 
@@ -130,7 +146,7 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
       'isGenericComponent': this.fields.metaData['isGenericComponent'] ? true : false,
       'isSidePaneEditMode': this.form['isEditForm'] ? true : false,
       'docs': this.uploadDocsInfo,
-      'currentDoc': 0,
+      'currentDoc': 0
     });
   }
 

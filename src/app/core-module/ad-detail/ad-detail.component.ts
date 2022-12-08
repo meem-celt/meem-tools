@@ -1,121 +1,50 @@
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { Utility } from 'src/app/_helper/utils';
+import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-page.component';
 
 @Component({
   selector: 'app-ad-detail',
   templateUrl: './ad-detail.component.html',
-  styleUrls: ['./ad-detail.component.scss'],
+  styleUrls: ['./../../shared-module/detail-page/detail-page.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [titleLoadingAnimation],
   host: {
-    class: 'd-flex container-fluid'
+    class:'d-flex container-fluid'
   }
 })
-export class AdDetailComponent implements OnInit {
-
-  adId;
-  metaData = [];
-  expandDeliveryStatus = false;
-  adDetails;
-  count;
-  counter;
-  adTargetingData;
-  end = 3;
-  adOptionsCount: number;
-  expand = false;
-  expandMetaData = false;
-  adSummary;
-  adServer;
-  page = "adDetail";
-  targetingType = "ad";
-
-  @ViewChild('title', { static: false }) title: ElementRef;
-  loaded = false;
-  metaDataLoaded = false;
-  adDetailInfo: any;
-  contextualPageName: string;
-
-  dataSubscription: any;
-  Utility = Utility;
-
+export class AdDetailComponent extends DetailPageComponent implements OnInit {
   constructor(
-    private service: ApiService,
-    private route: ActivatedRoute,
-    private router: Router,
+    public route: ActivatedRoute,
+    public router: Router,
     private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService) {
+      super(route, router);
   }
 
-  ngOnInit() {
-    this.route.params.subscribe(params => {
-      this.adId = params['id'];
-    });
-    this.dataSubscription = this.service.getAdDetails(this.adId)
-      .subscribe((result: any) => {
-        this.adDetails = result;
-        this.adTargetingData = result['targetingJSON'];
-        this.adServer = result['campaignAdTarget']['server']['name'];
-        this.breadcrumbService.addBreadcrumb({ type: 'Ad Detail', label: this.adDetails.name, url: this.router.url });
-        this.dataShare.setStickyHeaderTitle({
-          'page': 'summary', 'icon': 'icon3-ads', 'data': this.adDetails, 'id': this.adId,
-        });
-        this.counter = '1';
-        this.loaded = true;
-        this.getMetaData(this.adId);
-        this.getSummaryData();
+  ngOnInit(): void {
+    this.page = DatatableConfig.AD_DETAIL;
+    super.ngOnInit();
+  }
+
+  getBaseData(result: any) {
+    this.data = result;
+    this.loaded = true;
+    this.dataShare.setPermission(this.data.current_user_permission);
+    setTimeout(() => {
+      this.dataShare.setStickyHeaderTitle({
+        'page': 'summary', 'icon': 'icon2-creatives', 'data': this.data, 'id': this.id,
       });
+      this.breadcrumbService.addBreadcrumb({ type: 'Ad Detail', label: this.data.name, url: this.router.url });
+    }, 300);
   }
 
-  expandView() {
-    this.expand = !this.expand;
-  }
-
-  onExpandDeliveryStatus(event) {
-    this.expandDeliveryStatus = event;
-  }
-
-  getMetaData(id) {
-    this.service.getAdMetadata(id).subscribe(result => {
-      if (result) {
-        this.metaData = result;
-        this.metaDataLoaded = true;
-        this.count = Object.keys(this.metaData).length;
-      }
-    },error => {
-        this.metaData = [];
-        this.metaDataLoaded = true;
-        this.count = 0;
-      });
-  }
-  
-  setElementCount(count) {
-    this.count = count;
-  }
-
-  onExpandMetadata(event) {
-    this.expandMetaData = event;
-  }
-
-  getSummaryData() {
-    this.service.getAdDetails(this.adId)
-      .subscribe((result: any) => {
-        if (result) {
-          this.adSummary = result['targetingJSON'];
-        }
-      });
-  }
-
-  valueChangeDetect(event) {
-    if (event) {
-      this.getSummaryData();
+  ngOnDestroy(): void {
+    if (this.routeSubscription) {
+      this.routeSubscription.unsubscribe();
     }
-  }
-
-  ngOnDestroy() {
-    this.dataSubscription.unsubscribe();
   }
 }

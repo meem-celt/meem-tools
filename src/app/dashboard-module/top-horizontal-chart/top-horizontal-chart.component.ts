@@ -1,6 +1,6 @@
-import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
-import { FormGroup } from '@angular/forms';
-import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
+import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
+import { UntypedFormGroup } from '@angular/forms';
+import { BaseInputField } from '../../shared-module/custom-forms/base-input.field';
 import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
 import { FieldControlService } from '../../shared-module/custom-forms/_service/field-control.service';
@@ -10,18 +10,18 @@ import * as Chartist from 'chartist';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
 import { Utility } from '../../_helper/utils';
-import { toDate, startOfYear, startOfMonth } from 'date-fns';
+import { toDate, startOfYear, startOfMonth } from 'date-fns/esm';
 import { ChartEvent, ChartType } from 'ng-chartist';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { MixpanelService } from '../../_services/mixpanel.service';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-top-horizontal-chart',
   templateUrl: './top-horizontal-chart.component.html',
   styleUrls: ['./top-horizontal-chart.component.scss'],
-  animations: [topHalfLoadingAnimation],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  animations: [topHalfLoadingAnimation]
 })
 export class TopHorizontalChartComponent implements OnInit {
   type: ChartType = 'Bar';
@@ -43,7 +43,7 @@ export class TopHorizontalChartComponent implements OnInit {
 
   /* Filter Form */
   dateRangeOpen = false;
-  filterForm: FormGroup;
+  filterForm: UntypedFormGroup;
   filterField: BaseInputField<any>[];
 
   defaultParams = {
@@ -229,7 +229,7 @@ export class TopHorizontalChartComponent implements OnInit {
 
     // Get Dimension Filter Options
     let params = 'label,value';
-    this.apiService.getDropdownOptions(params, this.uiElement__name).subscribe(result => {
+    this.apiService.getDropdownOptions(params, 'uiElement__name='+this.uiElement__name).subscribe(result => {
       this.dropdownDimensions = result;
       this.selectedDimension = this.dropdownDimensions[0];
       this.dimensionsLoaded = true;
@@ -359,7 +359,7 @@ export class TopHorizontalChartComponent implements OnInit {
 
   getData(passedParams, passedYear, index) {
     this.startTime = new Date().getTime();
-    this.apiService.getDashboardMetrics(passedParams).toPromise().then(result => {
+    lastValueFrom(this.apiService.getDashboardMetrics(passedParams)).then(result => {
       if (result.length === 0) {
         this.resultEmpty[index] = true;
       } else {

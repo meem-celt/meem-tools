@@ -1,130 +1,48 @@
-import { OnInit, Component, ViewChild, ElementRef } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { Utility } from 'src/app/_helper/utils';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-page.component';
 
 @Component({
     selector: 'app-campaign-detail',
     templateUrl: './campaign-detail.component.html',
-    styleUrls: ['./campaign-detail.component.scss'],
+    styleUrls: ['./../../shared-module/detail-page/detail-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
     animations: [titleLoadingAnimation],
     host: {
         class: 'd-flex container-fluid'
     }
 })
-export class CampaignDetailComponent implements OnInit {
-    @ViewChild('title') title: ElementRef;
-    id: number;
-    data: any;
-    expandTableView = false;
-    end = 3;
-    expand = false;
-    expandMetaData = false;
-    expandDeliveryStatus = false;
-    count = 0;
-    metaData: any;
-    page = DatatableConfig.CAMPAIGN_DETAIL;
-    loaded = false;
-    metaDataLoaded = false;
-    Utility = Utility;
-
-    goalClickId: number;
-    goalPaneToggle = false;
-    editButtonToggle: boolean = false;
-    adServer;
-    campaignTargetingData;
-    targetingType = "campaign";
-    isTargeting = true;
-    metaDataConfig = {
-        templateRows: 3,
-        isDetailPage: true,
-        mixPanelExpanded: false
-    };
-
-    dataSubscription: any;
-
-    // Mixpanel
-    startTime: number;
-    endTime: number;
-
-    constructor(private route: ActivatedRoute,
-        private service: ApiService,
-        private router: Router,
+export class CampaignDetailComponent extends DetailPageComponent implements OnInit, OnDestroy {
+    constructor(route: ActivatedRoute,
+        router: Router,
         private dataShare: DataShareService,
-        private breadcrumbService: BreadcrumbService,
-        private mixpanelService: MixpanelService) {
-        this.dataShare.getGoalPane().subscribe(result => {
-            if (this.router.url === result['activeURL']) {
-                this.goalPaneToggle = result['isOpened'];
-                this.goalClickId = result['id'];
-                if (result['isOpened']) {
-                    document.querySelector("body").style.overflow = "hidden";
-                } else {
-                    document.querySelector("body").style.overflow = "auto";
-                }
-            }
-        });
-
-        this.dataShare.getToggleEditPaneState().subscribe(result => {
-            if (this.router.url === result['activeURL']) {
-                this.editButtonToggle = result['isOpened'];
-                if (result['isOpened']) {
-                    document.querySelector("body").style.overflow = "hidden";
-                } else {
-                    document.querySelector("body").style.overflow = "auto";
-                }
-            }
-        });
-        this.dataShare.getToggleEditPaneState().subscribe(result => {
-            if (this.router.url === result['activeURL']) {
-                this.editButtonToggle = result['isOpened'];
-            }
-        });
+        private breadcrumbService: BreadcrumbService) {
+        super(route, router);
     }
 
-    ngOnInit() {
-        this.route.params.subscribe(params => {
-            this.id = params['id'];
-
-            if (this.id) {
-                this.getBaseData();
-            }
-        });
+    ngOnInit(): void {
+        this.page = DatatableConfig.CAMPAIGN_DETAIL;
+        super.ngOnInit();
     }
 
-    getBaseData() {
-        let params = {};
-        params['show_all_fields'] = 'true';
-        params['depth'] = 2;
-        this.dataSubscription = this.service.getCampaign(this.id.toString() + '/', params).subscribe(result => {
-            this.data = result;
-            this.adServer = result['adServer'] && result['adServer'][0];
-            this.campaignTargetingData = result;
-            this.loaded = true;
-            setTimeout(() => {
-                this.dataShare.setStickyHeaderTitle({
-                    'page': 'summary', 'icon': 'icon2-campaign', 'data': this.data, 'id': this.id, 'widgetStatus': this.data.widget_data,
-                    'filterKey': 'id'
-                });
-                this.breadcrumbService.addBreadcrumb({ type: 'Campaign Detail', label: this.data.name, url: this.router.url })
-            }, 500);
-        });
+    getBaseData(result: any) {
+        this.data = result;
+        this.loaded = true;
+        this.dataShare.setPermission(this.data.current_user_permission);
+        setTimeout(() => {
+            this.dataShare.setStickyHeaderTitle({
+                'page': 'summary', 'icon': 'icon2-campaign', 'data': this.data, 'id': this.id, 'widgetStatus': this.data.widget_data,
+                'filterKey': 'id'
+            });
+            this.breadcrumbService.addBreadcrumb({ type: 'Campaign Detail', label: this.data.name, url: this.router.url });
+        }, 300);
     }
 
-    setElementCount(count) {
-        this.count = count;
-    }
-
-    reloadPage(event) {
-        this.getBaseData();
-    }
-
-    ngOnDestroy() {
-        this.dataSubscription.unsubscribe();
+    ngOnDestroy(): void {
+        this.routeSubscription.unsubscribe();
     }
 }

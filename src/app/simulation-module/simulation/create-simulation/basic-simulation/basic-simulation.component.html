@@ -1,26 +1,22 @@
 <app-skelton-loader *ngIf="!initialLoad" height="695" class="col-3 pl-0" backgroundAnimationColor='#E5E7EF'>
 </app-skelton-loader>
 <form [formGroup]="form" class="rounded revenue h-100" *ngIf="initialLoad" [ngClass]="{'component-disable': isAutopopulatingDataInProcess || isSwitchingTabInProcess}">
-    <div class="pane-tabs d-flex flex-row px-3 pt-3 mx-0">
-        <div class="pb-2 mx-3 sbh-14 text-nowrap" *ngFor="let tab of wizardTabs; let i = index">
-            <span class="cursor" [ngClass]="activeTab === tab.name ? 'active': 'cove-gray-color'"
-                (click)="updateDataOnTabsSwitch(activeWizardTab,tab,i);">{{tab.displayName}}</span>
-        </div>
-    </div>
+    <app-pane-tabs [tabs]="wizardTabs" (changeTab)="updateDataOnTabsSwitch(activeWizardTab, wizardTabs[$event], $event)"></app-pane-tabs>
     <app-skelton-loader *ngIf="!currentFormConfig" height="550" class="col-3 pl-0" backgroundAnimationColor='#E5E7EF'>
     </app-skelton-loader>
     <div *ngIf="activeWizardTab" class="wizard">
         <div class="h-100 p-3" [ngSwitch]="activeWizardTab.controlType">
             <div *ngSwitchCase="'basicDetailsComponent'" [ngClass]="{'component-disable': id && isDisableClickOnTargeting}">
                 <div class="t-12 fw-400 text-wrap warning font-italic mb-2 px-3 py-2 rounded" 
-                *ngIf="activeWizardTab && activeWizardTab['meta'] && activeWizardTab['meta']['warning'] && currentFormConfig">
-                    {{ activeWizardTab['meta']['warning'] }}
+                *ngIf="activeWizardTab && activeWizardTab['meta'] && activeWizardTab['meta']['warning'] && currentFormConfig
+                && currentAdServer && activeWizardTab['meta']['warning'][currentAdServer]">
+                    {{ activeWizardTab['meta']['warning'][currentAdServer] }}
                 </div>
-                <app-common-form [formName]="activeWizardTab.formGroup" [form]="form" [submit]="submit"
+                <app-common-form [formName]="activeWizardTab.formGroup" [form]="form" [submitWithoutErrorField]="submit"
                     [externalData]="simulationDetailsData" (processedValues)="saveProcessedData($event)"
                     (values)="submitForm($event)" (isFormValid)="checkIfFormValid($event)"
                     (outputFormGroup)="outputFormListener($event)" (formConfig)="currentFormConfig = $event"
-                    [dataManagedExternal]="dataManagedExternal" [showLoader]="false"></app-common-form>
+                    [showLoader]="false"></app-common-form>
             </div>
             <app-simulation-targeting *ngSwitchCase="'targetingComponent'"
                 [targetingType]="targetingType" [tabMeta]="activeWizardTab['meta']"

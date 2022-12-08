@@ -1,0 +1,13 @@
+<div *ngIf="options?.length" class="position-fixed custom-z-index" [ngStyle]="{'left.px': left, 'top.px': top}" 
+    (clickOutside)="closeDropdown()">
+    <span class="dropdown-menu" [ngClass]="showDropdown ? 'd-block' : 'd-none'">
+        <span *ngFor="let option of options">
+            <li [ngClass]="{ 'border-top': option.borderTop }">
+                <span class="dropdown-item cursor fs-12 py-2" (click)="onSelect(option)">
+                    <span class="pr-2" [ngClass]="option.iconClass"></span>
+                    <span>{{ option.displayName }}</span>
+                </span>
+            </li>
+        </span>
+    </span>
+</div>

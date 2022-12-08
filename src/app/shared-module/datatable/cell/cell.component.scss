@@ -8,6 +8,26 @@
     display: none;
 }
 
+.dropDownTitle {
+    width: 4rem;
+}
+
+::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row .dropDown :hover {
+    background-color: white !important;
+}
+
+::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row .dropDownOption :hover {
+    background-color: $primary-blue !important;
+}
+
+::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row.active .dropDown :hover {
+    background-color: white !important;
+}
+
+::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row.active .dropDownOption :hover {
+    background-color: $primary-blue !important;
+}
+
 ::ng-deep datatable-body-row:hover .end-action-buttons {
     display: block;
 }
@@ -17,12 +37,15 @@
     text-decoration: none;
     color: $dark-gray;
     cursor: pointer;
+
     &:hover {
         color: $primary-blue !important;
     }
 }
 
-.type-icon, .icon, .end-action-buttons  {
+.type-icon,
+.icon,
+.end-action-buttons {
     font-size: 1rem;
 }
 
@@ -35,7 +58,7 @@
 .trend-down {
     font-weight: 400;
     color: $danger_color;
-} 
+}
 
 .status-padding {
     padding-left: 10px;
@@ -48,12 +71,24 @@
     width: 100%;
 }
 
+.oval {
+    width: 30px;
+    height: 30px;
+    pointer-events: none;
+}
+
+.dropdown-options {
+    line-height: 1rem !important;
+}
+
 .meta-column-icons {
     display: inline-block;
+
     .meta-column-text {
         margin: 5px 0;
         font-size: 10px;
     }
+
     .meta-column-icon {
         margin: 0 5px;
         font-size: 1rem;

@@ -1,4 +1,5 @@
-<div class="w-100 d-flex justify-content-center mb-3">
+<div class="w-100 d-flex justify-content-center mb-3" [formGroup]="form">
+  <input [type]="'hidden'" class="form-control input-field" [id]="fields.key" [formControlName]="fields.key">
   <div class="profile-dropdown">
     <span class="profile-img rounded-circle">
       <span class="rounded-circle w-100 h-100">
@@ -15,24 +16,22 @@
 
 <ng-template #changeImageModal>
   <div class="change-image-modal bw-color">
-    <div class="header">
-      <h4 class="sbh-14 d-color pull-left">{{fields.label}}</h4>
+    <div class="header align-items-center">
+      <h4 class="sbh-14 d-color pull-left mb-0">{{fields.label}}</h4>
       <a [hidden]="!fileDropped" (click)="reuploadImage()" class="t-12 link-btn ml-2 mt-1">Re-upload Image</a>
-      <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
-        <img src="./assets/icons/ModalCross.svg" />
-      </button>
+      <span class="icon2-cross cg-color ic-12 cursor" (click)="closeModal()"></span>
     </div>
     <div class="modal-body">
       <ngx-file-drop [hidden]="fileDropped" (onFileDrop)="dropped($event)"
-        dropZoneClassName="image-modal-dropzone-wrapper">
+        dropZoneClassName="image-modal-dropzone-wrapper" [accept]="'.jpeg,.jpg,.png'">
         <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
           <div class="row mt-4 mb-4">
-            <img src="./assets/icons/Upload.svg" />
+            <span class="ic-48 icon3-upload d-block"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>
             <div class="ml-3 mt-2 t-12 d-color">
               <span class="pb-color"><a style="cursor: pointer" (click)="openFileSelector()">Upload file </a></span>or
               just drag and drop image here.
               <br>
-              <span class="t-10 cg-color">Supported formats: jpeg, png, tiff</span>
+              <span class="t-10 cg-color">Supported formats: jpeg, png</span>
             </div>
           </div>
         </ng-template>

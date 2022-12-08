@@ -1,14 +1,15 @@
-<div [formGroup]="form" class="form-group">
+<div [formGroup]="form" class="form-group mb-0">
     <div class="input-group">
         <input class="form-control input-field" [type]="'text'" [id]="fields.key"
-            [ngClass]="{'error':form.get(fields.key).errors?.customError }" [placeholder]="fields.placeHolder"
-            [formControlName]="fields.key" autocomplete="off" (input)="onInput($event)">
-        <input
-            [ngClass]="{'discount-mode-styles' : !fields.metaData['discountMode'],'error':form.get(fields.key).errors?.customError }"
+            [ngClass]="{'error': form.get(fields.key).touched && form.get(fields.key)?.errors }" [placeholder]="fields.placeHolder"
+            [formControlName]="fields.key" autocomplete="off" (input)="onInput($event)" 
+            formatNumberCommas [commaConfig]="{'type': 'revenue', 'disableCommaSeparation': fields?.metaData?.disableCommaSeparation}">
+        <input [id]="fields.key + '_percentage'"
+            [ngClass]="{'discount-mode-styles' : !fields.metaData['discountMode'],'error':  form.get(fields.key).touched && form.get(fields.key)?.errors }"
             [type]="'number'" class="form-control input-field discount-field"
             [disabled]="!fields.metaData['discountMode']" [(ngModel)]="discount" [ngModelOptions]="{'standalone': true}"
             (input)="handleDiscountChange($event)" tooltip="{{ tooltipDiscount | formatNumberCommas : {'type':'percentage'} }}"/>
-        <div [ngClass]="!fields.metaData['discountMode'] ? 'pl-0' : ''" class="input-group-append h-40"
+        <div [ngClass]="{'pl-0':!fields.metaData['discountMode'] ,'error-button': form.get(fields.key).touched && form.get(fields.key)?.errors }" class="input-group-append h-40"
             tooltip="{{ tooltipDiscount | formatNumberCommas : {'type':'percentage'} }}">%
         </div>
     </div>

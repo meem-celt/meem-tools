@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
@@ -8,8 +8,7 @@ import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'dashboard-donut-pie-chart',
-  templateUrl: './donut-pie-chart.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  templateUrl: './donut-pie-chart.component.html'
 })
 export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
   @Output() loadedEvent = new EventEmitter<any>();
@@ -96,6 +95,7 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
     ]
   };
   dataSubscription: Subscription;
+  decimalsFormat: number;
 
   // Mixpanel
   startTime: number;
@@ -109,6 +109,7 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
   ngOnInit(): void {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+      this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
     });
     if (this.cardData.chart_meta) {
       this.showTotal = !!this.cardData.chart_meta['showTotal'];
@@ -205,7 +206,7 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   formatValue(value: number) {
-    return Number(NumberFormat.nFormatter(value, 2, this.currencyFormat, this.maxValue.si)) + ' ' + this.maxValue.symbol;
+    return Number(NumberFormat.nFormatter(value, this.decimalsFormat, this.currencyFormat, this.maxValue.si)) + ' ' + this.maxValue.symbol;
   }
 
   percentage(value: number) {

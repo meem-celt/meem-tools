@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AngularFireMessaging } from '@angular/fire/messaging';
+import { AngularFireMessaging } from '@angular/fire/compat/messaging';
 import { BehaviorSubject } from 'rxjs';
 import { NotificationShare } from './notitificationShare.service';
 import { ApiService } from './api.service';
@@ -10,30 +10,22 @@ export class MessagingService {
   hasPermission: boolean = false;
 
   currentMessage = new BehaviorSubject(null);
-  constructor(private angularFireMessaging: AngularFireMessaging,
+  constructor(
+    private angularFireMessaging: AngularFireMessaging,
     private dataShare: DataShareService,
     private notificationShare: NotificationShare,
     private api: ApiService) {
-    this.angularFireMessaging.messages.subscribe(
-      (_messaging: AngularFireMessaging) => {
-        _messaging.onMessage = _messaging.onMessage.bind(_messaging);
-        _messaging.onTokenRefresh = _messaging.onTokenRefresh.bind(_messaging);
-      }
-    )
   }
   
   requestPermission() {
-    this.angularFireMessaging.requestToken.subscribe(
-      (token) => {
-        this.dataShare.setNotificationPermission(true);
-        this.currentToken = token;
-        this.registerDeviceWithPhoenix();
-      },
-      (err) => {
-        this.dataShare.setNotificationPermission(false);
-        console.error('Unable to get permission to notify.', err);
-      }
-    );
+    this.angularFireMessaging.requestToken.subscribe({ next: token => {
+      this.dataShare.setNotificationPermission(true);
+      this.currentToken = token;
+      this.registerDeviceWithPhoenix();
+    }, error: err => {
+      this.dataShare.setNotificationPermission(false);
+      console.error('Unable to get permission to notify.', err);
+    }});
   }
 
   registerDeviceWithPhoenix() {
@@ -41,11 +33,11 @@ export class MessagingService {
       let data = {
         'token': this.currentToken
       }
-      this.api.registerDevice(data).subscribe(result => {
+      this.api.registerDevice(data).subscribe({ next: result => {
         console.log(`Device registered with Phoenix.`);
-      }, error => {
+      }, error: error => {
         console.log(`Device could not be registered with Phoenix.`);
-      });
+      }});
     }
   }
 
@@ -53,11 +45,11 @@ export class MessagingService {
     let data = {
       'token': this.currentToken
     }
-    this.api.deregisterDevice(data).subscribe(result => {
+    this.api.deregisterDevice(data).subscribe({ next: result => {
       console.log(`Device deregistered with Phoenix.`);
-    }, error => {
+    }, error: error => {
       console.log(`Device could not be registered with Phoenix.`);
-    });
+    }});
   }
 
   registerDeviceWithFCM(token) {
@@ -66,18 +58,16 @@ export class MessagingService {
       'active': true,
       'type': 'web'
     };
-    this.api.registerFCM(fcm).subscribe(() => {
+    this.api.registerFCM(fcm).subscribe({ next: () => {
       console.log("Registered new device");
-    }, (error) => {
+    }, error: error => {
       console.log("This device is already registered");
-    });
+    }});
   }
 
   receiveMessage() {
     this.angularFireMessaging.messages.subscribe(
       (payload) => {
-        // console.log("new message received. ", payload);
-        // this.currentMessage.next(payload);
         this.notification(payload['data']);
       })
   }

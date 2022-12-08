@@ -64,9 +64,7 @@
               <div class="sbh-12 ml-3 mt-4 d-color"> {{ overrideRevenueIdsArr[j].month }}
                 {{ overrideRevenueIdsArr[j].monthName | date: "MMMM 'yyyy" }} </div>
               <div *ngFor="let field of reconFormFields;let fieldIndex = index;" class="mt-3"
-                [ngClass]="{'flex-grow-1' : field.key === 'reconDateRange', 'd-none' : field.controlType === 'multiSelectCheckboxDropdown',
-                 'col-12' : field.key === 'reconDateRange', 'col-4-5' : fieldIndex % 2 !== 0 && field.key !== 'reconDateRange',
-                 'col-7-5' : fieldIndex % 2 === 0 && field.key !== 'reconDateRange'}">
+                [ngClass]="getColSize(field.key)">
                 <app-input-fields [fields]="field" [form]="a" *ngIf="field.key === 'reconDateRange'">
                 </app-input-fields>
                 <div *ngIf="field.key === 'reconciledBookedRevenue'">
@@ -116,7 +114,7 @@
 </div>
 <div class="d-flex justify-content-end mt-0 pt-3 pb-4 px-4 mb-0 loadingAnim recon-button" *ngIf="reconOptionsFormLoad">
   <button type="reset" class="btn btn-md pr-3" style="min-height: 40px;" (click)="onCancel()">Cancel</button>
-  <button type="submit" [disabled]="!formJoin.touched" style="min-height: 40px;"
+  <button type="submit" [disabled]="!formJoin.touched || permission=='view'" style="min-height: 40px;"
     class="btn btn-primary btn-md sbh-14" (click)="onSubmit()">Save
     Changes</button>
 </div>

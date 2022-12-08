@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, Input, ChangeDetectorRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { Utility } from 'src/app/_helper/utils';
 
@@ -10,11 +10,11 @@ import { Utility } from 'src/app/_helper/utils';
 })
 export class InputLabelComponent implements AfterViewInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Input() horizontalOrientation: boolean;
   @Input() darkTheme: boolean;
   data = {};
-  showLabel = true;
+  tooltipText: string;
 
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
@@ -25,11 +25,10 @@ export class InputLabelComponent implements AfterViewInit {
 
   setLabel() {
     if (this.fields.label) {
-      this.showLabel = true;
       this.appendText();
       this.changeLabelBasedOnLeadCurrency();
-    } else {
-      this.showLabel = false;
+      this.tooltipText = this.getTooltipText();
+      this.setLabelBasedOnOtherFields();
     }
   }
 
@@ -83,7 +82,7 @@ export class InputLabelComponent implements AfterViewInit {
     }
   }
 
-  get tooltipText() {
+  getTooltipText() {
     if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields.metaData.hasOwnProperty('labelTooltip') 
       && Object.keys(this.data).length > 0 && Object.keys(this.data).every(key => this.data[key])) {
       return eval(this.fields.metaData.labelTooltip);
@@ -91,5 +90,16 @@ export class InputLabelComponent implements AfterViewInit {
       return this.fields.metaData.labelTooltip;
     }
     return null;
+  }
+
+  setLabelBasedOnOtherFields() {
+    const meta = this.fields?.metaData?.hasOwnProperty('setLabelByField') ? this.fields.metaData['setLabelByField'] : {};
+    if(meta['lookUpKey'] && meta['lookUpValues'] && this.form?.controls?.[meta['lookUpKey']]) {
+      this.form.controls[meta['lookUpKey']].valueChanges.subscribe(result => {
+        if(result && result.hasOwnProperty('name')) {
+           this.fields.label = meta['lookUpValues'][result['name']] ? meta['lookUpValues'][result['name']]: this.fields.label;
+        }
+      });
+    }
   }
 }

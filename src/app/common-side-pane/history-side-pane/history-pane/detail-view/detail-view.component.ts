@@ -1,15 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { FilterPipe } from 'src/app/_pipes/filter/filter.pipe';
 import { ApiService } from 'src/app/_services/api.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-detail-view',
-  templateUrl: './detail-view.component.html',
-  styleUrls: ['./detail-view.component.scss']
+  templateUrl: './detail-view.component.html'
 })
 export class DetailViewComponent {
   @Input() id: number;
@@ -21,7 +19,7 @@ export class DetailViewComponent {
   @Input() associationTab: string;
   @Input() expandSidePane: any;
   @Output() detailData = new EventEmitter<{}>();
-  private subject: Subject<any> = new Subject();
+  subject: Subject<any> = new Subject();
   data: any;
   historyLog: Array<any>;
   originalList: Array<any>;
@@ -48,8 +46,7 @@ export class DetailViewComponent {
   filter: boolean = false;
   prevFilter: any = {};
   filteredData: any;
-  constructor(private dataShare: DataShareService,
-    private service: ApiService,
+  constructor(private service: ApiService,
     private textFilter: FilterPipe,
   ) {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
@@ -63,7 +60,6 @@ export class DetailViewComponent {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane? 80 : 85 });
       this.loaded = false;
       if(!this.associationTab){
         this.associationTab = this.tab ? (this.tab['meta'] ? this.tab['meta']['associationTab'] : '') : '';
@@ -98,7 +94,7 @@ export class DetailViewComponent {
   }
 
   getData(url: string) {
-    this.service.getBaseURL(url).subscribe(result => {
+    this.service.getBaseURL(url).subscribe({ next: result => {
       this.data = result.changelog;
       this.historyLog = [];
       this.data.map((item: any) => {
@@ -112,8 +108,8 @@ export class DetailViewComponent {
         Object.entries(item['fields']).forEach(([key,value]) => {
         let data: any,val:any=value;
         if(key==='group'){
-          if(this.checkForDate(val)==='date'){
-            value = new DatePipe('en-US').transform(value, 'medium');
+          if(isNaN(val) && this.checkForDate(val)==='date'){
+            value = new DatePipe('en-US').transform(val, 'medium');
           }
           data = {fields__group:value,...item};
         } else {
@@ -130,11 +126,11 @@ export class DetailViewComponent {
             delete data['fields__old__name'];
           }
 
-          if (this.checkForDate(data['fields__old__name']) === 'date') {
+          if (isNaN(data['fields__old__name']) && this.checkForDate(data['fields__old__name']) === 'date') {
             data['fields__old__name'] = new DatePipe('en-US').transform(data['fields__old__name'], 'medium');
-          } 
+          }
 
-          if (this.checkForDate(data['fields__new__name']) === 'date') {
+          if(isNaN(data['fields__new__name']) && this.checkForDate(data['fields__new__name']) === 'date'){
             data['fields__new__name'] = new DatePipe('en-US').transform(data['fields__new__name'], 'medium');
           }
         }
@@ -158,10 +154,9 @@ export class DetailViewComponent {
         this.filteredData = this.historyLog;
       }
       this.loaded = true;
-      this.dataShare.setLoaderState({ loading: false });
-    }, (error => {
-      this.dataShare.setLoaderState({ loading: false });
-    }))
+    }, error: error => {
+      this.loaded = true;
+    }});
   }
 
   filterSearchTextData($event) {
@@ -190,7 +185,7 @@ export class DetailViewComponent {
 
       if (Object.keys(event).length > 0 && !this.filter) {
         this.filter = true;
-        this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
+        this.loaded = false;
         let urlParam, searchUrl='';
         this.prevFilter
         Object.entries(event).forEach(([key, value],index) => {

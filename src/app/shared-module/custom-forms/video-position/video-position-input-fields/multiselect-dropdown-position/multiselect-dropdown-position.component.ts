@@ -1,5 +1,5 @@
 import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -10,7 +10,7 @@ import { ApiService } from 'src/app/_services/api.service';
 export class MultiselectDropdownPositionComponent implements AfterViewInit {
 
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Output() valueChange = new EventEmitter();
   @ViewChild('dropDown', { static: false }) dropDown: ElementRef;
   @ViewChild('textArea', { static: false }) textArea: ElementRef;
@@ -97,6 +97,7 @@ export class MultiselectDropdownPositionComponent implements AfterViewInit {
             this.options.map(el => { if (o.id === el.id) { found = true; } });
             if (!found) { this.options.push(o); }
           });
+          this.cdr.detectChanges();
         });
       }
     }
@@ -170,6 +171,7 @@ export class MultiselectDropdownPositionComponent implements AfterViewInit {
         this.isMetaDataId = false;
         this.valueChange.emit(this.data);
       }
+      this.cdr.detectChanges();
     });
   }
 

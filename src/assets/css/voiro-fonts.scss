@@ -13,10 +13,6 @@
     color: $light-gray !important;
 }
 
-.pb-color {
-    color: $primary-blue !important;
-}
-
 .pure-white-color, .pww-color {
     color: $white-color !important;
 }
@@ -119,6 +115,10 @@
 .midnight-express-color, .me-color {
     color: $midnight-express !important;
 }
+
+.option-white-color, .ow-color {
+    color: $option-white !important;
+}
  
 // background-color
 .background-dark-gray, .bd-color {
@@ -157,7 +157,7 @@
     background-color: $primary-blue !important;
 }
 
-.background-live-green {
+.background-live-green, .blgr-color {
     background-color: $live-green !important;
 }
 
@@ -179,6 +179,10 @@
 
 .background-danger_color , .bdc-color {
     background-color: $danger_color  !important;
+}
+
+.background-valhalla , .bvh-color {
+    background-color: $valhalla  !important;
 }
 
 .background-valhalla-light , .vhl-color {
@@ -203,6 +207,14 @@
 
 .background-dashboard-widget-color, .bdw-color {
     background-color: $dashboard-widget-bg !important;
+}
+
+.background-option-white-color, .bow-color {
+    background-color: $option-white !important;
+}
+
+.background-transparent-color, .btr-color {
+    background-color: transparent !important;
 }
 
 .submit-button, .sb-button {

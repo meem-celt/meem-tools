@@ -2,46 +2,18 @@
   <div class="top-half p-0 w-100 d-flex flex-column">
     <div class="caption d-flex w-100" @title>
       <div class="col-6 pl-0 h-100">
-        <app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0"
-          backgroundAnimationColor="#22263C">
-        </app-skelton-loader>
-        <div class="d-flex align-items-center text-nowrap pb-3 loadingAnim" *ngIf="adDetails && loaded">
-          <div class="t-14 ship-clove-color" *ngIf="adDetails.campaignAdTarget && adDetails.campaignAdTarget.name">
-            {{ adDetails.campaignAdTarget.name }}
-          </div>
-          <div class="d-flex align-items-center" *ngIf="adDetails.adOptions">
-            <div class="py-1 px-2 ml-2 lead-options m-1 align-items-center"
-              *ngFor="let option of adDetails.adOptions | slice:0:end">{{ option.name }}</div>
-          </div>
-          <div class="dropdown" *ngIf="adDetails.adOptions && adOptionsCount - end > 0">
-            <div class="btn btn-link text-10" (click)="expandView()" #adOptions (clickOutside)="expand = false">
-              + {{adOptionsCount - end }} More
-            </div>
-            <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center" *ngIf="expand">
-              <div class="m-1 lead-options-2 py-1 px-2"
-                *ngFor="let option of adDetails.adOptionsCount | slice: end:adOptionsCount">
-                {{ option.name }}</div>
-            </div>
-          </div>
-        </div>
+        <app-entity-options [advertiser]="data?.campaignAdTarget?.name" 
+          [options]="data?.adOptions" [loaded]="loaded"></app-entity-options>
       </div>
     </div>
     <div class="d-flex w-100 h-100 meta-delivery-comp">
-      <app-skelton-loader class="w-54" *ngIf="!metaDataLoaded" height="100%" backgroundColor="#2E3146"
-        backgroundAnimationColor="#22263C"></app-skelton-loader>
-      <metadata [data_dict]="metaData" class="" *ngIf="!expandDeliveryStatus && metaDataLoaded && metaData"
-        (expandEvent)="onExpandMetadata($event)" [ngClass]="expandMetaData? Utility.calculateMetadataTableWidth(count): 'w-54 mr-2'">
-      </metadata>
-      <app-ad-delivery-status class="" (expandEvent)="onExpandDeliveryStatus($event)" *ngIf="!expandMetaData"
-        [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'">
-      </app-ad-delivery-status>
+      <app-meta-data-grid *ngIf="!expandWidget" [entityId]="id" [componentName]="'AdDetailComponent'" 
+        [metaDataConfig]="metaDataConfig" (expandEvent)="onExpandMetadata($event)" (outputData)="getBaseData($event)"></app-meta-data-grid>
+      <app-ad-delivery-status *ngIf="!expandMetaData" [ngClass]="expandWidget? 'col-12 px-0' : 'w-46 pr-0 col'"
+        (expandEvent)="onExpandWidget($event)"></app-ad-delivery-status>
     </div>
   </div>
-  <div *ngIf="loaded" class="d-flex w-100 bottom-half" appBottomHalf>
-     <app-tabs [pageName]="page" class="pl-0 col-9" [displayData]="adTargetingData"
-      (displayDataChange)="valueChangeDetect($event)" [targetingType]="targetingType" [adServer]="adServer"></app-tabs>
-      <app-ad-summary setRelativeHeight [change]="counter" [header]="'Ad Targeting Summary'"
-      [adSummary]="adSummary" class="col-3 px-0 rounded scrollClass overflow-hidden" style="margin-top: 52px;">
-    </app-ad-summary>
+  <div class="bottom-half d-flex w-100" id="tabs" appBottomHalf>
+      <app-tabs [pageName]="page" class="px-0 col-12"></app-tabs>
   </div>
 </div>

@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-boolean-checkbox',
@@ -9,7 +9,7 @@ import { FormGroup } from '@angular/forms';
 export class BooleanCheckboxComponent {
 
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
 
   selected:boolean = false;
 
@@ -28,11 +28,9 @@ export class BooleanCheckboxComponent {
 
   // Function to Check Whether User has Entered Value
   checkForUserInput() {
-    if (this.form.controls[this.fields.key].value.length < 1) {
-      if (this.fields.showIsRequired) {
-        this.form.setErrors({ 'customError': 'This is a mandatory field' });
-        this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
-      }
+    if (this.form.controls[this.fields.key].value.length < 1 && this.fields.required) {
+      this.form.setErrors({ 'customError': 'This is a mandatory field' });
+      this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
     }
   }
 }

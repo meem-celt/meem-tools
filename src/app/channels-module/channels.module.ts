@@ -4,16 +4,11 @@ import { ChannelsComponent } from './channels/channels.component';
 import { ChannelsRouting } from './channels.routing';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
 import { ChannelsCardComponent } from './channels/channels-card/channels-card.component';
-import { AdvertiserDetailComponent } from './channels/advertiser-detail/advertiser-detail.component';
-import { AgencyDetailComponent } from './channels/agency-detail/agency-detail.component';
-import { BrandDetailComponent } from './channels/brand-detail/brand-detail.component';
-// import { FilterPipe } from '../_pipes/filter/filter.pipe';
-import { ChannelsCampaignSummaryPaneComponent } from './channels/channels-campaign-summary-pane/channels-campaign-summary-pane.component';
+import { AdvertiserDetailComponent } from './advertiser-detail/advertiser-detail.component';
+import { AgencyDetailComponent } from './agency-detail/agency-detail.component';
+import { BrandDetailComponent } from './brand-detail/brand-detail.component';
 import { ChannelsRevenueGraphComponent } from './channels/channels-revenue-graph/channels-revenue-graph.component';
 import { ChannelsRevenueComponent } from './channels/channels-revenue/channels-revenue.component';
-import { CommonPaneModule } from '../common-pane/common-pane.module';
-import { MetadataComponent } from './channels/metadata/metadata.component';
-
 
 @NgModule({
   declarations: [
@@ -22,19 +17,13 @@ import { MetadataComponent } from './channels/metadata/metadata.component';
     AdvertiserDetailComponent,
     AgencyDetailComponent,
     BrandDetailComponent,
-    ChannelsCampaignSummaryPaneComponent,
     ChannelsRevenueGraphComponent,
-    ChannelsRevenueComponent,
-    MetadataComponent
+    ChannelsRevenueComponent
   ],
   imports: [
     CommonModule,
     ChannelsRouting,
-    SharedModuleModule,
-    CommonPaneModule
-  ],
-  exports: [
-    MetadataComponent
+    SharedModuleModule
   ]
 })
 export class ChannelsModule { }

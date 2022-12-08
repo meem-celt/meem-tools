@@ -1,12 +1,12 @@
-import { Component, ChangeDetectorRef, Output, EventEmitter, Input, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectorRef, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
 import { ChartType, ChartEvent } from 'ng-chartist';
-import { FormGroup } from '@angular/forms';
-import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
-import { toDate, sub, format, differenceInCalendarDays, subDays, addDays } from 'date-fns';
+import { UntypedFormGroup } from '@angular/forms';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
+import { toDate, sub, format, differenceInCalendarDays, subDays, addDays } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
+import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.field';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
 import { ILineChartOptions } from 'chartist';
 import * as Chartist from 'chartist';
@@ -21,8 +21,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 @Component({
   selector: 'app-programmatic-line-chart',
   templateUrl: './programmatic-line-chart.component.html',
-  styleUrls: ['./programmatic-line-chart.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./programmatic-line-chart.component.scss']
 })
 export class ProgrammaticLineChartComponent {
   type: ChartType = 'Line';
@@ -44,7 +43,7 @@ export class ProgrammaticLineChartComponent {
   /* Filter Form */
   dateRangeOpen = false;
   drilldownOpen = false;
-  filterForm: FormGroup;
+  filterForm: UntypedFormGroup;
   filterField: BaseInputField<any>[];
   selectedProgrammaticPartner = 'All';
   expand: boolean = false;
@@ -73,7 +72,7 @@ export class ProgrammaticLineChartComponent {
     { label: 'Fill Rate (%)', value: 'fill_rate', 'apiKey' : 'fill_rate' }
   ];
 
-  selectedMetric = this.metrcicDropdown[0];
+  selectedMetric = this.metrcicDropdown[1];
   inlast_input_value = 0;
 
   revenueGraphData = { series: [], labels: [] };
@@ -236,7 +235,7 @@ export class ProgrammaticLineChartComponent {
       new MultiSelectCheckboxDropdownSmallFieldSharedModule({
         key: 'programmaticPartner',
         label: 'programmaticPartner',
-        url: `core/programmatic_partner/?fields=id,name&show_in_report=True&`,
+        url: `adservers/programmatic_template_partner/?fields=id,name&show_in_report=True&`,
         placeHolder: `Search`,
         maxCheckAble: this.maxCheckAble,
         options: ''
@@ -286,7 +285,7 @@ export class ProgrammaticLineChartComponent {
           new MultiSelectCheckboxDropdownSmallFieldSharedModule({
             key: 'programmaticPartner',
             label: 'programmaticPartner',
-            url: `core/programmatic_partner/?fields=id,name&show_in_report=True&`,
+            url: `adservers/programmatic_template_partner/?fields=id,name&show_in_report=True&`,
             placeHolder: `Search`,
             maxCheckAble: this.expand ? 1000 : 5,
             options: this.expand ? { 'id': 0, 'name': 'All' } : ''
@@ -480,7 +479,7 @@ export class ProgrammaticLineChartComponent {
         new MultiSelectCheckboxDropdownSmallFieldSharedModule({
           key: 'programmaticPartner',
           label: 'programmaticPartner',
-          url: `core/programmatic_partner/?fields=id,name&show_in_report=True&`,
+          url: `adservers/programmatic_template_partner/?fields=id,name&show_in_report=True&`,
           placeHolder: `Search`,
           maxCheckAble: 1000,
           options: { 'id': 0, 'name': 'All' }
@@ -496,7 +495,7 @@ export class ProgrammaticLineChartComponent {
         new MultiSelectCheckboxDropdownSmallFieldSharedModule({
           key: 'programmaticPartner',
           label: 'programmaticPartner',
-          url: `core/programmatic_partner/?fields=id,name&show_in_report=True&`,
+          url: `adservers/programmatic_template_partner/?fields=id,name&show_in_report=True&`,
           placeHolder: `Search`,
           maxCheckAble: 5,
           options: ''

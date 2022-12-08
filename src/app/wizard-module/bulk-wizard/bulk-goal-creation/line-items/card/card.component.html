@@ -1,0 +1,41 @@
+<div class="rounded wizard-outline p-2 mr-3">
+    <div class="d-flex justify-content-between">
+        <div>
+            <div class="sbh-12">{{ data.name }}</div>
+            <div class="t-10 sub-title mt-1">{{ data.id ? (data.id + ' | ') : '' }}{{ data.startDate | date: "dd MMM
+                '''yy" }} - {{ data.endDate | date: "dd MMM '''yy" }}
+            </div>
+        </div>
+        <span [ngClass]="checkAllStatus ? 'icon2-check badge-complete' : 'icon2-fail badge-incomplete'"
+            class="ic20"></span>
+    </div>
+    <div class="mt-3 d-flex justify-content-between">
+        <div class="d-flex flex-column justify-content-between">
+            <span class="t-12 l-color">{{ data.rate | numberFormat }} / {{ data.quantity }} ({{ data.discount
+                }}%)</span>
+            <span class="sbh-10 ts6 mt-1 l-color text-uppercase">RATE / QTY (Disc.)</span>
+        </div>
+        <div class="d-flex flex-column mx-1">
+            <span class="t-12 l-color" style="width: fit-content;" tooltip="{{ data.value ? (data.value | formatNumberCommas : {'type':'number'}): '' }}" placement="top">
+                {{ data.value ? (data.value | numberFormat: 2) : '-' }}
+            </span>
+            <span class="sbh-10 ts6 mt-1 l-color text-uppercase">Line Item Value</span>
+        </div>
+        <div class="d-flex flex-column justify-content-between">
+            <div class="d-flex flex-row justify-content-start">
+                <span class="t-12 l-color" tooltip="{{ exhaustedValue | formatNumberCommas : {'type':'number'} }}"
+                    placement="top">
+                    {{ exhaustedValue | numberFormat: 2 }}
+                </span>
+                <span *ngIf="exhaustedValue > data.value" class="ml-1 ic-12 icon3-warning error-icon" placement="top"
+                    tooltip="Exhausted value is greater than the line item value" container="body"
+                    (mouseover)="$event.stopPropagation()">
+                    <span class="path1"></span>
+                    <span class="path2"></span>
+                    <span class="path3"></span>
+                </span>
+            </div>
+            <span class="sbh-10 ts6 mt-1 l-color text-uppercase">Exhausted Value</span>
+        </div>
+    </div>
+</div>

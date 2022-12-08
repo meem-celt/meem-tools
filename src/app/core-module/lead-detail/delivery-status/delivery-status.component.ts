@@ -1,8 +1,8 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core'
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ChangeDetectorRef } from '@angular/core'
+import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
-import { Router } from '@angular/router';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -40,7 +40,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	pushInitial = true;
 	trackedData = [];
 
-	constructor(private service: ApiService, private dataShare: DataShareService,
+	constructor(private service: ApiService, private dataShare: DataShareService, private cdr: ChangeDetectorRef,
 		private router: Router, private errorsHandling: ErrorHandlingService, public utils: UtilsService,
 		private notificationShare: NotificationShare, private mixpanelService: MixpanelService) { }
 
@@ -104,6 +104,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			if (result && this.id) {
 				this.loaded = false;
 				setTimeout(() => {
+					this.initialCall = false;
 					this.refreshPushStatus();
 				}, 5000);
 			}
@@ -181,7 +182,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 
 	refreshPushStatus() {
 		this.startTime = new Date().getTime();
-		this.service.getPushStatus(this.context, this.id).subscribe(result => {
+		this.service.getPushStatus(this.context, this.id).subscribe({ next: result => {
 			if (result && result.campaignPushStatus) {
 				this.formatCampaignData(result, this.initialCall);
 			} else if (result && result['proposal_push_status']) {
@@ -189,9 +190,9 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			}
 			this.endTime = new Date().getTime();
 			this.mixpanelWidgetEvent();
-		}, (error) => {
+		}, error: error => {
 			this.utils.setErrors(error);
-		})
+		}});
 	}
 
 	formatProposalData(proposalData, initialCall) {
@@ -224,10 +225,13 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				this.pushInitial = false;
 			}
 		});
+
+		this.dataShare.togglePushToAdserverButtonStatus(false);
 		if (proposalData['proposal_push_status'] === 'SUCCESS' && !initialCall) {
 			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
 			this.initialCall = true;
 		} else if (proposalData['proposal_push_status'] === 'FAILED' && !initialCall) {
+			this.utils.showErrorsOnPushToAdserver(this.context, this.id);
 			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has not been pushed to Adserver', 'error');
 			this.initialCall = true;
 		}
@@ -262,10 +266,13 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				this.pushInitial = false;
 			}
 		});
+
+		this.dataShare.togglePushToAdserverButtonStatus(false);
 		if (campaignData.campaignPushStatus === 'SUCCESS' && !initialCall) {
 			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
 			this.initialCall = true;
 		} else if (campaignData.campaignPushStatus === 'FAILED' && !initialCall) {
+			this.utils.showErrorsOnPushToAdserver(this.context, this.id);
 			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has not been pushed to Adserver', 'error');
 			this.initialCall = true;
 		}
@@ -274,6 +281,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	// Function for Mixpanel Tracking
 	mixpanelWidgetEvent() {
 		this.mixpanelService.widgetUpdated(this.componentStatus, this.expandDeliveryStatus, this.startTime, this.endTime);
+		this.cdr.detectChanges();
 	}
 
 	mixpanelPushEvent(type: string, data: any) {

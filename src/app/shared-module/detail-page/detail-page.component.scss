@@ -1,0 +1,30 @@
+@import 'voiro-color';
+
+.caption {
+ min-height: 48px;
+}
+
+.meta-delivery-comp {
+  min-height: 257px;
+}
+
+.white-background{
+  background-color: $white-color;
+  min-height: 425px;
+  margin-top: 52px;
+}
+
+.performance {
+  padding-left: -25px;
+  border-right: none;
+  overflow: hidden;
+  background-color: $valhalla;
+
+  .performance-button{
+    border: 1px solid #228cff;
+    background-color: $valhalla;
+    & :hover {
+      cursor: not-allowed;
+    }
+  }
+}

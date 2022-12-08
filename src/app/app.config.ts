@@ -4,25 +4,16 @@ import { Injectable } from "@angular/core";
 
 @Injectable()
 export class AppConfig {
-
     gethost() {
         return environment.host;
-        // let host = '';
-        // if (environment.production) {
-        //     host = window.location.hostname;
-        // } else {
-        //     host = environment.host;
-        // }
-        // return host;
     }
+    
     public readonly baseUrl = this.gethost();
     public readonly login = this.gethost() + 'o/token/';
     public readonly mfaLoginStep1 = this.gethost() + 'auth/login/'
     public readonly mfaLoginStep2 = this.gethost() + 'accounts/generate_token/'
 
     public readonly core = this.gethost() + 'core';
-    public readonly todaySection = this.gethost() + 'core/today-section-data/';
-    public readonly summaryInfo = this.gethost() + 'core/lead-summary-table/';
     public readonly dataTableConfig = this.gethost() + 'cosmetix/datatableConfigurations/';
     public readonly notchData = this.gethost() + 'core/top-bar-data/';
     public readonly lead = this.gethost() + 'core/lead/';
@@ -61,6 +52,7 @@ export class AppConfig {
 
     public readonly dealType = this.gethost() + 'core/dealType/';
     public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
+    public readonly base_api = this.gethost() + 'core/base/';
     public readonly salesMonthlyMetrics = this.gethost() + 'core/salesMonthlyMetrics/';
     public readonly targeting = this.gethost() + 'targeting/targetingViewsetDFP/';
     public readonly fillRateMetric = this.gethost() + 'core/salesPersonMetrics/';
@@ -97,4 +89,5 @@ export class AppConfig {
     public readonly bigbrother = this.gethost() + 'bigbrother/';
     public readonly genericComments = this.gethost() + 'core/genericComment/';
     public readonly voodoo = this.gethost() + 'inventory_forecasting/';
+    public readonly newsFeed = this.gethost() + 'core/news_feed/';
 }
