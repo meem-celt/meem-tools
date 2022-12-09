@@ -443,9 +443,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         if (field['isDynamic']) {
           let subscription = this.form.controls[field['key']].valueChanges.pipe(startWith("")).subscribe(value => {
             Object.assign(this.currentValues, {[field['key']]: value});
-            if (!value && field['controlType'] === InputFieldConfig.typeheadDropdown && field?.metaData?.defaultDynamicField) {
-              this.getFormConfigurations(this.fieldCS.getDynamicFormName(field, 'default'), field['key']);
-            } else if (value && field['controlType'] === InputFieldConfig.typeheadDropdown && !value.hasOwnProperty('name')) {
+            if (value && field['controlType'] === InputFieldConfig.typeheadDropdown && !value.hasOwnProperty('name')) {
               return;
             }
             if ((value && ((value.hasOwnProperty('name') && !this.checkIsPreviousSame(field['key'], value['id']))

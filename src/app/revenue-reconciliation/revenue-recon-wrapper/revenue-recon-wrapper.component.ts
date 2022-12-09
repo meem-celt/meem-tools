@@ -72,13 +72,12 @@ export class RevenueReconWrapperComponent implements OnInit, OnDestroy {
 
   setglobalFilter(param) {
     const filters = Object.assign({}, param);
-    if(filters['month']) {
-      filters['MonthRange'] = format(startOfMonth(new Date(filters['month'])), 'yyyy-MM-dd') 
-                                + ',' + format(endOfMonth(new Date(filters['month'])), 'yyyy-MM-dd')
+    if (filters['month']) {
+      filters['MonthRange'] = format(startOfMonth(new Date(filters['month'])), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date(filters['month'])), 'yyyy-MM-dd')
       delete filters['month']
+      this.globalFilter = filters;
+      this.globalFilterChanged++;
     }
-    this.globalFilter = filters;
-    this.globalFilterChanged++;
   }
 
   filterSearchTextData(event: any) {
