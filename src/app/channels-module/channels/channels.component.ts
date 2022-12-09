@@ -1,10 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-channels',
@@ -14,7 +13,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
     class:'d-flex container-fluid'
   }
 })
-export class ChannelsComponent {
+export class ChannelsComponent implements OnInit {
   title = 'Channels';
   page = DatatableConfig.CHANNELS;
   expandDatatable = false;
@@ -25,12 +24,10 @@ export class ChannelsComponent {
   brandLoaded = false;
   agencyLoaded = false;
 
-  // Mixpanel
-  startTime: number;
-  endTime: number;
+  constructor(private dataShare: DataShareService, private api: ApiService, private cdr: ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService, private router: Router) { }
 
-  constructor(private dataShare: DataShareService, private mixpanelService: MixpanelService,
-    private api: ApiService,private breadcrumbService: BreadcrumbService, private router: Router) {
+  ngOnInit(): void {
     this.dataShare.setPermission('admin');
     this.dataShare.setStickyHeaderTitle({ 'page': 'allChannel', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({type: 'Channels', label: this.title, url: this.router.url });
@@ -39,46 +36,36 @@ export class ChannelsComponent {
     this.getAgency();
   }
 
-  toggleView(event) {
-    this.expandDatatable = event;
-  }
-
   getAdvertiser() {
-    this.startTime = new Date().getTime();
     this.api.getChannelsAdvertiser().subscribe(result => {
       this.advertisers = result;
       this.advertiserLoaded = true;
       this.advertisers.result.forEach(element => {
         element['logo'] = element && element['advertiser__logoImage'] ? element['advertiser__logoImage'] : '';
       });
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent('Advertisers');
+      this.cdr.detectChanges();
     });
   }
 
   getBrand() {
-    this.startTime = new Date().getTime();
     this.api.getChannelsBrand().subscribe(result => {
       this.brands = result;
       if(this.brands.result) {
         this.setNameLogoKey('brand',this.brands.result);
       } 
       this.brandLoaded = true;
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent('Brands');
+      this.cdr.detectChanges();
     });
   }
 
   getAgency() {
-    this.startTime = new Date().getTime();
     this.api.getChannelsAgency().subscribe(result => {
       this.agency = result;
       if(this.agency.result) {
         this.setNameLogoKey('agency',this.agency.result);
       }
       this.agencyLoaded = true;
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent('Agencies');
+      this.cdr.detectChanges();
     });
   }
 
@@ -93,8 +80,7 @@ export class ChannelsComponent {
     });
   }
 
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent(name) {
-    this.mixpanelService.widgetUpdated(name, false, this.startTime, this.endTime);
+  toggleView(event: boolean) {
+    this.expandDatatable = event;
   }
 }

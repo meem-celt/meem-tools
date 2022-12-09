@@ -12,8 +12,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 @Component({
   selector: 'creatives-new-modal',
   templateUrl: './creatives-new-modal.component.html',
-  styleUrls: ['./creatives-new-modal.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./creatives-new-modal.component.scss']
 })
 export class CreativesNewModalComponent {
   acceptFileTypes = '*';

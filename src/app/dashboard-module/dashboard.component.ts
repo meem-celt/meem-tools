@@ -10,7 +10,6 @@ import { Utility } from 'src/app/_helper/utils';
 @Component({
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
-  styleUrls: ['./dashboard.component.scss'],
   host: {
     class: 'd-flex flex-column container-fluid dashwrap'
   }
@@ -56,7 +55,6 @@ export class DashboardComponent implements OnInit {
         this.getDashboard(id);
       }
     });
-    document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
   }
 
   handleExpandDashboardGraph(index: number) {

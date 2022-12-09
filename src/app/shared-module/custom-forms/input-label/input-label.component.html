@@ -5,7 +5,7 @@
         {{ (fields.label | clientNameConvention | async) + (horizontalOrientation ? ' - ' : '') }}
         <span *ngIf="fields.required && !fields?.metaData?.hideRequired" class="px-1 danger-color">*</span>
         <a *ngIf="tooltipText" [tooltip]="tooltipText | clientNameConvention | async" container="body" triggers="hover">
-            <div class="icon3-info fs-12 ml-1"></div>
+            <div class="icon3-info-3 fs-12 ml-1"></div>
         </a>
     </div>
     <span *ngIf="fields?.metaData?.secondLabel">{{ fields.metaData.secondLabel | clientNameConvention | async }}</span>

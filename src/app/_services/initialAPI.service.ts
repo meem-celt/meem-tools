@@ -1,22 +1,22 @@
 import { Injectable } from '@angular/core';
-import { forkJoin, Observable, tap } from 'rxjs';
+import { forkJoin, Observable } from 'rxjs';
 import { PageComponentActionsService } from './pageConfig.service';
 import { PrefrencesService } from './preferences.service';
-import { UserService } from './user.service';
+import { ClientNameConventionService } from './clientNameConvention.service';
 
 @Injectable({
     providedIn: 'root'
 })
 export class InitialAPIService {
-    constructor(public pageConfig: PageComponentActionsService, public preferences: PrefrencesService, 
-        private userService: UserService) { }
+    constructor(private pageConfig: PageComponentActionsService, private preferences: PrefrencesService, 
+        private clientNameService: ClientNameConventionService) { }
 
     callInitialLoadAPIs() {
         let initialApis: Observable<any>[] = [];
         initialApis.push(this.pageConfig.getPagePermissions());
         initialApis.push(this.pageConfig.getPageComponentActions());
         initialApis.push(this.preferences.getPreferences());
-        initialApis.push(this.userService.load());
+        initialApis.push(this.clientNameService.getClientNameConventions());
         return forkJoin(initialApis);
     }
 }

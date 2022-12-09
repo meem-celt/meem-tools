@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { LoginModel } from '../../_models/login';
@@ -50,7 +50,8 @@ export class LoginComponent implements OnInit {
     private dataShare: DataShareService,
     private mixpanelService: MixpanelService,
     private startUpService: StartupService,
-    private userService: UserService) {
+    private userService: UserService,
+    private cdr: ChangeDetectorRef) {
   } 
 
   ngOnInit() {
@@ -66,7 +67,6 @@ export class LoginComponent implements OnInit {
       }
     });
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/core';
-    document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
   }
 
   createLoginForm() {
@@ -262,22 +262,22 @@ export class LoginComponent implements OnInit {
       let data = this.loginForm.value;
       data = Object.assign({}, data, environment.test_user);
       this.authService.login(data).subscribe({ next: result => {
-          this.setUserAfterLogin();
-        }, error: error => {
-          this.dataShare.setLoaderState({ loading: false });
-          this.submitButtonDisabled = false;
-          if ('error_description' in error.error) {
-            this.errorMessage = error.error['error_description'];
-          }
-          this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
+        this.setUserAfterLogin();
+      }, error: error => {
+        this.dataShare.setLoaderState({ loading: false });
+        this.submitButtonDisabled = false;
+        if ('error_description' in error.error) {
+          this.errorMessage = error.error['error_description'];
         }
-      });
+        this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
+        this.cdr.detectChanges();
+      }});
     } else {
       this.router.navigate(['/login']);
     }
   }
 
-  loginMFAStep1(resendCode: boolean = false) {
+  loginMFAStep1(resendCode = false) {
     if (this.loginForm.valid || resendCode) {
       let data = {};
       if (resendCode) {
@@ -290,13 +290,14 @@ export class LoginComponent implements OnInit {
       this.userName = data['username'];
       this.password = data['password'];
       this.authService.loginMFAStep1(data).subscribe({ next: result => {
-        this.submitButtonDisabled = false;
         this.dataShare.setLoaderState({ loading: false });
-        this.mfaOTPPage = true;
         this.ephemeralToken = result.ephemeral_token;
         this.createMFAOTPForm();
         if (resendCode) {
           this.successMessage = "OTP re-sent to email successfully."
+        } else {
+          this.mfaOTPPage = true;
+          this.submitButtonDisabled = false;
         }
       }, error: error => {
         this.submitButtonDisabled = false;
@@ -305,6 +306,8 @@ export class LoginComponent implements OnInit {
           this.errorMessage = "The username or password entered is incorrect."
         }
         this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
+      }, complete: () => {
+        this.cdr.detectChanges();
       }});
     } else {
       this.router.navigate(['/login']);
@@ -326,6 +329,7 @@ export class LoginComponent implements OnInit {
           this.errorMessage = "Incorrect code.";
         }
         this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
+        this.cdr.detectChanges();
       }});
     } else {
       this.router.navigate(['/login']);

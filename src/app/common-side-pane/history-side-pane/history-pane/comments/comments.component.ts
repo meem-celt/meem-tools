@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, Input, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -28,11 +28,14 @@ export class CommentsComponent implements OnInit {
   formName='';
   status:any;
   button: string;
+  contentType: any = {};
+
   constructor(private api: ApiService,
     private userService: UserService,
     private fieldCS: FieldControlService,
     private utilService: UtilsService,
-    public dataShare: DataShareService) { }
+    public dataShare: DataShareService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.user = { ...this.userService.userProfileDetails };
@@ -48,6 +51,7 @@ export class CommentsComponent implements OnInit {
       this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane ? 80 : 85 });
       this.loaded = false;
       this.getCommments();
+      this.getContentType();
     }
   }
   
@@ -76,9 +80,11 @@ export class CommentsComponent implements OnInit {
       if(result.results && result.results.length>0 && result.results[0].fields){
         this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, result.results[0].fields);
         this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
+        this.cdr.detectChanges();
       }
     },(error) => {
       this.utilService.setErrors(error);
+      this.cdr.detectChanges();
     });
   }
 
@@ -94,9 +100,19 @@ export class CommentsComponent implements OnInit {
       });
       this.dataShare.setLoaderState({ loading: false });
       this.loaded = true;
+      this.cdr.detectChanges();
     }, error: error=>{
       this.dataShare.setLoaderState({ loading: false });
+      this.cdr.detectChanges();
     }})
+  }
+
+  getContentType() {
+    this.api.getBaseURL(this.tab.countEndPoint.replace("comments/", "")).subscribe((result)=>{
+      if(result?.content_type_id && result?.content_type_name)
+      this.contentType['id'] = result?.content_type_id;
+      this.contentType['name'] = result?.content_type_name;
+    })
   }
 
   scrollToBottom(): void {
@@ -131,6 +147,8 @@ export class CommentsComponent implements OnInit {
     if (this.form && this.form.valid) {
       let data;
       if (this.form.value.comments) {
+        this.detailsData['content_type_id'] = this.detailsData['content_type_id'] || this.contentType['id'];
+        this.detailsData['content_type_name'] = this.detailsData['content_type_name'] || this.contentType['name'];
         data = { "content_type": this.detailsData['content_type_id'] ? this.detailsData['content_type_id'] : '', "object_id": this.detailsData['id'], "comment": this.form.value.comments, "user": this.user ? this.user['id'] : '',logo:this.user['logo']?this.user['logo']:'' }
       }
       if (data) {

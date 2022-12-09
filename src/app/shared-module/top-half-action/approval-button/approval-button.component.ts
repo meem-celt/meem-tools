@@ -505,7 +505,7 @@ export class ApprovalButtonComponent implements OnInit {
           } else {
             this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
           }
-          this.submitText = this.utilService.setClientNameConvention('ApprovalConfirmButtonText') !== 'ApprovalConfirmButtonText' ? this.utilService.setClientNameConvention('ApprovalConfirmButtonText') : 'Submit';
+          this.submitText = (this.utilService.setClientNameConvention('ApprovalConfirmButtonText') !== 'ApprovalConfirmButtonText') ? this.utilService.setClientNameConvention('ApprovalConfirmButtonText') : 'Submit';
           break;
         default:
           this.adServer = option;

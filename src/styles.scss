@@ -1995,44 +1995,8 @@ i.icon.negotiation {
 	transform: rotate(45deg);
   }
 
-
-/* The side navigation menu */
-.side-pane {
-	height: 100%; /* 100% Full-height */
-	width: 30%; /* 0 width - change this with JavaScript */
-	position: fixed; /* Stay in place */
-	z-index: 1051; /* Stay on top */
-	top: 0; /* Stay at the top */
-	right: -576px;
-	background-color: #fff; /* Black*/
-	overflow-x: hidden; /* Disable horizontal scroll */
-	// padding-top: 60px; /* Place content 60px from the top */
-	-webkit-transition: 0.5s;
-	-moz-transition: 0.5s;
-	-o-transition:0.5s;
-	transition: 0.5s ; /* 0.5 second transition effect to slide in the sidenav */
-	
-	&.revenue-pane {
-		width: 576px;
-	}
-}
-
 .b-none {
 	border: none !important;
-}
-
-.side-pane-open {
-	right : 0;
-}
-
-.side-pane-close {
-	width: 0px;
-	right: -576px;
-}
-
-.revenue-recon-side-pane-open {
-	width: 576px;
-	right : 0;
 }
 
 label {
@@ -2700,8 +2664,12 @@ main::after {
 	color: $primary-blue !important;
 }
 
-.form-control:disabled, .form-control[readonly] {
+.form-control:not(.dark):disabled, .form-control:not(.dark)[readonly] {
 	background: #EEEFF6;
+}
+
+.form-control.dark:disabled, .form-control.dark[readonly] {
+	background: transparent !important;
 }
 
 .my-12 {
@@ -3177,3 +3145,18 @@ td > .btn-default {
 .ngx-datatable.bootstrap .datatable-body .datatable-body-row .datatable-body-cell {
 	padding: .75rem;
 }
+
+.gridSize {
+    background-color: transparent;
+}
+
+gridster-item {
+    background-color: $dashboard-widget-bg !important;
+    border-radius: 6px;
+	overflow: hidden;
+
+    .grid-stack-item-content {
+        position: unset;
+    }
+}
+

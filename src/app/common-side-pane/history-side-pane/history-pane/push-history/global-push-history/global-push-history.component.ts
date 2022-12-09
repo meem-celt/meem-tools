@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HistoryUtilsService } from 'src/app/common-side-pane/history-side-pane/history-service/history-utils/history-utils.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -30,7 +30,8 @@ export class GlobalPushHistoryComponent {
     private router: Router,
     private pageConfig: PageComponentActionsService,
     private dataShare: DataShareService,
-    private historyUtils: HistoryUtilsService) {
+    private historyUtils: HistoryUtilsService,
+    private cdr: ChangeDetectorRef) {
       this.historyUtils.getPushHistoryParams(this.params);
   }
 
@@ -86,10 +87,12 @@ export class GlobalPushHistoryComponent {
         this.loaded = true;
         this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
         this.scrollLoader = false;
+        this.cdr.detectChanges();
       }, error: err => {
         this.scrollLoader = false;
         this.loaded = true;
         this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
+        this.cdr.detectChanges();
       }});
     }
   }
