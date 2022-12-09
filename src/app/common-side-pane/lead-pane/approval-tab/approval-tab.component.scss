@@ -117,3 +117,15 @@ button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.number-oval {
+  padding: 3px 2px;
+  height: 16px;
+  width: 16px;
+  border-radius: 50%;
+  background-color: $live-green;
+  display: inline-block;
+  font-size: 10px;
+  color: #fff;
+  margin-right: 6px;
+}
