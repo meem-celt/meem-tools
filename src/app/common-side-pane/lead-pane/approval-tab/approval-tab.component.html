@@ -12,11 +12,11 @@
     <accordion *ngFor="let element of approvalTable; let i = index;">
       <accordion-group [isOpen]="isApprovalStateOpen[i]" (isOpenChange)="toggleChevron(i,$event)">
         <div accordion-heading>
-          <div class="d-flex flex-row align-items-center">
-            <div class="d-flex flex-row align-items-center col-8 pl-0">
+          <div class="d-flex align-items-center">
+            <div class="d-flex align-items-center col-8 pl-0">
               <div class="text-nowrap sbh-14 black-color fw-400" style="max-width: 150px;" appEllipses placement="left">
                 {{element.name }}</div>
-              <div class="text-nowrap pl-3 sbh-12 sg-color fw-400 d-flex flex-row">
+              <div class="text-nowrap pl-3 sbh-12 sg-color fw-400 d-flex align-items-center">
                 <div *ngIf="element.isApproved" class="icon2-ready pr-1 align-middle" style="font-size: 16px;"><span
                     class="path1"></span><span class="path2"></span></div>
                 <span *ngIf="!element.isApproved && !element.isRejected" class="icon2-pending pr-1 align-middle"
@@ -29,7 +29,7 @@
                   {{ element.isApproved ? 'Approved' : element.isRejected ? 'Rejected' : 'Pending Approval' }}</div>
               </div>
             </div>
-            <div class="col-4 px-0 d-flex flex-row justify-content-end pr-2 align-items-center">
+            <div class="col-4 px-0 d-flex justify-content-end pr-2 align-items-center">
               <button type="button"
                 class="approval-button px-3 py-1 rounded sbh-14 title-case pull-right ml-5 hover-state text-nowrap"
                 (click)="openConfirmModal(element.name, 'Approve', $event)" [disabled]="permission=='view'"
@@ -38,7 +38,7 @@
                 class="reject-button ml-3 px-3 py-1 rounded sbh-14 title-case pull-right ml-1 reject-hover-state text-nowrap"
                 (click)="openConfirmModal(element.name, 'Reject', $event)" *ngIf="!element.isRejected && element.isCurrentUser"
                 [disabled]="element.isRejected || permission=='view'" [ngClass]="element.isRejected ? 'op5 cursor-disabled' : 'op1'">Reject</button>
-              <span class="float-right pull-right mx-2">
+              <span class="float-right pull-right px-1 mx-2">
                 <span [ngClass]="isApprovalStateOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
               </span>
             </div>

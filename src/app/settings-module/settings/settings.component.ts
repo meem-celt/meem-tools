@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Tab } from 'src/app/shared-module/_model/tab.model';
 import { ApiService } from 'src/app/_services/api.service';
@@ -27,7 +27,8 @@ export class SettingsComponent implements OnInit, AfterViewInit {
     private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private api: ApiService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -42,11 +43,16 @@ export class SettingsComponent implements OnInit, AfterViewInit {
     });
   }
 
+  ngAfterViewInit() {
+    this.setDataTableDisplayMeta();
+  }
+
   getSettingsList() {
     this.api.getTabConfiguration('settingsPage').subscribe(result => {
       if (result && result[0] && result[0].tab && result[0].tab.length > 0) {
         this.menu = result[0].tab;
         this.activeMenu = result[0].tab[0];
+        this.cdr.detectChanges();
       }
     });
   }
@@ -61,17 +67,6 @@ export class SettingsComponent implements OnInit, AfterViewInit {
     }
   }
 
-  ngAfterViewInit() {
-    this.setDataTableDisplayMeta();
-  }
-
-  ngOnDestroy() {
-    document.getElementsByTagName('body')[0].style.removeProperty('background');
-    if (this.navTabReloadSubscription) {
-      this.navTabReloadSubscription.unsubscribe();
-    }
-  }
-
   setDataTableDisplayMeta() {
     const settingsContainer = document.getElementsByClassName("settings-container");
     if (settingsContainer.length > 0) {
@@ -81,4 +76,9 @@ export class SettingsComponent implements OnInit, AfterViewInit {
     }
   }
 
+  ngOnDestroy() {
+    if (this.navTabReloadSubscription) {
+      this.navTabReloadSubscription.unsubscribe();
+    }
+  }
 }

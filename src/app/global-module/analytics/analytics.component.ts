@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
-import { Router, NavigationEnd, NavigationStart, ActivatedRoute } from '@angular/router';
+import { Router, NavigationEnd, NavigationStart, ActivatedRoute, RouteConfigLoadEnd, RoutesRecognized, ActivationStart, ActivationEnd, ChildActivationEnd, ResolveStart } from '@angular/router';
 import { lastValueFrom } from 'rxjs';
 import { NgxHotjarService } from 'ngx-hotjar';
 import { Userpilot } from 'userpilot';
@@ -62,8 +62,6 @@ export class AnalyticsComponent implements OnInit {
         if (!this.mixpanelService.superProperties) {
           if (this.userService.userProfileDetails) {
             this.mixpanelService.addSuperProperties();
-          } else if (localStorage.getItem('currentUser')) {
-            this.newSuperProperties();
           }
           this.getSessionData();
         }
@@ -72,6 +70,23 @@ export class AnalyticsComponent implements OnInit {
         }
         if (this.commonSidePaneToggle) {
           this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
+        }
+      }
+      if (event instanceof ResolveStart) {
+        let route = event.url;
+        if (route.includes('tickets') || route.includes('revenueDrilldown') || route.includes('revenueRecon')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
+        } else if (route.includes('dashboard')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
+        } else if (route.includes('settings')) {
+          document.getElementsByTagName('body')[0].style.background = 'linear-gradient(180deg, #1A1C2A 40%, #DFDFE6 40%)';
+        } else {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
+        }
+        if (route.includes('dashboard') || route.includes('login')) {
+          document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
+        } else if (route.includes('settings')) {
+          document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
         }
       }
       if (event instanceof NavigationEnd) {
@@ -115,8 +130,10 @@ export class AnalyticsComponent implements OnInit {
             });
             this.callFCMService();
           } else if (this.userPilotEnabled) {
+            if (this.userService?.userProfileDetails) {
+              this.userService.load().subscribe();
+            }
             Userpilot.reload();
-            this.userService.load().subscribe();
           }           
         }
         let url = this.router.url;
@@ -128,20 +145,6 @@ export class AnalyticsComponent implements OnInit {
             title = titleArray.join('/');
           }
           this.pageLoadedEvent(title);
-        }
-        if (event['url'].includes('/tickets') || event['url'].includes('/revenueDrilldown') || event['url'].includes('/revenueRecon')) {
-          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
-        } else if (event['url'].includes('/dashboard')) {
-          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
-        } else if (event['url'].includes('/settings')) {
-          document.getElementsByTagName('body')[0].style.background = 'linear-gradient(180deg, #1A1C2A 40%, #DFDFE6 40%)';
-        } else {
-          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
-        }
-        if (event['url'].includes('/dashboard') || event['url'].includes('/login')) {
-          document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
-        } else if (event['url'].includes('/settings')) {
-          document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
         }
       }
     });
@@ -223,12 +226,6 @@ export class AnalyticsComponent implements OnInit {
     }
   }
 
-  newSuperProperties() {
-    this.userService.load().subscribe(result => {
-      this.mixpanelService.addSuperProperties();
-    });
-  }
-
   userPilot(preferences, users) {    
     if (preferences && users) {
       const userPiloKey = preferences[preferences.findIndex(x => x['name'] === "userPilotKey")]['value'];
@@ -279,7 +276,7 @@ export class AnalyticsComponent implements OnInit {
     Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
       localStorage.removeItem(key);
     });
-    location.reload();
+    // location.reload();
   }
 
   openTabUsingQueryParams() {

@@ -172,7 +172,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   ngOnInit() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
-      if (this.externalData || this.externalParams) {
+      if (this.externalData) {
         this.searchText.emit(searchTextValue);
       }
       if ((this.filters && this.filters['search'] && this.filters['search'] != searchTextValue.trim()) ||
@@ -212,6 +212,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (changes?.externalParams?.currentValue) {
       if (changes.externalParams.currentValue?.report_parameters) {
         this.datas = [];
+        this.searchValue = '';
+        if (this.filters?.hasOwnProperty('search')) {
+          delete this.filters['search'];
+        }
         changes.externalParams.firstChange ? this.tableConfig() : this.fetch(0);
       }
     }
@@ -316,26 +320,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     });
   }
 
-  reloadDataTable(event) {
-    if (this.externalParams) {
-      this.internalFilter = true;
-      if (this.filters) {
-        Object.entries(this.filters).forEach(([key, value]) => {
-          this.filterKeys.find(ele => {
-            if (ele.key == key && typeof value === 'object') {
-              delete this.filters[key];
-              this.filters[key] = value[ele.filter]
-            }
-          });
-        })
-      }
-      this.datas = [];
-      this.fetch(0);
-    } else {
-      this.fetch(event);
-    }
-  }
-
   resetTable() {
     if (this.table && this.table.selected) {
       this.table.selected.splice(0, this.table.selected.length);
@@ -359,7 +343,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     this.subject.next(e);
   }
 
-  searchFilter(event) {
+  searchFilter(event: string) {
     const val = event.toLowerCase();
     if (val !== '') {
       this.filters['search'] = val;
@@ -1182,10 +1166,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
-  getDictCount(dict) {
-    return Object.keys(dict).length;
-  }
-
   selectAll(event?) {
     if (this.isIndeterminate) {
       this.rows.map(user => {
@@ -1258,12 +1238,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   get emptyMessage() {
     if (this.loadingIndicator && this.loaded) {
-      return DatatableState.getLoadingState(this.footerTitle, this.getDictCount(this.filters) === 0 ? 'Fetching' : 'Finding', this.dataTableHeightClass);
+      return DatatableState.getLoadingState(this.footerTitle, Object.keys(this.filters).length ? 'Fetching' : 'Finding', this.dataTableHeightClass);
     } else if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
-      if (this.getDictCount(this.filters) === 0) {
+      if (Object.keys(this.filters).length === 0) {
         return DatatableState.getEmptyState(this.footerTitle, this.isCreateFromDatatable, this.isTabInSidePane);
       } else if (this.filters['partner__name']) {
-        return DatatableState.getEmptyState(this.footerTitle, this.isTabInSidePane);
+        return DatatableState.getEmptyState(this.footerTitle, false, this.isTabInSidePane);
       } else {
         return DatatableState.getEmptyStateSearch();
       }
@@ -1687,11 +1667,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     this.mixpanelService.hoverActionEvent(action);
   }
 
-  setExtraParamsForSimulationTab($event) {
-    if ($event) {
-      this.filters = $event;
+  setExtraParamsForSimulationTab(event: any) {
+    if (event) {
+      this.filters = event;
       this.initialLoad = false;
-      this.reloadDataTable(0);
+      this.fetch(event);
     }
   }
 

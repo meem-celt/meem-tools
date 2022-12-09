@@ -11,11 +11,6 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./revenue-recon-wrapper.component.scss']
 })
 export class RevenueReconWrapperComponent implements OnInit, OnDestroy {
-  limit: any;
-  params: any;
-  tabConfig: any;
-  filterKeys = [];
-  formFilters: any;
   globalFilterSubscription: Subscription;
   globalFilter: any;
   globalFilterChanged = 0;
@@ -34,77 +29,16 @@ export class RevenueReconWrapperComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(filters => {
-      this.setglobalFilter(filters);
-      let filter = {};
-      if (Object.keys(filters).length > 0) {
-        Object.entries(filters).forEach(([key, value]: any) => {
-          if (key == 'month' && this.params['report_parameters'].hasOwnProperty('date_range')) {
-            this.updateParams(value);
-          } else if (!value) {
-            delete filters[key];
-          } else {
-            this.filterKeys.find(ele => {
-              if (ele.key == key) {
-                if(Array.isArray(value)) {
-                  filter[key + '__in'] = []
-                  value.forEach(elem => {
-                    filter[key + '__in'].push(elem[ele.filter])
-                  })
-                } else {
-                  filter[key] = value[ele.filter];
-                }
-              }
-            });
-          }
-        });
+      const params = Object.assign({}, filters);
+      if (params['month']) {
+        params['MonthRange'] = format(startOfMonth(new Date(params['month'])), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date(params['month'])), 'yyyy-MM-dd')
+        delete params['month']
+        this.globalFilter = params;
+        this.globalFilterChanged++;
       }
-      this.formFilters = Object.assign({},filter);
     });
     this.getDashboardConfig();
-    this.getTabData('revenueRecon');
     this.dataShare.setStickyHeaderTitle({ 'page': 'revenueRecon', 'title': 'Revenue Recon' });
-  }
-
-  updateParams(value) {
-    this.params['report_parameters']['date_range']['start_date'] = value;
-    this.params['report_parameters']['date_range']['end_date'] = format(endOfMonth(new Date(value)), 'yyyy-MM-dd');
-  }
-
-  setglobalFilter(param) {
-    const filters = Object.assign({}, param);
-    if (filters['month']) {
-      filters['MonthRange'] = format(startOfMonth(new Date(filters['month'])), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date(filters['month'])), 'yyyy-MM-dd')
-      delete filters['month']
-      this.globalFilter = filters;
-      this.globalFilterChanged++;
-    }
-  }
-
-  filterSearchTextData(event: any) {
-    let filter = {}
-    filter = {...this.formFilters};
-    this.formFilters = filter;
-  }
-
-  getTabData(page_name) {
-    let start_date = format(startOfMonth(new Date()), 'yyyy-MM-dd');
-    let end_date = format(endOfMonth(new Date()), 'yyyy-MM-dd');
-    this.service.getTabConfiguration(page_name).subscribe((result: any) => {
-      if (Array.isArray(result) && result.length > 0 && result[0].meta) {
-        this.limit = result[0].meta.hasOwnProperty('limit') ? result[0].meta['limit'] : 10;
-        if (result[0].meta.hasOwnProperty('params')) {
-          let params = result[0].meta['params'];
-          params['report_parameters']['date_range']['start_date'] = start_date;
-          params['report_parameters']['date_range']['end_date'] = end_date;
-          this.params = params;
-        }
-        if (result[0].meta.hasOwnProperty('filterKeys')) {
-          this.filterKeys = result[0].meta['filterKeys'];
-        }
-      }
-      this.tabConfig = result;
-      this.cdr.detectChanges();
-    });
   }
 
   getDashboardConfig() {
