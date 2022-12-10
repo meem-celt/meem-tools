@@ -103,15 +103,13 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   title: string;
   firstTab = true;
   reportParams = {
-    'report_parameters': {
-      'date_range': {
-        'start_date': '',
-        'end_date': ''
-      },
-      'dimensions': [],
-      'metrics': [],
-      'dimension_filters': []
-    }
+    'date_range': {
+      'start_date': '',
+      'end_date': ''
+    },
+    'dimensions': [],
+    'metrics': [],
+    'dimension_filters': []
   };
   currentReportParams: any;
   
@@ -185,16 +183,15 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes?.externalParams) {
-      console.log('hi2');
+    if (changes?.externalParams && (changes.externalParams.firstChange || !Utility.deepEqual(changes.externalParams.previousValue, changes.externalParams.currentValue))) {
       let dimension_filter = {
         'filters': []
       };
-      this.reportParams.report_parameters.dimension_filters = [];
+      this.reportParams.dimension_filters = [];
       Object.entries(changes.externalParams.currentValue).forEach(([key, value]: any) => {
         if (key == 'MonthRange') {
-          this.reportParams['report_parameters']['date_range']['start_date'] = value.split(',')[0];
-          this.reportParams['report_parameters']['date_range']['end_date'] = value.split(',')[1];
+          this.reportParams.date_range.start_date = value.split(',')[0];
+          this.reportParams.date_range.end_date = value.split(',')[1];
         } else if (value?.length || (!Array.isArray(value) && value)) {
           dimension_filter.filters.push({
             'field': key,
@@ -204,10 +201,17 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
           });
         }
       });
-      this.reportParams.report_parameters.dimension_filters.push(dimension_filter);
-      console.log(Object.assign({}, {...this.reportParams}));
+      this.reportParams.dimension_filters.push(dimension_filter);
       if (!changes.externalParams.firstChange) {
         this.loaded = true;
+        let params = { ...this.currentTab.meta.params };
+        params.date_range = { ...this.reportParams.date_range };
+        if (params.dimension_filters?.length) {
+          params.dimension_filters[0].filters = [...params.dimension_filters[0].filters, ...this.reportParams.dimension_filters[0].filters];
+        } else {
+          params.dimension_filters = [{ filters: [...this.reportParams.dimension_filters[0].filters] }];
+        }
+        this.currentReportParams = { report_parameters: { ...params } };
         this.getTabCount();
       }
     }
@@ -268,17 +272,22 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     this.teamId = data?.team;
   }
 
-  loadTab(activeTab, dynamicTab = false) {
+  loadTab(activeTab: any, dynamicTab = false) {
     this.currentTab = activeTab;
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
     this.formGroup = activeTab.formGroup;
     this.changeActiveTab.emit(activeTab);
-    let params = { ...this.reportParams };
-    if (activeTab.meta?.params) {
-      params.report_parameters = Object.assign(params.report_parameters, activeTab.meta.params);
+    if (this.externalParams) {
+      let params = { ...this.currentTab.meta.params };
+      params.date_range = { ...this.reportParams.date_range };
+      if (params.dimension_filters?.length) {
+        params.dimension_filters[0].filters = [...params.dimension_filters[0].filters, ...this.reportParams.dimension_filters[0].filters];
+      } else {
+        params.dimension_filters = [{ filters: [...this.reportParams.dimension_filters[0].filters] }];
+      }
+      this.currentReportParams = { report_parameters: { ...params } };
     }
-    this.currentReportParams = { ...params };
     switch (activeTab.controlType) {
       case 'datatable':
         if (activeTab['metaFilters'] && activeTab['metaFilters']['type'].includes('programmatic')) {
@@ -687,10 +696,14 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     }
     let api: Observable<any>;
     if (this.externalParams) {
-      let params = { ...this.reportParams };
-      if (element.meta?.['params']) {
-        params.report_parameters = Object.assign(params.report_parameters, element.meta['params']);
+      let params = { ...element.meta.params };
+      params.date_range = { ...this.reportParams.date_range };
+      if (params.dimension_filters?.length) {
+        params.dimension_filters[0].filters = [...params.dimension_filters[0].filters, ...this.reportParams.dimension_filters[0].filters];
+      } else {
+        params.dimension_filters = [{ filters: [...this.reportParams.dimension_filters[0].filters] }];
       }
+      params = { report_parameters: { ...params } };
       api = this.service.postBaseURL(url, params);
     } else if (!this.programatic) {
       api = this.service.getTabCount(url);

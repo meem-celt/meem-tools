@@ -51,7 +51,6 @@ import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-gr
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { ClickOutsideDirective } from './_directive/click-outside.directive';
-import { ArrayExpandDirective } from './_directive/array-expand.directive';
 import { EllipsesDirective } from './_directive/ellipses.directive';
 import { SetRelativeHeightDirective } from './_directive/set-relative-height.directive';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
@@ -79,7 +78,6 @@ import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton
 import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.component';
 import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
-import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.directive';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
@@ -205,7 +203,6 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     ValueRangeComponent,
     NonAjaxSearchPipe,
     EllipsesDirective,
-    ArrayExpandDirective,
     SimpleDropdownComponent,
     BooleanCheckboxComponent,
     KeyValueComponent,
@@ -243,7 +240,6 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     SkeltonLoaderComponent,
     MonthPickerComponent,
     MonthRangePickerComponent,
-    BottomHalfDirective,
     BasicDropdownComponent,
     TrackerPartComponent,
     UploadModalComponent,
@@ -358,7 +354,6 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     FilterComponent,
     FormArrayComponent,
     EllipsesDirective,
-    ArrayExpandDirective,
     MultiSelectCheckboxDropdownSmallComponent,
     BreadcrumbCollapseDirective,
     D3RevenueGraphComponent,
@@ -372,7 +367,6 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     FocusOnShowDirective,
     DropdownDirectionDirective,
     SkeltonLoaderComponent,
-    BottomHalfDirective,
     SkeltonLoaderComponent,
     PageComponentActionDirective,
     FieldFocusDirective,

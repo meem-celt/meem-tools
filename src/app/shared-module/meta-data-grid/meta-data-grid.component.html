@@ -18,11 +18,11 @@
         </div>
         <div *ngIf="data.pipe === 'discount'" tooltip="{{ data.value | formatNumberCommas : {'type':'percentage'} }}"
           container="body" class="t-12 w-color text-nowrap d-flex align-items-center width-fit-content"
-          [ngClass]="data.value > 0 ? 'danger-color' : 'success-color'">{{ data.value | number: '.1-2' }} % <span
-            [ngClass]="data.value > 0 ? 'danger-color' : 'success-color transform-icon'"
-            class="icon2-dropdown ic-12 ml-1"></span></div>
-        <div *ngIf="data.pipe === 'array'" class="t-12 text-nowrap" [ngClass]="divItemClass" arrayExpand>{{ data.value
-          }}</div>
+          [ngClass]="data.value > 0 ? 'danger-color' : 'success-color'">{{ data.value | number: '.1-2' }} % 
+          <span [ngClass]="data.value > 0 ? 'danger-color' : 'success-color transform-icon'"
+          class="icon2-dropdown ic-12 ml-1"></span></div>
+        <div *ngIf="data.pipe === 'array'" class="t-12 text-nowrap" [ngClass]="divItemClass" [appEllipses]="data.value" 
+          [isArray]="true">{{ data.value }}</div>
         <div *ngIf="data.pipe === 'dateRange'" class="t-12 " [ngClass]="divItemClass">{{ data.value[0] && data.value[1]
           ? ((data.value[0] | formatDate) + ' - ' + (data.value[1] | formatDate)) : '-' }}</div>
         <div *ngIf="data.pipe === 'dateTimeRange'" class="t-12" [ngClass]="divItemClass">
@@ -47,10 +47,10 @@
           "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': data.config &&
           data.config.maximumFractionDigits ? data.config.maximumFractionDigits : 2 } }}</div>
         <div *ngIf="data.pipe === 'approvers' && !metaDataConfig.isDetailPage" class="t-12 width-fit-content"
-          [ngClass]="divItemClass" arrayExpand>{{ data.value }}</div>
+          [ngClass]="divItemClass" [appEllipses]="data.value" [isArray]="true">{{ data.value }}</div>
         <div *ngIf="data.pipe === 'approvers' && metaDataConfig.isDetailPage" class="t-12 width-fit-content"
-          [ngClass]="divItemClass"><a class="cursor" (click)="toggleApprovalPane()"><span arrayExpand>{{ data.value
-              }}</span></a></div>
+          [ngClass]="divItemClass"><a class="cursor" (click)="toggleApprovalPane()">
+          <span [appEllipses]="data.value" [isArray]="true">{{ data.value }}</span></a></div>
         <div *ngIf="data.pipe === 'icons'" class="d-flex flex-row mb-1 t-12" [ngClass]="divItemClass">
           <span *ngIf="data.value.length" class="d-flex">
             <ng-container *ngFor="let iconInfo of data.config.icons; let i = index">

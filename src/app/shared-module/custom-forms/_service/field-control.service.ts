@@ -748,7 +748,7 @@ export class FieldControlService {
                 if ('start_date' in field['metaData']['range_keys']) {
                   temp[field['metaData']['range_keys']['start_date'] as string] = dates[0];
                 } else {
-                  console.log("error in admin config");
+                  console.error("error in admin config");
                 }
                 values = Object.assign(values, temp);
               }
