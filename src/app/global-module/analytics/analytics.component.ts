@@ -204,8 +204,10 @@ export class AnalyticsComponent implements OnInit {
     const topHalf = document.getElementsByClassName("top-half");
     if (topHalf.length) {
       let topHalfBoundHeight = topHalf[0].getBoundingClientRect().height;
-      if (this.topHalfBoundHeight && this.topHalfBoundHeight == topHalfBoundHeight) {
+      if (topHalfBoundHeight) {
         document.documentElement.style.setProperty('--backgroundImageHeight', (topHalfBoundHeight + 255).toString() + 'px');
+      }
+      if (this.topHalfBoundHeight && this.topHalfBoundHeight == topHalfBoundHeight) {
         return;
       }
       this.topHalfBoundHeight = topHalfBoundHeight;
