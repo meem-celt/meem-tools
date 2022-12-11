@@ -241,7 +241,7 @@
         </div>
     </span>
     <span *ngIf="cellColumn.columnType==='datatableToggle'" [ngClass]="endAction ? 'end-date' : ''">
-        <datatable-toggle [cellValue]="cellValue" (valueChanged)="handleToggleEvent()"></datatable-toggle>
+        <datatable-toggle [cellValue]="cellValue" [currentPermission]="currentPermission" (valueChanged)="handleToggleEvent()"></datatable-toggle>
     </span>
     <app-multi-step-progressbar *ngIf="cellColumn.columnType==='multi-step-progressbar'"
         [ngClass]="endAction ? 'end-date' : ''" class="cell-status" [cellValue]="cellValue">

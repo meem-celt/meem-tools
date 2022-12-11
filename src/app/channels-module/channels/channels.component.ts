@@ -20,9 +20,6 @@ export class ChannelsComponent implements OnInit {
   advertisers: any;
   agency: any;
   brands: any;
-  advertiserLoaded = false;
-  brandLoaded = false;
-  agencyLoaded = false;
 
   constructor(private dataShare: DataShareService, private api: ApiService, private cdr: ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService, private router: Router) { }
@@ -38,46 +35,44 @@ export class ChannelsComponent implements OnInit {
 
   getAdvertiser() {
     this.api.getChannelsAdvertiser().subscribe(result => {
-      this.advertisers = result;
-      this.advertiserLoaded = true;
-      this.advertisers.result.forEach(element => {
+      result.result.forEach(element => {
         element['logo'] = element && element['advertiser__logoImage'] ? element['advertiser__logoImage'] : '';
       });
+      this.advertisers = result;
       this.cdr.detectChanges();
     });
   }
 
   getBrand() {
     this.api.getChannelsBrand().subscribe(result => {
-      this.brands = result;
-      if(this.brands.result) {
-        this.setNameLogoKey('brand',this.brands.result);
+      if (result.result) {
+        result.result = this.setNameLogoKey('brand', result.result);
       } 
-      this.brandLoaded = true;
+      this.brands = result;
       this.cdr.detectChanges();
     });
   }
 
   getAgency() {
     this.api.getChannelsAgency().subscribe(result => {
-      this.agency = result;
-      if(this.agency.result) {
-        this.setNameLogoKey('agency',this.agency.result);
+      if (result.result) {
+        result.result = this.setNameLogoKey('agency', result.result);
       }
-      this.agencyLoaded = true;
+      this.agency = result;
       this.cdr.detectChanges();
     });
   }
 
-  setNameLogoKey(channelsType,data) {
-    let namekey = channelsType.concat('__name');
-    let logoKey = channelsType.concat('__logoImage');
-    let idKey = channelsType.concat('__id');
-     data.forEach(res => {
+  setNameLogoKey(type: string, data: any) {
+    let namekey = type.concat('__name');
+    let logoKey = type.concat('__logoImage');
+    let idKey = type.concat('__id');
+    data.forEach(res => {
       res['name'] =  res[namekey];
       res['logo'] =  res[logoKey] ? res[logoKey] : '';
       res['id'] =  res[idKey] ? res[idKey] : '';
     });
+    return data;
   }
 
   toggleView(event: boolean) {

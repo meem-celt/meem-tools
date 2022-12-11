@@ -36,6 +36,7 @@ export class CellComponent implements OnInit {
   styleColor: string;
   isBoolean: boolean;
   tooltip: string;
+  currentPermission: string;
 
   constructor(
     private preferences: PrefrencesService,
@@ -84,6 +85,9 @@ export class CellComponent implements OnInit {
     if (this.cellColumn.columnType === 'boolean') {
       this.isBoolean = this.cellValue instanceof Array ? Boolean(this.cellValue.length) : Boolean(this.cellValue);
     }
+    if (!this.cellValue) {
+      this.cellValue = '-';
+    }
   }
 
   setStyles() {
@@ -102,6 +106,7 @@ export class CellComponent implements OnInit {
     });
     this.dataShare.getPermission().subscribe(permission => {
       this.grantPermission = (permission == 'edit' || permission == 'admin') ? true : false;
+      this.currentPermission = permission;
     });
     this.maximumFractionDigits = this.cellColumn.meta?.maximumFractionDigits ? Number(this.cellColumn.meta.maximumFractionDigits) : 0;
   }

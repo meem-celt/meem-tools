@@ -30,7 +30,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     'mode': 'light',
     'isDetailPage': false,
     'templateRows': 2,
-    'mixPanelExpanded': false,
+    'mixPanelExpanded': false
   };
   data_dict: any[] = [];
   count = 0;

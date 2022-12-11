@@ -12,7 +12,7 @@
       <ng-container
         *ngIf="(!isArray(data.value) && (data.value || data.value === 0)) || (isArray(data.value) && data.value.length)">
         <div
-          *ngIf="!(['array', 'discount', 'dateRange', 'dateTimeRange', 'formatDate', 'formatCurrency', 'formatNumber', 'icons', 'button', 'approvers','textWithIcon'].includes(data.pipe))"
+          *ngIf="!(['array', 'discount', 'dateRange', 'dateTimeRange', 'dateTime', 'formatDate', 'formatCurrency', 'formatNumber', 'icons', 'button', 'approvers','textWithIcon'].includes(data.pipe))"
           class="t-12 text-nowrap" [ngClass]="divItemClass" [appEllipses]="data.value" placement="{{data.tooltipPos}}">
           {{ data.value }}
         </div>
@@ -28,6 +28,8 @@
         <div *ngIf="data.pipe === 'dateTimeRange'" class="t-12" [ngClass]="divItemClass">
           <span>{{ data.value[0] && data.value[1] ? ((data.value[0] | date: "dd MMM '''yy hh:mm:aa") + ' - ' +
             (data.value[1] | date: "dd MMM '''yy hh:mm:aa")) : '-' }}</span>
+        </div>
+        <div *ngIf="data.pipe === 'dateTime'" class="t-12" [ngClass]="divItemClass">{{ data.value | date: "dd MMM '''yy hh:mm:aa" }}
         </div>
         <div *ngIf="data.pipe === 'formatDate'" class="t-12" [ngClass]="divItemClass">{{ data.value | formatDate }}
         </div>

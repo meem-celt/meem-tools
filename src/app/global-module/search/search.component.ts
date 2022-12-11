@@ -9,6 +9,7 @@ import { SearchHistory } from 'src/app/_models/searchHistory.model';
 import { ApiService } from 'src/app/_services/api.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
 	selector: 'app-search',
@@ -49,7 +50,8 @@ export class SearchComponent implements AfterViewInit {
 		private modalService: BsModalService,
 		private cdr: ChangeDetectorRef,
 		@Inject(DOCUMENT) private document: Document,
-		private formUtilService: FormUtilService) { }
+		private formUtilService: FormUtilService,
+		private dataShare: DataShareService) { }
 
 	ngAfterViewInit() {
 		this.getActiveSearchModels();
@@ -282,7 +284,7 @@ export class SearchComponent implements AfterViewInit {
 		results.forEach(result => {
 			if ('content_type' in result && result['content_type']) {
 				if ((!Utility.validURL(result['value']['logoImage']) || result['value']['logoImage'] == null) && contentTypeAllowed.includes(result['content_type'])) {
-					result['value']['logoImage'] = Utility.getRandomColor();
+					result['value']['logoImage'] = this.dataShare.getRandomColor();
 				}
 			}
 		});

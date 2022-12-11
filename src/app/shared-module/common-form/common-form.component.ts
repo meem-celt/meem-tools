@@ -135,13 +135,15 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       if (this.showLoader) {
         this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
       }
-      let keys = this.fields.map(field => field.key);
+      if (this.fields?.length) {
+        let keys = this.fields.map(field => field.key);
+        this.removeDynamicSubscriptions(keys);
+        this.removePreviousValues(keys);
+      }
       this.form = this.fieldCS.toFormGroup([]);
       this.fields = [];
       this.formFieldOrderingState = [];
       this.deleteKeys = [];
-      this.removeDynamicSubscriptions(keys);
-      this.removePreviousValues(keys);
       this.formsLoaded = {};
       this.firstLoad = true;
       this.subTitle = null;
@@ -166,6 +168,11 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     if (changes.fields?.currentValue) {
       this.form = this.fieldCS.toFormGroup(changes.fields.currentValue);
       this.outputFormGroupEmitter();
+      if (this.externalData) {
+        this.externalDataChange = true;
+        this.setDataToExistingForm(this.externalData, null, null, true);
+        this.externalDataChange = false;
+      }
       this.loader = false;
       this.cdr.detectChanges();
     }
