@@ -35,6 +35,7 @@ export class AnalyticsComponent implements OnInit {
   userPilotEnabled = false;
   isLoginPage = true;
   loader: any;
+  topHalfBoundHeight: number;
 
   constructor(
     private hjService: NgxHotjarService,
@@ -146,6 +147,7 @@ export class AnalyticsComponent implements OnInit {
           }
           this.pageLoadedEvent(title);
         }
+        this.topHalf();
       }
     });
 
@@ -196,6 +198,23 @@ export class AnalyticsComponent implements OnInit {
         this.cdr.detectChanges();
       }
     });
+  }
+
+  topHalf() {
+    const topHalf = document.getElementsByClassName("top-half");
+    if (topHalf.length) {
+      let topHalfBoundHeight = topHalf[0].getBoundingClientRect().height;
+      if (topHalfBoundHeight) {
+        document.documentElement.style.setProperty('--backgroundImageHeight', (topHalfBoundHeight + 255).toString() + 'px');
+      }
+      if (this.topHalfBoundHeight && this.topHalfBoundHeight == topHalfBoundHeight) {
+        return;
+      }
+      this.topHalfBoundHeight = topHalfBoundHeight;
+    }
+    setTimeout(() => {
+      this.topHalf();
+    }, 100);
   }
   
   pageLoadedEvent(currentPage: string) {

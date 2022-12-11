@@ -714,7 +714,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     return submissionParams;
   }
 
-  fetch(offset, updateAllCount?: boolean) {
+  fetch(offset: number, updateAllCount?: boolean) {
     if (this.tableApiURL) {
       this.startTime = new Date().getTime();
       this.loadingIndicator = true;
@@ -736,12 +736,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       if (this.dTMeta && this.dTMeta['isPostApi']) {
         if (this.externalParams && this.dTMeta.hasOwnProperty('pagination') && !this.dTMeta['pagination']) {
           delete this.externalParams['report_parameters']['download'];
-          if (this.datas.length == 0) {
-            if (Object.keys(this.filters).length > 0) {
-              this.tableApiURL = this.tableApiURL + '&';
+          if (this.offset == 0) {
+            let apiUrl = this.tableApiURL;
+            if (this.filters?.['search'] && this.filters?.['search_fields']) {
+              let filter = {
+                search: this.filters['search'],
+                search_fields: this.filters['search_fields']
+              };
+              apiUrl += '&' + this.service.toQueryParams(filter);
             }
-            this.tableApiURL += this.service.toQueryParams(this.filters);
-            this.dataAPI = this.service.postBaseURL(this.tableApiURL, this.externalParams)
+            this.dataAPI = this.service.postBaseURL(apiUrl, this.externalParams)
               .subscribe((result) => {
                 this.count = result.results.length;
                 this.datas = [...result['results']];
@@ -1140,7 +1144,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
           case (DatatableConfig.EDITPANE):
             if (event.row[this.rowAction.id_selector]) {
-              let options = this.rowAction.key == 'editMeetingActionItems' ? { 'paneType': DatatableConfig.ACTIONITEM, 'isActionItemPane': true } : { 'paneType': DatatableConfig.FORMPANE };
+              let options = { 'paneType': DatatableConfig.FORMPANE };
+              if (this.rowAction.key == 'editMeetingActionItems') {
+                options['summary'] = 'ActionItemPaneSummary';
+              }
               this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, ...options, 'data': { 'id': event.row[this.rowAction.id_selector], 'key': this.rowAction.key }, 'permission': event.row['current_user_permission'] });
             }
             break;
@@ -1288,8 +1295,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
-  onTableContextMenu(event) {
-    if (this.dataTableConfig?.['rightClickDropdownOptions']?.length) {
+  onTableContextMenu(event: any) {
+    if (this.dataTableConfig?.['rightClickDropdownOptions']?.length && event.type == 'body') {
       event['event'].preventDefault();
       this.rightClickData = {
         'data': event?.content,

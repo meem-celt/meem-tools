@@ -1,14 +1,13 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CompactType, GridsterConfig, GridsterItem, GridType } from 'angular-gridster2';
 import { endOfMonth, format, startOfMonth } from 'date-fns/esm';
-import { Subscription } from 'rxjs';
+import { filter, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'revenue-recon-wrapper',
-  templateUrl: './revenue-recon-wrapper.component.html',
-  styleUrls: ['./revenue-recon-wrapper.component.scss']
+  templateUrl: './revenue-recon-wrapper.component.html'
 })
 export class RevenueReconWrapperComponent implements OnInit, OnDestroy {
   globalFilterSubscription: Subscription;
@@ -31,8 +30,13 @@ export class RevenueReconWrapperComponent implements OnInit, OnDestroy {
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(filters => {
       const params = Object.assign({}, filters);
       if (params['month']) {
-        params['MonthRange'] = format(startOfMonth(new Date(params['month'])), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date(params['month'])), 'yyyy-MM-dd')
-        delete params['month']
+        params['MonthRange'] = format(startOfMonth(new Date(params['month'])), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date(params['month'])), 'yyyy-MM-dd');
+        delete params['month'];
+        Object.entries(params).forEach(([key, value]: any) => {
+          if ((Array.isArray(value) && !value.length) || !value) {
+            delete params[key];
+          }
+        })
         this.globalFilter = params;
         this.globalFilterChanged++;
       }

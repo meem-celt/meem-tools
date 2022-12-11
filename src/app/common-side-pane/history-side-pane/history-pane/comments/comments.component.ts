@@ -63,10 +63,6 @@ export class CommentsComponent implements OnInit {
     }
   }
 
-  ngAfterViewChecked() {        
-    this.scrollToBottom();        
-  }
-
   reset() {
     this.resetField= true;
     setTimeout(()=>{
@@ -80,6 +76,7 @@ export class CommentsComponent implements OnInit {
       if(result.results && result.results.length>0 && result.results[0].fields){
         this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, result.results[0].fields);
         this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
+        this.scrollToBottom();
         this.cdr.detectChanges();
       }
     },(error) => {

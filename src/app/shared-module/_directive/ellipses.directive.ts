@@ -6,8 +6,9 @@ import { Directive, Input, ElementRef, Renderer2, HostListener, AfterViewInit, O
 export class EllipsesDirective implements AfterViewInit, OnChanges {
   @Input() appEllipses: string;
   @Input() placement: string;
-  @Input() hideTooltip: boolean = false;
-  @Input() recheck: boolean = false;
+  @Input() hideTooltip = false;
+  @Input() recheck = false;
+  @Input() isArray = false;
   showTooltip: boolean = true;
   tooltip: HTMLElement;
   text: string;
@@ -65,8 +66,22 @@ export class EllipsesDirective implements AfterViewInit, OnChanges {
 
       if (wordLength >= this.parentWidth) {
         this.showTooltip = true;
-        let finallength = Math.round((this.text.length / wordLength) * this.parentWidth);
-        let truncatedText = this.text.toString().substring(0, finallength - 8) + '...' + this.text.toString().substring(textLength - 3, textLength);
+        let truncatedText: string;
+        if (this.isArray) {
+          let textArray = this.text.split(',');
+          if (textArray.length > 2) {
+            truncatedText = `${textArray[0]} + ${textArray.length - 1} others`;
+          } else if (textArray.length === 2) {
+            truncatedText = `${textArray[0]} + 1 other`;
+          } else if (textArray.length === 1) {
+            truncatedText = `${textArray[0]}`;
+          } else if (textArray.length === 0) {
+            truncatedText = '-';
+          }
+        } else {
+          let finallength = Math.round((this.text.length / wordLength) * this.parentWidth);
+          truncatedText = this.text.toString().substring(0, finallength - 8) + '...' + this.text.toString().substring(textLength - 3, textLength);
+        }
         this.renderer.setProperty(this.cell.nativeElement, 'innerText', truncatedText);
         this.renderer.setStyle(this.cell.nativeElement, 'white-space', 'nowrap');
       } else {

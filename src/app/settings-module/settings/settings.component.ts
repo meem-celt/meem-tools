@@ -4,6 +4,7 @@ import { Tab } from 'src/app/shared-module/_model/tab.model';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-settings',
@@ -28,13 +29,14 @@ export class SettingsComponent implements OnInit, AfterViewInit {
     private breadcrumbService: BreadcrumbService,
     private api: ApiService,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private userService: UserService
   ) {}
 
   ngOnInit(): void {
     this.getSettingsList();
     this.dataShare.setStickyHeaderTitle({ 'page': 'settings', 'title': this.title });
-    this.dataShare.setPermission('admin');
+    this.dataShare.setPermission(this.userService.userProfileDetails?.is_superuser ? 'admin' : 'edit');
     this.breadcrumbService.addBreadcrumb({type: 'Settings', label: this.title, url: this.router.url });
     this.navTabReloadSubscription = this.dataShare.getNavTabReload().subscribe(result => {
       if (result) {

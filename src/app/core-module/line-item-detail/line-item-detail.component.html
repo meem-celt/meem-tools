@@ -17,7 +17,7 @@
     </div>
   </div>
 
-  <div class="d-flex w-100 bottom-half" appBottomHalf id="tabs">
+  <div class="d-flex w-100 bottom-half" id="tabs">
     <app-tabs *ngIf="isTargeting" class="px-0" [pageName]="page" [ngClass]="expandTableView ? 'col-12' : 'col-9'" 
       [displayData]="targetingData" (displayDataChange)="valueChangeDetect($event)" (expandTable)="toggleView($event)" 
       [preset]="preset"></app-tabs>

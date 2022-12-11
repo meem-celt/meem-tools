@@ -63,7 +63,7 @@ export class FormUtilService {
             config.meta['activeUrl'] = activeUrl;
             config.meta['urlId'] = id; 
             let exist = await this.checkForExistingEntity(config.meta);
-            if(exist){
+            if (exist) {
                 return;
             }
         }
@@ -118,8 +118,8 @@ export class FormUtilService {
                 });
                 break;
             case 'sidePane':
-                let options = config.key == 'createMeetingActionItems' ? { 'paneType': DatatableConfig.ACTIONITEM, 'isActionItemPane': true } : { 'paneType': DatatableConfig.FORMPANE };
-                this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, ...options, 'data':{'key': config.key, ...editData, ...configDisabled, ...extraOptions} });
+                // let options = config.key == 'createMeetingActionItems' ? { 'paneType': DatatableConfig.ACTIONITEM, 'isActionItemPane': true } : { 'paneType': DatatableConfig.FORMPANE };
+                this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, 'paneType': DatatableConfig.FORMPANE, 'data':{'key': config.key, ...editData, ...configDisabled, ...extraOptions} });
                 break;
             case 'popupForm':
                 this.dataShare.showDialogBox({

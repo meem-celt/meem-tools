@@ -17,8 +17,8 @@
               <div class="text-nowrap sbh-14 black-color fw-400" style="max-width: 150px;" appEllipses placement="left">
                 {{element.name }}</div>
               <div class="text-nowrap pl-3 sbh-12 sg-color fw-400 d-flex align-items-center">
-                <div *ngIf="element.isApproved" class="icon2-ready pr-1 align-middle" style="font-size: 16px;"><span
-                    class="path1"></span><span class="path2"></span></div>
+                <div *ngIf="element.isApproved" class="number-oval fs-16"><span
+                    class="icon2-check"></span></div>
                 <span *ngIf="!element.isApproved && !element.isRejected" class="icon2-pending pr-1 align-middle"
                   style="font-size: 18px;" [tooltip]="element.isCurrentUser ? 'Pending Approval' : ''"
                   placement="right" container="body"></span>

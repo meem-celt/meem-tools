@@ -65,6 +65,14 @@ export class FormPaneComponent implements OnInit {
   errorSummary: any;
   errorFieldSubscriptions: any = {};
   labelFields: BaseInputField<any>[];
+  summary: string;
+  gridConfig = {
+    'templateColumns': 3,
+    'mode': 'light',
+    'isDetailPage': false,
+    'templateRows': 2,
+    'mixPanelExpanded': false,
+  };
   // Mixpanel
   activityStartTime = 0;
 
@@ -89,6 +97,7 @@ export class FormPaneComponent implements OnInit {
       this.errorMessage = this.data.data['errorMessage'];
       this.isDuplicate = this.data.data['duplicateData'];
     }
+    this.summary = this.data['summary'];
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
     this.formName = this.formName;
     this.activityStartTime = new Date().getTime();
