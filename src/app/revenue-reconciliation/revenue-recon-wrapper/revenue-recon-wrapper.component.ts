@@ -33,10 +33,10 @@ export class RevenueReconWrapperComponent implements OnInit, OnDestroy {
         params['MonthRange'] = format(startOfMonth(new Date(params['month'])), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date(params['month'])), 'yyyy-MM-dd');
         delete params['month'];
         Object.entries(params).forEach(([key, value]: any) => {
-          if ((Array.isArray(value) && !value.length) || !value) {
+          if ((!value || (Array.isArray(value) && !value.length)) && (!this.globalFilter?.[key] || (Array.isArray(this.globalFilter?.[key]) && !this.globalFilter?.[key]?.length))) {
             delete params[key];
           }
-        })
+        });
         this.globalFilter = params;
         this.globalFilterChanged++;
       }

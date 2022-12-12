@@ -193,6 +193,9 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
           this.reportParams.date_range.start_date = value.split(',')[0];
           this.reportParams.date_range.end_date = value.split(',')[1];
         } else if (value?.length || (!Array.isArray(value) && value)) {
+          if (Array.isArray(value)) {
+            value = value.map(value => value?.id ? value.id : value);
+          }
           dimension_filter.filters.push({
             'field': key,
             'include': true,

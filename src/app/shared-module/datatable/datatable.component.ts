@@ -216,7 +216,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         if (this.filters?.hasOwnProperty('search')) {
           delete this.filters['search'];
         }
-        changes.externalParams.firstChange ? this.tableConfig() : this.fetch(0);
+        if (!changes.externalParams.firstChange) {
+          this.fetch(0);
+        }
       }
     }
     if (changes.dataTableId && changes.dataTableId.currentValue !== undefined) {
