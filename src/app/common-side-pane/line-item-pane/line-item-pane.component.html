@@ -19,7 +19,7 @@
     </div>
     <app-pane-tabs [tabs]="['Targeting']" [count]="[targetingCount]" [small]="true"></app-pane-tabs>
     <app-targeting-summary [summaryData]="targetingData" [preset]="preset" 
-      (targetingCount)="targetingCount = $event; allLoaded[1] = true;"></app-targeting-summary>
+      (targetingCount)="targetingCount = $event; allLoaded[1] = true; cdr.detectChanges();"></app-targeting-summary>
   </div>
   <footer class="px-4">
     <a>

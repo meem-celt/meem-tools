@@ -85,7 +85,7 @@ export class CellComponent implements OnInit {
     if (this.cellColumn.columnType === 'boolean') {
       this.isBoolean = this.cellValue instanceof Array ? Boolean(this.cellValue.length) : Boolean(this.cellValue);
     }
-    if (!this.cellValue) {
+    if (!this.cellValue && this.cellValue !== 0) {
       this.cellValue = '-';
     }
   }
