@@ -33,7 +33,7 @@
     <ng-container *ngIf="isTargeting">
       <app-pane-tabs [tabs]="['Targeting']" [count]="[targetingCount]" [small]="true"></app-pane-tabs>
       <app-targeting-summary *ngIf="goal" [summaryData]="targetingData" [preset]="'targeting_goal_' + adServer"
-        (targetingCount)="targetingCount = $event; allLoaded[1] = true;"></app-targeting-summary>
+        (targetingCount)="targetingCount = $event; allLoaded[1] = true; cdr.detectChanges()"></app-targeting-summary>
     </ng-container>
     <footer class="px-4">
       <a>
