@@ -7,12 +7,12 @@ import { Subscription, forkJoin, Observable, of, lastValueFrom } from 'rxjs';
 import { defaultIfEmpty, tap, switchMap } from 'rxjs/operators';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'creatives-modal',
   templateUrl: './creatives-modal.component.html',
-  styleUrls: ['./creatives-modal.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./creatives-modal.component.scss']
 })
 export class CreativesModalComponent {
   @Output() rowCount = new EventEmitter<number>();
@@ -57,6 +57,7 @@ export class CreativesModalComponent {
     private modalService: BsModalService,
     private fileSizePipe: FileSizePipe,
     private creativesService: CreativesService,
+    private userService: UserService,
     private cdr: ChangeDetectorRef
   ) { }
 
@@ -122,7 +123,7 @@ export class CreativesModalComponent {
                         if (!this.isDatatable) {
                           this.dataShare.setLoaderState({ loading: false });
                         }
-                        this.utilService.setToast('Advertiser not mapped to DFP', 'error');
+                        this.utilService.setToast('Advertiser not mapped to DFP');
                       }
                     });
                   } else {
@@ -190,7 +191,7 @@ export class CreativesModalComponent {
       'file': null,
       'name': `Creative${this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport'])).length}`,
       'campaignAdTarget': this.urlId,
-      'created_by': JSON.parse(localStorage.getItem('userProfileDetails'))['id'],
+      'created_by': this.userService.userProfileDetails['id'],
       'advertiser': this.advertiser,
       'brand': this.brand,
       'dfpCompany': this.dfpCompany
@@ -287,10 +288,10 @@ export class CreativesModalComponent {
       this.modalService.hide(12);
       let successFiles = this.files.filter(el => !el['isImport'] || el['isSelected']).length - errorFiles;
       if (successFiles) {
-        this.utilService.setToast(successFiles + (successFiles > 1 ? ' Creatives ' : ' Creative ') + (this.id || this.isDatatable ? 'updated' : 'added') + ' successfully', 'success');
+        this.utilService.setToast(successFiles + (successFiles > 1 ? ' Creatives ' : ' Creative ') + (this.id || this.isDatatable ? 'updated' : 'added') + ' successfully');
       }
       if (errorFiles) {
-        this.utilService.setToast(errorFiles + (errorFiles > 1 ? ' Creatives ' : ' Creative ') + (this.id || this.isDatatable ? 'updation' : 'addition') + ' failed', 'error');
+        this.utilService.setToast(errorFiles + (errorFiles > 1 ? ' Creatives ' : ' Creative ') + (this.id || this.isDatatable ? 'updation' : 'addition') + ' failed');
       }
       this.disabled = false;
       this.dataShare.setPageReload(true);
@@ -414,7 +415,7 @@ export class CreativesModalComponent {
 
   delete(index: number) {
     if (this.filteredFiles[index]['is_pushed_to_adserver']) {
-      this.utilService.setToast((this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' could not be deleted as it has been pushed.', 'error');
+      this.utilService.setToast((this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' could not be deleted as it has been pushed.');
       this.dataShare.closeDialogBox();
       return;
     }
@@ -424,10 +425,10 @@ export class CreativesModalComponent {
     }
 
     this.service.deleteBaseUrl(this.url, this.filteredFiles[index]['id']).subscribe({ next: result => {
-      this.utilService.setToast((this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' deleted successfully.', 'success');
+      this.utilService.setToast((this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' deleted successfully.');
       this.deleteUnSavedCreative(index);
     }, error: error => {
-      this.utilService.setToast((this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' could not be deleted.', 'error');
+      this.utilService.setToast((this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' could not be deleted.');
       this.dataShare.closeDialogBox();
     }});
   }
