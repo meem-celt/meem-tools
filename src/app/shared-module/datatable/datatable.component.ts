@@ -743,7 +743,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                 search: this.filters['search'],
                 search_fields: this.filters['search_fields']
               };
-              apiUrl += '&' + this.service.toQueryParams(filter);
+              apiUrl += (apiUrl.includes('?') ? '&' : '?') + this.service.toQueryParams(filter);
             }
             this.dataAPI = this.service.postBaseURL(apiUrl, this.externalParams)
               .subscribe((result) => {

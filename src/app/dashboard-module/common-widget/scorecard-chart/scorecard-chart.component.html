@@ -1,7 +1,7 @@
 <div class="loadingAnim d-flex flex-column h-100" *ngIf="resultArrived && !resultEmpty">
     <div class="flex-basis-0 flex-grow-1 t-42 d-flex w-100 align-items-center pl-3" [ngStyle]="{'color': color}">
-        <span tooltip="{{ isPercentage || !noShortForm ? '' : (mainValue | formatNumberCommas : { 'type': 'number' }) }}" placement="top">
-            {{ isPercentage ? mainValue.toFixed(2) : noShortForm? (mainValue | formatNumberCommas : { 'type': 'currency' }) 
+        <span tooltip="{{ isPercentage || noShortForm ? '' : (mainValue | formatNumberCommas : { 'type': 'number' }) }}" placement="top">
+            {{ isPercentage ? mainValue.toFixed(2) : noShortForm ? (mainValue | formatNumberCommas : { 'type': 'currency' }) 
                 : (mainValue | numberFormat: decimalsFormat : currencyFormat) }} {{ isPercentage ? '%' : '' }}
         </span>
     </div>
