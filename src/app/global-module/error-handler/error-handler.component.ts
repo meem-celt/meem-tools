@@ -1,4 +1,4 @@
-import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { Subject } from 'rxjs';
 import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
@@ -35,7 +35,8 @@ export class ErrorHandlerComponent implements OnInit {
     '<span class="icon3-warning-circle mr-2" style="font-size: 16px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>']
 
   constructor(public errorHandling: ErrorHandlingService, private dataShare: DataShareService,
-    private utilService: UtilsService, private mixpanelService: MixpanelService) {
+    private utilService: UtilsService, private mixpanelService: MixpanelService,
+    private cdr: ChangeDetectorRef) {
     this.errorHandling.get().subscribe(error => {
       if (error['action'] === 'add') {
         this.addError(error['data']);
@@ -114,6 +115,7 @@ export class ErrorHandlerComponent implements OnInit {
       this.errorTable = [];
       this.appendErrorToStartOfArray(err);
     }
+    this.cdr.detectChanges();
     sessionStorage.setItem('errorTable', JSON.stringify(this.errorTable));
     this.errorTable = JSON.parse(sessionStorage.getItem('errorTable'));
 
@@ -177,6 +179,7 @@ export class ErrorHandlerComponent implements OnInit {
       if (this.errorTable.length === 0) {
         this.newLoad = true;
       }
+      this.cdr.detectChanges();
     }
   }
 

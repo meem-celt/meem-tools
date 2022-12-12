@@ -63,6 +63,8 @@ export class RevenueReconWrapperComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.globalFilterSubscription.unsubscribe();
+    if (this.globalFilterSubscription) {
+      this.globalFilterSubscription.unsubscribe();
+    }
   }
 }

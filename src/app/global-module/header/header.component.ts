@@ -135,7 +135,7 @@ export class HeaderComponent implements OnInit {
     this.checkForErrors();
     localStorage.clear();
     sessionStorage.clear();
-    this.router.navigateByUrl('/');
+    this.router.navigateByUrl('/login');
   }
 
   openChangeModal() {

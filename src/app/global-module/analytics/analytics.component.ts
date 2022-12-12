@@ -147,7 +147,9 @@ export class AnalyticsComponent implements OnInit {
           }
           this.pageLoadedEvent(title);
         }
-        this.topHalf();
+        if (!(event['url'].includes('dashboard') || event['url'].includes('login') || event['url'].includes('settings'))) {
+          this.topHalf();
+        }
       }
     });
 

@@ -113,7 +113,11 @@ export class DashboardComponent implements OnInit {
     for (let i = 0; i < tooltip.length; i++) {
       tooltip[i].remove();
     }
-    this.globalFilterSubscription.unsubscribe();
-    this.routeSubscription.unsubscribe();
+    if (this.globalFilterSubscription) {
+      this.globalFilterSubscription.unsubscribe();
+    }
+    if (this.routeSubscription) {
+      this.routeSubscription.unsubscribe();
+    }
   }
 }

@@ -108,6 +108,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 					this.refreshPushStatus();
 				}, 5000);
 			}
+			this.cdr.detectChanges();
 		});
 		this.notificationShare.getCampaignPushNotifications().subscribe(result => {
 			// Verify the notification is for the same campaign/proposal
@@ -188,6 +189,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			} else if (result && result['proposal_push_status']) {
 				this.formatProposalData(result, this.initialCall);
 			}
+			this.cdr.detectChanges();
 			this.endTime = new Date().getTime();
 			this.mixpanelWidgetEvent();
 		}, error: error => {
