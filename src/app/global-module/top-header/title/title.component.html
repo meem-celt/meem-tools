@@ -9,7 +9,7 @@
         backgroundAnimationColor="#22263C" mClass="ml-1">
     </app-skelton-loader>
 </div>
-<div class="mb-1" *ngIf="pageDetails && pageDetailsLoaded" style="padding-top: 16px;">
+<div id="topHeader" class="mb-1" *ngIf="pageDetails && pageDetailsLoaded" style="padding-top: 16px;">
     <div *ngIf="pageDetails && pageDetails.data && pageDetails.page === 'summary'">
         <span *ngTemplateOutlet="mainContent"></span>
     </div>
@@ -102,7 +102,7 @@
             <app-drilldown-toggle *appPageComponentAction="'programmaticDashboard'" [dropdownOptions]="drilldownOptions" [defaultOption]="selectedDrilldown"
             (optionChanged)="changeDrilldown($event)"></app-drilldown-toggle>
         </div>
-        <div class="t-12 l-color ml-3 font-italic" *ngIf="pageDetails.page === 'dashboard'">
+        <div class="t-12 l-color ml-3 pt-1 font-italic" *ngIf="pageDetails.page === 'dashboard'">
             All revenue in {{ " " | formatCurrency }}
         </div>
         <div *ngIf="showGlobalFilter" class="ml-3 flex-basis-0 flex-grow-1">

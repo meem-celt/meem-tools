@@ -1,4 +1,4 @@
-import { Component, HostListener, EventEmitter, Output, Input, OnDestroy } from '@angular/core';
+import { Component, HostListener, EventEmitter, Output, Input, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Subject, timer, Observable } from 'rxjs';
 import { debounceTime, switchMap } from 'rxjs/operators';
 import { share, retry, takeUntil } from 'rxjs/operators';
@@ -37,7 +37,8 @@ export class ReportsHistoryComponent implements OnDestroy {
   constructor(private api: ApiService,
     private dataShare: DataShareService,
     private mixpanelService: MixpanelService,
-    private utilService: UtilsService) {      
+    private utilService: UtilsService,
+    private cdr: ChangeDetectorRef) {      
      this.getHistory();
      this.searchObserver();
     
@@ -78,6 +79,7 @@ export class ReportsHistoryComponent implements OnDestroy {
                   this.reportHistory[isReportGenerating].report_status = res[0].report_status;
                   this.stopPolling.next(null);
                   this.utilService.clearToast();
+                  this.cdr.detectChanges();
                 }
               }
 
@@ -92,6 +94,7 @@ export class ReportsHistoryComponent implements OnDestroy {
         } else {
           this.startHistory = null;
         }
+        this.cdr.detectChanges();
       });
     }
   }

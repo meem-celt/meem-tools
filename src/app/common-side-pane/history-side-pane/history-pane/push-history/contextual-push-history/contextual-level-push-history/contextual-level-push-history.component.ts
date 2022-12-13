@@ -1,11 +1,10 @@
-import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { HistoryUtilsService } from 'src/app/common-side-pane/history-side-pane/history-service/history-utils/history-utils.service';
 import { FilterPipe } from 'src/app/_pipes/filter/filter.pipe';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 @Component({
   selector: 'app-contextual-level-push-history',
@@ -38,12 +37,10 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
   private subject: Subject<any> = new Subject();
   constructor(private api: ApiService,
     private textFilter: FilterPipe,
-    private pageConfig: PageComponentActionsService,
     private dataShare: DataShareService,
-    private historyUtils: HistoryUtilsService) {
-    this.pageConfig.getPageComponentActions().subscribe(result => {
-       this.contextualParams = this.historyUtils.getPushHistoryParams(result, this.contextualParams, 'contextualPushHistory');
-    });
+    private historyUtils: HistoryUtilsService,
+    private cdr: ChangeDetectorRef) {
+    this.contextualParams = this.historyUtils.getPushHistoryParams(this.contextualParams, 'contextualPushHistory');
 
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       if (searchTextValue && searchTextValue['text'] && searchTextValue['text'].target) {
@@ -126,7 +123,7 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
 
   getFilterData(filters, index) {
     if (filters && Object.keys(filters).length > 0) {
-      //   console.log(filters)
+      
     }
   }
 
@@ -135,6 +132,7 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
     this.loaded = true;
     this.dataShare.setLoaderState({ loading: false });
     this.startHistory = null;
+    this.cdr.detectChanges();
   }
   
   getPushHistory() {
@@ -167,6 +165,7 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
       this.loaded = true;
       this.dataShare.setLoaderState({ loading: false });
       this.scrollLoader = false;
+      this.cdr.detectChanges();
     }, error: err => {
       this.stopLoading();
     }});
