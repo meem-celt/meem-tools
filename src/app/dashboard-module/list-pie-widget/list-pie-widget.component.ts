@@ -8,6 +8,7 @@ import { format, formatDistance, addDays, subDays, isSameDay, startOfDay, endOfD
 import { environment } from 'src/environments/environment';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { lastValueFrom } from 'rxjs';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-list-pie-widget',
@@ -67,7 +68,8 @@ export class ListPieWidgetComponent implements OnInit {
   startTime: number;
   endTime: number;
 
-  constructor(private service: ApiService, private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef) { }
+  constructor(private service: ApiService, private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef,
+    private userService: UserService) { }
 
   ngOnInit(): void {
     this.type = this.config['type'];
@@ -92,7 +94,7 @@ export class ListPieWidgetComponent implements OnInit {
     }
     this.selectedOption1 = this.dropdownOptions1[0];
     this.title = this.type.replace("_", " ");
-    let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+    let userDetails = { ...this.userService.userProfileDetails };
     this.reporter = userDetails?.id;
     if (this.reporter) {
       lastValueFrom(this.service.getSalesPersonId(this.reporter)).then((result) => {

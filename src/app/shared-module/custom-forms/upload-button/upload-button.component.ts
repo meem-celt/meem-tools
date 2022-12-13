@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-upload-button',
@@ -28,9 +29,8 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
   permission: string;
   loaded: boolean = false;
 
-
   constructor(private dataShare: DataShareService,
-    private service: ApiService,
+    private service: ApiService, private utilService: UtilsService,
     private route: ActivatedRoute,private cdr: ChangeDetectorRef) {
     this.dataShare.getUploadDocsInfo().subscribe(result => {
       if (result['type']) {
@@ -116,6 +116,10 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
   }
 
   openUploadModal() {
+    if (this.fields.metaData?.maxFiles && this.fields.metaData.maxFiles <= (this.uploadDocsInfo?.length ? this.uploadDocsInfo.length : 0)) {
+      this.utilService.setToast('Maximum number of files allowed is ' + this.fields.metaData.maxFiles);
+      return;
+    }
     this.form.controls[this.fields.key].markAsTouched();
     this.dataShare.setUploadModal({
       'isOpened': true,
@@ -126,7 +130,9 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
       'isGenericComponent': this.fields.metaData['isGenericComponent'] ? true : false,
       'isSidePaneEditMode': this.form['isEditForm'] ? true : false,
       'docs': undefined,
-      'createMode': true
+      'createMode': true,
+      'maxFiles': this.fields.metaData?.maxFiles,
+      'totalFiles': this.uploadDocsInfo?.length ? this.uploadDocsInfo.length : 0
     });
   }
 

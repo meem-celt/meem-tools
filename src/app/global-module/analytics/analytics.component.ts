@@ -1,23 +1,27 @@
-import { Component, HostListener } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
+import { Router, NavigationEnd, NavigationStart, ActivatedRoute, RouteConfigLoadEnd, RoutesRecognized, ActivationStart, ActivationEnd, ChildActivationEnd, ResolveStart } from '@angular/router';
+import { lastValueFrom } from 'rxjs';
+import { NgxHotjarService } from 'ngx-hotjar';
+import { Userpilot } from 'userpilot';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { SearchComponent } from '../search/search.component';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { Router, NavigationEnd, NavigationStart, ActivatedRoute } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { NgxHotjarService } from 'ngx-hotjar';
-import { Userpilot } from 'userpilot';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
+import { MessagingService } from 'src/app/_services/messaging.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { environment } from 'src/environments/environment';
-import { lastValueFrom } from 'rxjs';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-analytics',
   templateUrl: './analytics.component.html',
   styleUrls: ['./analytics.component.scss']
 })
-export class AnalyticsComponent {
+export class AnalyticsComponent implements OnInit {
   previousPage = '';
   currentPage = '';
   timeSpentOnPageStart1 = 0;
@@ -30,6 +34,8 @@ export class AnalyticsComponent {
   commonSidePaneToggle = false;
   userPilotEnabled = false;
   isLoginPage = true;
+  loader: any;
+  topHalfBoundHeight: number;
 
   constructor(
     private hjService: NgxHotjarService,
@@ -40,10 +46,14 @@ export class AnalyticsComponent {
     private service: ApiService,
     private preferences: PrefrencesService,
     private breadcrumbService: BreadcrumbService,
-    private errorsHandling : ErrorHandlingService
+    private errorsHandling : ErrorHandlingService,
+    private modalService: BsModalService,
+    private cdr: ChangeDetectorRef,
+    private messagingService: MessagingService, 
+    private userService: UserService
   ) {
     this.mixpanelService.initializeMixPanel();
-    this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+    this.userDetails = { ...this.userService.userProfileDetails };
     if (!this.router.url.includes('/login')) {
       this.isLoginPage = false;
     }
@@ -51,10 +61,8 @@ export class AnalyticsComponent {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
         if (!this.mixpanelService.superProperties) {
-          if (localStorage.getItem('userProfileDetails')) {
+          if (this.userService.userProfileDetails) {
             this.mixpanelService.addSuperProperties();
-          } else if (localStorage.getItem('currentUser')) {
-            this.newSuperProperties();
           }
           this.getSessionData();
         }
@@ -65,7 +73,27 @@ export class AnalyticsComponent {
           this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
         }
       }
+      if (event instanceof ResolveStart) {
+        let route = event.url;
+        if (route.includes('tickets') || route.includes('revenueDrilldown') || route.includes('revenueRecon')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
+        } else if (route.includes('dashboard')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
+        } else if (route.includes('settings')) {
+          document.getElementsByTagName('body')[0].style.background = 'linear-gradient(180deg, #1A1C2A 40%, #DFDFE6 40%)';
+        } else {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
+        }
+        if (route.includes('dashboard') || route.includes('login')) {
+          document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
+        } else if (route.includes('settings')) {
+          document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
+        }
+      }
       if (event instanceof NavigationEnd) {
+        if (event['url'] === '/') {
+          this.router.navigateByUrl('core');
+        }
         if (event.id === 1 && event.url === event.urlAfterRedirects) {
           let crumbs = JSON.parse(localStorage.getItem('breadcrumbs'));
           this.breadcrumbService.setArray(crumbs);
@@ -77,6 +105,9 @@ export class AnalyticsComponent {
           this.pageLoadedEvent("Login");
           this.initialLoad = true;
           this.isLoginPage = true;
+          lastValueFrom(this.service.getBaseURL('core/users/me/?fields=id,username')).then(result => {
+            this.router.navigateByUrl('core');
+          });
         } else {
           this.isLoginPage = false;
           if (environment.cache) {
@@ -98,7 +129,11 @@ export class AnalyticsComponent {
                 this.loadHotjar(preferences, this.userDetails);
               }
             });
+            this.callFCMService();
           } else if (this.userPilotEnabled) {
+            if (this.userService?.userProfileDetails) {
+              this.userService.load().subscribe();
+            }
             Userpilot.reload();
           }           
         }
@@ -112,12 +147,8 @@ export class AnalyticsComponent {
           }
           this.pageLoadedEvent(title);
         }
-        if (event['url'].includes('/tickets') || event['url'].includes('/revenueDrilldown')) {
-          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
-        } else if (event['url'].includes('/dashboard')) {
-          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
-        } else {
-          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
+        if (!(event['url'].includes('dashboard') || event['url'].includes('login') || event['url'].includes('settings'))) {
+          this.topHalf();
         }
       }
     });
@@ -161,6 +192,32 @@ export class AnalyticsComponent {
       this.openTabUsingQueryParams();
     }, 1000);
   }
+
+  ngOnInit(): void {
+    this.dataShare.getLoaderState().subscribe(result => {
+      if (result) {
+        this.loader = result;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  topHalf() {
+    const topHalf = document.getElementsByClassName("top-half");
+    if (topHalf.length) {
+      let topHalfBoundHeight = topHalf[0].getBoundingClientRect().height;
+      if (topHalfBoundHeight) {
+        document.documentElement.style.setProperty('--backgroundImageHeight', (topHalfBoundHeight + 255).toString() + 'px');
+      }
+      if (this.topHalfBoundHeight && this.topHalfBoundHeight == topHalfBoundHeight) {
+        return;
+      }
+      this.topHalfBoundHeight = topHalfBoundHeight;
+    }
+    setTimeout(() => {
+      this.topHalf();
+    }, 100);
+  }
   
   pageLoadedEvent(currentPage: string) {
     this.previousPage = this.currentPage;
@@ -190,20 +247,6 @@ export class AnalyticsComponent {
     }
   }
 
-  newSuperProperties() {
-    this.service.getBaseURL('core/users/me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation').subscribe(result => {            
-      localStorage.setItem('userProfileDetails', JSON.stringify(result));
-      this.service.getBaseURL('core/org_user/?fields=team&id=' + result['id']).subscribe(teamResult => {
-        if (teamResult?.results?.length && teamResult.results[0]?.team) {
-          let newData = Object.assign({}, result, { team: teamResult.results[0].team });
-          localStorage.setItem('userProfileDetails', JSON.stringify(newData));
-        }
-      });
-      this.mixpanelService.addSuperProperties();
-    });
-  }
-
-
   userPilot(preferences, users) {    
     if (preferences && users) {
       const userPiloKey = preferences[preferences.findIndex(x => x['name'] === "userPilotKey")]['value'];
@@ -223,7 +266,7 @@ export class AnalyticsComponent {
       if (hotjarId && hotjarEnabled && hotjarSV) {
         this.hjService.hj(hotjarId, hotjarSV);
       }
-      const userId = user.id || null;
+      const userId = user?.id || null;
       const clientDomain = this.currentDomain;
       if(userId && clientDomain){
         this.hjService.hj('identify', userId, {
@@ -234,16 +277,14 @@ export class AnalyticsComponent {
   }
 
   setUserIdWithDomain(user) {
-    if(user?.id && this.currentDomain) {
+    if (user?.id && this.currentDomain) {
       user.id = this.currentDomain + '_' + user.id;
     }
   }
   
   cacheResetCheck() {
     lastValueFrom(this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true&fields=time')).then(result => {
-      if (result?.[0]?.time && localStorage.getItem('configUpdated') && new Date(parseInt(localStorage.getItem('configUpdated'))) === new Date(result[0]['time'])) {
-        
-      } else {
+      if (!(result?.[0]?.time && localStorage.getItem('configUpdated') && parseInt(localStorage.getItem('configUpdated')) === new Date(result[0]['time']).getTime())) { 
         this.clearCosmetixCache();
         localStorage.setItem('configUpdated', (result?.[0]?.time ? new Date(result[0]['time']) : new Date()).getTime().toString());
       }
@@ -256,6 +297,7 @@ export class AnalyticsComponent {
     Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
       localStorage.removeItem(key);
     });
+    // location.reload();
   }
 
   openTabUsingQueryParams() {
@@ -286,6 +328,23 @@ export class AnalyticsComponent {
         this.dataShare.setNavTabReload(params['navTabName']);
       }
     });
+  }
+
+  callFCMService() {
+    this.messagingService.requestPermission();
+    this.messagingService.receiveMessage();
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKeyPress(event: KeyboardEvent) {
+    if ((event.ctrlKey || event.metaKey) && event.key == "/" && !this.isLoginPage) {
+      if (this.modalService.getModalsCount() > 0 || this.commonSidePaneToggle) {
+        return;
+      }
+      setTimeout(() => {
+        this.modalService.show(SearchComponent, {id: 12, class: 'modal-lg modal-dialog-centered rounded' });
+      }, 100);
+    }
   }
   
   @HostListener("window:beforeunload", ["$event"])

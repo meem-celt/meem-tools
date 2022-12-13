@@ -1,10 +1,13 @@
 <ng-template #rateMatrixModal>
     <div class="rate-matrix-modal bw-color">
         <div class="header align-items-center">
-            <h4 class="sbh-10 sg-color pull-left ts6 text-uppercase">Rate Matrix: {{result.journey.name}} </h4>
+            <div class="d-flex flex-column">
+                <h4 class="sbh-10 sg-color pull-left ts6 text-uppercase">Rate Matrix:</h4>
+                <span>{{result.journey.name}}</span>
+            </div>
             <span class="icon2-cross cg-color ic-12 cursor" (click)="closeModal()"></span>
         </div>
-        <div class="modal-body m-0">
+        <div class="modal-body m-0 overflow-y-auto">
             <table class="table">
                 <thead>
                     <tr>

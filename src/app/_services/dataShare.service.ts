@@ -14,7 +14,6 @@ export class DataShareService {
     private datepickerClose = new BehaviorSubject<boolean>(true);
     private resetUploadModal = new BehaviorSubject<boolean>(true);
     private refreshOrgLogo = new BehaviorSubject<boolean>(false);
-    private globalSearchToggle = new BehaviorSubject<boolean>(true);
     private dropDownData = new BehaviorSubject<{}>({});
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private togglePopulateMetadataModal = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null, 'key': null });
@@ -27,7 +26,6 @@ export class DataShareService {
     private navTabReload = new BehaviorSubject<string>('');
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     private uploadDocsAfterCreate = new BehaviorSubject<{}>({});
-    public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
     private hasNotificationPermissions = new BehaviorSubject<boolean>(false);
     private uploadDocsInfo = new BehaviorSubject<[]>([]);
@@ -45,19 +43,25 @@ export class DataShareService {
     private globalFilter = new BehaviorSubject<{}>({});
     private simulationTargetingData = new BehaviorSubject<{}>({});
     private targetingTabSelected = new BehaviorSubject<{}>({});
-    private rightClickDropdown = new Subject<boolean>();
     private historyPaneDetails = new BehaviorSubject<{}>({});
     private permission = new BehaviorSubject<string>('');
     private multiInputAttributes = new BehaviorSubject<{}>({});
     private rightClickEntityDetails = new BehaviorSubject<{}>({});
     private formPaneStatus = new BehaviorSubject<{}>({});
     private pushToAdserverButtonStatus = new Subject<boolean>();
+    private popUpInfo = new BehaviorSubject<{}>({});
 
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
     }
     setFilePreviewModalState(state) {
         this.toggleFilePreviewModal.next(state);
+    }
+    getPopUpInfo() {
+        return this.popUpInfo.asObservable();
+    }
+    setPopUpInfo(state) {
+        this.popUpInfo.next(state);
     }
     getNotificationPermission() {
         return this.hasNotificationPermissions.asObservable();
@@ -159,20 +163,12 @@ export class DataShareService {
         return this.stickyHeaderTitle.asObservable();
     }
 
-    toggleGlobalSearch(state) {
-        this.globalSearchToggle.next(state);
-    }
-
     toggleNewOrgLogo(state) {
         this.refreshOrgLogo.next(state);
     }
 
     getNewOrgLogo() {
         return this.refreshOrgLogo.asObservable();
-    }
-
-    getToggleGlobalSearch() {
-        return this.globalSearchToggle.asObservable();
     }
 
     setDropdownData(data) {
@@ -311,14 +307,6 @@ export class DataShareService {
         return this.isShowDropDown.asObservable();
     }
 
-    toggleErrorHandlingVisible(state) {
-        this.isErrorHandlingVisible.next(state);
-    }
-
-    getErrorHandlingVisible() {
-        return this.isErrorHandlingVisible.asObservable();
-    }
-
     toggleCampaignPushAdServerStatus(state) {
         this.isCampaignPushAdServer.next(state);
     }
@@ -435,14 +423,6 @@ export class DataShareService {
 
     getSimulationTargetingData() {
         return this.simulationTargetingData.asObservable();
-    }
-    
-    setRightClickDropdown(state) {
-        this.rightClickDropdown.next(state);
-    }
-
-    getRightClickDropdown() {
-        return this.rightClickDropdown.asObservable();
     }
 
     setHistoryPaneDetails(state) {

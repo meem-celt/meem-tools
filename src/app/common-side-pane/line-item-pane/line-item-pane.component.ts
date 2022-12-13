@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Router } from '@angular/router';
 
 @Component({
@@ -20,7 +20,7 @@ export class LineItemPaneComponent implements OnInit {
   allLoaded = [false, false];
   permission: string;
 
-  constructor (private router: Router) { }
+  constructor (private router: Router, public cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.id = this.data.id;
@@ -31,6 +31,7 @@ export class LineItemPaneComponent implements OnInit {
     this.targetingData = this.lineItemdata.targetingJSON;
     this.permission = this.lineItemdata.current_user_permission;
     this.allLoaded[0] = true;
+    this.cdr.detectChanges();
   }
 
   closeNav(doRedirection = false) {

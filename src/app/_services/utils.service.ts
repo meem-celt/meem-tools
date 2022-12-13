@@ -5,13 +5,13 @@ import { ClientNameConventionService } from './clientNameConvention.service';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
 import { PageComponentActionsService } from './pageConfig.service';
-import { VoiroUtility } from '../_utility/voiro.utility';
 import { ErrorHandlingService } from './error-handling.service';
+import { PrefrencesService } from './preferences.service';
+import { VoiroUtility } from '../_utility/voiro.utility';
 import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { AppConfig } from '../app.config';
 import { Utility } from '../_helper/utils';
 import { environment } from 'src/environments/environment';
-import { PrefrencesService } from './preferences.service';
 
 @Injectable({
   providedIn: 'root'
@@ -38,7 +38,7 @@ export class UtilsService {
     return clientNameConvention;
   }
 
-  setClientNameConvention(name) {
+  setClientNameConvention(name: string) {
     let conventionName = name;
     this.clientNameService.getClientNameConventions().subscribe(clientNameConventions => {
       if (clientNameConventions && Array.isArray(clientNameConventions)) {
@@ -91,7 +91,7 @@ export class UtilsService {
     return timeout;
   }
 
-  setToast(msg: any, msgType: string, extraOptions?: any) {
+  setToast(msg: any, extraOptions?: any) {
     if(extraOptions?.checkForNonFieldErrors){
       if (msg?.error) {
         msg = Object.keys(msg.error)[0] + ' ' + Object.values(msg.error)[0];
@@ -107,7 +107,7 @@ export class UtilsService {
           }
         }
       ],
-      timeout: this.getToasterTimeout(msgType),
+      timeout: 5000,
       ...extraOptions
     }});
   }
@@ -252,77 +252,90 @@ export class UtilsService {
     const activeRoute = this.router.url.split('/');
     const id = entityId ? entityId : activeRoute[activeRoute.length - 1];
     if (!isNaN(Number(id)) && buttonConfig && buttonConfig['meta'] && buttonConfig['meta']['checkIfCreateOrEditDisabled']) {
-      let meta = buttonConfig['meta']['checkIfCreateOrEditDisabled'];
-      const routerlist = meta['routerList'];
-      if (routerlist) {
-        let matchRoute = activeUrl === 'isEdit' ? routerlist : routerlist.filter(route => activeUrl === route['routeUrl']);
-        if (matchRoute && matchRoute.length > 0) {
-          await lastValueFrom(this.service.getBaseURL(matchRoute[0]['apiURL'] + id)).then(async res => {
-            if (res && res.results) {
-              if ((meta['checkField'] && res.results[0] && !res.results[0][meta['checkField']]) || (!meta['checkField'] && !res.results[0])) {
-                returnDisabled['isDisabled'] = true;
-                returnDisabled['open'] = activeUrl === 'isEdit' && !(meta['open'] === false);
-                if (meta['snackbarUrl'] && meta['snackbarUrl']['field']) {
-                  if (res.results[0][meta['snackbarUrl']['field']]) {
-                    returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage1'];
-                  } else {
-                    returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage2'];
+      let metaList = [];
+      if (Array.isArray(buttonConfig['meta']['checkIfCreateOrEditDisabled'])) {
+        metaList = buttonConfig['meta']['checkIfCreateOrEditDisabled'];
+      } else {
+        metaList = [buttonConfig['meta']['checkIfCreateOrEditDisabled']];
+      }
+      for (let i = 0; i < metaList.length; i++) {
+        let meta = metaList[i];
+        const routerlist = meta['routerList'];
+        if (routerlist) {
+          let matchRoute = activeUrl === 'isEdit' ? routerlist : routerlist.filter(route => activeUrl === route['routeUrl']);
+          if (matchRoute && matchRoute.length > 0) {
+            await lastValueFrom(this.service.getBaseURL(matchRoute[0]['apiURL'] + id)).then(async res => {
+              if (res?.results || meta['checkExists']) {
+                if ((meta['checkField'] && res.results[0] && !res.results[0][meta['checkField']]) 
+                  || (!meta['checkField'] && ((meta['checkExists'] && res) || (!meta['checkExists'] && !res.results.length)))) {
+                  returnDisabled['isDisabled'] = true;
+                  returnDisabled['open'] = activeUrl === 'isEdit' && !(meta['open'] === false);
+                  if (meta['snackbarUrl'] && meta['snackbarUrl']['field']) {
+                    if (res.results[0][meta['snackbarUrl']['field']]) {
+                      returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage1'];
+                    } else {
+                      returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage2'];
+                    }
+                  } else if (meta['snackbarMessage']) {
+                    returnDisabled['snackbarMessage'] = meta['snackbarMessage'];
                   }
-                } else if (meta['snackbarMessage']) {
-                  returnDisabled['snackbarMessage'] = meta['snackbarMessage'];
+                  await this.setClientNameConventionForSentence(returnDisabled['snackbarMessage']).then((sentence) => {
+                    returnDisabled['snackbarMessage'] = sentence;
+                  });
                 }
-                await this.setClientNameConventionForSentence(returnDisabled['snackbarMessage']).then((sentence) => {
-                  returnDisabled['snackbarMessage'] = sentence;
-                });
               }
-              return returnDisabled;
-            }
-          }, err => {
-            if (err) {
-              returnDisabled['isDisabled'] = false;
-            }
-          });
+            }, err => {
+              if (err) {
+                returnDisabled['isDisabled'] = false;
+              }
+            });
+          }
+        }
+        if (returnDisabled['isDisabled']) {
+          return returnDisabled;
         }
       }
     }
     return returnDisabled;
   }
 
-  async setClientNameConventionForSentence(error) {
-    if (error) {
-      let clientNameConvention = [];
-      await lastValueFrom(this.clientNameService.getClientNameConventions()).then(result => {
-        if (result && Array.isArray(result)) {
-          clientNameConvention = result;
-          let errArr = error.split(" ");
-          clientNameConvention.findIndex((el, index) => {
-            if (errArr.includes(el.identifiers.toLowerCase()) || errArr.includes(el.identifiers)
-              || errArr.includes(el.identifiers.charAt(0).toUpperCase() + el.identifiers.slice(1))) {
-    
-              if (errArr.indexOf(el.identifiers.charAt(0).toUpperCase() + el.identifiers.slice(1) > -1)) {
-                let strIndex = errArr.indexOf(el.identifiers.charAt(0).toUpperCase() + el.identifiers.slice(1));
-                errArr[strIndex] = clientNameConvention[index]['value'].toString();
+  async setClientNameConventionForSentence(name: string) {
+    if (name) {
+      await lastValueFrom(this.clientNameService.getClientNameConventions()).then(clientNameConvention => {
+        if (clientNameConvention && Array.isArray(clientNameConvention)) {
+          for (let i = 0; i < clientNameConvention.length; i++) {
+            let el = clientNameConvention[i];
+            let exact = el.identifiers;
+            let upperCase = this.toCase(exact, 'upper');
+            let lowerCase = this.toCase(exact, 'lower');
+            if (name.includes(exact) || name.includes(upperCase) || name.includes(lowerCase)) {
+              if (name.includes(exact)) {
+                name = name.replace(exact, el.value);
+              } else if (name.includes(upperCase)) {
+                name = name.replace(upperCase, this.toCase(el.value, 'upper'));
+              } else if (name.includes(lowerCase)) {
+                name = name.replace(lowerCase, this.toCase(el.value, 'lower'));
               }
-    
-              if (errArr.indexOf(el.identifiers.toLowerCase())) {
-                let strIndex = errArr.indexOf(el.identifiers.toLowerCase());
-                errArr[strIndex] = clientNameConvention[index]['value'].toString();
-              }
-    
-              if (errArr.indexOf(el.identifiers)) {
-                let strIndex = errArr.indexOf(el.identifiers);
-                errArr[strIndex] = clientNameConvention[index]['value'].toString();
-              }
+              break;
             }
-          });
-          error = errArr.join(' ');
-          return error;
+          }
+          return name;
         }
       }, err => {
-        return error;
+        return name;
       });
     }
-    return error;
+    return name;
+  }
+
+  toCase(text: string, type: string) {
+    let textArr = text.split(' ');
+    if (type == 'upper') {
+      textArr = textArr.map(word => word.charAt(0).toUpperCase() + word.slice(1));
+    } else {
+      textArr = textArr.map(word => word.charAt(0).toLowerCase() + word.slice(1));
+    }
+    return textArr.join(' ');
   }
 
   checkRouteToIncludeIcon(pageComponents) {
@@ -601,7 +614,7 @@ export class UtilsService {
     return obj;
   }
   
-  setToasterHTML(status, text , closeButtonText) {
+  setToasterHTML(status: string, text: string) {
     let spinner = '';
     switch(status) {
       case('success'):
@@ -616,7 +629,7 @@ export class UtilsService {
        default:
          break;
     }
-    this.setToast('', 'sucess', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` });
+    this.setToast('', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` });
   }
   
   isFileExtensionMatching(filename, extensions) {
@@ -788,10 +801,10 @@ export class UtilsService {
       this.service.getBaseURL(pullDataMeta['url']).subscribe({
         next: res => {
           this.dataShare.setLoaderState({ loading: false });
-          pullDataMeta['successMessage'] ? this.setToast(pullDataMeta['successMessage'], 'success') : '';
+          pullDataMeta['successMessage'] ? this.setToast(pullDataMeta['successMessage']) : '';
         }, error: err => {
           this.dataShare.setLoaderState({ loading: false });
-          pullDataMeta['errorMessage'] ? this.setToast(pullDataMeta['errorMessage'], 'error') : '';
+          pullDataMeta['errorMessage'] ? this.setToast(pullDataMeta['errorMessage']) : '';
         }
       });
     }

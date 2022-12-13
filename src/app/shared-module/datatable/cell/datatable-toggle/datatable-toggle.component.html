@@ -1,9 +1,9 @@
 <div (click)="stopPropagation($event)">
     <div class="d-flex align-items-center">
         <label #toggle class="switch">
-            <input type="checkbox" [attr.disabled]="isDisabled ? true : null" [checked]="active" (change)="active=!active;change($event);">
-            <div class="slider round t-12">
-            </div>
+            <input type="checkbox" [attr.disabled]="isDisabled ? true : null" [checked]="active"
+                (change)="active = !active; !isDisabled && change($event);">
+            <div class="slider round t-12" [ngClass]="{ 'cursor-disabled': isDisabled }"></div>
         </label>
     </div>
 </div>

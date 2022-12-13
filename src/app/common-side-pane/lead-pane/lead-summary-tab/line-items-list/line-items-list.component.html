@@ -1,16 +1,24 @@
 <ng-container *ngIf="lineItemData && lineItemData.length > 0">
     <div *ngFor="let lineItem of lineItemData">
         <a (click)="!isPackage && navigate(lineItem.id)">
-            <div class="mt-4 pl-2 line-item rounded cursor">
+            <div class="mt-4 pl-2 line-item rounded cursor position-relative">
                 <div class="sbh-12 d-color pt-2" style="max-width: 300px;" appEllipses>{{ lineItem.name }}</div>
                 <div class="t-10 pt-1" style="color: #696B7B;">{{ lineItem.id }}</div>
                 <div class="d-flex flex-row pt-3 pb-2 mr-4 justify-content-between">
                     <div class="d-flex flex-column" *ngFor="let data of lineItem.info | dictToArray: end">
-                        <span *ngIf="data.value.realValue" class="sbh-12 d-color" style="font-weight: 400;"
-                            tooltip="{{ data.value.realValue | formatNumberCommas : {'type':'currency', 'currency': data.value.currency} }}" placement="top">
-                            {{ data.value.value }}
+                        <span>
+                            <span *ngIf="data.value.realValue" class="sbh-12 d-color" style="font-weight: 400;"
+                                tooltip="{{ data.value.realValue | formatNumberCommas : {'type':'currency', 'currency': data.value.currency} }}"
+                                placement="top">
+                                {{ data.value.value }}
+                            </span>
+                            <span *ngIf="!data.value.realValue" class="sbh-12 d-color" style="font-weight: 400;">{{
+                                data.value.value }}</span>
+                            <span *ngIf="data.value.key==='info-icon'"
+                                class="icon3-info-3 fs-16 ml-1 cursor position-absolute"
+                                (mouseenter)="setPopupData($event, lineItem,true);"
+                                (mouseleave)="setPopupData($event, lineItem,false);"></span>
                         </span>
-                        <span *ngIf="!data.value.realValue" class="sbh-12 d-color" style="font-weight: 400;">{{ data.value.value }}</span>
                         <span class="text-uppercase sbh-10 l-color mt-1">{{ data.value.name }}</span>
                     </div>
                 </div>

@@ -8,8 +8,7 @@ import { Utility } from 'src/app/_helper/utils';
 @Component({
   selector: 'app-year-range-picker',
   templateUrl: './year-range-picker.component.html',
-  styleUrls: ['./year-range-picker.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./year-range-picker.component.scss']
 })
 export class YearRangePickerComponent implements AfterViewInit {
   @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;

@@ -41,6 +41,10 @@ export class ApiService {
     return this.cacheHttp.get<DataTableConfirgurations>({ url: this.config.dataTableConfig + id + '/getDatatableConfigurations/', headers: this.headers });
   }
 
+  getDataTableConfigurations(name: string): Observable<any> {
+    return this.cacheHttp.get<any>({ url: this.config.dataTableConfig + '/?name=' + name, headers: this.headers });
+  }
+
   getDataTableRows(endPoint, offset, filters, limit) {
     const url = this.config.baseUrl + endPoint + '&length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters);
     return this.http.get(url, { headers: this.headers });
@@ -255,7 +259,9 @@ export class ApiService {
   toQueryParams(options) {
     let params = new URLSearchParams();
     for (let key in options) {
-      params.set(key, options[key])
+      if(options[key]) {
+        params.set(key, options[key])
+      }
     }
     return params.toString();
   }
@@ -374,7 +380,7 @@ export class ApiService {
   }
 
   getUserProfileDetails(): Observable<any> {
-    return this.http.get<any>(this.config.users + 'me/?fields=id,username,first_name,last_name,email,display_picture,name,logo,last_login,date_joined,user_team__name,designation&depth=1', { headers: this.headers });
+    return this.http.get<any>(this.config.users + 'me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation,first_name,last_name,is_superuser', { headers: this.headers });
   }
 
   getUserTeamDetails(id): Observable<any> {
@@ -773,7 +779,7 @@ export class ApiService {
   }
 
   getSalesPersonId(userId: string) {
-    return this.http.get<any>(this.config.baseUrl + 'core/salesPerson/?fields=id&user=' + userId, { headers: this.headers });
+    return this.http.get<any>(this.config.baseUrl + 'core/salesPerson/?fields=id,name&user=' + userId, { headers: this.headers });
   }
 
   generateLeadIONumber(leadId: string) {
@@ -949,10 +955,8 @@ export class ApiService {
     return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/cancel_forecast/', { headers: this.headers });
   }
 
-  toggleProgrammaticPartnerStatus(data) {
-    let id = data['id'];
-    let params = {"is_active" : !data["is_active"]};
-    return this.http.patch<any>(this.config.adservers + 'programmatic_template_partner/' + id + '/', params, { headers: this.headers });
+  datatableToggleAPI(url: string, params: any) {
+    return this.http.patch<any>(this.config.gethost() + url, params, { headers: this.headers });
   }
 
   getNewsFeeds(clientName: string){

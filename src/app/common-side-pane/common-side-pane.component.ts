@@ -1,4 +1,5 @@
-import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { lastValueFrom } from 'rxjs';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
@@ -6,15 +7,14 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
-import { MixpanelService } from '../_services/mixpanel.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-common-side-pane',
-  templateUrl: './common-side-pane.component.html'
+  templateUrl: './common-side-pane.component.html',
+  styleUrls: ['./common-side-pane.component.scss']
 })
 export class CommonSidePaneComponent implements OnInit {
-  @Input() paneData: any;
-  @Input() expandSidePane: boolean;
   id: string;
   isEdit = false;
   editConfig: any;
@@ -23,6 +23,9 @@ export class CommonSidePaneComponent implements OnInit {
   paneType: string;
   confirmOnClose: boolean = false;
   permission: string;
+  paneData: any;
+  expandSidePane: boolean;
+  isPaneOpen: boolean;
   
   constructor(private dataShare: DataShareService,
     private notificationShare: NotificationShare,
@@ -30,10 +33,35 @@ export class CommonSidePaneComponent implements OnInit {
     private service: ApiService,
     private cdr: ChangeDetectorRef,
     private formUtilService: FormUtilService,
-    private mixpanelService: MixpanelService
-    ) { }
+    private router: Router,
+    private mixpanelService: MixpanelService) { }
 
   ngOnInit(): void {
+    this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
+      if (result) {
+        document.querySelector("body").className = result['isOpened'] ? 'overflow-y-hidden' : 'overflow-y-auto';
+        this.expandSidePane = result.hasOwnProperty('expandSidePane') ? result['expandSidePane'] : this.getPaneClass(result['paneType']);
+        if (result['isOpened']) {
+          this.paneData = result;
+          this.setValues();
+        } else if (result['reloadTab']) {
+          this.dataShare.setTabReload(result['reloadTab']);
+        } else if (result['redirectUrl']) {
+          setTimeout(() => {
+            if (result['queryParams']) {
+              this.router.navigate([result['redirectUrl']], { queryParams: result['queryParams'] });
+            } else {
+              this.router.navigate([result['redirectUrl'], result['navigateId']]);
+            }
+          }, 2000);
+        }
+        this.isPaneOpen = result['isOpened'];
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  setValues() {
     if (this.paneData) {
       this.paneType = this.paneData['paneType']; 
       this.confirmOnClose = this.paneData?.confirmOnClose;
@@ -52,6 +80,7 @@ export class CommonSidePaneComponent implements OnInit {
     if (this.paneData?.permission) {
       this.permission = this.paneData.permission;
     }
+    this.mixpanelService.sidePaneSourceEvent(this.getSidePaneName());
   }
 
   getEntryLevel(entryLevel: string) {
@@ -134,6 +163,10 @@ export class CommonSidePaneComponent implements OnInit {
     });
   }
 
+  getPaneClass(paneType: string) {
+    return [DatatableConfig.REVENUEPANE, DatatableConfig.HISTORYPANE, DatatableConfig.NOTIFICATIONSPANE].includes(paneType);
+  }
+
   getSidePaneName(): string {
     const paneType = (this.paneType == DatatableConfig.APPROVALPANE)? DatatableConfig.LEAD_DETAILS: this.paneType;
     let sidePaneName = paneType[0].toUpperCase();
@@ -158,9 +191,7 @@ export class CommonSidePaneComponent implements OnInit {
     } else if (this.paneType == DatatableConfig.REVENUEPANE && this.paneData['editLevel']) {
       setTimeout(() => {
         this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.REVENUEPANE, 'id': this.paneData['editLevelId'], 'page': this.getEntryLevel(this.paneData['editLevel']), 'name': this.paneData['editLevelName'] });
-        this.cdr.detectChanges();
       }, 500);
     }
   }
 }
-
