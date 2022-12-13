@@ -206,13 +206,14 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
         } else if (this.activeIndex.length > 1) {
           let docs = this.roDocuments.filter(ele => this.activeIndex.includes(ele.id));
           docs.forEach(doc => { lineItemIds.push(doc.id) });
-          this.metaData.push({ pipe: 'keyValue', key: this.clientDocName + ' Value', value: docs.map(i => i.roValue).reduce((a, b) => a + b) });
-          this.metaData.push({ pipe: 'keyValue', key: 'Exhuasted Value', value: docs.map(i => i.ro_delivery_value).reduce((a, b) => a + b) });
-          this.metaData.push({ pipe: 'keyValue', key: 'Remaining value', value: docs.map(i => i.unconsumed_value).reduce((a, b) => a + b) });
+
+          this.metaData.push({ pipe: 'keyValue', key: this.clientDocName + ' Value', value: docs.length > 1 ? docs.map(i => i.roValue).reduce((a, b) => a + b):docs[0].roValue });
+          this.metaData.push({ pipe: 'keyValue', key: 'Exhuasted Value', value: docs.length > 1 ? docs.map(i => i.ro_delivery_value).reduce((a, b) => a + b):docs[0].ro_delivery_value });
+          this.metaData.push({ pipe: 'keyValue', key: 'Remaining value', value: docs.length > 1 ? docs.map(i => i.unconsumed_value).reduce((a, b) => a + b):docs[0].unconsumed_value });
         }
         this.selectedLineItems = this.lineItems.filter(item => lineItemIds.includes(item.roDoc.id));
-        this.originalSelectedLineItems = this.lineItems.filter(item => lineItemIds.includes(item.roDoc.id));
         this.selectedLineItems.map(ele => ele['ro_id'] = ele.roDoc.id);
+        this.originalSelectedLineItems = [...this.selectedLineItems];
         break;
       case 'Line Item':
         let roIds = [];

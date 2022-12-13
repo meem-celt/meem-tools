@@ -125,7 +125,7 @@
                             <span *ngIf="searchInput" class="pl-0">
                                 <span *ngIf="searchValue.length > 0"
                                     class="icon2-cross ic-8 l-color search-cross cursor"
-                                    (click)="filters['search'] = ''; searchValue = '';"></span>
+                                    (click)="onValueChanges(''); searchValue = '';"></span>
                                 <input class="material-text-field d-color" type="text" placeholder="Search"
                                     (ngModelChange)="onValueChanges($event)" [(ngModel)]="searchValue" appPrefixFocus>
                             </span>
@@ -286,15 +286,15 @@
                         </ng-container>
                     </div>
                     <div class="mx-4 mb-2" id="tabs">
-                        <app-tabs *ngIf="group=='RO Document'" [pageName]="'LineItemRoDocs'" [tableUniqueId]="'roDocs'"
-                            (searchText)="onValueChanges($event,true)" [externalData]="selectedLineItems"
+                        <app-tabs *ngIf="group=='RO Document' && selectedLineItems.length>0" [pageName]="'LineItemRoDocs'"
+                            [tableUniqueId]="'roDocs'" (searchText)="onValueChanges($event,true)" [externalData]="selectedLineItems"
                             [darkBackground]="false" [minHeight]="'250px'" [limit]="5"></app-tabs>
-                        <app-tabs *ngIf="group=='Line Item'" [pageName]="'roDocuments'" [tableUniqueId]="'roDocs'"
-                            (searchText)="onValueChanges($event,true)" [externalData]="selectedRODocs"
-                            [darkBackground]="false" [minHeight]="'250px'" [limit]="5"></app-tabs>
-                        <app-tabs *ngIf="group=='Brand'" [pageName]="'roDocumentsBrand'" [tableUniqueId]="'roDocs'"
-                            (searchText)="onValueChanges($event,true)" [externalData]="selectedBrands"
-                            [darkBackground]="false" [minHeight]="'250px'" [limit]="5"></app-tabs>
+                        <app-tabs *ngIf="group=='Line Item' && selectedRODocs.length>0" [pageName]="'roDocuments'" [tableUniqueId]="'roDocs'"
+                            (searchText)="onValueChanges($event,true)" [externalData]="selectedRODocs" [darkBackground]="false"
+                            [minHeight]="'250px'" [limit]="5"></app-tabs>
+                        <app-tabs *ngIf="group=='Brand' && selectedBrands.length>0" [pageName]="'roDocumentsBrand'" [tableUniqueId]="'roDocs'"
+                            (searchText)="onValueChanges($event,true)" [externalData]="selectedBrands" [darkBackground]="false"
+                            [minHeight]="'250px'" [limit]="5"></app-tabs>
                     </div>
                 </div>
                 <div class="col-9 sbh-14 l-color d-flex mt-5 pt-5 justify-content-center text-uppercase"
