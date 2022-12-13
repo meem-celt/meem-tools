@@ -57,13 +57,10 @@ export class ProgrammaticBarChartComponent {
     { label: 'MTD', value: 'MTD' }
   ]
 
-  formatCurrencyPipe = new FormatCurrencyPipe(this.preference);
 
   metrcicDropdown = [
     { label: 'Revenue (USD)', value: 'revenue_in_dollars' , 'apiKey' : 'revenue_in_dollars__sum' },
-    { label: `Revenue (${this.formatCurrencyPipe.transform(" ")})`, value: 'revenue', 'apiKey' : 'revenue__sum' },
     { label: 'eCPM (USD)', value: 'ecpm_in_dollars', 'apiKey' : 'ecpm_in_dollars' },
-    { label: `eCPM (${this.formatCurrencyPipe.transform(" ")})`, value: 'ecpm', 'apiKey' : 'ecpm' },
     { label: 'Ad Requests', value: 'inventory', 'apiKey' : 'inventory__sum' },
     { label: 'Impressions', value: 'impressions', 'apiKey' : 'impressions__sum' },
     { label: 'Fill Rate (%)', value: 'fill_rate', 'apiKey' : 'fill_rate' }
@@ -204,6 +201,19 @@ export class ProgrammaticBarChartComponent {
     this.filterForm.controls['programmaticPartner'].setValue([{ 'id': 0, 'name': this.selectedProgrammaticPartner, 'value': this.selectedProgrammaticPartner }]);
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+    });
+    this.addMetric();
+  }
+
+
+  addMetric() {
+    this.preference.getPreferences().subscribe(result => {
+      const currency_index = result.findIndex(x => x['name'] ==="currency");
+        const locale_index = result.findIndex(x => x['name'] ==="currency_locale");
+        if(result[currency_index] && result[locale_index]) {
+            this.metrcicDropdown.push({ label: `Revenue (${result[currency_index]['value']})`, value: 'revenue', 'apiKey': 'revenue__sum' });
+            this.metrcicDropdown.push({ label: `eCPM (${result[currency_index]['value']})`, value: 'ecpm', 'apiKey': 'ecpm' });
+        }
     });
   }
 
