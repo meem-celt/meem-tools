@@ -117,7 +117,7 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
 
   openUploadModal() {
     if (this.fields.metaData?.maxFiles && this.fields.metaData.maxFiles <= (this.uploadDocsInfo?.length ? this.uploadDocsInfo.length : 0)) {
-      this.utilService.setToast('Maximum number of files allowed is ' + this.fields.metaData.maxFiles, 'error');
+      this.utilService.setToast('Maximum number of files allowed is ' + this.fields.metaData.maxFiles);
       return;
     }
     this.form.controls[this.fields.key].markAsTouched();

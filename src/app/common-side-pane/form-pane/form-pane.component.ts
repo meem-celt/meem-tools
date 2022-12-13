@@ -65,6 +65,14 @@ export class FormPaneComponent implements OnInit {
   errorSummary: any;
   errorFieldSubscriptions: any = {};
   labelFields: BaseInputField<any>[];
+  summary: string;
+  gridConfig = {
+    'templateColumns': 3,
+    'mode': 'light',
+    'isDetailPage': false,
+    'templateRows': 2,
+    'mixPanelExpanded': false,
+  };
   // Mixpanel
   activityStartTime = 0;
 
@@ -89,6 +97,7 @@ export class FormPaneComponent implements OnInit {
       this.errorMessage = this.data.data['errorMessage'];
       this.isDuplicate = this.data.data['duplicateData'];
     }
+    this.summary = this.data['summary'];
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
     this.formName = this.formName;
     this.activityStartTime = new Date().getTime();
@@ -104,7 +113,7 @@ export class FormPaneComponent implements OnInit {
     if (this.isRestrictToOne && this.form.value.hasOwnProperty('object_id') && this.form.value['object_id'] && this.form.value['object_id']['id']) {
       this.api.getTicket('count', { object_id: this.form.value['object_id']['id'] }).subscribe(res => {
         if (res > 0) {
-          this.utilService.setToast(this.restrictMsg + ' ' + this.form.value['content_type']['name'], 'error');
+          this.utilService.setToast(this.restrictMsg + ' ' + this.form.value['content_type']['name']);
         } else {
           this.submit+=1;
         }
@@ -299,7 +308,7 @@ export class FormPaneComponent implements OnInit {
       if (this.uploadDocumentRequired(this.form.value) && this.index <= 0) {
         this.formValid = false;
         let msg = this.uploadError + ' ' + this.errorField;
-        this.utilService.setToast(msg, 'error');
+        this.utilService.setToast(msg);
         setTimeout(() => {
         }, this.utilService.getToasterTimeout('error'));
       } else {
@@ -317,7 +326,7 @@ export class FormPaneComponent implements OnInit {
       if (this.id && !this.isDuplicate) {
         this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe({ next: () => {
           this.mixpanelWidgetEvent(true, 'NA', this.id.toString());
-          this.utilService.setToast(this.successSnackbarMessage.message, 'success');
+          this.utilService.setToast(this.successSnackbarMessage.message);
           this.dataShare.setPageReload(true);
           this.saved = true;
           this.closeNav();
@@ -329,7 +338,7 @@ export class FormPaneComponent implements OnInit {
       } else {
         this.api.postBaseURL(this.formSubmitUrl, values).subscribe({ next: result => {
           this.mixpanelWidgetEvent(true, 'NA', result.id);
-          this.utilService.setToast(this.successSnackbarMessage.message, 'success');
+          this.utilService.setToast(this.successSnackbarMessage.message);
 
           if (this.formMeta?.['sequentialRequestConfig']) {
             const sequentialRequestConfig = this.formMeta?.['sequentialRequestConfig'];
@@ -337,9 +346,9 @@ export class FormPaneComponent implements OnInit {
             const url = sequentialRequestConfig?.['url'].replace('{{'+fieldName+'}}', result[fieldName])
             
             this.api.getBaseURL(url).subscribe(result => {
-              this.utilService.setToast(result.message, 'success');
+              this.utilService.setToast(result.message);
             }, (error) => {
-              this.utilService.setToast(sequentialRequestConfig.errorMsg, 'error');
+              this.utilService.setToast(sequentialRequestConfig.errorMsg);
             });
           }
 
@@ -370,7 +379,7 @@ export class FormPaneComponent implements OnInit {
   }
 
   errorHandling(error: any) {
-    this.utilService.setToast(this.errorSnackbarMessage.message, 'error');
+    this.utilService.setToast(this.errorSnackbarMessage.message);
     if (error.status != 500) {
       let result = error.error;
       if (result?.non_field_errors) {
@@ -401,7 +410,7 @@ export class FormPaneComponent implements OnInit {
     }
 
     Object.entries(this.errorSummary).forEach(error => {
-      this.utilService.setToast(error.join(': '), 'error');
+      this.utilService.setToast(error.join(': '));
     });
     this.mixpanelWidgetEvent(false, Object.entries(this.errorSummary).map(error => error.join(': ')).join(', '), '');
     this.dataShare.setLoaderState({ loading: false });

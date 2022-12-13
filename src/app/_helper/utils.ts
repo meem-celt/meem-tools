@@ -11,11 +11,6 @@ export class Utility {
     return !!pattern.test(str);
   }
 
-  static getRandomColor() {
-    let colors = ['#FF5252', '#FF9800', '#37DEFC'];
-    return colors[Math.floor(Math.random() * colors.length)];
-  }
-
   static camelCaseToSentenceCase(str) {
     let result = str.replace(/([A-Z])/g, " $1");
     let finalResult = result.charAt(0).toUpperCase() + result.slice(1);

@@ -59,7 +59,7 @@ export class FilePreviewComponent {
 
   openEditModal() {
     if (this.isConfigDisabled) {
-      this.utilService.setToast('Approvals need to be revoked to edit this document', 'error');
+      this.utilService.setToast('Approvals need to be revoked to edit this document');
     } else {
       this.closeModal();
       let routes = this.router.url.split('/');
@@ -78,7 +78,7 @@ export class FilePreviewComponent {
 
   openDeleteModal() {
     if (this.isConfigDisabled) {
-      this.utilService.setToast('Approvals need to be revoked to delete this document', 'error');
+      this.utilService.setToast('Approvals need to be revoked to delete this document');
     } else {
       this.dataShare.showDialogBox({
         icon: "icon2-warning",
@@ -216,13 +216,13 @@ export class FilePreviewComponent {
         this.dataShare.setUploadDocsInfo({ type: 'reloadUpload' });
         this.dataShare.closeDialogBox();
         this.closeModal();
-        this.utilService.setToast('Document deleted successfully.', 'success');
+        this.utilService.setToast('Document deleted successfully.');
         this.dataShare.setPageReload(true);
       }, error => {
         this.dataShare.closeDialogBox();
         this.closeModal();
         if (error) {
-          this.utilService.setToast('Document could not be deleted.', 'error');
+          this.utilService.setToast('Document could not be deleted.');
         }
       });
     }
