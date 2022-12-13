@@ -1,8 +1,9 @@
 <app-skelton-loader *ngIf="!loaded" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
 <div id="datatable-documents-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half>
-    <div class="loadingAnim column-wrapper">
-        <div class="row tabs-row">
-            <div class="ml-4 tab" [ngClass]="activeTab === 'roDocs' ? 'active-tab' : ''" (click)="setActiveTab('roDocs')">
+    <div class="p-0 loadingAnim column-wrapper">
+        <div class="row mx-0 tabs-row">
+            <div class="ml-4 tab" [ngClass]="activeTab === 'roDocs' ? 'active-tab' : ''"
+                (click)="setActiveTab('roDocs')">
                 <span class="tab-text">{{ 'RO' | clientNameConvention | async }} Documents
                     ({{roDocuments.length}})</span>
             </div>
@@ -11,7 +12,15 @@
                 <span class="tab-text">Additional Documents ({{dealGridDocuments.length +
                     supportingDocuments.length}})</span>
             </div>
-            <div class="ml-auto position-relative" *ngIf="permission=='edit' || permission=='admin'" dropdown>
+            <div class="cursor ml-auto t-12 toggle d-flex justify-content-start align-items-center">
+                <span class="p-1 l-option toggle" (click)="docView=true"
+                    [ngClass]="docView ? 'active':'inactive'">Document
+                    View</span>
+                <span class="p-1 r-option toggle" (click)="docView=false"
+                    [ngClass]="docView ? 'inactive':'active'">RO-Li
+                    Grouping</span>
+            </div>
+            <div class="position-relative" *ngIf="permission=='edit' || permission=='admin'" dropdown>
                 <a placement="bottom" class="mr-0 pr-0 cursor" dropdownToggle>
                     <span class="icon2-add ic-8 p-2 rounded-circle"></span>
                 </a>
@@ -33,17 +42,18 @@
                 </span>
             </div>
         </div>
-        <ng-container *ngIf="activeTab === 'roDocs'">
+        <ng-container *ngIf="activeTab === 'roDocs'  && docView">
             <div class="tab-inner-wrapper">
                 <div *ngIf="roDocuments.length === 0" class="row m-0 mt-2">
                     <div class="col text-uppercase text-center my-4 blue-haze-color">No {{ 'RO' | clientNameConvention |
                         async }} Documents</div>
                 </div>
-                <div *ngIf="roDocuments.length > 0" class="row m-0 mt-2">
+                <div *ngIf="roDocuments.length > 0" class="row mx-3 mt-2">
                     <div (click)="openFilePreviewModal(i, 'uploadRODocuments')"
                         *ngFor="let doc of roDocuments; let i=index" class="doc-preview-wrapper">
-                        <div  class="doc-preview-wrapper-inner d-flex justify-content-center align-items-center">
-                            <div class="icon" (mouseenter)="docPreviewHover = true" (mouseleave)="docPreviewHover = false">
+                        <div class="doc-preview-wrapper-inner d-flex justify-content-center align-items-center">
+                            <div class="icon" (mouseenter)="docPreviewHover = true"
+                                (mouseleave)="docPreviewHover = false">
                                 <span *ngIf="docPreviewHover; else fileIcon"
                                     (click)="handleDownload(doc); $event.stopPropagation()"
                                     class="icon2-download file-icon"></span>
@@ -62,7 +72,8 @@
                         </div>
                         <div class="row mt-1">
                             <div class="col-12 t-10 l-color">
-                                {{ doc['roDate'] ? doc['roDate'] : doc['roStartDate'] | date: 'MMM d, y' }} | {{ doc['roNumber'] }}
+                                {{ doc['roDate'] ? doc['roDate'] : doc['roStartDate'] | date: 'MMM d, y' }} | {{
+                                doc['roNumber'] }}
                             </div>
                         </div>
                         <div class="row ml-0 mt-3">
@@ -94,8 +105,206 @@
                 </div>
             </div>
         </ng-container>
+        <ng-container *ngIf="activeTab === 'roDocs'  && !docView">
+            <div style="padding-left: 18px !important;" class="row mx-0 tabs-row mt-3">
+                <app-common-form [formName]="'roDocumentGroupBy'" [horizontalOrientation]="true" [submitOnChange]="true"
+                    (processedValues)="groupBy($event)"></app-common-form>
+            </div>
+            <div *ngIf="group" class="consumption-view d-flex flex-row mx-0">
+                <div>
+                    <div class="d-flex p-2" [ngClass]="searchInput ? 'justify-content-end':'justify-content-between'">
+                        <span *ngIf="!searchInput"
+                            class="pl-4 sbh-12 d-flex justify-content-center align-items-center ts6 l-color text-uppercase">{{
+                            'RO' | clientNameConvention | async }} Documents</span>
+                        <span (clickOutside)="searchClickOutside()" class="d-inline-flex">
+                            <span>
+                                <a href="Javascript:;" (click)="searchInput = true;"> <span
+                                        class="icon2-search ic-16 pl-0"
+                                        [ngClass]="searchInput ? 'w-color' : 'sg-color'"></span></a>
+                            </span>
+                            <span *ngIf="searchInput" class="pl-0">
+                                <span *ngIf="searchValue.length > 0"
+                                    class="icon2-cross ic-8 l-color search-cross cursor"
+                                    (click)="filters['search'] = ''; searchValue = '';"></span>
+                                <input class="material-text-field d-color" type="text" placeholder="Search"
+                                    (ngModelChange)="onValueChanges($event)" [(ngModel)]="searchValue" appPrefixFocus>
+                            </span>
+                        </span>
+                    </div>
+                    <div class="cards p-0" *ngIf="roDocuments.length > 0 && group=='RO Document'">
+                        <ng-container *ngFor="let doc of roDocuments;let i=index">
+                            <div class="row ml-0 pl-2 list"
+                                [ngClass]="activeIndex.includes(doc['id'])?'active-file':''">
+                                <input id="dt-doc-{{i}}"
+                                    [disabled]="activeIndex.length==1 && activeIndex.includes(doc['id'])"
+                                    [checked]="activeIndex.includes(doc['id'])" class="checkbox" type="checkbox"
+                                    (change)="onCheckboxChangeFn($event.target.checked,doc['id'])">
+                                <div class="ml-2 d-flex cursor" (click)="setActiveIndex(doc['id'])">
+                                    <div class="d-flex flex-column list-details px-1">
+                                        <div class="row mb-auto mt-2">
+                                            <div class="col-7 sbh-10 d-color text-nowrap">
+                                                <div appEllipses>{{ doc['name'] }}</div>
+                                                <div class="t-10 l-color">
+                                                    {{ doc['roDate'] ? doc['roDate'] : doc['roStartDate'] | date:
+                                                    'MMMd,y' }}
+                                                    | {{ doc['id'] }}
+                                                </div>
+                                            </div>
+                                            <div class="col-5 icon text-right t-10 d-color">
+                                                <span (click)="handleDownload(doc);"
+                                                    class="cursor icon2-download file-icon"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="row mt-4">
+                                            <div class="col-7 pr-0">
+                                                <div class="t-10 ts6 d-color text-uppercase">{{ doc['ro_delivery_value']
+                                                    }}
+                                                    / {{ doc['unconsumed_value'] }}</div>
+                                                <div class="sbh-10 ts6 l-color text-uppercase">Remaining Value</div>
+                                            </div>
+                                            <div class="col-5 p-0">
+                                                <div appEllipses class="t-10 ts6 d-color text-uppercase">{{
+                                                    doc['roBrandName'] }}</div>
+                                                <div class="sbh-10 ts6 l-color text-uppercase">Brand</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="icon2-chevron-right t-10 align-self-center mx-2 active-icon"></span>
+                            </div>
+                        </ng-container>
+                    </div>
+                    <div class="cards p-0" *ngIf="lineItems.length > 0 && group=='Line Item'">
+                        <ng-container *ngFor="let doc of lineItems;let i=index">
+                            <div class="row ml-0 pl-2 list"
+                                [ngClass]="activeIndex.includes(doc['id'])?'active-file':''">
+                                <input id="dt-doc-{{i}}"
+                                    [disabled]="activeIndex.length==1 && activeIndex.includes(doc['id'])"
+                                    [checked]="activeIndex.includes(doc['id'])" class="checkbox" type="checkbox"
+                                    (change)="onCheckboxChangeFn($event.target.checked,doc['id'])">
+                                <div class="ml-2 d-flex cursor" (click)="setActiveIndex(doc['id'])">
+                                    <div class="d-flex flex-column list-details px-1">
+                                        <div class="row mb-auto mt-2">
+                                            <div class="col-7 sbh-10 d-color text-nowrap">
+                                                <div appEllipses>{{ doc['name'] }}</div>
+                                                <div class="t-10 l-color">
+                                                    {{ doc['created_date'] | date: 'MMMd,y' }}
+                                                    | {{ doc['id'] }}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row mx-0 mt-4">
+                                            <div class="col-6 px-0">
+                                                <div class="t-10 ts6 d-color text-uppercase">{{ doc['roDoc']['roValue']
+                                                    }}</div>
+                                                <div class="sbh-10 ts6 l-color text-uppercase">Consumed Value</div>
+                                            </div>
+                                            <div class="col-6 p-0">
+                                                <div appEllipses class="t-10 ts6 d-color text-uppercase">
+                                                    {{ doc['value']>doc['roDoc']['roValue'] ? doc['value'] -
+                                                    doc['roDoc']['roValue'] : 0 }}</div>
+                                                <div class="sbh-10 ts6 l-color text-uppercase">Remaining Value</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="icon2-chevron-right t-10 align-self-center mx-2 active-icon"></span>
+                            </div>
+                        </ng-container>
+                    </div>
+                    <div class="cards p-0" *ngIf="groupByBrand.length > 0 && group=='Brand'">
+                        <ng-container *ngFor="let doc of groupByBrand;let i=index">
+                            <div class="row ml-0 pl-2 list"
+                                [ngClass]="activeIndex.includes(doc['id'])?'active-file':''">
+                                <input id="dt-doc-{{i}}"
+                                    [disabled]="activeIndex.length==1 && activeIndex.includes(doc['id'])"
+                                    [checked]="activeIndex.includes(doc['id'])" class="checkbox" type="checkbox"
+                                    (change)="onCheckboxChangeFn($event.target.checked,doc['id'])">
+                                <div class="ml-2 d-flex cursor" (click)="setActiveIndex(doc['id'])">
+                                    <div class="d-flex flex-column list-details px-1">
+                                        <div class="row mb-auto mt-2">
+                                            <div class="col-7 sbh-10 d-color text-nowrap">
+                                                <div appEllipses>{{ doc['name'] }}</div>
+                                                <div class="t-10 l-color">
+                                                    {{clientDocName}} Brand Text
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row mx-0 mt-4">
+                                            <div class="col-6 px-0">
+                                                <div class="t-10 ts6 d-color text-uppercase">{{ doc['roValue']}}</div>
+                                                <div class="sbh-10 ts6 l-color text-uppercase">Assigned Value</div>
+                                            </div>
+                                            <div class="col-6 p-0">
+                                                <div appEllipses class="t-10 ts6 d-color text-uppercase">
+                                                    {{ doc['totalRO'] }}</div>
+                                                <div class="sbh-10 ts6 l-color text-uppercase">Total {{clientDocName}}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="icon2-chevron-right t-10 align-self-center mx-2 active-icon"></span>
+                            </div>
+                        </ng-container>
+                    </div>
+                    <div class="cards px-3"
+                        *ngIf="roDocuments.length == 0 || lineItems.length == 0 || groupByBrand.length == 0">
+                        <div class="row ml-0 pl-2 list">
+                            <div class="ml-2 d-flex cursor">
+                                <div
+                                    class="d-flex justify-content-center sbh-14 l-color text-uppercase align-items-center list-details px-1">
+                                    No Documents Found
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-9 p-0" *ngIf="metaData.length>0">
+                    <div class="metadata d-flex flex-row mx-3 my-2">
+                        <ng-container *ngFor="let data of metaData;">
+                            <div *ngIf="activeIndex.length==1 && data.pipe=='image'"
+                                class="file-icon-wrapper d-flex justify-content-center">
+                                <img *ngIf="checkIfImage(data.name)" class="mx-2 image-preview" [src]="data.url" />
+                                <span *ngIf="!checkIfImage(data.name)"
+                                    class="icon2-ro-doc d-flex justify-content-center align-items-center  mx-2 file-icon"></span>
+                            </div>
+                            <div *ngIf="activeIndex.length==1 && data.pipe=='date'"
+                                class="d-flex w-100 br p-2 justify-content-center flex-column align-items-start">
+                                <div appEllipses class="t-10 ts6 d-color">{{ data.name }}</div>
+                                <div class="t-10 l-color">
+                                    {{ data.date | date:'MMM d, y' }}
+                                </div>
+                            </div>
+                            <div *ngIf="data.pipe=='keyValue'"
+                                class="d-flex w-100 br p-2 justify-content-center flex-column align-items-start">
+                                <div class="t-10 ts6 d-color">{{ data.value }} </div>
+                                <div class="sbh-10 ts6 l-color text-uppercase">{{data.key}} </div>
+                            </div>
+                        </ng-container>
+                    </div>
+                    <div class="mx-4 mb-2" id="tabs">
+                        <app-tabs *ngIf="group=='RO Document'" [pageName]="'LineItemRoDocs'" [tableUniqueId]="'roDocs'"
+                            (searchText)="onValueChanges($event,true)" [externalData]="selectedLineItems"
+                            [darkBackground]="false" [minHeight]="'250px'" [limit]="5"></app-tabs>
+                        <app-tabs *ngIf="group=='Line Item'" [pageName]="'roDocuments'" [tableUniqueId]="'roDocs'"
+                            (searchText)="onValueChanges($event,true)" [externalData]="selectedRODocs"
+                            [darkBackground]="false" [minHeight]="'250px'" [limit]="5"></app-tabs>
+                        <app-tabs *ngIf="group=='Brand'" [pageName]="'roDocumentsBrand'" [tableUniqueId]="'roDocs'"
+                            (searchText)="onValueChanges($event,true)" [externalData]="selectedBrands"
+                            [darkBackground]="false" [minHeight]="'250px'" [limit]="5"></app-tabs>
+                    </div>
+                </div>
+                <div class="col-9 sbh-14 l-color d-flex mt-5 pt-5 justify-content-center text-uppercase"
+                    *ngIf="metaData.length==0">
+                    No Data Found
+                </div>
+            </div>
+        </ng-container>
         <ng-container *ngIf="activeTab === 'supportingDocs'">
-            <div class="tab-inner-wrapper">
+            <div class="tab-inner-wrapper px-4">
                 <div class="row m-0">
                     <span class="sbh-14 d-color">Deal Grid Documents ({{dealGridDocuments.length}})</span>
                 </div>

@@ -7,7 +7,6 @@
         padding: 0 24px 24px 24px;
         .tabs-row {
             height: 34px;
-            margin: 0 -24px;
             border-bottom: 1px solid $gainsboro;
             .tab {
                 padding: 8px 0 4px 0;
@@ -22,6 +21,35 @@
                 .tab-text {
                     color: $primary-blue;
                     font-weight: 500;
+                }
+            }
+        }
+        .toggle {
+            .l-option {
+                border-radius: 6px 0px 0px 6px;
+            }
+
+            .r-option {
+                border-radius: 0px 6px 6px 0px;
+            }
+
+            .active {
+                height: 24px;
+                width: 98px;
+                border: 1px solid $primary-blue;
+                background-color: $primary-blue;
+                color: $white-color;
+            }
+
+            .inactive {
+                height: 24px;
+                width: 98px;
+                border: 1px solid $primary-blue;
+                background-color: $white-color;
+                color: $primary-blue;
+
+                &:hover {
+                    font-weight: bold;
                 }
             }
         }
@@ -93,4 +121,64 @@
             }
         }
     }
+}
+
+.consumption-view {
+    .search-cross {
+        position: absolute;
+        font-size: 10px;
+        margin-left: 16em;
+        margin-top: 0.5em;
+    }
+    .cards {
+        height: 464px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        border-right: 1px solid #e9e9eb;
+        .list {
+            padding: 14px 24px;
+    
+            .list-details {
+                border: 1px solid $shadow-blue-color;
+                height: 80px;
+                width: 232px;
+                border-radius: 4px;
+                .icon{
+                    .file-icon {
+                        font-size: 16px;
+                        color: #808080;
+                    }
+                }
+            }
+        }
+    }
+    .metadata {
+        width: 65%;
+        height: 60px !important;
+        border: 1px solid $white-lilac;
+        border-radius: 6px;
+        .file-icon-wrapper {
+            border-radius: 6px 0px 0px 6px;
+            background-color: $white-lilac;
+            .image-preview {
+                align-self: center;
+                height: 45px;
+                width: 45px;
+            }
+            .file-icon {
+                font-size: 40px;
+                color: #808080;
+            }
+        }
+        .br{
+            border-right: 1px solid $white-lilac;
+        }
+    }
+
+   
+}
+
+
+.active-file {
+    background-color: $option-white;
 }

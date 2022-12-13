@@ -15,9 +15,7 @@ export class RadioComponent implements AfterViewInit {
   disabled: boolean = false;
   vertical = false;
 
-  constructor(private service: ApiService,
-    private dataShare: DataShareService) {
-  }
+  constructor(private service: ApiService) {}
 
   ngAfterViewInit() {
     this.getOptions();

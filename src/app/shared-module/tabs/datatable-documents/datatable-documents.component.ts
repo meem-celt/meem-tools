@@ -23,23 +23,38 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
 
   // Document Arrays
   roDocuments = [];
+  originalDocList = [];
+  selectedDocs: any;
   dealGridDocuments = [];
   supportingDocuments = [];
-
-  // For File Preview
+  selectedLineItems = [];
+  originalSelectedLineItems = [];
+  selectedRODocs = [];
+  originalSelectedRODocs = [];
+  selectedBrands = [];
+  originalSelectedBrands = [];
+  activeIndex: Array<number> = [];
   currentDocArray = [];
+  metaData = [];
+  groupByBrand = [];
+  originalGroupByBrand = [];
+  // For File Preview
+  docView: boolean = true;
   currentFormGroup = '';
   docPreviewHover: boolean = false;
-
-  @Input() roDocUrl = '';
-  @Input() dealGridUrl = '';
-  @Input() supportingDocsUrl = '';
-
+  @Input() filters;
+  lineItems: any;
+  originalLineItems: any;
   uploadFormGroup: string = '';
   permission: string;
   isConfigDisabled = false;
   typeRo = false;
   clientDocName: string;
+
+  //search
+  group = '';
+  searchValue = '';
+  searchInput = false;
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router,
     private cdr: ChangeDetectorRef) {
@@ -63,7 +78,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.disabledConfig();
     this.loaded = true;
-    this.dataShare.getPermission().subscribe(permission=>{
+    this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
     });
   }
@@ -79,7 +94,6 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
 
           result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === '/core/leadDetail') { buttonConfig.push(el) } }));
           editConfig = buttonConfig[0];
-          
           this.utilsService.disableCreateorEditButton(editConfig, 'isEdit').then(res => {
             if (res && res['isDisabled']) {
               this.isConfigDisabled = true;
@@ -96,7 +110,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   }
 
   checkIfImage(filename) {
-    if(filename) {
+    if (filename) {
       if (!filename.match(/.(jpg|jpeg|png|gif)$/i)) {
         return false;
       } else {
@@ -105,10 +119,184 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     }
   }
 
+  onValueChanges(search: string, tableSearch = false) {
+    search = search.trim();
+    if (!tableSearch) {
+      if (search) {
+        switch (this.group) {
+          case 'RO Document':
+            this.roDocuments = this.originalDocList.filter(doc => doc.name.toLowerCase().includes(search.toLowerCase()) || doc.roBrandName.toLowerCase().includes(search.toLowerCase()) || doc.id.toString().includes(search.toString()));
+            break;
+          case 'Line Item':
+            this.lineItems = this.originalLineItems.filter(doc => doc.name.toLowerCase().includes(search.toLowerCase()) || doc.id.toString().includes(search.toString()));
+            break;
+          case 'Brand':
+            this.groupByBrand = this.originalGroupByBrand.filter(doc => doc.name.toLowerCase().includes(search.toLowerCase()));
+            break;
+        }
+      } else {
+        this.reset();
+      }
+      this.updateSelectedDocs();
+    } else {
+      if (search) {
+        switch (this.group) {
+          case 'RO Document':
+            this.selectedLineItems = this.originalSelectedLineItems.filter(lineItem => lineItem.name.toLowerCase().includes(search.toLowerCase()) || lineItem.id.toString().includes(search.toString()));
+            break;
+          case 'Line Item':
+            this.selectedRODocs = this.originalSelectedRODocs.filter(doc => doc.name.toLowerCase().includes(search.toLowerCase()) || doc.id.toString().includes(search.toString()));
+            break;
+          case 'Brand':
+            this.selectedBrands = this.originalSelectedBrands.filter(val => (val?.ro_id && val.ro_id.toString().includes(search)) || val?.lineItem_id && (val.lineItem_id.toString().includes(search) || val.lineItem_name.toString().includes(search)));
+            break;
+        }
+      } else {
+        this.reset();
+        this.updateSelectedDocs();
+      }
+    }
+  }
+
+  reset() {
+    this.roDocuments = this.originalDocList;
+    this.lineItems = this.originalLineItems;
+    this.groupByBrand = this.originalGroupByBrand;
+  }
+
   handleDownload(document) {
     this.service.getRoAndSupportDocs(document['id']).subscribe(() => {
       this.utilsService.setToast("RO and Supporting Documents downloaded successfully", "success");
-    })
+    });
+  }
+
+  groupBy(value: any) {
+    this.group = value.roDoc;
+    this.activeIndex = [];
+    this.group == 'Line Item' ? this.activeIndex.push(this.lineItems[0]['id']) : this.group == 'Brand' ? this.activeIndex.push(this.groupByBrand[0]['id']) : this.activeIndex.push(this.roDocuments[0]['id']);
+    this.updateSelectedDocs();
+  }
+
+  onCheckboxChangeFn(checked: boolean, id: number) {
+    checked ? this.activeIndex.includes(id) ? '' : this.activeIndex.push(id) : this.activeIndex.length > 1 ? this.activeIndex.splice(this.activeIndex.findIndex(ele => ele == id), 1) : '';
+    this.updateSelectedDocs();
+  }
+
+  updateSelectedDocs() {
+    this.metaData = [];
+    switch (this.group) {
+      case 'RO Document':
+        let lineItemIds = [];
+        if (this.activeIndex.length == 1) {
+          let ind = this.roDocuments.findIndex(ele => ele.id == this.activeIndex[0]);
+          if (ind > -1) {
+            this.selectedDocs = this.roDocuments[ind];
+            lineItemIds.push(this.selectedDocs.id);
+            this.metaData.push({ pipe: 'image', name: this.selectedDocs['documentName'] || this.selectedDocs['name'], url: this.selectedDocs['file'] || this.selectedDocs['url'] || this.selectedDocs['documentUrl'] || this.selectedDocs['document'] });
+            this.metaData.push({ pipe: 'date', name: this.selectedDocs['name'], date: this.selectedDocs['roDate'] || this.selectedDocs['roStartDate'] });
+            this.metaData.push({ pipe: 'keyValue', key: 'RO Value', value: this.selectedDocs['roValue'] });
+            this.metaData.push({ pipe: 'keyValue', key: 'Exhuasted Value', value: this.selectedDocs['ro_delivery_value'] });
+            this.metaData.push({ pipe: 'keyValue', key: 'Remaining value', value: this.selectedDocs['unconsumed_value'] });
+          }
+        } else if (this.activeIndex.length > 1) {
+          let docs = this.roDocuments.filter(ele => this.activeIndex.includes(ele.id));
+          docs.forEach(doc => { lineItemIds.push(doc.id) });
+          this.metaData.push({ pipe: 'keyValue', key: this.clientDocName + ' Value', value: docs.map(i => i.roValue).reduce((a, b) => a + b) });
+          this.metaData.push({ pipe: 'keyValue', key: 'Exhuasted Value', value: docs.map(i => i.ro_delivery_value).reduce((a, b) => a + b) });
+          this.metaData.push({ pipe: 'keyValue', key: 'Remaining value', value: docs.map(i => i.unconsumed_value).reduce((a, b) => a + b) });
+        }
+        this.selectedLineItems = this.lineItems.filter(item => lineItemIds.includes(item.roDoc.id));
+        this.originalSelectedLineItems = this.lineItems.filter(item => lineItemIds.includes(item.roDoc.id));
+        this.selectedLineItems.map(ele => ele['ro_id'] = ele.roDoc.id);
+        break;
+      case 'Line Item':
+        let roIds = [];
+        if (this.activeIndex.length == 1) {
+          let ind = this.lineItems.findIndex(ele => ele.id == this.activeIndex[0]);
+          if (ind > -1) {
+            this.selectedDocs = this.lineItems[ind];
+            roIds.push(this.selectedDocs['roDoc']?.id);
+            this.metaData.push({ pipe: 'date', name: this.selectedDocs['name'], date: this.selectedDocs['created_date'] });
+            this.metaData.push({ pipe: 'keyValue', key: 'Line Item Value', value: this.selectedDocs['value'] });
+            this.metaData.push({ pipe: 'keyValue', key: 'Consumed Value', value: this.selectedDocs['roDoc']['roValue'] });
+            this.metaData.push({ pipe: 'keyValue', key: 'Remaining value', value: this.selectedDocs['value'] > this.selectedDocs['roDoc']['roValue'] ? this.selectedDocs['value'] - this.selectedDocs['roDoc']['roValue'] : 0 });
+          }
+        } else if (this.activeIndex.length > 1) {
+          let docs = this.lineItems.filter(ele => this.activeIndex.includes(ele.id));
+          docs.forEach(doc => { roIds.push(doc['roDoc']?.id) });
+          let value = docs.map(i => i?.value).reduce((a, b) => a + b);
+          let roValue = docs.map(i => i?.roDoc?.roValue).reduce((a, b) => a + b);
+          this.metaData.push({ pipe: 'keyValue', key: 'Line Item Value', value: value });
+          this.metaData.push({ pipe: 'keyValue', key: 'Consumed Value', value: roValue });
+          this.metaData.push({ pipe: 'keyValue', key: 'Remaining value', value: value - roValue > 0 ? value - roValue : 0 });
+        }
+        this.selectedRODocs = this.roDocuments.filter(rodoc => roIds.includes(rodoc.id));
+        this.originalSelectedRODocs = this.roDocuments.filter(rodoc => roIds.includes(rodoc.id));
+        this.selectedRODocs.map(ele => ele['ro_id'] = ele.id);
+        break;
+      case 'Brand':
+        this.selectedBrands = [];
+        if (this.activeIndex.length == 1) {
+          let ind = this.groupByBrand.findIndex(ele => ele.id == this.activeIndex[0]);
+          if (ind > -1) {
+            this.selectedDocs = this.groupByBrand[ind];
+            this.metaData.push({ pipe: 'keyValue', key: 'RO document name', value: this.selectedDocs['name'] });
+            this.metaData.push({ pipe: 'keyValue', key: 'RO Value', value: this.selectedDocs['roValue'] });
+            this.metaData.push({ pipe: 'keyValue', key: 'Total RO', value: this.selectedDocs['totalRO'] })
+            this.selectedBrands = this.selectedDocs.value.map(value => {
+              value['ro_id'] = value.id;
+              value['lineItem_id'] = value.lineItems.map(el => el['id']).join(",");
+              value['lineItem_name'] = value.lineItems.map(el => el['name']).join(",");
+              let lineItemValue = 0;
+              value.lineItems.map((item) => {
+                let ind = this.lineItems.findIndex(ele => ele.id == item.id);
+                if (ind > -1) {
+                  lineItemValue += this.lineItems[ind].value;
+                }
+              });
+              value['currency'] = this.lineItems[0].currency;
+              value['value'] = lineItemValue;
+              return value;
+            });
+            this.originalSelectedBrands = [...this.selectedBrands];
+          }
+        } else if (this.activeIndex.length > 1) {
+          let docs = this.groupByBrand.filter(ele => this.activeIndex.includes(ele.id));
+          this.metaData.push({ pipe: 'keyValue', key: 'RO Value', value: docs.map(ele => ele.roValue).reduce((a, b) => a + b) });
+          this.metaData.push({ pipe: 'keyValue', key: 'Total RO', value: docs.map(ele => ele.totalRO).reduce((a, b) => a + b) })
+          docs.forEach(doc => {
+            doc.value.map(value => {
+              value['ro_id'] = value.id;
+              value['lineItem_id'] = value.lineItems.map(el => el['id']).join(",");
+              value['lineItem_name'] = value.lineItems.map(el => el['name']).join(",");
+              let lineItemValue = 0;
+              value.lineItems.map((item) => {
+                let ind = this.lineItems.findIndex(ele => ele.id == item.id);
+                if (ind > -1) {
+                  lineItemValue += this.lineItems[ind].value;
+                }
+              });
+              value['currency'] = this.lineItems[0].currency;
+              value['value'] = lineItemValue;
+              this.selectedBrands.push(value);
+            });
+          });
+          this.originalSelectedBrands = [...this.selectedBrands];
+        }
+        break;
+    }
+
+  }
+
+  setActiveIndex(id: number) {
+    if (this.activeIndex.length == 1) {
+      this.activeIndex.pop();
+      this.activeIndex.push(id);
+      this.selectedDocs = this.roDocuments[this.roDocuments.findIndex(ele => ele.id == id)];
+    } else if (this.activeIndex.length > 1) {
+      this.activeIndex.includes(id) ? this.activeIndex.splice(this.activeIndex.findIndex(ele => ele == id), 1) : this.activeIndex.push(id);
+    }
+    this.updateSelectedDocs();
   }
 
   getDocuments() {
@@ -116,25 +304,61 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     this.dealGridDocuments = [];
     this.supportingDocuments = [];
     this.clientDocName = this.utilsService.setClientNameConvention("RO");
-    if(this.urlId) {
-      this.service.getDocumentsArray(this.roDocUrl, this.urlId).subscribe(result => {
-        this.roDocuments = [...result.results];
-        this.roDocuments.forEach((doc, index) => {
-          this.service.getSupportingDocsForRODoc(doc.id).subscribe(result => {
-            this.roDocuments[index]['supportingDocs'] = result.results;
-            this.cdr.detectChanges();
+    if (this.urlId) {
+      if (this.filters?.['roDocUrl']) {
+        this.service.getDocumentsArray(this.filters['roDocUrl'], this.urlId).subscribe(result => {
+          this.roDocuments = [...result.results];
+          this.originalDocList = [...result.results];
+          const groupBrand = this.roDocuments.reduce((group, product) => {
+            const { roBrandName } = product;
+            group[roBrandName] = group[roBrandName] ?? [];
+            group[roBrandName].push(product);
+            return group;
+          }, {});
+          Object.entries(groupBrand).forEach(([key, value]: [string, []], index) => {
+            this.groupByBrand.push({ id: index, name: key, value: value, roValue: value.map((i: any) => i.roValue).reduce((a, b) => a + b), totalRO: value.length });
           });
+          this.originalGroupByBrand = [...this.groupByBrand];
+          this.roDocuments.length > 0 ? this.activeIndex.push(this.roDocuments[0]['id']) : true;
+          this.roDocuments.forEach((doc, index) => {
+            this.service.getSupportingDocsForRODoc(doc.id).subscribe(result => {
+              this.roDocuments[index]['supportingDocs'] = result.results;
+              this.cdr.detectChanges();
+            });
+          });
+          if (this.filters?.['lineItemUrl']) {
+            this.service.getLIneItemsByLeadId(this.urlId, 'fields=id,name,rate,value,roDoc,currency,created_date&depth=2').subscribe(result => {
+              this.lineItems = [...result.results];
+              this.originalLineItems = [...result.results];
+              this.updateSelectedDocs();
+              this.cdr.detectChanges();
+            });
+          }
+          this.cdr.detectChanges();
         });
-        this.cdr.detectChanges();
-      });
-      this.service.getDocumentsArraySupporting(this.dealGridUrl, this.urlId).subscribe(result => {
-        this.dealGridDocuments = [...result.results];
-        this.cdr.detectChanges();
-      });
-      this.service.getDocumentsArraySupporting(this.supportingDocsUrl, this.urlId).subscribe(result => {
-        this.supportingDocuments = [...result.results];
-        this.cdr.detectChanges();
-      });
+      }
+      if (this.filters?.['dealGridUrl']) {
+        this.service.getDocumentsArraySupporting(this.filters['dealGridUrl'], this.urlId).subscribe(result => {
+          this.dealGridDocuments = [...result.results];
+          this.cdr.detectChanges();
+        });
+      }
+      if (this.filters?.['supportingDocsUrl']) {
+        this.service.getDocumentsArraySupporting(this.filters['supportingDocsUrl'], this.urlId).subscribe(result => {
+          this.supportingDocuments = [...result.results];
+          this.cdr.detectChanges();
+        });
+      }
+    }
+  }
+
+  searchClickOutside() {
+    if (this.searchValue.length === 0) {
+      this.reset();
+      this.searchInput ? this.updateSelectedDocs() : '';
+      this.searchInput = false;
+    } else {
+      this.searchInput = true;
     }
   }
 
@@ -160,26 +384,26 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
 
   openFilePreviewModal(index, type) {
     switch (type) {
-        case 'uploadRODocuments':
-          this.typeRo = true;
-          this.currentDocArray = [...this.roDocuments];
-          this.currentFormGroup = LEAD_UPLOAD_RO;
-          this.dataShare.setFilePreviewModalState({ state: true, index });
-          break;
-        case 'uploadDealGrid':
-          this.typeRo = false;
-          this.currentDocArray = [...this.dealGridDocuments];
-          this.currentFormGroup = LEAD_UPLOAD_DEAL_GRID;
-          this.dataShare.setFilePreviewModalState({ state: true, index });
-          break;
-        case 'uploadSupportingDocs':
-          this.typeRo = false;
-          this.currentDocArray = [...this.supportingDocuments];
-          this.currentFormGroup = LEAD_UPLOAD_SUPPORTING;
-          this.dataShare.setFilePreviewModalState({ state: true, index });
-          break;
-        default:
-          break;
+      case 'uploadRODocuments':
+        this.typeRo = true;
+        this.currentDocArray = [...this.roDocuments];
+        this.currentFormGroup = LEAD_UPLOAD_RO;
+        this.dataShare.setFilePreviewModalState({ state: true, index });
+        break;
+      case 'uploadDealGrid':
+        this.typeRo = false;
+        this.currentDocArray = [...this.dealGridDocuments];
+        this.currentFormGroup = LEAD_UPLOAD_DEAL_GRID;
+        this.dataShare.setFilePreviewModalState({ state: true, index });
+        break;
+      case 'uploadSupportingDocs':
+        this.typeRo = false;
+        this.currentDocArray = [...this.supportingDocuments];
+        this.currentFormGroup = LEAD_UPLOAD_SUPPORTING;
+        this.dataShare.setFilePreviewModalState({ state: true, index });
+        break;
+      default:
+        break;
     }
   }
 

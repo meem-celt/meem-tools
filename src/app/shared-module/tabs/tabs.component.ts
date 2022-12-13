@@ -74,10 +74,6 @@ export class TabsComponent implements OnInit, OnChanges {
   loaded = false;
   externalDatatableFilterParams;
   permission: string;
-  /* Document URLs */
-  roDocUrl = '';
-  dealGridUrl = '';
-  supportingDocsUrl = '';
 
   documentsGenericMeta;
   tabReloadSubscription;
@@ -267,14 +263,6 @@ export class TabsComponent implements OnInit, OnChanges {
         } else {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = null;
-        }
-        this.roDocUrl = '';
-        break;
-      case 'datatableDocuments':
-        if (activeTab['metaFilters']) {
-          this.roDocUrl = activeTab['metaFilters']['roDocUrl'];
-          this.dealGridUrl = activeTab['metaFilters']['dealGridUrl'];
-          this.supportingDocsUrl = activeTab['metaFilters']['supportingDocsUrl'];
         }
         break;
       case 'datatableDocumentsGeneric':
