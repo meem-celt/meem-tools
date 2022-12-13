@@ -48,6 +48,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   uploadFormGroup: string = '';
   permission: string;
   isConfigDisabled = false;
+  disabledMessage: string;
   typeRo = false;
   clientDocName: string;
 
@@ -87,21 +88,25 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     if (this.router.url.includes('leadDetail')) {
       this.isConfigDisabled = false;
 
-      this.pageConfig.getButtonConfig('isEdit').subscribe(result => {
+      this.pageConfig.getButtonConfig('/core/leadDetail').subscribe(result => {
         if (result) {
           let buttonConfig = [];
           let editConfig = {};
 
-          result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === '/core/leadDetail') { buttonConfig.push(el) } }));
+          buttonConfig = result.reverse().filter(el => el['name'] == 'Upload IO Documents' );
           editConfig = buttonConfig[0];
           this.utilsService.disableCreateorEditButton(editConfig, 'isEdit').then(res => {
-            if (res && res['isDisabled']) {
+            if (res?.isDisabled) {
               this.isConfigDisabled = true;
+              this.disabledMessage = res.snackbarMessage;
             }
+            this.loaded = true;
             this.cdr.detectChanges();
           });
         }
       });
+    } else {
+      this.loaded = true;
     }
   }
 
@@ -366,7 +371,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     switch (form) {
       case 'uploadRODocuments':
         if (this.isConfigDisabled) {
-          this.utilsService.setToast('Approvals need to be revoked to add documents for this lead', 'error');
+          this.utilsService.setToast(this.disabledMessage, 'error');
         } else {
           this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO });
         }

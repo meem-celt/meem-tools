@@ -1,8 +1,8 @@
 <app-skelton-loader class="w-54" *ngIf="!metaDataLoaded && metaDataConfig.isDetailPage" height="253" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
 
 <div *ngIf="metaDataLoaded" class="grid-container" [style]="'grid-template-' + renderBy +': repeat(' + itemsInOneFlow + ', minmax(0, 1fr));'" [ngClass]="gridContainerClass">
-    <div *ngFor="let data of data_dict | slice: 0: metaCountDisplay; let i = index" class="grid-item" [ngClass]="{ 'meta-empty-box': metaDataConfig.isDetailPage && !data.name && ((data_dict.length <= 12) || (data_dict.length > 12 && i!=data_dict.length-1)), 'p-0': (!data.name && !metaDataConfig.isDetailPage) }" [ngStyle]="{'width': metaDataConfig.isDetailPage? detailPageGridItemWidth: ''}">
-        <span *ngIf="data.name && !(metaDataConfig.isDetailPage && i == 11 && data_dict.length > 12 && !isExpanded)" class="h-100 d-flex flex-column justify-content-between">
+    <div *ngFor="let data of data_dict | slice: 0: metaCountDisplay; let i = index" class="grid-item" [ngClass]="{ 'meta-empty-box': metaDataConfig.isDetailPage && !data.name && ((data_dict.length <= 12) || (data_dict.length > 12 && i!=data_dict.length-1)), 'meta-empty-box-white': !metaDataConfig.isDetailPage && !data.name, 'p-0': (!data.name && !metaDataConfig.isDetailPage) }" [ngStyle]="{'width': metaDataConfig.isDetailPage? detailPageGridItemWidth: ''}">
+        <span *ngIf="data.name && !(metaDataConfig.isDetailPage && i == 11 && data_dict.length > 12 && !isExpanded)" class="h-100 d-flex flex-column justify-content-start">
           <ng-container *ngIf="(!isArray(data.value) && (data.value || data.value === 0)) || (isArray(data.value) && data.value.length)">
             <div *ngIf="!(['array', 'discount', 'dateRange', 'dateTimeRange', 'formatDate', 'formatCurrency', 'formatNumber', 'icons', 'button', 'approvers','textWithIcon'].includes(data.pipe))" class="t-12 text-nowrap" [ngClass]="divItemClass" appEllipses placement="{{data.tooltipPos}}">
               {{ data.value }}
@@ -13,13 +13,16 @@
             <div *ngIf="data.pipe === 'dateTimeRange'" class="t-12" [ngClass]="divItemClass">
               <span>{{ data.value[0] && data.value[1] ? ((data.value[0] | date: "dd MMM '''yy hh:mm:aa") + ' - ' + (data.value[1] | date: "dd MMM '''yy hh:mm:aa")) : '-' }}</span>
             </div>
-            <div *ngIf="data.value && data.pipe === 'formatDate'" class="t-12" [ngClass]="divItemClass">{{ data.value | formatDate }}</div>
-            <div *ngIf="data.value && data.pipe === 'formatCurrency'" tooltip="{{ data.value | formatNumberCommas : {'type':'currency', 'currency': data.config.currency} }}" container="body" class="t-12 width-fit-content" [ngClass]="divItemClass">{{ data.value | formatNumber: "":{'style': 'currency','currency': data.config.currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': data.config && data.config.maximumFractionDigits ? data.config.maximumFractionDigits : 2 } | formatCurrency: data.config.currency }}</div>
-            <div *ngIf="data.value && data.pipe === 'formatNumber'" tooltip="{{ data.value | formatNumberCommas : {'type':'number'} }}" container="body" class="t-12 width-fit-content" [ngClass]="divItemClass">{{ data.value | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': data.config && data.config.maximumFractionDigits ? data.config.maximumFractionDigits : 2 } }}</div>
-            <div *ngIf="data.value && data.pipe === 'approvers' && !metaDataConfig.isDetailPage" class="t-12 width-fit-content" [ngClass]="divItemClass" arrayExpand>{{ data.value }}</div>
-            <div *ngIf="data.value && data.pipe === 'approvers' && metaDataConfig.isDetailPage" class="t-12 width-fit-content" [ngClass]="divItemClass"><a class="cursor"
+            <div *ngIf="data.pipe === 'formatDate'" class="t-12" [ngClass]="divItemClass">{{ data.value | formatDate }}</div>
+            <div *ngIf="data.pipe === 'formatCurrency'" class="d-flex">
+              <span tooltip="{{ data.value | formatNumberCommas : {'type':'currency', 'currency': data.config.currency} }}" container="body" class="t-12 width-fit-content" [ngClass]="divItemClass">{{ data.value | formatNumber: "":{'style': 'currency','currency': data.config.currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': data.config && data.config.maximumFractionDigits ? data.config.maximumFractionDigits : 2 } | formatCurrency: data.config.currency }}</span>
+              <app-popup-info *ngIf="data?.config?.isShowPopUp" style="margin-left: 1px" class="align-items-center" [data]="popUpData" (mouseover)="setPopupData(data.config.isShowPopUp)"></app-popup-info> 
+            </div>          
+            <div *ngIf="data.pipe === 'formatNumber'" tooltip="{{ data.value | formatNumberCommas : {'type':'number'} }}" container="body" class="t-12 width-fit-content" [ngClass]="divItemClass">{{ data.value | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': data.config && data.config.maximumFractionDigits ? data.config.maximumFractionDigits : 2 } }}</div>
+            <div *ngIf="data.pipe === 'approvers' && !metaDataConfig.isDetailPage" class="t-12 width-fit-content" [ngClass]="divItemClass" arrayExpand>{{ data.value }}</div>
+            <div *ngIf="data.pipe === 'approvers' && metaDataConfig.isDetailPage" class="t-12 width-fit-content" [ngClass]="divItemClass"><a class="cursor"
                 (click)="toggleApprovalPane()"><span arrayExpand>{{ data.value }}</span></a></div>
-            <div *ngIf="data.value && data.pipe === 'icons'" class="d-flex flex-row mb-1 t-12" [ngClass]="divItemClass">
+            <div *ngIf="data.pipe === 'icons'" class="d-flex flex-row mb-1 t-12" [ngClass]="divItemClass">
               <span *ngIf="data.value.length"  class="d-flex">
                 <ng-container *ngFor="let iconInfo of data.config.icons; let i = index">
                   <a *ngIf="data.value[i]" [ngStyle]="iconInfo?.style" [routerLink]="iconInfo.url + data.value[i]">
@@ -34,7 +37,7 @@
               {{ data.value }}
             </div>
             <div *ngIf="data.pipe === 'textWithIcon'" class="iconClass row pl-3 align-items-center">
-              <div class="t-12 text-nowrap col-9 p-0" [ngClass]="divItemClass" appEllipses placement="{{data.tooltipPos}}">
+              <div class="t-12 text-nowrap col-7 p-0" [ngClass]="divItemClass" appEllipses placement="{{data.tooltipPos}}">
                 {{ data.value }}
               </div>
               <span *ngIf="data?.config?.toggleKey && data?.config.hasOwnProperty(data?.config?.toggleKey)"
@@ -62,13 +65,12 @@
           <span class="icon2-chevron-right fs-8 align-middle"></span>
           <span class="icon2-chevron-right fs-8 align-middle"></span>
         </button>
-        <button *ngIf="(metaDataConfig.isDetailPage && data_dict.length > 12 && i==data_dict.length-1 && isExpanded)" 
+        <button *ngIf="(metaDataConfig.isDetailPage && data_dict.length > 12 && i == data_dict.length - 1 && isExpanded)" 
           type="button" (click)="expandView($event)" class="btn btn-link btn-md t-12 ts6 pl-0">
           View Less
           <span class="icon2-chevron-left fs-8 align-middle"></span>
           <span class="icon2-chevron-left fs-8 align-middle"></span>
         </button>
-        <div *ngIf="!data.name" class="w-100 h-100" [ngClass]="metaDataConfig.isDetailPage? 'meta-empty-box': 'meta-empty-box-white'"></div>
     </div>
 </div>
   

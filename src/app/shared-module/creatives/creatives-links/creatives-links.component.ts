@@ -1,17 +1,15 @@
-import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
-import { ApiService } from 'src/app/_services/api.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import * as _ from 'underscore';
 
 @Component({
   selector: 'creatives-links',
   templateUrl: './creatives-links.component.html',
   styleUrls: ['./creatives-links.component.scss']
 })
-export class CreativesLinksComponent implements OnInit {
+export class CreativesLinksComponent implements OnInit, OnDestroy {
   @Output() createNewBlock = new EventEmitter<any>();
   @Input() isDatatable: boolean;
   @Input() hide: boolean;
@@ -23,6 +21,7 @@ export class CreativesLinksComponent implements OnInit {
   acceptedFileFormats = '';
   showLink = true;
   showFile = true;
+  timeoutRef: ReturnType<typeof setTimeout>;
 
   constructor(private utilService: UtilsService, private formUtilService: FormUtilService, 
     private fileSizePipe: FileSizePipe, private preferences: PrefrencesService) { }
@@ -36,7 +35,6 @@ export class CreativesLinksComponent implements OnInit {
         this.showFile = false;
       }
     }
-    this.handleLinkClick = _.debounce(this.handleLinkClick, 500);
     this.acceptedFileFormats = '.';
     for (let key in this.creativeFileFormats) {
       this.acceptedFileFormats += this.creativeFileFormats[key].replace(/,/g, ',.') + ',.';
@@ -55,7 +53,10 @@ export class CreativesLinksComponent implements OnInit {
   }
 
   handleLinkClick(type: string) {
-    this.createNewBlock.emit(type);
+    clearTimeout(this.timeoutRef);
+    this.timeoutRef  = setTimeout(() => {
+      this.createNewBlock.emit(type);
+    }, 500);
   }
 
   handleFileUpload(files: any) {
@@ -95,5 +96,9 @@ export class CreativesLinksComponent implements OnInit {
       key: this.name
     };
     this.formUtilService.setCreateEntityForm(config, false, {}, {});
+  }
+
+  ngOnDestroy(): void {
+    clearTimeout(this.timeoutRef);
   }
 }

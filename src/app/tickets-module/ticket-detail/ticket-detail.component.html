@@ -1,0 +1,41 @@
+<div class="container-fluid row col mx-0 p-0 ticket-detail">
+    <div class="w-100 col-8 pl-0 main">
+        <div class="mx-0 p-0">
+            <div class="p-0" id="ticket-detail">
+                <div class="caption d-flex w-100" @title>
+                    <div class="col-6 pl-0 h-100">
+                        <app-entity-options [advertiser]="data?.advertiser?.name" [brand]="data?.brand?.name" 
+                            [options]="data?.leadOptions" [loaded]="loaded"></app-entity-options>
+                    </div>
+                </div>
+                <div class="d-flex col flex-column p-0" id="ticket-detail">
+                    <div class="top-half">
+                        <div class="d-flex row mx-0 align-items-center form">
+                            <div style="width: 60%;">
+                                <app-common-form [externalData]="ticketDetails" [formName]="page" 
+                                    [column]="true" (isFormValid)="isFormValid = $event" (processedValues)="submitForm($event)" 
+                                    [showLoader]="false"></app-common-form>
+                            </div>
+                            <button type="button" [disabled]="!isFormValid" class="btn btn-lg sbh-14 pb-color update-button mb-2" 
+                                (click)="submit = submit + 1">Update</button>
+                            <!-- top half hover icons -->
+                            <app-top-half-action class="d-flex align-items-center px-0 pt-4 pl-4 mx-0"></app-top-half-action>
+                        </div>
+                        <div class="d-flex row mx-0">
+                            <app-meta-data-grid class="w-80 mr-2" [entityId]="id" [componentName]="'TicketDetailComponent'" 
+                                [metaDataConfig]="metaDataConfig" (outputData)="getBaseData($event)"></app-meta-data-grid>
+                        </div>
+                    </div>
+                    <div class="mx-0 p-0 mt-3" appBottomHalf id="tabs">
+                        <app-tabs [pageName]="page"></app-tabs>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-4 px-0 mt-5">
+        <div class="mt-4">
+            <app-ticket-timeline *appPageComponentAction="'ticketsTimeline'" [id]="id" [showHeader]="true"></app-ticket-timeline>
+        </div>
+    </div>
+</div>

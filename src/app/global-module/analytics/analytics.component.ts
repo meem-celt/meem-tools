@@ -1,21 +1,26 @@
-import { Component, HostListener } from '@angular/core';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { Router, NavigationEnd, NavigationStart, ActivatedRoute } from '@angular/router';
+import { lastValueFrom } from 'rxjs';
+import { NgxHotjarService } from 'ngx-hotjar';
+import { Userpilot } from 'userpilot';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { SearchComponent } from '../search/search.component';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { NgxHotjarService } from 'ngx-hotjar';
-import { Userpilot } from 'userpilot';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
+import { MessagingService } from 'src/app/_services/messaging.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { environment } from 'src/environments/environment';
+
 @Component({
   selector: 'app-analytics',
   templateUrl: './analytics.component.html',
   styleUrls: ['./analytics.component.scss']
 })
-export class AnalyticsComponent {
+export class AnalyticsComponent implements OnInit {
   previousPage = '';
   currentPage = '';
   timeSpentOnPageStart1 = 0;
@@ -27,6 +32,8 @@ export class AnalyticsComponent {
   userDetails: any;
   commonSidePaneToggle = false;
   userPilotEnabled = false;
+  isLoginPage = true;
+  loader: any;
 
   constructor(
     private hjService: NgxHotjarService,
@@ -37,11 +44,16 @@ export class AnalyticsComponent {
     private service: ApiService,
     private preferences: PrefrencesService,
     private breadcrumbService: BreadcrumbService,
-    private errorsHandling : ErrorHandlingService
+    private errorsHandling : ErrorHandlingService,
+    private modalService: BsModalService,
+    private cdr: ChangeDetectorRef,
+    private messagingService: MessagingService
   ) {
     this.mixpanelService.initializeMixPanel();
     this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
-
+    if (!this.router.url.includes('/login')) {
+      this.isLoginPage = false;
+    }
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
@@ -61,6 +73,9 @@ export class AnalyticsComponent {
         }
       }
       if (event instanceof NavigationEnd) {
+        if (event['url'] === '/') {
+          this.router.navigateByUrl('core');
+        }
         if (event.id === 1 && event.url === event.urlAfterRedirects) {
           let crumbs = JSON.parse(localStorage.getItem('breadcrumbs'));
           this.breadcrumbService.setArray(crumbs);
@@ -71,7 +86,12 @@ export class AnalyticsComponent {
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.pageLoadedEvent("Login");
           this.initialLoad = true;
+          this.isLoginPage = true;
+          lastValueFrom(this.service.getBaseURL('core/users/me/?fields=id,username')).then(result => {
+            this.router.navigateByUrl('core');
+          });
         } else {
+          this.isLoginPage = false;
           if (environment.cache) {
             if (this.cacheResetInterval) {
               clearInterval(this.cacheResetInterval);
@@ -80,6 +100,8 @@ export class AnalyticsComponent {
             this.cacheResetInterval = setInterval(() => {
               this.cacheResetCheck();
             }, 3600000);
+          } else {
+            this.clearCosmetixCache();
           }
           if (this.initialLoad) {
             this.initialLoad = false;
@@ -89,6 +111,7 @@ export class AnalyticsComponent {
                 this.loadHotjar(preferences, this.userDetails);
               }
             });
+            this.callFCMService();
           } else if (this.userPilotEnabled) {
             Userpilot.reload();
           }           
@@ -152,6 +175,15 @@ export class AnalyticsComponent {
       this.openTabUsingQueryParams();
     }, 1000);
   }
+
+  ngOnInit(): void {
+    this.dataShare.getLoaderState().subscribe(result => {
+      if (result) {
+        this.loader = result;
+        this.cdr.detectChanges();
+      }
+    });
+  }
   
   pageLoadedEvent(currentPage: string) {
     this.previousPage = this.currentPage;
@@ -194,7 +226,6 @@ export class AnalyticsComponent {
     });
   }
 
-
   userPilot(preferences, users) {    
     if (preferences && users) {
       const userPiloKey = preferences[preferences.findIndex(x => x['name'] === "userPilotKey")]['value'];
@@ -214,7 +245,7 @@ export class AnalyticsComponent {
       if (hotjarId && hotjarEnabled && hotjarSV) {
         this.hjService.hj(hotjarId, hotjarSV);
       }
-      const userId = user.id || null;
+      const userId = user?.id || null;
       const clientDomain = this.currentDomain;
       if(userId && clientDomain){
         this.hjService.hj('identify', userId, {
@@ -225,22 +256,25 @@ export class AnalyticsComponent {
   }
 
   setUserIdWithDomain(user) {
-    if(user?.id && this.currentDomain) {
+    if (user?.id && this.currentDomain) {
       user.id = this.currentDomain + '_' + user.id;
     }
   }
   
   cacheResetCheck() {
-    this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true').subscribe(result => {
-      if (localStorage.getItem('configUpdated') && !result?.[0]?.time || new Date(parseInt(localStorage.getItem('configUpdated'))) < new Date(result[0]['time'])) {
-        Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
-          localStorage.removeItem(key);
-        });
-        localStorage.setItem('configUpdated', new Date().getTime().toString());
-        window.location.reload();
-      } else if (!localStorage.getItem('configUpdated')) {
-        localStorage.setItem('configUpdated', new Date().getTime().toString());
+    lastValueFrom(this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true&fields=time')).then(result => {
+      if (!(result?.[0]?.time && localStorage.getItem('configUpdated') && parseInt(localStorage.getItem('configUpdated')) === new Date(result[0]['time']).getTime())) { 
+        this.clearCosmetixCache();
+        localStorage.setItem('configUpdated', (result?.[0]?.time ? new Date(result[0]['time']) : new Date()).getTime().toString());
       }
+    }).catch(error => {
+      this.clearCosmetixCache();
+    });
+  }
+
+  clearCosmetixCache() {
+    Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
+      localStorage.removeItem(key);
     });
   }
 
@@ -272,6 +306,23 @@ export class AnalyticsComponent {
         this.dataShare.setNavTabReload(params['navTabName']);
       }
     });
+  }
+
+  callFCMService() {
+    this.messagingService.requestPermission();
+    this.messagingService.receiveMessage();
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKeyPress(event: KeyboardEvent) {
+    if ((event.ctrlKey || event.metaKey) && event.key == "/" && !this.isLoginPage) {
+      if (this.modalService.getModalsCount() > 0 || this.commonSidePaneToggle) {
+        return;
+      }
+      setTimeout(() => {
+        this.modalService.show(SearchComponent, {id: 12, class: 'modal-lg modal-dialog-centered rounded' });
+      }, 100);
+    }
   }
   
   @HostListener("window:beforeunload", ["$event"])

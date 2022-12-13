@@ -1,51 +1,57 @@
-import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
-import { BsDropdownDirective } from 'ngx-bootstrap/dropdown';
-import { Subscription } from 'rxjs';
-import { DataShareService } from 'src/app/_services/dataShare.service';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectorRef, Renderer2 } from '@angular/core';
 
 @Component({
   selector: 'right-click-dropdown',
   templateUrl: './right-click-dropdown.component.html',
   styleUrls: ['./right-click-dropdown.component.scss']
 })
-export class RightClickDropdownComponent {
-
+export class RightClickDropdownComponent implements OnChanges {
+  @Output() selectedOption = new EventEmitter<any>();
+  @Input() rightClickData: any;
+  scrollListener: any;
+  showDropdown = false;
   options: any[] = [];
   data: any;
-  left: number;
-  top: number;
-  rightClickSubscription: Subscription;
+  left = 0;
+  top = 0;
 
-  @Output() selectedOption = new EventEmitter<any>();
-  @ViewChild('dropdown') dropdown: BsDropdownDirective;
+  constructor(private cdr: ChangeDetectorRef, private renderer2: Renderer2) { }
 
-  constructor(
-    private dataShare: DataShareService,
-  ) {
-    this.rightClickSubscription = this.dataShare.getRightClickDropdown().subscribe(data => {
-      this.setDropdown(data);
-    })
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.rightClickData.currentValue) {
+      this.setDropdown(changes.rightClickData.currentValue);
+    }
   }
 
-  onSelect(option) {
+  onSelect(option: any) {
     this.selectedOption.emit({
       option: option,
       data: this.data
-    })
-    this.dropdown.hide();
+    });
+    this.closeDropdown();
   }
 
-  onClickOutside(event) {
-    this.dropdown.hide();
+  closeDropdown() {
+    if (this.scrollListener) {
+      this.scrollListener();
+    }
+    this.showDropdown = false;
+    this.cdr.detectChanges();
   }
 
-  setDropdown(data) {
-    this.data = data['data'];
-    data['event'].preventDefault()
-    this.options = data['dropdownOptions'];
-    this.processData()
-    this.getXYCordinates(data);
-    this.dropdown.show();
+  setDropdown(data: any) {
+    if (data['event']) {
+      this.data = data['data'];
+      this.getXYCordinates(data);
+      this.showDropdown = true;
+      this.scrollListener = this.renderer2.listen('window', 'scroll', (e) => {
+        this.closeDropdown();
+      });
+    } else {
+      this.options = data['dropdownOptions'];
+      this.processData();
+    }
+    this.cdr.detectChanges();
   }
 
   processData() {
@@ -76,7 +82,7 @@ export class RightClickDropdownComponent {
     const totalDropdownHeight = (this.options.length * 32) + 16;
 
     //If the dropdown goes below visible screen, then push it up
-    if(this.top + totalDropdownHeight > screenHeight) {
+    if (this.top + totalDropdownHeight > screenHeight) {
       this.top -= totalDropdownHeight;
     }
   }

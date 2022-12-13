@@ -9,6 +9,7 @@
     border-radius: 6px;
     border: 1px solid rgba($color: $dark-gray, $alpha: 0.2);
     background-color: rgba($color: $dark-gray, $alpha: 0.2);
+    position: relative;
 
     .grid-item {
         padding: 20px;
@@ -22,7 +23,7 @@
                 }
             }
     }
-    
+
     &.dark {
         border: 1px solid rgba($color: $border-color, $alpha: 0.2);
         background-color: rgba($color: $border-color, $alpha: 0.2);
@@ -33,11 +34,10 @@
 
         &.detailPage {
             .grid-item {
-                height: calc((100%/3));
                 background-color: $valhalla;
-                min-height: 86px;
-                padding-bottom: 12px;
-                padding-top: 28px;
+                height: 84px;
+                padding-bottom: 25px;
+                padding-top: 25px;
             }
         }
     }
@@ -55,4 +55,33 @@
 
 .width-fit-content {
     width: fit-content;
+}
+
+::ng-deep accordion-group {
+    .card {
+        margin-bottom: 0px;
+    }
+}
+
+.warning {
+    color: $quick-sand;
+}
+
+.simulation-form {
+    min-height: 50px;
+}
+
+.simulation-form-datatable {
+    margin-left: 18px;
+    padding-top: 12px;
+    margin-bottom: -24px;
+}
+
+.chart-icon {
+    height: 10px;
+    width: 10px;
+}
+
+.expand {
+    bottom: 28px;
 }

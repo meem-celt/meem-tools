@@ -16,9 +16,6 @@
         </div>
     </div>
     <div class="col-3 p-0" [ngClass]="activeGoalData ? 'd-block' : 'd-none'">
-        <div class="sbh-14 d-color border-bottom">
-            <div class="p-3">{{ activeGoalData?.name }}</div>
-        </div>
-        <wizard-summary [data]="activeGoalData" [componentName]="componentName"></wizard-summary>
+        <wizard-summary [data]="activeGoalData" [bulkOperationType]="bulkOperationType"></wizard-summary>
     </div>
 </div>
