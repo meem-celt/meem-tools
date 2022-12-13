@@ -63,7 +63,7 @@ export class FormUtilService {
             config.meta['activeUrl'] = activeUrl;
             config.meta['urlId'] = id; 
             let exist = await this.checkForExistingEntity(config.meta);
-            if(exist){
+            if (exist) {
                 return;
             }
         }
@@ -75,7 +75,7 @@ export class FormUtilService {
                     open = res['open'];
                     if (res['snackbarMessage']) {
                         configDisabled['errorMessage'] = res['snackbarMessage'];
-                        this.utilService.setToast(res['snackbarMessage'], 'error');
+                        this.utilService.setToast(res['snackbarMessage']);
                     }
                 }
             });
@@ -118,8 +118,8 @@ export class FormUtilService {
                 });
                 break;
             case 'sidePane':
-                let options = config.key == 'createMeetingActionItems' ? { 'paneType': DatatableConfig.ACTIONITEM, 'isActionItemPane': true } : { 'paneType': DatatableConfig.FORMPANE };
-                this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, ...options, 'data':{'key': config.key, ...editData, ...configDisabled, ...extraOptions} });
+                // let options = config.key == 'createMeetingActionItems' ? { 'paneType': DatatableConfig.ACTIONITEM, 'isActionItemPane': true } : { 'paneType': DatatableConfig.FORMPANE };
+                this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, 'paneType': DatatableConfig.FORMPANE, 'data':{'key': config.key, ...editData, ...configDisabled, ...extraOptions} });
                 break;
             case 'popupForm':
                 this.dataShare.showDialogBox({
@@ -178,7 +178,7 @@ export class FormUtilService {
           let url = result.restrictUrl + this.api.toQueryParams({ object_id: result.urlId });
           await lastValueFrom(this.api.getBaseURL(url)).then(res => {
             if (res > 0) {
-              this.utilService.setToast(result.restrictMsg, 'error');
+              this.utilService.setToast(result.restrictMsg);
               exist = true;
             }
           })

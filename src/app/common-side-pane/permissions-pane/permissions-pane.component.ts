@@ -57,6 +57,7 @@ export class PermissionsPaneComponent implements OnInit {
       }
       setTimeout(() => {
         this.loaded = true;
+        this.cdr.detectChanges();
       }, 500);
       this.getDropDownOptions();
       this.getPermissions();
@@ -176,7 +177,7 @@ export class PermissionsPaneComponent implements OnInit {
     let url = this.utilService.getUrlBasedOnContentType(this.data.type) + this.data.id + '/add_or_remove_permissions/';
     this.service.postBaseURL(url, postData).subscribe(result => {
       if (result) {
-        this.utilService.setToast("Permissions Updated successfully", 'success');
+        this.utilService.setToast("Permissions Updated successfully");
         this.getData();
         this.getPermissions();
       }

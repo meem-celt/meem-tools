@@ -15,7 +15,7 @@
         (expandEvent)="onExpandWidget($event)"></app-goal-delivery-status>
     </div>
   </div>
-  <div class="d-flex w-100 bottom-half" appBottomHalf [ngClass] = "isTargeting === false ? 'white-background px-0 rounded' : ''" id="tabs">
+  <div class="d-flex w-100 bottom-half" [ngClass] = "isTargeting === false ? 'white-background px-0 rounded' : ''" id="tabs">
     <app-tabs *ngIf="isTargeting" class="px-0" [pageName]="page" [ngClass]="expandTableView ? 'col-12' : 'col-9'" 
       [displayData]="targetingData" [adServer]="adServer" [targetingType]="'goal'"
       (displayDataChange)="valueChangeDetect($event)" (isSummaryPaneHidden)="expandTableView = $event"></app-tabs>

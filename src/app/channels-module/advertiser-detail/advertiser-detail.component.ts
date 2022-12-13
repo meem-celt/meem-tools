@@ -10,7 +10,6 @@ import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-pa
   selector: 'app-advertiser-detail',
   templateUrl: './advertiser-detail.component.html',
   styleUrls: ['./../../shared-module/detail-page/detail-page.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [titleLoadingAnimation]
 })
 export class AdvertiserDetailComponent extends DetailPageComponent implements OnInit, OnDestroy {

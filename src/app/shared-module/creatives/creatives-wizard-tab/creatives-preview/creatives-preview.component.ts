@@ -67,7 +67,7 @@ export class CreativesPreviewComponent implements OnInit {
         this.handleFileUpload(file);
       });
     } else {
-      this.utilService.setToast('Allowed file types are ' + this.acceptedFileFormats.replace(/,/g, ', '), 'error');
+      this.utilService.setToast('Allowed file types are ' + this.acceptedFileFormats.replace(/,/g, ', '));
     }
   }
 
@@ -81,7 +81,7 @@ export class CreativesPreviewComponent implements OnInit {
     }
 
     if (file.size > this.maxUploadSize && this.maxUploadSize) {
-      this.utilService.setToast(`Creative cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
+      this.utilService.setToast(`Creative cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`);
       return;
     }
 

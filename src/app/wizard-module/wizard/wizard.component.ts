@@ -13,8 +13,7 @@ import { UntypedFormGroup } from '@angular/forms';
 @Component({
   selector: 'app-wizard',
   templateUrl: './wizard.component.html',
-  styleUrls: ['./wizard.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./wizard.component.scss']
 })
 export class WizardComponent implements OnInit {
   @Input() name: string;

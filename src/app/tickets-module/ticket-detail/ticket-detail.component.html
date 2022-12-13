@@ -26,7 +26,7 @@
                                 [metaDataConfig]="metaDataConfig" (outputData)="getBaseData($event)"></app-meta-data-grid>
                         </div>
                     </div>
-                    <div class="mx-0 p-0 mt-3" appBottomHalf id="tabs">
+                    <div class="mx-0 p-0 mt-3" id="tabs">
                         <app-tabs [pageName]="page"></app-tabs>
                     </div>
                 </div>
@@ -35,7 +35,7 @@
     </div>
     <div class="col-4 px-0 mt-5">
         <div class="mt-4">
-            <app-ticket-timeline *appPageComponentAction="'ticketsTimeline'" [id]="id" [showHeader]="true"></app-ticket-timeline>
+            <app-ticket-timeline [id]="id" [showHeader]="true"></app-ticket-timeline>
         </div>
     </div>
 </div>

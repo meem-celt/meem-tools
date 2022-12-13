@@ -54,9 +54,19 @@ label {
     border-top-right-radius: 6px;
 }
 
+input:autofill, input:-internal-autofill-selected {
+    background: #E8F0FE;
+    color: $dark-gray !important;
+
+    ~ .input-group-append {
+        background-color: #E8F0FE;
+        color: $dark-gray !important;
+    }
+}
+
 .field-focus ~ .input-group-append {
-  border: solid 2px $primary-blue;
-  border-left: unset;
+    border: solid 2px $primary-blue;
+    border-left: unset;
 }
 
 .field-focus-error ~.input-group-append {

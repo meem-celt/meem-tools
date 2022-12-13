@@ -35,7 +35,9 @@ import { CheckboxField } from '../checkbox/checkbox.field';
 import { PercentageCalculatorField } from '../percentage-calculator/percentage-calculator.field';
 import { DashboardDropdownField } from '../dashboard-dropdown/dashboard-dropdown.field';
 import { DashboardMultiSelectDropdownField } from '../dashboard-multi-select-dropdown/dashboard-multi-select-dropdown.field';
+import { YearPickerField } from '../year-picker/year-picker.field';
 import { YearRangePickerField } from '../year-range-picker/year-range-picker.field';
+import { FinancialYearPickerField } from '../financial-year-picker/financial-year-picker.field';
 import { MultiInputFieldsField } from '../multi-input-fields/multi-input-fields.field';
 import { addDays, format, lastDayOfMonth, parse } from 'date-fns/esm';
 import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox.field';
@@ -228,6 +230,12 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.yearRangePicker):
         control = new YearRangePickerField(field);
+        break;
+      case (InputFieldConfig.financialYearPicker):
+        control = new FinancialYearPickerField(field);
+        break;
+      case (InputFieldConfig.yearPicker):
+        control = new YearPickerField(field);
         break;
       case (InputFieldConfig.multiInputFields):
         control = new MultiInputFieldsField(field);
@@ -615,7 +623,7 @@ export class FieldControlService {
           }
           break;
         case (InputFieldConfig.typeheadDropdown):
-          var initial_value = this.initialDefaultValueStartDateToday(field, formValue, true);
+          let initial_value = this.initialDefaultValueStartDateToday(field, formValue, true);
           if (field['metaData']['forAPI']) {
             values[field['metaData']['forAPI']] = formValue[field['key']]['id'];
           } else if(initial_value) {
@@ -629,7 +637,10 @@ export class FieldControlService {
             if (formValue[field['key']] === null || formValue[field['key']] === undefined) {
               values[field['key']] = 0;
             } else {
-              values[field['key']] = Number(formValue[field['key']]);
+              if (formValue[field['key']].toString().includes(',')) {
+                formValue[field['key']] = formValue[field['key']].toString().replaceAll(',', '');
+              }
+              values[field['key']] = isNaN(Number(formValue[field['key']])) ? 0 : Number(formValue[field['key']]);
             }
           } else {
             values[field['key']] = formValue[field['key']];
@@ -665,9 +676,9 @@ export class FieldControlService {
     if (!formValue.hasOwnProperty(field['key']) || (formValue.hasOwnProperty(field['key']) && !formValue[field['key']])) {
       if (field?.metaData?.lookUp && field.metaData?.lookUp.hasOwnProperty('setValueForToday') && field.metaData?.lookUp.setValueForToday.hasOwnProperty('value')) {
         if (field.metaData?.lookUp?.lookUpKey && field.metaData?.lookUp?.startDate && field.metaData.lookUp?.dateRangeLookUp) {
-          var val = formValue[field.metaData.lookUp.lookUpKey];
+          let val = formValue[field.metaData.lookUp.lookUpKey];
           if (val && val.length > 1 && val[0] && isSameDay(new Date(), new Date(val[0]))) {
-            var initial_value = field.metaData.lookUp.setValueForToday.value
+            let initial_value = field.metaData.lookUp.setValueForToday.value
             if (processed) {
               return initial_value;
             } else if (initial_value.hasOwnProperty('id')) {
@@ -687,7 +698,7 @@ export class FieldControlService {
     formFields.forEach((field) => {
       switch (field['controlType']) {
         case (InputFieldConfig.typeheadDropdown):
-          var initial_value = this.initialDefaultValueStartDateToday(field, formValue);
+          let initial_value = this.initialDefaultValueStartDateToday(field, formValue);
             if (field['metaData'].hasOwnProperty('customFieldForPost') && formValue[field['key']] && formValue[field['key']].hasOwnProperty(field['metaData']['customFieldForPost'])) {
               values[field['key']] = formValue[field['key']][field['metaData']['customFieldForPost']]
             } else if (formValue[field['key']] && formValue[field['key']].hasOwnProperty("id")) {
@@ -737,7 +748,7 @@ export class FieldControlService {
                 if ('start_date' in field['metaData']['range_keys']) {
                   temp[field['metaData']['range_keys']['start_date'] as string] = dates[0];
                 } else {
-                  console.log("error in admin config");
+                  console.error("error in admin config");
                 }
                 values = Object.assign(values, temp);
               }
@@ -846,7 +857,10 @@ export class FieldControlService {
             if (formValue[field['key']] === null || formValue[field['key']] === undefined) {
               values[field['key']] = 0;
             } else {
-              values[field['key']] = Number(formValue[field['key']]);
+              if (formValue[field['key']].toString().includes(',')) {
+                formValue[field['key']] = formValue[field['key']].toString().replaceAll(',', '');
+              }
+              values[field['key']] = isNaN(Number(formValue[field['key']])) ? 0 : Number(formValue[field['key']]);
             }
           } else {
             values[field['key']] = formValue[field['key']];
@@ -993,7 +1007,7 @@ export class FieldControlService {
     } else if (field['controlType'] === InputFieldConfig.radio) {
       additionalFormName += value.toString().replaceAll(' ', '');
     } else if (field['controlType'] === InputFieldConfig.dashboardDropdown) {
-      additionalFormName += value[field['metaData']['labelField']].toString();
+      additionalFormName += value[field?.['metaData']?.['labelField'] || 'name'].toString();
     } else {
       additionalFormName += value.toString();
     }

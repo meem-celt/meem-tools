@@ -8,7 +8,6 @@ import { NgxOtpInputService } from './ngx-otp-input.service';
   selector: 'ngx-otp-input',
   templateUrl: './ngx-otp-input.component.html',
   styleUrls: ['./ngx-otp-input.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NgxOtpInputComponent implements OnInit, AfterViewInit, OnDestroy {
   ngxOtpArray = new UntypedFormArray([]);
