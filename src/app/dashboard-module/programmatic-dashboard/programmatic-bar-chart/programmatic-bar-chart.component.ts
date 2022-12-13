@@ -37,6 +37,7 @@ export class ProgrammaticBarChartComponent {
 
   resultEmpty: boolean = false;
   currencyFormat: string;
+  currency: string;
 
   /* Filter Form */
   dateRangeOpen = false;
@@ -59,11 +60,11 @@ export class ProgrammaticBarChartComponent {
 
 
   metrcicDropdown = [
-    { label: 'Revenue (USD)', value: 'revenue_in_dollars' , 'apiKey' : 'revenue_in_dollars__sum' },
-    { label: 'eCPM (USD)', value: 'ecpm_in_dollars', 'apiKey' : 'ecpm_in_dollars' },
-    { label: 'Ad Requests', value: 'inventory', 'apiKey' : 'inventory__sum' },
-    { label: 'Impressions', value: 'impressions', 'apiKey' : 'impressions__sum' },
-    { label: 'Fill Rate (%)', value: 'fill_rate', 'apiKey' : 'fill_rate' }
+    { label: 'Revenue (USD)', value: 'revenue_in_dollars' , 'apiKey' : 'revenue_in_dollars__sum', ordering: 1 },
+    { label: 'eCPM (USD)', value: 'ecpm_in_dollars', 'apiKey' : 'ecpm_in_dollars', ordering: 3 },
+    { label: 'Ad Requests', value: 'inventory', 'apiKey' : 'inventory__sum', ordering: 5 },
+    { label: 'Impressions', value: 'impressions', 'apiKey' : 'impressions__sum', ordering: 6 },
+    { label: 'Fill Rate (%)', value: 'fill_rate', 'apiKey' : 'fill_rate', ordering: 7 }
   ];
 
   selectedMetric = this.metrcicDropdown[1];
@@ -201,19 +202,10 @@ export class ProgrammaticBarChartComponent {
     this.filterForm.controls['programmaticPartner'].setValue([{ 'id': 0, 'name': this.selectedProgrammaticPartner, 'value': this.selectedProgrammaticPartner }]);
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
-    });
-    this.addMetric();
-  }
-
-
-  addMetric() {
-    this.preference.getPreferences().subscribe(result => {
-      const currency_index = result.findIndex(x => x['name'] ==="currency");
-        const locale_index = result.findIndex(x => x['name'] ==="currency_locale");
-        if(result[currency_index] && result[locale_index]) {
-            this.metrcicDropdown.push({ label: `Revenue (${result[currency_index]['value']})`, value: 'revenue', 'apiKey': 'revenue__sum' });
-            this.metrcicDropdown.push({ label: `eCPM (${result[currency_index]['value']})`, value: 'ecpm', 'apiKey': 'ecpm' });
-        }
+      this.currency = result.filter(el => el['name'] == 'currency')[0]['value'];
+      this.metrcicDropdown.push({ label: `Revenue (${this.currency})`, value: 'revenue', 'apiKey': 'revenue__sum', ordering: 2 });
+      this.metrcicDropdown.push({ label: `eCPM (${this.currency})`, value: 'ecpm', 'apiKey': 'ecpm', ordering: 4 });
+      this.metrcicDropdown.sort((a, b) => a.ordering - b.ordering);
     });
   }
 
