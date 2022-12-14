@@ -60,7 +60,7 @@
         <span [ngClass]="{'icon2-dropdown-up': cellValue > 0, 'icon2-dropdown': cellValue < 0}"></span>
     </span>
     <span *ngIf="cellColumn.columnType==='date'" [ngClass]="endAction ? 'end-date' : ''">
-        {{ cellValue | date: (cellColumn?.meta?.format) || "dd MMM '''yy" }}
+        {{ cellValue | date: (cellColumn?.meta?.format || "dd MMM '''yy") }}
     </span>
     <span *ngIf="cellColumn.columnType==='rateByQuantity'"
         tooltip="{{ rate | formatNumberCommas : {'type':'currency', 'currency': currency} }} / {{ quantity | formatNumberCommas : {'type':'number'} }}"
