@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, ViewChild } from '@angular/core';
 import { UntypedFormArray, UntypedFormGroup } from '@angular/forms';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
@@ -72,7 +72,8 @@ export class UploadModalComponent {
     private route: ActivatedRoute,
     private router: Router,
     private pageConfig: PageComponentActionsService,
-    private utilService: UtilsService
+    private utilService: UtilsService,
+    private el: ElementRef
   ) {
     this.uploadSubscription = this.dataShare.getUploadModal().subscribe(result => {
       //Emptying the files for new records during upload
@@ -345,7 +346,18 @@ export class UploadModalComponent {
 
   checkForErrors() {
     this.overallForm.controls[this.activeFileIndex].markAllAsTouched();
-    return this.overallForm.controls[this.activeFileIndex].status == 'INVALID' ? true : false;
+    if (!this.overallForm.valid) {
+      let hiddenObjects = [];
+      this.formFields.map(ele => ele?.metaData?.['hidden'] == true || ele?.metaData?.['isHidden'] == true ? hiddenObjects.push(ele.key) : true);
+      let filteredObjects = Object.keys(this.overallForm.controls[this.activeFileIndex]['controls']).filter(control_name => this.overallForm.controls[this.activeFileIndex]['controls'][control_name]['status'] == 'INVALID');
+      filteredObjects = filteredObjects.filter(val => !hiddenObjects.includes(val));
+      if (filteredObjects.length > 0) {
+        setTimeout(() => {
+          document.getElementById(filteredObjects[0] + "_field").scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" });
+        }, 50);
+      }
+    }
+    return !this.overallForm.controls[this.activeFileIndex].valid ? true : false;
   }
 
   submitForm(uploadAfterCreation?: boolean) {
