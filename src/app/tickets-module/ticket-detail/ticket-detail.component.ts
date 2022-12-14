@@ -12,7 +12,6 @@ import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-pa
   selector: 'app-ticket-detail',
   templateUrl: './ticket-detail.component.html',
   styleUrls: ['./ticket-detail.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [titleLoadingAnimation],
   host: {
     class: 'd-flex container-fluid'

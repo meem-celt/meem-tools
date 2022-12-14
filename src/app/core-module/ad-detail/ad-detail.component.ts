@@ -10,7 +10,6 @@ import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-pa
   selector: 'app-ad-detail',
   templateUrl: './ad-detail.component.html',
   styleUrls: ['./../../shared-module/detail-page/detail-page.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [titleLoadingAnimation],
   host: {
     class:'d-flex container-fluid'

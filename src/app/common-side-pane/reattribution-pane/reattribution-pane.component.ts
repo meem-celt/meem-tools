@@ -141,9 +141,9 @@ export class ReattributionPaneComponent {
     }
     let api = this.readOnly ? this.api.setDefaultOrg(patchData) : this.api.setCustomOrg(patchData);
     api.subscribe({ next: result => {
-      this.utilService.setToast(result.message, 'success');
+      this.utilService.setToast(result.message);
     }, error: error => {
-      this.utilService.setToast(error.message, 'error');
+      this.utilService.setToast(error.message);
     }});
   }
 

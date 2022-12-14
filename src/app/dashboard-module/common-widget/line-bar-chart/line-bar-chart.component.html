@@ -1,4 +1,4 @@
-<div *ngIf="resultArrived && !resultEmpty" echarts [options]="chartOption" 
+<div *ngIf="resultArrived && !resultEmpty" echarts [options]="chartOption"
     class="h-100 w-100 {{ expanded ? cardData.card_type_name : '' }}"></div>
 
 <span *ngIf="!horizontal && showNavigation && startIndex != 0" (click)="navigate('Previous')"

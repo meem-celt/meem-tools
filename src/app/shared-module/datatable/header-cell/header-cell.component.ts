@@ -1,15 +1,14 @@
-import { Component, OnInit, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit, ChangeDetectorRef, SimpleChanges } from '@angular/core';
-import { DataShareService } from 'src/app/_services/dataShare.service';
+import { Component, Input, Output, EventEmitter, AfterViewInit, SimpleChanges } from '@angular/core';
+
 @Component({
   selector: 'app-header-cell',
   templateUrl: './header-cell.component.html',
   styleUrls: ['./header-cell.component.scss']
 })
 export class HeaderCellComponent implements AfterViewInit {
-
-  @Output() public expandable = new EventEmitter<Boolean>();
-  @Output() public changeCheckBoxHeader = new EventEmitter<Boolean>();
-  @Output() public sorting = new EventEmitter<Sorting>();
+  @Output() expandable = new EventEmitter<Boolean>();
+  @Output() changeCheckBoxHeader = new EventEmitter<Boolean>();
+  @Output() sorting = new EventEmitter<Sorting>();
   @Input() headerColumn: any;
   @Input() isExpandable: boolean;
   @Input() checkedHead: Boolean;
@@ -18,14 +17,10 @@ export class HeaderCellComponent implements AfterViewInit {
   @Input() columnKey: any;
   @Input() draggable: boolean = false;
   @Input() isExpand:boolean;
-
   expand = false;
   isExpandableCheck = false;
-
   over = false;
 
-  constructor(private cdref: ChangeDetectorRef, private dataShare: DataShareService) {
-  }
   ngAfterViewInit() {
     this.reCalculateEndExpand();
   }
@@ -45,15 +40,10 @@ export class HeaderCellComponent implements AfterViewInit {
     if (this.columnKey === this.endKey && this.headerColumn.columnType === this.endColumnType) {
       this.isExpandableCheck = true;
     }
-    this.cdref.detectChanges();
   }
 
   onOver(event) {
     this.over = event;
-  }
-
-  get isEmpty() {
-    return this.headerColumn.name === '-';
   }
 
   sort(columnName, ordering) {

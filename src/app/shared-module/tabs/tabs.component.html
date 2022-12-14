@@ -12,7 +12,7 @@
         {{ (d.displayName ? d.displayName : d.name) | clientNameConvention | async }} {{ getRowCount(d.name, d.countEndPoint) }}
     </a>
     <div dropdown  class="dropdown" *ngIf="dynamicTabData.length > 0">
-        <a (click)="loadTab(selectedTabOption, true)" class="nav-link loadingAnim cursor" [ngClass]="active == selectedTabOption.name ? 'active' : ''">
+        <a (click)="loadTab(selectedTabOption, true)" class="nav-link loadingAnim cursor" [ngClass]="[active == selectedTabOption.name ? 'active': '', darkBackground ? 'nav-link-hover-light' : 'nav-link-hover-dark']">
             {{ (selectedTabOption.displayName ? selectedTabOption.displayName : selectedTabOption.name) | clientNameConvention | async }} {{ getRowCount(selectedTabOption.name, selectedTabOption.countEndPoint) }}
             <span class="ic-14 cursor" (clickOutside)="isDynamicTabExpanded = false" *ngIf="dynamicTabData.length >1"
                 (click)="isDynamicTabExpanded = !isDynamicTabExpanded; $event.stopPropagation()" dropdownToggle
@@ -35,12 +35,12 @@
 <span [ngSwitch]="activeControlType">
     <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" [tableUniqueId]="tableUniqueId"
         [customConfig]="customConfig" [footerTitle]="activeConfig && activeConfig['dt_name']"
-        [datatableFilterParams] = "datatableFilterParams" [filterKeys]="filterKeys" [minHeight]="minHeight" [limit]="limit" 
-        [darkBackground]="darkBackground" [externalParams]="externalParams" [externalData]="externalData" [downloadUrl]="downloadUrl" (outputData)="outputData.emit($event);" 
+        [datatableFilterParams]="datatableFilterParams" [minHeight]="minHeight" [limit]="limit" (searchText)="searchText.emit($event)"
+        [darkBackground]="darkBackground" [externalParams]="currentReportParams" [externalData]="externalData" [downloadUrl]="downloadUrl" (outputData)="outputData.emit($event);" 
         (dropDownActionEmitter)="dropDownActionEmitter.emit($event)" (rowCount)="updateCount($event)" (expandTable)="toggleView($event)" 
-        (enableSearch)="enableSearch=$event"(searchText)="searchText.emit($event)" (filterParams)="filterParams.emit($event)" (selectedRows)="selectedRows.emit($event)"
+        (enableSearch)="enableSearch=$event" (filterParams)="filterParams.emit($event)" (selectedRows)="selectedRows.emit($event)"
         [currentTab]="currentTab" [simulationData]="simulationData" [isTabInSidePane]="isTabInSidePane" 
-        [tableUniqueId]="tableUniqueId" [defaultSelectAll]="defaultSelectAll" [rowIndicator]="rowIndicator"> 
+        [defaultSelectAll]="defaultSelectAll" [rowIndicator]="rowIndicator"> 
     </app-datatable>
     <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData" 
     (targetingDataChange)="displayDataChange.emit($event)" [preset]="preset"  [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
