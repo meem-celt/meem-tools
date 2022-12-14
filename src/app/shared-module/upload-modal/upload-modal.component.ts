@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
 import { UntypedFormArray, UntypedFormGroup } from '@angular/forms';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
@@ -72,8 +72,7 @@ export class UploadModalComponent {
     private route: ActivatedRoute,
     private router: Router,
     private pageConfig: PageComponentActionsService,
-    private utilService: UtilsService,
-    private el: ElementRef
+    private utilService: UtilsService
   ) {
     this.uploadSubscription = this.dataShare.getUploadModal().subscribe(result => {
       //Emptying the files for new records during upload
