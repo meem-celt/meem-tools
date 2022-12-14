@@ -67,6 +67,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.showErrorIfInitialChanged();
     this.setDisableBasedOnOtherFields(this.fields, this.form);
     this.setDefaultLoggedInOrgUser();
+    this.setUrlByExternalApi();
     if (this.form) {
       setTimeout(() => {
         if(!this.form['isEditForm']) {
@@ -151,6 +152,14 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           }
         });
       }
+    }
+  }
+
+  setUrlByExternalApi() {
+    if (this.fields?.metaData?.externalUrl && !this.form['isEditForm']) {
+      this.service.getBaseURL(this.fields.metaData.externalUrl.replace('$urlId', this.urlId)).subscribe(result => {
+        this.form.controls[this.fields.key].setValue({ id: result[this.fields.metaData.key] });
+      });
     }
   }
 
