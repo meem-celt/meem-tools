@@ -171,6 +171,9 @@ export class WizardService {
                 return true;
             }
         } else if (id && !isTargetingComponent && !duplicateData) {
+            if (metaDataURL?.addResponseKey && metaDataURL?.['addResponseKeyInPatchRequest']) {
+                newSubmitFormData = { ...newSubmitFormData, ...{ [metaDataURL.addResponseKey]: !responseFromApi ? metaDataURL.responseKeyType === 'array' ? [] : responseFromApi : responseFromApi } };
+            }
             api = this.service.patchBaseURL(createEditUrl, id, newSubmitFormData);
         } else {
             if (metaDataURL?.addResponseKey) {
