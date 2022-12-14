@@ -197,14 +197,14 @@
 
                                         <div class="row mx-0 mt-4">
                                             <div class="col-6 px-0">
-                                                <div class="t-10 ts6 d-color text-uppercase">{{ doc['roDoc']['roValue']
-                                                    }}</div>
+                                                <div class="t-10 ts6 d-color text-uppercase">{{  
+                                                    doc?.['roDoc']?.['roValue'] ? doc?.['roDoc']?.['roValue'] : '-'  }}</div>
                                                 <div class="sbh-10 ts6 l-color text-uppercase">Consumed Value</div>
                                             </div>
                                             <div class="col-6 p-0">
                                                 <div appEllipses class="t-10 ts6 d-color text-uppercase">
-                                                    {{ doc['value']>doc['roDoc']['roValue'] ? doc['value'] -
-                                                    doc['roDoc']['roValue'] : 0 }}</div>
+                                                    {{ doc?.['value'] && doc?.['roDoc']?.['roValue'] ? doc['value']>doc['roDoc']['roValue'] ? doc['value'] -
+                                                    doc['roDoc']['roValue'] : 0 :'-' }}</div>
                                                 <div class="sbh-10 ts6 l-color text-uppercase">Remaining Value</div>
                                             </div>
                                         </div>
@@ -286,13 +286,13 @@
                         </ng-container>
                     </div>
                     <div class="mx-4 mb-2" id="tabs">
-                        <app-tabs *ngIf="group=='RO Document' && selectedLineItems.length>0" [pageName]="'LineItemRoDocs'"
+                        <app-tabs *ngIf="group=='RO Document'" [pageName]="'LineItemRoDocs'"
                             [tableUniqueId]="'roDocs'" (searchText)="onValueChanges($event,true)" [externalData]="selectedLineItems"
                             [darkBackground]="false" [minHeight]="'250px'" [limit]="5"></app-tabs>
-                        <app-tabs *ngIf="group=='Line Item' && selectedRODocs.length>0" [pageName]="'roDocuments'" [tableUniqueId]="'roDocs'"
+                        <app-tabs *ngIf="group=='Line Item'" [pageName]="'roDocuments'" [tableUniqueId]="'roDocs'"
                             (searchText)="onValueChanges($event,true)" [externalData]="selectedRODocs" [darkBackground]="false"
                             [minHeight]="'250px'" [limit]="5"></app-tabs>
-                        <app-tabs *ngIf="group=='Brand' && selectedBrands.length>0" [pageName]="'roDocumentsBrand'" [tableUniqueId]="'roDocs'"
+                        <app-tabs *ngIf="group=='Brand'" [pageName]="'roDocumentsBrand'" [tableUniqueId]="'roDocs'"
                             (searchText)="onValueChanges($event,true)" [externalData]="selectedBrands" [darkBackground]="false"
                             [minHeight]="'250px'" [limit]="5"></app-tabs>
                     </div>

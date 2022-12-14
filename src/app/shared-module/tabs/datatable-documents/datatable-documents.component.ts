@@ -211,7 +211,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
           this.metaData.push({ pipe: 'keyValue', key: 'Exhuasted Value', value: docs.length > 1 ? docs.map(i => i.ro_delivery_value).reduce((a, b) => a + b):docs[0].ro_delivery_value });
           this.metaData.push({ pipe: 'keyValue', key: 'Remaining value', value: docs.length > 1 ? docs.map(i => i.unconsumed_value).reduce((a, b) => a + b):docs[0].unconsumed_value });
         }
-        this.selectedLineItems = this.lineItems.filter(item => lineItemIds.includes(item.roDoc.id));
+        this.selectedLineItems = this.lineItems.filter(item => item?.roDoc && lineItemIds.includes(item.roDoc.id));
         this.selectedLineItems.map(ele => ele['ro_id'] = ele.roDoc.id);
         this.originalSelectedLineItems = [...this.selectedLineItems];
         break;
@@ -224,8 +224,8 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
             roIds.push(this.selectedDocs['roDoc']?.id);
             this.metaData.push({ pipe: 'date', name: this.selectedDocs['name'], date: this.selectedDocs['created_date'] });
             this.metaData.push({ pipe: 'keyValue', key: 'Line Item Value', value: this.selectedDocs['value'] });
-            this.metaData.push({ pipe: 'keyValue', key: 'Consumed Value', value: this.selectedDocs['roDoc']['roValue'] });
-            this.metaData.push({ pipe: 'keyValue', key: 'Remaining value', value: this.selectedDocs['value'] > this.selectedDocs['roDoc']['roValue'] ? this.selectedDocs['value'] - this.selectedDocs['roDoc']['roValue'] : 0 });
+            this.metaData.push({ pipe: 'keyValue', key: 'Consumed Value', value: this.selectedDocs?.['roDoc']?.['roValue'] ? this.selectedDocs['roDoc']['roValue'] :0 });
+            this.metaData.push({ pipe: 'keyValue', key: 'Remaining value', value: this.selectedDocs?.['value'] && this.selectedDocs?.['roDoc']?.['roValue'] ? this.selectedDocs['value']  > this.selectedDocs['roDoc']['roValue'] ? this.selectedDocs['value'] - this.selectedDocs['roDoc']['roValue'] : 0 :0 });
           }
         } else if (this.activeIndex.length > 1) {
           let docs = this.lineItems.filter(ele => this.activeIndex.includes(ele.id));
