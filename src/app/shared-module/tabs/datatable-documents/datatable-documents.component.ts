@@ -41,7 +41,9 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   // For File Preview
   docView: boolean = true;
   currentFormGroup = '';
-  docPreviewHover: boolean = false;
+  docPreviewHover = [];
+  dealGridPreviewHover = [];
+  additionalGridPreviewHover = [];
   @Input() filters;
   lineItems: any;
   originalLineItems: any;
@@ -314,6 +316,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
       if (this.filters?.['roDocUrl']) {
         this.service.getDocumentsArray(this.filters['roDocUrl'], this.urlId).subscribe(result => {
           this.roDocuments = [...result.results];
+          this.roDocuments.forEach(()=>this.docPreviewHover.push(false));
           this.originalDocList = [...result.results];
           const groupBrand = this.roDocuments.reduce((group, product) => {
             const { roBrandName } = product;
@@ -346,12 +349,14 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
       if (this.filters?.['dealGridUrl']) {
         this.service.getDocumentsArraySupporting(this.filters['dealGridUrl'], this.urlId).subscribe(result => {
           this.dealGridDocuments = [...result.results];
+          this.dealGridDocuments.map(()=>this.dealGridPreviewHover.push(false));
           this.cdr.detectChanges();
         });
       }
       if (this.filters?.['supportingDocsUrl']) {
         this.service.getDocumentsArraySupporting(this.filters['supportingDocsUrl'], this.urlId).subscribe(result => {
           this.supportingDocuments = [...result.results];
+          this.dealGridDocuments.map(()=>this.additionalGridPreviewHover.push(false));
           this.cdr.detectChanges();
         });
       }

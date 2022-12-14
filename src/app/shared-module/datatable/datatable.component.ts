@@ -190,14 +190,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   ngAfterViewInit() {
     this.toggleMinHeight();
-    this.route.params.subscribe(params => {
-      if ('id' in params) {
-        this.urlId = params["id"];
-        this.tableConfig();
-        this.resetTable();
-      }
-    });
-
+    this.urlId = this.utilService.getIdFromRoute();
     this.route.queryParams.subscribe(params => {
       if (params.hasOwnProperty('dtTabName') && params.hasOwnProperty('editId')) {
         this.searchInput = true;

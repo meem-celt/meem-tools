@@ -85,7 +85,7 @@
                                 <input #replaceFile type="file" style="display:none"
                                     (change)="handleFileReplace(replaceFile)">
                                 <a (click)="openEditModal()" class="cg-color t-12 cursor"><span
-                                        class="icon3-edit ic-16 cg-color mr-1"></span>Edit</a>
+                                        class="icon3-edit ic-12 cg-color mr-1"></span>Edit</a>
                                 <a (click)="openDeleteModal()" class="cg-color t-12 cursor"><span
                                         class="icon2-delete ic-12 cg-color mr-1"></span>Delete</a>
                             </div>
@@ -152,7 +152,7 @@
                     </div>
                     <div class="footer mt-auto p-2">
                         <button class="btn btn-primary w-100" (click)="roLocked ? generateReport() : confirmGenerate() ">
-                            {{roLocked ? 'Download '+clientDocName:'Generate '+clientDocName}} report </button>
+                            {{roLocked ? 'Download '+clientDocName:'Generate '+clientDocName}} Report </button>
                     </div>
                 </div>
             </div>

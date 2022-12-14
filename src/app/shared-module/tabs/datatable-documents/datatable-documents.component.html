@@ -50,15 +50,15 @@
                 </div>
                 <div *ngIf="roDocuments.length > 0" class="row mx-3 mt-2">
                     <div (click)="openFilePreviewModal(i, 'uploadRODocuments')"
-                        *ngFor="let doc of roDocuments; let i=index" class="doc-preview-wrapper">
+                        *ngFor="let doc of roDocuments; let i=index;" class="doc-preview-wrapper">
                         <div class="doc-preview-wrapper-inner d-flex justify-content-center align-items-center">
-                            <div class="icon" (mouseenter)="docPreviewHover = true"
-                                (mouseleave)="docPreviewHover = false">
-                                <span *ngIf="docPreviewHover; else fileIcon"
+                            <div class="icon" (mouseenter)="docPreviewHover[i]=true"
+                                (mouseleave)="docPreviewHover[i]=false">
+                                <span *ngIf="docPreviewHover[i]; else fileIcon"
                                     (click)="handleDownload(doc); $event.stopPropagation()"
                                     class="icon2-download file-icon"></span>
                                 <ng-template #fileIcon>
-                                    <span *ngIf="!docPreviewHover" class="icon2-ro-doc file-icon"></span>
+                                    <span *ngIf="!docPreviewHover[i]" class="icon2-ro-doc file-icon"></span>
                                 </ng-template>
                             </div>
                         </div>
@@ -316,13 +316,13 @@
                         *ngFor="let doc of dealGridDocuments; let i = index"
                         class="col-12 p-0 m-0 supporting-doc-wrapper mb-3 mr-3">
                         <div class="row m-0 h-100">
-                            <div (mouseenter)="docPreviewHover = true" (mouseleave)="docPreviewHover = false"
+                            <div (mouseenter)="dealGridPreviewHover[i] = true" (mouseleave)="dealGridPreviewHover[i] = false"
                                 class="col-4 supporting-doc-inner-wrapper p-0">
-                                <span *ngIf="docPreviewHover; else fileIcon"
+                                <span *ngIf="dealGridPreviewHover[i]; else fileIcon"
                                     (click)="handleDownload(doc); $event.stopPropagation()"
                                     class="icon2-download file-icon"></span>
                                 <ng-template #fileIcon>
-                                    <span *ngIf="!docPreviewHover" class="icon2-ro-doc file-icon"></span>
+                                    <span *ngIf="!dealGridPreviewHover[i]" class="icon2-ro-doc file-icon"></span>
                                 </ng-template>
                             </div>
                             <div class="col-8 mt-2">
@@ -343,13 +343,13 @@
                         *ngFor="let doc of supportingDocuments; let i = index"
                         class="col-12 p-0 m-0 supporting-doc-wrapper mb-3 mr-3">
                         <div class="row m-0 h-100">
-                            <div (mouseenter)="docPreviewHover = true" (mouseleave)="docPreviewHover = false"
+                            <div (mouseenter)="additionalGridPreviewHover[i] = true" (mouseleave)="additionalGridPreviewHover[i] = false"
                                 class="col-4 supporting-doc-inner-wrapper p-0">
-                                <span *ngIf="docPreviewHover; else fileIcon"
+                                <span *ngIf="additionalGridPreviewHover[i]; else fileIcon"
                                     (click)="handleDownload(doc); $event.stopPropagation()"
                                     class="icon2-download file-icon"></span>
                                 <ng-template #fileIcon>
-                                    <span *ngIf="!docPreviewHover" class="icon2-ro-doc file-icon"></span>
+                                    <span *ngIf="!additionalGridPreviewHover[i]" class="icon2-ro-doc file-icon"></span>
                                 </ng-template>
                             </div>
                             <div class="col-8 mt-2">

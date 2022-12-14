@@ -351,6 +351,7 @@ export class UploadModalComponent {
       let filteredObjects = Object.keys(this.overallForm.controls[this.activeFileIndex]['controls']).filter(control_name => this.overallForm.controls[this.activeFileIndex]['controls'][control_name]['status'] == 'INVALID');
       filteredObjects = filteredObjects.filter(val => !hiddenObjects.includes(val));
       if (filteredObjects.length > 0) {
+        this.currentTab = 0;
         setTimeout(() => {
           document.getElementById(filteredObjects[0] + "_field").scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" });
         }, 50);
