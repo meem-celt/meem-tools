@@ -98,7 +98,7 @@ export class FilePreviewComponent {
     this.dataShare.showDialogBox({
       icon: "icon2-warning",
       title: "Generate " + this.clientDocName + " Document",
-      message: "Are you sure you want to generate " + this.clientDocName +" document? This action will permanently lock the Internal "+ this.clientDocName +" number",
+      message: "Are you sure you want to generate " + this.clientDocName +" document? This action will permanently lock the Internal "+ this.clientDocName +" number.",
       actions: [
         {
           text: "Cancel",

@@ -808,7 +808,7 @@ export class UploadModalComponent {
 
   openUploadModal() {
     this.tabs = ["Document Details"];
-    this.modalRef = this.modalService.show(this.uploadModal, { id: 1, class: 'modal-upload modal-dialog-centered modal-md modal-custom-width' });
+    this.modalRef = this.modalService.show(this.uploadModal, { id: 1, class: 'modal-upload modal-dialog-centered modal-md modal-custom-width',backdrop: 'static', keyboard: false });
     document.getElementsByClassName('modal-upload')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
     document.getElementsByClassName('modal-upload')[0].parentElement.style.zIndex = '1056';
     if (this.formGroupName.includes('uploadROLeadForm')) {

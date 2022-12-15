@@ -125,7 +125,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
             switch (struct) {
               case 'value': formatValue += parentVal+' ';
                 break;
-              case 'timeStamp': formatValue += format(new Date(), 'ddMMMyy_HH:mm:ss');
+              case 'timeStamp': formatValue += format(new Date(), 'ddMMMyy HH:mm:ss');
                 break;
             }
           });
