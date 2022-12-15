@@ -128,7 +128,7 @@
         margin-top: 0.5em;
     }
     .cards {
-        height: 464px;
+        height: calc(100% - 40px);
         overflow-y: auto;
         overflow-x: hidden;
         border-right: 1px solid #e9e9eb;
