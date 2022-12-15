@@ -32,6 +32,7 @@ export class FilePreviewComponent {
   tabs = ["Line Items", "Supporting Documents"];
   currentTab = 0;
   supportingDocs = [];
+  filteredSupportingDocs = [];
   docPrototype: any;
   clientDocName: string;
   replaceApi='';
@@ -120,7 +121,8 @@ export class FilePreviewComponent {
       this.docs.forEach(ele => id += ele.id + ',');
       this.service.getSupportingDocsForRODoc(id).subscribe(result => {
         this.supportingDocs = result['results'];
-        this.tabs[1] = `${this.tabs[1]} (${this.supportingDocs.filter(ele=>ele.object_id == this.docs[this.currentDoc]['id']).length})`;
+        this.filteredSupportingDocs = this.supportingDocs.filter(ele => ele.object_id == this.docs[this.currentDoc]['id']);
+        this.tabs[1] = `${this.tabs[1]} (${this.filteredSupportingDocs.length})`;
       })
     }
   }

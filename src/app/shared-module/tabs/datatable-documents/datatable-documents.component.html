@@ -12,15 +12,15 @@
                 <span class="tab-text">Additional Documents ({{dealGridDocuments.length +
                     supportingDocuments.length}})</span>
             </div>
-            <div class="cursor ml-auto t-12 toggle d-flex justify-content-start align-items-center">
-                <span class="p-1 l-option toggle" (click)="docView=true"
+            <div *ngIf="this.activeTab == 'roDocs'" class="cursor ml-auto mr-3 t-12 d-flex toggle justify-content-start align-items-center">
+                <span class="p-1 l-option toggle text-center" (click)="docView=true"
                     [ngClass]="docView ? 'active':'inactive'">Document
                     View</span>
-                <span class="p-1 r-option toggle" (click)="docView=false"
+                <span class="p-1 r-option toggle text-center" (click)="docView=false"
                     [ngClass]="docView ? 'inactive':'active'">RO-Li
                     Grouping</span>
             </div>
-            <div class="position-relative" *ngIf="permission=='edit' || permission=='admin'" dropdown>
+            <div class="position-relative pr-4" *ngIf="permission=='edit' || permission=='admin'" dropdown>
                 <a placement="bottom" class="mr-0 pr-0 cursor" dropdownToggle>
                     <span class="icon2-add ic-8 p-2 rounded-circle"></span>
                 </a>
@@ -48,7 +48,7 @@
                     <div class="col text-uppercase text-center my-4 blue-haze-color">No {{ 'RO' | clientNameConvention |
                         async }} Documents</div>
                 </div>
-                <div *ngIf="roDocuments.length > 0" class="row mx-3 mt-2">
+                <div *ngIf="roDocuments.length > 0" class="row mx-4">
                     <div (click)="openFilePreviewModal(i, 'uploadRODocuments')"
                         *ngFor="let doc of roDocuments; let i=index;" class="doc-preview-wrapper">
                         <div class="doc-preview-wrapper-inner d-flex justify-content-center align-items-center">
@@ -111,13 +111,14 @@
                     (processedValues)="groupBy($event)"></app-common-form>
             </div>
             <div *ngIf="group" class="consumption-view d-flex flex-row mx-0">
-                <div>
-                    <div class="d-flex p-2" [ngClass]="searchInput ? 'justify-content-end':'justify-content-between'">
+                <div class="col-3 p-0">
+                    <div class="d-flex py-2 pr-4 pl-0" [ngClass]="searchInput ? 'justify-content-end':'justify-content-between'"
+                        style="border-right: 1px solid #e9e9eb; border-bottom: 1px solid #e9e9eb;">
                         <span *ngIf="!searchInput"
                             class="pl-4 sbh-12 d-flex justify-content-center align-items-center ts6 l-color text-uppercase">{{
                             'RO' | clientNameConvention | async }} Documents</span>
                         <span (clickOutside)="searchClickOutside()" class="d-inline-flex">
-                            <span>
+                            <span class="mt-1">
                                 <a href="Javascript:;" (click)="searchInput = true;"> <span
                                         class="icon2-search ic-16 pl-0"
                                         [ngClass]="searchInput ? 'w-color' : 'sg-color'"></span></a>
@@ -133,15 +134,15 @@
                     </div>
                     <div class="cards p-0" *ngIf="roDocuments.length > 0 && group=='RO Document'">
                         <ng-container *ngFor="let doc of roDocuments;let i=index">
-                            <div class="row ml-0 pl-2 list"
+                            <div class="ml-0 px-4 py-3 d-flex justify-content-between list"
                                 [ngClass]="activeIndex.includes(doc['id'])?'active-file':''">
                                 <input id="dt-doc-{{i}}"
                                     [disabled]="activeIndex.length==1 && activeIndex.includes(doc['id'])"
-                                    [checked]="activeIndex.includes(doc['id'])" class="checkbox" type="checkbox"
+                                    [checked]="activeIndex.includes(doc['id'])" class="checkbox d-none" type="checkbox"
                                     (change)="onCheckboxChangeFn($event.target.checked,doc['id'])">
-                                <div class="ml-2 d-flex cursor" (click)="setActiveIndex(doc['id'])">
-                                    <div class="d-flex flex-column list-details px-1">
-                                        <div class="row mb-auto mt-2">
+                                <div class="d-flex cursor flex-grow-1 mr-3" (click)="setActiveIndex(doc['id'])">
+                                    <div class="d-flex flex-column flex-grow-1 rounded list-details p-2">
+                                        <div class="row mb-auto">
                                             <div class="col-7 sbh-10 d-color text-nowrap">
                                                 <div appEllipses>{{ doc['name'] }}</div>
                                                 <div class="t-10 l-color">
@@ -171,21 +172,21 @@
                                         </div>
                                     </div>
                                 </div>
-                                <span class="icon2-chevron-right t-10 align-self-center mx-2 active-icon"></span>
+                                <span class="icon2-chevron-right t-10 align-self-center mr-2 active-icon"></span>
                             </div>
                         </ng-container>
                     </div>
                     <div class="cards p-0" *ngIf="lineItems.length > 0 && group=='Line Item'">
                         <ng-container *ngFor="let doc of lineItems;let i=index">
-                            <div class="row ml-0 pl-2 list"
+                            <div class="ml-0 px-4 py-3 d-flex justify-content-between list"
                                 [ngClass]="activeIndex.includes(doc['id'])?'active-file':''">
                                 <input id="dt-doc-{{i}}"
                                     [disabled]="activeIndex.length==1 && activeIndex.includes(doc['id'])"
-                                    [checked]="activeIndex.includes(doc['id'])" class="checkbox" type="checkbox"
+                                    [checked]="activeIndex.includes(doc['id'])" class="checkbox d-none" type="checkbox"
                                     (change)="onCheckboxChangeFn($event.target.checked,doc['id'])">
-                                <div class="ml-2 d-flex cursor" (click)="setActiveIndex(doc['id'])">
-                                    <div class="d-flex flex-column list-details px-1">
-                                        <div class="row mb-auto mt-2">
+                                <div class="d-flex cursor flex-grow-1 mr-3" (click)="setActiveIndex(doc['id'])">
+                                    <div class="d-flex flex-column flex-grow-1 rounded list-details p-2">
+                                        <div class="row mb-auto">
                                             <div class="col-7 sbh-10 d-color text-nowrap">
                                                 <div appEllipses>{{ doc['name'] }}</div>
                                                 <div class="t-10 l-color">
@@ -210,21 +211,21 @@
                                         </div>
                                     </div>
                                 </div>
-                                <span class="icon2-chevron-right t-10 align-self-center mx-2 active-icon"></span>
+                                <span class="icon2-chevron-right t-10 align-self-center mr-2 active-icon"></span>
                             </div>
                         </ng-container>
                     </div>
                     <div class="cards p-0" *ngIf="groupByBrand.length > 0 && group=='Brand'">
                         <ng-container *ngFor="let doc of groupByBrand;let i=index">
-                            <div class="row ml-0 pl-2 list"
+                            <div class="ml-0 px-4 py-3 d-flex justify-content-between list"
                                 [ngClass]="activeIndex.includes(doc['id'])?'active-file':''">
                                 <input id="dt-doc-{{i}}"
                                     [disabled]="activeIndex.length==1 && activeIndex.includes(doc['id'])"
-                                    [checked]="activeIndex.includes(doc['id'])" class="checkbox" type="checkbox"
+                                    [checked]="activeIndex.includes(doc['id'])" class="checkbox d-none" type="checkbox"
                                     (change)="onCheckboxChangeFn($event.target.checked,doc['id'])">
-                                <div class="ml-2 d-flex cursor" (click)="setActiveIndex(doc['id'])">
-                                    <div class="d-flex flex-column list-details px-1">
-                                        <div class="row mb-auto mt-2">
+                                <div class="d-flex cursor flex-grow-1 mr-3" (click)="setActiveIndex(doc['id'])">
+                                    <div class="d-flex flex-column flex-grow-1 rounded list-details p-2">
+                                        <div class="row mb-auto">
                                             <div class="col-7 sbh-10 d-color text-nowrap">
                                                 <div appEllipses>{{ doc['name'] }}</div>
                                                 <div class="t-10 l-color">
@@ -246,7 +247,7 @@
                                         </div>
                                     </div>
                                 </div>
-                                <span class="icon2-chevron-right t-10 align-self-center mx-2 active-icon"></span>
+                                <span class="icon2-chevron-right t-10 align-self-center mr-2 active-icon"></span>
                             </div>
                         </ng-container>
                     </div>
@@ -263,7 +264,7 @@
                     </div>
                 </div>
                 <div class="col-9 p-0" *ngIf="metaData.length>0">
-                    <div class="metadata d-flex flex-row mx-3 my-2">
+                    <div class="metadata d-flex flex-row mx-4 mt-4">
                         <ng-container *ngFor="let data of metaData;">
                             <div *ngIf="activeIndex.length==1 && data.pipe=='image'"
                                 class="file-icon-wrapper d-flex justify-content-center">

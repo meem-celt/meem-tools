@@ -7,10 +7,10 @@
                     <div *ngIf="docs[currentDoc]['documentName']" style="height: 96%;">
                         <ngx-doc-viewer *ngIf="!checkIfImage(docs[currentDoc]['documentName'])"
                             [url]="docs[currentDoc]['document']? docs[currentDoc]['document']: docs[currentDoc]['file']"
-                            [disableContent]="'popout'" viewer="google" class="viewer-wrapper" style="height: 96%;">
+                            [disableContent]="'popout'" viewer="google" class="viewer-wrapper" style="height: 100%;">
                         </ngx-doc-viewer>
                         <div *ngIf="checkIfImage(docs[currentDoc]['documentName'])"
-                            class="viewer-wrapper d-flex justify-content-center align-items-center" style="height: 96%">
+                            class="viewer-wrapper d-flex justify-content-center align-items-center" style="height: 100%">
                             <img class="image" [src]="docs[currentDoc]['document']"
                                 *ngIf="docs[currentDoc]['document']" />
 
@@ -27,40 +27,41 @@
                         </div>
                     </div>
                     <div class="row m-0">
-                        <div class="col-12 text-center">
-                            <span *ngIf="docs[currentDoc]['title']" style="width: 200px" appEllipses
-                                class="sbh-10 d-color text-nowrap">{{docs[currentDoc]['title'] ?
+                        <div class="col-12 d-flex text-right align-items-center justify-content-center">
+                            <span *ngIf="docs[currentDoc]['title']" style="max-width: 200px" appEllipses
+                                class="sbh-10 d-color pr-1">{{docs[currentDoc]['title'] ?
                                 docs[currentDoc]['title'] : '-'}}</span>
-                            <span *ngIf="!docs[currentDoc]['title']" style="width: 200px" appEllipses
-                                class="sbh-10 d-color text-nowrap">{{docs[currentDoc]['name'] ? docs[currentDoc]['name']
+                            <span *ngIf="!docs[currentDoc]['title']" style="max-width: 200px" appEllipses
+                                class="sbh-10 d-color pr-1">{{docs[currentDoc]['name'] ? docs[currentDoc]['name']
                                 : '-'}}</span>
-                            <span *ngIf="docs && docs[currentDoc] && docs[currentDoc]['document']">
+                            <span *ngIf="docs && docs[currentDoc] && docs[currentDoc]['document']" 
+                                class="d-flex align-items-center">
                                 &bull;
-                                <a (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10">View
+                                <a (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10 px-1">View
                                     Full
                                     Size</a>
                                 &bull;
                                 <a *ngIf="!checkIfImage(docs[currentDoc]['documentName'])"
                                     [href]="docs[currentDoc]['document']" [download]="docs[currentDoc]['documentName']"
-                                    class="link-btn sbh-10">Download</a>
+                                    class="link-btn sbh-10 pl-1">Download</a>
                                 <a *ngIf="checkIfImage(docs[currentDoc]['documentName'])"
                                     (click)="viewFullSize(docs[currentDoc]['document'])"
-                                    class="link-btn sbh-10">Download</a>
+                                    class="link-btn sbh-10 pl-1">Download</a>
                             </span>
                         </div>
                     </div>
                 </div>
                 <div class="col-4 p-0 d-flex flex-column">
-                    <div class="header align-items-center">
+                    <div class="header align-items-center px-4 pt-4">
                         <div class="row m-0">
-                            <div *ngIf="docs[currentDoc]['title']" style="width: 250px" appEllipses
-                                class="sbh-14 d-color text-nowrap">
+                            <div *ngIf="docs[currentDoc]['title']" style="max-width: 250px" appEllipses
+                                class="sbh-14 d-color">
                                 {{docs[currentDoc]['title'] ? docs[currentDoc]['title'] : '-'}}</div>
-                            <div *ngIf="!docs[currentDoc]['title']" style="width: 250px" appEllipses
-                                class="sbh-14 d-color text-nowrap">
+                            <div *ngIf="!docs[currentDoc]['title']" style="max-width: 250px" appEllipses
+                                class="sbh-14 d-color">
                                 {{docs[currentDoc]['name'] ? docs[currentDoc]['name'] : '-'}}</div>
                             <button type="button" class="close ml-auto" aria-label="Download" (click)="downloadZip()">
-                                <span class="ic-18 cg-color icon2-download"></span>
+                                <span class="ic-14 cg-color icon2-download"></span>
                             </button>
                             <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
                                 <span class="ic-12 cg-color icon2-cross"></span>
@@ -71,13 +72,13 @@
                         </div>
                     </div>
                     <div class="mx-4">
-                        <div class="t-12 fw-400 p-2 ml-2 mt-2 font-italic note rounded" *ngIf="isConfigDisabled">
+                        <div class="t-12 fw-400 p-2 mt-2 font-italic note rounded" *ngIf="isConfigDisabled">
                             Approvals need to be revoked to edit this document
                         </div>
                     </div>
-                    <div class="col-body mb-2">
+                    <div class="px-4 mb-2">
                         <div class="row mx-0 my-3">
-                            <div class="col-12 d-flex justify-content-between px-1" *ngIf="permission=='edit' || permission=='admin'">
+                            <div class="col-12 d-flex justify-content-between px-0" *ngIf="permission=='edit' || permission=='admin'">
                                 <a class="cg-color t-12 cursor" (click)="replaceFile.click()">
                                     <span class="ic-12 icon3-swap cg-color mr-1"></span>
                                     Replace Document
@@ -85,9 +86,9 @@
                                 <input #replaceFile type="file" style="display:none"
                                     (change)="handleFileReplace(replaceFile)">
                                 <a (click)="openEditModal()" class="cg-color t-12 cursor"><span
-                                        class="icon3-edit ic-12 cg-color mr-1"></span>Edit</a>
+                                    class="icon3-edit ic-12 cg-color mr-1"></span>Edit</a>
                                 <a (click)="openDeleteModal()" class="cg-color t-12 cursor"><span
-                                        class="icon2-delete ic-12 cg-color mr-1"></span>Delete</a>
+                                    class="icon2-delete ic-12 cg-color mr-1"></span>Delete</a>
                             </div>
                         </div>
                         <app-meta-data-grid (configs)="updatePrototype($event)"
@@ -96,63 +97,55 @@
                     </div>
                     <div class="d-flex flex-column flex-grow-1" *ngIf="docFormGroup.includes('uploadROLeadForm')">
                         <app-pane-tabs [tabs]="tabs" [small]="true" (changeTab)="currentTab = $event"></app-pane-tabs>
-                        <div *ngIf="currentTab === 0">
-                            <div class="details-wrapper"
-                                *ngIf="docs[currentDoc]['lineItems'] && docs[currentDoc]['lineItems'].length > 0">
+                        <div *ngIf="currentTab === 0" class="details-wrapper">
+                            <ng-container *ngIf="docs[currentDoc]['lineItems']?.length">
                                 <div *ngFor="let lineItem of docs[currentDoc]['lineItems']"
-                                    class="row m-0 mt-2 details-inner-wrapper">
-                                    <div appEllipses class="col-12 text-nowrap p-0 t-10 d-color">
-                                        {{lineItem['name']}}
+                                    class="row m-0 mb-2 details-inner-wrapper p-2 rounded">
+                                    <div appEllipses class="col-12 p-0 t-10 d-color">
+                                        {{ lineItem['name'] }}
                                     </div>
                                     <div class="col-12 p-0 t-10 l-color">
-                                        {{lineItem['id']}}
+                                        {{ lineItem['id'] }}
                                     </div>
                                 </div>
-                            </div>
-                            <div class="details-wrapper"
-                                *ngIf="docs[currentDoc]['lineItems'] && docs[currentDoc]['lineItems'].length === 0">
-                                <div class="text-center t-12 text-uppercase blue-haze-color my-4">No Line Items
-                                    Associated</div>
-                            </div>
+                            </ng-container>
+                            <div *ngIf="!docs[currentDoc]['lineItems']?.length" class="text-center t-12 text-uppercase blue-haze-color my-4">
+                                No Line Items Associated</div>
                         </div>
-                        <div *ngIf="currentTab === 1">
-                            <div class="details-wrapper" *ngIf="supportingDocs && supportingDocs.length > 0">
-                                <ng-container *ngFor="let doc of supportingDocs" >
-                                    <div *ngIf="docs[currentDoc]['id'] == doc['object_id']"
-                                        class="row m-0 mt-2 details-inner-wrapper details-h-60 p-0">
-                                        <div class="file-icon-wrapper">
-                                            <img *ngIf="checkIfImage(doc.documentName)" class="image-preview"
-                                                [src]="doc['file']" />
-                                            <span *ngIf="!checkIfImage(doc.documentName)"
-                                                class="icon2-ro-doc file-icon"></span>
-                                        </div>
-                                        <div class="file-details-wrapper">
-                                            <div class="row m-0">
-                                                <div appEllipses class="col-12 text-nowrap p-0 t-12 d-color">
-                                                    {{doc['documentName']}}
-                                                </div>
-                                                <div class="col-12 mt-2 p-0 t-10 l-color">
-                                                    {{doc['created_date'] | date: "dd MMM '''yy"}}
-                                                </div>
+                        <div *ngIf="currentTab === 1" class="details-wrapper">
+                            <ng-container *ngIf="filteredSupportingDocs.length">
+                                <div *ngFor="let doc of filteredSupportingDocs"
+                                    class="row m-0 mb-2 details-inner-wrapper rounded details-h-60 p-0">
+                                    <div class="file-icon-wrapper d-flex justify-content-center rounded">
+                                        <img *ngIf="checkIfImage(doc.documentName)" class="image-preview"
+                                            [src]="doc['file']" />
+                                        <span *ngIf="!checkIfImage(doc.documentName)"
+                                            class="icon2-ro-doc file-icon"></span>
+                                    </div>
+                                    <div class="file-details-wrapper p-2">
+                                        <div class="row m-0">
+                                            <div appEllipses class="col-12 p-0 t-12 d-color">
+                                                {{doc['documentName']}}
+                                            </div>
+                                            <div class="col-12 mt-2 p-0 t-10 l-color">
+                                                {{doc['created_date'] | date: "dd MMM '''yy"}}
                                             </div>
                                         </div>
-                                        <div class="file-download-icon-wrapper">
-                                            <a [href]="doc['file']" [download]="doc['documentName']" class="cursor">
-                                                <span class="ic-16 icon2-download cg-color"></span>
-                                            </a>
-                                        </div>
                                     </div>
-                                </ng-container>
-                            </div>
-                            <div class="details-wrapper" *ngIf="supportingDocs.length === 0">
-                                <div class="text-center t-12 text-uppercase blue-haze-color my-4">No Supporting
-                                    Documents Associated</div>
-                            </div>
+                                    <div class="file-download-icon-wrapper">
+                                        <a [href]="doc['file']" [download]="doc['documentName']" class="cursor">
+                                            <span class="ic-16 icon2-download cg-color"></span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </ng-container>
+                            <div *ngIf="!supportingDocs.length" class="text-center t-12 text-uppercase blue-haze-color my-4">
+                                No Supporting Documents Associated</div>
                         </div>
                     </div>
-                    <div class="footer mt-auto p-2">
-                        <button class="btn btn-primary w-100" (click)="roLocked ? generateReport() : confirmGenerate() ">
-                            {{roLocked ? 'Download '+clientDocName:'Generate '+clientDocName}} Report </button>
+                    <div class="footer mt-auto py-3 px-4">
+                        <button class="btn btn-primary w-100" (click)="roLocked ? generateReport() : confirmGenerate()">
+                            {{ (roLocked ? 'Download ' : 'Generate ') + clientDocName }} Report</button>
                     </div>
                 </div>
             </div>

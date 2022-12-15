@@ -54,10 +54,7 @@
             }
         }
         .position-relative {
-            position: relative;
-            margin-right: 15px;
-            top: 5px;
-            left: 5px;
+            top: 4px;
             .rounded-circle {
                 border: 1px solid $primary-blue;
             }
@@ -89,7 +86,7 @@
                 
             }
             .details-wrapper {
-                height: 160px;
+                height: calc(100% - 34px);
                 overflow-y: auto;
                 .details-inner-wrapper {
                     border: 1px solid $white-lilac;
@@ -135,19 +132,13 @@
         overflow-y: auto;
         overflow-x: hidden;
         border-right: 1px solid #e9e9eb;
-        .list {
-            padding: 14px 24px;
     
-            .list-details {
-                border: 1px solid $shadow-blue-color;
-                height: 80px;
-                width: 232px;
-                border-radius: 4px;
-                .icon{
-                    .file-icon {
-                        font-size: 16px;
-                        color: #808080;
-                    }
+        .list-details {
+            border: 1px solid $shadow-blue-color;
+            .icon{
+                .file-icon {
+                    font-size: 16px;
+                    color: #808080;
                 }
             }
         }
@@ -177,7 +168,6 @@
 
    
 }
-
 
 .active-file {
     background-color: $option-white;
