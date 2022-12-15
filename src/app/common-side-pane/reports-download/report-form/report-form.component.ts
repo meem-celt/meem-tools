@@ -123,7 +123,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
           let formatValue = '';
           field.metaData.format.forEach(struct => {
             switch (struct) {
-              case 'value': formatValue += parentVal+' ';
+              case 'value': formatValue += parentVal+'_';
                 break;
               case 'timeStamp': formatValue += format(new Date(), 'ddMMMyy HH:mm:ss');
                 break;

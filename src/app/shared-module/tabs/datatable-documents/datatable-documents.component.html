@@ -20,7 +20,7 @@
                     [ngClass]="docView ? 'inactive':'active'">RO-Li
                     Grouping</span>
             </div>
-            <div class="position-relative pr-4" *ngIf="permission=='edit' || permission=='admin'" dropdown>
+            <div class="position-relative pr-4" [ngClass]="activeTab === 'supportingDocs' ? 'ml-auto' : ''" *ngIf="permission=='edit' || permission=='admin'" dropdown>
                 <a placement="bottom" class="mr-0 pr-0 cursor" dropdownToggle>
                     <span class="icon2-add ic-8 p-2 rounded-circle"></span>
                 </a>
