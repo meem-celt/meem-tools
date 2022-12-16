@@ -10,7 +10,7 @@
   }
 
   .form-elements {
-    height: 300px;
+    height: calc(100% - 112px);
     overflow-y: auto;
   }
 }
