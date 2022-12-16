@@ -1,4 +1,4 @@
-<app-skelton-loader *ngIf="!tabsLoaded" height="440" backgroundAnimationColor="#E5E7EF">
+<app-skelton-loader *ngIf="!tabsLoaded" height="435" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
 <div id="line-item-targeting-wrapper" class="white-background row rounded m-0" *ngIf="tabsLoaded" 
     (click)="setStartTime()">
@@ -8,9 +8,8 @@
         </div>
     </div>
     <div class="border-right loadingAnim" style="width: 200px;" *ngIf="tabsLoaded">
-        <div class="px-3 py-4 sbh-12 mg-color">{{ title }}</div>
-        <hr class="mt-0">
-        <div class="targeting-tabs">
+        <div class="px-3 py-4 sbh-12 mg-color border-bottom">{{ title }}</div>
+        <div class="overflow-y-auto" style="height: calc(100% - 57px)">
             <div *ngFor="let tab of tabs;let index = index" (click)="onTabSelect(index)" class="cursor p-3"
                 [ngClass]="index==activeIndex ? 'active' :''">
                 <div class="d-flex justify-content-between align-items-center">

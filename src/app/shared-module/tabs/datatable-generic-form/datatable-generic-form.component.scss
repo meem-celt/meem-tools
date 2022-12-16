@@ -2,7 +2,7 @@
 
 .white-background {
   background-color: $white-color;
-  height: 425px;
+  height: 435px;
 
   .active {
     background-color: $option-white;
@@ -12,10 +12,5 @@
   .form-elements {
     height: 300px;
     overflow-y: auto;
-  }
-
-  .targeting-tabs {
-    overflow-y: scroll;
-    height: 350px;
   }
 }

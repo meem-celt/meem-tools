@@ -1054,7 +1054,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case (DatatableConfig.DUPLICATE):
-        this.formUtilService.setDuplicateEntityForm(this.rowAction.key, id);
+        this.formUtilService.setDuplicateEntityForm(this.getAddButtonId(this.dataTableConfig?.detailPageUrl, ''), id);
         break;
 
       case (DatatableConfig.TICKETPANE):
@@ -1336,7 +1336,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case DatatableConfig.DUPLICATE:
-        this.formUtilService.setDuplicateEntityForm(addButtonId, id);
+        this.formUtilService.setDuplicateEntityForm(this.getAddButtonId(detailPageUrl, ''), id);
         break;
 
       case DatatableConfig.DELETE:
@@ -1451,7 +1451,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   getAddButtonId(detailPageUrl: string, addButtonId: string): string {
-    return (detailPageUrl? '/'+ detailPageUrl.slice(0,-1): addButtonId);
+    return (detailPageUrl ? ('/' + detailPageUrl.slice(0,-1)) : addButtonId);
   }
 
   getRouteTypes(routeTypes) {
