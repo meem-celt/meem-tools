@@ -171,10 +171,13 @@ export class WizardService {
                 return true;
             }
         } else if (id && !isTargetingComponent && !duplicateData) {
+            if (metaDataURL?.addResponseKey) {
+                newSubmitFormData = { ...newSubmitFormData, ...{ [metaDataURL.addResponseKey]: !responseFromApi && metaDataURL.responseKeyType === 'array' ? [] : responseFromApi } };
+            }
             api = this.service.patchBaseURL(createEditUrl, id, newSubmitFormData);
         } else {
             if (metaDataURL?.addResponseKey) {
-                newSubmitFormData = { ...newSubmitFormData, ...{ [metaDataURL.addResponseKey]: !responseFromApi ? metaDataURL.responseKeyType === 'array' ? [] : responseFromApi : responseFromApi } };
+                newSubmitFormData = { ...newSubmitFormData, ...{ [metaDataURL.addResponseKey]: !responseFromApi && metaDataURL.responseKeyType === 'array' ? [] : responseFromApi } };
             }
             api = this.service.postBaseURL(createEditUrl, newSubmitFormData);
             if (metaDataURL?.patchRequest && this.responseFromApi) {

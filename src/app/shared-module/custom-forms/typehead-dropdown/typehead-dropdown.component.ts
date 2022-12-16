@@ -134,6 +134,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       urlToMatch = urlToMatch.join('/');
       if (urls.includes(urlToMatch)) {
         let url = `${fieldUrl}${this.fields.metaData[urlToMatch]['param']}=${id}`;
+        if(this.fields.metaData?.[urlToMatch]?.['setParams']) {
+            this.params[this.fields.metaData?.[urlToMatch]?.param] = id;
+            return;
+        }
         if (this.fields.metaData[urlToMatch]['id']) {
           url = `${fieldUrl}${this.fields.metaData[urlToMatch]['param']}=${this.fields.metaData[urlToMatch]['id']}`;
         }
