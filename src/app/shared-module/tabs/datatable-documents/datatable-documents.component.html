@@ -17,7 +17,7 @@
                     [ngClass]="docView ? 'active':'inactive'">Document
                     View</span>
                 <span class="p-1 r-option toggle text-center" (click)="docView=false;getDocuments();"
-                    [ngClass]="docView ? 'inactive':'active'">RO-Li
+                    [ngClass]="docView ? 'inactive':'active'">RO - Li
                     Grouping</span>
             </div>
             <div class="position-relative pr-4" [ngClass]="activeTab === 'supportingDocs' ? 'ml-auto' : ''" *ngIf="permission=='edit' || permission=='admin'" dropdown>

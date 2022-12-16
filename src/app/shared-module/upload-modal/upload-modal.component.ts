@@ -7,6 +7,7 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { LEAD_UPLOAD_RO } from 'src/app/_config/uploadConstants.config';
 @Component({
   selector: 'app-upload-modal',
   templateUrl: './upload-modal.component.html',
@@ -259,10 +260,21 @@ export class UploadModalComponent {
     if (this.overallForm.value.length > 0) {
       this.uploadOverallFormLength = this.overallForm.value.length;
       this.overallForm.value.forEach((doc, index) => {
-        if (doc['roNumber']) {
+        if (this.formGroupName == LEAD_UPLOAD_RO) {
           form = new FormData();
+          let tempForm = new FormData();
           const values = this.fieldCS.toValues(this.formFields, doc);
-          form = this.fieldCS.toFormDataFromJSON(values);
+          tempForm = this.fieldCS.toFormDataFromJSON(values);
+          const updatedForm = [...tempForm['entries']()];
+          updatedForm.forEach(data => {
+            values['is_ro_number_locked'] && data[0] == 'roNumber' ? '' : form.append([data[0]],data[1]);
+          });
+          let ind = this.files.findIndex(ele => ele.id == this.documentIds[index]);
+          if (this.files[ind].lineItems.length > 0) {
+            let ids = [];
+            this.files[ind].lineItems.forEach(ele => ids.push(ele.id));
+            form.append('lineItems', JSON.stringify(ids));
+          }
           this.checkForMetaParams(form, doc);
         } else {
           if (this.isGenericComponent) {

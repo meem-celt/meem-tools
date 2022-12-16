@@ -89,7 +89,7 @@ export class FilePreviewComponent {
         'currentDoc': this.currentDoc, 
         'isGenericComponent': this.isGenericComponent, 
         'isScreenShotComponent': this.isScreenShotComponent,
-        'recordId':  pageId
+        'recordId':  pageId,
       });
     }
   }
@@ -300,6 +300,10 @@ export class FilePreviewComponent {
   
   ngOnDestroy() {
     this.stateSubscription.unsubscribe();
+  }
+
+  download() {
+    this.utilService.setToast("Successfully downloaded the supporting document", "success");
   }
 
   updatePrototype(configs: any) {

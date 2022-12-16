@@ -173,9 +173,15 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   }
 
   handleDownload(document) {
-    this.service.getRoAndSupportDocs(document['id']).subscribe(() => {
-      this.utilsService.setToast("RO and Supporting Documents downloaded successfully", "success");
-    });
+    this.service.getRoAndSupportDocs(document['id']).subscribe(
+      {
+        next: () => {
+          this.utilsService.setToast("Successfully downloaded the RO and its associated supporting documents", "success");
+        },
+        error: () => {
+          this.utilsService.setToast("RO and its associated supporting documents could not be downloaded");
+        }
+      });
   }
 
   groupBy(value: any) {

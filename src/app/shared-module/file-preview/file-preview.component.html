@@ -63,7 +63,7 @@
                             <button type="button" class="close ml-auto" aria-label="Download" (click)="downloadZip()">
                                 <span class="ic-14 cg-color icon2-download"></span>
                             </button>
-                            <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
+                            <button type="button" class="close ml-3" aria-label="Close" (click)="closeModal()">
                                 <span class="ic-12 cg-color icon2-cross"></span>
                             </button>
                         </div>
@@ -133,7 +133,7 @@
                                         </div>
                                     </div>
                                     <div class="file-download-icon-wrapper">
-                                        <a [href]="doc['file']" [download]="doc['documentName']" class="cursor">
+                                        <a [href]="doc['file']" (click)="download()" [target]="checkIfImage(doc.documentName) ? '_blank':''" [download]="doc['documentName']" class="cursor">
                                             <span class="ic-16 icon2-download cg-color"></span>
                                         </a>
                                     </div>
