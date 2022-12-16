@@ -850,7 +850,7 @@ export class FieldControlService {
               values[field['key']] = formValue[field['key']];
             }
           }
-          values[field['key']] = values[field['key']] ? values[field['key']] : [];
+          values[field['key']] = values[field['key']] ? values[field['key']].filter(el => Object.keys(el).length !== 0) : [];
           break;
         case (InputFieldConfig.textbox):
           if (['number','revenue'].includes(field?.metaData?.['type'])) {

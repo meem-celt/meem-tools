@@ -15,9 +15,10 @@
     <span *dropdownMenu class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="button-config" >
         <span *ngFor="let config of createConfig">
             <li role="menuitem">
-                <span class="dropdown-item cursor sbh-12 text-capitalize py-2" (click)="toggle(config)">{{ config?.meta?.['customName'] ? config.meta['customName'] : config.name }}</span>
+                <span class="dropdown-item cursor sbh-12 text-capitalize py-2" (click)="toggle(config)">
+                    {{ config?.meta?.['customName'] ? config.meta['customName'] : config.name }}
+                </span>
             </li>
         </span>
     </span>
 </div>
-

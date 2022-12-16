@@ -38,16 +38,14 @@ export class DatatableGenericFormComponent implements OnChanges {
     private wizardService: WizardService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService, 
-    private utilService: UtilsService
-    ) { 
-
+    private utilService: UtilsService) { 
     this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
       if (result && this.loaded) {
         this.loaded = false;
         this.tabsLoaded = false;
         this.getActivePreset();
       }
-    })
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
