@@ -442,7 +442,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     setTimeout(() => {
       if (this.fields.metaData && this.fields.metaData['initialDefaultValue']
         && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
-          this.form.controls[this.fields.key].value === "") && (this.fields.metaData['initialDefaultValueOnEditForm'] || !this.form['isEdit'])) {
+          this.form.controls[this.fields.key].value === "") && (this.fields.metaData['initialDefaultValueOnEditForm'] || !this.form['isEditForm'])) {
         const valueMeta = this.fields.metaData['initialDefaultValue'];
         if (valueMeta['name'] && !valueMeta['id'] && this.fields.url) {
           const url = this.fields.url + '&name=' + valueMeta['name'] + '&';
