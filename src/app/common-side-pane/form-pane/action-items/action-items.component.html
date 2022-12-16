@@ -104,9 +104,9 @@
     <div *ngIf="actionItemsArr.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No Action
         Items To Be Displayed</div>
 </div>
-<div *ngIf="initialLoad" class="position-absolute w-100 h-100 pane-spinner">
+<div *ngIf="!initialLoad" class="position-absolute w-100 h-100 pane-spinner">
     <div class="d-flex text-center align-items-center flex-column">
         <span class="spinner-border text-primary align-middle"></span>
-        <span class="p-3 t-12 ts6 d-color ">Fetching Goal Details</span>
+        <span class="p-3 t-12 ts6 d-color ">Fetching Action Items</span>
     </div>
 </div>
