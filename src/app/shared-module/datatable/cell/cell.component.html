@@ -3,6 +3,9 @@
     <span *ngIf="cellColumn.columnType==='empty'" [ngClass]="endAction ? 'end-date' : ''"></span>
     <span *ngIf="cellColumn.columnType==='rawText'" [ngClass]="endAction ? 'end-date' : ''" 
         [appEllipses]="cellValue" class="w-100">{{ cellValue }}</span>
+    <span *ngIf="cellColumn.columnType==='fileSize'" [ngClass]="endAction ? 'end-date' : ''" class="w-100">
+        {{ cellValue !== '-' ? (cellValue | fileSize) : '-' }}
+    </span>
     <div *ngIf="cellColumn.columnType === 'urlLink'" [ngClass]="endAction ? 'end-date' : ''" class="d-flex flex-row">
         <span (click)="openInNewTab(cellValue)" [appEllipses]="cellValue" [hideTooltip]="true" style="max-width: 200px"
             class="t-12 cursor pb-color mr-2">{{ cellValue }}</span>
@@ -60,7 +63,7 @@
         <span [ngClass]="{'icon2-dropdown-up': cellValue > 0, 'icon2-dropdown': cellValue < 0}"></span>
     </span>
     <span *ngIf="cellColumn.columnType==='date'" [ngClass]="endAction ? 'end-date' : ''">
-        {{ cellValue | date: (cellColumn?.meta?.format) || "dd MMM '''yy" }}
+        {{ cellValue !== '-' ? (cellValue | date: (cellColumn?.meta?.format || "dd MMM '''yy")) : '-' }}
     </span>
     <span *ngIf="cellColumn.columnType==='rateByQuantity'"
         tooltip="{{ rate | formatNumberCommas : {'type':'currency', 'currency': currency} }} / {{ quantity | formatNumberCommas : {'type':'number'} }}"
