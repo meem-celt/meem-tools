@@ -219,14 +219,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
       this.reportParams.dimension_filters.push(dimension_filter);
       if (!changes.externalParams.firstChange) {
         this.loaded = true;
-        let params = { ...this.currentTab.meta.params };
-        params.date_range = { ...this.reportParams.date_range };
-        if (params.dimension_filters?.length) {
-          params.dimension_filters[0].filters = [...params.dimension_filters[0].filters, ...this.reportParams.dimension_filters[0].filters];
-        } else {
-          params.dimension_filters = [{ filters: [...this.reportParams.dimension_filters[0].filters] }];
-        }
-        this.currentReportParams = { report_parameters: { ...params } };
+        this.currentReportParams = { report_parameters: { ...this.combineParameters(this.currentTab.meta.params) } };
         this.getTabCount();
       }
     }
@@ -294,14 +287,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     this.formGroup = activeTab.formGroup;
     this.changeActiveTab.emit(activeTab);
     if (this.externalParams) {
-      let params = { ...this.currentTab.meta.params };
-      params.date_range = { ...this.reportParams.date_range };
-      if (params.dimension_filters?.length) {
-        params.dimension_filters[0].filters = [...params.dimension_filters[0].filters, ...this.reportParams.dimension_filters[0].filters];
-      } else {
-        params.dimension_filters = [{ filters: [...this.reportParams.dimension_filters[0].filters] }];
-      }
-      this.currentReportParams = { report_parameters: { ...params } };
+      this.currentReportParams = { report_parameters: { ...this.combineParameters(this.currentTab.meta.params) } };
     }
     switch (activeTab.controlType) {
       case 'datatable':
@@ -714,26 +700,37 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     }
     let api: Observable<any>;
     if (this.externalParams) {
-      let params = { ...element.meta.params };
-      params.date_range = { ...this.reportParams.date_range };
-      if (params.dimension_filters?.length) {
-        params.dimension_filters[0].filters = [...params.dimension_filters[0].filters, ...this.reportParams.dimension_filters[0].filters];
-      } else {
-        params.dimension_filters = [{ filters: [...this.reportParams.dimension_filters[0].filters] }];
-      }
-      params = { report_parameters: { ...params } };
-      api = this.service.postBaseURL(url, params);
+      api = this.service.postBaseURL(url, { report_parameters: { ...this.combineParameters(element.meta.params) } });
     } else if (!this.programatic) {
       api = this.service.getTabCount(url);
     }
     api.subscribe(result => {
       if (totalTabs === index + 1) {
         this.loaded = true;
-        this.cdr.detectChanges();
       }
       this.rowCount[element.name] = this.externalParams ? result.results.length : (typeof result == 'object' ? parseInt(result.recordsTotal) : parseInt(result));
       this.getRowCount(element.name, element.countEndPoint);
+      this.cdr.detectChanges();
     })
+  }
+
+  combineParameters(tabParams: any) {
+    let dimension_filters = [];
+    if (tabParams.dimension_filters?.length) {
+      dimension_filters = [...tabParams.dimension_filters[0].filters];
+    }
+    dimension_filters = [...dimension_filters, ...this.reportParams.dimension_filters[0].filters];
+    const params = {
+      date_range: { ...this.reportParams.date_range },
+      metrics: [...tabParams.metrics],
+      dimensions: [...tabParams.dimensions],
+      dimension_filters: [{ filters: [...dimension_filters] }],
+      meta_in_response: true
+    };
+    if (tabParams.calculated_metrics) {
+      params['calculated_metrics'] = [...tabParams.calculated_metrics];
+    }
+    return params;
   }
 
   getRowCount(name, url) {

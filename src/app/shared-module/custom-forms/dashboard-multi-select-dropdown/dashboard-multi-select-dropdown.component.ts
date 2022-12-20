@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { debounceTime, Subject, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -25,10 +25,18 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   loader = true;
   selectAll: boolean;
   rightAlign = false;
+  subject: Subject<string> = new Subject();
 
   constructor(private api: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
+    this.subject.pipe(debounceTime(500)).subscribe(text => {
+      this.searchText = text;
+      this.loader = true;
+      this.options = [];
+      this.start = 0;
+      this.getData();
+    });
     this.setDefaultCurrentUser();
     this.setSelectAll();
     this.getData();
@@ -110,11 +118,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   }
 
   search(text: string) {
-    this.searchText = text;
-    this.loader = true;
-    this.options = [];
-    this.start = 0;
-    this.getData();
+    this.subject.next(text);
   }
 
   isChecked(id: number) {
