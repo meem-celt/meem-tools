@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -10,7 +10,7 @@ import { Utility } from 'src/app/_helper/utils';
   templateUrl: './cell.component.html',
   styleUrls: ['./cell.component.scss']
 })
-export class CellComponent implements OnInit {
+export class CellComponent implements OnInit, OnChanges {
   @Output() endActionEmitter = new EventEmitter<{}>();
   @Output() dropDownActionEmitter = new EventEmitter<{}>();
   @Input() cellValue: any;
@@ -52,13 +52,25 @@ export class CellComponent implements OnInit {
     this.reCalculateEndAction();
   }
 
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.changedData && changes.changedData.currentValue !== undefined) {
+      this.setContentTypeValue();
+    }
+  }
+
+  setContentTypeValue() {
+    if (['rawTextMultivalues', 'multiValues'].includes(this.cellColumn.columnType) && this.cellColumn.value?.['lookUpColumn']) {
+      this.cellColumn?.meta?.dropDown ? this.selectedOption = this.cellValue : '';
+      this.contentTypeValue = this.changedData[this.rowIndex];
+    }
+  }
+
   setValues() {
     if (['rawTextMultivalues', 'multiValues'].includes(this.cellColumn.columnType) && typeof this.cellColumn.value == 'string') {
       this.cellColumn.value = JSON.parse(this.cellColumn.value);
     }
     if (['rawTextMultivalues', 'multiValues'].includes(this.cellColumn.columnType) && this.cellColumn.value?.['lookUpColumn']) {
-      this.cellColumn?.meta?.dropDown ? this.selectedOption = this.cellValue : '';
-      this.contentTypeValue = this.changedData[this.rowIndex];
+      this.setContentTypeValue();
     }
     if (this.cellColumn?.meta?.currencyLookup) {
       this.currency = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.currencyLookup, this.changedData[this.rowIndex]);
