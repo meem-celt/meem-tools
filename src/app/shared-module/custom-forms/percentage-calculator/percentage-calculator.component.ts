@@ -17,6 +17,7 @@ export class PercentageCalculatorComponent implements AfterViewInit {
   fixedValue: number;
   defaultValue = 0;
   parentField: string;
+  lineItemQuantity: string = 'lineItem_quantity';
   fixedField: string;
 
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
@@ -25,6 +26,9 @@ export class PercentageCalculatorComponent implements AfterViewInit {
     if (this.fields.metaData) {
       if (this.fields.metaData.parentField) {
         this.parentField = this.fields.metaData.parentField;
+      }
+      if (this.fields.metaData.lineItemQuantity) {
+        this.lineItemQuantity = this.fields.metaData.lineItemQuantity;
       }
       if (this.fields.metaData.defaultValue) {
         let url = this.fields.metaData.defaultValue.url;
@@ -48,9 +52,8 @@ export class PercentageCalculatorComponent implements AfterViewInit {
 
 
   setFixedValue() {
-    if (this.form.controls[this.fields.key].value) {
-      this.fixedValue = Math.trunc(this.form.controls[this.parentField].value * (this.form.controls[this.fields.key].value / 100));
-      sessionStorage.setItem('fixedValue', this.fixedValue.toString());
+    if (this.form.controls[this.fields.key] && this.form.get(this.lineItemQuantity) && this.form.controls[this.lineItemQuantity].value) {
+      this.fixedValue = this.form.controls[this.lineItemQuantity].value;
     } else {
       this.form.controls[this.fields.key].setValue(this.defaultValue);
       this.fixedValue = this.form.controls[this.parentField].value;
