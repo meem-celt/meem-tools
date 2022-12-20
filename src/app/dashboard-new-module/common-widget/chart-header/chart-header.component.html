@@ -1,0 +1,33 @@
+<div *ngIf="config.title" class="row options-row m-0 d-flex justify-content-between">
+    <div *ngIf="!(searchInput && config.card_type_name == 'A2V' && !expanded)" class="d-flex align-items-center pw-color">
+        <span class="sbh-14">{{ config.title }}</span>
+        <span *ngIf="config?.tooltip" class="icon3-info-2 ic-16 pl-1" [tooltip]="config.tooltip"></span>
+    </div>
+    <div *ngIf="globalFilter && formName && !formBottom" class="d-flex align-items-center flex-grow-1">
+        <app-common-form [formName]="formName" (values)="filterEmit.emit($event)" [showLoader]="false"
+            [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
+    </div>
+    <div class="d-flex align-items-center">
+        <div *ngIf="chartMetrics.length > 0 && legend === 'top'" class="p-2 mx-2 series-indicators d-flex background-midnight-express-color justify-content-end">
+            <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
+                <span class="squircle mr-1" [style]="'background-color: ' + colors[i] + ';'"></span>
+                <span class="t-10 cg-color">{{ metric.name }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div *ngIf="globalFilter && formName && formBottom" class="row options-row m-0 pl-2 d-flex align-items-center">
+    <div class="pl-1">
+        <app-common-form [formName]="formName" (values)="filterEmit.emit($event)" [showLoader]="false"
+            [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
+    </div>
+</div>
+<div *ngIf="config?.message" class="row m-0 py-1 d-flex note-message">
+    <span class="t-12 mx-3 my-2 px-4 py-2 font-italic note dark rounded ts6">{{ config.message }}</span>
+</div>
+<div *ngIf="chartMetrics.length > 0 && legend === 'bottom'" class="p-2 mx-3 mt-3 series-indicators d-flex background-midnight-express-color">
+    <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
+        <span class="squircle mr-1" [style]="'background-color: ' + colors[i] + ';'"></span>
+        <span class="t-10 cg-color">{{ metric.name }}</span>
+    </div>
+</div>

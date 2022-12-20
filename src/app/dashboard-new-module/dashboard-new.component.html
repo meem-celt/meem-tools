@@ -1,0 +1,13 @@
+<div class="d-flex align-items-center pl-4 mt-2 w-100">
+    <textarea [(ngModel)]="config" cols="100" rows="10"></textarea>
+    <button (click)="applyDashboard()" class="btn btn-primary btn-md sbh-14 ml-3">Apply</button>
+</div>
+
+<gridster *ngIf="dashboard?.length" [options]="options">
+    <gridster-item *ngFor="let item of dashboard; let i = index" [item]="item">
+        <div class="gridster-item-content">
+            <dashboard-common-widget (expandEmit)="handleExpandDashboardGraph(i)" [config]="newSerializedData[i]"
+                [globalFilter]="globalFilter" [recheck]="recheck"></dashboard-common-widget>
+        </div>
+    </gridster-item>
+</gridster>
