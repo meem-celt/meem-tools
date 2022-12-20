@@ -1,4 +1,4 @@
-import { Component, HostListener, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
 import { Subject } from 'rxjs';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
@@ -41,7 +41,8 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   constructor(private dataShare: DataShareService,
     private router: Router,
     private api: ApiService,
-    private notificationService: NotificationService) { }
+    private notificationService: NotificationService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
@@ -107,21 +108,24 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
       this.scrollLoader = true;
       if (this.tabUrl) {
         const url = this.tabUrl + this.api.toQueryParams(this.params);
-        this.api.getBaseURL(url).subscribe(result => {
-          if (result && result.results && result.results.length > 0) {
-            this.notificationsData = this.notificationsData.concat(result['results']);
-            this.startHistory += result['results'].length;
-            this.notificationsData.forEach((notification, index) => {
-              notification['background_color'] = notification?.['logo'] ? '' : this.getRandomColor();
-              this.showActionButton[index] = false;
-            });
-            this.isMarkASReadDisabled = this.notificationsData.findIndex(el => !el.is_read) > -1 ? false : true;
-          } else {
-            this.startHistory = null;
+        this.api.getBaseURL(url).subscribe({
+          next: result => {
+            if (result && result.results && result.results.length > 0) {
+              this.notificationsData = this.notificationsData.concat(result['results']);
+              this.startHistory += result['results'].length;
+              this.notificationsData.forEach((notification, index) => {
+                notification['background_color'] = notification?.['logo'] ? '' : this.getRandomColor();
+                this.showActionButton[index] = false;
+              });
+              this.isMarkASReadDisabled = this.notificationsData.findIndex(el => !el.is_read) > -1 ? false : true;
+            } else {
+              this.startHistory = null;
+            }
+            this.unsetLoader();
+            this.cdr.detectChanges();
+          }, error: error => {
+            this.unsetLoader();
           }
-          this.unsetLoader();
-        }, err => {
-          this.unsetLoader();
         });
       } else {
         this.unsetLoader();
