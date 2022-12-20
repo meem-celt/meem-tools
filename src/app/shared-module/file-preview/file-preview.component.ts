@@ -95,21 +95,17 @@ export class FilePreviewComponent {
   }
 
   confirmGenerate() {
-    this.dataShare.showDialogBox({
+    const dialogMeta = {
       icon: "icon2-warning",
       title: "Generate " + this.clientDocName + " Document",
       message: "Are you sure you want to generate " + this.clientDocName +" document? This action will permanently lock the Internal "+ this.clientDocName +" number.",
-      actions: [
-        {
-          text: "Cancel",
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-          onClick: () => {  }
-        }, {
-          text: "Generate",
-          class: "btn btn-primary sbh-14 btn-lg",
-          onClick: () => { this.generateReport(); }
-        }
-      ]
+      discardText: "Cancel",
+      submitText: "Generate"
+    }
+    this.utilService.showDialogBox(dialogMeta).subscribe((res) => {
+      if(res) {
+        this.generateReport();
+      }
     });
   }
   
@@ -119,17 +115,21 @@ export class FilePreviewComponent {
       this.tabs[0] = `${this.tabs[0]} (${this.docs[this.currentDoc]['lineItems'].length})`;
       let id = '';
       this.docs.forEach(ele => id += ele.id + ',');
-      this.service.getSupportingDocsForRODoc(id).subscribe(result => {
-        this.supportingDocs = result['results'];
-        this.filteredSupportingDocs = this.supportingDocs.filter(ele => ele.object_id == this.docs[this.currentDoc]['id']);
-        this.tabs[1] = `${this.tabs[1]} (${this.filteredSupportingDocs.length})`;
+      this.service.getSupportingDocsForRODoc(id).subscribe({
+        next: (result) => {
+          this.supportingDocs = result['results'];
+          this.filteredSupportingDocs = this.supportingDocs.filter(ele => ele.object_id == this.docs[this.currentDoc]['id']);
+          this.tabs[1] = `${this.tabs[1]} (${this.filteredSupportingDocs.length})`;
+        }
       })
     }
   }
 
   downloadZip() {
-    this.service.getRoAndSupportDocs(this.docs[this.currentDoc]['id']).subscribe(() => {
-      this.utilService.setToast(this.clientDocName +" and Supporting Documents downloaded successfully", "success");
+    this.service.getRoAndSupportDocs(this.docs[this.currentDoc]['id']).subscribe({
+      next: () => {
+        this.utilService.setToast(this.clientDocName +" and Supporting Documents downloaded successfully", "success");
+      }
     })
   }
 
@@ -282,17 +282,20 @@ export class FilePreviewComponent {
     }
 
     if (deleteApiName) {
-      this.service[deleteApiName](this.docs[this.currentDoc]['id']).subscribe(() => {
-        this.dataShare.setUploadDocsInfo({ type: 'reloadUpload' });
-        this.dataShare.closeDialogBox();
-        this.closeModal();
-        this.utilService.setToast('Document deleted successfully.');
-        this.dataShare.setPageReload(true);
-      }, error => {
-        this.dataShare.closeDialogBox();
-        this.closeModal();
-        if (error) {
-          this.utilService.setToast('Document could not be deleted.');
+      this.service[deleteApiName](this.docs[this.currentDoc]['id']).subscribe({
+        next: () => {
+          this.dataShare.setUploadDocsInfo({ type: 'reloadUpload' });
+          this.dataShare.closeDialogBox();
+          this.closeModal();
+          this.utilService.setToast('Document deleted successfully.');
+          this.dataShare.setPageReload(true);
+        },
+        error: (error) => {
+          this.dataShare.closeDialogBox();
+          this.closeModal();
+          if (error) {
+            this.utilService.setToast('Document could not be deleted.');
+          }
         }
       });
     }
@@ -309,10 +312,12 @@ export class FilePreviewComponent {
   updatePrototype(configs: any) {
     if (configs.hasOwnProperty('postPrototype')) {
       this.docPrototype = configs?.postPrototype;
-      this.docPrototype['report_parameters']['alias'] = this.docPrototype['report_parameters']['parameters']['name'] = this.docs[this.currentDoc].name + format(new Date(), 'ddMMMyy_HH:mm:ss');
-      this.docPrototype['report_parameters']['name'] =  this.clientDocName +' Report' ;
-      this.docPrototype['report_parameters']['parameters']['lead'] = this.docs[this.currentDoc].lead?.id ? this.docs[this.currentDoc].lead.id : this.docs[this.currentDoc].lead ;
-      this.docPrototype['report_parameters']['parameters']['ro_doc_id'] = this.docs[this.currentDoc].id;
+      if(this.docPrototype?.['report_parameters']) {
+        this.docPrototype['report_parameters']['alias'] = this.docPrototype['report_parameters']['parameters']['name'] = this.docs[this.currentDoc].name + format(new Date(), 'ddMMMyy_HH:mm:ss');
+        this.docPrototype['report_parameters']['name'] =  this.clientDocName +' Report' ;
+        this.docPrototype['report_parameters']['parameters']['lead'] = this.docs[this.currentDoc].lead?.id ? this.docs[this.currentDoc].lead.id : this.docs[this.currentDoc].lead ;
+        this.docPrototype['report_parameters']['parameters']['ro_doc_id'] = this.docs[this.currentDoc].id;
+      }
     }
   }
 

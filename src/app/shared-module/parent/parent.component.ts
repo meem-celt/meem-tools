@@ -23,7 +23,7 @@ export class ParentComponent {
       let lookUpValue = fields.metaData['disableBasedOnOtherFieldValues']['lookUpValue'];
       let fieldValue;
       if (form && form.controls && form.controls.hasOwnProperty(lookUpKey)) {
-        if (form.controls[lookUpKey].value && form.controls[lookUpKey].value.toString() == lookUpValue) {
+        if (form.controls?.[lookUpKey]?.value && form.controls[lookUpKey].value.toString() == lookUpValue) {
           if (fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
             form.controls[fields.key].disable();
             fields.disabled = true;
