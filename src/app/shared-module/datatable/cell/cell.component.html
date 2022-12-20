@@ -119,7 +119,7 @@
                     *ngIf="columnValue && columnValue.appendText">
                     {{ columnValue.appendText }}
                 </span>
-                <span container="body" appEllipses
+                <span container="body" [appEllipses]="contentTypeValue[columnValue.key]"
                     class="sbh-12 fw-400 " [ngStyle]="cellColumn.value['lookUpColumn']['valueStyles']"
                     *ngIf="columnValue && columnValue.type ==='rawText'" style="max-width: 125px;">
                     {{ contentTypeValue[columnValue.key] }}
@@ -174,19 +174,19 @@
                     [ngClass]="columnValue?.class ? columnValue.class :''">
                 </span>
                 <span *ngIf="columnValue && columnValue.type ==='rawText' && !columnValue.tooltipKey" container="body"
-                    class="sbh-12 fw-400 " [ngStyle]="{'max-width.px': cellColumn.width - 25}" appEllipses
+                    class="sbh-12 fw-400 " [ngStyle]="{'max-width.px': cellColumn.width - 25}" [appEllipses]="contentTypeValue[columnValue.key]"
                     [ngClass]="columnValue?.class ? columnValue.class :''">
                     {{ contentTypeValue[columnValue.key] }}
                 </span>
                 <span *ngIf="columnValue && columnValue.type ==='rawText' && columnValue.tooltipKey" container="body"
-                    [ngStyle]="{'max-width.px': cellColumn.width - 25}" appEllipses
+                    [ngStyle]="{'max-width.px': cellColumn.width - 25}" [appEllipses]="contentTypeValue[columnValue.key]"
                     [ngClass]="columnValue?.class ? columnValue.class :''">
                     {{ contentTypeValue[columnValue.key] }}
                 </span>
                 <span *ngIf="columnValue && columnValue.icon"
                     [innerHTML]="columnValue.icon | iconHtml : 'ic-12 w-color pr-2'">
                 </span>
-                <span *ngIf="columnValue && columnValue.type ==='subText'" container="body" appEllipses
+                <span *ngIf="columnValue && columnValue.type ==='subText'" container="body" [appEllipses]="contentTypeValue[columnValue.key]"
                     class="sbh-10 fw-400 manatee-color" [ngStyle]="{'max-width.px': cellColumn.width - 50}">
                     {{ contentTypeValue[columnValue.key] }}
                 </span>
@@ -205,7 +205,7 @@
                     class="cell-status"
                     [innerHTML]="contentTypeValue[columnValue.key] | iconHtml : 'ic-20 d-color mr-1'"></span>
                 <div class="d-flex flex-column mx-3" [ngClass]="" *ngIf="columnValue && columnValue.type ==='rawText'">
-                    <span class="sbh-12 fw-400 d-color manatee-color" appEllipses style="max-width: 100px;">
+                    <span class="sbh-12 fw-400 d-color manatee-color" [appEllipses]="contentTypeValue[columnValue.key] ? contentTypeValue[columnValue.key] : '-'" style="max-width: 100px;">
                         {{ contentTypeValue[columnValue.key] ? contentTypeValue[columnValue.key] : "-" }}</span>
                     <span class="sbh-10 fw-400 manatee-color">{{ contentTypeValue[columnValue.secondKey] ?
                         contentTypeValue[columnValue.secondKey] : "-" }}</span>
