@@ -9,7 +9,6 @@ import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-pa
   selector: 'app-creative-detail',
   templateUrl: './creative-detail.component.html',
   styleUrls: ['./creative-detail.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'd-flex container-fluid'
   }

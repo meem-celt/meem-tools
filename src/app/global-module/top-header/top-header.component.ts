@@ -141,7 +141,7 @@ export class TopHeaderComponent implements OnInit {
             }
           ]
         };
-        this.utilService.setToast('Report ready for download', 'success', extraOptions);
+        this.utilService.setToast('Report ready for download', extraOptions);
       });
     }
   }

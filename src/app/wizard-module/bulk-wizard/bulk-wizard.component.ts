@@ -83,7 +83,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
   openModal() {
     if (this.isProgressing) {
-      this.utilService.setToast('Bulk Operation in progress. Please wait.', 'error');
+      this.utilService.setToast('Bulk Operation in progress. Please wait.');
       return;
     }
     this.dataShare.showDialogBox({
@@ -155,7 +155,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
   handleTabChanged(jump) {
     if (this.isProgressing) {
-      this.utilService.setToast('Bulk Operation in progress. Please wait.', 'error');
+      this.utilService.setToast('Bulk Operation in progress. Please wait.');
       return;
     }
     let wizard = JSON.parse(sessionStorage.getItem('wizard'));
@@ -173,7 +173,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
       if (process) {
         this.switchTab(jump);
       } else {
-        this.utilService.setToast(`No ${this.wizardTitle} added`, 'error');
+        this.utilService.setToast(`No ${this.wizardTitle} added`);
       }
     } else {
       if (jump == -1 && wizard?.lineItems && wizard.lineItems.length > 0) {
@@ -332,7 +332,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
   toNavigate() {
     if (this.isProgressing) {
-      this.utilService.setToast('Bulk Operation in progress. Please wait.', 'error');
+      this.utilService.setToast('Bulk Operation in progress. Please wait.');
       return;
     }
     if (this.router.url.includes(this.wizardRedirectionURL)) {

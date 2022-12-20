@@ -26,7 +26,6 @@ export class DataShareService {
     private navTabReload = new BehaviorSubject<string>('');
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     private uploadDocsAfterCreate = new BehaviorSubject<{}>({});
-    public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
     private hasNotificationPermissions = new BehaviorSubject<boolean>(false);
     private uploadDocsInfo = new BehaviorSubject<[]>([]);
@@ -52,12 +51,19 @@ export class DataShareService {
     private pushToAdserverButtonStatus = new Subject<boolean>();
     private notificationAction =  new BehaviorSubject<{}>({});
     private dialogForm = new BehaviorSubject<{}>({});;
+    private popUpInfo = new BehaviorSubject<{}>({});
 
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
     }
     setFilePreviewModalState(state) {
         this.toggleFilePreviewModal.next(state);
+    }
+    getPopUpInfo() {
+        return this.popUpInfo.asObservable();
+    }
+    setPopUpInfo(state) {
+        this.popUpInfo.next(state);
     }
     getNotificationPermission() {
         return this.hasNotificationPermissions.asObservable();
@@ -301,14 +307,6 @@ export class DataShareService {
 
     getDropDownStateForFilter() {
         return this.isShowDropDown.asObservable();
-    }
-
-    toggleErrorHandlingVisible(state) {
-        this.isErrorHandlingVisible.next(state);
-    }
-
-    getErrorHandlingVisible() {
-        return this.isErrorHandlingVisible.asObservable();
     }
 
     toggleCampaignPushAdServerStatus(state) {

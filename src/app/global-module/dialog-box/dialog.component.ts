@@ -106,7 +106,7 @@ export class DialogComponent implements OnInit, OnDestroy {
 
       this.api.postBaseURL(url, param).subscribe({ next: result => {
         this.mixpanelWidgetEvent(true, 'NA', result.id);
-        this.utilService.setToast(this.formConfig.success_snackbar.message, 'success');
+        this.utilService.setToast(this.formConfig.success_snackbar.message);
         this.dataShareService.setPageReload(true);
         this.closeAndDestroy();
         if (this.formConfig.meta['redirectionUrl']) {
@@ -114,7 +114,7 @@ export class DialogComponent implements OnInit, OnDestroy {
         }
       }, error: error => {
         this.mixpanelWidgetEvent(false, error.toString(), '');
-        this.utilService.setToast(this.formConfig.error_snackbar.message, 'error');
+        this.utilService.setToast(this.formConfig.error_snackbar.message);
         this.closeAndDestroy();
       }});
     }

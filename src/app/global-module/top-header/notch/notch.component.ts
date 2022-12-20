@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef } from '@angular/core';
+import { Component, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { IChartistAnimationOptions, IChartistData, ILineChartOptions, FixedScaleAxis } from 'chartist';
 import { ChartEvent, ChartType } from 'ng-chartist';
 import { ApiService } from '../../../_services/api.service';
@@ -98,7 +98,9 @@ export class NotchComponent {
   constructor(private service: ApiService,
     private mixpanelService: MixpanelService,
     private preference: PrefrencesService,
-    private router: Router,private utils: UtilsService) {
+    private router: Router,
+    private utils: UtilsService,
+    private cdr: ChangeDetectorRef) {
       this.resultData = new Notch();
 
       this.screenWidth = window.screen.width;
@@ -146,6 +148,7 @@ export class NotchComponent {
       this.barData.delivered = Math.round((Number(data.delivered) / max) * 100);
       this.barData.booked = Math.round((Number(data.booked) / max) * 100);
     }
+    this.cdr.detectChanges();
   }
 
   getData() {
@@ -216,6 +219,7 @@ export class NotchComponent {
         ticks: ticks,
         low: 0
       }
+      this.cdr.detectChanges();
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
     }, error: error => {
