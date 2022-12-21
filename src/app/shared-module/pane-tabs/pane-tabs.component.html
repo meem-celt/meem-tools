@@ -1,9 +1,32 @@
-<div class="row m-0 pane-tabs d-flex w-100" [ngClass]="{ 'dark': darkMode, 'small': small }">
-    <div *ngFor="let paneTab of tabs; let i = index" (click)="i !== activeTabIndex && change(i)" class="ml-4"
-        [ngClass]="(i === activeTabIndex ? 'activeTab': 'sg-color') + (i !== activeTabIndex ? ' cursor' : '') + (small ? '' : ' ts6')">
-        <span *ngIf="icons?.length" [innerHTML]="icons[i]"></span>
+<div class="row m-0 pane-tabs d-flex w-100" [ngClass]="{ 'dark': darkMode, 'small': small }" *ngIf="!position">
+    <span *ngTemplateOutlet="main"></span>
+</div>
+<div class="col m-0 p-0 pane-tabs-horizontal d-flex flex-column w-100" *ngIf="position === 'horizontal'">
+    <span *ngTemplateOutlet="main"></span>
+</div>
+<div class="my-0 px-4 flex-row pane-tabs d-flex w-100" [ngClass]="{ 'dark': darkMode, 'small': small}"
+    *ngIf="position === 'vertical'">
+    <div class="pt-4 pl-1 pr-3 text-center cursor" (click)="scrollLeft()"
+        [style.display]="!isOverflown() ? 'none' : 'block'" [ngClass]="leftScrollEnds ? 'op5 cursor-disabled' : 'op1'">
+        <i class="icon2-chevron-left cg-color"></i>
+    </div>
+    <div #paneTab class="d-flex flex-row m-0 p-0 justify-content-start vertical">
+        <span *ngTemplateOutlet="main"></span>
+    </div>
+    <div class="pt-4 px-3 text-center cursor" (click)="scrollRight()"
+        [style.display]="!isOverflown() ? 'none' : 'block'" [ngClass]="rightScrollEnds ? 'op5 cursor-disabled' : 'op1'">
+        <i class="icon2-chevron-right cg-color"></i>
+    </div>
+</div>
+
+<ng-template #main>
+    <div *ngFor="let paneTab of tabs; let i = index" (click)="i !== activeTabIndex && change(i)"
+        [ngClass]="position !== 'horizontal' ? (i === activeTabIndex ? 'activeTab': 'sg-color') + (i !== activeTabIndex ? ' cursor' : '') + (small ? '' : ' ts6') + (position === 'vertical' ? ' mr-3 text-nowrap' : ' ml-4') : 
+        (i === activeTabIndex ? 'bow-color wsp-color': 'd-color') + (i !== activeTabIndex ? ' cursor' : '') + ' sbh-12 fw-400 d-flex flex-row justify-content-between align-items-center'">
         {{ paneTab?.displayName ? paneTab.displayName : paneTab }} {{ count?.length ? ('(' + count[i] + ')') : '' }}
         <span *ngIf="isValid?.length" [ngClass]="isValid[i] ? 'icon2-check blgr-color' : 'icon2-fail bwn-color'"
             class="ml-1 text-center pww-color ic-12"></span>
+        <span [ngClass]="i === activeTabIndex ? 'd-block': 'd-none'" class="icon2-chevron-right ic-12 d-color mr-3 op-8"
+            *ngIf="position === 'horizontal'"></span>
     </div>
-</div>
+</ng-template>

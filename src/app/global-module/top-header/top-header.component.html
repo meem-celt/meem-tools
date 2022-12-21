@@ -2,7 +2,7 @@
     <div class="container-fluid">
         <div class="d-flex align-items-center justify-content-between">
             <div class="today-date">
-                <p class="t-12 pww-color text-nowrap mb-1">{{ dateString }}</p>
+                <p class="t-14 pww-color text-nowrap mb-1">{{ dateString }}</p>
                 <breadcrumb></breadcrumb>
             </div>
             <app-notch></app-notch>
@@ -24,11 +24,23 @@
                     </li>
                     <li *appPageComponentAction="'reportPane'">
                         <a class="cursor pl-4 pr-0 ml-1" (click)="openPane('report')">
-                            <span container="body" tooltip="Reports" placement="bottom" class="icon2-report ic-20 cg-color pb-4"><span [ngClass]="reportRead ? '': 'badge-round'"></span></span>
+                            <span container="body" tooltip="Reports" placement="bottom" class="icon2-report ic-24 cg-color pb-4"><span [ngClass]="reportRead ? '': 'badge-round'"></span></span>
                         </a>
                     </li>
                     <li *ngIf="permission=='edit' || permission=='admin'">
                         <app-create-button [permission]="permission"></app-create-button>
+                    </li>
+                    <li *appPageComponentAction="'notificationsPane'" class="pl-4 d-flex align-items-center">
+                        <div class="notification-divider ml-1"></div>
+                        <a class="cursor pr-0 pl-4" (click)="openPane('notificationsPane');">
+                            <span tooltip="{{ isPauseNotification ? 'Notifications paused until ' + pauseNotificationValue : 'Notifications' }}" container="body"
+                                class="ic-24 cg-color pb-4" placement="bottom" [ngClass]="isPauseNotification ? 'icon3-snooze' : 'icon3-bell'"><span></span></span>
+                            <div class="position-absolute rounded-circle text-center t-12 w-color"
+                                [ngClass]="isPauseNotification ? 'notification-snooze-count' : 'notification-count'"
+                                *ngIf="notificationCount > 0">
+                                <span *ngIf="!isPauseNotification">{{ notificationCount > 9 ? ('9+') : notificationCount}}</span>
+                            </div>
+                        </a>
                     </li>
                 </ul>
             </div>

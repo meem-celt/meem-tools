@@ -86,7 +86,7 @@ export class AnalyticsComponent implements OnInit {
         }
         if (route.includes('dashboard') || route.includes('login')) {
           document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
-        } else if (route.includes('settings')) {
+        } else if (route.includes('settings') || route.includes('simulation') || route.includes('notification')) {
           document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
         }
       }
@@ -135,7 +135,9 @@ export class AnalyticsComponent implements OnInit {
               this.userService.load().subscribe();
             }
             Userpilot.reload();
-          }           
+          }
+          sessionStorage.removeItem('wizard');
+          sessionStorage.removeItem('wizardProcessed');
         }
         let url = this.router.url;
         let title = url;

@@ -46,18 +46,22 @@ export class IconHtmlPipe implements PipeTransform {
 
       case "LineItem":
       case "Line Item":
+      case "icon2-line-item":
+      case "lineItem":
         html = `
         <span class="icon2-line-item ${customClasses ? customClasses : ''}"></span>
         `
         break;
 
       case "Advertiser":
+      case "advertiser": 
         html = `
           <span class="icon2-advertiser ${customClasses ? customClasses : ''}"></span>
           `
         break;
 
       case "Brand":
+      case "brand":  
         html = `
             <span class="icon2-brand ${customClasses ? customClasses : ''}"></span>
             `
@@ -152,6 +156,24 @@ export class IconHtmlPipe implements PipeTransform {
             <span class="icon2-creatives  ${customClasses ? customClasses : ''}"></span>
             `;
         break;
+
+      case 'triple-dot':
+        html = `
+            <span class="icon3-triple-icon ${customClasses ? customClasses : ''}"></span> 
+              `;
+        break;     
+
+      case 'reportjob':
+        html = `
+            <span class="icon2-report ${customClasses ? customClasses : ''}"></span> 
+              `;
+        break;       
+
+      case 'ticket':
+        html = `
+            <span class="icon3-ticket ${customClasses ? customClasses : ''}"></span> 
+              `;
+        break;  
         
       default:
         html = `

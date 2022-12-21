@@ -1,0 +1,132 @@
+<div class="pl-4" [ngClass]="isNotificationCenter ? 'mt-1' : 'mt-3'">
+    <div class="d-flex flex-row mx-0 px-0 align-items-center mb-4">
+        <div class="sbh-16 d-color w-75" *ngIf="isNotificationCenter">{{ tab?.displayName ? tab.displayName : '' }}
+            Notifications</div>
+        <div class="w-75 d-flex flex-row m-0 p-0 align-items-center" *ngIf="!isNotificationCenter">
+            <div class="search p-2 rounded-top-left rounded-bottom-left"><span
+                    class="icon icon2-search pl-0 sg-color ic-16"></span></div>
+            <input class="material-text-field rounded-top-right rounded-bottom-right" type="text"
+                placeholder="{{placeholder}}" (keyup)="onKeyUp($event)" [(ngModel)]="searchText">
+        </div>
+        <div class="ml-4 pl-1 pb-color sbh-12 cursor" (click)="markAsRead('all')"
+            [ngClass]="notificationsData.length === 0 ? 'op5 cursor-disabled' : 'op1'">Mark all as read</div>
+    </div>
+    <div class="d-flex flex-row justify-content-start alig-items-center mt-n4" *ngIf="isNotificationCenter">
+        <div class="sg-color pt-1 sbh-12 fw-400 pt-0 mr-2 text-nowrap">Show all unread</div>
+        <datatable-toggle class="mr-4" [cellValue]="isShowUnread"
+            (valueChanged)="isShowUnread=$event;filterDataBySearchText()" [buttonCSS]="toggleButtonCSS">
+        </datatable-toggle>
+    </div>
+</div>
+<div *ngIf="!notificationDetailDataFetch && scrollLoader"
+    class="text-center shb-14 text-uppercase blue-haze-color my-5">
+    <div class="spinner-border text-primary " role="status" style="width: 2rem; height: 2rem;z-index: 10000;">
+    </div>
+</div>
+<div class="mt-3" *ngIf="notificationDetailDataFetch">
+    <div class="d-flex flex-column justify-content-center align-items-center notification-empty-state"
+        *ngIf="notificationsData.length ===  0">
+        <img src="./assets/images/notification-empty-state.svg" />
+        <div class="text-center t-28 fw-700 text-uppercase mt-4 pt-2 wsp-color">
+            {{ getFilterCount(notificationsData) === 0 && searchText.length === 0 ? 'No new Notifications' : 'No
+            Notifications Matched' }}</div>
+        <div class="text-center sbh-14 fw-400 text-uppercase mt-4 sgt-color text-wrap mx-5 px-5">
+            There are no notifications to show. We'll let you know when we get good news for you
+        </div>
+    </div>
+    <div *ngIf="notificationsData.length > 0 && getFilterCount(notificationsData) > 0"
+        id="{{ isNotificationCenter ? 'horizontal-notifications-scroll' : 'notifications-scroll' }}"
+        class="mt-4 mr-1 px-0" (scroll)="scroll()"
+        [ngClass]="isNotificationCenter ? 'horizontal-notifications-scroll' : 'notifications-scroll'">
+        <div *ngFor="let notification of notificationsData;let i=index">
+            <div class="d-flex flex-row align-items-center sbh-10 light-gray mb-1 ts6 text-uppercase pl-4"
+                *ngIf="getLatestNotificationIndex(notification,i)">
+                <span *ngIf="getLatestNotificationIndex(notification,i)">Today</span>
+                <hr class="ml-3 col-10">
+            </div>
+            <div class="d-flex flex-row align-items-center sbh-10 light-gray mb-1 ts6 text-uppercase pl-4"
+                *ngIf="getOlderNotificationIndex(notification,i)">
+                <span>Older</span>
+                <hr class="ml-3 col-10 op5">
+            </div>
+            <div class="py-4 notification pl-4" (mouseenter)="showActionButton[i] = true;;isCloseDropdown=false"
+                (mouseleave)="showActionButton[i] = false;isCloseDropdown=true"
+                [ngClass]=" i%2 === 0 ? '' : 'bgw-color'">
+                <div class="d-flex flex-row p-0 align-items-center">
+                    <div class="col-1 p-0" style="max-width:45px">
+                        <span
+                            class="oval rounded-circle sbh-16 text-uppercase pww-color d-flex align-items-center justify-content-center ts6"
+                            [style.background-color]="(notification?.push_notification?.created_by_user || notification?.push_notification?.is_bulk) && notification?.background_color ? notification.background_color : ''"
+                            *ngIf="notification">
+                            <span *ngIf="notification?.push_notification?.created_by_user" class="text-uppercase"
+                                [ngClass]="notification.background_color === '#FC4CC5' || notification.background_color === '#7B40FF' ? 'pww-color' : 'wsp-color'">
+                                {{
+                                setCreatedByText(notification.push_notification.created_by_user) }}
+                            </span>
+                            <span class="bulk-icon"
+                                *ngIf="notification?.push_notification?.is_bulk && notification?.push_notification?.context_json?.type"
+                                [innerHTML]="notification.push_notification.context_json.type | iconHtml : 'ic-24 w-color'"></span>
+                            <img *ngIf="!notification?.push_notification?.created_by_user && !notification?.push_notification?.is_bulk"
+                                src="./assets/images/voiro_logo.svg" alt="Voiro logo" class="w-100 h-100" />
+                            <span class="position-absolute rounded-circle content-icon"
+                                *ngIf="notification?.push_notification?.content_type?.model"
+                                [innerHTML]="notification.push_notification.content_type.model | iconHtml : 'ic-16 w-color'"></span>
+                        </span>
+                    </div>
+                    <div class="col-8 mr-0 p-0 mt-2 ml-3">
+                        <a class="d-flex flex-column cursor" [routerLink]="navigateToDetailPage(notification)"
+                            (click)="$event.preventDefault();setMarkAsReadOnNav(notification)">
+                            <div class="sbh-14 fw-400 d-color text-wrap">{{
+                                notification.push_notification.parsed_message }}
+                            </div>
+                            <div class="sbh-12 fw-400 d-color op-5 mt-2" *ngIf="notification.push_notification">
+                                <span class="text-uppercase">{{ notification?.push_notification?.content_type?.model ?
+                                    notification.push_notification.content_type.model :
+                                    notification?.push_notification?.context_json?.type ? 'multiple ' +
+                                    notification.push_notification.context_json.type + 's' : ''}}</span>
+                                <span *ngIf="notification?.object_data?.id" class="mx-1">| {{notification.object_data.id
+                                    }}</span>
+                                <span *ngIf="notification?.object_data?.name">| <span appEllipses
+                                        style="max-width: 200px;">{{
+                                        notification.object_data.name
+                                        }}</span>
+                                </span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="p-0 ml-1 col-2">
+                        <div class="w-100 d-flex flex-row align-items-center position-absolute action-button justify-content-end"
+                            [style.visibility]="!showActionButton[i] ? 'hidden': 'visible'">
+                            <div class="icon2-check ic-16 cursor d-color" *ngIf="!notification.is_read"
+                                tooltip="Mark as Read" placement="left" container="body"
+                                (click)="markAsRead(i);$event.preventDefault()"></div>
+                            <app-common-dropdown [dropDownItems]="actionDropDownItems" [icon]="'triple-dot'"
+                                [iconClass]="'ic-24 d-color cursor'" [dropDownPlacement]="'left'"
+                                [styleCSS]="actionDropDownStyleCSS" (dropdownSelect)="onDropdownSelect($event)"
+                                [isCloseDropdown]="isCloseDropdown" class="ml-3">
+                            </app-common-dropdown>
+                        </div>
+                        <div class="d-flex flex-column align-items-end"
+                            [style.visibility]="showActionButton[i] ? 'hidden': 'visible'">
+                            <span [ngClass]="notification.is_read ? '': 'badge-round'"></span>
+                            <div *ngIf="notification.created_date" class="sbh-12 fw-400 sg-color text-nowrap mt-3">{{
+                                notification.created_date | formatTimeDifference }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="notification?.push_notification?.message3" class="mt-2 p-0 section col-8">
+                    <div class="comment p-2 sbh-10 fw-400 text-wrap mx-3 rounded wsp-color">
+                        {{ notification.push_notification.message3 }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div *ngIf="notificationsData && notificationsData.length > 0"
+            class="text-center shb-14 text-uppercase blue-haze-color my-4">
+            <span *ngIf="!scrollLoader">End of the List</span>
+            <div class="spinner-border text-primary " role="status" style="width: 2rem; height: 2rem;z-index: 10000;"
+                *ngIf="scrollLoader">
+            </div>
+        </div>
+    </div>
+</div>

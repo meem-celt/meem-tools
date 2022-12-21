@@ -171,6 +171,7 @@ import { TerminologyComponent } from './Terminology/terminology.component';
 import { FormatNumberCommasDirective } from './_directive/format-number-commas/format-number-commas.directive';
 import { CampaignSummaryPaneComponent } from '../shared-module/campaign-summary-pane/campaign-summary-pane.component';
 import { EntityOptionsComponent } from '../shared-module/entity-options/entity-options.component';
+import { CommonDropdownComponent } from './common-dropdown/common-dropdown.component';
 import { LoaderComponent } from './loader/loader.component';
 import { PopupInfoComponent } from './popup-info/popup-info.component';
 
@@ -323,6 +324,7 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     FormatNumberCommasDirective,
     CampaignSummaryPaneComponent,
     EntityOptionsComponent,
+    CommonDropdownComponent,
     LoaderComponent,
     PopupInfoComponent
   ],
@@ -401,6 +403,8 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     RightClickDropdownComponent,
     CampaignSummaryPaneComponent,
     EntityOptionsComponent,
+    DatatableToggleComponent,
+    CommonDropdownComponent,
     LoaderComponent,
     PopupInfoComponent
   ],

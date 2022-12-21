@@ -115,10 +115,10 @@ export class CreateButtonComponent implements OnInit {
   async checkIfButtonConfigHidden() {
     this.createConfig = await this.createConfig.reduce(async (urlFn, createButtonConfig)  => {
       let result = await this.utilService.isCreateButtonHidden(createButtonConfig, this.activeUrl);
-      if(result) {
+      if (result) {
         return urlFn;
       }
-        return (await urlFn).concat(createButtonConfig);
+      return (await urlFn).concat(createButtonConfig);
     }, []);
     this.cdr.detectChanges();
   }

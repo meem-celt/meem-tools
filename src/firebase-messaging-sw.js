@@ -16,8 +16,8 @@ const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage(function (payload) {
   // Customize notification here
-  if (payload.title) {
-    var notificationTitle = payload.data.customTitle;
+  if (payload?.data?.title && !payload.notification) {
+    var notificationTitle = payload.data.title;
     var notificationOptions = {
       body: payload.data.message,
       icon: "/assets/images/voiro_logo.svg",

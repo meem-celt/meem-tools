@@ -1,12 +1,6 @@
-<div class="position-absolute w-100 h-100 spinner" *ngIf="!initialLoad">
-    <div class="d-flex text-center align-items-center">
-        <span class="spinner-border text-primary align-middle"></span>
-        <span class="p-3 t-12 ts6 d-color ">Fetching Action Items</span>
-    </div>
-</div>
 <div class="ml-4" *ngIf="initialLoad">
     <div class="row d-flex justify-content-between mx-0 loadingAnim">
-        <div class="d-flex flex-row align-items-center cursor" (click)="addActionItem()">
+        <div class="d-flex flex-row align-items-center cursor" (click)="actionItem()">
             <div class="p-1 rounded-circle mr-1" style="border: solid 1px #228cff;">
                 <div class="icon2-add pb-color rounded-circle ic-12"></div>
             </div>
@@ -66,7 +60,7 @@
             <div class="mr-2 history">
                 <tr class="row ml-0 mr-3 report cursor"
                     *ngFor="let data of actionItemsArr | filter:searchText; let i = index"
-                    (click)="editActionItem(data.id, data.action_summary)">
+                    (click)="actionItem(data.id)">
                     <td class="col-1 t-12 px-0 d-color mt-2 flex-column d-flex">
                         <p class="m-0 px-2 flex-column" *ngIf="data.id">{{ data.id}} </p>
                         <p class="m-0 px-2 flex-column" *ngIf="!data.id"> - </p>
@@ -109,4 +103,10 @@
         class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
     <div *ngIf="actionItemsArr.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No Action
         Items To Be Displayed</div>
+</div>
+<div *ngIf="!initialLoad" class="position-absolute w-100 h-100 pane-spinner">
+    <div class="d-flex text-center align-items-center flex-column">
+        <span class="spinner-border text-primary align-middle"></span>
+        <span class="p-3 t-12 ts6 d-color ">Fetching Action Items</span>
+    </div>
 </div>

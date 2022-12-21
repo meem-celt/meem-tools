@@ -19,7 +19,6 @@ export class FormPaneComponent implements OnInit {
   @Input() data: any;
   formName: string;
   id: number;
-  name: string;
   parentEntityId: string;
   isConfigDisabled: Boolean;
   errorMessage: string;
@@ -92,7 +91,6 @@ export class FormPaneComponent implements OnInit {
     if (this.data?.data) {
       this.formName = this.data.data['key'];
       this.id = this.data.data['id'];
-      this.name = this.data.data['name'];
       this.isConfigDisabled = this.data.data['isConfigDisabled'];
       this.errorMessage = this.data.data['errorMessage'];
       this.isDuplicate = this.data.data['duplicateData'];
@@ -149,9 +147,10 @@ export class FormPaneComponent implements OnInit {
 
       if (fields.meta && fields.meta['isAnotherTab']) {
         this.isAnotherTab = true;
-        fields.meta['tabs'].forEach(tab=>{
+        this.tabs = [];
+        fields.meta['tabs'].forEach((tab: any) => {
           this.tabs.push(tab.name);
-        })
+        });
         if (this.id) {
           if (fields.meta['setTitle'] && fields.meta['getTitleUrl']) {
             this.api.getBaseURL(fields.meta['getTitleUrl'] + this.id + '/?fields=id,name').subscribe({ next: res => {
