@@ -66,7 +66,9 @@
                             <div appEllipses class="col-7 sbh-10 d-color text-nowrap">
                                 {{ doc['name'] }}
                             </div>
-                            <div class="col-5 text-right t-10 d-color" placement="top" appEllipses>
+                            <div class="col-5 text-right t-10 d-color"
+                                tooltip="{{ doc['roValue'] | formatNumberCommas : {'type':'currency', 'currency': currency.name} }}" placement="top"
+                                placement="top" appEllipses>
                                 {{ doc['roValue'] | formatNumber:"":{'style':
                                 'currency','currency': currency.name, 'suffix':true,'suffixForm':
                                 'short','maximumFractionDigits':2} }}
@@ -210,7 +212,7 @@
                                             </div>
                                         </div>
 
-                                        <div class="row mx-0 mt-4">
+                                        <div class="row mx-0 mt-2">
                                             <div class="col-6 t-10 ts6 d-color px-0" appEllipses>
                                                 <span>
                                                     {{doc['value'] | formatNumberCommas : {'type':'number',
@@ -256,7 +258,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="row mx-0 mt-4">
+                                        <div class="row mx-0 mt-2">
                                             <div appEllipses class="col-6 px-0 t-10 ts6 d-color">
                                                 <span>{{ doc['roValue'] | formatNumberCommas : {'type':'number',
                                                     'maximumFractionDigits': 2} }}</span>
@@ -312,10 +314,11 @@
                                     {{ data.date | date:'MMM d, y' }}
                                 </div>
                             </div>
-                            <div *ngIf="data.pipe=='keyValue'"
-                                class="d-flex w-100 br p-2 justify-content-center flex-column align-items-start">
-                                <span appEllipses class="name-wrap t-10 ts6 d-color" placement="top"
-                                    *ngIf="data.hasOwnProperty('value') && !data.hasOwnProperty('string')">{{ data.value
+                            <div *ngIf="data.pipe=='keyValue'" class="d-flex w-100 br p-2 justify-content-center flex-column align-items-start">
+                                <span appEllipses class="name-wrap t-10 ts6 d-color"
+                                    tooltip="{{ data.value | formatNumberCommas : {'type':'currency', 'currency': currency.name} }}" placement="top"
+                                    *ngIf="data.hasOwnProperty('value') && !data.hasOwnProperty('string')">{{
+                                    data.value
                                     | formatNumber:"":{'style':
                                     'currency','currency': currency.name, 'suffix':true,'suffixForm':
                                     'short','maximumFractionDigits':2} }}
