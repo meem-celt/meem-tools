@@ -40,7 +40,7 @@ export class WizardRateDetailsComponent implements OnInit {
   newFormName: string;
   discount: number;
   treeLoaded = false;
-  setFields: any[];
+  setFields: any[] = [];
   exchangeRate: number;
 
   constructor(private dataShare: DataShareService, private service: ApiService,
