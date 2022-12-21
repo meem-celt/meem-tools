@@ -24,62 +24,33 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   height = 196;
   chartType: string;
   chartMetrics = [];
-  params = {
-    'report_parameters': {
-      'date_range': {
-        'start_date': '',
-        'end_date': ''
-      },
-      'dimensions': [],
-      'metrics': [],
-      'dimension_filters': []
-    }
-  };
-  paramsChanged = 0;
+  data: any[];
+  params: any[];
+  // Params from config (Its a list so multiple views / templates can be queried)
+  // [
+  //   {
+  //     'view': '', (or) 'report_template': { 'template_name': '' },
+  //     'report_parameters': {
+  //       'dimensions': [],
+  //       'metrics': [],
+  //       'dimension_filters': [],
+  //       'calculated_metrics': []
+  //     }
+  //   }
+  // ];
   filtersMixpanel = [];
-  download = 0;
   searchValue = '';
   formName: string;
   subFilter: any;
   excludedFilters: string[] = [];
   tabs = [];
   tabIndex = 0;
-  calculatedMetrics = {};
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService) { }
 
   ngOnInit(): void {
     this.height = (this.config.height * 196) + ((this.config.height - 1) * 20);
     this.chartType = this.config.chart_type;
-    let metrics = [];
-    let dimensions = [];
-    if (this.config.metrics) {
-      this.config.metrics.forEach((element: any) => {
-        metrics.push(element.key);
-      });
-    }
-    if (this.config.dimension) {
-      if (this.config.dimension.includes(',')) {
-        dimensions = [...this.config.dimension.split(',')];
-      } else {
-        dimensions.push(this.config.dimension);
-      }
-    }
-    if (this.config?.calculatedMetrics) {
-      if (Array.isArray(this.config.calculatedMetrics)) {
-        this.config.calculatedMetrics.forEach((metric: any) => {
-          this.calculatedMetrics = Object.assign(this.calculatedMetrics, metric);
-        });
-      } else {
-        this.calculatedMetrics = Object.assign(this.calculatedMetrics, this.config.calculatedMetrics);
-      }
-      this.params.report_parameters['calculated_metrics'] = Object.assign({}, this.calculatedMetrics);
-    }
-    if (this.config?.dimensionFilters) {
-      this.params.report_parameters.dimension_filters = [...this.config.dimensionFilters];
-    }
-    this.params.report_parameters.metrics = [...metrics];
-    this.params.report_parameters.dimensions = [...dimensions];
     if (this.config?.excludedFilters) {
       this.excludedFilters = this.config.excludedFilters;
     }
@@ -87,11 +58,10 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.globalFilterChanged && (!this.formName || this.formLoaded)) {
+    if (changes.globalFilter && (!this.formName || this.formLoaded)) {
       if (this.globalFilter && (this.globalFilter.hasOwnProperty('MonthRange') || this.globalFilter.hasOwnProperty('YearRange'))) {
         this.setParams();
       }
-      this.paramsChanged++;
     }
     if (changes.recheck?.currentValue && !this.initialLoad) {
       this.resultArrived = false;
@@ -106,30 +76,19 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     this.formLoaded = true;
     this.subFilter = event;
     this.setParams();
-    this.paramsChanged++;
   }
 
   setParams() {
+    this.params = [...this.config.params];
     this.filtersMixpanel = [];
     let timeLabel = this.globalFilter.hasOwnProperty('MonthRange') ? 'MonthRange' : (this.globalFilter.hasOwnProperty('YearRange') ? 'YearRange' : 'DayRange');
-    if (this.config?.timeKey) {
-      this.params.report_parameters.date_range.start_date = format(addYears(startOfToday(), -3), 'yyyy-MM-dd');
-      this.params.report_parameters.date_range.end_date = format(startOfToday(), 'yyyy-MM-dd');
-    } else {
-      this.params.report_parameters.date_range.start_date = this.globalFilter[timeLabel].split(',')[0];
-      this.params.report_parameters.date_range.end_date = this.globalFilter[timeLabel].split(',')[1];
+    if (!this.config?.timeKey) {
       this.filtersMixpanel.push({ 'Time': timeLabel });
       let rangeParam = {};
       rangeParam[timeLabel] = this.globalFilter[timeLabel];
       this.filtersMixpanel.push(rangeParam);
     }
-    this.params.report_parameters.dimension_filters = [];
-    if (this.config?.dimensionFilters) {
-      this.params.report_parameters.dimension_filters = [...this.config.dimensionFilters];
-    }
-    let dimension_filter = {
-      'filters': []
-    };
+    let dimensionFilters = [];
     Object.keys(this.globalFilter).forEach(key => {
       if (key != 'time' && key != (timeLabel)) {
         if (!this.excludedFilters.includes(key) && this.globalFilter[key]?.length) {
@@ -148,7 +107,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
               }
             });
           }
-          dimension_filter.filters.push({
+          dimensionFilters.push({
             'field': key,
             'include': true,
             'operator_string': 'in',
@@ -164,9 +123,9 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     });
     if (this.subFilter) {
       Object.keys(this.subFilter).forEach(key => {
-        let exists = dimension_filter.filters.findIndex(filter => filter.field == key);
+        let exists = dimensionFilters.findIndex(filter => filter.field == key);
         if (exists > -1) {
-          dimension_filter.filters.splice(exists, 1);
+          dimensionFilters.splice(exists, 1);
         }
         if (!key.includes('compare') && this.subFilter[key] && 
           (!Array.isArray(this.subFilter[key]) || (Array.isArray(this.subFilter[key]) && this.subFilter[key].length))) {
@@ -193,7 +152,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
                   break;
               }
               if (value?.length) {
-                dimension_filter.filters.push({
+                dimensionFilters.push({
                   'field': timeKey + '__range',
                   'include': true,
                   'operator_string': '=',
@@ -208,9 +167,13 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
               } else {
                 dimensions.push(value);
               }
-              this.params.report_parameters.dimensions = [...dimensions];
+              this.params.forEach((param: any) => {
+                param.report_parameters.dimensions = [...dimensions];
+              });
             } else if (key == 'metric') {
-              this.params.report_parameters.metrics = [filter];
+              this.params.forEach((param: any) => {
+                param.report_parameters.metrics = [filter];
+              });
               this.config = Object.assign(this.config, {
                 metrics: [{ key: filter, name: this.subFilter[key]['label'] }]
               });
@@ -221,14 +184,14 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
                   values.push(value.id);
                 }
               });
-              dimension_filter.filters.push({
+              dimensionFilters.push({
                 'field': key,
                 'include': true,
                 'operator_string': 'in',
                 'value': values
               });
             } else {
-              dimension_filter.filters.push({
+              dimensionFilters.push({
                 'field': filter == 'null' ? (key + '__isnull') : key,
                 'include': true,
                 'operator_string': '=',
@@ -250,41 +213,60 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
         }
       });
     }
-    this.params.report_parameters.dimension_filters.push(dimension_filter);
-    if (this.config?.order_by) {
-      Object.assign(this.params.report_parameters, {
-        'order_by': [
-          {
-            'field_name': (this.config.order_by + '__sum'),
-            'sort_order': 'descending'
-          }
-        ]
-      });
-    } else if ((!this.config?.timeKey && ['Bar', 'Line', 'Combine'].includes(this.chartType) && 
-      !this.config?.dimensionAxis) || this.config?.time_dimension) {
-      let time_dimension: string;
-      if (this.config?.rangeBasedDimension && timeLabel.replace('Range', '') == 'Month' 
-        && differenceInMonths(new Date(this.params.report_parameters.date_range.end_date), new Date(this.params.report_parameters.date_range.start_date)) == 0) {
-        time_dimension = 'day';
+    this.params.forEach((param: any) => {
+      if (this.config?.timeKey) {
+        param.report_parameters['date_range'] = {
+          start_date: format(addYears(startOfToday(), -3), 'yyyy-MM-dd'),
+          end_date: format(startOfToday(), 'yyyy-MM-dd')
+        };
       } else {
-        time_dimension = (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : timeLabel.replace('Range', '').toLowerCase());
+        param.report_parameters['date_range'] = {
+          start_date: this.globalFilter[timeLabel].split(',')[0],
+          end_date: this.globalFilter[timeLabel].split(',')[1]
+        };
       }
-      Object.assign(this.params.report_parameters, {
-        'time_dimension': time_dimension,
-        'order_by': [
-          {
-            'field_name': time_dimension
-          }
-        ]
-      });
-    } else {
-      if (this.params.report_parameters['time_dimension']) {
-        delete this.params.report_parameters['time_dimension'];
+      if (param.report_parameters.dimension_filters?.length) {
+        dimensionFilters = [...dimensionFilters, ...param.report_parameters.dimension_filters[0]['filters']];
       }
-      if (this.params.report_parameters['order_by']) {
-        delete this.params.report_parameters['order_by'];
+      param.report_parameters.dimension_filters = [{
+        filters: [...dimensionFilters]
+      }];
+      if (this.config?.order_by) {
+        Object.assign(param.report_parameters, {
+          'order_by': [
+            {
+              'field_name': this.config.order_by,
+              'sort_order': 'descending'
+            }
+          ]
+        });
+      } else if ((!this.config?.timeKey && ['Bar', 'Line', 'Combine'].includes(this.chartType) && 
+        !this.config?.dimensionAxis) || this.config?.time_dimension) {
+        let time_dimension: string;
+        if (this.config?.rangeBasedDimension && timeLabel.replace('Range', '') == 'Month' 
+          && differenceInMonths(new Date(param.report_parameters.date_range.end_date), new Date(param.report_parameters.date_range.start_date)) == 0) {
+          time_dimension = 'day';
+        } else {
+          time_dimension = (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : timeLabel.replace('Range', '').toLowerCase());
+        }
+        Object.assign(param.report_parameters, {
+          'time_dimension': time_dimension,
+          'order_by': [
+            {
+              'field_name': time_dimension
+            }
+          ]
+        });
+      } else {
+        if (param.report_parameters['time_dimension']) {
+          delete param.report_parameters['time_dimension'];
+        }
+        if (param.report_parameters['order_by']) {
+          delete param.report_parameters['order_by'];
+        }
       }
-    }
+    });
+    this.service.postBaseURL('core/report/', { reports: [...this.params] });
   }
 
   expand() {

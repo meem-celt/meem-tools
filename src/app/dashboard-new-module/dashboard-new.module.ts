@@ -5,11 +5,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 /* Dashboard Components */
 import { DashboardNewComponent } from './dashboard-new.component';
 import { CommonWidgetComponent } from './common-widget/common-widget.component';
-import { DashboardLoaderComponent } from './common-widget/dashboard-loader/dashboard-loader.component';
-import { DashboardEmptyComponent } from './common-widget/dashboard-empty/dashboard-empty.component';
 import { ChartHeaderComponent } from './common-widget/chart-header/chart-header.component';
 import { LineBarChartComponent } from './common-widget/line-bar-chart/line-bar-chart.component';
-import { SearchTableChartPipe } from 'src/app/_pipes/search-table-chart.pipe';
 import { DashboardNewRoutingModule } from './dashboard-new-routing.module';
 
 import { SharedModuleModule } from '../shared-module/shared-module.module';
@@ -23,10 +20,7 @@ import { NgxEchartsModule } from 'ngx-echarts';
     DashboardNewComponent,
     CommonWidgetComponent,
     ChartHeaderComponent,
-    DashboardEmptyComponent,
-    DashboardLoaderComponent,
-    LineBarChartComponent,
-    SearchTableChartPipe
+    LineBarChartComponent
   ],
   imports: [
     SharedModuleModule,

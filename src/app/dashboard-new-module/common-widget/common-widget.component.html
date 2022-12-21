@@ -1,8 +1,12 @@
 <div [style.height.px]="height" class="d-flex flex-column">
     <app-skelton-loader *ngIf="!initialLoad" [height]="height" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
     <div *ngIf="!resultArrived || (resultArrived && resultEmpty)" class="flex-grow-1 justify-content-center align-items-center">
-        <dashboard-loader *ngIf="!resultArrived"></dashboard-loader>
-        <dashboard-empty *ngIf="resultArrived && resultEmpty"></dashboard-empty>
+        <app-common-loader *ngIf="!resultArrived"></app-common-loader>
+        <div *ngIf="resultArrived && resultEmpty" class="container h-100 text-center d-flex align-items-center justify-content-center flex-column">
+            <img src="assets/images/DashboardEmptyState.svg" alt="Dashboard Empty" class="mb-3"/>
+            <br />
+            <span class="t-10 cg-color">Unfortunately, there is no data available to be shown in this section.</span>
+        </div>
     </div>
     <dashboard-chart-header [config]="config" [tabs]="tabs" [chartType]="chartType" [globalFilter]="globalFilter" 
         [chartMetrics]="chartMetrics" [resultArrived]="resultArrived" [resultEmpty]="resultEmpty"
@@ -11,17 +15,17 @@
     <div [ngSwitch]="chartType" [ngClass]="initialLoad && resultArrived && !resultEmpty ? 'd-block' : 'd-none'"
         class="flex-grow-1 flex-shrink-1">
         <dashboard-line-bar-chart *ngSwitchCase="'Line'" [config]="config" [subFilter]="subFilter"
-            (loadedEvent)="emitFunction('initialLoad', $event)" [download]="download" (downloadable)="emitFunction('downloadable', $event)"
+            (loadedEvent)="emitFunction('initialLoad', $event)" (downloadable)="emitFunction('downloadable', $event)"
             (resultsArrivedEvent)="emitFunction('resultArrived', $event)" (emptyEvent)="emitFunction('resultEmpty', $event)" 
             [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params"
             [filtersMixpanel]="filtersMixpanel"></dashboard-line-bar-chart>
         <dashboard-line-bar-chart *ngSwitchCase="'Bar'" [config]="config" [subFilter]="subFilter"
-            (loadedEvent)="emitFunction('initialLoad', $event)" [download]="download" (downloadable)="emitFunction('downloadable', $event)"
+            (loadedEvent)="emitFunction('initialLoad', $event)" (downloadable)="emitFunction('downloadable', $event)"
             (resultsArrivedEvent)="emitFunction('resultArrived', $event)" (emptyEvent)="emitFunction('resultEmpty', $event)" 
             [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params"
             [filtersMixpanel]="filtersMixpanel"></dashboard-line-bar-chart>
         <dashboard-line-bar-chart *ngSwitchCase="'Combine'" [config]="config" [subFilter]="subFilter"
-            (loadedEvent)="emitFunction('initialLoad', $event)" [download]="download" (downloadable)="emitFunction('downloadable', $event)"
+            (loadedEvent)="emitFunction('initialLoad', $event)" (downloadable)="emitFunction('downloadable', $event)"
             (resultsArrivedEvent)="emitFunction('resultArrived', $event)" (emptyEvent)="emitFunction('resultEmpty', $event)" 
             [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params"
             [filtersMixpanel]="filtersMixpanel"></dashboard-line-bar-chart>
