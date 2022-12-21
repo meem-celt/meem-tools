@@ -1,4 +1,4 @@
-<div [ngClass]="rowForm ? 'position-absolute' : ''" 
+<div [ngClass]="[rowForm ? 'position-absolute' : '', fields?.metaData?.['customCSS'] ? fields.metaData.customCSS : '']" 
     class="text-danger text-capitaliaze t-12" [id]="fields.key + '_field'">
     <div *ngIf="fieldControl.errors?.minlength">
         {{ fields.errorLabel }} must be at least {{ fields.minLength }} characters long.

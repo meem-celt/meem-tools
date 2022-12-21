@@ -42,7 +42,7 @@ export class WizardRateDetailsComponent implements OnInit {
   discount: number;
   treeLoaded = false;
   rateCardTreeDisabled: boolean = false;
-  setFields: any[];
+  setFields: any[] = [];
   exchangeRate: number;
 
   constructor(
