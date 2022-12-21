@@ -135,7 +135,9 @@ export class AnalyticsComponent implements OnInit {
               this.userService.load().subscribe();
             }
             Userpilot.reload();
-          }           
+          }
+          sessionStorage.removeItem('wizard');
+          sessionStorage.removeItem('wizardProcessed');
         }
         let url = this.router.url;
         let title = url;
