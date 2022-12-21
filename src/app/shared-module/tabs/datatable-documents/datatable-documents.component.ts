@@ -58,6 +58,8 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   group = '';
   searchValue = '';
   searchInput = false;
+  activeGroupName = '';
+  externalData = {};
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router,
@@ -150,13 +152,13 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
       if (search) {
         switch (this.group) {
           case 'RO Document':
-            this.selectedLineItems = this.originalSelectedLineItems.filter(lineItem => lineItem.name.toLowerCase().includes(search.toLowerCase()) || lineItem.id.toString().includes(search.toString()));
+            this.externalData['LineItemRoDocs'] = this.selectedLineItems = this.originalSelectedLineItems.filter(lineItem => lineItem.name.toLowerCase().includes(search.toLowerCase()) || lineItem.id.toString().includes(search.toString()));
             break;
           case 'Line Item':
-            this.selectedRODocs = this.originalSelectedRODocs.filter(doc => doc.name.toLowerCase().includes(search.toLowerCase()) || doc.id.toString().includes(search.toString()));
+            this.externalData['roDocuments'] = this.selectedRODocs = this.originalSelectedRODocs.filter(doc => doc.name.toLowerCase().includes(search.toLowerCase()) || doc.id.toString().includes(search.toString()));
             break;
           case 'Brand':
-            this.selectedBrands = this.originalSelectedBrands.filter(val => (val?.ro_id && val.ro_id.toString().includes(search)) || val?.lineItem_id && (val.lineItem_id.toString().includes(search) || val.lineItem_name.toString().includes(search)));
+            this.externalData['roDocumentsBrand'] = this.selectedBrands = this.originalSelectedBrands.filter(val => (val?.ro_id && val.ro_id.toString().includes(search)) || val?.lineItem_id && (val.lineItem_id.toString().includes(search) || val.lineItem_name.toString().includes(search)));
             break;
         }
       } else {
@@ -200,6 +202,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     this.metaData = [];
     switch (this.group) {
       case 'RO Document':
+        this.activeGroupName = 'LineItemRoDocs';
         let lineItemIds = [];
         if (this.activeIndex.length == 1) {
           let ind = this.roDocuments.findIndex(ele => ele.id == this.activeIndex[0]);
@@ -229,10 +232,12 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
           this.metaData.push({ pipe: 'keyValue', key: 'Remaining value', value: value - exhausted });
         }
         
+        this.externalData['LineItemRoDocs'] = this.selectedLineItems;
         this.selectedLineItems.map(ele => ele['ro_id'] = ele.roDoc.id);
         this.originalSelectedLineItems = [...this.selectedLineItems];
         break;
       case 'Line Item':
+        this.activeGroupName = 'roDocuments';
         let roIds = [];
         if (this.activeIndex.length == 1) {
           let ind = this.lineItems.findIndex(ele => ele.id == this.activeIndex[0]);
@@ -258,11 +263,12 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
           this.metaData.push({ pipe: 'keyValue', key: 'Consumed Value', value: value });
           this.metaData.push({ pipe: 'keyValue', key: 'Remaining value', value: roValue - value > 0 ? roValue - value : roValue });
         }
-        this.selectedRODocs = this.roDocuments.filter(rodoc => roIds.includes(rodoc.id));
+        this.externalData['roDocuments'] = this.selectedRODocs = this.roDocuments.filter(rodoc => roIds.includes(rodoc.id));
         this.originalSelectedRODocs = this.roDocuments.filter(rodoc => roIds.includes(rodoc.id));
         this.selectedRODocs.map(ele => ele['ro_id'] = ele.id);
         break;
       case 'Brand':
+        this.activeGroupName = 'roDocumentsBrand';
         this.selectedBrands = [];
         if (this.activeIndex.length == 1) {
           let ind = this.groupByBrand.findIndex(ele => ele.id == this.activeIndex[0]);
@@ -287,6 +293,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
               value['value'] = lineItemValue;
               return value;
             });
+            this.externalData['roDocumentsBrand'] = this.selectedBrands;
             this.originalSelectedBrands = [...this.selectedBrands];
           }
         } else if (this.activeIndex.length > 1) {
@@ -312,6 +319,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
               this.selectedBrands.push(value);
             });
           });
+          this.externalData['roDocumentsBrand'] = this.selectedBrands;
           this.originalSelectedBrands = [...this.selectedBrands];
         }
         break;

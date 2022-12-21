@@ -138,147 +138,16 @@
                         </span>
                     </div>
                     <div class="cards p-0" *ngIf="roDocuments.length > 0 && group=='RO Document'">
-                        <ng-container *ngFor="let doc of roDocuments;let i=index">
-                            <div class="ml-0 px-3 py-3 d-flex justify-content-between list"
-                                [ngClass]="activeIndex.includes(doc['id'])?'active-file':''">
-                                <input id="dt-doc-{{i}}"
-                                    [disabled]="activeIndex.length==1 && activeIndex.includes(doc['id'])"
-                                    [checked]="activeIndex.includes(doc['id'])" class="mr-3 checkbox d-block" type="checkbox"
-                                    (change)="onCheckboxChangeFn($event.target.checked,doc['id'])">
-                                <div class="d-flex cursor flex-grow-1 mr-3" (click)="setActiveIndex(doc['id'])">
-                                    <div class="d-flex flex-column flex-grow-1 rounded list-details p-2">
-                                        <div class="row mb-auto">
-                                            <div class="col-7 sbh-10 d-color text-nowrap">
-                                                <div appEllipses>{{ doc['name'] }}</div>
-                                                <div class="t-10 l-color">
-                                                    {{ doc['roDate'] ? doc['roDate'] : doc['roStartDate'] | date:
-                                                    'MMMd,y' }}
-                                                    | {{ doc['id'] }}
-                                                </div>
-                                            </div>
-                                            <!-- <div class="col-5 icon text-right t-10 d-color">
-                                                <span (click)="handleDownload(doc);"
-                                                    class="cursor icon2-download file-icon"></span>
-                                            </div> -->
-                                        </div>
-
-                                        <div class="row mt-2">
-                                            <div class="col-7 align pr-0">
-                                                <span class="t-10 ts6 d-color text-uppercase"
-                                                    tooltip="{{ doc['unconsumed_value'] | formatNumber:'':{'style':
-                                                'currency','currency': currency.name, 'suffix':true,'suffixForm': 'short','maximumFractionDigits':2}  }} "
-                                                    placement="top">
-                                                    {{getTruncatedText(doc['unconsumed_value']) }}
-                                                </span>
-                                                /
-                                                <span class="t-10 ts6 d-color text-uppercase"
-                                                    tooltip="{{ doc['roValue'] | formatNumber:'':{'style':
-                                                 'currency','currency': currency.name, 'suffix':true,'suffixForm': 'short','maximumFractionDigits':2}  }} "
-                                                    placement="top">
-                                                    {{getTruncatedText(doc['roValue']) }}
-                                                </span>
-                                                <!-- </div> -->
-                                                <div class="sbh-10 ts6 l-color text-uppercase">Remaining Value</div>
-                                            </div>
-                                            <div class="col-5 p-0">
-                                                <div appEllipses class="t-10 ts6 d-color text-uppercase">{{
-                                                    doc['roBrandName'] }}</div>
-                                                <div class="sbh-10 ts6 l-color text-uppercase">Brand</div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <span class="icon2-chevron-right t-10 align-self-center mr-2 active-icon"></span>
-                            </div>
-                        </ng-container>
+                        <span
+                        *ngTemplateOutlet="docDataTemplate;context:{docsData: roDocuments, docsGroup: 'RO Document'}"></span>
                     </div>
                     <div class="cards p-0" *ngIf="lineItems.length > 0 && group=='Line Item'">
-                        <ng-container *ngFor="let doc of lineItems;let i=index">
-                            <div class="ml-0 px-3 py-3 d-flex justify-content-between list"
-                                [ngClass]="activeIndex.includes(doc['id'])?'active-file':''">
-                                <input id="dt-doc-{{i}}"
-                                    [disabled]="activeIndex.length==1 && activeIndex.includes(doc['id'])"
-                                    [checked]="activeIndex.includes(doc['id'])" class="mr-3 checkbox d-block" type="checkbox"
-                                    (change)="onCheckboxChangeFn($event.target.checked,doc['id'])">
-                                <div class="d-flex cursor flex-grow-1 mr-3" (click)="setActiveIndex(doc['id'])">
-                                    <div class="d-flex flex-column flex-grow-1 rounded list-details p-2">
-                                        <div class="row mb-auto">
-                                            <div class="col-7 sbh-10 d-color text-nowrap">
-                                                <div appEllipses>{{ doc['name'] }}</div>
-                                                <div class="t-10 l-color">
-                                                    {{ doc['created_date'] | date: 'MMMd,y' }}
-                                                    | {{ doc['id'] }}
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="row mx-0 mt-2">
-                                            <div class="col-6 t-10 ts6 d-color px-0" appEllipses>
-                                                <span>
-                                                    {{doc['value'] | formatNumberCommas : {'type':'number',
-                                                    'maximumFractionDigits': 2} }}
-                                                </span>
-                                            </div>
-                                            <div class="col-6 p-0 t-10 ts6 d-color" appEllipses>
-                                                <span>
-                                                    {{ (doc?.['value'] && doc?.['roDoc']?.['roValue'] ? doc['value'] >
-                                                    doc['roDoc']['roValue'] ?
-                                                    doc['roDoc']['roValue'] : doc['roDoc']['roValue'] - doc['value']
-                                                    :'0') | formatNumberCommas : {'type':'number',
-                                                    'maximumFractionDigits': 2} }}
-                                                </span>
-
-                                            </div>
-                                            <div class="px-0 col-6 sbh-10 ts6 l-color text-uppercase">Consumed Value
-                                            </div>
-                                            <div class="col-6 p-0 sbh-10 ts6 l-color text-uppercase">Remaining Value
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <span class="icon2-chevron-right t-10 align-self-center mr-2 active-icon"></span>
-                            </div>
-                        </ng-container>
+                        <span
+                        *ngTemplateOutlet="docDataTemplate;context:{docsData: lineItems, docsGroup: 'Line Item'}"></span>
                     </div>
                     <div class="cards p-0" *ngIf="groupByBrand.length > 0 && group=='Brand'">
-                        <ng-container *ngFor="let doc of groupByBrand;let i=index">
-                            <div class="ml-0 px-3 py-3 d-flex justify-content-between list"
-                                [ngClass]="activeIndex.includes(doc['id'])?'active-file':''">
-                                <input id="dt-doc-{{i}}"
-                                    [disabled]="activeIndex.length==1 && activeIndex.includes(doc['id'])"
-                                    [checked]="activeIndex.includes(doc['id'])" class="mr-3 checkbox d-block" type="checkbox"
-                                    (change)="onCheckboxChangeFn($event.target.checked,doc['id'])">
-                                <div class="d-flex cursor flex-grow-1 mr-3" (click)="setActiveIndex(doc['id'])">
-                                    <div class="d-flex flex-column flex-grow-1 rounded list-details p-2">
-                                        <div class="row mb-auto">
-                                            <div class="col-7 sbh-10 d-color text-nowrap">
-                                                <div appEllipses>{{ doc['name'] }}</div>
-                                                <div class="t-10 l-color">
-                                                    {{clientDocName}} Brand Text
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="row mx-0 mt-2">
-                                            <div appEllipses class="col-6 px-0 t-10 ts6 d-color">
-                                                <span>{{ doc['roValue'] | formatNumberCommas : {'type':'number',
-                                                    'maximumFractionDigits': 2} }}</span>
-
-                                            </div>
-                                            <div appEllipses class="col-6 p-0 t-10 ts6 d-color">
-                                                <span>
-                                                    {{ doc['totalRO'] | formatNumberCommas : {'type':'number',
-                                                    'maximumFractionDigits': 2} }}</span>
-                                            </div>
-                                            <div class="col-6 px-0 sbh-10 ts6 l-color text-uppercase">Assigned Value
-                                            </div>
-                                            <div class="col-6 p-0  sbh-10 ts6 l-color text-uppercase">Total
-                                                {{clientDocName}} </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <span class="icon2-chevron-right t-10 align-self-center mr-2 active-icon"></span>
-                            </div>
-                        </ng-container>
+                        <span
+                        *ngTemplateOutlet="docDataTemplate;context:{docsData: groupByBrand, docsGroup: 'Brand'}"></span>
                     </div>
                     <div class="cards px-3"
                         *ngIf="roDocuments.length == 0 || lineItems.length == 0 || groupByBrand.length == 0">
@@ -292,7 +161,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-9 p-0" *ngIf="metaData.length>0">
+                <div class="col-9 p-0" *ngIf="metaData.length > 0">
                     <div class="metadata d-flex flex-row mx-4 mt-4">
                         <ng-container *ngFor="let data of metaData;">
                             <div *ngIf="data.pipe=='image'" class="file-icon-wrapper d-flex justify-content-center">
@@ -303,7 +172,7 @@
                                 <span *ngIf="!checkIfImage(data.name) && group=='Line Item'"
                                     class="icon2-line-item d-flex justify-content-center align-items-center  mx-2 file-icon">
                                 </span>
-                                <span *ngIf="!checkIfImage(data.name) && group=='Brand'"
+                            <span *ngIf="!checkIfImage(data.name) && group=='Brand'"
                                     class="icon2-brand d-flex justify-content-center align-items-center  mx-2 file-icon">
                                 </span>
                             </div>
@@ -331,16 +200,10 @@
                             </div>
                         </ng-container>
                     </div>
-                    <div class="mx-4 mb-2" id="tabs">
-                        <app-tabs *ngIf="group=='RO Document'" [pageName]="'LineItemRoDocs'" [tableUniqueId]="'roDocs'"
-                            (searchText)="onValueChanges($event,true)" [externalData]="selectedLineItems"
-                            [darkBackground]="false" [minHeight]="'250px'" [limit]="5"></app-tabs>
-                        <app-tabs *ngIf="group=='Line Item'" [pageName]="'roDocuments'" [tableUniqueId]="'roDocs'"
-                            (searchText)="onValueChanges($event,true)" [externalData]="selectedRODocs"
-                            [darkBackground]="false" [minHeight]="'250px'" [limit]="5"></app-tabs>
-                        <app-tabs *ngIf="group=='Brand'" [pageName]="'roDocumentsBrand'" [tableUniqueId]="'roDocs'"
-                            (searchText)="onValueChanges($event,true)" [externalData]="selectedBrands"
-                            [darkBackground]="false" [minHeight]="'250px'" [limit]="5"></app-tabs>
+                    <div class="mx-4 mb-2" id="tabs" *ngIf="activeGroupName && externalData?.[activeGroupName]">
+                        <app-tabs [pageName]="activeGroupName" [tableUniqueId]="'roDocs'"
+                        (searchText)="onValueChanges($event,true)" [externalData]="externalData[activeGroupName]"
+                        [darkBackground]="false" [minHeight]="'250px'" [limit]="5"></app-tabs>
                     </div>
                 </div>
                 <div class="col-9 sbh-14 l-color d-flex mt-5 pt-5 justify-content-center text-uppercase"
@@ -415,3 +278,99 @@
 <app-file-preview (docReload)="getDocuments()" [docs]="currentDocArray" [docFormGroup]="currentFormGroup"
     [permission]="permission"
     [isConfigDisabled]="typeRo && isConfigDisabled && disabledMessage.includes('Approvals')"></app-file-preview>
+
+<ng-template #docDataTemplate let-docsData="docsData" let-docsGroup="docsGroup">
+    <ng-container *ngFor="let doc of docsData;let i=index">
+        <div class="ml-0 px-3 py-3 d-flex justify-content-between list"
+            [ngClass]="activeIndex.includes(doc['id'])?'active-file':''">
+            <input id="dt-doc-{{i}}"
+                [disabled]="activeIndex.length==1 && activeIndex.includes(doc['id'])"
+                [checked]="activeIndex.includes(doc['id'])" class="mr-3 checkbox d-block" type="checkbox"
+                (change)="onCheckboxChangeFn($event.target.checked,doc['id'])">
+            <div class="d-flex cursor flex-grow-1 mr-3" (click)="setActiveIndex(doc['id'])">
+                <div class="d-flex flex-column flex-grow-1 rounded list-details p-2">
+                    <div class="row mb-auto">
+                        <div class="col-7 sbh-10 d-color text-nowrap">
+                            <div appEllipses>{{ doc['name'] }}</div>
+                            <div class="t-10 l-color">
+                                <span *ngIf="docsGroup === 'Brand'">{{ clientDocName }} Brand Text</span>
+                                <span *ngIf="docsGroup !== 'Brand'">
+                                {{ doc?.['roDate'] ? doc['roDate'] : doc?.['roStartDate'] ? (doc['roStartDate'] | date:
+                                'MMMd,y') : doc?.['created_date'] ? (doc['created_date'] | date: 'MMMd,y') : '-' }}
+                                | {{ doc['id'] }}</span>
+                            </div>
+                        </div>
+                        <!-- <div class="col-5 icon text-right t-10 d-color">
+                            <span (click)="handleDownload(doc);"
+                                class="cursor icon2-download file-icon"></span>
+                        </div> -->
+                    </div>
+
+                    <div class="row mt-2" *ngIf="doc?.['roBrandName']">
+                        <div class="col-7 align pr-0">
+                            <span class="t-10 ts6 d-color text-uppercase"
+                                tooltip="{{ doc['unconsumed_value'] | formatNumber:'':{'style':
+                            'currency','currency': currency.name, 'suffix':true,'suffixForm': 'short','maximumFractionDigits':2}  }} "
+                                placement="top">
+                                {{getTruncatedText(doc['unconsumed_value']) }}
+                            </span>
+                            /
+                            <span class="t-10 ts6 d-color text-uppercase"
+                                tooltip="{{ doc['roValue'] | formatNumber:'':{'style':
+                             'currency','currency': currency.name, 'suffix':true,'suffixForm': 'short','maximumFractionDigits':2}  }} "
+                                placement="top">
+                                {{getTruncatedText(doc['roValue']) }}
+                            </span>
+                            <!-- </div> -->
+                            <div class="sbh-10 ts6 l-color text-uppercase">Remaining Value</div>
+                        </div>
+                        <div class="col-5 p-0">
+                            <div appEllipses class="t-10 ts6 d-color text-uppercase">{{
+                                doc['roBrandName'] }}</div>
+                            <div class="sbh-10 ts6 l-color text-uppercase">Brand</div>
+                        </div>
+                    </div>
+                    <div class="row mx-0 mt-2" *ngIf="doc?.['value'] && doc?.['roDoc']">
+                        <div class="col-6 t-10 ts6 d-color px-0" appEllipses>
+                            <span>
+                                {{doc['value'] | formatNumberCommas : {'type':'number',
+                                'maximumFractionDigits': 2} }}
+                            </span>
+                        </div>
+                        <div class="col-6 p-0 t-10 ts6 d-color" appEllipses>
+                            <span>
+                                {{ (doc?.['value'] && doc?.['roDoc']?.['roValue'] ? doc['value'] >
+                                doc['roDoc']['roValue'] ?
+                                doc['roDoc']['roValue'] : doc['roDoc']['roValue'] - doc['value']
+                                :'0') | formatNumberCommas : {'type':'number',
+                                'maximumFractionDigits': 2} }}
+                            </span>
+    
+                        </div>
+                        <div class="px-0 col-6 sbh-10 ts6 l-color text-uppercase">Consumed Value
+                        </div>
+                        <div class="col-6 p-0 sbh-10 ts6 l-color text-uppercase">Remaining Value
+                        </div>
+                    </div>
+                    <div class="row mx-0 mt-2" *ngIf="doc['roValue'] && doc['totalRO']">
+                        <div appEllipses class="col-6 px-0 t-10 ts6 d-color">
+                            <span>{{ doc['roValue'] | formatNumberCommas : {'type':'number',
+                                'maximumFractionDigits': 2} }}</span>
+    
+                        </div>
+                        <div appEllipses class="col-6 p-0 t-10 ts6 d-color">
+                            <span>
+                                {{ doc['totalRO'] | formatNumberCommas : {'type':'number',
+                                'maximumFractionDigits': 2} }}</span>
+                        </div>
+                        <div class="col-6 px-0 sbh-10 ts6 l-color text-uppercase">Assigned Value
+                        </div>
+                        <div class="col-6 p-0  sbh-10 ts6 l-color text-uppercase">Total
+                            {{clientDocName}} </div>
+                    </div>
+                </div>
+            </div>
+            <span class="icon2-chevron-right t-10 align-self-center mr-2 active-icon"></span>
+        </div>
+    </ng-container>
+</ng-template>
