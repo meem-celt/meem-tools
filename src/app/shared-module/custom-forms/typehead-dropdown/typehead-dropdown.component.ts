@@ -157,11 +157,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
   setUrlByExternalApi() {
     if (this.fields?.metaData?.externalUrl && !this.form['isEditForm']) {
-      this.service.getBaseURL(this.fields.metaData.externalUrl.replace('$urlId', this.urlId)).subscribe({
-        next: (result) => {
-          let id = this.utilService.getValueFromInfiniteDepth(this.fields.metaData.key, result);
-          id ? this.form.controls[this.fields.key].setValue({ id: result[this.fields.metaData.key] }) : true;
-        }
+      lastValueFrom(this.service.getBaseURL(this.fields.metaData.externalUrl.replace('$urlId', this.urlId))).then(result => {
+        let id = this.utilService.getValueFromInfiniteDepth(this.fields.metaData.key, result);
+        id ? this.form.controls[this.fields.key].setValue({ id: result[this.fields.metaData.key] }) : true;
       });
     }
   }

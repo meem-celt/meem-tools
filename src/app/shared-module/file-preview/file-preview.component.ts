@@ -7,6 +7,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
 import format from 'date-fns/format';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-file-preview',
@@ -115,22 +116,18 @@ export class FilePreviewComponent {
       this.tabs[0] = `${this.tabs[0]} (${this.docs[this.currentDoc]['lineItems'].length})`;
       let id = '';
       this.docs.forEach(ele => id += ele.id + ',');
-      this.service.getSupportingDocsForRODoc(id).subscribe({
-        next: (result) => {
-          this.supportingDocs = result['results'];
-          this.filteredSupportingDocs = this.supportingDocs.filter(ele => ele.object_id == this.docs[this.currentDoc]['id']);
-          this.tabs[1] = `${this.tabs[1]} (${this.filteredSupportingDocs.length})`;
-        }
-      })
+      lastValueFrom(this.service.getSupportingDocsForRODoc(id)).then(result => {
+        this.supportingDocs = result['results'];
+        this.filteredSupportingDocs = this.supportingDocs.filter(ele => ele.object_id == this.docs[this.currentDoc]['id']);
+        this.tabs[1] = `${this.tabs[1]} (${this.filteredSupportingDocs.length})`;
+      });
     }
   }
 
   downloadZip() {
-    this.service.getRoAndSupportDocs(this.docs[this.currentDoc]['id']).subscribe({
-      next: () => {
-        this.utilService.setToast(this.clientDocName +" and Supporting Documents downloaded successfully", "success");
-      }
-    })
+    lastValueFrom(this.service.getRoAndSupportDocs(this.docs[this.currentDoc]['id'])).then(res => {
+      this.utilService.setToast(this.clientDocName + " and Supporting Documents downloaded successfully", "success");
+    });
   }
 
   openDeleteModal() {
@@ -282,20 +279,17 @@ export class FilePreviewComponent {
     }
 
     if (deleteApiName) {
-      this.service[deleteApiName](this.docs[this.currentDoc]['id']).subscribe({
-        next: () => {
-          this.dataShare.setUploadDocsInfo({ type: 'reloadUpload' });
-          this.dataShare.closeDialogBox();
-          this.closeModal();
-          this.utilService.setToast('Document deleted successfully.');
-          this.dataShare.setPageReload(true);
-        },
-        error: (error) => {
-          this.dataShare.closeDialogBox();
-          this.closeModal();
-          if (error) {
-            this.utilService.setToast('Document could not be deleted.');
-          }
+      lastValueFrom(this.service[deleteApiName](this.docs[this.currentDoc]['id'])).then(res => {
+        this.dataShare.setUploadDocsInfo({ type: 'reloadUpload' });
+        this.dataShare.closeDialogBox();
+        this.closeModal();
+        this.utilService.setToast('Document deleted successfully.');
+        this.dataShare.setPageReload(true);
+      }, error => {
+        this.dataShare.closeDialogBox();
+        this.closeModal();
+        if (error) {
+          this.utilService.setToast('Document could not be deleted.');
         }
       });
     }

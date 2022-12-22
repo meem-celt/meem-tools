@@ -225,6 +225,12 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
               "Remaining value": this.selectedDocs['roValue'] - exhausted,
               "currency": this.currency
             }
+
+            // this.metaData.push({ pipe: 'image', name: this.selectedDocs['documentName'] || this.selectedDocs['name'], url: this.selectedDocs['file'] || this.selectedDocs['url'] || this.selectedDocs['documentUrl'] || this.selectedDocs['document'] });
+            // this.metaData.push({ pipe: 'date', name: this.selectedDocs['name'], date: this.selectedDocs['roDate'] || this.selectedDocs['roStartDate'] });
+            // this.metaData.push({ pipe: 'keyValue', key: 'RO Value', value: this.selectedDocs['roValue'] });
+            // this.metaData.push({ pipe: 'keyValue', key: 'Exhausted Value', value: exhausted});
+            // this.metaData.push({ pipe: 'keyValue', key: 'Remaining value', value:  this.selectedDocs['roValue'] - exhausted});
           }
         } else if (this.activeIndex.length > 1) {
           let docs = this.roDocuments.filter(ele => this.activeIndex.includes(ele.id));
