@@ -38,11 +38,9 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   //     }
   //   }
   // ];
-  filtersMixpanel = [];
   searchValue = '';
   formName: string;
   subFilter: any;
-  excludedFilters: string[] = [];
   tabs = [];
   tabIndex = 0;
 
@@ -51,9 +49,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   ngOnInit(): void {
     this.height = (this.config.height * 196) + ((this.config.height - 1) * 20);
     this.chartType = this.config.chart_type;
-    if (this.config?.excludedFilters) {
-      this.excludedFilters = this.config.excludedFilters;
-    }
     this.formName = this.config?.sub_filter;
   }
 
@@ -80,24 +75,15 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
 
   setParams() {
     this.params = [...this.config.params];
-    this.filtersMixpanel = [];
     let timeLabel = this.globalFilter.hasOwnProperty('MonthRange') ? 'MonthRange' : (this.globalFilter.hasOwnProperty('YearRange') ? 'YearRange' : 'DayRange');
-    if (!this.config?.timeKey) {
-      this.filtersMixpanel.push({ 'Time': timeLabel });
-      let rangeParam = {};
-      rangeParam[timeLabel] = this.globalFilter[timeLabel];
-      this.filtersMixpanel.push(rangeParam);
-    }
     let dimensionFilters = [];
     Object.keys(this.globalFilter).forEach(key => {
       if (key != 'time' && key != (timeLabel)) {
-        if (!this.excludedFilters.includes(key) && this.globalFilter[key]?.length) {
-          let dimensionParamValue = '';
+        if (this.globalFilter[key]?.length) {
           let values = [];
           this.globalFilter[key].forEach((value: any) => {
             if (!isNaN(value.id)) {
               values.push(value.id);
-              dimensionParamValue += value.name + ',';
             }
           });
           if (this.config?.replaceGlobalFilter) {
@@ -113,11 +99,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
             'operator_string': 'in',
             'value': values
           });
-          dimensionParamValue = dimensionParamValue.slice(0, -1);
-          let dimensionKey = key.split('__');
-          let dimensionParam = {};
-          dimensionParam[dimensionKey[dimensionKey.length - 1]] = dimensionParamValue;
-          this.filtersMixpanel.push(dimensionParam);
         }
       }
     });
@@ -132,7 +113,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
           let filter = this.subFilter[key].hasOwnProperty('id') ? this.subFilter[key]['id'] : (this.subFilter[key].hasOwnProperty('value') ? this.subFilter[key]['value'] : this.subFilter[key]['label']);
           if (!['dimensionType', 'CustomRange'].includes(key) && (filter || Array.isArray(this.subFilter[key]))) {
             if (key == 'time') {
-              let timeKey = this.config.timeKey;
               let value = '';
               switch(filter) {
                 case 'Tomorrow':
@@ -152,11 +132,11 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
                   break;
               }
               if (value?.length) {
-                dimensionFilters.push({
-                  'field': timeKey + '__range',
-                  'include': true,
-                  'operator_string': '=',
-                  'value': value.split(',')
+                this.params.forEach((param: any) => {
+                  param.report_parameters['date_range'] = {
+                    start_date: value.split(',')[0],
+                    end_date: value.split(',')[1]
+                  };
                 });
               }
             } else if (key == 'dimension') {
@@ -206,20 +186,11 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
             //   });
             // }
           }
-          let dimensionKey = key.split('__');
-          let dimensionParam = {};
-          dimensionParam[dimensionKey[dimensionKey.length - 1]] = this.subFilter[key];
-          this.filtersMixpanel.push(dimensionParam);
         }
       });
     }
     this.params.forEach((param: any) => {
-      if (this.config?.timeKey) {
-        param.report_parameters['date_range'] = {
-          start_date: format(addYears(startOfToday(), -3), 'yyyy-MM-dd'),
-          end_date: format(startOfToday(), 'yyyy-MM-dd')
-        };
-      } else {
+      if (!this.subFilter?.time) {
         param.report_parameters['date_range'] = {
           start_date: this.globalFilter[timeLabel].split(',')[0],
           end_date: this.globalFilter[timeLabel].split(',')[1]
@@ -240,7 +211,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
             }
           ]
         });
-      } else if ((!this.config?.timeKey && ['Bar', 'Line', 'Combine'].includes(this.chartType) && 
+      } else if ((!this.subFilter?.time && ['Bar', 'Line', 'Combine'].includes(this.chartType) && 
         !this.config?.dimensionAxis) || this.config?.time_dimension) {
         let time_dimension: string;
         if (this.config?.rangeBasedDimension && timeLabel.replace('Range', '') == 'Month' 
