@@ -373,7 +373,6 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     if (this.urlId) {
       if (this.filters?.['roDocUrl']) {
         this.service.getDocumentsArray(this.filters['roDocUrl'], this.urlId).subscribe(result => {
-          this.docLoader = false;
           this.roDocuments = [...result.results];
           this.originalGroupByBrand = [];
           this.groupByBrand = [];
@@ -405,22 +404,23 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
               this.cdr.detectChanges();
             });
           }
+          this.docLoader = false;
           this.cdr.detectChanges();
         }, err => this.docLoader = false);
       }
       if (this.filters?.['dealGridUrl']) {
         this.service.getDocumentsArraySupporting(this.filters['dealGridUrl'], this.urlId).subscribe(result => {
-          this.docLoader = false
           this.dealGridDocuments = [...result.results];
           this.dealGridDocuments.map(()=>this.dealGridPreviewHover.push(false));
+          this.docLoader = false;
           this.cdr.detectChanges();
         }, err => this.docLoader = false);
       }
       if (this.filters?.['supportingDocsUrl']) {
         this.service.getDocumentsArraySupporting(this.filters['supportingDocsUrl'], this.urlId).subscribe(result => {
-          this.docLoader = false
           this.supportingDocuments = [...result.results];
           this.dealGridDocuments.map(()=>this.additionalGridPreviewHover.push(false));
+          this.docLoader = false;
           this.cdr.detectChanges();
         }, err => this.docLoader = false);
       }
