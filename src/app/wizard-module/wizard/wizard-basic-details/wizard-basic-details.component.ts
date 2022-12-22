@@ -66,12 +66,10 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
   }
 
   submitForm(event) {
-    let data = JSON.parse(sessionStorage.getItem("wizard"));
-    if (!data) {
-      data = {};
+    if (event) {
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizard")), event);
+      sessionStorage.setItem("wizard", JSON.stringify(data));
     }
-    Object.assign(data, event);
-    sessionStorage.setItem("wizard", JSON.stringify(data));
   }
 
   saveProcessedData(event: any) {
