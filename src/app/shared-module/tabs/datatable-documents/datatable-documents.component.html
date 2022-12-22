@@ -297,7 +297,7 @@
                             <div class="sbh-10 ts6 l-color text-uppercase">Brand</div>
                         </div>
                     </div>
-                    <div class="row mx-0 mt-2" *ngIf="doc?.['value'] && doc?.['roDoc']">
+                    <div class="row mx-0 mt-2" *ngIf="doc?.['value']">
                         <div class="col-6 t-10 ts6 d-color px-0" appEllipses>
                             <span>
                                 {{doc['value'] | formatNumberCommas : {'type':'number',
