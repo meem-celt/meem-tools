@@ -109,6 +109,7 @@ export class WizardRateDetailsComponent implements OnInit {
     const lead = JSON.parse(sessionStorage.getItem('wizard'))['lead'];
     this.service.getLead(lead['id'].toString().concat('/getExchangeRate'), { 'rateId': rateId }).subscribe({ next: result => {
       if (result['baseCurrencyShortForm'] != result['targetCurrencyShortForm']) {
+        const randomInt = Utility.getRandomNumberBetween(100, 999);
         this.formConfig.fields.forEach((field: any) => {
           if (field.key === 'originalRate') {
             if (!field['metaData']) {
@@ -118,7 +119,7 @@ export class WizardRateDetailsComponent implements OnInit {
             if (this.selectedRateCard['rateCard'] && (this.selectedRateCard['rateCard']['value'] || this.selectedRateCard['rateCard']['value'] === 0)) {
               this.form.get('originalRate').setValue(this.setOriginalRateValue() * result['exchangeRate']);
             }
-            field.id = field.id + Utility.getRandomNumberBetween(100, 999);
+            field.id = field.id + randomInt;
           }
         });
         this.exchangeRate = result['exchangeRate'];
