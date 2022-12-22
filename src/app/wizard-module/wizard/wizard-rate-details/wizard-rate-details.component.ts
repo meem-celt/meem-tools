@@ -7,6 +7,7 @@ import { Subscription, combineLatest } from 'rxjs';
 import { VoiroUtility } from 'src/app/_utility/voiro.utility';
 import { FlipkartService } from 'src/app/_services/flipkart.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'wizard-rate-details',
@@ -108,6 +109,7 @@ export class WizardRateDetailsComponent implements OnInit {
     const lead = JSON.parse(sessionStorage.getItem('wizard'))['lead'];
     this.service.getLead(lead['id'].toString().concat('/getExchangeRate'), { 'rateId': rateId }).subscribe({ next: result => {
       if (result['baseCurrencyShortForm'] != result['targetCurrencyShortForm']) {
+        const randomInt = Utility.getRandomNumberBetween(100, 999);
         this.formConfig.fields.forEach((field: any) => {
           if (field.key === 'originalRate') {
             if (!field['metaData']) {
@@ -117,6 +119,7 @@ export class WizardRateDetailsComponent implements OnInit {
             if (this.selectedRateCard['rateCard'] && (this.selectedRateCard['rateCard']['value'] || this.selectedRateCard['rateCard']['value'] === 0)) {
               this.form.get('originalRate').setValue(this.setOriginalRateValue() * result['exchangeRate']);
             }
+            field.id = field.id + randomInt;
           }
         });
         this.exchangeRate = result['exchangeRate'];
@@ -237,10 +240,10 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   saveProcessedData(event: any) {
-    if (event?.rateCard && Object.keys(event?.rateCard)?.length && event?.rateCard?.id) {
-      event.rateCard = event.rateCard.id;
-    }
     if (event) {
+      if (event?.rateCard && Object.keys(event?.rateCard)?.length && event?.rateCard?.id) {
+        event.rateCard = event.rateCard.id;
+      }
       let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('wizardProcessed')), event);
       sessionStorage.setItem('wizardProcessed', JSON.stringify(data));
     }
