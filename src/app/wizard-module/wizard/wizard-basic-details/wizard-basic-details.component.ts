@@ -65,7 +65,7 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
     }
   }
 
-  submitForm(event) {
+  submitForm(event: any) {
     if (event) {
       let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizard")), event);
       sessionStorage.setItem("wizard", JSON.stringify(data));

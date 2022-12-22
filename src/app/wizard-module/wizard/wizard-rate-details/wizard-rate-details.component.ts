@@ -241,6 +241,9 @@ export class WizardRateDetailsComponent implements OnInit {
 
   saveProcessedData(event: any) {
     if (event) {
+      if (event?.rateCard && Object.keys(event?.rateCard)?.length && event?.rateCard?.id) {
+        event.rateCard = event.rateCard.id;
+      }
       let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('wizardProcessed')), event);
       sessionStorage.setItem('wizardProcessed', JSON.stringify(data));
     }
