@@ -83,8 +83,16 @@
             </div>
           </span>
         </div>
-        <div *ngIf="data.pipe=='image'" class="h-100 file-icon-wrapper d-flex justify-content-center">
-          <span class="{{ data.value }} d-flex justify-content-center align-items-center mx-2 file-icon">
+        <div *ngIf="data.pipe=='image'" class="h-100 file-icon-wrapper d-flex justify-content-center align-items-center">
+          <span *ngIf="data.config?.checkIfImage">
+            <img *ngIf="checkIfImage(data.config?.imageName) && data.config?.url" class="mx-2 image-preview"
+              [src]="data.config.url" />
+            <span *ngIf="!checkIfImage(data.config?.imageName)"
+              class="{{ data.value }} d-flex justify-content-center align-items-center mx-2 file-icon">
+            </span>
+          </span>
+          <span *ngIf="!data.config?.checkIfImage"
+            class="{{ data.value }} d-flex justify-content-center align-items-center mx-2 file-icon">
           </span>
         </div>
       </ng-container>
