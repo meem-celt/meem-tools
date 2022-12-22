@@ -237,19 +237,13 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   saveProcessedData(event: any) {
-    let data: any;
-    let changedFieldsArr = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
+    if (event?.rateCard && Object.keys(event?.rateCard)?.length && event?.rateCard?.id) {
+      event.rateCard = event.rateCard.id;
+    }
     if (event) {
       let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('wizardProcessed')), event);
       sessionStorage.setItem('wizardProcessed', JSON.stringify(data));
     }
-    if (event?.rateCard && Object.keys(event?.rateCard)?.length && event?.rateCard?.id) {
-      event.rateCard = event.rateCard.id;
-    }
-    changedFieldsArr = changedFieldsArr.concat(Object.keys(event));
-    Object.assign(data, event);
-    sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
-    sessionStorage.setItem("fieldsProcessed", JSON.stringify(changedFieldsArr));
     setTimeout(() => {
       this.valueUpdated.emit(true);
     }, 200);
