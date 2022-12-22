@@ -61,6 +61,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   activeGroupName = '';
   externalData = {};
   componentsConfigs = {};
+  docLoader = false;
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router,
@@ -225,12 +226,6 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
               "Remaining value": this.selectedDocs['roValue'] - exhausted,
               "currency": this.currency
             }
-
-            // this.metaData.push({ pipe: 'image', name: this.selectedDocs['documentName'] || this.selectedDocs['name'], url: this.selectedDocs['file'] || this.selectedDocs['url'] || this.selectedDocs['documentUrl'] || this.selectedDocs['document'] });
-            // this.metaData.push({ pipe: 'date', name: this.selectedDocs['name'], date: this.selectedDocs['roDate'] || this.selectedDocs['roStartDate'] });
-            // this.metaData.push({ pipe: 'keyValue', key: 'RO Value', value: this.selectedDocs['roValue'] });
-            // this.metaData.push({ pipe: 'keyValue', key: 'Exhausted Value', value: exhausted});
-            // this.metaData.push({ pipe: 'keyValue', key: 'Remaining value', value:  this.selectedDocs['roValue'] - exhausted});
           }
         } else if (this.activeIndex.length > 1) {
           let docs = this.roDocuments.filter(ele => this.activeIndex.includes(ele.id));
@@ -374,9 +369,11 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     this.supportingDocuments = [];
     this.clientDocName = this.utilsService.setClientNameConvention("RO");
     this.getComponentConfig('RoDocComponent');
+    this.docLoader = true;
     if (this.urlId) {
       if (this.filters?.['roDocUrl']) {
         this.service.getDocumentsArray(this.filters['roDocUrl'], this.urlId).subscribe(result => {
+          this.docLoader = false;
           this.roDocuments = [...result.results];
           this.originalGroupByBrand = [];
           this.groupByBrand = [];
@@ -409,21 +406,23 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
             });
           }
           this.cdr.detectChanges();
-        });
+        }, err => this.docLoader = false);
       }
       if (this.filters?.['dealGridUrl']) {
         this.service.getDocumentsArraySupporting(this.filters['dealGridUrl'], this.urlId).subscribe(result => {
+          this.docLoader = false
           this.dealGridDocuments = [...result.results];
           this.dealGridDocuments.map(()=>this.dealGridPreviewHover.push(false));
           this.cdr.detectChanges();
-        });
+        }, err => this.docLoader = false);
       }
       if (this.filters?.['supportingDocsUrl']) {
         this.service.getDocumentsArraySupporting(this.filters['supportingDocsUrl'], this.urlId).subscribe(result => {
+          this.docLoader = false
           this.supportingDocuments = [...result.results];
           this.dealGridDocuments.map(()=>this.additionalGridPreviewHover.push(false));
           this.cdr.detectChanges();
-        });
+        }, err => this.docLoader = false);
       }
     }
   }

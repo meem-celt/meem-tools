@@ -42,21 +42,23 @@
                 </span>
             </div>
         </div>
-        <ng-container *ngIf="activeTab === 'roDocs'  && docView">
+        <div *ngIf="docLoader" class="text-center shb-14 text-uppercase blue-haze-color my-5">
+            <div class="spinner-border text-primary " role="status" style="width: 2rem; height: 2rem;z-index: 10000;">
+            </div>
+        </div>
+        <ng-container *ngIf="activeTab === 'roDocs'  && docView && !docLoader">
             <div class="tab-inner-wrapper">
                 <div *ngIf="roDocuments.length === 0" class="row m-0 mt-2">
                     <div class="col text-uppercase text-center my-4 blue-haze-color">No {{ 'RO' | clientNameConvention |
                         async }} Documents</div>
                 </div>
                 <div *ngIf="roDocuments.length > 0" class="row mx-4">
-                    <div (click)="openFilePreviewModal(i, 'uploadRODocuments')"
-                        *ngFor="let doc of roDocuments; let i=index;" class="doc-preview-wrapper">
+                    <div (click)="openFilePreviewModal(i, 'uploadRODocuments')" *ngFor="let doc of roDocuments; let i=index;"
+                        class="doc-preview-wrapper">
                         <div class="doc-preview-wrapper-inner d-flex justify-content-center align-items-center">
-                            <div class="icon" (mouseenter)="docPreviewHover[i]=true"
-                                (mouseleave)="docPreviewHover[i]=false">
+                            <div class="icon" (mouseenter)="docPreviewHover[i]=true" (mouseleave)="docPreviewHover[i]=false">
                                 <span *ngIf="docPreviewHover[i]; else fileIcon"
-                                    (click)="handleDownload(doc); $event.stopPropagation()"
-                                    class="icon2-download file-icon"></span>
+                                    (click)="handleDownload(doc); $event.stopPropagation()" class="icon2-download file-icon"></span>
                                 <ng-template #fileIcon>
                                     <span *ngIf="!docPreviewHover[i]" class="icon2-ro-doc file-icon"></span>
                                 </ng-template>
@@ -67,8 +69,8 @@
                                 {{ doc['name'] }}
                             </div>
                             <div class="col-5 text-right t-10 d-color"
-                                tooltip="{{ doc['roValue'] | formatNumberCommas : {'type':'currency', 'currency': currency.name} }}" placement="top"
-                                placement="top" appEllipses>
+                                tooltip="{{ doc['roValue'] | formatNumberCommas : {'type':'currency', 'currency': currency.name} }}"
+                                placement="top" placement="top" appEllipses>
                                 {{ doc['roValue'] | formatNumber:"":{'style':
                                 'currency','currency': currency.name, 'suffix':true,'suffixForm':
                                 'short','maximumFractionDigits':2} }}
@@ -76,7 +78,7 @@
                         </div>
                         <div class="row mt-1">
                             <div class="col-12 t-10 l-color">
-                                {{ doc['roDate'] ? doc['roDate'] : doc['roStartDate'] | date: 'MMM d, y' }} | 
+                                {{ doc['roDate'] ? doc['roDate'] : doc['roStartDate'] | date: 'MMM d, y' }} |
                                 <span placement="top" appEllipses style="max-width: 150px;">{{ doc['roNumber'] }}</span>
                             </div>
                         </div>
@@ -179,7 +181,7 @@
                 </div>
             </div>
         </ng-container>
-        <ng-container *ngIf="activeTab === 'supportingDocs'">
+        <ng-container *ngIf="activeTab === 'supportingDocs' && !docLoader">
             <div class="tab-inner-wrapper px-4">
                 <div class="row m-0">
                     <span class="sbh-14 d-color">Deal Grid Documents ({{dealGridDocuments.length}})</span>

@@ -225,6 +225,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.resetTable();
       this.loadingIndicator = true;
       this.cdr.detectChanges();
+      this.externalData ? this.setExternalData() : '';
     }
     if (changes.customConfig && changes.customConfig.currentValue !== undefined) {
       this.tableConfig();
@@ -276,14 +277,18 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
     if (changes.externalData && changes.externalData.currentValue) {
       this.externalData = changes.externalData.currentValue;
-      this.selected = [];
-      this.selectedOption = undefined;
-      this.fetch(this.offset);
+      this.setExternalData();
     }
 
     if (changes.simulationData && changes.simulationData) {
       document.documentElement.style.setProperty(`--border_radius`, changes.simulationData.currentValue ? '0px' : '6px');
     }
+  }
+
+  setExternalData() {
+    this.selected = [];
+    this.selectedOption = undefined;
+    this.fetch(this.offset);
   }
 
   getRowClass = (row) => {
