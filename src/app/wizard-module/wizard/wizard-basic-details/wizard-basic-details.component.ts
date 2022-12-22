@@ -70,6 +70,8 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
     if (!data) {
       data = {};
     }
+    Object.assign(data, event);
+    sessionStorage.setItem("wizard", JSON.stringify(data));
   }
 
   saveProcessedData(event: any) {

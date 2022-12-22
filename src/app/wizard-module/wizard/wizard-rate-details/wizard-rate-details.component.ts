@@ -105,11 +105,8 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   addActualRateExchangeInformation(rateId: any) {
-    const lead = JSON.parse(sessionStorage.getItem('wizardProcessed'))['lead'];
-    if (!lead) {
-      return;
-    }
-    this.service.getLead(lead.toString().concat('/getExchangeRate'), { 'rateId': rateId }).subscribe({ next: result => {
+    const lead = JSON.parse(sessionStorage.getItem('wizard'))['lead'];
+    this.service.getLead(lead['id'].toString().concat('/getExchangeRate'), { 'rateId': rateId }).subscribe({ next: result => {
       if (result['baseCurrencyShortForm'] != result['targetCurrencyShortForm']) {
         this.formConfig.fields.forEach((field: any) => {
           if (field.key === 'originalRate') {
