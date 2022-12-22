@@ -7,6 +7,7 @@ import { Subscription, combineLatest } from 'rxjs';
 import { VoiroUtility } from 'src/app/_utility/voiro.utility';
 import { FlipkartService } from 'src/app/_services/flipkart.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'wizard-rate-details',
@@ -117,6 +118,7 @@ export class WizardRateDetailsComponent implements OnInit {
             if (this.selectedRateCard['rateCard'] && (this.selectedRateCard['rateCard']['value'] || this.selectedRateCard['rateCard']['value'] === 0)) {
               this.form.get('originalRate').setValue(this.setOriginalRateValue() * result['exchangeRate']);
             }
+            field.id = field.id + Utility.getRandomNumberBetween(100, 999);
           }
         });
         this.exchangeRate = result['exchangeRate'];
