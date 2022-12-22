@@ -374,6 +374,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
       if (this.filters?.['roDocUrl']) {
         this.service.getDocumentsArray(this.filters['roDocUrl'], this.urlId).subscribe(result => {
           this.roDocuments = [...result.results];
+          this.docLoader = false;
           this.originalGroupByBrand = [];
           this.groupByBrand = [];
           this.roDocuments.forEach(()=>this.docPreviewHover.push(false));
@@ -404,23 +405,22 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
               this.cdr.detectChanges();
             });
           }
-          this.docLoader = false;
           this.cdr.detectChanges();
         }, err => this.docLoader = false);
       }
       if (this.filters?.['dealGridUrl']) {
         this.service.getDocumentsArraySupporting(this.filters['dealGridUrl'], this.urlId).subscribe(result => {
           this.dealGridDocuments = [...result.results];
-          this.dealGridDocuments.map(()=>this.dealGridPreviewHover.push(false));
           this.docLoader = false;
+          this.dealGridDocuments.map(()=>this.dealGridPreviewHover.push(false));
           this.cdr.detectChanges();
         }, err => this.docLoader = false);
       }
       if (this.filters?.['supportingDocsUrl']) {
         this.service.getDocumentsArraySupporting(this.filters['supportingDocsUrl'], this.urlId).subscribe(result => {
           this.supportingDocuments = [...result.results];
-          this.dealGridDocuments.map(()=>this.additionalGridPreviewHover.push(false));
           this.docLoader = false;
+          this.dealGridDocuments.map(()=>this.additionalGridPreviewHover.push(false));
           this.cdr.detectChanges();
         }, err => this.docLoader = false);
       }
