@@ -32,10 +32,10 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     'templateRows': 2,
     'mixPanelExpanded': false
   };
+  @Input() config: any;;
   data_dict: any[] = [];
   count = 0;
   metaCountDisplay = 6;
-  config: any;
   startTime: number;
   endTime: number;
   gridContainerClass: string = 'light mt-3';
@@ -76,6 +76,10 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if(changes.config && changes.config.currentValue !== undefined) {
+      this.config = changes.config.currentValue;
+      this.config?.['metaDataConfig'] ? this.metaDataConfig = this.config['metaDataConfig'] : '';
+    }
     if (changes.data && changes.data.currentValue && this.config) {
       this.metaDataLoaded = false;
       [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat({ ...this.config }, this.data);

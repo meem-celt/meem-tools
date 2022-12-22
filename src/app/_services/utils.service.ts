@@ -487,6 +487,9 @@ export class UtilsService {
         if (config?.conditionalShow) {
           eval(config.conditionalShow);
         }
+        if(config.hasOwnProperty('keyPipe') && data?.[key]) {
+            config['keyValue'] = data[key];
+        }
         if (valid) {
           metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'], pipe: configs.dataDict[key]['pipe'], tooltipPos: configs.dataDict[key].hasOwnProperty('tooltipPos') ? configs.dataDict[key]['tooltipPos'] : 'left', config: config });
           count++;

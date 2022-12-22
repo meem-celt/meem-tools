@@ -12,7 +12,6 @@
     position: relative;
 
     .grid-item {
-        padding: 20px;
         background-color: $white-color;
         .iconClass {
             width: 120px !important;
@@ -88,4 +87,21 @@
 
 .icon3-info-3, .icon2-dropdown {
     transform: scale(1.35) translateY(1px);
+}
+
+.file-icon-wrapper {
+    padding: 0px !important;
+    border-radius: 6px 0px 0px 6px;
+    background-color: $white-lilac;
+
+    .image-preview {
+        align-self: center;
+        height: 45px;
+        width: 45px;
+    }
+
+    .file-icon {
+        font-size: 40px;
+        color: #808080;
+    }
 }

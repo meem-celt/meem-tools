@@ -161,53 +161,20 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-9 p-0" *ngIf="metaData.length > 0">
-                    <div class="metadata d-flex flex-row mx-4 mt-4">
-                        <ng-container *ngFor="let data of metaData;">
-                            <div *ngIf="data.pipe=='image'" class="file-icon-wrapper d-flex justify-content-center">
-                                <img *ngIf="checkIfImage(data.name)" class="mx-2 image-preview" [src]="data.url" />
-                                <span *ngIf="!checkIfImage(data.name) && group=='RO Document'"
-                                    class="icon2-ro-doc d-flex justify-content-center align-items-center  mx-2 file-icon">
-                                </span>
-                                <span *ngIf="!checkIfImage(data.name) && group=='Line Item'"
-                                    class="icon2-line-item d-flex justify-content-center align-items-center  mx-2 file-icon">
-                                </span>
-                            <span *ngIf="!checkIfImage(data.name) && group=='Brand'"
-                                    class="icon2-brand d-flex justify-content-center align-items-center  mx-2 file-icon">
-                                </span>
-                            </div>
-                            <div *ngIf="activeIndex.length==1 && data.pipe=='date'"
-                                class="d-flex w-100 br p-2 justify-content-center flex-column align-items-start">
-                                <div appEllipses class="name-wrap t-10 ts6 d-color">{{ data.name }}</div>
-                                <div class="t-10 l-color">
-                                    {{ data.date | date:'MMM d, y' }}
-                                </div>
-                            </div>
-                            <div *ngIf="data.pipe=='keyValue'" class="d-flex w-100 br p-2 justify-content-center flex-column align-items-start">
-                                <span appEllipses class="name-wrap t-10 ts6 d-color"
-                                    tooltip="{{ data.value | formatNumberCommas : {'type':'currency', 'currency': currency.name} }}" placement="top"
-                                    *ngIf="data.hasOwnProperty('value') && !data.hasOwnProperty('string')">{{
-                                    data.value
-                                    | formatNumber:"":{'style':
-                                    'currency','currency': currency.name, 'suffix':true,'suffixForm':
-                                    'short','maximumFractionDigits':2} }}
-                                </span>
-                                <span appEllipses class="name-wrap t-10 ts6 d-color" placement="top"
-                                    *ngIf="data.hasOwnProperty('value') && data.hasOwnProperty('string')">{{ data.value
-                                    }}
-                                </span>
-                                <div class="sbh-10 ts6 l-color text-uppercase">{{data.key}} </div>
-                            </div>
-                        </ng-container>
+                <div class="col-9 p-0" *ngIf="(metaData | json) !== '{}' && componentsConfigs?.[activeGroupName]">
+                    <div class="metadata mx-4 mt-4">
+                        <app-meta-data-grid [data]="metaData"
+                            [config]="this.activeIndex?.length === 1 ? componentsConfigs[activeGroupName] : componentsConfigs['multi' + activeGroupName]">
+                        </app-meta-data-grid>
                     </div>
                     <div class="mx-4 mb-2" id="tabs" *ngIf="activeGroupName && externalData?.[activeGroupName]">
-                        <app-tabs [pageName]="activeGroupName" [tableUniqueId]="'roDocs'"
-                        (searchText)="onValueChanges($event,true)" [externalData]="externalData[activeGroupName]"
-                        [darkBackground]="false" [minHeight]="'250px'" [limit]="5"></app-tabs>
+                        <app-tabs [pageName]="activeGroupName" [tableUniqueId]="'roDocs'" (searchText)="onValueChanges($event,true)"
+                            [externalData]="externalData[activeGroupName]" [darkBackground]="false" [minHeight]="'250px'" [limit]="5">
+                        </app-tabs>
                     </div>
                 </div>
                 <div class="col-9 sbh-14 l-color d-flex mt-5 pt-5 justify-content-center text-uppercase"
-                    *ngIf="metaData.length==0">
+                    *ngIf="(metaData | json) === '{}' || !componentsConfigs?.[activeGroupName]">
                     No Data Found
                 </div>
             </div>

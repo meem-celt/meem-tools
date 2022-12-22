@@ -180,33 +180,6 @@
 
     .metadata {
         width: 65%;
-        height: 60px !important;
-        border: 1px solid $white-lilac;
-        border-radius: 6px;
-
-        .file-icon-wrapper {
-            border-radius: 6px 0px 0px 6px;
-            background-color: $white-lilac;
-
-            .image-preview {
-                align-self: center;
-                height: 45px;
-                width: 45px;
-            }
-
-            .file-icon {
-                font-size: 40px;
-                color: #808080;
-            }
-        }
-
-        .name-wrap {
-            width: 120px;
-        }
-
-        .br {
-            border-right: 1px solid $white-lilac;
-        }
     }
 
    

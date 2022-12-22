@@ -35,7 +35,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   originalSelectedBrands = [];
   activeIndex: Array<number> = [];
   currentDocArray = [];
-  metaData = [];
+  metaData = {};
   groupByBrand = [];
   originalGroupByBrand = [];
   // For File Preview
@@ -60,6 +60,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   searchInput = false;
   activeGroupName = '';
   externalData = {};
+  componentsConfigs = {};
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router,
@@ -199,7 +200,8 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   }
 
   updateSelectedDocs() {
-    this.metaData = [];
+    this.metaData = {};
+    this.currency = this.lineItems?.length > 0 ? this.lineItems[0].currency : 'INR';
     switch (this.group) {
       case 'RO Document':
         this.activeGroupName = 'LineItemRoDocs';
@@ -212,11 +214,17 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
             this.selectedLineItems = this.lineItems.filter(item => item?.roDoc && lineItemIds.includes(item.roDoc.id));
             let consumed = this.selectedLineItems.length>0 ? this.selectedLineItems.map(ele => ele.value).reduce((a, b) => a + b) : 0;
             let exhausted = consumed<this.selectedDocs['roValue'] ? consumed :this.selectedDocs['roValue'];
-            this.metaData.push({ pipe: 'image', name: this.selectedDocs['documentName'] || this.selectedDocs['name'], url: this.selectedDocs['file'] || this.selectedDocs['url'] || this.selectedDocs['documentUrl'] || this.selectedDocs['document'] });
-            this.metaData.push({ pipe: 'date', name: this.selectedDocs['name'], date: this.selectedDocs['roDate'] || this.selectedDocs['roStartDate'] });
-            this.metaData.push({ pipe: 'keyValue', key: 'RO Value', value: this.selectedDocs['roValue'] });
-            this.metaData.push({ pipe: 'keyValue', key: 'Exhausted Value', value: exhausted});
-            this.metaData.push({ pipe: 'keyValue', key: 'Remaining value', value:  this.selectedDocs['roValue'] - exhausted});
+            this.metaData = {
+              "icon": "icon2-ro-doc",
+              "image" : this.selectedDocs['documentName'] || this.selectedDocs['name'], 
+              "url": this.selectedDocs['file'] || this.selectedDocs['url'] || this.selectedDocs['documentUrl'] || this.selectedDocs['document'],
+              "name": this.selectedDocs['name'],
+              "date": this.selectedDocs['roDate'] || this.selectedDocs['roStartDate'],
+              "RO Value": this.selectedDocs['roValue'],
+              "Exhausted Value": exhausted,
+              "Remaining value": this.selectedDocs['roValue'] - exhausted,
+              "currency": this.currency
+            }
           }
         } else if (this.activeIndex.length > 1) {
           let docs = this.roDocuments.filter(ele => this.activeIndex.includes(ele.id));
@@ -225,11 +233,14 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
           let value = docs.map(i => i.roValue).reduce((a, b) => a + b);
           let consumed = this.selectedLineItems.length>0 ? this.selectedLineItems.map(ele => ele.value).reduce((a, b) => a + b) : 0;
           let exhausted = consumed<value ? consumed :value;
-          this.metaData.push({ pipe: 'image', name:''});
-          this.metaData.push({ pipe: 'keyValue', key: 'Multiple Documents selected' });
-          this.metaData.push({ pipe: 'keyValue', key: this.clientDocName + ' Value', value: value });
-          this.metaData.push({ pipe: 'keyValue', key: 'Exhausted Value', value: exhausted });
-          this.metaData.push({ pipe: 'keyValue', key: 'Remaining value', value: value - exhausted });
+          this.metaData = {
+            "icon": "icon2-ro-doc",
+            "Multiple Documents selected":"",
+            "RO Value": value,
+            "Exhausted Value": exhausted,
+            "Remaining value": value - exhausted,
+            "currency": this.currency
+          }
         }
         
         this.externalData['LineItemRoDocs'] = this.selectedLineItems;
@@ -246,22 +257,29 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
             roIds.push(this.selectedDocs['roDoc']?.id);
             let value = this.selectedDocs['value'];
             let roValue = this.selectedDocs?.['roDoc']?.['roValue'] ? this.selectedDocs['roDoc']['roValue'] : 0;
-            this.metaData.push({ pipe: 'image', name:''});
-            this.metaData.push({ pipe: 'date', name: this.selectedDocs['name'], date: this.selectedDocs['created_date'] });
-            this.metaData.push({ pipe: 'keyValue', key: 'Line Item Value', value: value });
-            this.metaData.push({ pipe: 'keyValue', key: 'Consumed Value', value: value });
-            this.metaData.push({ pipe: 'keyValue', key: 'Remaining value', value: roValue - value > 0 ? roValue - value : roValue });
+            this.metaData = {
+              "icon" : "icon2-line-item",
+              "name": this.selectedDocs['name'],
+              "date": this.selectedDocs['created_date'],
+              "Line Item Value": value,
+              "Consumed Value": value,
+              "Remaining value": roValue - value > 0 ? roValue - value : roValue,
+              "currency": this.currency
+            }
           }
         } else if (this.activeIndex.length > 1) {
           let docs = this.lineItems.filter(ele => this.activeIndex.includes(ele.id));
           docs.forEach(doc => { roIds.push(doc['roDoc']?.id) });
           let value = docs.map(i => i?.value).reduce((a, b) => a + b);
           let roValue = docs.map(i => i?.roDoc?.roValue).reduce((a, b) => a + b);
-          this.metaData.push({ pipe: 'image', name:''});
-          this.metaData.push({ pipe: 'keyValue', key: 'Multiple Documents selected' });
-          this.metaData.push({ pipe: 'keyValue', key: 'Line Item Value', value: value });
-          this.metaData.push({ pipe: 'keyValue', key: 'Consumed Value', value: value });
-          this.metaData.push({ pipe: 'keyValue', key: 'Remaining value', value: roValue - value > 0 ? roValue - value : roValue });
+          this.metaData = {
+            "icon" : "icon2-line-item",
+            "Multiple Documents selected": '',
+            "Line Item Value": value,
+            "Consumed Value": value,
+            "Remaining value": roValue - value > 0 ? roValue - value : roValue,
+            "currency": this.currency
+          }
         }
         this.externalData['roDocuments'] = this.selectedRODocs = this.roDocuments.filter(rodoc => roIds.includes(rodoc.id));
         this.originalSelectedRODocs = this.roDocuments.filter(rodoc => roIds.includes(rodoc.id));
@@ -274,10 +292,13 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
           let ind = this.groupByBrand.findIndex(ele => ele.id == this.activeIndex[0]);
           if (ind > -1) {
             this.selectedDocs = this.groupByBrand[ind];
-            this.metaData.push({ pipe: 'image', name:''});
-            this.metaData.push({ pipe: 'keyValue', key: 'RO document name', string:true, value: this.selectedDocs['name'] });
-            this.metaData.push({ pipe: 'keyValue', key: 'RO Value', value: this.selectedDocs['roValue'] });
-            this.metaData.push({ pipe: 'keyValue', key: 'Total RO', value: this.selectedDocs['totalRO'] });
+            this.metaData = {
+              "icon": "icon2-brand",
+              "RO document name": this.selectedDocs['name'],
+              "RO Value": this.selectedDocs['roValue'],
+              "Total RO": this.selectedDocs['totalRO'],
+              "currency": this.currency
+            }
             this.selectedBrands = this.selectedDocs.value.map(value => {
               value['ro_id'] = value.id;
               value['lineItem_id'] = value.lineItems.map(el => el['id']).join(",");
@@ -298,10 +319,13 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
           }
         } else if (this.activeIndex.length > 1) {
           let docs = this.groupByBrand.filter(ele => this.activeIndex.includes(ele.id));
-          this.metaData.push({ pipe: 'image', name:''});
-          this.metaData.push({ pipe: 'keyValue', key: 'Multiple Documents selected' });
-          this.metaData.push({ pipe: 'keyValue', key: 'RO Value', value: docs.map(ele => ele.roValue).reduce((a, b) => a + b) });
-          this.metaData.push({ pipe: 'keyValue', key: 'Total RO', value: docs.map(ele => ele.totalRO).reduce((a, b) => a + b) })
+          this.metaData = {
+            "icon": "icon2-brand",
+            "Multiple Documents selected": '',
+            "RO Value": docs.map(ele => ele.roValue).reduce((a, b) => a + b),
+            "Total RO": docs.map(ele => ele.totalRO).reduce((a, b) => a + b),
+            "currency": this.currency
+          }
           docs.forEach(doc => {
             doc.value.map(value => {
               value['ro_id'] = value.id;
@@ -343,6 +367,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     this.dealGridDocuments = [];
     this.supportingDocuments = [];
     this.clientDocName = this.utilsService.setClientNameConvention("RO");
+    this.getComponentConfig('RoDocComponent');
     if (this.urlId) {
       if (this.filters?.['roDocUrl']) {
         this.service.getDocumentsArray(this.filters['roDocUrl'], this.urlId).subscribe(result => {
@@ -364,7 +389,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
           this.roDocuments.length > 0 ? this.activeIndex.push(this.roDocuments[0]['id']) : true;
           this.roDocuments.forEach((doc, index) => {
             this.service.getSupportingDocsForRODoc(doc.id).subscribe(result => {
-              this.roDocuments[index]['supportingDocs'] = result.results;
+              this.roDocuments?.[index] ? this.roDocuments[index]['supportingDocs'] = result.results : '';
               this.cdr.detectChanges();
             });
           });
@@ -454,6 +479,14 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
       default:
         break;
     }
+  }
+
+  getComponentConfig(componentName) {
+    this.service.getComponentConfig(componentName).subscribe({
+      next: (configs) => {
+        this.componentsConfigs = configs?.[0]?.config ? configs[0].config : {};
+      }
+    });
   }
 
   ngOnDestroy() {
