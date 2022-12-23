@@ -252,8 +252,7 @@
     <ng-container *ngFor="let doc of docsData;let i=index">
         <div class="ml-0 px-3 py-3 d-flex justify-content-between list"
             [ngClass]="activeIndex.includes(doc['id'])?'active-file':''">
-            <input id="dt-doc-{{i}}"
-                [disabled]="activeIndex.length==1 && activeIndex.includes(doc['id'])"
+            <input id="dt-doc-{{i}}" [disabled]="activeIndex.length==1 && activeIndex.includes(doc['id'])"
                 [checked]="activeIndex.includes(doc['id'])" class="mr-3 checkbox d-block" type="checkbox"
                 (change)="onCheckboxChangeFn($event.target.checked,doc['id'])">
             <div class="d-flex cursor flex-grow-1 mr-3" (click)="setActiveIndex(doc['id'])">
@@ -264,9 +263,10 @@
                             <div class="t-10 l-color">
                                 <span *ngIf="docsGroup === 'Brand'">{{ clientDocName }} Brand Text</span>
                                 <span *ngIf="docsGroup !== 'Brand'">
-                                {{ doc?.['roDate'] ? doc['roDate'] : doc?.['roStartDate'] ? (doc['roStartDate'] | date:
-                                'MMMd,y') : doc?.['created_date'] ? (doc['created_date'] | date: 'MMMd,y') : '-' }}
-                                | {{ doc['id'] }}</span>
+                                    {{ doc?.['roDate'] ? doc['roDate'] : doc?.['roStartDate'] ? (doc['roStartDate'] |
+                                    date:
+                                    'MMMd,y') : doc?.['created_date'] ? (doc['created_date'] | date: 'MMMd,y') : '-' }}
+                                    | {{ doc['id'] }}</span>
                             </div>
                         </div>
                         <!-- <div class="col-5 icon text-right t-10 d-color">
@@ -278,17 +278,19 @@
                     <div class="row mt-2" *ngIf="doc?.['roBrandName']">
                         <div class="col-7 align pr-0">
                             <span class="t-10 ts6 d-color text-uppercase"
-                                tooltip="{{ doc['unconsumed_value'] | formatNumber:'':{'style':
-                            'currency','currency': currency.name, 'suffix':true,'suffixForm': 'short','maximumFractionDigits':2}  }} "
-                                placement="top">
-                                {{getTruncatedText(doc['unconsumed_value']) }}
+                                tooltip="{{ doc['unconsumed_value'] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
+                                placement="top" appEllipses [hideTooltip]="true" style="max-width: 80px;">
+                                {{ doc['unconsumed_value'] | formatNumber:"":{'style':
+                                'currency','currency': currency.name, 'suffix':true,'suffixForm':
+                                'short','maximumFractionDigits':2} }}
                             </span>
                             /
                             <span class="t-10 ts6 d-color text-uppercase"
-                                tooltip="{{ doc['roValue'] | formatNumber:'':{'style':
-                             'currency','currency': currency.name, 'suffix':true,'suffixForm': 'short','maximumFractionDigits':2}  }} "
-                                placement="top">
-                                {{getTruncatedText(doc['roValue']) }}
+                                tooltip="{{ doc['roValue'] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
+                                placement="top" appEllipses [hideTooltip]="true" style="max-width: 80px;">
+                                {{ doc['roValue'] | formatNumber:"":{'style':
+                                'currency','currency': currency.name, 'suffix':true,'suffixForm':
+                                'short','maximumFractionDigits':2} }}
                             </span>
                             <!-- </div> -->
                             <div class="sbh-10 ts6 l-color text-uppercase">Remaining Value</div>
@@ -300,21 +302,24 @@
                         </div>
                     </div>
                     <div class="row mx-0 mt-2" *ngIf="doc?.['value'] && !doc['roValue']">
-                        <div class="col-6 t-10 ts6 d-color px-0" appEllipses>
-                            <span>
-                                {{doc['value'] | formatNumberCommas : {'type':'number',
-                                'maximumFractionDigits': 2} }}
-                            </span>
+                        <div class="col-6 t-10 ts6 d-color px-0"
+                            tooltip="{{ doc['value'] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
+                            placement="top" appEllipses [hideTooltip]="true">
+                            {{ doc['value'] | formatNumber:"":{'style':
+                            'currency','currency': currency.name, 'suffix':true,'suffixForm':
+                            'short','maximumFractionDigits':2} }}
                         </div>
-                        <div class="col-6 p-0 t-10 ts6 d-color" appEllipses>
-                            <span>
-                                {{ (doc?.['value'] && doc?.['roDoc']?.['roValue'] ? doc['value'] >
-                                doc['roDoc']['roValue'] ?
-                                doc['roDoc']['roValue'] : doc['roDoc']['roValue'] - doc['value']
-                                :'0') | formatNumberCommas : {'type':'number',
-                                'maximumFractionDigits': 2} }}
-                            </span>
-    
+                        <div class="col-6 p-0 t-10 ts6 d-color" tooltip="{{ (doc?.['value'] && doc?.['roDoc']?.['roValue'] ? doc['value'] >
+                            doc['roDoc']['roValue'] ?
+                            doc['roDoc']['roValue'] : doc['roDoc']['roValue'] - doc['value']
+                            : 0) | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
+                            placement="top" appEllipses [hideTooltip]="true">
+                            {{ (doc?.['value'] && doc?.['roDoc']?.['roValue'] ? doc['value'] >
+                            doc['roDoc']['roValue'] ?
+                            doc['roDoc']['roValue'] : doc['roDoc']['roValue'] - doc['value']
+                            : 0) | formatNumber:"":{'style':
+                            'currency','currency': currency.name, 'suffix':true,'suffixForm':
+                            'short','maximumFractionDigits':2} }}
                         </div>
                         <div class="px-0 col-6 sbh-10 ts6 l-color text-uppercase">Consumed Value
                         </div>
@@ -322,10 +327,12 @@
                         </div>
                     </div>
                     <div class="row mx-0 mt-2" *ngIf="doc['roValue'] && doc['totalRO']">
-                        <div appEllipses class="col-6 px-0 t-10 ts6 d-color">
-                            <span>{{ doc['roValue'] | formatNumberCommas : {'type':'number',
-                                'maximumFractionDigits': 2} }}</span>
-    
+                        <div class="col-6 px-0 t-10 ts6 d-color"
+                            tooltip="{{ doc['roValue'] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
+                            placement="top" appEllipses [hideTooltip]="true">
+                            <span>{{ doc['roValue'] | formatNumber:"":{'style':
+                                'currency','currency': currency.name, 'suffix':true,'suffixForm':
+                                'short','maximumFractionDigits':2} }}</span>
                         </div>
                         <div appEllipses class="col-6 p-0 t-10 ts6 d-color">
                             <span>
