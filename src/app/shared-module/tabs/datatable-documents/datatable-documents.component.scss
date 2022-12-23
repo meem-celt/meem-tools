@@ -102,8 +102,8 @@
             }
 
             .details-wrapper {
-                height: calc(100% - 34px);
-                overflow-y: auto;
+                height: calc(100% - 250px);
+                overflow-y: scroll;
 
                 .details-inner-wrapper {
                     border: 1px solid $white-lilac;
@@ -115,6 +115,9 @@
         }
 
         .tab-inner-wrapper {
+            min-height: 475px;
+            max-height: 475px;
+            overflow-y: scroll;
             padding: 16px 0;
         }
 
@@ -142,6 +145,8 @@
 }
 
 .consumption-view {
+    min-height: 475px;
+    max-height: 475px;
     .search-cross {
         position: absolute;
         font-size: 10px;
