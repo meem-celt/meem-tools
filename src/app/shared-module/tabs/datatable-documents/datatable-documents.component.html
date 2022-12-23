@@ -279,7 +279,7 @@
                         <div class="col-7 align pr-0">
                             <span class="t-10 ts6 d-color text-uppercase"
                                 tooltip="{{ doc['unconsumed_value'] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
-                                placement="top" appEllipses [hideTooltip]="true" style="max-width: 80px;">
+                                placement="top" appEllipses [hideTooltip]="true" style="max-width: 70px;">
                                 {{ doc['unconsumed_value'] | formatNumber:"":{'style':
                                 'currency','currency': currency.name, 'suffix':true,'suffixForm':
                                 'short','maximumFractionDigits':2} }}
@@ -287,7 +287,7 @@
                             /
                             <span class="t-10 ts6 d-color text-uppercase"
                                 tooltip="{{ doc['roValue'] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
-                                placement="top" appEllipses [hideTooltip]="true" style="max-width: 80px;">
+                                placement="top" appEllipses [hideTooltip]="true" style="max-width: 70px;">
                                 {{ doc['roValue'] | formatNumber:"":{'style':
                                 'currency','currency': currency.name, 'suffix':true,'suffixForm':
                                 'short','maximumFractionDigits':2} }}
