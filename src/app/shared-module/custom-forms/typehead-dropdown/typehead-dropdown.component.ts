@@ -561,7 +561,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
   setSearchFilterByKey() {
     if (this.fields.metaData && this.fields.metaData['filterByKey'] && this.fields.metaData['filterField']) {
-      const value = this.form.controls[this.fields.metaData['filterByKey']]?.value;
+      if (!this.form.controls[this.fields.metaData['filterByKey']]) {
+        return;
+      }
+      const value = this.form.controls[this.fields.metaData['filterByKey']].value;
       if (value && (value.hasOwnProperty('id') || Array.isArray(value))) {
         if (Array.isArray(value)) {
           this.setParamsWithGetData({ [this.fields.metaData['filterField']]: value.map(el => el.id).join(',') });
