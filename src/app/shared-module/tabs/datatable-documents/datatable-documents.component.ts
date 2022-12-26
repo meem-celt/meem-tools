@@ -222,176 +222,64 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
       case 'RO Document':
         this.activeGroupName = 'LineItemRoDocs';
         params['ro_doc_id'] = this.activeIndex.join(',');
+        this.selectedDocs = this.roDocsData['roDocuments'].filter(el => this.activeIndex.includes(el.id));
         const getLineItemGroupingDataByRo = async() => await this.getRoLineItemGroupingData('ro_li_grouping_table_for_line_item', this.service.toQueryParams(params));
         getLineItemGroupingDataByRo().then(res=> {
           this.roLineItemGroupingData['LineItemRoDocs'] = res;
           this.docMetaInfoLoader = false;
           this.cdr.detectChanges();
         });
-        let lineItemIds = [];
-        if (this.activeIndex.length == 1) {
-          let ind = this.roDocuments.findIndex(ele => ele.id == this.activeIndex[0]);
-          if (ind > -1) {
-            this.selectedDocs = this.roDocuments[ind];
-            lineItemIds.push(this.selectedDocs.id);
-            this.selectedLineItems = this.lineItems.filter(item => item?.roDoc && lineItemIds.includes(item.roDoc.id));
-            let consumed = this.selectedLineItems.length>0 ? this.selectedLineItems.map(ele => ele.value).reduce((a, b) => a + b) : 0;
-            let exhausted = consumed<this.selectedDocs['roValue'] ? consumed :this.selectedDocs['roValue'];
-            this.metaData = {
-              "icon": "icon2-ro-doc",
-              "image" : this.selectedDocs['documentName'] || this.selectedDocs['name'], 
-              "url": this.selectedDocs['file'] || this.selectedDocs['url'] || this.selectedDocs['documentUrl'] || this.selectedDocs['document'],
-              "name": this.selectedDocs['name'],
-              "date": this.selectedDocs['roDate'] || this.selectedDocs['roStartDate'],
-              "RO Value": this.selectedDocs['roValue'],
-              "Exhausted Value": exhausted,
-              "Remaining value": this.selectedDocs['roValue'] - exhausted,
-              "currency": this.currency
-            }
-          }
-        } else if (this.activeIndex.length > 1) {
-          let docs = this.roDocuments.filter(ele => this.activeIndex.includes(ele.id));
-          docs.forEach(doc => { lineItemIds.push(doc.id) });
-          this.selectedLineItems = this.lineItems.filter(item => item?.roDoc && lineItemIds.includes(item.roDoc.id));
-          let value = docs.map(i => i.roValue).reduce((a, b) => a + b);
-          let consumed = this.selectedLineItems.length>0 ? this.selectedLineItems.map(ele => ele.value).reduce((a, b) => a + b) : 0;
-          let exhausted = consumed<value ? consumed :value;
-          this.metaData = {
-            "icon": "icon2-ro-doc",
-            "Multiple Documents selected":"",
-            "RO Value": value,
-            "Exhausted Value": exhausted,
-            "Remaining value": value - exhausted,
-            "currency": this.currency
-          }
-        }
-        
-        this.externalData['LineItemRoDocs'] = this.selectedLineItems;
-        this.selectedLineItems.map(ele => ele['ro_id'] = ele.roDoc.id);
-        this.originalSelectedLineItems = [...this.selectedLineItems];
+        const getLineItemGroupingDataByRos = async() => await this.getRoLineItemGroupingData('ro_li_grouping_table_for_ro', this.service.toQueryParams(params));
+        getLineItemGroupingDataByRos().then(res=> {
+          this.setOverallRoLiGroupingData(res, 'icon2-ro-doc');
+          this.cdr.detectChanges();
+        });
         break;
       case 'Line Item':
         this.activeGroupName = 'roDocuments';
-        let roIds = [];
         params['lineItem'] = this.activeIndex.join(',');
+        this.selectedDocs = this.roDocsData['lineItems'].filter(el => this.activeIndex.includes(el.id));
         const getRoGroupingDataByLineItem = async() => await this.getRoLineItemGroupingData('ro_li_grouping_table_for_ro', this.service.toQueryParams(params));
         getRoGroupingDataByLineItem().then(res=> {
           this.roLineItemGroupingData['roDocuments'] = res;
           this.docMetaInfoLoader = false;
           this.cdr.detectChanges();
         });
-        if (this.activeIndex.length == 1) {
-          let ind = this.lineItems.findIndex(ele => ele.id == this.activeIndex[0]);
-          if (ind > -1) {
-            this.selectedDocs = this.lineItems[ind];
-            roIds.push(this.selectedDocs['roDoc']?.id);
-            let value = this.selectedDocs['value'];
-            let roValue = this.selectedDocs?.['roDoc']?.['roValue'] ? this.selectedDocs['roDoc']['roValue'] : 0;
-            this.metaData = {
-              "icon" : "icon2-line-item",
-              "name": this.selectedDocs['name'],
-              "date": this.selectedDocs['created_date'],
-              "Line Item Value": value,
-              "Consumed Value": value,
-              "Remaining value": roValue - value > 0 ? roValue - value : roValue,
-              "currency": this.currency
-            }
-          }
-        } else if (this.activeIndex.length > 1) {
-          let docs = this.lineItems.filter(ele => this.activeIndex.includes(ele.id));
-          docs.forEach(doc => { roIds.push(doc['roDoc']?.id) });
-          let value = docs.map(i => i?.value).reduce((a, b) => a + b);
-          let roValue = docs.map(i => i?.roDoc?.roValue).reduce((a, b) => a + b);
-          this.metaData = {
-            "icon" : "icon2-line-item",
-            "Multiple Documents selected": '',
-            "Line Item Value": value,
-            "Consumed Value": value,
-            "Remaining value": roValue - value > 0 ? roValue - value : roValue,
-            "currency": this.currency
-          }
-        }
-        this.externalData['roDocuments'] = this.selectedRODocs = this.roDocuments.filter(rodoc => roIds.includes(rodoc.id));
-        this.originalSelectedRODocs = this.roDocuments.filter(rodoc => roIds.includes(rodoc.id));
-        this.selectedRODocs.map(ele => ele['ro_id'] = ele.id);
+        const getRoGroupingDataByLineItems = async() => await this.getRoLineItemGroupingData('ro_li_grouping_table_for_line_item', this.service.toQueryParams(params));
+        getRoGroupingDataByLineItems().then(res=> {
+           res?.length === 0 ? this.metaData = {} : this.setOverallRoLiGroupingData(res, 'icon2-line-item');
+           this.cdr.detectChanges();
+        }); 
         break;
       case 'Brand':
         this.activeGroupName = 'roDocumentsBrand';
-        this.selectedBrands = [];
         params['brand'] = this.activeIndex.join(',');
+        params['lead_id'] = this.urlId;
+        this.selectedDocs = this.roDocsData['brands'].filter(el => this.activeIndex.includes(el.id));
         const getRoGroupingDataByBrand = async() => await this.getRoLineItemGroupingData('ro_li_grouping_table_for_line_item', this.service.toQueryParams(params));
         getRoGroupingDataByBrand().then(res=> {
           this.roLineItemGroupingData['roDocumentsBrand'] = res;
           this.docMetaInfoLoader = false;
           this.cdr.detectChanges();
         });
-        if (this.activeIndex.length == 1) {
-          let ind = this.groupByBrand.findIndex(ele => ele.id == this.activeIndex[0]);
-          if (ind > -1) {
-            this.selectedDocs = this.groupByBrand[ind];
-            this.metaData = {
-              "icon": "icon2-brand",
-              "RO document name": this.selectedDocs['name'],
-              "RO Value": this.selectedDocs['roValue'],
-              "Total RO": this.selectedDocs['totalRO'],
-              "currency": this.currency
-            }
-            this.selectedBrands = this.selectedDocs.value.map(value => {
-              value['ro_id'] = value.id;
-              value['lineItem_id'] = value.lineItems.map(el => el['id']).join(",");
-              value['lineItem_name'] = value.lineItems.map(el => el['name']).join(",");
-              let lineItemValue = 0;
-              value.lineItems.map((item) => {
-                let ind = this.lineItems.findIndex(ele => ele.id == item.id);
-                if (ind > -1) {
-                  lineItemValue += this.lineItems[ind].value;
-                }
-              });
-              value['currency'] = this.currency;
-              value['value'] = lineItemValue;
-              return value;
-            });
-            this.externalData['roDocumentsBrand'] = this.selectedBrands;
-            this.originalSelectedBrands = [...this.selectedBrands];
-          }
-        } else if (this.activeIndex.length > 1) {
-          let docs = this.groupByBrand.filter(ele => this.activeIndex.includes(ele.id));
-          this.metaData = {
-            "icon": "icon2-brand",
-            "Multiple Documents selected": '',
-            "RO Value": docs.map(ele => ele.roValue).reduce((a, b) => a + b),
-            "Total RO": docs.map(ele => ele.totalRO).reduce((a, b) => a + b),
-            "currency": this.currency
-          }
-          docs.forEach(doc => {
-            doc.value.map(value => {
-              value['ro_id'] = value.id;
-              value['lineItem_id'] = value.lineItems.map(el => el['id']).join(",");
-              value['lineItem_name'] = value.lineItems.map(el => el['name']).join(",");
-              let lineItemValue = 0;
-              value.lineItems.map((item) => {
-                let ind = this.lineItems.findIndex(ele => ele.id == item.id);
-                if (ind > -1) {
-                  lineItemValue += this.lineItems[ind].value;
-                }
-              });
-              value['currency'] = this.currency;
-              value['value'] = lineItemValue;
-              this.selectedBrands.push(value);
-            });
-          });
-          this.externalData['roDocumentsBrand'] = this.selectedBrands;
-          this.originalSelectedBrands = [...this.selectedBrands];
-        }
+        const getRoGroupingDataByBrands = async() => await this.getRoLineItemGroupingData('ro_li_grouping_table_for_ro', this.service.toQueryParams(params));
+        getRoGroupingDataByBrands().then(res=> {
+           res?.length === 0 ? this.metaData = {} : this.setOverallRoLiGroupingData(res, 'icon2-brand');
+           this.cdr.detectChanges();
+        }); 
         break;  
     }
   }
 
   setActiveIndex(id: number) {
     if (this.activeIndex.length == 1) {
-      this.activeIndex.pop();
-      this.activeIndex.push(id);
-      this.selectedDocs = this.roDocuments[this.roDocuments.findIndex(ele => ele.id == id)];
+      if(!this.activeIndex.includes(id)) {
+        this.activeIndex.pop();
+        this.activeIndex.push(id);
+        this.selectedDocs = this.roDocuments[this.roDocuments.findIndex(ele => ele.id == id)];
+      } else {
+        return;
+      }
     } else if (this.activeIndex.length > 1) {
       this.activeIndex.includes(id) ? this.activeIndex.splice(this.activeIndex.findIndex(ele => ele == id), 1) : this.activeIndex.push(id);
     }
@@ -435,7 +323,6 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
           } else {
             this.originalRoDocsData['brands'] = this.roDocsData['brands'] = [];
           }
-          this.roDocuments.length > 0 ? this.activeIndex.push(this.roDocuments[0]['id']) : true;
           this.roDocuments.forEach((doc, index) => {
             this.service.getSupportingDocsForRODoc(doc.id).subscribe(result => {
               this.roDocuments?.[index] ? this.roDocuments[index]['supportingDocs'] = result.results : '';
@@ -557,6 +444,32 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
       }
     });
     return meta;
+  }
+
+  setOverallRoLiGroupingData(data, icon) {
+    const isSingleEntity = this.activeIndex?.length === 1 ? true : false;
+    this.metaData = { "icon": icon, "currency": this.currency };
+    const dictMeta = this.componentsConfigs?.[this.activeGroupName]?.['keyValueConfig'] ? this.componentsConfigs[this.activeGroupName]['keyValueConfig'] : {};
+    if (dictMeta?.['dataDict'] && isSingleEntity) {
+      const data = this.selectedDocs.filter(el => el.id === this.activeIndex[0])[0];
+      Object.keys(dictMeta?.['dataDict']).forEach(key => {
+        this.metaData[key] = Array.isArray(dictMeta['dataDict']?.[key]) ? data[dictMeta['dataDict'][key].filter(el => data[el])[0]] : data[key];
+      });
+    }
+    !isSingleEntity ? this.metaData = { ...this.metaData, ...{ "Multiple Documents selected": "" } } : '';
+    if(dictMeta?.['setCountValueByKey']) {
+      this.metaData[dictMeta['setCountValueByKey']] = data.length;
+    }
+    if(dictMeta?.['dataDictByValue']) {
+      data.reduce((acc, current) => {
+        for (let prop in current) {
+          if (current.hasOwnProperty(prop) && dictMeta?.['dataDictByValue'].includes(prop)) {
+            !isNaN(this.metaData[prop]) ? this.metaData[prop] += current[prop] : this.metaData[prop] = current[prop];
+          }
+        }
+        return acc;
+      }, {});
+    }
   }
 
   ngOnDestroy() {

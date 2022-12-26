@@ -169,18 +169,21 @@
                         </div>
                     </div>
                     <div *ngIf="!docMetaInfoLoader && componentsConfigs?.[activeGroupName]">
-                        <div class="metadata mx-4 mt-4">
-                            <app-meta-data-grid [data]="metaData"
-                                [config]="this.activeIndex?.length === 1 ? componentsConfigs[activeGroupName] : componentsConfigs['multi' + activeGroupName]">
-                            </app-meta-data-grid>
-                        </div>
-                        <div class="mx-4 mb-2" id="tabs" *ngIf="activeGroupName && roLineItemGroupingData?.[activeGroupName]">
-                            <app-tabs [pageName]="activeGroupName" [tableUniqueId]="'roDocs'" (searchText)="onValueChanges($event,true)"
-                                [externalData]="roLineItemGroupingData[activeGroupName]" [darkBackground]="false" [minHeight]="'250px'" [limit]="5">
-                            </app-tabs>
-                        </div>
+                        <span *ngIf="(metaData | json) !== '{}'">
+                            <div class="metadata mx-4 mt-4">
+                                <app-meta-data-grid [data]="metaData"
+                                    [config]="this.activeIndex?.length === 1 ? componentsConfigs[activeGroupName] : componentsConfigs['multi' + activeGroupName]">
+                                </app-meta-data-grid>
+                            </div>
+                            <div class="mx-4 mb-2" id="tabs" *ngIf="activeGroupName && roLineItemGroupingData?.[activeGroupName]">
+                                <app-tabs [pageName]="activeGroupName" [tableUniqueId]="'roDocs'" (searchText)="onValueChanges($event,true)"
+                                    [externalData]="roLineItemGroupingData[activeGroupName]" [darkBackground]="false" [minHeight]="'250px'"
+                                    [limit]="5">
+                                </app-tabs>
+                            </div>
+                        </span>
                         <div class="sbh-14 l-color d-flex mt-5 pt-5 justify-content-center text-uppercase"
-                            *ngIf="!metaData || !roLineItemGroupingData[activeGroupName]">
+                            *ngIf="(metaData | json) === '{}' || !roLineItemGroupingData[activeGroupName]">
                             No Data Found
                         </div>
                     </div>
