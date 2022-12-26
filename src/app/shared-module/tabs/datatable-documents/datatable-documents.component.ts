@@ -62,6 +62,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   externalData = {};
   componentsConfigs = {};
   docLoader = false;
+  docMetaInfoLoader = false;
   roDocsData = {};
   originalRoDocsData = {};
   roDocsDict = {};
@@ -201,8 +202,8 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
 
   groupBy(value: any) {
     this.group = value.roDoc;
-    this.activeIndex = [];
-    this.group == 'Line Item' ? this.activeIndex.push(this.lineItems[0]['id']) : this.group == 'Brand' ? this.activeIndex.push(this.groupByBrand[0]['id']) : this.activeIndex.push(this.roDocuments[0]['id']);
+    const meta = {'RO Document' : 'roDocuments', 'Line Item' : 'lineItems', 'Brand' : 'brands'};
+    this.activeIndex = this.roDocsData?.[meta[this.group]] ? [this.roDocsData?.[meta[this.group]][0].id] : [];
     this.updateSelectedDocs();
   }
 
@@ -215,6 +216,8 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     this.metaData = {};
     this.currency = this.lineItems?.length > 0 ? this.lineItems[0].currency : 'INR';
     let params = {};
+    this.roLineItemGroupingData = {};
+    this.docMetaInfoLoader = true;
     switch (this.group) {
       case 'RO Document':
         this.activeGroupName = 'LineItemRoDocs';
@@ -222,6 +225,8 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
         const getLineItemGroupingDataByRo = async() => await this.getRoLineItemGroupingData('ro_li_grouping_table_for_line_item', this.service.toQueryParams(params));
         getLineItemGroupingDataByRo().then(res=> {
           this.roLineItemGroupingData['LineItemRoDocs'] = res;
+          this.docMetaInfoLoader = false;
+          this.cdr.detectChanges();
         });
         let lineItemIds = [];
         if (this.activeIndex.length == 1) {
@@ -272,6 +277,8 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
         const getRoGroupingDataByLineItem = async() => await this.getRoLineItemGroupingData('ro_li_grouping_table_for_ro', this.service.toQueryParams(params));
         getRoGroupingDataByLineItem().then(res=> {
           this.roLineItemGroupingData['roDocuments'] = res;
+          this.docMetaInfoLoader = false;
+          this.cdr.detectChanges();
         });
         if (this.activeIndex.length == 1) {
           let ind = this.lineItems.findIndex(ele => ele.id == this.activeIndex[0]);
@@ -315,6 +322,8 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
         const getRoGroupingDataByBrand = async() => await this.getRoLineItemGroupingData('ro_li_grouping_table_for_line_item', this.service.toQueryParams(params));
         getRoGroupingDataByBrand().then(res=> {
           this.roLineItemGroupingData['roDocumentsBrand'] = res;
+          this.docMetaInfoLoader = false;
+          this.cdr.detectChanges();
         });
         if (this.activeIndex.length == 1) {
           let ind = this.groupByBrand.findIndex(ele => ele.id == this.activeIndex[0]);
@@ -374,9 +383,8 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
           this.externalData['roDocumentsBrand'] = this.selectedBrands;
           this.originalSelectedBrands = [...this.selectedBrands];
         }
-        break;
+        break;  
     }
-
   }
 
   setActiveIndex(id: number) {

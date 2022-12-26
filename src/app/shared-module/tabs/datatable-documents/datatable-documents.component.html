@@ -163,21 +163,27 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-9 p-0" *ngIf="(metaData | json) !== '{}' && componentsConfigs?.[activeGroupName]">
-                    <div class="metadata mx-4 mt-4">
-                        <app-meta-data-grid [data]="metaData"
-                            [config]="this.activeIndex?.length === 1 ? componentsConfigs[activeGroupName] : componentsConfigs['multi' + activeGroupName]">
-                        </app-meta-data-grid>
+                <div class="col-9 p-0">
+                    <div *ngIf="docMetaInfoLoader" class="text-center shb-14 text-uppercase blue-haze-color justify-content-center my-5 py-5">
+                        <div class="spinner-border text-primary " role="status" style="width: 2rem; height: 2rem;z-index: 10000;">
+                        </div>
                     </div>
-                    <div class="mx-4 mb-2" id="tabs" *ngIf="activeGroupName && roLineItemGroupingData?.[activeGroupName]">
-                        <app-tabs [pageName]="activeGroupName" [tableUniqueId]="'roDocs'" (searchText)="onValueChanges($event,true)"
-                            [externalData]="roLineItemGroupingData[activeGroupName]" [darkBackground]="false" [minHeight]="'250px'" [limit]="5">
-                        </app-tabs>
+                    <div *ngIf="!docMetaInfoLoader && componentsConfigs?.[activeGroupName]">
+                        <div class="metadata mx-4 mt-4">
+                            <app-meta-data-grid [data]="metaData"
+                                [config]="this.activeIndex?.length === 1 ? componentsConfigs[activeGroupName] : componentsConfigs['multi' + activeGroupName]">
+                            </app-meta-data-grid>
+                        </div>
+                        <div class="mx-4 mb-2" id="tabs" *ngIf="activeGroupName && roLineItemGroupingData?.[activeGroupName]">
+                            <app-tabs [pageName]="activeGroupName" [tableUniqueId]="'roDocs'" (searchText)="onValueChanges($event,true)"
+                                [externalData]="roLineItemGroupingData[activeGroupName]" [darkBackground]="false" [minHeight]="'250px'" [limit]="5">
+                            </app-tabs>
+                        </div>
+                        <div class="sbh-14 l-color d-flex mt-5 pt-5 justify-content-center text-uppercase"
+                            *ngIf="!metaData || !roLineItemGroupingData[activeGroupName]">
+                            No Data Found
+                        </div>
                     </div>
-                </div>
-                <div class="col-9 sbh-14 l-color d-flex mt-5 pt-5 justify-content-center text-uppercase"
-                    *ngIf="(metaData | json) === '{}' || !componentsConfigs?.[activeGroupName]">
-                    No Data Found
                 </div>
             </div>
         </ng-container>
@@ -261,10 +267,10 @@
                         <div class="col-7 sbh-10 d-color text-nowrap">
                             <div appEllipses
                                 *ngIf="roDocsMeta?.[docsGroup]?.['documentName'] && doc?.[roDocsMeta?.[docsGroup]?.['documentName']]">
-                                {{ doc[roDocsMeta[docsGroup]['documentName']] }}</div>
+                                {{ doc?.[roDocsMeta[docsGroup]['documentName']] ? doc[roDocsMeta[docsGroup]['documentName']] : 'd-inline-flex' }}</div>
                             <div class="t-10 l-color">
                                 <span *ngIf="roDocsMeta?.[docsGroup]?.['date']">{{ doc?.[roDocsMeta?.[docsGroup]?.['date']] ?
-                                    (doc[roDocsMeta[docsGroup]['date']] | date: 'MMMd,y') : '-' }} | </span>
+                                    (doc[roDocsMeta[docsGroup]['date']] | date: "dd MMM '''yy") : '-' }} | </span>
                                 <span *ngIf="roDocsMeta?.[docsGroup]?.['docId']">{{ doc?.[roDocsMeta?.[docsGroup]?.['docId']] ?
                                     doc[roDocsMeta[docsGroup]['docId']] : '-' }}</span>
                                 <span *ngIf="roDocsMeta?.[docsGroup]?.['docLabel']">{{ roDocsMeta[docsGroup]?.['docLabel'] }}</span>    
