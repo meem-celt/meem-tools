@@ -982,4 +982,8 @@ export class ApiService {
   replaceLeadDealGridDoc(id, data) {
     return this.http.patch<any>(`${this.config.salesx}/leadDealGridDoc/${id}/`, data, { headers: new HttpHeaders() });
   }
+
+  getRoLineItemGroupingData(type, params) {
+    return this.http.get<any>(`${this.config.core}/lead/${type}/?${params}`, { headers: this.headers });
+  }
 }

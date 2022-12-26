@@ -141,15 +141,15 @@
                     </div>
                     <div class="cards p-0" *ngIf="roDocuments.length > 0 && group=='RO Document'">
                         <span
-                        *ngTemplateOutlet="docDataTemplate;context:{docsData: roDocuments, docsGroup: 'RO Document'}"></span>
+                        *ngTemplateOutlet="docDataTemplates;context:{docsData: roDocsData['roDocuments'], docsGroup: 'roDocuments'}"></span>
                     </div>
                     <div class="cards p-0" *ngIf="lineItems.length > 0 && group=='Line Item'">
                         <span
-                        *ngTemplateOutlet="docDataTemplate;context:{docsData: lineItems, docsGroup: 'Line Item'}"></span>
+                        *ngTemplateOutlet="docDataTemplates;context:{docsData: roDocsData['lineItems'], docsGroup: 'lineItems'}"></span>
                     </div>
                     <div class="cards p-0" *ngIf="groupByBrand.length > 0 && group=='Brand'">
                         <span
-                        *ngTemplateOutlet="docDataTemplate;context:{docsData: groupByBrand, docsGroup: 'Brand'}"></span>
+                        *ngTemplateOutlet="docDataTemplates;context:{docsData: roDocsData['brands'], docsGroup: 'brands'}"></span>
                     </div>
                     <div class="cards px-3"
                         *ngIf="roDocuments.length == 0 || lineItems.length == 0 || groupByBrand.length == 0">
@@ -169,9 +169,9 @@
                             [config]="this.activeIndex?.length === 1 ? componentsConfigs[activeGroupName] : componentsConfigs['multi' + activeGroupName]">
                         </app-meta-data-grid>
                     </div>
-                    <div class="mx-4 mb-2" id="tabs" *ngIf="activeGroupName && externalData?.[activeGroupName]">
+                    <div class="mx-4 mb-2" id="tabs" *ngIf="activeGroupName && roLineItemGroupingData?.[activeGroupName]">
                         <app-tabs [pageName]="activeGroupName" [tableUniqueId]="'roDocs'" (searchText)="onValueChanges($event,true)"
-                            [externalData]="externalData[activeGroupName]" [darkBackground]="false" [minHeight]="'250px'" [limit]="5">
+                            [externalData]="roLineItemGroupingData[activeGroupName]" [darkBackground]="false" [minHeight]="'250px'" [limit]="5">
                         </app-tabs>
                     </div>
                 </div>
@@ -248,7 +248,7 @@
     [permission]="permission"
     [isConfigDisabled]="typeRo && isConfigDisabled && disabledMessage.includes('Approvals')"></app-file-preview>
 
-<ng-template #docDataTemplate let-docsData="docsData" let-docsGroup="docsGroup">
+<ng-template #docDataTemplates let-docsData="docsData" let-docsGroup="docsGroup">
     <ng-container *ngFor="let doc of docsData;let i=index">
         <div class="ml-0 px-3 py-3 d-flex justify-content-between list"
             [ngClass]="activeIndex.includes(doc['id'])?'active-file':''">
@@ -259,90 +259,55 @@
                 <div class="d-flex flex-column flex-grow-1 rounded list-details p-2">
                     <div class="row mb-auto">
                         <div class="col-7 sbh-10 d-color text-nowrap">
-                            <div appEllipses>{{ doc['name'] }}</div>
+                            <div appEllipses
+                                *ngIf="roDocsMeta?.[docsGroup]?.['documentName'] && doc?.[roDocsMeta?.[docsGroup]?.['documentName']]">
+                                {{ doc[roDocsMeta[docsGroup]['documentName']] }}</div>
                             <div class="t-10 l-color">
-                                <span *ngIf="docsGroup === 'Brand'">{{ clientDocName }} Brand Text</span>
-                                <span *ngIf="docsGroup !== 'Brand'">
-                                    {{ doc?.['roDate'] ? doc['roDate'] : doc?.['roStartDate'] ? (doc['roStartDate'] |
-                                    date:
-                                    'MMMd,y') : doc?.['created_date'] ? (doc['created_date'] | date: 'MMMd,y') : '-' }}
-                                    | {{ doc['id'] }}</span>
+                                <span *ngIf="roDocsMeta?.[docsGroup]?.['date']">{{ doc?.[roDocsMeta?.[docsGroup]?.['date']] ?
+                                    (doc[roDocsMeta[docsGroup]['date']] | date: 'MMMd,y') : '-' }} | </span>
+                                <span *ngIf="roDocsMeta?.[docsGroup]?.['docId']">{{ doc?.[roDocsMeta?.[docsGroup]?.['docId']] ?
+                                    doc[roDocsMeta[docsGroup]['docId']] : '-' }}</span>
+                                <span *ngIf="roDocsMeta?.[docsGroup]?.['docLabel']">{{ roDocsMeta[docsGroup]?.['docLabel'] }}</span>    
                             </div>
                         </div>
-                        <!-- <div class="col-5 icon text-right t-10 d-color">
-                            <span (click)="handleDownload(doc);"
-                                class="cursor icon2-download file-icon"></span>
-                        </div> -->
                     </div>
-
-                    <div class="row mt-2" *ngIf="doc?.['roBrandName']">
+                    <div class="row mt-2">
                         <div class="col-7 align pr-0">
-                            <span class="t-10 ts6 d-color text-uppercase"
-                                tooltip="{{ doc['unconsumed_value'] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
-                                placement="top" appEllipses [hideTooltip]="true" style="max-width: 70px;">
-                                {{ doc['unconsumed_value'] | formatNumber:"":{'style':
+                            <div *ngIf="roDocsMeta?.[docsGroup]?.['firstValue']?.['firstKey']">
+                                <span class="t-10 ts6 d-color text-uppercase"
+                                    tooltip="{{ doc[roDocsMeta?.[docsGroup]['firstValue']['firstKey']] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
+                                    placement="top" appEllipses [hideTooltip]="true" style="max-width: 70px;">
+                                    {{ doc[roDocsMeta?.[docsGroup]['firstValue']['firstKey']] | formatNumber:"":{'style':
+                                    'currency','currency': currency.name, 'suffix':true,'suffixForm':
+                                    'short','maximumFractionDigits':2} }}
+                                </span>
+                                <span *ngIf="roDocsMeta?.[docsGroup]?.['firstValue']?.['secondKey']">
+                                    /
+                                    <span class="t-10 ts6 d-color text-uppercase"
+                                        tooltip="{{ doc?.[roDocsMeta?.[docsGroup]['firstValue']['secondKey']] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
+                                        placement="top" appEllipses [hideTooltip]="true" style="max-width: 70px;">
+                                        {{ doc?.[roDocsMeta?.[docsGroup]['firstValue']['secondKey']] | formatNumber:"":{'style':
+                                        'currency','currency': currency.name, 'suffix':true,'suffixForm':
+                                        'short','maximumFractionDigits':2} }}
+                                    </span>
+                                </span>
+                            </div>
+                            <div class="sbh-10 ts6 l-color text-uppercase">{{ roDocsMeta?.[docsGroup]?.['firstValue']?.['label'] }}
+                            </div>
+                        </div>
+                        <div class="col-5 p-0" *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['key']">
+                            <div *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['type'] === 'formatCurrency'"
+                                tooltip="{{ doc[roDocsMeta[docsGroup]['secondValue']['key']] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
+                                placement="top" appEllipses [hideTooltip]="true" class="t-10 ts6 d-color text-uppercase">
+                                {{ doc?.[roDocsMeta[docsGroup]['secondValue']['key']] | formatNumber:"":{'style':
                                 'currency','currency': currency.name, 'suffix':true,'suffixForm':
                                 'short','maximumFractionDigits':2} }}
-                            </span>
-                            /
-                            <span class="t-10 ts6 d-color text-uppercase"
-                                tooltip="{{ doc['roValue'] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
-                                placement="top" appEllipses [hideTooltip]="true" style="max-width: 70px;">
-                                {{ doc['roValue'] | formatNumber:"":{'style':
-                                'currency','currency': currency.name, 'suffix':true,'suffixForm':
-                                'short','maximumFractionDigits':2} }}
-                            </span>
-                            <!-- </div> -->
-                            <div class="sbh-10 ts6 l-color text-uppercase">Remaining Value</div>
+                            </div>
+                            <div *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['type'] !== 'formatCurrency'" appEllipses
+                                class="t-10 ts6 d-color text-uppercase">{{ doc?.[roDocsMeta[docsGroup]['secondValue']['key']] ?
+                                doc[roDocsMeta[docsGroup]['secondValue']['key']] : '' }}</div>
+                            <div class="sbh-10 ts6 l-color text-uppercase">{{ roDocsMeta[docsGroup]['secondValue']['label'] }}</div>
                         </div>
-                        <div class="col-5 p-0">
-                            <div appEllipses class="t-10 ts6 d-color text-uppercase">{{
-                                doc['roBrandName'] }}</div>
-                            <div class="sbh-10 ts6 l-color text-uppercase">Brand</div>
-                        </div>
-                    </div>
-                    <div class="row mx-0 mt-2" *ngIf="doc?.['value'] && !doc['roValue']">
-                        <div class="col-6 t-10 ts6 d-color px-0"
-                            tooltip="{{ doc['value'] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
-                            placement="top" appEllipses [hideTooltip]="true">
-                            {{ doc['value'] | formatNumber:"":{'style':
-                            'currency','currency': currency.name, 'suffix':true,'suffixForm':
-                            'short','maximumFractionDigits':2} }}
-                        </div>
-                        <div class="col-6 p-0 t-10 ts6 d-color" tooltip="{{ (doc?.['value'] && doc?.['roDoc']?.['roValue'] ? doc['value'] >
-                            doc['roDoc']['roValue'] ?
-                            doc['roDoc']['roValue'] : doc['roDoc']['roValue'] - doc['value']
-                            : 0) | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
-                            placement="top" appEllipses [hideTooltip]="true">
-                            {{ (doc?.['value'] && doc?.['roDoc']?.['roValue'] ? doc['value'] >
-                            doc['roDoc']['roValue'] ?
-                            doc['roDoc']['roValue'] : doc['roDoc']['roValue'] - doc['value']
-                            : 0) | formatNumber:"":{'style':
-                            'currency','currency': currency.name, 'suffix':true,'suffixForm':
-                            'short','maximumFractionDigits':2} }}
-                        </div>
-                        <div class="px-0 col-6 sbh-10 ts6 l-color text-uppercase">Consumed Value
-                        </div>
-                        <div class="col-6 p-0 sbh-10 ts6 l-color text-uppercase">Remaining Value
-                        </div>
-                    </div>
-                    <div class="row mx-0 mt-2" *ngIf="doc['roValue'] && doc['totalRO']">
-                        <div class="col-6 px-0 t-10 ts6 d-color"
-                            tooltip="{{ doc['roValue'] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
-                            placement="top" appEllipses [hideTooltip]="true">
-                            <span>{{ doc['roValue'] | formatNumber:"":{'style':
-                                'currency','currency': currency.name, 'suffix':true,'suffixForm':
-                                'short','maximumFractionDigits':2} }}</span>
-                        </div>
-                        <div appEllipses class="col-6 p-0 t-10 ts6 d-color">
-                            <span>
-                                {{ doc['totalRO'] | formatNumberCommas : {'type':'number',
-                                'maximumFractionDigits': 2} }}</span>
-                        </div>
-                        <div class="col-6 px-0 sbh-10 ts6 l-color text-uppercase">Assigned Value
-                        </div>
-                        <div class="col-6 p-0  sbh-10 ts6 l-color text-uppercase">Total
-                            {{clientDocName}} </div>
                     </div>
                 </div>
             </div>
