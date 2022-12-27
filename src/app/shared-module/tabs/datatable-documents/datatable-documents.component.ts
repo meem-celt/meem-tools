@@ -141,8 +141,10 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     let activeIndex = data.length > 0 && data?.[0]?.['id'] ? data[0].id : '';
     if (activeIndex) {
       this.activeIndex = [activeIndex];
-    } 
-    this.updateSelectedDocs();
+      this.updateSelectedDocs();
+    } else {
+      this.metaData = {};
+    }
   }
 
   onValueChanges(search: string, tableSearch = false) {
@@ -165,8 +167,8 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
         }
       } else {
         this.reset();
+        this.updateSelectedDocs();
       }
-      this.updateSelectedDocs();
     } else {
       if (search) {
         switch (this.group) {
