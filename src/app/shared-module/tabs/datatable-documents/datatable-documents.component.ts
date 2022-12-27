@@ -137,6 +137,14 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     }
   }
 
+  setActiveIndexOnSearch(data) {
+    let activeIndex = data.length > 0 && data?.[0]?.['id'] ? data[0].id : '';
+    if (activeIndex) {
+      this.activeIndex = [activeIndex];
+    } 
+    this.updateSelectedDocs();
+  }
+
   onValueChanges(search: string, tableSearch = false) {
     search = search.trim().toLowerCase();
     if (!tableSearch) {
@@ -144,12 +152,15 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
         switch (this.group) {
           case 'RO Document':
             this.roDocsData['roDocuments'] = this.originalRoDocsData?.['roDocuments'] ? this.originalRoDocsData['roDocuments'].filter(doc => doc.name.toLowerCase().includes(search) || doc.roBrandName.toLowerCase().includes(search) || doc.id.toString().includes(search.toString())) : [];
+            this.setActiveIndexOnSearch(this.roDocsData['roDocuments']);
             break;
           case 'Line Item':
             this.roDocsData['lineItems'] = this.originalRoDocsData?.['lineItems'] ? this.originalRoDocsData['lineItems'].filter(doc => doc.name.toLowerCase().includes(search) || doc.id.toString().includes(search.toString())) : [];
+            this.setActiveIndexOnSearch(this.roDocsData['lineItems']);
             break;
           case 'Brand':
             this.roDocsData['brands'] = this.originalRoDocsData?.['brands'] ? this.originalRoDocsData['brands'].filter(doc => doc.name.toLowerCase().includes(search)) : [];
+            this.setActiveIndexOnSearch(this.roDocsData['brands']);
             break;
         }
       } else {
@@ -198,6 +209,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     this.group = value.roDoc;
     const meta = {'RO Document' : 'roDocuments', 'Line Item' : 'lineItems', 'Brand' : 'brands'};
     this.activeIndex = this.roDocsData?.[meta[this.group]] ? [this.roDocsData?.[meta[this.group]][0].id] : [];
+    this.searchValue = '';
     this.updateSelectedDocs();
   }
 

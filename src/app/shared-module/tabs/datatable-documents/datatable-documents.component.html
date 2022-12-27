@@ -123,7 +123,7 @@
                         style="border-right: 1px solid #e9e9eb; border-bottom: 1px solid #e9e9eb;">
                         <span *ngIf="!searchInput"
                             class="pl-4 sbh-12 d-flex justify-content-center align-items-center ts6 l-color text-uppercase">{{
-                            'RO' | clientNameConvention | async }} Documents</span>
+                            group | clientNameConvention | async }}</span>
                         <span (clickOutside)="searchClickOutside()" class="d-inline-flex">
                             <span class="mt-1">
                                 <a href="Javascript:;" (click)="searchInput = true;"> <span
