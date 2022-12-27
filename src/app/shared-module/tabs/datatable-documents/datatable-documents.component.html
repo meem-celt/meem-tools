@@ -82,15 +82,15 @@
                                 <span placement="top" appEllipses style="max-width: 150px;">{{ doc['roNumber'] }}</span>
                             </div>
                         </div>
-                        <div class="row ml-0 mt-3">
-                            <div class="col-6 p-0">
+                        <div class="row mt-3">
+                            <div class="col-7">
                                 <div class="sbh-10 ts6 d-color text-uppercase">{{ doc['roValue'] -
                                     doc['unconsumed_value'] > 0 ? doc['roValue'] - doc['unconsumed_value'] : 0 }}</div>
-                                <div class="sbh-10 ts6 l-color text-uppercase">{{clientDocName}} Consumption</div>
+                                <div class="sbh-10 ts6 l-color text-uppercase text-nowrap">{{clientDocName}} Consumption</div>
                             </div>
-                            <div class="col-6 p-0">
+                            <div class="col-5">
                                 <div class="sbh-10 ts6 d-color text-uppercase">{{ doc['ro_delivery_value'] }}</div>
-                                <div class="sbh-10 ts6 l-color text-uppercase">{{clientDocName}} Delivered</div>
+                                <div class="sbh-10 ts6 l-color text-uppercase text-nowrap">{{clientDocName}} Delivered</div>
                             </div>
                         </div>
                         <div class="row mt-3">
