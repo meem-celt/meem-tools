@@ -438,7 +438,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
 
   async getBrandDataByLead(advertiser) {
     let brands = [];
-    await lastValueFrom(this.service.getBaseURL('core/brand/?advertiser='+advertiser)).then(res => {
+    await lastValueFrom(this.service.getBaseURL('core/brand/?advertiser=' + advertiser + '&ordering=name&')).then(res => {
       brands = res.results ? res.results : [];
     });
     return brands;
