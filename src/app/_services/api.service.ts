@@ -984,6 +984,6 @@ export class ApiService {
   }
 
   getRoLineItemGroupingData(type, params) {
-    return this.http.get<any>(`${this.config.core}/lead/${type}/?${params}`, { headers: this.headers });
+    return this.http.get<any>(`${this.config.core}/lead/${type}/?${params}`, { headers:  new HttpHeaders() });
   }
 }

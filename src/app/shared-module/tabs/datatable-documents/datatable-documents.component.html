@@ -2,13 +2,13 @@
 <div id="datatable-documents-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half>
     <div class="p-0 loadingAnim column-wrapper">
         <div class="row mx-0 tabs-row">
-            <div class="ml-4 tab" [ngClass]="activeTab === 'roDocs' ? 'active-tab' : ''"
-                (click)="setActiveTab('roDocs')">
+            <div class="ml-4 tab" [ngClass]="[activeTab === 'roDocs' ? 'active-tab' : '', docLoader ? 'op-5 cursor-disabled' : 'op-1']"
+                (click)="!docLoader ? setActiveTab('roDocs') : ''">
                 <span class="tab-text">{{ 'RO' | clientNameConvention | async }} Documents
                     ({{roDocuments.length}})</span>
             </div>
-            <div class="ml-4 tab" [ngClass]="activeTab === 'supportingDocs' ? 'active-tab' : ''"
-                (click)="setActiveTab('supportingDocs')">
+            <div class="ml-4 tab" [ngClass]="[activeTab === 'supportingDocs' ? 'active-tab' : '', docLoader ? 'op-5 cursor-disabled' : 'op-1']"
+                (click)="!docLoader ? setActiveTab('supportingDocs') : ''">
                 <span class="tab-text">Additional Documents ({{dealGridDocuments.length +
                     supportingDocuments.length}})</span>
             </div>
@@ -66,11 +66,11 @@
                         </div>
                         <div class="row mt-2">
                             <div appEllipses class="col-7 sbh-10 d-color text-nowrap">
-                                {{ doc['name'] }}
+                                {{ doc['name'] }} {{ doc['roValue'] }}
                             </div>
                             <div class="col-5 text-right t-10 d-color"
-                                tooltip="{{ doc['roValue'] | formatNumberCommas : {'type':'currency', 'currency': currency.name} }}"
-                                placement="top" placement="top" appEllipses>
+                                tooltip="{{ doc['roValue']  | formatNumberCommas : {'type':'currency', 'currency': currency.name} }}"
+                                placement="top" placement="top" appEllipses *ngIf="doc?.['roValue'] && currency?.name">
                                 {{ doc['roValue'] | formatNumber:"":{'style':
                                 'currency','currency': currency.name, 'suffix':true,'suffixForm':
                                 'short','maximumFractionDigits':2} }}
@@ -139,20 +139,20 @@
                             </span>
                         </span>
                     </div>
-                    <div class="cards p-0" *ngIf="roDocuments.length > 0 && group=='RO Document'">
+                    <div class="cards p-0" *ngIf="group=='RO Document'">
                         <span
                         *ngTemplateOutlet="docDataTemplates;context:{docsData: roDocsData['roDocuments'], docsGroup: 'roDocuments'}"></span>
                     </div>
-                    <div class="cards p-0" *ngIf="lineItems.length > 0 && group=='Line Item'">
+                    <div class="cards p-0" *ngIf="group=='Line Item'">
                         <span
                         *ngTemplateOutlet="docDataTemplates;context:{docsData: roDocsData['lineItems'], docsGroup: 'lineItems'}"></span>
                     </div>
-                    <div class="cards p-0" *ngIf="groupByBrand.length > 0 && group=='Brand'">
+                    <div class="cards p-0" *ngIf="group=='Brand'">
                         <span
                         *ngTemplateOutlet="docDataTemplates;context:{docsData: roDocsData['brands'], docsGroup: 'brands'}"></span>
                     </div>
                     <div class="cards px-3"
-                        *ngIf="roDocuments.length == 0 || lineItems.length == 0 || groupByBrand.length == 0">
+                        *ngIf="!roDocsData?.['roDocuments'] || !roDocsData?.['lineItems'] || !roDocsData?.['brands']">
                         <div class="row ml-0 pl-2 list">
                             <div class="ml-2 d-flex cursor">
                                 <div

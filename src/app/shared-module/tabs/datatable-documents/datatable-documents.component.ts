@@ -6,7 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { lastValueFrom, Subscription } from 'rxjs';
+import { defaultIfEmpty, forkJoin, lastValueFrom, Observable, Subscription, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-datatable-documents',
@@ -46,7 +46,6 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   additionalGridPreviewHover = [];
   @Input() filters;
   lineItems: any;
-  originalLineItems: any;
   uploadFormGroup: string = '';
   permission: string;
   isConfigDisabled = false;
@@ -225,56 +224,25 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     this.currency = this.lineItems?.length > 0 ? this.lineItems[0].currency : 'INR';
     let params = {};
     this.roLineItemGroupingData = {};
-    this.docMetaInfoLoader = true;
     switch (this.group) {
       case 'RO Document':
         this.activeGroupName = 'LineItemRoDocs';
         params['ro_doc_id'] = this.activeIndex.join(',');
         this.selectedDocs = this.roDocsData['roDocuments'].filter(el => this.activeIndex.includes(el.id));
-        const getLineItemGroupingDataByRo = async() => await this.getRoLineItemGroupingData('ro_li_grouping_table_for_line_item', this.service.toQueryParams(params));
-        getLineItemGroupingDataByRo().then(res=> {
-          this.originalRoLineItemGroupingData['LineItemRoDocs'] = this.roLineItemGroupingData['LineItemRoDocs'] = res;
-          this.docMetaInfoLoader = false;
-          this.cdr.detectChanges();
-        });
-        const getLineItemGroupingDataByRos = async() => await this.getRoLineItemGroupingData('ro_li_grouping_table_for_ro', this.service.toQueryParams(params));
-        getLineItemGroupingDataByRos().then(res=> {
-          this.setOverallRoLiGroupingData(res, 'icon2-ro-doc');
-          this.cdr.detectChanges();
-        });
+        this.setRoLineItemGroupingApi(this.service.toQueryParams(params), 'LineItemRoDocs', 'icon2-ro-doc');
         break;
       case 'Line Item':
         this.activeGroupName = 'roDocuments';
         params['lineItem'] = this.activeIndex.join(',');
         this.selectedDocs = this.roDocsData['lineItems'].filter(el => this.activeIndex.includes(el.id));
-        const getRoGroupingDataByLineItem = async() => await this.getRoLineItemGroupingData('ro_li_grouping_table_for_ro', this.service.toQueryParams(params));
-        getRoGroupingDataByLineItem().then(res=> {
-          this.originalRoLineItemGroupingData['roDocuments'] = this.roLineItemGroupingData['roDocuments'] = res;
-          this.docMetaInfoLoader = false;
-          this.cdr.detectChanges();
-        });
-        const getRoGroupingDataByLineItems = async() => await this.getRoLineItemGroupingData('ro_li_grouping_table_for_line_item', this.service.toQueryParams(params));
-        getRoGroupingDataByLineItems().then(res=> {
-           res?.length === 0 ? this.metaData = {} : this.setOverallRoLiGroupingData(res, 'icon2-line-item');
-           this.cdr.detectChanges();
-        }); 
+        this.setRoLineItemGroupingApi(this.service.toQueryParams(params), 'roDocuments', 'icon2-line-item');
         break;
       case 'Brand':
         this.activeGroupName = 'roDocumentsBrand';
         params['brand'] = this.activeIndex.join(',');
         params['lead_id'] = this.urlId;
         this.selectedDocs = this.roDocsData['brands'].filter(el => this.activeIndex.includes(el.id));
-        const getRoGroupingDataByBrand = async() => await this.getRoLineItemGroupingData('ro_li_grouping_table_for_line_item', this.service.toQueryParams(params));
-        getRoGroupingDataByBrand().then(res=> {
-          this.originalRoLineItemGroupingData['roDocumentsBrand'] = this.roLineItemGroupingData['roDocumentsBrand'] = res;
-          this.docMetaInfoLoader = false;
-          this.cdr.detectChanges();
-        });
-        const getRoGroupingDataByBrands = async() => await this.getRoLineItemGroupingData('ro_li_grouping_table_for_ro', this.service.toQueryParams(params));
-        getRoGroupingDataByBrands().then(res=> {
-           res?.length === 0 ? this.metaData = {} : this.setOverallRoLiGroupingData(res, 'icon2-brand');
-           this.cdr.detectChanges();
-        }); 
+        this.setRoLineItemGroupingApi(this.service.toQueryParams(params), 'roDocumentsBrand', 'icon2-brand');
         break;  
     }
   }
@@ -307,7 +275,6 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
         this.service.getDocumentsArray(this.filters['roDocUrl'], this.urlId).subscribe(result => {
           this.roDocuments = [...result.results];
           this.originalRoDocsData['roDocuments'] = this.roDocsData['roDocuments'] = [...result.results];
-          this.docLoader = false;
           this.originalGroupByBrand = [];
           this.groupByBrand = [];
           this.roDocuments.forEach(()=>this.docPreviewHover.push(false));
@@ -318,6 +285,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
             group[roBrandName].push(product);
             return group;
           }, {});
+          this.docLoader = false;
           Object.entries(groupBrand).forEach(([key, value]: [string, []], index) => {
             this.groupByBrand.push({ id: index, name: key, value: value, roValue: value.map((i: any) => i.roValue).reduce((a, b) => a + b), totalRO: value.length });
           });
@@ -341,9 +309,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
             this.service.getLIneItemsByLeadId(this.urlId, 'fields=id,name,rate,value,roDoc,currency,created_date,rate_card_dimension_name,rateDetails&depth=2').subscribe(result => {
               this.lineItems = [...result.results];
               this.currency = this.lineItems.length > 0 ? this.lineItems[0].currency : 'INR';
-              this.originalLineItems = [...result.results];
               this.originalRoDocsData['lineItems'] = this.roDocsData['lineItems'] = [...result.results];
-              this.updateSelectedDocs();
               this.cdr.detectChanges();
             });
           }
@@ -353,7 +319,6 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
       if (this.filters?.['dealGridUrl']) {
         this.service.getDocumentsArraySupporting(this.filters['dealGridUrl'], this.urlId).subscribe(result => {
           this.dealGridDocuments = [...result.results];
-          this.docLoader = false;
           this.dealGridDocuments.map(()=>this.dealGridPreviewHover.push(false));
           this.cdr.detectChanges();
         }, err => this.docLoader = false);
@@ -361,7 +326,6 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
       if (this.filters?.['supportingDocsUrl']) {
         this.service.getDocumentsArraySupporting(this.filters['supportingDocsUrl'], this.urlId).subscribe(result => {
           this.supportingDocuments = [...result.results];
-          this.docLoader = false;
           this.dealGridDocuments.map(()=>this.additionalGridPreviewHover.push(false));
           this.cdr.detectChanges();
         }, err => this.docLoader = false);
@@ -428,14 +392,6 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     }
   }
 
-  async getRoLineItemGroupingData(type, params) {
-    let roLineItemGroupingData = [];
-    await lastValueFrom(this.service.getRoLineItemGroupingData(type, params)).then(res => {
-      roLineItemGroupingData = res.results ? res.results : [];
-    });
-    return roLineItemGroupingData;
-  }
-
   async getBrandDataByLead(advertiser) {
     let brands = [];
     await lastValueFrom(this.service.getBaseURL('core/brand/?advertiser=' + advertiser + '&ordering=name&')).then(res => {
@@ -478,6 +434,27 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
         return acc;
       }, {});
     }
+  }
+
+  async setRoLineItemGroupingApi(params, groupingDataType, icon) {
+    let api: Observable<any>;
+    let apiArray: Observable<any>[] = [];
+    apiArray.push(this.service.getRoLineItemGroupingData('ro_li_grouping_table_for_line_item', params), this.service.getRoLineItemGroupingData('ro_li_grouping_table_for_ro', params))
+    api = forkJoin(apiArray);
+    this.docMetaInfoLoader = true;
+    return await lastValueFrom(api).then(result => {
+      if(Array.isArray(result) && result.length === 2 ) {
+        this.originalRoLineItemGroupingData[groupingDataType] = this.roLineItemGroupingData[groupingDataType] = result[0]?.results ? result[0].results : [];
+        result[1]?.results?.length === 0 ? this.metaData = {} : this.setOverallRoLiGroupingData(result[1]?.results, icon);
+        this.docMetaInfoLoader = false;
+        this.cdr.detectChanges();
+      }
+    }, (error) => {
+      this.originalRoLineItemGroupingData[groupingDataType] = this.roLineItemGroupingData[groupingDataType] = [];
+      this.metaData = {};
+      this.cdr.detectChanges();
+      this.docMetaInfoLoader = true;
+    });
   }
 
   ngOnDestroy() {
