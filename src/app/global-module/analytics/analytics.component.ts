@@ -80,13 +80,13 @@ export class AnalyticsComponent implements OnInit {
         } else if (route.includes('dashboard')) {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
         } else if (route.includes('settings')) {
-          document.getElementsByTagName('body')[0].style.background = 'linear-gradient(180deg, #1A1C2A 40%, #DFDFE6 40%)';
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'linear-gradient(180deg, #1A1C2A 40%, #DFDFE6 40%)';
         } else {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
         }
-        if (route.includes('dashboard') || route.includes('login')) {
+        if (route.includes('settings') || route.includes('dashboard') || route.includes('login')) {
           document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
-        } else if (route.includes('settings')) {
+        } else if (route.includes('simulation') || route.includes('notification')) {
           document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
         }
       }
@@ -135,7 +135,9 @@ export class AnalyticsComponent implements OnInit {
               this.userService.load().subscribe();
             }
             Userpilot.reload();
-          }           
+          }
+          sessionStorage.removeItem('wizard');
+          sessionStorage.removeItem('wizardProcessed');
         }
         let url = this.router.url;
         let title = url;

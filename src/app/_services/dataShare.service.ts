@@ -49,6 +49,8 @@ export class DataShareService {
     private rightClickEntityDetails = new BehaviorSubject<{}>({});
     private formPaneStatus = new BehaviorSubject<{}>({});
     private pushToAdserverButtonStatus = new Subject<boolean>();
+    private notificationAction =  new BehaviorSubject<{}>({});
+    private dialogForm = new BehaviorSubject<{}>({});;
     private popUpInfo = new BehaviorSubject<{}>({});
 
     getFilePreviewModalState() {
@@ -471,5 +473,21 @@ export class DataShareService {
 
     getPushToAdserverButtonStatus() {
         return this.pushToAdserverButtonStatus.asObservable();
+    }
+
+    setNotificationAction(state) {
+        this.notificationAction.next(state);
+    }
+
+    getNotificationAction() {
+        return this.notificationAction.asObservable();
+    }
+
+    toggleDialogForm(state) {
+        this.dialogForm.next(state);
+    }
+
+    getDialogForm() {
+        return this.dialogForm.asObservable();
     }
 }

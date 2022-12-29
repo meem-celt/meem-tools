@@ -546,6 +546,10 @@ export class ApiService {
     return this.http.get<any>(this.config.core + '/salesPerson/getJuniors' + '/', { headers: this.headers })
   }
 
+  getRateCardProperty(rateCardJourneyId: number): Observable<any> {
+    return this.http.get<any>(this.config.core + '/property/?rateCardJourney=' + rateCardJourneyId, { headers: this.headers })
+  }
+
   getSalesPersonMetricData(): Observable<any> {
     return this.http.get<any>(this.config.salesMonthlyMetrics + '?ordering=-modified_date&start=1&length=1&fields=id,modified_date', { headers: this.headers })
   }
@@ -811,11 +815,11 @@ export class ApiService {
   }
 
   registerDevice(data) {
-    return this.http.post<any>(this.config.notifications + 'register/', data, { headers: this.headers })
+    return this.http.post<any>(this.config.pushNotification + 'register/', data, { headers: this.headers })
   }
   
   deregisterDevice(data) {
-    return this.http.post<any>(this.config.notifications + 'deregister/', data, { headers: this.headers })
+    return this.http.post<any>(this.config.pushNotification + 'deregister/', data, { headers: this.headers })
   }
 
   getPushStatus(context, id) {
@@ -985,5 +989,29 @@ export class ApiService {
 
   getRoLineItemGroupingData(type, params) {
     return this.http.get<any>(`${this.config.core}/lead/${type}/?${params}`, { headers:  new HttpHeaders() });
+  }
+  
+  getNotificationsByContent(params): Observable<any> {
+    return this.http.get<any>(this.config.pushNotification + 'message/?' + params, { headers: this.headers });
+  }
+
+  markNotificationAsRead(id, params): Observable<any> {
+    return this.http.patch<any>(this.config.pushNotification + 'message/' + id + '/', params, { headers: this.headers });
+  }
+
+  markAllNotificationAsRead(params): Observable<any> {
+    return this.http.post<any>(this.config.pushNotification + 'message/' + 'mark_all_as_read/', params, { headers: this.headers });
+  }
+
+  getNotificationsCount(params): Observable<any> {
+    return this.http.get<any>(this.config.pushNotification + 'message/count/?use_cache=false&' + params, { headers: this.headers });
+  }
+
+  getPauseOrDNDNotification(params): Observable<any> {
+    return this.http.get<any>(this.config.pushNotification + 'preference/?fields=preference,type,user&' + params, { headers: this.headers });
+  }
+
+  setPauseOrDNDNotification(data): Observable<any> {
+    return this.http.post<any>(this.config.pushNotification +  'preference/create_or_update/', data, { headers: this.headers });
   }
 }

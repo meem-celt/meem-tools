@@ -1,0 +1,41 @@
+@import 'voiro-color';
+
+.notification-panel {
+    height: 720px;
+    margin-top: 26px;
+
+    .left-pane {
+        border-right: 1px solid $section-border;
+    }
+
+    .right-pane {
+        border-right: 1px solid $section-border;
+    }
+}
+
+.material-text-field {
+    border: 1px solid $mischka-color !important;
+    border-left: none !important;
+    height: 32px;
+
+    &::placeholder {
+        color: $slate-gray;
+        opacity: 1;
+        font-size: 12px;
+        padding-left: 8px;
+        font-weight: 400;
+    }
+}
+
+.search {
+    height: 32px;
+    border: 1px solid $mischka-color !important;
+    border-right: none !important;
+    padding-top: 8px !important;
+}
+
+.pause {
+    border: none;
+    border-top: 1px solid $light-grey-color;
+    padding: 27px 0 23px 32px;
+}
