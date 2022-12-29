@@ -20,15 +20,17 @@ export class DiscountCalculatorComponent implements AfterContentInit {
     if (this.fields.metaData && this.fields.metaData['discountMode']) {
       this.form.controls[this.fields.key].disable();
     }
-    if (this.fields.metaData && this.fields.metaData.parentField) {
-      let parentField = this.fields.metaData.parentField;
-      if (this.form.getRawValue()[parentField] && this.form.controls[this.fields.key].value) {
-        this.discount = ((this.form.getRawValue()[parentField] - this.form.controls[this.fields.key].value) / (this.form.getRawValue()[parentField])) * 100;
-        this.tooltipDiscount = this.discount;
-        this.discount = Number(this.discount.toFixed(2));
+    setTimeout(() => {
+      if (this.fields.metaData && this.fields.metaData.parentField) {
+        let parentField = this.fields.metaData.parentField;
+        if (this.form.getRawValue()[parentField] && this.form.controls[this.fields.key].value) {
+          this.discount = ((this.form.getRawValue()[parentField] - this.form.controls[this.fields.key].value) / (this.form.getRawValue()[parentField])) * 100;
+          this.tooltipDiscount = this.discount;
+          this.discount = Number(this.discount.toFixed(2));
+        }
       }
-    }
-    this.calculateDiscount();
+      this.calculateDiscount();
+    }, 200);
   }
 
   calculateDiscount() {

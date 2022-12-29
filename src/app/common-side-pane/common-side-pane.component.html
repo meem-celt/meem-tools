@@ -13,7 +13,7 @@
             <app-lead-pane *ngSwitchCase="DatatableConfig.APPROVALPANE" [data]="paneData" [isEdit]="isEdit" (openEditPane)="openEditPane($event)" (closePane)="close()"></app-lead-pane>
             <app-lead-pane *ngSwitchCase="DatatableConfig.LEAD_DETAILS" [data]="paneData" [isEdit]="isEdit" (openEditPane)="openEditPane($event)" (closePane)="close()"></app-lead-pane>
             <app-lead-pane *ngSwitchCase="DatatableConfig.PACKAGES" [data]="paneData" [isEdit]="isEdit" (openEditPane)="openEditPane($event)" (closePane)="close()"></app-lead-pane>
-            <app-reports-download *ngSwitchCase="DatatableConfig.REPORT" (closePane)="close()"></app-reports-download>
+            <app-reports-download *ngSwitchCase="DatatableConfig.REPORT" [data]="paneData" (closePane)="close()"></app-reports-download>
             <app-action-item-pane *ngSwitchCase="DatatableConfig.ACTIONITEM" [data]="paneData" (closePane)="close()"></app-action-item-pane>
             <app-news-feed-pane *ngSwitchCase="DatatableConfig.NEWSFEEDPANE" [data]="paneData" (closePane)="close()"></app-news-feed-pane>
         </div>

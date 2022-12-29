@@ -4,6 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-upload-component',
@@ -32,7 +33,11 @@ export class UploadComponent implements OnChanges {
   acceptedFileFormats = '*';
   maxUploadSize: number;
 
-  constructor(private preferences: PrefrencesService, private utilService: UtilsService, private service: ApiService, private fileSizePipe: FileSizePipe) { 
+  constructor(private preferences: PrefrencesService, 
+    private utilService: UtilsService, 
+    private service: ApiService, 
+    private fileSizePipe: FileSizePipe,
+    private dataShare: DataShareService) { 
     this.preferences.getPreferences().subscribe(preferences => {
       if (preferences) {
         const fileExtensionsAllowedForUpload = preferences[preferences.findIndex(x => x['name'] === "file_extensions_allowed_for_upload")]['value'];
@@ -106,6 +111,7 @@ export class UploadComponent implements OnChanges {
       form.append('document', file);
       this.service.replaceRoDoc(this.filesArray[this.activeIndex]['id'], form).subscribe(result => {
         this.utilService.setToast('RO Document replaced successfully', 'success');
+        this.dataShare.setPageReload(true);
       })
     }
   }
@@ -120,9 +126,12 @@ export class UploadComponent implements OnChanges {
     }
   }
 
-  deleteFileInEditMode(i: number) {
-    this.deleteFile.emit(i);
-    this.totalFiles--;
+  deleteFileInEditMode(id: number, index: number) {
+    if (id == -1) {
+      this.removeFile(index);
+    } else {
+      this.deleteFile.emit(id);
+    }
   }
 
   removeFile(i: number) {

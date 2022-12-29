@@ -15,7 +15,7 @@
             <div class="cursor" (click)="close()"><span class="icon2-cross fs-16 l-color"></span></div>
         </div>
         <app-global-reports *ngIf="showAllReport" (close)="close()"></app-global-reports>
-        <app-contextual-reports *ngIf="!showAllReport" (close)="close()" (name)="contextualPageName=$event;"
+        <app-contextual-reports *ngIf="!showAllReport" [tab]="data?.tab ? data.tab : 0" (close)="close()" (name)="contextualPageName=$event;"
             [parameters]="contextualReportParams"></app-contextual-reports>
     </div>
 </div>

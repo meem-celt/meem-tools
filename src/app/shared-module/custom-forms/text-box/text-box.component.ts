@@ -382,4 +382,8 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
       }
     }
   }
+   
+  ngOnDestroy() {
+    this.fields.disabled = false;
+  }
 } 

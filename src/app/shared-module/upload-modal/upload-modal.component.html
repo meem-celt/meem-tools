@@ -2,7 +2,7 @@
     <div class="upload-modal bw-color">
         <div class="header align-items-center">
             <h4 class="sbh-14 d-color pull-left mb-0">
-                {{ editMode ? ('Update ' + view_name.substring(0, view_name.length - 1)) : ('Upload ' + view_name) }}
+                {{ editMode ? ('Update ' + title.substring(0, title.length - 1)) : ('Upload ' + title) }}
             </h4>
             <span class="icon2-cross cg-color ic-12 cursor" (click)="closeModalWithoutReload()"></span>
         </div>
@@ -29,7 +29,7 @@
                     </div>
                     <!-- Form Column -->
                     <div *ngIf="files.length > 0 && overallForm.length > 0 && !this.hide" class="col-7">
-                        <app-pane-tabs [tabs]="tabs" [small]="true" (changeTab)="currentTab = $event"></app-pane-tabs>
+                        <app-pane-tabs [activeTabIndex]="currentTab" [tabs]="tabs" [small]="true" (changeTab)="currentTab = $event;"></app-pane-tabs>
                         <div *ngIf="currentTab === 0" class="form-wrapper">
                             <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="overallForm.controls[activeFormIndex]">
                             </app-input-fields>
@@ -38,8 +38,7 @@
                             <app-upload-component
                                 [editMode]="editMode"
                                 [showFileUploadInEditMode]="'true'"
-                                [inputFilesArray]="supportingFiles[activeFileIndex]"
-                                [initFileIndex]="initFileIndexOnEdit"
+                                [inputFilesArray]="filterSupportingDocs()"
                                 (deleteFile)="openDeleteModal($event, 'RO Supporting Documents', true, true)"
                                 (fileUploaded)="handleFileUploadForSupportingDoc($event)"
                                 (fileRemoved)="handleFileRemovedForSupportingDoc($event)"

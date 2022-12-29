@@ -607,7 +607,7 @@ export class ApiService {
   }
 
   getLIneItemsByLeadId(id, fields) {
-    return this.http.get<any>(this.config.lineItem + '?lead= +' + id + '&' + fields, { headers: this.headers });
+    return this.http.get<any>(this.config.lineItem + '?lead=' + id + '&' + fields, { headers: this.headers });
   }
 
   getApprovalByLead(leadId) {
@@ -964,14 +964,26 @@ export class ApiService {
   }
 
   getSupportingDocsForRODoc(id) {
-    return this.http.get<any>(`${this.config.genericAttachments}?content_type__model=leadrodoc&object_id=${id}`, { headers: this.headers });
+    return this.http.get<any>(`${this.config.genericAttachments}?content_type_name=Generic attachments&object_id__in=${id}`, { headers: this.headers });
   }
 
   getRoAndSupportDocs(id) {
-    return this.http.get<any>(`${this.config.salesx}/leadRoDoc/${id}/getSupportDocsZip/`, { headers: this.headers });
+    return this.http.get<any>(`${this.config.core}/leadRoDoc/${id}/getSupportDocsZip/`, { headers: this.headers });
   }
 
   replaceRoDoc(id, data) {
     return this.http.patch<any>(`${this.config.core}/leadRoDoc/${id}/`, data, { headers: new HttpHeaders() });
+  }
+
+  replaceSupportingDoc(id, data) {
+    return this.http.patch<any>(`${this.config.salesx}/leadSupportDoc/${id}/`, data, { headers: new HttpHeaders() });
+  }
+
+  replaceLeadDealGridDoc(id, data) {
+    return this.http.patch<any>(`${this.config.salesx}/leadDealGridDoc/${id}/`, data, { headers: new HttpHeaders() });
+  }
+
+  getRoLineItemGroupingData(type, params) {
+    return this.http.get<any>(`${this.config.core}/lead/${type}/?${params}`, { headers:  new HttpHeaders() });
   }
 }

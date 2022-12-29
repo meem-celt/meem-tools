@@ -49,7 +49,7 @@
     </app-targeting>
     <app-dummy-tab *ngSwitchCase="'dummyTab'"></app-dummy-tab>
     <app-datatable-documents-generic *ngSwitchCase="'datatableDocumentsGeneric'" [meta]="documentsGenericMeta"></app-datatable-documents-generic>
-    <app-datatable-documents *ngSwitchCase="'datatableDocuments'" [roDocUrl]="roDocUrl" [dealGridUrl]="dealGridUrl" [supportingDocsUrl]="supportingDocsUrl"></app-datatable-documents>
+    <app-datatable-documents *ngSwitchCase="'datatableDocuments'" [filters]="currentTab['metaFilters']"></app-datatable-documents>
     <app-datatable-chart *ngSwitchCase="'chartComponent'" [currentTab]="currentTab" [externalData]="simulationData" (expandTable)="toggleView($event)"></app-datatable-chart>
     <app-datatable-generic-form *ngSwitchCase="'datatableGenericFormComponent'" [permission]="permission" [activeConfig]="formGroup"></app-datatable-generic-form>
     <creatives-modal *ngSwitchCase="'creativesModal'" [isDatatable]="true" [name]="'creatives' + adServer"

@@ -1,10 +1,13 @@
-import { Component, Input, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
+import format from 'date-fns/format';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-file-preview',
@@ -23,12 +26,17 @@ export class FilePreviewComponent {
   @Input() title = '';
   @Input() isConfigDisabled = false;
   @Input() permission: string;
-  currentDoc = 0;
 
+  @Output() docReload = new EventEmitter<boolean>();
+  currentDoc = 0;
+  roLocked: boolean;
   tabs = ["Line Items", "Supporting Documents"];
   currentTab = 0;
   supportingDocs = [];
-
+  filteredSupportingDocs = [];
+  docPrototype: any;
+  clientDocName: string;
+  replaceApi='';
   @ViewChild('filePreviewModal', { static: true }) filePreviewModal;
   @ViewChild('replaceFile') replaceFile: ElementRef;
 
@@ -39,6 +47,7 @@ export class FilePreviewComponent {
     private utilService: UtilsService,
     private clientNameConventionService: ClientNameConventionService,
     private router: Router,
+    private mixpanelService: MixpanelService
   ) {
     this.stateSubscription = this.dataShare.getFilePreviewModalState().subscribe(result => {
       if (result['state'] === true) {
@@ -51,6 +60,7 @@ export class FilePreviewComponent {
   ngOnChanges(changes) {
     if (changes && changes.docs && changes.docs.currentValue) {
       this.docs = [...changes.docs.currentValue];
+      this.roLocked = this.docs?.[this.currentDoc]?.['is_ro_number_locked'];
       this.getTabs();
       if (changes.docFormGroup && changes.docFormGroup.currentValue) {
         this.docFormGroup = changes.docFormGroup.currentValue;
@@ -59,7 +69,8 @@ export class FilePreviewComponent {
     }
   }
 
-  openModal() {
+  async openModal() {
+    this.clientDocName = await this.utilService.setClientNameConvention("RO");
     this.modalRef = this.modalService.show(this.filePreviewModal, { id: 1, class: 'modal-dialog-centered file-preview-modal', keyboard: false, ignoreBackdropClick: true  });
     this.currentTab = 0;
   }
@@ -79,26 +90,44 @@ export class FilePreviewComponent {
         'currentDoc': this.currentDoc, 
         'isGenericComponent': this.isGenericComponent, 
         'isScreenShotComponent': this.isScreenShotComponent,
-        'recordId':  pageId
+        'recordId':  pageId,
       });
     }
   }
 
+  confirmGenerate() {
+    const dialogMeta = {
+      icon: "icon2-warning",
+      title: "Generate " + this.clientDocName + " Document",
+      message: "Are you sure you want to generate " + this.clientDocName +" document? This action will permanently lock the Internal "+ this.clientDocName +" number.",
+      discardText: "Cancel",
+      submitText: "Generate"
+    }
+    this.utilService.showDialogBox(dialogMeta).subscribe((res) => {
+      if(res) {
+        this.generateReport();
+      }
+    });
+  }
+  
   getTabs() {
     this.tabs = ["Line Items", "Supporting Documents"];
     if (this.docs.length > 0 && this.docs[this.currentDoc]['lineItems']) {
       this.tabs[0] = `${this.tabs[0]} (${this.docs[this.currentDoc]['lineItems'].length})`;
-      this.service.getSupportingDocsForRODoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-        this.tabs[1] = `${this.tabs[1]} (${result['recordsTotal']})`;
+      let id = '';
+      this.docs.forEach(ele => id += ele.id + ',');
+      lastValueFrom(this.service.getSupportingDocsForRODoc(id)).then(result => {
         this.supportingDocs = result['results'];
-      })
+        this.filteredSupportingDocs = this.supportingDocs.filter(ele => ele.object_id == this.docs[this.currentDoc]['id']);
+        this.tabs[1] = `${this.tabs[1]} (${this.filteredSupportingDocs.length})`;
+      });
     }
   }
 
   downloadZip() {
-    this.service.getRoAndSupportDocs(this.docs[this.currentDoc]['id']).subscribe(result => {
-      this.utilService.setToast("RO and Supporting Documents downloaded successfully", "success");
-    })
+    lastValueFrom(this.service.getRoAndSupportDocs(this.docs[this.currentDoc]['id'])).then(res => {
+      this.utilService.setToast(this.clientDocName + " and Supporting Documents downloaded successfully", "success");
+    });
   }
 
   openDeleteModal() {
@@ -137,11 +166,7 @@ export class FilePreviewComponent {
       const file = files.files[i];
       let form = new FormData();
       form.append('document', file);
-      this.service.replaceRoDoc(this.docs[this.currentDoc]['id'], form).subscribe(result => {
-        this.utilService.setToast('RO Document replaced successfully', 'success');
-        this.closeModal();
-        this.dataShare.setTabReload('Documents');
-      })
+      this.updateDoc(form);
     }
   }
 
@@ -158,7 +183,7 @@ export class FilePreviewComponent {
   setDocTypeTitle(form) {
     switch (form) {
       case 'uploadROLeadForm':
-        this.title = 'RO Document';
+        this.title = this.clientDocName + ' Document';
         this.clientNameConventionService.getClientNameConventions().subscribe(result => {
           if (result && Array.isArray(result)) {
             const index = result.findIndex(el => el.identifiers.toLowerCase() === this.title.toLowerCase());
@@ -167,12 +192,15 @@ export class FilePreviewComponent {
             }
           }
         });
+        this.replaceApi = 'replaceRoDoc';
         break;
       case 'uploadDealGridLeadForm':
         this.title = 'Deal Grid Document';
+        this.replaceApi = 'replaceLeadDealGridDoc';
         break;
       case 'uploadSupportingDocsLeadForm':
         this.title = 'Supporting Document';
+        this.replaceApi = 'replaceSupportingDoc';
         break;
       case 'uploadTicketDocs':
         this.title = 'Ticket Attachment';
@@ -251,7 +279,7 @@ export class FilePreviewComponent {
     }
 
     if (deleteApiName) {
-      this.service[deleteApiName](this.docs[this.currentDoc]['id']).subscribe(result => {
+      lastValueFrom(this.service[deleteApiName](this.docs[this.currentDoc]['id'])).then(res => {
         this.dataShare.setUploadDocsInfo({ type: 'reloadUpload' });
         this.dataShare.closeDialogBox();
         this.closeModal();
@@ -269,5 +297,47 @@ export class FilePreviewComponent {
   
   ngOnDestroy() {
     this.stateSubscription.unsubscribe();
+  }
+
+  download() {
+    this.utilService.setToast("Successfully downloaded the supporting document", "success");
+  }
+
+  updatePrototype(configs: any) {
+    if (configs.hasOwnProperty('postPrototype')) {
+      this.docPrototype = configs?.postPrototype;
+      if(this.docPrototype?.['report_parameters']) {
+        this.docPrototype['report_parameters']['alias'] = this.docPrototype['report_parameters']['parameters']['name'] = this.docs[this.currentDoc].name + format(new Date(), 'ddMMMyy_HH:mm:ss');
+        this.docPrototype['report_parameters']['name'] =  this.clientDocName +' Report' ;
+        this.docPrototype['report_parameters']['parameters']['lead'] = this.docs[this.currentDoc].lead?.id ? this.docs[this.currentDoc].lead.id : this.docs[this.currentDoc].lead ;
+        this.docPrototype['report_parameters']['parameters']['ro_doc_id'] = this.docs[this.currentDoc].id;
+      }
+    }
+  }
+
+  generateReport() {
+    if (!this.roLocked) {
+      this.service.postReportDownload(this.docPrototype).subscribe({
+        next: () => { !this.roLocked ? this.updateDoc(true, true) : [this.closeModal(), this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 })] }
+      });
+      this.mixPanelReportGeneratedEvent(this.docPrototype.report_parameters);
+    } else {
+      this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 });
+    }
+  }
+
+  updateDoc(data: any, lock = false) {
+    let docData = lock ? { is_ro_number_locked: data } : data;
+    this.service[this.replaceApi](this.docs[this.currentDoc]['id'], docData).subscribe(() => {
+      !lock ? this.utilService.setToast(this.clientDocName +' Document replaced successfully' , 'success') : this.docReload.emit(true);
+      this.closeModal();
+      this.dataShare.setPageReload(true);
+      !lock ? this.dataShare.setTabReload('Documents') :  this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 });
+    });
+  }
+
+  // Function for Mixpanel Tracking
+  mixPanelReportGeneratedEvent(params: any) {
+    this.mixpanelService.reportGenerated(params.parameters['fileType'], params['alias'], params['name']);
   }
 }

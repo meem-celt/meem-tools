@@ -66,7 +66,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.addDateRangeParamsInUrl();
     this.showErrorIfInitialChanged();
     this.setDisableBasedOnOtherFields(this.fields, this.form);
-    this.setDefaultLoggedInOrgUser()
+    this.setDefaultLoggedInOrgUser();
+    this.setUrlByExternalApi();
     if (this.form) {
       setTimeout(() => {
         if(!this.form['isEditForm']) {
@@ -151,6 +152,15 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           }
         });
       }
+    }
+  }
+
+  setUrlByExternalApi() {
+    if (this.fields?.metaData?.externalUrl && !this.form['isEditForm']) {
+      lastValueFrom(this.service.getBaseURL(this.fields.metaData.externalUrl.replace('$urlId', this.urlId))).then(result => {
+        let id = this.utilService.getValueFromInfiniteDepth(this.fields.metaData.key, result);
+        id ? this.form.controls[this.fields.key].setValue({ id: result[this.fields.metaData.key] }) : true;
+      });
     }
   }
 
@@ -244,16 +254,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.lookUpValueChanger(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value, true);
       }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
-        value ? this.lookUpValueChanger(value) : true;
-      });
-    }
-    if (this.form.controls[this.fields.metaData['subLookUp'] && this.fields.metaData['subLookUp']['lookUpKey']]) {
-      this.form.controls[this.fields.metaData['subLookUp']['lookUpKey']].valueChanges.subscribe((value) => {
-        if (!value) {
-          this.setValuesForLookUp(null, this.fields.metaData['subLookUp']);
-        } else if (value) {
-          this.setValuesForLookUp(value, this.fields.metaData['subLookUp']);
-        }
+        value ? this.lookUpValueChanger(value) : this.lookUpValueChanger(null);
       });
     }
   }

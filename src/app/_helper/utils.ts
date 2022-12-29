@@ -297,4 +297,14 @@ export class Utility {
     }
     return null;
   }
+
+  static checkIfImage(filename) {
+    if (filename) {
+      if (!filename.match(/.(jpg|jpeg|png|gif)$/i)) {
+        return false;
+      } else {
+        return true;
+      }
+    }
+  }
 }

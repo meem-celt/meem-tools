@@ -23,6 +23,15 @@ export class ParentComponent {
       let lookUpValue = fields.metaData['disableBasedOnOtherFieldValues']['lookUpValue'];
       let fieldValue;
       if (form && form.controls && form.controls.hasOwnProperty(lookUpKey)) {
+        if (form.controls?.[lookUpKey]?.value && form.controls[lookUpKey].value.toString() == lookUpValue) {
+          if (fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
+            form.controls[fields.key].disable();
+            fields.disabled = true;
+          }
+        } else {
+          form.controls[fields.key].enable();
+          fields.disabled = false;
+        }
         form.controls[lookUpKey].valueChanges.subscribe((value) => {
           if (Array.isArray(lookUpValue)) {
             let index = lookUpValue.findIndex(ele => ele == value['name']);
@@ -35,6 +44,10 @@ export class ParentComponent {
               const value = fields.metaData['disableBasedOnOtherFieldValues']['value'];
               form.controls[fields.key].setValue(value);
             }
+            if (fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
+              form.controls[fields.key].disable();
+            }
+          } else if (value == fieldValue) {
             if (fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
               form.controls[fields.key].disable();
             }

@@ -1,66 +1,110 @@
 @import 'voiro-color';
 
-#datatable-documents-wrapper { 
+#datatable-documents-wrapper {
     .column-wrapper {
         height: 100%;
         width: 100%;
         padding: 0 24px 24px 24px;
+
         .tabs-row {
-            height: 34px;
-            margin: 0 -24px;
+            height: 45px;
             border-bottom: 1px solid $gainsboro;
+
             .tab {
-                padding: 8px 0 4px 0;
+                padding: 16px 0 4px 0;
                 cursor: pointer;
+
                 .tab-text {
                     font-size: 12px;
                     color: $cove-gray;
                 }
             }
+
             .active-tab {
                 border-bottom: 2px solid $primary-blue;
+
                 .tab-text {
                     color: $primary-blue;
                     font-weight: 500;
                 }
             }
         }
+
+        .toggle {
+            .l-option {
+                border-radius: 6px 0px 0px 6px;
+            }
+
+            .r-option {
+                border-radius: 0px 6px 6px 0px;
+            }
+
+            .active {
+                height: 24px;
+                width: 98px;
+                border: 1px solid $primary-blue;
+                background-color: $primary-blue;
+                color: $white-color;
+            }
+
+            .inactive {
+                height: 24px;
+                width: 98px;
+                border: 1px solid $primary-blue;
+                background-color: $white-color;
+                color: $primary-blue;
+
+                &:hover {
+                    font-weight: bold;
+                }
+            }
+        }
+
         .position-relative {
             position: relative;
-            margin-left: auto;
             margin-right: 15px;
-            top: 5px;
+            top: 10px;
             left: 5px;
+
             .rounded-circle {
                 border: 1px solid $primary-blue;
             }
         }
+
         .doc-preview-wrapper {
-            width: 235px;
+            width: 250px;
             height: 384px;
             border: 1px solid $gainsboro;
             border-radius: 6px;
             padding: 16px;
             margin-right: 16px;
-            margin-bottom: 24px;
+
             .doc-preview-wrapper-inner {
                 background-color: $white-lilac;
                 border: 1px solid $primary-blue;
                 border-radius: 6px;
                 height: 144px;
-                cursor: pointer;
-                .file-icon {
-                    height: 100%;
-                    display: flex;
-                    font-size: 36px;
-                    color: #808080;
-                    justify-content: center;
-                    align-items: center;
+
+                .icon {
+                    cursor: pointer;
+                    width: fit-content;
+
+                    .file-icon {
+                        height: 100%;
+                        display: flex;
+                        font-size: 36px;
+                        color: #808080;
+                        justify-content: center;
+                        align-items: center;
+                    }
                 }
+
             }
+
             .details-wrapper {
-                height: 160px;
-                overflow-y: auto;
+                height: calc(100% - 250px);
+                overflow-y: scroll;
+
                 .details-inner-wrapper {
                     border: 1px solid $white-lilac;
                     border-radius: 6px;
@@ -69,17 +113,24 @@
                 }
             }
         }
+
         .tab-inner-wrapper {
+            min-height: 475px;
+            max-height: 475px;
+            overflow-y: scroll;
             padding: 16px 0;
         }
+
         .supporting-doc-wrapper {
             border: 1px solid $gainsboro;
             height: 70px;
             border-radius: 4px;
             cursor: pointer;
             max-width: 250px;
+
             .supporting-doc-inner-wrapper {
                 background-color: $white-lilac;
+
                 .file-icon {
                     height: 100%;
                     display: flex;
@@ -91,4 +142,54 @@
             }
         }
     }
+}
+
+.consumption-view {
+    min-height: 475px;
+    max-height: 475px;
+    .search-cross {
+        position: absolute;
+        font-size: 10px;
+        margin-left: 16em;
+        margin-top: 0.5em;
+    }
+
+    .cards {
+        height: calc(100% - 40px);
+        overflow-y: auto;
+        overflow-x: hidden;
+        border-right: 1px solid #e9e9eb;
+
+        .align {
+            margin-top: -7px;
+        }
+
+        .list {
+            padding: 14px 24px;
+
+            .list-details {
+                border: 1px solid $shadow-blue-color;
+                height: 80px;
+                width: 232px;
+                border-radius: 4px;
+
+                .icon {
+                    .file-icon {
+                        font-size: 16px;
+                        color: #808080;
+                    }
+                }
+            }
+        }
+    }
+
+    .metadata {
+        width: 65%;
+    }
+
+   
+}
+
+.active-file {
+    background-color: $option-white;
 }
