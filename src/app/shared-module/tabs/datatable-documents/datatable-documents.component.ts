@@ -6,7 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { Subscription } from 'rxjs';
+import { defaultIfEmpty, forkJoin, lastValueFrom, Observable, Subscription, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-datatable-documents',
@@ -46,7 +46,6 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   additionalGridPreviewHover = [];
   @Input() filters;
   lineItems: any;
-  originalLineItems: any;
   uploadFormGroup: string = '';
   permission: string;
   isConfigDisabled = false;
@@ -59,9 +58,15 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   searchValue = '';
   searchInput = false;
   activeGroupName = '';
-  externalData = {};
   componentsConfigs = {};
   docLoader = false;
+  docMetaInfoLoader = false;
+  roDocsData = {};
+  originalRoDocsData = {};
+  roDocsDict = {};
+  roLineItemGroupingData = {};
+  originalRoLineItemGroupingData = {};
+  roDocsMeta = {}
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router,
@@ -131,36 +136,49 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     }
   }
 
+  setActiveIndexOnSearch(data) {
+    let activeIndex = data.length > 0 && data?.[0]?.['id'] ? data[0].id : '';
+    if (activeIndex) {
+      this.activeIndex = [activeIndex];
+      this.updateSelectedDocs();
+    } else {
+      this.metaData = {};
+    }
+  }
+
   onValueChanges(search: string, tableSearch = false) {
-    search = search.trim();
+    search = search.trim().toLowerCase();
     if (!tableSearch) {
       if (search) {
         switch (this.group) {
           case 'RO Document':
-            this.roDocuments = this.originalDocList.filter(doc => doc.name.toLowerCase().includes(search.toLowerCase()) || doc.roBrandName.toLowerCase().includes(search.toLowerCase()) || doc.id.toString().includes(search.toString()));
+            this.roDocsData['roDocuments'] = this.originalRoDocsData?.['roDocuments'] ? this.originalRoDocsData['roDocuments'].filter(doc => doc.name.toLowerCase().includes(search) || doc.roBrandName.toLowerCase().includes(search) || doc.id.toString().includes(search.toString())) : [];
+            this.setActiveIndexOnSearch(this.roDocsData['roDocuments']);
             break;
           case 'Line Item':
-            this.lineItems = this.originalLineItems.filter(doc => doc.name.toLowerCase().includes(search.toLowerCase()) || doc.id.toString().includes(search.toString()));
+            this.roDocsData['lineItems'] = this.originalRoDocsData?.['lineItems'] ? this.originalRoDocsData['lineItems'].filter(doc => doc.name.toLowerCase().includes(search) || doc.id.toString().includes(search.toString())) : [];
+            this.setActiveIndexOnSearch(this.roDocsData['lineItems']);
             break;
           case 'Brand':
-            this.groupByBrand = this.originalGroupByBrand.filter(doc => doc.name.toLowerCase().includes(search.toLowerCase()));
+            this.roDocsData['brands'] = this.originalRoDocsData?.['brands'] ? this.originalRoDocsData['brands'].filter(doc => doc.name.toLowerCase().includes(search)) : [];
+            this.setActiveIndexOnSearch(this.roDocsData['brands']);
             break;
         }
       } else {
         this.reset();
+        this.updateSelectedDocs();
       }
-      this.updateSelectedDocs();
     } else {
       if (search) {
         switch (this.group) {
           case 'RO Document':
-            this.externalData['LineItemRoDocs'] = this.selectedLineItems = this.originalSelectedLineItems.filter(lineItem => lineItem.name.toLowerCase().includes(search.toLowerCase()) || lineItem.id.toString().includes(search.toString()));
+            this.roLineItemGroupingData['LineItemRoDocs'] = this.originalRoLineItemGroupingData?.['LineItemRoDocs'] ? this.originalRoLineItemGroupingData['LineItemRoDocs'].filter(lineItem => (lineItem?.lineItem_name && lineItem.lineItem_name.toLowerCase().includes(search)) || (lineItem?.lineItem_id && lineItem.lineItem_id.toString().includes(search.toString()))) : [];
             break;
           case 'Line Item':
-            this.externalData['roDocuments'] = this.selectedRODocs = this.originalSelectedRODocs.filter(doc => doc.name.toLowerCase().includes(search.toLowerCase()) || doc.id.toString().includes(search.toString()));
+          this.roLineItemGroupingData['roDocuments'] = this.originalRoLineItemGroupingData?.['roDocuments'] ? this.originalRoLineItemGroupingData['roDocuments'].filter(doc => (doc?.ro_name && doc.ro_name.toLowerCase().includes(search)) || (doc?.ro_id && doc.ro_id.toString().includes(search.toString()))) : [];
             break;
           case 'Brand':
-            this.externalData['roDocumentsBrand'] = this.selectedBrands = this.originalSelectedBrands.filter(val => (val?.ro_id && val.ro_id.toString().includes(search)) || val?.lineItem_id && (val.lineItem_id.toString().includes(search) || val.lineItem_name.toString().includes(search)));
+          this.roLineItemGroupingData['roDocumentsBrand'] = this.originalRoLineItemGroupingData?.['roDocumentsBrand'] ? this.originalRoLineItemGroupingData['roDocumentsBrand'].filter(val => (val?.ro_id && val.ro_id.toString().includes(search)) || val?.lineItem_id && (val.lineItem_id.toString().includes(search) || val.lineItem_name.toLowerCase().toString().includes(search))) : [];
             break;
         }
       } else {
@@ -171,9 +189,9 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   }
 
   reset() {
-    this.roDocuments = this.originalDocList;
-    this.lineItems = this.originalLineItems;
-    this.groupByBrand = this.originalGroupByBrand;
+    this.roDocsData['roDocuments'] = this.originalRoDocsData?.['roDocuments'] ? this.originalRoDocsData?.['roDocuments'] : [];
+    this.roDocsData['lineItems'] = this.originalRoDocsData?.['lineItems'] ? this.originalRoDocsData?.['lineItems'] : [];
+    this.roDocsData['brands'] = this.originalRoDocsData?.['brands'] ? this.originalRoDocsData?.['brands'] : [];
   }
 
   handleDownload(document) {
@@ -190,8 +208,9 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
 
   groupBy(value: any) {
     this.group = value.roDoc;
-    this.activeIndex = [];
-    this.group == 'Line Item' ? this.activeIndex.push(this.lineItems[0]['id']) : this.group == 'Brand' ? this.activeIndex.push(this.groupByBrand[0]['id']) : this.activeIndex.push(this.roDocuments[0]['id']);
+    const meta = {'RO Document' : 'roDocuments', 'Line Item' : 'lineItems', 'Brand' : 'brands'};
+    this.activeIndex = this.roDocsData?.[meta[this.group]] ? [this.roDocsData?.[meta[this.group]][0].id] : [];
+    this.searchValue = '';
     this.updateSelectedDocs();
   }
 
@@ -203,160 +222,40 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   updateSelectedDocs() {
     this.metaData = {};
     this.currency = this.lineItems?.length > 0 ? this.lineItems[0].currency : 'INR';
+    let params = {};
+    this.roLineItemGroupingData = {};
     switch (this.group) {
       case 'RO Document':
         this.activeGroupName = 'LineItemRoDocs';
-        let lineItemIds = [];
-        if (this.activeIndex.length == 1) {
-          let ind = this.roDocuments.findIndex(ele => ele.id == this.activeIndex[0]);
-          if (ind > -1) {
-            this.selectedDocs = this.roDocuments[ind];
-            lineItemIds.push(this.selectedDocs.id);
-            this.selectedLineItems = this.lineItems.filter(item => item?.roDoc && lineItemIds.includes(item.roDoc.id));
-            let consumed = this.selectedLineItems.length>0 ? this.selectedLineItems.map(ele => ele.value).reduce((a, b) => a + b) : 0;
-            let exhausted = consumed<this.selectedDocs['roValue'] ? consumed :this.selectedDocs['roValue'];
-            this.metaData = {
-              "icon": "icon2-ro-doc",
-              "image" : this.selectedDocs['documentName'] || this.selectedDocs['name'], 
-              "url": this.selectedDocs['file'] || this.selectedDocs['url'] || this.selectedDocs['documentUrl'] || this.selectedDocs['document'],
-              "name": this.selectedDocs['name'],
-              "date": this.selectedDocs['roDate'] || this.selectedDocs['roStartDate'],
-              "RO Value": this.selectedDocs['roValue'],
-              "Exhausted Value": exhausted,
-              "Remaining value": this.selectedDocs['roValue'] - exhausted,
-              "currency": this.currency
-            }
-          }
-        } else if (this.activeIndex.length > 1) {
-          let docs = this.roDocuments.filter(ele => this.activeIndex.includes(ele.id));
-          docs.forEach(doc => { lineItemIds.push(doc.id) });
-          this.selectedLineItems = this.lineItems.filter(item => item?.roDoc && lineItemIds.includes(item.roDoc.id));
-          let value = docs.map(i => i.roValue).reduce((a, b) => a + b);
-          let consumed = this.selectedLineItems.length>0 ? this.selectedLineItems.map(ele => ele.value).reduce((a, b) => a + b) : 0;
-          let exhausted = consumed<value ? consumed :value;
-          this.metaData = {
-            "icon": "icon2-ro-doc",
-            "Multiple Documents selected":"",
-            "RO Value": value,
-            "Exhausted Value": exhausted,
-            "Remaining value": value - exhausted,
-            "currency": this.currency
-          }
-        }
-        
-        this.externalData['LineItemRoDocs'] = this.selectedLineItems;
-        this.selectedLineItems.map(ele => ele['ro_id'] = ele.roDoc.id);
-        this.originalSelectedLineItems = [...this.selectedLineItems];
+        params['ro_doc_id'] = this.activeIndex.join(',');
+        this.selectedDocs = this.roDocsData['roDocuments'].filter(el => this.activeIndex.includes(el.id));
+        this.setRoLineItemGroupingApi(this.service.toQueryParams(params), 'LineItemRoDocs', 'icon2-ro-doc');
         break;
       case 'Line Item':
         this.activeGroupName = 'roDocuments';
-        let roIds = [];
-        if (this.activeIndex.length == 1) {
-          let ind = this.lineItems.findIndex(ele => ele.id == this.activeIndex[0]);
-          if (ind > -1) {
-            this.selectedDocs = this.lineItems[ind];
-            roIds.push(this.selectedDocs['roDoc']?.id);
-            let value = this.selectedDocs['value'];
-            let roValue = this.selectedDocs?.['roDoc']?.['roValue'] ? this.selectedDocs['roDoc']['roValue'] : 0;
-            this.metaData = {
-              "icon" : "icon2-line-item",
-              "name": this.selectedDocs['name'],
-              "date": this.selectedDocs['created_date'],
-              "Line Item Value": value,
-              "Consumed Value": value,
-              "Remaining value": roValue - value > 0 ? roValue - value : roValue,
-              "currency": this.currency
-            }
-          }
-        } else if (this.activeIndex.length > 1) {
-          let docs = this.lineItems.filter(ele => this.activeIndex.includes(ele.id));
-          docs.forEach(doc => { roIds.push(doc['roDoc']?.id) });
-          let value = docs.map(i => i?.value).reduce((a, b) => a + b);
-          let roValue = docs.map(i => i?.roDoc?.roValue).reduce((a, b) => a + b);
-          this.metaData = {
-            "icon" : "icon2-line-item",
-            "Multiple Documents selected": '',
-            "Line Item Value": value,
-            "Consumed Value": value,
-            "Remaining value": roValue - value > 0 ? roValue - value : roValue,
-            "currency": this.currency
-          }
-        }
-        this.externalData['roDocuments'] = this.selectedRODocs = this.roDocuments.filter(rodoc => roIds.includes(rodoc.id));
-        this.originalSelectedRODocs = this.roDocuments.filter(rodoc => roIds.includes(rodoc.id));
-        this.selectedRODocs.map(ele => ele['ro_id'] = ele.id);
+        params['lineItem'] = this.activeIndex.join(',');
+        this.selectedDocs = this.roDocsData['lineItems'].filter(el => this.activeIndex.includes(el.id));
+        this.setRoLineItemGroupingApi(this.service.toQueryParams(params), 'roDocuments', 'icon2-line-item');
         break;
       case 'Brand':
         this.activeGroupName = 'roDocumentsBrand';
-        this.selectedBrands = [];
-        if (this.activeIndex.length == 1) {
-          let ind = this.groupByBrand.findIndex(ele => ele.id == this.activeIndex[0]);
-          if (ind > -1) {
-            this.selectedDocs = this.groupByBrand[ind];
-            this.metaData = {
-              "icon": "icon2-brand",
-              "RO document name": this.selectedDocs['name'],
-              "RO Value": this.selectedDocs['roValue'],
-              "Total RO": this.selectedDocs['totalRO'],
-              "currency": this.currency
-            }
-            this.selectedBrands = this.selectedDocs.value.map(value => {
-              value['ro_id'] = value.id;
-              value['lineItem_id'] = value.lineItems.map(el => el['id']).join(",");
-              value['lineItem_name'] = value.lineItems.map(el => el['name']).join(",");
-              let lineItemValue = 0;
-              value.lineItems.map((item) => {
-                let ind = this.lineItems.findIndex(ele => ele.id == item.id);
-                if (ind > -1) {
-                  lineItemValue += this.lineItems[ind].value;
-                }
-              });
-              value['currency'] = this.currency;
-              value['value'] = lineItemValue;
-              return value;
-            });
-            this.externalData['roDocumentsBrand'] = this.selectedBrands;
-            this.originalSelectedBrands = [...this.selectedBrands];
-          }
-        } else if (this.activeIndex.length > 1) {
-          let docs = this.groupByBrand.filter(ele => this.activeIndex.includes(ele.id));
-          this.metaData = {
-            "icon": "icon2-brand",
-            "Multiple Documents selected": '',
-            "RO Value": docs.map(ele => ele.roValue).reduce((a, b) => a + b),
-            "Total RO": docs.map(ele => ele.totalRO).reduce((a, b) => a + b),
-            "currency": this.currency
-          }
-          docs.forEach(doc => {
-            doc.value.map(value => {
-              value['ro_id'] = value.id;
-              value['lineItem_id'] = value.lineItems.map(el => el['id']).join(",");
-              value['lineItem_name'] = value.lineItems.map(el => el['name']).join(",");
-              let lineItemValue = 0;
-              value.lineItems.map((item) => {
-                let ind = this.lineItems.findIndex(ele => ele.id == item.id);
-                if (ind > -1) {
-                  lineItemValue += this.lineItems[ind].value;
-                }
-              });
-              value['currency'] = this.currency;
-              value['value'] = lineItemValue;
-              this.selectedBrands.push(value);
-            });
-          });
-          this.externalData['roDocumentsBrand'] = this.selectedBrands;
-          this.originalSelectedBrands = [...this.selectedBrands];
-        }
-        break;
+        params['brand'] = this.activeIndex.join(',');
+        params['lead_id'] = this.urlId;
+        this.selectedDocs = this.roDocsData['brands'].filter(el => this.activeIndex.includes(el.id));
+        this.setRoLineItemGroupingApi(this.service.toQueryParams(params), 'roDocumentsBrand', 'icon2-brand');
+        break;  
     }
-
   }
 
   setActiveIndex(id: number) {
     if (this.activeIndex.length == 1) {
-      this.activeIndex.pop();
-      this.activeIndex.push(id);
-      this.selectedDocs = this.roDocuments[this.roDocuments.findIndex(ele => ele.id == id)];
+      if(!this.activeIndex.includes(id)) {
+        this.activeIndex.pop();
+        this.activeIndex.push(id);
+        this.selectedDocs = this.roDocuments[this.roDocuments.findIndex(ele => ele.id == id)];
+      } else {
+        return;
+      }
     } else if (this.activeIndex.length > 1) {
       this.activeIndex.includes(id) ? this.activeIndex.splice(this.activeIndex.findIndex(ele => ele == id), 1) : this.activeIndex.push(id);
     }
@@ -368,13 +267,14 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     this.dealGridDocuments = [];
     this.supportingDocuments = [];
     this.clientDocName = this.utilsService.setClientNameConvention("RO");
-    this.getComponentConfig('RoDocComponent');
+    this.componentsConfigs = this.getComponentConfig('RoDocComponent');
+    this.roDocsMeta = this.getComponentConfig('RoDocDetailedComponent');
     this.docLoader = true;
     if (this.urlId) {
       if (this.filters?.['roDocUrl']) {
         this.service.getDocumentsArray(this.filters['roDocUrl'], this.urlId).subscribe(result => {
           this.roDocuments = [...result.results];
-          this.docLoader = false;
+          this.originalRoDocsData['roDocuments'] = this.roDocsData['roDocuments'] = [...result.results];
           this.originalGroupByBrand = [];
           this.groupByBrand = [];
           this.roDocuments.forEach(()=>this.docPreviewHover.push(false));
@@ -385,11 +285,20 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
             group[roBrandName].push(product);
             return group;
           }, {});
+          this.docLoader = false;
           Object.entries(groupBrand).forEach(([key, value]: [string, []], index) => {
             this.groupByBrand.push({ id: index, name: key, value: value, roValue: value.map((i: any) => i.roValue).reduce((a, b) => a + b), totalRO: value.length });
           });
           this.originalGroupByBrand = [...this.groupByBrand];
-          this.roDocuments.length > 0 ? this.activeIndex.push(this.roDocuments[0]['id']) : true;
+          const advertiser = this.originalRoDocsData?.['roDocuments']?.[0]?.lead?.advertiser?.id ? this.originalRoDocsData?.['roDocuments'][0].lead.advertiser?.id : '';
+          if(advertiser) {
+            const getBrandDataByLead = async () => await this.getBrandDataByLead(advertiser);
+            getBrandDataByLead().then(res => {
+              this.originalRoDocsData['brands'] = this.roDocsData['brands'] = res;
+            });
+          } else {
+            this.originalRoDocsData['brands'] = this.roDocsData['brands'] = [];
+          }
           this.roDocuments.forEach((doc, index) => {
             this.service.getSupportingDocsForRODoc(doc.id).subscribe(result => {
               this.roDocuments?.[index] ? this.roDocuments[index]['supportingDocs'] = result.results : '';
@@ -400,8 +309,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
             this.service.getLIneItemsByLeadId(this.urlId, 'fields=id,name,rate,value,roDoc,currency,created_date,rate_card_dimension_name,rateDetails&depth=2').subscribe(result => {
               this.lineItems = [...result.results];
               this.currency = this.lineItems.length > 0 ? this.lineItems[0].currency : 'INR';
-              this.originalLineItems = [...result.results];
-              this.updateSelectedDocs();
+              this.originalRoDocsData['lineItems'] = this.roDocsData['lineItems'] = [...result.results];
               this.cdr.detectChanges();
             });
           }
@@ -411,7 +319,6 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
       if (this.filters?.['dealGridUrl']) {
         this.service.getDocumentsArraySupporting(this.filters['dealGridUrl'], this.urlId).subscribe(result => {
           this.dealGridDocuments = [...result.results];
-          this.docLoader = false;
           this.dealGridDocuments.map(()=>this.dealGridPreviewHover.push(false));
           this.cdr.detectChanges();
         }, err => this.docLoader = false);
@@ -419,7 +326,6 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
       if (this.filters?.['supportingDocsUrl']) {
         this.service.getDocumentsArraySupporting(this.filters['supportingDocsUrl'], this.urlId).subscribe(result => {
           this.supportingDocuments = [...result.results];
-          this.docLoader = false;
           this.dealGridDocuments.map(()=>this.additionalGridPreviewHover.push(false));
           this.cdr.detectChanges();
         }, err => this.docLoader = false);
@@ -486,11 +392,68 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     }
   }
 
+  async getBrandDataByLead(advertiser) {
+    let brands = [];
+    await lastValueFrom(this.service.getBaseURL('core/brand/?advertiser=' + advertiser + '&ordering=name&')).then(res => {
+      brands = res.results ? res.results : [];
+    });
+    return brands;
+  }
+
   getComponentConfig(componentName) {
+    let meta = {};
     this.service.getComponentConfig(componentName).subscribe({
       next: (configs) => {
-        this.componentsConfigs = configs?.[0]?.config ? configs[0].config : {};
+        meta = configs?.[0]?.config ? configs[0].config : {};
       }
+    });
+    return meta;
+  }
+
+  setOverallRoLiGroupingData(data, icon) {
+    const isSingleEntity = this.activeIndex?.length === 1 ? true : false;
+    this.metaData = { "icon": icon, "currency": this.currency };
+    const dictMeta = this.componentsConfigs?.[this.activeGroupName]?.['keyValueConfig'] ? this.componentsConfigs[this.activeGroupName]['keyValueConfig'] : {};
+    if (dictMeta?.['dataDict'] && isSingleEntity) {
+      const data = this.selectedDocs.filter(el => el.id === this.activeIndex[0])[0];
+      Object.keys(dictMeta?.['dataDict']).forEach(key => {
+        this.metaData[key] = Array.isArray(dictMeta['dataDict']?.[key]) ? data[dictMeta['dataDict'][key].filter(el => data[el])[0]] : data[key];
+      });
+    }
+    !isSingleEntity ? this.metaData = { ...this.metaData, ...{ "Multiple Documents selected": "" } } : '';
+    if(dictMeta?.['setCountValueByKey']) {
+      this.metaData[dictMeta['setCountValueByKey']] = data.length;
+    }
+    if(dictMeta?.['dataDictByValue']) {
+      data.reduce((acc, current) => {
+        for (let prop in current) {
+          if (current.hasOwnProperty(prop) && dictMeta?.['dataDictByValue'].includes(prop)) {
+            !isNaN(this.metaData[prop]) ? this.metaData[prop] += current[prop] : this.metaData[prop] = current[prop];
+          }
+        }
+        return acc;
+      }, {});
+    }
+  }
+
+  async setRoLineItemGroupingApi(params, groupingDataType, icon) {
+    let api: Observable<any>;
+    let apiArray: Observable<any>[] = [];
+    apiArray.push(this.service.getRoLineItemGroupingData('ro_li_grouping_table_for_line_item', params), this.service.getRoLineItemGroupingData('ro_li_grouping_table_for_ro', params))
+    api = forkJoin(apiArray);
+    this.docMetaInfoLoader = true;
+    return await lastValueFrom(api).then(result => {
+      if(Array.isArray(result) && result.length === 2 ) {
+        this.originalRoLineItemGroupingData[groupingDataType] = this.roLineItemGroupingData[groupingDataType] = result[0]?.results ? result[0].results : [];
+        result[1]?.results?.length === 0 ? this.metaData = {} : this.setOverallRoLiGroupingData(result[1]?.results, icon);
+        this.docMetaInfoLoader = false;
+        this.cdr.detectChanges();
+      }
+    }, (error) => {
+      this.originalRoLineItemGroupingData[groupingDataType] = this.roLineItemGroupingData[groupingDataType] = [];
+      this.metaData = {};
+      this.cdr.detectChanges();
+      this.docMetaInfoLoader = true;
     });
   }
 

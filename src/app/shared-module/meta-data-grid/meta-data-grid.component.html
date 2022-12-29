@@ -106,7 +106,7 @@
       <div *ngIf="data.keyPipe === 'formatDate'" class="t-12" [ngClass]="divItemClass"></div>
       <div class="sbh-10 pt-1 l-color ts6 text-uppercase">
         <span *ngIf="!data.config.isTitleHidden && !data?.config?.keyPipe">{{ data.name | clientNameConvention | async }}</span>
-        <span *ngIf="data?.config?.keyPipe === 'formatDate' && data?.config?.keyValue">{{ data.config.keyValue | date:'MMM d, y' }}</span>
+        <span *ngIf="data?.config?.keyPipe === 'formatDate' && data?.config?.keyValue">{{ data.config.keyValue | date: "dd MMM '''yy" }}</span>
       </div>
     </span>
     <button *ngIf="(metaDataConfig.isDetailPage && i == 11 && data_dict.length > 12 && !isExpanded)" type="button"
