@@ -598,17 +598,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         let serverNumber = 0;
         for (let i = 0; i < wizardData['server'].length; i ++) {
           if (Array.isArray(entityData) && entityData.filter(el => el['server'] === wizardData['server'][i]['id'] || el['server']['id'] === wizardData['server'][i]['id']).length === 0) {
-            let params = {
-              'server_id': wizardData['server'][i].id,
-              'fields': 'ad_server_defaults,ad_server_defaults_processed',
-              'depth': 1,
-              'get_raw_processed': true
-            }
-            let extraParamsFields: any;
-            if (this.tabConfig['meta'].hasOwnProperty('lineItemDetailsExtraParams') && this.tabConfig['meta']['lineItemDetailsExtraParams'].hasOwnProperty(wizardData['server'][i].name)) {
-              extraParamsFields = this.tabConfig['meta']['lineItemDetailsExtraParams'][wizardData['server'][i].name]
-              params['fields'] = params.fields + "," + Object.keys(extraParamsFields);
-            }
             let currentLineItemMeta = this.lineItemFirstLoadData[wizardData['server'][i].name].filter(el => el['id'] === data[j]['id']);
             currentLineItemMeta = currentLineItemMeta.length > 0 ? currentLineItemMeta[0] : {};
             let extraData = {
