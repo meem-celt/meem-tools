@@ -346,7 +346,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   }
 
   firstLoad(result, leadType, data, processedData) {
-    if (this.allLineItemMeta && this.validationReady && Object.keys(this.lineItemFirstLoadData).length > 0) {
+    if (this.allLineItemMeta && this.validationReady && (Object.keys(this.lineItemFirstLoadData).length > 0 || !this.isAutoCreate)) {
       result['raw'].map(lineItem => {
         let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
         this.targetingLineItems += lineItem?.[key]?.length
