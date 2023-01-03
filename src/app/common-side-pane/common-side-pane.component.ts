@@ -26,6 +26,7 @@ export class CommonSidePaneComponent implements OnInit {
   paneData: any;
   expandSidePane: boolean;
   isPaneOpen: boolean;
+  currentTab: string;
   
   constructor(private dataShare: DataShareService,
     private notificationShare: NotificationShare,
@@ -66,6 +67,7 @@ export class CommonSidePaneComponent implements OnInit {
       this.paneType = this.paneData['paneType']; 
       this.confirmOnClose = this.paneData?.confirmOnClose;
       this.id = this.paneData['id'];
+      this.currentTab = this.paneData['currentTab'];
     }
     if ([DatatableConfig.APPROVALPANE, DatatableConfig.LEAD_DETAILS].includes(this.paneType) &&
       (this.paneData['showLeadSummary'] === undefined || this.paneData['showLeadSummary'] === null)) {

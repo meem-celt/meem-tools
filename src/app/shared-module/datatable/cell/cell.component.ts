@@ -1,15 +1,16 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ApiService } from 'src/app/_services/api.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-cell',
   templateUrl: './cell.component.html',
   styleUrls: ['./cell.component.scss']
 })
-export class CellComponent implements OnInit {
+export class CellComponent implements OnChanges {
   @Output() endActionEmitter = new EventEmitter<{}>();
   @Output() dropDownActionEmitter = new EventEmitter<{}>();
   @Input() cellValue: any;
@@ -44,11 +45,13 @@ export class CellComponent implements OnInit {
     private dataShare: DataShareService,
     private util: UtilsService) { }
 
-  ngOnInit(): void {
-    this.setFormats();
-    this.setValues();
-    this.setStyles();
-    this.reCalculateEndAction();
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.cellValue && changes.cellValue.currentValue !== undefined) {
+      this.setFormats();
+      this.setValues();
+      this.setStyles();
+      this.reCalculateEndAction();
+    }
   }
 
   setValues() {
@@ -73,8 +76,8 @@ export class CellComponent implements OnInit {
     if (['contentType', 'revenueInPercentage', 'currencyWithDependentField', 'statusWithIcon'].includes(this.cellColumn.columnType)) {
       this.contentTypeValue = this.changedData[this.rowIndex];
     }
-    if (this.cellColumn.columnType === 'array' && this.cellValue?.length) {
-      this.cellValue = this.cellValue.join(', ');
+    if (this.cellColumn.columnType === 'array') {
+      this.cellValue = this.getArrayCellValue(this.cellValue);
     }
     if (this.cellColumn.value !== null && this.cellColumn.value && typeof (this.cellColumn.value) === 'string') {
       this.cellColumn.value = JSON.parse(this.cellColumn.value);
@@ -109,6 +112,21 @@ export class CellComponent implements OnInit {
       this.currentPermission = permission;
     });
     this.maximumFractionDigits = this.cellColumn.meta?.maximumFractionDigits ? Number(this.cellColumn.meta.maximumFractionDigits) : 0;
+  }
+
+  getArrayCellValue(value: any[] | string) {
+    if (value && Array.isArray(value)) {
+      if (this.cellColumn && this.cellColumn['override_data_key']) {
+        if (this.cellColumn['override_data_key'].includes('.')) {
+          let override_data_key = this.cellColumn['override_data_key'].split('.');
+          override_data_key.shift();
+          value = value.map(el => Utility.byString(el, override_data_key.join(".")));
+        }
+      }
+      value = value.join(', ');
+    }
+
+    return value;
   }
 
   dropDownOptionChange(option: any) {

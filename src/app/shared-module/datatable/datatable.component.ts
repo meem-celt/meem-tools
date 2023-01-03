@@ -143,6 +143,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   dataTableMeta: any = {};
   rightClickData: any;
   terminologyData: any = {};
+  datatableWidth: number;
 
   // Mixpanel
   startTime: number;
@@ -419,6 +420,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   getWidth() {
     const datatableWidth = document.getElementsByClassName("phoenix-datatable");
     if (datatableWidth.length > 0) {
+      if (!this.datatableWidth || this.datatableWidth != datatableWidth[0].clientWidth) {
+        this.datatableWidth = datatableWidth[0].clientWidth;
+        setTimeout(() => {
+          this.getWidth();
+        }, 0);
+        return;
+      }
       let screenWidth = window.screen.availWidth;
       let widthTotal = 0;
       this.columns.forEach(column => {
@@ -492,6 +500,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               //append date to URL
               if (result['meta'] && result['meta']['appendToQueryParams'] && result['meta']['param']) {
                 this.dataURL = this.tableApiURL;
+              } else if(result['meta']?.['setParamsByDateString']) {
+                this.tableApiURL = this.utilService.setUrlByDateParams(result.meta, result.dataURL);
               } else {
                 this.dataURL = result.dataURL;
               }
@@ -716,7 +726,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     return submissionParams;
   }
 
-  fetch(offset: number, updateAllCount?: boolean) {
+  fetch(offset: number, updateAllCount?: boolean, pageChange?: boolean) {
     if (this.tableApiURL) {
       this.startTime = new Date().getTime();
       this.loadingIndicator = true;
@@ -738,7 +748,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       if (this.dTMeta && this.dTMeta['isPostApi']) {
         if (this.externalParams && this.dTMeta.hasOwnProperty('pagination') && !this.dTMeta['pagination']) {
           delete this.externalParams['report_parameters']['download'];
-          if (this.offset == 0) {
+          if (!pageChange) {
             let apiUrl = this.tableApiURL;
             if (this.filters?.['search'] && this.filters?.['search_fields']) {
               let filter = {
@@ -886,7 +896,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   LoadInfo(offset) {
     // For pagination
     this.page = offset.page;
-    this.fetch((this.page - 1) * this.limit);
+    this.fetch((this.page - 1) * this.limit, false, true);
   }
 
   sortCallback(event): void {
@@ -1056,7 +1066,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case (DatatableConfig.DUPLICATE):
-        this.formUtilService.setDuplicateEntityForm(this.rowAction.key, id);
+        this.formUtilService.setDuplicateEntityForm(this.getAddButtonId(this.dataTableConfig?.detailPageUrl, ''), id);
         break;
 
       case (DatatableConfig.TICKETPANE):
@@ -1338,7 +1348,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case DatatableConfig.DUPLICATE:
-        this.formUtilService.setDuplicateEntityForm(addButtonId, id);
+        this.formUtilService.setDuplicateEntityForm(this.getAddButtonId(detailPageUrl, ''), id);
         break;
 
       case DatatableConfig.DELETE:
@@ -1402,6 +1412,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       case "manageAttributions":
         this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': url, 'formName': 'reattributions', 'paneType': DatatableConfig.REATTRIBUTE, 'expandSidePane': true, 'data': data, 'permission': event?.data?.current_user_permission, 'confirmOnClose': true, fromCore: true });
         break;
+      
+      case "viewTicket":
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: DatatableConfig.TICKETPANE, 'id': rowData?.ticket_ids ? rowData?.ticket_ids : '' });
+        break;
     }
     if (event.option?.actionType?.name) {
       this.mixpanelService.dataTableActions('rightClick-' + event.option.actionType.name);
@@ -1453,7 +1467,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   getAddButtonId(detailPageUrl: string, addButtonId: string): string {
-    return (detailPageUrl? '/'+ detailPageUrl.slice(0,-1): addButtonId);
+    return (detailPageUrl ? ('/' + detailPageUrl.slice(0,-1)) : addButtonId);
   }
 
   getRouteTypes(routeTypes) {
