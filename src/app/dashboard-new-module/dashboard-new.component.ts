@@ -136,7 +136,11 @@ export class DashboardNewComponent implements OnInit {
   }
 
   ngOnDestroy() {
-    this.globalFilterSubscription.unsubscribe();
-    this.routeSubscription.unsubscribe();
+    if (this.globalFilterSubscription) {
+      this.globalFilterSubscription.unsubscribe();
+    }
+    if (this.routeSubscription) {
+      this.routeSubscription.unsubscribe();
+    }
   }
 }
