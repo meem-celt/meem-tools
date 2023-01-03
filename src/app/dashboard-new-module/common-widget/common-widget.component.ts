@@ -1,14 +1,12 @@
-import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
-import { addDays, addYears, differenceInMonths, format, startOfToday, startOfTomorrow } from 'date-fns/esm';
-import { Subject, Subscription } from 'rxjs';
-import { debounceTime } from 'rxjs/operators';
+import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { addDays, differenceInMonths, format, startOfToday, startOfTomorrow } from 'date-fns/esm';
+import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'dashboard-common-widget',
   templateUrl: './common-widget.component.html',
-  styleUrls: ['./common-widget.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./common-widget.component.scss']
 })
 export class CommonWidgetComponent implements OnInit, OnChanges {
   @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();

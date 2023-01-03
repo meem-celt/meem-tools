@@ -21,6 +21,7 @@ export class DashboardNewComponent implements OnInit {
   expanded = false;
   options: GridsterConfig = {
     maxCols: 4,
+    minCols: 4,
     gridType: GridType.VerticalFixed,
     compactType: CompactType.CompactUpAndLeft,
     fixedRowHeight: 196,
@@ -64,10 +65,10 @@ export class DashboardNewComponent implements OnInit {
     if (this.expanded) {
       this.dashboard = this.serializedData.map(card => {
         return {
-          x: card.x_axis / 3,
-          y: card.y_axis / 2,
-          cols: card.width / 3,
-          rows: card.height / 2
+          x: card.x_axis,
+          y: card.y_axis,
+          cols: card.width,
+          rows: card.height
         };
       });
       this.newSerializedData = [...this.serializedData];
