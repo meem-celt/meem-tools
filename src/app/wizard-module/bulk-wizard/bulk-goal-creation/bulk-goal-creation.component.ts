@@ -62,6 +62,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   currentGoalIndex = 1;
   dataLoaded = false;
   goalSubmit = 0;
+  lineItemFirstLoadData = {};
   constructor(private api: ApiService,
     private utilService: UtilsService,
     private fieldCS: FieldControlService,
@@ -175,6 +176,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         this.existingEntityBulkOperationType = "replace";
       }
     }
+    this.getLineItemMetaForAutoCreatingGoal();
     this.api.getBaseURL(eval(this.existingBulkOperationURL) + '?' + this.api.toQueryParams(extraParams)).subscribe({ next: result => {
       if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed') 
         && Array.isArray(result['raw']) && result['raw'].length > 0  && Array.isArray(result['processed']) && result['processed'].length > 0) {
@@ -344,10 +346,11 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   }
 
   firstLoad(result, leadType, data, processedData) {
-    if (this.allLineItemMeta && this.validationReady) {
+    if (this.allLineItemMeta && this.validationReady && (Object.keys(this.lineItemFirstLoadData).length > 0 || !this.isAutoCreate)) {
       result['raw'].map(lineItem => {
         let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
-        this.targetingLineItems += lineItem?.[key]?.length});
+        this.targetingLineItems += lineItem?.[key]?.length
+      });
       this.processData(result['raw']).then(async output => {
         this.validateLineItemTargets(output);
         sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, { "lineItems": output })));
@@ -518,6 +521,32 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     return null;
   }
 
+  getLineItemMetaForAutoCreatingGoal() {
+    let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
+    if (this.isAutoCreate) {
+      const adServers = wizardData['server'];
+      adServers.forEach(server => {
+        let params = {
+          'server_id': server.id,
+          'fields': 'ad_server_defaults,ad_server_defaults_processed,id',
+          'depth': 1,
+          'get_raw_processed': true,
+          'lead': wizardData['lead']['id']
+        }
+        let extraParamsFields: any;
+        if (this.tabConfig['meta'].hasOwnProperty('lineItemDetailsExtraParams') && this.tabConfig['meta']['lineItemDetailsExtraParams'].hasOwnProperty(server.name)) {
+          extraParamsFields = this.tabConfig['meta']['lineItemDetailsExtraParams'][server.name]
+          params['fields'] = params.fields + "," + Object.keys(extraParamsFields);
+        }
+        lastValueFrom(this.api.getLineItem('', "?" + this.api.toQueryParams(params))).then((result) => {
+          if (result && result.hasOwnProperty('results')) {
+            this.lineItemFirstLoadData[server.name] = result.results;
+          }
+        });
+      });
+    }
+  }
+
   async processData(data, processed=false) {
     let output = [];
     let checkTypeMeta;
@@ -569,23 +598,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         let serverNumber = 0;
         for (let i = 0; i < wizardData['server'].length; i ++) {
           if (Array.isArray(entityData) && entityData.filter(el => el['server'] === wizardData['server'][i]['id'] || el['server']['id'] === wizardData['server'][i]['id']).length === 0) {
-            let params = {
-              'server_id': wizardData['server'][i].id,
-              'fields': 'ad_server_defaults,ad_server_defaults_processed',
-              'depth': 1,
-              'get_raw_processed': true
-            }
-            let extraParamsFields: any;
-            if (this.tabConfig['meta'].hasOwnProperty('lineItemDetailsExtraParams') && this.tabConfig['meta']['lineItemDetailsExtraParams'].hasOwnProperty(wizardData['server'][i].name)) {
-              extraParamsFields = this.tabConfig['meta']['lineItemDetailsExtraParams'][wizardData['server'][i].name]
-              params['fields'] = params.fields + "," + Object.keys(extraParamsFields);
-            }
-            let currentLineItemMeta: any;
-            await lastValueFrom(this.api.getLineItem(data[j]['id'], "?" + this.api.toQueryParams(params))).then((result) => {
-              if (result) {
-                currentLineItemMeta = result;
-              }
-            });
+            let currentLineItemMeta = this.lineItemFirstLoadData[wizardData['server'][i].name].filter(el => el['id'] === data[j]['id']);
+            currentLineItemMeta = currentLineItemMeta.length > 0 ? currentLineItemMeta[0] : {};
             let extraData = {
               'lineItem': data[j]['id'],
               'name': data[j]['name'] + ((goalNumber + serverNumber) === 1 ? '' : ('_' + (goalNumber + serverNumber))),
