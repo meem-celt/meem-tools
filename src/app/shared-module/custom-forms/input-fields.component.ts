@@ -28,7 +28,8 @@ export class InputFieldsComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.fields.metaData) {
-      if (this.fields.controlType == 'multiSelectDropDown' && this.fields.metaData['localStorageKey'] && this.fields.metaData['localStorageKeyField']) {
+      if (this.fields.controlType == 'multiSelectDropDown' && this.fields.metaData['localStorageKey'] 
+        && this.fields.metaData['localStorageKeyField'] && !this.fields.metaData['checkFromSessionStorage']) {
         if (localStorage.getItem(this.fields.metaData['localStorageKey'])) {
           this.isHidden = false;
         } else {
