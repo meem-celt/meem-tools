@@ -104,7 +104,6 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   currentTab: any;
   loadFromSubscription: string;
   title: string;
-  entityTabDataOnNavigation;
   firstTab = true;
   entityTabDataOnNavigation;
   reportParams = {

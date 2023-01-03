@@ -993,4 +993,20 @@ export class ApiService {
   setPauseOrDNDNotification(data): Observable<any> {
     return this.http.post<any>(this.config.pushNotification +  'preference/create_or_update/', data, { headers: this.headers });
   }
+
+  geReconciliationStatus(): Observable<any>  {
+    return this.http.get<any>(this.config.core + '/reconciliation_status/?fields=id,name', { headers: this.headers });
+  }
+  
+  getSupportingDocsForRODoc(id) {
+    return this.http.get<any>(`${this.config.genericAttachments}?content_type__model=leadrodoc&object_id=${id}`, { headers: this.headers });
+  }
+
+  getRoAndSupportDocs(id) {
+    return this.http.get<any>(`${this.config.salesx}/leadRoDoc/${id}/getSupportDocsZip/`, { headers: this.headers });
+  }
+
+  replaceRoDoc(id, data) {
+    return this.http.patch<any>(`${this.config.core}/leadRoDoc/${id}/`, data, { headers: new HttpHeaders() });
+  }
 }

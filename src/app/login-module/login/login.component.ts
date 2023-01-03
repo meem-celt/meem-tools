@@ -189,7 +189,7 @@ export class LoginComponent implements OnInit {
     this.submitButtonDisabled = true;
     this.errorMessage = null;
     this.successMessage = null;
-    this.dataShare.setLoaderState({ loading: true, loaderSize: 5 });
+    this.dataShare.setLoaderState({ loading: true, loaderSize: 5, loaderPosition: 50 });
     if (this.forgotPassword) {
       this.submitForgotPassword();
     } else if (this.resetPassword) {
