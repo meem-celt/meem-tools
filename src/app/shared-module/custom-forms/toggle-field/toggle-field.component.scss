@@ -3,7 +3,8 @@
 .switch {
     position: relative;
     display: inline-block;
-    height: 24px;
+    height: calc(var(--switch_height));
+    width: calc(var(--switch_width));
   }
   
   .switch input {display:none;}
@@ -23,8 +24,8 @@
   .slider:before {
     position: absolute;
     content: "";
-    height: 16px;
-    width: 16px;
+    height: calc(var(--slider_height));
+    width: calc(var(--slider_width));
     left: 4px;
     bottom: 4px;
     background-color: white;

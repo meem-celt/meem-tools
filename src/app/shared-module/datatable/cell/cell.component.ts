@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -10,7 +10,7 @@ import { Utility } from 'src/app/_helper/utils';
   templateUrl: './cell.component.html',
   styleUrls: ['./cell.component.scss']
 })
-export class CellComponent implements OnInit {
+export class CellComponent implements OnChanges {
   @Output() endActionEmitter = new EventEmitter<{}>();
   @Output() dropDownActionEmitter = new EventEmitter<{}>();
   @Input() cellValue: any;
@@ -45,11 +45,13 @@ export class CellComponent implements OnInit {
     private dataShare: DataShareService,
     private util: UtilsService) { }
 
-  ngOnInit(): void {
-    this.setFormats();
-    this.setValues();
-    this.setStyles();
-    this.reCalculateEndAction();
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.cellValue && changes.cellValue.currentValue !== undefined) {
+      this.setFormats();
+      this.setValues();
+      this.setStyles();
+      this.reCalculateEndAction();
+    }
   }
 
   setValues() {

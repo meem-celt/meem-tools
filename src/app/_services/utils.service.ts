@@ -12,6 +12,7 @@ import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { AppConfig } from '../app.config';
 import { Utility } from '../_helper/utils';
 import { environment } from 'src/environments/environment';
+import { differenceInMinutes } from 'date-fns/esm';
 
 @Injectable({
   providedIn: 'root'
@@ -91,7 +92,7 @@ export class UtilsService {
     return timeout;
   }
 
-  setToast(msg: any, extraOptions?: any) {
+  setToast(msg: any, extraOptions?: any, closeButtonText = 'Close') {
     if(extraOptions?.checkForNonFieldErrors){
       if (msg?.error) {
         msg = Object.keys(msg.error)[0] + ' ' + Object.values(msg.error)[0];
@@ -101,7 +102,7 @@ export class UtilsService {
       msg: msg,
       action: [
         {
-          text: "Close",
+          text: closeButtonText,
           onClick: (snack: any) => {
             this.clearToast(snack.id);
           }
@@ -621,24 +622,24 @@ export class UtilsService {
     return obj;
   }
   
-  setToasterHTML(status: string, text: string) {
+  setToasterHTML(status: string, text: string, closeButtonText? :string) {
     let spinner = '';
-    switch(status) {
-      case('success'):
-           spinner = `<span class="icon2-ready" style="font-size: 14px;}"><span class="path1"></span><span class="path2"></span></span>`;
-       break;
-       case('generating'):
-         spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
-       break;
-       case('warning'):
-         spinner = '<div class="icon3-info fs-16 text-primary" role="status"></div>';
-     break;
-       default:
-         break;
+    switch (status) {
+      case ('success'):
+        spinner = `<span class="icon2-ready" style="font-size: 14px;}"><span class="path1"></span><span class="path2"></span></span>`;
+        break;
+      case ('generating'):
+        spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
+        break;
+      case ('warning'):
+        spinner = '<div class="icon3-info sbh-20 text-primary" role="status"></div>';
+        break;
+      default:
+        break;
     }
-    this.setToast('', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` });
+    this.setToast('', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` }, closeButtonText);
   }
-  
+
   isFileExtensionMatching(filename, extensions) {
     if(filename) {
       const regexString = new RegExp(extensions.replace(/,/g,'|') + "$/i");
@@ -695,6 +696,7 @@ export class UtilsService {
   }
 
   showDialogBox(metaInfo) {
+    let extraOptions = metaInfo?.options ? metaInfo.options : {};
     const SubscribeObservable = new Observable((observer) => {
       if (metaInfo) {
         this.dataShare.showDialogBox({
@@ -703,8 +705,12 @@ export class UtilsService {
           irreversible: metaInfo['irreversible'] ? true : false,
           isBackdropDisabled: metaInfo['isBackdropDisabled'] ? true : false,
           message: metaInfo['message'] ? metaInfo['message'] : '',
+          formName : metaInfo['formName'] ? metaInfo['formName'] : '',
+          class: 'modal-dialog-centered modal-md popup-modal-width',
+          ...extraOptions,
           actions: [
             {
+              isHidden : metaInfo['isDiscardButtonDisable'] ? metaInfo['isDiscardButtonDisable'] : false,
               text: metaInfo['discardText'] ? metaInfo['discardText'] : "No",
               class: metaInfo['discardClass'] ? metaInfo['discardClass'] : "btn btn-light btn-lg sbh-14 d-color mr-2",
               onClick: () => {
@@ -713,8 +719,10 @@ export class UtilsService {
             }, {
               text: metaInfo['submitText'] ? metaInfo['submitText'] : "Yes",
               class: metaInfo['submitClass'] ? metaInfo['submitClass'] : "btn btn-primary sbh-14 btn-lg",
-              onClick: () => {
-                observer.next(true);
+              closeable: metaInfo['closeable'] ? true : false,
+              submit: metaInfo['submit'] ? true : false,
+              onClick: ($event) => {
+                observer.next(metaInfo['submit'] ? $event : true);
               }
             }
           ]
@@ -770,7 +778,6 @@ export class UtilsService {
   showErrorsOnPushToAdserver(context: string, id: any) {
     this.service.getBaseURL(`core/${context}/${id}/get_failed_job_tracker_data/`).subscribe(error => {
       this.setErrors(error);
-      this.errorsHandling.open();
     });
   }
 
@@ -815,5 +822,62 @@ export class UtilsService {
         }
       });
     }
+  }
+
+  setDropdownDataByTime(start, isToday?:Boolean) {
+    let dropdownValues = [];
+    let dropDownDataByTime = JSON.parse(localStorage.getItem('dropDownDataByTime'));
+    if(dropDownDataByTime) {
+      dropdownValues = dropDownDataByTime;
+       let currentHour = Number(start.toLocaleString('en-US', { hour: 'numeric', hour12: false }));
+       let currentMinute = Number(start.toLocaleString('en-US', { minute: 'numeric', hour12: false }));
+       currentHour = currentMinute >= 30 ? currentHour + 1 : currentHour;
+       isToday ? start.setHours(currentHour, currentMinute >= 30 ? 0 : 30, 0) : start.setHours(0, 0, 0);
+       let startDate = start.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit' });
+       startDate = startDate === '12:00 AM' && isToday ? '11:59 PM' : startDate;
+       let index = dropdownValues.findIndex(el => el.name === startDate);
+       if(index > 0) {
+          dropdownValues = dropdownValues.splice(index, dropdownValues.length - 1);
+       }
+    } else {
+      let i = 0;
+      const end = new Date().setHours(23, 59, 59); //12 AM;
+      start.setHours(0, 0, 0); 
+      while (start <= end) {
+        const time = {
+          'id': i++,
+          'name': start.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit' }),
+          'value': differenceInMinutes(new Date(end), new Date(start)) === 29 ? start.setMinutes(start.getMinutes() + 29) : start.setMinutes(start.getMinutes() + 30)
+        };
+        dropdownValues.push(time);
+      }
+      localStorage.setItem('dropDownDataByTime', JSON.stringify(dropdownValues));
+    }
+    return dropdownValues;
+  }
+
+  setToggleButtonCSS(buttonCSS, defaultButtonCSS) {
+    document.documentElement.style.setProperty(`--switch_width`, buttonCSS?.['switch_width'] ? buttonCSS['switch_width'] : defaultButtonCSS['switch_width']);
+    document.documentElement.style.setProperty(`--switch_height`, buttonCSS?.['switch_height'] ? buttonCSS['switch_height'] : defaultButtonCSS['switch_height']);
+    document.documentElement.style.setProperty(`--slider_width`, buttonCSS?.['slider_width'] ? buttonCSS['slider_width'] : defaultButtonCSS['slider_width']);
+    document.documentElement.style.setProperty(`--slider_height`, buttonCSS?.['slider_height'] ? buttonCSS['slider_height'] : defaultButtonCSS['slider_height']);
+  }
+
+  setUrlByDateParams(currentConfigMeta, url) {
+    if(currentConfigMeta?.['setParamsByDateString']?.['key']) {
+      const key = currentConfigMeta['setParamsByDateString']['key'];
+      const startDateParam = currentConfigMeta['setParamsByDateString']['startDateParam'];
+      const endDateParam = currentConfigMeta['setParamsByDateString']['endDateParam'];
+      let finalParams = {};
+      let dateFormatData = Utility.setDateFormatBasedOnString(key);
+      if(Array.isArray(dateFormatData) && dateFormatData.length === 2  && (startDateParam || endDateParam)) {
+        startDateParam ? finalParams[startDateParam] = dateFormatData[0] : '';
+        endDateParam ? finalParams[endDateParam] = dateFormatData[1] : '';
+      } else if(dateFormatData && currentConfigMeta?.['setParamsByDateString']?.['param']){
+        finalParams[currentConfigMeta['setParamsByDateString']['param']] = dateFormatData;
+      }
+      url = url ? url + (url.slice(-1) !== '?' ? '&' : '') + this.service.toQueryParams(finalParams) + '&' : '';
+    }
+    return url;
   }
 }
