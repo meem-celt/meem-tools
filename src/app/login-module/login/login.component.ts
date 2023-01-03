@@ -1,11 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { LoginModel } from '../../_models/login';
 import { AuthenticationService } from '../../_services/authentication.service';
 import { TextboxField } from '../../shared-module/custom-forms/text-box/textbox.field';
 import { BaseInputField } from '../../shared-module/custom-forms/base-input.field';
-import { FieldControlService } from '../../shared-module/custom-forms/_service/field-control.service';
 import { environment } from '../../../environments/environment';
 import { MessagingService } from '../../_services/messaging.service';
 import { ApiService } from '../../_services/api.service';
@@ -13,6 +12,7 @@ import { MixpanelService } from '../../_services/mixpanel.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { NgxOtpField } from '../../shared-module/custom-forms/ngx-otp-input/ngx-otp-input.field';
 import { StartupService } from '../../_services/startUp.service';
+import { UserService } from '../../_services/user.service';
 
 @Component({
   selector: 'app-login',
@@ -27,10 +27,8 @@ export class LoginComponent implements OnInit {
   errorMessage: string;
   successMessage: string;
   client: {client_id: string, client_logo: string};
-
   forgotPassword: boolean;
   buttonText: string;
-  formAutofilled: boolean = false;
   forgotPasswordSuccess = false;
   resetPasswordSuccess = false;
   resetPassword = false;
@@ -41,20 +39,20 @@ export class LoginComponent implements OnInit {
   mfaOTPPage: boolean = false;
   submitButtonDisabled: boolean = false;
   passwordValidators: any = {};
-  
-
   uidb36: string;
   key: string;
+  submitForm = 0;
 
   constructor(private authService: AuthenticationService,
     public router: Router,
     private route: ActivatedRoute,
-    private fieldCS: FieldControlService,
     private messagingService: MessagingService,
     private service: ApiService,
     private dataShare: DataShareService,
     private mixpanelService: MixpanelService,
-    private startUpService: StartupService) {
+    private startUpService: StartupService,
+    private userService: UserService,
+    private cdr: ChangeDetectorRef) {
   } 
 
   ngOnInit() {
@@ -70,18 +68,6 @@ export class LoginComponent implements OnInit {
       }
     });
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/core';
-    document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
-  }
-
-  ngAfterViewInit() {
-    let input = document.getElementById('username');
-    if (input) {
-      setTimeout(() => {
-        if (input.matches(':-internal-autofill-selected')) {
-          this.formAutofilled = true;
-        }
-      }, 250);
-    }
   }
 
   createLoginForm() {
@@ -116,7 +102,6 @@ export class LoginComponent implements OnInit {
     ];
 
     this.loginFields = login.sort((a, b) => a.order - b.order);
-    this.loginForm = this.fieldCS.toFormGroup(this.loginFields);
   }
 
   createForgotForm() {
@@ -141,7 +126,6 @@ export class LoginComponent implements OnInit {
       }),
     ];
     this.loginFields = forgot;
-    this.loginForm = this.fieldCS.toFormGroup(this.loginFields);
   }
 
   createResetPasswordForm() {
@@ -175,7 +159,6 @@ export class LoginComponent implements OnInit {
       })
     ];
     this.loginFields = forgot;
-    this.loginForm = this.fieldCS.toFormGroup(this.loginFields);
   }
 
   createMFAOTPForm() {
@@ -200,7 +183,6 @@ export class LoginComponent implements OnInit {
     ];
 
     this.loginFields = otp.sort((a, b) => a.order - b.order);
-    this.loginForm = this.fieldCS.toFormGroup(this.loginFields);
   }
 
   submit() {
@@ -213,10 +195,10 @@ export class LoginComponent implements OnInit {
     } else if (this.resetPassword) {
       this.submitResetPassword();
     } else if (this.mfaEnabled && this.mfaOTPPage){
-      this.loginMFAStep2()
+      this.loginMFAStep2();
     } else if(this.mfaEnabled){
       localStorage.clear();
-      this.loginMFAStep1()
+      this.loginMFAStep1();
     } else {
       localStorage.clear();
       this.login();
@@ -232,7 +214,7 @@ export class LoginComponent implements OnInit {
           key: this.key,
           password: data['password']
         };
-        this.service.postRestPassword(data).subscribe(result => {
+        this.service.postRestPassword(data).subscribe({ next: result => {
           this.dataShare.setLoaderState({ loading: false });
             if (result) {
               this.submitButtonDisabled = false;
@@ -241,7 +223,7 @@ export class LoginComponent implements OnInit {
               this.errorMessage = "";
               this.resetPasswordSuccess = true;
             }
-        }, (error) => {
+        }, error: error => {
           this.submitButtonDisabled = false;
           this.dataShare.setLoaderState({ loading: false });
           if (error.hasOwnProperty('error')) {
@@ -253,7 +235,7 @@ export class LoginComponent implements OnInit {
               this.errorMessage = error.error.toString();
             }
           }
-        });
+        }});
       } else {
         this.submitButtonDisabled = false;
         this.dataShare.setLoaderState({ loading: false });
@@ -280,29 +262,27 @@ export class LoginComponent implements OnInit {
   login() {
     if (this.loginForm.valid) {
       let data = this.loginForm.value;
-        data = Object.assign({}, data, environment.test_user);
-        this.authService.login(data).subscribe({
-          next: (result) => {
-            this.setUserAfterLogin();
-          },
-          error: (error) => {
-            this.dataShare.setLoaderState({ loading: false });
-            this.submitButtonDisabled = false;
-            if ('error_description' in error.error) {
-              this.errorMessage = error.error['error_description'];
-            }
-            this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
-          }
-        })
+      data = Object.assign({}, data, environment.test_user);
+      this.authService.login(data).subscribe({ next: result => {
+        this.setUserAfterLogin();
+      }, error: error => {
+        this.dataShare.setLoaderState({ loading: false });
+        this.submitButtonDisabled = false;
+        if ('error_description' in error.error) {
+          this.errorMessage = error.error['error_description'];
+        }
+        this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
+        this.cdr.detectChanges();
+      }});
     } else {
       this.router.navigate(['/login']);
     }
   }
 
-  loginMFAStep1(resendCode: boolean = false) {
+  loginMFAStep1(resendCode = false) {
     if (this.loginForm.valid || resendCode) {
       let data = {};
-      if(resendCode) {
+      if (resendCode) {
         data['username'] = this.userName;
         data['password'] = this.password;
       } else {
@@ -311,23 +291,26 @@ export class LoginComponent implements OnInit {
       data = Object.assign({}, data, environment.test_user);
       this.userName = data['username'];
       this.password = data['password'];
-      this.authService.loginMFAStep1(data).subscribe((result) => {
-        this.submitButtonDisabled = false;
+      this.authService.loginMFAStep1(data).subscribe({ next: result => {
         this.dataShare.setLoaderState({ loading: false });
-        this.mfaOTPPage = true;
         this.ephemeralToken = result.ephemeral_token;
         this.createMFAOTPForm();
-        if(resendCode) {
+        if (resendCode) {
           this.successMessage = "OTP re-sent to email successfully."
+        } else {
+          this.mfaOTPPage = true;
+          this.submitButtonDisabled = false;
         }
-      }, (error) => {
+      }, error: error => {
         this.submitButtonDisabled = false;
         this.dataShare.setLoaderState({ loading: false });
         if (error.status == 400 && 'non_field_errors' in error.error) {
           this.errorMessage = "The username or password entered is incorrect."
         }
         this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
-      })
+      }, complete: () => {
+        this.cdr.detectChanges();
+      }});
     } else {
       this.router.navigate(['/login']);
     }
@@ -339,16 +322,17 @@ export class LoginComponent implements OnInit {
       data = Object.assign({}, data);
       data.username = this.userName;
       data.ephemeral_token = this.ephemeralToken;
-      this.authService.loginMFAStep2(data).subscribe((result) => {
+      this.authService.loginMFAStep2(data).subscribe({ next: result => {
         this.setUserAfterLogin();
-      }, (error) => {
+      }, error: error => {
         this.submitButtonDisabled = false;
         this.dataShare.setLoaderState({ loading: false });
         if (error.status == 400 && 'non_field_errors' in error.error) {
           this.errorMessage = "Incorrect code.";
         }
         this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
-      })
+        this.cdr.detectChanges();
+      }});
     } else {
       this.router.navigate(['/login']);
     }
@@ -362,15 +346,14 @@ export class LoginComponent implements OnInit {
   }
 
   setUserAfterLogin() {
-    this.service.getUserProfileDetails().subscribe(result => {            
-      localStorage.setItem('userProfileDetails', JSON.stringify(result));
+    this.userService.load().subscribe(result => {
       this.mixpanelService.addSuperProperties();
       this.mixpanelService.loggedIn();
       this.messagingService.requestPermission();
       this.messagingService.receiveMessage();
-      this.router.navigateByUrl(this.returnUrl);
-      this.dataShare.setLoaderState({ loading: false });
-      this.submitButtonDisabled = false;
+      this.router.navigateByUrl(this.returnUrl).then(() => {
+        this.dataShare.setLoaderState({ loading: false });
+      });
     });
   }
 
@@ -382,5 +365,12 @@ export class LoginComponent implements OnInit {
 
   getTypeof(variable: any) {
     return (Array.isArray(variable)? 'Array': typeof variable);
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKeyPress(event: KeyboardEvent) {
+    if (event.key == 'Enter') {
+      this.submitForm++;
+    }
   }
 }

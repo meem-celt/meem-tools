@@ -60,11 +60,11 @@ export class ChangeImageModalComponent implements OnInit {
             reader.readAsDataURL(file);
           } else {
             this.fileDropped = false;
-            this.utilService.setToast(`File size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
+            this.utilService.setToast(`File size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`);
           }
         })
       } else {
-        this.utilService.setToast('Allowed file types are .png and .jpeg ', 'error');
+        this.utilService.setToast('Allowed file types are .png and .jpeg ');
       }
     }
   }
@@ -106,7 +106,7 @@ export class ChangeImageModalComponent implements OnInit {
         this.imageChanged.emit(true);
         this.dataShare.toggleNewOrgLogo(true);
         this.isDefaultImage = false;
-        this.utilService.setToast(msg, 'success');
+        this.utilService.setToast(msg);
       }
     })
   }

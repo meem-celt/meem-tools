@@ -32,6 +32,7 @@ import { MessagingService } from 'src/app/_services/messaging.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { FieldControlService } from '../shared-module/custom-forms/_service/field-control.service';
 import { DataShareService } from '../_services/dataShare.service';
+import { UserService } from '../_services/user.service';
 import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 
 import { CommonSidePaneModule } from 'src/app/common-side-pane/common-side-pane.module';
@@ -100,6 +101,7 @@ import { ChartistModule } from 'ng-chartist';
     NotificationShare,
     FieldControlService,
     DataShareService,
+    UserService,
     TexthighlightPipe
   ]
 })

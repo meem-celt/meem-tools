@@ -23,67 +23,8 @@
     right: 6px;
 }
 
-.notification-icon {
-    max-width: 60px;
-    .notifications {
-        border-left: 1px solid $dark-slate-gray;
-        .badge-round {
-            top: 12px !important;
-            right: 0px;
-        }
-    }
-    
-    .snooze{
-        padding-left: 18px;
-    }
-}
-
-.quick-header {
-    position: sticky;
-    top: 0;
-    z-index: 1001;
-    
-    &.sticky {
-        background-image: radial-gradient(circle at 100% 100%, $nav_menu_item_border, #181a27) !important;
-        box-shadow: 0 2px 5px 0 rgba(0, 0, 0, .16), 0 2px 5px 0 rgba(0, 0, 0, .23) !important;
-        padding-bottom: 16px;
-        margin-bottom: -16px;
-    }
-}
-
-.today-date {
-    min-width: 210px;
-}
-
-:host ::ng-deep .top-quick-links {
-    ul {
-        list-style: none;
-
-        li {
-            .btn {
-                margin: 0 12px;
-            }
-
-            a {
-                font-size: 12px;
-                font-weight: bold;
-                font-stretch: normal;
-                font-style: normal;
-                line-height: normal;
-                letter-spacing: 0.8px;
-                text-transform: uppercase;
-                padding: 12px;
-                display: block;
-                position: relative;
-
-                &:hover {
-                    span {
-                        &::before {
-                            color: $white-color;
-                        }
-                    }
-                }
-            }
-        }
-    }
+.notification-divider {
+    width: 1px;
+    height: 25px;
+    background-color: $dark-slate-gray;
 }

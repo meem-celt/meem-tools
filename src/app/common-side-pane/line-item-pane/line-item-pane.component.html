@@ -11,17 +11,15 @@
       <span class="icon2-cross cove-gray-color ic-12"></span>
     </div>
   </div>
-  <hr>
+  <hr class="mb-0">
 
-  <div [style.height]="'calc(100% - 155px)'" class="overflow-y-auto">
+  <div [style.height]="'calc(100% - 140px)'" class="overflow-y-auto">
     <div class="mx-4 mt-4 mb-3">
       <app-meta-data-grid [entityId]="id" [componentName]="'LineItemPaneSummary'" (outputData)="getBaseData($event)"></app-meta-data-grid>
     </div>
     <app-pane-tabs [tabs]="['Targeting']" [count]="[targetingCount]" [small]="true"></app-pane-tabs>
-    <div class="ml-2 mr-3">
-      <app-targeting-summary [summaryData]="targetingData" [preset]="preset" 
-        (targetingCount)="targetingCount = $event; allLoaded[1] = true;"></app-targeting-summary>
-    </div>
+    <app-targeting-summary [summaryData]="targetingData" [preset]="preset" 
+      (targetingCount)="targetingCount = $event; allLoaded[1] = true; cdr.detectChanges();"></app-targeting-summary>
   </div>
   <footer class="px-4">
     <a>

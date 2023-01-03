@@ -1,9 +1,6 @@
 @font-face {
   font-family: 'icomoon';
-  src:
-    url('../../assets/fonts/icomoon-3/icomoon.ttf?shvubo') format('truetype'),
-    url('../../assets/fonts/icomoon-3/icomoon.woff?shvubo') format('woff'),
-    url('../../assets/fonts/icomoon-3/icomoon.svg?shvubo#icomoon') format('svg');
+  src: url('../../assets/fonts/icomoon-3.woff?ulqx0n') format('woff');
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -24,9 +21,6 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-.icon3-swap:before {
-  content: "\e746";
-}
 .icon3-snooze .path1:before {
   content: "\e739";
   color: rgb(108, 116, 153);

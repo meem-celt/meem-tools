@@ -91,4 +91,5 @@ export class AppConfig {
     public readonly voodoo = this.gethost() + 'inventory_forecasting/';
     public readonly pushNotification = this.gethost() + 'push_notification/';
     public readonly newsFeed = this.gethost() + 'core/news_feed/';
+    public readonly pushNotification = this.gethost() + 'push_notification/';
 }

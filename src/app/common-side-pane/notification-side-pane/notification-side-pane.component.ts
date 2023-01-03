@@ -1,6 +1,6 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { NotificationValidator } from 'src/app/notification-module/notification.validator';
+import { NotificationValidator } from 'src/app/notification-module/notification-validator';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -41,7 +41,6 @@ export class NotificationSidePaneComponent implements OnInit, OnDestroy {
           this.setDropDownItems(this.currentTabMeta);
         }
       });
-  
     this.dataShareSubscription = this.dataShare.getDialogForm().subscribe(form => {
       if (form?.['controls']?.['value'] && this.dataShareSubscription) {
         NotificationValidator.setCustomValidatorForDND(form);

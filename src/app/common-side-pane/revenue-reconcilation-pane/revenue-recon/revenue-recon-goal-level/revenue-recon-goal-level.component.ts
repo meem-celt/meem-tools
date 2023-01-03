@@ -63,8 +63,6 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
       this.locked = changes.goalReconData.currentValue.isRORevenueValueLocked;
       this.subCampaignLength = changes.goalReconData.currentValue.subCampaign.length;
       this.subCampaignData = changes.goalReconData.currentValue.subCampaign;
-      this.subCampaignData = this.subCampaignData.reverse();
-      this.cdr.detectChanges();
       this.getReconForm();
       this.getReconOptionsForm();
       this.formJoin = new UntypedFormGroup({ form1: this.form, form2: this.reconForm });
@@ -114,6 +112,7 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
           this.billableMetric = this.goalReconData.billableMetric;
         }
       });
+      this.cdr.detectChanges();
     });
   }
 
@@ -163,9 +162,9 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
         }
         setTimeout(res => {
           this.reconOptionsFormLoad = true;
+          this.cdr.detectChanges();
         },200);
       });
-      this.cdr.detectChanges();
     });
   }
 
@@ -208,7 +207,7 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
         this.reconOptionsFormLoad = false;
         this.formArr = [];
         this.overrideRevenueIdsArr = [];
-        this.utilService.setToast('Recon Data Updated Successfully', 'success', { iconClass: 'icon-approved', color: '#2F325A;' });
+        this.utilService.setToast('Recon Data Updated Successfully', { iconClass: 'icon-approved', color: '#2F325A;' });
       }
     }, err => {
       this.dataShare.setLoaderState({ loading: false });

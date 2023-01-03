@@ -39,7 +39,6 @@ import { ReportsHistoryComponent } from './reports-download/reports-history/repo
 import { ReportFormComponent } from './reports-download/report-form/report-form.component';
 
 import { DashboardModule } from '../dashboard-module/dashboard.module';
-import { NotificationSidePaneComponent } from './notification-side-pane/notification-side-pane.component';
 import { CreativePaneComponent } from './creative-pane/creative-pane.component';
 import { PermissionsPaneComponent } from './permissions-pane/permissions-pane.component';
 import { ReattributionPaneComponent } from './reattribution-pane/reattribution-pane.component';
@@ -54,6 +53,7 @@ import { TicketPaneComponent } from './ticket-pane/ticket-pane.component';
 import { ActionItemPaneComponent } from './action-item-pane/action-item-pane.component';
 import { ActionItemsComponent } from './form-pane/action-items/action-items.component';
 import { NewsFeedPaneComponent } from './news-feed-pane/news-feed-pane.component';
+import { NotificationSidePaneComponent } from './notification-side-pane/notification-side-pane.component';
 
 import { ApiService } from '../_services/api.service';
 import { FilterPipe } from '../_pipes/filter/filter.pipe';

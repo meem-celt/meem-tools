@@ -1,10 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-channels',
@@ -14,23 +13,18 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
     class:'d-flex container-fluid'
   }
 })
-export class ChannelsComponent {
+export class ChannelsComponent implements OnInit {
   title = 'Channels';
   page = DatatableConfig.CHANNELS;
   expandDatatable = false;
   advertisers: any;
   agency: any;
   brands: any;
-  advertiserLoaded = false;
-  brandLoaded = false;
-  agencyLoaded = false;
 
-  // Mixpanel
-  startTime: number;
-  endTime: number;
+  constructor(private dataShare: DataShareService, private api: ApiService, private cdr: ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService, private router: Router) { }
 
-  constructor(private dataShare: DataShareService, private mixpanelService: MixpanelService,
-    private api: ApiService,private breadcrumbService: BreadcrumbService, private router: Router) {
+  ngOnInit(): void {
     this.dataShare.setPermission('admin');
     this.dataShare.setStickyHeaderTitle({ 'page': 'allChannel', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({type: 'Channels', label: this.title, url: this.router.url });
@@ -39,62 +33,49 @@ export class ChannelsComponent {
     this.getAgency();
   }
 
-  toggleView(event) {
-    this.expandDatatable = event;
-  }
-
   getAdvertiser() {
-    this.startTime = new Date().getTime();
     this.api.getChannelsAdvertiser().subscribe(result => {
-      this.advertisers = result;
-      this.advertiserLoaded = true;
-      this.advertisers.result.forEach(element => {
+      result.result.forEach(element => {
         element['logo'] = element && element['advertiser__logoImage'] ? element['advertiser__logoImage'] : '';
       });
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent('Advertisers');
+      this.advertisers = result;
+      this.cdr.detectChanges();
     });
   }
 
   getBrand() {
-    this.startTime = new Date().getTime();
     this.api.getChannelsBrand().subscribe(result => {
-      this.brands = result;
-      if(this.brands.result) {
-        this.setNameLogoKey('brand',this.brands.result);
+      if (result.result) {
+        result.result = this.setNameLogoKey('brand', result.result);
       } 
-      this.brandLoaded = true;
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent('Brands');
+      this.brands = result;
+      this.cdr.detectChanges();
     });
   }
 
   getAgency() {
-    this.startTime = new Date().getTime();
     this.api.getChannelsAgency().subscribe(result => {
-      this.agency = result;
-      if(this.agency.result) {
-        this.setNameLogoKey('agency',this.agency.result);
+      if (result.result) {
+        result.result = this.setNameLogoKey('agency', result.result);
       }
-      this.agencyLoaded = true;
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent('Agencies');
+      this.agency = result;
+      this.cdr.detectChanges();
     });
   }
 
-  setNameLogoKey(channelsType,data) {
-    let namekey = channelsType.concat('__name');
-    let logoKey = channelsType.concat('__logoImage');
-    let idKey = channelsType.concat('__id');
-     data.forEach(res => {
+  setNameLogoKey(type: string, data: any) {
+    let namekey = type.concat('__name');
+    let logoKey = type.concat('__logoImage');
+    let idKey = type.concat('__id');
+    data.forEach(res => {
       res['name'] =  res[namekey];
       res['logo'] =  res[logoKey] ? res[logoKey] : '';
       res['id'] =  res[idKey] ? res[idKey] : '';
     });
+    return data;
   }
 
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent(name) {
-    this.mixpanelService.widgetUpdated(name, false, this.startTime, this.endTime);
+  toggleView(event: boolean) {
+    this.expandDatatable = event;
   }
 }

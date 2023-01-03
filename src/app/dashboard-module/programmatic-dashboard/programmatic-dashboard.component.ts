@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef, AfterViewChecked } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { ChartType } from 'ng-chartist';
 
 @Component({
@@ -6,7 +6,7 @@ import { ChartType } from 'ng-chartist';
   templateUrl: './programmatic-dashboard.component.html',
   styleUrls: ['./programmatic-dashboard.component.scss']
 })
-export class ProgrammaticDashboardComponent implements OnInit,AfterViewChecked {
+export class ProgrammaticDashboardComponent implements OnInit {
   lineGraph = true;
   graphHeight;
   expand;
@@ -37,10 +37,6 @@ export class ProgrammaticDashboardComponent implements OnInit,AfterViewChecked {
 
   ngOnInit() {
     this.initialLoad = true;
-  }
-
-  ngAfterViewChecked(){
-    this.cdr.detectChanges();
   }
 
   toggleExpand() {

@@ -1,22 +1,22 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input, ViewChild, ElementRef, Output, EventEmitter, OnInit } from '@angular/core';
 import { UtilsService } from 'src/app/_services/utils.service';
-
 @Component({
   selector: 'datatable-toggle',
   templateUrl: './datatable-toggle.component.html',
   styleUrls: ['./datatable-toggle.component.scss']
 })
-export class DatatableToggleComponent implements AfterViewInit,OnInit {
-  width: number;
-  active: boolean;
-  isDisabled: boolean = false;
+
+export class DatatableToggleComponent implements AfterViewInit,OnInit {  
+  @ViewChild('toggle') toggleRef: ElementRef;
+  @Output() valueChanged = new EventEmitter<boolean>();
   @Input() cellValue: boolean = false;
   @Input() className: string;
   @Input() buttonCSS: object = {};
-  @Output() valueChanged = new EventEmitter<boolean>();
+  @Input() currentPermission: string;
+  active: boolean;
+  isDisabled = false;
+  width: number;
   defaultButtonCSS = {"switch_width": "32px", "switch_height": "18px", "slider_width": "10px", "slider_height": "10px", };
-  
-  @ViewChild('toggle') toggleRef: ElementRef;
 
 
   constructor(private cdr: ChangeDetectorRef,
@@ -27,6 +27,7 @@ export class DatatableToggleComponent implements AfterViewInit,OnInit {
   }
 
   ngAfterViewInit(): void {
+    this.isDisabled = this.currentPermission != 'admin';
     this.active = Boolean(this.cellValue);
     this.setFieldTransform();
   }
@@ -48,23 +49,24 @@ export class DatatableToggleComponent implements AfterViewInit,OnInit {
     }
   }
 
-  change(event) {
+  change(event: any) {
     event.stopPropagation();
     this.isDisabled = true;
     this.valueChanged.emit(this.active);
     setTimeout(() => {
       this.isDisabled = false;
+      this.cdr.detectChanges();
     }, 500);
   }
 
-  stopPropagation(event) {
+  stopPropagation(event: any) {
     event.stopPropagation();
   }
 
   setStyleProperty() {
     this.utilsService.setToggleButtonCSS(this.buttonCSS, this.defaultButtonCSS);
   }
-
+  
   get sliderProperty() {
     return (this.width - 18).toString().concat('px');
   }

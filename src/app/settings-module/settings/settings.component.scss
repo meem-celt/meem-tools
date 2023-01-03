@@ -11,9 +11,6 @@
         margin-top: 26px;
         .left-pane {
             border-right: 1px solid $section-border;
-            .option-col {
-                padding: 12px 14px 12px 32px;
-            }
             .active {
                 background-color: $option-white;
             }
@@ -22,12 +19,9 @@
     }
 }
 
-.right-pane {
-    padding: 24px 16px;
-    .settings-subtext {
-        padding: 6px 0;
-        color: $pale-gray;
-    }
+.settings-subtext {
+    padding: 6px 0;
+    color: $pale-gray;
 }
 
 .right-arrow {

@@ -48,15 +48,22 @@ export class DataShareService {
     private multiInputAttributes = new BehaviorSubject<{}>({});
     private rightClickEntityDetails = new BehaviorSubject<{}>({});
     private formPaneStatus = new BehaviorSubject<{}>({});
-    private notificationAction =  new BehaviorSubject<{}>({});
     private pushToAdserverButtonStatus = new Subject<boolean>();
-    private dialogForm = new BehaviorSubject<{}>({});;
+    private notificationAction =  new BehaviorSubject<{}>({});
+    private dialogForm = new BehaviorSubject<{}>({});
+    private popUpInfo = new BehaviorSubject<{}>({});
 
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
     }
     setFilePreviewModalState(state) {
         this.toggleFilePreviewModal.next(state);
+    }
+    getPopUpInfo() {
+        return this.popUpInfo.asObservable();
+    }
+    setPopUpInfo(state) {
+        this.popUpInfo.next(state);
     }
     getNotificationPermission() {
         return this.hasNotificationPermissions.asObservable();
@@ -460,20 +467,20 @@ export class DataShareService {
         return this.rightClickEntityDetails.asObservable();
     }
 
-    setNotificationAction(state) {
-        this.notificationAction.next(state);
-    }
-
-    getNotificationAction() {
-        return this.notificationAction.asObservable();
-    }
-
     togglePushToAdserverButtonStatus(state) {
         this.pushToAdserverButtonStatus.next(state);
     }
 
     getPushToAdserverButtonStatus() {
         return this.pushToAdserverButtonStatus.asObservable();
+    }
+
+    setNotificationAction(state) {
+        this.notificationAction.next(state);
+    }
+
+    getNotificationAction() {
+        return this.notificationAction.asObservable();
     }
 
     toggleDialogForm(state) {
@@ -483,5 +490,4 @@ export class DataShareService {
     getDialogForm() {
         return this.dialogForm.asObservable();
     }
-
 }

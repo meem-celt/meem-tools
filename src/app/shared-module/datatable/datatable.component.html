@@ -25,7 +25,7 @@
     </span>
     <span id="menus" *ngIf="(selected.length==0 || (selected.length > 0 && !isBulkArchivable)) && loaded">
         <span class="dropdown" *ngIf="filterAble">
-            <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="reloadDataTable($event);">
+            <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event)">
             </app-filter>
         </span>
         <span *ngIf="terminologyData?.['accordions']?.length">

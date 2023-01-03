@@ -1,7 +1,7 @@
 <div [style.height]="'calc(100% - 175px)'" class="overflow-y-auto">
   <div class="mx-4">
     <div class="d-flex" *ngIf="!isPackage && leadDetails">
-      <div *ngIf="leadDetails && leadDetails.leadType && leadDetails.leadType.name" class="p-1 mt-3 typeIcon" placement="top"
+      <div *ngIf="leadDetails && leadDetails.leadType && leadDetails.leadType.name" class="pt-1 pr-1 mt-3 typeIcon" placement="bottom"
         [innerHTML]="leadDetails.leadType.name | typeIcon" tooltip="{{leadDetails.leadType.name}}" container="body"></div>
       <div *ngIf="leadDetails && leadDetails.leadStatusWidget" class="ml-3 mt-3 w-30 pt-1" [innerHTML]="leadDetails.leadStatusWidget | statusHTML"></div>
     </div>

@@ -5,6 +5,7 @@ import { ImageCroppedEvent, base64ToFile } from 'ngx-image-cropper';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { UserService } from 'src/app/_services/user.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -30,6 +31,7 @@ export class ChangeProfileModalComponent implements OnInit {
     private apiService: ApiService,
     private modalService: BsModalService,
     private preferences: PrefrencesService,
+    private userService: UserService,
     private fileSizePipe: FileSizePipe
   ) { }
 
@@ -58,11 +60,11 @@ export class ChangeProfileModalComponent implements OnInit {
             reader.readAsDataURL(file);
           } else {
             this.fileDropped = false;
-            this.utilService.setToast(`File size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
+            this.utilService.setToast(`File size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`);
           }
         })
       } else {
-        this.utilService.setToast('Allowed file types are .png and .jpeg ', 'error');
+        this.utilService.setToast('Allowed file types are .png and .jpeg ');
       }
     }
   }
@@ -103,11 +105,8 @@ export class ChangeProfileModalComponent implements OnInit {
         let msg = this.isDefaultImage ? 'Your profile picture has been reset to default successfully!' : 'Your profile picture has been changed successfully!';
         this.closeModal();
         this.isDefaultImage = false;
-        this.utilService.setToast(msg, 'success');
-        this.apiService.getUserProfileDetails().subscribe(result => {            
-          localStorage.setItem('userProfileDetails', JSON.stringify(result));
-          this.imageChanged.emit(true);
-        });
+        this.utilService.setToast(msg);
+        this.userService.load().subscribe();
       }
     })
   }

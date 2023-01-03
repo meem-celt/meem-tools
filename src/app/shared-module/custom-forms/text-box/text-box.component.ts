@@ -71,7 +71,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
     }, 0);
 
     this.form.controls[this.fields.key].valueChanges.pipe(debounceTime(500)).subscribe(res => {
-      if (res) {
+      if (res || typeof(res) === 'number') {
         this.checkIfAlreadyExist(res);
         this.checkToSumUpValuesInOtherField(res);
         this.checkForParentAndSetErrors(res);

@@ -12,8 +12,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 @Component({
   selector: 'creatives-new-modal',
   templateUrl: './creatives-new-modal.component.html',
-  styleUrls: ['./creatives-new-modal.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./creatives-new-modal.component.scss']
 })
 export class CreativesNewModalComponent {
   acceptFileTypes = '*';
@@ -95,18 +94,18 @@ export class CreativesNewModalComponent {
     if (this.adSubmitData?.['type']?.name == 'Rich Media (HTML)') {
       let currentSize = this.sizes[index];
       let otherIndex = this.sizes.findIndex(el => el.displayName == currentSize.displayName && el.name != currentSize.name);
-      if (this.creativeData[otherIndex]['file'] || this.creativeSubmitData[otherIndex]['file']) {
-        this.utilService.setToast('Only one file allowed for ' + currentSize.displayName, 'error');
+      if (otherIndex > -1 && (this.creativeData[otherIndex]['file'] || this.creativeSubmitData[otherIndex]['file'])) {
+        this.utilService.setToast('Only one file allowed for ' + currentSize.displayName);
         return;
       }
     }
     let droppedFile = files[0];
     if (!droppedFile?.fileEntry?.isFile) {
-      this.utilService.setToast('Please upload a valid file', 'error');
+      this.utilService.setToast('Please upload a valid file');
       return;
     }
     if (!this.utilService.isFileAllowed(droppedFile.fileEntry.name, this.acceptFileTypes.split(','))) {
-      this.utilService.setToast('Allowed file types are ' + this.acceptFileTypes.replace(/,/g, ', '), 'error');
+      this.utilService.setToast('Allowed file types are ' + this.acceptFileTypes.replace(/,/g, ', '));
       return;
     }
     
@@ -115,7 +114,7 @@ export class CreativesNewModalComponent {
 
     if (this.extension) {
       if (this.extension != extension[0]) {
-        this.utilService.setToast('All files should be of same file type. Allowed file types are ' + this.acceptFileTypes.replace(/,/g, ', '), 'error');
+        this.utilService.setToast('All files should be of same file type. Allowed file types are ' + this.acceptFileTypes.replace(/,/g, ', '));
         return;
       }
     }
@@ -123,7 +122,7 @@ export class CreativesNewModalComponent {
     const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
     fileEntry.file((file: File) => {
       if (this.sizes[index]['size'] && file.size > this.sizes[index]['size']) {
-        this.utilService.setToast(`File cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.sizes[index]['size'])}`, 'error');
+        this.utilService.setToast(`File cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.sizes[index]['size'])}`);
         return;
       }
       const reader = new FileReader();
@@ -135,7 +134,7 @@ export class CreativesNewModalComponent {
           image.src = event.target.result;
           image.onload = (imageFile: any) => {
             if ((this.sizes[index]['width'] && this.sizes[index]['height']) && (this.sizes[index]['width'] != imageFile.currentTarget['width'] || this.sizes[index]['height'] != imageFile.currentTarget['height'])) {
-              this.utilService.setToast(`File cannot be uploaded as the dimension is not ${this.sizes[index]['width'] + ' x ' + this.sizes[index]['height']}`, 'error');
+              this.utilService.setToast(`File cannot be uploaded as the dimension is not ${this.sizes[index]['width'] + ' x ' + this.sizes[index]['height']}`);
               return;
             }
             let gcd = this.gcd(imageFile.currentTarget['width'], imageFile.currentTarget['height']);
@@ -154,13 +153,13 @@ export class CreativesNewModalComponent {
           video.src = event.target.result;
           video.onloadedmetadata = (videoFile: any) => {
             if (this.sizes[index]['duration'] && this.sizes[index]['duration'] < videoFile.currentTarget['duration']) {
-              this.utilService.setToast(`File cannot be uploaded as the duration is greater than the limit of ${this.sizes[index]['duration']} secs`, 'error');
+              this.utilService.setToast(`File cannot be uploaded as the duration is greater than the limit of ${this.sizes[index]['duration']} secs`);
               return;
             }
             let gcd = this.gcd(videoFile.currentTarget['videoWidth'], videoFile.currentTarget['videoHeight']);
             let aspectRatio = (videoFile.currentTarget['videoWidth'] / gcd) + ':' + (videoFile.currentTarget['videoHeight'] / gcd);
             if (this.sizes[index]['aspectRatio'] && !this.sizes[index]['aspectRatio'].includes(aspectRatio)) {
-              this.utilService.setToast(`File cannot be uploaded as the aspect ratio is ${aspectRatio}. Allowed aspect ratios are: ${this.sizes[index]['aspectRatio'].join(', ')}`, 'error');
+              this.utilService.setToast(`File cannot be uploaded as the aspect ratio is ${aspectRatio}. Allowed aspect ratios are: ${this.sizes[index]['aspectRatio'].join(', ')}`);
               return;
             }
             this.creativeSubmitData[index]['aspectRatio'] = aspectRatio;
@@ -188,11 +187,11 @@ export class CreativesNewModalComponent {
   audioDropped(files: NgxFileDropEntry[]) {
     let droppedFile = files[0];
     if (!droppedFile?.fileEntry?.isFile) {
-      this.utilService.setToast('Please upload a valid file', 'error');
+      this.utilService.setToast('Please upload a valid file');
       return;
     }
     if (!this.utilService.isFileAllowed(droppedFile.fileEntry.name, this.acceptFileTypes.split(','))) {
-      this.utilService.setToast('Allowed file types are ' + this.acceptFileTypes.replace(/,/g, ', '), 'error');
+      this.utilService.setToast('Allowed file types are ' + this.acceptFileTypes.replace(/,/g, ', '));
       return;
     }
     const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
@@ -201,23 +200,23 @@ export class CreativesNewModalComponent {
       reader.readAsDataURL(file);
       reader.onload = (event: any) => {
         if (this.vaidations['size'] && file.size > this.vaidations['size']) {
-          this.utilService.setToast(`File cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.vaidations['size'])}`, 'error');
+          this.utilService.setToast(`File cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.vaidations['size'])}`);
           return;
         }
         let audio = new Audio();
         audio.src = event.target.result;
         audio.onloadedmetadata = (audioFile: any) => {
           if (this.vaidations['duration'] && audioFile.currentTarget.duration > this.vaidations['duration']) {
-            this.utilService.setToast(`File cannot be uploaded as the duration is greater than the limit of ${this.vaidations['duration']} secs`, 'error');
+            this.utilService.setToast(`File cannot be uploaded as the duration is greater than the limit of ${this.vaidations['duration']} secs`);
             return;
           }
           if (this.creativeData.length && this.creativeData[0].duration != parseInt(audioFile.currentTarget.duration)) {
-            this.utilService.setToast('All audio files must be of same duration', 'error');
+            this.utilService.setToast('All audio files must be of same duration');
             return;
           }
           let bitRate = Math.ceil(Math.round((file.size / 128) / audioFile.currentTarget.duration) / 16) * 16;
           if (this.vaidations['bitRate']?.length && !this.vaidations['bitRate'].includes(bitRate)) {
-            this.utilService.setToast(`File cannot be uploaded as the bit-rate is ${bitRate} kbps. Allowed bit-rates are: ${this.vaidations['bitRate'].join(', ')} kbps`, 'error');
+            this.utilService.setToast(`File cannot be uploaded as the bit-rate is ${bitRate} kbps. Allowed bit-rates are: ${this.vaidations['bitRate'].join(', ')} kbps`);
             return;
           }
           file['file'] = reader.result;
@@ -447,7 +446,7 @@ export class CreativesNewModalComponent {
       if (this.isExternalUrl) {
         this.isUrlClick[index] = false;
       }
-      this.utilService.setToast('File deleted successfully.', 'success');
+      this.utilService.setToast('File deleted successfully.');
       this.cdr.detectChanges();
     });
   }
@@ -479,21 +478,21 @@ export class CreativesNewModalComponent {
   submit() {
     if (this.isExternalUrl) {
       if (!this.adForm.controls['vast_xml_url'].value) {
-        this.utilService.setToast('Please enter the external URL', 'error');
+        this.utilService.setToast('Please enter the external URL');
         return;
       }
       if (!Object.keys(this.isUrlClick).filter(key => this.isUrlClick[key]).length) {
-        this.utilService.setToast('Please select atleast one creative', 'error');
+        this.utilService.setToast('Please select atleast one creative');
         return;
       }
     } else if (this.adSubmitData?.['vmax_via']?.name == 'Vast Wrapper') {
       if (!this.vastValid) {
-        this.utilService.setToast('Please enter the Vast URL', 'error');
+        this.utilService.setToast('Please enter the Vast URL');
         return;
       }
     } else {
       if (!this.creativeData.filter(creative => creative.file).length && !this.creativeSubmitData.filter(creative => creative.file).length) {
-        this.utilService.setToast('Please add atleast one creative', 'error');
+        this.utilService.setToast('Please add atleast one creative');
         return;
       }
     }
@@ -531,7 +530,7 @@ export class CreativesNewModalComponent {
       forkJoin(apiArray).subscribe(result => {
         this.dataShare.setPageReload(true);
         this.dataShare.setLoaderState({ loading: false });
-        this.utilService.setToast('Creatives updated successfully', 'success');
+        this.utilService.setToast('Creatives updated successfully');
         this.ngOnDestroy();
       });
     }, 500);

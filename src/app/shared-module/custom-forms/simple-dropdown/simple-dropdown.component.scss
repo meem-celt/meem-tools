@@ -88,3 +88,15 @@ input:not(:placeholder-shown) {
   top: 20px;
   right: 10px
 }
+
+.dropdown-scroller {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.line {
+  border-top:1px solid $slate-gray;
+  width: 12px;
+  top: 20px;
+  right: 10px
+}

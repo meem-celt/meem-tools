@@ -10,6 +10,7 @@ import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { MessagingService } from 'src/app/_services/messaging.service';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-header',
@@ -40,7 +41,8 @@ export class HeaderComponent implements OnInit {
     private errorsHandling : ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
     private formUtilService: FormUtilService,
-    private messagingService: MessagingService) { }
+    private messagingService: MessagingService,
+    private userService: UserService) { }
 
   ngOnInit(): void {
     this.dataShare.getNewOrgLogo().subscribe(result => {
@@ -56,10 +58,9 @@ export class HeaderComponent implements OnInit {
   }
 
   getUserDetails() {
-    let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
-    this.logo = userDetails?.logo;
-    this.name = userDetails?.first_name + ' ' + userDetails?.last_name;
-    this.displayPicture = userDetails?.display_picture;
+    this.name = this.userService.userProfileDetails?.first_name + ' ' + this.userService.userProfileDetails?.last_name;
+    this.logo = this.userService.userProfileDetails?.logo;
+    this.displayPicture = this.userService.userProfileDetails?.display_picture;
     if (!this.displayPicture) {
       this.ovalBgColor = this.dataShare.getRandomColor();
     }
@@ -130,7 +131,7 @@ export class HeaderComponent implements OnInit {
     this.messagingService.deregisterDeviceWithPhoenix();
     localStorage.clear();
     sessionStorage.clear();
-    this.router.navigateByUrl('/');
+    this.router.navigateByUrl('/login');
   }
 
   openChangeModal() {

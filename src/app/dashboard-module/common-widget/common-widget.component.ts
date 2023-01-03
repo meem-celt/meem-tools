@@ -6,8 +6,7 @@ import { debounceTime } from 'rxjs/operators';
 @Component({
   selector: 'dashboard-common-widget',
   templateUrl: './common-widget.component.html',
-  styleUrls: ['./common-widget.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./common-widget.component.scss']
 })
 export class CommonWidgetComponent implements OnInit, OnChanges {
   @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();

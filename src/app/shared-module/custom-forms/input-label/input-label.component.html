@@ -5,9 +5,9 @@
         {{ (fields.label | clientNameConvention | async) + (horizontalOrientation ? ' - ' : '') }}
         <span *ngIf="fields.required && !fields?.metaData?.hideRequired" class="px-1 danger-color">*</span>
         <a *ngIf="tooltipText" [tooltip]="tooltipText | clientNameConvention | async" container="body" triggers="hover">
-            <div class="icon3-info fs-12 ml-1"></div>
+            <div class="icon3-info-3 fs-12 ml-1"></div>
         </a>
-        <div *ngIf="infoPopup" (mouseenter)="showPopup=true" (mouseleave)="showPopup=false" class="icon3-info fs-12 ml-1 position-relative">
+        <div *ngIf="infoPopup" (mouseenter)="showPopup=true" (mouseleave)="showPopup=false" class="icon3-info-3 fs-12 ml-1 position-relative">
             <div *ngIf="showPopup" class="infopopup">
                 <div class="mb-1">{{infoPopup?.heading}}</div>
                 <ul class="mb-0">

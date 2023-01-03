@@ -6,6 +6,7 @@ const routes: Routes = [
   { path: 'core', loadChildren: () => import('./core-module/core.module'). then(m => m.CoreModule), canActivate: [AuthGuard]},
   { path: 'channels', loadChildren: () => import('./channels-module/channels.module'). then(m => m.ChannelsModule), canActivate: [AuthGuard]},
   { path: 'dashboard/:id', loadChildren: () => import('./dashboard-module/dashboard.module'). then(m => m.DashboardModule), canActivate: [AuthGuard]},
+  { path: 'dashboardNew', loadChildren: () => import('./dashboard-new-module/dashboard-new.module'). then(m => m.DashboardNewModule), canActivate: [AuthGuard]},
   { path: 'settings', loadChildren: () => import('./settings-module/settings.module'). then(m => m.SettingsModule), canActivate: [AuthGuard]},
   { path: 'revenueDrilldown', loadChildren: () => import('./revenue-drill-down/revenue-drill-down.module'). then(m => m.RevenueDrillDownModule), canActivate: [AuthGuard]},
   { path: 'revenueRecon', loadChildren: () => import('./revenue-reconciliation/revenue-reconciliation.module'). then(m => m.RevenueReconciliationModule), canActivate: [AuthGuard]},

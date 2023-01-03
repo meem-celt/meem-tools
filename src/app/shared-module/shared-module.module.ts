@@ -51,7 +51,6 @@ import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-gr
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { ClickOutsideDirective } from './_directive/click-outside.directive';
-import { ArrayExpandDirective } from './_directive/array-expand.directive';
 import { EllipsesDirective } from './_directive/ellipses.directive';
 import { SetRelativeHeightDirective } from './_directive/set-relative-height.directive';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
@@ -79,7 +78,6 @@ import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton
 import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.component';
 import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
-import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.directive';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
@@ -108,6 +106,7 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
 import { CommonFormComponent } from './common-form/common-form.component';
 import { DoubleClickFieldComponent } from './double-click-field/double-click-field.component';
 import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-generic/datatable-documents-generic.component';
+import { NgxOtpInputService } from './custom-forms/ngx-otp-input/ngx-otp-input.service';
 import { ClientNameConventionService } from '../_services/clientNameConvention.service';
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
 import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
@@ -168,13 +167,13 @@ import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive
 import { SpecificLoaderComponent } from './specific-loader/specific-loader.component';
 import { RightClickDropdownComponent } from './right-click-dropdown/right-click-dropdown.component';
 import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/datatable-toggle.component';
-import { CommonDropdownComponent } from './common-dropdown/common-dropdown.component';
+import { TerminologyComponent } from './Terminology/terminology.component';
 import { FormatNumberCommasDirective } from './_directive/format-number-commas/format-number-commas.directive';
 import { CampaignSummaryPaneComponent } from '../shared-module/campaign-summary-pane/campaign-summary-pane.component';
 import { EntityOptionsComponent } from '../shared-module/entity-options/entity-options.component';
+import { CommonDropdownComponent } from './common-dropdown/common-dropdown.component';
 import { LoaderComponent } from './loader/loader.component';
 import { PopupInfoComponent } from './popup-info/popup-info.component';
-import { TerminologyComponent } from './Terminology/terminology.component';
 
 @NgModule({
   declarations: [
@@ -205,7 +204,6 @@ import { TerminologyComponent } from './Terminology/terminology.component';
     ValueRangeComponent,
     NonAjaxSearchPipe,
     EllipsesDirective,
-    ArrayExpandDirective,
     SimpleDropdownComponent,
     BooleanCheckboxComponent,
     KeyValueComponent,
@@ -243,7 +241,6 @@ import { TerminologyComponent } from './Terminology/terminology.component';
     SkeltonLoaderComponent,
     MonthPickerComponent,
     MonthRangePickerComponent,
-    BottomHalfDirective,
     BasicDropdownComponent,
     TrackerPartComponent,
     UploadModalComponent,
@@ -327,6 +324,7 @@ import { TerminologyComponent } from './Terminology/terminology.component';
     FormatNumberCommasDirective,
     CampaignSummaryPaneComponent,
     EntityOptionsComponent,
+    CommonDropdownComponent,
     LoaderComponent,
     PopupInfoComponent
   ],
@@ -358,7 +356,6 @@ import { TerminologyComponent } from './Terminology/terminology.component';
     FilterComponent,
     FormArrayComponent,
     EllipsesDirective,
-    ArrayExpandDirective,
     MultiSelectCheckboxDropdownSmallComponent,
     BreadcrumbCollapseDirective,
     D3RevenueGraphComponent,
@@ -372,7 +369,6 @@ import { TerminologyComponent } from './Terminology/terminology.component';
     FocusOnShowDirective,
     DropdownDirectionDirective,
     SkeltonLoaderComponent,
-    BottomHalfDirective,
     SkeltonLoaderComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
@@ -409,6 +405,8 @@ import { TerminologyComponent } from './Terminology/terminology.component';
     CommonDropdownComponent,
     CampaignSummaryPaneComponent,
     EntityOptionsComponent,
+    DatatableToggleComponent,
+    CommonDropdownComponent,
     LoaderComponent,
     PopupInfoComponent
   ],
@@ -426,7 +424,8 @@ import { TerminologyComponent } from './Terminology/terminology.component';
     DateRangeTimePipe,
     FileSizePipe,
     FormatDatePipe,
-    FormatNumberCommasPipe
+    FormatNumberCommasPipe,
+    NgxOtpInputService
   ],
 })
 export class SharedModuleModule { }

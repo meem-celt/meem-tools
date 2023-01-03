@@ -28,6 +28,7 @@ import { DashboardMultiDropdownComponent } from './dashboard-multi-dropdown/dash
 
 import { ChartistModule } from 'ng-chartist';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
+import { GridsterComponent, GridsterItemComponent } from 'angular-gridster2';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { DashboardRoutingModule } from './dashboard-routing.module';
 import { DashboardLoaderComponent } from './dashboard-loader/dashboard-loader.component';
@@ -91,6 +92,8 @@ import { SearchTableChartPipe } from 'src/app/_pipes/search-table-chart.pipe';
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
+    GridsterComponent,
+    GridsterItemComponent,
     BsDropdownModule.forRoot(),
     TooltipModule.forRoot(),
     NgxEchartsModule.forRoot({

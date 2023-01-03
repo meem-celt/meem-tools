@@ -1,6 +1,6 @@
 <span *ngIf="createConfig && createConfig.length === 1">
     <span *ngFor="let config of createConfig">
-        <a class="cursor ml-4 pr-0 pl-1 mr-0 pb-4 mt-2" (click)="toggle(config)" *appPageComponentAction="config.key"
+        <a class="cursor ml-4 pr-0 pl-1 mr-0 pb-4 mt-2" (click)="toggle(config)"
             [tooltip]="config.name | clientNameConvention | async" placement="bottom" container="body">
             <span class="icon2-add pww-color ic-10 bpb-color p-2 rounded-circle"></span>
         </a>
@@ -14,10 +14,11 @@
 
     <span *dropdownMenu class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="button-config" >
         <span *ngFor="let config of createConfig">
-            <li role="menuitem" *appPageComponentAction="config.key" class="">
-                <span class="dropdown-item cursor sbh-12 text-capitalize py-2" (click)="toggle(config)">{{ config?.meta?.['customName'] ? config.meta['customName'] : config.name }}</span>
+            <li role="menuitem">
+                <span class="dropdown-item cursor sbh-12 text-capitalize py-2" (click)="toggle(config)">
+                    {{ config?.meta?.['customName'] ? config.meta['customName'] : config.name }}
+                </span>
             </li>
         </span>
     </span>
 </div>
-

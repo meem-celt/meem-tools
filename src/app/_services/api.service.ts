@@ -375,7 +375,7 @@ export class ApiService {
   }
 
   getUserProfileDetails(): Observable<any> {
-    return this.http.get<any>(this.config.users + 'me/?fields=id,username,first_name,last_name,email,display_picture,name,logo,last_login,date_joined,user_team__name,designation&depth=1', { headers: this.headers });
+    return this.http.get<any>(this.config.users + 'me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation,first_name,last_name,is_superuser', { headers: this.headers });
   }
 
   getUserTeamDetails(id): Observable<any> {
@@ -818,11 +818,11 @@ export class ApiService {
   }
 
   registerDevice(data) {
-    return this.http.post<any>(this.config.pushNotification + 'register/', data, { headers: this.headers });
+    return this.http.post<any>(this.config.pushNotification + 'register/', data, { headers: this.headers })
   }
   
   deregisterDevice(data) {
-    return this.http.post<any>(this.config.pushNotification + 'deregister/', data, { headers: this.headers });
+    return this.http.post<any>(this.config.pushNotification + 'deregister/', data, { headers: this.headers })
   }
 
   getPushStatus(context, id) {
@@ -969,7 +969,7 @@ export class ApiService {
   getNewsFeeds(clientName: string){
     return this.http.get<any>(this.config.newsFeed + clientName);
   }
-
+  
   getNotificationsByContent(params): Observable<any> {
     return this.http.get<any>(this.config.pushNotification + 'message/?' + params, { headers: this.headers });
   }
@@ -992,21 +992,5 @@ export class ApiService {
 
   setPauseOrDNDNotification(data): Observable<any> {
     return this.http.post<any>(this.config.pushNotification +  'preference/create_or_update/', data, { headers: this.headers });
-  }
-
-  geReconciliationStatus(): Observable<any>  {
-    return this.http.get<any>(this.config.core + '/reconciliation_status/?fields=id,name', { headers: this.headers });
-  }
-  
-  getSupportingDocsForRODoc(id) {
-    return this.http.get<any>(`${this.config.genericAttachments}?content_type__model=leadrodoc&object_id=${id}`, { headers: this.headers });
-  }
-
-  getRoAndSupportDocs(id) {
-    return this.http.get<any>(`${this.config.salesx}/leadRoDoc/${id}/getSupportDocsZip/`, { headers: this.headers });
-  }
-
-  replaceRoDoc(id, data) {
-    return this.http.patch<any>(`${this.config.core}/leadRoDoc/${id}/`, data, { headers: new HttpHeaders() });
   }
 }

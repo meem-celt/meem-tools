@@ -6,7 +6,9 @@
 
 <app-common-side-pane></app-common-side-pane>
 
-<app-common-loader [global]="true" [loading]="loader['loading']" [loaderPosition]="loader['loaderPosition']" 
-    [loaderSize]="loader['loaderSize']"></app-common-loader>
+<app-popup-info></app-popup-info>
+
+<app-common-loader *ngIf="loader['loading']" [global]="true" [position]="loader['loaderPosition']" 
+    [size]="loader['loaderSize']"></app-common-loader>
 
 <dialog-box></dialog-box>

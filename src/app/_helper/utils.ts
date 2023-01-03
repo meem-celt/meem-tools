@@ -16,6 +16,10 @@ export class Utility {
     return colors[Math.floor(Math.random() * colors.length)];
   }
 
+  static getRandomNumberBetween(min=1, max=1000) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
   static camelCaseToSentenceCase(str) {
     let result = str.replace(/([A-Z])/g, " $1");
     let finalResult = result.charAt(0).toUpperCase() + result.slice(1);
@@ -313,12 +317,10 @@ export class Utility {
       case('tomorrow'):
        date = format(startOfTomorrow(), 'yyyy-MM-dd');
        return date;
-      
       case ('weekend'):
         const startOfWeek = lastDayOfWeek(new Date());
         date = [format(startOfWeek, 'yyyy-MM-dd') , format(new Date(lastDayOfWeek(new Date(), { weekStartsOn: 1 })), 'yyyy-MM-dd')];
         return date; 
-      
       case ('currentMonth'):
         date = [format(startOfMonth(new Date()), 'yyyy-MM-dd') , format(endOfMonth(new Date()), 'yyyy-MM-dd')];
         return date;   

@@ -1,4 +1,3 @@
-
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { addHours, format, isToday, startOfTomorrow, toDate, lastDayOfWeek} from 'date-fns/esm';

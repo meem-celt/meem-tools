@@ -4,6 +4,7 @@ import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeCon
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-approval-tab',
@@ -34,12 +35,12 @@ export class ApprovalTabComponent implements OnInit {
   constructor(private service: ApiService,
     private dataShare: DataShareService,
     private utilService: UtilsService,
-    private mixpanelService: MixpanelService) { }
+    private mixpanelService: MixpanelService,
+    private userService: UserService) { }
 
   ngOnInit(): void {
     this.approvalTable = [];
-    let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
-    userDetails?.username ? this.currentUserUsername = userDetails.username : true;
+    this.currentUserUsername = this.userService.userProfileDetails?.username;
     this.service.getLead(this.id, { fields: 'name,current_user_permission,approvals_dict' }).subscribe(result => {
       this.permission = result['current_user_permission'];
       this.approverArr = result['approvals_dict'];
@@ -157,7 +158,7 @@ export class ApprovalTabComponent implements OnInit {
             this.isLeadApproving = false;
             this.approvalTable = [];
             this.dataShare.closeDialogBox();
-            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been revoked', 'success');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been revoked');
             this.dataShare.setPageReload(true);
             this.getApprovalStatus();
             this.dataShare.setApprovalRequiredStatus(true);
@@ -167,7 +168,7 @@ export class ApprovalTabComponent implements OnInit {
           if(err) {
             this.isLeadApproving = false;
             this.dataShare.closeDialogBox();
-            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been revoked', 'error');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been revoked');
             this.mixpanelWidgetEvent(false, this.utilService.errorToList(err['error']));
           }
         }});

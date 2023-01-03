@@ -24,10 +24,11 @@ export class DialogComponent implements OnInit, OnDestroy {
   formValid: boolean;
   enableMessage: boolean = false;
   enableIcon: boolean = false;
+  dialogSubcription: Subscription;
+  initialLoad = false;
   column: boolean = false;
   isFormActive = true;
   currentFormConfig;
-  dialogSubcription: Subscription;
 
   // Mixpanel
   activityStartTime = 0;
@@ -52,14 +53,15 @@ export class DialogComponent implements OnInit, OnDestroy {
           this.activityStartTime = new Date().getTime();
           this.dialog = dialog;
           this.isSubmit = false;
-          let dialogOptions = { id: 101, class: 'modal-popup modal-dialog-centered modal-md' };
-          if (this.dialog?.isBackdropDisabled) {
-            dialogOptions = Object.assign({}, dialogOptions, {backdrop: 'static', keyboard: false });
-          }
-          this.modalService.show(this.confirmDialog, dialogOptions);
+          this.initialLoad = true;
+          this.modalService.show(this.confirmDialog, { id: 101, class: 'modal-popup modal-dialog-centered modal-md', backdrop: 'static', keyboard: false });
           this.isFormActive = typeof (this.dialog?.formExternalData?.['is_active']) === 'boolean' ? this.dialog.formExternalData['is_active'] : true;
-          document.getElementsByClassName('modal-popup')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
-          document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1056';
+          document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1055';
+          if (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.className.includes('modal-backdrop')) {
+            (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).style.zIndex = '1054';
+          } else {
+            (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.zIndex = '1054';
+          }
         }
       }
     });
@@ -104,7 +106,7 @@ export class DialogComponent implements OnInit, OnDestroy {
 
       this.api.postBaseURL(url, param).subscribe({ next: result => {
         this.mixpanelWidgetEvent(true, 'NA', result.id);
-        this.utilService.setToast(this.formConfig.success_snackbar.message, 'success');
+        this.utilService.setToast(this.formConfig.success_snackbar.message);
         this.dataShareService.setPageReload(true);
         this.closeAndDestroy();
         if (this.formConfig.meta['redirectionUrl']) {
@@ -112,7 +114,7 @@ export class DialogComponent implements OnInit, OnDestroy {
         }
       }, error: error => {
         this.mixpanelWidgetEvent(false, error.toString(), '');
-        this.utilService.setToast(this.formConfig.error_snackbar.message, 'error');
+        this.utilService.setToast(this.formConfig.error_snackbar.message);
         this.closeAndDestroy();
       }});
     }
@@ -146,6 +148,11 @@ export class DialogComponent implements OnInit, OnDestroy {
   }
 
   closeAndDestroy() {
+    if ((document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).className.includes('modal-backdrop')) {
+      (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).style.removeProperty('z-index');
+    } else {
+      (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.removeProperty('z-index');
+    }
     this.modalService.hide(101);
     this.formConfig = null;
   }

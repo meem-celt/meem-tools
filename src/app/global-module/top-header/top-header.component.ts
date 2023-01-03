@@ -57,14 +57,14 @@ export class TopHeaderComponent implements OnInit {
     });
 
     this.dataShare.getNotificationAction().subscribe(res => {
-       if(res?.['IsDNDEnabled']) {
-        this.isPauseNotificationsEnabled();
-       }
-       if(res?.['IsMarkAsReadNotification']) {
-        this.getNotificationsCount();
-       }
-    });
-    
+      if(res?.['IsDNDEnabled']) {
+       this.isPauseNotificationsEnabled();
+      }
+      if(res?.['IsMarkAsReadNotification']) {
+       this.getNotificationsCount();
+      }
+   });
+
     this.isNotificationRead();
     this.getNotificationsCount();
     this.isPauseNotificationsEnabled();
@@ -141,7 +141,7 @@ export class TopHeaderComponent implements OnInit {
             }
           ]
         };
-        this.utilService.setToast('Report ready for download', 'success', extraOptions);
+        this.utilService.setToast('Report ready for download', extraOptions);
       });
     }
   }
@@ -161,11 +161,6 @@ export class TopHeaderComponent implements OnInit {
       }
     });
   }
-  
-  @HostListener("window:scroll", [])
-  onWindowScroll() {
-    this.sticky = window.pageYOffset >= 20;
-  }
 
   isPauseNotificationsEnabled() {
     const getPauseNotificationValue = async() => await this.notificationService.getIfPauseOrDNDNotificationEnabledByUser();
@@ -174,6 +169,11 @@ export class TopHeaderComponent implements OnInit {
       this.pauseNotificationValue = value  && Array.isArray(value) ? value.map(el => ' ' + el.dateTimeText + ' (' + el.type  + ')').join(',') : '';       
       this.cdr.detectChanges();
     });
+  }
+
+  @HostListener("window:scroll", [])
+  onWindowScroll() {
+    this.sticky = window.pageYOffset >= 20;
   }
 
   ngOnDestroy() {

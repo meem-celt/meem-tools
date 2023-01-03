@@ -1,7 +1,8 @@
-import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges } from '@angular/core';
 import { UntypedFormGroup, UntypedFormArray, UntypedFormBuilder } from '@angular/forms'
 import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
+import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { NotificationService } from 'src/app/_services/notification.service';
@@ -21,6 +22,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   formLoaded: boolean = false;
   buttonText = 'Add more';
   externalCall: boolean = false;
+  activeUrl: any;
   id: any;
   attributes: any[] = [];
   title: string;
@@ -31,13 +33,15 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   noLabel: boolean = false;
   lookUp: any ={id:''}; 
   currentURL: string;
+  style: any;
+  initialLoad: boolean = true;
   disabled = false;
   permission: string;
   url: string;
   maxLimit: number;
 
   constructor(private fieldCS: FieldControlService, private api: ApiService,
-    private cdr: ChangeDetectorRef, private utilService: UtilsService,
+    private cdr: ChangeDetectorRef, private router: Router, private utilService: UtilsService,
     private dataShare: DataShareService,
     private fb: UntypedFormBuilder,
     private notificationService: NotificationService) { }
@@ -45,6 +49,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.getFormGroup();
     this.dataShare.getReadOnlyMultiInput().subscribe((result: any) => {
+        this.checkUrl = result.url === this.currentURL ? false : true; 
       if (result.hasOwnProperty('readOnly')) {
         this.readOnly = result?.readOnly;
         this.readOnly ? this.readOnlyFormLoaded = this.readOnly : true;
@@ -53,6 +58,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
           this.externalCall = true;
           this.currentURL = result.url
           this.checkExternalCall();
+          this.setCustomData();
         }
       }
     });
@@ -78,6 +84,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.meta = result['results'][0].meta;
         this.title = result['results'][0].title ? result['results'][0].title : '';
         this.editButton = this.meta?.['editTitle'] ? this.meta['editTitle'] : '';
+        this.style = this.meta?.style;
         this.url = result['results'][0].url;
         this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result['results'][0]['fields']);
         this.form.setControl(this.fields.key, new UntypedFormArray([]));
@@ -88,6 +95,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.setValues();
         MultiInputFormValidator.setCustomValidatorsForMultiInputForm(this.array, result['results']);
         this.formLoaded = this.externalCall ? false : true;
+        this.checkExternalCall();
         this.setCustomData();
         this.cdr.detectChanges();
       }
@@ -95,12 +103,15 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   checkExternalCall() {
-    if (this.externalCall && this.currentURL) {
+    if (this.externalCall && this.currentURL && this.checkUrl) {
       this.getAttributesDetails(this.currentURL);
     }
   }
 
   setValues() {
+    if(Array.isArray(this.fields.value)) {
+      this.fields.value = this.fields.value.filter(el => Object.keys(el).length !== 0);
+    }
     if (this.fields?.value?.length > 0) {
       for (let i = 0; i < this.fields.value.length; i++) {
         this.addItem();
@@ -113,6 +124,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
 
   addItem() {
     this.array.push(this.fieldCS.toFormGroup(this.formFields));
+    this.cdr.detectChanges();
   }
 
   getAttributesDetails(url: any) {
@@ -123,6 +135,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
           this.attributes = result.hasOwnProperty(param) ? result[param] : result[0][param];
           this.dataShare.setLoaderState({ loading: false });
           this.form.setControl(this.fields.key, this.setExistingValues(this.attributes));
+          this.initialLoad ? this.readOnlyFormLoaded = true: '';
         }
       })
     }
@@ -145,7 +158,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     })
     return this.array;
   }
-
+  
   setCustomData() {
     if (this.meta?.['setCustomData']) {
       const value = this.meta['setCustomData']['value'];
@@ -191,12 +204,12 @@ export class MultiInputFieldsComponent implements AfterViewInit {
                 next: () => {
                   this.array.removeAt(index);
                   this.dataShare.setLoaderState({ loading: false });
-                  this.utilService.setToast("Deleted successfully", 'success');
+                  this.utilService.setToast("Deleted successfully");
                   this.cdr.detectChanges();
                 },
                 error: () => {
                   this.dataShare.setLoaderState({ loading: false });
-                  this.utilService.setToast("Failed to delete", 'error');
+                  this.utilService.setToast("Failed to delete");
                 }
               });
             }

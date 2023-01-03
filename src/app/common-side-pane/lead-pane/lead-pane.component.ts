@@ -21,7 +21,6 @@ export class LeadPaneComponent implements OnInit {
   tabs: string[] = [];
   leadTab: string;
   permission: string;
-  activeTabIndex = 0;
   
   constructor(private clientNameService: ClientNameConventionService, private utilsService: UtilsService) { }
 
@@ -58,7 +57,6 @@ export class LeadPaneComponent implements OnInit {
         this.tabs.push('Approvals');
         if (!this.showLeadSummary && !this.tab) {
           this.tab = 'Approvals';
-          this.activeTabIndex = 1;
         }
       }
     }

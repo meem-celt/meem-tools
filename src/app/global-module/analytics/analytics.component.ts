@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
-import { Router, NavigationEnd, NavigationStart, ActivatedRoute } from '@angular/router';
+import { Router, NavigationEnd, NavigationStart, ActivatedRoute, RouteConfigLoadEnd, RoutesRecognized, ActivationStart, ActivationEnd, ChildActivationEnd, ResolveStart } from '@angular/router';
 import { lastValueFrom } from 'rxjs';
 import { NgxHotjarService } from 'ngx-hotjar';
 import { Userpilot } from 'userpilot';
@@ -14,6 +14,7 @@ import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { MessagingService } from 'src/app/_services/messaging.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { environment } from 'src/environments/environment';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-analytics',
@@ -34,6 +35,7 @@ export class AnalyticsComponent implements OnInit {
   userPilotEnabled = false;
   isLoginPage = true;
   loader: any;
+  topHalfBoundHeight: number;
 
   constructor(
     private hjService: NgxHotjarService,
@@ -47,10 +49,11 @@ export class AnalyticsComponent implements OnInit {
     private errorsHandling : ErrorHandlingService,
     private modalService: BsModalService,
     private cdr: ChangeDetectorRef,
-    private messagingService: MessagingService
+    private messagingService: MessagingService, 
+    private userService: UserService
   ) {
     this.mixpanelService.initializeMixPanel();
-    this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+    this.userDetails = { ...this.userService.userProfileDetails };
     if (!this.router.url.includes('/login')) {
       this.isLoginPage = false;
     }
@@ -58,10 +61,8 @@ export class AnalyticsComponent implements OnInit {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
         if (!this.mixpanelService.superProperties) {
-          if (localStorage.getItem('userProfileDetails')) {
+          if (this.userService.userProfileDetails) {
             this.mixpanelService.addSuperProperties();
-          } else if (localStorage.getItem('currentUser')) {
-            this.newSuperProperties();
           }
           this.getSessionData();
         }
@@ -70,6 +71,23 @@ export class AnalyticsComponent implements OnInit {
         }
         if (this.commonSidePaneToggle) {
           this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
+        }
+      }
+      if (event instanceof ResolveStart) {
+        let route = event.url;
+        if (route.includes('tickets') || route.includes('revenueDrilldown') || route.includes('revenueRecon')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
+        } else if (route.includes('dashboard')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
+        } else if (route.includes('settings')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'linear-gradient(180deg, #1A1C2A 40%, #DFDFE6 40%)';
+        } else {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
+        }
+        if (route.includes('settings') || route.includes('dashboard') || route.includes('login')) {
+          document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
+        } else if (route.includes('simulation') || route.includes('notification')) {
+          document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
         }
       }
       if (event instanceof NavigationEnd) {
@@ -114,8 +132,13 @@ export class AnalyticsComponent implements OnInit {
             });
             this.callFCMService();
           } else if (this.userPilotEnabled) {
+            if (this.userService?.userProfileDetails) {
+              this.userService.load().subscribe();
+            }
             Userpilot.reload();
-          }           
+          }
+          sessionStorage.removeItem('wizard');
+          sessionStorage.removeItem('wizardProcessed');
         }
         let url = this.router.url;
         let title = url;
@@ -127,12 +150,8 @@ export class AnalyticsComponent implements OnInit {
           }
           this.pageLoadedEvent(title);
         }
-        if (event['url'].includes('/tickets') || event['url'].includes('/revenueDrilldown')) {
-          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
-        } else if (event['url'].includes('/dashboard')) {
-          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
-        } else {
-          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
+        if (!(event['url'].includes('dashboard') || event['url'].includes('login') || event['url'].includes('settings'))) {
+          this.topHalf();
         }
       }
     });
@@ -185,6 +204,23 @@ export class AnalyticsComponent implements OnInit {
       }
     });
   }
+
+  topHalf() {
+    const topHalf = document.getElementsByClassName("top-half");
+    if (topHalf.length) {
+      let topHalfBoundHeight = topHalf[0].getBoundingClientRect().height;
+      if (topHalfBoundHeight) {
+        document.documentElement.style.setProperty('--backgroundImageHeight', (topHalfBoundHeight + 255).toString() + 'px');
+      }
+      if (this.topHalfBoundHeight && this.topHalfBoundHeight == topHalfBoundHeight) {
+        return;
+      }
+      this.topHalfBoundHeight = topHalfBoundHeight;
+    }
+    setTimeout(() => {
+      this.topHalf();
+    }, 100);
+  }
   
   pageLoadedEvent(currentPage: string) {
     this.previousPage = this.currentPage;
@@ -212,19 +248,6 @@ export class AnalyticsComponent implements OnInit {
       this.timeSpentOnPageStart1 = obj.timeSpentOnPageStart1;
       this.timeSpentOnPageStart2 = obj.timeSpentOnPageStart2;
     }
-  }
-
-  newSuperProperties() {
-    this.service.getBaseURL('core/users/me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation').subscribe(result => {            
-      localStorage.setItem('userProfileDetails', JSON.stringify(result));
-      this.service.getBaseURL('core/org_user/?fields=team&id=' + result['id']).subscribe(teamResult => {
-        if (teamResult?.results?.length && teamResult.results[0]?.team) {
-          let newData = Object.assign({}, result, { team: teamResult.results[0].team });
-          localStorage.setItem('userProfileDetails', JSON.stringify(newData));
-        }
-      });
-      this.mixpanelService.addSuperProperties();
-    });
   }
 
   userPilot(preferences, users) {    
@@ -277,6 +300,7 @@ export class AnalyticsComponent implements OnInit {
     Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
       localStorage.removeItem(key);
     });
+    // location.reload();
   }
 
   openTabUsingQueryParams() {

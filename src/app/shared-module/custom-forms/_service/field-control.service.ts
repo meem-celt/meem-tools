@@ -472,7 +472,10 @@ export class FieldControlService {
             break;
           case (InputFieldConfig.multiInputFields):
             if (field['value'] !== undefined && Array.isArray(field['value']) && field['value'].length > 0) {
-              formGroup.controls[field['key']].setValue(field['value']);
+              const new_valid_value = this.getValidValueFromArray(field['value']);
+              if (new_valid_value && Array.isArray(new_valid_value) && new_valid_value.length > 0) {
+                formGroup.controls[field['key']].setValue(field['value']);
+              }
             }
             break;
           case (InputFieldConfig.percentageCalculator):
@@ -491,6 +494,17 @@ export class FieldControlService {
         }
       }
     });
+  }
+
+  getValidValueFromArray(value) {
+    let new_value = [];
+    value.forEach(element => {
+      const check = Object.keys(element).some((key) => element[key]);
+      if (check) {
+        new_value.push(element);
+      }
+    });
+    return new_value;
   }
 
   setDisabledOnUpdate(formFields, flag, permission) {
@@ -625,7 +639,7 @@ export class FieldControlService {
           }
           break;
         case (InputFieldConfig.typeheadDropdown):
-          var initial_value = this.initialDefaultValueStartDateToday(field, formValue, true);
+          let initial_value = this.initialDefaultValueStartDateToday(field, formValue, true);
           if (field['metaData']['forAPI']) {
             values[field['metaData']['forAPI']] = formValue[field['key']]['id'];
           } else if(initial_value) {
@@ -639,7 +653,10 @@ export class FieldControlService {
             if (formValue[field['key']] === null || formValue[field['key']] === undefined) {
               values[field['key']] = 0;
             } else {
-              values[field['key']] = parseInt(formValue[field['key']]);
+              if (formValue[field['key']].toString().includes(',')) {
+                formValue[field['key']] = formValue[field['key']].toString().replaceAll(',', '');
+              }
+              values[field['key']] = isNaN(Number(formValue[field['key']])) ? 0 : Number(formValue[field['key']]);
             }
           } else {
             values[field['key']] = formValue[field['key']];
@@ -675,9 +692,9 @@ export class FieldControlService {
     if (!formValue.hasOwnProperty(field['key']) || (formValue.hasOwnProperty(field['key']) && !formValue[field['key']])) {
       if (field?.metaData?.lookUp && field.metaData?.lookUp.hasOwnProperty('setValueForToday') && field.metaData?.lookUp.setValueForToday.hasOwnProperty('value')) {
         if (field.metaData?.lookUp?.lookUpKey && field.metaData?.lookUp?.startDate && field.metaData.lookUp?.dateRangeLookUp) {
-          var val = formValue[field.metaData.lookUp.lookUpKey];
+          let val = formValue[field.metaData.lookUp.lookUpKey];
           if (val && val.length > 1 && val[0] && isSameDay(new Date(), new Date(val[0]))) {
-            var initial_value = field.metaData.lookUp.setValueForToday.value
+            let initial_value = field.metaData.lookUp.setValueForToday.value
             if (processed) {
               return initial_value;
             } else if (initial_value.hasOwnProperty('id')) {
@@ -697,7 +714,7 @@ export class FieldControlService {
     formFields.forEach((field) => {
       switch (field['controlType']) {
         case (InputFieldConfig.typeheadDropdown):
-          var initial_value = this.initialDefaultValueStartDateToday(field, formValue);
+          let initial_value = this.initialDefaultValueStartDateToday(field, formValue);
             if (field['metaData'].hasOwnProperty('customFieldForPost') && formValue[field['key']] && formValue[field['key']].hasOwnProperty(field['metaData']['customFieldForPost'])) {
               values[field['key']] = formValue[field['key']][field['metaData']['customFieldForPost']]
             } else if (formValue[field['key']] && formValue[field['key']].hasOwnProperty("id")) {
@@ -747,7 +764,7 @@ export class FieldControlService {
                 if ('start_date' in field['metaData']['range_keys']) {
                   temp[field['metaData']['range_keys']['start_date'] as string] = dates[0];
                 } else {
-                  console.log("error in admin config");
+                  console.error("error in admin config");
                 }
                 values = Object.assign(values, temp);
               }
@@ -849,14 +866,17 @@ export class FieldControlService {
               values[field['key']] = formValue[field['key']];
             }
           }
-          values[field['key']] = values[field['key']] ? values[field['key']] : [];
+          values[field['key']] = values[field['key']] ? values[field['key']].filter(el => Object.keys(el).length !== 0) : [];
           break;
         case (InputFieldConfig.textbox):
           if (['number','revenue'].includes(field?.metaData?.['type'])) {
             if (formValue[field['key']] === null || formValue[field['key']] === undefined) {
               values[field['key']] = 0;
             } else {
-              values[field['key']] = parseInt(formValue[field['key']]);
+              if (formValue[field['key']].toString().includes(',')) {
+                formValue[field['key']] = formValue[field['key']].toString().replaceAll(',', '');
+              }
+              values[field['key']] = isNaN(Number(formValue[field['key']])) ? 0 : Number(formValue[field['key']]);
             }
           } else {
             values[field['key']] = formValue[field['key']];

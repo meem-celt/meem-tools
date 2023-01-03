@@ -1,18 +1,21 @@
-<div #dropDown [formGroup]="form" class="dropdown has-feedback" (clickOutside)="show = false;">
-    <input type="hidden" [formControlName]="fields.key">
-    <div class="input-group add-on input-field" (click)="options = []; show = !show; search('')" *ngIf="!fields.disabled">
-        <input class="form-control cursor" [id]="fields.key" [value]="getValue() | clientNameConvention | async "
-            [ngClass]="{'w-color': fields.metaData['dark'], 'placeholder-color': initial_state,'sg-color border-0':darkTheme,
-            'error border-right-0': form.get(fields.key).touched && form.get(fields.key).errors}"
-            [placeholder]="fields.placeHolder | clientNameConvention | async" readonly="readonly"  appFieldFocus>
-        <div class="input-group-btn"
-        [ngClass]="[form.get(fields.key).touched && form.get(fields.key).errors ?'error-button':'', darkTheme ? 'sg-color border-0' : '']">
-            <button type="button" class="btn btn-default h-100"
-            [ngClass]="{'error-button': form.get(fields.key)?.errors?.customError}">
-                <span
-                    [ngClass]="{'icon2-dropdown-up': show, 'icon2-dropdown': !show, 'w-color': fields.metaData['dark'],'sg-color':darkTheme}"
-                    class=" ic-20"></span>
-            </button>
+<div [formGroup]="form" class="dropdown has-feedback" #dropDown>
+    <div (clickOutside)="show = false;">
+        <input type="hidden" [formControlName]="fields.key">
+        <div class="input-group add-on input-field" (click)="show = !show; search('')" *ngIf="!fields.disabled">
+            <input class="form-control cursor" [id]="fields.key" [value]="getValue() | clientNameConvention | async "
+                [ngClass]="{'w-color': fields.metaData['dark'], 'placeholder-color': initial_state,'sg-color border-0':darkTheme,
+                'error border-right-0': form.get(fields.key).touched && form.get(fields.key).errors,
+                'warning-border' : form.get(fields.key)?.warning }"
+                [placeholder]="fields.placeHolder | clientNameConvention | async" readonly="readonly"  appFieldFocus>
+            <div class="input-group-btn"
+            [ngClass]="[form.get(fields.key).touched && form.get(fields.key).errors ? 'error-button': '', form.get(fields.key)?.warning ? 'warning-button' : '', darkTheme ? 'sg-color border-0' : '']">
+                <button type="button" class="btn btn-default h-100"
+                [ngClass]="{'error-button': form.get(fields.key)?.errors?.customError}">
+                    <span
+                        [ngClass]="{'icon2-dropdown-up': show, 'icon2-dropdown': !show, 'w-color': fields.metaData['dark'],'sg-color':darkTheme}"
+                        class=" ic-20"></span>
+                </button>
+            </div>
         </div>
     </div>
     <div *ngIf="fields.disabled">
@@ -49,6 +52,7 @@
     <button type="button"
         (click)="fields?.['metaData']?.['getAdditionalDataByURL'] ? utilService.getAdditionalDataByURL(fields.metaData) : ''"
         *ngIf="fields?.['metaData']?.['getAdditionalDataByURL']" class="btn btn-link p-0 shadow-none">
+        <span class="icon3-refresh ic-12 mr-1"></span> 
         <span class="add t-12">{{ fields.metaData['getAdditionalDataByURL']?.['buttonText'] }} </span>
     </button>
 </div>

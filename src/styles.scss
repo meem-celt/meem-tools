@@ -2274,7 +2274,7 @@ td > .btn-default {
 }
 
 .dashwrap {
-    padding-right: 20px !important;
+    padding: 0 20px !important;
 }
 
 @-moz-document url-prefix() {
@@ -2374,18 +2374,6 @@ td > .btn-default {
 	background-color: $graywhite-color;
 	pointer-events: none;
 }
-.grid-stack {
-	.grid-stack-item {
-		.grid-stack-item-content {
-			background-color: $dashboard-widget-bg;
-			border-radius: 6px;
-			overflow-y: hidden !important;
-			inset: unset !important;
-			margin: 10px 20px 10px 0 !important;
-			position: unset;
-		}
-	}
-}
 
 .pointer-disable {
 	pointer-events: none;
@@ -2398,4 +2386,22 @@ td > .btn-default {
 
 .ngx-datatable.bootstrap .datatable-body .datatable-body-row .datatable-body-cell {
 	padding: .75rem;
+}
+
+.gridSize {
+    background-color: transparent;
+}
+
+gridster-item {
+    background-color: $dashboard-widget-bg !important;
+    border-radius: 6px;
+	overflow: hidden;
+
+    .grid-stack-item-content {
+        position: unset;
+    }
+}
+
+input::-ms-reveal, input::-ms-clear {
+    display: none;
 }

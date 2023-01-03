@@ -6,12 +6,15 @@ import { Directive, Input, ElementRef, Renderer2, HostListener, AfterViewInit, O
 export class EllipsesDirective implements AfterViewInit, OnChanges {
   @Input() appEllipses: string;
   @Input() placement: string;
-  @Input() hideTooltip: boolean = false;
-  @Input() recheck: boolean = false;
+  @Input() hideTooltip = false;
+  @Input() recheck = false;
+  @Input() isArray = false;
   showTooltip: boolean = true;
   tooltip: HTMLElement;
   text: string;
   initialLoad = true;
+  parentWidth: number;
+  counter = 0;
 
   constructor(private cell: ElementRef, private renderer: Renderer2) { }
 
@@ -34,18 +37,26 @@ export class EllipsesDirective implements AfterViewInit, OnChanges {
       this.text = this.cell.nativeElement.innerText;
       this.calculate();
       this.initialLoad = false;
-    }, 50);
+    }, 100);
   }
 
   calculate() {
-    let parentWidth: number;
+    this.counter++;
     if (window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('max-width')?.includes('px')) {
-      parentWidth = parseInt(window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('max-width').replace('px', ''));
+      this.parentWidth = parseInt(window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('max-width').replace('px', ''));
     } else {
-      parentWidth = this.cell.nativeElement.offsetWidth;
+      if (!this.parentWidth || this.parentWidth != this.cell.nativeElement.offsetWidth) {
+        this.parentWidth = this.cell.nativeElement.offsetWidth;
+        setTimeout(() => {
+          this.calculate();
+        }, 100);
+        return;
+      } else {
+        this.parentWidth = this.cell.nativeElement.offsetWidth;
+      }
     }
 
-    if (parentWidth !== 0) {
+    if (this.parentWidth !== 0) {
       let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');
       let textLength = this.text.toString().length;
       let element = document.createElement('canvas');
@@ -53,10 +64,24 @@ export class EllipsesDirective implements AfterViewInit, OnChanges {
       context.font = `${fontSize} sans-serif`;
       let wordLength = context.measureText(this.text).width;
 
-      if (wordLength >= parentWidth) {
+      if (wordLength >= this.parentWidth) {
         this.showTooltip = true;
-        let finallength = Math.round((this.text.length / wordLength) * parentWidth);
-        let truncatedText = this.text.toString().substring(0, finallength - 8) + '...' + this.text.toString().substring(textLength - 3, textLength);
+        let truncatedText: string;
+        if (this.isArray) {
+          let textArray = this.text.split(',');
+          if (textArray.length > 2) {
+            truncatedText = `${textArray[0]} + ${textArray.length - 1} others`;
+          } else if (textArray.length === 2) {
+            truncatedText = `${textArray[0]} + 1 other`;
+          } else if (textArray.length === 1) {
+            truncatedText = `${textArray[0]}`;
+          } else if (textArray.length === 0) {
+            truncatedText = '-';
+          }
+        } else {
+          let finallength = Math.round((this.text.length / wordLength) * this.parentWidth);
+          truncatedText = this.text.toString().substring(0, finallength - 8) + '...' + this.text.toString().substring(textLength - 3, textLength);
+        }
         this.renderer.setProperty(this.cell.nativeElement, 'innerText', truncatedText);
         this.renderer.setStyle(this.cell.nativeElement, 'white-space', 'nowrap');
       } else {
@@ -64,6 +89,9 @@ export class EllipsesDirective implements AfterViewInit, OnChanges {
         if (this.text) {
           this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.text);
         }
+      }
+      if (this.tooltip) { 
+        this.hide(); 
       }
     }
   }
