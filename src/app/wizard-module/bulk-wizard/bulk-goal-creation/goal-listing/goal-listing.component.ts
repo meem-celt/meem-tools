@@ -9,7 +9,8 @@ import { BulkWizardValidationService } from '../../../_service/validation.servic
 
 @Component({
   selector: 'wizard-goal-listing',
-  templateUrl: './goal-listing.component.html'
+  templateUrl: './goal-listing.component.html',
+  styleUrls: ['./goal-listing.component.scss']
 })
 export class GoalListingComponent implements OnChanges {
   @Output() valueUpdate = new EventEmitter<boolean>();

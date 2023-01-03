@@ -317,10 +317,12 @@ export class Utility {
       case('tomorrow'):
        date = format(startOfTomorrow(), 'yyyy-MM-dd');
        return date;
+
       case ('weekend'):
         const startOfWeek = lastDayOfWeek(new Date());
         date = [format(startOfWeek, 'yyyy-MM-dd') , format(new Date(lastDayOfWeek(new Date(), { weekStartsOn: 1 })), 'yyyy-MM-dd')];
         return date; 
+
       case ('currentMonth'):
         date = [format(startOfMonth(new Date()), 'yyyy-MM-dd') , format(endOfMonth(new Date()), 'yyyy-MM-dd')];
         return date;   

@@ -23,7 +23,6 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
   changeListnerSubscriberForText: Subscription;
   decimalPlaces = 2;
   numberPattern = "/\d+/g";
-  initialLookUp = false;
   disabled = false;
   
   constructor(private cdr: ChangeDetectorRef, private service: ApiService,
@@ -90,10 +89,8 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
     }
     this.setValueOnRouteMatch();
     this.setValueBasedOnKeysValue();
-    this.setValueIfFieldHasLookUp();
     this.checkIfAlreadyExistWithinParentEntiy();
-    this.setDisableBasedOnOtherFields();
-    // this.setValueFromSessionStorage();
+    this.setDisableBasedOnOtherFields(this.fields, this.form);
     this.cdr.detectChanges();
     this.disableOnUpdate();
     this.setDefaultValueSelf();
@@ -127,14 +124,6 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
     }
   }
 
-  setDefaultValueSelf() {
-    if (this.fields?.metaData?.initialDefaultValueSelfURL && !this.form['isEditForm'] && this.fields?.metaData?.lookUpKey) {
-      this.service.getBaseURL(this.fields.url.replace('$id',this.urlId)).subscribe(result => {
-        this.form.controls[this.fields.key].setValue(result[this.fields?.metaData['lookUpKey']]);
-      });
-    }
-  }
-  
   checkIfAlreadyExistWithinParentEntiy() {
     if (this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
       if (this.fields.metaData['checkForExistingValueParent']) {
@@ -149,6 +138,14 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
           });
         }
       }
+    }
+  }
+
+  setDefaultValueSelf() {
+    if (this.fields?.metaData?.initialDefaultValueSelfURL && !this.form['isEditForm'] && this.fields?.metaData?.lookUpKey) {
+      this.service.getBaseURL(this.fields.url.replace('$id',this.urlId)).subscribe(result => {
+        this.form.controls[this.fields.key].setValue(result[this.fields?.metaData['lookUpKey']]);
+      });
     }
   }
 
@@ -383,80 +380,6 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
             });
         }
       }
-    }
-  }
-
-  setValueIfFieldHasLookUp() {
-    if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
-      if (this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value) {
-        this.lookUpValueChanger(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value, true);
-      }
-      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
-        this.lookUpValueChanger(value);
-      });
-    }
-  }
-
-  lookUpValueChanger(value, initialLoad = false) {
-    if (!value) {
-      this.setValuesForLookUp(null, this.fields.metaData['lookUp']);
-    } else {
-      if (!this.initialLookUp && this.form.controls[this.fields.key].value && initialLoad) {
-        this.initialLookUp = true;
-      } else if (value) {
-        this.initialLookUp = true;
-        this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
-      }
-    }
-  }
-
-  setValuesForLookUp(value, lookUp) {
-    if (value && ((value.hasOwnProperty('id') && value.id) || Number.isInteger(value))) {
-      if (Number.isInteger(value)) {
-        value = { 'id': value };
-      }
-      let param = {};
-      param[lookUp['param']] = value.id;
-      this.service.getBaseURL(lookUp['url'].toString().concat(this.service.toQueryParams(param))).subscribe(data => {
-        const dataKey = lookUp.hasOwnProperty('dataKey') ? lookUp['dataKey'] : this.fields.key;
-        if (data && data.results && data.results[0] && data.results[0][dataKey]) {
-          this.form.controls[this.fields.key].setValue(data.results[0][dataKey]);
-        }
-      });
-    }
-  }
-
-  setDisableBasedOnOtherFields() {
-    if(this.fields && this.fields.metaData && this.fields.metaData['disableBasedOnOtherFieldValues']) {
-      let lookUpKey = this.fields.metaData['disableBasedOnOtherFieldValues']['lookUpKey'];
-      let lookUpValue = this.fields.metaData['disableBasedOnOtherFieldValues']['lookUpValue'];
-
-      lookUpKey =  Array.isArray(lookUpKey)? lookUpKey: [lookUpKey];
-      lookUpValue = Array.isArray(lookUpValue)? lookUpValue: [lookUpValue];
-      let isDisabled: boolean = false;
-
-      lookUpKey.forEach((key, index) => {
-        if(this.form && this.form.controls && this.form.controls.hasOwnProperty(key)) {
-          this.form.controls[key].valueChanges.subscribe((value) => { 
-              value = value && value.hasOwnProperty('name')? value['name']: value;
-              if(value === lookUpValue[index]) {
-                this.form.controls[this.fields.key].reset();
-                if(this.fields.metaData['disableBasedOnOtherFieldValues']['value']) {
-                  const value = this.fields.metaData['disableBasedOnOtherFieldValues']['value'];
-                  this.form.controls[this.fields.key].setValue(value);
-                }
-                if(this.fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
-                  this.form.controls[this.fields.key].disable();
-                  isDisabled = true;
-                } 
-              } else {
-                if(!isDisabled) {
-                  this.form.controls[this.fields.key].enable();
-                }
-              }
-          });
-        }
-      })
     }
   }
 } 

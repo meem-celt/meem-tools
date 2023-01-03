@@ -30,7 +30,8 @@
             (mouseenter)="setPopupData($event,true);" (mouseleave)="setPopupData($event,false);"></span>
     </span>
     <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormat'" tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency, 'maximumFractionDigits': (cellValue &&
-    cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}" placement="top" container="body" [ngClass]="endAction ? 'end-date' : ''">{{
+    cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}" placement="top" container="body"
+        [ngClass]="endAction ? 'end-date' : ''">{{
         cellValue | formatNumber: "":{'style':'currency', 'currency': currency,
         'maximumFractionDigits': (cellValue &&
         cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}</span>
@@ -40,6 +41,11 @@
         cellValue | formatNumber: "":{'style':'currency', 'currency': currency,
         'maximumFractionDigits': (cellValue &&
         cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}</span>
+    <span *ngIf="cellColumn.columnType==='currencyInUSD'"
+        tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': 'USD'} }}" placement="top"
+        container="body" [ngClass]="endAction ? 'end-date' : ''">
+        {{ cellValue | numberFormat | formatCurrency: 'USD' }}
+    </span>
     <span
         *ngIf="cellColumn.columnType==='currencyWithDependentField' && contentTypeValue && cellColumn && cellColumn.value && cellColumn.value['showValueColumn']"
         [ngClass]="endAction ? 'end-date' : ''"
@@ -49,8 +55,7 @@
         'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits':
         maximumFractionDigits} |
         formatCurrency: currency): '-' }}
-    </span> 
-    <span *ngIf="cellColumn.columnType==='currencyInUSD'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat | formatCurrency: 'USD' }} </span>
+    </span>
     <span *ngIf="cellColumn.columnType==='revenueTrend'"
         tooltip="{{ cellValue ? cellValue.toFixed(2) : 0 }}% vs. previous {{reference_period}} days" placement="top"
         container="body" [ngClass]="{'end-date' : endAction, 'trend-up': cellValue > 0, 'trend-down': cellValue < 0}">
@@ -229,7 +234,8 @@
                 contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']].toFixed(2) }}%)</span>
         </div>
     </span>
-    <span *ngIf="cellColumn.columnType === 'statusWithIcon' && contentTypeValue" [ngClass]="endAction ? 'end-date' : ''">
+    <span *ngIf="cellColumn.columnType === 'statusWithIcon' && contentTypeValue"
+        [ngClass]="endAction ? 'end-date' : ''">
         <div class="d-flex flex-row align-items-center mt-1 mx-1">
             <span [ngClass]="endAction ? 'end-date' : ''" [innerHTML]="cellValue | iconHtml : 'ic-14 d-color'"
                 *ngIf="cellValue"></span>

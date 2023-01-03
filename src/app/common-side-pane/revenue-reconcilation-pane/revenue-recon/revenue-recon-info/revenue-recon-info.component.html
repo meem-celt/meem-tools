@@ -40,19 +40,12 @@
     id="recon-goal-scroll" class="recon-goal-scroll" (scroll)="scroll()">
     <div class="d-flex flex-row px-4 align-items-center justify-content-between cursor goals"
       (click)="onClick(data.id, data.name)" *ngFor="let data of deliveryData | filter:searchText;let i=index"
-      style="min-height: 65px;" [ngClass]="data?.goal_status === 'Not Reconciled' && !data?.campaign?.lead ? 'unmapped-goal' : data.goal_status === 'Not Reconciled' ? 'goal-not-reconciled' : ''">
+      style="min-height: 65px;">
       <span class="icon2-goals icon-size-20"></span>
       <div class="row d-flex flex-column w-50 pl-3">
-        <div class="d-flex flex-row m-0 align-items-center">
-          <div class="t-14 d-color" style="max-width: 250px;" appEllipses>{{data.name}}</div>
-          <span class="icon2-warning ic-10 ml-1 danger-color" *ngIf="!data?.campaign?.lead"></span>
-        </div>
-        <div class="sbh-10 light-gray mt-1 d-flex flex-row align-items-center">
-          <span> {{ data.id }}</span>
-          <span *ngIf="data?.goal_status" class="text-uppercase ml-1">| {{ data.goal_status }} </span>
-          <div class="icon3-info-3 ic-16 sg-color cursor align-items-center ml-2 mt-n1" [tooltip]="HtmlContentTooltip"
-            contentType="template" placement="bottom" *ngIf="data?.reconciliationStatus && data.reconciliationStatus.length > 0"
-            (mouseover)="toolTipReconciliationData=data.reconciliationStatus" (mouseleave)="toolTipReconciliationData=''"></div>
+        <div class="t-14 d-color" style="max-width: 250px;" appEllipses>{{data.name}}</div>
+        <div class="sbh-10 light-gray mt-1"> {{ data.id }}
+          <span> {{ data.isReconciled ? '| RECONCILED' : '| NOT RECONCILED' }} </span>
         </div>
       </div>
       <div class="w-25" style="min-width: 25%;"
@@ -78,13 +71,8 @@
             getMaxCurrency(data)['symbol'] : '' }}</div>
         </div>
       </div>
-      <div class="p-0 ml-1 col-2">
-        <div class="d-flex flex-column align-items-end">
-          <span [ngClass]="data?.goal_status === 'Not Reconciled' ? 'badge-round': ''"></span>
-          <div class="t-10 light-gray text-nowrap text-nowrap mt-4 pt-3" *ngIf="data.modified_date">
-            {{ data.modified_date | formatTimeDifference}}
-          </div>
-        </div>
+      <div class="t-10 light-gray col-2 text-nowrap" *ngIf="data.modified_date">
+        {{ data.modified_date | formatTimeDifference}}
       </div>
     </div>
     <div *ngIf="deliveryData && deliveryData.length > 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">
@@ -95,12 +83,3 @@
     </div>
   </div>
 </div>
-
-<ng-template #HtmlContentTooltip>
-  <div class="m-2" *ngIf="toolTipReconciliationData" >
-        <div class="d-flex flex-column align-items-start mb-2" *ngFor="let status of toolTipReconciliationData">
-           <div class="sbh-12 fw-400 gwb-color mb-1" *ngIf="status.startDate">{{ status.startDate | date: "MMMM" }}</div>
-           <div class="sbh-10 fw-400 text-uppercase qs-color" *ngIf="status.recon_status">{{ status.recon_status }}</div>
-        </div>
-  </div>
-</ng-template>

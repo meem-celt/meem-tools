@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ChangeDetectorRef } from '@angular/core';
+import { AfterViewInit, Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -8,7 +8,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-edit-button',
-  templateUrl: './edit-button.component.html'
+  templateUrl: './edit-button.component.html',
+  styleUrls: ['./edit-button.component.scss']
 })
 export class EditButtonComponent implements AfterViewInit {
   editConfig: {};
@@ -16,13 +17,11 @@ export class EditButtonComponent implements AfterViewInit {
   isEditDisabled = false;
   isDisabled = false;
   permission: string;
-
   constructor(private router: Router,
     private pageConfig: PageComponentActionsService,
     private service: ApiService,
     private utilService: UtilsService,
     private formUtilService: FormUtilService,
-    private cdr: ChangeDetectorRef,
     private dataShare: DataShareService) { }
 
   ngAfterViewInit(): void {
@@ -55,7 +54,6 @@ export class EditButtonComponent implements AfterViewInit {
           this.editConfig = null;
         }
       }
-      this.cdr.detectChanges();
     });
   }
 
@@ -72,7 +70,6 @@ export class EditButtonComponent implements AfterViewInit {
 
       setTimeout(() => {
         this.isDisabled = false;
-        this.cdr.detectChanges();
       }, 2000);
     }
   }

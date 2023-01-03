@@ -150,7 +150,7 @@ export class TargetingUtlity {
                     const tempArr = [];
                     for (let j = 0; j < fields.length; j++) {
                         const field = fields[j];
-                        if (val && field.key in val) {
+                        if (field.key in val) {
                             let a = Object.assign({}, field);
                             a.value = val[field.key];
                             tempArr.push(a);
@@ -451,10 +451,11 @@ export class TargetingUtlity {
                                     if (formWizard) {
                                         values.push(val);
                                     } else {
-                                        values.push(val?.location?.id || val?.id);
+                                        if (val.hasOwnProperty('location')) {
+                                            values.push(val['location']);
+                                        }
                                     }
                                 });
-                                submissionData['targetingJSON'][preset.code][key] = values;
                             }
                         } else {
                             if (currentForm.value[key] && preset.form__name != 'contentTargeting') {

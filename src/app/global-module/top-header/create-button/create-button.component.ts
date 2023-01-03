@@ -74,7 +74,6 @@ export class CreateButtonComponent implements OnInit {
           } else {
             this.createConfig = [];
           }
-          this.cdr.detectChanges();
         });
       }
     });
@@ -109,7 +108,6 @@ export class CreateButtonComponent implements OnInit {
 
       setTimeout(() => {
         this.isDisabled = false;
-        this.cdr.detectChanges();
       }, 2000);
     }
   }

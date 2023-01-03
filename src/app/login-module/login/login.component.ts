@@ -38,7 +38,6 @@ export class LoginComponent implements OnInit {
   mfaEnabled: boolean = false;
   mfaOTPPage: boolean = false;
   submitButtonDisabled: boolean = false;
-  passwordValidators: any = {};
   uidb36: string;
   key: string;
   submitForm = 0;
@@ -142,10 +141,9 @@ export class LoginComponent implements OnInit {
         type: 'password',
         order: 1,
         required: true,
-        metaData: {"infoPopup": {"heading": "Password must not", 
-          "infoList": [`Be same as last ${this.passwordValidators.max_password_history_limit} passwords`,
-            `Consist any part of information from user name`]},
-            hideRequired: true}
+        metaData: {
+          hideRequired: true
+        }
       }),
       new TextboxField({
         key: 're_password',
@@ -189,7 +187,7 @@ export class LoginComponent implements OnInit {
     this.submitButtonDisabled = true;
     this.errorMessage = null;
     this.successMessage = null;
-    this.dataShare.setLoaderState({ loading: true, loaderSize: 5, loaderPosition: 50 });
+    this.dataShare.setLoaderState({ loading: true, loaderSize: 5 });
     if (this.forgotPassword) {
       this.submitForgotPassword();
     } else if (this.resetPassword) {
@@ -229,7 +227,7 @@ export class LoginComponent implements OnInit {
           if (error.hasOwnProperty('error')) {
             if (typeof error.error === "object") {
               if (error.error.hasOwnProperty('non_field_errors') && Array.isArray(error.error.non_field_errors)) {
-                this.errorMessage = error.error.non_field_errors;
+                this.errorMessage = error.error.non_field_errors.join("\r\n");
               }
             } else {
               this.errorMessage = error.error.toString();
@@ -360,11 +358,6 @@ export class LoginComponent implements OnInit {
   getClientBase() {
     this.client = this.startUpService.startupData;
     this.mfaEnabled = this.client ? this.client['enable_two_factor_authentication'] : false;
-    this.passwordValidators = this.client ? this.client['auth_password_validators']: {};
-  }
-
-  getTypeof(variable: any) {
-    return (Array.isArray(variable)? 'Array': typeof variable);
   }
 
   @HostListener('window:keydown', ['$event'])

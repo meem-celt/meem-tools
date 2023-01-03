@@ -232,7 +232,7 @@ export class ProgrammaticLineChartComponent {
       new MultiSelectCheckboxDropdownSmallFieldSharedModule({
         key: 'programmaticPartner',
         label: 'programmaticPartner',
-        url: `core/programmatic_partner/?fields=id,name&show_in_report=True&`,
+        url: `adservers/programmatic_template_partner/?fields=id,name&show_in_report=True&`,
         placeHolder: `Search`,
         maxCheckAble: this.maxCheckAble,
         options: ''
@@ -286,7 +286,7 @@ export class ProgrammaticLineChartComponent {
           new MultiSelectCheckboxDropdownSmallFieldSharedModule({
             key: 'programmaticPartner',
             label: 'programmaticPartner',
-            url: `core/programmatic_partner/?fields=id,name&show_in_report=True&`,
+            url: `adservers/programmatic_template_partner/?fields=id,name&show_in_report=True&`,
             placeHolder: `Search`,
             maxCheckAble: this.expand ? 1000 : 5,
             options: this.expand ? { 'id': 0, 'name': 'All' } : ''
@@ -480,7 +480,7 @@ export class ProgrammaticLineChartComponent {
         new MultiSelectCheckboxDropdownSmallFieldSharedModule({
           key: 'programmaticPartner',
           label: 'programmaticPartner',
-          url: `core/programmatic_partner/?fields=id,name&show_in_report=True&`,
+          url: `adservers/programmatic_template_partner/?fields=id,name&show_in_report=True&`,
           placeHolder: `Search`,
           maxCheckAble: 1000,
           options: { 'id': 0, 'name': 'All' }
@@ -496,7 +496,7 @@ export class ProgrammaticLineChartComponent {
         new MultiSelectCheckboxDropdownSmallFieldSharedModule({
           key: 'programmaticPartner',
           label: 'programmaticPartner',
-          url: `core/programmatic_partner/?fields=id,name&show_in_report=True&`,
+          url: `adservers/programmatic_template_partner/?fields=id,name&show_in_report=True&`,
           placeHolder: `Search`,
           maxCheckAble: 5,
           options: ''

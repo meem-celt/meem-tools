@@ -125,9 +125,8 @@ export class AnalyticsComponent implements OnInit {
             this.initialLoad = false;
             this.preferences.getPreferences().subscribe(preferences => {
               if (preferences) {
-                this.setUserIdWithDomain(this.userDetails);
                 this.userPilot(preferences, this.userDetails);
-                this.loadHotjar(preferences,this.userDetails);
+                this.loadHotjar(preferences, this.userDetails);
               }
             });
             this.callFCMService();

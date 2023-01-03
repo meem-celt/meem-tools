@@ -1,7 +1,7 @@
 <div [style.height.px]="height" class="d-flex flex-column">
     <app-skelton-loader *ngIf="!initialLoad" [height]="height" backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
     <div *ngIf="chartType != 'custom' && cardData.title" class="row options-row m-0 d-flex justify-content-between">
-        <div *ngIf="!(searchInput && card_type_name == 'A2V' && !expanded)" class="d-flex align-items-center pw-color">
+        <div *ngIf="!(searchInput && cardData.card_type_name == 'A2V' && !expanded)" class="d-flex align-items-center pw-color">
             <span class="sbh-14">{{ cardData.title }}</span>
             <span *ngIf="cardData.chart_meta?.headerTooltip" class="icon3-info-2 ic-16 pl-1" [tooltip]="cardData.chart_meta.headerTooltip"></span>
         </div>
@@ -62,8 +62,7 @@
             <span class="t-10 cg-color">{{ metric.name }}</span>
         </div>
     </div>
-    <div *ngIf="(!resultArrived || (resultArrived && resultEmpty)) && !cardData?.chart_meta?.mini" 
-        class="flex-grow-1 justify-content-center align-items-center">
+    <div *ngIf="!resultArrived || (resultArrived && resultEmpty)" class="flex-grow-1 justify-content-center align-items-center">
         <dashboard-loader *ngIf="!resultArrived"></dashboard-loader>
         <dashboard-empty *ngIf="resultArrived && resultEmpty"></dashboard-empty>
     </div>
@@ -73,17 +72,17 @@
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
             (emptyEvent)="emitFunction('resultEmpty', $event)" [params]="params" [paramsChanged]="paramsChanged" 
             [filtersMixpanel]="filtersMixpanel"></dashboard-scorecard-chart>
-        <dashboard-line-bar-chart *ngSwitchCase="'Line'" [cardData]="cardData" [subFilter]="subFilter" [externalData]="externalData"
+        <dashboard-line-bar-chart *ngSwitchCase="'Line'" [cardData]="cardData" [subFilter]="subFilter"
             (loadedEvent)="emitFunction('initialLoad', $event)" [download]="download" (downloadable)="emitFunction('downloadable', $event)"
             (resultsArrivedEvent)="emitFunction('resultArrived', $event)" (emptyEvent)="emitFunction('resultEmpty', $event)" 
             [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params"
             [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel"></dashboard-line-bar-chart>
-        <dashboard-line-bar-chart *ngSwitchCase="'Bar'" [cardData]="cardData" [subFilter]="subFilter" [externalData]="externalData"
+        <dashboard-line-bar-chart *ngSwitchCase="'Bar'" [cardData]="cardData" [subFilter]="subFilter"
             (loadedEvent)="emitFunction('initialLoad', $event)" [download]="download" (downloadable)="emitFunction('downloadable', $event)"
             (resultsArrivedEvent)="emitFunction('resultArrived', $event)" (emptyEvent)="emitFunction('resultEmpty', $event)" 
             [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params"
             [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel"></dashboard-line-bar-chart>
-        <dashboard-line-bar-chart *ngSwitchCase="'Combine'" [cardData]="cardData" [subFilter]="subFilter" [externalData]="externalData"
+        <dashboard-line-bar-chart *ngSwitchCase="'Combine'" [cardData]="cardData" [subFilter]="subFilter"
             (loadedEvent)="emitFunction('initialLoad', $event)" [download]="download" (downloadable)="emitFunction('downloadable', $event)"
             (resultsArrivedEvent)="emitFunction('resultArrived', $event)" (emptyEvent)="emitFunction('resultEmpty', $event)" 
             [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params"
@@ -101,7 +100,7 @@
             (emptyEvent)="emitFunction('resultEmpty', $event)" [expanded]="expanded" [params]="params" [download]="download"
             [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel" [searchValue]="searchValue" [subFilter]="subFilter"
             [recheck]="recheck" (searchable)="emitFunction('searchable', $event)"></dashboard-table-chart>
-        <dashboard-progress-chart *ngSwitchCase="'Progress'" [cardData]="cardData" [externalData]="externalData"
+        <dashboard-progress-chart *ngSwitchCase="'Progress'" [cardData]="cardData" 
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
             (emptyEvent)="emitFunction('resultEmpty', $event)" [params]="params" [paramsChanged]="paramsChanged" 
             [filtersMixpanel]="filtersMixpanel"></dashboard-progress-chart>

@@ -164,9 +164,9 @@ import { BulkEditBtnComponent } from './datatable/bulk-edit-btn/bulk-edit-btn.co
 import { BulkEditModalComponent } from './bulk-edit-modal/bulk-edit-modal.component';
 import { NgxOtpInputComponent } from './custom-forms/ngx-otp-input/ngx-otp-input.component';
 import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive';
+import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/datatable-toggle.component';
 import { SpecificLoaderComponent } from './specific-loader/specific-loader.component';
 import { RightClickDropdownComponent } from './right-click-dropdown/right-click-dropdown.component';
-import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/datatable-toggle.component';
 import { TerminologyComponent } from './Terminology/terminology.component';
 import { FormatNumberCommasDirective } from './_directive/format-number-commas/format-number-commas.directive';
 import { CampaignSummaryPaneComponent } from '../shared-module/campaign-summary-pane/campaign-summary-pane.component';
@@ -254,6 +254,7 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     PageComponentActionDirective,
     FieldFocusDirective,
     SearchFocusDirective,
+    TargetingComponent,
     ImageUploadComponent,
     ToggleFieldComponent,
     AlignValuesRightPipe,
@@ -316,10 +317,9 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     BulkEditModalComponent,
     NgxOtpInputComponent,
     PatternDirective,
+    DatatableToggleComponent,
     SpecificLoaderComponent,
     RightClickDropdownComponent,
-    DatatableToggleComponent,
-    CommonDropdownComponent,
     TerminologyComponent,
     FormatNumberCommasDirective,
     CampaignSummaryPaneComponent,
@@ -401,8 +401,6 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     FormatNumberCommasPipe,
     SpecificLoaderComponent,
     RightClickDropdownComponent,
-    DatatableToggleComponent,
-    CommonDropdownComponent,
     CampaignSummaryPaneComponent,
     EntityOptionsComponent,
     DatatableToggleComponent,

@@ -43,7 +43,6 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
   }
   locale = 'en-US';
   decimalPlaces = 2;
-  toolTipReconciliationData;
 
   constructor(private service: ApiService, private dataShare: DataShareService, private cdr: ChangeDetectorRef) { }
 

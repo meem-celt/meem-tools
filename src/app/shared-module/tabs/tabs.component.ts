@@ -18,10 +18,7 @@ import { UserService } from 'src/app/_services/user.service';
   selector: 'app-tabs',
   templateUrl: './tabs.component.html',
   styleUrls: ['./tabs.component.scss'],
-  animations: [bottomHalfLoadingAnimation],
-  host: {
-    class: 'pt-4'
-  }
+  animations: [bottomHalfLoadingAnimation]
 })
 export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() expandTable = new EventEmitter<Boolean>();

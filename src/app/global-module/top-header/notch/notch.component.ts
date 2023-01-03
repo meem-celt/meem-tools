@@ -1,34 +1,95 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-import { Router } from '@angular/router';
-import { catchError, forkJoin, Observable, of } from 'rxjs';
-import { addDays, startOfMonth, endOfMonth } from 'date-fns/esm';
-import { ApiService } from 'src/app/_services/api.service';
+import { Component, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { IChartistAnimationOptions, IChartistData, ILineChartOptions, FixedScaleAxis } from 'chartist';
+import { ChartEvent, ChartType } from 'ng-chartist';
+import { ApiService } from '../../../_services/api.service';
+import { Notch } from './notch';
+import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { addDays, eachDayOfInterval } from 'date-fns/esm';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-notch',
   templateUrl: './notch.component.html',
-  styleUrls: ['./notch.component.scss']
+  styleUrls: ['./notch.component.scss'],
+  animations: [topHalfLoadingAnimation]
 })
-export class NotchComponent implements OnInit {
-  loaded = false;
-  isTooltip = false;
-  fillrateID: any;
+export class NotchComponent {
+  isTooltip:Boolean = false;
+  resultData: Notch;
+  type: ChartType = 'Line';
+
+  inventoryGraph: IChartistData = { series: [] };
+  impGraph: IChartistData = { series: [] };
+  ran = false;
+  length = 7;
+  rangeDates = [];
   currencyFormat: string;
-  decimalsFormat: number;
-  clickabilityRoutes = ["/core","/channels"];
-  campaigns: number;
-  barData: any;
-  graphData: any[];
-  fillRate: number;
-  todayRevenue: number;
-  inventoryData: any;
-  revenueWidgetConfig: any;
-  inventoryImpressionWidgetConfig: any;
-  inventoryConfig: any;
-  impressionConfig: any;
+  screenWidth: number;
+  targetBookedSame = false;
+  includeReconIconRoutes = ["/core","/channels"];
+  barData = {
+    'target': 0,
+    'booked': 0,
+    'delivered': 0
+  }
+
+  options: ILineChartOptions = {
+    height: '8px',
+    width: '48px',
+    low: 0,
+    showArea: false,
+    chartPadding: {
+      top: 2,
+      bottom: 2,
+      left: 2,
+      right: 0
+    },
+    axisX: {
+      showGrid: false,
+      showLabel: false,
+      offset: 0
+    },
+    axisY: {
+      showGrid: false,
+      showLabel: false,
+      offset: 0
+    }
+  };
+  loaded = false;
+
+  hoverGraphData: IChartistData = {
+    series: [],
+    labels: []
+  };
+
+  hoverGraphOptions: ILineChartOptions = {
+    fullWidth: true,
+    series: {
+      'impression': {
+        lineSmooth: false
+      }, 'inventory': {
+        lineSmooth: false
+      }
+    },
+    axisX: {
+      labelInterpolationFnc: function(value, index, label) {
+        const date = new Date(value.toString());
+        if (index === 0 || index === label.length - 1 ) {
+          return date.getDate() + '\n' + new Intl.DateTimeFormat('en', { month: 'short' }).format(date).toUpperCase();
+        }
+        return date.getDate();
+      }
+    },
+  };
+
+  @ViewChild('target') target: ElementRef;
+  @ViewChild('booked') booked: ElementRef;
+  @ViewChild('targetArrow') targetArrow: ElementRef;
+  @ViewChild('bookedArrow') bookedArrow: ElementRef;
 
   // Mixpanel
   startTime: number;
@@ -38,183 +99,181 @@ export class NotchComponent implements OnInit {
     private mixpanelService: MixpanelService,
     private preference: PrefrencesService,
     private router: Router,
-    private cdr: ChangeDetectorRef,
-    private utils: UtilsService) { }
+    private utils: UtilsService,
+    private cdr: ChangeDetectorRef) {
+      this.resultData = new Notch();
 
-  ngOnInit(): void {
-    this.preference.getPreferences().subscribe(result => {
-      this.fillrateID = result.filter(el => el['name'] == 'top_bar_preference_config')?.[0]?.['value']?.['dimension_id_for_fill_rate'];
-      this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
-      this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
+      this.screenWidth = window.screen.width;
+      this.preference.getPreferences().subscribe(result => {
+        this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+        this.getData();
     });
-    this.service.getComponentConfig('Notch').subscribe(result => {
-      this.getData();
-    });
+  }
+
+  events: ChartEvent = {
+    draw: (data) => {
+      if (data.type === this.type.toLowerCase()) {
+        data.element.animate({
+          y2: <IChartistAnimationOptions>{
+            dur: '0.5s',
+            from: data.y1,
+            to: data.y2,
+            easing: 'easeOutQuad'
+          }
+        });
+      }
+    }
+  };
+
+  getWidth() {
+    const data = {
+      'target': this.resultData.target,
+      'booked': this.resultData.booked_revenue,
+      'delivered': this.resultData.delivered_revenue
+    }
+    if (data.booked === data.target) {
+      this.targetBookedSame = true;
+    } else {
+      this.targetBookedSame = false;
+    }
+    this.setArrowPosition();
+    let max = 0;
+    for (let d in data) {
+      if (data[d] > max) {
+        max = data[d];
+      }
+    }
+    if (max > 0) {
+      this.barData.target = Math.round((Number(data.target) / max) * 100);
+      this.barData.delivered = Math.round((Number(data.delivered) / max) * 100);
+      this.barData.booked = Math.round((Number(data.booked) / max) * 100);
+    }
+    this.cdr.detectChanges();
   }
 
   getData() {
     this.startTime = new Date().getTime();
-    let apiArray: Observable<any>[] = [];
-    let today = this.formatParamDate(new Date());
-    apiArray.push(this.service.getBaseURL('core/campaign/count/?created_date__date=' + today).pipe(catchError(error => of(0))));
-    let params1 = {
-      'report_parameters': {
-        'date_range': {
-          'start_date': this.formatParamDate(startOfMonth(new Date())),
-          'end_date': this.formatParamDate(endOfMonth(new Date()))
-        },
-        'dimensions': [],
-        'metrics': ['delivered_revenue', 'booked_revenue', 'target'],
-        'dimension_filters': []
-      }
-    };
-    // let params1 = {
-    //   'report_parameters': {
-    //     'date_range': {
-    //       'start_date': this.formatParamDate(addDays(new Date(), -6)),
-    //       'end_date': this.formatParamDate(new Date())
-    //     },
-    //     'dimensions': [],
-    //     'metrics': ['delivered_revenue', 'booked_revenue', 'target'],
-    //     'dimension_filters': [{
-    //       'filters': [
-    //         {
-    //           'field': 'created_date__range',
-    //           'include': true,
-    //           'operator_string': '=',
-    //           'value': [this.formatParamDate(startOfMonth(new Date())), this.formatParamDate(endOfMonth(new Date()))]
-    //         }
-    //       ]
-    //     }]
-    //   }
-    // };
-    apiArray.push(this.service.postBaseURL('core/salesMonthlyMetrics/metrics/', params1)
-    .pipe(catchError(error => of([params1.report_parameters.metrics.reduce((a, v) => ({ ...a, [v + '__sum']: 0}), {})]))));
-    let params2 = {
-      'report_parameters': {
-        'date_range': {
-          'start_date': this.formatParamDate(addDays(new Date(), -6)),
-          'end_date': this.formatParamDate(new Date())
-        },
-        'dimensions': [],
-        'metrics': ['inventory', 'impressions'],
-        'dimension_filters': [],
-        'time_dimension': 'day'
-      }
-    };
-    apiArray.push(this.service.postBaseURL('core/dailyMetrics/metrics/', params2).pipe(catchError(error => of([]))));
-    let params3 = {
-      'report_parameters': {
-        'date_range': {
-          'start_date': this.formatParamDate(startOfMonth(new Date())),
-          'end_date': this.formatParamDate(endOfMonth(new Date()))
-        },
-        'dimensions': [],
-        'metrics': ['fillRate'],
-        'dimension_filters': [{
-          'filters': [
-            (this.fillrateID ? {
-            'field': 'dimension_id',
-            'include': true,
-            'operator_string': '=',
-            'value': this.fillrateID
-            } : {
-              'field': 'dimension__isnull',
-              'include': true,
-              'operator_string': '=',
-              'value': true
-            })
-          ]
-        }]
-      }
-    };
-    apiArray.push(this.service.postBaseURL('core/independentMetrics/metrics/', params3)
-    .pipe(catchError(error => of([{[params3.report_parameters.metrics[0] + '__sum']: 0}]))));
-    let params4 = {
-      'report_parameters': {
-        'date_range': {
-          'start_date': this.formatParamDate(addDays(new Date(), -6)),
-          'end_date': this.formatParamDate(new Date())
-        },
-        'dimensions': [],
-        'metrics': ['incomingBookedRevenue'],
-        'dimension_filters': []
-      }
-    };
-    apiArray.push(this.service.postBaseURL('core/goalDeliveryMetrics/metrics/', params4)
-    .pipe(catchError(error => of([{[params4.report_parameters.metrics[0] + '__sum']: 0}]))));
-    let params5 = {
-      'report_parameters': {
-        'date_range': {
-          'start_date': this.formatParamDate(startOfMonth(new Date())),
-          'end_date': this.formatParamDate(endOfMonth(new Date()))
-        },
-        'dimensions': [],
-        'metrics': ['inventory', 'impressions'],
-        'dimension_filters': []
-      }
-    };
-    apiArray.push(this.service.postBaseURL('core/dailyMetrics/metrics/', params5)
-    .pipe(catchError(error => of([params5.report_parameters.metrics.reduce((a, v) => ({ ...a, [v + '__sum']: 0}), {})]))));
-    apiArray.push(this.service.getWidget('Notch Revenue Progress'));
-    apiArray.push(this.service.getWidget('Notch Inventory and Impression Line'));
-    apiArray.push(this.service.getWidget('Notch Mini Inventory Line'));
-    apiArray.push(this.service.getWidget('Notch Mini Impression Line'));
-    forkJoin(apiArray).subscribe(results => {
-      this.campaigns = results[0];
-      this.barData = results[1];
-      this.graphData = [];
-      for (let i = 0; i < 7; i++) {
-        let index = results[2].findIndex(el => el.day == this.formatParamDate(addDays(new Date(), (-6 + i))));
-        if (index > -1) {
-          this.graphData.push(results[2][index]);
-        } else {
-          let data = {
-            day: this.formatParamDate(addDays(new Date(), (-6 + i)))
-          };
-          for (let j = 0; j < params2.report_parameters.metrics.length; j++) {
-            data[params2.report_parameters.metrics[j] + '__sum'] = 0;
-          }
-          this.graphData.push(data);
+    this.service.getNotchData().subscribe({ next: result => {
+      Object.keys(result).forEach((obj)=>{
+        if(obj==='new_campaigns'){  
+          this.resultData.new_campaigns.value = result['new_campaigns'];
+        }else{
+          this.resultData[obj] = result[obj];
         }
+      });    
+      this.getWidth();
+      let max_curreny = Math.max.apply(null, [this.resultData.delivered_revenue, this.resultData.booked_revenue, this.resultData.target]);
+      max_curreny = NumberFormat.nFormatter(max_curreny, 0, this.currencyFormat);
+      this.resultData.delivered_revenue = Number(NumberFormat.nFormatter(this.resultData.delivered_revenue, 2, this.currencyFormat, max_curreny.si)) + max_curreny.symbol;
+      this.resultData.booked_revenue = Number(NumberFormat.nFormatter(this.resultData.booked_revenue, 2, this.currencyFormat, max_curreny.si)) + max_curreny.symbol;
+      this.resultData.target = Number(NumberFormat.nFormatter(this.resultData.target, 2, this.currencyFormat, max_curreny.si)) + max_curreny.symbol;
+
+      let today_revenue = NumberFormat.nFormatter(this.resultData.today_revenue, 2, this.currencyFormat);
+      this.resultData.today_revenue = Number(today_revenue['value']) + today_revenue['symbol'];
+
+
+      let max_inv_imp = Math.max.apply(null, [this.resultData.inventory, this.resultData.impressions]);
+      max_inv_imp = NumberFormat.nFormatter(max_inv_imp, 0, 'en-US');
+      const inventory = NumberFormat.nFormatter(this.resultData.inventory, 0, 'en-US');
+      const impressions = NumberFormat.nFormatter(this.resultData.impressions, 0, 'en-US');
+      this.resultData.inventory = Number(inventory['value']) + inventory['symbol'];
+      this.resultData.impressions = Number(impressions['value']) + impressions['symbol'];
+
+      let impList =[0, 0, 0, 0, 0, 0, 0, 0] , invList = [0, 0, 0, 0, 0, 0, 0, 0];
+      if (result['daily_inventory_and_impressions'].length > 0) {
+        this.hoverGraphData.labels = result['daily_inventory_and_impressions'].map(data=>data.day);
+        impList = result['daily_inventory_and_impressions'].map(data=>data.impressions__sum);
+        invList = result['daily_inventory_and_impressions'].map(data=>data.inventory__sum);
+      } else {
+        this.hoverGraphData.labels = eachDayOfInterval({start: new Date(), end: addDays(new Date(), 7)});
       }
-      this.revenueWidgetConfig = results[6]['results'][0];
-      this.inventoryImpressionWidgetConfig = results[7]['results'][0];
-      this.inventoryConfig = results[8]['results'][0];
-      this.impressionConfig = results[9]['results'][0];
-      this.inventoryImpressionWidgetConfig.chart_meta['start_date'] = addDays(new Date(), -6);
-      this.inventoryImpressionWidgetConfig.chart_meta['end_date'] = new Date();
-      this.inventoryConfig.chart_meta['start_date'] = addDays(new Date(), -6);
-      this.inventoryConfig.chart_meta['end_date'] = new Date();
-      this.impressionConfig.chart_meta['start_date'] = addDays(new Date(), -6);
-      this.impressionConfig.chart_meta['end_date'] = new Date();
-      this.fillRate = results[3][0][params3.report_parameters.metrics[0] + '__sum'];
-      this.todayRevenue = results[4][0][params4.report_parameters.metrics[0] + '__sum'];
-      this.inventoryData = results[5][0];
-      this.loaded = true;
+
+
+      let ticks= [0];
+      let max = Math.max.apply(null, impList.concat(invList));
+      if (max === 0) {
+        max = 2;
+      }
+      max = NumberFormat.nFormatter(max, 2, 'en-US');
+      const maxSi = max.si;
+      const maxValue = max.value;
+      ticks.push(Math.ceil(Number((maxValue*0.35).toFixed(2))));
+      ticks.push(Math.ceil(Number((maxValue*0.70).toFixed(2))));
+      ticks.push(Math.ceil(maxValue));
+      impList = impList.map(el => { return Number(NumberFormat.nFormatter(el, 2, 'en-US', maxSi)) });
+      invList = invList.map(el => { return Number(NumberFormat.nFormatter(el, 2, 'en-US', maxSi)) });
+
+      this.impGraph.series = [impList];
+      this.inventoryGraph.series = [invList];
+      this.length = impList.length;
+      const impData = {'name': 'impression', 'data': impList};
+      const invData = {'name': 'inventory', 'data': invList};
+      this.hoverGraphData.series = [invData, impData];
+      
+      
+      this.hoverGraphOptions.axisY = {
+        labelInterpolationFnc: function(value) {
+          return value.toString() + ' ' + max.symbol;
+        },
+        type: FixedScaleAxis,
+        ticks: ticks,
+        low: 0
+      }
       this.cdr.detectChanges();
-    });
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
+    }, error: error => {
+      if (!this.ran) {
+        this.ran = true;
+        this.getData();
+      }
+    }});
   }
 
-  formatParamDate(date: Date) {
-    return new Date(date.getTime() - date.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+  setLoader() {
+    setTimeout(() => {
+      this.loaded = true;
+    }, 500);
+    this.isTooltip = true;
   }
-  
-  getDynamicTab() {
-    this.service.getWidgetTabConfigurations('new_campaigns_today').subscribe(config => {
-      if (config.results.length > 0) {
-        this.utils.addEntityTab(config.results[0]);
+
+  setArrowPosition() {
+    if (this.target) {
+      let targetStyle = window.getComputedStyle(this.target.nativeElement, null);
+      let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
+      this.targetArrow.nativeElement.setAttribute('style', 'right:' + (right - 1) + 'px');
+    }
+    if (this.booked) {
+      let bookedStyle = window.getComputedStyle(this.booked.nativeElement, null);
+      let bookedRight = parseInt(bookedStyle.getPropertyValue("right").split('p')[0]);
+      this.bookedArrow.nativeElement.setAttribute('style', 'right:' + (bookedRight - 1) + 'px');
+      if (this.targetBookedSame) {
+        this.targetArrow.nativeElement.setAttribute('style', 'right:' + (bookedRight - 1) + 'px');
       }
-    });
-  }
-  
-  get clickAbiltyOnCampaign() {
-    let index = this.clickabilityRoutes.findIndex(ele => ele === this.router.url);
-    return index != -1;
+    }
   }
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
     this.mixpanelService.widgetUpdated('Sticky Header Widget', false, this.startTime, this.endTime);
   }
+  
+  clickAbiltyOnCampaign() {
+    let index = this.includeReconIconRoutes.findIndex(ele => ele === this.router.url);
+    if (index > -1) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+  
+  getDynamicTab(objectState) {
+    let element = objectState.toLowerCase();
+    this.service.getWidgetTabConfigurations(element).subscribe(config => {
+      if (config.results.length > 0) {
+        this.utils.addEntityTab(config.results[0]);
+      }
+    });
+  }
 }
+

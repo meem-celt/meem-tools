@@ -1,28 +1,156 @@
 @import 'voiro-color';
 
-.quick-graph-details {
-    min-width: 652px;
-    width: 100%;
-    height: 64px;
-    border-radius: 0 0 8px 8px;
-    background-color: #11131e;
-    margin-left: auto;
-    margin-right: auto;
+.delivered {    
+    color: $info_color;
+}
+
+.booked {
+    color: $live-green;
+}
+
+.target {
+    color: $gainsboro;
+}
+
+.progress_chart_wrapper {
+    min-width: 250px;
+    height: 12px;
+    display: block;
+    position: relative;
+    background-color: $valhalla;
+    .delivered {
+        position: absolute;
+        height: 100%;
+        left: 0;
+        border-radius: 1px;
+        background-color: $info_color;
+    }
+    
+    .booked {
+        position: absolute;
+        height: 100%;
+        &::after {
+            content: '';
+            position: absolute;
+            height: 100%;
+            right: 0;
+            border-radius: 1px;
+            border-left: 1px solid $navbar_bg;
+            border-right: 1px solid $navbar_bg;
+            width: 4px;
+            background-color: $live-green;
+
+        }
+    }
+    .arrow-booked {
+        position: absolute;
+        top: 15px;
+        width: 0; 
+        height: 0; 
+        border-left: 3px solid transparent;
+        border-right: 3px solid transparent;            
+        border-bottom: 3px solid $live-green;
+    }
+    .target {
+        position: absolute;
+        height: 100%;
+        &::after {
+            content: '';
+            position: absolute;
+            height: 100%;
+            right: 0;
+            border-radius: 1px;
+            border-left: 1px solid $navbar_bg;
+            border-right: 1px solid $navbar_bg;
+            width: 4px;
+            background-color: $gainsboro;
+        }
+    }
+    .arrow-target {
+        position: absolute;
+        top: -6px;
+        width: 0; 
+        height: 0; 
+        border-left: 3px solid transparent;
+        border-right: 3px solid transparent;            
+        border-top: 3px solid $gainsboro;
+    }
+    .target-delivered {
+        position: absolute;
+        height: 100%;
+        &::after {
+            content: '';
+            position: absolute;
+            height: 100%;
+            right: 0;
+            border-radius: 1px;
+            border-left: 1px solid $navbar_bg;
+            border-right: 1px solid $navbar_bg;
+            width: 4px;
+            background-color: $gainsboro;
+            background-image: linear-gradient(
+                to bottom, 
+                $gainsboro,
+                $gainsboro 50%,
+                $live-green 50%,
+                $live-green 100%,
+                $gainsboro 100%
+                );
+        }
+    }
+
+    .delivered-after {
+        position: absolute;
+        height: 100%;
+        &::after {
+            content: '';
+            position: absolute;
+            height: 100%;
+            right: 0;
+            border-radius: 1px;
+            width: 20px;
+            background-color: $info_color;
+        }
+
+    }
+}
+
+.inventory {
+    .sbh-14 {
+        opacity: 0.8;
+    }
+    .t-10 {
+        color: $info_color;
+        font-weight: bold;
+        letter-spacing: 0.67px;
+    }
+}
+
+.impression {
+    .sbh-14 {
+        opacity: 0.8;
+    }
+
+    .t-10 {
+        color: $orange;
+        font-weight: bold;
+        letter-spacing: 0.67px;
+    }
 }
 
 .graph-tooltip {
     border: 6px solid ;
     border-color: transparent transparent $black-russian transparent;
     margin-left: 30px;
-    top: 46px;
-    z-index: 999;
+    margin-top: -4px;
+    z-index: 1;
 }
 
 .header-notch-hover-graph {
-    width: 400px;
+    width: 200px;
     margin-left: -160px;
     background-color: $black-russian;
-    top: 50px;
+    z-index: 999;
 }
 
 .w-21 {
@@ -30,7 +158,7 @@
     max-width: 21px;
 }
 
-.cursor:hover div {
+.cursor:hover div{
     color: white !important;
     transform: scale(1.05);
 }

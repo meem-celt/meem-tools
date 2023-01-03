@@ -12,7 +12,6 @@
                     <div class="col-5 p-0">
                         <app-upload-component 
                             [editMode]="editMode"
-                            [showFileUploadInEditMode]="!editMode"
                             [initFileIndex]="initFileIndexOnEdit"
                             [copiedFiles]="copiedFiles"
                             [form]="overallForm"
@@ -29,22 +28,9 @@
                     </div>
                     <!-- Form Column -->
                     <div *ngIf="files.length > 0 && overallForm.length > 0 && !this.hide" class="col-7">
-                        <app-pane-tabs [tabs]="tabs" [small]="true" (changeTab)="currentTab = $event"></app-pane-tabs>
-                        <div *ngIf="currentTab === 0" class="form-wrapper">
+                        <div class="sbh-14 d-color mb-3">Document Details</div>
                             <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="overallForm.controls[activeFormIndex]">
                             </app-input-fields>
-                        </div>
-                        <div *ngIf="currentTab === 1">
-                            <app-upload-component
-                                [editMode]="editMode"
-                                [showFileUploadInEditMode]="'true'"
-                                [inputFilesArray]="supportingFiles[activeFileIndex]"
-                                [initFileIndex]="initFileIndexOnEdit"
-                                (deleteFile)="openDeleteModal($event, 'RO Supporting Documents', true, true)"
-                                (fileUploaded)="handleFileUploadForSupportingDoc($event)"
-                                (fileRemoved)="handleFileRemovedForSupportingDoc($event)"
-                            ></app-upload-component>
-                        </div>
                     </div>
                 </div>
         </div>

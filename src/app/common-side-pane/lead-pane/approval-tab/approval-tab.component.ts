@@ -52,7 +52,7 @@ export class ApprovalTabComponent implements OnInit {
   getTabConfig() {
     this.service.getWidgetTabConfigurations('approvalTab').subscribe(element => {
       if (element && element.results && element.results.length > 0 && element.results[0].meta) {
-        this.buttonConfig = element.results[0].meta;
+       this.buttonConfig =  element.results[0].meta;
       }
     });
   }
@@ -85,11 +85,11 @@ export class ApprovalTabComponent implements OnInit {
           }
           group['approvers'] = res.groups[data].users;
           group['approvers'].forEach(res => {
-            if (res) {
+            if(res) {
               if (res['user__username'] === this.currentUserUsername) {
                 group['isCurrentUser'] = true;
               }
-              if (res['hasApproved'] || res['hasRejected']) {
+              if(res['hasApproved'] || res['hasRejected']) {
                 group['approverOrRejector'] = res['user__name'] ? res['user__name'] : res['user__username'] ? res['user__username'] : '-';
               }
               if (res['timestampOfAction']) {
@@ -112,7 +112,7 @@ export class ApprovalTabComponent implements OnInit {
     this.isApprovalStateOpen[i] = $event;
   }
 
-  approveOrRejectLead(appendData?: any) {
+  approveOrRejectLead(appendData?:any) {
     if (this.approverGroup) {
       const approver = this.approverArr.filter(approver => approver.group_name === this.approverGroup);
       if (approver && approver[0].approver_id) {
@@ -137,20 +137,20 @@ export class ApprovalTabComponent implements OnInit {
             this.dataShare.closeDialogBox();
             this.getApprovalStatus();
             this.dataShare.setPageReload(true);
-            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been ' + (this.approverAction === 'Approve' ? 'approved' : 'rejected') + ' successfully', 'success');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been ' + (this.approverAction === 'Approve' ? 'approved' : 'rejected') + ' successfully','success');
             this.mixpanelWidgetEvent(true, ['NA']);
           }
         }, error: err => {
           this.isLeadApproving = false;
           this.dataShare.closeDialogBox();
-          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been ' + (this.approverAction === 'Approve' ? 'approved' : 'rejected'), 'error');
+          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been ' + (this.approverAction === 'Approve' ? 'approved' : 'rejected'),'error');
           this.mixpanelWidgetEvent(false, this.utilService.errorToList(err['error']));
         }});
       } else {
-        this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' does not have approver id', 'error');
+        this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' does not have approver id','error');
       }
     } else {
-      if (this.approverAction === 'Revoke') {
+      if(this.approverAction === 'Revoke') {
         this.isLeadApproving = true;
         this.service.revokeLeadApprovals(this.id).subscribe({ next: res => {
           if(res) {

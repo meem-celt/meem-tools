@@ -14,15 +14,12 @@ export class InputLabelComponent implements AfterViewInit {
   @Input() horizontalOrientation: boolean;
   @Input() darkTheme: boolean;
   data = {};
-  infoPopup: any;
-  showPopup: boolean = false;
   tooltipText: string;
 
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit(): void {
     this.setLabel();
-    this.setInfoPopup()
     this.cdr.detectChanges();
   }
 
@@ -95,10 +92,6 @@ export class InputLabelComponent implements AfterViewInit {
     return null;
   }
 
-  setInfoPopup() {
-    this.infoPopup = this.fields?.metaData?.infoPopup? this.fields?.metaData?.infoPopup: '';
-  }
-  
   setLabelBasedOnOtherFields() {
     const meta = this.fields?.metaData?.hasOwnProperty('setLabelByField') ? this.fields.metaData['setLabelByField'] : {};
     if(meta['lookUpKey'] && meta['lookUpValues'] && this.form?.controls?.[meta['lookUpKey']]) {

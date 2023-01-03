@@ -41,6 +41,7 @@ export class NotificationSidePaneComponent implements OnInit, OnDestroy {
           this.setDropDownItems(this.currentTabMeta);
         }
       });
+
     this.dataShareSubscription = this.dataShare.getDialogForm().subscribe(form => {
       if (form?.['controls']?.['value'] && this.dataShareSubscription) {
         NotificationValidator.setCustomValidatorForDND(form);

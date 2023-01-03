@@ -65,14 +65,7 @@ export class IconHtmlPipe implements PipeTransform {
         html = `
             <span class="icon2-brand ${customClasses ? customClasses : ''}"></span>
             `
-          break;
-  
-      case "Brand":
-      case "brand":  
-          html = `
-              <span class="icon2-brand ${customClasses ? customClasses : ''}"></span>
-              `
-          break;
+        break;
 
       case "Agency":
       case "Master Agency":
@@ -182,15 +175,16 @@ export class IconHtmlPipe implements PipeTransform {
               `;
         break;  
         
-      case 'ticket':
-        html = `
-            <span class="icon3-ticket ${customClasses ? customClasses : ''}"></span> 
-              `;
-        break;  
-
       default:
         html = `
-            <div class="${value ? value : ''} ${customClasses ? customClasses : ''}"></div>
+            <span class="${value} ${customClasses ? customClasses : ''} d-flex">
+              <span class="path1"></span>
+              <span class="path2"></span>
+              <span class="path3"></span>
+              <span class="path4"></span>
+              <span class="path5"></span>
+              <span class="path6"></span>
+            </span>
             `
         break;
     }

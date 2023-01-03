@@ -1,3 +1,15 @@
+<ngx-file-drop *ngIf="!editMode" dropZoneClassName="upload-component-dropzone-wrapper" (onFileDrop)="dropped($event)" [accept]="acceptedFileFormats">
+    <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
+        <div class="row mt-4 mb-4 cursor upload-file justify-content-center align-items-center" (click)="openFileSelector()">
+            <span class="ic-48 icon3-upload d-block"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>
+            <div class="ml-3 mt-2 t-12 d-color">
+              <span class="pb-color"><a>Upload files </a></span>or just drag and drop.
+              <br>
+          </div>
+        </div>
+    </ng-template>
+</ngx-file-drop>
+
 <!-- Preview Array -->
 <div *ngIf="filesArray.length > 0">
     <div
@@ -11,28 +23,21 @@
                 <span *ngIf="file && file.type && !file.type.includes('image')" class="icon2-ro-doc file-icon"></span>
             </div>
             <div *ngIf="editMode" class="file-icon-wrapper">
-                <img *ngIf="checkIfImage(file.documentName || file.name)" class="image-preview" [src]="file['file'] || file['url'] || file['documentUrl'] || file['document']" />
+                <img *ngIf="checkIfImage(file.documentName || file.name)" class="image-preview" [src]="file['file'] || file['url'] || file['documentUrl']" />
                 <span *ngIf="!checkIfImage(file.documentName || file.name)" class="icon2-ro-doc file-icon"></span>
             </div>
             <div class="file-details-wrapper">
-                <div *ngIf="!file['title']" style="max-width: 135px;" class="d-color t-14 mb-2" appEllipses>{{ file['name'] ? file['name'] : file['documentName'] }}</div>
+                <div *ngIf="!file['title']" style="max-width: 135px;" class="d-color t-14 mb-2" appEllipses>{{ file.name }}</div>
                 <div *ngIf="file['title']" style="max-width: 135px;" class="d-color t-14 mb-2" appEllipses>{{ file.title }}</div>
-                <div *ngIf="!editMode && file['size']" class="cg-color t-10">{{ file.size | fileSize }}</div>
-                <div *ngIf="editMode && file['size']" class="cg-color t-10">{{ (file.documentSize || file.size) | fileSize }}</div>
-                <div *ngIf="file['documentName']" class="cg-color t-10">{{ file['documentName'].split('.')[1].toUpperCase() }} file</div>
-                <div class="row m-0 d-flex justify-content-between">
-                    <div *ngIf="editMode && form && form['controls'][i]" class="mt-2 align-items-start t-10 cg-color">
-                        <span *ngIf="form['controls'][i]['valid']"><span class="ic-10 icon2-check mr-1 badge-complete"></span>Complete</span>
-                        <span *ngIf="!form['controls'][i]['valid']"><span class="ic-10 icon2-fail mr-1 badge-incomplete"></span>Details Incomplete</span>
-                    </div>
-                    <div *ngIf="!editMode && copiedFiles && form && form['controls'][i]" class="mt-2 align-items-start t-10 cg-color">
-                        <span *ngIf="form['controls'][i + copiedFiles.length] && form['controls'][i + copiedFiles.length]['valid']"><span class="ic-10 icon2-check mr-1 badge-complete"></span>Complete</span>
-                        <span *ngIf="form['controls'][i + copiedFiles.length] && !form['controls'][i + copiedFiles.length]['valid']"><span class="ic-10 icon2-fail mr-1 badge-incomplete"></span>Details Incomplete</span>
-                    </div>
-                    <div class="mt-1" *ngIf="file['content_type_name'] === 'Lead ro doc'" tooltip="Replace Document">
-                        <span class="ic-12 icon3-swap cursor" (click)="replaceFile.click()"></span>
-                        <input #replaceFile type="file" style="display:none" (change)="handleFileReplace(replaceFile)">
-                    </div>
+                <div *ngIf="!editMode" class="cg-color t-10">{{ file.size | fileSize }}</div>
+                <div *ngIf="editMode" class="cg-color t-10">{{ (file.documentSize || file.size) | fileSize }}</div>
+                <div *ngIf="editMode && form && form['controls'][i]" class="mt-2 align-items-start t-10 cg-color">
+                    <span *ngIf="form['controls'][i]['valid']"><span class="ic-10 icon2-check mr-1 badge-complete"></span>Complete</span>
+                    <span *ngIf="!form['controls'][i]['valid']"><span class="ic-10 icon2-fail mr-1 badge-incomplete"></span>Details Incomplete</span>
+                </div>
+                <div *ngIf="!editMode && copiedFiles && form && form['controls'][i]" class="mt-2 align-items-start t-10 cg-color">
+                    <span *ngIf="form['controls'][i + copiedFiles.length] && form['controls'][i + copiedFiles.length]['valid']"><span class="ic-10 icon2-check mr-1 badge-complete"></span>Complete</span>
+                    <span *ngIf="form['controls'][i + copiedFiles.length] && !form['controls'][i + copiedFiles.length]['valid']"><span class="ic-10 icon2-fail mr-1 badge-incomplete"></span>Details Incomplete</span>
                 </div>
             </div>
         </div>
@@ -41,19 +46,3 @@
         <span *ngIf="i === activeIndex" class="icon2-chevron-right t-10 align-self-center ml-2 active-icon"></span>
     </div>
 </div>
-
-<div *ngIf="filesArray.length === 0 && editMode">
-    <div class="text-center t-12 text-uppercase blue-haze-color my-4">No Documents Associated</div>
-</div>
-
-<ngx-file-drop *ngIf="showFileUploadInEditMode" dropZoneClassName="upload-component-dropzone-wrapper" (onFileDrop)="dropped($event)" [accept]="acceptedFileFormats">
-    <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
-        <div class="row mt-4 mb-4 cursor upload-file justify-content-center align-items-center" (click)="openFileSelector()">
-            <span class="ic-48 icon3-upload d-block"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>
-          <div class="ml-3 mt-2 t-12 d-color">
-              <span class="pb-color"><a>Upload files </a></span>or just drag and drop.
-              <br>
-          </div>
-        </div>
-    </ng-template>
-</ngx-file-drop>

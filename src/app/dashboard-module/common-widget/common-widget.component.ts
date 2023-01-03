@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChange
 import { addDays, addYears, differenceInMonths, format, startOfToday, startOfTomorrow } from 'date-fns/esm';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'dashboard-common-widget',
@@ -14,7 +15,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   @Input() globalFilter: any;
   @Input() globalFilterChanged: number;
   @Input() recheck: number;
-  @Input() externalData: any[];
   expanded = false;
   initialLoad = false;
   resultArrived = false;
@@ -22,7 +22,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   formLoaded = false;
   height = 196;
   chartType: string;
-  card_type_name: string;
   colors = [];
   chartMetrics = [];
   legend: string;
@@ -53,9 +52,10 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   searchable = false;
   tabs = [];
   tabIndex: number;
+  calculatedMetrics = {};
   activeChart = 0;
 
-  constructor(private cdr: ChangeDetectorRef) { }
+  constructor(private cdr: ChangeDetectorRef, private service: ApiService) { }
 
   ngOnInit(): void {
     this.searchSubscription = this.searchSubject.pipe(debounceTime(500)).subscribe(searchTextValue => {
@@ -72,7 +72,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       this.chartSwitch = this.cardData.chart_meta.chartSwitch;
     }
     this.chartType = this.cardData.chart_type_name;
-    this.card_type_name = this.cardData?.card_type_name ? this.cardData.card_type_name : this.cardData?.chart_meta?.card_type_name;
     if (this.cardData.colors) {
       this.colors = [...this.cardData.colors];
     }
@@ -81,7 +80,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       this.resultArrived = true;
     }
     if (['Bar', 'Line', 'Combine'].includes(this.chartType)) {
-      this.legend = this.card_type_name == 'A2H' ? 'top' : 'bottom';
+      this.legend = this.cardData.card_type_name == 'A2H' ? 'top' : 'bottom';
     }
     let metrics = [];
     let dimensions = [];
@@ -98,7 +97,14 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       }
     }
     if (this.cardData.chart_meta?.calculatedMetrics) {
-      this.params.report_parameters['calculated_metrics'] = [...this.cardData.chart_meta.calculatedMetrics];
+      if (Array.isArray(this.cardData.chart_meta.calculatedMetrics)) {
+        this.cardData.chart_meta.calculatedMetrics.forEach((metric: any) => {
+          this.calculatedMetrics = Object.assign(this.calculatedMetrics, metric);
+        });
+      } else {
+        this.calculatedMetrics = Object.assign(this.calculatedMetrics, this.cardData.chart_meta.calculatedMetrics);
+      }
+      this.params.report_parameters['calculated_metrics'] = Object.assign({}, this.calculatedMetrics);
     }
     if (this.cardData.chart_meta?.dimensionFilters) {
       this.params.report_parameters.dimension_filters = [...this.cardData.chart_meta.dimensionFilters];
@@ -261,9 +267,9 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
             }
 
             if (this.cardData?.chart_meta?.replaceCalculatedMetrics && key == this.cardData.chart_meta.replaceCalculatedMetrics.key) {
-              this.params.report_parameters['calculated_metrics'] = [...this.cardData.chart_meta.calculatedMetrics];
-              this.params.report_parameters['calculated_metrics'].forEach((metric: any, index: number) => {
-                this.params.report_parameters['calculated_metrics'][index]['formula'] = this.params.report_parameters['calculated_metrics'][index]['formula'].replace('{0}', this.subFilter[key][this.cardData.chart_meta.replaceCalculatedMetrics.field]);
+              this.params.report_parameters['calculated_metrics'] = Object.assign({}, this.calculatedMetrics);
+              Object.keys(this.params.report_parameters['calculated_metrics']).forEach(metric => {
+                this.params.report_parameters['calculated_metrics'][metric] = this.params.report_parameters['calculated_metrics'][metric].replace('{0}', this.subFilter[key][this.cardData.chart_meta.replaceCalculatedMetrics.field]);
               });
             }
           }
@@ -336,7 +342,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     this.resultArrived = false;
     this.resultEmpty = false;
     this.chartMetrics = [];
-    this.card_type_name = this.chartSwitch[chartIndex]['type'];
+    this.cardData.card_type_name = this.chartSwitch[chartIndex]['type'];
     this.chartType = this.chartSwitch[chartIndex]['type'];
     this.activeChart = chartIndex;
   }

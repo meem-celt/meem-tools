@@ -5,8 +5,8 @@ import { ApiService } from 'src/app/_services/api.service';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { NotificationService } from 'src/app/_services/notification.service';
 import { MultiInputFormValidator } from './multi-input-feilds.validator';
+import { NotificationService } from 'src/app/_services/notification.service';
 
 @Component({
   selector: 'app-multi-input-fields',
@@ -165,20 +165,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       if (value && !this.fields.value)
         this.form.setControl(this.fields.key, this.setExistingValues(value));
         this.cdr.detectChanges();
-    }
-  }
-
-  setCustomDataByUrl() {
-    if (this.meta?.['setCustomDataByUrl']) {
-      const url = this.meta['setCustomDataByUrl']['url'];
-      const lookUpKey = this.meta['setCustomDataByUrl']['lookUpKey'];
-      if (url)
-        if (this.meta['setCustomDataByUrl']['setCustomDNDData']) {
-          const getData = async () => await this.notificationService.getIfPauseOrDNDNotificationEnabledByUser('DND', this.meta['setCustomDataByUrl']);
-          getData().then(res => {
-            this.form.setControl(this.fields.key, this.setExistingValues(res));
-          });
-        }
     }
   }
 

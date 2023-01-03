@@ -168,7 +168,7 @@ export class CommonSidePaneComponent implements OnInit {
   getPaneClass(paneType: string) {
     return [DatatableConfig.REVENUEPANE, DatatableConfig.HISTORYPANE, DatatableConfig.NOTIFICATIONSPANE].includes(paneType);
   }
-  
+
   getSidePaneName(): string {
     const paneType = (this.paneType == DatatableConfig.APPROVALPANE)? DatatableConfig.LEAD_DETAILS: this.paneType;
     let sidePaneName = paneType[0].toUpperCase();

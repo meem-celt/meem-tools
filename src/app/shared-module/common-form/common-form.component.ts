@@ -41,7 +41,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Input() sessionStorageDelete = false;
   @Input() column = false;
   @Input() globalFilter = false;
-  @Input() formEdit: boolean = false;
   acceptExternalData: boolean;
   fieldsData: any;
   subTitle: any;
@@ -103,7 +102,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
               });
               const firstElementWithError = this.el.nativeElement.querySelector('#' + filteredObjects[0] + "_field");
               this.scrollTo(firstElementWithError);
-              this.formLoaded.emit(false);
               return;
             }
           }
@@ -315,7 +313,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     }
     if (this.externalData && !this.id) {
       this.setDataToExistingForm(this.externalData, formName, fields);
-      this.formEdit ? this.form['isEditForm'] = true : true;
     } else if (this.formSubmitUrl && this.id && !this.acceptExternalData) {
       let keys = this.fieldCS.getMetaKeys(this.fields).concat(this.fields.map(el => el.key));
       if (keys.length > 0) {
@@ -490,13 +487,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
                   if (this.externalData.hasOwnProperty(key) && value !== this.externalData[key]) {
                     this.externalData = {};
                   }
-                }
-              }
-              //clear external data from form, before switching to other dynamic form 
-              if(this.metaValues?.['clearFormExternalData']?.key) {
-                const key = this.metaValues['clearFormExternalData'].key;
-                if(this.externalData.hasOwnProperty(key) && value !== this.externalData[key]) {
-                  this.externalData = {};
                 }
               }
               this.getFormConfigurations(this.fieldCS.getDynamicFormName(field, value), field['key']);

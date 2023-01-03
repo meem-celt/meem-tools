@@ -59,6 +59,7 @@ import { ApiService } from '../_services/api.service';
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
 import { NotificationModule } from '../notification-module/notification.module';
+
 @NgModule({
   declarations: [
     CommonSidePaneComponent,

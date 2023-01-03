@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, ViewChild } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -25,12 +25,7 @@ export class FilePreviewComponent {
   @Input() permission: string;
   currentDoc = 0;
 
-  tabs = ["Line Items", "Supporting Documents"];
-  currentTab = 0;
-  supportingDocs = [];
-
   @ViewChild('filePreviewModal', { static: true }) filePreviewModal;
-  @ViewChild('replaceFile') replaceFile: ElementRef;
 
   constructor(
     private dataShare: DataShareService,
@@ -51,7 +46,6 @@ export class FilePreviewComponent {
   ngOnChanges(changes) {
     if (changes && changes.docs && changes.docs.currentValue) {
       this.docs = [...changes.docs.currentValue];
-      this.getTabs();
       if (changes.docFormGroup && changes.docFormGroup.currentValue) {
         this.docFormGroup = changes.docFormGroup.currentValue;
       }
@@ -61,7 +55,6 @@ export class FilePreviewComponent {
 
   openModal() {
     this.modalRef = this.modalService.show(this.filePreviewModal, { id: 1, class: 'modal-dialog-centered file-preview-modal', keyboard: false, ignoreBackdropClick: true  });
-    this.currentTab = 0;
   }
 
   openEditModal() {
@@ -75,30 +68,12 @@ export class FilePreviewComponent {
         'isOpened': true, 
         'formGroupName': this.docFormGroup, 
         'docs': [...this.docs], 
-        'supportingDocs': [...this.supportingDocs],
         'currentDoc': this.currentDoc, 
         'isGenericComponent': this.isGenericComponent, 
         'isScreenShotComponent': this.isScreenShotComponent,
         'recordId':  pageId
       });
     }
-  }
-
-  getTabs() {
-    this.tabs = ["Line Items", "Supporting Documents"];
-    if (this.docs.length > 0 && this.docs[this.currentDoc]['lineItems']) {
-      this.tabs[0] = `${this.tabs[0]} (${this.docs[this.currentDoc]['lineItems'].length})`;
-      this.service.getSupportingDocsForRODoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-        this.tabs[1] = `${this.tabs[1]} (${result['recordsTotal']})`;
-        this.supportingDocs = result['results'];
-      })
-    }
-  }
-
-  downloadZip() {
-    this.service.getRoAndSupportDocs(this.docs[this.currentDoc]['id']).subscribe(result => {
-      this.utilService.setToast("RO and Supporting Documents downloaded successfully", "success");
-    })
   }
 
   openDeleteModal() {
@@ -130,19 +105,6 @@ export class FilePreviewComponent {
 
   viewFullSize(url) {
     window.open(url, "_blank");
-  }
-
-  handleFileReplace(files: any) {
-    for (let i = 0; i < files.files.length; i++) {
-      const file = files.files[i];
-      let form = new FormData();
-      form.append('document', file);
-      this.service.replaceRoDoc(this.docs[this.currentDoc]['id'], form).subscribe(result => {
-        this.utilService.setToast('RO Document replaced successfully', 'success');
-        this.closeModal();
-        this.dataShare.setTabReload('Documents');
-      })
-    }
   }
 
   checkIfImage(filename) {
@@ -207,7 +169,6 @@ export class FilePreviewComponent {
         }
         break;
     }
-    this.getTabs();
   }
 
   closeDeleteModal() {

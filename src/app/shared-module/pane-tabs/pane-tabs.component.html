@@ -26,7 +26,6 @@
         {{ paneTab?.displayName ? paneTab.displayName : paneTab }} {{ count?.length ? ('(' + count[i] + ')') : '' }}
         <span *ngIf="isValid?.length" [ngClass]="isValid[i] ? 'icon2-check blgr-color' : 'icon2-fail bwn-color'"
             class="ml-1 text-center pww-color ic-12"></span>
-        <span *ngIf="icons?.length" [innerHTML]="icons[i]"></span>
         <span [ngClass]="i === activeTabIndex ? 'd-block': 'd-none'" class="icon2-chevron-right ic-12 d-color mr-3 op-8"
             *ngIf="position === 'horizontal'"></span>
     </div>

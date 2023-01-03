@@ -1,6 +1,6 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input, ViewChild, ElementRef, OnInit } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { UntypedFormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-toggle-field',
@@ -122,4 +122,9 @@ export class ToggleFieldComponent implements OnInit, AfterViewInit {
     this.buttonCSS = this.fields?.metaData?.['buttonCSS'] ? this.fields.metaData['buttonCSS'] : this.buttonCSS;
     this.utilsService.setToggleButtonCSS(this.buttonCSS, this.defaultButtonCSS);
   }
+
+  // get sliderProperty() {
+  //   return (this.width - 25).toString().concat('px');
+  // }
+
 }

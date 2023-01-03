@@ -50,7 +50,7 @@ export class DataShareService {
     private formPaneStatus = new BehaviorSubject<{}>({});
     private pushToAdserverButtonStatus = new Subject<boolean>();
     private notificationAction =  new BehaviorSubject<{}>({});
-    private dialogForm = new BehaviorSubject<{}>({});
+    private dialogForm = new BehaviorSubject<{}>({});;
     private popUpInfo = new BehaviorSubject<{}>({});
 
     getFilePreviewModalState() {
@@ -344,7 +344,7 @@ export class DataShareService {
     getBulkUploadDatatableSummaryStatus(){
         return this.reloadBulkUploadDatatableSummaryStatus.asObservable();
     }
-
+    
     setBulkUploadCompltedStatus(status: boolean){
         this.bulkUploadCompletedStatus.next(status);
     }

@@ -169,7 +169,7 @@ export class DialogComponent implements OnInit, OnDestroy {
       this.dataShareService.toggleDialogForm($event);
     }, 500);
   }
-  
+
   ngOnDestroy(): void {
     this.dialogSubcription.unsubscribe();
   }

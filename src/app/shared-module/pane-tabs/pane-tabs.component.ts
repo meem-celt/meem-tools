@@ -23,6 +23,7 @@ export class PaneTabsComponent implements OnChanges {
   rightScrollEnds = false;
 
   constructor() { }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes?.reset) {
       this.activeTabIndex = 0;

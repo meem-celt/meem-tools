@@ -44,7 +44,6 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
   metaDataConfig = {
     templateColumns: 3
   }
-  reconcileStatusObj = {};
 
   constructor(private service: ApiService, private fieldCS: FieldControlService, private fb: UntypedFormBuilder,
     private cdr: ChangeDetectorRef, private utilService: UtilsService,private dataShare: DataShareService) {
@@ -68,15 +67,6 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
       this.formJoin = new UntypedFormGroup({ form1: this.form, form2: this.reconForm });
       this.goalReconData = changes.goalReconData.currentValue;
       this.setLeadIDtoSessionStorageForReconCurrency();
-      this.service.geReconciliationStatus().subscribe({
-        next: (result) => {
-          if (result?.results) {
-            result.results.forEach(el => {
-              this.reconcileStatusObj[el.name] = el.id;
-            })
-          }
-        }
-      });
     }
   }
 
@@ -121,7 +111,6 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
       result.results.forEach((formConfig, index) => {
         const config = formConfig;
         this.reconFormFields = this.fieldCS.toFormFieldObjects(config.fields);
-        this.reconFormFields = this.reconFormFields.sort((a, b) => a.orderingNumber - b.orderingNumber);
         this.reconForm = this.fieldCS.toExistingGroup(this.reconForm, this.reconFormFields);
         for (let i = 0; i < this.subCampaignData.length; i++) {
           let id = (this.subCampaignData[i].id).toString();
@@ -132,18 +121,13 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
           this.array = this.reconForm.get(id) as UntypedFormArray;
           this.array.removeAt(0);
           this.overrideRevenueIdsArr.push({
-            'bookedRevenueOverrideId': bookedRevenueOverrideId, 
-            'deliveredRevenueOverrideId': deliveredRevenueOverrideId,
-            'overrideBookedRevenue': false, 
-            'overrideDeliveredRevenue': false,
-            'reconciliationStatus': this.subCampaignData[i]?.reconciliationStatus ? this.subCampaignData[i].reconciliationStatus : '',
-            'backGroundColor' : this.subCampaignData[i]?.reconciliationStatus ? this.setBackGroundColor(this.subCampaignData[i].reconciliationStatus) : '',
-            'borderColor' : this.subCampaignData[i]?.reconciliationStatus ? this.setBackGroundColor(this.subCampaignData[i].reconciliationStatus, true) : '',
+            'bookedRevenueOverrideId': bookedRevenueOverrideId, 'deliveredRevenueOverrideId': deliveredRevenueOverrideId,
+            'overrideBookedRevenue': false, 'overrideDeliveredRevenue': false
           });
           this.reconFormFields[0].disabled = true;
           this.array.push(this.fieldCS.toFormGroup(this.reconFormFields));
           if (this.reconForm && this.subCampaignData[i]) {
-            this.formArr[i].data[0].controls["reconDateRange"].setValue(`${this.subCampaignData[i].startDate},${this.subCampaignData[i].endDate}`);
+            this.formArr[i].data[0].controls["reconDateRange"].setValue(`${this.subCampaignData[i].startDate}, ${this.subCampaignData[i].endDate}`);
             this.formArr[i].data[0].controls["reconDateRange"].disable();
             this.formArr[i].data[0].controls["reconciledBookedRevenue"].setValue(this.subCampaignData[i].overriddenBookedRevenue);
             this.formArr[i].data[0].controls["reconciledDeliveredRevenue"].setValue(this.subCampaignData[i].overriddenDeliveredRevenue);
@@ -186,40 +170,33 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
       let campaign = {};
       campaign['id'] = form.id;
       const formData = form.data[0];
+
       campaign['startDate'] = formData.controls['reconDateRange'].value.split(',')[0];
       campaign['endDate'] = formData.controls['reconDateRange'].value.split(',')[1];
+      // remove space from forst char. fix it later
+      campaign['endDate'] = campaign['endDate'].slice(0, 0) + campaign['endDate'].slice(1);
       campaign['overriddenBookedRevenue'] = formData.controls['reconciledBookedRevenue'].value;
       campaign['overrideBookedRevenue'] = this.overrideRevenueIdsArr[index].overrideBookedRevenue;
 
       campaign['overriddenDeliveredRevenue'] = formData.controls['reconciledDeliveredRevenue'].value;
       campaign['overrideDeliveredRevenue'] = this.overrideRevenueIdsArr[index].overrideDeliveredRevenue;
       campaign['exchangeRate'] = formData.controls['exchangeRate'].value;
-      if(this.subCampaignData?.[index]?.reconciliationStatus) {
-        campaign['reconciliationStatus'] = this.checkIfRevenueManuallyReconciled(formData, index, this.subCampaignData[index].reconciliationStatus);
-      }
       submissionData['subCampaign'].push(campaign);
     });
-    this.dataShare.setLoaderState( {loading: true, loaderPosition: 85} );
     this.service.setReconReport(this.pageId, submissionData).subscribe(res => {
       if (res) {
-        this.dataShare.setLoaderState({ loading: false });
         this.displayDataChange.emit(true);
         this.reconOptionsFormLoad = false;
         this.formArr = [];
         this.overrideRevenueIdsArr = [];
         this.utilService.setToast('Recon Data Updated Successfully', { iconClass: 'icon-approved', color: '#2F325A;' });
       }
-    }, err => {
-      this.dataShare.setLoaderState({ loading: false });
     });
   }
 
   overrideRevenue(event, j, key) {
     this.overrideRevenueIdsArr[j][key] = event.target.checked;
     this.reconForm.controls[key].setValue(event.target.checked);
-    if(this.formArr?.[j]?.data?.[0]?.controls?.[key]) {
-      this.formArr[j].data[0].controls[key].markAsTouched();
-    }
   }
 
   getLockColor() {
@@ -232,34 +209,6 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
       this.form.controls['roValue'].enable();
       return '#19D27E';
     }
-  }
-
-  setBackGroundColor(reconciliationStatus, borderColor?) {
-    let color;
-    switch (reconciliationStatus) {
-      case ('Auto Reconciled'):
-        color = borderColor ? '#19D27E' : 'rgba(25, 210, 126, 0.1)';
-        break;
-      case ('Manually Reconciled'):
-        color = borderColor ? '#7B40FF' : 'rgba(123, 64, 255, 0.1)';
-        break;
-    }
-
-    return color;
-  }
-
-  checkIfRevenueManuallyReconciled(formData, index, reconciliationStatus) {
-    const subCampaignData = this.subCampaignData[index];
-    let isManuallyReconciled = this.reconcileStatusObj[reconciliationStatus];
-    const formValue = formData.value;
-    if(!this.overrideRevenueIdsArr[index].overrideBookedRevenue && !this.overrideRevenueIdsArr[index].overrideDeliveredRevenue && reconciliationStatus === 'Not Reconciled') {
-      isManuallyReconciled = this.reconcileStatusObj['Not Reconciled'];
-    } else if ((formData?.controls?.['reconciledBookedRevenue'].dirty && Number(subCampaignData.overriddenBookedRevenue) !== Number(formValue['reconciledBookedRevenue']))
-      || (formData?.controls?.['reconciledDeliveredRevenue'].dirty && Number(subCampaignData.overrideDeliveredRevenue) !== Number(formValue['reconciledDeliveredRevenue']))
-      || (formData?.controls?.['overrideBookedRevenue'].touched || formData?.controls?.['overrideDeliveredRevenue'].touched)) {
-        isManuallyReconciled = this.reconcileStatusObj['Manually Reconciled'];
-    }
-    return isManuallyReconciled;
   }
 
   onCancel() {

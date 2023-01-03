@@ -9,7 +9,7 @@ import packageJson from '../../package.json';
   styleUrls: ['./app.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AppComponent {
+export class AppComponent  {
   loaded = false;
   isLoginPage: boolean;
   version = packageJson.version;

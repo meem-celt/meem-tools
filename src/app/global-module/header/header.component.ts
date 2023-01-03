@@ -42,7 +42,14 @@ export class HeaderComponent implements OnInit {
     private pageConfig: PageComponentActionsService,
     private formUtilService: FormUtilService,
     private messagingService: MessagingService,
-    private userService: UserService) { }
+    private userService: UserService) {
+      this.dataShare.getNewOrgLogo().subscribe(result => {
+        if (result) {
+          this.getUserDetails();
+          this.dataShare.toggleNewOrgLogo(false);
+        }
+      })
+    }
 
   ngOnInit(): void {
     this.dataShare.getNewOrgLogo().subscribe(result => {

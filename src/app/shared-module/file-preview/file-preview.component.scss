@@ -23,54 +23,6 @@
         .col-body {
             padding: 0 24px;
         }
-        .details-wrapper {
-            height: 160px;
-            padding: 8px 12px;
-            overflow-y: auto;
-            .details-inner-wrapper {
-                border: 1px solid $white-lilac;
-                border-radius: 6px;
-                height: 40px;
-                padding: 8px;
-                .file-icon-wrapper {
-                    width: 60px;
-                    height: 60px;
-                    border-radius: 6px;
-                    background-color: rgba(108,115,153,0.5);
-                    display: flex;
-                    justify-content: center;
-                    .image-preview {
-                        align-self: center;
-                        height: 32px;
-                        width: 32px;
-                    }
-                    .file-icon {
-                        height: 100%;
-                        display: flex;
-                        font-size: 24px;
-                        color: #808080;
-                        justify-content: center;
-                        align-items: center;
-                    }
-                }
-                .file-details-wrapper {
-                    padding: 8px;
-                    width: calc(100% - 85px);
-                }
-                .file-download-icon-wrapper {
-                    width: 20px;
-                    margin: auto 0;
-                }
-            }
-        }
-        .footer {
-            height: 58px;
-            padding: 12px;
-            border-top: 1px solid $gainsboro;
-        }
-    }
-    .details-h-60 {
-        height: 60px !important;
     }
     .nav-oval-right,
     .nav-oval-left {

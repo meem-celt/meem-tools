@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NavigationStart, Router } from '@angular/router';
 import { MixpanelService } from '../../../_services/mixpanel.service';
@@ -10,10 +10,10 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
   templateUrl: './title.component.html',
   styleUrls: ['./title.component.scss']
 })
-export class TitleComponent implements OnInit {
-  @Input() sticky;
+export class TitleComponent {
   pageDetailsLoaded = false;
   pageDetails;
+  @Input() sticky;
   excludedRoutes = ['campaignDetail'];
   includeChannelLoader = ['advertiser', 'brand', 'agency'];
   includeStatusRoutes = ['leadDetail'];
@@ -33,12 +33,9 @@ export class TitleComponent implements OnInit {
   status: any;
 
   constructor(private dataShare: DataShareService,private router: Router, private pageConfig: PageComponentActionsService,
-    private utilService: UtilsService, private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef) { }
-
-  ngOnInit(): void {
+    private utilService: UtilsService, private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef) { 
     this.setLoaderState();
-    
-    this.router.events.forEach((event) => {
+    router.events.forEach((event) => {
       if (event instanceof NavigationStart) {
         this.pageDetails = {};
         this.pageDetailsLoaded = false;
@@ -83,7 +80,6 @@ export class TitleComponent implements OnInit {
           this.showGlobalFilter = true;
         }
       }
-      this.cdr.detectChanges();
     });
     setTimeout(() => {
       let element = <HTMLInputElement>(document.getElementById('topHeader'));
@@ -93,6 +89,7 @@ export class TitleComponent implements OnInit {
         this.cdr.detectChanges();
       }
     }, 250);
+    this.cdr.detectChanges();
   }
 
   changeDrilldown(event) {
@@ -105,7 +102,6 @@ export class TitleComponent implements OnInit {
     this.includeChannelLoader.forEach(route => {
       if (this.router.url.includes(route)) {
         this.channelLoader = true;
-        this.cdr.detectChanges();
       }
     });
   }
@@ -126,7 +122,7 @@ export class TitleComponent implements OnInit {
     let state = ObjectState.find(ele => ele.name === 'Live' || ele.name === 'Paused' || ele.name === 'Completed');
     if (state) {
       this.appObjectState = false;
-      return this.utilService.getStrWithoutUnderscores(state.name);
+      return this.getCapitalized(state.name);
     } else {
       let appState = ObjectState.find(ele => ele.state_type__name === "Lead State" || ele.state_type__name === "Lead State/Approvals");
       if (appState) {
@@ -138,5 +134,9 @@ export class TitleComponent implements OnInit {
         return false;
       }
     }
+  }
+
+  getCapitalized(str) {
+    return this.utilService.getStrWithoutUnderscores(str);
   }
 }

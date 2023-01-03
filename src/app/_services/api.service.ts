@@ -4,6 +4,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { AppConfig } from '../app.config';
 
 import { LoginModel } from '../_models/login';
+import { Notch } from '../global-module/top-header/notch/notch';
 import { GoalStateObject } from '../core-module/lead-detail/delivery-status/delivery-status'
 import { LineItemTargetingObject } from '../_models/lineItemDetail';
 import { DataTableConfirgurations } from '../shared-module/datatable/_models/datatable.model';
@@ -80,6 +81,10 @@ export class ApiService {
 
   getFormConfig(formName: string) {
     return this.cacheHttp.get({ url: this.config.formConfiguration + formName + '/?depth=2', headers: this.headers });
+  }
+
+  getNotchData(): Observable<Notch> {
+    return this.http.get<Notch>(this.config.notchData, { headers: this.headers });
   }
 
   getLeadCaptionData(id): Observable<any> {
@@ -554,7 +559,7 @@ export class ApiService {
   }
 
   getGoalListByLead(id, fields): Observable<any> {
-    return this.http.get<any>(this.config.goal + '?fields=id,name,revenue,modified_date,isReconciled,campaign,reconciliationStatus,goal_status&depth=2&campaign__lead=' + id + '&' + fields, { headers: this.headers })
+    return this.http.get<any>(this.config.goal + '?fields=id,name,revenue,modified_date,isReconciled&campaign__lead=' + id + '&' + fields, { headers: this.headers })
   }
 
   getGoalListByCamapign(id, fields): Observable<any> {
@@ -577,12 +582,8 @@ export class ApiService {
     return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?partner__is_active=true&', params, { headers: this.headers });
   }
 
-  getProgrammaticPartner() {
-    return this.http.get<any>(this.config.core + '/programmatic_partner/?fields=id,name&', { headers: this.headers })
-  }
-
   getProgrammaticPartners(): Observable<any> {
-    return this.http.get<any>(this.config.core + '/programmatic_partner/?fields=id,name', { headers: this.headers });
+    return this.http.get<any>(this.config.adservers + '/programmatic_template_partner/?fields=id,name', { headers: this.headers });
   }
 
   getProgrammaticDeliveryDataMetrics(params, filters = {}): Observable<any> {
@@ -796,10 +797,6 @@ export class ApiService {
   getDashboard(params: string) {
     return this.cacheHttp.get({ url: this.config.dashboard + '?noPagination=true&' + params, headers: this.headers });
   }
-
-  getWidget(name: string) {
-    return this.cacheHttp.get({ url: this.config.widget + '?name=' + name, headers: this.headers });
-  }
   
   getLeadApprovalStatus(id,fields) {
     return this.http.get<any>(this.config.lead + id + '/?' + fields, { headers: new HttpHeaders() });
@@ -965,7 +962,7 @@ export class ApiService {
   datatableToggleAPI(url: string, params: any) {
     return this.http.patch<any>(this.config.gethost() + url, params, { headers: this.headers });
   }
-  
+
   getNewsFeeds(clientName: string){
     return this.http.get<any>(this.config.newsFeed + clientName);
   }
@@ -992,21 +989,5 @@ export class ApiService {
 
   setPauseOrDNDNotification(data): Observable<any> {
     return this.http.post<any>(this.config.pushNotification +  'preference/create_or_update/', data, { headers: this.headers });
-  }
-
-  geReconciliationStatus(): Observable<any>  {
-    return this.http.get<any>(this.config.core + '/reconciliation_status/?fields=id,name', { headers: this.headers });
-  }
-  
-  getSupportingDocsForRODoc(id) {
-    return this.http.get<any>(`${this.config.genericAttachments}?content_type__model=leadrodoc&object_id=${id}`, { headers: this.headers });
-  }
-
-  getRoAndSupportDocs(id) {
-    return this.http.get<any>(`${this.config.salesx}/leadRoDoc/${id}/getSupportDocsZip/`, { headers: this.headers });
-  }
-
-  replaceRoDoc(id, data) {
-    return this.http.patch<any>(`${this.config.core}/leadRoDoc/${id}/`, data, { headers: new HttpHeaders() });
   }
 }

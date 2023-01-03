@@ -4,12 +4,12 @@ import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 import { base64ToFile, ImageCroppedEvent } from 'ngx-image-cropper';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 import { Subscription } from 'rxjs';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
-import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 
 @Component({
   selector: 'app-image-upload',
@@ -36,10 +36,10 @@ export class ImageUploadComponent {
 
   constructor(
     private utilService: UtilsService, private modalService: BsModalService,
-    private dataShare: DataShareService, private fieldCS: FieldControlService,
-    private api: ApiService,
     private preferences: PrefrencesService,
-    private fileSizePipe: FileSizePipe
+    private fileSizePipe: FileSizePipe,
+    private dataShare: DataShareService, private fieldCS: FieldControlService,
+    private api: ApiService
   ) {
     this.dataShare.getUploadDocsAfterCreate().subscribe(result => {
       if (this.upload && this.fields?.formURL) {
@@ -67,6 +67,9 @@ export class ImageUploadComponent {
         this.maxUploadSize = this.fields.metaData.maxUploadSize;
       }
     });
+    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
+      this.displayPicture = this.form.controls[this.fields.key].value;
+    }
   }
 
   dropped(files: NgxFileDropEntry[]) {

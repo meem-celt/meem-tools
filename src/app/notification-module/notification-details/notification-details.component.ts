@@ -132,7 +132,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
       }
     }
   }
-  
+
   getTimeDifference(date) {
     return (new Date().toDateString() === new Date(date).toDateString());
   }
