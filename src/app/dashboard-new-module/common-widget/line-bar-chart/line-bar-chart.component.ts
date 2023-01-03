@@ -1,0 +1,543 @@
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { ApiService } from 'src/app/_services/api.service';
+import { NumberFormat } from 'src/app/_utility/NumberFormat';
+import { Utility } from 'src/app/_helper/utils';
+import { addDays, addMonths, addYears, differenceInDays, differenceInMonths, differenceInYears, format, isSameMonth } from 'date-fns/esm';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { forkJoin, Observable } from 'rxjs';
+import { UtilsService } from 'src/app/_services/utils.service';
+
+@Component({
+  selector: 'dashboard-line-bar-chart',
+  templateUrl: './line-bar-chart.component.html',
+  styleUrls: ['./line-bar-chart.component.scss']
+})
+export class LineBarChartComponent implements OnInit, OnChanges {
+  @Output() metricsEvent = new EventEmitter<any>();
+  @Input() config: any;
+  @Input() type: string;
+  @Input() expanded: boolean;
+  @Input() data = [];
+  @Input() timeDimension: string;
+  currencyFormat: string;
+  smooth = false;
+  stacked = false;
+  trailing = false;
+  dimensionAxis = false;
+  dimensionGraph = false;
+  horizontal = false;
+  maxValue: any;
+  colors = [];
+  chartMetrics = [];
+  startIndex = 0;
+  endIndex: number;
+  totalLength: number;
+  limit: number;
+  showNavigation = false;
+  formatValues = true;
+  hideAxis = false;
+  chartOption: any = {
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: '#11131E',
+      borderWidth: 0,
+      formatter: (items: any) => {
+        let title = '';
+        if (this.dimensionAxis) {
+          title = items[0].name;
+        } else {
+          if (this.timeDimension == 'monthly') {
+            title = format(new Date(items[0].name), "MMM '\''") + format(new Date(items[0].name), "yy");
+          } else if (this.timeDimension == 'year') {
+            title = format(new Date(items[0].name), "yyyy");
+          } else {
+            title = format(new Date(items[0].name), "dd MMM");
+          }
+        }
+        let test = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ml-3 mb-1">';
+        test += title + '</span></div><div class="d-flex flex-row align-items-center pt-1">';
+        test += '<div class="d-flex flex-column align-items-start pr-3">';
+        let metrics = [...this.chartMetrics];
+        let colors = [...this.colors];
+        for (let i = 0; i < metrics.length; i++) {
+          test += '<div class="d-flex flex-row align-items-end"><div>';
+          test += '<span class="squircle mr-2" style="background-color: ' + colors[i] + ';">';
+          test += '</span></div><div class="sub-text l-color text-uppercase">' + metrics[i].name + '</div></div>';
+        }
+        test += '</div><div class="d-flex flex-column align-items-end">';
+        for (let j = 0; j < metrics.length; j++) {
+          let value: any;
+          if (this.dimensionAxis) {
+            value = this.data.find(el => el[this.dimension] == items[0].name);
+          } else if (this.dimensionGraph) {
+            value = this.data.find(el => el[this.timeDimension] == items[0].name && el[this.dimension] == metrics[j].key);
+          } else {
+            value = this.data.find(el => el[this.timeDimension] == items[0].name);
+          }
+          let key = this.dimensionGraph ? this.config.metrics[0].key : metrics[j].key;
+          test += '<div class="sub-text w-color text-uppercase">' + (value ? this.formatValue(value[key + (metrics[j]?.suffix ? '__sum' : '')], metrics[j]['isPercentage']) : 0) + ' ' + (metrics[j]['isPercentage'] ? '%' : (this.formatValues ? this.maxValue.symbol : '')) + '</div>';
+        }
+        test += '</div></div>';
+        return test;
+      },
+      position: (point: any, params: any, dom: any, rect: any, size: any) => {
+        let x = point[0];
+        let y = point[1];
+        let viewWidth = size.viewSize[0];
+        let viewHeight = size.viewSize[1];
+        let boxWidth = size.contentSize[0];
+        let boxHeight = size.contentSize[1];
+        let posX = 0;
+        let posY = 0;
+        
+        if (x >= viewWidth / 2) {
+          if (x - boxWidth - 15 > 15) {
+            posX = x - boxWidth - 15; 
+          } else {
+            posX = 15;
+          }
+        } else {
+          if (x + 15 > viewWidth - boxWidth - 15) {
+            posX = viewWidth - boxWidth - 15; 
+          } else {
+            posX = x + 15; 
+          }
+        }
+        if (y >= viewHeight / 2) {
+          if (y - boxHeight - 15 > 15) {
+            posY = y - boxHeight - 15; 
+          } else {
+            posY = 15;
+          }
+        } else {
+          if (y + 15 > viewHeight - boxHeight - 15) {
+            posY = viewHeight - boxHeight - 15; 
+          } else {
+            posY = y + 15; 
+          }
+        }
+        return [posX, posY];
+      },
+      textStyle: {
+        fontSize: 10
+      }
+    },
+    xAxis: {
+      type: 'category',
+      axisTick: false,
+      data: [],
+      boundaryGap: true,
+      axisLabel: {
+        fontSize: '10',
+        color: '#6C7499',
+        interval: 0,
+        formatter: (value: string) => {
+          if (this.dimensionAxis) {
+            return value;
+          } else {
+            if (this.timeDimension == 'monthly') {
+              return format(new Date(value), "MMM '\''") + format(new Date(value), "yy");
+            } else if (this.timeDimension == 'year') {
+              return format(new Date(value), "yyyy");
+            } else {
+              return format(new Date(value), "dd MMM");
+            }
+          }
+        }
+      },
+      axisLine: {
+        lineStyle: {
+          color: '#6C7499',
+          width: 2
+        }
+      },
+      splitLine: {
+        show: true,
+        lineStyle: {
+          color: '#6C7499',
+          type: [2, 10],
+          opacity: 0.15
+        }
+      }
+    },
+    yAxis: {
+      type: 'value',
+      axisLabel: {
+        fontSize: '10',
+        color: '#6C7499',
+        formatter: (value: string, index: number) => {
+          if (index == 0) {
+            return '0';
+          } else {
+            return value + ' ' + (this.formatValues ? this.maxValue.symbol : '');
+          }
+        }
+      },
+      splitLine: {
+        lineStyle: {
+          color: '#6C7499',
+          type: [3, 11],
+          opacity: 0.45
+        }
+      },
+      splitNumber: 4
+    },
+    series: []
+  };
+  lineSeries: any;
+  barSeries: any;
+  decimalsFormat: number;
+  dimension: string;
+
+  constructor(private preference: PrefrencesService) { }
+
+  ngOnInit(): void {
+    this.preference.getPreferences().subscribe(result => {
+      this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+      this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
+    });
+  }
+
+  setInitialValues() {
+    this.chartMetrics = [];
+    this.smooth = !!this.config?.['smooth'];
+    this.stacked = !!this.config?.['stacked'];
+    this.trailing = !!this.config?.['trailing'];
+    this.dimensionAxis = !!this.config?.['dimensionAxis'];
+    this.dimensionGraph = !!this.config?.['dimensionGraph'];
+    this.horizontal = !!this.config?.['horizontal'];
+    this.formatValues = !this.config?.['unFormatValues'];
+    this.hideAxis = !!this.config?.['hideAxis'];
+    this.chartOption.yAxis['show'] = !this.hideAxis;
+    this.lineSeries = {
+      type: 'line',
+      smooth: this.smooth,
+      showSymbol: false,
+      symbol: 'circle',
+      symbolSize: 10
+    };
+    this.barSeries = {
+      type: 'bar',
+      barMaxWidth: 40
+    };
+    if (this.config?.['showLabel']) {
+      this.barSeries['label'] = {
+        show: true,
+        position: [5, '36.5%'],
+        color: '#FFF',
+        fontWeight: 'bold',
+        formatter: (value: any) => {
+          return value.value + ' ' + (this.formatValues ? this.maxValue.symbol : '');
+        }
+      };
+    }
+    if (this.config.card_type_name == 'A2H') {
+      Object.assign(this.chartOption, {
+        grid: {
+          left: (this.hideAxis ? (this.type == 'Line' ? 40 : 25) : 45),
+          top: 15,
+          right: (this.type == 'Line' ? 40 : 25),
+          bottom: 25
+        }
+      });
+    } else if (this.config.card_type_name == 'A2V') {
+      Object.assign(this.chartOption, {
+        grid: {
+          left: (this.horizontal ? 125 : (this.hideAxis ? (this.type == 'Line' ? 45 : 30) : 50)),
+          top: 25,
+          right: (this.type == 'Line' ? 45 : 30),
+          bottom: 35
+        }
+      });
+    } else {
+      Object.assign(this.chartOption, {
+        grid: {
+          left: (this.hideAxis ? 40 : 65),
+          top: 30,
+          right: 40,
+          bottom: 45
+        }
+      });
+    }
+    if (this.type == 'Line') {
+      Object.assign(this.chartOption.tooltip, {
+        axisPointer: {
+          lineStyle: {
+            color: '#228CFF',
+            type: 'solid'
+          }
+        }
+      });
+    } else {
+      Object.assign(this.chartOption.tooltip, {
+        axisPointer: {
+          type: 'shadow',
+          shadowStyle: {
+            color: '#228CFF',
+            opacity: 0.25
+          }
+        }
+      });
+    }
+    this.chartOption.xAxis.axisLabel['width'] = 115;
+    this.chartOption.xAxis.axisLabel['overflow'] = 'break';
+    if (this.config.chart_meta && this.config.chart_meta.limit) {
+      this.limit = this.config.chart_meta.limit;
+    } else {
+      if (this.dimensionAxis) {
+        this.limit = (this.config.card_type_name == 'A2V' && !this.horizontal) ? 3 : 5;
+      } else {
+        this.limit = this.config.card_type_name == 'A2V' ? 4 : 12;
+      }
+    }
+    this.startIndex = 0;
+    this.endIndex = this.limit;
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.expanded && !changes.expanded.firstChange && changes.expanded.previousValue != changes.expanded.currentValue) {
+      if (this.expanded) {
+        this.limit = this.horizontal ? 9 : 16;
+      } else {
+        if (this.config.chart_meta && this.config.chart_meta.limit) {
+          this.limit = this.config.chart_meta.limit;
+        } else {
+          if (this.dimensionAxis) {
+            this.limit = (this.config.card_type_name == 'A2V' && !this.horizontal) ? 3 : 5;
+          } else {
+            this.limit = this.config.card_type_name == 'A2V' ? 6 : 12;
+          }
+        }
+      }
+      this.startIndex = 0;
+      this.endIndex = this.limit;
+      this.getData();
+    }
+    if (changes.data || (changes.config && !changes.config.firstChange)) {
+      this.setInitialValues();
+      this.getData();
+    }
+  }
+
+  getData() {
+    this.chartMetrics = [];
+    this.config.metrics.forEach((element: any) => {
+      this.chartMetrics.push({ 
+        key: element.key, 
+        name: element.name, 
+        chart: element['chart'], 
+        suffix: true, 
+        isPercentage: element['isPercentage'],
+        color: element['color']
+      });
+    });
+
+    this.setChartData(true);
+  }
+
+  setChartData(initialLoad?: boolean) {
+    if (!initialLoad && this.horizontal) {
+      let xAxis = Object.assign({}, this.chartOption.xAxis);
+      let yAxis = Object.assign({}, this.chartOption.yAxis);
+      delete this.chartOption.xAxis;
+      delete this.chartOption.yAxis;
+      this.chartOption.xAxis = Object.assign({}, yAxis);
+      this.chartOption.yAxis = Object.assign({}, xAxis);
+    }
+    this.chartOption.xAxis.data = [];
+    this.chartOption.series = [];
+    this.endIndex = this.totalLength > (this.startIndex + this.limit) ? (this.startIndex + this.limit) : this.totalLength;
+    if (this.dimensionAxis) {
+      for (let i = this.startIndex; i < this.endIndex; i++) {
+        // if (this.data[i][this.params.report_parameters.dimensions[0]]) {
+        //   this.chartOption.xAxis.data.push(this.data[i][this.params.report_parameters.dimensions[0]]);
+        // }
+      }
+    } else {
+      let timely = this.timeDimension == 'monthly' ? 'month' : this.timeDimension;
+      let sortedData = [...this.data].sort((a, b) => new Date(a[timely]) > new Date(b[timely]) ? 1 : -1);
+      for (let i = this.startIndex; i < this.endIndex; i++) {
+        let time = new Date(sortedData[0][timely]);
+        time = this.timeDimension == 'monthly' ? addMonths(time, i) : (this.timeDimension == 'year' ? addYears(time, i) : addDays(time, i));
+        this.chartOption.xAxis.data.push(Utility.toISOLocal(time).split('T')[0]);
+      }
+    }
+    this.chartMetrics.forEach((element: any, index: number) => {
+      let series = Object.assign({}, ((this.type === 'Line' || element.chart === 'Line') ? this.lineSeries : this.barSeries));
+      Object.assign(series, {
+        name: element.name,
+        data: []
+      });
+      if (series.type == 'line') {
+        Object.assign(series, {
+          itemStyle: {
+            color: this.colors[index],
+            borderColor: 'white',
+            borderWidth: 4
+          },
+          lineStyle: {
+            color: this.colors[index],
+            width: 4
+          }
+        });
+      } else {
+        Object.assign(series, {
+          itemStyle: {
+            color: this.colors[index],
+            borderRadius: 0
+          },
+          lineStyle: {
+            color: this.colors[index]
+          }
+        });
+        if (this.stacked || this.trailing) {
+          Object.assign(series, {
+            stack: 'stack',
+            markPoint: {
+              data: []
+            }
+          });
+        }
+        if (this.stacked || this.trailing || this.chartMetrics.length == 1) {
+          Object.assign(series, {
+            barWidth: 40
+          });
+        }
+        if (element['stack']) {
+          Object.assign(series, {
+            stack: element['stack']
+          });
+        }
+      }
+      if (this.type == 'Bar' && this.trailing && index > 0) {
+        if (index == 1) {
+          Object.assign(series.itemStyle, {
+            color: this.colors[0],
+            opacity: 0.35
+          });
+          for (let i = 0; i < this.chartOption.xAxis.data.length; i++) {
+            let value: any;
+            if (this.dimensionAxis) {
+              value = this.data.find((el: any) => el[this.dimension] == this.chartOption.xAxis.data[i]);
+            } else if (this.dimensionGraph) {
+              value = this.data.find((el: any) => el[this.timeDimension] == this.chartOption.xAxis.data[i] && el[this.dimension] == element.key);
+            } else {
+              value = this.data.find((el: any) => el[this.timeDimension] == this.chartOption.xAxis.data[i]);
+            }
+            let allValues = [];
+            for (let j = 0; j < this.config.metrics.length; j++) {
+              let key = this.dimensionGraph ? this.config.metrics[0].key : this.config.metrics[j].key;
+              allValues.push((value ? this.formatValue(value[key + '__sum']) : 0));
+
+              if (j > 0) {
+                let triangleMarkPoint = {
+                  xAxis: i,
+                  yAxis: (value ? this.formatValue(value[key + '__sum']) : 0),
+                  symbol: 'triangle',
+                  symbolSize: [10, 5],
+                  symbolRotate: 270,
+                  symbolOffset: [-22.5, 0],
+                  itemStyle: {
+                    color: this.colors[j]
+                  }
+                };
+                let lineMarkPoint = {
+                  xAxis: i,
+                  yAxis: (value ? this.formatValue(value[key + '__sum']) : 0),
+                  symbol: 'rect',
+                  symbolSize: [40, 3],
+                  itemStyle: {
+                    color: this.colors[j]
+                  }
+                };
+                series.markPoint.data.push(triangleMarkPoint);
+                series.markPoint.data.push(lineMarkPoint);
+              }
+            }
+            let trailValue: number;
+            if (this.dimensionGraph) {
+              let dimensionTrailValue = this.data.find((el: any) => el[this.timeDimension] == this.chartOption.xAxis.data[i] && el[this.dimension] == this.chartMetrics[0].key);
+              trailValue = Math.max(...allValues) - (value ? this.formatValue(dimensionTrailValue[this.config.metrics[0].key + '__sum']) : 0);
+            } else {
+              trailValue = Math.max(...allValues) - (value ? this.formatValue(value[this.config.metrics[0].key + '__sum']) : 0);
+            }
+            series.data.push(trailValue);
+          }
+          this.chartOption.series.push(series);
+        }
+      } else {
+        Object.assign(series.itemStyle, {
+          color: this.colors[index]
+        });
+        Object.assign(series.lineStyle, {
+          color: this.colors[index]
+        });
+        for (let i = 0; i < this.chartOption.xAxis.data.length; i++) {
+          let value: any;
+          if (this.dimensionAxis) {
+            value = this.data.find((el: any) => el[this.dimension] == this.chartOption.xAxis.data[i]);
+          } else if (this.dimensionGraph) {
+            value = this.data.find((el: any) => el[this.timeDimension] == this.chartOption.xAxis.data[i] && el[this.dimension] == element.key);
+          } else {
+            value = this.data.find((el: any) => el[this.timeDimension] == this.chartOption.xAxis.data[i]);
+          }
+          let pushValue = 0;
+          if (value) {
+            let key = this.dimensionGraph ? this.config.metrics[0].key : element.key;
+            pushValue = this.formatValue(value[key + (element?.suffix ? '__sum' : '')]);
+          }
+          series.data.push(pushValue);
+        }
+        this.chartOption.series.push(series);
+      }
+    });
+    let stacks = [];
+    this.chartOption.series.forEach((series: any) => {
+      if (series.type == 'bar' && series.stack) {
+        stacks.push(series.stack);
+      }
+    });
+    let borderRadius = this.trailing ? 7 : 3;
+    if (stacks.length == 0) {
+      this.chartOption.series.forEach((series: any) => {
+        if (series.type == 'bar') {
+          series.itemStyle.borderRadius = this.horizontal ? [0, borderRadius, borderRadius, 0] : [borderRadius, borderRadius, 0, 0];
+        }
+      });
+    } else {
+      stacks.forEach(stack => {
+        let filteredStack = this.chartOption.series.filter((series: any) => (series.stack == stack && series.type == 'bar'));
+        filteredStack[filteredStack.length - 1].itemStyle.borderRadius = this.horizontal ? [0, borderRadius, borderRadius, 0] : [borderRadius, borderRadius, 0, 0];
+      });
+    }
+    if (this.horizontal) {
+      if (this.dimensionAxis) {
+        this.chartOption.xAxis.data.reverse();
+        this.chartOption.series.forEach((series: any) => {
+          series.data.reverse();
+        });
+      }
+      let xAxis = Object.assign({}, this.chartOption.xAxis);
+      let yAxis = Object.assign({}, this.chartOption.yAxis);
+      delete this.chartOption.xAxis;
+      delete this.chartOption.yAxis;
+      this.chartOption.xAxis = Object.assign({}, yAxis);
+      this.chartOption.yAxis = Object.assign({}, xAxis);
+    }
+  }
+
+  formatValue(value: number, isPercentage = false) {
+    return Number(isPercentage ? value.toFixed(2) : (this.formatValues ? NumberFormat.nFormatter(value, this.decimalsFormat, this.currencyFormat, this.maxValue.si) : value.toFixed(this.decimalsFormat)));
+  }
+
+  navigate(direction: string) {
+    if (direction == 'Next') {
+      this.startIndex = this.startIndex + this.limit;
+    } else if (direction == 'Previous') {
+      this.startIndex = this.startIndex - this.limit;
+      this.startIndex = this.startIndex < 0 ? 0 : this.startIndex;
+    }
+    this.setChartData();
+  }
+}

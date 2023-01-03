@@ -1,0 +1,10 @@
+<div echarts [options]="chartOption" class="h-100 w-100 {{ expanded ? config.card_type_name : '' }}"></div>
+
+<span *ngIf="!horizontal && showNavigation && startIndex != 0" (click)="navigate('Previous')"
+    class="icon2-chevron-left ic-12 cg-color position-absolute cursor {{ expanded ? 'A1' : config.card_type_name }}"></span>
+<span *ngIf="!horizontal && showNavigation && endIndex < totalLength" (click)="navigate('Next')" 
+    class="icon2-chevron-right ic-12 cg-color position-absolute cursor {{ expanded ? 'A1' : config.card_type_name }}"></span>
+<span *ngIf="horizontal && showNavigation && startIndex != 0" (click)="navigate('Previous')"
+    class="icon2-chevron-up ic-16 cg-color position-absolute cursor {{ expanded ? 'A1' : config.card_type_name }}"></span>
+<span *ngIf="horizontal && showNavigation && endIndex < totalLength" (click)="navigate('Next')" 
+    class="icon2-chevron-down ic-16 cg-color position-absolute cursor {{ expanded ? 'A1' : config.card_type_name }}"></span>

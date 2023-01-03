@@ -24,8 +24,9 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   height = 196;
   chartType: string;
   chartMetrics = [];
-  data: any[];
+  data: any;
   params: any[];
+  timeDimension: string;
   // Params from config (Its a list so multiple views / templates can be queried)
   // [
   //   {
@@ -43,6 +44,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   subFilter: any;
   tabs = [];
   tabIndex = 0;
+  dataSubscription: Subscription;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService) { }
 
@@ -50,6 +52,17 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     this.height = (this.config.height * 196) + ((this.config.height - 1) * 20);
     this.chartType = this.config.chart_type;
     this.formName = this.config?.sub_filter;
+    let cardType: string;
+    if (this.config.height == 2 && this.config.width == 2) {
+      cardType == 'A1';
+    } else if (this.config.height == 1 && this.config.width == 2) {
+      cardType == 'A1H';
+    } else if (this.config.height == 2 && this.config.width == 1) {
+      cardType == 'A1V';
+    } else {
+      cardType == 'A3';
+    }
+    this.config['carg_type_name'] = cardType;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -75,6 +88,11 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
 
   setParams() {
     this.params = [...this.config.params];
+    this.params.forEach((param: any) => {
+      if (!param.report_parameters) {
+        param.report_parameters = {};
+      }
+    });
     let timeLabel = this.globalFilter.hasOwnProperty('MonthRange') ? 'MonthRange' : (this.globalFilter.hasOwnProperty('YearRange') ? 'YearRange' : 'DayRange');
     let dimensionFilters = [];
     Object.keys(this.globalFilter).forEach(key => {
@@ -213,18 +231,17 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
         });
       } else if ((!this.subFilter?.time && ['Bar', 'Line', 'Combine'].includes(this.chartType) && 
         !this.config?.dimensionAxis) || this.config?.time_dimension) {
-        let time_dimension: string;
         if (this.config?.rangeBasedDimension && timeLabel.replace('Range', '') == 'Month' 
           && differenceInMonths(new Date(param.report_parameters.date_range.end_date), new Date(param.report_parameters.date_range.start_date)) == 0) {
-          time_dimension = 'day';
+          this.timeDimension = 'day';
         } else {
-          time_dimension = (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : timeLabel.replace('Range', '').toLowerCase());
+          this.timeDimension = (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : timeLabel.replace('Range', '').toLowerCase());
         }
         Object.assign(param.report_parameters, {
-          'time_dimension': time_dimension,
+          'time_dimension': this.timeDimension,
           'order_by': [
             {
-              'field_name': time_dimension
+              'field_name': this.timeDimension
             }
           ]
         });
@@ -237,7 +254,31 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
         }
       }
     });
-    this.service.postBaseURL('core/report/', { reports: [...this.params] });
+    this.getData();
+  }
+
+  getData() {
+    this.resultArrived = false;
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
+    this.dataSubscription = this.service.postBaseURL('core/report/', { reports: [...this.params] }).subscribe({ next: result => {
+      this.data = Array.isArray(result) ? [...result] : result;
+      if ((!this.data && this.data !== 0) || (Array.isArray(this.data) && !this.data.length)) {
+        this.resultsArrived(false);
+      } else {
+        this.resultsArrived(true);
+      }
+    }, error: error => {
+      this.resultsArrived(true);
+    }});
+  }
+
+  resultsArrived(empty: boolean) {
+    this.resultArrived = true;
+    this.resultEmpty = empty;
+    this.initialLoad = true;
+    this.cdr.detectChanges();
   }
 
   expand() {
@@ -262,5 +303,11 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     this.resultEmpty = false;
     this.chartMetrics = [];
     this.chartType = chartType;
+  }
+
+  ngOnDestroy(): void {
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
   }
 }
