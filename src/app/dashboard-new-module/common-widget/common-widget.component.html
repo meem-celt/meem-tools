@@ -1,25 +1,27 @@
 <div [style.height.px]="height" class="d-flex flex-column">
     <app-skelton-loader *ngIf="!initialLoad" [height]="height" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
-    <div *ngIf="!resultArrived || (resultArrived && resultEmpty)" class="flex-grow-1 justify-content-center align-items-center">
-        <app-common-loader *ngIf="!resultArrived"></app-common-loader>
-        <div *ngIf="resultArrived && resultEmpty" class="container h-100 text-center d-flex align-items-center justify-content-center flex-column">
-            <img src="assets/images/DashboardEmptyState.svg" alt="Dashboard Empty" class="mb-3"/>
-            <br />
-            <span class="t-10 cg-color">Unfortunately, there is no data available to be shown in this section.</span>
+    <ng-container *ngIf="initialLoad">
+        <dashboard-chart-header [config]="config" [tabs]="tabs" [chartType]="chartType" [globalFilter]="globalFilter" 
+            [chartMetrics]="chartMetrics" [resultArrived]="resultArrived" [resultEmpty]="resultEmpty"
+            (expandEmit)="expand()" (filterEmit)="applyFilter($event)" (searchEmit)="searchValue = $event"
+            (switchChartEmit)="switchChart($event)" (tabIndexEmit)="tabIndex = $event"></dashboard-chart-header>
+        <div *ngIf="!resultArrived || (resultArrived && resultEmpty)" class="flex-grow-1 justify-content-center align-items-center">
+            <app-common-loader *ngIf="!resultArrived"></app-common-loader>
+            <div *ngIf="resultArrived && resultEmpty" class="container h-100 text-center d-flex align-items-center justify-content-center flex-column">
+                <img src="assets/images/DashboardEmptyState.svg" alt="Dashboard Empty" class="mb-3"/>
+                <br />
+                <span class="t-10 cg-color">Unfortunately, there is no data available to be shown in this section.</span>
+            </div>
         </div>
-    </div>
-    <dashboard-chart-header [config]="config" [tabs]="tabs" [chartType]="chartType" [globalFilter]="globalFilter" 
-        [chartMetrics]="chartMetrics" [resultArrived]="resultArrived" [resultEmpty]="resultEmpty"
-        (expandEmit)="expand()" (filterEmit)="applyFilter($event)" (searchEmit)="searchValue = $event"
-        (switchChartEmit)="switchChart($event)" (tabIndexEmit)="tabIndex = $event"></dashboard-chart-header>
-    <ng-container *ngIf="initialLoad && resultArrived && !resultEmpty">
-        <div [ngSwitch]="chartType" class="flex-grow-1 flex-shrink-1 d-block">
-            <dashboard-line-bar-chart *ngSwitchCase="'Line'" [config]="config" [type]="chartType" [expanded]="expanded"
-                [timeDimension]="timeDimension" [data]="data" (metricsEvent)="chartMetrics = $event"></dashboard-line-bar-chart>
-            <dashboard-line-bar-chart *ngSwitchCase="'Bar'" [config]="config" [type]="chartType" [expanded]="expanded"
-                [timeDimension]="timeDimension" [data]="data" (metricsEvent)="chartMetrics = $event"></dashboard-line-bar-chart>
-            <dashboard-line-bar-chart *ngSwitchCase="'Combine'" [config]="config" [type]="chartType" [expanded]="expanded"
-                [timeDimension]="timeDimension" [data]="data" (metricsEvent)="chartMetrics = $event"></dashboard-line-bar-chart>
-        </div>
+        <ng-container *ngIf="resultArrived && !resultEmpty">
+            <div [ngSwitch]="chartType" class="flex-grow-1 flex-shrink-1">
+                <dashboard-line-bar-chart *ngSwitchCase="'Line'" [config]="config" [type]="chartType" [expanded]="expanded"
+                    [timeDimension]="timeDimension" [data]="data" (metricsEvent)="chartMetrics = $event"></dashboard-line-bar-chart>
+                <dashboard-line-bar-chart *ngSwitchCase="'Bar'" [config]="config" [type]="chartType" [expanded]="expanded"
+                    [timeDimension]="timeDimension" [data]="data" (metricsEvent)="chartMetrics = $event"></dashboard-line-bar-chart>
+                <dashboard-line-bar-chart *ngSwitchCase="'Combine'" [config]="config" [type]="chartType" [expanded]="expanded"
+                    [timeDimension]="timeDimension" [data]="data" (metricsEvent)="chartMetrics = $event"></dashboard-line-bar-chart>
+            </div>
+        </ng-container>
     </ng-container>
 </div>
