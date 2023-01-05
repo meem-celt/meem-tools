@@ -131,7 +131,6 @@ export class DashboardNewComponent implements OnInit {
         rows: card.height
       };
     });
-    this.globalFilter = null;
   }
 
   ngOnDestroy() {

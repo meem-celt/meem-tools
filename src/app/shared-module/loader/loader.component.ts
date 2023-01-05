@@ -9,4 +9,5 @@ export class LoaderComponent {
   @Input() global = false;
   @Input() position: number;
   @Input() size: number;
+  @Input() text: string;
 }
