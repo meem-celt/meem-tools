@@ -3,7 +3,7 @@ import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
-import { Subscription, combineLatest } from 'rxjs';
+import { Subscription, combineLatest, Observable } from 'rxjs';
 import { VoiroUtility } from 'src/app/_utility/voiro.utility';
 import { FlipkartService } from 'src/app/_services/flipkart.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -163,11 +163,13 @@ export class WizardRateDetailsComponent implements OnInit {
       }
 
       if(meta.rateCalculationFields?.length) {
-        meta.rateCalculationFields?.forEach(control => {
-          this.form.get(control)?.valueChanges.subscribe(res => {
-            this.flipkartService.setQuantityandValueForFlipkart(this.form, this.selectedRateCard)
-          })
-        })
+        let lookUpkeysChangeListener: Observable<any>[] = [];
+        meta.rateCalculationFields.forEach((field: string) => {
+          field && this.form?.controls?.[field] ? lookUpkeysChangeListener.push(this.form.get(field).valueChanges.pipe()) : '';
+        });
+        this.discountSubscription = combineLatest(lookUpkeysChangeListener).pipe(debounceTime(500)).subscribe(change => {
+          this.flipkartService.setQuantityandValueForFlipkart(this.form, this.selectedRateCard);
+        });
       }
 
     } else {
