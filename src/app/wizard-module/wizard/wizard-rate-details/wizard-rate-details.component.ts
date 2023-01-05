@@ -280,7 +280,7 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   ngOnDestroy() {
-    this.rateCardSubscription.unsubscribe();
-    this.discountSubscription.unsubscribe();
+    if(this.rateCardSubscription) { this.rateCardSubscription.unsubscribe() };
+    if(this.discountSubscription) { this.discountSubscription.unsubscribe() };
   }
 }
