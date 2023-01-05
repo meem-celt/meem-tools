@@ -215,9 +215,11 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       if (param.report_parameters.dimension_filters?.length) {
         dimensionFilters = [...dimensionFilters, ...param.report_parameters.dimension_filters[0]['filters']];
       }
-      param.report_parameters.dimension_filters = [{
-        filters: [...dimensionFilters]
-      }];
+      if (dimensionFilters.length) {
+        param.report_parameters.dimension_filters = [{
+          filters: [...dimensionFilters]
+        }];
+      }
       if (this.config?.order_by) {
         Object.assign(param.report_parameters, {
           'order_by': [
