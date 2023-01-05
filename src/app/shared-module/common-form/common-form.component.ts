@@ -596,6 +596,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
           this.firstLoad = false;
           this.formLoaded.emit(true);
           this.formValidSubscription = this.form.statusChanges.pipe(startWith('PENDING')).subscribe(() => {
+            this.cdr.detectChanges();
             if (this.metaValues && this.metaValues['atLeastOneFieldIsMandatory'] 
               && this.util.isObjectEmpty(this.fieldCS.toValues(this.fields, this.form.getRawValue()))) {
               this.isFormValid.emit(false);
