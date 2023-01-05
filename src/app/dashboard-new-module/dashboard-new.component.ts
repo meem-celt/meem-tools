@@ -46,6 +46,8 @@ export class DashboardNewComponent implements OnInit {
   ) { }
 
   ngOnInit() {
+    this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': 'Test' });
+    this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: 'Test', url: this.router.url });
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(result => {
       if (result && !Utility.deepEqual(this.globalFilter, result)) {
         this.globalFilter = Object.assign({}, result);
@@ -58,7 +60,6 @@ export class DashboardNewComponent implements OnInit {
     //     this.getDashboard(id);
     //   }
     // });
-    document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
   }
 
   handleExpandDashboardGraph(index: number) {
@@ -119,12 +120,9 @@ export class DashboardNewComponent implements OnInit {
       this.utilService.setToast('Invalid JSON', 'error');
       return false;
     }
-    let title = this.apiData['display_name'];
-    this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': title });
-    this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: title, url: this.router.url });
-    this.apiData = JSON.parse(this.config);
-    this.serializedData = this.apiData['cards'];
-    this.newSerializedData = this.apiData['cards'];
+    let newData = { x_axis: 0, y_axis: 0, ...this.apiData };
+    this.serializedData = [{...newData}];
+    this.newSerializedData = [{...newData}];
     this.dashboard = this.serializedData.map(card => {
       return {
         x: card.x_axis,
