@@ -36,6 +36,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   initialValue;
   dialogListenerSubscriber : Subscription;
   dynamicValueChanger = false;
+  dataSubscription: Subscription;
+  
   constructor(private service: ApiService,
     private route: Router,
     private cdr: ChangeDetectorRef,
@@ -759,7 +761,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.fields.url = url.includes('$urlId') ? url.replace('$urlId', this.urlId) : url;
     this.fetchDropdOwnData = false;
 
-    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(queryParams)).subscribe({ next: result => {
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
+    this.dataSubscription = this.service.getBaseURL(this.fields.url + this.service.toQueryParams(queryParams)).subscribe({ next: result => {
       if (result['previous'] == null) {
         this.options = [];
       }
@@ -1099,6 +1104,11 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   ngOnDestroy() {
-    if (this.dialogListenerSubscriber) { this.dialogListenerSubscriber.unsubscribe(); }
+    if (this.dialogListenerSubscriber) {
+      this.dialogListenerSubscriber.unsubscribe();
+    }
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
   }
 }

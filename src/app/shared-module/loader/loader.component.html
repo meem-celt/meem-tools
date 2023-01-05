@@ -1,4 +1,4 @@
-<div *ngIf="loading" class="position-fixed w-100 h-100 pane-spinner align-items-center cursor-disabled" [ngClass]="loading ? 'd-flex' : 'd-none'">
+<div class="position-fixed w-100 h-100 pane-spinner align-items-center cursor-disabled d-flex">
   <span class="position-absolute spinner-border text-primary" [style.height]="loaderSize + 'rem'" [style.width]="loaderSize + 'rem'"
     [ngStyle]="{'left': 'calc(' + loaderPosition + '% - ' + (loaderSize / 2) + 'rem)'}"></span>
 </div>

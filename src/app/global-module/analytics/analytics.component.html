@@ -8,7 +8,7 @@
 
 <app-popup-info></app-popup-info>
 
-<app-common-loader [global]="true" [loading]="loader['loading']" [loaderPosition]="loader['loaderPosition']" 
-    [loaderSize]="loader['loaderSize']"></app-common-loader>
+<app-common-loader *ngIf="loader['loading']" [global]="true" [loaderPosition]="loader['loaderPosition'] ? loader['loaderPosition'] : 50" 
+    [loaderSize]="loader['loaderSize'] ? loader['loaderSize'] : 3"></app-common-loader>
 
 <dialog-box></dialog-box>
