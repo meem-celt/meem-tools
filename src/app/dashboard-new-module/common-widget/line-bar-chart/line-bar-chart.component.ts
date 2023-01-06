@@ -1,19 +1,15 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
-import { addDays, addMonths, addYears, differenceInDays, differenceInMonths, differenceInYears, format, isSameMonth } from 'date-fns/esm';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { addDays, addMonths, addYears, format } from 'date-fns/esm';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { forkJoin, Observable } from 'rxjs';
-import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'dashboard-line-bar-chart',
   templateUrl: './line-bar-chart.component.html',
   styleUrls: ['./line-bar-chart.component.scss']
 })
-export class LineBarChartComponent implements OnInit, OnChanges {
+export class LineBarChartComponent implements OnChanges {
   @Output() metricsEvent = new EventEmitter<any>();
   @Input() config: any;
   @Input() type: string;
@@ -21,14 +17,13 @@ export class LineBarChartComponent implements OnInit, OnChanges {
   @Input() data = [];
   @Input() timeDimension: string;
   currencyFormat: string;
+  decimalsFormat: number;
   smooth = false;
   stacked = false;
   trailing = false;
   dimensionAxis = false;
-  dimensionGraph = false;
   horizontal = false;
   maxValue: any;
-  colors = [];
   chartMetrics = [];
   startIndex = 0;
   endIndex: number;
@@ -37,6 +32,9 @@ export class LineBarChartComponent implements OnInit, OnChanges {
   showNavigation = false;
   formatValues = true;
   hideAxis = false;
+  dimensions: any;
+  lineSeries: any;
+  barSeries: any;
   chartOption: any = {
     tooltip: {
       trigger: 'axis',
@@ -59,24 +57,20 @@ export class LineBarChartComponent implements OnInit, OnChanges {
         test += title + '</span></div><div class="d-flex flex-row align-items-center pt-1">';
         test += '<div class="d-flex flex-column align-items-start pr-3">';
         let metrics = [...this.chartMetrics];
-        let colors = [...this.colors];
         for (let i = 0; i < metrics.length; i++) {
           test += '<div class="d-flex flex-row align-items-end"><div>';
-          test += '<span class="squircle mr-2" style="background-color: ' + colors[i] + ';">';
+          test += '<span class="squircle mr-2" style="background-color: ' + metrics[i].color + ';">';
           test += '</span></div><div class="sub-text l-color text-uppercase">' + metrics[i].name + '</div></div>';
         }
         test += '</div><div class="d-flex flex-column align-items-end">';
         for (let j = 0; j < metrics.length; j++) {
           let value: any;
           if (this.dimensionAxis) {
-            value = this.data.find(el => el[this.dimension] == items[0].name);
-          } else if (this.dimensionGraph) {
-            value = this.data.find(el => el[this.timeDimension] == items[0].name && el[this.dimension] == metrics[j].key);
+            value = this.data.find(el => el[this.dimensions['key']] == items[0].name);
           } else {
             value = this.data.find(el => el[this.timeDimension] == items[0].name);
           }
-          let key = this.dimensionGraph ? this.config.metrics[0].key : metrics[j].key;
-          test += '<div class="sub-text w-color text-uppercase">' + (value ? this.formatValue(value[key + (metrics[j]?.suffix ? '__sum' : '')], metrics[j]['isPercentage']) : 0) + ' ' + (metrics[j]['isPercentage'] ? '%' : (this.formatValues ? this.maxValue.symbol : '')) + '</div>';
+          test += '<div class="sub-text w-color text-uppercase">' + (value ? this.formatValue(value[metrics[j]['key']], metrics[j]['isPercentage']) : 0) + ' ' + (metrics[j]['isPercentage'] ? '%' : (this.formatValues ? this.maxValue.symbol : '')) + '</div>';
         }
         test += '</div></div>';
         return test;
@@ -185,18 +179,37 @@ export class LineBarChartComponent implements OnInit, OnChanges {
     },
     series: []
   };
-  lineSeries: any;
-  barSeries: any;
-  decimalsFormat: number;
-  dimension: string;
 
-  constructor(private preference: PrefrencesService) { }
-
-  ngOnInit(): void {
+  constructor(private preference: PrefrencesService) {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
       this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.expanded && !changes.expanded.firstChange && changes.expanded.previousValue != changes.expanded.currentValue) {
+      if (this.expanded) {
+        this.limit = this.horizontal ? 9 : 16;
+      } else {
+        if (this.config.chart_meta && this.config.chart_meta.limit) {
+          this.limit = this.config.chart_meta.limit;
+        } else {
+          if (this.dimensionAxis) {
+            this.limit = (this.config.card_type_name == 'A2V' && !this.horizontal) ? 3 : 5;
+          } else {
+            this.limit = this.config.card_type_name == 'A2V' ? 6 : 12;
+          }
+        }
+      }
+      this.startIndex = 0;
+      this.endIndex = this.limit;
+      this.getData();
+    }
+    if (changes.data || (changes.config && !changes.config.firstChange)) {
+      this.setInitialValues();
+      this.getData();
+    }
   }
 
   setInitialValues() {
@@ -204,8 +217,7 @@ export class LineBarChartComponent implements OnInit, OnChanges {
     this.smooth = !!this.config?.['smooth'];
     this.stacked = !!this.config?.['stacked'];
     this.trailing = !!this.config?.['trailing'];
-    this.dimensionAxis = !!this.config?.['dimensionAxis'];
-    this.dimensionGraph = !!this.config?.['dimensionGraph'];
+    this.dimensionAxis = !!this.config?.['dimensions'];
     this.horizontal = !!this.config?.['horizontal'];
     this.formatValues = !this.config?.['unFormatValues'];
     this.hideAxis = !!this.config?.['hideAxis'];
@@ -295,44 +307,33 @@ export class LineBarChartComponent implements OnInit, OnChanges {
     this.endIndex = this.limit;
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes.expanded && !changes.expanded.firstChange && changes.expanded.previousValue != changes.expanded.currentValue) {
-      if (this.expanded) {
-        this.limit = this.horizontal ? 9 : 16;
-      } else {
-        if (this.config.chart_meta && this.config.chart_meta.limit) {
-          this.limit = this.config.chart_meta.limit;
-        } else {
-          if (this.dimensionAxis) {
-            this.limit = (this.config.card_type_name == 'A2V' && !this.horizontal) ? 3 : 5;
-          } else {
-            this.limit = this.config.card_type_name == 'A2V' ? 6 : 12;
-          }
-        }
-      }
-      this.startIndex = 0;
-      this.endIndex = this.limit;
-      this.getData();
-    }
-    if (changes.data || (changes.config && !changes.config.firstChange)) {
-      this.setInitialValues();
-      this.getData();
-    }
-  }
-
   getData() {
     this.chartMetrics = [];
-    this.config.metrics.forEach((element: any) => {
+    Object.entries(this.config.metrics).forEach(([key, value]) => {
       this.chartMetrics.push({ 
-        key: element.key, 
-        name: element.name, 
-        chart: element['chart'], 
-        suffix: true, 
-        isPercentage: element['isPercentage'],
-        color: element['color']
+        key: key,
+        name: value['name'],
+        chart: value['chart'],
+        prefix: value['prefix'],
+        isPercentage: value['isPercentage'],
+        color: value['color']
       });
     });
-
+    this.metricsEvent.emit(this.chartMetrics);
+    if (this.config.dimensions) {
+      let key = Object.keys(this.config.dimensions)[0];
+      this.dimensions = { ...this.config.dimensions[key], key: key };
+    }
+    this.totalLength = this.data.length;
+    this.showNavigation = this.totalLength > this.limit;
+    let allArray = [];
+    this.data.forEach((row: any) => {
+      this.chartMetrics.forEach((element: any) => {
+        allArray.push(row[element.key]);
+      });
+    });
+    this.maxValue = Math.max.apply(null, allArray);
+    this.maxValue = NumberFormat.nFormatter(this.maxValue, this.decimalsFormat, this.currencyFormat);
     this.setChartData(true);
   }
 
@@ -350,9 +351,7 @@ export class LineBarChartComponent implements OnInit, OnChanges {
     this.endIndex = this.totalLength > (this.startIndex + this.limit) ? (this.startIndex + this.limit) : this.totalLength;
     if (this.dimensionAxis) {
       for (let i = this.startIndex; i < this.endIndex; i++) {
-        // if (this.data[i][this.params.report_parameters.dimensions[0]]) {
-        //   this.chartOption.xAxis.data.push(this.data[i][this.params.report_parameters.dimensions[0]]);
-        // }
+        this.chartOption.xAxis.data.push(this.data[i][this.dimensions['key']]);
       }
     } else {
       let timely = this.timeDimension == 'monthly' ? 'month' : this.timeDimension;
@@ -372,23 +371,23 @@ export class LineBarChartComponent implements OnInit, OnChanges {
       if (series.type == 'line') {
         Object.assign(series, {
           itemStyle: {
-            color: this.colors[index],
+            color: this.chartMetrics[index]['color'],
             borderColor: 'white',
             borderWidth: 4
           },
           lineStyle: {
-            color: this.colors[index],
+            color: this.chartMetrics[index]['color'],
             width: 4
           }
         });
       } else {
         Object.assign(series, {
           itemStyle: {
-            color: this.colors[index],
+            color: this.chartMetrics[index]['color'],
             borderRadius: 0
           },
           lineStyle: {
-            color: this.colors[index]
+            color: this.chartMetrics[index]['color']
           }
         });
         if (this.stacked || this.trailing) {
@@ -413,80 +412,65 @@ export class LineBarChartComponent implements OnInit, OnChanges {
       if (this.type == 'Bar' && this.trailing && index > 0) {
         if (index == 1) {
           Object.assign(series.itemStyle, {
-            color: this.colors[0],
+            color: this.chartMetrics[0]['color'],
             opacity: 0.35
           });
           for (let i = 0; i < this.chartOption.xAxis.data.length; i++) {
             let value: any;
             if (this.dimensionAxis) {
-              value = this.data.find((el: any) => el[this.dimension] == this.chartOption.xAxis.data[i]);
-            } else if (this.dimensionGraph) {
-              value = this.data.find((el: any) => el[this.timeDimension] == this.chartOption.xAxis.data[i] && el[this.dimension] == element.key);
+              value = this.data.find((el: any) => el[this.dimensions['key']] == this.chartOption.xAxis.data[i]);
             } else {
               value = this.data.find((el: any) => el[this.timeDimension] == this.chartOption.xAxis.data[i]);
             }
             let allValues = [];
-            for (let j = 0; j < this.config.metrics.length; j++) {
-              let key = this.dimensionGraph ? this.config.metrics[0].key : this.config.metrics[j].key;
-              allValues.push((value ? this.formatValue(value[key + '__sum']) : 0));
+            for (let j = 0; j < this.chartMetrics.length; j++) {
+              allValues.push((value ? this.formatValue(value[this.chartMetrics['key']]) : 0));
 
               if (j > 0) {
                 let triangleMarkPoint = {
                   xAxis: i,
-                  yAxis: (value ? this.formatValue(value[key + '__sum']) : 0),
+                  yAxis: (value ? this.formatValue(value[this.chartMetrics['key']]) : 0),
                   symbol: 'triangle',
                   symbolSize: [10, 5],
                   symbolRotate: 270,
                   symbolOffset: [-22.5, 0],
                   itemStyle: {
-                    color: this.colors[j]
+                    color: this.chartMetrics[j]['color']
                   }
                 };
                 let lineMarkPoint = {
                   xAxis: i,
-                  yAxis: (value ? this.formatValue(value[key + '__sum']) : 0),
+                  yAxis: (value ? this.formatValue(value[this.chartMetrics['key']]) : 0),
                   symbol: 'rect',
                   symbolSize: [40, 3],
                   itemStyle: {
-                    color: this.colors[j]
+                    color: this.chartMetrics[j]['color']
                   }
                 };
                 series.markPoint.data.push(triangleMarkPoint);
                 series.markPoint.data.push(lineMarkPoint);
               }
             }
-            let trailValue: number;
-            if (this.dimensionGraph) {
-              let dimensionTrailValue = this.data.find((el: any) => el[this.timeDimension] == this.chartOption.xAxis.data[i] && el[this.dimension] == this.chartMetrics[0].key);
-              trailValue = Math.max(...allValues) - (value ? this.formatValue(dimensionTrailValue[this.config.metrics[0].key + '__sum']) : 0);
-            } else {
-              trailValue = Math.max(...allValues) - (value ? this.formatValue(value[this.config.metrics[0].key + '__sum']) : 0);
-            }
+            let trailValue = Math.max(...allValues) - (value ? this.formatValue(value[this.chartMetrics['key']]) : 0);
             series.data.push(trailValue);
           }
           this.chartOption.series.push(series);
         }
       } else {
         Object.assign(series.itemStyle, {
-          color: this.colors[index]
+          color: this.chartMetrics[index]['color']
         });
         Object.assign(series.lineStyle, {
-          color: this.colors[index]
+          color: this.chartMetrics[index]['color']
         });
         for (let i = 0; i < this.chartOption.xAxis.data.length; i++) {
           let value: any;
           if (this.dimensionAxis) {
-            value = this.data.find((el: any) => el[this.dimension] == this.chartOption.xAxis.data[i]);
-          } else if (this.dimensionGraph) {
-            value = this.data.find((el: any) => el[this.timeDimension] == this.chartOption.xAxis.data[i] && el[this.dimension] == element.key);
+            value = this.data.find((el: any) => el[this.dimensions['key']] == this.chartOption.xAxis.data[i]);
           } else {
             value = this.data.find((el: any) => el[this.timeDimension] == this.chartOption.xAxis.data[i]);
           }
-          let pushValue = 0;
-          if (value) {
-            let key = this.dimensionGraph ? this.config.metrics[0].key : element.key;
-            pushValue = this.formatValue(value[key + (element?.suffix ? '__sum' : '')]);
-          }
+          let pushValue = value?.[element.key] ? this.formatValue(value[element.key]) : 0;
           series.data.push(pushValue);
         }
         this.chartOption.series.push(series);

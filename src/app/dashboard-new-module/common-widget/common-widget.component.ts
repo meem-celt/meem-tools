@@ -230,7 +230,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
           ]
         });
       } else if ((!this.subFilter?.time && ['Bar', 'Line', 'Combine'].includes(this.chartType) && 
-        !this.config?.dimensionAxis) || this.config?.time_dimension) {
+        !this.config?.dimensions) || this.config?.time_dimension) {
         if (this.config?.rangeBasedDimension && timeLabel.replace('Range', '') == 'Month' 
           && differenceInMonths(new Date(param.report_parameters.date_range.end_date), new Date(param.report_parameters.date_range.start_date)) == 0) {
           this.timeDimension = 'day';
@@ -265,9 +265,9 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     this.dataSubscription = this.service.postBaseURL('core/report/', { reports: [...this.params] }).subscribe({ next: result => {
       this.data = Array.isArray(result) ? [...result] : result;
       if ((!this.data && this.data !== 0) || (Array.isArray(this.data) && !this.data.length)) {
-        this.resultsArrived(false);
-      } else {
         this.resultsArrived(true);
+      } else {
+        this.resultsArrived(false);
       }
     }, error: error => {
       this.resultsArrived(true);

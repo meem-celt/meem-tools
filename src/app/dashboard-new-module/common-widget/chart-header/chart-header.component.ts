@@ -25,7 +25,6 @@ export class ChartHeaderComponent implements OnInit, OnDestroy {
     expanded = false;
     initialLoad = false;
     formLoaded = false;
-    colors = [];
     legend: string;
     searchSubject: Subject<string> = new Subject();
     searchSubscription: Subscription;
@@ -43,9 +42,6 @@ export class ChartHeaderComponent implements OnInit, OnDestroy {
         });
         if (this.config?.chartSwitch) {
         this.chartSwitch = this.config.chartSwitch;
-        }
-        if (this.config.colors) {
-        this.colors = [...this.config.colors];
         }
         if (['Bar', 'Line', 'Combine'].includes(this.chartType)) {
         this.legend = this.config.height == 1 ? 'top' : 'bottom';

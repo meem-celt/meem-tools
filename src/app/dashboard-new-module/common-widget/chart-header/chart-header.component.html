@@ -10,7 +10,7 @@
     <div class="d-flex align-items-center">
         <div *ngIf="chartMetrics.length > 0 && legend === 'top'" class="p-2 mx-2 series-indicators d-flex background-midnight-express-color justify-content-end">
             <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
-                <span class="squircle mr-1" [style]="'background-color: ' + colors[i] + ';'"></span>
+                <span class="squircle mr-1" [style]="'background-color: ' + metric.color + ';'"></span>
                 <span class="t-10 cg-color">{{ metric.name }}</span>
             </div>
         </div>
@@ -27,7 +27,7 @@
 </div>
 <div *ngIf="chartMetrics.length > 0 && legend === 'bottom'" class="p-2 mx-3 mt-3 series-indicators d-flex background-midnight-express-color">
     <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
-        <span class="squircle mr-1" [style]="'background-color: ' + colors[i] + ';'"></span>
+        <span class="squircle mr-1" [style]="'background-color: ' + metric.color + ';'"></span>
         <span class="t-10 cg-color">{{ metric.name }}</span>
     </div>
 </div>
