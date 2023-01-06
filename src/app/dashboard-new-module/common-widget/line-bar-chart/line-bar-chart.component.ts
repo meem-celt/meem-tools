@@ -35,6 +35,7 @@ export class LineBarChartComponent implements OnChanges {
   dimensions: any;
   lineSeries: any;
   barSeries: any;
+  chartInstance: any;
   chartOption: any = {
     tooltip: {
       trigger: 'axis',
@@ -523,5 +524,6 @@ export class LineBarChartComponent implements OnChanges {
       this.startIndex = this.startIndex < 0 ? 0 : this.startIndex;
     }
     this.setChartData();
+    this.chartInstance.setOption(this.chartOption);
   }
 }

@@ -120,9 +120,14 @@ export class DashboardNewComponent implements OnInit {
       this.utilService.setToast('Invalid JSON', 'error');
       return false;
     }
-    let newData = { x_axis: 0, y_axis: 0, ...this.apiData };
-    this.serializedData = [{...newData}];
-    this.newSerializedData = [{...newData}];
+    if (Array.isArray(this.apiData)) {
+      this.serializedData = [...this.apiData];
+      this.newSerializedData = [...this.apiData];
+    } else {
+      let newData = { x_axis: 0, y_axis: 0, ...this.apiData };
+      this.serializedData = [{...newData}];
+      this.newSerializedData = [{...newData}];
+    }
     this.dashboard = this.serializedData.map(card => {
       return {
         x: card.x_axis,
