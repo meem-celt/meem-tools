@@ -1,6 +1,6 @@
 {
   "name": "voiro-frontend",
-  "version": "0.50.1",
+  "version": "0.50.5",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
