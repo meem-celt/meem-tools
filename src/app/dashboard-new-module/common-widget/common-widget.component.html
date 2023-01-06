@@ -21,6 +21,8 @@
                     [timeDimension]="timeDimension" [data]="data" (metricsEvent)="chartMetrics = $event"></dashboard-line-bar-chart>
                 <dashboard-line-bar-chart *ngSwitchCase="'Combine'" [config]="config" [type]="chartType" [expanded]="expanded"
                     [timeDimension]="timeDimension" [data]="data" (metricsEvent)="chartMetrics = $event"></dashboard-line-bar-chart>
+                <dashboard-donut-pie-chart *ngSwitchCase="'Donut'" [config]="config" [type]="chartType" [data]="data"></dashboard-donut-pie-chart>
+                <dashboard-donut-pie-chart *ngSwitchCase="'Pie'" [config]="config" [type]="chartType" [data]="data"></dashboard-donut-pie-chart>
             </div>
         </ng-container>
     </ng-container>
