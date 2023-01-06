@@ -35,6 +35,15 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private metricService: MetricService) { }
 
   ngOnInit(): void {
+    if (!this.config.chart_type) {
+      this.config.chart_type = 'Line';
+    }
+    if (!this.config.height) {
+      this.config.height = 1;
+    }
+    if (!this.config.width) {
+      this.config.width = 1;
+    }
     this.height = (this.config.height * 196) + ((this.config.height - 1) * 20);
     this.chartType = this.config.chart_type;
     this.formName = this.config?.sub_filter;

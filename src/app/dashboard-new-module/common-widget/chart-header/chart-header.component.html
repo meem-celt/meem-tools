@@ -8,11 +8,33 @@
             [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
     </div>
     <div class="d-flex align-items-center">
-        <div *ngIf="chartMetrics.length > 0 && legend === 'top'" class="p-2 mx-2 series-indicators d-flex background-midnight-express-color justify-content-end">
+        <div *ngIf="chartMetrics?.length && legend === 'top'" class="p-2 mx-2 series-indicators d-flex background-midnight-express-color justify-content-end">
             <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
                 <span class="squircle mr-1" [style]="'background-color: ' + metric.color + ';'"></span>
                 <span class="t-10 cg-color">{{ metric.name }}</span>
             </div>
+        </div>
+        <div *ngIf="['Line', 'Bar', 'Combine', 'Table', 'MultiTable'].includes(chartType) && resultArrived && !resultEmpty" class="d-flex">
+            <span *ngIf="['Table', 'MultiTable'].includes(chartType)" class="d-inline-flex ml-3 mr-2" 
+                (clickOutside)="searchInput = !searchValue?.length">
+                <span class="icon2-search ic-16 pl-0 cursor" (click)="searchInput = !searchInput"
+                    [ngClass]="searchInput ? 'w-color' : 'l-color'"></span>
+                <span *ngIf="searchInput" class="pl-1 position-relative">
+                    <span *ngIf="searchValue?.length" class="icon2-cross ic-10 l-color search-cross cursor position-absolute" 
+                        (click)="searchValue = ''; onSearchValueChanges('')"></span>
+                    <input class="material-text-field w-color t-14" type="text" placeholder="Search"
+                        (ngModelChange)="onSearchValueChanges($event)" [(ngModel)]="searchValue" appPrefixFocus />
+                </span>
+            </span>
+            <span class="icon2-download ic-16 l-color ml-3 mr-2 cursor" (click)="downloadEmit.emit(true)"></span>
+            <div *ngIf="chartSwitch?.length" class="date-toggler row ml-3 mr-2">
+                <a *ngFor="let chart of chartSwitch; let i = index" [ngClass]="activeChart == i ? 'active' : ''" class="option t-10 op5" 
+                    (click)="activeChart != i && switchChartEmit.emit(i)">
+                    <span [ngClass]="chart.icon" class="ic-12"></span>
+                </a>
+            </div>
+            <span class="ic-16 l-color ml-3 mr-2 cursor" [ngClass]="expanded ? 'icon2-collapse' : 'icon2-expand'" 
+                (click)="expandEmit.emit(true)"></span>
         </div>
     </div>
 </div>

@@ -8,6 +8,7 @@ import { CommonWidgetComponent } from './common-widget/common-widget.component';
 import { ChartHeaderComponent } from './common-widget/chart-header/chart-header.component';
 import { LineBarChartComponent } from './common-widget/line-bar-chart/line-bar-chart.component';
 import { DonutPieChartComponent } from './common-widget/donut-pie-chart/donut-pie-chart.component';
+import { ProgressChartComponent } from './common-widget/progress-chart/progress-chart.component';
 import { DashboardNewRoutingModule } from './dashboard-new-routing.module';
 
 import { SharedModuleModule } from '../shared-module/shared-module.module';
@@ -22,7 +23,8 @@ import { NgxEchartsModule } from 'ngx-echarts';
     CommonWidgetComponent,
     ChartHeaderComponent,
     LineBarChartComponent,
-    DonutPieChartComponent
+    DonutPieChartComponent,
+    ProgressChartComponent
   ],
   imports: [
     SharedModuleModule,

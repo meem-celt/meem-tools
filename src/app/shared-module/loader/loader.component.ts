@@ -7,7 +7,7 @@ import { Component, Input } from '@angular/core';
 })
 export class LoaderComponent {
   @Input() global = false;
-  @Input() position: number;
-  @Input() size: number;
+  @Input() position = 50;
+  @Input() size = 3;
   @Input() text: string;
 }

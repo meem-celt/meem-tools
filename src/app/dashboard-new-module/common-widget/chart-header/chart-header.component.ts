@@ -37,14 +37,14 @@ export class ChartHeaderComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.searchSubscription = this.searchSubject.pipe(debounceTime(500)).subscribe(searchTextValue => {
-        this.searchValue = searchTextValue;
-        this.searchEmit.emit(searchTextValue);
+            this.searchValue = searchTextValue;
+            this.searchEmit.emit(searchTextValue);
         });
         if (this.config?.chartSwitch) {
-        this.chartSwitch = this.config.chartSwitch;
+            this.chartSwitch = this.config.chartSwitch;
         }
         if (['Bar', 'Line', 'Combine'].includes(this.chartType)) {
-        this.legend = this.config.height == 1 ? 'top' : 'bottom';
+            this.legend = this.config.height == 1 ? 'top' : 'bottom';
         }
         this.formBottom = this.config?.formBottom;
     }
