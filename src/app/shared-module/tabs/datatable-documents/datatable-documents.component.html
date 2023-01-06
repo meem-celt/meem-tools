@@ -42,7 +42,7 @@
                 </span>
             </div>
         </div>
-        <div *ngIf="docLoader && docView" class="text-center shb-14 text-uppercase blue-haze-color my-5">
+        <div *ngIf="docLoader && docView" class="text-center shb-14 text-uppercase blue-haze-color my-5 py-5">
             <div class="spinner-border text-primary " role="status" style="width: 2rem; height: 2rem;z-index: 10000;">
             </div>
         </div>
@@ -66,7 +66,7 @@
                         </div>
                         <div class="row mt-2">
                             <div appEllipses class="col-7 sbh-10 d-color text-nowrap">
-                                {{ doc['name'] }} {{ doc['roValue'] }}
+                                {{ doc['name'] }}
                             </div>
                             <div class="col-5 text-right t-10 d-color"
                                 tooltip="{{ doc['roValue']  | formatNumberCommas : {'type':'currency', 'currency': currency.name} }}"
@@ -261,9 +261,14 @@
     <ng-container *ngFor="let doc of docsData;let i=index">
         <div class="ml-0 px-3 py-3 d-flex justify-content-between list"
             [ngClass]="activeIndex.includes(doc['id'])?'active-file':''">
-            <input id="dt-doc-{{i}}" [disabled]="activeIndex.length==1 && activeIndex.includes(doc['id'])"
-                [checked]="activeIndex.includes(doc['id'])" class="mr-3 checkbox d-block" type="checkbox"
-                (change)="onCheckboxChangeFn($event.target.checked,doc['id'])">
+            <div class="custom-control custom-checkbox my-3 pt-3">
+                <input class="custom-control-input" type="checkbox" id="dt-doc-{{i}}"
+                    [disabled]="activeIndex.length==1 && activeIndex.includes(doc['id'])"
+                    [checked]="activeIndex.includes(doc['id'])" (change)="onCheckboxChangeFn($event.target.checked,doc['id'])">
+                    <label class="align-items-center d-flex custom-control-label t-12 d-color cursor"
+                    for="dt-doc-{{i}}">
+                </label>
+            </div>    
             <div class="d-flex cursor flex-grow-1 mr-3" (click)="setActiveIndex(doc['id'])">
                 <div class="d-flex flex-column flex-grow-1 rounded list-details p-2">
                     <div class="row mb-auto">

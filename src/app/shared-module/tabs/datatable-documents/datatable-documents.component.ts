@@ -197,10 +197,10 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   handleDownload(document) {
     this.service.getRoAndSupportDocs(document['id']).subscribe(
       {
-        next: () => {
+        next: (res) => {
           this.utilsService.setToast("Successfully downloaded the RO and its associated supporting documents", "success");
         },
-        error: () => {
+        error: (err) => {
           this.utilsService.setToast("RO and its associated supporting documents could not be downloaded");
         }
       });
@@ -228,20 +228,20 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
       case 'RO Document':
         this.activeGroupName = 'LineItemRoDocs';
         params['ro_doc_id'] = this.activeIndex.join(',');
-        this.selectedDocs = this.roDocsData['roDocuments'].filter(el => this.activeIndex.includes(el.id));
+        this.selectedDocs = this.roDocsData?.['roDocuments'] ? this.roDocsData['roDocuments'].filter(el => this.activeIndex.includes(el.id)) : [];
         this.setRoLineItemGroupingApi(this.service.toQueryParams(params), 'LineItemRoDocs', 'icon2-ro-doc');
         break;
       case 'Line Item':
         this.activeGroupName = 'roDocuments';
         params['lineItem'] = this.activeIndex.join(',');
-        this.selectedDocs = this.roDocsData['lineItems'].filter(el => this.activeIndex.includes(el.id));
+        this.selectedDocs = this.roDocsData?.['lineItems'] ? this.roDocsData['lineItems'].filter(el => this.activeIndex.includes(el.id)) : [];
         this.setRoLineItemGroupingApi(this.service.toQueryParams(params), 'roDocuments', 'icon2-line-item');
         break;
       case 'Brand':
         this.activeGroupName = 'roDocumentsBrand';
         params['brand'] = this.activeIndex.join(',');
         params['lead_id'] = this.urlId;
-        this.selectedDocs = this.roDocsData['brands'].filter(el => this.activeIndex.includes(el.id));
+        this.selectedDocs = this.roDocsData?.['brands'] ? this.roDocsData['brands'].filter(el => this.activeIndex.includes(el.id)) : [];
         this.setRoLineItemGroupingApi(this.service.toQueryParams(params), 'roDocumentsBrand', 'icon2-brand');
         break;  
     }
