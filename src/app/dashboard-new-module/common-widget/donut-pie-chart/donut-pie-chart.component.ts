@@ -142,7 +142,7 @@ export class DonutPieChartComponent implements OnChanges {
     } else {
       Object.entries(this.config.metrics).forEach(([key, metric]) => {
         let value = this.data[0][key] === null ? 0 : this.data[0][key];
-        this.chartOption.series[0].data.push({ 'name': metric['name'], 'value': value });
+        this.chartOption.series[0].data.push({ 'name': metric['name'], 'value': value, 'color': metric['color'] });
         allArray.push(value);
         this.total += value;
       });
