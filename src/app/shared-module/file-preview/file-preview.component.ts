@@ -320,7 +320,12 @@ export class FilePreviewComponent {
   generateReport() {
     if (!this.roLocked) {
       this.service.postReportDownload(this.docPrototype).subscribe({
-        next: () => { !this.roLocked ? this.updateDoc(true, true) : [this.closeModal(), this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 })] }
+        next: () => {
+          !this.roLocked ? [this.updateDoc(true, true), this.dataShare.closeDialogBox()] : [this.closeModal(), this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 })];
+        },
+        error: (err) => {
+          this.dataShare.closeDialogBox();
+        }
       });
       this.mixPanelReportGeneratedEvent(this.docPrototype.report_parameters);
     } else {

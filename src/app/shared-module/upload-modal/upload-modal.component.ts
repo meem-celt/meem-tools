@@ -417,7 +417,7 @@ export class UploadModalComponent {
       }
       this.overallForm.value.forEach((doc, index) => {
 
-        if (doc['roNumber']) {
+        if (doc['roNumber'] || this.formGroupName == LEAD_UPLOAD_RO) {
           form = new FormData();
           const values = this.fieldCS.toValues(this.formFields, doc)
           form = this.fieldCS.toFormDataFromJSON(values);
