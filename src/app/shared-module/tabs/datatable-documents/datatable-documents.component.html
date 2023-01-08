@@ -290,7 +290,7 @@
                             <div *ngIf="roDocsMeta?.[docsGroup]?.['firstValue']?.['firstKey']">
                                 <span class="t-10 ts6 d-color text-uppercase"
                                     tooltip="{{ doc[roDocsMeta?.[docsGroup]['firstValue']['firstKey']] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
-                                    placement="top" appEllipses [hideTooltip]="true" style="max-width: 70px;">
+                                    placement="top" appEllipses [hideTooltip]="true" style="max-width: 150px;">
                                     {{ doc[roDocsMeta?.[docsGroup]['firstValue']['firstKey']] | formatNumber:"":{'style':
                                     'currency','currency': currency.name, 'suffix':true,'suffixForm':
                                     'short','maximumFractionDigits':2} }}
