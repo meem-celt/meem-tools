@@ -18,11 +18,10 @@
               <ul *dropdownMenu class="dropdown-menu menu-right top create-new-menu" style="cursor: default">
                 <div class="sbh-14 d-color p-3">Dashboards</div>
                 <div>
-                  <span *ngFor="let config of dashboardConfig">
-                    <li *ngIf="!config.hideFromDashboardDropdown" class="dropdown-item t-12" role="menuitem" [routerLink]="'/dashboard/' + config.id">
-                      {{ config.display_name }}
-                    </li>
-                  </span>
+                  <li *ngFor="let config of dashboardConfig" class="dropdown-item t-12" role="menuitem" 
+                    [routerLink]="'/dashboard' + (config.new ? 'New/' : '/') + config.name">
+                    {{ config.display_name }}
+                  </li>
                 </div>
               </ul>
             </li>

@@ -49,10 +49,12 @@ export class DashboardComponent implements OnInit {
       }
     });
     this.routeSubscription = this.route.params.subscribe(params => {
-      let id = params['id'];
+      let name = params['id'];
 
-      if (id) {
-        this.getDashboard(id);
+      if (name) {
+        this.getDashboard(name);
+      } else {
+        this.router.navigate(['/login']);
       }
     });
   }
@@ -73,7 +75,7 @@ export class DashboardComponent implements OnInit {
         x: 0,
         y: 0,
         cols: 4,
-        rows: 4
+        rows: 7
       }];
       this.newSerializedData = [{...this.serializedData[index]}];
     }
@@ -86,9 +88,9 @@ export class DashboardComponent implements OnInit {
     }, 50);
   }
 
-  getDashboard(id: string) {
-    this.service.getDashboard('fields=display_name,cards&id=' + id).subscribe((result: any) => {
-      if (result && result.length === 1) {
+  getDashboard(name: string) {
+    this.service.getBaseURL('cosmetix/dashboard/?fields=display_name,cards&name=' + name).subscribe({ next: (result: any) => {
+      if (result?.length) {
         this.globalFilter = null;
         this.globalFilterChanged++;
         let title = result[0]['display_name'];
@@ -104,8 +106,12 @@ export class DashboardComponent implements OnInit {
             rows: card.height / 2
           };
         });
+      } else {
+        this.router.navigate(['/login']);
       }
-    });
+    }, error: error => {
+      this.router.navigate(['/login']);
+    }});
   }
 
   ngOnDestroy() {
