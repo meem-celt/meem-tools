@@ -1,13 +1,15 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { EChartsOption } from 'echarts';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'dashboard-donut-pie-chart',
   templateUrl: './donut-pie-chart.component.html'
 })
 export class DonutPieChartComponent implements OnChanges {
+  @Output() empty: EventEmitter<boolean> = new EventEmitter();
   @Input() config: any;
   @Input() type: string;
   @Input() data = [];
@@ -97,7 +99,7 @@ export class DonutPieChartComponent implements OnChanges {
     ]
   };
 
-  constructor(private preference: PrefrencesService) {
+  constructor(private preference: PrefrencesService, private dataShare: DataShareService) {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
       this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
@@ -117,7 +119,6 @@ export class DonutPieChartComponent implements OnChanges {
     if (this.config['currencyFormat']) {
       this.currencyFormat = this.config['currencyFormat'];
     }
-    this.chartOption.series[0].color = [...Object.values(this.config?.dimensions ?? this.config.metrics)].map(el => el['color']);
     this.chartOption.series[0].name = this.config.title;
     if (this.type == 'Donut') {
       this.chartOption.series[0].radius = ['65%', '90%'];
@@ -130,26 +131,75 @@ export class DonutPieChartComponent implements OnChanges {
     this.chartOption.series[0].data = [];
     this.total = 0;
     let allArray = [];
-    if (this.config?.dimensions) {
+    let colors = [];
+    if (this.config?.dimensions && Object.keys(this.config.dimensions).length) {
       Object.entries(this.config.dimensions).forEach(([key, dimension]) => {
+        let name = dimension['name'] ?? key;
         let row = this.data.find((row: any) => row[this.config.dimension] == key);
         let value = row[dimension['metric']] ?? 0;
-        this.chartOption.series[0].data.push({ 'name': dimension['name'], 'value': value });
-        this.values.push({ 'name': dimension['name'], 'value': value, 'color': dimension['color'] });
+        let color = dimension['color'] ?? this.dataShare.getRandomColor(colors);
+        colors.push(color);
+        this.chartOption.series[0].data.push({ 'name': name, 'value': value });
+        this.values.push({ 'name': name, 'value': value, 'color': color });
+        allArray.push(value);
+        this.total += value;
+      });
+    } else if (this.config?.metrics && Object.keys(this.config.metrics).length) {
+      Object.entries(this.config.metrics).forEach(([key, metric]) => {
+        let name = metric['name'] ?? key;
+        let value = this.data[0][key] ?? 0;
+        let color = metric['color'] ?? this.dataShare.getRandomColor(colors);
+        colors.push(color);
+        this.chartOption.series[0].data.push({ 'name': name, 'value': value, 'color': metric['color'] });
+        this.values.push({ 'name': name, 'value': value, 'color': color });
         allArray.push(value);
         this.total += value;
       });
     } else {
-      Object.entries(this.config.metrics).forEach(([key, metric]) => {
-        let value = this.data[0][key] === null ? 0 : this.data[0][key];
-        this.chartOption.series[0].data.push({ 'name': metric['name'], 'value': value, 'color': metric['color'] });
-        allArray.push(value);
-        this.total += value;
-      });
+      let dimension = '';
+      let metric = [];
+      for (let i = 0; i < Object.keys(this.data[0]).length; i++) {
+        let key = Object.keys(this.data[0])[i];
+        let value = this.data[0][key];
+
+        if (typeof value == 'number') {
+          metric.push(key)
+        } else {
+          dimension = key;
+        }
+      }
+
+      if (dimension) {
+        this.data.forEach(row => {
+          let value = row[metric[0]] ?? 0;
+          let color = this.dataShare.getRandomColor(colors);
+          colors.push(color);
+          this.chartOption.series[0].data.push({ 'name': row[dimension], 'value': value });
+          this.values.push({ 'name': row[dimension], 'value': value, 'color': color });
+          allArray.push(value);
+          this.total += value;
+        });
+      } else {
+        let colors = [];
+        Object.entries(this.data[0]).forEach(([key, metric]) => {
+          let value = (metric as number) ?? 0;
+          let color = this.dataShare.getRandomColor(colors);
+          colors.push(color);
+          this.chartOption.series[0].data.push({ 'name': key, 'value': value });
+          this.values.push({ 'name': key, 'value': value, 'color': color });
+          allArray.push(value);
+          this.total += value;
+        });
+      }
+    }
+    if (this.total == 0) {
+      this.empty.emit(true);
+      return;
     }
     allArray.push(this.total);
     this.maxValue = Math.max.apply(null, allArray);
     this.maxValue = NumberFormat.nFormatter(this.maxValue, 2, this.currencyFormat);
+    this.chartOption.series[0].color = [...colors];
     if (this.type == 'Donut' && this.showTotal) {
       this.chartOption.series[0].label = {
         color: '#FFF',

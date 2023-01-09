@@ -800,7 +800,7 @@ export class ApiService {
   }
   
   getCards(name: string): Observable<ConfigurationModel[]> {
-    return this.cacheHttp.get({ url: this.config.configuration + 'noPagination=true&type=CardThroughDashboard&dashboard=' + name, headers: this.headers });
+    return this.cacheHttp.get({ url: this.config.configuration + 'noPagination=true&type=CardThroughDashboard&config__dashboard=' + name, headers: this.headers });
   }
   
   getCard(name: string): Observable<ConfigurationModel[]> {
