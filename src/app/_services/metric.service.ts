@@ -101,9 +101,9 @@ export class MetricService {
                             } else if (Array.isArray(subFilter[key])) {
                                 let values = [];
                                 subFilter[key].forEach((value: any) => {
-                                if (!isNaN(value.id)) {
-                                    values.push(value.id);
-                                }
+                                    if (!isNaN(value.id)) {
+                                        values.push(value.id);
+                                    }
                                 });
                                 dimensionFilters.push({
                                     'field': key,

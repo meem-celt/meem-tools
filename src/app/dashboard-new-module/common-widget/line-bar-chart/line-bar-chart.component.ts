@@ -3,6 +3,7 @@ import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
 import { addDays, addMonths, addYears, format } from 'date-fns/esm';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'dashboard-line-bar-chart',
@@ -181,7 +182,7 @@ export class LineBarChartComponent implements OnChanges {
     series: []
   };
 
-  constructor(private preference: PrefrencesService) {
+  constructor(private preference: PrefrencesService, private dataShare: DataShareService) {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
       this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
@@ -193,13 +194,13 @@ export class LineBarChartComponent implements OnChanges {
       if (this.expanded) {
         this.limit = this.horizontal ? 9 : 16;
       } else {
-        if (this.config.chart_meta && this.config.chart_meta.limit) {
-          this.limit = this.config.chart_meta.limit;
+        if (this.config.limit) {
+          this.limit = this.config.limit;
         } else {
           if (this.dimensionAxis) {
-            this.limit = (this.config.card_type_name == 'A2V' && !this.horizontal) ? 3 : 5;
+            this.limit = ((this.horizontal ? this.config.height : this.config.width) * 3) - 1;
           } else {
-            this.limit = this.config.card_type_name == 'A2V' ? 6 : 12;
+            this.limit = this.config.width * 6;
           }
         }
       }
@@ -295,35 +296,56 @@ export class LineBarChartComponent implements OnChanges {
     }
     this.chartOption.xAxis.axisLabel['width'] = 115;
     this.chartOption.xAxis.axisLabel['overflow'] = 'break';
-    if (this.config.chart_meta && this.config.chart_meta.limit) {
-      this.limit = this.config.chart_meta.limit;
+    if (this.config.limit) {
+      this.limit = this.config.limit;
     } else {
       if (this.dimensionAxis) {
-        this.limit = (this.config.card_type_name == 'A2V' && !this.horizontal) ? 3 : 5;
+        this.limit = ((this.horizontal ? this.config.height : this.config.width) * 3) - 1;
       } else {
-        this.limit = this.config.card_type_name == 'A2V' ? 4 : 12;
+        this.limit = this.config.width * 6;
       }
     }
     this.startIndex = 0;
     this.endIndex = this.limit;
+    if (this.config?.metrics && Object.keys(this.config.metrics).length) {
+      let colors = [];
+      Object.entries(this.config.metrics).forEach(([key, value]) => {
+        let color = value['color'] ?? this.dataShare.getRandomColor(colors);
+        colors.push(color);
+        this.chartMetrics.push({ 
+          key: key,
+          name: value['name'],
+          chart: value['chart'],
+          prefix: value['prefix'],
+          isPercentage: value['isPercentage'],
+          color: color
+        });
+      });
+      this.metricsEvent.emit(this.chartMetrics);
+    }
+    if (this.config?.dimensions && Object.keys(this.config.dimensions).length) {
+      let key = Object.keys(this.config.dimensions)[0];
+      this.dimensions = { key: key };
+    }
   }
 
   getData() {
-    this.chartMetrics = [];
-    Object.entries(this.config.metrics).forEach(([key, value]) => {
-      this.chartMetrics.push({ 
-        key: key,
-        name: value['name'],
-        chart: value['chart'],
-        prefix: value['prefix'],
-        isPercentage: value['isPercentage'],
-        color: value['color']
+    if (!(this.config?.metrics && Object.keys(this.config.metrics).length)) {
+      let colors = [];
+      Object.entries(this.data[0]).forEach(([key, value]) => {
+        let color = this.dataShare.getRandomColor(colors);
+        colors.push(color);
+        if (typeof value == 'number') {
+          this.chartMetrics.push({ 
+            key: key,
+            name: key,
+            color: color
+          });
+        } else {
+          this.dimensions = { key: key };
+        }
       });
-    });
-    this.metricsEvent.emit(this.chartMetrics);
-    if (this.config.dimensions) {
-      let key = Object.keys(this.config.dimensions)[0];
-      this.dimensions = { ...this.config.dimensions[key], key: key };
+      this.metricsEvent.emit(this.chartMetrics);
     }
     this.totalLength = this.data.length;
     this.showNavigation = this.totalLength > this.limit;
