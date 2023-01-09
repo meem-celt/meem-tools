@@ -157,6 +157,9 @@ export class MetricService {
             return [[...params], timeDimension];
         } else {
             params = {...config.params};
+            if (!params.report_parameters) {
+                params.report_parameters = {};
+            }
             let timeLabel = globalFilter.hasOwnProperty('MonthRange') ? 'MonthRange' : (globalFilter.hasOwnProperty('YearRange') ? 'YearRange' : 'DayRange');
             params.report_parameters['date_range'] = {
                 start_date: globalFilter[timeLabel].split(',')[0],
