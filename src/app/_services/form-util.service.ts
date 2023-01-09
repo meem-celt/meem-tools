@@ -48,6 +48,8 @@ export class FormUtilService {
             }
         }
 
+        id = extraOptions?.id ?? id;
+
         if (config.meta) {
             if (config.meta['checkFormType']) {
                 await this.setFormType(config, id).then(res => {
