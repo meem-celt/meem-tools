@@ -13,7 +13,7 @@ export class MetricService {
             params = [...config.params];
             params.forEach((param: any) => {
                 if (!param.report_parameters) {
-                param.report_parameters = {};
+                    param.report_parameters = {};
                 }
             });
             let timeLabel = globalFilter.hasOwnProperty('MonthRange') ? 'MonthRange' : (globalFilter.hasOwnProperty('YearRange') ? 'YearRange' : 'DayRange');
@@ -136,50 +136,33 @@ export class MetricService {
                         filters: [...dimensionFilters]
                     }];
                 }
-                if (config?.order_by) {
-                Object.assign(param.report_parameters, {
-                    'order_by': [
-                        {
-                            'field_name': config.order_by,
-                            'sort_order': 'descending'
-                        }
-                    ]
-                });
-                } else if ((!subFilter?.time && ['Bar', 'Line', 'Combine'].includes(config.chartType) && 
-                    !config?.dimensions) || config?.time_dimension) {
-                if (config?.rangeBasedDimension && timeLabel.replace('Range', '') == 'Month' 
-                    && differenceInMonths(new Date(param.report_parameters.date_range.end_date), new Date(param.report_parameters.date_range.start_date)) == 0) {
-                    timeDimension = 'day';
-                } else {
-                    timeDimension = (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : timeLabel.replace('Range', '').toLowerCase());
-                }
-                Object.assign(param.report_parameters, {
-                    'time_dimension': timeDimension,
-                    'order_by': [
-                        {
-                            'field_name': timeDimension
-                        }
-                    ]
-                });
-                } else {
-                    if (param.report_parameters['time_dimension']) {
-                        delete param.report_parameters['time_dimension'];
+                if ((!subFilter?.time && ['Bar', 'Line', 'Combine'].includes(config.chartType) && !config?.dimensions) || config?.time_dimension) {
+                    if (config?.rangeBasedDimension && timeLabel.replace('Range', '') == 'Month' 
+                        && differenceInMonths(new Date(param.report_parameters.date_range.end_date), new Date(param.report_parameters.date_range.start_date)) == 0) {
+                        timeDimension = 'day';
+                    } else {
+                        timeDimension = (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : timeLabel.replace('Range', '').toLowerCase());
                     }
-                    if (param.report_parameters['order_by']) {
-                        delete param.report_parameters['order_by'];
-                    }
+                    Object.assign(param.report_parameters, {
+                        'time_dimension': timeDimension,
+                        'order_by': [
+                            {
+                                'field_name': timeDimension
+                            }
+                        ]
+                    });
                 }
             });
 
             return [[...params], timeDimension];
         } else {
+            params = {...config.params};
             let timeLabel = globalFilter.hasOwnProperty('MonthRange') ? 'MonthRange' : (globalFilter.hasOwnProperty('YearRange') ? 'YearRange' : 'DayRange');
-            params.report_parameters.date_range.start_date = globalFilter[timeLabel].split(',')[0];
-            params.report_parameters.date_range.end_date = globalFilter[timeLabel].split(',')[1];
+            params.report_parameters['date_range'] = {
+                start_date: globalFilter[timeLabel].split(',')[0],
+                end_date: globalFilter[timeLabel].split(',')[1]
+            };
             params.report_parameters.dimension_filters = [];
-            if (config.chart_meta?.dimensionFilters) {
-                params.report_parameters.dimension_filters = [...config.chart_meta.dimensionFilters];
-            }
             let dimension_filter = {
             'filters': []
             };
@@ -284,17 +267,7 @@ export class MetricService {
                 });
             }
             params.report_parameters.dimension_filters.push(dimension_filter);
-            if (config.chart_meta?.order_by) {
-                Object.assign(params.report_parameters, {
-                    'order_by': [
-                        {
-                            'field_name': (config.chart_meta.order_by + '__sum'),
-                            'sort_order': 'descending'
-                        }
-                    ]
-                });
-            } else if ((!config.chart_meta?.timeKey && ['Bar', 'Line', 'Combine'].includes(config.chartType) && 
-                !config.chart_meta?.dimensionAxis) || config.chart_meta?.time_dimension) {
+            if ((!config.chart_meta?.timeKey && ['Bar', 'Line', 'Combine'].includes(config.chartType) && !config?.dimensions) || config.chart_meta?.time_dimension) {
                 if (config.chart_meta?.rangeBasedDimension && timeLabel.replace('Range', '') == 'Month' 
                     && differenceInMonths(new Date(params.report_parameters.date_range.end_date), new Date(params.report_parameters.date_range.start_date)) == 0) {
                     timeDimension = 'day';
@@ -309,13 +282,6 @@ export class MetricService {
                         }
                     ]
                 });
-            } else {
-                if (params.report_parameters['time_dimension']) {
-                    delete params.report_parameters['time_dimension'];
-                }
-                if (params.report_parameters['order_by']) {
-                    delete params.report_parameters['order_by'];
-                }
             }
 
             return [{...params}, timeDimension];
