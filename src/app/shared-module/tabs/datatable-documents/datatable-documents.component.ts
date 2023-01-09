@@ -66,7 +66,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   roDocsDict = {};
   roLineItemGroupingData = {};
   originalRoLineItemGroupingData = {};
-  roDocsMeta = {}
+  roDocsMeta = {};
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router,
@@ -199,7 +199,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
       {
         next: (res) => {
           if (res?.body) {
-            let blob = new Blob([res.body], { type: 'application/zip' });
+            const blob = new File([res.body], document.name, { type: 'application/zip' })
             const downloadedFile = window.URL.createObjectURL(blob);
             window.open(downloadedFile, "_self");
             this.utilsService.setToast("Successfully downloaded the RO and its associated supporting documents", "success");
@@ -278,12 +278,12 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     if (this.urlId) {
       if (this.filters?.['roDocUrl']) {
         this.service.getDocumentsArray(this.filters['roDocUrl'], this.urlId).subscribe(result => {
-          this.roDocuments = [...result.results];
-          this.originalRoDocsData['roDocuments'] = this.roDocsData['roDocuments'] = [...result.results];
+          this.roDocuments = result;
+          this.originalRoDocsData['roDocuments'] = this.roDocsData['roDocuments'] = result;
           this.originalGroupByBrand = [];
           this.groupByBrand = [];
           this.roDocuments.forEach(()=>this.docPreviewHover.push(false));
-          this.originalDocList = [...result.results];
+          this.originalDocList = result;
           const groupBrand = this.roDocuments.reduce((group, product) => {
             const { roBrandName } = product;
             group[roBrandName] = group[roBrandName] ?? [];
@@ -311,10 +311,10 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
             });
           });
           if (this.filters?.['lineItemUrl']) {
-            this.service.getLIneItemsByLeadId(this.urlId, 'fields=id,name,rate,value,roDoc,currency,created_date,rate_card_dimension_name,rateDetails&depth=2').subscribe(result => {
-              this.lineItems = [...result.results];
+            this.service.getLIneItemsByLeadId(this.urlId, 'fields=id,name,rate,value,roDoc,currency,created_date,rate_card_dimension_name,rateDetails&depth=2&noPagination=true').subscribe(result => {
+              this.lineItems = result;
               this.currency = this.lineItems.length > 0 ? this.lineItems[0].currency : 'INR';
-              this.originalRoDocsData['lineItems'] = this.roDocsData['lineItems'] = [...result.results];
+              this.originalRoDocsData['lineItems'] = this.roDocsData['lineItems'] = result;
               this.cdr.detectChanges();
             });
           }
@@ -323,14 +323,14 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
       }
       if (this.filters?.['dealGridUrl']) {
         this.service.getDocumentsArraySupporting(this.filters['dealGridUrl'], this.urlId).subscribe(result => {
-          this.dealGridDocuments = [...result.results];
+          this.dealGridDocuments = result;
           this.dealGridDocuments.map(()=>this.dealGridPreviewHover.push(false));
           this.cdr.detectChanges();
         }, err => this.docLoader = false);
       }
       if (this.filters?.['supportingDocsUrl']) {
         this.service.getDocumentsArraySupporting(this.filters['supportingDocsUrl'], this.urlId).subscribe(result => {
-          this.supportingDocuments = [...result.results];
+          this.supportingDocuments = result;
           this.dealGridDocuments.map(()=>this.additionalGridPreviewHover.push(false));
           this.cdr.detectChanges();
         }, err => this.docLoader = false);
@@ -402,10 +402,11 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     const params = {
       'ordering' : 'name',
       'advertiser' : advertiser,
-      'lead_id' : this.urlId
+      'lead_id' : this.urlId,
+      'noPagination' : true
     }
     await lastValueFrom(this.service.getBaseURL('core/brand/?' + this.service.toQueryParams(params))).then(res => {
-      brands = res.results ? res.results : [];
+      brands = res ? res : [];
     });
     return brands;
   }

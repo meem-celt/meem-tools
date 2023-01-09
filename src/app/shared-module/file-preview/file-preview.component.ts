@@ -321,7 +321,7 @@ export class FilePreviewComponent {
     if (!this.roLocked) {
       this.service.postReportDownload(this.docPrototype).subscribe({
         next: () => {
-          !this.roLocked ? [this.updateDoc(true, true), this.dataShare.closeDialogBox()] : [this.closeModal(), this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 })];
+          !this.roLocked ? [this.updateDoc(true, true), this.dataShare.closeDialogBox(), this.utilService.setToast(this.clientDocName +' Document generated successfully' , 'success')] : [this.closeModal(), this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 })];
         },
         error: (err) => {
           this.dataShare.closeDialogBox();
