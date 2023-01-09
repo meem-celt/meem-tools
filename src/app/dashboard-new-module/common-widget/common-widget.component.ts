@@ -62,9 +62,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.globalFilter && (!this.formName || this.formLoaded)) {
-      if (this.globalFilter && (this.globalFilter.hasOwnProperty('MonthRange') || this.globalFilter.hasOwnProperty('YearRange'))) {
-        this.getData();
-      }
+      this.getData();
     }
     if (changes.recheck?.currentValue && !this.initialLoad) {
       this.resultArrived = false;

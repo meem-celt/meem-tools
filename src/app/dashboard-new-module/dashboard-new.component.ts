@@ -47,10 +47,8 @@ export class DashboardNewComponent implements OnInit {
   ) { }
 
   ngOnInit() {
-    this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': 'Test' });
-    this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: 'Test', url: this.router.url });
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(result => {
-      if (result && !Utility.deepEqual(this.globalFilter, result)) {
+      if ((result.hasOwnProperty('MonthRange') || result.hasOwnProperty('YearRange')) && result && !Utility.deepEqual(this.globalFilter, result)) {
         this.globalFilter = Object.assign({}, result);
       }
     });
@@ -98,8 +96,8 @@ export class DashboardNewComponent implements OnInit {
     }, 50);
   }
 
-  getDashboard(id: string) {
-    this.service.getCards(id).subscribe({ next: result => {
+  getDashboard(name: string) {
+    this.service.getCards(name).subscribe({ next: result => {
       if (result?.length) {
         let api: Observable<any>[] = []
         result.map(el => el.config).forEach(cardThrough => {
