@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { forkJoin, Observable, Subscription, switchMap } from 'rxjs';
 import { CompactType, GridsterConfig, GridsterItem, GridType }  from 'angular-gridster2';
 import { Utility } from 'src/app/_helper/utils';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
@@ -35,6 +35,7 @@ export class DashboardNewComponent implements OnInit {
   recheck = 0;
   config: string;
   apiData: any;
+  apply = false;
 
   constructor(private route: ActivatedRoute,
     private breadcrumbService: BreadcrumbService,
@@ -53,13 +54,19 @@ export class DashboardNewComponent implements OnInit {
         this.globalFilter = Object.assign({}, result);
       }
     });
-    // this.routeSubscription = this.route.params.subscribe(params => {
-    //   let id = params['id'];
+    this.routeSubscription = this.route.params.subscribe(params => {
+      let name = params['id'];
 
-    //   if (id) {
-    //     this.getDashboard(id);
-    //   }
-    // });
+      if (name) {
+        this.globalFilter = null;
+        this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': name });
+        this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: name, url: this.router.url });
+        this.getDashboard(name);
+      } else {
+        this.apply = true;
+        // this.router.navigate(['/login']);
+      }
+    });
   }
 
   handleExpandDashboardGraph(index: number) {
@@ -78,7 +85,7 @@ export class DashboardNewComponent implements OnInit {
         x: 0,
         y: 0,
         cols: 4,
-        rows: 4
+        rows: 7
       }];
       this.newSerializedData = [{...this.serializedData[index]}];
     }
@@ -91,27 +98,34 @@ export class DashboardNewComponent implements OnInit {
     }, 50);
   }
 
-  // getDashboard(id: string) {
-  //   this.service.getDashboard('fields=display_name,cards&id=' + id).subscribe((result: any) => {
-  //     if (result && result.length === 1) {
-  //       this.globalFilter = null;
-  //       this.globalFilterChanged++;
-  //       let title = result[0]['display_name'];
-  //       this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': title });
-  //       this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: title, url: this.router.url });
-  //       this.serializedData = result[0]['cards'];
-  //       this.newSerializedData = result[0]['cards'];
-  //       this.dashboard = this.serializedData.map(card => {
-  //         return {
-  //           x: card.x_axis / 3,
-  //           y: card.y_axis / 2,
-  //           cols: card.width / 3,
-  //           rows: card.height / 2
-  //         };
-  //       });
-  //     }
-  //   });
-  // }
+  getDashboard(id: string) {
+    this.service.getCards(id).subscribe({ next: result => {
+      if (result?.length) {
+        let api: Observable<any>[] = []
+        result.map(el => el.config).forEach(cardThrough => {
+          api.push(this.service.getCard(cardThrough.card).pipe(switchMap(card => {
+            return card?.[0] ? { ...card[0], ...cardThrough } : null;
+          })));
+        });
+        forkJoin(api).subscribe(cards => {
+          this.serializedData = [...cards];
+          this.newSerializedData = [...cards];
+          this.dashboard = this.serializedData.map(card => {
+            return {
+              x: card.x_axis,
+              y: card.y_axis,
+              cols: card.width,
+              rows: card.height
+            };
+          });
+        });
+      } else {
+        this.router.navigate(['/login']);
+      }
+    }, error: error => {
+      this.router.navigate(['/login']);
+    }});
+  }
 
   applyDashboard() {
     try {

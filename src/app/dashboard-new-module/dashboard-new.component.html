@@ -1,4 +1,4 @@
-<div class="d-flex align-items-center pl-4 mt-2 w-100">
+<div *ngIf="apply" class="d-flex align-items-center pl-4 mt-2 w-100">
     <textarea [(ngModel)]="config" cols="100" rows="10"></textarea>
     <button (click)="applyDashboard()" class="btn btn-primary btn-md sbh-14 ml-3">Apply</button>
 </div>
