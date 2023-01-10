@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { differenceInMonths } from 'date-fns/esm';
+import { NumberFormat } from 'src/app/_utility/NumberFormat';
 
 @Injectable({
     providedIn: 'root'
@@ -10,286 +10,150 @@ export class MetricService {
         let timeDimension: string;
         let timeLabel = '';
         let dimensionFilters = [];
+        let url = config.url ?? 'core/report/';
 
-        if (!config.url || config.url == 'core/report/') {
-            params = [...config.params];
-            params.forEach((param: any) => {
-                if (!param.report_parameters) {
-                    param.report_parameters = {};
-                }
-            });
-            if (globalFilter) {
-                if (globalFilter.hasOwnProperty('MonthRange')) {
-                    timeLabel = 'MonthRange';
-                } else if (globalFilter.hasOwnProperty('YearRange')) {
-                    timeLabel = 'YearRange';
-                } else if (globalFilter.hasOwnProperty('DayRange')) {
-                    timeLabel = 'DayRange';
-                }
-                Object.keys(globalFilter).forEach(key => {
-                    if (key != 'time' && key != timeLabel && globalFilter[key]?.length) {
-                        let values = [];
-                        globalFilter[key].forEach((value: any) => {
-                            if (!isNaN(value.id)) {
-                                values.push(value.id);
-                            }
-                        });
-                        dimensionFilters.push({
-                            'field': key,
-                            'include': true,
-                            'operator_string': 'in',
-                            'value': values
-                        });
-                    }
-                });
+        if (url == 'core/report/') {
+            params = [...config.params.reports];
+        } else {
+            params = [{...config.params}];
+        }
+        
+        params.forEach((param: any) => {
+            if (!param.report_parameters) {
+                param.report_parameters = {};
             }
-            if (subFilter) {
-                Object.keys(subFilter).forEach(key => {
-                    let exists = dimensionFilters.findIndex(filter => filter.field == key);
-                    if (exists > -1) {
-                        dimensionFilters.splice(exists, 1);
-                    }
-                    if (!key.includes('compare') && subFilter[key] && 
-                        (!Array.isArray(subFilter[key]) || (Array.isArray(subFilter[key]) && subFilter[key].length))) {
-                        let filter = subFilter[key].hasOwnProperty('id') ? subFilter[key]['id'] : (subFilter[key].hasOwnProperty('value') ? subFilter[key]['value'] : subFilter[key]['label']);
-                        if (!['dimensionType', 'CustomRange'].includes(key) && (filter || Array.isArray(subFilter[key]))) {
-                            if (key == 'time') {
-                                let value = '';
-                                switch(filter) {
-                                    case 'Tomorrow':
-                                        value = '<today> + 1';
-                                        value += ',' + value;
-                                        break;
-                                    case 'Today':
-                                        value = '<today>';
-                                        value += ',' + value;
-                                        break;
-                                    case 'Next 7 days':
-                                        value = '<today>';
-                                        value += ',' + '<today> + 6';
-                                        break;
-                                    case 'Custom':
-                                        value = subFilter['CustomRange'];
-                                        break;
-                                }
-                                if (value?.length) {
-                                    params.forEach((param: any) => {
-                                        param.report_parameters['date_range'] = {
-                                            start_date: value.split(',')[0],
-                                            end_date: value.split(',')[1]
-                                        };
-                                    });
-                                }
-                            } else if (key == 'dimension') {
-                                let value = filter;
-                                let dimensions = [];
-                                if (value.includes(',')) {
-                                    dimensions = [...value.split(',')];
-                                } else {
-                                    dimensions.push(value);
-                                }
-                                params.forEach((param: any) => {
-                                    param.report_parameters.dimensions = [...dimensions];
-                                });
-                            } else if (key == 'metric') {
-                                params.forEach((param: any) => {
-                                    param.report_parameters.metrics = [filter];
-                                });
-                                config = Object.assign(config, {
-                                    metrics: [{ key: filter, name: subFilter[key]['label'] }]
-                                });
-                            } else if (Array.isArray(subFilter[key])) {
-                                let values = [];
-                                subFilter[key].forEach((value: any) => {
-                                    if (!isNaN(value.id)) {
-                                        values.push(value.id);
-                                    }
-                                });
-                                dimensionFilters.push({
-                                    'field': key,
-                                    'include': true,
-                                    'operator_string': 'in',
-                                    'value': values
-                                });
-                            } else {
-                                dimensionFilters.push({
-                                    'field': filter == 'null' ? (key + '__isnull') : key,
-                                    'include': true,
-                                    'operator_string': '=',
-                                    'value': filter == 'null' ? true : filter
-                                });
-                            }
-                
-                            // if (config?.replaceCalculatedMetrics && key == config.replaceCalculatedMetrics.key) {
-                            //   params.report_parameters['calculated_metrics'] = Object.assign({}, this.calculatedMetrics);
-                            //   Object.keys(params.report_parameters['calculated_metrics']).forEach(metric => {
-                            //     params.report_parameters['calculated_metrics'][metric] = params.report_parameters['calculated_metrics'][metric].replace('{0}', subFilter[key][config.replaceCalculatedMetrics.field]);
-                            //   });
-                            // }
+        });
+        if (globalFilter) {
+            if (globalFilter.hasOwnProperty('MonthRange')) {
+                timeLabel = 'MonthRange';
+            } else if (globalFilter.hasOwnProperty('YearRange')) {
+                timeLabel = 'YearRange';
+            } else if (globalFilter.hasOwnProperty('DayRange')) {
+                timeLabel = 'DayRange';
+            }
+            Object.keys(globalFilter).forEach(key => {
+                if (key != 'time' && key != timeLabel && globalFilter[key]?.length) {
+                    let values = [];
+                    globalFilter[key].forEach((value: any) => {
+                        if (!isNaN(value.id)) {
+                            values.push(value.id);
                         }
-                    }
-                });
-            }
-            params.forEach((param: any) => {
-                if (!subFilter?.time && timeLabel) {
-                    param.report_parameters['date_range'] = {
-                        start_date: globalFilter[timeLabel].split(',')[0],
-                        end_date: globalFilter[timeLabel].split(',')[1]
-                    };
-                }
-                if (param.report_parameters.dimension_filters?.length) {
-                    dimensionFilters = [...dimensionFilters, ...param.report_parameters.dimension_filters[0]['filters']];
-                }
-                if (dimensionFilters.length) {
-                    param.report_parameters.dimension_filters = [{
-                        filters: [...dimensionFilters]
-                    }];
-                }
-                if (timeLabel && ['Bar', 'Line', 'Combine'].includes(config.chartType) && !config?.dimensions) {
-                    timeDimension = (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : timeLabel.replace('Range', '').toLowerCase());
-                    Object.assign(param.report_parameters, {
-                        'time_dimension': timeDimension,
-                        'order_by': [
-                            {
-                                'field_name': timeDimension
-                            }
-                        ]
+                    });
+                    dimensionFilters.push({
+                        'field': key,
+                        'include': true,
+                        'operator_string': 'in',
+                        'value': values
                     });
                 }
             });
-
-            return [[...params], timeDimension];
-        } else {
-            params = {...config.params};
-            if (!params.report_parameters) {
-                params.report_parameters = {};
-            }
-            if (globalFilter) {
-                if (globalFilter.hasOwnProperty('MonthRange')) {
-                    timeLabel = 'MonthRange';
-                } else if (globalFilter.hasOwnProperty('YearRange')) {
-                    timeLabel = 'YearRange';
-                } else if (globalFilter.hasOwnProperty('DayRange')) {
-                    timeLabel = 'DayRange';
+        }
+        if (subFilter) {
+            Object.keys(subFilter).forEach(key => {
+                let exists = dimensionFilters.findIndex(filter => filter.field == key);
+                if (exists > -1) {
+                    dimensionFilters.splice(exists, 1);
                 }
-                if (timeLabel) {
-                    params.report_parameters['date_range'] = {
-                        start_date: globalFilter[timeLabel].split(',')[0],
-                        end_date: globalFilter[timeLabel].split(',')[1]
-                    };
-                }
-                if (params.report_parameters.dimension_filters?.length) {
-                    dimensionFilters = [...dimensionFilters, ...params.report_parameters.dimension_filters[0]['filters']];
-                }
-                Object.keys(globalFilter).forEach(key => {
-                    if (key != 'time' && key != timeLabel && globalFilter[key]?.length) {
-                        let values = [];
-                        globalFilter[key].forEach((value: any) => {
-                            if (!isNaN(value.id)) {
-                                values.push(value.id);
+                if (!key.includes('compare') && subFilter[key] && 
+                    (!Array.isArray(subFilter[key]) || (Array.isArray(subFilter[key]) && subFilter[key].length))) {
+                    let filter = subFilter[key].hasOwnProperty('id') ? subFilter[key]['id'] : (subFilter[key].hasOwnProperty('value') ? subFilter[key]['value'] : subFilter[key]['label']);
+                    if (!['dimensionType', 'CustomRange'].includes(key) && (filter || Array.isArray(subFilter[key]))) {
+                        if (key == 'time') {
+                            let value = '';
+                            switch(filter) {
+                                case 'Tomorrow':
+                                    value = '<today> + 1';
+                                    value += ',' + value;
+                                    break;
+                                case 'Today':
+                                    value = '<today>';
+                                    value += ',' + value;
+                                    break;
+                                case 'Next 7 days':
+                                    value = '<today>';
+                                    value += ',' + '<today> + 6';
+                                    break;
+                                case 'Custom':
+                                    value = subFilter['CustomRange'];
+                                    break;
                             }
-                        });
-                        dimensionFilters.push({
-                            'field': key,
-                            'include': true,
-                            'operator_string': 'in',
-                            'value': values
-                        });
-                    }
-                });
-            }
-            if (subFilter) {
-                Object.keys(subFilter).forEach(key => {
-                    let exists = dimensionFilters.findIndex(filter => filter.field == key);
-                    if (exists > -1) {
-                        dimensionFilters.splice(exists, 1);
-                    }
-                    if (!key.includes('compare') && subFilter[key] && 
-                        (!Array.isArray(subFilter[key]) || (Array.isArray(subFilter[key]) && subFilter[key].length))) {
-                        let filter = subFilter[key].hasOwnProperty('id') ? subFilter[key]['id'] : (subFilter[key].hasOwnProperty('value') ? subFilter[key]['value'] : subFilter[key]['label']);
-                        if (!['dimensionType', 'CustomRange'].includes(key) && (filter || Array.isArray(subFilter[key]))) {
-                            if (key == 'time') {
-                                let timeKey = config.chart_meta.timeKey;
-                                let value = '';
-                                switch(filter) {
-                                    case 'Tomorrow':
-                                        value = '<today> + 1';
-                                        value += ',' + value;
-                                        break;
-                                    case 'Today':
-                                        value = '<today>';
-                                        value += ',' + value;
-                                        break;
-                                    case 'Next 7 days':
-                                        value = '<today>';
-                                        value += ',' + '<today> + 6';
-                                        break;
-                                    case 'Custom':
-                                        value = subFilter['CustomRange'];
-                                        break;
-                                }
-                                if (value?.length) {
-                                    dimensionFilters.push({
-                                        'field': timeKey + '__range',
-                                        'include': true,
-                                        'operator_string': '=',
-                                        'value': value.split(',')
-                                    });
-                                }
-                            } else if (key == 'dimension') {
-                                let value = filter;
-                                let dimensions = [];
-                                if (value.includes(',')) {
-                                    dimensions = [...value.split(',')];
-                                } else {
-                                    dimensions.push(value);
-                                }
-                                params.report_parameters.dimensions = [...dimensions];
-                            } else if (key == 'metric') {
-                                params.report_parameters.metrics = [filter];
-                                config = Object.assign(config, {
-                                    metrics: [{ key: filter, name: subFilter[key]['label'] }]
+                            if (value?.length) {
+                                params.forEach((param: any) => {
+                                    param.report_parameters['date_range'] = {
+                                        start_date: value.split(',')[0],
+                                        end_date: value.split(',')[1]
+                                    };
                                 });
-                            } else if (Array.isArray(subFilter[key])) {
-                                let values = [];
-                                subFilter[key].forEach((value: any) => {
-                                    if (!isNaN(value.id)) {
-                                        values.push(value.id);
-                                    }
-                                });
-                                dimensionFilters.push({
-                                    'field': key,
-                                    'include': true,
-                                    'operator_string': 'in',
-                                    'value': values
-                                });
+                            }
+                        } else if (key == 'dimension') {
+                            let value = filter;
+                            let dimensions = [];
+                            if (value.includes(',')) {
+                                dimensions = [...value.split(',')];
                             } else {
-                                dimensionFilters.push({
-                                    'field': filter == 'null' ? (key + '__isnull') : key,
-                                    'include': true,
-                                    'operator_string': '=',
-                                    'value': filter == 'null' ? true : filter
-                                });
+                                dimensions.push(value);
                             }
-
-                            // if (config?.chart_meta?.replaceCalculatedMetrics && key == config.chart_meta.replaceCalculatedMetrics.key) {
-                            //     params.report_parameters['calculated_metrics'] = Object.assign({}, this.calculatedMetrics);
-                            //     Object.keys(params.report_parameters['calculated_metrics']).forEach(metric => {
-                            //         params.report_parameters['calculated_metrics'][metric] = params.report_parameters['calculated_metrics'][metric].replace('{0}', subFilter[key][config.chart_meta.replaceCalculatedMetrics.field]);
-                            //     });
-                            // }
+                            params.forEach((param: any) => {
+                                param.report_parameters.dimensions = [...dimensions];
+                            });
+                        } else if (key == 'metric') {
+                            params.forEach((param: any) => {
+                                param.report_parameters.metrics = [filter];
+                            });
+                            config = Object.assign(config, {
+                                metrics: [{ key: filter, name: subFilter[key]['label'] }]
+                            });
+                        } else if (Array.isArray(subFilter[key])) {
+                            let values = [];
+                            subFilter[key].forEach((value: any) => {
+                                if (!isNaN(value.id)) {
+                                    values.push(value.id);
+                                }
+                            });
+                            dimensionFilters.push({
+                                'field': key,
+                                'include': true,
+                                'operator_string': 'in',
+                                'value': values
+                            });
+                        } else {
+                            dimensionFilters.push({
+                                'field': filter == 'null' ? (key + '__isnull') : key,
+                                'include': true,
+                                'operator_string': '=',
+                                'value': filter == 'null' ? true : filter
+                            });
                         }
+            
+                        // if (config?.replaceCalculatedMetrics && key == config.replaceCalculatedMetrics.key) {
+                        //   params.report_parameters['calculated_metrics'] = Object.assign({}, this.calculatedMetrics);
+                        //   Object.keys(params.report_parameters['calculated_metrics']).forEach(metric => {
+                        //     params.report_parameters['calculated_metrics'][metric] = params.report_parameters['calculated_metrics'][metric].replace('{0}', subFilter[key][config.replaceCalculatedMetrics.field]);
+                        //   });
+                        // }
                     }
-                });
+                }
+            });
+        }
+        params.forEach((param: any) => {
+            let rowDimensionFilters = [];
+            if (!subFilter?.time && timeLabel) {
+                param.report_parameters['date_range'] = {
+                    start_date: globalFilter[timeLabel].split(',')[0],
+                    end_date: globalFilter[timeLabel].split(',')[1]
+                };
             }
-            if (dimensionFilters.length) {
-                params.report_parameters.dimension_filters = [{
-                    filters: [...dimensionFilters]
+            if (param.report_parameters.dimension_filters?.length) {
+                rowDimensionFilters = [...dimensionFilters, ...param.report_parameters.dimension_filters[0]['filters']];
+            }
+            if (rowDimensionFilters.length) {
+                param.report_parameters.dimension_filters = [{
+                    filters: [...rowDimensionFilters]
                 }];
             }
             if (timeLabel && ['Bar', 'Line', 'Combine'].includes(config.chartType) && !config?.dimensions) {
                 timeDimension = (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : timeLabel.replace('Range', '').toLowerCase());
-                Object.assign(params.report_parameters, {
+                Object.assign(param.report_parameters, {
                     'time_dimension': timeDimension,
                     'order_by': [
                         {
@@ -298,8 +162,46 @@ export class MetricService {
                     ]
                 });
             }
+        });
 
+        if (url == 'core/report/') {
+            let addedParams = {
+                reports: [...params]
+            };
+            Object.entries(config.params).forEach(([key, property]) => {
+                if (key != 'reports') {
+                    addedParams[key] = property;
+                }
+            });
+            return [{...addedParams}, timeDimension];
+        } else {
             return [{...params}, timeDimension];
+        }
+    }
+
+    formatValue(maxValue: any, value: number, suffix = true, currencyFormat: string, decimalsFormat: number, isPercentage = false, formatValues = true) {
+        let returnValue: any;
+        if (isPercentage) {
+            returnValue = value.toFixed(2);
+        } else {
+            if (formatValues) {
+                returnValue = NumberFormat.nFormatter(value, decimalsFormat, currencyFormat, maxValue.si)
+            } else {
+                returnValue = value.toFixed(decimalsFormat);
+            }
+        }
+        returnValue = Number(returnValue);
+        if (suffix) {
+            returnValue += ' ' + maxValue.symbol
+        }
+        return returnValue;
+    }
+  
+    percentage(showPercentage: boolean, total: number, value: number) {
+        if (showPercentage) {
+            return '(' + (total != 0 ? ((value / total) * 100).toFixed(2) : 0) + '%)';
+        } else {
+            return '';
         }
     }
 }

@@ -3,6 +3,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { EChartsOption } from 'echarts';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { MetricService } from 'src/app/_services/metric.service';
 
 @Component({
   selector: 'dashboard-donut-pie-chart',
@@ -18,19 +19,21 @@ export class DonutPieChartComponent implements OnChanges {
   showPercentage = false;
   showTotal = false;
   total = 0;
+  formattedTotal = '';
   maxValue: any;
   values = [];
+  colors: string[] = [];
   chartOption: EChartsOption = {
     tooltip: {
       trigger: 'item',
       backgroundColor: '#11131e',
       borderWidth: 0,
       formatter: (item: any) => {
-        let test = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ml-3">';
-        test += this.formatValue(item.value) + '</span></div><div class="d-flex align-items-center"><div>';
-        test += '<span class="oval mr-2" style="background-color: ' + item.color + ';"></span></div>';
-        test += '<div class="sub-text l-color text-uppercase">' + item.name + '</div></div></div>';
-        return test;
+        let tooltip = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ml-3">';
+        tooltip += this.metricService.formatValue(this.maxValue, item.value, true, this.currencyFormat, this.decimalsFormat) + '</span></div><div class="d-flex align-items-center"><div>';
+        tooltip += '<span class="oval mr-2" style="background-color: ' + item.color + ';"></span></div>';
+        tooltip += '<div class="sub-text l-color text-uppercase">' + item.name + '</div></div></div>';
+        return tooltip;
       },
       position: (point: any, params: any, dom: any, rect: any, size: any) => {
         let x = point[0];
@@ -99,7 +102,7 @@ export class DonutPieChartComponent implements OnChanges {
     ]
   };
 
-  constructor(private preference: PrefrencesService, private dataShare: DataShareService) {
+  constructor(private preference: PrefrencesService, private dataShare: DataShareService, private metricService: MetricService) {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
       this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
@@ -130,30 +133,15 @@ export class DonutPieChartComponent implements OnChanges {
   getData() {
     this.chartOption.series[0].data = [];
     this.total = 0;
-    let allArray = [];
-    let colors = [];
+    this.colors = [];
     if (this.config?.dimensions && Object.keys(this.config.dimensions).length) {
       Object.entries(this.config.dimensions).forEach(([key, dimension]) => {
-        let name = dimension['name'] ?? key;
         let row = this.data.find((row: any) => row[this.config.dimension] == key);
-        let value = row[dimension['metric']] ?? 0;
-        let color = dimension['color'] ?? this.dataShare.getRandomColor(colors);
-        colors.push(color);
-        this.chartOption.series[0].data.push({ 'name': name, 'value': value });
-        this.values.push({ 'name': name, 'value': value, 'color': color });
-        allArray.push(value);
-        this.total += value;
+        this.pushChartData(dimension['name'] ?? key, row[dimension['metric']], dimension['color']);
       });
     } else if (this.config?.metrics && Object.keys(this.config.metrics).length) {
       Object.entries(this.config.metrics).forEach(([key, metric]) => {
-        let name = metric['name'] ?? key;
-        let value = this.data[0][key] ?? 0;
-        let color = metric['color'] ?? this.dataShare.getRandomColor(colors);
-        colors.push(color);
-        this.chartOption.series[0].data.push({ 'name': name, 'value': value, 'color': metric['color'] });
-        this.values.push({ 'name': name, 'value': value, 'color': color });
-        allArray.push(value);
-        this.total += value;
+        this.pushChartData(metric['name'] ?? key, this.data[0][key], metric['color']);
       });
     } else {
       let dimension = '';
@@ -171,24 +159,11 @@ export class DonutPieChartComponent implements OnChanges {
 
       if (dimension) {
         this.data.forEach(row => {
-          let value = row[metric[0]] ?? 0;
-          let color = this.dataShare.getRandomColor(colors);
-          colors.push(color);
-          this.chartOption.series[0].data.push({ 'name': row[dimension], 'value': value });
-          this.values.push({ 'name': row[dimension], 'value': value, 'color': color });
-          allArray.push(value);
-          this.total += value;
+          this.pushChartData(dimension['name'], row[metric[0]]);
         });
       } else {
-        let colors = [];
         Object.entries(this.data[0]).forEach(([key, metric]) => {
-          let value = (metric as number) ?? 0;
-          let color = this.dataShare.getRandomColor(colors);
-          colors.push(color);
-          this.chartOption.series[0].data.push({ 'name': key, 'value': value });
-          this.values.push({ 'name': key, 'value': value, 'color': color });
-          allArray.push(value);
-          this.total += value;
+          this.pushChartData(key, metric);
         });
       }
     }
@@ -196,31 +171,33 @@ export class DonutPieChartComponent implements OnChanges {
       this.empty.emit(true);
       return;
     }
-    allArray.push(this.total);
-    this.maxValue = Math.max.apply(null, allArray);
-    this.maxValue = NumberFormat.nFormatter(this.maxValue, 2, this.currencyFormat);
-    this.chartOption.series[0].color = [...colors];
+    this.maxValue = NumberFormat.nFormatter(this.total, this.decimalsFormat, this.currencyFormat);
+    this.formattedTotal = this.metricService.formatValue(this.maxValue, this.total, true, this.currencyFormat, this.decimalsFormat);
+    this.values.map(value => {
+      return { 
+        ...value, 
+        formattedValue: this.metricService.formatValue(this.maxValue, value.value, true, this.currencyFormat, this.decimalsFormat) + ' ' + this.metricService.percentage(this.showPercentage, this.total, value.value)
+      };
+    });
+    this.chartOption.series[0].color = [...this.colors];
     if (this.type == 'Donut' && this.showTotal) {
       this.chartOption.series[0].label = {
         color: '#FFF',
         fontSize: this.config.card_type_name == 'A2V' ? '22' : '14',
         position: 'center',
         formatter: () => {
-          return this.formatValue(this.total);
+          return this.metricService.formatValue(this.maxValue, this.total, true, this.currencyFormat, this.decimalsFormat);
         }
       }
     }
   }
 
-  formatValue(value: number) {
-    return Number(NumberFormat.nFormatter(value, this.decimalsFormat, this.currencyFormat, this.maxValue.si)) + ' ' + this.maxValue.symbol;
-  }
-
-  percentage(value: number) {
-    if (this.showPercentage) {
-      return '(' + (this.total != 0 ? ((value / this.total) * 100).toFixed(2) : 0) + '%)';
-    } else {
-      return '';
-    }
+  pushChartData(name: string, value: any, color?: string) {
+    value = value ?? 0;
+    color = color ?? this.dataShare.getRandomColor(this.colors);
+    this.colors.push(color);
+    this.chartOption.series[0].data.push({ 'name': name, 'value': value });
+    this.values.push({ 'name': name, 'value': value, 'color': color });
+    this.total += value;
   }
 }
