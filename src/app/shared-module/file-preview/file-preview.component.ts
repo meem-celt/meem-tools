@@ -126,7 +126,12 @@ export class FilePreviewComponent {
 
   downloadZip() {
     lastValueFrom(this.service.getRoAndSupportDocs(this.docs[this.currentDoc]['id'])).then(res => {
-      this.utilService.setToast("Successfully downloaded the " + this.clientDocName + "and its associated supporting documents", "success");
+      if (res?.body) {
+        const blob = new File([res.body], this.docs[this.currentDoc]['name'], { type: 'application/zip' })
+        const downloadedFile = window.URL.createObjectURL(blob);
+        window.open(downloadedFile, "_self");
+        this.utilService.setToast("Successfully downloaded the " + this.clientDocName + " and its associated supporting documents", "success");
+      }
     }, err => {
       this.utilService.setToast(this.clientDocName + " and its associated supporting documents could not be downloaded");
     });

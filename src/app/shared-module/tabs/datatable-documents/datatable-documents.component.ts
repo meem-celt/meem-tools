@@ -202,11 +202,11 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
             const blob = new File([res.body], document.name, { type: 'application/zip' })
             const downloadedFile = window.URL.createObjectURL(blob);
             window.open(downloadedFile, "_self");
-            this.utilsService.setToast("Successfully downloaded the RO and its associated supporting documents", "success");
+            this.utilsService.setToast("Successfully downloaded the " + this.clientDocName +  " and its associated supporting documents", "success");
           }
         },
         error: (err) => {
-          this.utilsService.setToast("RO and its associated supporting documents could not be downloaded");
+          this.utilsService.setToast(this.clientDocName + " and its associated supporting documents could not be downloaded");
         }
       });
   }
