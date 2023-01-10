@@ -89,7 +89,7 @@ export class DashboardComponent implements OnInit {
   }
 
   getDashboard(name: string) {
-    this.service.getBaseURL('cosmetix/dashboard/?fields=display_name,cards&name=' + name).subscribe({ next: (result: any) => {
+    this.service.getBaseURL('cosmetix/dashboard/?fields=display_name,cards&noPagination=true&name=' + name).subscribe({ next: (result: any) => {
       if (result?.length) {
         this.globalFilter = null;
         this.globalFilterChanged++;
@@ -106,6 +106,7 @@ export class DashboardComponent implements OnInit {
             rows: card.height / 2
           };
         });
+        this.cdr.detectChanges();
       } else {
         this.router.navigate(['/login']);
       }
