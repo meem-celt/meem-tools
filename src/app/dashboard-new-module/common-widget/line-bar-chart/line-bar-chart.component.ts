@@ -20,10 +20,10 @@ export class LineBarChartComponent implements OnChanges {
   @Input() timeDimension: string;
   currencyFormat: string;
   decimalsFormat: number;
+  firstLoad = true;
   smooth = false;
   stacked = false;
   trailing = false;
-  dimensionAxis = false;
   horizontal = false;
   maxValue: any;
   chartMetrics = [];
@@ -45,7 +45,7 @@ export class LineBarChartComponent implements OnChanges {
       borderWidth: 0,
       formatter: (items: any) => {
         let title = '';
-        if (this.dimensionAxis) {
+        if (this.dimensions) {
           title = items[0].name;
         } else {
           if (this.timeDimension == 'monthly') {
@@ -68,7 +68,7 @@ export class LineBarChartComponent implements OnChanges {
         tooltip += '</div><div class="d-flex flex-column align-items-end">';
         for (let j = 0; j < metrics.length; j++) {
           let value: any;
-          if (this.dimensionAxis) {
+          if (this.dimensions) {
             value = this.data.find(el => el[this.dimensions['key']] == items[0].name);
           } else {
             value = this.data.find(el => el[this.timeDimension] == items[0].name);
@@ -130,7 +130,7 @@ export class LineBarChartComponent implements OnChanges {
         color: '#6C7499',
         interval: 0,
         formatter: (value: string) => {
-          if (this.dimensionAxis) {
+          if (this.dimensions) {
             return value;
           } else {
             if (this.timeDimension == 'monthly') {
@@ -192,21 +192,7 @@ export class LineBarChartComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.expanded && !changes.expanded.firstChange && changes.expanded.previousValue != changes.expanded.currentValue) {
-      if (this.expanded) {
-        this.limit = this.horizontal ? 9 : 16;
-      } else {
-        if (this.config.limit) {
-          this.limit = this.config.limit;
-        } else {
-          if (this.dimensionAxis) {
-            this.limit = ((this.horizontal ? this.config.height : this.config.width) * 3) - 1;
-          } else {
-            this.limit = this.config.width * 6;
-          }
-        }
-      }
-      this.startIndex = 0;
-      this.endIndex = this.limit;
+      this.setLimit();
       this.getData();
     }
     if (changes.data || (changes.config && !changes.config.firstChange)) {
@@ -220,7 +206,6 @@ export class LineBarChartComponent implements OnChanges {
     this.smooth = !!this.config?.['smooth'];
     this.stacked = !!this.config?.['stacked'];
     this.trailing = !!this.config?.['trailing'];
-    this.dimensionAxis = !!this.config?.['dimensions'];
     this.horizontal = !!this.config?.['horizontal'];
     this.formatValues = !this.config?.['unFormatValues'];
     this.hideAxis = !!this.config?.['hideAxis'];
@@ -297,17 +282,6 @@ export class LineBarChartComponent implements OnChanges {
     }
     this.chartOption.xAxis.axisLabel['width'] = 115;
     this.chartOption.xAxis.axisLabel['overflow'] = 'break';
-    if (this.config.limit) {
-      this.limit = this.config.limit;
-    } else {
-      if (this.dimensionAxis) {
-        this.limit = ((this.horizontal ? this.config.height : this.config.width) * 3) - 1;
-      } else {
-        this.limit = this.config.width * 6;
-      }
-    }
-    this.startIndex = 0;
-    this.endIndex = this.limit;
     if (this.config?.metrics && Object.keys(this.config.metrics).length) {
       let colors = [];
       Object.entries(this.config.metrics).forEach(([key, value]) => {
@@ -331,25 +305,29 @@ export class LineBarChartComponent implements OnChanges {
   }
 
   getData() {
-    if (!(this.config?.metrics && Object.keys(this.config.metrics).length)) {
-      let colors = [];
-      Object.entries(this.data[0]).forEach(([key, value]) => {
-        let color = this.dataShare.getRandomColor(colors);
-        colors.push(color);
-        if (typeof value == 'number') {
-          this.chartMetrics.push({ 
-            key: key,
-            name: key,
-            color: color
-          });
-        } else {
-          this.dimensions = { key: key };
-        }
-      });
-      this.metricsEvent.emit(this.chartMetrics);
+    if (this.firstLoad) {
+      if (!(this.config?.metrics && Object.keys(this.config.metrics).length)) {
+        let colors = [];
+        Object.entries(this.data[0]).forEach(([key, value]) => {
+          let color = this.dataShare.getRandomColor(colors);
+          colors.push(color);
+          if (typeof value == 'number') {
+            this.chartMetrics.push({ 
+              key: key,
+              name: key,
+              color: color
+            });
+          } else {
+            this.dimensions = { key: key };
+          }
+        });
+        this.metricsEvent.emit(this.chartMetrics);
+      }
+      this.totalLength = this.data.length;
+      this.setLimit();
+      this.showNavigation = this.totalLength > this.limit;
+      this.firstLoad = false;
     }
-    this.totalLength = this.data.length;
-    this.showNavigation = this.totalLength > this.limit;
     let allArray = [];
     this.data.forEach((row: any) => {
       this.chartMetrics.forEach((element: any) => {
@@ -368,7 +346,7 @@ export class LineBarChartComponent implements OnChanges {
     this.chartOption.xAxis.data = [];
     this.chartOption.series = [];
     this.endIndex = this.totalLength > (this.startIndex + this.limit) ? (this.startIndex + this.limit) : this.totalLength;
-    if (this.dimensionAxis) {
+    if (this.dimensions) {
       for (let i = this.startIndex; i < this.endIndex; i++) {
         this.chartOption.xAxis.data.push(this.data[i][this.dimensions['key']]);
       }
@@ -436,7 +414,7 @@ export class LineBarChartComponent implements OnChanges {
           });
           for (let i = 0; i < this.chartOption.xAxis.data.length; i++) {
             let value: any;
-            if (this.dimensionAxis) {
+            if (this.dimensions) {
               value = this.data.find((el: any) => el[this.dimensions['key']] == this.chartOption.xAxis.data[i]);
             } else {
               value = this.data.find((el: any) => el[this.timeDimension] == this.chartOption.xAxis.data[i]);
@@ -484,7 +462,7 @@ export class LineBarChartComponent implements OnChanges {
         });
         for (let i = 0; i < this.chartOption.xAxis.data.length; i++) {
           let value: any;
-          if (this.dimensionAxis) {
+          if (this.dimensions) {
             value = this.data.find((el: any) => el[this.dimensions['key']] == this.chartOption.xAxis.data[i]);
           } else {
             value = this.data.find((el: any) => el[this.timeDimension] == this.chartOption.xAxis.data[i]);
@@ -515,7 +493,7 @@ export class LineBarChartComponent implements OnChanges {
       });
     }
     if (this.horizontal) {
-      if (this.dimensionAxis) {
+      if (this.dimensions) {
         this.chartOption.xAxis.data.reverse();
         this.chartOption.series.forEach((series: any) => {
           series.data.reverse();
@@ -532,6 +510,24 @@ export class LineBarChartComponent implements OnChanges {
     delete this.chartOption.yAxis;
     this.chartOption.xAxis = Object.assign({}, yAxis);
     this.chartOption.yAxis = Object.assign({}, xAxis);
+  }
+
+  setLimit() {
+    if (this.expanded) {
+      this.limit = this.horizontal ? 9 : 16;
+    } else {
+      if (this.config.limit) {
+        this.limit = this.config.limit;
+      } else {
+        if (this.dimensions) {
+          this.limit = ((this.horizontal ? this.config.height : this.config.width) * 3) - 1;
+        } else {
+          this.limit = this.config.width * 6;
+        }
+      }
+    }
+    this.startIndex = 0;
+    this.endIndex = this.limit;
   }
 
   navigate(direction: string) {

@@ -175,7 +175,7 @@ export class MetricService {
             });
             return [{...addedParams}, timeDimension];
         } else {
-            return [{...params}, timeDimension];
+            return [{...params[0]}, timeDimension];
         }
     }
 
