@@ -195,7 +195,13 @@ export class LineBarChartComponent implements OnChanges {
       this.setLimit();
       this.getData();
     }
-    if (changes.data || (changes.config && !changes.config.firstChange)) {
+    if (changes.data && (!changes.config || changes.config.firstChange)) {
+      if (changes.data.firstChange) {
+        this.setInitialValues();
+      }
+      this.getData();
+    }
+    if (changes.config && !changes.config.firstChange) {
       this.setInitialValues();
       this.getData();
     }
