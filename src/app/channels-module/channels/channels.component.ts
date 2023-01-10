@@ -28,13 +28,13 @@ export class ChannelsComponent implements OnInit {
     private breadcrumbService: BreadcrumbService, 
     private router: Router,
     private utilsService: UtilsService, 
-    private cdr: ChangeDetectorRef) {
-    this.dataShare.setPermission('admin');
-    this.dataShare.setStickyHeaderTitle({ 'page': 'allChannel', 'title': this.title });
-    this.breadcrumbService.addBreadcrumb({type: 'Channels', label: this.title, url: this.router.url });        
+    private cdr: ChangeDetectorRef) {            
   }
 
   ngOnInit(): void {
+    this.dataShare.setPermission('admin');
+    this.dataShare.setStickyHeaderTitle({ 'page': 'allChannel', 'title': this.title });
+    this.breadcrumbService.addBreadcrumb({type: 'Channels', label: this.title, url: this.router.url });
     this.getAdvertiser();
     this.getBrand();
     if (!this.utilsService.isPageComponentActions('removeAgency')) {
