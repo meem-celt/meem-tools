@@ -678,6 +678,10 @@ export class ApiService {
     return this.http.post(this.config.core + '/leadRoSupportDoc/', data, { headers: new HttpHeaders() });
   }
 
+  deleteLeadROSupportDoc(id) {
+    return this.http.delete<any>(this.config.core + '/leadRoSupportDoc/' + id + '/');
+  }
+
   getGoalsCountByCampaign(id) {
     return this.http.get<any>(this.config.core + '/goal/count/?campaign=' + id, { headers: this.headers });
   }

@@ -699,7 +699,7 @@ export class UploadModalComponent {
         deleteApi = 'deleteScreenshotDoc';
         deleteId = this.files[this.activeFileIndex]['id'];
       } else {
-        deleteApi = 'deleteGenericDoc';
+        deleteApi = isSupportingRODoc ? 'deleteLeadROSupportDoc' : 'deleteGenericDoc';
         deleteId = this.deleteId;
       }
     } else {
@@ -725,7 +725,7 @@ export class UploadModalComponent {
     }
     this.service[deleteApi](deleteId).subscribe({
       next: () => {
-        if (deleteApi == 'deleteGenericDoc') {
+        if (deleteApi == 'deleteGenericDoc' || deleteApi === 'deleteLeadROSupportDoc') {
           this.showDeleteSuccessToast(false);
           let index = this.supportingFiles.findIndex(ele => ele.id = deleteId);
           index > -1 ? this.supportingFiles.splice(index, 1) : '';
