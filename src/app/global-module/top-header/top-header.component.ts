@@ -1,18 +1,18 @@
-import { Component, OnInit, HostListener, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, HostListener, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Title } from '@angular/platform-browser';
+import { format } from 'date-fns/esm';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { ApiService } from 'src/app/_services/api.service';
-import { format } from 'date-fns/esm';
 import { NotificationService } from 'src/app/_services/notification.service';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-top-header',
   templateUrl: './top-header.component.html',
-  styleUrls: ['./top-header.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./top-header.component.scss']
 })
 export class TopHeaderComponent implements OnInit {
   sticky = false;
@@ -32,7 +32,8 @@ export class TopHeaderComponent implements OnInit {
     private cdr: ChangeDetectorRef,
     private route: ActivatedRoute,
     private titleService: Title,
-    private notificationService: NotificationService) { }
+    private notificationService: NotificationService, 
+    private userService: UserService) { }
 
   ngOnInit() {
     if (this.titleSubscription) {
@@ -151,8 +152,7 @@ export class TopHeaderComponent implements OnInit {
   }
 
   getNotificationsCount() {
-    const userProfileDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
-    let params = {'user' : userProfileDetails?.['id'] ? userProfileDetails['id'] : '', 'is_read' : false };
+    let params = {'user' : this.userService?.userProfileDetails?.id ?? '', 'is_read' : false };
     this.api.getNotificationsCount(this.api.toQueryParams(params)).subscribe(res => {
       if (!isNaN(res) && res >= 0) {
         this.notificationRead = res > 0 ? false : true;
