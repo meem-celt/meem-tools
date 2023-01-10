@@ -751,6 +751,7 @@ export class UploadModalComponent {
       icon: "icon2-warning",
       title: "Delete " + view_name.substring(0, view_name.length - 1),
       irreversible: true,
+      isBackdropDisabled : true,
       message: "Are you sure you want to delete this " + view_name.substring(0, view_name.length - 1) + "?",
       actions: [
         {
