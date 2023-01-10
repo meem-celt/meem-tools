@@ -41,7 +41,7 @@
             container="body" class="t-12 width-fit-content" [ngClass]="divItemClass">{{ data.value | formatNumber:
             "":{'style': 'currency','currency': data.config.currency || data.config.currency.name, 'suffix':true,'suffixForm':
             'short','maximumFractionDigits': data.config && data.config.maximumFractionDigits ?
-            data.config.maximumFractionDigits : 2 } }}</span>
+            data.config.maximumFractionDigits : 2 } | formatCurrency: data.config.currency  }}</span>
           <span *ngIf="data?.config?.['isShowPopUp']" class="icon3-info-3 fs-12 ml-2 cursor"
             (mouseenter)="setPopupData($event,true,data.config['isShowPopUp']);" 
             (mouseleave)="setPopupData($event,false,data.config['isShowPopUp']);"></span>
