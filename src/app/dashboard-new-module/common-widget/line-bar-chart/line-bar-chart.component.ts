@@ -1,9 +1,10 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
-import { NumberFormat } from 'src/app/_utility/NumberFormat';
-import { Utility } from 'src/app/_helper/utils';
 import { addDays, addMonths, addYears, format } from 'date-fns/esm';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { NumberFormat } from 'src/app/_utility/NumberFormat';
+import { Utility } from 'src/app/_helper/utils';
+import { MetricService } from 'src/app/_services/metric.service';
 
 @Component({
   selector: 'dashboard-line-bar-chart',
@@ -55,16 +56,16 @@ export class LineBarChartComponent implements OnChanges {
             title = format(new Date(items[0].name), "dd MMM");
           }
         }
-        let test = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ml-3 mb-1">';
-        test += title + '</span></div><div class="d-flex flex-row align-items-center pt-1">';
-        test += '<div class="d-flex flex-column align-items-start pr-3">';
+        let tooltip = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ml-3 mb-1">';
+        tooltip += title + '</span></div><div class="d-flex flex-row align-items-center pt-1">';
+        tooltip += '<div class="d-flex flex-column align-items-start pr-3">';
         let metrics = [...this.chartMetrics];
         for (let i = 0; i < metrics.length; i++) {
-          test += '<div class="d-flex flex-row align-items-end"><div>';
-          test += '<span class="squircle mr-2" style="background-color: ' + metrics[i].color + ';">';
-          test += '</span></div><div class="sub-text l-color text-uppercase">' + metrics[i].name + '</div></div>';
+          tooltip += '<div class="d-flex flex-row align-items-end"><div>';
+          tooltip += '<span class="squircle mr-2" style="background-color: ' + metrics[i].color + ';">';
+          tooltip += '</span></div><div class="sub-text l-color text-uppercase">' + metrics[i].name + '</div></div>';
         }
-        test += '</div><div class="d-flex flex-column align-items-end">';
+        tooltip += '</div><div class="d-flex flex-column align-items-end">';
         for (let j = 0; j < metrics.length; j++) {
           let value: any;
           if (this.dimensionAxis) {
@@ -72,10 +73,10 @@ export class LineBarChartComponent implements OnChanges {
           } else {
             value = this.data.find(el => el[this.timeDimension] == items[0].name);
           }
-          test += '<div class="sub-text w-color text-uppercase">' + (value ? this.formatValue(value[metrics[j]['key']], metrics[j]['isPercentage']) : 0) + ' ' + (metrics[j]['isPercentage'] ? '%' : (this.formatValues ? this.maxValue.symbol : '')) + '</div>';
+          tooltip += '<div class="sub-text w-color text-uppercase">' + (value ? this.metricService.formatValue(this.maxValue, value[metrics[j]['key']], false, this.currencyFormat, this.decimalsFormat, metrics[j]['isPercentage'], this.formatValues) : 0) + ' ' + (metrics[j]['isPercentage'] ? '%' : (this.formatValues ? this.maxValue.symbol : '')) + '</div>';
         }
-        test += '</div></div>';
-        return test;
+        tooltip += '</div></div>';
+        return tooltip;
       },
       position: (point: any, params: any, dom: any, rect: any, size: any) => {
         let x = point[0];
@@ -182,7 +183,7 @@ export class LineBarChartComponent implements OnChanges {
     series: []
   };
 
-  constructor(private preference: PrefrencesService, private dataShare: DataShareService) {
+  constructor(private preference: PrefrencesService, private dataShare: DataShareService, private metricService: MetricService) {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
       this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
@@ -362,12 +363,7 @@ export class LineBarChartComponent implements OnChanges {
 
   setChartData(initialLoad?: boolean) {
     if (!initialLoad && this.horizontal) {
-      let xAxis = Object.assign({}, this.chartOption.xAxis);
-      let yAxis = Object.assign({}, this.chartOption.yAxis);
-      delete this.chartOption.xAxis;
-      delete this.chartOption.yAxis;
-      this.chartOption.xAxis = Object.assign({}, yAxis);
-      this.chartOption.yAxis = Object.assign({}, xAxis);
+      this.invertAxis();
     }
     this.chartOption.xAxis.data = [];
     this.chartOption.series = [];
@@ -447,12 +443,12 @@ export class LineBarChartComponent implements OnChanges {
             }
             let allValues = [];
             for (let j = 0; j < this.chartMetrics.length; j++) {
-              allValues.push((value ? this.formatValue(value[this.chartMetrics['key']]) : 0));
+              allValues.push((value ? this.metricService.formatValue(this.maxValue, value[this.chartMetrics['key']], false, this.currencyFormat, this.decimalsFormat, false, this.formatValues) : 0));
 
               if (j > 0) {
                 let triangleMarkPoint = {
                   xAxis: i,
-                  yAxis: (value ? this.formatValue(value[this.chartMetrics['key']]) : 0),
+                  yAxis: (value ? this.metricService.formatValue(this.maxValue, value[this.chartMetrics['key']], false, this.currencyFormat, this.decimalsFormat, false, this.formatValues) : 0),
                   symbol: 'triangle',
                   symbolSize: [10, 5],
                   symbolRotate: 270,
@@ -463,7 +459,7 @@ export class LineBarChartComponent implements OnChanges {
                 };
                 let lineMarkPoint = {
                   xAxis: i,
-                  yAxis: (value ? this.formatValue(value[this.chartMetrics['key']]) : 0),
+                  yAxis: (value ? this.metricService.formatValue(this.maxValue, value[this.chartMetrics['key']], false, this.currencyFormat, this.decimalsFormat, false, this.formatValues) : 0),
                   symbol: 'rect',
                   symbolSize: [40, 3],
                   itemStyle: {
@@ -474,7 +470,7 @@ export class LineBarChartComponent implements OnChanges {
                 series.markPoint.data.push(lineMarkPoint);
               }
             }
-            let trailValue = Math.max(...allValues) - (value ? this.formatValue(value[this.chartMetrics['key']]) : 0);
+            let trailValue = Math.max(...allValues) - (value ? this.metricService.formatValue(this.maxValue, value[this.chartMetrics['key']], false, this.currencyFormat, this.decimalsFormat, false, this.formatValues) : 0);
             series.data.push(trailValue);
           }
           this.chartOption.series.push(series);
@@ -493,7 +489,7 @@ export class LineBarChartComponent implements OnChanges {
           } else {
             value = this.data.find((el: any) => el[this.timeDimension] == this.chartOption.xAxis.data[i]);
           }
-          let pushValue = value?.[element.key] ? this.formatValue(value[element.key]) : 0;
+          let pushValue = value?.[element.key] ? this.metricService.formatValue(this.maxValue, value[element.key], false, this.currencyFormat, this.decimalsFormat, false, this.formatValues) : 0;
           series.data.push(pushValue);
         }
         this.chartOption.series.push(series);
@@ -525,17 +521,17 @@ export class LineBarChartComponent implements OnChanges {
           series.data.reverse();
         });
       }
-      let xAxis = Object.assign({}, this.chartOption.xAxis);
-      let yAxis = Object.assign({}, this.chartOption.yAxis);
-      delete this.chartOption.xAxis;
-      delete this.chartOption.yAxis;
-      this.chartOption.xAxis = Object.assign({}, yAxis);
-      this.chartOption.yAxis = Object.assign({}, xAxis);
+      this.invertAxis();
     }
   }
 
-  formatValue(value: number, isPercentage = false) {
-    return Number(isPercentage ? value.toFixed(2) : (this.formatValues ? NumberFormat.nFormatter(value, this.decimalsFormat, this.currencyFormat, this.maxValue.si) : value.toFixed(this.decimalsFormat)));
+  invertAxis() {
+    let xAxis = Object.assign({}, this.chartOption.xAxis);
+    let yAxis = Object.assign({}, this.chartOption.yAxis);
+    delete this.chartOption.xAxis;
+    delete this.chartOption.yAxis;
+    this.chartOption.xAxis = Object.assign({}, yAxis);
+    this.chartOption.yAxis = Object.assign({}, xAxis);
   }
 
   navigate(direction: string) {

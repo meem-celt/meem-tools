@@ -14,16 +14,10 @@
             </div>
         </div>
         <ng-container *ngIf="resultArrived && !resultEmpty">
-            <div [ngSwitch]="chartType" class="flex-grow-1 flex-shrink-1">
-                <dashboard-line-bar-chart *ngSwitchCase="'Line'" [config]="config" [type]="chartType" [expanded]="expanded"
+            <div [ngSwitch]="true" class="flex-grow-1 flex-shrink-1">
+                <dashboard-line-bar-chart *ngSwitchCase="['Line', 'Bar', 'Combine'].includes(chartType)" [config]="config" [type]="chartType" [expanded]="expanded"
                     [timeDimension]="timeDimension" [data]="data" (metricsEvent)="chartMetrics = $event"></dashboard-line-bar-chart>
-                <dashboard-line-bar-chart *ngSwitchCase="'Bar'" [config]="config" [type]="chartType" [expanded]="expanded"
-                    [timeDimension]="timeDimension" [data]="data" (metricsEvent)="chartMetrics = $event"></dashboard-line-bar-chart>
-                <dashboard-line-bar-chart *ngSwitchCase="'Combine'" [config]="config" [type]="chartType" [expanded]="expanded"
-                    [timeDimension]="timeDimension" [data]="data" (metricsEvent)="chartMetrics = $event"></dashboard-line-bar-chart>
-                <dashboard-donut-pie-chart *ngSwitchCase="'Donut'" [config]="config" [type]="chartType" [data]="data"
-                    (empty)="resultsArrived(true)"></dashboard-donut-pie-chart>
-                <dashboard-donut-pie-chart *ngSwitchCase="'Pie'" [config]="config" [type]="chartType" [data]="data"
+                <dashboard-donut-pie-chart *ngSwitchCase="['Donut', 'Pie'].includes(chartType)" [config]="config" [type]="chartType" [data]="data"
                     (empty)="resultsArrived(true)"></dashboard-donut-pie-chart>
                 <dashboard-progress-chart *ngSwitchCase="'Progress'" [config]="config" [data]="data"></dashboard-progress-chart>
             </div>
