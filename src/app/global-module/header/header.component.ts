@@ -98,7 +98,7 @@ export class HeaderComponent implements OnInit {
   }
 
   getDashboardConfig() {
-    this.apiService.getDashboard().subscribe(result => {
+    this.apiService.getConfiguration('type=Dashboard').subscribe(result => {
       if (result?.length) {
         this.dashboardConfig = result.map(el => { return { ...el.config, name: el.name }});
         this.dashboardConfig = this.dashboardConfig.filter(el => !el.hideFromDropdown);

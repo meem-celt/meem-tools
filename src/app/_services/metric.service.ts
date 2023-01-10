@@ -54,8 +54,8 @@ export class MetricService {
                 if (exists > -1) {
                     dimensionFilters.splice(exists, 1);
                 }
-                if (!key.includes('compare') && subFilter[key] && 
-                    (!Array.isArray(subFilter[key]) || (Array.isArray(subFilter[key]) && subFilter[key].length))) {
+                if (!key.includes('compare') && ((subFilter[key] && !Array.isArray(subFilter[key])) 
+                    || (Array.isArray(subFilter[key]) && subFilter[key].length))) {
                     let filter = subFilter[key].hasOwnProperty('id') ? subFilter[key]['id'] : (subFilter[key].hasOwnProperty('value') ? subFilter[key]['value'] : subFilter[key]['label']);
                     if (!['dimensionType', 'CustomRange'].includes(key) && (filter || Array.isArray(subFilter[key]))) {
                         if (key == 'time') {
@@ -85,23 +85,9 @@ export class MetricService {
                                     };
                                 });
                             }
-                        } else if (key == 'dimension') {
-                            let value = filter;
-                            let dimensions = [];
-                            if (value.includes(',')) {
-                                dimensions = [...value.split(',')];
-                            } else {
-                                dimensions.push(value);
-                            }
+                        } else if (['dimension', 'metric'].includes(key)) {
                             params.forEach((param: any) => {
-                                param.report_parameters.dimensions = [...dimensions];
-                            });
-                        } else if (key == 'metric') {
-                            params.forEach((param: any) => {
-                                param.report_parameters.metrics = [filter];
-                            });
-                            config = Object.assign(config, {
-                                metrics: [{ key: filter, name: subFilter[key]['label'] }]
+                                param.report_template.template_name += '_' + subFilter[key]['label'];
                             });
                         } else if (Array.isArray(subFilter[key])) {
                             let values = [];
