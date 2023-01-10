@@ -82,13 +82,13 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   getData() {
     let url = this.config.url ?? 'core/report/';
     let metricData = this.metricService.setParams(this.config, this.globalFilter, this.subFilter);
-    this.params = url == 'core/report/' ? [...metricData[0]] : {...metricData[0]};
+    this.params = {...metricData[0]};
     this.timeDimension = metricData[1];
     this.resultArrived = false;
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
-    this.dataSubscription = this.service.postBaseURL(url, url == 'core/report/' ? { reports: [...this.params] } : this.params).subscribe({ next: result => {
+    this.dataSubscription = this.service.postBaseURL(url, this.params).subscribe({ next: result => {
       this.data = Array.isArray(result) ? [...result] : result;
       if ((!this.data && this.data !== 0) || (Array.isArray(this.data) && !this.data.length)) {
         this.resultsArrived(true);
