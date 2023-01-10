@@ -40,8 +40,7 @@ export class ChannelsComponent implements OnInit {
     if (!this.utilsService.isPageComponentActions('removeAgency')) {
       this.getAgency();
       this.loader = true
-    }
-    throw new Error('Method not implemented.');    
+    }   
   }
 
   getAdvertiser() {
