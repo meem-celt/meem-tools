@@ -31,17 +31,17 @@ export class ChannelsComponent implements OnInit {
     private cdr: ChangeDetectorRef) {
     this.dataShare.setPermission('admin');
     this.dataShare.setStickyHeaderTitle({ 'page': 'allChannel', 'title': this.title });
-    this.breadcrumbService.addBreadcrumb({type: 'Channels', label: this.title, url: this.router.url });
+    this.breadcrumbService.addBreadcrumb({type: 'Channels', label: this.title, url: this.router.url });        
+  }
+
+  ngOnInit(): void {
     this.getAdvertiser();
     this.getBrand();
     if (!this.utilsService.isPageComponentActions('removeAgency')) {
       this.getAgency();
       this.loader = true
-    }    
-  }
-
-  ngOnInit(): void {
-    throw new Error('Method not implemented.');
+    }
+    throw new Error('Method not implemented.');    
   }
 
   getAdvertiser() {
