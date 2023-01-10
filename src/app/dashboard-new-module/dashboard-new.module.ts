@@ -9,6 +9,10 @@ import { ChartHeaderComponent } from './common-widget/chart-header/chart-header.
 import { LineBarChartComponent } from './common-widget/line-bar-chart/line-bar-chart.component';
 import { DonutPieChartComponent } from './common-widget/donut-pie-chart/donut-pie-chart.component';
 import { ProgressChartComponent } from './common-widget/progress-chart/progress-chart.component';
+import { ScorecardChartComponent } from './common-widget/scorecard-chart/scorecard-chart.component';
+import { ChartCellComponent } from './common-widget/table-chart/chart-cell/chart-cell.component';
+import { TableChartComponent } from './common-widget/table-chart/table-chart.component';
+import { SearchTableChartPipe } from 'src/app/_pipes/search-table-chart.pipe';
 import { DashboardNewRoutingModule } from './dashboard-new-routing.module';
 
 import { SharedModuleModule } from '../shared-module/shared-module.module';
@@ -24,7 +28,11 @@ import { NgxEchartsModule } from 'ngx-echarts';
     ChartHeaderComponent,
     LineBarChartComponent,
     DonutPieChartComponent,
-    ProgressChartComponent
+    ProgressChartComponent,
+    ScorecardChartComponent,
+    ChartCellComponent,
+    TableChartComponent,
+    SearchTableChartPipe
   ],
   imports: [
     SharedModuleModule,
@@ -41,7 +49,8 @@ import { NgxEchartsModule } from 'ngx-echarts';
     })
   ],
   exports: [
-    CommonWidgetComponent
+    CommonWidgetComponent,
+    SearchTableChartPipe
   ],
 })
 export class DashboardNewModule { }
