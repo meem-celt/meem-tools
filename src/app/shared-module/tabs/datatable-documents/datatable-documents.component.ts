@@ -305,7 +305,12 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
             this.originalRoDocsData['brands'] = this.roDocsData['brands'] = [];
           }
           this.roDocuments.forEach((doc, index) => {
-            this.service.getSupportingDocsForRODoc(doc.id).subscribe(result => {
+            this.service.getLeadROSupportDoc(doc.id).subscribe(result => {
+              result.results.forEach(el => {
+                  el['object_id'] = el['ro'],
+                  el['file'] = el['document'],
+                  el['documentName'] = el['name']
+              });
               this.roDocuments?.[index] ? this.roDocuments[index]['supportingDocs'] = result.results : '';
               this.cdr.detectChanges();
             });

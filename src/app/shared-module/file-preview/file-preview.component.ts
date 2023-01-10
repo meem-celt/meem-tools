@@ -115,9 +115,14 @@ export class FilePreviewComponent {
     if (this.docs.length > 0 && this.docs[this.currentDoc]['lineItems']) {
       this.tabs[0] = `${this.tabs[0]} (${this.docs[this.currentDoc]['lineItems'].length})`;
       let id = '';
-      this.docs.forEach(ele => id += ele.id + ',');
-      lastValueFrom(this.service.getSupportingDocsForRODoc(id)).then(result => {
+      this.docs?.length > 1 ? this.docs.forEach(ele => id += ele.id + ',') : id = this.docs[0].id;
+      lastValueFrom(this.service.getLeadROSupportDoc(id)).then(result => {
         this.supportingDocs = result['results'];
+        this.supportingDocs.forEach(el => {
+            el['object_id'] = el['ro'],
+            el['file'] = el['document'],
+            el['documentName'] = el['name']
+        });
         this.filteredSupportingDocs = this.supportingDocs.filter(ele => ele.object_id == this.docs[this.currentDoc]['id']);
         this.tabs[1] = `${this.tabs[1]} (${this.filteredSupportingDocs.length})`;
       });

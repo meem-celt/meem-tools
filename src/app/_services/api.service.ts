@@ -670,6 +670,14 @@ export class ApiService {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, { headers: new HttpHeaders() });
   }
 
+  getLeadROSupportDoc(id): Observable<any> {
+    return this.http.get(this.config.core + '/leadRoSupportDoc/?ro__in=' + id + '&', { headers: new HttpHeaders() });
+  }
+
+  updateLeadROSupportDoc(data): Observable<any> {
+    return this.http.post(this.config.core + '/leadRoSupportDoc/', data, { headers: new HttpHeaders() });
+  }
+
   getGoalsCountByCampaign(id) {
     return this.http.get<any>(this.config.core + '/goal/count/?campaign=' + id, { headers: this.headers });
   }

@@ -332,12 +332,17 @@ export class UploadModalComponent {
                 this.supportingFiles.forEach(file => {
                   if (file.object_id == result['id']) {
                     let form = new FormData();
-                    form.append('content_type', '501');
-                    form.append('object_id', result['id']);
-                    form.append('file', file);
-                    this.service.postGenericAttachments(form).subscribe(() => {
-                      supportingSuccess = supportingSuccess + 1;
-                    })
+                    form.append('ro', result['id']);
+                    form.append('document', file);
+                    form.append('name', file['name']);
+                    this.service.updateLeadROSupportDoc(form).subscribe({
+                      next: () => {
+                        supportingSuccess = supportingSuccess + 1;
+                      },
+                      error: () => {
+                        supportingSuccess = supportingSuccess + 1;
+                      }
+                    });
                   }
                 })
                 if (supportingSuccess === this.supportingFiles.length) {
@@ -494,12 +499,17 @@ export class UploadModalComponent {
                   let supportingSuccess = 0;
                   supportingFiles.forEach(file => {
                     let form = new FormData();
-                    form.append('content_type', '501');
-                    form.append('object_id', result['id']);
-                    form.append('file', file);
-                    this.service.postGenericAttachments(form).subscribe(result => {
-                      supportingSuccess = supportingSuccess + 1;
-                    })
+                    form.append('ro', result['id']);
+                    form.append('document', file);
+                    form.append('name', file['name']);
+                    this.service.updateLeadROSupportDoc(form).subscribe({
+                      next: () => {
+                        supportingSuccess = supportingSuccess + 1;
+                      },
+                      error: () => {
+                        supportingSuccess = supportingSuccess + 1;
+                      }
+                    });
                   })
                   if (supportingSuccess === supportingFiles[index].length) {
                     this.utilService.setToast("RO Supporting Documents uploaded successfully", "success");
@@ -596,6 +606,7 @@ export class UploadModalComponent {
 
   handleFileUploadForSupportingDoc(files) {
     files['object_id'] = this.files[this.activeFileIndex].id;
+    files['ro'] = this.files[this.activeFileIndex].id;
     files['unique_id'] = this.supportingFiles.length;
     this.supportingFiles.push(files);
   }
