@@ -177,7 +177,9 @@ export class FilePreviewComponent {
     for (let i = 0; i < files.files.length; i++) {
       const file = files.files[i];
       let form = new FormData();
+      const lineItems = this.docs?.[this.currentDoc]?.['lineItems'] ? this.docs[this.currentDoc]['lineItems'].map(el=> el.id) : [];
       form.append('document', file);
+      form.append('lineItems', JSON.stringify(lineItems));
       this.updateDoc(form);
     }
   }
