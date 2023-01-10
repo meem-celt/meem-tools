@@ -124,11 +124,14 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   }
 
   switchChart(chartType: string) {
-    this.initialLoad = false;
     this.resultArrived = false;
-    this.resultEmpty = false;
     this.chartMetrics = [];
     this.chartType = chartType;
+    this.config = { ...this.config, chart_type: chartType };
+    setTimeout(() => {
+      this.resultArrived = true;
+      this.cdr.detectChanges();
+    }, 250);
   }
 
   ngOnDestroy(): void {
