@@ -20,7 +20,7 @@
                 <div>
                   <li *ngFor="let config of dashboardConfig" class="dropdown-item t-12" role="menuitem" 
                     [routerLink]="'/dashboard' + (config.new ? 'New/' : '/') + config.name">
-                    {{ config.display_name }}
+                    {{ config.name }}
                   </li>
                 </div>
               </ul>

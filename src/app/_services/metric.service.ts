@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { addDays, differenceInMonths, format, startOfToday, startOfTomorrow } from 'date-fns/esm';
+import { differenceInMonths } from 'date-fns/esm';
 
 @Injectable({
     providedIn: 'root'
@@ -8,6 +8,8 @@ export class MetricService {
     setParams(config: any, globalFilter: any, subFilter: any): any[] {
         let params: any;
         let timeDimension: string;
+        let timeLabel = '';
+        let dimensionFilters = [];
 
         if (!config.url || config.url == 'core/report/') {
             params = [...config.params];
@@ -16,8 +18,6 @@ export class MetricService {
                     param.report_parameters = {};
                 }
             });
-            let timeLabel = '';
-            let dimensionFilters = [];
             if (globalFilter) {
                 if (globalFilter.hasOwnProperty('MonthRange')) {
                     timeLabel = 'MonthRange';
@@ -57,16 +57,16 @@ export class MetricService {
                                 let value = '';
                                 switch(filter) {
                                     case 'Tomorrow':
-                                        value = format(startOfTomorrow(), 'yyyy-MM-dd');
+                                        value = '<today> + 1';
                                         value += ',' + value;
                                         break;
                                     case 'Today':
-                                        value = format(startOfToday(), 'yyyy-MM-dd');
+                                        value = '<today>';
                                         value += ',' + value;
                                         break;
                                     case 'Next 7 days':
-                                        value = format(startOfToday(), 'yyyy-MM-dd');
-                                        value += ',' + format(addDays(new Date(), 6), 'yyyy-MM-dd');
+                                        value = '<today>';
+                                        value += ',' + '<today> + 6';
                                         break;
                                     case 'Custom':
                                         value = subFilter['CustomRange'];
@@ -145,13 +145,8 @@ export class MetricService {
                         filters: [...dimensionFilters]
                     }];
                 }
-                if (timeLabel && ((!subFilter?.time && ['Bar', 'Line', 'Combine'].includes(config.chartType) && !config?.dimensions) || config?.time_dimension)) {
-                    if (config?.rangeBasedDimension && timeLabel.replace('Range', '') == 'Month' 
-                        && differenceInMonths(new Date(param.report_parameters.date_range.end_date), new Date(param.report_parameters.date_range.start_date)) == 0) {
-                        timeDimension = 'day';
-                    } else {
-                        timeDimension = (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : timeLabel.replace('Range', '').toLowerCase());
-                    }
+                if (timeLabel && ['Bar', 'Line', 'Combine'].includes(config.chartType) && !config?.dimensions) {
+                    timeDimension = (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : timeLabel.replace('Range', '').toLowerCase());
                     Object.assign(param.report_parameters, {
                         'time_dimension': timeDimension,
                         'order_by': [
@@ -169,8 +164,6 @@ export class MetricService {
             if (!params.report_parameters) {
                 params.report_parameters = {};
             }
-            let timeLabel = '';
-            let dimensionFilters = [];
             if (globalFilter) {
                 if (globalFilter.hasOwnProperty('MonthRange')) {
                     timeLabel = 'MonthRange';
@@ -220,27 +213,27 @@ export class MetricService {
                                 let value = '';
                                 switch(filter) {
                                     case 'Tomorrow':
-                                        value = format(startOfTomorrow(), 'yyyy-MM-dd');
+                                        value = '<today> + 1';
                                         value += ',' + value;
-                                    break;
+                                        break;
                                     case 'Today':
-                                        value = format(startOfToday(), 'yyyy-MM-dd');
+                                        value = '<today>';
                                         value += ',' + value;
-                                    break;
+                                        break;
                                     case 'Next 7 days':
-                                        value = format(startOfToday(), 'yyyy-MM-dd');
-                                        value += ',' + format(addDays(new Date(), 6), 'yyyy-MM-dd');
-                                    break;
+                                        value = '<today>';
+                                        value += ',' + '<today> + 6';
+                                        break;
                                     case 'Custom':
                                         value = subFilter['CustomRange'];
-                                    break;
+                                        break;
                                 }
                                 if (value?.length) {
                                     dimensionFilters.push({
-                                    'field': timeKey + '__range',
-                                    'include': true,
-                                    'operator_string': '=',
-                                    'value': value.split(',')
+                                        'field': timeKey + '__range',
+                                        'include': true,
+                                        'operator_string': '=',
+                                        'value': value.split(',')
                                     });
                                 }
                             } else if (key == 'dimension') {
@@ -261,7 +254,7 @@ export class MetricService {
                                 let values = [];
                                 subFilter[key].forEach((value: any) => {
                                     if (!isNaN(value.id)) {
-                                    values.push(value.id);
+                                        values.push(value.id);
                                     }
                                 });
                                 dimensionFilters.push({
@@ -294,13 +287,8 @@ export class MetricService {
                     filters: [...dimensionFilters]
                 }];
             }
-            if (timeLabel && ((!config.chart_meta?.timeKey && ['Bar', 'Line', 'Combine'].includes(config.chartType) && !config?.dimensions) || config.chart_meta?.time_dimension)) {
-                if (config.chart_meta?.rangeBasedDimension && timeLabel.replace('Range', '') == 'Month' 
-                    && differenceInMonths(new Date(params.report_parameters.date_range.end_date), new Date(params.report_parameters.date_range.start_date)) == 0) {
-                    timeDimension = 'day';
-                } else {
-                    timeDimension = (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : timeLabel.replace('Range', '').toLowerCase());
-                }
+            if (timeLabel && ['Bar', 'Line', 'Combine'].includes(config.chartType) && !config?.dimensions) {
+                timeDimension = (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : timeLabel.replace('Range', '').toLowerCase());
                 Object.assign(params.report_parameters, {
                     'time_dimension': timeDimension,
                     'order_by': [

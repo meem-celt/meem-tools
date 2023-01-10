@@ -26,8 +26,9 @@ export class AuthGuard implements CanActivate {
     check(state: RouterStateSnapshot, allowURLs: string[]) {
         let parsedUrlForCheck = state.url.split('?');
         parsedUrlForCheck = parsedUrlForCheck[0].split("/");
-        if (Utility.isPostiveNumber(parsedUrlForCheck[parsedUrlForCheck.length - 1])) {
-            parsedUrlForCheck.splice(-1,1);
+        if (((parsedUrlForCheck.includes('dashboard') || parsedUrlForCheck.includes('dashboardNew')) && parsedUrlForCheck.length > 1)
+            || Utility.isPostiveNumber(parsedUrlForCheck[parsedUrlForCheck.length - 1])) {
+            parsedUrlForCheck.splice(-1, 1);
         }
         const reformedCheckURL = parsedUrlForCheck.join("/");
         const currentUser = JSON.parse(localStorage.getItem('currentUser'));

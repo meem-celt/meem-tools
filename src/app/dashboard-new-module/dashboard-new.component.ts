@@ -99,13 +99,10 @@ export class DashboardNewComponent implements OnInit {
   getDashboard(name: string) {
     this.service.getCards(name).subscribe({ next: result => {
       if (result?.length) {
-        let api: Observable<any>[] = []
-        result.map(el => el.config).forEach(cardThrough => {
-          api.push(this.service.getCard(cardThrough.card).pipe(switchMap(card => {
-            return card?.[0] ? { ...card[0], ...cardThrough } : null;
-          })));
-        });
-        forkJoin(api).subscribe(cards => {
+        this.service.getCard(result.map(cardThrough => cardThrough?.config?.card ?? '')).subscribe(cards => {
+          cards.forEach(card => {
+            card = { ...card, ...result.find((cardThrough: any) => cardThrough?.config?.card == card.name).config };
+          });
           this.serializedData = [...cards];
           this.newSerializedData = [...cards];
           this.dashboard = this.serializedData.map(card => {
@@ -116,6 +113,7 @@ export class DashboardNewComponent implements OnInit {
               rows: card.height
             };
           });
+          this.cdr.detectChanges();
         });
       } else {
         this.router.navigate(['/login']);
