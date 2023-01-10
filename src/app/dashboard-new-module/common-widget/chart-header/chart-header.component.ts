@@ -33,7 +33,6 @@ export class ChartHeaderComponent implements OnInit, OnDestroy {
     formBottom: boolean;
     chartSwitch: any[];
     tabIndex = 0;
-    activeChart = 0;
 
     ngOnInit(): void {
         this.searchSubscription = this.searchSubject.pipe(debounceTime(500)).subscribe(searchTextValue => {
