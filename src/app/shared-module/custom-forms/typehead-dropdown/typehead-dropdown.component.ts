@@ -299,7 +299,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           }
           this.service.getBaseURL(lookUp['url'].toString().concat(this.service.toQueryParams(param))).subscribe(data => {
             const dataKey = lookUp.hasOwnProperty('dataKey') ? lookUp['dataKey'] : this.fields.key;
-            if (data && data.results && data.results[0] && data.results[0][dataKey]) {
+            if (data && data.results && data.results[0] && data.results[0][dataKey] && !this.form?.controls?.[this.fields.key]?.value) {
               if (data.results[0][dataKey].hasOwnProperty('id')) {
                 this.form.controls[this.fields.key].setValue(data.results[0][dataKey]);
               }
