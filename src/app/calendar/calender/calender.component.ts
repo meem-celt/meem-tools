@@ -3,9 +3,9 @@ import { Router } from '@angular/router';
 import { CalendarOptions, DateSelectArg, EventApi, EventClickArg } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
-import { addDays } from 'date-fns/esm';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { CalenderUtility } from '../helper/calender.utils';
 
 
 @Component({
@@ -33,7 +33,9 @@ export class CalenderComponent{
     selectable: true,
     select: this.handleDateSelect.bind(this),
     eventClick: this.handleEventClick.bind(this),
-    eventsSet: this.handleEvents.bind(this)
+    eventsSet: this.handleEvents.bind(this),
+    eventMouseEnter: this.mouseEnter.bind(this),
+    eventMouseLeave: this.mouseLeave.bind(this)
   };
 
   constructor(private changeDetector: ChangeDetectorRef,
@@ -58,29 +60,8 @@ export class CalenderComponent{
     calendarApi.unselect(); // clear date selection
 
     if (title) {
-      calendarApi.addEvent({
-        id: Math.random().toString(),
-        title,
-        start: selectInfo.startStr,
-        end: selectInfo.endStr,
-        allDay: selectInfo.allDay,
-        display: 'background',
-        textColor: 'red',
-        extendedProps: {
-          overallData: true,
-          textColor: 'red'
-        }
-      });
-      calendarApi.addEvent({
-        id: Math.random().toString(),
-        title: title+ '123',
-        start: selectInfo.startStr,
-        end: selectInfo.endStr,
-        textColor: 'green',
-        extendedProps: {
-          overallData: false
-        }
-      });
+      CalenderUtility.addDayBackGroundEvent(title, selectInfo.startStr, selectInfo.endStr, { textColor: 'red' });
+      CalenderUtility.addEvent(title, selectInfo.startStr, selectInfo.endStr);
     }
   }
 
@@ -95,5 +76,14 @@ export class CalenderComponent{
     console.log(events)
     this.currentEvents = events;
     this.changeDetector.detectChanges();
+  }
+
+
+  mouseEnter(event) {
+    console.log(event);
+  }
+
+  mouseLeave(event) {
+    console.log(event)
   }
 }
