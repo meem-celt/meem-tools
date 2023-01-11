@@ -38,7 +38,6 @@ export class ErrorHandlerComponent implements OnInit {
     private utilService: UtilsService, private mixpanelService: MixpanelService,
     private cdr: ChangeDetectorRef) {
     this.errorHandling.get().subscribe(error => {
-      console.log(error)
       if (error['action'] === 'add') {
         this.addError(error['data']);
         this.openErrorComponent();

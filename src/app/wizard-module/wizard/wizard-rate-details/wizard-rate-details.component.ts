@@ -169,6 +169,12 @@ export class WizardRateDetailsComponent implements OnInit {
         });
         this.discountSubscription = combineLatest(lookUpkeysChangeListener).pipe(debounceTime(500)).subscribe(change => {
           this.flipkartService.setQuantityandValueForFlipkart(this.form, this.selectedRateCard);
+          if (this.form.controls['originalRate'] && this.form.controls['rate']) {
+            let val = { rate: Number(this.form.controls['rate'].value), originalRate: Number(this.form.controls['originalRate'].value) };
+            if (val['originalRate'] && (val['rate'] || val['rate'] === 0)) {
+              this.discount = Number(100 - ((val['rate'] / val['originalRate']) * 100));
+            }
+          }
         });
       }
 
