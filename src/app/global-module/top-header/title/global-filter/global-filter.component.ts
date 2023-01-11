@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 

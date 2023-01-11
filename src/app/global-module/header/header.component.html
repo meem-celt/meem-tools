@@ -92,11 +92,9 @@
                   </li>
                 </ng-container>
                 <!-- Redirect URLs from Phoenix to Old UI -->
-                <div *ngIf="redirectURLConfig && redirectURLConfig.length > 0">
-                  <li role="menuitem" *ngFor="let config of redirectURLConfig">
-                    <a class="dropdown-item" [href]="config.baseUrl + config.redirectionURL" target="_blank">{{config.name}}</a>
-                  </li>
-                </div>
+                <li role="menuitem" *ngFor="let redirect of redirectURLConfig">
+                  <a class="dropdown-item" [href]="config.baseUrl + redirect.redirectionURL" target="_blank">{{ redirect.name }}</a>
+                </li>
               </div>
             </ul>
           </li>
