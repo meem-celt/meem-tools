@@ -277,10 +277,11 @@
                                 *ngIf="roDocsMeta?.[docsGroup]?.['documentName'] && doc?.[roDocsMeta?.[docsGroup]?.['documentName']]">
                                 {{ doc?.[roDocsMeta[docsGroup]['documentName']] ? doc[roDocsMeta[docsGroup]['documentName']] : 'd-inline-flex' }}</div>
                             <div class="t-10 l-color mt-1">
-                                <span *ngIf="roDocsMeta?.[docsGroup]?.['date']">{{ doc?.[roDocsMeta?.[docsGroup]?.['date']] ?
-                                    (doc[roDocsMeta[docsGroup]['date']] | date: "dd MMM '''yy") : '-' }} | </span>
                                 <span *ngIf="roDocsMeta?.[docsGroup]?.['docId']">{{ doc?.[roDocsMeta?.[docsGroup]?.['docId']] ?
-                                    doc[roDocsMeta[docsGroup]['docId']] : '-' }}</span>
+                                    doc[roDocsMeta[docsGroup]['docId']] : '-' }} | </span>
+                                <span *ngIf="roDocsMeta?.[docsGroup]?.['date']">{{ doc?.[roDocsMeta?.[docsGroup]?.['date']] ?
+                                    (doc[roDocsMeta[docsGroup]['date']] | date: "dd MMM '''yy") : '-' }}</span>
+
                                 <span *ngIf="roDocsMeta?.[docsGroup]?.['docLabel']">{{ roDocsMeta[docsGroup]?.['docLabel'] }}</span>    
                             </div>
                         </div>
