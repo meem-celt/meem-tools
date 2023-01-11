@@ -123,7 +123,7 @@
                         style="border-right: 1px solid #e9e9eb; border-bottom: 1px solid #e9e9eb;">
                         <span *ngIf="!searchInput"
                             class="pl-4 sbh-12 d-flex justify-content-center align-items-center ts6 l-color text-uppercase">{{
-                            group | clientNameConvention | async }}</span>
+                            group | clientNameConvention | async }}s</span>
                         <span (clickOutside)="searchClickOutside()" class="d-inline-flex">
                             <span class="mt-1">
                                 <a href="Javascript:;" (click)="searchInput = true;"> <span
@@ -134,7 +134,7 @@
                                 <span *ngIf="searchValue.length > 0"
                                     class="icon2-cross ic-8 l-color search-cross cursor"
                                     (click)="onValueChanges(''); searchValue = '';"></span>
-                                <input class="material-text-field d-color" type="text" placeholder="Search"
+                                <input class="material-text-field d-color ml-1" type="text" placeholder="Search"
                                     (ngModelChange)="onValueChanges($event)" [(ngModel)]="searchValue" appPrefixFocus>
                             </span>
                         </span>

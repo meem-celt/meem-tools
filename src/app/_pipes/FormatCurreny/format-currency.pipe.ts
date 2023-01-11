@@ -26,6 +26,7 @@ export class FormatCurrencyPipe implements PipeTransform {
           number = number.toString();
         }
         number = number.replaceAll(",", '');
+        const isNegative = Number(number.replace(/[^0-9\.-]+/g,"")) < 0 ? true : false;
         const num = number.replace(/[^0-9\.]+/g,"");
         const suffix = number.split(num);
         number = num.toLocaleString(this.currencyLocale, {
@@ -33,9 +34,9 @@ export class FormatCurrencyPipe implements PipeTransform {
           currency: this.currencyPrefix
         });
         if (args) {
-          return args.concat(' ', number.toString(), ' ', suffix[1] ? suffix[1] : '');
+          return (isNegative ? '- ' : '') + args.concat(' ', number.toString(), ' ', suffix[1] ? suffix[1] : '');
         } else {
-          return this.currencyPrefix.concat(' ', number.toString(), ' ', suffix[1] ? suffix[1] : '');
+          return (isNegative ? '- ' : '') + this.currencyPrefix.concat(' ', number.toString(), ' ', suffix[1] ? suffix[1] : '');
         }
       } else {
         if (number == '' && number !== 0) {
