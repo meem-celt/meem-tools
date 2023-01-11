@@ -38,6 +38,7 @@ export class ErrorHandlerComponent implements OnInit {
     private utilService: UtilsService, private mixpanelService: MixpanelService,
     private cdr: ChangeDetectorRef) {
     this.errorHandling.get().subscribe(error => {
+      console.log(error)
       if (error['action'] === 'add') {
         this.addError(error['data']);
         this.openErrorComponent();
@@ -242,6 +243,7 @@ export class ErrorHandlerComponent implements OnInit {
   openErrorComponent() {
     if (!this.show) {
       this.show = true;
+      this.cdr.detectChanges();
     }
     if (!this.getFilterCount(this.errorsData, this.tab)) {
       this.tab == 'errors' ? 'warnings' : 'errors';
