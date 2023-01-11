@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { CalendarOptions, DateSelectArg, EventApi, EventClickArg } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
@@ -14,6 +14,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./calender.component.scss']
 })
 export class CalenderComponent{
+  @Input() initialView = 'dayGridMonth';
   currentEvents: EventApi[] = [];
 
   calendarOptions: CalendarOptions = {
@@ -21,21 +22,13 @@ export class CalenderComponent{
       dayGridPlugin,
       interactionPlugin
     ],
-    initialView: 'dayGridMonth',
+    initialView: this.initialView,
     weekends: true,
     headerToolbar: {
       left: 'prev',
       center: 'title',
       right: 'next'
     },
-    events: [
-      {
-        start: addDays(new Date(), 2),
-        end: addDays(new Date(), 3),
-        display: 'background',
-        color: 'red'
-      }
-    ],
     editable: true,
     selectable: true,
     select: this.handleDateSelect.bind(this),
@@ -52,6 +45,9 @@ export class CalenderComponent{
       document.documentElement.style.setProperty('--fc-bg-event-opacity', `unset`);
       this.dataShare.setStickyHeaderTitle({ 'page': 'calender', 'title': "calender" });
       this.breadcrumbService.addBreadcrumb({type: 'calender', label: "calender", url: this.router.url });
+      this.dataShare.getGlobalFilter().subscribe(result => {
+        console.log(result)
+      });
   }
 
   handleDateSelect(selectInfo: DateSelectArg) {
