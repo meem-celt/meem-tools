@@ -113,7 +113,7 @@
             </div>
         </ng-container>
         <ng-container *ngIf="activeTab === 'roDocs'  && !docView">
-            <div style="padding-left: 18px !important;" class="row mx-0 tabs-row mt-3">
+            <div style="padding-left: 18px !important;" class="row mx-0 tabs-row mt-3 pt-2">
                 <app-common-form [formName]="'roDocumentGroupBy'" [horizontalOrientation]="true" [submitOnChange]="true"
                     (processedValues)="groupBy($event)"></app-common-form>
             </div>
@@ -178,7 +178,7 @@
                             <div class="mx-4 mb-2" id="tabs" *ngIf="activeGroupName && roLineItemGroupingData?.[activeGroupName]">
                                 <app-tabs [pageName]="activeGroupName" [tableUniqueId]="'roDocs'" (searchText)="onValueChanges($event,true)"
                                     [externalData]="roLineItemGroupingData[activeGroupName]" [darkBackground]="false" [minHeight]="'250px'"
-                                    [limit]="5">
+                                    [limit]="roDocsMeta?.['limit'] ? roDocsMeta?.['limit'] : 7">
                                 </app-tabs>
                             </div>
                         </span>

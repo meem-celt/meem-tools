@@ -7,6 +7,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { defaultIfEmpty, forkJoin, lastValueFrom, Observable, Subscription, switchMap } from 'rxjs';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-datatable-documents',
@@ -278,6 +279,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     if (this.urlId) {
       if (this.filters?.['roDocUrl']) {
         this.service.getDocumentsArray(this.filters['roDocUrl'], this.urlId).subscribe(result => {
+          result  = this.roDocsMeta?.['renameKeyWithNewName'] && result?.length > 0 ? result.map( el => el = {...el,...(Utility.renameKeyWithNewName(this.roDocsMeta['renameKeyWithNewName'], el)) }) : result;
           this.roDocuments = result;
           this.originalRoDocsData['roDocuments'] = this.roDocsData['roDocuments'] = result;
           this.originalGroupByBrand = [];
