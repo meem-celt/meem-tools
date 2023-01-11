@@ -123,7 +123,7 @@
                         style="border-right: 1px solid #e9e9eb; border-bottom: 1px solid #e9e9eb;">
                         <span *ngIf="!searchInput"
                             class="pl-4 sbh-12 d-flex justify-content-center align-items-center ts6 l-color text-uppercase">{{
-                            group | clientNameConvention | async }}s</span>
+                            group | clientNameConvention | async }}</span>
                         <span (clickOutside)="searchClickOutside()" class="d-inline-flex">
                             <span class="mt-1">
                                 <a href="Javascript:;" (click)="searchInput = true;"> <span
@@ -276,7 +276,7 @@
                             <div appEllipses
                                 *ngIf="roDocsMeta?.[docsGroup]?.['documentName'] && doc?.[roDocsMeta?.[docsGroup]?.['documentName']]">
                                 {{ doc?.[roDocsMeta[docsGroup]['documentName']] ? doc[roDocsMeta[docsGroup]['documentName']] : 'd-inline-flex' }}</div>
-                            <div class="t-10 l-color">
+                            <div class="t-10 l-color mt-1">
                                 <span *ngIf="roDocsMeta?.[docsGroup]?.['date']">{{ doc?.[roDocsMeta?.[docsGroup]?.['date']] ?
                                     (doc[roDocsMeta[docsGroup]['date']] | date: "dd MMM '''yy") : '-' }} | </span>
                                 <span *ngIf="roDocsMeta?.[docsGroup]?.['docId']">{{ doc?.[roDocsMeta?.[docsGroup]?.['docId']] ?
@@ -285,7 +285,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row mt-2">
+                    <div class="row mt-2 pt-1">
                         <div class="col-7 align pr-0">
                             <div *ngIf="roDocsMeta?.[docsGroup]?.['firstValue']?.['firstKey']">
                                 <span class="t-10 ts6 d-color text-uppercase"
