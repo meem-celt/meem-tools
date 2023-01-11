@@ -1,5 +1,6 @@
-<full-calendar [options]="calendarOptions">
+<full-calendar [options]="calendarOptions" class="container-fluid bw-color p-3 rounded">
     <ng-template #eventContent let-arg>
+        <span>96%</span>
         <b>{{arg.timeText}}</b>
         <i>{{arg.event.title}}</i>
     </ng-template>
