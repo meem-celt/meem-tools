@@ -22,7 +22,7 @@ export class CalenderComponent{
       interactionPlugin
     ],
     initialView: 'dayGridMonth',
-    weekends: false,
+    weekends: true,
     headerToolbar: {
       left: 'prev',
       center: 'title',
@@ -48,6 +48,8 @@ export class CalenderComponent{
     private breadcrumbService: BreadcrumbService,
     private router: Router
     ) {
+      document.documentElement.style.setProperty('--fc-bg-event-color', `unset`);
+      document.documentElement.style.setProperty('--fc-bg-event-opacity', `unset`);
       this.dataShare.setStickyHeaderTitle({ 'page': 'calender', 'title': "calender" });
       this.breadcrumbService.addBreadcrumb({type: 'calender', label: "calender", url: this.router.url });
   }
@@ -67,15 +69,21 @@ export class CalenderComponent{
         end: selectInfo.endStr,
         allDay: selectInfo.allDay,
         display: 'background',
-        color: 'red',
-        textColor: 'black',
+        textColor: 'red',
+        extendedProps: {
+          overallData: true,
+          textColor: 'red'
+        }
       });
       calendarApi.addEvent({
         id: Math.random().toString(),
         title: title+ '123',
         start: selectInfo.startStr,
         end: selectInfo.endStr,
-        allDay: selectInfo.allDay,
+        textColor: 'green',
+        extendedProps: {
+          overallData: false
+        }
       });
     }
   }
