@@ -55,19 +55,14 @@ export class DialogComponent implements OnInit, OnDestroy {
           this.isSubmit = false;
           this.initialLoad = true;
           let dialogOptions = { id: 101, class: 'modal-popup modal-dialog-centered modal-md' };
-          if (this.dialog?.isBackdropDisabled) {
-            dialogOptions = Object.assign({}, dialogOptions, { backdrop: 'static', keyboard: false });
-          }
           this.modalService.show(this.confirmDialog, dialogOptions);
           this.isFormActive = typeof (this.dialog?.formExternalData?.['is_active']) === 'boolean' ? this.dialog.formExternalData['is_active'] : true;
-          document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1055';
+          document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1056';
           if (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.className.includes('modal-backdrop')) {
             (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).style.zIndex = '1054';
           } else {
             (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.zIndex = '1054';
           }
-          document.getElementsByClassName('modal-popup')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
-          document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1056';
         }
       }
     });
