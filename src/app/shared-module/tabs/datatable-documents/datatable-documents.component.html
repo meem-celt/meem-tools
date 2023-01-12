@@ -310,7 +310,7 @@
                             <div class="sbh-10 ts6 l-color text-uppercase">{{ roDocsMeta?.[docsGroup]?.['firstValue']?.['label'] }}
                             </div>
                         </div>
-                        <div class="col-5 p-0" *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['key']">
+                        <div class="col-5 p-0 mt-n2" *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['key']">
                             <div *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['type'] === 'formatCurrency'"
                                 tooltip="{{ doc[roDocsMeta[docsGroup]['secondValue']['key']] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
                                 placement="top" appEllipses [hideTooltip]="true" class="t-10 ts6 d-color text-uppercase">
@@ -318,9 +318,10 @@
                                 'currency','currency': currency.name, 'suffix':true,'suffixForm':
                                 'short','maximumFractionDigits':2} }}
                             </div>
-                            <div *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['type'] !== 'formatCurrency'" appEllipses
-                                class="t-10 ts6 d-color text-uppercase">{{ doc?.[roDocsMeta[docsGroup]['secondValue']['key']] || doc?.[roDocsMeta[docsGroup]['secondValue']['key']] >= 0 ?
-                                doc[roDocsMeta[docsGroup]['secondValue']['key']] : '' }}</div>
+                            <div *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['type'] !== 'formatCurrency'" ><span
+                                    class="t-10 ts6 d-color text-uppercase" appEllipses style="max-width: 150px;">{{ doc?.[roDocsMeta[docsGroup]['secondValue']['key']] ||
+                                    doc?.[roDocsMeta[docsGroup]['secondValue']['key']] >= 0 ?
+                                    doc[roDocsMeta[docsGroup]['secondValue']['key']] : '' }}</span></div>
                             <div class="sbh-10 ts6 l-color text-uppercase">{{ roDocsMeta[docsGroup]['secondValue']['label'] }}</div>
                         </div>
                     </div>
