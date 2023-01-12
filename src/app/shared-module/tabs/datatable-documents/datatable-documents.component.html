@@ -177,7 +177,7 @@
                             </div>
                             <div class="mx-4 mb-2" id="tabs" *ngIf="activeGroupName && roLineItemGroupingData?.[activeGroupName]">
                                 <app-tabs [pageName]="activeGroupName" [tableUniqueId]="'roDocs'" (searchText)="onValueChanges($event,true)"
-                                    [externalData]="roLineItemGroupingData[activeGroupName]" [darkBackground]="false" [minHeight]="'250px'"
+                                    [externalData]="roLineItemGroupingData[activeGroupName]" [darkBackground]="false"
                                     [limit]="roDocsMeta?.['limit'] ? roDocsMeta?.['limit'] : 7">
                                 </app-tabs>
                             </div>
