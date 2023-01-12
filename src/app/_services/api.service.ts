@@ -795,17 +795,8 @@ export class ApiService {
     return this.http.get<any>(this.config.campaign + campaignId + '/generate_campaign_io_number/', { headers: new HttpHeaders() });
   }
   
-  getDashboard(): Observable<ConfigurationModel[]> {
-    return this.cacheHttp.get({ url: this.config.configuration + 'noPagination=true&type=Dashboard', headers: this.headers });
-  }
-  
-  getCards(name: string): Observable<ConfigurationModel[]> {
-    return this.cacheHttp.get({ url: this.config.configuration + 'noPagination=true&type=CardThroughDashboard&config__dashboard=' + name, headers: this.headers });
-  }
-  
-  getCard(name: string | string[]): Observable<ConfigurationModel[]> {
-    let query = (typeof name == 'string' ? '=' : '__in=') + name;
-    return this.cacheHttp.get({ url: this.config.configuration + 'noPagination=true&type=Card&name' + query, headers: this.headers });
+  getConfiguration(params: string): Observable<ConfigurationModel[]> {
+    return this.cacheHttp.get({ url: this.config.configuration + params, headers: this.headers });
   }
   
   getLeadApprovalStatus(id,fields) {

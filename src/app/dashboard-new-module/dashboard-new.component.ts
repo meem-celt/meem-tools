@@ -97,11 +97,11 @@ export class DashboardNewComponent implements OnInit {
   }
 
   getDashboard(name: string) {
-    this.service.getCards(name).subscribe({ next: result => {
-      if (result?.length) {
-        this.service.getCard(result.map(cardThrough => cardThrough?.config?.card ?? '')).subscribe(cards => {
-          cards.forEach(card => {
-            card = { ...card, ...result.find((cardThrough: any) => cardThrough?.config?.card == card.name).config };
+    this.service.getConfiguration('type=DashboardCards&config__dashboard=' + name).subscribe({ next: result => {
+      if (result?.[0]?.config?.cards) {
+        this.service.getConfiguration('type=Card&name__in=' + result[0].config.cards.map((cardThrough: any) => cardThrough?.config?.card ?? '').join(',')).subscribe(cards => {
+          cards = cards.map(card => {
+            return { ...card.config, ...result[0].config.cards.find((cardThrough: any) => cardThrough?.card == card.name) };
           });
           this.serializedData = [...cards];
           this.newSerializedData = [...cards];
