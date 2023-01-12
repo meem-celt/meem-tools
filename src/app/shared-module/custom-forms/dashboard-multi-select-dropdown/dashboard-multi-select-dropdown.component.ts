@@ -40,7 +40,9 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     });
     this.setDefaultCurrentUser();
     this.setSelectAll();
-    this.getData();
+    if (!this.fields?.metaData?.selectAll) {
+      this.getData();
+    }
     if (this.fields.metaData?.rightAlign) {
       this.rightAlign = this.fields.metaData.rightAlign;
     }
@@ -74,6 +76,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
           }
           this.selectAll = true;
           this.allOptions = [...result];
+          this.options = [...result];
           if (!(this.fields.metaData?.setDefaultCurrentUser && this.selectedOptions.length)) {
             this.selectedOptions = [...result];
           }

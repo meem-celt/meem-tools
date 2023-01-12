@@ -40,12 +40,32 @@ export class ChartHeaderComponent implements OnInit, OnDestroy {
             this.searchEmit.emit(searchTextValue);
         });
         if (this.config?.chartSwitch) {
-            this.chartSwitch = this.config.chartSwitch;
+            this.chartSwitch = this.config.chartSwitch.map((chartType: string) => { return { type: chartType, icon: this.getIcon(chartType) }; });
         }
         if (['Bar', 'Line', 'Combine'].includes(this.chartType)) {
             this.legend = this.config.height == 1 ? 'top' : 'bottom';
         }
         this.formBottom = this.config?.formBottom;
+    }
+
+    getIcon(chartType: string) {
+        let icon = 'icon3-';
+        switch(chartType) {
+            case 'Bar':
+                icon += 'bar-graph';
+                break;
+            case 'Table':
+                icon += 'list-view';
+                break;
+            case 'Pie':
+            case 'Donut':
+                icon += 'pie-chart';
+                break;
+            default:
+                icon += 'line-graph';
+                break;
+        }
+        return icon;
     }
 
     onSearchValueChanges(event: any) {
