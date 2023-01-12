@@ -99,7 +99,7 @@ export class DashboardNewComponent implements OnInit {
   getDashboard(name: string) {
     this.service.getConfiguration('type=DashboardCards&config__dashboard=' + name).subscribe({ next: result => {
       if (result?.[0]?.config?.cards) {
-        this.service.getConfiguration('type=Card&name__in=' + result[0].config.cards.map((cardThrough: any) => cardThrough?.config?.card ?? '').join(',')).subscribe(cards => {
+        this.service.getConfiguration('type=Card&name__in=' + result[0].config.cards.map((cardThrough: any) => cardThrough?.card ?? '').join(',')).subscribe(cards => {
           cards = cards.map(card => {
             return { ...card.config, ...result[0].config.cards.find((cardThrough: any) => cardThrough?.card == card.name) };
           });

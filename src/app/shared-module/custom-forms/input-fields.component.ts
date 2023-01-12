@@ -19,10 +19,10 @@ export class InputFieldsComponent implements OnInit {
   @Input() darkTheme = false;
   @Input() reset: boolean;
   @Input() column = false;
+  @Input() hideVerticalBar: boolean;
   preselect: any;
   isHidden = false;
   isRemoved = false;
-  hideVerticalBar = false;
 
   constructor(private api: ApiService) { }
 
@@ -38,9 +38,6 @@ export class InputFieldsComponent implements OnInit {
       }
       if (this.fields.metaData.isHidden || this.fields.metaData.hidden) {
         this.isHidden = true;
-      }
-      if (this.fields.metaData.hideVerticalBar) {
-        this.hideVerticalBar = true;
       }
       if (this.fields.metaData.isRemoved) {
         this.isRemoved = true;
