@@ -1,5 +1,5 @@
-<div *ngIf="config.title" class="row options-row m-0 d-flex justify-content-between">
-    <div *ngIf="!(searchInput && config.width == 1 && !expanded)" class="d-flex align-items-center pw-color">
+<div *ngIf="!config.hideHeader" class="row options-row m-0 d-flex justify-content-between">
+    <div *ngIf="config.title && !(searchInput && config.width == 1 && !expanded)" class="d-flex align-items-center pw-color">
         <span class="sbh-14">{{ config.title }}</span>
         <span *ngIf="config?.tooltip" class="icon3-info-2 ic-16 pl-1" [tooltip]="config.tooltip"></span>
     </div>
