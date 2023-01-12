@@ -1,5 +1,5 @@
-<div *ngIf="config.title" class="row options-row m-0 d-flex justify-content-between">
-    <div *ngIf="!(searchInput && config.width == 1 && !expanded)" class="d-flex align-items-center pw-color">
+<div *ngIf="!config.hideHeader" class="row options-row m-0 d-flex justify-content-between">
+    <div *ngIf="config.title && !(searchInput && config.width == 1 && !expanded)" class="d-flex align-items-center pw-color">
         <span class="sbh-14">{{ config.title }}</span>
         <span *ngIf="config?.tooltip" class="icon3-info-2 ic-16 pl-1" [tooltip]="config.tooltip"></span>
     </div>
@@ -16,7 +16,7 @@
         </div>
         <div *ngIf="['Line', 'Bar', 'Combine', 'Table', 'MultiTable'].includes(chartType) && resultArrived && !resultEmpty" class="d-flex">
             <span *ngIf="['Table', 'MultiTable'].includes(chartType)" class="d-inline-flex ml-3 mr-2" 
-                (clickOutside)="searchInput = !searchValue?.length">
+                (clickOutside)="searchInput = !!searchValue?.length">
                 <span class="icon2-search ic-16 pl-0 cursor" (click)="searchInput = !searchInput"
                     [ngClass]="searchInput ? 'w-color' : 'l-color'"></span>
                 <span *ngIf="searchInput" class="pl-1 position-relative">
