@@ -1,6 +1,6 @@
 <full-calendar [options]="calendarOptions" class="container-fluid bw-color p-3 rounded">
     <ng-template #eventContent let-arg>
-        <span *ngIf="arg.event.extendedProps?.overallData" class="pl-2 pt-2 d-flex" [style.color]="arg.event.extendedProps?.textColor">96%</span>
+        <span *ngIf="arg.event.extendedProps?.overallData" class="d-flex flex-row-reverse pr-2 pt-2 sbh-14" [style.color]="arg.event.extendedProps?.textColor">96%</span>
         <span *ngIf="!arg.event.extendedProps?.overallData">
             <b>{{arg.timeText}}</b>
             <i>{{arg.event.title}}</i>

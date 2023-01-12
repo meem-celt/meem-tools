@@ -22,7 +22,7 @@ export class CalenderUtility {
             title: title,
             start: start,
             end: end,
-            extendedProps: Object.assign({ overallData: true }, extendedProps)
+            extendedProps: Object.assign({ overallData: false }, extendedProps)
         };
     }
 

@@ -35,7 +35,8 @@ export class CalenderComponent{
     eventClick: this.handleEventClick.bind(this),
     eventsSet: this.handleEvents.bind(this),
     eventMouseEnter: this.mouseEnter.bind(this),
-    eventMouseLeave: this.mouseLeave.bind(this)
+    eventMouseLeave: this.mouseLeave.bind(this),
+    datesSet: this.handleMonthChange.bind(this)
   };
 
   constructor(private changeDetector: ChangeDetectorRef,
@@ -52,6 +53,11 @@ export class CalenderComponent{
       });
   }
 
+  async handleMonthChange(payload) {
+    console.log('handleMonth change has been been');
+    console.log(payload.startStr, payload.endStr)
+  }
+
   handleDateSelect(selectInfo: DateSelectArg) {
     console.log(selectInfo)
     const title = prompt('Please enter a new title for your event');
@@ -60,8 +66,8 @@ export class CalenderComponent{
     calendarApi.unselect(); // clear date selection
 
     if (title) {
-      CalenderUtility.addDayBackGroundEvent(title, selectInfo.startStr, selectInfo.endStr, { textColor: 'red' });
-      CalenderUtility.addEvent(title, selectInfo.startStr, selectInfo.endStr);
+      calendarApi.addEvent(CalenderUtility.addDayBackGroundEvent(title, selectInfo.startStr, selectInfo.endStr, { textColor: 'red' }));
+      calendarApi.addEvent(CalenderUtility.addEvent(title, selectInfo.startStr, selectInfo.endStr));
     }
   }
 

@@ -16,3 +16,16 @@
     text-transform: uppercase;
     color: $mild-gray;
 }
+
+::ng-deep .fc .fc-daygrid-bg-harness {
+    bottom: 0;
+    position: absolute;
+    top: 0px;
+    right: 40px;
+}
+
+::ng-deep .fc .fc-daygrid-day-top {
+    padding-top: 0.25rem;
+    padding-left: 0.25rem;
+    flex-direction: row;
+}
