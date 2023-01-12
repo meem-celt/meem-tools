@@ -183,7 +183,7 @@ export class DonutPieChartComponent implements OnChanges {
     if (this.type == 'Donut' && this.showTotal) {
       this.chartOption.series[0].label = {
         color: '#FFF',
-        fontSize: this.config.card_type_name == 'A2V' ? '22' : '14',
+        fontSize: this.config.height == 2 ? '22' : '14',
         position: 'center',
         formatter: () => {
           return this.metricService.formatValue(this.maxValue, this.total, true, this.currencyFormat, this.decimalsFormat);

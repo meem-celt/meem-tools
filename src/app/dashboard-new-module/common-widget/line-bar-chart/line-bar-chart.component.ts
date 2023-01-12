@@ -38,6 +38,7 @@ export class LineBarChartComponent implements OnChanges {
   lineSeries: any;
   barSeries: any;
   chartInstance: any;
+  sizeClass: string;
   chartOption: any = {
     tooltip: {
       trigger: 'axis',
@@ -216,6 +217,7 @@ export class LineBarChartComponent implements OnChanges {
     this.formatValues = !this.config?.['unFormatValues'];
     this.hideAxis = !!this.config?.['hideAxis'];
     this.chartOption.yAxis['show'] = !this.hideAxis;
+    this.sizeClass = 'w' + this.config.width + 'h' + this.config.height;
     this.lineSeries = {
       type: 'line',
       smooth: this.smooth,
@@ -238,7 +240,7 @@ export class LineBarChartComponent implements OnChanges {
         }
       };
     }
-    if (this.config.card_type_name == 'A2H') {
+    if (this.config.height == 1 && this.config.width == 2) {
       Object.assign(this.chartOption, {
         grid: {
           left: (this.hideAxis ? (this.type == 'Line' ? 40 : 25) : 45),
@@ -247,7 +249,7 @@ export class LineBarChartComponent implements OnChanges {
           bottom: 25
         }
       });
-    } else if (this.config.card_type_name == 'A2V') {
+    } else if (this.config.height == 2 && this.config.width == 1) {
       Object.assign(this.chartOption, {
         grid: {
           left: (this.horizontal ? 125 : (this.hideAxis ? (this.type == 'Line' ? 45 : 30) : 50)),

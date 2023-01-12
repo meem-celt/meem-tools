@@ -47,17 +47,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     this.height = (this.config.height * 196) + ((this.config.height - 1) * 20);
     this.chartType = this.config.chart_type;
     this.formName = this.config?.sub_filter;
-    let cardType: string;
-    if (this.config.height == 2 && this.config.width == 2) {
-      cardType == 'A1';
-    } else if (this.config.height == 1 && this.config.width == 2) {
-      cardType == 'A1H';
-    } else if (this.config.height == 2 && this.config.width == 1) {
-      cardType == 'A1V';
-    } else {
-      cardType == 'A3';
-    }
-    this.config['card_type_name'] = cardType;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
