@@ -187,6 +187,7 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
       } else {
         this.next = null;
       }
+      this.cdr.detectChanges();
     }, error: (error: HttpErrorResponse) => {
       this.options = [];
       this.next = null;
