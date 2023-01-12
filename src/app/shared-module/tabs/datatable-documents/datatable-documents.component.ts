@@ -68,6 +68,8 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   roLineItemGroupingData = {};
   originalRoLineItemGroupingData = {};
   roDocsMeta = {};
+  groupByMeta = {};
+  groupByDataLoader = false;
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router,
@@ -214,10 +216,11 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
 
   groupBy(value: any) {
     this.group = value.roDoc;
-    const meta = {'RO Document' : 'roDocuments', 'Line Item' : 'lineItems', 'Brand' : 'brands'};
-    this.activeIndex = this.roDocsData?.[meta[this.group]] ? [this.roDocsData?.[meta[this.group]][0].id] : [];
+    this.groupByMeta = {'RO Document' : 'roDocuments', 'Line Item' : 'lineItems', 'Brand' : 'brands'};
+    this.activeIndex = this.roDocsData?.[this.groupByMeta[this.group]] ? [this.roDocsData?.[this.groupByMeta[this.group]][0].id] : [];
     this.searchValue = '';
     this.updateSelectedDocs();
+    this.groupByDataLoader = true;
   }
 
   onCheckboxChangeFn(checked: boolean, id: number) {
