@@ -299,6 +299,7 @@ export class LoginComponent implements OnInit {
           this.mfaOTPPage = true;
           this.submitButtonDisabled = false;
         }
+        this.cdr.detectChanges();
       }, error: error => {
         this.submitButtonDisabled = false;
         this.dataShare.setLoaderState({ loading: false });
@@ -306,7 +307,6 @@ export class LoginComponent implements OnInit {
           this.errorMessage = "The username or password entered is incorrect."
         }
         this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
-      }, complete: () => {
         this.cdr.detectChanges();
       }});
     } else {
