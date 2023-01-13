@@ -48,8 +48,6 @@ export class FormUtilService {
             }
         }
 
-        id = extraOptions?.id ?? id;
-
         if (config.meta) {
             if (config.meta['checkFormType']) {
                 await this.setFormType(config, id).then(res => {
@@ -198,7 +196,7 @@ export class FormUtilService {
                     id: id,
                     duplicateData: true
                 }
-                this.setCreateEntityForm(config, true, {}, duplicateData);
+                this.setCreateEntityForm(config, true, duplicateData, {});
             }
         });
     }
