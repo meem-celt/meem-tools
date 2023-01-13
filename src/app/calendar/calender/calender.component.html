@@ -1,4 +1,4 @@
-<full-calendar [options]="calendarOptions" class="w-100 vh-100 bw-color p-3 rounded">
+<full-calendar [options]="calendarOptions" class="w-100 vh-100 bw-color rounded">
     <ng-template #eventContent let-arg>
         <div [ngSwitch]="arg.event.extendedProps?.type">
             <ng-container *ngSwitchCase="'overallPercentage'">

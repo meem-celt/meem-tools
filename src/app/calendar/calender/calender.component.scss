@@ -1,49 +1,54 @@
 @import 'voiro-color';
 
-::ng-deep .fc .fc-button-primary {
-    background-color: white !important;
-    border-color: white !important;
-    color: black;
-    :hover {
+::ng-deep {
+    .fc .fc-toolbar.fc-header-toolbar{
+        margin-top: 1.5em;
+    }
+
+    .fc .fc-button-primary {
         background-color: white !important;
         border-color: white !important;
         color: black;
+        :hover {
+            background-color: white !important;
+            border-color: white !important;
+            color: black;
+        }
     }
-}
 
+    .fc .fc-col-header-cell-cushion {
+        text-transform: uppercase;
+        color: $mild-gray;
+    }
+    
+    .fc .fc-daygrid-bg-harness {
+        bottom: 0;
+        position: absolute;
+        top: 0px;
+        right: 40px;
+    }
+    
+    .fc .fc-daygrid-day-top {
+        padding-top: 0.25rem;
+        padding-left: 0.25rem;
+        flex-direction: row;
+    }
 
-::ng-deep .fc .fc-col-header-cell-cushion {
-    text-transform: uppercase;
-    color: $mild-gray;
-}
-
-::ng-deep .fc .fc-daygrid-bg-harness {
-    bottom: 0;
-    position: absolute;
-    top: 0px;
-    right: 40px;
-}
-
-::ng-deep .fc .fc-daygrid-day-top {
-    padding-top: 0.25rem;
-    padding-left: 0.25rem;
-    flex-direction: row;
+    .action-side-pane {
+        display: inline-block;
+        position: absolute;
+        top: -28px;
+        right: 0;
+        background-color: unset;
+        border: unset;
+    }
+    
+    .fc-popover .action-side-pane {
+        display: none !important;
+    }
 }
 
 .calender-explore-button {
     position: absolute;
     bottom: 0;
-}
-
-::ng-deep .action-side-pane {
-    display: inline-block;
-    position: absolute;
-    top: -28px;
-    right: 0;
-    background-color: unset;
-    border: unset;
-}
-
-::ng-deep .fc-popover .action-side-pane {
-    display: none !important;
 }
