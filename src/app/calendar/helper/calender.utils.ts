@@ -1,3 +1,5 @@
+import { EventApi } from "@fullcalendar/core";
+
 let eventGuid = 0;
 export function createEventId() {
     return String(eventGuid++);
@@ -5,24 +7,24 @@ export function createEventId() {
 
 export class CalenderUtility {
 
-    static addDayBackGroundEvent(title, start, end, extendedProps = {}) {
+    static addDayBackGroundEvent(title, start, end, extendedProps = {}): any {
         return {
             id: createEventId(),
             title: title,
             start: start,
             end: end,
-            display: 'background',
-            extendedProps: Object.assign({ overallData: true }, extendedProps)
+            classNames: 'action-side-pane',
+            extendedProps: Object.assign({ "type": "overallPercentage" }, extendedProps),
         };
     }
 
-    static addEvent(title, start, end, extendedProps = {}) {
+    static addEvent(title, start, end, extendedProps = {}): any {
         return {
             id: createEventId(),
             title: title,
             start: start,
             end: end,
-            extendedProps: Object.assign({ overallData: false }, extendedProps)
+            extendedProps: Object.assign({ "type": "event" }, extendedProps)
         };
     }
 

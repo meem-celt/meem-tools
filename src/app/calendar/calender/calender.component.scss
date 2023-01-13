@@ -29,3 +29,21 @@
     padding-left: 0.25rem;
     flex-direction: row;
 }
+
+.calender-explore-button {
+    position: absolute;
+    bottom: 0;
+}
+
+::ng-deep .action-side-pane {
+    display: inline-block;
+    position: absolute;
+    top: -28px;
+    right: 0;
+    background-color: unset;
+    border: unset;
+}
+
+::ng-deep .fc-popover .action-side-pane {
+    display: none !important;
+}

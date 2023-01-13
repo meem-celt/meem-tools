@@ -16,6 +16,7 @@ import { CalenderUtility } from '../helper/calender.utils';
 export class CalenderComponent{
   @Input() initialView = 'dayGridMonth';
   currentEvents: EventApi[] = [];
+  self: any;
 
   calendarOptions: CalendarOptions = {
     plugins: [
@@ -29,14 +30,19 @@ export class CalenderComponent{
       center: 'title',
       right: 'next'
     },
-    editable: true,
+    editable: false,
     selectable: true,
+    dayMaxEvents: true,
     select: this.handleDateSelect.bind(this),
     eventClick: this.handleEventClick.bind(this),
     eventsSet: this.handleEvents.bind(this),
     eventMouseEnter: this.mouseEnter.bind(this),
     eventMouseLeave: this.mouseLeave.bind(this),
-    datesSet: this.handleMonthChange.bind(this)
+    datesSet: this.handleMonthChange.bind(this),
+    // dayCellDidMount: this.eventContent.bind(this),
+    eventContent: function (arg) { 
+      { html: '<button mat-button>mybutton</button>' }
+    },
   };
 
   constructor(private changeDetector: ChangeDetectorRef,
@@ -44,13 +50,16 @@ export class CalenderComponent{
     private breadcrumbService: BreadcrumbService,
     private router: Router
     ) {
+      this.self = this;
       document.documentElement.style.setProperty('--fc-bg-event-color', `unset`);
       document.documentElement.style.setProperty('--fc-bg-event-opacity', `unset`);
       this.dataShare.setStickyHeaderTitle({ 'page': 'calender', 'title': "calender" });
       this.breadcrumbService.addBreadcrumb({type: 'calender', label: "calender", url: this.router.url });
-      this.dataShare.getGlobalFilter().subscribe(result => {
-        console.log(result)
-      });
+  }
+
+  eventContent(args) {
+    let element = "<i class='icon ic-12 icon2-search'></i>";
+    args.el.prepend(element);
   }
 
   async handleMonthChange(payload) {
@@ -60,22 +69,25 @@ export class CalenderComponent{
 
   handleDateSelect(selectInfo: DateSelectArg) {
     console.log(selectInfo)
-    const title = prompt('Please enter a new title for your event');
+    const title = 1; //prompt('Please enter a new title for your event');
     const calendarApi = selectInfo.view.calendar;
 
     calendarApi.unselect(); // clear date selection
 
+
     if (title) {
-      calendarApi.addEvent(CalenderUtility.addDayBackGroundEvent(title, selectInfo.startStr, selectInfo.endStr, { textColor: 'red' }));
-      calendarApi.addEvent(CalenderUtility.addEvent(title, selectInfo.startStr, selectInfo.endStr));
+      this.currentEvents.push(CalenderUtility.addDayBackGroundEvent(title, selectInfo.startStr, selectInfo.endStr, { textColor: 'red' }));
+      this.currentEvents.push(CalenderUtility.addEvent(title, selectInfo.startStr, selectInfo.endStr, { textColor: 'red' }));
     }
+    this.calendarOptions.events = this.currentEvents;
+    this.changeDetector.detectChanges(); 
   }
 
   handleEventClick(clickInfo: EventClickArg) {
     console.log(clickInfo)
-    if (confirm(`Are you sure you want to delete the event '${clickInfo.event.title}'`)) {
-      clickInfo.event.remove();
-    }
+    // if (confirm(`Are you sure you want to delete the event '${clickInfo.event.title}'`)) {
+    //   clickInfo.event.remove();
+    // }
   }
 
   handleEvents(events: EventApi[]) {
@@ -91,5 +103,10 @@ export class CalenderComponent{
 
   mouseLeave(event) {
     console.log(event)
+  }
+
+  explore(event, arg) {
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, 'paneType': 'FormPane', 'data':{'key': 'createLead'} });
+    console.log(event, arg.event._context)
   }
 }
