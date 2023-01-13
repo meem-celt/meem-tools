@@ -259,8 +259,8 @@ export class ApiService {
   toQueryParams(options) {
     let params = new URLSearchParams();
     for (let key in options) {
-      if(options[key]) {
-        params.set(key, options[key])
+      if(options[key] || typeof options[key] === 'boolean') {
+        params.set(key, options[key]);
       }
     }
     return params.toString();
