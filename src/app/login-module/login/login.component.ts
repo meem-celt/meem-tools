@@ -245,15 +245,15 @@ export class LoginComponent implements OnInit {
   submitForgotPassword() {
     if (this.loginForm.valid) {
       let data = this.loginForm.value;
-      this.service.postRequestRestPassword(data).subscribe(result => {
+      this.service.postRequestRestPassword(data).subscribe({ next: result => {
         this.submitButtonDisabled = false;
         this.forgotPasswordSuccess = true;
         this.dataShare.setLoaderState({ loading: false });
-      }, error => {
+      }, error: error => {
         this.submitButtonDisabled = false;
         this.dataShare.setLoaderState({ loading: false });
         this.errorMessage = error.toString();
-      })
+      }});
     }
   }
 
