@@ -12,11 +12,13 @@
                 <span class="tab-text">Additional Documents ({{dealGridDocuments.length +
                     supportingDocuments.length}})</span>
             </div>
-            <div *ngIf="this.activeTab == 'roDocs'" class="cursor ml-auto mr-3 t-12 d-flex toggle justify-content-start align-items-center">
+            <div *ngIf="this.activeTab == 'roDocs'"
+                class="cursor ml-auto mr-3 t-12 d-flex toggle justify-content-start align-items-center"
+                [ngClass]="docLoader && docView ? 'op-5 pointer-disable' : 'cursor op-1'">
                 <span class="p-1 l-option toggle text-center" (click)="docView=true;group='RO Document'"
                     [ngClass]="docView ? 'active':'inactive'">Document
                     View</span>
-                <span class="p-1 r-option toggle text-center" (click)="docView=false;getDocuments();"
+                <span class="p-1 r-option toggle text-center" (click)="docView=false;getDocuments();docMetaInfoLoader=true;"
                     [ngClass]="docView ? 'inactive':'active'">RO - Li
                     Grouping</span>
             </div>
@@ -113,7 +115,8 @@
             </div>
         </ng-container>
         <ng-container *ngIf="activeTab === 'roDocs'  && !docView">
-            <div style="padding-left: 18px !important;" class="row mx-0 tabs-row mt-3 pt-2">
+            <div style="padding-left: 18px !important;" class="row mx-0 tabs-row mt-3 pt-2"
+                [ngClass]="docMetaInfoLoader ? 'pointer-disable' : 'op-1'">
                 <app-common-form [formName]="'roDocumentGroupBy'" [horizontalOrientation]="true" [submitOnChange]="true"
                     (processedValues)="groupByDataLoader = false;groupBy($event);"></app-common-form>
             </div>
@@ -139,7 +142,7 @@
                             </span>
                         </span>
                     </div>
-                    <span *ngIf="groupByMeta?.[group] && roDocsData?.[groupByMeta[group]].length > 0">
+                    <span *ngIf="groupByMeta?.[group] && roDocsData?.[groupByMeta[group]] && roDocsData?.[groupByMeta[group]].length > 0">
                         <div class="cards p-0" *ngIf="group=='RO Document'">
                             <span
                             *ngTemplateOutlet="docDataTemplates;context:{docsData: roDocsData['roDocuments'], docsGroup: 'roDocuments'}"></span>
@@ -154,7 +157,7 @@
                         </div>
                     </span>
                     <div class="cards px-3"
-                        *ngIf="groupByMeta?.[group] && (!roDocsData?.[groupByMeta[group]] || roDocsData?.[groupByMeta[group]].length === 0)">
+                        *ngIf="groupByMeta?.[group] && (!roDocsData?.[groupByMeta[group]] || (roDocsData?.[groupByMeta[group]] && roDocsData?.[groupByMeta[group]].length === 0))">
                         <div class="row ml-0 pl-2 list">
                             <div class="ml-2 d-flex cursor">
                                 <div
@@ -323,7 +326,7 @@
                             <div *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['type'] !== 'formatCurrency'" ><span
                                     class="t-10 ts6 d-color">{{ doc?.[roDocsMeta[docsGroup]['secondValue']['key']] ||
                                     doc?.[roDocsMeta[docsGroup]['secondValue']['key']] >= 0 ?
-                                    doc[roDocsMeta[docsGroup]['secondValue']['key']] : '' }}</span></div>
+                                    doc[roDocsMeta[docsGroup]['secondValue']['key']] : '-' }}</span></div>
                             <div class="sbh-10 ts6 l-color text-uppercase">{{ roDocsMeta[docsGroup]['secondValue']['label'] }}</div>
                         </div>
                     </div>

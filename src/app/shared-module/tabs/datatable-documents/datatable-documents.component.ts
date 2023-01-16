@@ -217,7 +217,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   groupBy(value: any) {
     this.group = value.roDoc;
     this.groupByMeta = {'RO Document' : 'roDocuments', 'Line Item' : 'lineItems', 'Brand' : 'brands'};
-    this.activeIndex = this.roDocsData?.[this.groupByMeta[this.group]] ? [this.roDocsData?.[this.groupByMeta[this.group]][0].id] : [];
+    this.activeIndex = this.roDocsData?.[this.groupByMeta[this.group]] && this.roDocsData?.[this.groupByMeta[this.group]]?.[0]?.id ? [this.roDocsData?.[this.groupByMeta[this.group]][0].id] : [];
     this.searchValue = '';
     this.updateSelectedDocs();
     this.groupByDataLoader = true;
@@ -295,7 +295,6 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
             group[roBrandName].push(product);
             return group;
           }, {});
-          this.docLoader = false;
           Object.entries(groupBrand).forEach(([key, value]: [string, []], index) => {
             this.groupByBrand.push({ id: index, name: key, value: value, roValue: value.map((i: any) => i.roValue).reduce((a, b) => a + b), totalRO: value.length });
           });
@@ -305,21 +304,12 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
             const getBrandDataByLead = async () => await this.getBrandDataByLead(advertiser);
             getBrandDataByLead().then(res => {
               this.originalRoDocsData['brands'] = this.roDocsData['brands'] = res;
+              this.docLoader = false;
             });
           } else {
             this.originalRoDocsData['brands'] = this.roDocsData['brands'] = [];
+            this.docLoader = false;
           }
-          this.roDocuments.forEach((doc, index) => {
-            this.service.getLeadROSupportDoc(doc.id).subscribe(result => {
-              result.results.forEach(el => {
-                  el['object_id'] = el['ro'],
-                  el['file'] = el['document'],
-                  el['documentName'] = el['name']
-              });
-              this.roDocuments?.[index] ? this.roDocuments[index]['supportingDocs'] = result.results : '';
-              this.cdr.detectChanges();
-            });
-          });
           if (this.filters?.['lineItemUrl']) {
             this.service.getLIneItemsByLeadId(this.urlId, 'fields=id,name,rate,value,roDoc,currency,created_date,rate_card_dimension_name,rateDetails&depth=2&noPagination=true').subscribe(result => {
               this.lineItems = result;
