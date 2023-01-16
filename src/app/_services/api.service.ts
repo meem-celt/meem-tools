@@ -257,11 +257,11 @@ export class ApiService {
     return this.http.patch<any>(this.config.baseUrl + url + '/', data, { headers: new HttpHeaders() });
   }
 
-  toQueryParams(options) {
+  toQueryParams(options: any) {
     let params = new URLSearchParams();
     for (let key in options) {
-      if(options[key]) {
-        params.set(key, options[key])
+      if (options[key] || typeof options[key] === 'boolean' || options[key] === 0) {
+        params.set(key, options[key]);
       }
     }
     return params.toString();
@@ -981,7 +981,7 @@ export class ApiService {
   }
 
   getNotificationsCount(params): Observable<any> {
-    return this.http.get<any>(this.config.pushNotification + 'message/count/?use_cache=false&' + params, { headers: this.headers });
+    return this.http.get<any>(this.config.pushNotification + 'message/count/?use_cache=false&&is_read=false&' + params, { headers: this.headers });
   }
 
   getPauseOrDNDNotification(params): Observable<any> {
