@@ -236,7 +236,7 @@ export class NotchComponent {
     setTimeout(() => {
       this.loaded = true;
       this.cdr.detectChanges();
-    }, 500);
+    }, 200);
   }
 
   setArrowPosition() {
