@@ -27,7 +27,7 @@ export class DatatableToggleComponent implements AfterViewInit,OnInit {
   }
 
   ngAfterViewInit(): void {
-    this.isDisabled = this.currentPermission != 'admin';
+    this.isDisabled = this.currentPermission && this.currentPermission != 'admin' ? true : false;
     this.active = Boolean(this.cellValue);
     this.setFieldTransform();
   }
