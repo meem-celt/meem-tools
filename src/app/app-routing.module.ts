@@ -14,7 +14,7 @@ const routes: Routes = [
   { path: 'simulation', loadChildren: () => import('./simulation-module/simulation.module'). then(m => m.SimulationModule), canActivate: [AuthGuard]},
   { path: 'creatives', loadChildren: () => import('./creatives-repository-module/creatives-repository.module'). then(m => m.CreativesRepositoryModule), canActivate: [AuthGuard]},
   { path: 'notification', loadChildren: () => import('./notification-module/notification.module'). then(m => m.NotificationModule), canActivate: [AuthGuard]},
-  { path: 'calendar', loadChildren: () => import('./calendar/calendar.module'). then(m => m.CalendarModule), canActivate: [AuthGuard]},
+  { path: 'sdm', loadChildren: () => import('./supply-demand-management/supply-demand-management.module'). then(m => m.SupplyDemandManagementModule)},
   { path: 'login', loadChildren: () => import('./login-module/login.module'). then(m => m.LoginModule) },
   { path: 'login/:uidb36/:key', loadChildren: () => import('./login-module/login.module'). then(m => m.LoginModule) },
   { path: '**', redirectTo: 'login'}

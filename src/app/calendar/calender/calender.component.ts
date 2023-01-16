@@ -11,7 +11,10 @@ import { CalenderUtility } from '../helper/calender.utils';
 @Component({
   selector: 'app-calender',
   templateUrl: './calender.component.html',
-  styleUrls: ['./calender.component.scss']
+  styleUrls: ['./calender.component.scss'],
+  host: {
+    class: 'w-100'
+  }
 })
 export class CalenderComponent{
   @Input() initialView = 'dayGridMonth';
@@ -39,10 +42,7 @@ export class CalenderComponent{
     eventMouseEnter: this.mouseEnter.bind(this),
     eventMouseLeave: this.mouseLeave.bind(this),
     datesSet: this.handleMonthChange.bind(this),
-    // dayCellDidMount: this.eventContent.bind(this),
-    eventContent: function (arg) { 
-      { html: '<button mat-button>mybutton</button>' }
-    },
+    // dayCellDidMount: this.eventContent.bind(this)
   };
 
   constructor(private changeDetector: ChangeDetectorRef,
@@ -53,8 +53,6 @@ export class CalenderComponent{
       this.self = this;
       document.documentElement.style.setProperty('--fc-bg-event-color', `unset`);
       document.documentElement.style.setProperty('--fc-bg-event-opacity', `unset`);
-      this.dataShare.setStickyHeaderTitle({ 'page': 'calender', 'title': "calender" });
-      this.breadcrumbService.addBreadcrumb({type: 'calender', label: "calender", url: this.router.url });
   }
 
   eventContent(args) {

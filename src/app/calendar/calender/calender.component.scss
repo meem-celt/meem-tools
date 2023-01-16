@@ -1,6 +1,10 @@
 @import 'voiro-color';
 
 ::ng-deep {
+    full-calendar {
+        overflow: auto;
+        padding: 12px;
+    }
     .fc .fc-toolbar.fc-header-toolbar{
         margin-top: 1.5em;
     }

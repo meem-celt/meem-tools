@@ -2,9 +2,6 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CalenderComponent } from './calender/calender.component';
 import { FullCalendarModule } from '@fullcalendar/angular';
-import { CalenderRouting } from './calendar.routing';
-
-
 
 @NgModule({
   declarations: [
@@ -12,8 +9,10 @@ import { CalenderRouting } from './calendar.routing';
   ],
   imports: [
     CommonModule,
-    CalenderRouting,
     FullCalendarModule
+  ],
+  exports: [
+    CalenderComponent
   ]
 })
 export class CalendarModule { }
