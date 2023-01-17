@@ -31,6 +31,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   tabs = [];
   tabIndex = 0;
   dataSubscription: Subscription;
+  download = 0;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private metricService: MetricService) { }
 

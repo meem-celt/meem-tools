@@ -18,6 +18,7 @@ export class LineBarChartComponent implements OnChanges {
   @Input() expanded: boolean;
   @Input() data = [];
   @Input() timeDimension: string;
+  @Input() download: number;
   currencyFormat: string;
   decimalsFormat: number;
   firstLoad = true;

@@ -24,6 +24,7 @@ export class TableChartComponent implements OnChanges {
   @Input() data: any;
   @Input() multi = false;
   @Input() recheck: number;
+  @Input() download: number;
   height: number;
   columns: any[];
   rowAction: any;
@@ -54,8 +55,11 @@ export class TableChartComponent implements OnChanges {
         this.getColumnsLength();
       }
     }
-    if (changes.data || changes.datatableConfig?.currentValue) {
+    if ((changes.data && !changes.data.firstChange) || changes.datatableConfig?.currentValue) {
       this.setInitialValues();
+    }
+    if (changes.data && changes.data.firstChange) {
+      this.getDataTableConfigurations();
     }
   }
 
