@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import { CalendarOptions, DateSelectArg, EventApi, EventClickArg } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
@@ -16,10 +16,14 @@ import { CalenderUtility } from '../helper/calender.utils';
     class: 'w-100'
   }
 })
-export class CalenderComponent{
+export class CalenderComponent implements OnChanges {
+  @Output() public actionEmitter = new EventEmitter<any>();
   @Input() initialView = 'dayGridMonth';
+  @Input() data = [];
+  @Input() view;
   currentEvents: EventApi[] = [];
   self: any;
+  CalenderUtility = CalenderUtility;
 
   calendarOptions: CalendarOptions = {
     plugins: [
@@ -39,15 +43,14 @@ export class CalenderComponent{
     select: this.handleDateSelect.bind(this),
     eventClick: this.handleEventClick.bind(this),
     eventsSet: this.handleEvents.bind(this),
-    eventMouseEnter: this.mouseEnter.bind(this),
-    eventMouseLeave: this.mouseLeave.bind(this),
+    // eventMouseEnter: this.mouseEnter.bind(this),
+    // eventMouseLeave: this.mouseLeave.bind(this),
     datesSet: this.handleMonthChange.bind(this),
     // dayCellDidMount: this.eventContent.bind(this)
   };
 
   constructor(private changeDetector: ChangeDetectorRef,
     private dataShare: DataShareService,
-    private breadcrumbService: BreadcrumbService,
     private router: Router
     ) {
       this.self = this;
@@ -55,30 +58,28 @@ export class CalenderComponent{
       document.documentElement.style.setProperty('--fc-bg-event-opacity', `unset`);
   }
 
-  eventContent(args) {
-    let element = "<i class='icon ic-12 icon2-search'></i>";
-    args.el.prepend(element);
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.data.currentValue) {
+      if (this.view === "sdms") {
+        this.currentEvents = CalenderUtility.processSDMSData(this.data);
+        this.calendarOptions.events = this.currentEvents;
+        this.changeDetector.detectChanges();
+      }
+    }
   }
+
+  eventContent(args) {}
 
   async handleMonthChange(payload) {
     console.log('handleMonth change has been been');
     console.log(payload.startStr, payload.endStr)
+    this.actionEmitter.emit(Object.assign(payload, {"type": "monthLoad"}));
   }
 
   handleDateSelect(selectInfo: DateSelectArg) {
-    console.log(selectInfo)
-    const title = 1; //prompt('Please enter a new title for your event');
     const calendarApi = selectInfo.view.calendar;
-
     calendarApi.unselect(); // clear date selection
-
-
-    if (title) {
-      this.currentEvents.push(CalenderUtility.addDayBackGroundEvent(title, selectInfo.startStr, selectInfo.endStr, { textColor: 'red' }));
-      this.currentEvents.push(CalenderUtility.addEvent(title, selectInfo.startStr, selectInfo.endStr, { textColor: 'red' }));
-    }
-    this.calendarOptions.events = this.currentEvents;
-    this.changeDetector.detectChanges(); 
+    this.actionEmitter.emit(Object.assign(selectInfo, {"type": "dayClick"}));
   }
 
   handleEventClick(clickInfo: EventClickArg) {
@@ -89,7 +90,6 @@ export class CalenderComponent{
   }
 
   handleEvents(events: EventApi[]) {
-    console.log(events)
     this.currentEvents = events;
     this.changeDetector.detectChanges();
   }
@@ -104,7 +104,6 @@ export class CalenderComponent{
   }
 
   explore(event, arg) {
-    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, 'paneType': 'FormPane', 'data':{'key': 'createLead'} });
     console.log(event, arg.event._context)
   }
 }

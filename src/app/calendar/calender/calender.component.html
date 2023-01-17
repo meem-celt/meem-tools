@@ -3,13 +3,12 @@
         <div [ngSwitch]="arg.event.extendedProps?.type">
             <ng-container *ngSwitchCase="'overallPercentage'">
                 <span class="d-flex justify-content-center align-items-center sbh-14" >
-                    <span class="mr-2" [style.color]="arg.event.extendedProps?.textColor">96%</span>
-                    <i class="icon3-redirect ic-18" style="color: black;" (click)="$event.stopPropagation();self.explore($event, arg)"></i>
+                    <span class="mr-2" [style.color]="CalenderUtility.getSDMSColor(arg.event.title)">{{ arg.event.title }}%</span>
+                    <!-- <i class="icon3-redirect ic-18" style="color: black;" (click)="$event.stopPropagation();self.explore($event, arg)"></i> -->
                 </span>
             </ng-container>
             <ng-container *ngSwitchCase="'event'">
                 <span>
-                    <b>{{arg.timeText}}</b>
                     <i>{{arg.event.title}}</i>
                 </span>
             </ng-container>

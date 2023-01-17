@@ -990,4 +990,8 @@ export class ApiService {
   setPauseOrDNDNotification(data): Observable<any> {
     return this.http.post<any>(this.config.pushNotification +  'preference/create_or_update/', data, { headers: this.headers });
   }
+
+  getBase(url): Observable<any> {
+    return this.http.get<any>(url, { headers: this.headers });
+  }
 }

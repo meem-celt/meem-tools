@@ -1,1 +1,1 @@
-<app-calender></app-calender>
+<app-calender *ngIf="loaded" (actionEmitter)="action($event)" [data]="data" [view]="'sdms'"></app-calender>

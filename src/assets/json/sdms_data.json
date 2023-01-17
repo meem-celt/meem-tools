@@ -1,0 +1,34 @@
+[
+    {
+        "percentage": 13,
+        "available": 65,
+        "pitched": 120,
+        "booked": 45,
+        "start_date": "2023-01-15",
+        "end_date": "2023-01-15"
+    },
+    {
+        "percentage": 100,
+        "available": 65,
+        "pitched": 120,
+        "booked": 45,
+        "start_date": "2023-01-17",
+        "end_date": "2023-01-17"
+    },
+    {
+        "percentage": 78,
+        "available": 65,
+        "pitched": 120,
+        "booked": 45,
+        "start_date": "2023-01-18",
+        "end_date": "2023-01-18"
+    },
+    {
+        "percentage": 65,
+        "available": 65,
+        "pitched": 120,
+        "booked": 45,
+        "start_date": "2023-01-19",
+        "end_date": "2023-01-19"
+    }
+]

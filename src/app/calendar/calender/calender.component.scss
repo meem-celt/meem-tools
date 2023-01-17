@@ -50,6 +50,31 @@
     .fc-popover .action-side-pane {
         display: none !important;
     }
+
+    .calendar-booked {
+        background-color: $cove-gray;
+        &:hover {
+            background-color: $cove-gray;
+        }
+    }
+    .calendar-available {
+        background-color: $live-green;
+        &:hover {
+            background-color: $live-green;
+        }
+    }
+    .calendar-pitched {
+        background-color: $orange;
+        &:hover {
+            background-color: $orange;
+        }
+    }
+    .calendar-percentage {
+        background-color: unset;
+        &:hover {
+            background-color: unset;
+        }
+    }
 }
 
 .calender-explore-button {
