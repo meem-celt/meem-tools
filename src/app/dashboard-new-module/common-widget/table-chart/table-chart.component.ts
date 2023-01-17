@@ -80,11 +80,13 @@ export class TableChartComponent implements OnChanges {
   setInitialValues() {
     this.columns = this.datatableConfig.columns.sort((a: any, b: any) => a.orderingNumber >= b.orderingNumber ? 1 : -1);
     this.rowAction = this.datatableConfig?.rowAction;
+    let searchFields = '';
     this.datatableConfig.columns.forEach((column: any) => {
       if (column.isSearchable) {
-        this.searchFields.push(column.override_search_key ?? column.dataKey);
+        searchFields += ',' + (column.override_search_key ?? column.dataKey);
       }
     });
+    this.searchFields = searchFields.slice(1).split(',');
     this.getColumnsLength();
     this.cdr.detectChanges();
   }

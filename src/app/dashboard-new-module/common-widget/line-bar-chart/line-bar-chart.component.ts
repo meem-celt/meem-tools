@@ -359,11 +359,9 @@ export class LineBarChartComponent implements OnChanges {
         this.chartOption.xAxis.data.push(this.data[i][this.dimensions['key']]);
       }
     } else {
-      let timely = this.timeDimension == 'monthly' ? 'month' : this.timeDimension;
-      let sortedData = [...this.data].sort((a, b) => new Date(a[timely]) > new Date(b[timely]) ? 1 : -1);
+      let sortedData = [...this.data].sort((a, b) => new Date(a[this.timeDimension]) > new Date(b[this.timeDimension]) ? 1 : -1);
       for (let i = this.startIndex; i < this.endIndex; i++) {
-        let time = new Date(sortedData[0][timely]);
-        time = this.timeDimension == 'monthly' ? addMonths(time, i) : (this.timeDimension == 'year' ? addYears(time, i) : addDays(time, i));
+        let time = new Date(sortedData[i][this.timeDimension]);
         this.chartOption.xAxis.data.push(Utility.toISOLocal(time).split('T')[0]);
       }
     }
