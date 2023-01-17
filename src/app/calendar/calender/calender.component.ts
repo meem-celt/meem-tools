@@ -84,6 +84,7 @@ export class CalenderComponent implements OnChanges {
 
   handleEventClick(clickInfo: EventClickArg) {
     console.log(clickInfo)
+    this.actionEmitter.emit(Object.assign(clickInfo, {"type": "dayClick"}));
     // if (confirm(`Are you sure you want to delete the event '${clickInfo.event.title}'`)) {
     //   clickInfo.event.remove();
     // }
