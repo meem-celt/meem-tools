@@ -470,7 +470,10 @@ export class FieldControlService {
             break;
           case (InputFieldConfig.multiInputFields):
             if (field['value'] !== undefined && Array.isArray(field['value']) && field['value'].length > 0) {
-              formGroup.controls[field['key']].setValue(field['value']);
+              const new_valid_value = this.getValidValueFromArray(field['value']);
+              if (new_valid_value && Array.isArray(new_valid_value) && new_valid_value.length > 0) {
+                formGroup.controls[field['key']].setValue(field['value']);
+              }
             }
             break;
           case (InputFieldConfig.percentageCalculator):
@@ -489,6 +492,17 @@ export class FieldControlService {
         }
       }
     });
+  }
+
+  getValidValueFromArray(value) {
+    let new_value = [];
+    value.forEach(element => {
+      const check = Object.keys(element).some((key) => element[key]);
+      if (check) {
+        new_value.push(element);
+      }
+    });
+    return new_value;
   }
 
   setDisabledOnUpdate(formFields, flag, permission) {
@@ -850,7 +864,7 @@ export class FieldControlService {
               values[field['key']] = formValue[field['key']];
             }
           }
-          values[field['key']] = values[field['key']] ? values[field['key']] : [];
+          values[field['key']] = values[field['key']] ? values[field['key']].filter(el => Object.keys(el).length !== 0) : [];
           break;
         case (InputFieldConfig.textbox):
           if (['number','revenue'].includes(field?.metaData?.['type'])) {

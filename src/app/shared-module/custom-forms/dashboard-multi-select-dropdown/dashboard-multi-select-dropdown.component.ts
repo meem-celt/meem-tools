@@ -1,7 +1,8 @@
-import { Component, OnInit, Input, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { debounceTime, Subject, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-dashboard-multi-select-dropdown',
@@ -25,10 +26,18 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   loader = true;
   selectAll: boolean;
   rightAlign = false;
+  subject: Subject<string> = new Subject();
 
-  constructor(private api: ApiService, private cdr: ChangeDetectorRef) { }
+  constructor(private api: ApiService, private cdr: ChangeDetectorRef, private userService: UserService) { }
 
   ngOnInit(): void {
+    this.subject.pipe(debounceTime(500)).subscribe(text => {
+      this.searchText = text;
+      this.loader = true;
+      this.options = [];
+      this.start = 0;
+      this.getData();
+    });
     this.setDefaultCurrentUser();
     this.setSelectAll();
     this.getData();
@@ -39,8 +48,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
 
   setDefaultCurrentUser() {
     if (this.fields.metaData?.setDefaultCurrentUser) {
-      let userData = JSON.parse(localStorage.getItem('userProfileDetails'));
-      this.api.getSalesPersonId(userData['id']).subscribe(salesPerson => {
+      this.api.getSalesPersonId(this.userService?.userProfileDetails?.id).subscribe(salesPerson => {
         if (salesPerson.results?.length) {
           this.selectedOptions = [...salesPerson.results];
           this.applyChanges();
@@ -110,11 +118,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   }
 
   search(text: string) {
-    this.searchText = text;
-    this.loader = true;
-    this.options = [];
-    this.start = 0;
-    this.getData();
+    this.subject.next(text);
   }
 
   isChecked(id: number) {

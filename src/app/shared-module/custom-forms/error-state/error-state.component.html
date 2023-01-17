@@ -1,4 +1,4 @@
-<div [ngClass]="rowForm ? 'position-absolute' : ''" 
+<div [ngClass]="[rowForm ? 'position-absolute' : '', fields?.metaData?.['customCSS'] ? fields.metaData.customCSS : '']" 
     class="text-danger text-capitaliaze t-12" [id]="fields.key + '_field'">
     <div *ngIf="fieldControl.errors?.minlength">
         {{ fields.errorLabel }} must be at least {{ fields.minLength }} characters long.
@@ -20,4 +20,10 @@
     <div *ngIf="fieldControl.touched && fieldControl.errors?.required">
         {{ formatText + ' is a required field.' }} 
     </div>
-</div> 
+</div>
+<div *ngIf="fieldControl?.['warning']">
+    <div class="d-flex flex-row mx-0 wn-color-dark t-12 align-items-center">
+        <span class="icon2-warning mr-2"></span>
+        <span *ngIf="fields?.metaData?.customWarning">{{ fields?.metaData?.customWarning }}</span>
+    </div>
+</div>

@@ -1,4 +1,5 @@
-import { AfterViewInit, ChangeDetectorRef, Component, Input, ViewChild, ElementRef } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Input, ViewChild, ElementRef, OnInit } from '@angular/core';
+import { UtilsService } from 'src/app/_services/utils.service';
 import { UntypedFormGroup } from '@angular/forms';
 
 @Component({
@@ -6,7 +7,7 @@ import { UntypedFormGroup } from '@angular/forms';
   templateUrl: './toggle-field.component.html',
   styleUrls: ['./toggle-field.component.scss']
 })
-export class ToggleFieldComponent implements AfterViewInit {
+export class ToggleFieldComponent implements OnInit, AfterViewInit {
   @ViewChild('toggle') toggleRef: ElementRef;
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
@@ -16,8 +17,16 @@ export class ToggleFieldComponent implements AfterViewInit {
   isDisabled = false;
   activeName = "ACTIVE";
   inActiveName = "INACTIVE";
+  className: string;
+  buttonCSS: object = {};
+  defaultButtonCSS = {"switch_width": "", "switch_height": "24px", "slider_width": "16px", "slider_height": "16px", };
 
-  constructor(private cdr: ChangeDetectorRef) { }
+  constructor(private cdr: ChangeDetectorRef,
+    private utilsService: UtilsService) { }
+
+  ngOnInit() {
+    this.setStyleProperty();
+  }
 
   ngAfterViewInit(): void {
     if (this.form.controls[this.fields.key].value !== undefined) {
@@ -59,8 +68,11 @@ export class ToggleFieldComponent implements AfterViewInit {
   setFieldTransform() {
     let offsetWidth = parseInt(this.toggleRef.nativeElement.getBoundingClientRect().width);
 
+    if(this.buttonCSS?.['switch_width']) {
+      offsetWidth = Number(this.buttonCSS['switch_width'].slice(0, this.buttonCSS['switch_width'].indexOf('px')));
+    }
     if (offsetWidth != 0) {
-      this.toggleRef.nativeElement.style.setProperty('--toggleFieldTransformValue', (offsetWidth - 24).toString().concat('px'));
+      this.toggleRef.nativeElement.style.setProperty('--toggleFieldTransformValue', (offsetWidth - (this.buttonCSS?.['slider_offset'] ? this.buttonCSS['slider_offset'] : 24)).toString().concat('px'));
       this.width = offsetWidth;
     }
       
@@ -105,4 +117,14 @@ export class ToggleFieldComponent implements AfterViewInit {
       this.cdr.detectChanges();
     }, 500);
   }
+
+  setStyleProperty() {
+    this.buttonCSS = this.fields?.metaData?.['buttonCSS'] ? this.fields.metaData['buttonCSS'] : this.buttonCSS;
+    this.utilsService.setToggleButtonCSS(this.buttonCSS, this.defaultButtonCSS);
+  }
+
+  // get sliderProperty() {
+  //   return (this.width - 25).toString().concat('px');
+  // }
+
 }

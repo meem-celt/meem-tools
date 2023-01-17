@@ -79,14 +79,15 @@ export class ActionItemsComponent implements OnInit,OnChanges {
     }
   }
 
-  editActionItem(id, name) {
-    if (this.editFormKey) {
-      this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, 'isActionItemPane': true, key: this.editFormKey, 'id': id, 'name': name });
-    }
-  }
-
-  addActionItem() {
-    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, 'paneType': DatatableConfig.FORMPANE, 'isActionItemPane': true, 'data': { 'key': 'createMeetingActionItems' } });
+  actionItem(id?: string) {
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
+    setTimeout(() => {
+      let options = { 'isOpened': true, 'activeURL': this.router.url, 'paneType': DatatableConfig.FORMPANE, 'data': { 'key': 'createMeetingActionItems' } };
+      if (id) {
+        options['data']['id'] = id;
+      }
+      this.dataShare.toggleCommonSidePaneState(options);
+    }, 500);
   }
 
   onKeyUp(searchTextValue: string) {

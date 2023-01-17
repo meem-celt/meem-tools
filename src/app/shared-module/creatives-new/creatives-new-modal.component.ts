@@ -1,4 +1,4 @@
-import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { BsModalService } from 'ngx-bootstrap/modal';
@@ -94,7 +94,7 @@ export class CreativesNewModalComponent {
     if (this.adSubmitData?.['type']?.name == 'Rich Media (HTML)') {
       let currentSize = this.sizes[index];
       let otherIndex = this.sizes.findIndex(el => el.displayName == currentSize.displayName && el.name != currentSize.name);
-      if (this.creativeData[otherIndex]['file'] || this.creativeSubmitData[otherIndex]['file']) {
+      if (otherIndex > -1 && (this.creativeData[otherIndex]['file'] || this.creativeSubmitData[otherIndex]['file'])) {
         this.utilService.setToast('Only one file allowed for ' + currentSize.displayName);
         return;
       }

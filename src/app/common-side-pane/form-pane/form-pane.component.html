@@ -7,7 +7,7 @@
                         {{ isDuplicate ? 'Duplicate' : (id ? 'Update' : 'Create') }} {{ title | clientNameConvention | async }}
                         <ng-container *ngIf="editEntityName">
                             <span class="px-1">|</span>
-                            <div style="max-width: 300px;">
+                            <div style="max-width: 250px;">
                                 <div appEllipses placement="left">{{ editEntityName }}</div>
                             </div>
                         </ng-container>
@@ -20,7 +20,7 @@
                     (click)="dialogToClose(); mixpanelWidgetEvent(false, 'SidePaneClosed', id ? id.toString() : '');"><span
                         class="icon2-cross l-color ic-12"></span></div>
             </div>
-            <app-pane-tabs *ngIf="tabs.length>0" [tabs]="tabs" (changeTab)="changeTab($event)"> </app-pane-tabs>
+            <app-pane-tabs *ngIf="tabs.length" [tabs]="tabs" (changeTab)="changeTab($event)"> </app-pane-tabs>
         </div>
         <div *ngIf="(tab === 0 || !isAnotherTab)">
             <div *ngTemplateOutlet="mainTab"></div>

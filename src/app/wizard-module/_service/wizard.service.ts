@@ -171,10 +171,13 @@ export class WizardService {
                 return true;
             }
         } else if (id && !isTargetingComponent && !duplicateData) {
+            if (metaDataURL?.addResponseKey) {
+                newSubmitFormData = { ...newSubmitFormData, ...{ [metaDataURL.addResponseKey]: !responseFromApi && metaDataURL.responseKeyType === 'array' ? [] : responseFromApi } };
+            }
             api = this.service.patchBaseURL(createEditUrl, id, newSubmitFormData);
         } else {
             if (metaDataURL?.addResponseKey) {
-                newSubmitFormData = { ...newSubmitFormData, ...{ [metaDataURL.addResponseKey]: !responseFromApi ? metaDataURL.responseKeyType === 'array' ? [] : responseFromApi : responseFromApi } };
+                newSubmitFormData = { ...newSubmitFormData, ...{ [metaDataURL.addResponseKey]: !responseFromApi && metaDataURL.responseKeyType === 'array' ? [] : responseFromApi } };
             }
             api = this.service.postBaseURL(createEditUrl, newSubmitFormData);
             if (metaDataURL?.patchRequest && this.responseFromApi) {
@@ -218,7 +221,7 @@ export class WizardService {
         if (this.createAnother) {
             this.createAnotherFunction.function();
         } else {
-            let activeUrl = this.utilService.getIdFromRoute();
+            let activeUrl = this.utilService.getRoute();
             if (!this.wizardRedirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 
                 && this.wizardData.meta.nonRedirectionRoutes.includes(activeUrl)) || (this.edit && !this.duplicateData)) {
                 this.dataShare.setPageReload(true);

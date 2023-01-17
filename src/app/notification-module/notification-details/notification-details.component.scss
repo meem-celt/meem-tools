@@ -1,0 +1,89 @@
+@import 'voiro-color';
+
+.material-text-field {
+    border: 1px solid $mischka-color !important;
+    border-left: none !important;
+    height: 32px;
+
+    &::placeholder {
+        color: $slate-gray;
+        opacity: 1;
+        font-size: 12px;
+        padding-left: 8px;
+        font-weight: 400;
+    }
+}
+
+.search {
+    height: 32px;
+    border: 1px solid $mischka-color !important;
+    border-right: none !important;
+    padding-top: 8px !important;
+}
+
+.oval {
+    min-width: 50px;
+    max-width: 50px;
+    min-height: 50px;
+    max-height: 50px;
+    border: 1px solid $mischka-color;
+}
+
+.badge-round {
+    position: relative;
+    background-color: $primary-blue !important;
+    right: 0px;
+}
+
+.section {
+    margin-left: 40px;
+}
+
+.comment {
+    border: 1px solid $mischka-color !important;
+}
+
+.notifications-scroll {
+    height: calc(100vh - 175px);
+    overflow-y: scroll;
+}
+
+.horizontal-notifications-scroll {
+    max-height: 600px;
+    overflow-y: scroll;
+}
+
+.notification {
+    &:hover {
+        background-color: $pale-white-background-color !important;
+    }
+}
+
+.action-button {
+    top: 18%;
+    right: -10px;
+}
+
+hr {
+    color: $pale-white-background-color;
+}
+
+.notification-empty-state {
+    min-height: 700px;
+}
+
+.content-icon {
+    min-width: 25px;
+    max-width: 25px;
+    min-height: 25px;
+    max-height: 25px;
+    top: 30px;
+    right: -10px;;
+    border: 1px solid $white-color;
+    background-color: $royal-blue-color;
+    padding: 4px 4px;
+}
+
+.bulk-icon {
+    margin: 5px 0px 0px 3px;
+}

@@ -68,6 +68,12 @@
   height: 20px;
 }
 
+.icon-size-22, .ic-22 {
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
 .icon-size-24, .ic-24 {
   font-size: 24px;
 }
