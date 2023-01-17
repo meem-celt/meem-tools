@@ -173,8 +173,18 @@ export class IconHtmlPipe implements PipeTransform {
         html = `
             <span class="icon3-ticket ${customClasses ? customClasses : ''}"></span> 
               `;
-        break;  
-        
+        break;
+
+        case 'icon3-snoozed-notification':
+        html = `
+            <span class="icon3-snoozed-notification ${customClasses ? customClasses : ''} d-flex"
+             style="font-size:30px;margin:-5px;">
+              <span class="path1"></span><span class="path2"></span>
+              <span class="path3"></span><span class="path4"></span>
+            </span>
+              `;
+        break;    
+         
       default:
         html = `
             <span class="${value} ${customClasses ? customClasses : ''} d-flex">

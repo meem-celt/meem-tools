@@ -316,8 +316,10 @@ export class NotificationService {
   setPauseNotificationHTML(value) {
     let html = '';
     if (value) {
-      html = `<div class="d-flex flex-row pl-4 py-2 bmc-color" style="min-height: 60px;">
-                  <span class="icon3-snooze ic-20 cg-color mt-1"></span>
+      html = `<div class="d-flex flex-row pl-2 py-2 bmc-color" style="min-height: 60px;">
+                  <span class="icon3-snooze ic-24 cg-color mt-1">
+                  <span class="path1"></span><span class="path2"></span>
+                  </span>
                   <div class="d-flex flex-column ml-2">
                   <div class="sbh-12 fw-400 pww-color">DND Mode</div>
                   <div class="sbh-10 fw-400 pww-color text-wrap">Notifications paused until ${value.map(el => ' ' + el.dateTimeText + ' (' + el.type + ')').join(',')} </div></div>
