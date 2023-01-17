@@ -144,7 +144,7 @@
                                 No Supporting Documents Associated</div>
                         </div>
                     </div>
-                    <div class="footer mt-auto py-3 px-4">
+                    <div *ngIf="docFormGroup && docFormGroup=='uploadROLeadForm'" class="footer mt-auto py-3 px-4">
                         <button class="btn btn-primary w-100" (click)="roLocked ? generateReport() : confirmGenerate()">
                             {{ (roLocked ? 'Download ' : 'Generate ') + clientDocName }} Report</button>
                     </div>
