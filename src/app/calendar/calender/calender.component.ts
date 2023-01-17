@@ -79,12 +79,27 @@ export class CalenderComponent implements OnChanges {
   handleDateSelect(selectInfo: DateSelectArg) {
     const calendarApi = selectInfo.view.calendar;
     calendarApi.unselect(); // clear date selection
-    this.actionEmitter.emit(Object.assign(selectInfo, {"type": "dayClick"}));
+    const initialState = {
+      externalData : {
+        start_date: CalenderUtility.getUTC(selectInfo.start),
+        end_date: CalenderUtility.getUTC(selectInfo.end)
+      }
+    };
+    console.log(initialState)
+
+    this.actionEmitter.emit(Object.assign(initialState, {"type": "dayClick"}));
   }
 
   handleEventClick(clickInfo: EventClickArg) {
-    console.log(clickInfo)
-    this.actionEmitter.emit(Object.assign(clickInfo, {"type": "dayClick"}));
+    const initialState = {
+      externalData : {
+        start_date: CalenderUtility.getUTC(clickInfo.event.start),
+        end_date: CalenderUtility.getUTC(clickInfo.event.end)
+      }
+    };
+    console.log(initialState)
+
+    this.actionEmitter.emit(Object.assign(initialState, {"type": "dayClick"}));
     // if (confirm(`Are you sure you want to delete the event '${clickInfo.event.title}'`)) {
     //   clickInfo.event.remove();
     // }

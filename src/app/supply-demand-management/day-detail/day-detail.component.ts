@@ -1,18 +1,16 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
 
 @Component({
   selector: 'app-day-detail',
   templateUrl: './day-detail.component.html',
   styleUrls: ['./day-detail.component.scss']
 })
-export class DayDetailComponent implements OnChanges {
-  @Input() externalData;
+export class DayDetailComponent implements OnInit {
+  @Input() externalData: any;
 
-  constructor() {}
+  constructor() { }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes.externalData) {
-      console.log(this.externalData)
-    }
+  ngOnInit(): void {
+    console.log(this.externalData, "init")
   }
 }

@@ -48,6 +48,7 @@ export class SdmComponent {
       case "monthLoad":
         break;
       case "dayClick":
+        console.log(event)
         this.modalService.show(DayDetailComponent, {
           id: 32, class: 'modal-lg modal-dialog-centered rounded',
           ignoreBackdropClick: false, keyboard: false, initialState: { externalData: event }

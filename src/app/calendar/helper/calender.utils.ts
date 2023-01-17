@@ -47,6 +47,11 @@ export class CalenderUtility {
         return responseData
     }
 
+    static getUTC(value) {
+        return value;
+        return new Date((typeof value === "string" ? new Date(value) : value).toLocaleString("en-US", {timeZone: 'UTC'}));
+    }
+
 
     static getSDMSColor(percentage) {
         switch (true) {
