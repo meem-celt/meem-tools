@@ -63,7 +63,7 @@ export class TableChartComponent implements OnChanges {
     let datatable = this.config?.datatable;
     if (datatable) {
       if (this.subFilter?.dimension) {
-        datatable = this.subFilter.dimension.label + ' - ' + datatable;
+        datatable = datatable + ' - ' + this.subFilter.dimension.label;
       }
       if (this.datatableName == datatable) {
         return;

@@ -32,7 +32,11 @@ export class MetricService {
                 timeLabel = 'DayRange';
             }
             Object.keys(globalFilter).forEach(key => {
-                if (key != 'time' && key != timeLabel && globalFilter[key]?.length) {
+                let ignoreGlobalFilters = ['time', timeLabel];
+                if (config?.ignoreGlobalFilters?.length) {
+                    ignoreGlobalFilters = [...ignoreGlobalFilters, ...config.ignoreGlobalFilters];
+                }
+                if (!ignoreGlobalFilters.includes(key) && globalFilter[key]?.length) {
                     let values = [];
                     globalFilter[key].forEach((value: any) => {
                         if (!isNaN(value.id)) {
