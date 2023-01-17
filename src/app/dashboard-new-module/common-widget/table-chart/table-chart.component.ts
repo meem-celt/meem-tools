@@ -63,7 +63,7 @@ export class TableChartComponent implements OnChanges {
     let datatable = this.config?.datatable;
     if (datatable) {
       if (this.subFilter?.dimension) {
-        datatable = this.subFilter.dimension.label + ' - ' + datatable;
+        datatable = datatable + ' - ' + this.subFilter.dimension.label;
       }
       if (this.datatableName == datatable) {
         return;
@@ -80,11 +80,13 @@ export class TableChartComponent implements OnChanges {
   setInitialValues() {
     this.columns = this.datatableConfig.columns.sort((a: any, b: any) => a.orderingNumber >= b.orderingNumber ? 1 : -1);
     this.rowAction = this.datatableConfig?.rowAction;
+    let searchFields = '';
     this.datatableConfig.columns.forEach((column: any) => {
       if (column.isSearchable) {
-        this.searchFields.push(column.override_search_key ?? column.dataKey);
+        searchFields += ',' + (column.override_search_key ?? column.dataKey);
       }
     });
+    this.searchFields = searchFields.slice(1).split(',');
     this.getColumnsLength();
     this.cdr.detectChanges();
   }

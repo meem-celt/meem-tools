@@ -32,7 +32,11 @@ export class MetricService {
                 timeLabel = 'DayRange';
             }
             Object.keys(globalFilter).forEach(key => {
-                if (key != 'time' && key != timeLabel && globalFilter[key]?.length) {
+                let ignoreGlobalFilters = ['time', timeLabel];
+                if (config?.ignoreGlobalFilters?.length) {
+                    ignoreGlobalFilters = [...ignoreGlobalFilters, ...config.ignoreGlobalFilters];
+                }
+                if (!ignoreGlobalFilters.includes(key) && globalFilter[key]?.length) {
                     let values = [];
                     globalFilter[key].forEach((value: any) => {
                         if (!isNaN(value.id)) {
@@ -137,7 +141,7 @@ export class MetricService {
                     filters: [...rowDimensionFilters]
                 }];
             }
-            if (timeLabel && ['Bar', 'Line', 'Combine'].includes(config.chartType) && !config?.dimensions) {
+            if (timeLabel && ['Bar', 'Line', 'Combine'].includes(config.chart_type ?? 'Line') && !config?.dimensions) {
                 timeDimension = (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : timeLabel.replace('Range', '').toLowerCase());
                 Object.assign(param.report_parameters, {
                     'time_dimension': timeDimension,
@@ -166,6 +170,9 @@ export class MetricService {
     }
 
     formatValue(maxValue: any, value: number, suffix = true, currencyFormat: string, decimalsFormat: number, isPercentage = false, formatValues = true) {
+        if (value === undefined || value === null) {
+            return 0;
+        }
         let returnValue: any;
         if (isPercentage) {
             returnValue = value.toFixed(2);

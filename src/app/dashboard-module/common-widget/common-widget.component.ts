@@ -5,7 +5,7 @@ import { debounceTime } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
-  selector: 'dashboard-common-widget',
+  selector: 'dashboard-common-widget-old',
   templateUrl: './common-widget.component.html',
   styleUrls: ['./common-widget.component.scss']
 })
