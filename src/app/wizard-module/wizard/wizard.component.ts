@@ -380,7 +380,6 @@ export class WizardComponent implements OnInit {
     sessionStorage.removeItem('wizard');
     sessionStorage.removeItem('wizardProcessed');
     sessionStorage.removeItem("lineItem");
-    sessionStorage.removeItem("fixedValue");
     this.populated = false;
     this.errorCount = 0;
     this.summaryTabs = [];
@@ -614,7 +613,6 @@ export class WizardComponent implements OnInit {
     sessionStorage.removeItem('wizard');
     sessionStorage.removeItem('wizardProcessed');
     sessionStorage.removeItem("lineItem");
-    sessionStorage.removeItem("fixedValue");
     this.dataShare.setRateCardJourney({});
     this.populated = false;
     document.querySelector("body").className = 'overflow-y-auto';
