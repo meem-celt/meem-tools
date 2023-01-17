@@ -41,9 +41,10 @@ export class ParentComponent {
                   isDisabled = true;
                 } 
               } else {
-                if(!isDisabled) {
-                  form.controls[fields.key].enable();
-                }
+                if(form.controls[fields.key].disabled) {
+                form.controls[fields.key].reset();
+                form.controls[fields.key].enable();
+                 }
               }
           });
         }
