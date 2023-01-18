@@ -49,6 +49,11 @@ export class TableChartComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.expanded) {
       this.expanded = changes.expanded.currentValue;
+      if (this.expanded) {
+        this.height = (4 * 196) + 60 - 100;
+      } else {
+        this.height = (this.config.height * 196) + ((this.config.height - 1) * 20) - 100;
+      }
       this.height = ((this.expanded ? 7 : this.config.height) * 108) - 20 - 100;
       this.height -= this.config?.chart_meta?.message ? 50 : 0;
       this.height -= this.multi ? 75 : 0;
@@ -64,7 +69,7 @@ export class TableChartComponent implements OnChanges {
       this.getDataTableConfigurations();
     }
     if (changes.download.currentValue) {
-      this.downloadFile();
+      this.metricService.downloadFile(this.config, this.data, this.datatableConfig.meta.downloadFields, this.timeDimension);
     }
   }
 
@@ -120,27 +125,6 @@ export class TableChartComponent implements OnChanges {
       };
       return acc;
     }, []);
-  }
-
-  downloadFile() {
-    // let columns = [];
-    // if (!this.dimensions) {
-    //   columns.push({key: 'time_dimension', name: 'time_dimension', type: 'time_dimension'});
-    // }
-    // columns = [...columns, ...this.chartMetrics.map(metric => {
-    //   let obj = {};
-    //   if (metric.key) {
-    //     obj['key'] = metric.key;
-    //   }
-    //   if (metric.name) {
-    //     obj['name'] = metric.name;
-    //   }
-    //   if (metric.isPercentage) {
-    //     obj['type'] = 'percentage';
-    //   }
-    //   return obj
-    // })];
-    this.metricService.downloadFile(this.config, this.data, this.datatableConfig.meta.downloadFields, this.timeDimension);
   }
 
   rowActionEvent(row: any) {

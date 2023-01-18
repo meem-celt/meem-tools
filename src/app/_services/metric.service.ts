@@ -227,7 +227,6 @@ export class MetricService {
 
     formatDownloadData(value: any, type: string, timely: string) {
         if (!type) {
-            value = value ?? 0;
             return value;
         }
         if (type == 'percentage') {

@@ -46,7 +46,11 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     if (!this.config.width) {
       this.config.width = 1;
     }
-    this.height = (this.config.height * 196) + ((this.config.height - 1) * 20);
+    if (this.expanded) {
+      this.height = (4 * 196) + 60;
+    } else {
+      this.height = (this.config.height * 196) + ((this.config.height - 1) * 20);
+    }
     this.chartType = this.config.chart_type;
     this.formName = this.config?.sub_filter;
   }
@@ -100,7 +104,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
 
   expand() {
     this.expandEmit.emit(true);
-    if (this.expanded) {
+    if (!this.expanded) {
       this.height = (this.config.height * 196) + ((this.config.height - 1) * 20);
     } else {
       this.height = (4 * 196) + 60;

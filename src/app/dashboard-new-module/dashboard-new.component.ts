@@ -48,6 +48,13 @@ export class DashboardNewComponent implements OnInit {
 
   ngOnInit() {
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(result => {
+      if (result && Object.keys(result)) {
+        Object.keys(result).forEach(key => {
+          if (result[key] === undefined || result[key] === null) {
+            delete result[key];
+          }
+        })
+      }
       if ((result.hasOwnProperty('MonthRange') || result.hasOwnProperty('YearRange')) && result && !Utility.deepEqual(this.globalFilter, result)) {
         this.globalFilter = Object.assign({}, result);
       }
