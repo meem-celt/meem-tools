@@ -60,9 +60,10 @@
                             <div *ngIf="!docs[currentDoc]['title']" style="max-width: 250px" appEllipses
                                 class="sbh-14 d-color">
                                 {{docs[currentDoc]['name'] ? docs[currentDoc]['name'] : '-'}}</div>
-                            <button type="button" class="close ml-auto" aria-label="Download" (click)="downloadZip()">
-                                <span class="ic-14 cg-color icon2-download" tooltip="Download document as zip" 
-                                placement="bottom" container="body"></span>
+                            <button type="button" class="close ml-auto" aria-label="Download" (click)="downloadZip()"
+                                [style.visibility]="docFormGroup && docFormGroup == 'uploadROLeadForm' ? 'visible' : 'hidden'">
+                                <span class="ic-14 cg-color icon2-download" tooltip="Download document as zip" placement="bottom"
+                                    container="body"></span>
                             </button>
                             <button type="button" class="close ml-3" aria-label="Close" (click)="closeModal()">
                                 <span class="ic-12 cg-color icon2-cross"></span>
@@ -80,7 +81,8 @@
                     <div class="px-4 mb-2">
                         <div class="row mx-0 my-3">
                             <div class="col-12 d-flex justify-content-between px-0" *ngIf="permission=='edit' || permission=='admin'">
-                                <a class="cg-color t-12 cursor" (click)="replaceFile.click()">
+                                <a class="cg-color t-12 cursor" (click)="replaceFile.click()"
+                                    [style.visibility]="docFormGroup && docFormGroup.includes('Lead') ? 'visible' : 'hidden'">
                                     <span class="ic-12 icon3-swap cg-color mr-1"></span>
                                     Replace Document
                                 </a>
@@ -144,7 +146,7 @@
                                 No Supporting Documents Associated</div>
                         </div>
                     </div>
-                    <div class="footer mt-auto py-3 px-4">
+                    <div *ngIf="docFormGroup && docFormGroup=='uploadROLeadForm'" class="footer mt-auto py-3 px-4">
                         <button class="btn btn-primary w-100" (click)="roLocked ? generateReport() : confirmGenerate()">
                             {{ (roLocked ? 'Download ' : 'Generate ') + clientDocName }} Report</button>
                     </div>

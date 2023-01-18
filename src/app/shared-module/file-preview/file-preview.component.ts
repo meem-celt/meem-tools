@@ -347,12 +347,14 @@ export class FilePreviewComponent {
 
   updateDoc(data: any, lock = false) {
     let docData = lock ? { is_ro_number_locked: data } : data;
-    this.service[this.replaceApi](this.docs[this.currentDoc]['id'], docData).subscribe(() => {
-      !lock ? this.utilService.setToast(this.clientDocName +' Document replaced successfully' , 'success') : this.docReload.emit(true);
-      this.closeModal();
-      this.dataShare.setPageReload(true);
-      !lock ? this.dataShare.setTabReload('Documents') :  this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 });
-    });
+    if(this.service?.[this.replaceApi]) {
+      this.service[this.replaceApi](this.docs[this.currentDoc]['id'], docData).subscribe(() => {
+        !lock ? this.utilService.setToast(this.clientDocName +' Document replaced successfully' , 'success') : this.docReload.emit(true);
+        this.closeModal();
+        this.dataShare.setPageReload(true);
+        !lock ? this.dataShare.setTabReload('Documents') :  this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 });
+      });
+    }
   }
 
   // Function for Mixpanel Tracking
