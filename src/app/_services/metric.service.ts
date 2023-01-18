@@ -95,7 +95,7 @@ export class MetricService {
                             }
                         } else if (['dimension', 'metric', 'dimensionFilter'].includes(key)) {
                             params.forEach((param: any) => {
-                                param.report_template.template_name += '_' + subFilter[key]['label'];
+                                param.report_template.template_name += ' - ' + subFilter[key]['label'];
                             });
                         } else if (Array.isArray(subFilter[key])) {
                             let values = [];
