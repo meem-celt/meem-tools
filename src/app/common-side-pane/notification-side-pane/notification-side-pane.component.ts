@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { NotificationValidator } from 'src/app/notification-module/notification-validator';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -35,7 +35,8 @@ export class NotificationSidePaneComponent implements OnInit, OnDestroy {
   dataShareSubscription: Subscription;
   constructor(private service: ApiService,
     private notificationService: NotificationService,
-    private dataShare: DataShareService) {
+    private dataShare: DataShareService,
+    private cdr: ChangeDetectorRef) {
       this.dataShare.getNotificationAction().subscribe(res => {
         if(res?.['IsDNDEnabled']) {
           this.setDropDownItems(this.currentTabMeta);
@@ -76,6 +77,7 @@ export class NotificationSidePaneComponent implements OnInit, OnDestroy {
         this.count = data['count'];
         this.actionDropDownItems = res[0].meta?.['actionDropDownItems']?.['dropDownItemSidePane'] ? res[0].meta['actionDropDownItems']['dropDownItemSidePane'] : {};
         this.setDropDownItems(res[0].meta);
+        this.cdr.detectChanges();
       }
     });
   }
