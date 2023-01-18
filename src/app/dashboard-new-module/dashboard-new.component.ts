@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { forkJoin, Observable, Subscription, switchMap } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { CompactType, GridsterConfig, GridsterItem, GridType }  from 'angular-gridster2';
 import { Utility } from 'src/app/_helper/utils';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';

@@ -18,6 +18,7 @@ export class LineBarChartComponent implements OnChanges {
   @Input() expanded: boolean;
   @Input() data = [];
   @Input() timeDimension: string;
+  @Input() download: number;
   currencyFormat: string;
   decimalsFormat: number;
   firstLoad = true;
@@ -205,6 +206,9 @@ export class LineBarChartComponent implements OnChanges {
     if (changes.config && !changes.config.firstChange) {
       this.setInitialValues();
       this.getData();
+    }
+    if (changes.download.currentValue) {
+      this.downloadFile();
     }
   }
 
@@ -545,5 +549,26 @@ export class LineBarChartComponent implements OnChanges {
     }
     this.setChartData();
     this.chartInstance.setOption(this.chartOption);
+  }
+
+  downloadFile() {
+    let columns = [];
+    if (!this.dimensions) {
+      columns.push({key: 'time_dimension', name: 'time_dimension', type: 'time_dimension'});
+    }
+    columns = [...columns, ...this.chartMetrics.map(metric => {
+      let obj = {};
+      if (metric.key) {
+        obj['key'] = metric.key;
+      }
+      if (metric.name) {
+        obj['name'] = metric.name;
+      }
+      if (metric.isPercentage) {
+        obj['type'] = 'percentage';
+      }
+      return obj
+    })];
+    this.metricService.downloadFile(this.config, this.data, columns, this.timeDimension);
   }
 }

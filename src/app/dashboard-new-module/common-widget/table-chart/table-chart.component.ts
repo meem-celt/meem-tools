@@ -9,6 +9,7 @@ import { FormUtilService } from 'src/app/_services/form-util.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
 import { environment } from 'src/environments/environment';
+import { MetricService } from 'src/app/_services/metric.service';
 
 @Component({
   selector: 'dashboard-table-chart',
@@ -24,6 +25,8 @@ export class TableChartComponent implements OnChanges {
   @Input() data: any;
   @Input() multi = false;
   @Input() recheck: number;
+  @Input() timeDimension: string;
+  @Input() download: number;
   height: number;
   columns: any[];
   rowAction: any;
@@ -33,14 +36,14 @@ export class TableChartComponent implements OnChanges {
   datatableName: string;
 
   constructor(
-    private apiService: ApiService, 
     private utilService: UtilsService,
     private cdr: ChangeDetectorRef,
     private router: Router,
     private dataShare: DataShareService,
     private formUtilService: FormUtilService,
     private pageConfig: PageComponentActionsService,
-    private service: ApiService
+    private service: ApiService,
+    private metricService: MetricService
   ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -54,8 +57,14 @@ export class TableChartComponent implements OnChanges {
         this.getColumnsLength();
       }
     }
-    if (changes.data || changes.datatableConfig?.currentValue) {
+    if ((changes.data && !changes.data.firstChange) || changes.datatableConfig?.currentValue) {
       this.setInitialValues();
+    }
+    if (changes.data && changes.data.firstChange) {
+      this.getDataTableConfigurations();
+    }
+    if (changes.download.currentValue) {
+      this.downloadFile();
     }
   }
 
@@ -68,7 +77,8 @@ export class TableChartComponent implements OnChanges {
       if (this.datatableName == datatable) {
         return;
       }
-      this.apiService.getDataTableConfigurations(datatable).subscribe(result => {
+      this.datatableName = datatable;
+      this.service.getDataTableConfigurations(datatable).subscribe(result => {
         if (result?.results?.[0]) {
           this.datatableConfig = result.results[0];
           this.setInitialValues();
@@ -110,6 +120,27 @@ export class TableChartComponent implements OnChanges {
       };
       return acc;
     }, []);
+  }
+
+  downloadFile() {
+    // let columns = [];
+    // if (!this.dimensions) {
+    //   columns.push({key: 'time_dimension', name: 'time_dimension', type: 'time_dimension'});
+    // }
+    // columns = [...columns, ...this.chartMetrics.map(metric => {
+    //   let obj = {};
+    //   if (metric.key) {
+    //     obj['key'] = metric.key;
+    //   }
+    //   if (metric.name) {
+    //     obj['name'] = metric.name;
+    //   }
+    //   if (metric.isPercentage) {
+    //     obj['type'] = 'percentage';
+    //   }
+    //   return obj
+    // })];
+    this.metricService.downloadFile(this.config, this.data, this.datatableConfig.meta.downloadFields, this.timeDimension);
   }
 
   rowActionEvent(row: any) {

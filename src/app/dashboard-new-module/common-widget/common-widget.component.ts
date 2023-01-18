@@ -23,6 +23,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   chartType: string;
   chartMetrics = [];
   data: any;
+  subData: number;
   params: any;
   timeDimension: string;
   searchValue = '';
@@ -31,6 +32,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   tabs = [];
   tabIndex = 0;
   dataSubscription: Subscription;
+  download = 0;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private metricService: MetricService) { }
 
