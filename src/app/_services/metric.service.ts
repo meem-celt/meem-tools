@@ -93,7 +93,7 @@ export class MetricService {
                                     };
                                 });
                             }
-                        } else if (['dimension', 'metric'].includes(key)) {
+                        } else if (['dimension', 'metric', 'dimensionFilter'].includes(key)) {
                             params.forEach((param: any) => {
                                 param.report_template.template_name += '_' + subFilter[key]['label'];
                             });
