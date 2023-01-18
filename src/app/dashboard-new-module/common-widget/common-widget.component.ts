@@ -23,6 +23,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   chartType: string;
   chartMetrics = [];
   data: any;
+  subData: number;
   params: any;
   timeDimension: string;
   searchValue = '';

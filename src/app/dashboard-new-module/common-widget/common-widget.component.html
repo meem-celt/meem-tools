@@ -22,7 +22,9 @@
                     (empty)="resultsArrived(true)"></dashboard-donut-pie-chart>
                 <dashboard-progress-chart *ngSwitchCase="chartType == 'Progress'" [config]="config" [data]="data"></dashboard-progress-chart>
                 <dashboard-table-chart *ngSwitchCase="chartType == 'Table'" [config]="config" [expanded]="expanded"
-                    [data]="data" [download]="download"></dashboard-table-chart>
+                    [data]="data" [download]="download" [timeDimension]="timeDimension"></dashboard-table-chart>
+                <dashboard-scorecard-chart *ngSwitchCase="chartType == 'Scorecard'" [config]="config" [data]="data" 
+                    [subData]="subData"></dashboard-scorecard-chart>
             </div>
         </ng-container>
     </ng-container>

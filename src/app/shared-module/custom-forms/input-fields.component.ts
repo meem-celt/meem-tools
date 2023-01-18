@@ -20,6 +20,7 @@ export class InputFieldsComponent implements OnInit {
   @Input() reset: boolean;
   @Input() column = false;
   @Input() hideVerticalBar: boolean;
+  @Input() globalFilter = false;
   preselect: any;
   isHidden = false;
   isRemoved = false;
@@ -62,10 +63,6 @@ export class InputFieldsComponent implements OnInit {
         }
       }
     }
-  }
-  
-  get isValid() {
-    return this.form.controls[this.fields.key].valid;
   }
 
   getExcludingParams($event) {
