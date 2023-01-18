@@ -1,8 +1,7 @@
-import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
+import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-multi-select-checkbox-dropdown-togglable',
@@ -25,7 +24,7 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
   disable = false;
 
   constructor(private service: ApiService,
-    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
+    private cdr: ChangeDetectorRef) {
   }
 
   ngAfterViewInit() {
@@ -187,10 +186,12 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
       } else {
         this.next = null;
       }
+      this.cdr.detectChanges();
     }, error: (error: HttpErrorResponse) => {
       this.options = [];
       this.next = null;
       this.fetchDropdOwnData = true;
+      this.cdr.detectChanges();
     }});
   }
 
