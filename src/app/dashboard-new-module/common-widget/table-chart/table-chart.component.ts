@@ -53,7 +53,7 @@ export class TableChartComponent implements OnChanges {
     if (changes.data && changes.data.firstChange) {
       this.getDataTableConfigurations();
     }
-    if (changes.download.currentValue) {
+    if (changes.download?.currentValue) {
       this.metricService.downloadFile(this.config, this.data, this.datatableConfig.meta.downloadFields, this.timeDimension);
     }
   }
@@ -97,7 +97,7 @@ export class TableChartComponent implements OnChanges {
         searchFields += ',' + (column.override_search_key ?? column.dataKey);
       }
     });
-    this.searchFields = searchFields.slice(1).split(',');
+    this.searchFields = searchFields ? searchFields.slice(1).split(',') : [];
     this.getColumnsLength();
     this.cdr.detectChanges();
   }

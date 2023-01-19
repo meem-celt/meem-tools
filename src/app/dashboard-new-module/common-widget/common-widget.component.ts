@@ -50,6 +50,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     if (!this.config.width) {
       this.config.width = 1;
     }
+    this.expanded = !!this.config.expanded;
     if (this.expanded) {
       this.height = (4 * 196) + 60;
     } else {
@@ -149,17 +150,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     this.resultArrived = true;
     this.resultEmpty = empty;
     this.initialLoad = true;
-    this.cdr.detectChanges();
-  }
-
-  expand() {
-    this.expandEmit.emit(true);
-    if (!this.expanded) {
-      this.height = (this.config.height * 196) + ((this.config.height - 1) * 20);
-    } else {
-      this.height = (4 * 196) + 60;
-    }
-    this.expanded = !this.expanded;
     this.cdr.detectChanges();
   }
 
