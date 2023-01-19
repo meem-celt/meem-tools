@@ -611,7 +611,7 @@ export class ApiService {
   }
 
   getLIneItemsByLeadId(id, fields) {
-    return this.http.get<any>(this.config.lineItem + '?lead= +' + id + '&' + fields, { headers: this.headers });
+    return this.http.get<any>(this.config.lineItem + '?lead=' + id + '&' + fields, { headers: this.headers });
   }
 
   getApprovalByLead(leadId) {
@@ -668,6 +668,18 @@ export class ApiService {
 
   updateLeadDocuments(url, id, params) {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, { headers: new HttpHeaders() });
+  }
+
+  getLeadROSupportDoc(id): Observable<any> {
+    return this.http.get(this.config.core + '/leadRoSupportDoc/?ro__in=' + id + '&', { headers: new HttpHeaders() });
+  }
+
+  updateLeadROSupportDoc(data): Observable<any> {
+    return this.http.post(this.config.core + '/leadRoSupportDoc/', data, { headers: new HttpHeaders() });
+  }
+
+  deleteLeadROSupportDoc(id) {
+    return this.http.delete<any>(this.config.core + '/leadRoSupportDoc/' + id + '/');
   }
 
   getGoalsCountByCampaign(id) {
@@ -962,9 +974,33 @@ export class ApiService {
   datatableToggleAPI(url: string, params: any) {
     return this.http.patch<any>(this.config.gethost() + url, params, { headers: this.headers });
   }
-
+  
   getNewsFeeds(clientName: string){
     return this.http.get<any>(this.config.newsFeed + clientName);
+  }
+
+  getSupportingDocsForRODoc(id) {
+    return this.http.get<any>(`${this.config.genericAttachments}?content_type_name=Generic attachments&object_id__in=${id}`, { headers: this.headers });
+  }
+
+  getRoAndSupportDocs(id) {
+    return this.http.get(`${this.config.core}/leadRoDoc/${id}/getLeadRoDocsArchive/`, { responseType: 'blob', observe: 'response', headers: this.headers });
+  }
+
+  replaceRoDoc(id, data) {
+    return this.http.patch<any>(`${this.config.core}/leadRoDoc/${id}/`, data, { headers: new HttpHeaders() });
+  }
+
+  replaceSupportingDoc(id, data) {
+    return this.http.patch<any>(`${this.config.salesx}/leadSupportDoc/${id}/`, data, { headers: new HttpHeaders() });
+  }
+
+  replaceLeadDealGridDoc(id, data) {
+    return this.http.patch<any>(`${this.config.salesx}/leadDealGridDoc/${id}/`, data, { headers: new HttpHeaders() });
+  }
+
+  getRoLineItemGroupingData(type, params) {
+    return this.http.get<any>(`${this.config.core}/lead/${type}/?${params}`, { headers:  new HttpHeaders() });
   }
   
   getNotificationsByContent(params): Observable<any> {
