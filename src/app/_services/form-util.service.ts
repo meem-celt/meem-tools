@@ -196,7 +196,7 @@ export class FormUtilService {
                     id: id,
                     duplicateData: true
                 }
-                this.setCreateEntityForm(config, true, {}, duplicateData);
+                this.setCreateEntityForm(config, true, duplicateData, {});
             }
         });
     }
