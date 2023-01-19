@@ -8,7 +8,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 export class ScorecardChartComponent implements OnChanges {
   @Input() config: any;
   @Input() data: number;
-  @Input() subData: number;
+  @Input() bottomData: number;
   currencyFormat: string;
   decimalsFormat: number;
   mainValue: number;
@@ -40,8 +40,8 @@ export class ScorecardChartComponent implements OnChanges {
     if (changes.data) {
       this.getData();
     }
-    if (changes.subData?.currentValue) {
-      this.getSubData();
+    if (changes.bottomData?.currentValue) {
+      this.getBottomData();
     }
   }
 
@@ -56,11 +56,11 @@ export class ScorecardChartComponent implements OnChanges {
     this.mainValue = this.data[0][metricKey] ?? 0;
   }
 
-  getSubData() {
+  getBottomData() {
     this.showSubValue = true;
     let metricKey: string;
-    if (this.config?.subMetrics && Object.keys(this.config.subMetrics).length) {
-      metricKey = Object.keys(this.config.subMetrics)[0];
+    if (this.config.bottomInfo?.metrics && Object.keys(this.config.bottomInfo.metrics).length) {
+      metricKey = Object.keys(this.config.bottomInfo.metrics)[0];
     } else {
       metricKey = 'previousRevenue';
     }

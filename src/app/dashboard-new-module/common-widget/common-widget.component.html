@@ -1,6 +1,6 @@
 <div [style.height.px]="height" class="d-flex flex-column">
     <app-skelton-loader *ngIf="!initialLoad" [height]="height" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
-    <ng-container *ngIf="initialLoad">
+    <div class="flex-column h-100" [ngClass]="initialLoad ? 'd-flex' : 'd-none'">
         <dashboard-chart-header [config]="config" [tabs]="tabs" [chartType]="chartType" [globalFilter]="globalFilter" 
             [chartMetrics]="chartMetrics" [resultArrived]="resultArrived" [resultEmpty]="resultEmpty" [formName]="formName"
             (expandEmit)="expand()" (filterEmit)="applyFilter($event)" (searchEmit)="searchValue = $event"
@@ -24,8 +24,8 @@
                 <dashboard-table-chart *ngSwitchCase="chartType == 'Table'" [config]="config" [expanded]="expanded"
                     [data]="data" [download]="download" [timeDimension]="timeDimension"></dashboard-table-chart>
                 <dashboard-scorecard-chart *ngSwitchCase="chartType == 'Scorecard'" [config]="config" [data]="data" 
-                    [subData]="subData"></dashboard-scorecard-chart>
+                    [bottomData]="bottomData"></dashboard-scorecard-chart>
             </div>
         </ng-container>
-    </ng-container>
+    </div>
 </div>

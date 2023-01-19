@@ -137,7 +137,9 @@ export class DonutPieChartComponent implements OnChanges {
     if (this.config.dimension && this.config?.dimensions && Object.keys(this.config.dimensions).length) {
       Object.entries(this.config.dimensions).forEach(([key, dimension]) => {
         let row = this.data.find((row: any) => row[this.config.dimension] == key);
-        this.pushChartData(dimension['name'] ?? key, row[dimension['metric']], dimension['color']);
+        if (row) {
+          this.pushChartData(dimension['name'] ?? key, row[dimension['metric']], dimension['color']);
+        }
       });
     } else if (this.config?.metrics && Object.keys(this.config.metrics).length) {
       Object.entries(this.config.metrics).forEach(([key, metric]) => {

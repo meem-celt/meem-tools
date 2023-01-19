@@ -47,16 +47,6 @@ export class TableChartComponent implements OnChanges {
   ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.expanded) {
-      this.expanded = changes.expanded.currentValue;
-      this.height = ((this.expanded ? 7 : this.config.height) * 108) - 20 - 100;
-      this.height -= this.config?.chart_meta?.message ? 50 : 0;
-      this.height -= this.multi ? 75 : 0;
-      this.height -= this.config?.sub_filter_form && this.config.chart_meta?.formBottom ? 50 : 0;
-      if (!changes.expanded.firstChange) {
-        this.getColumnsLength();
-      }
-    }
     if ((changes.data && !changes.data.firstChange) || changes.datatableConfig?.currentValue) {
       this.setInitialValues();
     }
@@ -64,7 +54,7 @@ export class TableChartComponent implements OnChanges {
       this.getDataTableConfigurations();
     }
     if (changes.download.currentValue) {
-      this.downloadFile();
+      this.metricService.downloadFile(this.config, this.data, this.datatableConfig.meta.downloadFields, this.timeDimension);
     }
   }
 
@@ -88,6 +78,17 @@ export class TableChartComponent implements OnChanges {
   }
 
   setInitialValues() {
+    let height: number
+    if (this.expanded) {
+      height = (4 * 196) + 60;
+    } else {
+      height = (this.config.height * 196) + ((this.config.height - 1) * 20);
+    }
+    height -= 100;
+    height -= this.config?.message ? 50 : 0;
+    height -= this.multi ? 75 : 0;
+    height -= this.config?.sub_filter_form && this.config?.formBottom ? 50 : 0;
+    this.height = height;
     this.columns = this.datatableConfig.columns.sort((a: any, b: any) => a.orderingNumber >= b.orderingNumber ? 1 : -1);
     this.rowAction = this.datatableConfig?.rowAction;
     let searchFields = '';
@@ -105,8 +106,8 @@ export class TableChartComponent implements OnChanges {
     return arr.reduce((acc, val, ind) => {
       const index = acc.findIndex((el: any) => {
         let same = true;
-        for (let i = 0; i < this.config.chart_meta.filterId.length; i++) {
-          if (el[this.config.chart_meta.filterId[i]] != val[this.config.chart_meta.filterId[i]]) {
+        for (let i = 0; i < this.config.filterId.length; i++) {
+          if (el[this.config.filterId[i]] != val[this.config.filterId[i]]) {
             same = false;
             break;
           }
@@ -120,27 +121,6 @@ export class TableChartComponent implements OnChanges {
       };
       return acc;
     }, []);
-  }
-
-  downloadFile() {
-    // let columns = [];
-    // if (!this.dimensions) {
-    //   columns.push({key: 'time_dimension', name: 'time_dimension', type: 'time_dimension'});
-    // }
-    // columns = [...columns, ...this.chartMetrics.map(metric => {
-    //   let obj = {};
-    //   if (metric.key) {
-    //     obj['key'] = metric.key;
-    //   }
-    //   if (metric.name) {
-    //     obj['name'] = metric.name;
-    //   }
-    //   if (metric.isPercentage) {
-    //     obj['type'] = 'percentage';
-    //   }
-    //   return obj
-    // })];
-    this.metricService.downloadFile(this.config, this.data, this.datatableConfig.meta.downloadFields, this.timeDimension);
   }
 
   rowActionEvent(row: any) {

@@ -17,9 +17,9 @@ export class MetricService {
         let url = config.url ?? 'core/report/';
 
         if (url == 'core/report/') {
-            params = [...config.params.reports];
+            params = [...JSON.parse(JSON.stringify(config.params.reports))];
         } else {
-            params = [{...config.params}];
+            params = [{...JSON.parse(JSON.stringify(config.params))}];
         }
         
         params.forEach((param: any) => {
@@ -95,7 +95,7 @@ export class MetricService {
                             }
                         } else if (['dimension', 'metric', 'dimensionFilter'].includes(key)) {
                             params.forEach((param: any) => {
-                                param.report_template.template_name += '_' + subFilter[key]['label'];
+                                param.report_template.template_name += ' - ' + subFilter[key]['label'];
                             });
                         } else if (Array.isArray(subFilter[key])) {
                             let values = [];
@@ -130,7 +130,7 @@ export class MetricService {
             });
         }
         params.forEach((param: any) => {
-            let rowDimensionFilters = [];
+            let rowDimensionFilters = [...dimensionFilters];
             if (!subFilter?.time && timeLabel) {
                 param.report_parameters['date_range'] = {
                     start_date: globalFilter[timeLabel].split(',')[0],
@@ -138,7 +138,7 @@ export class MetricService {
                 };
             }
             if (param.report_parameters.dimension_filters?.length) {
-                rowDimensionFilters = [...dimensionFilters, ...param.report_parameters.dimension_filters[0]['filters']];
+                rowDimensionFilters = [...rowDimensionFilters, ...param.report_parameters.dimension_filters[0]['filters']];
             }
             if (rowDimensionFilters.length) {
                 param.report_parameters.dimension_filters = [{
@@ -227,7 +227,6 @@ export class MetricService {
 
     formatDownloadData(value: any, type: string, timely: string) {
         if (!type) {
-            value = value ?? 0;
             return value;
         }
         if (type == 'percentage') {
