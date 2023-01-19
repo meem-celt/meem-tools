@@ -46,16 +46,16 @@ export class DashboardNewComponent implements OnInit {
     private cdr: ChangeDetectorRef
   ) { }
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(result => {
       if (result && Object.keys(result)) {
         Object.keys(result).forEach(key => {
           if (result[key] === undefined || result[key] === null) {
             delete result[key];
           }
-        })
+        });
       }
-      if ((result.hasOwnProperty('MonthRange') || result.hasOwnProperty('YearRange')) && result && !Utility.deepEqual(this.globalFilter, result)) {
+      if (result && (result.hasOwnProperty('DayRange') || result.hasOwnProperty('MonthRange') || result.hasOwnProperty('YearRange')) && !Utility.deepEqual(this.globalFilter, result)) {
         this.globalFilter = Object.assign({}, result);
       }
     });
