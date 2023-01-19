@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { startOfMonth } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
@@ -24,7 +24,7 @@ export class InputFieldsComponent implements OnInit {
   isRemoved = false;
   hideVerticalBar = false;
 
-  constructor(private api: ApiService) { }
+  constructor(private api: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     if (this.fields.metaData) {
@@ -65,6 +65,10 @@ export class InputFieldsComponent implements OnInit {
         }
       }
     }
+
+    this.form.statusChanges.subscribe(() => {
+        this.cdr.detectChanges();
+    });
   }
   
   get isValid() {

@@ -3,7 +3,7 @@ import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
-import { Subscription, combineLatest } from 'rxjs';
+import { Subscription, combineLatest, Observable } from 'rxjs';
 import { VoiroUtility } from 'src/app/_utility/voiro.utility';
 import { FlipkartService } from 'src/app/_services/flipkart.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -163,11 +163,19 @@ export class WizardRateDetailsComponent implements OnInit {
       }
 
       if(meta.rateCalculationFields?.length) {
-        meta.rateCalculationFields?.forEach(control => {
-          this.form.get(control)?.valueChanges.subscribe(res => {
-            this.flipkartService.setQuantityandValueForFlipkart(this.form, this.selectedRateCard)
-          })
-        })
+        let lookUpkeysChangeListener: Observable<any>[] = [];
+        meta.rateCalculationFields.forEach((field: string) => {
+          field && this.form?.controls?.[field] ? lookUpkeysChangeListener.push(this.form.get(field).valueChanges.pipe()) : '';
+        });
+        this.discountSubscription = combineLatest(lookUpkeysChangeListener).pipe(debounceTime(500)).subscribe(change => {
+          this.flipkartService.setQuantityandValueForFlipkart(this.form, this.selectedRateCard);
+          if (this.form.controls['originalRate'] && this.form.controls['rate']) {
+            let val = { rate: Number(this.form.controls['rate'].value), originalRate: Number(this.form.controls['originalRate'].value) };
+            if (val['originalRate'] && (val['rate'] || val['rate'] === 0)) {
+              this.discount = Number(100 - ((val['rate'] / val['originalRate']) * 100));
+            }
+          }
+        });
       }
 
     } else {
@@ -278,7 +286,7 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   ngOnDestroy() {
-    this.rateCardSubscription.unsubscribe();
-    this.discountSubscription.unsubscribe();
+    if(this.rateCardSubscription) { this.rateCardSubscription.unsubscribe() };
+    if(this.discountSubscription) { this.discountSubscription.unsubscribe() };
   }
 }
