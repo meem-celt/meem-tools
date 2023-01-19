@@ -20,7 +20,7 @@ export class YearRangePickerComponent implements AfterViewInit {
     containerClass: 'theme-default month-range-picker-text',
     rangeInputFormat: 'YYYY',
     rangeSeparator: ' - ',
-    adaptivePosition: true,
+    adaptivePosition: false,
     showWeekNumbers: false,
     minMode: 'year',
     isAnimated: true

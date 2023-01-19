@@ -17,9 +17,9 @@ export class MetricService {
         let url = config.url ?? 'core/report/';
 
         if (url == 'core/report/') {
-            params = [...config.params.reports];
+            params = [...JSON.parse(JSON.stringify(config.params.reports))];
         } else {
-            params = [{...config.params}];
+            params = [{...JSON.parse(JSON.stringify(config.params))}];
         }
         
         params.forEach((param: any) => {
