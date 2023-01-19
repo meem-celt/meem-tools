@@ -90,9 +90,9 @@ export class DashboardNewComponent implements OnInit {
         x: 0,
         y: 0,
         cols: 4,
-        rows: 7
+        rows: 4
       }];
-      this.newSerializedData = [{...this.serializedData[index]}];
+      this.newSerializedData = [{...this.serializedData[index], expanded: true}];
     }
 
     this.expanded = !this.expanded;

@@ -22,7 +22,7 @@ export class ChartHeaderComponent implements OnInit, OnDestroy {
     @Input() chartMetrics: any[];
     @Input() resultArrived = false;
     @Input() resultEmpty = false;
-    expanded = false;
+    @Input() expanded = false;
     initialLoad = false;
     formLoaded = false;
     legend: string;
