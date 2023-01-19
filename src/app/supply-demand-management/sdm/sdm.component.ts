@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { lastValueFrom } from 'rxjs';
@@ -11,6 +11,7 @@ import { DayDetailComponent } from '../day-detail/day-detail.component';
   selector: 'app-sdm',
   templateUrl: './sdm.component.html',
   styleUrls: ['./sdm.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'd-flex container-fluid'
   }
