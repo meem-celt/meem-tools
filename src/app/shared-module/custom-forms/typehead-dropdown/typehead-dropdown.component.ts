@@ -36,6 +36,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   initialValue;
   dialogListenerSubscriber : Subscription;
   dynamicValueChanger = false;
+  dataSubscription: Subscription;
+  
   constructor(private service: ApiService,
     private route: Router,
     private cdr: ChangeDetectorRef,
@@ -296,7 +298,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           }
           this.service.getBaseURL(lookUp['url'].toString().concat(this.service.toQueryParams(param))).subscribe(data => {
             const dataKey = lookUp.hasOwnProperty('dataKey') ? lookUp['dataKey'] : this.fields.key;
-            if (data && data.results && data.results[0] && data.results[0][dataKey]) {
+            if (data && data.results && data.results[0] && data.results[0][dataKey] && !this.form?.controls?.[this.fields.key]?.value) {
               if (data.results[0][dataKey].hasOwnProperty('id')) {
                 this.form.controls[this.fields.key].setValue(data.results[0][dataKey]);
               }
@@ -756,7 +758,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.fields.url = url.includes('$urlId') ? url.replace('$urlId', this.urlId) : url;
     this.fetchDropdOwnData = false;
 
-    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(queryParams)).subscribe({ next: result => {
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
+    this.dataSubscription = this.service.getBaseURL(this.fields.url + this.service.toQueryParams(queryParams)).subscribe({ next: result => {
       if (result['previous'] == null) {
         this.options = [];
       }
@@ -1096,6 +1101,11 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   ngOnDestroy() {
-    if (this.dialogListenerSubscriber) { this.dialogListenerSubscriber.unsubscribe(); }
+    if (this.dialogListenerSubscriber) {
+      this.dialogListenerSubscriber.unsubscribe();
+    }
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
   }
 }

@@ -106,6 +106,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     this.setMinMaxByLookUp();
     this.setMinMaxByLookUpUrl();
     this.setByDefaultValue();
+    this.checkIfTimeSelectedAlreadyPast();
     this.cdr.detectChanges();
   }
 
@@ -332,5 +333,27 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     preselect[1].setMinutes('59');
     preselect[1].setSeconds('00');
     return preselect;
+  }
+
+  checkIfTimeSelectedAlreadyPast() {
+    if (this.fields.metaData && this.fields.metaData['checkIfTimeSelectedAlreadyPast']) {
+      const meta = this.fields.metaData['checkIfTimeSelectedAlreadyPast'];
+      const lookUpKey = this.fields.metaData['checkIfTimeSelectedAlreadyPast']['lookUpKey'];
+      if (lookUpKey) {
+        this.form.controls[lookUpKey].valueChanges.subscribe((value) => {
+          const val = this.form.controls[this.fields.key].value;
+          let startDate = val?.[0] ? val[0] : '';
+          if (startDate) {
+            if (meta['checkIfStartDateInPast'] && !this.form['isEditForm']) {
+              if (new Date().getDate() !== new Date(startDate).getDate()  && new Date().getTime() - new Date(startDate).getTime() >= 0) {
+                this.form.controls[this.fields.key].setErrors({ 'incorrect': true, 'customError': meta['errorMessage'] });
+              } else {
+                this.form.controls[this.fields.key].setErrors(null);
+              }
+            }
+          }
+        });
+      }
+    }
   }
 }

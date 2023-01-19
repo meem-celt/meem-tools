@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
-import { Router, NavigationEnd, NavigationStart, ActivatedRoute, RouteConfigLoadEnd, RoutesRecognized, ActivationStart, ActivationEnd, ChildActivationEnd, ResolveStart } from '@angular/router';
+import { Router, NavigationEnd, NavigationStart, ActivatedRoute, ResolveStart } from '@angular/router';
 import { lastValueFrom } from 'rxjs';
 import { NgxHotjarService } from 'ngx-hotjar';
 import { Userpilot } from 'userpilot';

@@ -2,10 +2,10 @@ import { ChangeDetectorRef, Component, HostListener, Input, OnChanges, OnInit, S
 import { Subject } from 'rxjs';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
-import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { NotificationService } from 'src/app/_services/notification.service';
 import { Utility } from 'src/app/_helper/utils';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-notification-details',
@@ -21,7 +21,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   @Input() actionDropDownItems: {};
   @Input() configMeta: {};
   notificationDetailDataFetch = false;
-  private subject: Subject<any> = new Subject();
+  subject: Subject<any> = new Subject();
   scrollLoader = false;
   showActionButton = {};
   params = {};
@@ -38,11 +38,12 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   }
   actionDropDownStyleCSS = {};
   isCloseDropdown = false;
+
   constructor(private dataShare: DataShareService,
-    private router: Router,
     private api: ApiService,
     private notificationService: NotificationService,
-    private cdr: ChangeDetectorRef) { }
+    private cdr: ChangeDetectorRef, 
+    private userService: UserService) { }
 
   ngOnInit(): void {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
@@ -77,7 +78,6 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   }
 
   resetNotificationData() {
-    const userProfileDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
     this.startHistory = 0;
     this.notificationsData = [];
     this.params = {
@@ -85,7 +85,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
       'depth': 1,
       'search': this.searchText
     };
-    this.params['user'] = userProfileDetails?.['id'] ? userProfileDetails['id'] : '';
+    this.params['user'] = this.userService?.userProfileDetails?.id ?? '';
   }
 
   setExtraParamsToFetchNotificationData() {
