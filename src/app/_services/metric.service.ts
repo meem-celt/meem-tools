@@ -130,7 +130,7 @@ export class MetricService {
             });
         }
         params.forEach((param: any) => {
-            let rowDimensionFilters = [];
+            let rowDimensionFilters = [...dimensionFilters];
             if (!subFilter?.time && timeLabel) {
                 param.report_parameters['date_range'] = {
                     start_date: globalFilter[timeLabel].split(',')[0],
@@ -138,7 +138,7 @@ export class MetricService {
                 };
             }
             if (param.report_parameters.dimension_filters?.length) {
-                rowDimensionFilters = [...dimensionFilters, ...param.report_parameters.dimension_filters[0]['filters']];
+                rowDimensionFilters = [...rowDimensionFilters, ...param.report_parameters.dimension_filters[0]['filters']];
             }
             if (rowDimensionFilters.length) {
                 param.report_parameters.dimension_filters = [{
