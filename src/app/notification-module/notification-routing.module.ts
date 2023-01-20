@@ -3,8 +3,7 @@ import { Routes, RouterModule } from '@angular/router';
 import { NotificationCenterComponent } from './notification-center/notification-center.component';
 
 const routes: Routes = [
-  {path: '', component: NotificationCenterComponent },
-  {path: '**', redirectTo: 'login'}
+  { path: '', component: NotificationCenterComponent }
 ];
 
 @NgModule({

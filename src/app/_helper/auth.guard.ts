@@ -33,18 +33,21 @@ export class AuthGuard implements CanActivate {
         const reformedCheckURL = parsedUrlForCheck.join("/");
         const currentUser = JSON.parse(localStorage.getItem('currentUser'));
         if (currentUser && allowURLs.includes(reformedCheckURL)) {
-            // logged in so return true
-            if (state.url.includes('/login')) {
-                this.router.navigate(['core']);
+            if (allowURLs.includes(reformedCheckURL)) {
+                if (state.url.includes('/login')) {
+                    this.router.navigate(['core']);
+                }
+            } else {
+                this.router.navigateByUrl('systems/pageNotFound');
             }
+            // logged in so return true
             return true;
-        } else {
-            localStorage.removeItem('currentUser');
-            sessionStorage.clear();
         }
 
+        localStorage.removeItem('currentUser');
+        sessionStorage.clear();
         // not logged in so redirect to login page with the return url
-        this.router.navigate(['/login'], { queryParams: { returnUrl: state.url } });
+        this.router.navigate(['systems/login'], { queryParams: { returnUrl: state.url } });
         return false;
     }
 }

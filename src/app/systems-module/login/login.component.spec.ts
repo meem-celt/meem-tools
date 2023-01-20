@@ -270,7 +270,7 @@ describe('LoginComponent', () => {
       component.login();
     })
     it('should navigate to login page', () => {
-      expect(routerSpy).toHaveBeenCalledWith(['/login']);
+      expect(routerSpy).toHaveBeenCalledWith(['systems/login']);
     })
   })
 
@@ -626,7 +626,7 @@ describe('LoginComponent', () => {
       component.loginMFAStep2();
     })
     it('should navigate to login page', () => {
-      expect(routerSpy).toHaveBeenCalledWith(['/login']);
+      expect(routerSpy).toHaveBeenCalledWith(['systems/login']);
     })
   })
 });

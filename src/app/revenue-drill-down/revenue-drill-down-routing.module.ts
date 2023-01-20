@@ -3,8 +3,7 @@ import { Routes, RouterModule } from '@angular/router';
 import { RevenueDrillDownComponent } from './revenue-drill-down/revenue-drill-down.component';
 
 const routes: Routes = [
-  {path: '', component: RevenueDrillDownComponent },
-  {path: '**', redirectTo: 'login'}
+  { path: '', component: RevenueDrillDownComponent }
 ];
 
 @NgModule({

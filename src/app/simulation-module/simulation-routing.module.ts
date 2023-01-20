@@ -8,8 +8,7 @@ import { SimulationDetailsComponent } from './simulation/simulation-details/simu
 const routes: Routes = [
   { path: '', component: SimulationComponent },
   { path: 'createSimulation', component: CreateSimulationComponent, canActivate: [AuthGuard]  },
-  { path: 'simulationDetails/:id', component: SimulationDetailsComponent, canActivate: [AuthGuard] },
-  { path: '**', redirectTo: 'login' }
+  { path: 'simulationDetails/:id', component: SimulationDetailsComponent, canActivate: [AuthGuard] }
 ];
 
 @NgModule({

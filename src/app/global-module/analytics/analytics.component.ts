@@ -33,7 +33,7 @@ export class AnalyticsComponent implements OnInit {
   userDetails: any;
   commonSidePaneToggle = false;
   userPilotEnabled = false;
-  isLoginPage = true;
+  isSystemsPage = true;
   loader: any;
   topHalfBoundHeight: number;
 
@@ -54,8 +54,8 @@ export class AnalyticsComponent implements OnInit {
   ) {
     this.mixpanelService.initializeMixPanel();
     this.userDetails = { ...this.userService.userProfileDetails };
-    if (!this.router.url.includes('/login')) {
-      this.isLoginPage = false;
+    if (!this.router.url.includes('systems')) {
+      this.isSystemsPage = false;
     }
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
@@ -75,16 +75,19 @@ export class AnalyticsComponent implements OnInit {
       }
       if (event instanceof ResolveStart) {
         let route = event.url;
+        let routeRedirect = event.urlAfterRedirects;
         if (route.includes('tickets') || route.includes('revenueDrilldown') || route.includes('revenueRecon')) {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
         } else if (route.includes('dashboard')) {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
         } else if (route.includes('settings')) {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'linear-gradient(180deg, #1A1C2A 40%, #DFDFE6 40%)';
+        } else if ((route.includes('systems') && !route.includes('login')) || (routeRedirect.includes('systems') && !routeRedirect.includes('login'))) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = '#DFDFE6';
         } else {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
         }
-        if (route.includes('settings') || route.includes('dashboard') || route.includes('login')) {
+        if (route.includes('settings') || route.includes('dashboard') || route.includes('systems')) {
           document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
         } else if (route.includes('simulation') || route.includes('notification')) {
           document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
@@ -104,12 +107,13 @@ export class AnalyticsComponent implements OnInit {
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.pageLoadedEvent("Login");
           this.initialLoad = true;
-          this.isLoginPage = true;
           lastValueFrom(this.service.getBaseURL('core/users/me/?fields=id,username')).then(result => {
             this.router.navigateByUrl('core');
           });
+        } else if (event['url'].includes('systems') || event['urlAfterRedirects'].includes('systems')) {
+          this.isSystemsPage = true;
         } else {
-          this.isLoginPage = false;
+          this.isSystemsPage = false;
           if (environment.cache) {
             if (this.cacheResetInterval) {
               clearInterval(this.cacheResetInterval);
@@ -149,7 +153,7 @@ export class AnalyticsComponent implements OnInit {
           }
           this.pageLoadedEvent(title);
         }
-        if (!(event['url'].includes('dashboard') || event['url'].includes('login') || event['url'].includes('settings'))) {
+        if (!(event['url'].includes('dashboard') || event['url'].includes('systems') || event['url'].includes('settings'))) {
           this.topHalf();
         }
       }
@@ -339,7 +343,7 @@ export class AnalyticsComponent implements OnInit {
 
   @HostListener('window:keydown', ['$event'])
   onKeyPress(event: KeyboardEvent) {
-    if ((event.ctrlKey || event.metaKey) && event.key == "/" && !this.isLoginPage) {
+    if ((event.ctrlKey || event.metaKey) && event.key == "/" && !this.isSystemsPage) {
       if (this.modalService.getModalsCount() > 0 || this.commonSidePaneToggle) {
         return;
       }
