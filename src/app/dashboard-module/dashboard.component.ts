@@ -54,7 +54,7 @@ export class DashboardComponent implements OnInit {
       if (name) {
         this.getDashboard(name);
       } else {
-        this.router.navigate(['/login']);
+        this.router.navigateByUrl('systems/pageNotFound');
       }
     });
   }
@@ -108,10 +108,10 @@ export class DashboardComponent implements OnInit {
         });
         this.cdr.detectChanges();
       } else {
-        this.router.navigate(['/login']);
+        this.router.navigateByUrl('systems/pageNotFound');
       }
     }, error: error => {
-      this.router.navigate(['/login']);
+      this.router.navigateByUrl('systems/pageNotFound');
     }});
   }
 

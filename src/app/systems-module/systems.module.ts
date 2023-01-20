@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
-import { LoginRoutingModule } from './login-routing.module';
+import { SystemsRoutingModule } from './systems-routing.module';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
 
 /* Components */
@@ -15,8 +15,8 @@ import { LoginComponent } from './login/login.component';
     CommonModule,
     ReactiveFormsModule,
     SharedModuleModule,
-    LoginRoutingModule
+    SystemsRoutingModule
   ],
   providers: [] 
 })
-export class LoginModule { }
+export class SystemsModule { }

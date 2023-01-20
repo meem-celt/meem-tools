@@ -273,7 +273,7 @@ export class LoginComponent implements OnInit {
         this.cdr.detectChanges();
       }});
     } else {
-      this.router.navigate(['/login']);
+      this.router.navigate(['systems/login']);
     }
   }
 
@@ -310,7 +310,7 @@ export class LoginComponent implements OnInit {
         this.cdr.detectChanges();
       }});
     } else {
-      this.router.navigate(['/login']);
+      this.router.navigate(['systems/login']);
     }
   }
 
@@ -332,7 +332,7 @@ export class LoginComponent implements OnInit {
         this.cdr.detectChanges();
       }});
     } else {
-      this.router.navigate(['/login']);
+      this.router.navigate(['systems/login']);
     }
   }
 

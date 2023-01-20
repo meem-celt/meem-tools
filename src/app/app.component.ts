@@ -11,7 +11,7 @@ import packageJson from '../../package.json';
 })
 export class AppComponent  {
   loaded = false;
-  isLoginPage: boolean;
+  isSystemsPage: boolean;
   version = packageJson.version;
 
   constructor(private router: Router,
@@ -19,12 +19,12 @@ export class AppComponent  {
     private cdr: ChangeDetectorRef) {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationEnd) {
-        if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
-          this.isLoginPage = true;
+        if (event['url'].includes('systems') || event['urlAfterRedirects'].includes('systems')) {
+          this.isSystemsPage = true;
           this.loaded = true;
           this.cdr.detectChanges();
         } else {
-          this.isLoginPage = false;
+          this.isSystemsPage = false;
           this.loaded = false;
           this.initialAPI.callInitialLoadAPIs().subscribe(result => {
             this.loaded = true;

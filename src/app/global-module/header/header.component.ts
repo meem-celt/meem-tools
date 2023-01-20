@@ -134,7 +134,7 @@ export class HeaderComponent implements OnInit {
     this.messagingService.deregisterDeviceWithPhoenix();
     localStorage.clear();
     sessionStorage.clear();
-    this.router.navigateByUrl('/login');
+    this.router.navigateByUrl('systems/login');
   }
 
   openChangeModal() {
