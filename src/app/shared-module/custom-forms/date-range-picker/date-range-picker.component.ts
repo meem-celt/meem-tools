@@ -32,6 +32,7 @@ export class DateRangePickerComponent implements AfterViewInit {
   disabledValue = '';
   setHeight: string = 'h40';
   isDatePickerRange = false;
+  editValue: any[];
 
   constructor(private dataShare: DataShareService,
     private cdr: ChangeDetectorRef,
@@ -108,6 +109,9 @@ export class DateRangePickerComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
+    if (this.form['isEditForm'] && this.fields.value) {
+      this.editValue = this.fields.value;
+    }
     this.getHeight();
     this.checkIsDatePickerRange();
     if (this.fields.key === "dateRange") {
@@ -121,6 +125,7 @@ export class DateRangePickerComponent implements AfterViewInit {
         this.preselect = null;
       }
       this.setDisabledValue();
+      this.checkMinMaxValidation();
     });
     this.dataShare.getToggleCloseDatePicker().subscribe(event => {
       if (this.datepicker) {
@@ -207,6 +212,32 @@ export class DateRangePickerComponent implements AfterViewInit {
     }
     this.form.controls[this.fields.key].markAsDirty();
     this.cdr.detectChanges();
+  }
+
+  checkMinMaxValidation() {
+    let dateRange = this.form.controls[this.fields.key].value;
+    if (dateRange) {
+      let startDate = new Date(dateRange[0]);
+      let endDate = new Date(dateRange[1]);
+      let editStartDate = null;
+      let editEndDate = null;
+      if (this.editValue) {
+        editStartDate = new Date(this.editValue[0]);
+        editEndDate = new Date(this.editValue[1]);
+      }
+      if (this.minDate && this.minDate > startDate && (!editStartDate || editStartDate != startDate)) {
+        this.form.setErrors({ 'customError': 'Start date cannot be before ' + this.minDate.toISOString().split('T')[0] + (editStartDate ? ' except ' + editStartDate.toISOString().split('T')[0] : '') });
+        this.form.controls[this.fields.key].setErrors({ 'customError': 'Start date cannot be before ' + this.minDate.toISOString().split('T')[0] + (editStartDate ? ' except ' + editStartDate.toISOString().split('T')[0] : '') });
+        return;
+      }
+      if (this.maxDate && this.maxDate < endDate && (!editEndDate || editEndDate != endDate)) {
+        this.form.setErrors({ 'customError': 'End date cannot be after ' + this.maxDate.toISOString().split('T')[0] + (editEndDate ? ' except ' + editEndDate.toISOString().split('T')[0] : '') });
+        this.form.controls[this.fields.key].setErrors({ 'customError': 'End date cannot be after ' + this.maxDate.toISOString().split('T')[0] + (editEndDate ? ' except ' + editEndDate.toISOString().split('T')[0] : '') });
+        return;
+      }
+      this.form.setErrors(null);
+      this.form.controls[this.fields.key].setErrors(null);
+    }
   }
 
   getDateValue() {

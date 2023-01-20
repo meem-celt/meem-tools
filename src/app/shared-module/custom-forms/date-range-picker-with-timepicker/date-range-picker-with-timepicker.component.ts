@@ -39,6 +39,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   defaultMaxDate: Date;
   minDate: Date;
   maxDate: Date;
+  editValue: any[];
 
   constructor(private dataShare: DataShareService, private service: ApiService,
     private cdr: ChangeDetectorRef, private modalService: BsModalService) {
@@ -66,6 +67,9 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
+    if (this.form['isEditForm'] && this.fields.value) {
+      this.editValue = this.fields.value;
+    }
     this.getHeight();
     this.fields["queryOperator"] = "__range";
 
@@ -86,6 +90,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
         }
         this.formattedValue = DateRangeTimePipe.prototype.transform(this.preselect);
       }
+      this.checkMinMaxValidation();
     });
     if (this.fields.disabled) {
       this.setDisabledValue();
@@ -117,6 +122,32 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
         this.preselect = this.form.controls[this.fields.key].value;
         this.formattedValue = DateRangeTimePipe.prototype.transform(this.preselect);
       }
+    }
+  }
+
+  checkMinMaxValidation() {
+    let dateRange = this.form.controls[this.fields.key].value;
+    if (dateRange) {
+      let startDate = new Date(dateRange[0]);
+      let endDate = new Date(dateRange[1]);
+      let editStartDate = null;
+      let editEndDate = null;
+      if (this.editValue) {
+        editStartDate = new Date(this.editValue[0]);
+        editEndDate = new Date(this.editValue[1]);
+      }
+      if (this.minDate && this.minDate > startDate && (!editStartDate || editStartDate != startDate)) {
+        this.form.setErrors({ 'customError': 'Start date cannot be before ' + this.minDate.toISOString().split('T')[0] + (editStartDate ? ' except ' + editStartDate.toISOString().split('T')[0] : '') });
+        this.form.controls[this.fields.key].setErrors({ 'customError': 'Start date cannot be before ' + this.minDate.toISOString().split('T')[0] + (editStartDate ? ' except ' + editStartDate.toISOString().split('T')[0] : '') });
+        return;
+      }
+      if (this.maxDate && this.maxDate < endDate && (!editEndDate || editEndDate != endDate)) {
+        this.form.setErrors({ 'customError': 'End date cannot be after ' + this.maxDate.toISOString().split('T')[0] + (editEndDate ? ' except ' + editEndDate.toISOString().split('T')[0] : '') });
+        this.form.controls[this.fields.key].setErrors({ 'customError': 'End date cannot be after ' + this.maxDate.toISOString().split('T')[0] + (editEndDate ? ' except ' + editEndDate.toISOString().split('T')[0] : '') });
+        return;
+      }
+      this.form.setErrors(null);
+      this.form.controls[this.fields.key].setErrors(null);
     }
   }
 
@@ -196,7 +227,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
 
   onValueChange(event, opt?: string, onDateChange = false) {
     if (event && event.length === 2 && event[0] && event[1] && event[0].getTime() && event[1].getTime()) {
-      if(onDateChange) {
+      if (onDateChange) {
         this.setDateRangeTime(this.form.controls[this.fields.key].value, this.preselect, event);
         this.form.controls[this.fields.key].setValue(this.preselect);
       } else {
