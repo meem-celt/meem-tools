@@ -352,10 +352,6 @@ export class ApiService {
     return this.http.get<any>(this.config.advertiser + id + '/?' + params, { headers: this.headers });
   }
 
-  getComponentConfig(name: string): Observable<any> {
-    return this.cacheHttp.get({ url: this.config.componentConfig + name, headers: this.headers });
-  }
-
   getChannelsMetaData(channel, id, params): Observable<any> {
     return this.http.get<any>(this.config[channel] + id + '/?' + params, { headers: this.headers });
   }
