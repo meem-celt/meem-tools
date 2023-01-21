@@ -59,6 +59,9 @@ export class AnalyticsComponent implements OnInit {
     }
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
+        if (event['url'] === '/') {
+          this.router.navigateByUrl('core');
+        }
         this.timeSpentOnPageEnd = new Date().getTime();
         if (!this.mixpanelService.superProperties) {
           if (this.userService.userProfileDetails) {
@@ -82,21 +85,18 @@ export class AnalyticsComponent implements OnInit {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
         } else if (route.includes('settings')) {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'linear-gradient(180deg, #1A1C2A 40%, #DFDFE6 40%)';
-        } else if ((route.includes('systems') && !route.includes('login')) || (routeRedirect.includes('systems') && !routeRedirect.includes('login'))) {
-          document.getElementsByTagName('body')[0].style.backgroundImage = '#DFDFE6';
         } else {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
         }
-        if (route.includes('settings') || route.includes('dashboard') || route.includes('systems')) {
-          document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
+        if (route.includes('settings') || route.includes('dashboard') || route.includes('login')) {
+          document.documentElement.style.setProperty('--backgroundImageHeight', '100%');
         } else if (route.includes('simulation') || route.includes('notification')) {
-          document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
+          document.documentElement.style.setProperty('--backgroundImageHeight', '50%');
+        } else if (route.includes('systems') || routeRedirect.includes('systems')) {
+          document.documentElement.style.setProperty('--backgroundImageHeight', '0%');
         }
       }
       if (event instanceof NavigationEnd) {
-        if (event['url'] === '/') {
-          this.router.navigateByUrl('core');
-        }
         if (event.id === 1 && event.url === event.urlAfterRedirects) {
           let crumbs = JSON.parse(localStorage.getItem('breadcrumbs'));
           this.breadcrumbService.setArray(crumbs);
@@ -105,7 +105,7 @@ export class AnalyticsComponent implements OnInit {
         this.timeSpentOnPageStart1 = new Date().getTime();
 
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
-          this.pageLoadedEvent("Login");
+          this.pageLoadedEvent('Login');
           this.initialLoad = true;
           lastValueFrom(this.service.getBaseURL('core/users/me/?fields=id,username')).then(result => {
             this.router.navigateByUrl('core');
@@ -209,7 +209,7 @@ export class AnalyticsComponent implements OnInit {
   }
 
   topHalf() {
-    const topHalf = document.getElementsByClassName("top-half");
+    const topHalf = document.getElementsByClassName('top-half');
     if (topHalf.length) {
       let topHalfBoundHeight = topHalf[0].getBoundingClientRect().height;
       if (topHalfBoundHeight) {
@@ -255,8 +255,8 @@ export class AnalyticsComponent implements OnInit {
 
   userPilot(preferences, users) {    
     if (preferences && users) {
-      const userPiloKey = preferences[preferences.findIndex(x => x['name'] === "userPilotKey")]['value'];
-      this.userPilotEnabled = preferences[preferences.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
+      const userPiloKey = preferences[preferences.findIndex(x => x['name'] === 'userPilotKey')]['value'];
+      this.userPilotEnabled = preferences[preferences.findIndex(x => x['name'] === 'userPilotEnabled')]['value'];
       if (userPiloKey && this.userPilotEnabled) {
         Userpilot.initialize(userPiloKey);
         Userpilot.identify(users.id, { name: users.first_name, email: users.email, created_at: users.last_login });
@@ -266,9 +266,9 @@ export class AnalyticsComponent implements OnInit {
     
   loadHotjar(preferences, user) {
     if (preferences) {
-      const hotjarId = preferences[preferences.findIndex(x => x['name'] === "hotjarId")]['value'];
-      const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
-      const hotjarSV = preferences[preferences.findIndex(x => x['name'] === "hotjarSV")]['value'];
+      const hotjarId = preferences[preferences.findIndex(x => x['name'] === 'hotjarId')]['value'];
+      const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === 'hotjarEnabled')]['value'];
+      const hotjarSV = preferences[preferences.findIndex(x => x['name'] === 'hotjarSV')]['value'];
       if (hotjarId && hotjarEnabled && hotjarSV) {
         this.hjService.hj(hotjarId, hotjarSV);
       }
@@ -343,7 +343,7 @@ export class AnalyticsComponent implements OnInit {
 
   @HostListener('window:keydown', ['$event'])
   onKeyPress(event: KeyboardEvent) {
-    if ((event.ctrlKey || event.metaKey) && event.key == "/" && !this.isSystemsPage) {
+    if ((event.ctrlKey || event.metaKey) && event.key == '/' && !this.isSystemsPage) {
       if (this.modalService.getModalsCount() > 0 || this.commonSidePaneToggle) {
         return;
       }
@@ -353,7 +353,7 @@ export class AnalyticsComponent implements OnInit {
     }
   }
   
-  @HostListener("window:beforeunload", ["$event"])
+  @HostListener('window:beforeunload', ['$event'])
   applicationClose(event: any) {
     this.pageLoadedEvent('/');
   }

@@ -51,7 +51,7 @@ export class LoginComponent implements OnInit {
     private mixpanelService: MixpanelService,
     private startUpService: StartupService,
     private userService: UserService,
-    private cdr: ChangeDetectorRef) {
+    public cdr: ChangeDetectorRef) {
   } 
 
   ngOnInit() {
@@ -180,167 +180,156 @@ export class LoginComponent implements OnInit {
       }),
     ];
 
-    this.loginFields = otp.sort((a, b) => a.order - b.order);
+    this.loginFields = [
+      new NgxOtpField({
+        key: 'code',
+        label: '',
+        required: true,
+        order: 1,
+        metaData: {
+          hideRequired: true
+        }
+      }),
+    ];
   }
 
-  submit() {
+  submit(data: any) {
     this.submitButtonDisabled = true;
     this.errorMessage = null;
     this.successMessage = null;
     this.dataShare.setLoaderState({ loading: true, loaderSize: 5 });
     if (this.forgotPassword) {
-      this.submitForgotPassword();
+      this.submitForgotPassword(data);
     } else if (this.resetPassword) {
-      this.submitResetPassword();
+      this.submitResetPassword(data);
     } else if (this.mfaEnabled && this.mfaOTPPage){
-      this.loginMFAStep2();
-    } else if(this.mfaEnabled){
+      this.loginMFAStep2(data);
+    } else if (this.mfaEnabled) {
       localStorage.clear();
-      this.loginMFAStep1();
+      this.loginMFAStep1(data);
     } else {
       localStorage.clear();
-      this.login();
+      this.login(data);
     }
   }
 
-  submitResetPassword() {
-    if (this.loginForm.valid) {
-      let data = this.loginForm.value;
-      if (data['password'] === data['re_password']) {
-        data = {
-          uidb36: this.uidb36,
-          key: this.key,
-          password: data['password']
-        };
-        this.service.postRestPassword(data).subscribe({ next: result => {
-          this.dataShare.setLoaderState({ loading: false });
-            if (result) {
-              this.submitButtonDisabled = false;
-              this.forgotPasswordSuccess = true;
-              this.successMessage = result['message'];
-              this.errorMessage = "";
-              this.resetPasswordSuccess = true;
-            }
-        }, error: error => {
+  submitResetPassword(data: any) {
+    if (data['password'] === data['re_password']) {
+      data = {
+        uidb36: this.uidb36,
+        key: this.key,
+        password: data['password']
+      };
+      this.service.postRestPassword(data).subscribe({ next: result => {
+        this.dataShare.setLoaderState({ loading: false });
+        if (result) {
           this.submitButtonDisabled = false;
-          this.dataShare.setLoaderState({ loading: false });
-          if (error.hasOwnProperty('error')) {
-            if (typeof error.error === "object") {
-              if (error.error.hasOwnProperty('non_field_errors') && Array.isArray(error.error.non_field_errors)) {
-                this.errorMessage = error.error.non_field_errors.join("\r\n");
-              }
-            } else {
-              this.errorMessage = error.error.toString();
-            }
+          this.forgotPasswordSuccess = true;
+          this.successMessage = result['message'];
+          this.errorMessage = "";
+          this.resetPasswordSuccess = true;
+        }
+        this.cdr.detectChanges();
+      }, error: error => {
+        this.submitButtonDisabled = false;
+        this.dataShare.setLoaderState({ loading: false });
+        if (error?.error) {
+          if (error.error?.non_field_errors && Array.isArray(error.error.non_field_errors)) {
+            this.errorMessage = error.error.non_field_errors.join("\r\n");
+          } else {
+            this.errorMessage = error.error.toString();
           }
-        }});
-      } else {
-        this.submitButtonDisabled = false;
-        this.dataShare.setLoaderState({ loading: false });
-        this.loginForm.controls['re_password'].setErrors({"customError": "Password doesn't match"});
-      }
-    }
-  }
-
-  submitForgotPassword() {
-    if (this.loginForm.valid) {
-      let data = this.loginForm.value;
-      this.service.postRequestRestPassword(data).subscribe(result => {
-        this.submitButtonDisabled = false;
-        this.forgotPasswordSuccess = true;
-        this.dataShare.setLoaderState({ loading: false });
-      }, error => {
-        this.submitButtonDisabled = false;
-        this.dataShare.setLoaderState({ loading: false });
-        this.errorMessage = error.toString();
-      })
-    }
-  }
-
-  login() {
-    if (this.loginForm.valid) {
-      let data = this.loginForm.value;
-      data = Object.assign({}, data, environment.test_user);
-      this.authService.login(data).subscribe({ next: result => {
-        this.setUserAfterLogin();
-      }, error: error => {
-        this.dataShare.setLoaderState({ loading: false });
-        this.submitButtonDisabled = false;
-        if ('error_description' in error.error) {
-          this.errorMessage = error.error['error_description'];
         }
-        this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
         this.cdr.detectChanges();
       }});
     } else {
-      this.router.navigate(['systems/login']);
+      this.submitButtonDisabled = false;
+      this.dataShare.setLoaderState({ loading: false });
+      this.loginForm.controls['re_password'].setErrors({"customError": "Password doesn't match"});
+      this.cdr.detectChanges();
     }
   }
 
-  loginMFAStep1(resendCode = false) {
-    if (this.loginForm.valid || resendCode) {
-      let data = {};
+  submitForgotPassword(data: any) {
+    this.service.postRequestRestPassword(data).subscribe({ next: result => {
+      this.submitButtonDisabled = false;
+      this.forgotPasswordSuccess = true;
+      this.dataShare.setLoaderState({ loading: false });
+      this.cdr.detectChanges();
+    }, error: error => {
+      this.submitButtonDisabled = false;
+      this.dataShare.setLoaderState({ loading: false });
+      this.errorMessage = error.toString();
+      this.cdr.detectChanges();
+    }});
+  }
+
+  login(data: any) {
+    data = Object.assign({}, data, environment.test_user);
+    this.authService.login(data).subscribe({ next: result => {
+      this.setUserAfterLogin();
+    }, error: error => {
+      this.dataShare.setLoaderState({ loading: false });
+      this.submitButtonDisabled = false;
+      if ('error_description' in error.error) {
+        this.errorMessage = error.error['error_description'];
+      }
+      this.cdr.detectChanges();
+      this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
+    }});
+  }
+
+  loginMFAStep1(data: any, resendCode = false) {
+    if (resendCode) {
+      data['username'] = this.userName;
+      data['password'] = this.password;
+    }
+    data = Object.assign({}, data, environment.test_user);
+    this.userName = data['username'];
+    this.password = data['password'];
+    this.authService.loginMFAStep1(data).subscribe({ next: result => {
+      this.dataShare.setLoaderState({ loading: false });
+      this.ephemeralToken = result.ephemeral_token;
+      this.createMFAOTPForm();
       if (resendCode) {
-        data['username'] = this.userName;
-        data['password'] = this.password;
+        this.successMessage = "OTP re-sent to email successfully."
       } else {
-        data = this.loginForm.value;
-      }
-      data = Object.assign({}, data, environment.test_user);
-      this.userName = data['username'];
-      this.password = data['password'];
-      this.authService.loginMFAStep1(data).subscribe({ next: result => {
-        this.dataShare.setLoaderState({ loading: false });
-        this.ephemeralToken = result.ephemeral_token;
-        this.createMFAOTPForm();
-        if (resendCode) {
-          this.successMessage = "OTP re-sent to email successfully."
-        } else {
-          this.mfaOTPPage = true;
-          this.submitButtonDisabled = false;
-        }
-        this.cdr.detectChanges();
-      }, error: error => {
+        this.mfaOTPPage = true;
         this.submitButtonDisabled = false;
-        this.dataShare.setLoaderState({ loading: false });
-        if (error.status == 400 && 'non_field_errors' in error.error) {
-          this.errorMessage = "The username or password entered is incorrect."
-        }
-        this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
-        this.cdr.detectChanges();
-      }});
-    } else {
-      this.router.navigate(['systems/login']);
-    }
+      }
+      this.cdr.detectChanges();
+    }, error: error => {
+      this.submitButtonDisabled = false;
+      this.dataShare.setLoaderState({ loading: false });
+      if (error.status == 400 && error.error?.non_field_errors) {
+        this.errorMessage = "The username or password entered is incorrect.";
+      }
+      this.cdr.detectChanges();
+      this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
+    }});
   }
 
-  loginMFAStep2() {
-    if (this.loginForm.valid) {
-      let data = this.loginForm.value;
-      data = Object.assign({}, data);
-      data.username = this.userName;
-      data.ephemeral_token = this.ephemeralToken;
-      this.authService.loginMFAStep2(data).subscribe({ next: result => {
-        this.setUserAfterLogin();
-      }, error: error => {
-        this.submitButtonDisabled = false;
-        this.dataShare.setLoaderState({ loading: false });
-        if (error.status == 400 && 'non_field_errors' in error.error) {
-          this.errorMessage = "Incorrect code.";
-        }
-        this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
-        this.cdr.detectChanges();
-      }});
-    } else {
-      this.router.navigate(['systems/login']);
-    }
+  loginMFAStep2(data: any) {
+    data.username = this.userName;
+    data.ephemeral_token = this.ephemeralToken;
+    this.authService.loginMFAStep2(data).subscribe({ next: result => {
+      this.setUserAfterLogin();
+    }, error: error => {
+      this.submitButtonDisabled = false;
+      this.dataShare.setLoaderState({ loading: false });
+      if (error.status == 400 && 'non_field_errors' in error.error) {
+        this.errorMessage = "Incorrect code.";
+      }
+      this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
+      this.cdr.detectChanges();
+    }});
   }
 
   resendCode() {
     this.errorMessage = null;
     this.successMessage = null;
     this.dataShare.setLoaderState({ loading: true, loaderSize: 5 });
-    this.loginMFAStep1(true);
+    this.loginMFAStep1({}, true);
   }
 
   setUserAfterLogin() {
@@ -349,9 +338,8 @@ export class LoginComponent implements OnInit {
       this.mixpanelService.loggedIn();
       this.messagingService.requestPermission();
       this.messagingService.receiveMessage();
-      this.router.navigateByUrl(this.returnUrl).then(() => {
-        this.dataShare.setLoaderState({ loading: false });
-      });
+      this.router.navigateByUrl(this.returnUrl);
+      this.dataShare.setLoaderState({ loading: false });
     });
   }
 

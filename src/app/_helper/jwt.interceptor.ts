@@ -67,7 +67,7 @@ export class JwtInterceptor implements HttpInterceptor {
                         localStorage.clear();
                         sessionStorage.clear();
                         if (!this.router.url.includes('/login')) {
-                            this.router.navigateByUrl('systems/permissionDenied');
+                            this.router.navigateByUrl('systems/login');
                         }
                         return throwError(() => e);
                     }),

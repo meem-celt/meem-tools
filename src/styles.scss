@@ -58,7 +58,8 @@ html,
 body {
 	background-size: 100% var(--backgroundImageHeight);
 	background-repeat: no-repeat;
-	background-color: #dfdfe6;
+	background-color: #DFDFE6;
+	background-image: radial-gradient(circle at 100% 100%, rgb(43, 46, 67), rgb(24, 26, 39));
 	padding-right: 0 !important;
 	font-family: 'Roboto', sans-serif;
 	font-size: 14px;

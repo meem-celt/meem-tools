@@ -32,7 +32,7 @@ export class CommonSidePaneComponent implements OnInit {
     private notificationShare: NotificationShare,
     private pageConfig: PageComponentActionsService,
     private service: ApiService,
-    private cdr: ChangeDetectorRef,
+    public cdr: ChangeDetectorRef,
     private formUtilService: FormUtilService,
     private router: Router,
     private mixpanelService: MixpanelService) { }
@@ -52,7 +52,7 @@ export class CommonSidePaneComponent implements OnInit {
             if (result['queryParams']) {
               this.router.navigate([result['redirectUrl']], { queryParams: result['queryParams'] });
             } else {
-              this.router.navigate([result['redirectUrl'], result['navigateId']]);
+              this.router.navigateByUrl(result['redirectUrl'] + result['navigateId']);
             }
           }, 2000);
         }
@@ -170,16 +170,16 @@ export class CommonSidePaneComponent implements OnInit {
   }
 
   getSidePaneName(): string {
-    const paneType = (this.paneType == DatatableConfig.APPROVALPANE)? DatatableConfig.LEAD_DETAILS: this.paneType;
+    const paneType = (this.paneType == DatatableConfig.APPROVALPANE) ? DatatableConfig.LEAD_DETAILS : this.paneType;
     let sidePaneName = paneType[0].toUpperCase();
 
-    for(let i=1; i < paneType.length; i++) {
+    for(let i = 1; i < paneType.length; i++) {
       sidePaneName += paneType.charAt(i)
-      if(paneType.charAt(i+1) && paneType.charAt(i+1) === paneType.charAt(i+1).toUpperCase()) {
+      if (paneType.charAt(i + 1) && paneType.charAt(i + 1) === paneType.charAt(i + 1).toUpperCase()) {
         sidePaneName += ' ';
       }
     }
-    if(!sidePaneName.includes("Pane")) {
+    if (!sidePaneName.includes("Pane")) {
       sidePaneName += ' Pane';
     }
 

@@ -6,6 +6,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { AppConfig } from 'src/app/app.config';
 import { MockElementRef } from 'src/app/_mocks/mock-element-ref';
 import { FormatNumberCommasPipe } from 'src/app/_pipes/formatNumberCommas/format-number-commas.pipe';
+import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { CacheService } from 'src/app/_services/cache.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -36,7 +37,8 @@ describe('FormatNumberCommasDirective', () => {
         AppConfig,
         DataShareService,
         PageComponentActionsService,
-        PrefrencesService
+        PrefrencesService,
+        FormatTimePipe
       ]
     })
     component = TestBed.inject(FormatNumberCommasDirective);

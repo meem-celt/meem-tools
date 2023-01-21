@@ -39,6 +39,8 @@ describe('LineItemDetailComponent', () => {
             ]
         });
         component = TestBed.inject(LineItemDetailComponent);
+        component.cdr = TestBed.inject(ChangeDetectorRef);
+        component.cdr.detectChanges = () => { };
     });
 
     it('should create', () => {
