@@ -257,10 +257,10 @@ export class ApiService {
     return this.http.patch<any>(this.config.baseUrl + url + '/', data, { headers: new HttpHeaders() });
   }
 
-  toQueryParams(options) {
+  toQueryParams(options: any) {
     let params = new URLSearchParams();
     for (let key in options) {
-      if(options[key] || typeof options[key] === 'boolean') {
+      if (options[key] !== undefined && options[key] !== null) {
         params.set(key, options[key]);
       }
     }
