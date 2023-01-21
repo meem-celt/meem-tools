@@ -6,8 +6,9 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { SnackBarMessage } from 'src/app/_models/snackbar';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { pairwise } from 'rxjs';
+import { catchError, forkJoin, Observable, of, pairwise } from 'rxjs';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
+import { WizardService } from 'src/app/wizard-module/_service/wizard.service';
 
 @Component({
   selector: 'app-form-pane',
@@ -17,7 +18,6 @@ import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.fi
 export class FormPaneComponent implements OnInit {
   @Output() closePane = new EventEmitter<boolean>();
   @Input() data: any;
-  formName: string;
   id: number;
   parentEntityId: string;
   isConfigDisabled: Boolean;
@@ -47,7 +47,8 @@ export class FormPaneComponent implements OnInit {
   isAnotherTab = false;
   parentEntityData = [];
   tabs = [];
-  tab: number = 0;
+  activeTabIndex = 0;
+  switchIndex = 0;
   customSubmitButtonName = '';
   editEntityName;
   saved = false;
@@ -57,14 +58,19 @@ export class FormPaneComponent implements OnInit {
   uploadError: string;
   uploadDocumentRequiredFields = {};
   resetVal = 0;
-  submit=0;
+  submit = 0;
+  submitWithoutError = 0;
   expandSidePane = false;
   isDuplicate = false;
   errorFields: string[] = [];
   errorSummary: any;
   errorFieldSubscriptions: any = {};
   labelFields: BaseInputField<any>[];
-  summary: string;
+  formData: any;
+  formDataProcessed: any;
+  activeTab: any;
+  tabConfig: any;
+  validations: boolean[];
   gridConfig = {
     'templateColumns': 3,
     'mode': 'light',
@@ -81,7 +87,8 @@ export class FormPaneComponent implements OnInit {
     private cdr: ChangeDetectorRef,
     private mixpanelService: MixpanelService, 
     private el: ElementRef,
-    private utilService: UtilsService) {
+    private utilService: UtilsService,
+    private wizardService: WizardService) {
       this.dataShare.getDocumentUploadIndex().subscribe(index => {
         this.index = index;
       });
@@ -89,15 +96,24 @@ export class FormPaneComponent implements OnInit {
 
   ngOnInit() {
     if (this.data?.data) {
-      this.formName = this.data.data['key'];
       this.id = this.data.data['id'];
       this.isConfigDisabled = this.data.data['isConfigDisabled'];
       this.errorMessage = this.data.data['errorMessage'];
       this.isDuplicate = this.data.data['duplicateData'];
+
+      if (this.data.data['isTab']) {
+        this.getTabsConfig(this.data.data['key']);
+      } else {
+        this.activeTab = {
+          formGroup: this.data.data['key'],
+          controlType: 'formPane',
+          meta: {
+            summary: this.data['summary']
+          }
+        }
+      }
     }
-    this.summary = this.data['summary'];
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
-    this.formName = this.formName;
     this.activityStartTime = new Date().getTime();
     this.dataShare.getPermission().subscribe(permission => {
       if (permission == 'view') {
@@ -107,17 +123,60 @@ export class FormPaneComponent implements OnInit {
     });
   }
 
-  checkForRestrictions() {
-    if (this.isRestrictToOne && this.form.value.hasOwnProperty('object_id') && this.form.value['object_id'] && this.form.value['object_id']['id']) {
-      this.api.getTicket('count', { object_id: this.form.value['object_id']['id'] }).subscribe(res => {
-        if (res > 0) {
-          this.utilService.setToast(this.restrictMsg + ' ' + this.form.value['content_type']['name']);
+  getTabsConfig(pageName: string) {
+    this.api.getTabConfiguration(pageName).subscribe(result => {
+      if (Array.isArray(result) && result.length > 0) {
+        this.tabConfig = result[0];
+        this.tabs = result[0].tab;
+        this.title = result[0]['title'];
+        this.activeTab = this.tabs[this.activeTabIndex];
+        this.setData();
+      }
+    });
+  }
+
+  setData() {
+    if (this.id) {
+      let apiArray: Observable<any>[] = [];
+      let urls: any[];
+      if (this.tabConfig?.url) {
+        if (this.tabConfig['meta'] && this.tabConfig['meta']['customGetURL']) {
+          urls = [{ url: this.tabConfig['meta']['customGetURL'], params: '$id/?depth=1' }];
         } else {
-          this.submit+=1;
+          urls = [{ url: this.tabConfig.url, params: '/$id/?depth=1' }];
         }
-      })
+      } else {
+        urls = this.tabConfig?.meta?.api_urls;
+      }
+      urls.forEach(ele => {
+        apiArray.push(this.api.getBaseURL((ele.url + ele.params).replace('$id', this.id)).pipe(catchError(() => of({}))));
+      });
+      forkJoin(apiArray).subscribe(results => {
+        let formattedResults = Object.assign({}, ...results.map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result));
+        if (this.isDuplicate && formattedResults?.name) {
+          formattedResults['name'] = 'copy_'.concat(formattedResults['name']);
+        }
+        this.updateData(formattedResults);
+      });
     } else {
-      this.submit+=1;
+      this.updateData({});
+    }
+  }
+
+  async updateData(result: any) {
+    if (this.tabConfig?.meta?.validations && (!this.id || this.isDuplicate)) {
+      this.validations = this.tabConfig.meta.validations;
+    } else if (this.id && !this.isDuplicate) {
+      this.validations = [];
+      for (let i = 0; i < this.tabs.length; i++) {
+        if (this.tabs[i].controlType == 'targetingComponent') {
+          this.validations.push(await this.wizardService.formGroupValidation(result, this.tabs[i]['formGroup']));
+        } else {
+          this.validations.push(true);
+        }
+      }
+    } else {
+      this.validations = Array(this.tabs.length).fill(false);
     }
   }
   
@@ -181,8 +240,28 @@ export class FormPaneComponent implements OnInit {
     }
   }
 
-  changeTab(tab){
-    this.tab = tab;
+  changeTab(tab: number) {
+    this.switchIndex = tab;
+    this.submitWithoutError++;
+  }
+
+  save(data: any, processed = false) {
+    if (processed) {
+      this.formDataProcessed = this.utilService.setSubmitData(this.formDataProcessed, data);
+    } else {
+      this.formData = this.utilService.setSubmitData(this.formData, data);
+    }
+
+    if (this.switchIndex == -1) {
+      if (this.validations.includes(false)) {
+        this.changeTab(this.validations.findIndex(el => !el));
+      } else {
+        this.submitForm();
+      }
+    } else {
+      this.activeTabIndex = this.switchIndex;
+      this.activeTab = this.tabs[this.activeTabIndex];
+    }
   }
   
   closeNav(id = null) {
@@ -273,11 +352,7 @@ export class FormPaneComponent implements OnInit {
   }
 
   reset() {
-    this.resetVal +=1 ;
-    this.formName = '';
-    setTimeout(()=>{
-      this.formName = this.data?.data?.key;
-    },100);
+    this.resetVal++;
     this.dataShare.setDocumentUploadIndex(0);
   }
 
@@ -308,8 +383,6 @@ export class FormPaneComponent implements OnInit {
         this.formValid = false;
         let msg = this.uploadError + ' ' + this.errorField;
         this.utilService.setToast(msg);
-        setTimeout(() => {
-        }, this.utilService.getToasterTimeout('error'));
       } else {
         this.formValid = true;
       }
@@ -344,11 +417,11 @@ export class FormPaneComponent implements OnInit {
             const fieldName = sequentialRequestConfig?.['url'].match(/{{(.*)}}/).pop();
             const url = sequentialRequestConfig?.['url'].replace('{{'+fieldName+'}}', result[fieldName])
             
-            this.api.getBaseURL(url).subscribe(result => {
+            this.api.getBaseURL(url).subscribe({ next: result => {
               this.utilService.setToast(result.message);
-            }, (error) => {
+            }, error: error => {
               this.utilService.setToast(sequentialRequestConfig.errorMsg);
-            });
+            }});
           }
 
           if (this.isSavePressed) {

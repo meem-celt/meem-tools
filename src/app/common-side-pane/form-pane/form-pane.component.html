@@ -22,12 +22,14 @@
             </div>
             <app-pane-tabs *ngIf="tabs.length" [tabs]="tabs" (changeTab)="changeTab($event)"> </app-pane-tabs>
         </div>
-        <div *ngIf="(tab === 0 || !isAnotherTab)">
-            <div *ngTemplateOutlet="mainTab"></div>
-        </div>
 
-        <div *ngIf="tab === 1" class="pt-2">
-            <app-action-items [id]="id" [formName]="formName"></app-action-items>
+        <div [ngSwitch]="activeTab.controlType">
+            <div *ngSwitchCase="'formPane'">
+                <div *ngTemplateOutlet="mainTab"></div>
+            </div>
+            <div *ngSwitchCase="'actionItems'" class="pt-2">
+                <app-action-items [id]="id" [formName]="activeTab.formGroup"></app-action-items>
+            </div>
         </div>
     </div>
 </div>
@@ -47,19 +49,21 @@
 
         <div [style.height]="'calc(100vh - 162px' + (errorMessage ? ' - 8px' : '') + (id ? ' + 27px' : '') + ')'" 
             class="px-4 overflow-y-auto">
-            <div *ngIf="summary" class="mb-4">
-              <app-meta-data-grid [entityId]="id" [componentName]="summary" [metaDataConfig]="gridConfig"></app-meta-data-grid>
+            <div *ngIf="activeTab?.meta?.summary" class="mb-4">
+              <app-meta-data-grid [entityId]="id" [componentName]="activeTab.meta.summary" [metaDataConfig]="gridConfig"></app-meta-data-grid>
             </div>
-            <app-common-form [id]="id" [formName]="formName" (formConfiguration)="loadForm($event)" (processedValues)="onSubmit($event)"
-                [reset]="resetVal" [submit]="submit" [loaderPosition]="expandSidePane ? 80 : 85" (outputFormGroup)="setErrors($event)"></app-common-form>
+            <app-common-form [id]="id" [formName]="activeTab.formGroup" (formConfiguration)="loadForm($event)" 
+                (Values)="save($event)" (processedValues)="save($event, true)" (isFormValid)="validations[activeTabIndex] = $event"
+                [reset]="resetVal" [submit]="submit" [loaderPosition]="expandSidePane ? 80 : 85" 
+                [submitWithoutErrorField]="submitWithoutError" (outputFormGroup)="setErrors($event)"></app-common-form>
         </div>
 
         <ng-container *ngIf="loader">
             <footer class="footer px-4 py-3">
                 <div class="d-flex justify-content-end">
-                    <button type="button" (click)="isSavePressed=false;submitForm()" class="btn btn-link btn-md"
+                    <button type="button" (click)="isSavePressed=false; changeTab(-1);" class="btn btn-link btn-md"
                         style="min-height:40px" *ngIf="!formMeta?.['hideCreateNew']">Save & Create New</button>
-                    <button type="button" (click)="isRestrictToOne?checkForRestrictions():submitForm();isSavePressed=true;"
+                    <button type="button" (click)="isSavePressed=true; changeTab(-1);"
                         class="btn btn-primary btn-md sbh-14" style="min-height:40px">
                         {{ customSubmitButtonName || (isDuplicate ? 'Duplicate' : (id ? 'Update' : 'Create')) }}
                     </button>
