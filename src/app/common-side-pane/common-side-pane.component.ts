@@ -100,9 +100,10 @@ export class CommonSidePaneComponent implements OnInit {
         result.reverse().filter(el => el['identifier'].filter((config: any) => { if (config.name === url) { buttonConfig.push(el) } }));
         if (buttonConfig.length > 0) {
           let isEditDisabled = false;
+          let config = buttonConfig[0];
 
-          if (buttonConfig && buttonConfig['type'] && buttonConfig['meta'] && buttonConfig['meta']['checkIfButtonDisabled']) {
-            await lastValueFrom(this.service.getBaseURL(buttonConfig['meta']['checkIfButtonDisabled']['url'] + this.id)).then(res => {
+          if (config && config['type'] && config['meta'] && config['meta']['checkIfButtonDisabled']) {
+            await lastValueFrom(this.service.getBaseURL(config['meta']['checkIfButtonDisabled']['url'] + this.id)).then(res => {
               if (res && res.results && res.results.length > 0) {
                 isEditDisabled = true;
               }
@@ -152,14 +153,11 @@ export class CommonSidePaneComponent implements OnInit {
       actions: [
         {
           text: "Cancel",
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-          onClick: () => { }
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2"
         }, {
           text: "Discard",
           class: "btn btn-primary sbh-14 btn-lg",
-          onClick: () => {
-            this.close();
-          }
+          onClick: this.close
         }
       ]
     });

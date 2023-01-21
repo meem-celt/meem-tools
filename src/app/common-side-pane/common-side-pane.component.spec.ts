@@ -1,13 +1,13 @@
 /* Testing Modules */
 
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ChangeDetectorRef } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 /* Services */
 import { DataShareService } from '../_services/dataShare.service';
@@ -301,11 +301,80 @@ describe('CommonSidePaneComponent', () => {
 
         beforeEach(() => {
             dataShare = TestBed.inject(DataShareService);
-            dataShareSpy = spyOn(dataShare, 'toggleCommonSidePaneState').and.callThrough();
+            dataShareSpy = spyOn(dataShare, 'showDialogBox');
         });
 
         it('should return value', fakeAsync(() => {
             component.dialogToClose();
+            expect(dataShareSpy).toHaveBeenCalled();
+        }));
+    })
+    
+    describe('config', () => {
+        let pageConfig: PageComponentActionsService;
+        let apiService: ApiService;
+        let pageConfigSpy;
+        let apiServiceSpy;
+        let response: any = [
+            {
+                type: 'type',
+                meta: {
+                    checkIfButtonDisabled: {
+                        url: 'url'
+                    }
+                },
+                identifier: [
+                    {
+                        name: 'name'
+                    }
+                ]
+            }
+        ];
+
+        beforeEach(() => {
+            pageConfig = TestBed.inject(PageComponentActionsService);
+            apiService = TestBed.inject(ApiService);
+            pageConfigSpy = spyOn(pageConfig, 'getButtonConfig').and.returnValue(of(response));
+        });
+
+        it('should return value', fakeAsync(() => {
+            apiServiceSpy = spyOn(apiService, 'getBaseURL').and.returnValue(of({results:[{}]}));
+            component.config('name');
+            tick(500);
+            expect(component.isEdit).toBe(false);
+            expect(component.editConfig).toEqual({
+                type: 'type',
+                meta: {
+                    checkIfButtonDisabled: {
+                        url: 'url'
+                    }
+                },
+                identifier: [
+                    {
+                        name: 'name'
+                    }
+                ]
+            });
+        }));
+
+        it('should return value', fakeAsync(() => {
+            apiServiceSpy = spyOn(apiService, 'getBaseURL').and.returnValue(throwError(() => of({})));
+            component.config('name');
+            tick(500);
+            expect(component.isEdit).toBe(true);
+            expect(component.editConfig).toEqual({
+                type: 'type',
+                meta: {
+                    checkIfButtonDisabled: {
+                        url: 'url'
+                    }
+                },
+                identifier: [
+                    {
+                        name: 'name'
+                    }
+                ]
+            });
         }));
     })
 })
