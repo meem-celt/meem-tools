@@ -17,6 +17,7 @@ export class PercentageCalculatorComponent implements AfterViewInit {
   fixedValue: number;
   defaultValue = 0;
   parentField: string;
+  lineItemQuantity: string = 'lineItem_quantity';
   fixedField: string;
 
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
@@ -25,6 +26,9 @@ export class PercentageCalculatorComponent implements AfterViewInit {
     if (this.fields.metaData) {
       if (this.fields.metaData.parentField) {
         this.parentField = this.fields.metaData.parentField;
+      }
+      if (this.fields.metaData.lineItemQuantity) {
+        this.lineItemQuantity = this.fields.metaData.lineItemQuantity;
       }
       if (this.fields.metaData.defaultValue) {
         let url = this.fields.metaData.defaultValue.url;
@@ -39,48 +43,35 @@ export class PercentageCalculatorComponent implements AfterViewInit {
             this.defaultValue = 100;
           }
           this.calculatePercentage();
+          this.setFixedValue();
         });
       }
     }
-
     this.cdr.detectChanges();
   }
 
+
+  setFixedValue() {
+    if (this.form.controls[this.fields.key] && this.form.get(this.lineItemQuantity) && this.form.controls[this.lineItemQuantity].value) {
+      this.fixedValue = this.form.controls[this.lineItemQuantity].value;
+    } else {
+      this.form.controls[this.fields.key].setValue(this.defaultValue);
+      this.fixedValue = this.form.controls[this.parentField].value;
+      this.handlePercentageChange(this.defaultValue);
+    }
+  }
+
   calculatePercentage() {
-    this.form.controls[this.parentField].valueChanges.pipe(startWith(1)).subscribe(result => {
-      if (this.form.controls[this.parentField].value && result) {
-        if (this.form.controls[this.fields.key].value !== null && this.form.controls[this.fields.key].value !== undefined && !isNaN(this.form.controls[this.fields.key].value)) {
-          if (this.fixedValue !== undefined) {
-            let value = (this.fixedValue / this.form.controls[this.parentField].value) * 100;
-            this.form.controls[this.fields.key].setValue(Number(value.toFixed(2)));
-          } else {
-            if (sessionStorage.getItem('fixedValue')) {
-              this.fixedValue = Number(sessionStorage.getItem('fixedValue'));
-            } else {
-              let value = (this.form.controls[this.parentField].value * this.form.controls[this.fields.key].value) / 100;
-              this.fixedValue = Number(value.toFixed(0));
-              sessionStorage.setItem('fixedValue', this.form.controls[this.parentField].value.toString());
-            }
-          }
-  
-          if (this.form.controls[this.fields.key].value <= 0 || this.form.controls[this.fields.key].value > 100) {
-            this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.label.toUpperCase() + ' must be greater than 0 and less than or equal to 100' });
-          } else {
-            this.form.controls[this.fields.key].setErrors(null);
-          }
-        } else {
-          this.form.controls[this.fields.key].setValue(this.defaultValue);
-          this.fixedValue = this.form.controls[this.parentField].value;
-          sessionStorage.setItem('fixedValue', this.form.controls[this.parentField].value.toString());
-          let value = (this.fixedValue / this.form.controls[this.fields.key].value) * 100;
-          this.form.controls[this.parentField].setValue(Number(value.toFixed(0)), { emitEvent: false });
-        }
+    this.form.controls[this.parentField].valueChanges.pipe().subscribe(result => {
+      if (result) {
+        let value = (this.fixedValue / result) * 100;
+        this.form.controls[this.fields.key].setValue(Number(value.toFixed(2)));
       }
     });
   }
 
-  handlePercentageChange(event) {
-    let percentValue = Number(event.target.value);
+  handlePercentageChange(value) {
+    let percentValue = Number(value);
     if (percentValue) {
       let value = (this.fixedValue / percentValue) * 100;
       this.form.controls[this.fields.metaData.parentField].setValue(Number(value.toFixed(0)), { emitEvent: false });
