@@ -45,7 +45,7 @@ import { RevenueDailyComponent } from './revenue-daily/revenue-daily.component';
 import { RevenueLineDailyComponent } from './revenue-daily/revenue-line-daily/revenue-line-daily.component';
 import { RevenueBarDailyComponent } from './revenue-daily/revenue-bar-daily/revenue-bar-daily.component';
 import { NgxEchartsModule } from 'ngx-echarts';
-import { SearchTableChartPipe } from 'src/app/_pipes/search-table-chart.pipe';
+import { DashboardNewModule } from './../dashboard-new-module/dashboard-new.module'
 
 @NgModule({
   declarations: [
@@ -82,12 +82,12 @@ import { SearchTableChartPipe } from 'src/app/_pipes/search-table-chart.pipe';
     LineBarChartComponent,
     ScorecardChartComponent,
     ProgressChartComponent,
-    MultiTableChartComponent,
-    SearchTableChartPipe
+    MultiTableChartComponent
   ],
   imports: [
     SharedModuleModule,
     DashboardRoutingModule,
+    DashboardNewModule,
     ChartistModule,
     CommonModule,
     FormsModule,

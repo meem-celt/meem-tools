@@ -11,6 +11,7 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { MessagingService } from 'src/app/_services/messaging.service';
 import { UserService } from 'src/app/_services/user.service';
+import { ConfigurationModel } from 'src/app/_models/configuration.model';
 
 @Component({
   selector: 'app-header',
@@ -42,14 +43,7 @@ export class HeaderComponent implements OnInit {
     private pageConfig: PageComponentActionsService,
     private formUtilService: FormUtilService,
     private messagingService: MessagingService,
-    private userService: UserService) {
-      this.dataShare.getNewOrgLogo().subscribe(result => {
-        if (result) {
-          this.getUserDetails();
-          this.dataShare.toggleNewOrgLogo(false);
-        }
-      })
-    }
+    private userService: UserService) { }
 
   ngOnInit(): void {
     this.dataShare.getNewOrgLogo().subscribe(result => {
@@ -104,9 +98,11 @@ export class HeaderComponent implements OnInit {
   }
 
   getDashboardConfig() {
-    this.apiService.getDashboard('fields=id,display_name,hideFromDashboardDropdown').subscribe((result: any) => {
-      if (result && result.length > 0) {
-        this.dashboardConfig = result.reverse();
+    this.apiService.getConfiguration('type=Dashboard').subscribe(result => {
+      if (result?.length) {
+        this.dashboardConfig = result.map(el => { return { ...el.config, name: el.name }});
+        this.dashboardConfig = this.dashboardConfig.filter(el => !el.hideFromDropdown);
+        this.dashboardConfig.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
       } else {
         this.dashboardConfig = [];
       }
@@ -138,7 +134,7 @@ export class HeaderComponent implements OnInit {
     this.messagingService.deregisterDeviceWithPhoenix();
     localStorage.clear();
     sessionStorage.clear();
-    this.router.navigateByUrl('/login');
+    this.router.navigateByUrl('systems/login');
   }
 
   openChangeModal() {

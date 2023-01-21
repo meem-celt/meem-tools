@@ -233,6 +233,7 @@ export class NotchComponent {
   setLoader() {
     setTimeout(() => {
       this.loaded = true;
+      this.cdr.detectChanges();
     }, 500);
     this.isTooltip = true;
   }

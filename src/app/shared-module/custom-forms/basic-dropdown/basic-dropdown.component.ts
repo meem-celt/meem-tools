@@ -81,10 +81,12 @@ export class BasicDropdownComponent implements AfterViewInit {
       } else {
         this.next = null;
       }
+      this.cdr.detectChanges();
     }, error: (error: HttpErrorResponse) => {
       if (error.status === 400) {
         this.options = [];
         this.next = null;
+        this.cdr.detectChanges();
       }
     }});
   }

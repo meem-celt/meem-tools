@@ -1,0 +1,19 @@
+<div style="height: calc(100vh - 63px)">
+    <div class="d-flex flex-column align-items-center justify-content-end h-100">
+        <div class="d-flex align-items-center justify-content-center w-90 h-90 bw-color pl-4 rounded overall-shadow">
+            <div class="d-flex flex-column justify-content-center h-100 pr-3">
+                <img class="logo" src="./assets/images/voiro-logo-dark.svg" />
+                <span class="t-28 font-weight-bold my-3 d-color pl-2">Permission Denied.</span>
+                <span class="t-12 sgt-color mt-3 pl-2">Oops! Looks like you don't have permission to access this page.</span>
+                <span class="t-12 sgt-color mt-3 pl-2">Please check the url that you tried to access or reach out to your<br />system admin at <a href="https://mail.google.com/mail/u/0/?view=cm&fs=1&tf=1&to=admin@voiro.com" target="_blank">admin@voiro.com</a>.</span>
+                <div class="d-flex pl-2 mt-5">
+                    <button (click)="router.navigateByUrl('core')" class="btn btn-primary sbh-16 flex-grow-1" style="min-height:40px">Home</button>
+                    <span class="flex-grow-1 ml-3"></span>
+                </div>
+            </div>
+            <div class="pl-5">
+                <img class="server" src="./assets/images/permission-denied.png" />
+            </div>
+        </div>
+    </div>
+</div>

@@ -4,8 +4,7 @@ import { AuthGuard } from '../_helper/auth.guard';
 import { DashboardComponent } from './dashboard.component';
 
 const routes: Routes = [
-  {path: '', component: DashboardComponent, canActivate: [AuthGuard] },
-  {path: '**', redirectTo: 'login'}
+  { path: '', component: DashboardComponent, canActivate: [AuthGuard] }
 ];
 
 @NgModule({

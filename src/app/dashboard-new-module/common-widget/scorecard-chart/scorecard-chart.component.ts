@@ -1,0 +1,69 @@
+import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
+
+@Component({
+  selector: 'dashboard-scorecard-chart',
+  templateUrl: './scorecard-chart.component.html'
+})
+export class ScorecardChartComponent implements OnChanges {
+  @Input() config: any;
+  @Input() data: number;
+  @Input() bottomData: number;
+  currencyFormat: string;
+  decimalsFormat: number;
+  mainValue: number;
+  subValue: number;
+  showSubValue: boolean;
+  isPercentage: boolean;
+  subText: any;
+  metricKeys: string[];
+  hideFooter = false;
+  noShortForm = false;
+  color = '#d8d8d8';
+
+  constructor(private preference: PrefrencesService) { }
+
+  ngOnInit(): void {
+    this.preference.getPreferences().subscribe(result => {
+      this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+      this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
+    });
+    
+    this.isPercentage = this.config?.isPercentage;
+    this.subText = this.config?.subText;
+    this.hideFooter = this.config?.hideFooter;
+    this.color = this.config.colors?.[0] ?? '#d8d8d8';
+    this.noShortForm = this.config?.noShortForm;
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.data) {
+      this.getData();
+    }
+    if (changes.bottomData?.currentValue) {
+      this.getBottomData();
+    }
+  }
+
+  getData() {
+    this.showSubValue = false;
+    let metricKey: string;
+    if (this.config?.metrics && Object.keys(this.config.metrics).length) {
+      metricKey = Object.keys(this.config.metrics)[0];
+    } else {
+      metricKey = Object.keys(this.data[0])[0];
+    }
+    this.mainValue = this.data[0][metricKey] ?? 0;
+  }
+
+  getBottomData() {
+    this.showSubValue = true;
+    let metricKey: string;
+    if (this.config.bottomInfo?.metrics && Object.keys(this.config.bottomInfo.metrics).length) {
+      metricKey = Object.keys(this.config.bottomInfo.metrics)[0];
+    } else {
+      metricKey = 'previousRevenue';
+    }
+    this.subValue = this.data[0][metricKey] ?? 0;
+  }
+}

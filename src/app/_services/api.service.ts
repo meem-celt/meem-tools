@@ -10,6 +10,7 @@ import { LineItemTargetingObject } from '../_models/lineItemDetail';
 import { DataTableConfirgurations } from '../shared-module/datatable/_models/datatable.model';
 import { Tabs } from '../shared-module/_model/tab.model';
 import { HttpClientService } from './http-client.service';
+import { ConfigurationModel } from '../_models/configuration.model';
 
 @Injectable({
   providedIn: 'root'
@@ -794,8 +795,8 @@ export class ApiService {
     return this.http.get<any>(this.config.campaign + campaignId + '/generate_campaign_io_number/', { headers: new HttpHeaders() });
   }
   
-  getDashboard(params: string) {
-    return this.cacheHttp.get({ url: this.config.dashboard + '?noPagination=true&' + params, headers: this.headers });
+  getConfiguration(params: string): Observable<ConfigurationModel[]> {
+    return this.cacheHttp.get({ url: this.config.configuration + params, headers: this.headers });
   }
   
   getLeadApprovalStatus(id,fields) {
