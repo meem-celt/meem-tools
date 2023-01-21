@@ -242,7 +242,7 @@ export class FormPaneComponent implements OnInit {
 
   changeTab(tab: number) {
     this.switchIndex = tab;
-    this.submitWithoutError++;
+    tab == -1 ? this.submit++ : this.submitWithoutError++;
   }
 
   save(data: any, processed = false) {
