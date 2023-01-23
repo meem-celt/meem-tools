@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
-import { format } from 'date-fns/esm'
+import { differenceInMonths, differenceInYears, format } from 'date-fns/esm'
 import { UtilsService } from './utils.service';
 
 @Injectable({
@@ -145,8 +145,18 @@ export class MetricService {
                     filters: [...rowDimensionFilters]
                 }];
             }
-            if (timeLabel && ['Bar', 'Line', 'Combine'].includes(config.chart_type ?? 'Line') && !config?.dimensions) {
-                timeDimension = (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : timeLabel.replace('Range', '').toLowerCase());
+            if (timeLabel && config?.timeDimension) {
+                timeDimension = timeLabel.replace('Range', '').toLowerCase();
+                let [startDate, endDate] = globalFilter[timeLabel].split(',').map((date: string) => new Date(date));
+                if (timeDimension == 'year') {
+                    if (differenceInYears(endDate, startDate) < 1) {
+                        timeDimension = 'month';
+                    }
+                } else if (timeDimension == 'month') {
+                    if (differenceInMonths(endDate, startDate) < 1) {
+                        timeDimension = 'day';
+                    }
+                }
                 Object.assign(param.report_parameters, {
                     'time_dimension': timeDimension,
                     'order_by': [
@@ -234,7 +244,7 @@ export class MetricService {
         } else if (type == 'date') {
             return format(new Date(value), "dd MMM '\''") + format(new Date(value), "yy");
         } else if (type == 'time_dimension') {
-            if (timely == 'monthly') {
+            if (timely == 'month') {
                 return format(new Date(value), "MMM '\''") + format(new Date(value), "yy");
             } else if (timely == 'year') {
                 return format(new Date(value), "yyyy");
