@@ -50,7 +50,7 @@ export class LineBarChartComponent implements OnChanges {
         if (this.dimensions) {
           title = items[0].name;
         } else {
-          if (this.timeDimension == 'monthly') {
+          if (this.timeDimension == 'month') {
             title = format(new Date(items[0].name), "MMM '\''") + format(new Date(items[0].name), "yy");
           } else if (this.timeDimension == 'year') {
             title = format(new Date(items[0].name), "yyyy");
@@ -135,7 +135,7 @@ export class LineBarChartComponent implements OnChanges {
           if (this.dimensions) {
             return value;
           } else {
-            if (this.timeDimension == 'monthly') {
+            if (this.timeDimension == 'month') {
               return format(new Date(value), "MMM '\''") + format(new Date(value), "yy");
             } else if (this.timeDimension == 'year') {
               return format(new Date(value), "yyyy");
