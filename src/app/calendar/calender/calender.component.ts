@@ -1,9 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { Router } from '@angular/router';
 import { CalendarOptions, DateSelectArg, EventApi, EventClickArg } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 import { CalenderUtility } from '../helper/calender.utils';
 
 
@@ -46,13 +44,11 @@ export class CalenderComponent implements OnChanges {
     // eventMouseEnter: this.mouseEnter.bind(this),
     // eventMouseLeave: this.mouseLeave.bind(this),
     datesSet: this.handleMonthChange.bind(this),
-    // dayCellDidMount: this.eventContent.bind(this)
+    // dayCellDidMount: this.eventContent.bind(this),
+    dayCellContent: this.handleDayRender.bind(this)
   };
 
-  constructor(private changeDetector: ChangeDetectorRef,
-    private dataShare: DataShareService,
-    private router: Router
-    ) {
+  constructor(private changeDetector: ChangeDetectorRef) {
       this.self = this;
       document.documentElement.style.setProperty('--fc-bg-event-color', `unset`);
       document.documentElement.style.setProperty('--fc-bg-event-opacity', `unset`);
@@ -74,6 +70,26 @@ export class CalenderComponent implements OnChanges {
     console.log('handleMonth change has been been');
     console.log(payload.startStr, payload.endStr)
     this.actionEmitter.emit(Object.assign(payload, {"type": "monthLoad"}));
+  }
+
+  handleDayRender(arg) {
+    console.log(arg)
+    const dayType = CalenderUtility.getCurrentDayTypeFromDate(arg.date, this.data);
+     var button = document.createElement("span");
+      button.classList.add("sbh-16");
+      button.innerHTML = dayType;
+
+      var number = document.createElement("a");
+      number.classList.add("fc-daygrid-day-number");
+      number.innerHTML = arg.dayNumberText;
+      if (arg.view.type === "dayGridMonth") {
+        return {
+          html: number.outerHTML + button.outerHTML
+        };
+      }
+      return {
+        domNodes: []
+      };
   }
 
   handleDateSelect(selectInfo: DateSelectArg) {

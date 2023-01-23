@@ -1,12 +1,6 @@
 <full-calendar [options]="calendarOptions" class="w-100 vh-100 bw-color rounded">
     <ng-template #eventContent let-arg>
         <div [ngSwitch]="arg.event.extendedProps?.type">
-            <ng-container *ngSwitchCase="'overallPercentage'">
-                <span class="d-flex justify-content-center align-items-center sbh-14" >
-                    <span class="mr-2">{{ arg.event.title }}</span>
-                    <!-- <i class="icon3-redirect ic-18" style="color: black;" (click)="$event.stopPropagation();self.explore($event, arg)"></i> -->
-                </span>
-            </ng-container>
             <ng-container *ngSwitchCase="'event'">
                 <span>
                     <i>{{arg.event.title}}</i>

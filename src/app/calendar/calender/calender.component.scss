@@ -33,46 +33,37 @@
     }
     
     .fc .fc-daygrid-day-top {
-        padding-top: 0.25rem;
-        padding-left: 0.25rem;
+        width: 100%;
         flex-direction: row;
     }
 
-    .action-side-pane {
-        display: inline-block;
-        position: absolute;
-        top: -28px;
-        right: 0;
-        background-color: unset;
-        border: unset;
+    .fc-daygrid-day-number {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
     }
     
     .fc-popover .action-side-pane {
         display: none !important;
     }
 
-    .calendar-booked {
+    .calendar-cpm {
         background-color: $cove-gray;
         &:hover {
             background-color: $cove-gray;
         }
     }
-    .calendar-available {
+    .calendar-overall {
         background-color: $live-green;
         &:hover {
             background-color: $live-green;
         }
     }
-    .calendar-pitched {
+    .calendar-cpd {
         background-color: $orange;
         &:hover {
             background-color: $orange;
-        }
-    }
-    .calendar-percentage {
-        background-color: unset;
-        &:hover {
-            background-color: unset;
         }
     }
 }

@@ -1,4 +1,5 @@
 import { EventApi } from "@fullcalendar/core";
+import { isSameDay, parseISO } from "date-fns/esm";
 
 let eventGuid = 0;
 export function createEventId() {
@@ -7,25 +8,17 @@ export function createEventId() {
 
 export class CalenderUtility {
 
-    static addDayBackGroundEvent(title, start, end, extendedProps = {}): any {
-        return {
-            id: createEventId(),
-            title: title,
-            start: start,
-            end: end,
-            classNames: 'action-side-pane ' + "calendar-" + extendedProps['key'].toString(),
-            extendedProps: Object.assign({ "type": "overallPercentage" }, extendedProps),
-        };
-    }
-
     static addEvent(title, start, end, extendedProps = {}): any {
+        const key = extendedProps['key'].toString();
+        const type = "event";
+        console.log(type)
         return {
             id: createEventId(),
             title: title,
             start: start,
             end: end,
-            classNames: "calendar-" + extendedProps['key'].toString(),
-            extendedProps: Object.assign({ "type": "event" }, extendedProps)
+            classNames: "calendar-" + key,
+            extendedProps: Object.assign({ "type": type }, extendedProps)
         };
     }
 
@@ -34,10 +27,9 @@ export class CalenderUtility {
         let responseData: EventApi[] = [];
         if (data && Array.isArray(data)) {
             data.forEach(el => {
-                const keys1 = ["percentage", "start_date", "end_date"]
-                const keys2 = ["available", "pitched", "booked"]
+                const keys1 = ["day", "start_date", "end_date"];
+                const keys2 = ["overall", "cpm", "cpd"];
                 if (keys1.concat(keys2).every(key => Object.keys(el).includes(key))) {
-                    responseData.push(this.addDayBackGroundEvent(el["percentage"], new Date(el['start_date']), new Date(el['end_date']), Object.assign(el, {key: 'percentage'})));
                     keys2.forEach(key => {
                         responseData.push(this.addEvent(el[key], new Date(el['start_date']), new Date(el['end_date']), Object.assign(el, {key: key})));
                     })
@@ -45,6 +37,11 @@ export class CalenderUtility {
             });
         }
         return responseData
+    }
+
+    static getCurrentDayTypeFromDate(date, data) {
+        let response = data.filter(el => isSameDay(parseISO(el['start_date']), date));
+        return response.length > 0 ? response[0].day : null;
     }
 
     static getUTC(value) {
