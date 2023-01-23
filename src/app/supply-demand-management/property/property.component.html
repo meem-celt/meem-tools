@@ -1,3 +1,11 @@
-<div class="d-flex">
-    <span>DELL</span>
+<div class="col card rounded p-3">
+    <div class="row mx-0 mb-2 align-items-center">
+        <span class="icon"></span><span class="sbh-18 text-uppercase">{{ data?.name }}</span>
+    </div>
+    <div class="row loadingAnim">
+        <div class="col-4 cursor d-flex flex-column" *ngFor="let val of widgetData">
+            <span class="t-18"> {{ val.value }}</span>
+            <span class="sbh-16 mt-1 text-uppercase">{{val.name}}</span>
+        </div>
+    </div>
 </div>

@@ -1,1 +1,3 @@
 <app-calender *ngIf="loaded" (actionEmitter)="action($event)" [data]="data" [view]="'sdms'"></app-calender>
+<app-skelton-loader *ngIf="!loaded" height="'720'" mClass='mb-3' backgroundColor="#2E3146"
+        backgroundAnimationColor='#22263C'></app-skelton-loader>

@@ -1,4 +1,7 @@
-<div class="">
-    <div>Dell | 19 Jan '23</div>
-    <app-property *ngFor="let data in datas" [data]="data"></app-property>
+<div class="d-flex justify-content-between align-items-start my-4 w-100">
+    <div class="t-16">Test | 19 Jan '23</div>
+    <div class="cursor">
+        <span class="icon2-cross l-color ic-12"></span>
+    </div>
 </div>
+<app-property  *ngFor="let data of datas" [data]="data"></app-property>

@@ -1,6 +1,14 @@
 [
     {
         "name": "property1",
-        "available": 12000
+        "cpm": 10000,
+        "cpd": 0,
+        "date": "2023-01-19"
+    },
+    {
+        "name": "property2",
+        "cpm": 0,
+        "cpd": 3,
+        "date": "2023-01-19"
     }
 ]

@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
+import { lastValueFrom } from 'rxjs';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-day-detail',
@@ -6,16 +8,23 @@ import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core
   styleUrls: ['./day-detail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'd-flex container-fluid p-3'
+    class: 'container-fluid p-3'
   }
 })
 export class DayDetailComponent implements OnInit {
   @Input() externalData: any;
-  datas = [1, 2];
+  datas: any;
 
-  constructor() { }
+  constructor(private api: ApiService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     console.log(this.externalData, "init")
+    lastValueFrom(this.api.getBase('./assets/json/sdms_detail_data.json')).then(result => {
+      this.datas = result;
+      this.cdr.detectChanges();
+    }).catch(error => {
+      console.log(error)
+    });
   }
 }

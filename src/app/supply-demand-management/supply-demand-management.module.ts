@@ -5,6 +5,7 @@ import { SupplyDemandManagementRoutingModule } from './supply-demand-management.
 import { CalendarModule } from '../calendar/calendar.module';
 import { DayDetailComponent } from './day-detail/day-detail.component';
 import { PropertyComponent } from './property/property.component';
+import { SharedModuleModule } from '../shared-module/shared-module.module';
 
 
 
@@ -16,6 +17,7 @@ import { PropertyComponent } from './property/property.component';
   ],
   imports: [
     CommonModule,
+    SharedModuleModule,
     SupplyDemandManagementRoutingModule,
     CalendarModule
   ],
