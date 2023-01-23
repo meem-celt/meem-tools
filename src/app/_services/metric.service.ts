@@ -145,7 +145,7 @@ export class MetricService {
                     filters: [...rowDimensionFilters]
                 }];
             }
-            if (timeLabel && ['Bar', 'Line', 'Combine'].includes(config.chart_type ?? 'Line') && !config?.dimensions) {
+            if (timeLabel && config?.timeDimension) {
                 timeDimension = (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : timeLabel.replace('Range', '').toLowerCase());
                 Object.assign(param.report_parameters, {
                     'time_dimension': timeDimension,
