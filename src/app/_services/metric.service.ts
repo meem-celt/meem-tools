@@ -145,7 +145,7 @@ export class MetricService {
                     filters: [...rowDimensionFilters]
                 }];
             }
-            if (timeLabel && config?.timeDimension) {
+            if (timeLabel && config?.appendTimeDimension) {
                 timeDimension = timeLabel.replace('Range', '').toLowerCase();
                 let [startDate, endDate] = globalFilter[timeLabel].split(',').map((date: string) => new Date(date));
                 if (timeDimension == 'year') {
