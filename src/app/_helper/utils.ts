@@ -329,4 +329,23 @@ export class Utility {
     }
     return date;
   }
+
+  static  addUniqueName(name: string, type: string = 'goalName'){
+    let count = 1;
+    let slicedChar: any = name
+    if(type == 'adName'){
+        let todaysDate = new Date();
+        let formattedDate = `${todaysDate.getDate()}${todaysDate.getMonth()+1}${todaysDate.getFullYear()}${todaysDate.getSeconds()}`
+         return `${name}_${formattedDate}`
+
+    } else {
+      if( slicedChar.includes('_') && slicedChar.split('_') && parseInt(slicedChar.split('_')[slicedChar.split('_').length-1])){
+       slicedChar.split('_')[slicedChar.split('_').length-1]
+       count = slicedChar.split('_')[slicedChar.split('_').length-1];
+      }
+      return `${name}_${count}`;
+    }
+  
+   
+  }
 }
