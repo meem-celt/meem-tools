@@ -582,6 +582,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           }
           this.lastColumn();
           this.getWidth();
+          this.toggleMinHeight();
 
           this.loaded = true;
 
