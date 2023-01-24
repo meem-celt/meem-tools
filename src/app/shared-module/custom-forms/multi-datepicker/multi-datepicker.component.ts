@@ -14,7 +14,7 @@ import { ParentComponent } from '../../parent/parent.component';
       multi: true
     }]
 })
-export class MultiDatepickerComponent implements ControlValueAccessor {
+export class MultiDatepickerComponent extends ParentComponent implements ControlValueAccessor {
   @ViewChild('singleDatePicker') singleDatePickerRef: ElementRef;
   @ViewChild('dp') datepicker: BsDaterangepickerDirective;
   @Input() form: UntypedFormGroup;
@@ -22,11 +22,11 @@ export class MultiDatepickerComponent implements ControlValueAccessor {
   @Input() datepickerOpen: boolean = false;
   @Input() preselect: any;
   bsConfig: Partial<BsDatepickerConfig>;
-  isDisabled = false;
 
   values = [];
 
   constructor(private _bsDatePicker: BsDatepickerConfig) {
+    super();
     this._bsDatePicker.dateInputFormat = 'DD MMM \'YY';
     this._bsDatePicker.adaptivePosition = true;
     this._bsDatePicker.showWeekNumbers = false;
@@ -34,8 +34,6 @@ export class MultiDatepickerComponent implements ControlValueAccessor {
     this._bsDatePicker.containerClass = 'theme-default single-date-picker-text';
     this._bsDatePicker.customTodayClass = 'custom-today-class';
   }
-
-  closeable(event) { }
 
   onValueChange(event) {
     if (event) {
@@ -61,10 +59,12 @@ export class MultiDatepickerComponent implements ControlValueAccessor {
     this.onTouch(this.values);
     this.form.controls[this.fields.key].setValue(this.values);
   }
+
   // upon UI element value changes, this method gets triggered
   registerOnChange(fn: any) {
     this.onChange = fn
   }
+
   // upon touching the element, this method gets triggered
   registerOnTouched(fn: any) {
     this.onTouch = fn
