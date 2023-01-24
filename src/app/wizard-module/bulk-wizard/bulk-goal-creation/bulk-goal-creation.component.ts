@@ -668,7 +668,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
               delete value['name'];
             }
             value = Object.assign(extraData, value);
-            const goal = await this.validation.formValidataion(value, processed, BulkWizardUtility.getExtraFields(value, this.tabConfig, value?.['server']?.['name'] ? value['server']['name'] : ''));
+            const goal = await this.validation.formValidataion(value, processed, BulkWizardUtility.getExtraFields(value, this.tabConfig, wizardData['server'][i]['name']));
             if (goal) {
               temp.push(goal);
             }
