@@ -6,6 +6,8 @@ import { CalendarModule } from '../calendar/calendar.module';
 import { DayDetailComponent } from './day-detail/day-detail.component';
 import { PropertyComponent } from './property/property.component';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
+import { GridsterComponent, GridsterItemComponent } from 'angular-gridster2';
+import { DashboardModule } from '../dashboard-module/dashboard.module';
 
 
 
@@ -19,7 +21,10 @@ import { SharedModuleModule } from '../shared-module/shared-module.module';
     CommonModule,
     SharedModuleModule,
     SupplyDemandManagementRoutingModule,
-    CalendarModule
+    CalendarModule,
+    GridsterComponent,
+    GridsterItemComponent,
+    DashboardModule
   ],
   
 })

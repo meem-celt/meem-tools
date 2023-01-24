@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, In
 import { CalendarOptions, DateSelectArg, EventApi, EventClickArg } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
+import { format } from 'date-fns/esm';
 import { CalenderUtility } from '../helper/calender.utils';
 
 
@@ -30,10 +31,16 @@ export class CalenderComponent implements OnChanges {
     ],
     initialView: this.initialView,
     weekends: true,
+    customButtons: {
+      mediaPlan: {
+        text: 'Media Plan',
+        click: this.explore.bind(this)
+      }
+    },
     headerToolbar: {
       left: 'prev',
       center: 'title',
-      right: 'next'
+      right: 'mediaPlan,next'
     },
     editable: false,
     selectable: true,
@@ -45,7 +52,8 @@ export class CalenderComponent implements OnChanges {
     // eventMouseLeave: this.mouseLeave.bind(this),
     datesSet: this.handleMonthChange.bind(this),
     // dayCellDidMount: this.eventContent.bind(this),
-    dayCellContent: this.handleDayRender.bind(this)
+    dayCellContent: this.handleDayRender.bind(this),
+    dayHeaderContent: this.headerContent.bind(this)
   };
 
   constructor(private changeDetector: ChangeDetectorRef) {
@@ -64,16 +72,17 @@ export class CalenderComponent implements OnChanges {
     }
   }
 
-  eventContent(args) {}
+  headerContent(args) {
+    return format(args.date, 'EEEE')
+  }
 
   async handleMonthChange(payload) {
     console.log('handleMonth change has been been');
-    console.log(payload.startStr, payload.endStr)
-    this.actionEmitter.emit(Object.assign(payload, {"type": "monthLoad"}));
+    console.log(payload.startStr, payload.endStr, payload)
+    this.actionEmitter.emit(Object.assign(payload, {"type": "monthLoad", "currentMonth": CalenderUtility.getCurrentMonthInView(payload)}));
   }
 
   handleDayRender(arg) {
-    console.log(arg)
     const dayType = CalenderUtility.getCurrentDayTypeFromDate(arg.date, this.data);
      var button = document.createElement("span");
       button.classList.add("sbh-16");
@@ -81,7 +90,7 @@ export class CalenderComponent implements OnChanges {
 
       var number = document.createElement("a");
       number.classList.add("fc-daygrid-day-number");
-      number.innerHTML = arg.dayNumberText;
+      number.innerHTML = format(arg.date, 'dd');
       if (arg.view.type === "dayGridMonth") {
         return {
           html: number.outerHTML + button.outerHTML
@@ -94,6 +103,7 @@ export class CalenderComponent implements OnChanges {
 
   handleDateSelect(selectInfo: DateSelectArg) {
     const calendarApi = selectInfo.view.calendar;
+    console.log(selectInfo)
     calendarApi.unselect(); // clear date selection
     const initialState = {
       externalData : {
@@ -136,6 +146,6 @@ export class CalenderComponent implements OnChanges {
   }
 
   explore(event, arg) {
-    console.log(event, arg.event._context)
+    console.log(event,arg)
   }
 }

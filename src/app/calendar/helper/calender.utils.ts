@@ -1,5 +1,5 @@
 import { EventApi } from "@fullcalendar/core";
-import { isSameDay, parseISO } from "date-fns/esm";
+import { eachMonthOfInterval, isSameDay, parseISO } from "date-fns/esm";
 
 let eventGuid = 0;
 export function createEventId() {
@@ -11,7 +11,6 @@ export class CalenderUtility {
     static addEvent(title, start, end, extendedProps = {}): any {
         const key = extendedProps['key'].toString();
         const type = "event";
-        console.log(type)
         return {
             id: createEventId(),
             title: title,
@@ -61,6 +60,22 @@ export class CalenderUtility {
             default:
                 return "#ff5252";
         }
+    }
+
+    static getCurrentMonthInView(event) {
+        const months = eachMonthOfInterval({
+            start: new Date(event['startStr']),
+            end: new Date(event['endStr'])
+          })
+          if (months.length === 0) {
+            return;
+          }
+          switch (months.length) {
+            case 3:
+                return months[1];
+            default:
+                return months[0];
+          }
     }
 
 }

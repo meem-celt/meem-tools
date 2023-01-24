@@ -10,13 +10,11 @@
     }
 
     .fc .fc-button-primary {
-        background-color: white !important;
-        border-color: white !important;
-        color: black;
+        background-color: $primary-blue !important;
+        border-color: $primary-blue !important;
         :hover {
-            background-color: white !important;
-            border-color: white !important;
-            color: black;
+            background-color: $primary-blue !important;
+            border-color: $primary-blue !important;
         }
     }
 

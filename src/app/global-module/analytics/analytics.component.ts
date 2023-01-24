@@ -75,7 +75,7 @@ export class AnalyticsComponent implements OnInit {
       }
       if (event instanceof ResolveStart) {
         let route = event.url;
-        if (route.includes('tickets') || route.includes('revenueDrilldown') || route.includes('revenueRecon')) {
+        if (route.includes('tickets') || route.includes('revenueDrilldown') || route.includes('revenueRecon') || route.includes('sdm')) {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
         } else if (route.includes('dashboard')) {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';

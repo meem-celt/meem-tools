@@ -1,3 +1,14 @@
-<app-calender *ngIf="loaded" (actionEmitter)="action($event)" [data]="data" [view]="'sdms'"></app-calender>
+<div class="top-half w-100 px-4">
+	<gridster *ngIf="dashboard?.length" [options]="options">
+		<gridster-item *ngFor="let item of dashboard; let i = index" [item]="item">
+			<div class="gridster-item-content">
+				<dashboard-common-widget [cardData]="serializedData[i]" [globalFilter]="globalFilter"
+					[globalFilterChanged]="globalFilterChanged">
+				</dashboard-common-widget>
+			</div>
+		</gridster-item>
+	</gridster>
+</div>
+<app-calender *ngIf="loaded" (actionEmitter)="action($event)" [data]="data" [view]="'sdms'" class="px-5"></app-calender>
 <app-skelton-loader *ngIf="!loaded" height="'720'" mClass='mb-3' backgroundColor="#2E3146"
         backgroundAnimationColor='#22263C'></app-skelton-loader>
