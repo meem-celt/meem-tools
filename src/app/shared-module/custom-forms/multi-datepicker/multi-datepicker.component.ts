@@ -1,6 +1,7 @@
 import { Component, ElementRef, forwardRef, Input, ViewChild } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, UntypedFormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
+import { ParentComponent } from '../../parent/parent.component';
 
 @Component({
   selector: 'app-multi-datepicker',
@@ -21,14 +22,12 @@ export class MultiDatepickerComponent implements ControlValueAccessor {
   @Input() datepickerOpen: boolean = false;
   @Input() preselect: any;
   bsConfig: Partial<BsDatepickerConfig>;
-  disabledValue: string;
+  isDisabled = false;
 
-  value = [];
-
+  values = [];
 
   constructor(private _bsDatePicker: BsDatepickerConfig) {
     this._bsDatePicker.dateInputFormat = 'DD MMM \'YY';
-    this._bsDatePicker.isAnimated = true;
     this._bsDatePicker.adaptivePosition = true;
     this._bsDatePicker.showWeekNumbers = false;
     this._bsDatePicker.minMode = 'day';
@@ -41,6 +40,9 @@ export class MultiDatepickerComponent implements ControlValueAccessor {
   onValueChange(event) {
     if (event) {
       this.writeValue(event);
+      setTimeout(() => {
+        this.datepicker.show();
+      }, 0);
     }
   }
 
@@ -49,7 +51,15 @@ export class MultiDatepickerComponent implements ControlValueAccessor {
 
   // this method sets the value programmatically
   writeValue(value: any) {
-    this.value.push(value);
+    const index = this.values.findIndex(el => el === value);
+    if (index >= 0) {
+      this.values.splice(index, 1);
+    } else {
+      this.values.push(value);
+    }
+    this.onChange(this.values);
+    this.onTouch(this.values);
+    this.form.controls[this.fields.key].setValue(this.values);
   }
   // upon UI element value changes, this method gets triggered
   registerOnChange(fn: any) {
