@@ -238,20 +238,20 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
         this.activeGroupName = 'LineItemRoDocs';
         params['ro_doc_id'] = this.activeIndex.join(',');
         this.selectedDocs = this.roDocsData?.['roDocuments'] ? this.roDocsData['roDocuments'].filter(el => this.activeIndex.includes(el.id)) : [];
-        this.setRoLineItemGroupingApi(this.service.toQueryParams(params), 'LineItemRoDocs', 'icon2-ro-doc');
+        this.selectedDocs?.length > 0 ? this.setRoLineItemGroupingApi(this.service.toQueryParams(params), 'LineItemRoDocs', 'icon2-ro-doc') : this.docMetaInfoLoader = false;
         break;
       case 'Line Item':
         this.activeGroupName = 'roDocuments';
         params['lineItem'] = this.activeIndex.join(',');
         this.selectedDocs = this.roDocsData?.['lineItems'] ? this.roDocsData['lineItems'].filter(el => this.activeIndex.includes(el.id)) : [];
-        this.setRoLineItemGroupingApi(this.service.toQueryParams(params), 'roDocuments', 'icon2-line-item');
+        this.selectedDocs?.length > 0 ? this.setRoLineItemGroupingApi(this.service.toQueryParams(params), 'roDocuments', 'icon2-line-item') : this.docMetaInfoLoader = false;
         break;
       case 'Brand':
         this.activeGroupName = 'roDocumentsBrand';
         params['brand'] = this.activeIndex.join(',');
         params['lead_id'] = this.urlId;
         this.selectedDocs = this.roDocsData?.['brands'] ? this.roDocsData['brands'].filter(el => this.activeIndex.includes(el.id)) : [];
-        this.setRoLineItemGroupingApi(this.service.toQueryParams(params), 'roDocumentsBrand', 'icon2-brand');
+        this.selectedDocs?.length > 0 ? this.setRoLineItemGroupingApi(this.service.toQueryParams(params), 'roDocumentsBrand', 'icon2-brand') : this.docMetaInfoLoader = false;
         break;  
     }
   }
@@ -464,7 +464,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
       this.originalRoLineItemGroupingData[groupingDataType] = this.roLineItemGroupingData[groupingDataType] = [];
       this.metaData = {};
       this.cdr.detectChanges();
-      this.docMetaInfoLoader = true;
+      this.docMetaInfoLoader = false;
     });
   }
 
