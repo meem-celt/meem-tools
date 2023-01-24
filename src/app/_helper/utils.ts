@@ -330,15 +330,14 @@ export class Utility {
     return date;
   }
 
-  static addUniqueName(name: string, type: string = 'goalName') {
+  static addUniqueName(name: string, type: string) {
     let count = 1;
     let slicedChar: any = name;
-    if (type == 'adName') {
+    if (type == 'dateTimeStamp') {
       let todaysDate = new Date();
       let formattedDate = `${todaysDate.getDate()}${todaysDate.getMonth() + 1}${todaysDate.getFullYear()}${todaysDate.getSeconds()}`;
       return `${name}_${formattedDate}`;
-
-    } else {
+    } else  if(type == 'underscore_1'){
       if (slicedChar.includes('_') && slicedChar.split('_') && parseInt(slicedChar.split('_')[slicedChar.split('_').length - 1])) {
         count = slicedChar.split('_')[slicedChar.split('_').length - 1];
       }

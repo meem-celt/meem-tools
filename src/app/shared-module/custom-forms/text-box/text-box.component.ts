@@ -240,12 +240,12 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
       }
 
       if (this.form.controls[this.fields.key].valid) {
-        let uniqueName = Utility.addUniqueName(this.form?.controls?.[this.fields.key].value) || '';
         this.form.setErrors({ 'incorrect': true });
         this.service.getBaseURL(url).subscribe({
           next: result => {
             if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
-              if (this.fields.metaData.error == 'Goal Already Exists') {
+              if (this.fields.metaData.error.includes('Already Exists') && this.fields.metaData['appendText']) {
+                let uniqueName = Utility.addUniqueName(this.form?.controls?.[this.fields.key].value, this.fields.metaData['appendText']) || '';
                 this.form.controls[this.fields.key].setValue(uniqueName);
                 return;
               }
