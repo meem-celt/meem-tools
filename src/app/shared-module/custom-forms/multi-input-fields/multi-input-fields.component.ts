@@ -39,6 +39,9 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   permission: string;
   url: string;
   maxLimit: number;
+  isHorizontal: boolean;
+  removeButtonText: string;
+  isAddButton: boolean;
 
   constructor(private fieldCS: FieldControlService, private api: ApiService,
     private cdr: ChangeDetectorRef, private router: Router, private utilService: UtilsService,
@@ -69,6 +72,15 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       }
       if (this.fields.metaData?.maxLimit) {
         this.maxLimit = this.fields.metaData.maxLimit;
+      }
+      if(this.fields.metaData?.isHorizontal){
+        this.isHorizontal = this.fields.metaData.isHorizontal;
+      }
+      if(this.fields.metaData?.removeButtonText){
+        this.removeButtonText = this.fields.metaData.removeButtonText;
+      }
+      if(this.fields.metaData?.isAddButton){
+        this.isAddButton = this.fields.metaData.isAddButton;
       }
     }
     this.dataShare.getPermission().subscribe(permission => {

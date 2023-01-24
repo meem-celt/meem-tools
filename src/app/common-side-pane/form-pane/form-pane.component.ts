@@ -250,18 +250,17 @@ export class FormPaneComponent implements OnInit {
       this.formDataProcessed = this.utilService.setSubmitData(this.formDataProcessed, data);
     } else {
       this.formData = this.utilService.setSubmitData(this.formData, data);
-    }
-
-    if (this.switchIndex == -1) {
-      if (this.validations.includes(false)) {
-        this.changeTab(this.validations.findIndex(el => !el));
+      if (this.switchIndex == -1) {
+        if (this.validations.includes(false)) {
+          this.changeTab(this.validations.findIndex(el => !el));
+        } else {
+          this.submitForm();
+        }
       } else {
-        this.submitForm();
+        this.activeTabIndex = this.switchIndex;
+        this.activeTab = this.tabs[this.activeTabIndex];
       }
-    } else {
-      this.activeTabIndex = this.switchIndex;
-      this.activeTab = this.tabs[this.activeTabIndex];
-    }
+    }    
   }
   
   closeNav(id = null) {

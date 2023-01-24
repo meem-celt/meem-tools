@@ -47,14 +47,14 @@
             </div>
         </ng-container>
 
-        <div [style.height]="'calc(100vh - 162px' + (errorMessage ? ' - 8px' : '') + (id ? ' + 27px' : '') + ')'" 
+        <div [style.height]="'calc(100vh - 200px' + (errorMessage ? ' - 8px' : '') + (id ? ' + 27px' : '') + ')'" 
             class="px-4 overflow-y-auto">
             <div *ngIf="activeTab?.meta?.summary" class="mb-4">
               <app-meta-data-grid [entityId]="id" [componentName]="activeTab.meta.summary" [metaDataConfig]="gridConfig"></app-meta-data-grid>
             </div>
             <app-common-form [id]="id" [formName]="activeTab.formGroup" (formConfiguration)="loadForm($event)" 
-                (Values)="save($event)" (processedValues)="save($event, true)" (isFormValid)="validations[activeTabIndex] = $event"
-                [reset]="resetVal" [submit]="submit" [loaderPosition]="expandSidePane ? 80 : 85" 
+                (values)="save($event)" (processedValues)="save($event, true)" (isFormValid)="validations[activeTabIndex] = $event"
+                [reset]="resetVal" [submit]="submit" [loaderPosition]="expandSidePane ? 80 : 85" [externalData]="formData"
                 [submitWithoutErrorField]="submitWithoutError" (outputFormGroup)="setErrors($event)"></app-common-form>
         </div>
 
