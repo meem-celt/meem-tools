@@ -46,6 +46,7 @@ import { TextboxEditorField } from '../text-box-editor/text-box-editor.field';
 import { Utility } from 'src/app/_helper/utils';
 import { lastValueFrom } from 'rxjs';
 import { isSameDay } from 'date-fns/esm';
+import { MultiDatepickerField } from '../multi-datepicker/multi-datepicker.field';
 
 @Injectable()
 export class FieldControlService {
@@ -240,6 +241,9 @@ export class FieldControlService {
       case (InputFieldConfig.multiInputFields):
         control = new MultiInputFieldsField(field);
         break;
+      case (InputFieldConfig.multiDatepicker):
+        control = new MultiDatepickerField(field);
+        break;
       default:
         control = null;
         break;
@@ -260,9 +264,11 @@ export class FieldControlService {
   toExistingFormFieldObjects(fields, json: any[]) {
     json.forEach(field => {
       let control = this.toFormFieldObjectsSingle(field);
+      console.log(control)
       if (control !== null)
         fields.push(control);
     });
+    console.log(fields)
     return fields.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
   }
 

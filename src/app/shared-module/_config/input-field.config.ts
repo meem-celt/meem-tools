@@ -40,6 +40,7 @@ export namespace InputFieldConfig {
     export const yearRangePicker = 'yearRangePicker';
     export const financialYearPicker = 'financialYearPicker';
     export const multiInputFields = 'multiInputFields';
+    export const multiDatepicker = 'multiDatepicker';
     export const otp = 'otp';
     export const weekArray = [
         {

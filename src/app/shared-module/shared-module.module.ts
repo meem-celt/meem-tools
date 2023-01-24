@@ -174,6 +174,7 @@ import { EntityOptionsComponent } from '../shared-module/entity-options/entity-o
 import { CommonDropdownComponent } from './common-dropdown/common-dropdown.component';
 import { LoaderComponent } from './loader/loader.component';
 import { PopupInfoComponent } from './popup-info/popup-info.component';
+import { MultiDatepickerComponent } from './custom-forms/multi-datepicker/multi-datepicker.component';
 
 @NgModule({
   declarations: [
@@ -326,7 +327,8 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     EntityOptionsComponent,
     CommonDropdownComponent,
     LoaderComponent,
-    PopupInfoComponent
+    PopupInfoComponent,
+    MultiDatepickerComponent
   ],
   imports: [
     CommonModule,
