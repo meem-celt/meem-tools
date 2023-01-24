@@ -90,6 +90,9 @@ export class SdmComponent {
   action(event) {
     console.log(event)
     switch(event.type) {
+      case "mediaPlan":
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, 'paneType': 'FormPane', 'data':{'key': 'createLead'} });
+        break;
       case "monthLoad":
         this.globalFilter['MonthRange'] = format(startOfMonth(new Date(event['currentMonth'])), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date(event['currentMonth'])), 'yyyy-MM-dd');
         this.globalFilterChanged++;
@@ -101,7 +104,6 @@ export class SdmComponent {
           id: 32, class: 'modal-lg modal-dialog-centered rounded',
           ignoreBackdropClick: false, keyboard: false, initialState: { externalData: event }
         });
-        // this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, 'paneType': 'FormPane', 'data':{'key': 'createLead'} });
         break;
     }
   }

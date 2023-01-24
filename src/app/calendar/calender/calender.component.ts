@@ -20,6 +20,12 @@ export class CalenderComponent implements OnChanges {
   @Input() initialView = 'dayGridMonth';
   @Input() data = [];
   @Input() view;
+  @Input() customButton = {
+    mediaPlan: {
+      text: 'Media Plan',
+      click: this.explore.bind(this)
+    }
+  };
   currentEvents: EventApi[] = [];
   self: any;
   CalenderUtility = CalenderUtility;
@@ -31,14 +37,8 @@ export class CalenderComponent implements OnChanges {
     ],
     initialView: this.initialView,
     weekends: true,
-    customButtons: {
-      mediaPlan: {
-        text: 'Media Plan',
-        click: this.explore.bind(this)
-      }
-    },
     headerToolbar: {
-      left: 'prev',
+      left: 'prev,today',
       center: 'title',
       right: 'mediaPlan,next'
     },
@@ -60,6 +60,7 @@ export class CalenderComponent implements OnChanges {
       this.self = this;
       document.documentElement.style.setProperty('--fc-bg-event-color', `unset`);
       document.documentElement.style.setProperty('--fc-bg-event-opacity', `unset`);
+      this.calendarOptions.customButtons = this.customButton;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -146,6 +147,6 @@ export class CalenderComponent implements OnChanges {
   }
 
   explore(event, arg) {
-    console.log(event,arg)
+    this.actionEmitter.emit(Object.assign({"type": "mediaPlan"}));
   }
 }
