@@ -17,6 +17,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   @Input() globalFilter: any;
   @Input() globalFilterChanged: number;
   @Input() recheck: number;
+  @Input() apply: boolean;
   expanded = false;
   initialLoad = false;
   resultArrived = false;
@@ -58,6 +59,9 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     }
     this.chartType = this.config.chart_type;
     this.formName = this.config?.sub_filter;
+    if (this.apply) {
+      this.getData();
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
