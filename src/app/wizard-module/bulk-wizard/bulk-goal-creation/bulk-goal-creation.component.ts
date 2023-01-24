@@ -426,11 +426,11 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       this.dataShare.setLoaderState({ loading: false });
     } else {
       if (data && data.hasOwnProperty('lead') && data['lead'].hasOwnProperty('id')) {
-        const params = { 'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'] };
+        const params = { 'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'], 'noPagination': true };
         this.api.getLineItemCore(this.api.toQueryParams(params)).subscribe(result => {
-          if (result.results) {
-            this.data = JSON.parse(JSON.stringify(result.results));
-            this.processedData = JSON.parse(JSON.stringify(result.results));
+          if (result) {
+            this.data = JSON.parse(JSON.stringify(result));
+            this.processedData = JSON.parse(JSON.stringify(result));
             this.data.forEach(element => {
               Object.assign(element, { 'goals': [] });
             });
@@ -539,7 +539,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
           extraParamsFields = this.tabConfig['meta']['lineItemDetailsExtraParams'][server.name]
           params['fields'] = params.fields + "," + Object.keys(extraParamsFields);
         }
-        lastValueFrom(this.api.getLineItem('', "?" + this.api.toQueryParams(params))).then((result) => {
+        lastValueFrom(this.api.getLineItemCore(this.api.toQueryParams(params))).then((result) => {
           if (result) {
             this.lineItemFirstLoadData[server.name] = result;
           }

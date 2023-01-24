@@ -13,14 +13,11 @@ export class BulkService {
     mixpanelTitle: string;
     activityStartTime: number;
     goalsCompleted: boolean = true;
-    validation: BulkWizardValidationService;
 
     constructor(private apiService: ApiService,
         private dataShare: DataShareService,
         private mixpanelService: MixpanelService,
-        private fieldCS: FieldControlService) { 
-        this.validation = new BulkWizardValidationService(this.fieldCS, this.apiService, this.dataShare);
-    }
+        private fieldCS: FieldControlService) { }
 
     process(data, rawData, path) {
         if (path.length === 0) {
