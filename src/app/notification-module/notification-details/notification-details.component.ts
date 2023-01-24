@@ -100,7 +100,8 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   unsetLoader() {
     this.scrollLoader = false;
     this.notificationDetailDataFetch = true;
-    this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
+    this.dataShare.setLoaderState({ loading: false });
+    this.cdr.detectChanges();
   }
 
   getData() {
@@ -122,7 +123,6 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
               this.startHistory = null;
             }
             this.unsetLoader();
-            this.cdr.detectChanges();
           }, error: error => {
             this.unsetLoader();
           }

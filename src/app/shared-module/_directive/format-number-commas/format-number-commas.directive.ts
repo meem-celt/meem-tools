@@ -1,28 +1,20 @@
-import { AfterViewInit, Directive, ElementRef, HostListener, Input } from '@angular/core';
-import { NgControl } from '@angular/forms';
+import { Directive, ElementRef, HostListener, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { FormatNumberCommasPipe } from 'src/app/_pipes/formatNumberCommas/format-number-commas.pipe';
-import { debounceTime } from 'rxjs/operators';
 
 @Directive({
   selector: '[formatNumberCommas]',
 })
-export class FormatNumberCommasDirective implements AfterViewInit {
-
+export class FormatNumberCommasDirective implements OnChanges {
+  @Input() formatNumberCommas: any;
   @Input() commaConfig: any;
-  isFocused: boolean = false;
+  isFocused = false;
 
-  constructor(
-    public elementRef: ElementRef,
-    public formatNumberCommas: FormatNumberCommasPipe,
-    public formControl: NgControl
-  ) {}
+  constructor(public elementRef: ElementRef, public formatNumberCommasPipe: FormatNumberCommasPipe) { }
 
-  ngAfterViewInit(): void {
-    this.formControl.control.valueChanges.pipe(debounceTime(50)).subscribe(res => {
-      if (res && !this.isFocused) {
-        this.elementRef.nativeElement.value = this.setCommaInNumber(this.elementRef.nativeElement.value)
-      }
-    })
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes?.formatNumberCommas?.currentValue && !this.isFocused) {
+      this.elementRef.nativeElement.value = this.setCommaInNumber(this.elementRef.nativeElement.value)
+    }
   }
 
   @HostListener('focusout', ['$event']) onFocusout($event) {
@@ -46,7 +38,7 @@ export class FormatNumberCommasDirective implements AfterViewInit {
 
   setCommaInNumber(value): string {
     if (['number', 'revenue'].includes(this.commaConfig?.type) && !this.commaConfig?.disableCommaSeparation) {
-      return this.formatNumberCommas.transform(this.getCommaRemovedNumber(value), { "type": this.commaConfig?.type });
+      return this.formatNumberCommasPipe.transform(this.getCommaRemovedNumber(value), { "type": this.commaConfig?.type });
     }
     return value;
   }
@@ -57,5 +49,4 @@ export class FormatNumberCommasDirective implements AfterViewInit {
     }
     return value;
   }
-
 }

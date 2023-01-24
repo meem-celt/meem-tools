@@ -1,0 +1,65 @@
+@import 'voiro-color';
+
+.options-row {
+    height: 50px;
+    border-bottom: 2px solid $dashboard-row-border;
+    padding: 0 16px;
+}
+
+.series-indicators {
+    border-radius: 25px;
+}
+
+.search-cross {
+    top: 5px;
+    right: 0;
+}
+
+.note-message {
+    border-bottom: 1px solid $dashboard-row-border;
+    height: 50px;
+}
+
+.date-toggler {
+    width: 68px;
+    height: 20px;
+    border-radius: 13px;
+    background-color: $toggler-bg;
+    
+    .option {
+        cursor: pointer;
+        color: $light-gray;
+        width: 30px;
+        height: 18px;
+        text-align: center;
+        padding: 2px 0;
+        margin: 2px;
+
+        &.active {
+            cursor: default;
+            color: white;
+            height: 16px;
+            border-radius: 13px;
+            background-color: $toggler-active-bg;
+            opacity: 1;
+        }
+    }
+}
+
+.table-tabs {
+    border-radius: 13px;
+    background-color: $toggler-bg;
+
+    .option {
+        cursor: pointer;
+        color: $light-gray;
+        text-align: center;
+
+        &.active {
+            cursor: default;
+            color: white;
+            border-radius: 13px;
+            background-color: $toggler-active-bg;
+        }
+    }
+}

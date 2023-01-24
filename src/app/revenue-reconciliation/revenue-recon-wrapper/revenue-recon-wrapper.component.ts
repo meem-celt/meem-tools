@@ -46,7 +46,7 @@ export class RevenueReconWrapperComponent implements OnInit, OnDestroy {
   }
 
   getDashboardConfig() {
-    this.service.getDashboard('fields=id,display_name,cards&name=RevenueRecon').subscribe((result: any) => {
+    this.service.getBaseURL('cosmetix/dashboard/?fields=id,display_name,cards&name=RevenueRecon').subscribe((result: any) => {
       if (result?.length) {
         this.serializedData = result[0]['cards'];
         this.dashboard = this.serializedData.map(card => {

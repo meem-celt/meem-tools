@@ -32,7 +32,7 @@ export class CommonSidePaneComponent implements OnInit {
     private notificationShare: NotificationShare,
     private pageConfig: PageComponentActionsService,
     private service: ApiService,
-    private cdr: ChangeDetectorRef,
+    public cdr: ChangeDetectorRef,
     private formUtilService: FormUtilService,
     private router: Router,
     private mixpanelService: MixpanelService) { }
@@ -52,7 +52,7 @@ export class CommonSidePaneComponent implements OnInit {
             if (result['queryParams']) {
               this.router.navigate([result['redirectUrl']], { queryParams: result['queryParams'] });
             } else {
-              this.router.navigate([result['redirectUrl'], result['navigateId']]);
+              this.router.navigateByUrl(result['redirectUrl'] + result['navigateId']);
             }
           }, 2000);
         }
@@ -100,9 +100,10 @@ export class CommonSidePaneComponent implements OnInit {
         result.reverse().filter(el => el['identifier'].filter((config: any) => { if (config.name === url) { buttonConfig.push(el) } }));
         if (buttonConfig.length > 0) {
           let isEditDisabled = false;
+          let config = buttonConfig[0];
 
-          if (buttonConfig && buttonConfig['type'] && buttonConfig['meta'] && buttonConfig['meta']['checkIfButtonDisabled']) {
-            await lastValueFrom(this.service.getBaseURL(buttonConfig['meta']['checkIfButtonDisabled']['url'] + this.id)).then(res => {
+          if (config && config['type'] && config['meta'] && config['meta']['checkIfButtonDisabled']) {
+            await lastValueFrom(this.service.getBaseURL(config['meta']['checkIfButtonDisabled']['url'] + this.id)).then(res => {
               if (res && res.results && res.results.length > 0) {
                 isEditDisabled = true;
               }
@@ -152,14 +153,11 @@ export class CommonSidePaneComponent implements OnInit {
       actions: [
         {
           text: "Cancel",
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-          onClick: () => { }
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2"
         }, {
           text: "Discard",
           class: "btn btn-primary sbh-14 btn-lg",
-          onClick: () => {
-            this.close();
-          }
+          onClick: this.close
         }
       ]
     });
@@ -170,16 +168,16 @@ export class CommonSidePaneComponent implements OnInit {
   }
 
   getSidePaneName(): string {
-    const paneType = (this.paneType == DatatableConfig.APPROVALPANE)? DatatableConfig.LEAD_DETAILS: this.paneType;
+    const paneType = (this.paneType == DatatableConfig.APPROVALPANE) ? DatatableConfig.LEAD_DETAILS : this.paneType;
     let sidePaneName = paneType[0].toUpperCase();
 
-    for(let i=1; i < paneType.length; i++) {
+    for(let i = 1; i < paneType.length; i++) {
       sidePaneName += paneType.charAt(i)
-      if(paneType.charAt(i+1) && paneType.charAt(i+1) === paneType.charAt(i+1).toUpperCase()) {
+      if (paneType.charAt(i + 1) && paneType.charAt(i + 1) === paneType.charAt(i + 1).toUpperCase()) {
         sidePaneName += ' ';
       }
     }
-    if(!sidePaneName.includes("Pane")) {
+    if (!sidePaneName.includes("Pane")) {
       sidePaneName += ' Pane';
     }
 

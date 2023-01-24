@@ -239,11 +239,11 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     }
     if (changes.lineItemChanged && changes.lineItemChanged.currentValue &&
       changes.lineItemChanged.currentValue !== changes.lineItemChanged.previousValue) {
-        this.tab = 1;
         this.selectGoal = false;
         this.goalTemplateSubscription = null;
         this.submitWithoutErrorField += 1;
         setTimeout(() => {
+          this.tab = 1;
           this.valueUpdated.emit(true);
         }, 300);
     }
