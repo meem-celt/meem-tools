@@ -320,11 +320,14 @@ export class FilePreviewComponent {
   updatePrototype(configs: any) {
     if (configs.hasOwnProperty('postPrototype')) {
       this.docPrototype = configs?.postPrototype;
+      let lineItemsIds = [];
+      this.docs?.[this.currentDoc]?.lineItems ? (this.docs[this.currentDoc].lineItems.forEach(ele => lineItemsIds.push(ele.id))) : '';
       if(this.docPrototype?.['report_parameters']) {
         this.docPrototype['report_parameters']['alias'] = this.docPrototype['report_parameters']['parameters']['name'] = this.docs[this.currentDoc].name + format(new Date(), 'ddMMMyy_HH:mm:ss');
         this.docPrototype['report_parameters']['name'] =  this.clientDocName +' Report' ;
         this.docPrototype['report_parameters']['parameters']['lead'] = this.docs[this.currentDoc].lead?.id ? this.docs[this.currentDoc].lead.id : this.docs[this.currentDoc].lead ;
         this.docPrototype['report_parameters']['parameters']['ro_doc_id'] = this.docs[this.currentDoc].id;
+        this.docPrototype['report_parameters']['parameters']['lineItems'] = lineItemsIds;
       }
     }
   }
