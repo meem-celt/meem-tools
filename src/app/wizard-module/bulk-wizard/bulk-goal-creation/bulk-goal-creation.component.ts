@@ -531,7 +531,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
           'fields': 'ad_server_defaults,ad_server_defaults_processed,id',
           'depth': 1,
           'get_raw_processed': true,
-          'lead': wizardData['lead']['id']
+          'lead': wizardData['lead']['id'],
+          'noPagination': true
         }
         let extraParamsFields: any;
         if (this.tabConfig['meta'].hasOwnProperty('lineItemDetailsExtraParams') && this.tabConfig['meta']['lineItemDetailsExtraParams'].hasOwnProperty(server.name)) {
@@ -539,8 +540,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
           params['fields'] = params.fields + "," + Object.keys(extraParamsFields);
         }
         lastValueFrom(this.api.getLineItem('', "?" + this.api.toQueryParams(params))).then((result) => {
-          if (result && result.hasOwnProperty('results')) {
-            this.lineItemFirstLoadData[server.name] = result.results;
+          if (result) {
+            this.lineItemFirstLoadData[server.name] = result;
           }
         });
       });
