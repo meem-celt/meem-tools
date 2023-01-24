@@ -36,6 +36,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   initialValue;
   dialogListenerSubscriber : Subscription;
   dynamicValueChanger = false;
+  dataSubscription: Subscription;
+  
   constructor(private service: ApiService,
     private route: Router,
     private cdr: ChangeDetectorRef,
@@ -561,6 +563,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
   setSearchFilterByKey() {
     if (this.fields.metaData && this.fields.metaData['filterByKey'] && this.fields.metaData['filterField']) {
+      if (!this.form.controls[this.fields.metaData['filterByKey']]) {
+        return;
+      }
       const value = this.form.controls[this.fields.metaData['filterByKey']].value;
       if (value && (value.hasOwnProperty('id') || Array.isArray(value))) {
         if (Array.isArray(value)) {
@@ -756,7 +761,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.fields.url = url.includes('$urlId') ? url.replace('$urlId', this.urlId) : url;
     this.fetchDropdOwnData = false;
 
-    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(queryParams)).subscribe({ next: result => {
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
+    this.dataSubscription = this.service.getBaseURL(this.fields.url + this.service.toQueryParams(queryParams)).subscribe({ next: result => {
       if (result['previous'] == null) {
         this.options = [];
       }
@@ -948,7 +956,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (this.fields.metaData['checkFromSessionStorage'] && this.fields.metaData['wizardLookSessionStorageKey']) {
         let storageKey = this.fields.metaData['wizardLookSessionStorageKey']
         let id = JSON.parse(sessionStorage.getItem(storageKey))[this.fields.metaData['localStorageKey']];
-        this.params[this.fields.metaData['localStorageKeyField']] = id;
+        this.params[this.fields.metaData['localStorageKeyField']] = typeof id == 'object' ? id?.id : id;
       } else {
         this.params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
       }
@@ -1096,6 +1104,11 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   ngOnDestroy() {
-    if (this.dialogListenerSubscriber) { this.dialogListenerSubscriber.unsubscribe(); }
+    if (this.dialogListenerSubscriber) {
+      this.dialogListenerSubscriber.unsubscribe();
+    }
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
   }
 }
