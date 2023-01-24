@@ -226,6 +226,7 @@ export class WizardRateDetailsComponent implements OnInit {
         this.apiService.getRateCardProperty(this.selectedRateCard?.journey?.id).subscribe(res=> {
           if (res?.results?.[0]) {
             this.form.get('lineItemDateRange').setValue([new Date(res.results[0].startDate), new Date(res.results[0].endDate)]);
+            this.cdr.detectChanges();
           }
         })
       }
