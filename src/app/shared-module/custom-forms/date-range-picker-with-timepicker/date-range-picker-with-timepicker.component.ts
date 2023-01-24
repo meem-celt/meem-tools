@@ -350,6 +350,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
               } else {
                 this.form.controls[this.fields.key].setErrors(null);
               }
+              this.cdr.detectChanges();
             }
           }
         });
