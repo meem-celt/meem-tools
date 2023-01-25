@@ -446,6 +446,11 @@ export class UploadModalComponent {
               form.append('file', this.files[index], this.files[index]['name']);
               form.append('name', doc['name']);
             }
+          } else if (this.meta && this.meta['isTicketComponent']) {
+            form = new FormData();
+            form.append('document', this.files[index], this.files[index]['name']);
+            form.append('name', doc['name']);
+            form.append(this.meta['entityParameter'], currentId);
           } else {
             if (this.meta) {
               form = new FormData();
