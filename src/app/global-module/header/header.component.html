@@ -18,11 +18,10 @@
               <ul *dropdownMenu class="dropdown-menu menu-right top create-new-menu" style="cursor: default">
                 <div class="sbh-14 d-color p-3">Dashboards</div>
                 <div>
-                  <span *ngFor="let config of dashboardConfig">
-                    <li *ngIf="!config.hideFromDashboardDropdown" class="dropdown-item t-12" role="menuitem" [routerLink]="'/dashboard/' + config.id">
-                      {{ config.display_name }}
-                    </li>
-                  </span>
+                  <li *ngFor="let config of dashboardConfig" class="dropdown-item t-12" role="menuitem" 
+                    [routerLink]="'/dashboard' + (config.new ? 'New/' : '/') + config.name">
+                    {{ config.name }}
+                  </li>
                 </div>
               </ul>
             </li>
@@ -92,11 +91,9 @@
                   </li>
                 </ng-container>
                 <!-- Redirect URLs from Phoenix to Old UI -->
-                <div *ngIf="redirectURLConfig && redirectURLConfig.length > 0">
-                  <li role="menuitem" *ngFor="let config of redirectURLConfig">
-                    <a class="dropdown-item" [href]="config.baseUrl + config.redirectionURL" target="_blank">{{config.name}}</a>
-                  </li>
-                </div>
+                <li role="menuitem" *ngFor="let redirect of redirectURLConfig">
+                  <a class="dropdown-item" [href]="config.baseUrl + redirect.redirectionURL" target="_blank">{{ redirect.name }}</a>
+                </li>
               </div>
             </ul>
           </li>

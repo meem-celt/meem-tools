@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -10,7 +10,6 @@ import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-pa
     selector: 'app-campaign-detail',
     templateUrl: './campaign-detail.component.html',
     styleUrls: ['./../../shared-module/detail-page/detail-page.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     animations: [titleLoadingAnimation],
     host: {
         class: 'd-flex container-fluid'

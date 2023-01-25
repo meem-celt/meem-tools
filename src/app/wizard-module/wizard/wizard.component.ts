@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ElementRef } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectorRef, ElementRef } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -380,7 +380,6 @@ export class WizardComponent implements OnInit {
     sessionStorage.removeItem('wizard');
     sessionStorage.removeItem('wizardProcessed');
     sessionStorage.removeItem("lineItem");
-    sessionStorage.removeItem("fixedValue");
     this.populated = false;
     this.errorCount = 0;
     this.summaryTabs = [];
@@ -614,7 +613,6 @@ export class WizardComponent implements OnInit {
     sessionStorage.removeItem('wizard');
     sessionStorage.removeItem('wizardProcessed');
     sessionStorage.removeItem("lineItem");
-    sessionStorage.removeItem("fixedValue");
     this.dataShare.setRateCardJourney({});
     this.populated = false;
     document.querySelector("body").className = 'overflow-y-auto';

@@ -203,9 +203,11 @@ export class ProgrammaticBarChartComponent {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
       this.currency = result.filter(el => el['name'] == 'currency')[0]['value'];
-      this.metrcicDropdown.push({ label: `Revenue (${this.currency})`, value: 'revenue', 'apiKey': 'revenue__sum', ordering: 2 });
-      this.metrcicDropdown.push({ label: `eCPM (${this.currency})`, value: 'ecpm', 'apiKey': 'ecpm', ordering: 4 });
-      this.metrcicDropdown.sort((a, b) => a.ordering - b.ordering);
+      if (this.currency !== 'USD') {
+        this.metrcicDropdown.push({ label: `Revenue (${this.currency})`, value: 'revenue', 'apiKey': 'revenue__sum', ordering: 2 });
+        this.metrcicDropdown.push({ label: `eCPM (${this.currency})`, value: 'ecpm', 'apiKey': 'ecpm', ordering: 4 });
+        this.metrcicDropdown.sort((a, b) => a.ordering - b.ordering);
+      }
     });
   }
 

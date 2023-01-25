@@ -1,11 +1,11 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { startOfMonth } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-input-fields',
-  templateUrl: './input-fields.component.html'
+  templateUrl: './input-fields.component.html',
+  host: {'class': 'd-flex'}
 })
 export class InputFieldsComponent implements OnInit {
   @Output() valueChanges = new EventEmitter();
@@ -19,12 +19,13 @@ export class InputFieldsComponent implements OnInit {
   @Input() darkTheme = false;
   @Input() reset: boolean;
   @Input() column = false;
+  @Input() hideVerticalBar: boolean;
+  @Input() globalFilter = false;
   preselect: any;
   isHidden = false;
   isRemoved = false;
-  hideVerticalBar = false;
 
-  constructor(private api: ApiService) { }
+  constructor(private api: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     if (this.fields.metaData) {
@@ -38,9 +39,6 @@ export class InputFieldsComponent implements OnInit {
       }
       if (this.fields.metaData.isHidden || this.fields.metaData.hidden) {
         this.isHidden = true;
-      }
-      if (this.fields.metaData.hideVerticalBar) {
-        this.hideVerticalBar = true;
       }
       if (this.fields.metaData.isRemoved) {
         this.isRemoved = true;
@@ -65,10 +63,10 @@ export class InputFieldsComponent implements OnInit {
         }
       }
     }
-  }
-  
-  get isValid() {
-    return this.form.controls[this.fields.key].valid;
+
+    this.form.statusChanges.subscribe(() => {
+        this.cdr.detectChanges();
+    });
   }
 
   getExcludingParams($event) {

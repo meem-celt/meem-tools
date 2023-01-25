@@ -5,7 +5,7 @@
         <div *ngIf="showHeader" class="header sbh-14 d-color">
             Ticket Timeline
         </div>
-        <div [ngClass]="showHeader ? 'calc-height' : 'h-100'" class="timeline">
+        <div [ngClass]="'h-100'" class="timeline">
             <div *ngFor="let node of timeline;let i=index;" class="timeline-node">
                 <span class="{{node.type}}" [ngClass]="node.type=='Error' ? 'icon3-alert' : 'icon2-check' "></span>
                 <div class="timeline-node-content">

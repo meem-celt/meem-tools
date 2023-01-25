@@ -1,7 +1,8 @@
-import { Component, OnInit, Input, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { debounceTime, Subject, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-dashboard-multi-select-dropdown',
@@ -26,8 +27,9 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   selectAll: boolean;
   rightAlign = false;
   subject: Subject<string> = new Subject();
+  isCheckedAll: boolean;
 
-  constructor(private api: ApiService, private cdr: ChangeDetectorRef) { }
+  constructor(private api: ApiService, private cdr: ChangeDetectorRef, private userService: UserService) { }
 
   ngOnInit(): void {
     this.subject.pipe(debounceTime(500)).subscribe(text => {
@@ -38,8 +40,10 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
       this.getData();
     });
     this.setDefaultCurrentUser();
-    this.setSelectAll();
-    this.getData();
+    if (this.fields.metaData?.selectAll) {
+      this.selectAll = true;
+      this.isCheckedAll = true;
+    }
     if (this.fields.metaData?.rightAlign) {
       this.rightAlign = this.fields.metaData.rightAlign;
     }
@@ -47,39 +51,12 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
 
   setDefaultCurrentUser() {
     if (this.fields.metaData?.setDefaultCurrentUser) {
-      let userData = JSON.parse(localStorage.getItem('userProfileDetails'));
-      this.api.getSalesPersonId(userData['id']).subscribe(salesPerson => {
+      this.api.getSalesPersonId(this.userService?.userProfileDetails?.id).subscribe(salesPerson => {
         if (salesPerson.results?.length) {
           this.selectedOptions = [...salesPerson.results];
           this.applyChanges();
         }
         this.cdr.detectChanges();
-      });
-    }
-  }
-
-  setSelectAll() {
-    if (this.fields?.metaData?.selectAll) {
-      let url = this.fields.url;
-      if (!this.fields.metaData?.isCustomApi) {
-        url += 'noPagination=true';
-      }
-      this.api.getTypeHeadSearch(url).subscribe((result) => {
-        if (result?.results) {
-          result = result.results;
-        }
-        if (result.length) {
-          if (this.fields.metaData?.customIdField) {
-            result = result.map((row: any) => { return { id: row[this.fields.metaData.customIdField], name: row['name'] } } );
-          }
-          this.selectAll = true;
-          this.allOptions = [...result];
-          if (!(this.fields.metaData?.setDefaultCurrentUser && this.selectedOptions.length)) {
-            this.selectedOptions = [...result];
-          }
-          this.applyChanges();
-          this.cdr.detectChanges();
-        }
       });
     }
   }
@@ -107,6 +84,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   }
 
   onDropDownClick(event: any) {
+    this.getData();
     this.isExpanded = !this.isExpanded;
     const top = (event.clientY + 10) + 'px';
     const left = (event.clientX - (this.rightAlign ? 0 : 300)) + 'px';
@@ -122,16 +100,10 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   }
 
   isChecked(id: number) {
-    let output = false;
-    const data = [...this.selectedOptions];
-    if (data.findIndex((x: any) => x.id === id) !== -1) {
-      output = true;
+    if (this.selectedOptions.findIndex((x: any) => x.id === id) !== -1) {
+      return true;
     }
-    return output;
-  }
-
-  isCheckedAll() {
-    return this.allOptions.length > 0 && this.allOptions.length == this.selectedOptions.length;
+    return false;
   }
 
   setValue(opt: any, event: any) {
@@ -144,13 +116,24 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
         data.splice(index, 1);
       }
     }
+    if ((this.start == -1 && data.length == this.options.length)) {
+      data = [];
+      event.target.checked = false;
+    }
     this.selectedOptions = [...data];
+    this.isCheckedAll = this.selectedOptions.length == 0;
     this.cdr.detectChanges();
   }
 
-  setAll(event: any) {
-    this.selectedOptions = event.target.checked ? [...this.allOptions] : [];
+  setAll() {
+    this.selectedOptions = [];
     this.cdr.detectChanges();
+  }
+
+  preventDeselect(event: any) {
+    if (this.isCheckedAll) {
+      event.preventDefault();
+    }
   }
 
   onScroll(event: any) {

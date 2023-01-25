@@ -1,5 +1,6 @@
 import { Component, Input, ChangeDetectorRef, AfterViewInit, ElementRef, ViewChildren, QueryList } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
+import { lastValueFrom, delay } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -36,8 +37,8 @@ export class ProgressChipsComponent implements AfterViewInit {
   }
 
   getOptions() {
-    this.api.getTypeHeadSearch(this.fields.url).subscribe((result) => {
-      if (result.results) {
+    lastValueFrom(this.api.getTypeHeadSearch(this.fields.url).pipe(delay(1000))).then((result) => {
+      if (result?.results) {
         this.options = result.results;
         this.setActiveChip();
       }

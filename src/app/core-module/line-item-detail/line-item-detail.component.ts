@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -22,7 +22,7 @@ export class LineItemDetailComponent extends DetailPageComponent implements OnIn
     private breadcrumbService: BreadcrumbService,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
-    private cdr: ChangeDetectorRef) {
+    public cdr: ChangeDetectorRef) {
     super(route, router);
   }
 

@@ -2,9 +2,11 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { addHours, format, isToday, startOfTomorrow, toDate, lastDayOfWeek} from 'date-fns/esm';
 import { isTomorrow } from 'date-fns/esm';
+import { lastValueFrom } from 'rxjs';
 import { Utility } from '../_helper/utils';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
+import { UserService } from './user.service';
 import { UtilsService } from './utils.service';
 
 @Injectable({
@@ -15,7 +17,9 @@ export class NotificationService {
   constructor(private service: ApiService,
     private router: Router,
     private utilsService: UtilsService,
-    private dataShare: DataShareService) { }
+    private dataShare: DataShareService, 
+    private userService: UserService) { }
+
   setTabsData(result, tabs, currentTab, clickThroughUrlConfigs, count) {
     tabs = result[0]?.tab ? result[0].tab.filter(el => el.displayName) : [];
     if (tabs.length > 0) {
@@ -122,7 +126,7 @@ export class NotificationService {
   async setWeeklyData(formData, isCustom = false, isSetCustomDataInForm?) {
     let dayOfWeekMapping = {};
     let customDataInForm = [];
-    await this.service.getWeekDays().toPromise().then(async result => {
+    await lastValueFrom(this.service.getWeekDays()).then(async result => {
       if (result) {
         await result.forEach((el, index) => {
           el.name = el.name === 'THU' ? 'THURSDAY' : el.name;
@@ -217,7 +221,7 @@ export class NotificationService {
         }
         finalPostData['type'] = data.notificationType ? (data.notificationType).toUpperCase() : '';
         finalPostData['is_active'] = formData?.['is_active'] ? formData['is_active'] : res?.startTime ? true : false;
-        await this.service.setPauseOrDNDNotification(finalPostData).toPromise().then(res => {
+        await lastValueFrom(this.service.setPauseOrDNDNotification(finalPostData)).then(res => {
           if (data?.['successMessage']) {
             let text = ''
             if(finalPostData?.['value']?.['endTime']) {
@@ -312,8 +316,10 @@ export class NotificationService {
   setPauseNotificationHTML(value) {
     let html = '';
     if (value) {
-      html = `<div class="d-flex flex-row pl-4 py-2 bmc-color" style="min-height: 60px;">
-                  <span class="icon3-snooze ic-20 cg-color mt-1"></span>
+      html = `<div class="d-flex flex-row pl-2 py-2 bmc-color" style="min-height: 60px;">
+                  <span class="icon3-snooze ic-24 cg-color mt-1">
+                  <span class="path1"></span><span class="path2"></span>
+                  </span>
                   <div class="d-flex flex-column ml-2">
                   <div class="sbh-12 fw-400 pww-color">DND Mode</div>
                   <div class="sbh-10 fw-400 pww-color text-wrap">Notifications paused until ${value.map(el => ' ' + el.dateTimeText + ' (' + el.type + ')').join(',')} </div></div>
@@ -409,10 +415,9 @@ export class NotificationService {
   }
 
   async getIfPauseOrDNDNotificationEnabledByUser(type?, getDNDCustomDataMeta?) {
-    const userProfileDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
-    let params = { 'user': userProfileDetails?.['id'] ? userProfileDetails['id'] : '' };
+    let params = { 'user': this.userService?.userProfileDetails?.id ?? '' };
     let pauseOrDNDNotificationData;
-    await this.service.getPauseOrDNDNotification(this.service.toQueryParams(params)).toPromise().then(res => {
+    await lastValueFrom(this.service.getPauseOrDNDNotification(this.service.toQueryParams(params))).then(res => {
       if (res?.results && res.results.length > 0) {
         if (type) {
           const findIndex = res.results.findIndex(el => el.type === type);
