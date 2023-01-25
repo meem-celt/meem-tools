@@ -689,10 +689,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           }
         }
       });
-    } else if (this.fields.metaData && this.fields.metaData['checkIfValueSetExistInDropdown']) {
-      const dynamicSetValueCheckMeta = this.fields.metaData['checkIfValueSetExistInDropdown'];
-      this.checkIfValueSetExistsInDropdown(dynamicSetValueCheckMeta);
-    }
+    } 
   }
 
   @HostListener('document:mousedown', ['$event'])
@@ -1008,39 +1005,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           });
         }
       }
-    }
-  }
-
-  checkIfValueSetExistsInDropdown(meta) {
-    const lookUpParam = meta['lookUpParam'];
-    let url = meta['url'];
-    if (this.form && this.fields.key && this.form.controls && this.form.controls[this.fields.key]) {
-      this.form.controls[this.fields.key].valueChanges.subscribe((value) => {
-        if (value && value.hasOwnProperty(lookUpParam)) {
-          if (url) {
-            this.service.getBaseURL(url + value[lookUpParam]).subscribe(result => {
-              if (typeof (result) === 'number') {
-                if (result === 0) {
-                  if (meta['error']) {
-                    this.form.controls[this.fields.key].markAsPending();
-                    this.form.controls[this.fields.key].setErrors({ 'customError': meta['error'] });
-                    this.cdr.detectChanges();
-                  }
-                }
-              } else {
-                if (meta['setWarning'] && meta['key'] && result?.results?.[0]?.hasOwnProperty(meta['key'])) {
-                  const value = result.results[0][meta['key']];
-                  this.form.controls[this.fields.key]['warning'] = (value === meta['lookUpValue']) ? true : '';
-                }
-              }
-            });
-          }
-        } else {
-          if(this.form.controls[this.fields.key]['warning']) {
-            delete this.form.controls[this.fields.key]['warning'];
-          }
-        }
-      });
     }
   }
 
