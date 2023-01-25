@@ -62,6 +62,7 @@ export class FormPaneComponent implements OnInit {
   isDuplicate = false;
   errorFields: string[] = [];
   errorSummary: any;
+  externalData;
   errorFieldSubscriptions: any = {};
   labelFields: BaseInputField<any>[];
   summary: string;
@@ -94,6 +95,9 @@ export class FormPaneComponent implements OnInit {
       this.isConfigDisabled = this.data.data['isConfigDisabled'];
       this.errorMessage = this.data.data['errorMessage'];
       this.isDuplicate = this.data.data['duplicateData'];
+    }
+    if(this.data?.data?.externalData){
+      this.externalData=this.data.data.externalData;
     }
     this.summary = this.data['summary'];
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });

@@ -51,7 +51,7 @@
               <app-meta-data-grid [entityId]="id" [componentName]="summary" [metaDataConfig]="gridConfig"></app-meta-data-grid>
             </div>
             <app-common-form [id]="id" [formName]="formName" (formConfiguration)="loadForm($event)" (processedValues)="onSubmit($event)"
-                [reset]="resetVal" [submit]="submit" [loaderPosition]="expandSidePane ? 80 : 85" (outputFormGroup)="setErrors($event)"></app-common-form>
+                [reset]="resetVal" [externalData]="externalData" [submit]="submit" [loaderPosition]="expandSidePane ? 80 : 85" (outputFormGroup)="setErrors($event)"></app-common-form>
         </div>
 
         <ng-container *ngIf="loader">
