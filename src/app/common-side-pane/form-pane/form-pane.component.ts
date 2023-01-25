@@ -386,6 +386,13 @@ export class FormPaneComponent implements OnInit {
         this.formValid = true;
       }
     }
+    this.wizardService.submitWizard({ meta: this.tabConfig }, '', false, this.activityStartTime, this.title, '', false, { ngOnDestroy: () => { } }, this.formDataProcessed).then(result => {
+      result ? this.setData() : this.loader=true;
+      this.activityStartTime = undefined;
+      this.formDataProcessed = {};
+      this.cdr.detectChanges();
+    });
+
     if (this.formValid) {
       this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
       if (this.formMeta?.['isExtraParams'] && this.formMeta?.['params'] && ((!this.formMeta['isSavePressed'] && !this.isSavePressed) || this.isSavePressed)) {
@@ -393,7 +400,7 @@ export class FormPaneComponent implements OnInit {
           values[param.key] = param.value;
         });
       }
-
+      
       if (this.id && !this.isDuplicate) {
         this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe({ next: () => {
           this.mixpanelWidgetEvent(true, 'NA', this.id.toString());
