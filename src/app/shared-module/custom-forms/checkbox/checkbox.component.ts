@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
@@ -20,7 +20,8 @@ export class CheckboxComponent implements AfterViewInit {
 
   constructor(
     private route: ActivatedRoute,
-    private service: ApiService
+    private service: ApiService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngAfterViewInit() {
@@ -47,6 +48,7 @@ export class CheckboxComponent implements AfterViewInit {
           this.setValue(item);
         })
       }
+      this.cdr.detectChanges();
     });
   }
 

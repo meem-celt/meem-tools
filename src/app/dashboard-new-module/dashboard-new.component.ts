@@ -1,0 +1,166 @@
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { CompactType, GridsterConfig, GridsterItem, GridType }  from 'angular-gridster2';
+import { Utility } from 'src/app/_helper/utils';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { ApiService } from 'src/app/_services/api.service';
+
+@Component({
+  selector: 'app-dashboard-new',
+  templateUrl: './dashboard-new.component.html',
+  host: {
+    class: 'd-flex flex-column container-fluid dashwrap'
+  }
+})
+export class DashboardNewComponent implements OnInit {
+  serializedData = [];
+  newSerializedData = [];
+  expanded = false;
+  options: GridsterConfig = {
+    maxCols: 4,
+    minCols: 4,
+    gridType: GridType.VerticalFixed,
+    compactType: CompactType.CompactUpAndLeft,
+    fixedRowHeight: 196,
+    setGridSize: true,
+    margin: 20
+  };
+  dashboard: Array<GridsterItem>;
+  routeSubscription: Subscription;
+  globalFilterSubscription: Subscription;
+  globalFilter: any;
+  recheck = 0;
+  config: string;
+  apiData: any;
+  apply = false;
+
+  constructor(private route: ActivatedRoute,
+    private breadcrumbService: BreadcrumbService,
+    private router: Router,
+    private dataShare: DataShareService,
+    private utilService: UtilsService,
+    private service: ApiService,
+    private cdr: ChangeDetectorRef
+  ) { }
+
+  ngOnInit(): void {
+    this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(result => {
+      if (result && Object.keys(result)) {
+        Object.keys(result).forEach(key => {
+          if (result[key] === undefined || result[key] === null) {
+            delete result[key];
+          }
+        });
+      }
+      if (result && (result.hasOwnProperty('DayRange') || result.hasOwnProperty('MonthRange') || result.hasOwnProperty('YearRange')) && !Utility.deepEqual(this.globalFilter, result)) {
+        this.globalFilter = Object.assign({}, result);
+      }
+    });
+    this.routeSubscription = this.route.params.subscribe(params => {
+      let name = params['id'];
+
+      if (name) {
+        this.globalFilter = null;
+        this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': name });
+        this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: name, url: this.router.url });
+        this.getDashboard(name);
+      } else {
+        this.apply = true;
+        // this.router.navigateByUrl('systems/pageNotFound');
+      }
+    });
+  }
+
+  handleExpandDashboardGraph(index: number) {
+    if (this.expanded) {
+      this.dashboard = this.serializedData.map(card => {
+        return {
+          x: card.x_axis,
+          y: card.y_axis,
+          cols: card.width,
+          rows: card.height
+        };
+      });
+      this.newSerializedData = [...this.serializedData];
+    } else {
+      this.dashboard = [{
+        x: 0,
+        y: 0,
+        cols: 4,
+        rows: 4
+      }];
+      this.newSerializedData = [{...this.serializedData[index], expanded: true}];
+    }
+
+    this.expanded = !this.expanded;
+    setTimeout(() => {
+      this.recheck = this.recheck + 1;
+      window.scroll({ top: 0, left: 0, behavior: 'smooth' });
+      this.cdr.detectChanges();
+    }, 50);
+  }
+
+  getDashboard(name: string) {
+    this.service.getConfiguration('type=Dashboard&name=' + name).subscribe({ next: result => {
+      if (result?.[0]?.config?.cards) {
+        this.service.getConfiguration('type=Card&name__in=' + result[0].config.cards.map((cardThrough: any) => cardThrough?.card ?? '').join(',')).subscribe(cards => {
+          cards = cards.map(card => {
+            return { ...card.config, ...result[0].config.cards.find((cardThrough: any) => cardThrough?.card == card.name) };
+          });
+          this.serializedData = [...cards];
+          this.newSerializedData = [...cards];
+          this.dashboard = this.serializedData.map(card => {
+            return {
+              x: card.x_axis,
+              y: card.y_axis,
+              cols: card.width,
+              rows: card.height
+            };
+          });
+          this.cdr.detectChanges();
+        });
+      } else {
+        this.router.navigateByUrl('systems/pageNotFound');
+      }
+    }, error: error => {
+      this.router.navigateByUrl('systems/pageNotFound');
+    }});
+  }
+
+  applyDashboard() {
+    try {
+      this.apiData = JSON.parse(this.config);
+    } catch (e) {
+      this.utilService.setToast('Invalid JSON', 'error');
+      return false;
+    }
+    if (Array.isArray(this.apiData)) {
+      this.serializedData = [...this.apiData];
+      this.newSerializedData = [...this.apiData];
+    } else {
+      let newData = { x_axis: 0, y_axis: 0, ...this.apiData };
+      this.serializedData = [{...newData}];
+      this.newSerializedData = [{...newData}];
+    }
+    this.dashboard = this.serializedData.map(card => {
+      return {
+        x: card.x_axis,
+        y: card.y_axis,
+        cols: card.width,
+        rows: card.height
+      };
+    });
+  }
+
+  ngOnDestroy() {
+    if (this.globalFilterSubscription) {
+      this.globalFilterSubscription.unsubscribe();
+    }
+    if (this.routeSubscription) {
+      this.routeSubscription.unsubscribe();
+    }
+  }
+}

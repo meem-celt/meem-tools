@@ -1,11 +1,12 @@
 import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef, OnInit, Output, EventEmitter, HostBinding } from '@angular/core';
-import { forkJoin, map, Observable, Subscription } from 'rxjs';
+import { forkJoin, lastValueFrom, map, Observable, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { Utility } from 'src/app/_helper/utils';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-meta-data-grid',
@@ -52,8 +53,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   detailPageGridItemWidth: string = 'calc((100% / 4) - 2px)'
   metaReloadSubscription: Subscription;
 
-
-  constructor(
+  constructor(private router: Router,
     private cdr: ChangeDetectorRef,
     private service: ApiService,
     private utilService: UtilsService,
@@ -223,7 +223,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     } else {
       api = this.service.getMetaData(this.config.url.entity, this.entityId, this.config.url.params);
     }
-    api.subscribe(result => {
+    api.subscribe({ next: result => {
       this.data = {};
       if (Array.isArray(result)) {
         this.data = Object.assign({}, ...result);
@@ -235,7 +235,11 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       this.setData();
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent('Metadata');
-    });
+    }, error: error => {
+      if (this.metaDataConfig.isDetailPage) {
+        this.router.navigateByUrl('systems/permissionDenied');
+      }
+    }});
   }
 
   setMetaGridMode() {

@@ -691,7 +691,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           submissionParams['reports'][0]['report_parameters']['dimension_filters'] = [{
             'filters': [{
               'field': 'partner__name',
-              'value': this.externalDatatableFilterParams['partner__name'].join(','),
+              'value': this.externalDatatableFilterParams['partner__name'],
               'operator_string': 'in',
               'include': true
             }]
