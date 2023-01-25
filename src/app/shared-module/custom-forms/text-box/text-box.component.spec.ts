@@ -37,7 +37,7 @@ import { ImageCropperModule } from 'ngx-image-cropper';
 /* Services */
 
 
-fdescribe('TextBoxComponent', () => {
+describe('TextBoxComponent', () => {
   let component: TextBoxComponent;
   let fixture: ComponentFixture<TextBoxComponent>
   let fb: FieldControlService;
