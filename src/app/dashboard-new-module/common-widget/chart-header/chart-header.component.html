@@ -40,7 +40,7 @@
         </div>
     </div>
 </div>
-<div *ngIf="globalFilter && formName && formBottom" class="row options-row m-0 pl-2 d-flex align-items-center">
+<div *ngIf="formName && formBottom" class="row options-row m-0 pl-2 d-flex align-items-center">
     <div class="pl-1">
         <app-common-form [formName]="formName" (values)="filterEmit.emit($event)" [showLoader]="false"
             [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
