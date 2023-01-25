@@ -96,7 +96,9 @@ export class FormPaneComponent implements OnInit {
       this.errorMessage = this.data.data['errorMessage'];
       this.isDuplicate = this.data.data['duplicateData'];
     }
-    this.externalData=this.data.data.externalData
+    if(this.data?.data?.externalData){
+      this.externalData=this.data.data.externalData;
+    }
     this.summary = this.data['summary'];
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
     this.formName = this.formName;
