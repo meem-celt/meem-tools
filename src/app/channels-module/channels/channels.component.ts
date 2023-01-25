@@ -4,6 +4,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-channels',
@@ -20,9 +21,15 @@ export class ChannelsComponent implements OnInit {
   advertisers: any;
   agency: any;
   brands: any;
+  loader: boolean = false;
 
-  constructor(private dataShare: DataShareService, private api: ApiService, private cdr: ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService, private router: Router) { }
+  constructor(private dataShare: DataShareService,
+    private api: ApiService,
+    private breadcrumbService: BreadcrumbService, 
+    private router: Router,
+    private utilsService: UtilsService, 
+    private cdr: ChangeDetectorRef) {            
+  }
 
   ngOnInit(): void {
     this.dataShare.setPermission('admin');
@@ -30,7 +37,10 @@ export class ChannelsComponent implements OnInit {
     this.breadcrumbService.addBreadcrumb({type: 'Channels', label: this.title, url: this.router.url });
     this.getAdvertiser();
     this.getBrand();
-    this.getAgency();
+    if (!this.utilsService.isPageComponentActions('removeAgency')) {
+      this.getAgency();
+      this.loader = true
+    }   
   }
 
   getAdvertiser() {

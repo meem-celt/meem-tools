@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, AfterViewInit } from '@angular/core';
+import { Component, OnInit, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -15,7 +15,7 @@ export class MultiSelectCheckboxComponent implements AfterViewInit {
   id_list = [];
   selectedItems: {} = {};
 
-  constructor(private service: ApiService) { }
+  constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit() {
     this.getData();
@@ -26,6 +26,7 @@ export class MultiSelectCheckboxComponent implements AfterViewInit {
       if(result.results) {
         this.data = result.results;
       }
+      this.cdr.detectChanges();
     });
 
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
