@@ -1423,7 +1423,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case "createTicket":
-        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: DatatableConfig.FORMPANE, data: { key: 'createTicket', data: data }, 'permission': event?.data?.current_user_permission });
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true,  paneType: DatatableConfig.FORMPANE, data:{key:'createTicket',externalData:{'content_type':{'id':rowData.content_type_id,'name':data.content_type_name},'object_id':{'id':data.id,'name':data.name}}}, 'permission': event?.data?.current_user_permission});
         break;
 
       case "updateTicket":
