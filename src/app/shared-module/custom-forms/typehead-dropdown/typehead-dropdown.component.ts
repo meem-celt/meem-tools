@@ -743,7 +743,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (field_url) {
         this.fields.disabled = false;
         url = url + field_url;
-        url += (url.includes('/?') ? '&' : '/?') + 'fields=id,name,ticket_ids&';
+        url += (url.includes('/?') ? '&' : '/?') + 'fields=id,name&';
       }
       else {
         url = this.fields.url
