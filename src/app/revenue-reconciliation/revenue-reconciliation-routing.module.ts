@@ -4,8 +4,7 @@ import { RevenueReconWrapperComponent } from './revenue-recon-wrapper/revenue-re
 
 
 const routes: Routes = [
-  {path: '', component: RevenueReconWrapperComponent},
-  {path: '**', redirectTo: 'login'}
+  { path: '', component: RevenueReconWrapperComponent }
 ];
 
 @NgModule({

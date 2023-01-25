@@ -21,9 +21,9 @@
                 (isTargetingDisplayDataHidden)="checkIfTargetingHidden($event)" [ngClass]="{'hide-targeting d-none': isTargetingHidden}"
                 (isOverallTargetingValid)="onTargetingLoad($event)">
             </app-simulation-targeting-form>
-            <div class="pr-0 col-9 simulation-tab" appBottomHalf [ngClass]="expandTable ? 'col-12' : 'col-9'" *ngIf="page" id="revenue-drilldown">
+            <div class="pr-0 col-9 simulation-tab" [ngClass]="expandTable ? 'col-12' : 'col-9'" *ngIf="page" id="revenue-drilldown">
                 <div class="d-flex col flex-column pr-0" >
-                    <div id="tabs" class="mx-0 p-0 mt-4 h-100" appBottomHalf>
+                    <div id="tabs" class="mx-0 p-0 mt-4 h-100">
                         <div *ngIf="simulationDetailsData && simulationDetailsData['status'] == 'CANCELLED'"
                             class="chart-datatable rounded bw-color h-100 h-75 text-center d-flex align-items-center justify-content-center flex-column">
                             <img src="assets/images/DashboardEmptyState.svg" alt="Dashboard Empty" class="mb-3" />

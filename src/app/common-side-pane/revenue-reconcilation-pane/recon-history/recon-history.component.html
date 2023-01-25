@@ -23,17 +23,18 @@
       <div class="mr-1 history">
         <tr class="row ml-0 mr-3 report" *ngFor="let data of reconReportHistoryByGoal ; let i = index">
           <td class="col-4 text-break t-12 px-2 d-color mt-2 flex-column d-flex">
-            <p class="m-0 p-0 flex-column" *ngIf="data.history_user__username">
-              {{ data.history_user__username | titlecase }} </p>
-            <p class="m-0 p-0 flex-column" *ngIf="!data.history_user__username"> - </p>
+            <p class="m-0 p-0 flex-column" *ngIf="data.history_user_name">
+              {{ data.history_user_name | titlecase }} </p>
+            <p class="m-0 p-0 flex-column" *ngIf="!data.history_user_name"> - </p>
             <p class="pt-1 flex-column t-10" style="color: #9798AC;"> {{ data.history_time }} </p>
           </td>
           <td class="col-4 text-break t-12 px-2 d-color mt-2 flex-column d-flex">
-            <p class="m-0 pt-1 flex-column"> {{ data.key | titlecase }} </p>
-            <p class="pt-1 flex-column t-10" style="color: #9798AC;"> {{ data.startDate | date: "MMM '''yy" }}</p>
+            <p class="m-0 pt-1 flex-column"> {{ data.field | titlecase }} </p>
+            <p class="pt-1 flex-column t-10" style="color: #9798AC;"> {{ data.history_date | date: "MMM '''yy" }}</p>
           </td>
           <td class="col-4 text-break px-2 pt-1 manatee-color mt-2">
-            <p class="m-0 p-0 t-10"> to <span class="d-color t-12">{{ data.value }} </span></p>
+            <p class="m-0 p-0 t-10"> To <span class="d-color t-12">{{ data.new_value }} </span></p>
+            <p class="pt-1 flex-column t-10" style="color: #9798AC;"> From <span class="d-color t-12"> {{ data.old_value }}</span></p>
           </td>
         </tr>
         <div *ngIf="reconReportHistoryByGoal.length > 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>

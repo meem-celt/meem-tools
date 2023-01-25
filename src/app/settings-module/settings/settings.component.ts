@@ -1,9 +1,10 @@
-import { AfterViewInit, Component, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Tab } from 'src/app/shared-module/_model/tab.model';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-settings',
@@ -27,16 +28,16 @@ export class SettingsComponent implements OnInit, AfterViewInit {
     private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private api: ApiService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef,
+    private userService: UserService
   ) {}
 
   ngOnInit(): void {
     this.getSettingsList();
     this.dataShare.setStickyHeaderTitle({ 'page': 'settings', 'title': this.title });
-    this.dataShare.setPermission('admin');
+    this.dataShare.setPermission(this.userService.userProfileDetails?.is_superuser ? 'admin' : 'edit');
     this.breadcrumbService.addBreadcrumb({type: 'Settings', label: this.title, url: this.router.url });
-    document.getElementsByTagName('body')[0].style.background = 'linear-gradient(180deg, #1a1c2a 40%, #dfdfe6 40%)';
-    document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
     this.navTabReloadSubscription = this.dataShare.getNavTabReload().subscribe(result => {
       if (result) {
         this.loadTabFromSubscription(result);
@@ -44,11 +45,16 @@ export class SettingsComponent implements OnInit, AfterViewInit {
     });
   }
 
+  ngAfterViewInit() {
+    this.setDataTableDisplayMeta();
+  }
+
   getSettingsList() {
     this.api.getTabConfiguration('settingsPage').subscribe(result => {
       if (result && result[0] && result[0].tab && result[0].tab.length > 0) {
         this.menu = result[0].tab;
         this.activeMenu = result[0].tab[0];
+        this.cdr.detectChanges();
       }
     });
   }
@@ -63,17 +69,6 @@ export class SettingsComponent implements OnInit, AfterViewInit {
     }
   }
 
-  ngAfterViewInit() {
-    this.setDataTableDisplayMeta();
-  }
-
-  ngOnDestroy() {
-    document.getElementsByTagName('body')[0].style.removeProperty('background');
-    if (this.navTabReloadSubscription) {
-      this.navTabReloadSubscription.unsubscribe();
-    }
-  }
-
   setDataTableDisplayMeta() {
     const settingsContainer = document.getElementsByClassName("settings-container");
     if (settingsContainer.length > 0) {
@@ -83,4 +78,9 @@ export class SettingsComponent implements OnInit, AfterViewInit {
     }
   }
 
+  ngOnDestroy() {
+    if (this.navTabReloadSubscription) {
+      this.navTabReloadSubscription.unsubscribe();
+    }
+  }
 }

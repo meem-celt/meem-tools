@@ -49,12 +49,21 @@ export class DataShareService {
     private rightClickEntityDetails = new BehaviorSubject<{}>({});
     private formPaneStatus = new BehaviorSubject<{}>({});
     private pushToAdserverButtonStatus = new Subject<boolean>();
+    private notificationAction =  new BehaviorSubject<{}>({});
+    private dialogForm = new BehaviorSubject<{}>({});;
+    private popUpInfo = new BehaviorSubject<{}>({});
 
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
     }
     setFilePreviewModalState(state) {
         this.toggleFilePreviewModal.next(state);
+    }
+    getPopUpInfo() {
+        return this.popUpInfo.asObservable();
+    }
+    setPopUpInfo(state) {
+        this.popUpInfo.next(state);
     }
     getNotificationPermission() {
         return this.hasNotificationPermissions.asObservable();
@@ -189,8 +198,9 @@ export class DataShareService {
         return { 'currentYear': currentYear, 'currentMonth': currentMonth };
     }
 
-    getRandomColor() {
+    getRandomColor(exist: string[] = []) {
         let colors = ['#FF5252', '#FF9800', '#FCD740', '#19D27E', '#37DEFC', '#7B40FF', '#FC4DC5'];
+        colors = colors.filter(color => !exist.includes(color));
         return colors[Math.floor(Math.random() * colors.length)];
     }
 
@@ -464,5 +474,21 @@ export class DataShareService {
 
     getPushToAdserverButtonStatus() {
         return this.pushToAdserverButtonStatus.asObservable();
+    }
+
+    setNotificationAction(state) {
+        this.notificationAction.next(state);
+    }
+
+    getNotificationAction() {
+        return this.notificationAction.asObservable();
+    }
+
+    toggleDialogForm(state) {
+        this.dialogForm.next(state);
+    }
+
+    getDialogForm() {
+        return this.dialogForm.asObservable();
     }
 }

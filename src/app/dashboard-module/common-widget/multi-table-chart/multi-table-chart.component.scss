@@ -1,0 +1,22 @@
+@import 'voiro-color';
+
+.col-2, .col-3 {
+    border-right: 1px solid $dashboard-row-border;
+}
+
+.calculatedValues {
+    border-bottom: 1px solid $dashboard-row-border;
+    height: 75px;
+
+    > div {
+        padding-left: 16px;
+    }
+}
+
+.subTab {
+    border-radius: 5px;
+}
+
+.active {
+    border: 1px solid $primary-blue;
+}

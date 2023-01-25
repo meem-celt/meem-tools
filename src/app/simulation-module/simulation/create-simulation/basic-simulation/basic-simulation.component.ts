@@ -219,7 +219,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
             this.createUpdateSimulation(data);
           }
         } else {
-          this.utilService.setToast('Please configure dimension', 'error');
+          this.utilService.setToast('Please configure dimension');
         }
       } else {
         if (this.isSaveWizardData) {
@@ -253,11 +253,11 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
           this.mixpanelWidgetEvent(true, res.id);
         }
         if (res && (res.status === 'success' || res.status === 'Success' || res.status === 'SUCCESS')) {
-          this.utilService.setToasterHTML('success', 'Generating Simulation', 'Dismiss');
+          this.utilService.setToasterHTML('success', 'Generating Simulation');
         }
 
         if (res && (res.status === 'queued' || res.status === 'Queued' || res.status === 'QUEUED')) {
-          this.utilService.setToasterHTML('generating', 'Generating Simulation', 'Dismiss');
+          this.utilService.setToasterHTML('generating', 'Generating Simulation');
         }
         const currentTabOnLoad = wizard['dimension'] === 'Campaign' ? 'Goal' : wizard['dimension'];
         this.router.navigate(['/simulation'], { state: { currentTabOnLoad: currentTabOnLoad } });

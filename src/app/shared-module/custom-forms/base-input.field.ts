@@ -11,7 +11,7 @@ export class BaseInputField<T> {
   placeHolder: string;
   url: String;
   queryOperator: String;
-  metaData: JSON;
+  metaData: any;
   disabled: boolean;
   showIsOptional: boolean;
   showIsRequired: boolean;
@@ -37,7 +37,7 @@ export class BaseInputField<T> {
     placeHolder?: string,
     url?: String,
     queryOperator?: String,
-    metaData?: JSON,
+    metaData?: any,
     disabled?: boolean,
     showIsOptional?: boolean,
     showIsRequired?: boolean,

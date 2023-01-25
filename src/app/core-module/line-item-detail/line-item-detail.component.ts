@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -11,7 +11,6 @@ import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-pa
   selector: 'app-line-item-detail',
   templateUrl: './line-item-detail.component.html',
   styleUrls: ['./../../shared-module/detail-page/detail-page.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [titleLoadingAnimation],
   host: {
     class: 'd-flex container-fluid'
@@ -23,7 +22,7 @@ export class LineItemDetailComponent extends DetailPageComponent implements OnIn
     private breadcrumbService: BreadcrumbService,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
-    private cdr: ChangeDetectorRef) {
+    public cdr: ChangeDetectorRef) {
     super(route, router);
   }
 

@@ -36,7 +36,9 @@ export namespace InputFieldConfig {
     export const percentageCalculator = 'percentageCalculator';
     export const dashboardDropdown = 'dashboardDropdown';
     export const dashboardMultiSelectDropdown = 'dashboardMultiSelectDropdown';
+    export const yearPicker = 'yearPicker';
     export const yearRangePicker = 'yearRangePicker';
+    export const financialYearPicker = 'financialYearPicker';
     export const multiInputFields = 'multiInputFields';
     export const otp = 'otp';
     export const weekArray = [

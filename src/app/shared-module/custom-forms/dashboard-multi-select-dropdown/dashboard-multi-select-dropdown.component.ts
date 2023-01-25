@@ -1,17 +1,18 @@
-import { Component, OnInit, Input, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { debounceTime, Subject, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-dashboard-multi-select-dropdown',
   templateUrl: './dashboard-multi-select-dropdown.component.html',
-  styleUrls: ['./dashboard-multi-select-dropdown.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./dashboard-multi-select-dropdown.component.scss']
 })
 export class DashboardMutliSelectDropdownComponent implements OnInit {
-  @Input() fields: any;
+  @ViewChild('dropdownList') dropdownList: ElementRef;
   @Input() form: UntypedFormGroup;
+  @Input() fields: any;
   isExpanded = false;
   data: any;
   allOptions = [];
@@ -22,39 +23,59 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   dataSubscription: Subscription;
   displayText = 'All';
   start = 0;
-  loader = false;
+  loader = true;
   selectAll: boolean;
+  rightAlign = false;
+  subject: Subject<string> = new Subject();
+  isCheckedAll: boolean;
 
-  constructor(private api: ApiService, private cdr: ChangeDetectorRef) { }
+  constructor(private api: ApiService, private cdr: ChangeDetectorRef, private userService: UserService) { }
 
   ngOnInit(): void {
-    this.setSelectAll();
-    this.getData();
+    this.subject.pipe(debounceTime(500)).subscribe(text => {
+      this.searchText = text;
+      this.loader = true;
+      this.options = [];
+      this.start = 0;
+      this.getData();
+    });
+    this.setDefaultCurrentUser();
+    if (this.fields.metaData?.selectAll) {
+      this.selectAll = true;
+      this.isCheckedAll = true;
+    }
+    if (this.fields.metaData?.rightAlign) {
+      this.rightAlign = this.fields.metaData.rightAlign;
+    }
   }
 
-  setSelectAll() {
-    if (this.fields && this.fields.metaData && this.fields.metaData['selectAll']) {
-      this.api.getTypeHeadSearch(this.fields.url + 'noPagination=true').subscribe((result) => {
-        if (result.length > 0) {
-          this.selectAll = true;
-          this.allOptions = [...result];
-          this.selectedOptions = [...result];
-          this.cdr.detectChanges();
+  setDefaultCurrentUser() {
+    if (this.fields.metaData?.setDefaultCurrentUser) {
+      this.api.getSalesPersonId(this.userService?.userProfileDetails?.id).subscribe(salesPerson => {
+        if (salesPerson.results?.length) {
+          this.selectedOptions = [...salesPerson.results];
+          this.applyChanges();
         }
+        this.cdr.detectChanges();
       });
     }
   }
 
   getData() {
     let params = {};
-    params['length'] = 10;
-    params['start'] = this.start;
+    if (!this.fields?.metaData?.isCustomApi) {
+      params['length'] = 10;
+      params['start'] = this.start;
+    }
     params['search'] = this.searchText;
     let url = this.fields.url.concat(this.api.toQueryParams(params)) + '&';
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
     this.dataSubscription = this.api.getBaseURL(url).subscribe(result => {
+      if (this.fields.metaData?.customIdField) {
+        result.results = result.results.map((row: any) => { return { id: row[this.fields.metaData.customIdField], name: row['name'] } } );
+      }
       this.options = [...this.options, ...result.results];
       this.start = result.next ? (this.start + 10) : -1;
       this.loader = false;
@@ -62,24 +83,27 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     });
   }
 
-  search(text: string) {
-    this.searchText = text;
-    this.loader = true;
-    this.options = [];
+  onDropDownClick(event: any) {
     this.getData();
+    this.isExpanded = !this.isExpanded;
+    const top = (event.clientY + 10) + 'px';
+    const left = (event.clientX - (this.rightAlign ? 0 : 300)) + 'px';
+    const insetString =`inset: ${top} auto auto ${left}`;
+
+    setTimeout(() => {
+      this.dropdownList.nativeElement.style = insetString;
+    }, 50);
+  }
+
+  search(text: string) {
+    this.subject.next(text);
   }
 
   isChecked(id: number) {
-    let output = false;
-    const data = [...this.selectedOptions];
-    if (data.findIndex((x: any) => x.id === id) !== -1) {
-      output = true;
+    if (this.selectedOptions.findIndex((x: any) => x.id === id) !== -1) {
+      return true;
     }
-    return output;
-  }
-
-  isCheckedAll() {
-    return this.allOptions.length > 0 && this.allOptions.length == this.selectedOptions.length;
+    return false;
   }
 
   setValue(opt: any, event: any) {
@@ -92,13 +116,24 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
         data.splice(index, 1);
       }
     }
+    if ((this.start == -1 && data.length == this.options.length)) {
+      data = [];
+      event.target.checked = false;
+    }
     this.selectedOptions = [...data];
+    this.isCheckedAll = this.selectedOptions.length == 0;
     this.cdr.detectChanges();
   }
 
-  setAll(event: any) {
-    this.selectedOptions = event.target.checked ? [...this.allOptions] : [];
+  setAll() {
+    this.selectedOptions = [];
     this.cdr.detectChanges();
+  }
+
+  preventDeselect(event: any) {
+    if (this.isCheckedAll) {
+      event.preventDefault();
+    }
   }
 
   onScroll(event: any) {
@@ -111,7 +146,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   }
 
   applyChanges() {
-    if (this.selectAll && this.allOptions.length == this.selectedOptions.length) {
+    if (this.selectAll && this.allOptions.length == this.selectedOptions.length && !this.fields.metaData?.setAll) {
       this.form.controls[this.fields.key].setValue([]);
     } else {
       this.form.controls[this.fields.key].setValue(this.selectedOptions);

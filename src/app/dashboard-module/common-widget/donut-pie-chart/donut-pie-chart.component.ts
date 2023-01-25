@@ -18,7 +18,7 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
   @Input() type: string;
   @Input() params: any;
   @Input() paramsChanged: number;
-  @Input() globalFilterMixpanel: any;
+  @Input() filtersMixpanel: any;
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
@@ -26,7 +26,7 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
   showTotal = false;
   dimensionGraph = false;
   total = 0;
-  values = {};
+  values = [];
   maxValue: any;
   chartMetrics = [];
   colors = [];
@@ -42,28 +42,41 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
         test += '<div class="sub-text l-color text-uppercase">' + item.name + '</div></div></div>';
         return test;
       },
-      position: (point, params, dom, rect, size) => {
+      position: (point: any, params: any, dom: any, rect: any, size: any) => {
         let x = point[0];
         let y = point[1];
         let viewWidth = size.viewSize[0];
+        let viewHeight = size.viewSize[1];
         let boxWidth = size.contentSize[0];
         let boxHeight = size.contentSize[1];
         let posX = 0;
         let posY = 0;
         
-        if (this.cardData.card_type_name != 'A2V') {
-          posX = x + 15; 
-        } else {
-          if (x + 15 > viewWidth - boxWidth - 5) {
-            posX = viewWidth - boxWidth - 5; 
+        if (x >= viewWidth / 2) {
+          if (x - boxWidth - 15 > 15) {
+            posX = x - boxWidth - 15; 
           } else {
-            posX = x + 15;
+            posX = 15;
+          }
+        } else {
+          if (x + 15 > viewWidth - boxWidth - 15) {
+            posX = viewWidth - boxWidth - 15; 
+          } else {
+            posX = x + 15; 
           }
         }
-        if (y < boxHeight) {
-          posY = 5; 
+        if (y >= viewHeight / 2) {
+          if (y - boxHeight - 15 > 15) {
+            posY = y - boxHeight - 15; 
+          } else {
+            posY = 15;
+          }
         } else {
-          posY = y - boxHeight;
+          if (y + 15 > viewHeight - boxHeight - 15) {
+            posY = viewHeight - boxHeight - 15; 
+          } else {
+            posY = y + 15; 
+          }
         }
         return [posX, posY];
       },
@@ -76,6 +89,7 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
         name: '',
         type: 'pie',
         radius: '80%',
+        clockwise: false,
         label: {
           show: false
         },
@@ -144,30 +158,66 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
     this.chartOption.series[0].data = [];
     this.chartMetrics = [];
     this.total = 0;
-    this.values = {};
+    this.values = [];
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
     this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       if (this.dimensionGraph) {
-        result = result.filter((row: any) => row[this.cardData.dimension] !== null);
+        let nullValue = result.findIndex((el: any) => el[this.cardData.dimension] == null);
+        if (nullValue > -1) {
+          let emptyNull = true;
+          if (!this.cardData?.chart_meta?.hideOthers) {
+            this.cardData.metrics.forEach((element: any) => {
+              if (result[nullValue][element.key + '__sum']) {
+                emptyNull = false;
+              }
+            });
+          }
+          if (!emptyNull) {
+            result[nullValue][this.cardData.dimension] = 'Others';
+          } else {
+            result.splice(nullValue, 1);
+          }
+        }
       }
-      if (result.length > 0) {
+      if (result.length) {
         let allArray = [];
         if (this.dimensionGraph) {
-          result.forEach((row: any) => {
-            let value = row[this.cardData.metrics[0].key + '__sum'] === null ? 0 : row[this.cardData.metrics[0].key + '__sum'];
-            this.chartOption.series[0].data.push({ 'name': row[this.cardData.dimension], 'value': value });
-            this.values[row[this.cardData.dimension]] = value;
-            allArray.push(value);
-            this.total += value;
-          });
+          let dimensions = this.cardData.chart_meta?.dimensions;
+          if (dimensions?.length) {
+            dimensions.forEach((dimension: any) => {
+              let name = dimension?.name ? dimension.name : dimension.key;
+              let row = result.find((row: any) => row[this.cardData.dimension] == dimension.key);
+              let value = 0;
+              let key = dimension?.metric ? dimension.metric : (this.cardData.metrics[0].key + '__sum');
+              if (row) {
+                value = row[key] === null ? 0 : row[key];
+              }
+              this.chartOption.series[0].data.push({ 'name': name, 'value': value });
+              this.values.push({ 'name': name, 'value': value });
+              allArray.push(value);
+              this.total += value;
+            });
+            if (this.total == 0) {
+              this.resultsArrived(true);
+              return;
+            }
+          } else {
+            result.forEach((row: any) => {
+              let value = row[this.cardData.metrics[0].key + '__sum'] === null ? 0 : row[this.cardData.metrics[0].key + '__sum'];
+              this.chartOption.series[0].data.push({ 'name': row[this.cardData.dimension], 'value': value });
+              this.values.push({ 'name': row[this.cardData.dimension], 'value': value });
+              allArray.push(value);
+              this.total += value;
+            });
+          }
         } else {
           result = result[0];
           this.cardData.metrics.forEach((element: any) => {
             let value = result[element.key + '__sum'] === null ? 0 : result[element.key + '__sum'];
             this.chartOption.series[0].data.push({ 'name': element.name, 'value': value });
-            this.values[element.name] = value;
+            this.values.push({ 'name': element.name, 'value': value });
             allArray.push(value);
             this.total += value;
           });
@@ -178,7 +228,7 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
         if (this.type == 'Donut' && this.showTotal) {
           this.chartOption.series[0].label = {
             color: '#FFF',
-            fontSize: this.cardData.card_type_name == 'A2V' ? '24' : '14',
+            fontSize: this.cardData.card_type_name == 'A2V' ? '22' : '14',
             position: 'center',
             formatter: () => {
               return this.formatValue(this.total);
@@ -219,7 +269,7 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime, this.globalFilterMixpanel);
+    this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime, this.filtersMixpanel);
   }
 
   ngOnDestroy(): void {

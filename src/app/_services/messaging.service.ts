@@ -34,9 +34,9 @@ export class MessagingService {
         'token': this.currentToken
       }
       this.api.registerDevice(data).subscribe({ next: result => {
-        console.log(`Device registered with Phoenix.`);
+        console.warn(`Device registered with Phoenix.`);
       }, error: error => {
-        console.log(`Device could not be registered with Phoenix.`);
+        console.warn(`Device could not be registered with Phoenix.`);
       }});
     }
   }
@@ -46,9 +46,9 @@ export class MessagingService {
       'token': this.currentToken
     }
     this.api.deregisterDevice(data).subscribe({ next: result => {
-      console.log(`Device deregistered with Phoenix.`);
+      console.warn(`Device deregistered with Phoenix.`);
     }, error: error => {
-      console.log(`Device could not be registered with Phoenix.`);
+      console.warn(`Device could not be registered with Phoenix.`);
     }});
   }
 
@@ -59,9 +59,9 @@ export class MessagingService {
       'type': 'web'
     };
     this.api.registerFCM(fcm).subscribe({ next: () => {
-      console.log("Registered new device");
+      console.warn("Registered new device");
     }, error: error => {
-      console.log("This device is already registered");
+      console.warn("This device is already registered");
     }});
   }
 

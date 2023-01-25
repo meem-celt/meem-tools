@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Snack } from 'src/app/_models/snackbar';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -12,7 +12,7 @@ export class SnackbarComponent implements OnInit, OnDestroy {
   snacks: Array<Snack> = [];
   snackbarSubscription: Subscription;
 
-  constructor(private dataShare: DataShareService) { }
+  constructor(private dataShare: DataShareService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.snackbarSubscription = this.dataShare.getSnackbar().subscribe(snack => {
@@ -28,13 +28,13 @@ export class SnackbarComponent implements OnInit, OnDestroy {
     });
   }
 
-  add(snack) {
+  add(snack: Snack) {
     let existing = this.snacks.filter(snackElem => (snackElem.msg === snack.msg || (!snack.msg && snackElem.html === snack.html)));
     if (existing.length > 0) {
       this.remove(existing[0].id);
     }
 
-    let timeout;
+    let timeout: NodeJS.Timeout;
     const id = this.uuid();
 
     if (snack.timeout) {
@@ -59,9 +59,10 @@ export class SnackbarComponent implements OnInit, OnDestroy {
     }
 
     this.snacks.push(data);
+    this.cdr.detectChanges();
   }
 
-  remove(id) {
+  remove(id: string) {
     const snack = this.snacks.find(obj => obj.id === id);
 
     if (snack) {
@@ -74,6 +75,7 @@ export class SnackbarComponent implements OnInit, OnDestroy {
       }
 
       this.snacks = this.snacks.filter(obj => obj.id !== id);
+      this.cdr.detectChanges();
     }
   }
 

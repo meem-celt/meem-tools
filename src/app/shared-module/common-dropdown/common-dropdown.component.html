@@ -1,0 +1,76 @@
+<div class="position-relative" id="{{icon}}" dropdown [dropup]="isDropUp" #mainDropDownRef="bs-dropdown"
+    *ngIf="dropDownItems?.mainDropdown && dropDownItems.mainDropdown.length >= 1" (isOpenChange)="setStyle()">
+    <div [innerHTML]="icon | iconHtml : iconClass" *ngIf="icon" class="cursor" dropdownToggle></div>
+    <div class="" id="dropdown-config" *dropdownMenu class="dropdown-menu" role="menu"
+        aria-labelledby="button-config"
+        [style.left]="styleCSS?.left ? styleCSS.left : setStyleMainDropDown('dropDownRef')">
+        <span *ngFor="let config of dropDownItems.mainDropdown" (click)="setDropdownValue(config)">
+            <!-- level 1 -->
+            <li role="menuitem" class="" *ngIf="!config.subOptions"
+                [style.display]="isHidden(config) ? 'none' : 'block'" #dropDownRef>
+                <span class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2">
+                    <span [ngClass]="config.cssClass ? config.cssClass : ''">{{ config.name }}</span>
+                </span>
+            </li>
+            <!-- level 1 ends-->
+            <!-- level 2 -->
+            <li role="menuitem" dropdown triggers="mouseover"
+                placement="{{dropDownPlacement ? dropDownPlacement : 'right'}}" container="body"
+                *ngIf="config.subOptions">
+                <a dropdownToggle class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2"
+                    (click)="false" [style.display]="isHidden(config) ? 'none' : 'block'">{{ config.name }}</a>
+                <ul *dropdownMenu class="dropdown-menu sub-dropdown-menu py-0" role="menu"
+                    [ngClass]="dropDownPlacement ? 'sub-dropdown-' + dropDownPlacement : ''"
+                    [style.left]="styleCSS?.subDropdownLeft ? styleCSS.subDropdownLeft : ''"
+                    [style.width]="styleCSS?.subDropdownRight ? styleCSS.subDropdownRight : ''">
+                    <span *ngFor="let subConfig of config.subOptions" (click)="setDropdownValue(subConfig)"
+                        [style.display]="isHidden(subConfig) ? 'none' : 'block'">
+                        <li role="menuitem" *ngIf="!subConfig.subOptions" class="cursor px-0">
+                            <span *ngIf="!subConfig.innerHTML"
+                                class="dropdown-item sbh-12 fw-400 wsp-color text-capitalize px-4 py-2">
+                                <span [ngClass]="subConfig.cssClass ? subConfig.cssClass : ''">{{
+                                    subConfig.name }}</span></span>
+                            <span *ngIf="subConfig.innerHTML" [innerHTML]="subConfig.innerHTML"></span>
+                        </li>
+                        <!-- level 3 -->
+                        <li role="menuitem" dropdown triggers="mouseover"
+                            placement="{{dropDownPlacement ? dropDownPlacement : 'right'}}" container="body"
+                            *ngIf="subConfig.subOptions">
+                            <a dropdownToggle class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2"
+                                (click)="false">{{ subConfig.name }}</a>
+                            <ul *dropdownMenu class="dropdown-menu sub-dropdown-menu" role="menu"
+                                [ngClass]="dropDownPlacement ? 'sub-dropdown-' + dropDownPlacement : ''">
+                                <span *ngFor="let option of subConfig.subOptions" (click)="setDropdownValue(option)">
+                                    <li role="menuitem"
+                                        class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2">{{
+                                        option.name }}</li>
+                                </span>
+                            </ul>
+                        </li>
+                        <!-- level 3 ends -->
+                    </span>
+                    <li class="divider dropdown-divider"
+                        *ngIf="config.extraSubOptions && config.extraSubOptions.length > 0"></li>
+                    <span *ngIf="config.extraSubOptions">
+                        <span *ngFor="let opt of config.extraSubOptions" (click)="setDropdownValue(opt)">
+                            <li role="menuitem"><a
+                                    class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2">{{
+                                    opt.name }}</a>
+                            </li>
+                        </span>
+                    </span>
+                </ul>
+            </li>
+            <!-- level 2 ends -->
+        </span>
+        <li class="divider dropdown-divider"
+            *ngIf="dropDownItems?.extraDropDownValues && dropDownItems.extraDropDownValues.length > 0"></li>
+        <span *ngIf="dropDownItems?.extraDropDownValues">
+            <span *ngFor="let config of dropDownItems.extraDropDownValues" (click)="setDropdownValue(config)">
+                <li role="menuitem"><a class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2">{{
+                        config.name }}</a>
+                </li>
+            </span>
+        </span>
+    </div>
+</div>

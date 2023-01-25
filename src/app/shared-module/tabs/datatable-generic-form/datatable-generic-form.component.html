@@ -1,4 +1,4 @@
-<app-skelton-loader *ngIf="!tabsLoaded" height="440" backgroundAnimationColor="#E5E7EF">
+<app-skelton-loader *ngIf="!tabsLoaded" height="435" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
 <div id="line-item-targeting-wrapper" class="white-background row rounded m-0" *ngIf="tabsLoaded" 
     (click)="setStartTime()">
@@ -8,9 +8,8 @@
         </div>
     </div>
     <div class="border-right loadingAnim" style="width: 200px;" *ngIf="tabsLoaded">
-        <div class="px-3 py-4 sbh-12 mg-color">{{ title }}</div>
-        <hr class="mt-0">
-        <div class="targeting-tabs">
+        <div class="px-3 py-4 sbh-12 mg-color border-bottom">{{ title }}</div>
+        <div class="overflow-y-auto" style="height: calc(100% - 58px)">
             <div *ngFor="let tab of tabs;let index = index" (click)="onTabSelect(index)" class="cursor p-3"
                 [ngClass]="index==activeIndex ? 'active' :''">
                 <div class="d-flex justify-content-between align-items-center">
@@ -23,8 +22,8 @@
             </div>
         </div>
     </div>
-    <div class="p-0 loadingAnim" style="width: calc(100% - 200px);" [style.visibility]="loaded ? 'visible' : 'hidden'">
-        <div class="p-3">
+    <div class="p-0 h-100 loadingAnim" style="width: calc(100% - 200px);" [style.visibility]="loaded ? 'visible' : 'hidden'">
+        <div class="px-3 pt-3 pb-2">
             <div class="t-14 d-color">
                 {{ tabs[activeIndex]?.displayName }}
             </div>
@@ -39,7 +38,7 @@
             </app-common-form>
             <ptp-links *ngSwitchCase="'ptp-links'"></ptp-links>
         </div>
-        <div class="d-flex justify-content-end mt-1 p-3 border-top footer">
+        <div class="d-flex justify-content-end p-3 border-top footer">
             <button class="btn btn-link btn-md pr-3" (click)="resetForm()">Cancel</button>
             <button type="submit" class="btn btn-primary btn-md mr-3" (click)="tabSelect = false;submit=submit+1;"
                 [disabled]="permission=='view'">Update

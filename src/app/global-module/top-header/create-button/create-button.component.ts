@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
@@ -30,28 +30,15 @@ export class CreateButtonComponent implements OnInit {
     private clientNameService: ClientNameConventionService,
     private pageConfig: PageComponentActionsService,
     private utilService: UtilsService,
-    private formUtilService: FormUtilService) { }
+    private formUtilService: FormUtilService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
-    this.getAdServerList();
     this.config();
     this.router.events.subscribe((val) => {
       if (val instanceof NavigationEnd) {
         this.createConfig = [];
         this.config();
-      }
-    });
-  }
-
-  getAdServerList() {
-    this.service.getBaseURL('core/adServer/?fields=id,name&ordering=id&isActive=true&is_deleted=false').subscribe(result => {
-      if (result.results && result.results.length > 0) {
-        this.adserverList = result.results.map(element => {
-          return {
-            "name": "Create Goal Template - ".concat(element.name),
-            "key": CreateButton.createGoalTemplate.concat(element.name)
-          }
-        });;
       }
     });
   }
@@ -133,5 +120,6 @@ export class CreateButtonComponent implements OnInit {
       }
         return (await urlFn).concat(createButtonConfig);
     }, []);
+    this.cdr.detectChanges();
   }
 } 

@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
 import { ChangeImageModalComponent } from '../change-image-modal/change-image-modal.component';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-organization-logo',
@@ -11,19 +11,18 @@ export class OrganizationLogoComponent implements OnInit {
   @ViewChild('changeImageModal', {static: false}) changeImageModal: ChangeImageModalComponent;
   logo: any;
 
-  constructor(private apiService: ApiService) { }
+  constructor(private userService: UserService) { }
 
   ngOnInit(): void {
     this.getUserDetails();
   }
 
   getUserDetails() {
-    let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+    let userDetails = { ...this.userService.userProfileDetails};
     this.logo = userDetails?.logo ? userDetails.logo : './assets/images/voiro_logo.svg';
   }
 
   openChangeModal() {
     this.changeImageModal.openModal();
   }
-
 }

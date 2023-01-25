@@ -1,4 +1,4 @@
-import { Input, OnInit, Output, Component, OnDestroy, QueryList, ElementRef, ViewChildren, EventEmitter, HostListener, AfterViewInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Input, OnInit, Output, Component, OnDestroy, QueryList, ElementRef, ViewChildren, EventEmitter, HostListener, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormArray, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { NgxOtpStatus, NgxOtpBehavior, NgxOtpInputConfig } from './ngx-otp-input.model';
@@ -8,7 +8,6 @@ import { NgxOtpInputService } from './ngx-otp-input.service';
   selector: 'ngx-otp-input',
   templateUrl: './ngx-otp-input.component.html',
   styleUrls: ['./ngx-otp-input.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NgxOtpInputComponent implements OnInit, AfterViewInit, OnDestroy {
   ngxOtpArray = new UntypedFormArray([]);

@@ -10,7 +10,7 @@
                 </div>
                 <!-- Options -->
                 <div class="row d-flex flex-column">
-                    <div *ngFor="let m of menu;let i=index;" class="col t-12 option-col" (click)="activeMenu=m"
+                    <div *ngFor="let m of menu;let i=index;" class="col t-12 px-4 py-3" (click)="activeMenu=m"
                             [ngClass]="m.id===activeMenu.id ? 'active' : 'cursor'">
                         {{ m.displayName ? m.displayName : m.name }}
                         <span class="icon2-chevron-right d-color t-14 float-right right-arrow" 
@@ -20,7 +20,7 @@
             </div>
             <!-- Right Pane -->
 
-            <div id="tabs" class="col-9 right-pane" *ngIf="activeMenu">
+            <div id="tabs" class="col-9 p-4" *ngIf="activeMenu">
                 <div class="row m-0">
                     <div class="col t-14 p-0">
                         {{ activeMenu.displayName ? activeMenu.displayName : activeMenu.name }}
@@ -31,7 +31,7 @@
                         {{ activeMenu.description }}
                     </div>
                 </div>
-                <div [ngSwitch]="activeMenu.controlType" class="mt-3" id="tabs">
+                <div [ngSwitch]="activeMenu.controlType" class="mt-2" id="tabs">
                     <app-organization-logo *ngSwitchCase="'organizationLogo'"></app-organization-logo>
                     <app-tabs *ngSwitchCase="'phoenixTab'" 
                         [pageName]="activeMenu.meta.key"

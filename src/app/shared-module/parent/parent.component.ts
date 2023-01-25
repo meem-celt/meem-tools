@@ -28,7 +28,7 @@ export class ParentComponent {
 
       lookUpKey.forEach((key, index) => {
         if(form && form.controls && form.controls.hasOwnProperty(key)) {
-          if (form.controls[key].value.toString() == lookUpValue[index]) {
+          if (form.controls[key].value && form.controls[key].value.toString() == lookUpValue[index]) {
             if (fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
               form.controls[fields.key].disable();
               fields.disabled = true;

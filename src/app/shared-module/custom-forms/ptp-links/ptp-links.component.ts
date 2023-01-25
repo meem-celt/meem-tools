@@ -31,7 +31,7 @@ export class PtpLinksComponent implements AfterViewInit {
         this.formatResult(result);
       });
     }).catch(error => {
-      this.utils.setToast(error.error['error_message'], 'error');
+      this.utils.setToast(error.error['error_message']);
       this.loaded = true;
       this.cdr.detectChanges();
     });

@@ -123,6 +123,14 @@
 .option-white-color, .ow-color {
     color: $option-white !important;
 }
+
+.wizard-summary-pane-bg-color, .wsp-color {
+    color: $wizard-summary-pane-bg-color !important;
+}
+
+.ghost-white-color, .gw-color {
+    color: $ghost-white !important;
+}
  
 // background-color
 .background-dark-gray, .bd-color {
@@ -221,19 +229,19 @@
     background-color: transparent !important;
 }
 
+.background-martinique-color, .bmc-color {
+    background-color: $martinique-color !important;
+}
+
+.background-ghost-white-color, .bgw-color {
+    background-color: $ghost-white !important;
+}
+
+
 .submit-button, .sb-button {
     background-color: #1e90ff;
     border-color: #1e90ff;
     border-radius: 4px;
-}
-
-.sub-header-16, .sbh-16 {
-    font-size: 16px;
-    font-weight: 500;
-    font-stretch: normal;
-    font-style: normal;
-    line-height: normal;
-    letter-spacing: normal;
 }
 
 // header with 500 
@@ -453,6 +461,16 @@
 
 .echo-blue, .eb-color {
     color: #B5B9CB;
+}
+
+.h-90 {
+    min-height: 90%;
+    max-height: 90%;
+}
+
+.w-90 {
+    min-width: 90%;
+    max-width: 90%;
 }
 
 .w-54 {

@@ -1,6 +1,5 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
-import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-ticket-pane',
@@ -16,18 +15,14 @@ export class TicketPaneComponent implements OnInit {
   loaded = false;
   name: string;
   status: string;
-  subTab: number;
-  tabs = [];
+  subTab = 0;
+  tabs = ['Timeline'];
   permission: string;
   
-  constructor(private service: ApiService, private utilsService: UtilsService) { }
+  constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.id = this.data.id;
-    if (this.utilsService.isPageComponentActions('ticketsTimeline')) {
-      this.tabs.push('Timeline');
-      this.subTab = 0;
-    }
   }
 
   getBaseData(result: any) {
@@ -39,6 +34,7 @@ export class TicketPaneComponent implements OnInit {
       this.service.getBaseURL(`core/${result.content_type.model}/${result.object_id}/?fields=name`).subscribe(res => {
         this.name = res.name;
         this.loaded = true;
+        this.cdr.detectChanges();
       });
     }
   }

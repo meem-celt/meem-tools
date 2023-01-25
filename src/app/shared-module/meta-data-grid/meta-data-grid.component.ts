@@ -1,10 +1,12 @@
 import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef, OnInit, Output, EventEmitter, HostBinding } from '@angular/core';
-import { forkJoin, map, Observable, Subscription } from 'rxjs';
+import { forkJoin, lastValueFrom, map, Observable, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { Utility } from 'src/app/_helper/utils';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-meta-data-grid',
@@ -30,37 +32,34 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     'mode': 'light',
     'isDetailPage': false,
     'templateRows': 2,
-    'mixPanelExpanded': false,
+    'mixPanelExpanded': false
   };
+  @Input() config: any;;
   data_dict: any[] = [];
   count = 0;
   metaCountDisplay = 6;
-  config: any;
   startTime: number;
   endTime: number;
   gridContainerClass: string = 'light mt-3';
   divItemClass: string = 'd-color';
   maxMetaCount: number = 6;
-  popUpHeading;
-  columnHeading=[]; 
-  values=[];
-  isShowPopUp = false;
-  popUpData: any={};
+  values = [];
+  popUpData: any = {};
+  position;
   renderBy: string = 'columns';
   itemsInOneFlow: number = 2;
   isExpanded: boolean = false;
   metaDataLoaded: boolean = false;
   detailPageGridItemWidth: string = 'calc((100% / 4) - 2px)'
   metaReloadSubscription: Subscription;
-  
 
-  constructor(
+  constructor(private router: Router,
     private cdr: ChangeDetectorRef,
     private service: ApiService,
     private utilService: UtilsService,
     private mixpanelService: MixpanelService,
     private dataShare: DataShareService
-    ) { }
+  ) { }
 
   ngOnInit() {
     this.setMetaGridMode();
@@ -78,6 +77,10 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if(changes.config && changes.config.currentValue !== undefined) {
+      this.config = changes.config.currentValue;
+      this.config?.['metaDataConfig'] ? this.metaDataConfig = this.config['metaDataConfig'] : '';
+    }
     if (changes.data && changes.data.currentValue && this.config) {
       this.metaDataLoaded = false;
       [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat({ ...this.config }, this.data);
@@ -97,8 +100,8 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
         this.getMetaData();
       } else if (configs.length > 0 && configs[0].config.hasOwnProperty('dataDict')) {
         this.config = configs[0].config;
-        [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(JSON.parse(JSON.stringify(this.config)), this.data);
-        this.setData()
+        [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat({ ...this.config }, this.data);
+        this.setData();
       }
     });
   }
@@ -119,24 +122,33 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       }
     }
     this.count = this.data_dict.length;
-    this.metaCountDisplay = this.isExpanded? this.data_dict.length: this.maxMetaCount;
+    this.metaCountDisplay = this.isExpanded ? this.data_dict.length : this.maxMetaCount;
     this.metaDataLoaded = true;
     this.loaded.emit(true);
     this.cdr.detectChanges();
   }
 
-  setPopupData(popUpMeta: any) {       
-    for (let i = 0; i < popUpMeta.values.length; i++) {
-      this.values[i] = this.data[popUpMeta.values[i]];
+  setPopupData(event:any, isShowPopUp:boolean, popUpMeta:any) {
+    let values =[];
+    if (popUpMeta.values) {
+      for (let i = 0; i < popUpMeta.values.length; i++) {
+        values[i] = this.data[popUpMeta.values[i]];
+      }
     }
     this.popUpData = {
+      isShowPopUp: isShowPopUp,
       theme: popUpMeta.theme,
       popUpHeading: this.data[popUpMeta.title],
       columnHeading: popUpMeta.headings,
-      values: this.values,
+      values: values,
       currency: this.data.currency.name
-    };
-  }    
+    }
+    this.dataShare.setPopUpInfo({
+      data: this.popUpData,
+      event: event
+    })
+  }
+
 
   handleButtonClick(data) {
     if (data.config.showDialog) {
@@ -196,7 +208,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     }
     this.metaDataConfig.mixPanelExpanded = this.isExpanded;
     this.expandEvent.emit(this.isExpanded);
-    this.metaCountDisplay = this.isExpanded? this.data_dict.length: this.maxMetaCount;
+    this.metaCountDisplay = this.isExpanded ? this.data_dict.length : this.maxMetaCount;
   }
 
   getMetaData() {
@@ -211,7 +223,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     } else {
       api = this.service.getMetaData(this.config.url.entity, this.entityId, this.config.url.params);
     }
-    api.subscribe(result => {
+    api.subscribe({ next: result => {
       this.data = {};
       if (Array.isArray(result)) {
         this.data = Object.assign({}, ...result);
@@ -223,7 +235,11 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       this.setData();
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent('Metadata');
-    });
+    }, error: error => {
+      if (this.metaDataConfig.isDetailPage) {
+        this.router.navigateByUrl('systems/permissionDenied');
+      }
+    }});
   }
 
   setMetaGridMode() {
@@ -261,6 +277,10 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
 
   isArray(value: any) {
     return Array.isArray(value);
+  }
+
+  checkIfImage(filename) {
+    return Utility.checkIfImage(filename);
   }
 
   mixpanelWidgetEvent(title) {

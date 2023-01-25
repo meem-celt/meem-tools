@@ -16,12 +16,7 @@
     .col-4 {
         .header {
             height: 64px;
-            padding: 24px 24px 8px;
-            padding-bottom: 8px;
             border-bottom: 1px solid $gainsboro;
-        }
-        .col-body {
-            padding: 0 24px;
         }
         .details-wrapper {
             height: 160px;
@@ -29,9 +24,6 @@
             overflow-y: auto;
             .details-inner-wrapper {
                 border: 1px solid $white-lilac;
-                border-radius: 6px;
-                height: 40px;
-                padding: 8px;
                 .file-icon-wrapper {
                     width: 60px;
                     height: 60px;
@@ -54,7 +46,6 @@
                     }
                 }
                 .file-details-wrapper {
-                    padding: 8px;
                     width: calc(100% - 85px);
                 }
                 .file-download-icon-wrapper {
@@ -64,8 +55,6 @@
             }
         }
         .footer {
-            height: 58px;
-            padding: 12px;
             border-top: 1px solid $gainsboro;
         }
     }

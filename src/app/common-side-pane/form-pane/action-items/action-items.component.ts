@@ -1,9 +1,10 @@
-import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Subject } from 'rxjs/internal/Subject';
 import { debounceTime } from 'rxjs/operators';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
   selector: 'app-action-items',
@@ -13,7 +14,6 @@ import { debounceTime } from 'rxjs/operators';
 export class ActionItemsComponent implements OnInit,OnChanges {
   @Input() id;
   @Input() formName;
-  createFormKey;
   editFormKey;
   submitingUrl;
   actionItemsArr = [];
@@ -23,7 +23,9 @@ export class ActionItemsComponent implements OnInit,OnChanges {
   searchShowable: boolean = true;
   parentEntityId;
   private subject: Subject<any> = new Subject();
-  constructor(private service: ApiService, private router: Router, private dataShare: DataShareService) { }
+
+  constructor(private service: ApiService, private router: Router, private dataShare: DataShareService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
@@ -55,7 +57,6 @@ export class ActionItemsComponent implements OnInit,OnChanges {
         if (result && result.results) {
           result.results.forEach(fields => {
             if (fields.meta && fields.meta['isAnotherTab']) {
-              this.createFormKey = fields.meta['createFormKey'];
               this.editFormKey = fields.meta['editFormKey'];
               this.submitingUrl = fields.meta['submitingUrl']
             }
@@ -72,21 +73,21 @@ export class ActionItemsComponent implements OnInit,OnChanges {
         if (res && res.results) {
           this.actionItemsArr = res.results;
           this.initialLoad = true;
+          this.cdr.detectChanges();
         }
       });
     }
   }
 
-  editActionItem(id, name) {
-    if (this.editFormKey) {
-      this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, 'isActionItemPane': true, key: this.editFormKey, 'id': id, 'name': name });
-    }
-  }
-
-  addActionItem() {
-    if (this.createFormKey) {
-      this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, 'key': this.createFormKey, 'isActionItemPane': true, 'parentEntityId': this.parentEntityId });
-    }
+  actionItem(id?: string) {
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
+    setTimeout(() => {
+      let options = { 'isOpened': true, 'activeURL': this.router.url, 'paneType': DatatableConfig.FORMPANE, 'data': { 'key': 'createMeetingActionItems' } };
+      if (id) {
+        options['data']['id'] = id;
+      }
+      this.dataShare.toggleCommonSidePaneState(options);
+    }, 500);
   }
 
   onKeyUp(searchTextValue: string) {

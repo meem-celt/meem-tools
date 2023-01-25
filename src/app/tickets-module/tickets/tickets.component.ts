@@ -7,6 +7,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-tickets',
@@ -80,10 +81,11 @@ export class TicketsComponent implements OnInit {
     private dataShare: DataShareService,
     private router: Router,
     private breadcrumbService: BreadcrumbService,
-    private mixpanelService: MixpanelService
+    private mixpanelService: MixpanelService,
+    private userService: UserService
   ) {
     this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: this.title, url: this.router.url });
-    this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+    this.userDetails = { ...this.userService.userProfileDetails };
   }
 
   ngOnInit(): void {

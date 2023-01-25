@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { FilterPipe } from 'src/app/_pipes/filter/filter.pipe';
@@ -48,6 +48,7 @@ export class DetailViewComponent {
   filteredData: any;
   constructor(private service: ApiService,
     private textFilter: FilterPipe,
+    private cdr: ChangeDetectorRef
   ) {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       if (searchTextValue == "") {
@@ -154,8 +155,10 @@ export class DetailViewComponent {
         this.filteredData = this.historyLog;
       }
       this.loaded = true;
+      this.cdr.detectChanges();
     }, error: error => {
       this.loaded = true;
+      this.cdr.detectChanges();
     }});
   }
 

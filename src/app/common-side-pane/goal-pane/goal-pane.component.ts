@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -21,7 +21,7 @@ export class GoalPaneComponent implements OnInit {
   permission: string;
   isTargeting: boolean;
 
-  constructor(private utilService: UtilsService, private router: Router) { }
+  constructor(private utilService: UtilsService, private router: Router, public cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.id = this.data.id;
@@ -38,6 +38,7 @@ export class GoalPaneComponent implements OnInit {
     if (!this.isTargeting) {
       this.allLoaded[1] = true;
     }
+    this.cdr.detectChanges();
   }
 
   getTitleState(state: any) {

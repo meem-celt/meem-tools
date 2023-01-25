@@ -8,6 +8,7 @@ import { Utility } from 'src/app/_helper/utils';
   styleUrls: ['./reports-download.component.scss']
 })
 export class ReportsDownloadComponent implements OnInit {
+  @Input() currentTab;
   @Output() closePane = new EventEmitter<boolean>();
   @Input() data: any;
   contextualReportsPages = ['leadDetail', 'campaignDetail'];

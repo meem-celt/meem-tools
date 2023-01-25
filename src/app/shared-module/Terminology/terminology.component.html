@@ -1,0 +1,39 @@
+<span class="position-relative" (clickOutside)="showTerminologyDetails = false">
+    <span class="icon3-info-2 sg-color cursor" (click)="showTerminologyDetails = !showTerminologyDetails"></span>
+    
+    <div class="position-absolute terminology"  *ngIf="showTerminologyDetails">
+        <!-- Heading section -->
+        <div class="d-flex flex-row px-3 py-4 main-heading">
+            <span class="text-nowrap sbh-14 heading">
+                {{ heading }}
+            </span>
+            <span class="icon2-cross ml-auto mr-2 ic-12 cursor cg-color"
+                (click)="showTerminologyDetails = false"></span>
+        </div>
+    
+        <!-- Search Section -->
+        <div class="search">
+            <span class="icon2-search ic-12 sg-color mx-2"></span>
+            <input class="search-field" type="text" placeholder="Search" (keyup)="onSearch()" [(ngModel)]="searchValue">
+        </div>
+    
+        <!-- Accordion section -->
+        <div class="terminology-accordion">
+            <accordion *ngFor="let term of accordionArray; let i = index;" class="mx-3">
+                <accordion-group [isOpen]="isAccordionOpen[i]" (isOpenChange)="toggleChevron($event, i)">
+                    <div accordion-heading>
+                        <div class="row d-flex justify-content-between mx-0 pt-1">
+                            {{ term['heading'] ? term['heading'] : '-' }}
+                            <span [ngClass]="isAccordionOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
+                        </div>
+                    </div>
+                    <span *ngIf="isAccordionOpen[i]" class="pt-2 desc-color">
+                        {{ term['description'] ? term['description'] : '-' }}
+                    </span>
+                </accordion-group>
+            </accordion>
+        </div>
+    </div>
+</span>
+
+

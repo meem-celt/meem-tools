@@ -1,7 +1,7 @@
 import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { BsDaterangepickerDirective, BsDatepickerConfig, BsDatepickerViewMode } from 'ngx-bootstrap/datepicker';
-import { addDays, endOfMonth, startOfMonth, toDate } from 'date-fns/esm';
+import { addDays, endOfMonth, startOfMonth } from 'date-fns/esm';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
 
@@ -33,7 +33,7 @@ export class MonthRangePickerComponent implements AfterViewInit {
         containerClass: 'theme-default month-range-picker-text',
         rangeInputFormat: 'MMM \'YY',
         rangeSeparator: ' - ',
-        adaptivePosition: true,
+        adaptivePosition: false,
         showWeekNumbers: false,
         monthLabel: 'MMM',
         minMode: this.minMode,
@@ -79,10 +79,11 @@ export class MonthRangePickerComponent implements AfterViewInit {
     if (this.fields.metaData) {
       if (this.fields.metaData.defaultValue) {
         let defaultmonthRange = [];
+        let yesterday = addDays(new Date(), -1);
         if (this.fields.metaData.defaultValue === 'last year') {
-          defaultmonthRange = [new Date(new Date().getFullYear() - 1, new Date().getMonth() + 1, 1), new Date()];
+          defaultmonthRange = [new Date(yesterday.getFullYear() - 1, yesterday.getMonth() + 1, 1), yesterday];
         } else {
-          defaultmonthRange = [new Date(new Date().getFullYear(), new Date().getMonth(), 1), new Date()];
+          defaultmonthRange = [new Date(yesterday.getFullYear(), yesterday.getMonth(), 1), yesterday];
         }
         const startMonth = `${new Date(defaultmonthRange[0]).toLocaleString('default', { month: 'short' })} '${new Date(defaultmonthRange[0]).getUTCFullYear() % 100}`;
         const endMonth = `${new Date(defaultmonthRange[1]).toLocaleString('default', { month: 'short' })} '${new Date(defaultmonthRange[1]).getUTCFullYear() % 100}`;

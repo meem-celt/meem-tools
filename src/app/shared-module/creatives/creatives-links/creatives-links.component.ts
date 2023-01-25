@@ -66,7 +66,7 @@ export class CreativesLinksComponent implements OnInit, OnDestroy {
 
       if (file.size > this.maxUploadSize && this.maxUploadSize) {
         deleteIds.push(index);
-        this.utilService.setToast(`File size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
+        this.utilService.setToast(`File size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`);
       } else if (this.utilService.isFileAllowed(file.name, this.acceptedFileFormats.split(','))) {
         const reader = new FileReader();
         reader.readAsDataURL(file);
@@ -75,7 +75,7 @@ export class CreativesLinksComponent implements OnInit, OnDestroy {
         }
       } else {
         deleteIds.push(index);
-        this.utilService.setToast('Allowed file types are ' + this.acceptedFileFormats.replace(/,/g, ', '), 'error');
+        this.utilService.setToast('Allowed file types are ' + this.acceptedFileFormats.replace(/,/g, ', '));
       }
     }
 

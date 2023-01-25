@@ -34,6 +34,9 @@ export class FlipkartService {
     } else {
       form.get('value').setValue((val['rate'] * quantity) / unitCostDivider);
     }
+
+    form.get('quantity').markAsDirty();
+    form.get('value').markAsDirty();
   }
 
   isRateCardTreeDisabled(externalData: any): boolean {

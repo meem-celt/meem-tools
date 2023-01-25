@@ -1,0 +1,16 @@
+<div *ngIf="form" [formGroup]="form" class="has-feedback" [ngClass]="horizontalOrientation ? 'mt-1' : ''">
+  <input class="form-control" type="hidden" [formControlName]="fields.key" />
+  <div class="input-group add-on">
+    <input class="form-control" [ngStyle]="horizontalOrientation ? { width: '35px' } : ''"
+      [ngClass]="[datepickerOpen ? 'input-focus-blue' : '', darkTheme ? 'sg-color border-0 dark' : '', horizontalOrientation ? 'p-0' : '']" 
+      [placeholder]="fields.placeHolder" type="text" [id]="fields.key" bsDatepicker [bsConfig]="bsConfig" 
+      (onHidden)="closeable(true)" (onShown)="closeable(false)" (bsValueChange)="onValueChange($event)" 
+      #singleDatePicker autocomplete="off" #mp="bsDatepicker" appFieldFocus readonly="true" />
+    <div [ngClass]="[datepickerOpen ? 'input-focus-blue' : '', darkTheme ? '':'btn-light']" 
+      class="input-group-btn d-flex align-items-center">
+      <button type="button" class="btn btn-default" (click)="singleDatePicker.click()">
+        <span class="icon2-calendar icon-size-16 " [ngClass]="darkTheme ? 'sg-color' : 'd-color'"></span>
+      </button>
+    </div>
+  </div>
+</div>

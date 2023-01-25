@@ -26,7 +26,8 @@
 <ng-template #dateRangeDialog>
     <div class="dropdown-content date-time-picker">
         <bs-daterangepicker-inline (bsValueChange)="onValueChange($event,'',true)" [bsValue]="preselect" 
-            [bsConfig]="bsConfig" [minDate]="minDate" [maxDate]="maxDate"></bs-daterangepicker-inline>
+            [bsConfig]="bsConfig" [minDate]="minDate" [maxDate]="maxDate">
+        </bs-daterangepicker-inline>
         <div class="d-flex align-items-center mx-3 mb-3">
             <span class="sbh-12 l-color">Start Time: </span>
             <timepicker [(ngModel)]="preselect[0]" (ngModelChange)="onValueChange(preselect,'timer')" [showSpinners]="false" [ngModelOptions]="{standalone: true}" *ngIf="preselect && preselect[0]">

@@ -5,7 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
 import { ApiService } from 'src/app/_services/api.service';
-import { addDays, toDate, subDays } from 'date-fns/esm';
+import { addDays, toDate, format, subDays } from 'date-fns/esm';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -14,23 +14,21 @@ import { addDays, toDate, subDays } from 'date-fns/esm';
 })
 
 export class DateRangePickerComponent implements AfterViewInit {
-  @Output() public isOpened = new EventEmitter<boolean>(false);
+  @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
+  @ViewChild('dp') datepicker: BsDaterangepickerDirective;
+  @Output() isOpened = new EventEmitter<boolean>(false);
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
   @Input() preselect: any;
   @Input() datepickerOpen: boolean = false;
-
-  @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
-  @ViewChild('dp') datepicker: BsDaterangepickerDirective;
-
+  @Input() darkTheme = false;
+  @Input() horizontalOrientation = false;
   today = new Date();
   tempDate = subDays(this.today, 7).toISOString().split('T')[0].concat(',', this.today.toISOString().split('T')[0]);
   appendTime = null;
   maxDate = null;
   minDate = null;
-
   bsConfig: Partial<BsDatepickerConfig>;
-
   disabledValue = '';
   setHeight: string = 'h40';
   isDatePickerRange = false;
@@ -97,6 +95,15 @@ export class DateRangePickerComponent implements AfterViewInit {
     }
     if (this.fields["metaData"]["showPreviousMonth"]) {
       this.bsConfig.showPreviousMonth = true;
+    }
+    if (this.fields.metaData.defaultValue) {
+      if (this.fields.metaData.defaultValue === 'Today') {
+        this.preselect = [new Date(), new Date()];
+      }
+      const startDay = format(new Date(this.preselect[0]), "dd MMM") + '\'' + format(new Date(this.preselect[0]), "yy");
+      const endDay = format(new Date(this.preselect[1]), "dd MMM") + '\'' + format(new Date(this.preselect[1]), "yy");
+      this.datePickerRangeRef.nativeElement.value = `${startDay} - ${endDay}`;
+      this.onValueChange(this.preselect);
     }
   }
 

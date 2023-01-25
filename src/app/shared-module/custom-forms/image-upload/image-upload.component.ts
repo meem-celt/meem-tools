@@ -87,11 +87,11 @@ export class ImageUploadComponent {
             reader.readAsDataURL(file);
           } else {
             this.fileDropped = false;
-            this.utilService.setToast(`File size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
+            this.utilService.setToast(`File size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`);
           }
         })
       } else {
-        this.utilService.setToast('Allowed file types are .png and .jpeg ', 'error');
+        this.utilService.setToast('Allowed file types are .png and .jpeg ');
       }
     }
   }
@@ -123,7 +123,7 @@ export class ImageUploadComponent {
     values[this.fields.key] = file;
     values = this.fieldCS.toFormDataFromJSON(values);
     this.api.patchFormDataBaseURL(this.fields['formURL'], data.navigateId, values).subscribe((result) => { }, (error) => {
-      this.utilService.setToast(this.fields.errorLabel, 'error')
+      this.utilService.setToast(this.fields.errorLabel)
     });
   }
 

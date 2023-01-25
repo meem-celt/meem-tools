@@ -53,10 +53,12 @@ import { TicketPaneComponent } from './ticket-pane/ticket-pane.component';
 import { ActionItemPaneComponent } from './action-item-pane/action-item-pane.component';
 import { ActionItemsComponent } from './form-pane/action-items/action-items.component';
 import { NewsFeedPaneComponent } from './news-feed-pane/news-feed-pane.component';
+import { NotificationSidePaneComponent } from './notification-side-pane/notification-side-pane.component';
 
 import { ApiService } from '../_services/api.service';
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
+import { NotificationModule } from '../notification-module/notification.module';
 
 @NgModule({
   declarations: [
@@ -95,7 +97,8 @@ import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
     ReportsHistoryComponent,
     ReportFormComponent,
     ActionItemPaneComponent,
-    NewsFeedPaneComponent
+    NewsFeedPaneComponent,
+    NotificationSidePaneComponent
   ],
   imports: [
     CommonModule,
@@ -108,7 +111,8 @@ import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
     AccordionModule.forRoot(),
     NgxFileDropModule,
     ModalModule.forRoot(),
-    DashboardModule
+    DashboardModule,
+    NotificationModule
   ],
   exports: [
     CommonSidePaneComponent

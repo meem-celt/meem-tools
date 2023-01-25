@@ -7,6 +7,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
 import format from 'date-fns/format';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-file-preview',
@@ -32,8 +33,10 @@ export class FilePreviewComponent {
   tabs = ["Line Items", "Supporting Documents"];
   currentTab = 0;
   supportingDocs = [];
+  filteredSupportingDocs = [];
   docPrototype: any;
   clientDocName: string;
+  replaceApi='';
   @ViewChild('filePreviewModal', { static: true }) filePreviewModal;
   @ViewChild('replaceFile') replaceFile: ElementRef;
 
@@ -52,7 +55,6 @@ export class FilePreviewComponent {
         this.currentDoc = result['index'];
       }
     })
-    this.clientDocName = this.utilService.setClientNameConvention("RO");
   }
 
   ngOnChanges(changes) {
@@ -67,14 +69,15 @@ export class FilePreviewComponent {
     }
   }
 
-  openModal() {
+  async openModal() {
+    this.clientDocName = await this.utilService.setClientNameConvention("RO");
     this.modalRef = this.modalService.show(this.filePreviewModal, { id: 1, class: 'modal-dialog-centered file-preview-modal', keyboard: false, ignoreBackdropClick: true  });
     this.currentTab = 0;
   }
 
   openEditModal() {
     if (this.isConfigDisabled) {
-      this.utilService.setToast('Approvals need to be revoked to edit this document', 'error');
+      this.utilService.setToast('Approvals need to be revoked to edit this document');
     } else {
       this.closeModal();
       let routes = this.router.url.split('/');
@@ -87,27 +90,23 @@ export class FilePreviewComponent {
         'currentDoc': this.currentDoc, 
         'isGenericComponent': this.isGenericComponent, 
         'isScreenShotComponent': this.isScreenShotComponent,
-        'recordId':  pageId
+        'recordId':  pageId,
       });
     }
   }
 
   confirmGenerate() {
-    this.dataShare.showDialogBox({
+    const dialogMeta = {
       icon: "icon2-warning",
       title: "Generate " + this.clientDocName + " Document",
-      message: "Are you sure you want to generate " + this.clientDocName +" document?",
-      actions: [
-        {
-          text: "Cancel",
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-          onClick: () => {  }
-        }, {
-          text: "Generate",
-          class: "btn btn-primary sbh-14 btn-lg",
-          onClick: () => { this.generateReport(); }
-        }
-      ]
+      message: "Are you sure you want to generate " + this.clientDocName +" document? This action will permanently lock the Internal "+ this.clientDocName +" number.",
+      discardText: "Cancel",
+      submitText: "Generate"
+    }
+    this.utilService.showDialogBox(dialogMeta).subscribe((res) => {
+      if(res) {
+        this.generateReport();
+      }
     });
   }
   
@@ -115,22 +114,37 @@ export class FilePreviewComponent {
     this.tabs = ["Line Items", "Supporting Documents"];
     if (this.docs.length > 0 && this.docs[this.currentDoc]['lineItems']) {
       this.tabs[0] = `${this.tabs[0]} (${this.docs[this.currentDoc]['lineItems'].length})`;
-      this.service.getSupportingDocsForRODoc(this.docs[this.currentDoc]['id']).subscribe(result => {
-        this.tabs[1] = `${this.tabs[1]} (${result['recordsTotal']})`;
+      let id = '';
+      this.docs?.length > 1 ? this.docs.forEach(ele => id += ele.id + ',') : id = this.docs[0].id;
+      lastValueFrom(this.service.getLeadROSupportDoc(id)).then(result => {
         this.supportingDocs = result['results'];
-      })
+        this.supportingDocs.forEach(el => {
+            el['object_id'] = el['ro'],
+            el['file'] = el['document'],
+            el['documentName'] = el['name']
+        });
+        this.filteredSupportingDocs = this.supportingDocs.filter(ele => ele.object_id == this.docs[this.currentDoc]['id']);
+        this.tabs[1] = `${this.tabs[1]} (${this.filteredSupportingDocs.length})`;
+      });
     }
   }
 
   downloadZip() {
-    this.service.getRoAndSupportDocs(this.docs[this.currentDoc]['id']).subscribe(() => {
-      this.utilService.setToast(this.clientDocName +" and Supporting Documents downloaded successfully", "success");
-    })
+    lastValueFrom(this.service.getRoAndSupportDocs(this.docs[this.currentDoc]['id'])).then(res => {
+      if (res?.body) {
+        const blob = new File([res.body], this.docs[this.currentDoc]['name'], { type: 'application/zip' })
+        const downloadedFile = window.URL.createObjectURL(blob);
+        window.open(downloadedFile, "_self");
+        this.utilService.setToast("Successfully downloaded the " + this.clientDocName + " and its associated supporting documents", "success");
+      }
+    }, err => {
+      this.utilService.setToast(this.clientDocName + " and its associated supporting documents could not be downloaded");
+    });
   }
 
   openDeleteModal() {
     if (this.isConfigDisabled) {
-      this.utilService.setToast('Approvals need to be revoked to delete this document', 'error');
+      this.utilService.setToast('Approvals need to be revoked to delete this document');
     } else {
       this.dataShare.showDialogBox({
         icon: "icon2-warning",
@@ -163,7 +177,9 @@ export class FilePreviewComponent {
     for (let i = 0; i < files.files.length; i++) {
       const file = files.files[i];
       let form = new FormData();
+      const lineItems = this.docs?.[this.currentDoc]?.['lineItems'] ? this.docs[this.currentDoc]['lineItems'].map(el=> el.id) : [];
       form.append('document', file);
+      form.append('lineItems', JSON.stringify(lineItems));
       this.updateDoc(form);
     }
   }
@@ -190,12 +206,15 @@ export class FilePreviewComponent {
             }
           }
         });
+        this.replaceApi = 'replaceRoDoc';
         break;
       case 'uploadDealGridLeadForm':
         this.title = 'Deal Grid Document';
+        this.replaceApi = 'replaceLeadDealGridDoc';
         break;
       case 'uploadSupportingDocsLeadForm':
         this.title = 'Supporting Document';
+        this.replaceApi = 'replaceSupportingDoc';
         break;
       case 'uploadTicketDocs':
         this.title = 'Ticket Attachment';
@@ -274,17 +293,17 @@ export class FilePreviewComponent {
     }
 
     if (deleteApiName) {
-      this.service[deleteApiName](this.docs[this.currentDoc]['id']).subscribe(() => {
+      lastValueFrom(this.service[deleteApiName](this.docs[this.currentDoc]['id'])).then(res => {
         this.dataShare.setUploadDocsInfo({ type: 'reloadUpload' });
         this.dataShare.closeDialogBox();
         this.closeModal();
-        this.utilService.setToast('Document deleted successfully.', 'success');
+        this.utilService.setToast('Document deleted successfully.');
         this.dataShare.setPageReload(true);
       }, error => {
         this.dataShare.closeDialogBox();
         this.closeModal();
         if (error) {
-          this.utilService.setToast('Document could not be deleted.', 'error');
+          this.utilService.setToast('Document could not be deleted.');
         }
       });
     }
@@ -294,20 +313,34 @@ export class FilePreviewComponent {
     this.stateSubscription.unsubscribe();
   }
 
+  download() {
+    this.utilService.setToast("Successfully downloaded the supporting document", "success");
+  }
+
   updatePrototype(configs: any) {
     if (configs.hasOwnProperty('postPrototype')) {
       this.docPrototype = configs?.postPrototype;
-      this.docPrototype['report_parameters']['alias'] = this.docPrototype['report_parameters']['parameters']['name'] = this.docs[this.currentDoc].name + format(new Date(), 'ddMMMyy_HH:mm:ss');
-      this.docPrototype['report_parameters']['name'] =  this.clientDocName +' Report' ;
-      this.docPrototype['report_parameters']['parameters']['lead'] = this.docs[this.currentDoc].lead?.id ? this.docs[this.currentDoc].lead.id : this.docs[this.currentDoc].lead;
-      this.docPrototype['report_parameters']['parameters']['ro_doc_id'] = this.docs[this.currentDoc].id;
+      let lineItemsIds = [];
+      this.docs?.[this.currentDoc]?.lineItems ? (this.docs[this.currentDoc].lineItems.forEach(ele => lineItemsIds.push(ele.id))) : '';
+      if(this.docPrototype?.['report_parameters']) {
+        this.docPrototype['report_parameters']['alias'] = this.docPrototype['report_parameters']['parameters']['name'] = this.docs[this.currentDoc].name + format(new Date(), 'ddMMMyy_HH:mm:ss');
+        this.docPrototype['report_parameters']['name'] =  this.clientDocName +' Report' ;
+        this.docPrototype['report_parameters']['parameters']['lead'] = this.docs[this.currentDoc].lead?.id ? this.docs[this.currentDoc].lead.id : this.docs[this.currentDoc].lead ;
+        this.docPrototype['report_parameters']['parameters']['ro_doc_id'] = this.docs[this.currentDoc].id;
+        this.docPrototype['report_parameters']['parameters']['lineItems'] = lineItemsIds;
+      }
     }
   }
 
   generateReport() {
     if (!this.roLocked) {
       this.service.postReportDownload(this.docPrototype).subscribe({
-        next: () => { !this.roLocked ? this.updateDoc(true, true) : [this.closeModal(), this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 })] }
+        next: () => {
+          !this.roLocked ? [this.updateDoc(true, true), this.dataShare.closeDialogBox(), this.utilService.setToast(this.clientDocName +' Document generated successfully' , 'success')] : [this.closeModal(), this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 })];
+        },
+        error: (err) => {
+          this.dataShare.closeDialogBox();
+        }
       });
       this.mixPanelReportGeneratedEvent(this.docPrototype.report_parameters);
     } else {
@@ -317,11 +350,14 @@ export class FilePreviewComponent {
 
   updateDoc(data: any, lock = false) {
     let docData = lock ? { is_ro_number_locked: data } : data;
-    this.service.replaceRoDoc(this.docs[this.currentDoc]['id'], docData).subscribe(() => {
-      !lock ? this.utilService.setToast(this.clientDocName +' Document replaced successfully' , 'success') : this.docReload.emit(true);
-      this.closeModal();
-      !lock ? this.dataShare.setTabReload('Documents') :  this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 });
-    });
+    if(this.service?.[this.replaceApi]) {
+      this.service[this.replaceApi](this.docs[this.currentDoc]['id'], docData).subscribe(() => {
+        !lock ? this.utilService.setToast(this.clientDocName +' Document replaced successfully' , 'success') : this.docReload.emit(true);
+        this.closeModal();
+        this.dataShare.setPageReload(true);
+        !lock ? this.dataShare.setTabReload('Documents') :  this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report', 'tab': 1 });
+      });
+    }
   }
 
   // Function for Mixpanel Tracking

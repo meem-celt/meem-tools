@@ -3,10 +3,11 @@ import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
-import { Subscription, combineLatest } from 'rxjs';
+import { Subscription, combineLatest, Observable } from 'rxjs';
 import { VoiroUtility } from 'src/app/_utility/voiro.utility';
 import { FlipkartService } from 'src/app/_services/flipkart.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'wizard-rate-details',
@@ -42,13 +43,16 @@ export class WizardRateDetailsComponent implements OnInit {
   discount: number;
   treeLoaded = false;
   rateCardTreeDisabled: boolean = false;
+  setFields: any[] = [];
+  exchangeRate: number;
 
   constructor(
     private dataShare: DataShareService,
     private service: ApiService,
     private cdr: ChangeDetectorRef,
     private flipkartService: FlipkartService,
-    private apiService: ApiService, private utilService: UtilsService
+    private apiService: ApiService,
+    private utilService: UtilsService
     ) { }
 
   ngOnInit(): void {
@@ -103,19 +107,27 @@ export class WizardRateDetailsComponent implements OnInit {
 
   addActualRateExchangeInformation(rateId: any) {
     const lead = JSON.parse(sessionStorage.getItem('wizard'))['lead'];
-    this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), { 'rateId': rateId }).subscribe({ next: result => {
-      this.formConfig.fields.forEach((field: any) => {
-        if (field.key === "originalRate") {
-          if (!field['metaData']) {
-            field['metaData'] = {};
+    this.service.getLead(lead['id'].toString().concat('/getExchangeRate'), { 'rateId': rateId }).subscribe({ next: result => {
+      if (result['baseCurrencyShortForm'] != result['targetCurrencyShortForm']) {
+        const randomInt = Utility.getRandomNumberBetween(100, 999);
+        this.formConfig.fields.forEach((field: any) => {
+          if (field.key === 'originalRate') {
+            if (!field['metaData']) {
+              field['metaData'] = {};
+            }
+            field['metaData']['labelTooltip'] = '1 ' + result['baseCurrencyShortForm'] + ' = ' + result['exchangeRate'] + ' ' + result['targetCurrencyShortForm'];
+            if (this.selectedRateCard['rateCard'] && (this.selectedRateCard['rateCard']['value'] || this.selectedRateCard['rateCard']['value'] === 0)) {
+              this.form.get('originalRate').setValue(this.setOriginalRateValue() * result['exchangeRate']);
+            }
+            field.id = field.id + randomInt;
           }
-          field['metaData']['labelTooltip'] = "1 " + result['baseCurrencyShortForm'] + " = " + result['exchangeRate'] + " " + result['targetCurrencyShortForm'];
-          this.form.get('originalRate').setValue(this.selectedRateCard['rateCard']['value'] * result['exchangeRate']);
-        }
-      });
+        });
+        this.exchangeRate = result['exchangeRate'];
+        this.setFields = [...this.formConfig.fields];
+      }
     }, error: error => {
       this.formConfig.fields.forEach((field: any) => {
-        if (field.key === "originalRate") {
+        if (field.key === 'originalRate') {
           if (!field['metaData']) {
             field['meta'] = {};
           }
@@ -151,11 +163,19 @@ export class WizardRateDetailsComponent implements OnInit {
       }
 
       if(meta.rateCalculationFields?.length) {
-        meta.rateCalculationFields?.forEach(control => {
-          this.form.get(control)?.valueChanges.subscribe(res => {
-            this.flipkartService.setQuantityandValueForFlipkart(this.form, this.selectedRateCard)
-          })
-        })
+        let lookUpkeysChangeListener: Observable<any>[] = [];
+        meta.rateCalculationFields.forEach((field: string) => {
+          field && this.form?.controls?.[field] ? lookUpkeysChangeListener.push(this.form.get(field).valueChanges.pipe()) : '';
+        });
+        this.discountSubscription = combineLatest(lookUpkeysChangeListener).pipe(debounceTime(500)).subscribe(change => {
+          this.flipkartService.setQuantityandValueForFlipkart(this.form, this.selectedRateCard);
+          if (this.form.controls['originalRate'] && this.form.controls['rate']) {
+            let val = { rate: Number(this.form.controls['rate'].value), originalRate: Number(this.form.controls['originalRate'].value) };
+            if (val['originalRate'] && (val['rate'] || val['rate'] === 0)) {
+              this.discount = Number(100 - ((val['rate'] / val['originalRate']) * 100));
+            }
+          }
+        });
       }
 
     } else {
@@ -175,6 +195,8 @@ export class WizardRateDetailsComponent implements OnInit {
           };
           this.form.get('original_value').setValue(VoiroUtility.rateCalcForGoal({ rate: val['originalRate'], ...data }));
           this.form.get('value').setValue(Number(VoiroUtility.rateCalcForGoal({ rate: val['rate'], ...data }).toFixed(this.decimalPlaces)));
+          this.form.get('original_value').markAsDirty();
+          this.form.get('value').markAsDirty();
         }
         if (val['originalRate'] && (val['rate'] || val['rate'] === 0)) {
           this.discount = ((val['originalRate'] - val['rate']) / val['originalRate']) * 100;
@@ -195,20 +217,24 @@ export class WizardRateDetailsComponent implements OnInit {
       this.form.get('rate_card_name').setValue(this.selectedRateCard['journey'] && this.selectedRateCard['journey']['name'] ? this.selectedRateCard['journey']['name'] : '');
       this.form.get('rateCard').setValue(this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : ''));
       if (this.selectedRateCard['rateCard'] && (this.selectedRateCard['rateCard']['value'] || this.selectedRateCard['rateCard']['value'] === 0)) {
-        this.form.get('originalRate').setValue(this.setOriginalRateValue());
+        this.form.get('originalRate').setValue(this.exchangeRate ? (this.setOriginalRateValue() * this.exchangeRate) : this.setOriginalRateValue());
       }
       if (this.form.controls['platform_type']) {
         this.form.get('platform_type').setValue(this.selectedRateCard['platform_type'] ? this.selectedRateCard['platform_type'] : null);
       }
-      if(this.formConfig?.meta?.enableFlipkartLogics && this.selectedRateCard?.journey?.id) {
+      if (this.formConfig?.meta?.enableFlipkartLogics && this.selectedRateCard?.journey?.id) {
         this.apiService.getRateCardProperty(this.selectedRateCard?.journey?.id).subscribe(res=> {
-          if(res?.results?.[0]) {
+          if (res?.results?.[0]) {
             this.form.get('lineItemDateRange').setValue([new Date(res.results[0].startDate), new Date(res.results[0].endDate)]);
+            this.cdr.detectChanges();
           }
         })
       }
-      
-      this.addActualRateExchangeInformation(this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : ''));
+      if (!this.exchangeRate) {
+        this.addActualRateExchangeInformation(this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : ''));
+      } else {
+        this.exchangeRate = null;
+      }
       this.setBillableMetric();
       this.cdr.detectChanges();
     }
@@ -216,21 +242,19 @@ export class WizardRateDetailsComponent implements OnInit {
 
   submitForm(event: any) {
     if (event) {
-      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizard")), event);
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('wizard')), event);
       Object.assign(data, { discount: this.discount });
-      sessionStorage.setItem("wizard", JSON.stringify(data));
+      sessionStorage.setItem('wizard', JSON.stringify(data));
     }
   }
 
   saveProcessedData(event: any) {
     if (event) {
-      
-      if(event?.rateCard && Object.keys(event?.rateCard)?.length && event?.rateCard?.id) {
+      if (event?.rateCard && Object.keys(event?.rateCard)?.length && event?.rateCard?.id) {
         event.rateCard = event.rateCard.id;
       }
-      
-      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event);
-      sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('wizardProcessed')), event);
+      sessionStorage.setItem('wizardProcessed', JSON.stringify(data));
     }
     setTimeout(() => {
       this.valueUpdated.emit(true);
@@ -263,7 +287,7 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   ngOnDestroy() {
-    this.rateCardSubscription.unsubscribe();
-    this.discountSubscription.unsubscribe();
+    if(this.rateCardSubscription) { this.rateCardSubscription.unsubscribe() };
+    if(this.discountSubscription) { this.discountSubscription.unsubscribe() };
   }
 }
