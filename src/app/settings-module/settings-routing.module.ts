@@ -4,8 +4,7 @@ import { SettingsComponent } from './settings/settings.component';
 
 
 const routes: Routes = [
-  {path: '', component: SettingsComponent },
-  {path: '**', redirectTo: 'login'}
+  { path: '', component: SettingsComponent }
 ];
 
 @NgModule({

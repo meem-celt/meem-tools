@@ -198,8 +198,9 @@ export class DataShareService {
         return { 'currentYear': currentYear, 'currentMonth': currentMonth };
     }
 
-    getRandomColor() {
+    getRandomColor(exist: string[] = []) {
         let colors = ['#FF5252', '#FF9800', '#FCD740', '#19D27E', '#37DEFC', '#7B40FF', '#FC4DC5'];
+        colors = colors.filter(color => !exist.includes(color));
         return colors[Math.floor(Math.random() * colors.length)];
     }
 

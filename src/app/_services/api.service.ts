@@ -10,6 +10,7 @@ import { LineItemTargetingObject } from '../_models/lineItemDetail';
 import { DataTableConfirgurations } from '../shared-module/datatable/_models/datatable.model';
 import { Tabs } from '../shared-module/_model/tab.model';
 import { HttpClientService } from './http-client.service';
+import { ConfigurationModel } from '../_models/configuration.model';
 
 @Injectable({
   providedIn: 'root'
@@ -256,11 +257,11 @@ export class ApiService {
     return this.http.patch<any>(this.config.baseUrl + url + '/', data, { headers: new HttpHeaders() });
   }
 
-  toQueryParams(options) {
+  toQueryParams(options: any) {
     let params = new URLSearchParams();
     for (let key in options) {
-      if(options[key]) {
-        params.set(key, options[key])
+      if (options[key] !== undefined && options[key] !== null) {
+        params.set(key, options[key]);
       }
     }
     return params.toString();
@@ -611,7 +612,7 @@ export class ApiService {
   }
 
   getLIneItemsByLeadId(id, fields) {
-    return this.http.get<any>(this.config.lineItem + '?lead= +' + id + '&' + fields, { headers: this.headers });
+    return this.http.get<any>(this.config.lineItem + '?lead=' + id + '&' + fields, { headers: this.headers });
   }
 
   getApprovalByLead(leadId) {
@@ -668,6 +669,18 @@ export class ApiService {
 
   updateLeadDocuments(url, id, params) {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, { headers: new HttpHeaders() });
+  }
+
+  getLeadROSupportDoc(id): Observable<any> {
+    return this.http.get(this.config.core + '/leadRoSupportDoc/?ro__in=' + id + '&', { headers: new HttpHeaders() });
+  }
+
+  updateLeadROSupportDoc(data): Observable<any> {
+    return this.http.post(this.config.core + '/leadRoSupportDoc/', data, { headers: new HttpHeaders() });
+  }
+
+  deleteLeadROSupportDoc(id) {
+    return this.http.delete<any>(this.config.core + '/leadRoSupportDoc/' + id + '/');
   }
 
   getGoalsCountByCampaign(id) {
@@ -794,8 +807,8 @@ export class ApiService {
     return this.http.get<any>(this.config.campaign + campaignId + '/generate_campaign_io_number/', { headers: new HttpHeaders() });
   }
   
-  getDashboard(params: string) {
-    return this.cacheHttp.get({ url: this.config.dashboard + '?noPagination=true&' + params, headers: this.headers });
+  getConfiguration(params: string): Observable<ConfigurationModel[]> {
+    return this.cacheHttp.get({ url: this.config.configuration + params, headers: this.headers });
   }
   
   getLeadApprovalStatus(id,fields) {
@@ -962,9 +975,33 @@ export class ApiService {
   datatableToggleAPI(url: string, params: any) {
     return this.http.patch<any>(this.config.gethost() + url, params, { headers: this.headers });
   }
-
+  
   getNewsFeeds(clientName: string){
     return this.http.get<any>(this.config.newsFeed + clientName);
+  }
+
+  getSupportingDocsForRODoc(id) {
+    return this.http.get<any>(`${this.config.genericAttachments}?content_type_name=Generic attachments&object_id__in=${id}`, { headers: this.headers });
+  }
+
+  getRoAndSupportDocs(id) {
+    return this.http.get(`${this.config.core}/leadRoDoc/${id}/getLeadRoDocsArchive/`, { responseType: 'blob', observe: 'response', headers: this.headers });
+  }
+
+  replaceRoDoc(id, data) {
+    return this.http.patch<any>(`${this.config.core}/leadRoDoc/${id}/`, data, { headers: new HttpHeaders() });
+  }
+
+  replaceSupportingDoc(id, data) {
+    return this.http.patch<any>(`${this.config.salesx}/leadSupportDoc/${id}/`, data, { headers: new HttpHeaders() });
+  }
+
+  replaceLeadDealGridDoc(id, data) {
+    return this.http.patch<any>(`${this.config.salesx}/leadDealGridDoc/${id}/`, data, { headers: new HttpHeaders() });
+  }
+
+  getRoLineItemGroupingData(type, params) {
+    return this.http.get<any>(`${this.config.core}/lead/${type}/?${params}`, { headers:  new HttpHeaders() });
   }
   
   getNotificationsByContent(params): Observable<any> {
@@ -980,7 +1017,7 @@ export class ApiService {
   }
 
   getNotificationsCount(params): Observable<any> {
-    return this.http.get<any>(this.config.pushNotification + 'message/count/?use_cache=false&' + params, { headers: this.headers });
+    return this.http.get<any>(this.config.pushNotification + 'message/count/?use_cache=false&&is_read=false&' + params, { headers: this.headers });
   }
 
   getPauseOrDNDNotification(params): Observable<any> {

@@ -3,21 +3,24 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ReactiveFormsModule } from '@angular/forms';
-import { of, throwError } from 'rxjs';
+import { ChangeDetectorRef } from '@angular/core';
 
 /* Services */
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
-import { UtilsService } from 'src/app/_services/utils.service';
 import { HttpClientService } from 'src/app/_services/http-client.service';
 import { CacheService } from 'src/app/_services/cache.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
-import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { AppConfig } from 'src/app/app.config';
 
 import { TicketDetailComponent } from './ticket-detail.component';
+import { of, throwError } from 'rxjs';
 
 describe('TicketDetailComponent', () => {
     let component: TicketDetailComponent;
@@ -36,10 +39,13 @@ describe('TicketDetailComponent', () => {
                 HttpClientService,
                 CacheService,
                 ApiService,
+                UtilsService,
                 ClientNameConventionService,
                 PageComponentActionsService,
-                AppConfig,
-                UtilsService
+                PrefrencesService,
+                FormatTimePipe,
+                ChangeDetectorRef,
+                AppConfig
             ]
         });
         component = TestBed.inject(TicketDetailComponent);
