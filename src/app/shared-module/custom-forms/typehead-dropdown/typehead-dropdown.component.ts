@@ -425,7 +425,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         let field_url = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']] && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value[this.fields.metaData['lookUp']['setUrlByField']];
         if (field_url) {
           this.fields.disabled = false;
-          url = url + field_url + '/?fields=id,name&';
+          url = url + field_url + '/?fields=id,name' + (this.fields.metaData['lookUp']['additionalFields'] ?? '') +'&';
         }
         else {
           this.fields.disabled = true;
@@ -746,6 +746,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         url += (url.includes('/?') ? '&' : '/?') + 'fields=id,name,ticket_ids&';
       }
       else {
+        url = this.fields.url
         this.fields.disabled = true;
         return;
       }
@@ -763,11 +764,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
-    this.dataSubscription = this.service.getBaseURL(this.fields.url + this.service.toQueryParams(queryParams)).subscribe({ next: result => {
+    this.dataSubscription = this.service.getBaseURL(this.fields.url + this.service.toQueryParams(queryParams)).subscribe({ next: result => {                                  
       if (result['previous'] == null) {
         this.options = [];
       }
-
       if (this.fields?.metaData?.appendField) {
         if (result && result['results'] && this.fields['metaData'].hasOwnProperty('appendField')) {
           result['results'] = this.getAppendedData(result['results'], this.fields['metaData']['appendField']);
