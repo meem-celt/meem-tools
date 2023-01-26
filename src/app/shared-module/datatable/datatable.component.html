@@ -84,7 +84,7 @@
 
                 <ngx-datatable-row-detail [rowHeight]="'auto'" (toggle)="onDetailToggle($event)" >
                     <ng-template let-row="row" let-expanded="expanded" ngx-datatable-row-detail-template>
-                        <div  class="d-inline-block" (contextmenu)="$event.stopPropagation()">
+                        <div  class="col-12" (contextmenu)="$event.stopPropagation()">
                             <app-datatable  [dataTableId]="'232'" [innerView]="true"></app-datatable>
                         </div>
                     </ng-template>
