@@ -5,6 +5,10 @@
     border-top-right-radius: calc(var(--border_radius));
 }
 
+::ng-deep .ngx-datatable {
+    display: inline !important;
+}
+
 ::ng-deep .ngx-datatable.bootstrap .datatable-body {
     min-height: calc(var(--height) + 15px);
     border-bottom-left-radius: 6px;

@@ -1,4 +1,4 @@
-<div class="d-inline-flex float-right justify-content-end p-0 filters" style="position: relative; top: 4px;">
+<div class="d-inline-flex float-right justify-content-end p-0 filters" style="position: relative; top: 4px;" *ngIf="!innerView">
     <app-skelton-loader *ngIf="!loaded && darkBackground" width='100' height="30" backgroundColor='#2E3146' bottom='0'
         backgroundAnimationColor='#22263C'>
     </app-skelton-loader>
@@ -81,6 +81,34 @@
                 [messages]="{ emptyMessage: emptyMessage }" [ngClass]="rowIndicator ? 'arrow' : ''"
                 (select)="onSelect($event)" (click)="createEntity($event)" style="min-height:10px !important"
                 class="{{ dataTableHeightClass }}" (tableContextmenu)="onTableContextMenu($event)">
+
+                <ngx-datatable-row-detail [rowHeight]="'auto'" (toggle)="onDetailToggle($event)" >
+                    <ng-template let-row="row" let-expanded="expanded" ngx-datatable-row-detail-template>
+                        <div  class="d-inline-block" (contextmenu)="$event.stopPropagation()">
+                            <app-datatable  [dataTableId]="'232'" [innerView]="true"></app-datatable>
+                        </div>
+                    </ng-template>
+                  </ngx-datatable-row-detail>
+                  <!-- Column Templates -->
+                  <ngx-datatable-column
+                    [width]="50"
+                    [resizeable]="false"
+                    [sortable]="false"
+                    [draggable]="false"
+                    [canAutoResize]="false"
+                  >
+                    <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
+                      <a
+                        href="javascript:void(0)"
+                        [class.datatable-icon-right]="!expanded"
+                        [class.datatable-icon-down]="expanded"
+                        title="Expand/Collapse Row"
+                        (click)="toggleExpandRow(row)"
+                      >
+                      X
+                      </a>
+                    </ng-template>
+                  </ngx-datatable-column>
 
                 <!-- Checkbox Start -->
                 <ngx-datatable-column [minWidth]="'32'" [maxWidth]="'32'" *ngIf="isCheckable" [resizeable]="false">
