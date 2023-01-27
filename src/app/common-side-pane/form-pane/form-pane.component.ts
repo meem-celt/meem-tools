@@ -62,7 +62,6 @@ export class FormPaneComponent implements OnInit {
   isDuplicate = false;
   errorFields: string[] = [];
   errorSummary: any;
-  externalData;
   errorFieldSubscriptions: any = {};
   labelFields: BaseInputField<any>[];
   formData: any;
@@ -114,7 +113,7 @@ export class FormPaneComponent implements OnInit {
       }
     }
     if (this.data?.data?.externalData) {
-      this.externalData=this.data.data.externalData;
+      this.formData = this.data.data.externalData;
     }
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
     this.activityStartTime = new Date().getTime();
