@@ -90,7 +90,7 @@ export class AnalyticsComponent implements OnInit {
         }
         if (route.includes('settings') || route.includes('dashboard') || route.includes('login')) {
           document.documentElement.style.setProperty('--backgroundImageHeight', '100%');
-        } else if (route.includes('simulation') || route.includes('notification')) {
+        } else if (route.includes('simulation') || route.includes('notification') || route.includes('creatives')) {
           document.documentElement.style.setProperty('--backgroundImageHeight', '50%');
         } else if (route.includes('systems') || routeRedirect.includes('systems')) {
           document.documentElement.style.setProperty('--backgroundImageHeight', '0%');
