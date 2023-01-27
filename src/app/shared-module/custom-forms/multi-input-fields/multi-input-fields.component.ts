@@ -59,17 +59,14 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         }
       }
     });
-
-    if (this.fields?.metaData) {
-      if (this.fields.metaData?.buttonText) {
-        this.buttonText = this.fields.metaData.buttonText;
-      }
-      if (this.fields.metaData?.maxLimit) {
-        this.maxLimit = this.fields.metaData.maxLimit;
-      }
-      if (this.fields.metaData?.isVertical) {
-        this.isVertical = this.fields.metaData.isVertical;
-      }
+    if (this.fields?.metaData?.buttonText) {
+      this.buttonText = this.fields.metaData.buttonText;
+    }
+    if (this.fields?.metaData?.maxLimit) {
+      this.maxLimit = this.fields.metaData.maxLimit;
+    }
+    if (this.fields?.metaData?.isVertical) {
+      this.isVertical = this.fields.metaData.isVertical;
     }
     this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
@@ -117,7 +114,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.addItem();
       }
       this.form.setControl(this.fields.key, this.setExistingValues(this.fields.value));
-    } else {
+    } else if (!this.fields?.metaData?.startEmpty) {
       this.addItem();
     }
   }
