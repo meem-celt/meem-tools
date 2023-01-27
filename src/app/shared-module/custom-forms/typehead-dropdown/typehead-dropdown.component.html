@@ -9,8 +9,7 @@
                 [placeholder]="fields.placeHolder | clientNameConvention | async" readonly="readonly"  appFieldFocus>
             <div class="input-group-btn"
             [ngClass]="[form.get(fields.key).touched && form.get(fields.key).errors ? 'error-button': '', form.get(fields.key)?.warning ? 'warning-button' : '', darkTheme ? 'sg-color border-0' : '']">
-                <button type="button" class="btn btn-default h-100"
-                [ngClass]="{'error-button': form.get(fields.key)?.errors?.customError}">
+                <button type="button" class="btn btn-default h-100">
                     <span
                         [ngClass]="{'icon2-dropdown-up': show, 'icon2-dropdown': !show, 'w-color': fields.metaData['dark'],'sg-color':darkTheme}"
                         class=" ic-20"></span>
