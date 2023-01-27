@@ -94,7 +94,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   isBulkArchivable: boolean = false;
   isBulkEditable: boolean = false;
   isExpandable: boolean = false;
-  isExpandRow: boolean = false;
+  isRowisExpandable: boolean = false;
   columnDraggable: boolean = false;
   minColumnsShowable: number = 0;
   maxColumnsShowable: number = 0;

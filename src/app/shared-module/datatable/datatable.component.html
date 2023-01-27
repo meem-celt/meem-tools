@@ -85,12 +85,12 @@
                 <ngx-datatable-row-detail [rowHeight]="'auto'" (toggle)="onDetailToggle($event)" >
                     <ng-template let-row="row" let-expanded="expanded" ngx-datatable-row-detail-template>
                         <div  class="col-12" (contextmenu)="$event.stopPropagation()">
-                            <app-datatable  [dataTableId]="'232'" [innerView]="true"></app-datatable>
+                            <app-datatable  [dataTableId]="'232'" [innerView]="true" [limit]="50"></app-datatable>
                         </div>
                     </ng-template>
                   </ngx-datatable-row-detail>
                   <!-- Column Templates -->
-                  <ngx-datatable-column *ngIf="isExpandRow"
+                  <ngx-datatable-column *ngIf="isRowisExpandable"
                     [width]="50"
                     [resizeable]="false"
                     [sortable]="false"
@@ -99,7 +99,7 @@
                   >
                     <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
                         <div
-                            class="d-flex align-items-center justify-content-center icon-chevron-right sbh-16"
+                            class="d-flex align-items-center justify-content-center icon-chevron-right sbh-16 cursor"
                             style="transition: .3s all;"
                             [style.transform]="expanded ? 'rotate(90deg)' : 'none'"
                             (click)="toggleExpandRow(row)">
