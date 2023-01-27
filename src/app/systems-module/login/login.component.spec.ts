@@ -39,7 +39,7 @@ describe('LoginComponent', () => {
       imports: [
         HttpClientTestingModule,
         RouterTestingModule.withRoutes(
-          [{ path: 'login', component: LoginComponent }]
+          [{ path: 'systems/login', component: LoginComponent }]
         ),
         ReactiveFormsModule,
         AngularFireModule.initializeApp(environment.firebase)
