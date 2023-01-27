@@ -249,10 +249,10 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
 
       if (this.form.controls[this.fields.key].valid) {
         this.form.setErrors({ 'incorrect': true });
-        this.service.getBaseURL(url).subscribe({
-          next: result => {
+        this.service.getBaseURL(url).subscribe({next: result => {
             if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
               this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
+              this.form.controls[this.fields.key].markAsDirty();
               this.setUniqueName();
             } else {
               this.enableFormOnNameMatch();
@@ -260,9 +260,9 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
             this.cdr.detectChanges();
           }, error: error => {
             this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
+            this.form.controls[this.fields.key].markAsDirty();
             this.setUniqueName();
-          }
-        });
+          }});
       }
     }
   }
