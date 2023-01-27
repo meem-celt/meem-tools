@@ -72,7 +72,7 @@ export class SdmComponent {
   }
 
   getDashboardConfig() {
-    this.api.getDashboard('fields=id,display_name,cards&name=RevenueRecon').subscribe((result: any) => {
+    this.api.getBaseURL('cosmetix/dashboard/?fields=id,display_name,cards&name=RevenueRecon').subscribe((result: any) => {
       if (result?.length) {
         this.serializedData = result[0]['cards'];
         this.dashboard = this.serializedData.map(card => {
