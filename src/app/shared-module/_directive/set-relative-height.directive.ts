@@ -27,12 +27,6 @@ export class SetRelativeHeightDirective {
             this._elementRef.nativeElement.style.height = document.getElementsByClassName('datatable')[0].clientHeight - height + 'px';
           }
         }
-      } else if (document.getElementById('line-item-targeting-wrapper')) {
-        this._elementRef.nativeElement.style.height = document.getElementById('line-item-targeting-wrapper').clientHeight + 'px';
-      } else if (document.getElementById('datatable-documents-wrapper')) {
-        this._elementRef.nativeElement.style.height = document.getElementById('datatable-documents-wrapper').clientHeight + 'px';
-      } else if (document.getElementById('goal-targeting-wrapper')) {
-        this._elementRef.nativeElement.style.height = document.getElementById('goal-targeting-wrapper').clientHeight + 'px';
       } else if (document.getElementById('revenue-drilldown')) {
         this._elementRef.nativeElement.style.height = (document.getElementById('revenue-drilldown').clientHeight) + 'px';
         if (document.getElementsByClassName('empty-state') && Array.from(document.getElementsByClassName('empty-state')).length) {
@@ -43,6 +37,8 @@ export class SetRelativeHeightDirective {
             this._elementRef.nativeElement.style.height = document.getElementById('revenue-drilldown').clientHeight - height + 'px';
           }
         }
+      } else if (document.getElementById('ticket-detail')) {
+        this._elementRef.nativeElement.style.height = (document.getElementById('ticket-detail').clientHeight) + 'px';
       } else if (document.getElementById('tickets')) {
         this._elementRef.nativeElement.style.height = (document.getElementById('tickets').clientHeight) + 'px';
         if (document.getElementsByClassName('empty-state') && Array.from(document.getElementsByClassName('empty-state')).length) {
@@ -53,8 +49,12 @@ export class SetRelativeHeightDirective {
             this._elementRef.nativeElement.style.height = document.getElementById('tickets').clientHeight - height + 'px';
           }
         }
-      } else if (document.getElementById('ticket-detail')) {
-        this._elementRef.nativeElement.style.height = (document.getElementById('ticket-detail').clientHeight) + 'px';
+      } else if (document.getElementById('line-item-targeting-wrapper')) {
+        this._elementRef.nativeElement.style.height = document.getElementById('line-item-targeting-wrapper').clientHeight + 'px';
+      } else if (document.getElementById('datatable-documents-wrapper')) {
+        this._elementRef.nativeElement.style.height = document.getElementById('datatable-documents-wrapper').clientHeight + 'px';
+      } else if (document.getElementById('goal-targeting-wrapper')) {
+        this._elementRef.nativeElement.style.height = document.getElementById('goal-targeting-wrapper').clientHeight + 'px';
       }
       // Run the loop for 10 seconds.
       if (loop_counter >= 20) {

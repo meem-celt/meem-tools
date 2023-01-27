@@ -5,9 +5,8 @@ import { TicketDetailComponent } from './ticket-detail/ticket-detail.component';
 import { AuthGuard } from '../_helper/auth.guard';
 
 const routes: Routes = [
-  {path: 'ticketSummary', component: TicketsComponent },
-  {path: 'ticketDetail/:id', component: TicketDetailComponent, canActivate: [AuthGuard] },
-  {path: '**', redirectTo: 'login'}
+  { path: 'ticketSummary', component: TicketsComponent },
+  { path: 'ticketDetail/:id', component: TicketDetailComponent, canActivate: [AuthGuard] }
 ];
 
 @NgModule({

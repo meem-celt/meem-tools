@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { formatDistanceToNowStrict } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
@@ -24,7 +24,7 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
   startTime: number;
   endTime: number;
 
-  constructor(private service: ApiService, private mixpanelService: MixpanelService, private dataShare: DataShareService) { 
+  constructor(private service: ApiService, private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef,private dataShare: DataShareService) { 
     this.service.getComponentConfig(this.component).subscribe(component => {
       if (component?.[0]?.config) {
         this.exceptions = component[0].config.hasOwnProperty('exceptions') ? component[0].config['exceptions'] : [];
@@ -51,7 +51,8 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
     this.startTime = new Date().getTime();
     this.service.getTicketTimeline(this.id).subscribe(result => {
       this.timeline = this.formatTimeline(result['changeLog']);
-      this.loaded = true;
+      this.loaded = true;      
+      this.cdr.detectChanges();
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
     })

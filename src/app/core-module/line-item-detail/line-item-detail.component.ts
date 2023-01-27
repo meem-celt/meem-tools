@@ -22,7 +22,7 @@ export class LineItemDetailComponent extends DetailPageComponent implements OnIn
     private breadcrumbService: BreadcrumbService,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
-    private cdr: ChangeDetectorRef) {
+    public cdr: ChangeDetectorRef) {
     super(route, router);
   }
 

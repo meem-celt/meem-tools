@@ -81,12 +81,12 @@ export class TicketDetailComponent extends DetailPageComponent implements OnInit
     this.dataShare.setLoaderState({ loading: true });
     this.service.patchBaseURL('core/ticket/', this.id, data).subscribe({ next: result => {
       this.isFormValid = false;
-      this.utilService.setToast('Ticket has been updated.','success');
+      this.utilService.setToast('Ticket Updated Successfully','success');
       this.dataShare.setLoaderState({ loading: false });
       this.dataShare.setPageReload(true);
     }, error: err => {
       this.isFormValid = true;
-      this.utilService.setToast('Ticket has not been updated.','failure');
+      this.utilService.setToast('Ticket could not be updated','failure');
       this.dataShare.setLoaderState({ loading: false });
     }});
   }

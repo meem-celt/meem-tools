@@ -1,14 +1,16 @@
-<app-error-handler *ngIf="!isLoginPage"></app-error-handler>
-
-<app-upload-modal></app-upload-modal>
-
-<app-snackbar></app-snackbar>
-
-<app-common-side-pane></app-common-side-pane>
-
-<app-popup-info></app-popup-info>
+<ng-container *ngIf="!isSystemsPage">
+    <app-error-handler></app-error-handler>
+    
+    <app-upload-modal></app-upload-modal>
+    
+    <app-snackbar></app-snackbar>
+    
+    <app-common-side-pane></app-common-side-pane>
+    
+    <app-popup-info></app-popup-info>
+    
+    <dialog-box></dialog-box>
+</ng-container>
 
 <app-common-loader *ngIf="loader['loading']" [global]="true" [position]="loader['loaderPosition'] ? loader['loaderPosition'] : 50" 
     [size]="loader['loaderSize'] ? loader['loaderSize'] : 3"></app-common-loader>
-
-<dialog-box></dialog-box>

@@ -32,7 +32,10 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
   docTitle;
   permission: string;
 
-  constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService, private cdr: ChangeDetectorRef) {
+  constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService, 
+    private cdr: ChangeDetectorRef) { }
+
+  ngAfterViewInit() {
     this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
       if (result === true) {
         this.documents = [];
@@ -40,16 +43,15 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
           this.formatMeta();
         }
       }
-    })
-   }
+    });
 
-  ngAfterViewInit() {
     this.route.params.subscribe(params => {
       if ('id' in params) {
         this.urlId = params["id"];
         this.formatMeta();
       }
     });
+
     this.dataShare.getPermission().subscribe(permission => {
       this.permission = permission;
     })
@@ -76,34 +78,16 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
     this.loaded = true;
   }
   
-  getDocuments(url, obj) {
-    if (obj.isGenericComponent) {
-      if (obj.isScreenShotComponent) {
-        return this.service.getBaseURL(url + this.urlId).subscribe(result => {
-          obj.docs = [...result['results']];
-          this.documents.push(obj);
-          this.cdr.detectChanges();
-        });
-      } else if (obj.isChannelsComponent) {
-        return this.service.getBaseURL(url + this.urlId + '/documents/?depth=1').subscribe(result => {
-          obj.docs = [...result['results']];
-          this.documents.push(obj);
-          this.cdr.detectChanges();
-        });
-      } else {
-        this.service.getAllGenericDocs(url, this.urlId).subscribe(result => {
-          obj.docs = [...result];
-          this.documents.push(obj);
-          this.cdr.detectChanges();
-        });
-      }
-    } else {
-      return this.service.getBaseURL(url + this.urlId).subscribe(result => {
-        obj.docs = [...result['results']];
-        this.documents.push(obj);
-        this.cdr.detectChanges();
-      });
+  getDocuments(url: string, obj: any) {
+    let apiUrl = url + this.urlId;
+    if (obj.isGenericComponent && !obj.isScreenShotComponent) {
+      apiUrl += '/documents/?depth=1';
     }
+    this.service.getBaseURL(apiUrl).subscribe(result => {
+      obj.docs = [...result['results']];
+      this.documents.push(obj);
+      this.cdr.detectChanges();
+    });
   }
 
   openUploadModal(col) {

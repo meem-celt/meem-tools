@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { NotificationValidator } from 'src/app/notification-module/notification-validator';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -11,9 +11,8 @@ import { NotificationService } from 'src/app/_services/notification.service';
   templateUrl: './notification-side-pane.component.html'
 })
 export class NotificationSidePaneComponent implements OnInit, OnDestroy {
+  @Output() closePane = new EventEmitter<boolean>();
   loaded = false;
-  heading = "Notifications";
-  @Output() public closePane = new EventEmitter<boolean>();
   tabs = [];
   count = [];
   ui_element = DatatableConfig.NOTIFICATIONSPANE;
@@ -33,28 +32,30 @@ export class NotificationSidePaneComponent implements OnInit, OnDestroy {
   currentTabMeta;
   externalData = {};
   dataShareSubscription: Subscription;
+
   constructor(private service: ApiService,
     private notificationService: NotificationService,
-    private dataShare: DataShareService) {
-      this.dataShare.getNotificationAction().subscribe(res => {
-        if(res?.['IsDNDEnabled']) {
-          this.setDropDownItems(this.currentTabMeta);
-        }
-      });
+    private dataShare: DataShareService,
+    private cdr: ChangeDetectorRef) { }
+
+  ngOnInit(): void {
+    this.dataShare.getNotificationAction().subscribe(res => {
+      if (res?.['IsDNDEnabled']) {
+        this.setDropDownItems(this.currentTabMeta);
+      }
+    });
 
     this.dataShareSubscription = this.dataShare.getDialogForm().subscribe(form => {
       if (form?.['controls']?.['value'] && this.dataShareSubscription) {
         NotificationValidator.setCustomValidatorForDND(form);
       }
     });
-  }
 
-  ngOnInit(): void {
     this.getTabsConfig();
   }
 
   setDropDownItems(meta) {
-    if(meta) {
+    if (meta) {
       const dropdownData = async () => this.notificationService.setDropDownData(meta, 'dropDownItemSidePane');
       dropdownData().then(res => {
         this.externalData = res;
@@ -76,6 +77,7 @@ export class NotificationSidePaneComponent implements OnInit, OnDestroy {
         this.count = data['count'];
         this.actionDropDownItems = res[0].meta?.['actionDropDownItems']?.['dropDownItemSidePane'] ? res[0].meta['actionDropDownItems']['dropDownItemSidePane'] : {};
         this.setDropDownItems(res[0].meta);
+        this.cdr.detectChanges();
       }
     });
   }

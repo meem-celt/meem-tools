@@ -195,10 +195,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       if ('id' in params) {
         this.urlId = params["id"];
         this.tableConfig();
-        this.resetTable();
+        this.externalData ? true : this.resetTable();
       }
     });
-
     this.route.queryParams.subscribe(params => {
       if (params.hasOwnProperty('dtTabName') && params.hasOwnProperty('editId')) {
         this.searchInput = true;
@@ -227,6 +226,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.resetTable();
       this.loadingIndicator = true;
       this.cdr.detectChanges();
+      this.externalData ? this.setExternalData() : '';
     }
     if (changes.customConfig && changes.customConfig.currentValue !== undefined) {
       this.tableConfig();
@@ -278,14 +278,18 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
     if (changes.externalData && changes.externalData.currentValue) {
       this.externalData = changes.externalData.currentValue;
-      this.selected = [];
-      this.selectedOption = undefined;
-      this.fetch(this.offset);
+      this.setExternalData();
     }
 
     if (changes.simulationData && changes.simulationData) {
       document.documentElement.style.setProperty(`--border_radius`, changes.simulationData.currentValue ? '0px' : '6px');
     }
+  }
+
+  setExternalData() {
+    this.selected = [];
+    this.selectedOption = undefined;
+    this.fetch(this.offset);
   }
 
   getRowClass = (row) => {
@@ -578,6 +582,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           }
           this.lastColumn();
           this.getWidth();
+          this.toggleMinHeight();
 
           this.loaded = true;
 
@@ -686,7 +691,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           submissionParams['reports'][0]['report_parameters']['dimension_filters'] = [{
             'filters': [{
               'field': 'partner__name',
-              'value': this.externalDatatableFilterParams['partner__name'].join(','),
+              'value': this.externalDatatableFilterParams['partner__name'],
               'operator_string': 'in',
               'include': true
             }]
@@ -1415,6 +1420,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       
       case "viewTicket":
         this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: DatatableConfig.TICKETPANE, 'id': rowData?.ticket_ids ? rowData?.ticket_ids : '' });
+        break;
+
+      case "createTicket":
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true,  paneType: DatatableConfig.FORMPANE, data:{key:'createTicketDisabled',externalData:{'content_type':{'id':rowData.content_type_id,'name':data.content_type_name},'object_id':{'id':data.id,'name':data.name}}}, 'permission': event?.data?.current_user_permission});
+        break;
+
+      case "updateTicket":
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: DatatableConfig.FORMPANE, data: { key: 'editTicket', 'id': rowData?.ticket_ids ? rowData?.ticket_ids : '' }, 'permission': event?.data?.current_user_permission });
         break;
     }
     if (event.option?.actionType?.name) {
