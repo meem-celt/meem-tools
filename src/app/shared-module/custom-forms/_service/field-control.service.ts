@@ -264,11 +264,9 @@ export class FieldControlService {
   toExistingFormFieldObjects(fields, json: any[]) {
     json.forEach(field => {
       let control = this.toFormFieldObjectsSingle(field);
-      console.log(control)
       if (control !== null)
         fields.push(control);
     });
-    console.log(fields)
     return fields.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
   }
 
