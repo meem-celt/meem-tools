@@ -214,7 +214,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
   }
 
   setUniqueName() {
-    if (this.fields.metaData.error.includes('Already Exists') && this.fields.metaData['appendText']) {
+    if (this.form?.controls?.[this.fields.key]?.errors && this.fields.metaData['appendText']) {
       let uniqueName = Utility.addUniqueName(this.form?.controls?.[this.fields.key].value, this.fields.metaData['appendText']) || '';
       this.form.controls[this.fields.key].setValue(uniqueName);
       return;
@@ -252,15 +252,15 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
         this.service.getBaseURL(url).subscribe({
           next: result => {
             if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
-              this.setUniqueName();
               this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
+              this.setUniqueName();
             } else {
               this.enableFormOnNameMatch();
             }
             this.cdr.detectChanges();
           }, error: error => {
-            this.setUniqueName();
             this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
+            this.setUniqueName();
           }
         });
       }
