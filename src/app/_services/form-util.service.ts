@@ -187,9 +187,7 @@ export class FormUtilService {
       }
 
     setDuplicateEntityForm(url: any, id: string) {
-        console.log(url);
         this.pageConfig.getButtonConfig('isDuplicate').subscribe(async result => {
-            console.log(result);
             let config = result.reverse().find(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == url)));
             if (config && config.type) {
                 let duplicateData = {

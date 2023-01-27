@@ -56,6 +56,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() downloadUrl: string;
   @Input() externalParams: any;
   @Input() isTabInSidePane: Boolean;
+  @Input() innerView = false;
   @ViewChild(DatatableComponent) table: DatatableComponent;
 
   columns: Array<any> = new Array<any>();
@@ -168,6 +169,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.cdr.detectChanges();
       }
     });
+  }
+
+  toggleExpandRow(row) {
+    console.log('Toggled Expand Row!', row);
+    this.table.rowDetail.toggleExpandRow(row);
+  }
+
+  onDetailToggle(event) {
+    console.log('Detail Toggled', event);
   }
 
   ngOnInit() {
