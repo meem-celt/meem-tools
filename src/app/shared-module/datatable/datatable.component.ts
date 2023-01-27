@@ -94,6 +94,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   isBulkArchivable: boolean = false;
   isBulkEditable: boolean = false;
   isExpandable: boolean = false;
+  isExpandRow: boolean = false;
   columnDraggable: boolean = false;
   minColumnsShowable: number = 0;
   maxColumnsShowable: number = 0;
@@ -1110,7 +1111,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         copy_depth = 1;
       }
     }
-
     this.service.postBaseURL('core/lead/' + id + '/copy/', { copy_depth: copy_depth }).subscribe({ next: result => {
       this.router.navigate(['/core/leadDetail', result.id]).then(() => {
         this.dataShare.closeDialogBox();

@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { CompactType, GridsterConfig, GridsterItem, GridType } from 'angular-gridster2';
 import { endOfMonth, format, startOfMonth } from 'date-fns/esm';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { lastValueFrom, Subscription } from 'rxjs';
@@ -25,16 +24,6 @@ export class SdmComponent {
   globalFilterSubscription: Subscription;
   globalFilter: any = {};
   globalFilterChanged = 0;
-  serializedData = [];
-  dashboard: Array<GridsterItem>;
-  options: GridsterConfig = {
-    maxCols: 3,
-    gridType: GridType.VerticalFixed,
-    compactType: CompactType.CompactUpAndLeft,
-    fixedRowHeight: 130,
-    setGridSize: true,
-    margin: 20
-  };
 
   constructor(
     private router: Router,
@@ -46,7 +35,6 @@ export class SdmComponent {
     this.dataShare.setStickyHeaderTitle({ 'page': 'sdm', 'title': "Supply Demand Management" });
     this.breadcrumbService.addBreadcrumb({type: 'sdm', label: "sdm", url: this.router.url });
     this.getdata();
-    this.getDashboardConfig();
   }
 
   ngOnInit() {
@@ -69,22 +57,6 @@ export class SdmComponent {
       return;
     })
     
-  }
-
-  getDashboardConfig() {
-    this.api.getBaseURL('cosmetix/dashboard/?fields=id,display_name,cards&name=RevenueRecon').subscribe((result: any) => {
-      if (result?.length) {
-        this.serializedData = result[0]['cards'];
-        this.dashboard = this.serializedData.map(card => {
-          return {
-            x: card.x_axis / 3,
-            y: card.y_axis / 2,
-            cols: card.width / 3,
-            rows: card.height / 2
-          };
-        });
-      }
-    });
   }
 
   action(event) {

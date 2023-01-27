@@ -8,6 +8,8 @@ import { PropertyComponent } from './property/property.component';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
 import { GridsterComponent, GridsterItemComponent } from 'angular-gridster2';
 import { DashboardModule } from '../dashboard-module/dashboard.module';
+import { SuperWidgetComponent } from './super-widget/super-widget.component';
+import { SummaryTableComponent } from './summary-table/summary-table.component';
 
 
 
@@ -15,7 +17,9 @@ import { DashboardModule } from '../dashboard-module/dashboard.module';
   declarations: [
     SdmComponent,
     DayDetailComponent,
-    PropertyComponent
+    PropertyComponent,
+    SuperWidgetComponent,
+    SummaryTableComponent
   ],
   imports: [
     CommonModule,
