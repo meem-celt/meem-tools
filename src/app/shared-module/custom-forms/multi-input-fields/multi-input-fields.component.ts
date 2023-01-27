@@ -111,8 +111,12 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.addItem();
       }
       this.form.setControl(this.fields.key, this.setExistingValues(this.fields.value));
-    } else if (!this.fields?.metaData?.startEmpty) {
-      this.addItem();
+    } else {
+      if (this.fields?.metaData?.startEmpty) {
+        this.cdr.detectChanges();
+      } else {
+        this.addItem();
+      }
     }
   }
 
