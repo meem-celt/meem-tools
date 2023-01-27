@@ -53,7 +53,7 @@ export class CommonSidePaneComponent implements OnInit {
               this.router.navigateByUrl(result['redirectUrl'] + result['navigateId']);
             }
           }, 1000);
-        } else {
+        } else if (result['reload']) {
           this.dataShare.setPageReload(true);
         }
         this.isPaneOpen = result['isOpened'];

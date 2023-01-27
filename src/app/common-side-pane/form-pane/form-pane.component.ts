@@ -215,8 +215,8 @@ export class FormPaneComponent implements OnInit {
         if (this.isSavePressed && this.saved) {
           if (noRedirection) {
             this.dataShare.setLoaderState({ loading: false });
-          } else if (this.formMeta && this.formMeta['redirectUrl']) {
-            data = { 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': id, 'noRedirection': noRedirection };
+          } else if (this.formMeta?.['redirectUrl']) {
+            data = { 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': id };
             this.dataShare.setUploadDocsAfterCreate(data);
           } else {
             data = { 'activeURL': this.router.url, 'navigateId': id }
@@ -237,6 +237,9 @@ export class FormPaneComponent implements OnInit {
         this.dataShare.setLoaderState({ loading: false });
       }
       this.saved = false;
+    }
+    if (noRedirection) {
+      data = { ...data, reload: true };
     }
     setTimeout(() => {
       this.dataShare.setLoaderState({ loading: false });
