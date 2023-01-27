@@ -213,6 +213,14 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
     }
   }
 
+  setUniqueName() {
+    if (this.fields.metaData.error.includes('Already Exists') && this.fields.metaData['appendText']) {
+      let uniqueName = Utility.addUniqueName(this.form?.controls?.[this.fields.key].value, this.fields.metaData['appendText']) || '';
+      this.form.controls[this.fields.key].setValue(uniqueName);
+      return;
+    }
+  }
+
   checkForValueAndSetErrors(value) {
     if (value && this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
       let url = this.fields.url + encodeURIComponent(value);
@@ -244,17 +252,14 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
         this.service.getBaseURL(url).subscribe({
           next: result => {
             if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
-              if (this.fields.metaData.error.includes('Already Exists') && this.fields.metaData['appendText']) {
-                let uniqueName = Utility.addUniqueName(this.form?.controls?.[this.fields.key].value, this.fields.metaData['appendText']) || '';
-                this.form.controls[this.fields.key].setValue(uniqueName);
-                return;
-              }
+              this.setUniqueName();
               this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
             } else {
               this.enableFormOnNameMatch();
             }
             this.cdr.detectChanges();
           }, error: error => {
+            this.setUniqueName();
             this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
           }
         });
