@@ -190,15 +190,17 @@ export class FormPaneComponent implements OnInit {
   }
   
   closeNav(id = null) {
-    let noRedirection = false, data = {};
-    if (this.formMeta && this.formMeta.hasOwnProperty('noRedirectUrlCheck')) {
-      this.formMeta['noRedirectUrlCheck'].forEach(ele => {
-        this.router.url.includes(ele) ? noRedirection = true : '';
-      });
+    let noRedirection = false, data = {}, noRedirectUrlCheck: string[] = [];
+    if (this.formMeta['redirectUrl']) {
+      noRedirectUrlCheck.push(this.formMeta['redirectUrl']);
     }
+    if (this.formMeta?.['noRedirectUrlCheck']) {
+      noRedirectUrlCheck = [...noRedirectUrlCheck, ...this.formMeta['noRedirectUrlCheck']];
+    }
+    noRedirection = noRedirectUrlCheck.findIndex(route => this.router.url.includes(route)) != -1;
     if (this.id) {
       if (this.isSavePressed) {
-        if (this.formMeta) {
+        if (this.formMeta && !noRedirection) {
           data = { 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': this.id, queryParams: this.formMeta['queryParams'] };
         }
         this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': this.id });
@@ -207,13 +209,11 @@ export class FormPaneComponent implements OnInit {
 
       this.dataShare.setLoaderState({ loading: false });
       this.closePane.emit(false);
-      this.dataShare.setPageReload(true);
       this.id = null;
     } else {
       if (this.hasUploadComponent) {
         if (this.isSavePressed && this.saved) {
           if (noRedirection) {
-            this.formMeta['reloadTab'] ? this.dataShare.setTabReload(this.formMeta['reloadTab']) : '';
             this.dataShare.setLoaderState({ loading: false });
           } else if (this.formMeta && this.formMeta['redirectUrl']) {
             data = { 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': id, 'noRedirection': noRedirection };
@@ -229,12 +229,11 @@ export class FormPaneComponent implements OnInit {
       } else {
         if (this.isSavePressed) {
           if (this.formMeta) {
-            data = { reloadTab: this.formMeta['reloadTab'], 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': id, queryParams: this.formMeta['queryParams'] };
+            data = { 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': id, queryParams: this.formMeta['queryParams'] };
           }
           this.closePane.emit(false);
         }
 
-        this.dataShare.setPageReload(true);
         this.dataShare.setLoaderState({ loading: false });
       }
       this.saved = false;
@@ -330,7 +329,6 @@ export class FormPaneComponent implements OnInit {
         this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe({ next: () => {
           this.mixpanelWidgetEvent(true, 'NA', this.id.toString());
           this.utilService.setToast(this.successSnackbarMessage.message);
-          this.dataShare.setPageReload(true);
           this.saved = true;
           this.closeNav();
           this.reset();
@@ -359,7 +357,6 @@ export class FormPaneComponent implements OnInit {
             if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
               localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
             }
-            this.dataShare.setPageReload(true);
             this.saved = true;
             this.closeNav(result.id);
           } else {
@@ -372,7 +369,6 @@ export class FormPaneComponent implements OnInit {
           }
           this.reset();
           this.dataShare.setLoaderState({ loading: false });
-          this.dataShare.setPageReload(true);
           this.cdr.detectChanges();
         }, error: error => {
           this.errorHandling(error);
