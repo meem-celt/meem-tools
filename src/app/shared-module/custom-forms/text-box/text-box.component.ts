@@ -259,9 +259,11 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
             }
             this.cdr.detectChanges();
           }, error: error => {
-            this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
-            this.form.controls[this.fields.key].markAsDirty();
-            this.setUniqueName();
+            if(error?.error) {
+              this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
+              this.form.controls[this.fields.key].markAsDirty();
+              this.setUniqueName();
+            }
           }});
       }
     }
