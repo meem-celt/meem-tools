@@ -1540,22 +1540,35 @@ a#all_table_next {
 .btn-secondary {
 	background: none !important;
 	background-color: none !important;
-	border: 1px solid #228CFF;
-	color: #228cff;;
+	border: 1px solid $primary-blue;
+	color: $primary-blue;;
 	border-radius: 4px !important;
 	cursor: pointer;
 	&:active,
 	&:focus,
 	&:hover {
-		color: #228cff !important;
+		color: $primary-blue !important;
 		background: rgba(34, 140, 255, 0.1) !important;
-		border: 1px solid #228CFF;
-		border-color: #228cff !important;
+		border: 1px solid $primary-blue;
+		border-color: $primary-blue !important;
 		box-shadow: none !important;
 	}
 	&:disabled {
 		cursor: not-allowed;
 		opacity: 0.4;
+	}
+	&.btn-failed {
+		border: 1px solid $failed;
+		color: $failed;
+		&:active,
+		&:focus,
+		&:hover {
+			color: $failed !important;
+			background: rgba(253, 15, 54, 0.1) !important;
+			border: 1px solid $failed;
+			border-color: $failed !important;
+			box-shadow: none !important;
+		}
 	}
 }
 
@@ -3122,6 +3135,11 @@ td > .btn-default {
 .vertical-line {
 	width: 1px;
 	height: 30px;
+}
+
+.horizontal-line {
+	height: 1px;
+	width: 100%;
 }
 
 .op0 {

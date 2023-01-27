@@ -1,35 +1,39 @@
 <div *ngIf="formLoaded" [formGroup]="form" [ngStyle]="readOnly ? meta?.readOnlystyle : meta?.style">
     <div *ngFor="let a of form.get(fields.key)['controls']; let i = index" [formArrayName]="fields.key">
         <div [formGroupName]="i">
-            <div class="m-0 d-flex justify-content-start" [ngClass]="[(meta?.extraCSS) ? meta.extraCSS : 'row',isHorizontal ? 'flex-column':'']">
-                <app-input-fields *ngFor="let field of formFields;let i=index;" [ngClass]="isHorizontal?'':'ml-2'" [ngStyle]="field?.metaData?.style" [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
-                <div class="hover-options-text mb-2 d-flex justify-content-center pb-1 remove-button cursor"  (click)="deleteItem(i)">
-                    <span [ngClass]="isHorizontal?'btn btn-secondary failed-border f-color align-items-center':'icon2-cross ic-12 cg-color'">{{removeButtonText? removeButtonText:''}}</span>
-                </div>                
-            </div>            
+            <div class="m-0 d-flex justify-content-start position-relative" [ngClass]="[meta?.extraCSS ?? (isVertical ? '' : 'row'), isVertical ? 'flex-column' : '']">
+                <app-input-fields *ngFor="let field of formFields; let i=index;" [ngClass]="isVertical ? '' : 'ml-2'" [ngStyle]="field?.metaData?.style" [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
+                <div class="hover-options-text mb-2 d-flex justify-content-center pb-1 remove-button" [ngClass]="isVertical ? '' : 'cursor'"
+                    (click)="!isVertical && deleteItem(i)">
+                    <span [ngClass]="isVertical ? 'btn btn-secondary btn-failed align-items-center' : 'icon2-cross ic-12 cg-color'"
+                        (click)="isVertical && deleteItem(i)">{{ isVertical ? ' - Remove' : '' }}</span>
+                </div>
+                <div *ngIf="isVertical" class="bsb-color mr-3 mb-2 horizontal-line"></div>
+            </div>
         </div>
     </div>
     <div *ngIf="array?.['customError']" class="text-danger text-capitaliaze t-12">{{ array['customError'] }}</div>
-    <div [ngClass]="isHorizontal? 'd-flex justify-content-center':''" >
-    <button *ngIf="!disabled && (!maxLimit || array.length != maxLimit)" [disabled]="permission=='view'" type="button" (click)="addItem()" [ngClass]="[meta?.isAddButtonHidden ? 'd-none': 'd-block btn p-0 shadow-none']">
-        <span [ngClass]="isAddButton?'btn btn-secondary': 'pb-color t-12'"> + {{ buttonText }} </span>
-    </button></div>
+    <div [ngClass]="isVertical? 'd-flex justify-content-center':''">
+        <button *ngIf="!disabled && (!maxLimit || array.length != maxLimit)" [disabled]="permission == 'view'" type="button" (click)="addItem()" [ngClass]="[meta?.isAddButtonHidden ? 'd-none': 'd-block btn p-0 shadow-none']">
+            <span [ngClass]="isVertical ? 'btn btn-secondary' : 'pb-color t-12'"> + {{ buttonText }} </span>
+        </button>
+    </div>
 </div>
 <div *ngIf="readOnlyFormLoaded && meta && attributes">
     <div class="pb-3 pt-2  d-flex align-items-center justify-content-between" [ngStyle]="{'width': externalCall ? '500px' : ''}" >
         <span class="sbh-12 text-uppercase">{{title}}</span>
-        <button type="button" [disabled]="permission=='view'" class="icon2-edit p-0 btn btn-link btn-sm" *ngIf="!readOnly" (click)="formLoaded=true;readOnlyFormLoaded=false;checkExternalCall()">
+        <button type="button" [disabled]="permission=='view'" class="icon2-edit p-0 btn btn-link btn-sm" *ngIf="!readOnly" (click)="formLoaded=true; readOnlyFormLoaded=false; checkExternalCall()">
             {{editButton}}
         </button>
     </div>
-    <div [ngStyle]="meta?.readOnlystyle" *ngIf="attributes.length>0">
+    <div [ngStyle]="meta?.readOnlystyle" *ngIf="attributes.length">
         <div class="d-flex flex-row pb-3" *ngFor="let data of attributes">
             <div class="col-3 pl-0 t-10 l-color text-uppercase">
                 {{ data[meta['lParam']] }}
             </div>
             <div class="col pl-0 t-12 d-color text-justify">
-                <span *ngFor="let ele of data[meta['rParam']];let l=last;">
-                {{ele.name}}<span *ngIf="data[meta['rParam']].length>1 && !l">,</span>
+                <span *ngFor="let ele of data[meta['rParam']]; let l = last;">
+                    {{ele.name}}<span *ngIf="data[meta['rParam']].length > 1 && !l">,</span>
                 </span>
             </div>
         </div>

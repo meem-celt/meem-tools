@@ -1,12 +1,10 @@
-import { Component, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges } from '@angular/core';
+import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup, UntypedFormArray, UntypedFormBuilder } from '@angular/forms'
 import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
-import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MultiInputFormValidator } from './multi-input-feilds.validator';
-import { NotificationService } from 'src/app/_services/notification.service';
 
 @Component({
   selector: 'app-multi-input-fields',
@@ -20,7 +18,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   formFields = [];
   array: UntypedFormArray;
   formLoaded: boolean = false;
-  buttonText = 'Add more';
+  buttonText = ' + Add more';
   externalCall: boolean = false;
   activeUrl: any;
   id: any;
@@ -39,20 +37,16 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   permission: string;
   url: string;
   maxLimit: number;
-  isHorizontal: boolean;
-  removeButtonText: string;
-  isAddButton: boolean;
+  isVertical: boolean;
 
   constructor(private fieldCS: FieldControlService, private api: ApiService,
-    private cdr: ChangeDetectorRef, private router: Router, private utilService: UtilsService,
-    private dataShare: DataShareService,
-    private fb: UntypedFormBuilder,
-    private notificationService: NotificationService) { }
+    private cdr: ChangeDetectorRef, private utilService: UtilsService,
+    private dataShare: DataShareService, private fb: UntypedFormBuilder) { }
 
   ngAfterViewInit() {
     this.getFormGroup();
     this.dataShare.getReadOnlyMultiInput().subscribe((result: any) => {
-        this.checkUrl = result.url === this.currentURL ? false : true; 
+      this.checkUrl = result.url !== this.currentURL; 
       if (result.hasOwnProperty('readOnly')) {
         this.readOnly = result?.readOnly;
         this.readOnly ? this.readOnlyFormLoaded = this.readOnly : true;
@@ -73,14 +67,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       if (this.fields.metaData?.maxLimit) {
         this.maxLimit = this.fields.metaData.maxLimit;
       }
-      if(this.fields.metaData?.isHorizontal){
-        this.isHorizontal = this.fields.metaData.isHorizontal;
-      }
-      if(this.fields.metaData?.removeButtonText){
-        this.removeButtonText = this.fields.metaData.removeButtonText;
-      }
-      if(this.fields.metaData?.isAddButton){
-        this.isAddButton = this.fields.metaData.isAddButton;
+      if (this.fields.metaData?.isVertical) {
+        this.isVertical = this.fields.metaData.isVertical;
       }
     }
     this.dataShare.getPermission().subscribe(permission => {

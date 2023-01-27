@@ -22,13 +22,11 @@ export class FormPaneComponent implements OnInit {
   parentEntityId: string;
   isConfigDisabled: Boolean;
   errorMessage: string;
-  title: string = "";
-  subTitle;
+  title: string;
   loader = false;
+  isTab = false;
   isFormReset = false;
   formSubmitUrl: string;
-  isRestrictToOne: boolean = false;
-  restrictMsg: string;
   fields: any[] = [];
   form: UntypedFormGroup;
   formMeta = {};
@@ -100,8 +98,9 @@ export class FormPaneComponent implements OnInit {
       this.isConfigDisabled = this.data.data['isConfigDisabled'];
       this.errorMessage = this.data.data['errorMessage'];
       this.isDuplicate = this.data.data['duplicateData'];
+      this.isTab = this.data.data['isTab'];
 
-      if (this.data.data['isTab']) {
+      if (this.isTab) {
         this.getTabsConfig(this.data.data['key']);
       } else {
         this.activeTab = {
@@ -178,6 +177,8 @@ export class FormPaneComponent implements OnInit {
     } else {
       this.validations = Array(this.tabs.length).fill(false);
     }
+    this.loader = true;
+    this.dataShare.setLoaderState({ loading: false });
   }
   
   loadForm(formData) {
@@ -185,7 +186,9 @@ export class FormPaneComponent implements OnInit {
       if (!this.loader) {
         this.loader = true;
         this.dataShare.setLoaderState({ loading: false });
-        this.title = fields.title.replace('Create ', '').replace('Edit ', '').replace('Duplicate ', '');
+        if (!this.isTab) {
+          this.title = fields.title.replace('Create ', '').replace('Edit ', '').replace('Duplicate ', '');
+        }
       }
       if (fields.isMainForm) {
         this.formSubmitUrl = fields.url;
@@ -195,14 +198,9 @@ export class FormPaneComponent implements OnInit {
       }
       
       // Check if edit
-      if (this.formSubmitUrl && this.id && !this.isFormReset) {
-        fields['fields'] = fields['fields'].filter(field => !field['metaData'] || !field['metaData']['hiddenOnEdit']);
-      }
-
-      if (fields.meta && fields.meta.hasOwnProperty('isRestrictToOne') && fields.meta['isRestrictToOne']) {
-        this.isRestrictToOne = fields.meta['isRestrictToOne'];
-        this.restrictMsg = fields.meta['restrictMsg']
-      }
+      // if (this.formSubmitUrl && this.id && !this.isFormReset) {
+      //   fields['fields'] = fields['fields'].filter(field => !field['metaData'] || !field['metaData']['hiddenOnEdit']);
+      // }
 
       if (fields.meta && fields.meta['isAnotherTab']) {
         this.isAnotherTab = true;
@@ -254,7 +252,7 @@ export class FormPaneComponent implements OnInit {
         if (this.validations.includes(false)) {
           this.changeTab(this.validations.findIndex(el => !el));
         } else {
-          this.submitForm();
+          this.submit++;
         }
       } else {
         this.activeTabIndex = this.switchIndex;
@@ -372,11 +370,17 @@ export class FormPaneComponent implements OnInit {
       return flag;
   }
 
-  submitForm(){
-    this.submit +=1;
-  }
-
   onSubmit(values: any) {
+    if (this.isTab) {
+      this.wizardService.submitWizard({ meta: this.tabConfig }, '', false, this.activityStartTime, this.title, '', false, { ngOnDestroy: () => { } }, this.formDataProcessed).then(result => {
+        result ? this.setData() : this.loader = true;
+        this.activityStartTime = undefined;
+        this.formDataProcessed = {};
+        this.cdr.detectChanges();
+      });
+      return;
+    }
+
     if (this.hasUploadComponent && this.uploadDocumentRequiredFields) {
       if (this.uploadDocumentRequired(this.form.value) && this.index <= 0) {
         this.formValid = false;
@@ -386,12 +390,6 @@ export class FormPaneComponent implements OnInit {
         this.formValid = true;
       }
     }
-    this.wizardService.submitWizard({ meta: this.tabConfig }, '', false, this.activityStartTime, this.title, '', false, { ngOnDestroy: () => { } }, this.formDataProcessed).then(result => {
-      result ? this.setData() : this.loader=true;
-      this.activityStartTime = undefined;
-      this.formDataProcessed = {};
-      this.cdr.detectChanges();
-    });
 
     if (this.formValid) {
       this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
