@@ -21,9 +21,9 @@ export class TicketPaneComponent implements OnInit {
   permission: string;
   mappings = {    
     'Banner ID': 'extra_data__banner_id',
-    'Creative Status': 'ticket_creative_status',
-    'Creative Link': 'extra_data__creative_link',
-    'Landing Page Link': 'extra_data__landing_page_link'
+    'Status': 'ticket_creative_status',
+    'Creative': 'extra_data__creative_link',
+    'Landing Page': 'extra_data__landing_page_link'
   };
   
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
