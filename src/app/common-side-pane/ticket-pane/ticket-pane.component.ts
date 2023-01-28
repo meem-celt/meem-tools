@@ -17,10 +17,7 @@ export class TicketPaneComponent implements OnInit {
   status: string;
   subTab = 0;
   tabs = ['Timeline','Creatives'];
-  preset = 'LineItemTargetingPreset';
-  targetingCount;
   creativeData: {};
-  allLoaded = [false, false];
   permission: string;
   
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
@@ -49,14 +46,14 @@ export class TicketPaneComponent implements OnInit {
         this.creativeData = { 'ticket': [] }
         res.results.forEach((creative: any) => {
           let creatives = {
-            'ticket': creative.ticket,
-            'ticket_creative_status': creative.ticket_creative_status,
-            'extra_data': creative.extra_data
+            'Banner_id': creative.extra_data.banner_id?creative.extra_data.banner_id:'-',
+            'Status': creative.ticket_creative_status?creative.ticket_creative_status:'-',
+            'Creative_link': creative.creative_link?creative.creative_link:'-',
+            'Landing_Page_link': creative.landing_page_link?creative.landing_page_link:'-'
           }
           this.creativeData['ticket'].push(creatives);
         });
       }
-      this.allLoaded[0] = true;
       this.cdr.detectChanges();
     });
   }
