@@ -19,6 +19,12 @@ export class TicketPaneComponent implements OnInit {
   tabs = ['Timeline','Creatives'];
   creativeData: {};
   permission: string;
+  mappings = {    
+    'Banner ID': 'extra_data__banner_id',
+    'Creative Status': 'ticket_creative_status',
+    'Creative Link': 'extra_data__creative_link',
+    'Landing Page Link': 'extra_data__landing_page_link'
+  };
   
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
@@ -43,16 +49,7 @@ export class TicketPaneComponent implements OnInit {
   setCreativesData(id) {
     this.service.getBaseURL(`creatives/creative/?ticket=` + id).subscribe(res => {
       if (res?.results) {
-        this.creativeData = { 'ticket': [] }
-        res.results.forEach((creative: any) => {
-          let creatives = {
-            'Banner_id': creative.extra_data.banner_id?creative.extra_data.banner_id:'-',
-            'Status': creative.ticket_creative_status?creative.ticket_creative_status:'-',
-            'Creative_link': creative.creative_link?creative.creative_link:'-',
-            'Landing_Page_link': creative.landing_page_link?creative.landing_page_link:'-'
-          }
-          this.creativeData['ticket'].push(creatives);
-        });
+        this.creativeData = { 'details': [ ...res.results ] }
       }
       this.cdr.detectChanges();
     });

@@ -2,6 +2,7 @@ import { Component, Input, SimpleChanges, ChangeDetectorRef, Output, EventEmitte
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { ApiService } from 'src/app/_services/api.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-targeting-summary',
@@ -16,13 +17,14 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
   @Input() summaryData: any;
   @Input() darkMode: boolean;
   @Input() isModal: boolean;
+  @Input() mappings: any;
   loaded = false;
   displayNameMap = {};
   isOpenStates = {};
   table: Array<{}>;
   order: Array<{}>;
   customDisplayName = [];
-  constructor(private cdr: ChangeDetectorRef, private service: ApiService, private modalService: BsModalService) { }
+  constructor(private cdr: ChangeDetectorRef, private service: ApiService, private modalService: BsModalService, private util: UtilsService) { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.summaryData && !changes.summaryData.firstChange) {
@@ -142,16 +144,17 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     return frequencyTableHTML;
   }
 
-  getTableFormat(frequencytableDetails: any) {
+  getTableFormat(tableDetails: any) {
     // Creates a display format for the Creative
     let creativeTableHTML = ''; 
     creativeTableHTML += `
     <div class="d-flex flex-column my-3 mx-2">`;
-    for (const [key, value] of Object.entries(frequencytableDetails)) {
+    for (const [key, value] of Object.entries(this.mappings)) {
+      let values = this.util.getValueFromInfiniteDepth(value.toString(), tableDetails)
       creativeTableHTML += `
         <div class="m-0 d-flex flex-row">
           <div class="sbh-10 ts6 l-color text-uppercase targeting-sub-title">${key}</div>
-          <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${value} </div>          
+          <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${values?values:'-'} </div>          
         </div>
         `;
     };
@@ -858,8 +861,8 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         }
         this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
       }      
-      if (key === "ticket") {
-        let newKey = (key == 'ticket' ? 'creativeTable' : key);
+      if (key === "details") {
+        let newKey = (key == 'details' ? 'creativeTable' : key);
         if (targetingDetails[key]) {
           let id = 1;
           targetingDetails[key].forEach((element: any) => {

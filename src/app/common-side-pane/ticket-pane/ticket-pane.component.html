@@ -22,7 +22,7 @@
             <app-pane-tabs [tabs]="tabs" (changeTab)="subTab = $event" [small]="true"></app-pane-tabs>
             <div class="ml-1" style="height: calc(100vh - 450px); padding: 4px 0;">
                 <app-ticket-timeline *ngIf="subTab === 0" [id]="id" [showHeader]="false"></app-ticket-timeline>
-                <app-targeting-summary *ngIf="subTab === 1" [summaryData]="creativeData"></app-targeting-summary>
+                <app-targeting-summary *ngIf="subTab === 1" [summaryData]="creativeData" [mappings]="mappings"></app-targeting-summary>
             </div>
         </div>
     </div>
