@@ -863,8 +863,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         if (targetingDetails[key]) {
           let id = 1;
           targetingDetails[key].forEach((element: any) => {
-            let oneByOne = element
-            let creativeTable = this.getTableFormat(oneByOne);
+            let creativeTable = this.getTableFormat(element);
             if (creativeTable) {
               this.table.push({
                 "table": creativeTable,
