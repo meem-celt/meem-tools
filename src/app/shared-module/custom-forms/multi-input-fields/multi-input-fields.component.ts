@@ -144,6 +144,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
 
   setExistingValues(attributes: any[]): UntypedFormArray {
     this.array = new UntypedFormArray([]);
+    attributes = this.fieldCS.getValidValueFromArray(attributes);
     attributes.forEach(ele => {
       let obj = {};
       if (this.meta?.['lParam'] && this.meta?.['rParam']) {
@@ -154,9 +155,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       }
       this.array.push(this.fb.group({
         ...obj
-      })
-      )
-    })
+      }));
+    });
     return this.array;
   }
   

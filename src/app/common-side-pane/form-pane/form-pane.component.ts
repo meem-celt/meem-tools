@@ -18,7 +18,7 @@ import { WizardService } from 'src/app/wizard-module/_service/wizard.service';
 export class FormPaneComponent implements OnInit {
   @Output() closePane = new EventEmitter<boolean>();
   @Input() data: any;
-  id: number;
+  id: string;
   parentEntityId: string;
   isConfigDisabled: Boolean;
   errorMessage: string;
@@ -37,7 +37,6 @@ export class FormPaneComponent implements OnInit {
   previousValues: {} = {};
   currentValues: {} = {};
   fieldsData;
-  customFields;
   addFieldsBasedOnValues;
   hasUploadComponent: boolean = false;
   uploadFormGroup: string = '';
@@ -105,11 +104,12 @@ export class FormPaneComponent implements OnInit {
       } else {
         this.activeTab = {
           formGroup: this.data.data['key'],
-          controlType: 'formPane',
+          controlType: 'basicDetailsComponent',
           meta: {
             summary: this.data['summary']
           }
         }
+        this.validations = [false];
       }
     }
     if (this.data?.data?.externalData) {
@@ -249,18 +249,19 @@ export class FormPaneComponent implements OnInit {
   save(data: any, processed = false) {
     if (processed) {
       this.formDataProcessed = this.utilService.setSubmitData(this.formDataProcessed, data);
-    } else {
-      this.formData = this.utilService.setSubmitData(this.formData, data);
       if (this.switchIndex == -1) {
         if (this.validations.includes(false)) {
           this.changeTab(this.validations.findIndex(el => !el));
         } else {
-          this.submit++;
+          this.onSubmit();
         }
       } else {
         this.activeTabIndex = this.switchIndex;
         this.activeTab = this.tabs[this.activeTabIndex];
+        this.cdr.detectChanges();
       }
+    } else {
+      this.formData = this.utilService.setSubmitData(this.formData, data);
     }    
   }
   
@@ -375,37 +376,40 @@ export class FormPaneComponent implements OnInit {
       return flag;
   }
 
-  onSubmit(values: any) {
+  createAnotherFunction() {
+    this.formDataProcessed = {};
+    this.formData = {};
+    this.resetVal++;
+    this.updateData({});
+    this.activityStartTime = new Date().getTime();
+  }
+
+  onSubmit() {
     if (this.isTab) {
-      this.wizardService.submitWizard({ meta: this.tabConfig }, '', false, this.activityStartTime, this.title, '', false, { ngOnDestroy: () => { } }, this.formDataProcessed).then(result => {
-        result ? this.setData() : this.loader = true;
-        this.activityStartTime = undefined;
-        this.formDataProcessed = {};
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
+      this.wizardService.submitWizard(this.tabConfig, this.id, this.isDuplicate, this.activityStartTime, this.title, !this.isSavePressed, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.closePane.emit(false); } }, this.formDataProcessed, 'sidePane').then(result => {
         this.cdr.detectChanges();
       });
       return;
     }
 
-    if (this.hasUploadComponent && this.uploadDocumentRequiredFields) {
-      if (this.uploadDocumentRequired(this.form.value) && this.index <= 0) {
-        this.formValid = false;
-        let msg = this.uploadError + ' ' + this.errorField;
-        this.utilService.setToast(msg);
-      } else {
-        this.formValid = true;
-      }
+    this.formValid = true;
+    if (this.hasUploadComponent && this.uploadDocumentRequiredFields && this.uploadDocumentRequired(this.form.value) && this.index <= 0) {
+      this.formValid = false;
+      let msg = this.uploadError + ' ' + this.errorField;
+      this.utilService.setToast(msg);
     }
 
     if (this.formValid) {
       this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
       if (this.formMeta?.['isExtraParams'] && this.formMeta?.['params'] && ((!this.formMeta['isSavePressed'] && !this.isSavePressed) || this.isSavePressed)) {
         this.formMeta['params'].forEach(param => {
-          values[param.key] = param.value;
+          this.formDataProcessed[param.key] = param.value;
         });
       }
       
       if (this.id && !this.isDuplicate) {
-        this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe({ next: () => {
+        this.api.patchBaseURL(this.formSubmitUrl, this.id, this.formDataProcessed).subscribe({ next: () => {
           this.mixpanelWidgetEvent(true, 'NA', this.id.toString());
           this.utilService.setToast(this.successSnackbarMessage.message);
           this.saved = true;
@@ -416,7 +420,7 @@ export class FormPaneComponent implements OnInit {
           this.errorHandling(error);
         }});
       } else {
-        this.api.postBaseURL(this.formSubmitUrl, values).subscribe({ next: result => {
+        this.api.postBaseURL(this.formSubmitUrl, this.formDataProcessed).subscribe({ next: result => {
           this.mixpanelWidgetEvent(true, 'NA', result.id);
           this.utilService.setToast(this.successSnackbarMessage.message);
 

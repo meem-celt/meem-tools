@@ -7,7 +7,7 @@
     <span *ngIf="isModal" class="mr-4 icon2-cross cove-gray-color ic-10 align-self-center cursor" (click)="closeSummary()"></span>
   </div>
   <div *ngIf="!table?.length" class="text-center my-4 blue-haze-color">
-    No Targeting Selected
+    {{ mappings ? 'No Data' : 'No Targeting Selected' }}
   </div>
   <div *ngIf="table?.length" [style]="header ? 'height: calc(100% - 50px)' : ''" class="overflow-x-hidden" 
     [ngClass]="{'dark': darkMode, 'error': displayNameMap.hasOwnProperty('errors'), 'overflow-y-auto': header, 'overflow-y-hidden': !header }">

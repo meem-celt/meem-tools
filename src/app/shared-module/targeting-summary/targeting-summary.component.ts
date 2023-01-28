@@ -146,9 +146,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
 
   getTableFormat(tableDetails: any) {
     // Creates a display format for the Creative
-    let creativeTableHTML = ''; 
-    creativeTableHTML += `
-    <div class="d-flex flex-column my-3 mx-2">`;
+    let creativeTableHTML = `<div class="d-flex flex-column my-3 mx-2">`;
     for (const [key, value] of Object.entries(this.mappings)) {
       let values = this.util.getValueFromInfiniteDepth(value.toString(), tableDetails)
       creativeTableHTML += `
@@ -158,9 +156,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         </div>
         `;
     };
-    creativeTableHTML += `
-  <div>
-  `;
+    creativeTableHTML += `<div>`;
     return creativeTableHTML;
   }
 
@@ -788,7 +784,6 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
             'displayName': this.displayNameMap[newKey]
           });
         }
-        this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
       } else if (key === 'ipRules') {
         let ipRules = this.getIPRules(targetingDetails[key]);
         if (ipRules) {
@@ -798,7 +793,6 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
             'displayName': this.displayNameMap[key]
           });
         }
-        this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
       } else if (key === 'custom_parameter_targeting') {
         for (let param in targetingDetails['custom_parameter_targeting']) {
           let temp = this.getCustomParameterTableData(targetingDetails['custom_parameter_targeting'][param]);
@@ -809,7 +803,6 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
               'displayName': this.displayNameMap[targetingDetails['custom_parameter_targeting'][param]['parameterName']]
             });
           }
-          this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
         }
       } else if (key === "contentTargeting") {
         let contentTable = this.getContentTargetingTable(targetingDetails[key]);
@@ -819,8 +812,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
             'code': key,
             'displayName': this.displayNameMap[key]
           });
-        }
-        this.isOpenStates[Object.keys(this.isOpenStates).length] = true;      
+        }      
       } else if (key === "geo") {
         var temp = this.getGeoTableData(targetingDetails[key]);
         if (temp) {
@@ -829,8 +821,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
             "code": key,
             "displayName": this.displayNameMap[key]
           });
-        }
-        this.isOpenStates[Object.keys(this.isOpenStates).length] = true;      
+        }      
       } else if (key === "freeText") {
         if (targetingDetails[key]) {
           var temp = `
@@ -845,7 +836,19 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
               "displayName": this.displayNameMap[key]
             });
           }
-          this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
+        }
+      } else if (key === "details") {
+        if (targetingDetails[key]?.length) {
+          targetingDetails[key].forEach((element: any, index: number) => {
+            let creativeTable = this.getTableFormat(element);
+            if (creativeTable) {
+              this.table.push({
+                "table": creativeTable,
+                "code": key,
+                "displayName": 'Creative ' + (index + 1)
+              });
+            }
+          });
         }
       } else if (key != 'age_gender') {
         let temp = this.getGenericPresetTableData(key, targetingDetails[key]);
@@ -859,27 +862,9 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
             'displayName': this.displayNameMap[key]
           });
         }
-        this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
-      }      
-      if (key === "details") {
-        let newKey = (key == 'details' ? 'creativeTable' : key);
-        if (targetingDetails[key]) {
-          let id = 1;
-          targetingDetails[key].forEach((element: any) => {
-            let creativeTable = this.getTableFormat(element);
-            if (creativeTable) {
-              this.table.push({
-                "table": creativeTable,
-                "code": newKey,
-                "displayName": 'Creative ' + id
-              });
-              id++;
-            }
-          });
-          this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
-        }
       }
     }
+    this.isOpenStates = Array(this.table.length).fill(true);
     this.targetingCount.emit(this.table.length);
     this.sortAccordingToTabMenuOrder();
     this.cdr.detectChanges();
