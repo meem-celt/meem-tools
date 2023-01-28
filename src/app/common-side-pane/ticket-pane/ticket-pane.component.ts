@@ -16,13 +16,18 @@ export class TicketPaneComponent implements OnInit {
   name: string;
   status: string;
   subTab = 0;
-  tabs = ['Timeline'];
+  tabs = ['Timeline','Creatives'];
+  preset = 'LineItemTargetingPreset';
+  targetingCount;
+  creativeData: {};
+  allLoaded = [false, false];
   permission: string;
   
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.id = this.data.id;
+    this.setCreativesData(this.id);
   }
 
   getBaseData(result: any) {
@@ -37,5 +42,22 @@ export class TicketPaneComponent implements OnInit {
         this.cdr.detectChanges();
       });
     }
+  }
+  setCreativesData(id) {
+    this.service.getBaseURL(`creatives/creative/?ticket=` + id).subscribe(res => {
+      if (res?.results) {
+        this.creativeData = { 'ticket': [] }
+        res.results.forEach((creative: any) => {
+          let creatives = {
+            'ticket': creative.ticket,
+            'ticket_creative_status': creative.ticket_creative_status,
+            'extra_data': creative.extra_data
+          }
+          this.creativeData['ticket'].push(creatives);
+        });
+      }
+      this.allLoaded[0] = true;
+      this.cdr.detectChanges();
+    });
   }
 }
