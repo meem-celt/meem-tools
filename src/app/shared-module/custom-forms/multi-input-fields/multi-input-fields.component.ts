@@ -120,9 +120,12 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     }
   }
 
-  addItem() {
+  addItem(scroll = false) {
     this.array.push(this.fieldCS.toFormGroup(this.formFields));
     this.cdr.detectChanges();
+    if (scroll) {
+      document.getElementById(this.fields.key + '#' + (this.array.length - 1)).scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
   }
 
   getAttributesDetails(url: any) {
@@ -171,14 +174,11 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       this.dataShare.showDialogBox({
         icon: "icon2-warning",
         title:  "DELETE",
-        message: "Are you sure you want to delete ?",
+        message: "Are you sure you want to delete?",
         actions: [
           {
             text: "Cancel",
-            class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-            onClick: () => {
-              return;
-             }
+            class: "btn btn-light btn-lg sbh-14 d-color mr-2"
           }, {
             text:  "Delete",
             class: "btn btn-primary sbh-14 btn-lg",
