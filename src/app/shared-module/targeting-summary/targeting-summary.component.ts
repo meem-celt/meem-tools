@@ -142,6 +142,49 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     return frequencyTableHTML;
   }
 
+  getCreativeTable(frequencytableDetails: any) {
+    // Creates a display format for the Creative
+    if (!frequencytableDetails.length) {
+      return '';
+    }
+    let creativeTableHTML = '';
+    let creativeSelected = {};
+    creativeSelected['creative'] = [];
+    creativeTableHTML += `
+    <div class="d-flex flex-column my-3 mx-2">`;
+    let ticket = frequencytableDetails?.ticket;
+    let status = frequencytableDetails?.ticket_creative_status;
+    let banner_id = frequencytableDetails?.extra_data?.banner_id;
+    let creative_link = frequencytableDetails?.extra_data?.creative_link;
+    let landing_link = frequencytableDetails?.extra_data?.landing_page_link;
+    creativeSelected['creative'].push(ticket, status, banner_id, creative_link, landing_link);
+    Object.keys(creativeSelected).forEach(frequency => {
+      creativeTableHTML += `
+        <div class="m-0 d-flex flex-row">
+          <div class="sbh-10 ts6 l-color text-uppercase targeting-sub-title">Banner ID</div>
+          <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${banner_id} </div>          
+        </div>
+        <div class="m-0 d-flex flex-row">
+          <div class="sbh-10 ts6 l-color text-uppercase targeting-sub-title">Status</div>
+          <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${status} </div>
+        </div>
+        <div class="m-0 d-flex flex-row">
+          <div class="sbh-10 ts6 l-color text-uppercase targeting-sub-title">Landing Page</div>
+          <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${creative_link} </div>
+        </div>
+        <div class="m-0 d-flex flex-row">
+          <div class="sbh-10 ts6 l-color text-uppercase targeting-sub-title">Creative Link</div>
+          <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${landing_link} </div>
+        </div>
+      `;
+    });
+    creativeTableHTML += `
+  <div>
+  `;
+    return creativeTableHTML;
+  }
+
+
   getIPRules(ipRulesDetails: any) {
     // Creates a display format for the ip rules
     let ipRulesTableHTML = "";
@@ -837,6 +880,25 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           });
         }
         this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
+      }      
+      if (key === "ticket") {
+        let newKey = (key == 'ticket' ? 'creativeTable' : key);
+        if (targetingDetails[key]) {
+          let id = 1;
+          targetingDetails[key].forEach((element: any) => {
+            let oneByOne = [element]
+            let creativeTable = this.getCreativeTable(oneByOne);
+            if (creativeTable) {
+              this.table.push({
+                "table": creativeTable,
+                "code": newKey,
+                "displayName": 'Creative ' + id
+              });
+              id++;
+            }
+          });
+          this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
+        }
       }
     }
     this.targetingCount.emit(this.table.length);

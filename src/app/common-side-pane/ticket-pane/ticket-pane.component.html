@@ -23,6 +23,10 @@
             <div *ngIf="subTab === 0" class="ml-1" style="height: calc(100vh - 450px); padding: 4px 0;">
                 <app-ticket-timeline [id]="id" [showHeader]="false"></app-ticket-timeline>
             </div>
+            <div class="ml-1" style="height: calc(100vh - 450px); overflow-y: auto; padding: 4px 0;">
+                <app-targeting-summary *ngIf="tabs[1]=='Creatives'" [summaryData]="creativeData"
+                    (targetingCount)="targetingCount = $event; allLoaded[1] = true;"></app-targeting-summary>
+            </div>
         </div>
     </div>
     <footer class="px-4">
