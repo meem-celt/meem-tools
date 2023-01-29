@@ -83,7 +83,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
       value = new Date(changes.preselect.currentValue.getTime() - changes.preselect.currentValue.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
       this.form.controls[this.fields.key].setValue(value);
     } else {
-      if (this.form.controls[this.fields.key].value) {
+      if (this.form?.controls?.[this.fields.key]?.value) {
         this.preselect = new Date(this.form.controls[this.fields.key].value);
         this.checkForDisabledField();
       }

@@ -267,7 +267,7 @@ export class FormPaneComponent implements OnInit {
   
   closeNav(id = null) {
     let noRedirection = false, data = {}, noRedirectUrlCheck: string[] = [];
-    if (this.formMeta['redirectUrl']) {
+    if (this.formMeta?.['redirectUrl']) {
       noRedirectUrlCheck.push(this.formMeta['redirectUrl']);
     }
     if (this.formMeta?.['noRedirectUrlCheck']) {
