@@ -30,7 +30,7 @@ export class LineItemsListComponent {
       popUpHeading: popUpMeta.popUpHeading,
       columnHeading: popUpMeta.columnHeading,
       values: popUpMeta.values,
-      currency: popUpMeta.currency,
+      currency: ((popUpMeta.currency?.shortForm) ?? popUpMeta.currency.name),
       datatable: false
     }
     this.dataShare.setPopUpInfo({
