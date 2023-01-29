@@ -17,7 +17,8 @@
                     (click)="dialogToClose(); mixpanelWidgetEvent(false, 'SidePaneClosed', id ? id.toString() : '');"><span
                         class="icon2-cross l-color ic-12"></span></div>
             </div>
-            <app-pane-tabs *ngIf="tabs.length" [tabs]="tabs" (changeTab)="changeTab($event)"> </app-pane-tabs>
+            <app-pane-tabs *ngIf="tabs.length" [tabs]="tabs" [activeTabIndex]="activeTabIndex" 
+                (changeTab)="changeTab($event)"></app-pane-tabs>
         </div>
 
         <div *ngIf="!isTab || loader" [ngSwitch]="activeTab.controlType">
