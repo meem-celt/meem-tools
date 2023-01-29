@@ -47,9 +47,9 @@ export class TicketPaneComponent implements OnInit {
     }
   }
   setCreativesData(id) {
-    this.service.getBaseURL(`creatives/creative/?ticket=` + id).subscribe(res => {
-      if (res?.results) {
-        this.creativeData = { 'details': [ ...res.results ] }
+    this.service.getBaseURL(`creatives/creative/?noPagination=true&ticket=` + id).subscribe(res => {
+      if (res) {
+        this.creativeData = { 'details': [ ...res ] }
       }
       this.cdr.detectChanges();
     });
