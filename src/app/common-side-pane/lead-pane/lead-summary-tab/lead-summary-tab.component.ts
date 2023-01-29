@@ -66,7 +66,7 @@ export class LeadSummaryTabComponent {
                 }
                 data['values'] = values;
               }
-              data['currency'] = ((lineItem.currency.shortForm)?? lineItem.currency.name);
+              data['currency'] = lineItem.currency.shortForm;
             }         
             this.lineItemsData.push(data);
           });
