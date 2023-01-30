@@ -105,6 +105,7 @@
               "src/**/dataLoadingAnimations.ts",
               "src/**/bulk-edit-modal.component.ts",
               "src/**/creatives-modal.component.ts",
+              "src/**/creatives-new-modal.component.ts",
               "src/**/bulk-wizard.component.ts",
               "src/**/wizard.component.ts"
             ],

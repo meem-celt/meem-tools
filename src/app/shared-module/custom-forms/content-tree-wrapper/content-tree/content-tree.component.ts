@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, ViewChild, OnInit, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from '../../../../_services/api.service';
 import { UntypedFormGroup } from '@angular/forms';
 import { ITreeOptions, TreeComponent, ITreeState } from '@circlon/angular-tree-component';
@@ -26,7 +26,8 @@ export class ContentTreeComponent implements OnInit {
 
   constructor(
     private service: ApiService,
-    private highlight: TexthighlightPipe
+    private highlight: TexthighlightPipe,
+    private cdr: ChangeDetectorRef
   ) { }
 
   nodes;
@@ -152,6 +153,7 @@ export class ContentTreeComponent implements OnInit {
     this.service.getVPShareElements(params).then(cards => {
       this.nodes = cards;
       this.nodes = this.nodes.filter(node => !node.isHidden);
+      this.cdr.detectChanges();
     });
     this.setSelectedNodes();
   }
@@ -160,6 +162,9 @@ export class ContentTreeComponent implements OnInit {
     this.search = false;
     let params = `?noPagination=true&ordering=level&level=${level}${id === 0 ? '' : `&parent=${id}`}`;
     return this.service.getVPShareElements(params).then(cards => {
+      setTimeout(() => {
+        this.cdr.detectChanges();
+      }, 150);
       return cards;
     })
   }

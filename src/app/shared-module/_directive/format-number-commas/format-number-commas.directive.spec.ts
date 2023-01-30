@@ -1,11 +1,13 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ElementRef } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-import { NgControl, ReactiveFormsModule } from '@angular/forms';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { FormControl, NgControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
+import { of } from 'rxjs';
 import { AppConfig } from 'src/app/app.config';
 import { MockElementRef } from 'src/app/_mocks/mock-element-ref';
 import { FormatNumberCommasPipe } from 'src/app/_pipes/formatNumberCommas/format-number-commas.pipe';
+import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { CacheService } from 'src/app/_services/cache.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -36,7 +38,8 @@ describe('FormatNumberCommasDirective', () => {
         AppConfig,
         DataShareService,
         PageComponentActionsService,
-        PrefrencesService
+        PrefrencesService,
+        FormatTimePipe
       ]
     })
     component = TestBed.inject(FormatNumberCommasDirective);
@@ -45,6 +48,24 @@ describe('FormatNumberCommasDirective', () => {
 
   it('should create an instance', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnChanges', () => {
+    it ('should set all variables correctly', fakeAsync(() => {
+      component.elementRef.nativeElement = { 'value': '10000' };
+      component.commaConfig = {
+        type: 'number'
+      };
+      component.ngOnChanges({
+        formatNumberCommas: {
+          currentValue: 10000,
+          previousValue: undefined,
+          firstChange: true,
+          isFirstChange: () => true
+        }
+      });
+      expect(component.elementRef.nativeElement.value).toBe('10,000');
+    }));
   });
 
   describe('getCommaRemovedNumber', () => {

@@ -67,7 +67,7 @@ export class JwtInterceptor implements HttpInterceptor {
                         localStorage.clear();
                         sessionStorage.clear();
                         if (!this.router.url.includes('/login')) {
-                            this.router.navigateByUrl("/login");
+                            this.router.navigateByUrl('systems/login');
                         }
                         return throwError(() => e);
                     }),
@@ -75,8 +75,7 @@ export class JwtInterceptor implements HttpInterceptor {
                         setTimeout(() => {
                             this.refreshTokenInProgress = false;
                         }, 2000);
-                    }
-                    )
+                    })
                 );
             } else {
                 localStorage.clear();
