@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'parent-app',
@@ -30,6 +31,9 @@ export class ParentComponent {
         if (form && form.controls && form.controls.hasOwnProperty(key)) {
           form.controls[key].valueChanges.subscribe((value) => {
             value = value && value.hasOwnProperty('name') ? value['name'] : value;
+            if(fields.metaData['disableBasedOnOtherFieldValues']['setName'] && fields.metaData['disableBasedOnOtherFieldValues']['appendText']){
+              form.controls[fields.key].setValue(Utility.addUniqueName(value, fields.metaData['disableBasedOnOtherFieldValues']['appendText']))
+            }
             if (value === lookUpValue[index]) {
               form.controls[fields.key].reset();
               if (fields.metaData['disableBasedOnOtherFieldValues']['value']) {
