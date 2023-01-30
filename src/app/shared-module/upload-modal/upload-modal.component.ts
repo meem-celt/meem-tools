@@ -363,6 +363,8 @@ export class UploadModalComponent {
   checkForErrors() {
     this.overallForm.controls[this.activeFileIndex].markAllAsTouched();
     if (!this.overallForm.valid) {
+      const index = this.overallForm.controls.findIndex(controls => controls.invalid);
+      index >= 0 ? this.setActiveFileIndex(index) : ''; 
       let hiddenObjects = [];
       this.formFields.map(ele => ele?.metaData?.['hidden'] == true || ele?.metaData?.['isHidden'] == true ? hiddenObjects.push(ele.key) : true);
       let filteredObjects = Object.keys(this.overallForm.controls[this.activeFileIndex]['controls']).filter(control_name => this.overallForm.controls[this.activeFileIndex]['controls'][control_name]['status'] == 'INVALID');
