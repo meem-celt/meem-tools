@@ -244,15 +244,17 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
         this.service.getBaseURL(url).subscribe({next: result => {
           if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
             this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
+            this.form.controls[this.fields.key].markAsDirty();
           } else {
             this.enableFormOnNameMatch();
           }
           this.cdr.detectChanges();
-          }, error: error => {
-            this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
-          }});
-        }
+        }, error: error => {
+          this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
+          this.form.controls[this.fields.key].markAsDirty();
+        }});
       }
+    }
   }
 
   checkToSumUpValuesInOtherField(res) {
