@@ -57,6 +57,9 @@ export class PercentageCalculatorComponent implements AfterViewInit {
     } else {
       this.form.controls[this.fields.key].setValue(this.defaultValue);
       this.fixedValue = this.form.controls[this.parentField].value;
+      if (this.form.get(this.lineItemQuantity)) {
+        this.form.controls[this.lineItemQuantity].setValue(this.fixedValue);
+      }
       this.handlePercentageChange(this.defaultValue);
     }
   }
