@@ -11,7 +11,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./super-widget.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'd-flex container-fluid flex-column px-0'
+    class: 'd-flex container-fluid flex-column p-0'
   }
 })
 export class SuperWidgetComponent {

@@ -398,7 +398,7 @@ export class WizardComponent implements OnInit {
     } else {
       this.header = '';
     }
-    if (this.tabConfig.meta.summary?.targeting) {
+    if (this.tabConfig.meta?.summary?.targeting) {
       this.preset = '';
       if (this.tabConfig.meta?.preset) {
         this.preset = this.tabConfig.meta.preset;

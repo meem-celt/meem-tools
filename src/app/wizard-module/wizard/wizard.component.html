@@ -1,6 +1,6 @@
 <div class="wizard-modal bw-color">
     <ng-container *ngIf="activeTab && loaded; else notLoaded">
-        <div class="header">
+        <div class="header" [ngClass]="wizardTabs.length == 1 ? 'pb-2': ''">
             <div class="row m-0 d-flex align-items-center">
                 <div class="col-11 p-0 h-24 d-flex">
                     <span>{{ duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create') }} {{ wizardTitle | clientNameConvention | async }}</span>
@@ -16,7 +16,7 @@
                 <span class="{{ captionIcon }} ic-5 cg-color"></span>
                 <span class="sbh-12 cg-color ml-1">{{ caption }}</span>
             </div>
-            <wizard-tabs [wizardTabs]="wizardTabs" [activeTabIndex]="activeTabIndex" [validations]="validations"
+            <wizard-tabs *ngIf="wizardTabs.length > 1" [wizardTabs]="wizardTabs" [activeTabIndex]="activeTabIndex" [validations]="validations"
                 (changeTab)="handleTabChanged($event)"></wizard-tabs>
         </div>
         <div class="modal-body">
@@ -42,6 +42,9 @@
                                 [submit]="submit" [noTargetingServers]="noTargetingServers" [isDuplicateData]="duplicateData" [loaderPosition]="loaderPosition" 
                                 [id]="id" [tabMeta]="activeTab.meta" (valueUpdated)="changeTab()"
                                 [targetingType]="targetingType" [submitWithoutErrorField]="submitWithoutErrorField"></wizard-targeting>
+                            <wizard-simple-bulk-operation *ngSwitchCase="'simpleBulkOperation'" [tabConfig]="activeTab"
+                                (isFormValid)="setValidation($event)" [submit]="submit" [loaderPosition]="loaderPosition"
+                                (valueUpdated)="changeTab()" [submitWithoutErrorField]="submitWithoutErrorField"></wizard-simple-bulk-operation>
                         </div>
                         <div class="footer row m-0">
                             <button *ngIf="activeTabIndex != 0" (click)="handleTabChanged(activeTabIndex - 1)" class="btn wizard-btn prev-btn">

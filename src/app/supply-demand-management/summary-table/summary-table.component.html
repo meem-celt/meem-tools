@@ -1,1 +1,9 @@
-<p>summary-table works!</p>
+<gridster *ngIf="dashboard?.length" [options]="options">
+    <gridster-item *ngFor="let item of dashboard; let i = index" [item]="item">
+        <div class="gridster-item-content">
+            <dashboard-common-widget-old [cardData]="serializedData[i]"
+                [globalFilter]="globalFilter" [globalFilterChanged]="globalFilterChanged">
+            </dashboard-common-widget-old>
+        </div>
+    </gridster-item>
+</gridster>
