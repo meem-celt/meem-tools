@@ -28,12 +28,13 @@ export class SimpleBulkOperationComponent {
   formConfiguration: any;
   changeListnerSubscriberForText: Subscription;
   secondFormGroup: FormGroup;
-  arrayFormGroup: FormGroup;
+  arrayFormField = [];
 
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
     private dataShare: DataShareService) {
+      this.setArrayFormGroup("bulkLineItemForMediaPlan_lineitems");
 
   }
 
@@ -62,7 +63,6 @@ export class SimpleBulkOperationComponent {
     this.secondFormGroup.reset();
     console.log(getParams);
     lastValueFrom(this.api.getBaseURL(url + this.api.toQueryParams(getParams))).then(result => {
-      console.log(result);
       this.addValues(result);
       this.dataShare.setLoaderState({ loading: false });
     }).catch(error => {
@@ -73,34 +73,29 @@ export class SimpleBulkOperationComponent {
 
   outputFormGroup(formGroup) {
     this.secondFormGroup = formGroup;
-    setTimeout(() => {
-      if (formGroup.controls[this.arrayField].value.length == 1) {
-        const fg = formGroup.controls[this.arrayField] as FormArray;
-        this.arrayFormGroup = _.cloneDeep(fg.controls[0] as FormGroup);
-      }
-    }, 250);
     this.outputFormListener.emit(formGroup);
   }
 
   addValues(values) {
     if (this.secondFormGroup && this.secondFormGroup.get(this.arrayField)) {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-      // formArray.setValue([]);
+      formArray.clear();
       for (let i = 0; i < values.length; i++) {
-        let fg: FormGroup = _.cloneDeep(this.arrayFormGroup);
+        let fg: FormGroup = this.fieldCS.toFormGroup(this.arrayFormField);
         Object.keys(values[i]).forEach(key => {
-          if (fg.get(key)) {
-            fg.controls[key].setValue(values[i][key]);
-          } else {
-            fg.controls[key].setValue(null);
-          }
-          fg.setErrors({});
+          fg.controls[key].setValue(values[i][key]);
         });
-        console.log(values[i], this.arrayFormGroup)
         formArray.push(fg);
       }
-      console.log(formArray.value, formArray)
     }
+  }
+
+  setArrayFormGroup(formName) {
+    this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
+      if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
+        this.arrayFormField = this.fieldCS.toExistingFormFieldObjects(this.arrayFormField, result['results'][0]['fields']);
+      }
+    });
   }
 
 
