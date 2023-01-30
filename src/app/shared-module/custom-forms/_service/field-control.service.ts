@@ -880,8 +880,8 @@ export class FieldControlService {
               formValue[field['key']] = formValue[field['key']].map((el: any) => {
                 let newObj = Object.assign({}, el);
                 for (let key in newObj) {
-                  if (newObj[key] === undefined || newObj[key] === null) {
-                    newObj?.id ? newObj[key] = null : delete newObj[key];
+                  if (newObj[key] === undefined || (newObj[key] === null && !isEdit)) {
+                    delete newObj[key];
                   } else if (newObj[key]?.id) {
                     newObj[key] = newObj[key].id;
                   }
@@ -916,8 +916,8 @@ export class FieldControlService {
           values[field['key']] = formValue[field['key']];
           break;
       }
-      if (values[field['key']] === undefined || values[field['key']] === null) {
-        isEdit ? values[field['key']] = null : delete values[field['key']];
+      if (values[field['key']] === undefined || (values[field['key']] === null && !isEdit)) {
+        delete values[field['key']];
       }
     });
     return values;
