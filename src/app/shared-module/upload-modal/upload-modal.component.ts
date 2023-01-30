@@ -734,7 +734,7 @@ export class UploadModalComponent {
       next: () => {
         if (deleteApi == 'deleteGenericDoc' || deleteApi === 'deleteLeadROSupportDoc') {
           this.showDeleteSuccessToast(false);
-          let index = this.supportingFiles.findIndex(ele => ele.id = deleteId);
+          let index = this.supportingFiles.findIndex(ele => ele.id == deleteId);
           index > -1 ? this.supportingFiles.splice(index, 1) : '';
         } else {
           this.showDeleteSuccessToast();
