@@ -1032,6 +1032,15 @@ export class FieldControlService {
     return additionalFormName;
   }
 
+  getProcessedData(data) {
+    if (data && data.hasOwnProperty("id") && data.hasOwnProperty("name")) {
+      data = data['id'];
+    } else if (data && Array.isArray(data) && data.length > 0 && data[0].hasOwnProperty("id")) {
+      data = data.map(el => el.id);
+    }
+    return data;
+  }
+
   async getDynamicField(fields: BaseInputField<any>[], apiService: ApiService, data: any, completedFields: string[] = [], additionalFields: BaseInputField<any>[] = []) {
     const dynamicFields = [...fields, ...additionalFields].filter(field => field.isDynamic && !completedFields.includes(field.key));
     if (!dynamicFields.length) {

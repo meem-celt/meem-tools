@@ -1,4 +1,10 @@
-<div class="p-4" [ngClass]="summary ? 'col-4' : 'col-3'">
+<div class="d-flex col-12">
+    <app-common-form class="col-3" 
+    [formName]="'mediaPlanLeadSelector'"
+    (outputFormGroup)="outputFormGroupParent($event)"
+    ></app-common-form>
+</div>
+<div class="d-flex col-12 m-3">
     <app-common-form [formName]="formName" [externalData]="externalData"
         [id]="id" [submit]="submit" (processedValues)="saveProcessedData($event)"
         (values)="submitForm($event)" (isFormValid)="isFormValid.emit($event)" [reset]="reset"

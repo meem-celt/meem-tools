@@ -43,8 +43,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   constructor(private fieldCS: FieldControlService, private api: ApiService,
     private cdr: ChangeDetectorRef, private router: Router, private utilService: UtilsService,
     private dataShare: DataShareService,
-    private fb: UntypedFormBuilder,
-    private notificationService: NotificationService) { }
+    private fb: UntypedFormBuilder) { }
 
   ngAfterViewInit() {
     this.getFormGroup();

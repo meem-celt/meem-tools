@@ -91,7 +91,8 @@
                   </ngx-datatable-row-detail>
                   <!-- Column Templates -->
                   <ngx-datatable-column *ngIf="isRowisExpandable"
-                    [width]="50"
+                    [minWidth]="'32'"
+                    [maxWidth]="'32'"
                     [resizeable]="false"
                     [sortable]="false"
                     [draggable]="false"

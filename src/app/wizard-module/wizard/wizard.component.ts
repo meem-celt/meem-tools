@@ -21,6 +21,7 @@ export class WizardComponent implements OnInit {
   @Input() duplicateData: boolean;
   @Input() isConfigDisabled: boolean;
   @Input() errorMessage: string;
+  @Input() externalData: any;
   dataObj = {};
   caption = '';
   captionIcon: string;

@@ -347,6 +347,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     this.count = 0;
     this.dataTableTitle = '';
     this.cdr.detectChanges();
+    this.table.rowDetail.collapseAllRows();
   }
 
   getIds(array) {
