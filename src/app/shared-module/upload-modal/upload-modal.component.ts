@@ -500,19 +500,23 @@ export class UploadModalComponent {
                 // Has supporting files.
                 if (supportingFiles.length > 0) {
                   let supportingSuccess = 0;
-                  supportingFiles.forEach(file => {
-                    let form = new FormData();
-                    form.append('ro', result['id']);
-                    form.append('document', file);
-                    form.append('name', file['name']);
-                    this.service.updateLeadROSupportDoc(form).subscribe({
-                      next: () => {
-                        supportingSuccess = supportingSuccess + 1;
-                      },
-                      error: () => {
-                        supportingSuccess = supportingSuccess + 1;
-                      }
-                    });
+                  supportingFiles.forEach((file) => {
+                    if(index === file['object_id']) {
+                      let form = new FormData();
+                      form.append('ro', result['id']);
+                      form.append('document', file);
+                      form.append('name', file['name']);
+                      this.service.updateLeadROSupportDoc(form).subscribe({
+                        next: () => {
+                          supportingSuccess = supportingSuccess + 1;
+                        },
+                        error: () => {
+                          supportingSuccess = supportingSuccess + 1;
+                        }
+                      });
+                    } else {
+                      supportingSuccess = supportingSuccess + 1;
+                    }
                   })
                   if (supportingSuccess === supportingFiles[index].length) {
                     this.utilService.setToast("RO Supporting Documents uploaded successfully", "success");
@@ -550,7 +554,7 @@ export class UploadModalComponent {
   }
 
   filterSupportingDocs(){
-    return this.supportingFiles.filter(ele=>ele.object_id==this.files[this.activeFileIndex].id);
+    return this.supportingFiles.filter(ele=>ele.object_id== (this.files[this.activeFileIndex].id ? this.files[this.activeFileIndex].id : this.activeFileIndex));
   }
   
   setActiveFileIndex(index) {
@@ -608,7 +612,7 @@ export class UploadModalComponent {
   }
 
   handleFileUploadForSupportingDoc(files) {
-    files['object_id'] = this.files[this.activeFileIndex].id;
+    files['object_id'] = this.files[this.activeFileIndex].id ? this.files[this.activeFileIndex].id : this.activeFileIndex;
     files['ro'] = this.files[this.activeFileIndex].id;
     files['unique_id'] = this.supportingFiles.length;
     this.supportingFiles.push(files);
