@@ -3,7 +3,7 @@
     <div
         (click)="setActiveTab(i)" 
         *ngFor="let file of filesArray; let i = index" 
-        class="left-file-preview" 
+        class="left-file-preview" [id]="i + '_upload_field'" 
         [ngClass]="i === activeIndex ? 'active-file' : ''">
         <div class="left-file-preview-inner">
             <div *ngIf="!editMode" class="file-icon-wrapper">

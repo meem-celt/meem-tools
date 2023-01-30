@@ -372,7 +372,8 @@ export class UploadModalComponent {
       if (filteredObjects.length > 0) {
         this.currentTab = 0;
         setTimeout(() => {
-          document.getElementById(filteredObjects[0] + "_field").scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" });
+          document.getElementById(index + '_upload_field') ? document.getElementById(index + '_upload_field').scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" }) : '';
+          document.getElementById(filteredObjects[0] + "_field") ? document.getElementById(filteredObjects[0] + "_field").scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" }) : '';
         }, 50);
       }
     }
