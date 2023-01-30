@@ -71,10 +71,10 @@
                                 {{ doc['name'] }}
                             </div>
                             <div class="col-5 text-right t-10 d-color"
-                                tooltip="{{ doc['roValue']  | formatNumberCommas : {'type':'currency', 'currency': currency.name} }}"
+                                tooltip="{{ doc['roValue']  | formatNumberCommas : {'type':'currency', 'currency': ((currency?.shortForm) ? currency.shortForm : currency.name)} }}"
                                 placement="top" placement="top" appEllipses *ngIf="doc?.['roValue'] && currency?.name">
                                 {{ doc['roValue'] | formatNumber:"":{'style':
-                                'currency','currency': currency.name, 'suffix':true,'suffixForm':
+                                'currency','currency': ((currency?.shortForm) ? currency.shortForm : currency.name), 'suffix':true,'suffixForm':
                                 'short','maximumFractionDigits':2} }}
                             </div>
                         </div>
@@ -295,19 +295,19 @@
                         <div class="col-7 align pr-0">
                             <div *ngIf="roDocsMeta?.[docsGroup]?.['firstValue']?.['firstKey']">
                                 <span class="t-10 ts6 d-color text-uppercase"
-                                    tooltip="{{ doc[roDocsMeta?.[docsGroup]['firstValue']['firstKey']] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
+                                    tooltip="{{ doc[roDocsMeta?.[docsGroup]['firstValue']['firstKey']] | formatNumberCommas : {'type':'currency', 'currency': ((currency?.shortForm) ? currency.shortForm : currency.name)}  }} "
                                     placement="top" appEllipses [hideTooltip]="true" style="max-width: 150px;">
                                     {{ doc[roDocsMeta?.[docsGroup]['firstValue']['firstKey']] | formatNumber:"":{'style':
-                                    'currency','currency': currency.name, 'suffix':true,'suffixForm':
+                                    'currency','currency': ((currency?.shortForm) ? currency.shortForm : currency.name), 'suffix':true,'suffixForm':
                                     'short','maximumFractionDigits':2} }}
                                 </span>
                                 <span *ngIf="roDocsMeta?.[docsGroup]?.['firstValue']?.['secondKey']">
                                     /
                                     <span class="t-10 ts6 d-color text-uppercase"
-                                        tooltip="{{ doc?.[roDocsMeta?.[docsGroup]['firstValue']['secondKey']] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
+                                        tooltip="{{ doc?.[roDocsMeta?.[docsGroup]['firstValue']['secondKey']] | formatNumberCommas : {'type':'currency', 'currency': ((currency?.shortForm) ? currency.shortForm : currency.name)}  }} "
                                         placement="top" appEllipses [hideTooltip]="true" style="max-width: 70px;">
                                         {{ doc?.[roDocsMeta?.[docsGroup]['firstValue']['secondKey']] | formatNumber:"":{'style':
-                                        'currency','currency': currency.name, 'suffix':true,'suffixForm':
+                                        'currency','currency': ((currency?.shortForm) ? currency.shortForm : currency.name), 'suffix':true,'suffixForm':
                                         'short','maximumFractionDigits':2} }}
                                     </span>
                                 </span>
@@ -317,10 +317,10 @@
                         </div>
                         <div class="col-5 p-0 mt-n2" *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['key']">
                             <div *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['type'] === 'formatCurrency'"
-                                tooltip="{{ doc[roDocsMeta[docsGroup]['secondValue']['key']] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
+                                tooltip="{{ doc[roDocsMeta[docsGroup]['secondValue']['key']] | formatNumberCommas : {'type':'currency', 'currency': ((currency?.shortForm) ? currency.shortForm : currency.name)}  }} "
                                 placement="top" appEllipses [hideTooltip]="true" class="t-10 ts6 d-color text-uppercase">
                                 {{ doc?.[roDocsMeta[docsGroup]['secondValue']['key']] | formatNumber:"":{'style':
-                                'currency','currency': currency.name, 'suffix':true,'suffixForm':
+                                'currency','currency': currency?.shortForm ? currency?.shortForm : ((currency?.shortForm) ? currency.shortForm : currency.name), 'suffix':true,'suffixForm':
                                 'short','maximumFractionDigits':2} }}
                             </div>
                             <div *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['type'] !== 'formatCurrency'" ><span

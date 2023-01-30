@@ -231,6 +231,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   updateSelectedDocs() {
     this.metaData = {};
     this.currency = this.lineItems?.length > 0 ? this.lineItems[0].currency : 'INR';
+    console.log(this.currency)
     let params = {};
     this.roLineItemGroupingData = {};
     switch (this.group) {
