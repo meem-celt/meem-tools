@@ -323,8 +323,8 @@
                                 'currency','currency': currency?.shortForm ? currency?.shortForm : ((currency?.shortForm) ? currency.shortForm : currency.name), 'suffix':true,'suffixForm':
                                 'short','maximumFractionDigits':2} }}
                             </div>
-                            <div *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['type'] !== 'formatCurrency'" ><span
-                                    class="t-10 ts6 d-color">{{ doc?.[roDocsMeta[docsGroup]['secondValue']['key']] ||
+                            <div *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['type'] !== 'formatCurrency'"><span
+                                    class="t-10 ts6 d-color" appEllipses style="max-width: 100px;">{{ doc?.[roDocsMeta[docsGroup]['secondValue']['key']] ||
                                     doc?.[roDocsMeta[docsGroup]['secondValue']['key']] >= 0 ?
                                     doc[roDocsMeta[docsGroup]['secondValue']['key']] : '-' }}</span></div>
                             <div class="sbh-10 ts6 l-color text-uppercase">{{ roDocsMeta[docsGroup]['secondValue']['label'] }}</div>
