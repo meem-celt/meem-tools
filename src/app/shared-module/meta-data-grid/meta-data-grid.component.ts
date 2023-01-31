@@ -136,7 +136,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       popUpHeading: this.data[popUpMeta.title],
       columnHeading: popUpMeta.headings,
       values: values,
-      currency: this.data.currency.name
+      currency: this.data.currency.shortForm
     }
     this.dataShare.setPopUpInfo({
       data: this.popUpData,
