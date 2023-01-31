@@ -70,7 +70,7 @@ export class MetricService {
                             let value = '';
                             switch(filter) {
                                 case 'Tomorrow':
-                                    value = '<today> + 1';
+                                    value = '<today> + days=1';
                                     value += ',' + value;
                                     break;
                                 case 'Today':
@@ -79,7 +79,7 @@ export class MetricService {
                                     break;
                                 case 'Next 7 days':
                                     value = '<today>';
-                                    value += ',' + '<today> + 6';
+                                    value += ',' + '<today> + days=6';
                                     break;
                                 case 'Custom':
                                     value = subFilter['CustomRange'];
