@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { addYears, toDate } from 'date-fns';
 import { differenceInMonths } from 'date-fns/esm';
 import { Subscription } from 'rxjs';
@@ -11,13 +11,13 @@ import { Utility } from 'src/app/_helper/utils';
   templateUrl: './common-widget.component.html',
   styleUrls: ['./common-widget.component.scss']
 })
-export class CommonWidgetComponent implements OnInit, OnChanges {
+export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();
   @Input() config: any;
   @Input() globalFilter: any;
   @Input() globalFilterChanged: number;
   @Input() recheck: number;
-  @Input() apply: boolean;
+  @Input() noGlobalFilter: boolean;
   expanded = false;
   initialLoad = false;
   resultArrived = false;
@@ -59,13 +59,10 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     }
     this.chartType = this.config.chart_type;
     this.formName = this.config?.sub_filter;
-    if (this.apply) {
-      this.getData();
-    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.globalFilter?.currentValue && (!this.formName || this.formLoaded)) {
+    if ((changes.globalFilter?.currentValue || this.noGlobalFilter) && (!this.config?.sub_filter || this.formLoaded)) {
       this.getData();
     }
     if (changes.recheck?.currentValue && !this.initialLoad) {
@@ -78,9 +75,11 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   }
 
   applyFilter(event: any) {
-    this.formLoaded = true;
     this.subFilter = event;
-    this.getData();
+    this.formLoaded = true;
+    if (this.globalFilter || this.noGlobalFilter) {
+      this.getData();
+    }
   }
 
   getData() {

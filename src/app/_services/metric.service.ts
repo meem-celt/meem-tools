@@ -97,6 +97,18 @@ export class MetricService {
                             params.forEach((param: any) => {
                                 param.report_template.template_name += ' - ' + subFilter[key]['label'];
                             });
+                        } else if (key == 'timeDimension') {
+                            params.forEach((param: any) => {
+                                timeDimension = subFilter[key]['label'].toLowerCase();
+                                Object.assign(param.report_parameters, {
+                                    'time_dimension': timeDimension,
+                                    'order_by': [
+                                        {
+                                            'field_name': timeDimension
+                                        }
+                                    ]
+                                });
+                            });
                         } else if (Array.isArray(subFilter[key])) {
                             let values = [];
                             subFilter[key].forEach((value: any) => {
@@ -144,27 +156,6 @@ export class MetricService {
                 param.report_parameters.dimension_filters = [{
                     filters: [...rowDimensionFilters]
                 }];
-            }
-            if (timeLabel && config?.appendTimeDimension) {
-                timeDimension = timeLabel.replace('Range', '').toLowerCase();
-                let [startDate, endDate] = globalFilter[timeLabel].split(',').map((date: string) => new Date(date));
-                if (timeDimension == 'year') {
-                    if (differenceInYears(endDate, startDate) < 1) {
-                        timeDimension = 'month';
-                    }
-                } else if (timeDimension == 'month') {
-                    if (differenceInMonths(endDate, startDate) < 1) {
-                        timeDimension = 'day';
-                    }
-                }
-                Object.assign(param.report_parameters, {
-                    'time_dimension': timeDimension,
-                    'order_by': [
-                        {
-                            'field_name': timeDimension
-                        }
-                    ]
-                });
             }
         });
 

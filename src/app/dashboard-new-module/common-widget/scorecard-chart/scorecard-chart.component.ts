@@ -7,8 +7,8 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 })
 export class ScorecardChartComponent implements OnChanges {
   @Input() config: any;
-  @Input() data: number;
-  @Input() bottomData: number;
+  @Input() data: any;
+  @Input() bottomData: any;
   currencyFormat: string;
   decimalsFormat: number;
   mainValue: number;
@@ -64,6 +64,11 @@ export class ScorecardChartComponent implements OnChanges {
     } else {
       metricKey = 'previousRevenue';
     }
-    this.subValue = this.data[0][metricKey] ?? 0;
+
+    if (Array.isArray(this.bottomData)) {
+      this.subValue = this.bottomData[0][metricKey] ?? 0;
+    } else {
+      this.subValue = this.bottomData[metricKey] ?? 0;
+    }
   }
 }
