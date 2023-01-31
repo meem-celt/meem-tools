@@ -2,7 +2,6 @@ import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChange
 import { addDays, addYears, differenceInMonths, format, startOfToday, startOfTomorrow } from 'date-fns/esm';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
-import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'dashboard-common-widget-old',
@@ -55,7 +54,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   calculatedMetrics = {};
   activeChart = 0;
 
-  constructor(private cdr: ChangeDetectorRef, private service: ApiService) { }
+  constructor(private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.searchSubscription = this.searchSubject.pipe(debounceTime(500)).subscribe(searchTextValue => {

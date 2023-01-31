@@ -105,40 +105,37 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   getBottomData() {
-    if (!this.globalFilter) {
+    if (!(this.chartType === 'Scorecard' && this.config?.bottomInfo)) {
       return;
     }
-    let timeLabel: string;
-    if (this.globalFilter.hasOwnProperty('MonthRange')) {
-      timeLabel = 'MonthRange';
-    } else if (this.globalFilter.hasOwnProperty('YearRange')) {
-      timeLabel = 'YearRange';
-    } else if (this.globalFilter.hasOwnProperty('DayRange')) {
-      timeLabel = 'DayRange';
-    }
-    if (!(timeLabel && this.globalFilter[timeLabel])) {
-      return;
-    }
-    let start_date = new Date(this.globalFilter[timeLabel].split(',')[0]);
-    let end_date = new Date(this.globalFilter[timeLabel].split(',')[1]);
-    if (!(this.chartType === 'Scorecard' && this.config?.bottomInfo && differenceInMonths(end_date, start_date) < 12)) {
-      return;
+    let start_date: Date;
+    let end_date: Date;
+    if (this.globalFilter) {
+      let timeLabel: string;
+      if (this.globalFilter.hasOwnProperty('MonthRange')) {
+        timeLabel = 'MonthRange';
+      } else if (this.globalFilter.hasOwnProperty('YearRange')) {
+        timeLabel = 'YearRange';
+      } else if (this.globalFilter.hasOwnProperty('DayRange')) {
+        timeLabel = 'DayRange';
+      }
+      if (!(timeLabel && this.globalFilter[timeLabel])) {
+        return;
+      }
+      start_date = new Date(this.globalFilter[timeLabel].split(',')[0]);
+      end_date = new Date(this.globalFilter[timeLabel].split(',')[1]);
+      if (differenceInMonths(end_date, start_date) >= 12) {
+        return;
+      }
     }
     let url = this.config.bottomInfo.url ?? 'core/report/';
     let bottomInfoConfig = { chart_type: 'Scorecard', ...this.config.bottomInfo };
     let metricData = this.metricService.setParams(bottomInfoConfig, this.globalFilter, this.subFilter);
     let params = {...metricData[0]};
-    if (!bottomInfoConfig?.metrics && url == 'core/report/') {
-      if (params.reports.find((el: any) => el.report_template.template_name.includes('Previous'))) {
-        params.reports.find((el: any) => el.report_template.template_name.includes('Previous')).report_parameters.date_range = {
-          start_date: Utility.toISOLocal(toDate(addYears(new Date(start_date), -1))).split('T')[0],
-          end_date: Utility.toISOLocal(toDate(addYears(new Date(end_date), -1))).split('T')[0]
-        }
-      } else {
-        params.reports[1].report_parameters.date_range = {
-          start_date: Utility.toISOLocal(toDate(addYears(new Date(start_date), -1))).split('T')[0],
-          end_date: Utility.toISOLocal(toDate(addYears(new Date(end_date), -1))).split('T')[0]
-        }
+    if (this.globalFilter && !bottomInfoConfig?.metrics && url == 'core/report/') {
+      params.reports[1].report_parameters.date_range = {
+        start_date: Utility.toISOLocal(toDate(addYears(new Date(start_date), -1))).split('T')[0],
+        end_date: Utility.toISOLocal(toDate(addYears(new Date(end_date), -1))).split('T')[0]
       }
     }
     if (this.bottomDataSubscription) {
@@ -146,6 +143,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     }
     this.bottomDataSubscription = this.service.postBaseURL(url, params).subscribe(result => {
       this.bottomData = Array.isArray(result) ? [...result] : result;
+      this.cdr.detectChanges();
     });
   }
 
