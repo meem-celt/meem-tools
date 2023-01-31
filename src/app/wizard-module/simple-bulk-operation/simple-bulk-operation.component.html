@@ -4,8 +4,8 @@
     (outputFormGroup)="outputFormGroupParent($event)"
     ></app-common-form>
 </div>
-<div class="d-flex col-12 m-3">
-    <app-common-form [formName]="formName" [externalData]="externalData"
+<div class="d-flex col-12 m-3" style="overflow-y: scroll; height: calc(100vh - 350px);">
+    <app-common-form [formName]="formName"
         [id]="id" [submit]="submit" (processedValues)="saveProcessedData($event)"
         (values)="submitForm($event)" (isFormValid)="isFormValid.emit($event)" [reset]="reset"
         [sessionStorageDelete]="true" [loaderPosition]="loaderPosition"
