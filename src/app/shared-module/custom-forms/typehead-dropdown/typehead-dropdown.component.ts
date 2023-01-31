@@ -888,7 +888,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
   @HostListener('scroll') scroll() {
     let obj = document.getElementById('typehead-dropdown-scroller');
-    if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight)) {
+    let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
+    if ((objScrollHeight / (obj.scrollHeight - obj.offsetHeight)) * 100 > 97) {
       this.getData();
     }
   }
