@@ -7,6 +7,7 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ApiService } from 'src/app/_services/api.service';
+import { UserService } from '../_services/user.service';
 
 @Component({
   selector: 'app-dashboard-new',
@@ -43,7 +44,8 @@ export class DashboardNewComponent implements OnInit {
     private dataShare: DataShareService,
     private utilService: UtilsService,
     private service: ApiService,
-    private cdr: ChangeDetectorRef
+    public cdr: ChangeDetectorRef,
+    private userService: UserService
   ) { }
 
   ngOnInit(): void {
@@ -60,6 +62,7 @@ export class DashboardNewComponent implements OnInit {
       }
     });
     this.routeSubscription = this.route.params.subscribe(params => {
+      this.apply = false;
       let name = params['id'];
 
       if (name) {
@@ -68,8 +71,11 @@ export class DashboardNewComponent implements OnInit {
         this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: name, url: this.router.url });
         this.getDashboard(name);
       } else {
-        this.apply = true;
-        // this.router.navigateByUrl('systems/pageNotFound');
+        if (this.userService.userProfileDetails?.is_superuser) {
+          this.apply = true;
+        } else {
+          this.router.navigateByUrl('systems/pageNotFound');
+        }
       }
     });
   }
@@ -80,8 +86,8 @@ export class DashboardNewComponent implements OnInit {
         return {
           x: card.x_axis,
           y: card.y_axis,
-          cols: card.width,
-          rows: card.height
+          cols: card.width ?? 1,
+          rows: card.height ?? 1
         };
       });
       this.newSerializedData = [...this.serializedData];
@@ -104,11 +110,12 @@ export class DashboardNewComponent implements OnInit {
   }
 
   getDashboard(name: string) {
-    this.service.getConfiguration('type=Dashboard&name=' + name).subscribe({ next: result => {
-      if (result?.[0]?.config?.cards) {
-        this.service.getConfiguration('type=Card&name__in=' + result[0].config.cards.map((cardThrough: any) => cardThrough?.card ?? '').join(',')).subscribe(cards => {
+    this.service.getConfiguration('type=Dashboard').subscribe({ next: result => {
+      let dashboard = result.find(dash => dash.name == name);
+      if (dashboard?.config?.cards) {
+        this.service.getConfiguration('type=Card&name__in=' + dashboard.config.cards.map((cardThrough: any) => cardThrough?.card ?? '').join(',')).subscribe(cards => {
           cards = cards.map(card => {
-            return { ...card.config, ...result[0].config.cards.find((cardThrough: any) => cardThrough?.card == card.name) };
+            return { ...card.config, ...dashboard.config.cards.find((cardThrough: any) => cardThrough?.card == card.name) };
           });
           this.serializedData = [...cards];
           this.newSerializedData = [...cards];
@@ -116,8 +123,8 @@ export class DashboardNewComponent implements OnInit {
             return {
               x: card.x_axis,
               y: card.y_axis,
-              cols: card.width,
-              rows: card.height
+              cols: card.width ?? 1,
+              rows: card.height ?? 1
             };
           });
           this.cdr.detectChanges();
@@ -134,7 +141,7 @@ export class DashboardNewComponent implements OnInit {
     try {
       this.apiData = JSON.parse(this.config);
     } catch (e) {
-      this.utilService.setToast('Invalid JSON', 'error');
+      this.utilService.setToast('Invalid JSON');
       return false;
     }
     if (Array.isArray(this.apiData)) {
@@ -149,8 +156,8 @@ export class DashboardNewComponent implements OnInit {
       return {
         x: card.x_axis,
         y: card.y_axis,
-        cols: card.width,
-        rows: card.height
+        cols: card.width ?? 1,
+        rows: card.height ?? 1
       };
     });
   }
