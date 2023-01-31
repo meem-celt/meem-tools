@@ -244,4 +244,33 @@ export class MetricService {
             }
         }
     }
+
+    getAllowedDimesions(report_parameters, passed_dimesions) {
+        const allowed_dimensions = report_parameters?.allowed_dimensions ?? [];
+        const dimesions = passed_dimesions.length > 0 ? passed_dimesions : report_parameters.dimensions;
+        return dimesions.filter(el => allowed_dimensions.includes(el));
+    }
+
+    getAllowedMetrics(report_parameters, passed_dimesions) {
+        const allowed_metrics = report_parameters?.allowed_metrics ?? []
+        const metrics = report_parameters.metrics
+        return metrics;
+        // let return_metrics = [];
+        // console.log(allowed_metrics, metrics)
+        // allowed_metrics = metrics.length > 0 ? metrics.filter(el => allowed_metrics.includes(el.name)) : metrics;
+        // if (allowed_metrics.length > 0) {
+        //     return_metrics = allowed_metrics; 
+        // }
+        // return return_metrics;
+    }
+
+    setDatatableParams(config: any, globalFilter: any, subFilter: any, passed_dimesions: [] = [], sortingFilter) {
+        console.log(config, sortingFilter)
+        config.reports.forEach(report => {
+            report.report_parameters.dimensions = this.getAllowedDimesions(report.report_parameters, passed_dimesions);
+            report.report_parameters.metrics = this.getAllowedMetrics(report.report_parameters, passed_dimesions);
+        });
+        console.log(config);
+        return this.setParams({"params": config}, globalFilter, subFilter);
+    }
 }
