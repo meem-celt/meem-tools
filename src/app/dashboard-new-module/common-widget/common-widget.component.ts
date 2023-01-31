@@ -146,6 +146,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     }
     this.bottomDataSubscription = this.service.postBaseURL(url, params).subscribe(result => {
       this.bottomData = Array.isArray(result) ? [...result] : result;
+      this.cdr.detectChanges();
     });
   }
 
