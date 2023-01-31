@@ -342,6 +342,15 @@ export class LineBarChartComponent implements OnChanges {
         });
         this.metricsEvent.emit(this.chartMetrics);
       }
+      if (!this.timeDimension) {
+        if (Object.keys(this.data).includes('month')) {
+          this.timeDimension = 'month';
+        } else if (Object.keys(this.data).includes('year')) {
+          this.timeDimension = 'year';
+        } else {
+          this.timeDimension = 'day';
+        }
+      }
       this.totalLength = this.data.length;
       this.setLimit();
       this.showNavigation = this.totalLength > this.limit;
