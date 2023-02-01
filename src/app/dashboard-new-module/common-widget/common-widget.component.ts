@@ -44,6 +44,27 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private metricService: MetricService) { }
 
   ngOnInit(): void {
+    this.setInitialData();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if ((changes.globalFilter?.currentValue || this.noGlobalFilter) && (!this.config?.sub_filter || this.formLoaded)) {
+      this.scrollApi = false;
+      if (this.noGlobalFilter) {
+        this.setInitialData();
+      }
+      this.getData();
+    }
+    if (changes.recheck?.currentValue && !this.initialLoad) {
+      this.resultArrived = false;
+      setTimeout(() => {
+        this.resultArrived = true;
+        this.cdr.detectChanges();
+      }, 250);
+    }
+  }
+
+  setInitialData() {
     if (!this.config.chart_type) {
       this.config.chart_type = 'Line';
     }
@@ -61,20 +82,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     }
     this.chartType = this.config.chart_type;
     this.formName = this.config?.sub_filter;
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if ((changes.globalFilter?.currentValue || this.noGlobalFilter) && (!this.config?.sub_filter || this.formLoaded)) {
-      this.scrollApi = false;
-      this.getData();
-    }
-    if (changes.recheck?.currentValue && !this.initialLoad) {
-      this.resultArrived = false;
-      setTimeout(() => {
-        this.resultArrived = true;
-        this.cdr.detectChanges();
-      }, 250);
-    }
   }
 
   applyFilter(event: any) {
