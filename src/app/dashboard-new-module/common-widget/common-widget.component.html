@@ -24,7 +24,7 @@
                 <dashboard-progress-chart *ngSwitchCase="chartType == 'Progress'" [config]="config" [data]="data"></dashboard-progress-chart>
                 <dashboard-table-chart *ngSwitchCase="chartType == 'Table'" [config]="config" [expanded]="expanded" 
                     [data]="data" [download]="download" [subFilter]="subFilter" (scrollEmit)="scroll()"
-                    (searchFieldsEmit)="searchFields = $event"></dashboard-table-chart>
+                    (searchFieldsEmit)="searchFields = $event" [globalFilter]="globalFilter"></dashboard-table-chart>
                 <dashboard-scorecard-chart *ngSwitchCase="chartType == 'Scorecard'" [config]="config" [data]="data" 
                     [bottomData]="bottomData"></dashboard-scorecard-chart>
             </div>

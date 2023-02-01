@@ -94,7 +94,7 @@ export class MetricService {
                         } else if (key == 'pagination') {
                             params.forEach((param: any) => {
                                 Object.assign(param.report_parameters, {
-                                    'meta_in_response': true,
+                                    // 'meta_in_response': true,
                                     'pagination': {
                                         limit: filters[key]['value'],
                                         offset: filters[key]['offset']

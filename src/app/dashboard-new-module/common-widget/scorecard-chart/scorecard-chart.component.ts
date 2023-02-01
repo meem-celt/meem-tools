@@ -62,7 +62,7 @@ export class ScorecardChartComponent implements OnChanges {
     if (this.config.bottomInfo?.metrics && Object.keys(this.config.bottomInfo.metrics).length) {
       metricKey = Object.keys(this.config.bottomInfo.metrics)[0];
     } else {
-      metricKey = 'previousRevenue';
+      metricKey = 'Percentage Change';
     }
 
     if (Array.isArray(this.bottomData)) {

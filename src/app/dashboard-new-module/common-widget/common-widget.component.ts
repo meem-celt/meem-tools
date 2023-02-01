@@ -50,6 +50,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   ngOnChanges(changes: SimpleChanges): void {
     if ((changes.globalFilter?.currentValue || this.noGlobalFilter) && (!this.config?.sub_filter || this.formLoaded)) {
       this.scrollApi = false;
+      this.offset = 0;
       if (this.noGlobalFilter) {
         this.setInitialData();
       }
@@ -89,6 +90,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     this.formLoaded = true;
     if (this.globalFilter || this.noGlobalFilter) {
       this.scrollApi = false;
+      this.offset = 0;
       this.getData();
     }
   }
@@ -121,8 +123,8 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     }
     this.dataSubscription = this.service.postBaseURL(url, this.params).subscribe({ next: result => {
       if (['Table'].includes(this.chartType)) {
-        this.data = this.offset == 0 ? result.results : [...this.data, ...result.results];
-        this.offset = result.next ? (this.offset + 20) : -1;
+        this.data = this.offset == 0 ? [...result] : [...this.data, ...result];
+        this.offset += 20;
         this.scrollApi = false;
       } else {
         this.data = Array.isArray(result) ? [...result] : result;

@@ -10,6 +10,7 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 import { MetricService } from 'src/app/_services/metric.service';
 import { Utility } from 'src/app/_helper/utils';
 import { environment } from 'src/environments/environment';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'dashboard-table-chart',
@@ -22,6 +23,7 @@ export class TableChartComponent implements OnChanges {
   @Input() config: any;
   @Input() expanded: boolean;
   @Input() datatableConfig: any;
+  @Input() globalFilter: any;
   @Input() subFilter: any;
   @Input() data: any;
   @Input() multi = false;
@@ -34,6 +36,7 @@ export class TableChartComponent implements OnChanges {
   columnsLength: number;
   rightClickData: any;
   datatableName: string;
+  downloadSubscription: Subscription;
 
   constructor(
     private utilService: UtilsService,
@@ -54,7 +57,23 @@ export class TableChartComponent implements OnChanges {
       this.getDataTableConfigurations();
     }
     if (changes.download?.currentValue) {
-      this.metricService.downloadFile(this.config, this.data, this.datatableConfig.meta.downloadFields, this.timeDimension);
+      let url = this.config.url ?? 'core/report/';
+      let filter = {};
+      if (this.globalFilter) {
+        filter = { ...this.globalFilter };
+      }
+      if (this.subFilter) {
+        filter = { ...filter, ...this.subFilter };
+      }
+      let params = this.metricService.setParams(this.config, filter);
+      if (this.downloadSubscription) {
+        this.downloadSubscription.unsubscribe();
+      }
+      this.downloadSubscription = this.service.postBaseURL(url, params).subscribe({ next: result => {
+        this.metricService.downloadFile(this.config, [...result] , this.datatableConfig.meta.downloadFields, this.timeDimension);
+      }, error: error => {
+        this.utilService.setToast(this.config?.title + ' download failed');
+      }});
     }
   }
 
