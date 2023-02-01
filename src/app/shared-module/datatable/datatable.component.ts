@@ -22,6 +22,7 @@ import { environment } from 'src/environments/environment';
 import { format, toDate, addDays } from 'date-fns/esm';
 import { UserService } from 'src/app/_services/user.service';
 import { MetricService } from 'src/app/_services/metric.service';
+import _ from 'lodash';
 
 @Component({
   selector: 'app-datatable',
@@ -800,9 +801,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           }
         } else if (this.dTMeta['isReportMetricAPI']) {
           // new report api support only "core/report"
-          const dt_report_params = this.metricService.setDatatableParams(this.dataTableMeta.report_parameters, this.globalFilter, this.filters,[], this.sortingFilter);
-          console.log(dt_report_params)
-          this.getDataForTableUsingPost({"report_parameters" :dt_report_params[0]}, updateAllCount)
+          const report_parameters = _.cloneDeep(this.dataTableMeta.report_parameters);
+          console.log(this.dataTableMeta.report_parameters);
+          const dt_report_params = this.metricService.setDatatableParams(
+            report_parameters, this.globalFilter, this.filters, ["dimensionsDict__property", "dimensionsDict__bu", "date"], this.sortingFilter, this.offset, this.limit);
+          this.getDataForTableUsingPost(dt_report_params[0], updateAllCount)
         } else {
           let submissionParams = this.getSubmissionParams();
           this.isMetrics = true;

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { format } from 'date-fns/esm'
 import { UtilsService } from './utils.service';
+import { Sorting } from '../shared-module/datatable/header-cell/header-cell.component';
 
 @Injectable({
     providedIn: 'root'
@@ -248,29 +249,80 @@ export class MetricService {
     getAllowedDimesions(report_parameters, passed_dimesions) {
         const allowed_dimensions = report_parameters?.allowed_dimensions ?? [];
         const dimesions = passed_dimesions.length > 0 ? passed_dimesions : report_parameters.dimensions;
-        return dimesions.filter(el => allowed_dimensions.includes(el));
+        return allowed_dimensions.length > 0 ? dimesions.filter(el => allowed_dimensions.includes(el)) : dimesions;
     }
 
-    getAllowedMetrics(report_parameters, passed_dimesions) {
-        const allowed_metrics = report_parameters?.allowed_metrics ?? []
-        const metrics = report_parameters.metrics
-        return metrics;
-        // let return_metrics = [];
-        // console.log(allowed_metrics, metrics)
-        // allowed_metrics = metrics.length > 0 ? metrics.filter(el => allowed_metrics.includes(el.name)) : metrics;
-        // if (allowed_metrics.length > 0) {
-        //     return_metrics = allowed_metrics; 
-        // }
-        // return return_metrics;
+    getAllowedMetrics(report_parameters, allowed_metrics) {
+        console.log(report_parameters.metrics, allowed_metrics)
+        return allowed_metrics.length > 0 ? report_parameters.metrics.filter(el => allowed_metrics.includes(el.name)) : report_parameters.metrics;
     }
 
-    setDatatableParams(config: any, globalFilter: any, subFilter: any, passed_dimesions: [] = [], sortingFilter) {
-        console.log(config, sortingFilter)
+    getSupportedMetrics(dimensions) {
+        const globalSupportedMetricsData = {
+            "allowed_metric_by_dimensions": {
+                "property": ["rate", "total_booked", "pitched"],
+                "bu": ["total_booked", "pitched"],
+                "dimensionsDict__bu": ["metricsDict__inventory"]
+            },
+            "exclude_metric_by_dimensions": {
+                "brand": ["total_booked"]
+            }
+        };
+        let allowed_metrics = [], exclude_metrics = [];
+        if (globalSupportedMetricsData['allowed_metric_by_dimensions'] && globalSupportedMetricsData['exclude_metric_by_dimensions']) {
+            const global_allowed_supported_metrics = globalSupportedMetricsData['allowed_metric_by_dimensions'];
+            dimensions.forEach(dimension => {
+                dimension = dimension.toLowerCase();
+                if (global_allowed_supported_metrics && global_allowed_supported_metrics.hasOwnProperty(dimension)
+                    && global_allowed_supported_metrics[dimension] && Array.isArray(global_allowed_supported_metrics[dimension])) {
+                    allowed_metrics.push(...global_allowed_supported_metrics[dimension])
+                }
+            });
+
+            const global_exclude_supported_metrics = globalSupportedMetricsData['exclude_metric_by_dimensions'];
+            dimensions.forEach(dimension => {
+                dimension = dimension.toLowerCase();
+                if (global_exclude_supported_metrics && global_exclude_supported_metrics.hasOwnProperty(dimension)
+                    && global_exclude_supported_metrics[dimension] && Array.isArray(global_exclude_supported_metrics[dimension])) {
+                    exclude_metrics.push(...global_exclude_supported_metrics[dimension])
+                }
+            });
+            return allowed_metrics.filter(el => !exclude_metrics.includes(el));
+        }
+    }
+
+    getPaginationNode(offset, limit) {
+        return {
+            "pagination": {
+                "offset": offset,
+                "limit": limit
+            }
+        }
+    }
+
+    getSortingParams(sortingFilter: Sorting[], reports) {
+        let ordering = [];
+        const allowed_sorting_keys = reports.dimensions.concat(reports.metrics.map(el => el.name));
+        sortingFilter.forEach(sort => {
+            if (allowed_sorting_keys.includes(sort.orderingKey)) {
+                ordering.push({
+                    field_name : sort.orderingKey,
+                    sort_order : sort.order == '-' ? 'descending' : 'ascending'
+    
+                })
+            }
+        })
+        return ordering;
+    }
+
+    setDatatableParams(config: any, globalFilter: any, subFilter: any, passed_dimesions = [], sortingFilter, offset, limit) {
+        const supported_metrics = this.getSupportedMetrics(passed_dimesions);
         config.reports.forEach(report => {
             report.report_parameters.dimensions = this.getAllowedDimesions(report.report_parameters, passed_dimesions);
-            report.report_parameters.metrics = this.getAllowedMetrics(report.report_parameters, passed_dimesions);
+            report.report_parameters.metrics = this.getAllowedMetrics(report.report_parameters, supported_metrics);
+            report.report_parameters = Object.assign(report.report_parameters, this.getPaginationNode(offset, limit));
+            Object.assign(report.report_parameters, { "order_by": this.getSortingParams(sortingFilter, report.report_parameters) });
         });
-        console.log(config);
-        return this.setParams({"params": config}, globalFilter, subFilter);
+        return this.setParams({ "params": config }, globalFilter, subFilter);
     }
 }
