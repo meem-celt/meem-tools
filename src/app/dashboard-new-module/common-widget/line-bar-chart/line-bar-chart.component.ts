@@ -17,8 +17,9 @@ export class LineBarChartComponent implements OnChanges {
   @Input() type: string;
   @Input() expanded: boolean;
   @Input() data = [];
-  @Input() timeDimension: string;
+  @Input() subFilter: any;
   @Input() download: number;
+  timeDimension: string;
   currencyFormat: string;
   decimalsFormat: number;
   firstLoad = true;
@@ -299,6 +300,7 @@ export class LineBarChartComponent implements OnChanges {
         }
       });
     }
+    this.timeDimension = this.subFilter?.timeDimension;
     this.chartOption.xAxis.axisLabel['width'] = 115;
     this.chartOption.xAxis.axisLabel['overflow'] = 'break';
     if (this.config?.metrics && Object.keys(this.config.metrics).length) {

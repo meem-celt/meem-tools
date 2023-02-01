@@ -11,7 +11,7 @@ export class ScorecardChartComponent implements OnChanges {
   @Input() bottomData: any;
   currencyFormat: string;
   decimalsFormat: number;
-  mainValue: number;
+  mainValue = 0;
   subValue: number;
   showSubValue: boolean;
   isPercentage: boolean;
