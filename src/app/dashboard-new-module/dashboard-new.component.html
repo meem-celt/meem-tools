@@ -7,7 +7,7 @@
     <gridster-item *ngFor="let item of dashboard; let i = index" [item]="item">
         <div class="gridster-item-content">
             <dashboard-common-widget (expandEmit)="handleExpandDashboardGraph(i)" [config]="newSerializedData[i]"
-                [globalFilter]="globalFilter" [recheck]="recheck" [apply]="apply"></dashboard-common-widget>
+                [globalFilter]="globalFilter" [recheck]="recheck" [noGlobalFilter]="apply"></dashboard-common-widget>
         </div>
     </gridster-item>
 </gridster>

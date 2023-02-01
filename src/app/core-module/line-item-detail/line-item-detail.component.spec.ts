@@ -4,6 +4,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ChangeDetectorRef } from '@angular/core';
+import { of, throwError } from 'rxjs';
 
 /* Services */
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
@@ -15,7 +16,6 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { AppConfig } from 'src/app/app.config';
 
 import { LineItemDetailComponent } from './line-item-detail.component';
-import { of, throwError } from 'rxjs';
 
 describe('LineItemDetailComponent', () => {
     let component: LineItemDetailComponent;

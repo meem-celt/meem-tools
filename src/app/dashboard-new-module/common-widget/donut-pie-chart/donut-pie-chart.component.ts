@@ -148,9 +148,10 @@ export class DonutPieChartComponent implements OnChanges {
     } else {
       let dimension = '';
       let metric = [];
-      for (let i = 0; i < Object.keys(this.data[0]).length; i++) {
-        let key = Object.keys(this.data[0])[i];
-        let value = this.data[0][key];
+      let data = Array.isArray(this.data) ? this.data[0] : this.data;
+      for (let i = 0; i < Object.keys(data).length; i++) {
+        let key = Object.keys(data)[i];
+        let value = data[key];
 
         if (typeof value == 'number') {
           metric.push(key)
@@ -164,7 +165,7 @@ export class DonutPieChartComponent implements OnChanges {
           this.pushChartData(dimension['name'], row[metric[0]]);
         });
       } else {
-        Object.entries(this.data[0]).forEach(([key, metric]) => {
+        Object.entries(this.data).forEach(([key, metric]) => {
           this.pushChartData(key, metric);
         });
       }
@@ -175,7 +176,7 @@ export class DonutPieChartComponent implements OnChanges {
     }
     this.maxValue = NumberFormat.nFormatter(this.total, this.decimalsFormat, this.currencyFormat);
     this.formattedTotal = this.metricService.formatValue(this.maxValue, this.total, true, this.currencyFormat, this.decimalsFormat);
-    this.values.map(value => {
+    this.values = this.values.map(value => {
       return { 
         ...value, 
         formattedValue: this.metricService.formatValue(this.maxValue, value.value, true, this.currencyFormat, this.decimalsFormat) + ' ' + this.metricService.percentage(this.showPercentage, this.total, value.value)
