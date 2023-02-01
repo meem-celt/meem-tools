@@ -217,6 +217,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.form.controls[this.fields.key].statusChanges.subscribe(res => {
       if (res === 'DISABLED') {
         this.fields.disabled = true;
+      } else {
+        this.fields.disabled = false;
       }
     });
   }
@@ -731,7 +733,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     }
     params['start'] = this.next;
     const queryParams = Object.assign({}, params, this.params);
-
+    
     const lookUp = this.fields.metaData['lookUp'];
     let url;
     if (this.form['isEditForm'] && this.fields?.metaData?.editUrl) {
@@ -776,7 +778,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         }
       }
       this.options = this.options.concat(result['results']);
-
+      
       if (this.fields['metaData']['showAll']) {
         let firstOption = { id: 0, name: 'All' };
         this.options.splice(0, 0, firstOption);
