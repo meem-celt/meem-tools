@@ -110,7 +110,7 @@ export class DonutPieChartComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.data) {
+    if (changes.data?.currentValue) {
       this.setInitialValues();
       this.getData();
     }
@@ -143,7 +143,7 @@ export class DonutPieChartComponent implements OnChanges {
       });
     } else if (this.config?.metrics && Object.keys(this.config.metrics).length) {
       Object.entries(this.config.metrics).forEach(([key, metric]) => {
-        this.pushChartData(metric['name'] ?? key, this.data[0][key], metric['color']);
+        this.pushChartData(metric['name'] ?? key, this.data[key], metric['color']);
       });
     } else {
       let dimension = '';

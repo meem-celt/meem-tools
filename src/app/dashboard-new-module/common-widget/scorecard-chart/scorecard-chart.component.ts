@@ -37,7 +37,7 @@ export class ScorecardChartComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.data) {
+    if (changes.data?.currentValue) {
       this.getData();
     }
     if (changes.bottomData?.currentValue) {

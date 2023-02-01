@@ -47,7 +47,7 @@ export class TableChartComponent implements OnChanges {
   ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if ((changes.data && !changes.data.firstChange) || changes.datatableConfig?.currentValue) {
+    if ((changes.data?.currentValue && !changes.data.firstChange) || changes.datatableConfig?.currentValue) {
       this.setInitialValues();
     }
     if (changes.data && changes.data.firstChange) {
