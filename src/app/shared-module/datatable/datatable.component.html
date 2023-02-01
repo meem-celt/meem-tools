@@ -3,6 +3,7 @@
         backgroundAnimationColor='#22263C'>
     </app-skelton-loader>
 
+
     <span class="align-right px-0">
         <button *ngIf="dropDownOptions.length > 0" [disabled]="selected.length==0" (click)="show = !show"
             (clickOutside)="show = false" class="btn btn-md t-12 align-middle cg-color p-0 border-0 d-block">
@@ -23,7 +24,10 @@
             </ng-container>
         </div>
     </span>
-    <span id="menus" *ngIf="(selected.length==0 || (selected.length > 0 && !isBulkArchivable)) && loaded">
+    <span id="menus" class="d-flex" *ngIf="(selected.length==0 || (selected.length > 0 && !isBulkArchivable)) && loaded">
+        <datatable-dynamic-columns></datatable-dynamic-columns>
+        <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event)">
+            </app-filter>
         <span class="dropdown" *ngIf="filterAble">
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event)">
             </app-filter>

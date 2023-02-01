@@ -175,6 +175,7 @@ import { CommonDropdownComponent } from './common-dropdown/common-dropdown.compo
 import { LoaderComponent } from './loader/loader.component';
 import { PopupInfoComponent } from './popup-info/popup-info.component';
 import { MultiDatepickerComponent } from './custom-forms/multi-datepicker/multi-datepicker.component';
+import { DynamicColumnsComponent } from './datatable/dynamic-columns/dynamic-columns.component';
 
 @NgModule({
   declarations: [
@@ -328,7 +329,8 @@ import { MultiDatepickerComponent } from './custom-forms/multi-datepicker/multi-
     CommonDropdownComponent,
     LoaderComponent,
     PopupInfoComponent,
-    MultiDatepickerComponent
+    MultiDatepickerComponent,
+    DynamicColumnsComponent
   ],
   imports: [
     CommonModule,
