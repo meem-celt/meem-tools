@@ -300,7 +300,7 @@ export class LineBarChartComponent implements OnChanges {
         }
       });
     }
-    this.timeDimension = this.subFilter?.timeDimension;
+    this.timeDimension = this.subFilter?.timeDimension?.label.toLowerCase();
     this.chartOption.xAxis.axisLabel['width'] = 115;
     this.chartOption.xAxis.axisLabel['overflow'] = 'break';
     if (this.config?.metrics && Object.keys(this.config.metrics).length) {
