@@ -10,6 +10,7 @@ import { Utility } from 'src/app/_helper/utils';
 export class ReportsDownloadComponent implements OnInit {
   @Input() currentTab;
   @Output() closePane = new EventEmitter<boolean>();
+  @Input() data: any;
   contextualReportsPages = ['leadDetail', 'campaignDetail'];
   isContextualReportPage = false;
   contextualReportParams: any;

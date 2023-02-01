@@ -445,7 +445,7 @@ export class FieldControlService {
                 formGroup.controls[field['key']].setValue([startDate, endDate]);
               }else{
                 formGroup.controls[field['key']].setValue(null);
-                formGroup.controls[field['key']].markAsTouched();
+                formGroup.controls[field['key']].markAsDirty();
                 formGroup.controls[field['key']].setErrors({'incorrect': true,'customError':`Please enter a valid ${field?.label?.toLowerCase()}`});
               }
             }
@@ -864,7 +864,7 @@ export class FieldControlService {
               values[field['key']] = formValue[field['key']];
             }
           }
-          values[field['key']] = values[field['key']] ? values[field['key']].filter(el => Object.keys(el).length !== 0) : [];
+          values[field['key']] = values[field['key']] ? values[field['key']] : [];
           break;
         case (InputFieldConfig.textbox):
           if (['number','revenue'].includes(field?.metaData?.['type'])) {
