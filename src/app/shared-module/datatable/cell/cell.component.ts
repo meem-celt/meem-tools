@@ -141,7 +141,7 @@ export class CellComponent implements OnChanges {
         popUpHeading: currentRowData[popUpMeta.title],
         columnHeading: popUpMeta.headings,
         values: values,
-        currency: currentRowData.currency.name,
+        currency: ((currentRowData?.currency?.shortForm) ? currentRowData?.currency?.shortForm : currentRowData.currency.name),
         datatable: true
       };
       this.dataShare.setPopUpInfo({

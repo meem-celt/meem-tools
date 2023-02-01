@@ -349,7 +349,6 @@ export class FilePreviewComponent {
     let lineItemsIds = [];
     this.docs?.[this.currentDoc]?.lineItems ? (this.docs[this.currentDoc].lineItems.forEach(ele => lineItemsIds.push(ele.id))) : '';
     let docData = lock ? { is_ro_number_locked: data, lineItems : JSON.stringify(lineItemsIds) } : data;
-    console.log(docData)
     if(this.service?.[this.replaceApi]) {
       this.service[this.replaceApi](this.docs[this.currentDoc]['id'], docData).subscribe(() => {
         !lock ? this.utilService.setToast(this.clientDocName +' Document replaced successfully' , 'success') : this.docReload.emit(true);

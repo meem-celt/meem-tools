@@ -406,7 +406,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
       'noPagination' : true
     }
     await lastValueFrom(this.service.getBaseURL('core/brand/?' + this.service.toQueryParams(params))).then(res => {
-      brands = res ? res : [];
+      brands = res && Array.isArray(res) ? res.filter(el => el.roDocs_count > 0)  : [];
     });
     return brands;
   }
