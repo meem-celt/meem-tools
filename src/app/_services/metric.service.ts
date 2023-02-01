@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
-import { differenceInMonths, differenceInYears, format } from 'date-fns/esm'
+import { format } from 'date-fns/esm'
 import { UtilsService } from './utils.service';
 
 @Injectable({
@@ -9,10 +9,8 @@ import { UtilsService } from './utils.service';
 export class MetricService {
     constructor(private utilService: UtilsService) {}
 
-    setParams(config: any, globalFilter: any, subFilter: any): any[] {
+    setParams(config: any, filters: any): any {
         let params: any;
-        let timeDimension: string;
-        let timeLabel = '';
         let dimensionFilters = [];
         let url = config.url ?? 'core/report/';
 
@@ -27,50 +25,25 @@ export class MetricService {
                 param.report_parameters = {};
             }
         });
-        if (globalFilter) {
-            if (globalFilter.hasOwnProperty('MonthRange')) {
-                timeLabel = 'MonthRange';
-            } else if (globalFilter.hasOwnProperty('YearRange')) {
-                timeLabel = 'YearRange';
-            } else if (globalFilter.hasOwnProperty('DayRange')) {
-                timeLabel = 'DayRange';
-            }
-            Object.keys(globalFilter).forEach(key => {
-                let ignoreGlobalFilters = ['time', timeLabel];
-                if (config?.ignoreGlobalFilters?.length) {
-                    ignoreGlobalFilters = [...ignoreGlobalFilters, ...config.ignoreGlobalFilters];
-                }
-                if (!ignoreGlobalFilters.includes(key) && globalFilter[key]?.length) {
-                    let values = [];
-                    globalFilter[key].forEach((value: any) => {
-                        if (!isNaN(value.id)) {
-                            values.push(value.id);
-                        }
-                    });
-                    dimensionFilters.push({
-                        'field': key,
-                        'include': true,
-                        'operator_string': 'in',
-                        'value': values
-                    });
-                }
-            });
-        }
-        if (subFilter) {
-            Object.keys(subFilter).forEach(key => {
+        if (filters) {
+            Object.keys(filters).forEach(key => {
                 let exists = dimensionFilters.findIndex(filter => filter.field == key);
                 if (exists > -1) {
                     dimensionFilters.splice(exists, 1);
                 }
-                if (!key.includes('compare') && ((subFilter[key] && !Array.isArray(subFilter[key])) 
-                    || (Array.isArray(subFilter[key]) && subFilter[key].length))) {
-                    let filter = subFilter[key].hasOwnProperty('id') ? subFilter[key]['id'] : (subFilter[key].hasOwnProperty('value') ? subFilter[key]['value'] : subFilter[key]['label']);
-                    if (!['dimensionType', 'CustomRange'].includes(key) && (filter || Array.isArray(subFilter[key]))) {
+                let ignoreFilters = ['dimensionType', 'CustomRange', 'YearRange', 'MonthRange', 'DayRange', 'search'];
+                if (config?.ignoreGlobalFilters?.length) {
+                    ignoreFilters = [...ignoreFilters, ...config.ignoreGlobalFilters];
+                }
+                if (!key.includes('compare') && ((filters[key] && !Array.isArray(filters[key])) 
+                    || (Array.isArray(filters[key]) && filters[key].length))) {
+                    let filter = filters[key].hasOwnProperty('id') ? filters[key]['id'] : (filters[key].hasOwnProperty('value') ? filters[key]['value'] : filters[key]['label']);
+                    if (!ignoreFilters.includes(key) && (filter || Array.isArray(filters[key]))) {
                         if (key == 'time') {
                             let value = '';
                             switch(filter) {
                                 case 'Tomorrow':
-                                    value = '<today> + 1';
+                                    value = '<today> + days=1';
                                     value += ',' + value;
                                     break;
                                 case 'Today':
@@ -79,10 +52,19 @@ export class MetricService {
                                     break;
                                 case 'Next 7 days':
                                     value = '<today>';
-                                    value += ',' + '<today> + 6';
+                                    value += ',' + '<today> + days=6';
                                     break;
                                 case 'Custom':
-                                    value = subFilter['CustomRange'];
+                                    value = filters['CustomRange'];
+                                    break;
+                                case 'Year':
+                                    value = filters['YearRange'];
+                                    break;
+                                case 'Month':
+                                    value = filters['MonthRange'];
+                                    break;
+                                case 'Day':
+                                    value = filters['DayRange'];
                                     break;
                             }
                             if (value?.length) {
@@ -95,11 +77,33 @@ export class MetricService {
                             }
                         } else if (['dimension', 'metric', 'dimensionFilter'].includes(key)) {
                             params.forEach((param: any) => {
-                                param.report_template.template_name += ' - ' + subFilter[key]['label'];
+                                param.report_template.template_name += ' - ' + filters[key]['label'];
                             });
-                        } else if (Array.isArray(subFilter[key])) {
+                        } else if (key == 'timeDimension') {
+                            let timeDimension = filters[key]['label'].toLowerCase();
+                            params.forEach((param: any) => {
+                                Object.assign(param.report_parameters, {
+                                    'time_dimension': timeDimension,
+                                    'order_by': [
+                                        {
+                                            'field_name': timeDimension
+                                        }
+                                    ]
+                                });
+                            });
+                        } else if (key == 'pagination') {
+                            params.forEach((param: any) => {
+                                Object.assign(param.report_parameters, {
+                                    'meta_in_response': true,
+                                    'pagination': {
+                                        limit: filters[key]['value'],
+                                        offset: filters[key]['offset']
+                                    }
+                                });
+                            });
+                        } else if (Array.isArray(filters[key])) {
                             let values = [];
-                            subFilter[key].forEach((value: any) => {
+                            filters[key].forEach((value: any) => {
                                 if (!isNaN(value.id)) {
                                     values.push(value.id);
                                 }
@@ -131,40 +135,28 @@ export class MetricService {
         }
         params.forEach((param: any) => {
             let rowDimensionFilters = [...dimensionFilters];
-            if (!subFilter?.time && timeLabel) {
-                param.report_parameters['date_range'] = {
-                    start_date: globalFilter[timeLabel].split(',')[0],
-                    end_date: globalFilter[timeLabel].split(',')[1]
-                };
-            }
             if (param.report_parameters.dimension_filters?.length) {
                 rowDimensionFilters = [...rowDimensionFilters, ...param.report_parameters.dimension_filters[0]['filters']];
             }
-            if (rowDimensionFilters.length) {
+            if (filters?.search) {
+                let overallDimensionFilters = [];
+                filters.search.searchFields.forEach((field: string) => {
+                    let eachDimensionFilters = [...rowDimensionFilters];
+                    eachDimensionFilters.push({
+                        'field': field,
+                        'include': true,
+                        'operator_string': 'icontains',
+                        'value': filters.search.value
+                    });
+                    overallDimensionFilters.push({
+                        filters: [...eachDimensionFilters]
+                    });
+                });
+                param.report_parameters.dimension_filters = [...overallDimensionFilters];
+            } else if (rowDimensionFilters.length) {
                 param.report_parameters.dimension_filters = [{
                     filters: [...rowDimensionFilters]
                 }];
-            }
-            if (timeLabel && config?.appendTimeDimension) {
-                timeDimension = timeLabel.replace('Range', '').toLowerCase();
-                let [startDate, endDate] = globalFilter[timeLabel].split(',').map((date: string) => new Date(date));
-                if (timeDimension == 'year') {
-                    if (differenceInYears(endDate, startDate) < 1) {
-                        timeDimension = 'month';
-                    }
-                } else if (timeDimension == 'month') {
-                    if (differenceInMonths(endDate, startDate) < 1) {
-                        timeDimension = 'day';
-                    }
-                }
-                Object.assign(param.report_parameters, {
-                    'time_dimension': timeDimension,
-                    'order_by': [
-                        {
-                            'field_name': timeDimension
-                        }
-                    ]
-                });
             }
         });
 
@@ -177,9 +169,9 @@ export class MetricService {
                     addedParams[key] = property;
                 }
             });
-            return [{...addedParams}, timeDimension];
+            return {...addedParams};
         } else {
-            return [{...params[0]}, timeDimension];
+            return {...params[0]};
         }
     }
 

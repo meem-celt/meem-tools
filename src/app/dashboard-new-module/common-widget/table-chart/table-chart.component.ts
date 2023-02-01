@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { format } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
@@ -7,9 +7,9 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { MetricService } from 'src/app/_services/metric.service';
 import { Utility } from 'src/app/_helper/utils';
 import { environment } from 'src/environments/environment';
-import { MetricService } from 'src/app/_services/metric.service';
 
 @Component({
   selector: 'dashboard-table-chart',
@@ -17,20 +17,20 @@ import { MetricService } from 'src/app/_services/metric.service';
   styleUrls: ['./table-chart.component.scss']
 })
 export class TableChartComponent implements OnChanges {
+  @Output() searchFieldsEmit: EventEmitter<string[]> = new EventEmitter();
+  @Output() scrollEmit: EventEmitter<boolean> = new EventEmitter();
   @Input() config: any;
   @Input() expanded: boolean;
-  @Input() searchValue: string;
   @Input() datatableConfig: any;
   @Input() subFilter: any;
   @Input() data: any;
   @Input() multi = false;
   @Input() recheck: number;
-  @Input() timeDimension: string;
   @Input() download: number;
+  timeDimension: string;
   height: number;
   columns: any[];
   rowAction: any;
-  searchFields: string[] = [];
   columnsLength: number;
   rightClickData: any;
   datatableName: string;
@@ -47,7 +47,7 @@ export class TableChartComponent implements OnChanges {
   ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if ((changes.data && !changes.data.firstChange) || changes.datatableConfig?.currentValue) {
+    if ((changes.data?.currentValue && !changes.data.firstChange) || changes.datatableConfig?.currentValue) {
       this.setInitialValues();
     }
     if (changes.data && changes.data.firstChange) {
@@ -78,6 +78,7 @@ export class TableChartComponent implements OnChanges {
   }
 
   setInitialValues() {
+    this.timeDimension = this.subFilter?.timeDimension;
     let height: number
     if (this.expanded) {
       height = (4 * 196) + 60;
@@ -97,7 +98,7 @@ export class TableChartComponent implements OnChanges {
         searchFields += ',' + (column.override_search_key ?? column.dataKey);
       }
     });
-    this.searchFields = searchFields ? searchFields.slice(1).split(',') : [];
+    this.searchFieldsEmit.emit(searchFields ? searchFields.slice(1).split(',') : []);
     this.getColumnsLength();
     this.cdr.detectChanges();
   }
@@ -397,5 +398,12 @@ export class TableChartComponent implements OnChanges {
         this.utilService.setToast('Either Configurations missing or check for error', 'error');
       }
     }});
+  }
+
+  scroll(event: any) {
+    let obj = event.target;
+    if ((obj.scrollTop / (obj.scrollHeight - obj.offsetHeight)) * 100 > 97) {
+      this.scrollEmit.emit(true);
+    }
   }
 }
