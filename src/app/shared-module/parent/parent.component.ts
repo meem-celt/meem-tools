@@ -42,6 +42,7 @@ export class ParentComponent {
               }
               if (fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
                 form.controls[fields.key].disable();
+                form.controls[fields.key].markAsDirty();
                 isDisabled = true;
               }
             } else {
