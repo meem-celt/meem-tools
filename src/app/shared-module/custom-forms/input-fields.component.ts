@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -25,7 +25,7 @@ export class InputFieldsComponent implements OnInit {
   isHidden = false;
   isRemoved = false;
 
-  constructor(private api: ApiService) { }
+  constructor(private api: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     if (this.fields.metaData) {
@@ -63,6 +63,10 @@ export class InputFieldsComponent implements OnInit {
         }
       }
     }
+
+    this.form.statusChanges.subscribe(() => {
+        this.cdr.detectChanges();
+    });
   }
 
   getExcludingParams($event) {

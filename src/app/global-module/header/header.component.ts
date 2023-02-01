@@ -11,7 +11,6 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { MessagingService } from 'src/app/_services/messaging.service';
 import { UserService } from 'src/app/_services/user.service';
-import { ConfigurationModel } from 'src/app/_models/configuration.model';
 
 @Component({
   selector: 'app-header',

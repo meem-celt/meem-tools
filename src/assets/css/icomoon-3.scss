@@ -21,6 +21,9 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+.icon3-swap:before {
+  content: "\e746";
+}
 .icon3-snooze .path1:before {
   content: "\e739";
   color: rgb(108, 116, 153);
@@ -237,7 +240,6 @@
 }
 .icon3-ticket-light:before {
   content: "\e694";
-  color: #6c7499;
 }
 .icon3-comment:before {
   content: "\e693";
