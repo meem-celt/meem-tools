@@ -3,6 +3,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ApiService } from 'src/app/_services/api.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-cell',
@@ -76,7 +77,7 @@ export class CellComponent implements OnChanges {
       this.contentTypeValue = this.changedData[this.rowIndex];
     }
     if (this.cellColumn.columnType === 'array' && this.cellValue?.length) {
-      this.cellValue = this.cellValue.join(', ');
+      this.cellValue = this.getArrayCellValue(this.cellValue);
     }
     if (this.cellColumn.value !== null && this.cellColumn.value && typeof (this.cellColumn.value) === 'string') {
       this.cellColumn.value = JSON.parse(this.cellColumn.value);
@@ -115,6 +116,21 @@ export class CellComponent implements OnChanges {
       this.currentPermission = permission;
     });
     this.maximumFractionDigits = this.cellColumn.meta?.maximumFractionDigits ? Number(this.cellColumn.meta.maximumFractionDigits) : 0;
+  }
+
+  getArrayCellValue(value: any[] | string) {
+    if (value && Array.isArray(value)) {
+      if (this.cellColumn && this.cellColumn['override_data_key']) {
+        if (this.cellColumn['override_data_key'].includes('.')) {
+          let override_data_key = this.cellColumn['override_data_key'].split('.');
+          override_data_key.shift();
+          value = value.map(el => Utility.byString(el, override_data_key.join(".")));
+        }
+      }
+      value = value.join(', ');
+    }
+
+    return value;
   }
 
   dropDownOptionChange(option: any) {
