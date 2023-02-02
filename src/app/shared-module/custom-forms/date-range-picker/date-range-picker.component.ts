@@ -42,7 +42,7 @@ export class DateRangePickerComponent implements AfterViewInit {
         rangeInputFormat: 'DD MMM \'YY',
         isAnimated: true,
         rangeSeparator: ' - ',
-        adaptivePosition: true,
+        adaptivePosition: false,
         showWeekNumbers: false,
         showPreviousMonth: false,
         customTodayClass: 'custom-today-class'
@@ -138,6 +138,8 @@ export class DateRangePickerComponent implements AfterViewInit {
     this.setByDefaultValue();
     this.disableFieldOnUpdate();
     this.checkIfTimeSelectedAlreadyPast();
+    this.setDefaultToCurrentMonthOrLastYear();
+
     this.cdr.detectChanges();
   }
 
@@ -154,6 +156,23 @@ export class DateRangePickerComponent implements AfterViewInit {
       }
     }
     this.cdr.detectChanges();
+  }
+
+
+  setDefaultToCurrentMonthOrLastYear() {
+    if (this.fields.metaData?.setDefaultRange) {
+      let defaultmonthRange = [];
+      let yesterday = addDays(new Date(), -1);
+      if (this.fields.metaData.defaultValue === 'last year') {
+        defaultmonthRange = [new Date(yesterday.getFullYear() - 1, yesterday.getMonth() + 1, 1), yesterday];
+      } else {
+        defaultmonthRange = [new Date(yesterday.getFullYear(), yesterday.getMonth(), 1), yesterday];
+      }
+      const startMonth = `${new Date(defaultmonthRange[0]).toLocaleString('default', { month: 'short' })} '${new Date(defaultmonthRange[0]).getUTCFullYear() % 100}`;
+      const endMonth = `${new Date(defaultmonthRange[1]).toLocaleString('default', { month: 'short' })} '${new Date(defaultmonthRange[1]).getUTCFullYear() % 100}`;
+      this.datePickerRangeRef.nativeElement.value = `${startMonth} - ${endMonth}`;
+      this.onValueChange(defaultmonthRange);
+    }
   }
 
   checkIsDatePickerRange() {
