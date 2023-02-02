@@ -63,3 +63,7 @@
         }
     }
 }
+
+::ng-deep .tooltip .tooltip-inner {
+    max-width: 250px;
+}
