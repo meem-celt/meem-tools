@@ -17,8 +17,9 @@ export class LineBarChartComponent implements OnChanges {
   @Input() type: string;
   @Input() expanded: boolean;
   @Input() data = [];
-  @Input() timeDimension: string;
+  @Input() subFilter: any;
   @Input() download: number;
+  timeDimension: string;
   currencyFormat: string;
   decimalsFormat: number;
   firstLoad = true;
@@ -204,7 +205,7 @@ export class LineBarChartComponent implements OnChanges {
       this.setLimit();
       this.getData();
     }
-    if (changes.data && (!changes.config || changes.config.firstChange)) {
+    if (changes.data?.currentValue && (!changes.config || changes.config.firstChange)) {
       if (changes.data.firstChange) {
         this.setInitialValues();
       }
@@ -299,6 +300,7 @@ export class LineBarChartComponent implements OnChanges {
         }
       });
     }
+    this.timeDimension = this.subFilter?.timeDimension?.label.toLowerCase();
     this.chartOption.xAxis.axisLabel['width'] = 115;
     this.chartOption.xAxis.axisLabel['overflow'] = 'break';
     if (this.config?.metrics && Object.keys(this.config.metrics).length) {
@@ -341,6 +343,15 @@ export class LineBarChartComponent implements OnChanges {
           }
         });
         this.metricsEvent.emit(this.chartMetrics);
+      }
+      if (!this.timeDimension) {
+        if (Object.keys(this.data[0]).includes('month')) {
+          this.timeDimension = 'month';
+        } else if (Object.keys(this.data[0]).includes('year')) {
+          this.timeDimension = 'year';
+        } else {
+          this.timeDimension = 'day';
+        }
       }
       this.totalLength = this.data.length;
       this.setLimit();

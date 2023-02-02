@@ -11,7 +11,7 @@ export class ScorecardChartComponent implements OnChanges {
   @Input() bottomData: any;
   currencyFormat: string;
   decimalsFormat: number;
-  mainValue: number;
+  mainValue = 0;
   subValue: number;
   showSubValue: boolean;
   isPercentage: boolean;
@@ -37,7 +37,7 @@ export class ScorecardChartComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.data) {
+    if (changes.data?.currentValue) {
       this.getData();
     }
     if (changes.bottomData?.currentValue) {
@@ -62,7 +62,7 @@ export class ScorecardChartComponent implements OnChanges {
     if (this.config.bottomInfo?.metrics && Object.keys(this.config.bottomInfo.metrics).length) {
       metricKey = Object.keys(this.config.bottomInfo.metrics)[0];
     } else {
-      metricKey = 'previousRevenue';
+      metricKey = 'Percentage Change';
     }
 
     if (Array.isArray(this.bottomData)) {

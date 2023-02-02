@@ -27,9 +27,9 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   chartType: string;
   chartMetrics = [];
   data: any;
-  bottomData: number;
+  bottomData: any;
   params: any;
-  timeDimension: string;
+  offset= 0;
   searchValue = '';
   formName: string;
   subFilter: any;
@@ -38,10 +38,34 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   dataSubscription: Subscription;
   bottomDataSubscription: Subscription;
   download = 0;
+  scrollApi: boolean;
+  searchFields: string[];
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private metricService: MetricService) { }
 
   ngOnInit(): void {
+    this.setInitialData();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if ((changes.globalFilter?.currentValue || this.noGlobalFilter) && (!this.config?.sub_filter || this.formLoaded)) {
+      this.scrollApi = false;
+      this.offset = 0;
+      if (this.noGlobalFilter) {
+        this.setInitialData();
+      }
+      this.getData();
+    }
+    if (changes.recheck?.currentValue && !this.initialLoad) {
+      this.resultArrived = false;
+      setTimeout(() => {
+        this.resultArrived = true;
+        this.cdr.detectChanges();
+      }, 250);
+    }
+  }
+
+  setInitialData() {
     if (!this.config.chart_type) {
       this.config.chart_type = 'Line';
     }
@@ -61,38 +85,50 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     this.formName = this.config?.sub_filter;
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if ((changes.globalFilter?.currentValue || this.noGlobalFilter) && (!this.config?.sub_filter || this.formLoaded)) {
-      this.getData();
-    }
-    if (changes.recheck?.currentValue && !this.initialLoad) {
-      this.resultArrived = false;
-      setTimeout(() => {
-        this.resultArrived = true;
-        this.cdr.detectChanges();
-      }, 250);
-    }
-  }
-
   applyFilter(event: any) {
     this.subFilter = event;
     this.formLoaded = true;
     if (this.globalFilter || this.noGlobalFilter) {
+      this.scrollApi = false;
+      this.offset = 0;
       this.getData();
     }
   }
 
   getData() {
     let url = this.config.url ?? 'core/report/';
-    let metricData = this.metricService.setParams(this.config, this.globalFilter, this.subFilter);
-    this.params = {...metricData[0]};
-    this.timeDimension = metricData[1];
+    let filter = {};
+    if (this.globalFilter) {
+      filter = { ...this.globalFilter };
+    }
+    if (this.subFilter) {
+      filter = { ...filter, ...this.subFilter };
+    }
+    if (this.searchValue) {
+      filter['search'] = {
+        value: this.searchValue,
+        searchFields: this.searchFields
+      };
+    }
+    if (['Table'].includes(this.chartType)) {
+      filter['pagination'] = {
+        value: 20,
+        offset: this.offset
+      };
+    }
+    this.params = this.metricService.setParams(this.config, filter);
     this.resultArrived = false;
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
     this.dataSubscription = this.service.postBaseURL(url, this.params).subscribe({ next: result => {
-      this.data = Array.isArray(result) ? [...result] : result;
+      if (['Table'].includes(this.chartType)) {
+        this.data = this.offset == 0 ? [...result] : [...this.data, ...result];
+        this.offset += 20;
+        this.scrollApi = false;
+      } else {
+        this.data = Array.isArray(result) ? [...result] : result;
+      }
       if ((!this.data && this.data !== 0) || (Array.isArray(this.data) && !this.data.length)) {
         this.resultsArrived(true);
       } else {
@@ -130,8 +166,14 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     }
     let url = this.config.bottomInfo.url ?? 'core/report/';
     let bottomInfoConfig = { chart_type: 'Scorecard', ...this.config.bottomInfo };
-    let metricData = this.metricService.setParams(bottomInfoConfig, this.globalFilter, this.subFilter);
-    let params = {...metricData[0]};
+    let filter = {};
+    if (this.globalFilter) {
+      filter = { ...this.globalFilter };
+    }
+    if (this.subFilter) {
+      filter = { ...filter, ...this.subFilter };
+    }
+    let params = this.metricService.setParams(bottomInfoConfig, filter);
     if (this.globalFilter && !bottomInfoConfig?.metrics && url == 'core/report/') {
       params.reports[1].report_parameters.date_range = {
         start_date: Utility.toISOLocal(toDate(addYears(new Date(start_date), -1))).split('T')[0],
@@ -168,6 +210,19 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
       this.resultArrived = true;
       this.cdr.detectChanges();
     }, 250);
+  }
+
+  search(event: string) {
+    this.searchValue = event;
+    this.offset = 0;
+    this.getData();
+  }
+
+  scroll() {
+    if (this.offset != -1 && this.resultArrived) {
+      this.scrollApi = true;
+      this.getData();
+    }
   }
 
   ngOnDestroy(): void {

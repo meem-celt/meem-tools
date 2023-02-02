@@ -22,7 +22,7 @@ export class ProgressChartComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.data) {
+    if (changes.data?.currentValue) {
       this.getData();
     }
   }
