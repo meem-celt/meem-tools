@@ -330,7 +330,8 @@ export class UploadModalComponent {
               if (this.supportingFiles.length > 0) {
                 let supportingSuccess = 0;
                 this.supportingFiles.forEach(file => {
-                  if (file.object_id == result['id']) {
+                  // upload new supporting files only
+                  if (file.object_id == result['id'] && !file['id']) {
                     let form = new FormData();
                     form.append('ro', result['id']);
                     form.append('document', file);
@@ -343,6 +344,8 @@ export class UploadModalComponent {
                         supportingSuccess = supportingSuccess + 1;
                       }
                     });
+                  } else {
+                    supportingSuccess = supportingSuccess + 1;
                   }
                 })
                 if (supportingSuccess === this.supportingFiles.length) {
