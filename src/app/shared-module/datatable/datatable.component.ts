@@ -155,6 +155,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   // Mixpanel
   startTime: number;
   endTime: number;
+  dynamicDimensions = [ "dimensionsDict__bu", "date", "dimensionsDict__property"];
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -205,6 +206,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     this.pageComponent();
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(filters => {
       this.globalFilter = filters;
+      console.log(this.globalFilter)
       this.fetch(this.offset);
     });
     this.cdr.detectChanges();
@@ -804,8 +806,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           const report_parameters = _.cloneDeep(this.dataTableMeta.report_parameters);
           console.log(this.dataTableMeta.report_parameters);
           const dt_report_params = this.metricService.setDatatableParams(
-            report_parameters, this.globalFilter, this.filters, ["dimensionsDict__property", "dimensionsDict__bu", "date"], this.sortingFilter, this.offset, this.limit);
-          this.getDataForTableUsingPost(dt_report_params[0], updateAllCount)
+            report_parameters, this.globalFilter, this.filters, this.dynamicDimensions, this.sortingFilter, this.offset, this.limit);
+          this.getDataForTableUsingPost(dt_report_params, updateAllCount)
         } else {
           let submissionParams = this.getSubmissionParams();
           this.isMetrics = true;
@@ -1730,6 +1732,22 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.filters = event;
       this.initialLoad = false;
       this.fetch(event);
+    }
+  }
+
+
+  getValidColumns() {
+    if (this.dTMeta['isReportMetricAPI']) {
+      let allowed_columns = [];
+      const allowed_keys = this.dynamicDimensions.concat(this.metricService.getSupportedMetrics(this.dynamicDimensions));
+      this.columns.forEach(col => {
+        if (allowed_keys.includes(col.dataKey)) {
+          allowed_columns.push(col);
+        }
+      })
+      return allowed_columns;
+    } else {
+      return this.columns;
     }
   }
 

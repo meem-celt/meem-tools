@@ -254,16 +254,15 @@ export class MetricService {
     }
 
     getAllowedMetrics(report_parameters, allowed_metrics) {
-        console.log(report_parameters.metrics, allowed_metrics)
         return allowed_metrics.length > 0 ? report_parameters.metrics.filter(el => allowed_metrics.includes(el.name)) : report_parameters.metrics;
     }
 
     getSupportedMetrics(dimensions) {
         const globalSupportedMetricsData = {
             "allowed_metric_by_dimensions": {
-                "property": ["rate", "total_booked", "pitched"],
+                "dimensionsDict__property": ["dimensionsDict__rate", "total_booked", "pitched"],
                 "bu": ["total_booked", "pitched"],
-                "dimensionsDict__bu": ["metricsDict__inventory"]
+                "dimensionsDict__bu": ["metricsDict__rate"]
             },
             "exclude_metric_by_dimensions": {
                 "brand": ["total_booked"]
@@ -273,31 +272,19 @@ export class MetricService {
         if (globalSupportedMetricsData['allowed_metric_by_dimensions'] && globalSupportedMetricsData['exclude_metric_by_dimensions']) {
             const global_allowed_supported_metrics = globalSupportedMetricsData['allowed_metric_by_dimensions'];
             dimensions.forEach(dimension => {
-                dimension = dimension.toLowerCase();
                 if (global_allowed_supported_metrics && global_allowed_supported_metrics.hasOwnProperty(dimension)
                     && global_allowed_supported_metrics[dimension] && Array.isArray(global_allowed_supported_metrics[dimension])) {
                     allowed_metrics.push(...global_allowed_supported_metrics[dimension])
                 }
             });
-
             const global_exclude_supported_metrics = globalSupportedMetricsData['exclude_metric_by_dimensions'];
             dimensions.forEach(dimension => {
-                dimension = dimension.toLowerCase();
                 if (global_exclude_supported_metrics && global_exclude_supported_metrics.hasOwnProperty(dimension)
-                    && global_exclude_supported_metrics[dimension] && Array.isArray(global_exclude_supported_metrics[dimension])) {
+                && global_exclude_supported_metrics[dimension] && Array.isArray(global_exclude_supported_metrics[dimension])) {
                     exclude_metrics.push(...global_exclude_supported_metrics[dimension])
                 }
             });
             return allowed_metrics.filter(el => !exclude_metrics.includes(el));
-        }
-    }
-
-    getPaginationNode(offset, limit) {
-        return {
-            "pagination": {
-                "offset": offset,
-                "limit": limit
-            }
         }
     }
 
@@ -321,9 +308,12 @@ export class MetricService {
         config.reports.forEach(report => {
             report.report_parameters.dimensions = this.getAllowedDimesions(report.report_parameters, passed_dimesions);
             report.report_parameters.metrics = this.getAllowedMetrics(report.report_parameters, supported_metrics);
-            report.report_parameters = Object.assign(report.report_parameters, this.getPaginationNode(offset, limit));
             Object.assign(report.report_parameters, { "order_by": this.getSortingParams(sortingFilter, report.report_parameters) });
         });
-        return this.setParams({ "params": config }, globalFilter, subFilter);
+        const pagination = {
+            value: limit,
+            offset: offset
+        }
+        return this.setParams({ "params": config }, Object.assign({}, globalFilter, subFilter, {"pagination": pagination}));
     }
 }
