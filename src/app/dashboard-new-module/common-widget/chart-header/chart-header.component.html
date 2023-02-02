@@ -1,7 +1,7 @@
 <div *ngIf="!config.hideHeader" class="row options-row m-0 d-flex justify-content-between">
     <div *ngIf="!(searchInput && config.width == 1 && !expanded)" class="d-flex align-items-center pw-color">
         <span class="sbh-14">{{ config.title ?? '' }}</span>
-        <span *ngIf="config?.tooltip" class="icon3-info-2 ic-16 pl-1" [tooltip]="config.tooltip"></span>
+        <span *ngIf="config?.tooltip" class="icon3-info-2 ic-16 pl-1" container="body" [tooltip]="config.tooltip"></span>
     </div>
     <div *ngIf="formName && !formBottom" class="d-flex align-items-center flex-grow-1">
         <app-common-form [formName]="formName" (values)="filterEmit.emit($event)" [showLoader]="false"
@@ -15,7 +15,7 @@
             </div>
         </div>
         <div *ngIf="['Line', 'Bar', 'Combine', 'Table', 'MultiTable'].includes(chartType)" class="d-flex">
-            <ng-container *ngIf="resultArrived && !resultEmpty">
+            <ng-container *ngIf="(resultArrived && !resultEmpty) || searchValue">
                 <span *ngIf="['Table', 'MultiTable'].includes(chartType)" class="d-inline-flex ml-3 mr-2" 
                     (clickOutside)="searchInput = !!searchValue?.length">
                     <span class="icon2-search ic-16 pl-0 cursor" (click)="searchInput = !searchInput"

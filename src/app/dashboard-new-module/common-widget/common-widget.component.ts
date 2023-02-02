@@ -16,7 +16,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() config: any;
   @Input() globalFilter: any;
   @Input() globalFilterChanged: number;
-  @Input() recheck: number;
   @Input() noGlobalFilter: boolean;
   expanded = false;
   initialLoad = false;
@@ -29,7 +28,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   data: any;
   bottomData: any;
   params: any;
-  offset= 0;
+  offset = 0;
   searchValue = '';
   formName: string;
   subFilter: any;
@@ -44,24 +43,19 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private metricService: MetricService) { }
 
   ngOnInit(): void {
-    this.setInitialData();
+    if (this.noGlobalFilter && (!this.config?.sub_filter || this.formLoaded)) {
+      this.setInitialData();
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if ((changes.globalFilter?.currentValue || this.noGlobalFilter) && (!this.config?.sub_filter || this.formLoaded)) {
+    if (!this.initialLoad) {
+      this.setInitialData();
+    }
+    if (changes.globalFilter?.currentValue && (!this.config?.sub_filter || this.formLoaded)) {
       this.scrollApi = false;
       this.offset = 0;
-      if (this.noGlobalFilter) {
-        this.setInitialData();
-      }
       this.getData();
-    }
-    if (changes.recheck?.currentValue && !this.initialLoad) {
-      this.resultArrived = false;
-      setTimeout(() => {
-        this.resultArrived = true;
-        this.cdr.detectChanges();
-      }, 250);
     }
   }
 
@@ -110,9 +104,9 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
         searchFields: this.searchFields
       };
     }
-    if (['Table'].includes(this.chartType)) {
+    if (['Table'].includes(this.chartType) && !this.config.noPagination) {
       filter['pagination'] = {
-        value: 20,
+        value: this.config?.limit ?? 20,
         offset: this.offset
       };
     }
@@ -122,13 +116,14 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
       this.dataSubscription.unsubscribe();
     }
     this.dataSubscription = this.service.postBaseURL(url, this.params).subscribe({ next: result => {
-      if (['Table'].includes(this.chartType)) {
+      if (['Table'].includes(this.chartType) && !this.config.noPagination) {
         this.data = this.offset == 0 ? [...result] : [...this.data, ...result];
         this.offset += 20;
         this.scrollApi = false;
       } else {
         this.data = Array.isArray(result) ? [...result] : result;
       }
+      if (this.chartType)
       if ((!this.data && this.data !== 0) || (Array.isArray(this.data) && !this.data.length)) {
         this.resultsArrived(true);
       } else {
@@ -219,7 +214,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   scroll() {
-    if (this.offset != -1 && this.resultArrived) {
+    if (this.offset != -1 && this.resultArrived && !this.config.noPagination) {
       this.scrollApi = true;
       this.getData();
     }

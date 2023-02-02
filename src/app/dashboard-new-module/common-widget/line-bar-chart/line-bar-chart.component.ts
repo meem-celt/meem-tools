@@ -506,7 +506,7 @@ export class LineBarChartComponent implements OnChanges {
               pushValue = this.metricService.formatValue(this.maxValue, pushValue, false, this.currencyFormat, this.decimalsFormat, false, this.formatValues);
             }
           } else {
-            pushValue = 0;
+            pushValue = null;
           }
           series.data.push(pushValue);
         }

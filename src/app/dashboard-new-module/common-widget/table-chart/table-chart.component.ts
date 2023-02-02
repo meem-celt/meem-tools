@@ -27,11 +27,11 @@ export class TableChartComponent implements OnChanges {
   @Input() subFilter: any;
   @Input() data: any;
   @Input() multi = false;
-  @Input() recheck: number;
   @Input() download: number;
   timeDimension: string;
   height: number;
   columns: any[];
+  orderedColumns: any[];
   rowAction: any;
   columnsLength: number;
   rightClickData: any;
@@ -110,6 +110,9 @@ export class TableChartComponent implements OnChanges {
     height -= this.config?.sub_filter_form && this.config?.formBottom ? 50 : 0;
     this.height = height;
     this.columns = this.datatableConfig.columns.sort((a: any, b: any) => a.orderingNumber >= b.orderingNumber ? 1 : -1);
+    this.orderedColumns = [...this.columns.filter(column => column.isShownAlways), ...this.columns.filter(column => !column.isShownAlways)];
+    this.orderedColumns = this.orderedColumns.slice(0, this.expanded ? this.datatableConfig.maxColumnsShowable : this.datatableConfig.minColumnsShowable);
+    this.orderedColumns.sort((a: any, b: any) => a.orderingNumber >= b.orderingNumber ? 1 : -1);
     this.rowAction = this.datatableConfig?.rowAction;
     let searchFields = '';
     this.datatableConfig.columns.forEach((column: any) => {
