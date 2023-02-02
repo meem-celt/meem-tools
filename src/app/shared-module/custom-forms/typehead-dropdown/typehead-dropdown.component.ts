@@ -1035,6 +1035,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               } else {
                 if (meta['setWarning'] && meta['key'] && result?.results?.[0]?.hasOwnProperty(meta['key'])) {
                   const value = result.results[0][meta['key']];
+                  this.form.controls[this.fields.key].markAsDirty();
                   this.form.controls[this.fields.key]['warning'] = (value === meta['lookUpValue']) ? true : '';
                 }
               }
