@@ -3,7 +3,7 @@
     <div class="flex-column h-100" [ngClass]="initialLoad ? 'd-flex' : 'd-none'">
         <dashboard-chart-header [config]="config" [tabs]="tabs" [chartType]="chartType" [globalFilter]="globalFilter" 
             [chartMetrics]="chartMetrics" [resultArrived]="resultArrived" [resultEmpty]="resultEmpty" [formName]="formName"
-            (expandEmit)="expandEmit.emit(true)" (filterEmit)="applyFilter($event)" (searchEmit)="searchValue = $event"
+            (expandEmit)="expandEmit.emit(true)" (filterEmit)="applyFilter($event)" (searchEmit)="search($event)"
             (switchChartEmit)="switchChart($event)" (tabIndexEmit)="tabIndex = $event" [expanded]="expanded"
             (downloadEmit)="download = download + 1"></dashboard-chart-header>
         <div *ngIf="!resultArrived || (resultArrived && resultEmpty)" class="flex-grow-1 justify-content-center align-items-center">
@@ -14,17 +14,17 @@
                 <span class="t-10 cg-color">Unfortunately, there is no data available to be shown in this section.</span>
             </div>
         </div>
-        <ng-container *ngIf="resultArrived && !resultEmpty">
+        <ng-container *ngIf="(resultArrived || scrollApi) && !resultEmpty">
             <div [ngSwitch]="true" class="flex-grow-1 flex-shrink-1">
                 <dashboard-line-bar-chart *ngSwitchCase="['Line', 'Bar', 'Combine'].includes(chartType)" [config]="config" 
-                    [type]="chartType" [expanded]="expanded" [timeDimension]="timeDimension" [data]="data" 
+                    [type]="chartType" [expanded]="expanded" [data]="data" [subFilter]="subFilter"
                     (metricsEvent)="chartMetrics = $event" [download]="download"></dashboard-line-bar-chart>
                 <dashboard-donut-pie-chart *ngSwitchCase="['Donut', 'Pie'].includes(chartType)" [config]="config" 
                     [type]="chartType" [data]="data" (empty)="resultsArrived(true)"></dashboard-donut-pie-chart>
                 <dashboard-progress-chart *ngSwitchCase="chartType == 'Progress'" [config]="config" [data]="data"></dashboard-progress-chart>
                 <dashboard-table-chart *ngSwitchCase="chartType == 'Table'" [config]="config" [expanded]="expanded" 
-                    [searchValue]="searchValue" [data]="data" [download]="download" [timeDimension]="timeDimension" 
-                    [subFilter]="subFilter"></dashboard-table-chart>
+                    [data]="data" [download]="download" [subFilter]="subFilter" (scrollEmit)="scroll()"
+                    (searchFieldsEmit)="searchFields = $event" [globalFilter]="globalFilter"></dashboard-table-chart>
                 <dashboard-scorecard-chart *ngSwitchCase="chartType == 'Scorecard'" [config]="config" [data]="data" 
                     [bottomData]="bottomData"></dashboard-scorecard-chart>
             </div>

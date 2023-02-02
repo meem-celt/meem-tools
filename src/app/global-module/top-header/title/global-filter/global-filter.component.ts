@@ -27,4 +27,10 @@ export class GlobalFilterComponent implements OnInit {
   applyFilter(event: any) {
     this.dataShare.setGlobalFilter(event);
   }
+
+  resetForm() {
+    this.dataShare.setGlobalFilter(null);
+    this.formLoaded = false;
+    this.reset = this.reset + 1;
+  }
 }

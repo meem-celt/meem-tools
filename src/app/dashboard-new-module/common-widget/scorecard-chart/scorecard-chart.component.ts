@@ -7,11 +7,11 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 })
 export class ScorecardChartComponent implements OnChanges {
   @Input() config: any;
-  @Input() data: number;
-  @Input() bottomData: number;
+  @Input() data: any;
+  @Input() bottomData: any;
   currencyFormat: string;
   decimalsFormat: number;
-  mainValue: number;
+  mainValue = 0;
   subValue: number;
   showSubValue: boolean;
   isPercentage: boolean;
@@ -37,7 +37,7 @@ export class ScorecardChartComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.data) {
+    if (changes.data?.currentValue) {
       this.getData();
     }
     if (changes.bottomData?.currentValue) {
@@ -62,8 +62,13 @@ export class ScorecardChartComponent implements OnChanges {
     if (this.config.bottomInfo?.metrics && Object.keys(this.config.bottomInfo.metrics).length) {
       metricKey = Object.keys(this.config.bottomInfo.metrics)[0];
     } else {
-      metricKey = 'previousRevenue';
+      metricKey = 'Percentage Change';
     }
-    this.subValue = this.data[0][metricKey] ?? 0;
+
+    if (Array.isArray(this.bottomData)) {
+      this.subValue = this.bottomData[0][metricKey] ?? 0;
+    } else {
+      this.subValue = this.bottomData[metricKey] ?? 0;
+    }
   }
 }
