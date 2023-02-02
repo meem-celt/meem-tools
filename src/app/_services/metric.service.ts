@@ -13,8 +13,7 @@ export class MetricService {
     setParams(config: any, filters: any): any {
         let params: any;
         let dimensionFilters = [];
-        let url = config.url ?? 'core/report/';
-
+        let url = config?.url ?? 'core/report/';
         if (url == 'core/report/') {
             params = [...JSON.parse(JSON.stringify(config.params.reports))];
         } else {

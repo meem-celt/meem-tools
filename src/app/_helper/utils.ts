@@ -217,6 +217,21 @@ export class Utility {
     return o;
   }
 
+  static flattenArrayToDictUsingKeyValueInEachDict(data, key) {
+    let resultData = {};
+    data.forEach(el => {
+      if (el.hasOwnProperty(key)) {
+        const keyName = el[key];
+        Object.keys(el).forEach(k => {
+          if (k !== key) {
+            resultData[keyName + "_" + k] = el[k];
+          }
+        });
+      }
+    });
+    return resultData;
+  }
+
   static getLeadFromMetaFieldForCurrencyExchange(fields, form) {
     if (fields.metaData && fields.metaData.hasOwnProperty('appendCurrency')) {
       let lead;

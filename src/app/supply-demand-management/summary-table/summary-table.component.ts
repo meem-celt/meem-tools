@@ -1,8 +1,10 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, Input } from '@angular/core';
 import { CompactType, GridsterConfig, GridsterItem, GridType } from 'angular-gridster2';
-import { Subscription } from 'rxjs';
+import { lastValueFrom, Subscription } from 'rxjs';
+import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { MetricService } from 'src/app/_services/metric.service';
 
 @Component({
   selector: 'app-summary-table',
@@ -10,51 +12,58 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./summary-table.component.scss']
 })
 export class SummaryTableComponent {
+  @Input() name;
+  config: any;
+  data = {};
   globalFilterSubscription: Subscription;
   globalFilter: any;
   globalFilterChanged = 0;
-  serializedData = [];
-  dashboard: Array<GridsterItem>;
-  options: GridsterConfig = {
-    maxCols: 3,
-    gridType: GridType.VerticalFixed,
-    compactType: CompactType.CompactUpAndLeft,
-    fixedRowHeight: 130,
-    setGridSize: true,
-    margin: 20
+  metaDataConfig: any = {
+    'templateColumns': 3,
+    'mode': 'dark',
+    'isDetailPage': false,
+    'templateRows': 2,
+    'mixPanelExpanded': false
   };
 
+
   constructor(private dataShare: DataShareService,
-    private service: ApiService,
+    private api: ApiService,
+    private metricService: MetricService,
     private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
+    this.getSummaryTableConfig();
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(filters => {
-      console.log(filters)
-      if (this.globalFilter && Object.keys(this.globalFilter).length > 0 && this.globalFilter.hasOwnProperty('MonthRange')) {
-        const params = Object.assign({}, filters, { 'MonthRange': this.globalFilter['MonthRange'] });
-        this.globalFilter = params;
-      }
+      this.globalFilter = filters;
+      this.getData();
       this.globalFilterChanged++;
       this.cdr.detectChanges();
     });
-    this.getDashboardConfig();
   }
 
-  getDashboardConfig() {
-    this.service.getBaseURL('cosmetix/dashboard/?fields=id,display_name,cards&noPagination=true&name=RevenueRecon').subscribe((result: any) => {
-      if (result?.length) {
-        this.serializedData = result[0]['cards'];
-        this.dashboard = this.serializedData.map(card => {
-          return {
-            x: card.x_axis / 3,
-            y: card.y_axis / 2,
-            cols: card.width / 3,
-            rows: card.height / 2
-          };
-        });
-        this.cdr.detectChanges();
+  getSummaryTableConfig() {
+    let parms = {};
+    parms['name'] = this.name + "-summaryTable";
+    parms['type'] = "summaryTable";
+    lastValueFrom(this.api.getConfiguration(this.api.toQueryParams(parms))).then(result => {
+      if (result && Array.isArray(result) && result.length > 0) {
+        this.config = { "params": result[0]['config'] };
+        this.getData();
       }
     });
+  }
+
+  getData() {
+    const key = "property"
+    if (this.config) {
+      const params = this.metricService.setParams(this.config, this.globalFilter);
+      lastValueFrom(this.api.postBaseURL('core/report/', params)).then(result => {
+        if (result && Array.isArray(result)) {
+          this.data = Utility.flattenArrayToDictUsingKeyValueInEachDict(result, key);
+          this.cdr.detectChanges();
+        }
+      });
+    }
   }
 }
