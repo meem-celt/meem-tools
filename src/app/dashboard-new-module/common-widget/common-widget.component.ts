@@ -50,9 +50,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (!this.initialLoad) {
-      this.setInitialData();
-    }
     if (changes.globalFilter?.currentValue && (!this.config?.sub_filter || this.formLoaded)) {
       this.scrollApi = false;
       this.offset = 0;
