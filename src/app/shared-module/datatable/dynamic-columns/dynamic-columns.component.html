@@ -1,23 +1,26 @@
-<div data-toggle="dropdown" class="d-flex align-items-center justify-content-between cursor" (clickOutside)="columnSelection=false;" (click)="columnSelection=!columnSelection">
-    <div class="w-color t-12">Dimensions</div>
-    <div class="d-flex align-items-center justify-content-center icon-chevron-right sbh-16 cursor w-color"
-        style="transition: .3s all;" [style.transform]="!columnSelection ? 'rotate(90deg)' : 'rotate(-90deg)'">
-    </div>
-</div>
-<div class="dropdown-menu dropdown-menu-right" [ngClass]="columnSelection?'display-dropdown':''" #columnSelectionTarget>
-    <div class="title">
-        Dimensions
-    </div>
-    <div class="dropdown-divider"></div>
-        <div class="checkbox-list">
-            <div *ngFor="let cols of columns" class="custom-control custom-checkbox">
-                <input type="checkbox" class="custom-control-input" [id]="cols.id"  (click)="columnSelectionChange($event, cols.id)">
-                <label class="custom-control-label checkbox-text" [for]="cols.id"> {{ cols.displayName }}</label>
-            </div>
+<div clickOutside (clickOutside)="columnSelection=false;">
+    <div data-toggle="dropdown" class="d-flex align-items-center justify-content-between cursor" (click)="columnSelection=!columnSelection">
+        <div class="w-color t-12">Dimensions</div>
+        <div class="d-flex align-items-center justify-content-center icon-chevron-right sbh-16 cursor w-color"
+            style="transition: .3s all;" [style.transform]="!columnSelection ? 'rotate(90deg)' : 'rotate(-90deg)'">
         </div>
-    <div class="dropdown-divider"></div>
-    <div class="footer">
-        <button type="reset" class="btn btn-light" (click)="columnSelection = !columnSelection;">Cancel</button>
-        <button type="submit" class="btn btn-primary" (click)="applyChanges()">Apply</button>
     </div>
+    <div class="dropdown-menu dropdown-menu-right"   [ngClass]="columnSelection?'display-dropdown':''" #columnSelectionTarget>
+        <div class="title">
+            Dimensions
+        </div>
+        <div class="dropdown-divider"></div>
+            <div class="checkbox-list">
+                <div *ngFor="let cols of columns" class="custom-control custom-checkbox">
+                    <input type="checkbox" class="custom-control-input" [id]="cols.id"  (click)="columnSelectionChange($event, cols.id)">
+                    <label class="custom-control-label checkbox-text" [for]="cols.id"> {{ cols.displayName }}</label>
+                </div>
+            </div>
+        <div class="dropdown-divider"></div>
+        <div class="footer">
+            <button type="reset" class="btn btn-light" (click)="columnSelection = !columnSelection;">Cancel</button>
+            <button type="submit" class="btn btn-primary" (click)="applyChanges();columnSelection=false;">Apply</button>
+        </div>
+    </div>
+    
 </div>
