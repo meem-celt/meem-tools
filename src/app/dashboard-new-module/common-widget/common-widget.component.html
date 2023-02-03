@@ -17,7 +17,7 @@
         <ng-container *ngIf="(resultArrived || scrollApi) && !resultEmpty">
             <div [ngSwitch]="true" class="flex-grow-1 flex-shrink-1">
                 <dashboard-line-bar-chart *ngSwitchCase="['Line', 'Bar', 'Combine'].includes(chartType)" [config]="config" 
-                    [type]="chartType" [expanded]="expanded" [data]="data" [subFilter]="subFilter"
+                    [type]="chartType" [expanded]="expanded" [data]="data" [globalFilter]="globalFilter" [subFilter]="subFilter"
                     (metricsEvent)="chartMetrics = $event" [download]="download"></dashboard-line-bar-chart>
                 <dashboard-donut-pie-chart *ngSwitchCase="['Donut', 'Pie'].includes(chartType)" [config]="config" 
                     [type]="chartType" [data]="data" (empty)="resultsArrived(true)"></dashboard-donut-pie-chart>

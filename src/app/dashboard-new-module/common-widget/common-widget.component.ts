@@ -55,6 +55,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     if (changes.globalFilter?.currentValue && (!this.config?.sub_filter || this.formLoaded)) {
       this.scrollApi = false;
       this.offset = 0;
+      this.download = 0;
       this.getData();
     }
   }
@@ -85,6 +86,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     if (this.globalFilter || this.noGlobalFilter) {
       this.scrollApi = false;
       this.offset = 0;
+      this.download = 0;
       this.getData();
     }
   }
@@ -210,12 +212,14 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   search(event: string) {
     this.searchValue = event;
     this.offset = 0;
+    this.download = 0;
     this.getData();
   }
 
   scroll() {
     if (this.offset != -1 && this.resultArrived && !this.config.noPagination) {
       this.scrollApi = true;
+      this.download = 0;
       this.getData();
     }
   }
