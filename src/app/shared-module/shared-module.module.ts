@@ -176,6 +176,7 @@ import { LoaderComponent } from './loader/loader.component';
 import { PopupInfoComponent } from './popup-info/popup-info.component';
 import { MultiDatepickerComponent } from './custom-forms/multi-datepicker/multi-datepicker.component';
 import { DynamicColumnsComponent } from './datatable/dynamic-columns/dynamic-columns.component';
+import { FileIngestionSystemComponent } from './file-ingestion-system/file-ingestion-system.component';
 
 @NgModule({
   declarations: [
@@ -330,7 +331,8 @@ import { DynamicColumnsComponent } from './datatable/dynamic-columns/dynamic-col
     LoaderComponent,
     PopupInfoComponent,
     MultiDatepickerComponent,
-    DynamicColumnsComponent
+    DynamicColumnsComponent,
+    FileIngestionSystemComponent
   ],
   imports: [
     CommonModule,
@@ -410,7 +412,8 @@ import { DynamicColumnsComponent } from './datatable/dynamic-columns/dynamic-col
     DatatableToggleComponent,
     CommonDropdownComponent,
     LoaderComponent,
-    PopupInfoComponent
+    PopupInfoComponent,
+    FileIngestionSystemComponent
   ],
   providers: [
     FormatNumberPipe,

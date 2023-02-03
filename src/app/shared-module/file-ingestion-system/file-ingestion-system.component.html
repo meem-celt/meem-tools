@@ -1,0 +1,23 @@
+<div class="h-100 w-100 bw-color rounded">
+    <div class="border-bottom shb-20 m-3 p-3">
+        Upload
+    </div>
+    <div class="border-right w-50">
+        <div class="" >
+            <ngx-file-drop dropZoneClassName="upload-component-dropzone-wrapper" (onFileDrop)="dropped($event)" [accept]="acceptedFileFormats">
+                <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
+                    <div class="row mt-4 mb-4 cursor upload-file justify-content-center align-items-center" (click)="openFileSelector()">
+                        <span class="ic-48 icon3-upload d-block"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>
+                        <div class="ml-3 mt-2 t-12 d-color">
+                          <span class="pb-color"><a>Upload files </a></span>or just drag and drop.
+                          <br>
+                      </div>
+                    </div>
+                </ng-template>
+            </ngx-file-drop>
+        </div>
+    </div>
+    <div class="w-50">
+
+    </div>
+</div>

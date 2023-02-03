@@ -14,6 +14,7 @@ import { PageComponentActionsService } from './pageConfig.service';
 import { ApiService } from './api.service';
 import { DatatableConfig } from '../_config/datatable.config';
 import { lastValueFrom } from 'rxjs';
+import { FileIngestionSystemComponent } from '../shared-module/file-ingestion-system/file-ingestion-system.component';
 
 @Injectable({
     providedIn: 'root'
@@ -151,7 +152,14 @@ export class FormUtilService {
                 this.router.navigateByUrl(config.redirectionURL);
                 break;
             case 'simulationModal':
-                this.router.navigate(['/simulation/createSimulation'], { state: { formGroupConfig: config } });    
+                this.router.navigate(['/simulation/createSimulation'], { state: { formGroupConfig: config } }); 
+                break
+            case 'fileIngestion':
+                this.modalService.show(FileIngestionSystemComponent, {
+                    id: 12, class: 'modal-lg d-flex align-items-center h-100',
+                    ignoreBackdropClick: true, keyboard: false,
+                    initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
+                });
             default:
                 break;
         }
