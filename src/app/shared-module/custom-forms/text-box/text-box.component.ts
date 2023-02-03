@@ -24,23 +24,23 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
   decimalPlaces = 2;
   numberPattern = "/\d+/g";
   disabled = false;
-  
+
   constructor(private cdr: ChangeDetectorRef, private service: ApiService,
     private dataShare: DataShareService,
     private route: Router, private utilsService: UtilsService) {
-      super();
-    }
+    super();
+  }
 
   ngAfterViewInit() {
     [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.route.url.split("?")[0]);
     if (this.fields.metaData?.disableByDefault || this.fields.disabled) {
-     this.disabled = true;
+      this.disabled = true;
     }
     if (this.fields.metaData.defaultValue) {
       this.form.controls[this.fields.key].setValue(this.fields.metaData.defaultValue);
     }
     if (this.fields.metaData && this.fields.metaData.type) {
-      this.fields.type = ['number', 'revenue'].includes(this.fields.metaData.type)? "text": this.fields.metaData.type;
+      this.fields.type = ['number', 'revenue'].includes(this.fields.metaData.type) ? "text" : this.fields.metaData.type;
     }
     if (this.fields.metaData && this.fields.metaData.filePreview) {
       this.dataShare.getUploadDocsInfo().subscribe(result => {
@@ -70,7 +70,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
     }, 0);
 
     this.form.controls[this.fields.key].valueChanges.pipe(debounceTime(500)).subscribe(res => {
-      if (res || typeof(res) === 'number') {
+      if (res || (typeof(res) === 'number' && !isNaN(res))) {
         this.checkIfAlreadyExist(res);
         this.checkToSumUpValuesInOtherField(res);
         this.checkForParentAndSetErrors(res);
@@ -143,7 +143,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
 
   setDefaultValueSelf() {
     if (this.fields?.metaData?.initialDefaultValueSelfURL && !this.form['isEditForm'] && this.fields?.metaData?.lookUpKey) {
-      this.service.getBaseURL(this.fields.url.replace('$id',this.urlId)).subscribe(result => {
+      this.service.getBaseURL(this.fields.url.replace('$id', this.urlId)).subscribe(result => {
         this.form.controls[this.fields.key].setValue(result[this.fields?.metaData['lookUpKey']]);
       });
     }
@@ -213,6 +213,14 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
     }
   }
 
+  setUniqueName() {
+    if (this.form?.controls?.[this.fields.key]?.errors && this.fields.metaData['appendText']) {
+      let uniqueName = Utility.addUniqueName(this.form?.controls?.[this.fields.key].value, this.fields.metaData['appendText']) || '';
+      this.form.controls[this.fields.key].setValue(uniqueName);
+      return;
+    }
+  }
+
   checkForValueAndSetErrors(value) {
     if (value && this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
       let url = this.fields.url + encodeURIComponent(value);
@@ -238,21 +246,27 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
       if (this.fields.metaData.hasOwnProperty("filtersParams")) {
         url += '&' + this.service.toQueryParams(this.params);
       }
-      
+
       if (this.form.controls[this.fields.key].valid) {
         this.form.setErrors({ 'incorrect': true });
         this.service.getBaseURL(url).subscribe({next: result => {
-          if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
-            this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
-          } else {
-            this.enableFormOnNameMatch();
-          }
-          this.cdr.detectChanges();
+            if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
+              this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
+              this.form.controls[this.fields.key].markAsDirty();
+              this.setUniqueName();
+            } else {
+              this.enableFormOnNameMatch();
+            }
+            this.cdr.detectChanges();
           }, error: error => {
-            this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
+            if(error?.error) {
+              this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
+              this.form.controls[this.fields.key].markAsDirty();
+              this.setUniqueName();
+            }
           }});
-        }
       }
+    }
   }
 
   checkToSumUpValuesInOtherField(res) {
