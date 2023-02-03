@@ -17,14 +17,14 @@
         <ng-container *ngIf="(resultArrived || scrollApi) && !resultEmpty">
             <div [ngSwitch]="true" class="flex-grow-1 flex-shrink-1">
                 <dashboard-line-bar-chart *ngSwitchCase="['Line', 'Bar', 'Combine'].includes(chartType)" [config]="config" 
-                    [type]="chartType" [expanded]="expanded" [data]="data" [subFilter]="subFilter"
+                    [type]="chartType" [expanded]="expanded" [data]="data" [globalFilter]="globalFilter" [subFilter]="subFilter"
                     (metricsEvent)="chartMetrics = $event" [download]="download"></dashboard-line-bar-chart>
                 <dashboard-donut-pie-chart *ngSwitchCase="['Donut', 'Pie'].includes(chartType)" [config]="config" 
                     [type]="chartType" [data]="data" (empty)="resultsArrived(true)"></dashboard-donut-pie-chart>
                 <dashboard-progress-chart *ngSwitchCase="chartType == 'Progress'" [config]="config" [data]="data"></dashboard-progress-chart>
                 <dashboard-table-chart *ngSwitchCase="chartType == 'Table'" [config]="config" [expanded]="expanded" 
                     [data]="data" [download]="download" [subFilter]="subFilter" (scrollEmit)="scroll()"
-                    (searchFieldsEmit)="searchFields = $event"></dashboard-table-chart>
+                    (searchFieldsEmit)="searchFields = $event" [globalFilter]="globalFilter"></dashboard-table-chart>
                 <dashboard-scorecard-chart *ngSwitchCase="chartType == 'Scorecard'" [config]="config" [data]="data" 
                     [bottomData]="bottomData"></dashboard-scorecard-chart>
             </div>

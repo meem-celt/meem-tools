@@ -9,6 +9,7 @@ import { AnalyticsComponent } from './analytics/analytics.component';
 import { ErrorsComponent } from './error-handler/errors/errors.component';
 import { ErrorHandlerComponent } from './error-handler/error-handler.component';
 import { DialogComponent } from './dialog-box/dialog.component';
+import { DownloadJSONComponent } from './download-json/download-json.component';
 import { HeaderComponent } from './header/header.component';
 import { FooterComponent } from './footer/footer.component';
 import { SearchComponent } from './search/search.component';
@@ -53,6 +54,7 @@ import { ChartistModule } from 'ng-chartist';
     ErrorsComponent,
     ErrorHandlerComponent,
     DialogComponent,
+    DownloadJSONComponent,
     ChangeProfileModalComponent,
     HeaderComponent,
     FooterComponent,

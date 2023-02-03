@@ -31,7 +31,7 @@ export class MetricService {
                 if (exists > -1) {
                     dimensionFilters.splice(exists, 1);
                 }
-                let ignoreFilters = ['time', 'dimensionType', 'CustomRange', 'YearRange', 'MonthRange', 'DayRange', 'search'];
+                let ignoreFilters = ['dimensionType', 'CustomRange', 'YearRange', 'MonthRange', 'DayRange', 'search'];
                 if (config?.ignoreGlobalFilters?.length) {
                     ignoreFilters = [...ignoreFilters, ...config.ignoreGlobalFilters];
                 }
@@ -94,7 +94,7 @@ export class MetricService {
                         } else if (key == 'pagination') {
                             params.forEach((param: any) => {
                                 Object.assign(param.report_parameters, {
-                                    'meta_in_response': true,
+                                    // 'meta_in_response': true,
                                     'pagination': {
                                         limit: filters[key]['value'],
                                         offset: filters[key]['offset']
@@ -201,48 +201,6 @@ export class MetricService {
             return '(' + (total != 0 ? ((value / total) * 100).toFixed(2) : 0) + '%)';
         } else {
             return '';
-        }
-    }
-
-    downloadFile(config: any, data: any[], columns: any[], timely: string) {
-        let title = config.title ?? 'chart';
-        this.utilService.setToast('', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The data is being downloaded &nbsp;&nbsp;</span><span class="t-14 l-color">' + title + '</span>' });
-        let time_dimension = timely ? (timely.substring(0, 1) + timely.substring(1).replace('ly', '')) : '';
-        let response = [
-            columns.map((column: any) => column.name == 'time_dimension' ? time_dimension : column.name),
-            ...data.map((row: any) => {
-                let output = [];
-                columns.forEach((column: any) => output.push(this.formatDownloadData(row[column.key == 'time_dimension' ? timely : column.key], column?.type, timely)));
-                return output;
-            })
-        ].map(e => e.join(",")).join("\n");
-        let csvContent = "data:text/csv;charset=utf-8,";
-        csvContent += response;
-        let encodedUri = encodeURI(csvContent);
-        let link = document.createElement('a');
-        link.setAttribute('href', encodedUri);
-        link.setAttribute('download', title + '.csv');
-        link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
-        this.utilService.clearToast();
-        this.utilService.setToast(title + ' downloaded successfully');
-    }
-
-    formatDownloadData(value: any, type: string, timely: string) {
-        if (!type) {
-            return value;
-        }
-        if (type == 'percentage') {
-            return Number(value.toFixed(2)) + ' %'
-        } else if (type == 'date') {
-            return format(new Date(value), "dd MMM '\''") + format(new Date(value), "yy");
-        } else if (type == 'time_dimension') {
-            if (timely == 'month') {
-                return format(new Date(value), "MMM '\''") + format(new Date(value), "yy");
-            } else if (timely == 'year') {
-                return format(new Date(value), "yyyy");
-            } else {
-                return format(new Date(value), "dd MMM");
-            }
         }
     }
 }
