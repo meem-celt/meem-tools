@@ -1,3 +1,8 @@
 ::ng-deep .upload-component-dropzone-wrapper .ngx-file-drop__content {
     height: 120px !important;
 }
+
+
+::ng-deep .file-ingestion {
+    margin: unset !important;
+}

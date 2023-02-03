@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { BsModalService } from 'ngx-bootstrap/modal';
 import { NgxFileDropEntry } from 'ngx-file-drop';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -17,7 +18,8 @@ export class FileIngestionSystemComponent {
   maxFiles = 1;
   totalFiles = 0;
 
-  constructor(private utilService: UtilsService) {
+  constructor(private utilService: UtilsService,
+    private modalService: BsModalService) {
 
   }
 
@@ -52,6 +54,14 @@ export class FileIngestionSystemComponent {
         this.filesArray.push(file);
       });
     }
+  }
+
+  closeModal() {
+    this.modalService.hide(12);
+  }
+
+  downloadTemplate() {
+    
   }
 
 }
