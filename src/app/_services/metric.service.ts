@@ -259,9 +259,9 @@ export class MetricService {
     getSupportedMetrics(dimensions) {
         const globalSupportedMetricsData = {
             "allowed_metric_by_dimensions": {
-                "dimensionsDict__property": ["dimensionsDict__rate", "total_booked", "pitched"],
+                "dimensionsDict__property": ["metricsDict__rate", "total_booked", "pitched"],
                 "bu": ["total_booked", "pitched"],
-                "dimensionsDict__bu": ["metricsDict__rate"]
+                "dimensionsDict__bu": []
             },
             "exclude_metric_by_dimensions": {
                 "brand": ["total_booked"]

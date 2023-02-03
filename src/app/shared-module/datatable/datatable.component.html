@@ -25,7 +25,8 @@
         </div>
     </span>
     <span id="menus" class="d-flex" *ngIf="(selected.length==0 || (selected.length > 0 && !isBulkArchivable)) && loaded">
-        <datatable-dynamic-columns></datatable-dynamic-columns>
+        <datatable-dynamic-columns *ngIf="dynamicColumns.length > 0" [columns]="dynamicColumns"
+            (updateDynamicColumn)="dynamicDimensions=$event;fetch(offset);"></datatable-dynamic-columns>
         <span class="dropdown" *ngIf="filterAble">
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event)">
             </app-filter>

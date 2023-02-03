@@ -155,7 +155,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   // Mixpanel
   startTime: number;
   endTime: number;
-  dynamicDimensions = [ "dimensionsDict__bu", "date", "dimensionsDict__property"];
+  dynamicDimensions = [];
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -538,6 +538,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.dataTableTitle = result.name;
           this.dataTableDisplayName = result.displayName;
           this.columns = result.columns;
+          this.dynamicDimensions = this.dynamicColumns.map(el => el.dataKey);
           this.hoverIcons = result.hoverIcons;
           this.isCheckable = result.isCheckBox;
           this.isExpandable = result.isExpandable;
@@ -1749,6 +1750,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     } else {
       return this.columns;
     }
+  }
+
+  get dynamicColumns() {
+    return this.columns.filter(col => col.isDynamicDimension);
   }
 
   ngOnDestroy() {
