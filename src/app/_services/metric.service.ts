@@ -3,12 +3,23 @@ import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { format } from 'date-fns/esm'
 import { UtilsService } from './utils.service';
 import { Sorting } from '../shared-module/datatable/header-cell/header-cell.component';
+import { PrefrencesService } from './preferences.service';
 
 @Injectable({
     providedIn: 'root'
 })
 export class MetricService {
-    constructor(private utilService: UtilsService) {}
+    allowed_denied_metrics_by_dimension = {};
+
+    constructor(private utilService: UtilsService,
+        private preferences: PrefrencesService) {
+        this.preferences.getPreferences().subscribe(result => {
+            const allowed_denied_metrics_by_dimension_index = result.findIndex(x => x['name'] === "allowed_denied_metrics_by_dimension");
+            if (result[allowed_denied_metrics_by_dimension_index]) {
+                this.allowed_denied_metrics_by_dimension = result[allowed_denied_metrics_by_dimension_index]['value'];
+            }
+        });
+    }
 
     setParams(config: any, filters: any): any {
         let params: any;
@@ -257,26 +268,16 @@ export class MetricService {
     }
 
     getSupportedMetrics(dimensions) {
-        const globalSupportedMetricsData = {
-            "allowed_metric_by_dimensions": {
-                "dimensionsDict__property": ["metricsDict__rate", "total_booked", "pitched"],
-                "bu": ["total_booked", "pitched"],
-                "dimensionsDict__bu": []
-            },
-            "exclude_metric_by_dimensions": {
-                "brand": ["total_booked"]
-            }
-        };
         let allowed_metrics = [], exclude_metrics = [];
-        if (globalSupportedMetricsData['allowed_metric_by_dimensions'] && globalSupportedMetricsData['exclude_metric_by_dimensions']) {
-            const global_allowed_supported_metrics = globalSupportedMetricsData['allowed_metric_by_dimensions'];
+        if (this.allowed_denied_metrics_by_dimension['allowed_metric_by_dimensions'] && this.allowed_denied_metrics_by_dimension['exclude_metric_by_dimensions']) {
+            const global_allowed_supported_metrics = this.allowed_denied_metrics_by_dimension['allowed_metric_by_dimensions'];
             dimensions.forEach(dimension => {
                 if (global_allowed_supported_metrics && global_allowed_supported_metrics.hasOwnProperty(dimension)
                     && global_allowed_supported_metrics[dimension] && Array.isArray(global_allowed_supported_metrics[dimension])) {
                     allowed_metrics.push(...global_allowed_supported_metrics[dimension])
                 }
             });
-            const global_exclude_supported_metrics = globalSupportedMetricsData['exclude_metric_by_dimensions'];
+            const global_exclude_supported_metrics = this.allowed_denied_metrics_by_dimension['exclude_metric_by_dimensions'];
             dimensions.forEach(dimension => {
                 if (global_exclude_supported_metrics && global_exclude_supported_metrics.hasOwnProperty(dimension)
                 && global_exclude_supported_metrics[dimension] && Array.isArray(global_exclude_supported_metrics[dimension])) {
