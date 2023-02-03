@@ -14,7 +14,7 @@ import { MetricService } from 'src/app/_services/metric.service';
 export class SummaryTableComponent {
   @Input() name;
   config: any;
-  data = {};
+  data;
   globalFilterSubscription: Subscription;
   globalFilter: any;
   globalFilterChanged = 0;
