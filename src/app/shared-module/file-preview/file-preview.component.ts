@@ -39,6 +39,8 @@ export class FilePreviewComponent {
   replaceApi='';
   @ViewChild('filePreviewModal', { static: true }) filePreviewModal;
   @ViewChild('replaceFile') replaceFile: ElementRef;
+  addiotionalRoWorkflow = false;
+  count = [0, 0];
 
   constructor(
     private dataShare: DataShareService,
@@ -70,6 +72,7 @@ export class FilePreviewComponent {
   }
 
   async openModal() {
+    this.addiotionalRoWorkflow = this.utilService.isPageComponentActions('roSupportingDocs');
     this.clientDocName = await this.utilService.setClientNameConvention("RO");
     this.modalRef = this.modalService.show(this.filePreviewModal, { id: 1, class: 'modal-dialog-centered file-preview-modal', keyboard: false, ignoreBackdropClick: true  });
     this.currentTab = 0;
@@ -111,9 +114,8 @@ export class FilePreviewComponent {
   }
   
   getTabs() {
-    this.tabs = ["Line Items", "Supporting Documents"];
     if (this.docs.length > 0 && this.docs[this.currentDoc]['lineItems']) {
-      this.tabs[0] = `${this.tabs[0]} (${this.docs[this.currentDoc]['lineItems'].length})`;
+      this.count[0] = this.docs[this.currentDoc]['lineItems'].length;
       let id = '';
       this.docs?.length > 1 ? this.docs.forEach(ele => id += ele.id + ',') : id = this.docs[0].id;
       lastValueFrom(this.service.getLeadROSupportDoc(id)).then(result => {
@@ -124,7 +126,7 @@ export class FilePreviewComponent {
             el['documentName'] = el['name']
         });
         this.filteredSupportingDocs = this.supportingDocs.filter(ele => ele.object_id == this.docs[this.currentDoc]['id']);
-        this.tabs[1] = `${this.tabs[1]} (${this.filteredSupportingDocs.length})`;
+        this.count[1] = this.filteredSupportingDocs.length;
       });
     }
   }

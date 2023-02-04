@@ -19,8 +19,8 @@
                     [ngClass]="docView ? 'active':'inactive'">Document
                     View</span>
                 <span class="p-1 r-option toggle text-center" (click)="docView=false;getDocuments();docMetaInfoLoader=true;"
-                    [ngClass]="docView ? 'inactive':'active'">RO - Li
-                    Grouping</span>
+                    [ngClass]="docView ? 'inactive':'active'">
+                    {{ 'RO' | clientNameConvention | async }} - Li Grouping</span>
             </div>
             <div class="position-relative pr-4" [ngClass]="activeTab === 'supportingDocs' ? 'ml-auto' : ''" *ngIf="permission=='edit' || permission=='admin'" dropdown>
                 <a placement="bottom" class="mr-0 pr-0 cursor" dropdownToggle>
@@ -39,7 +39,8 @@
                     </li>
                     <li role="menuitem">
                         <span class="dropdown-item cursor t-12 text-capitalize py-2"
-                            (click)="openUploadModal('uploadSupportingDocs')">Upload Additional Documents</span>
+                            (click)="openUploadModal('uploadSupportingDocs')">
+                            Upload {{ 'Supporting Documents' | clientNameConvention | async }}</span>
                     </li>
                 </span>
             </div>
@@ -116,7 +117,7 @@
         </ng-container>
         <ng-container *ngIf="activeTab === 'roDocs'  && !docView">
             <div style="padding-left: 18px !important;" class="row mx-0 tabs-row mt-3 pt-2"
-                [ngClass]="docMetaInfoLoader ? 'pointer-disable' : 'op-1'">
+                [ngClass]="addiotionalRoWorkflow ? (docMetaInfoLoader ? 'pointer-disable' : 'op-1') : 'd-none'">
                 <app-common-form [formName]="'roDocumentGroupBy'" [horizontalOrientation]="true" [submitOnChange]="true"
                     (processedValues)="groupByDataLoader = false;groupBy($event);"></app-common-form>
             </div>
@@ -226,10 +227,10 @@
                     </div>
                 </div>
                 <div class="row m-0">
-                    <span class="sbh-14 d-color">Additional Documents ({{supportingDocuments.length}})</span>
+                    <span class="sbh-14 d-color">{{ 'Supporting Documents' | clientNameConvention | async }} ({{supportingDocuments.length}})</span>
                 </div>
                 <div *ngIf="supportingDocuments.length === 0" class="row m-0">
-                    <div class="col text-uppercase text-center my-4 blue-haze-color">No Additional Documents</div>
+                    <div class="col text-uppercase text-center my-4 blue-haze-color">No {{ 'Supporting Documents' | clientNameConvention | async }}</div>
                 </div>
                 <div *ngIf="supportingDocuments.length > 0" class="row m-0 my-4">
                     <div (click)="openFilePreviewModal(i, 'uploadSupportingDocs')"
