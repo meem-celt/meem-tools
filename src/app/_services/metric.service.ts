@@ -258,7 +258,7 @@ export class MetricService {
     }
 
     getAllowedDimesions(report_parameters, passed_dimesions) {
-        const allowed_dimensions = report_parameters?.allowed_dimensions ?? [];
+        const allowed_dimensions = report_parameters?.dimensions ?? [];
         const dimesions = passed_dimesions.length > 0 ? passed_dimesions : report_parameters.dimensions;
         return allowed_dimensions.length > 0 ? dimesions.filter(el => allowed_dimensions.includes(el)) : dimesions;
     }
@@ -304,16 +304,24 @@ export class MetricService {
     }
 
     setDatatableParams(config: any, globalFilter: any, subFilter: any, passed_dimesions = [], sortingFilter, offset, limit) {
+        let reports = [];
         const supported_metrics = this.getSupportedMetrics(passed_dimesions);
-        config.reports.forEach(report => {
-            report.report_parameters.dimensions = this.getAllowedDimesions(report.report_parameters, passed_dimesions);
-            report.report_parameters.metrics = this.getAllowedMetrics(report.report_parameters, supported_metrics);
-            Object.assign(report.report_parameters, { "order_by": this.getSortingParams(sortingFilter, report.report_parameters) });
+        config.reports.forEach( report => {
+            const dimensions = this.getAllowedDimesions(report.report_parameters, passed_dimesions);
+            const metrics = this.getAllowedMetrics(report.report_parameters, supported_metrics);
+            if ((dimensions && dimensions.length > 0) || (metrics && metrics.length > 0)) {
+                let t = Object.assign({}, report);
+                t.report_parameters.dimensions = dimensions;
+                t.report_parameters.metrics = metrics;
+                Object.assign(t.report_parameters, { "order_by": this.getSortingParams(sortingFilter, report.report_parameters) });
+                reports.push(t);
+            }
         });
         const pagination = {
             value: limit,
             offset: offset
         }
-        return this.setParams({ "params": config }, Object.assign({}, globalFilter, subFilter, {"pagination": pagination}));
+        const updated_config = Object.assign(config, {"reports": reports});
+        return this.setParams({ "params": updated_config }, Object.assign({}, globalFilter, subFilter, {"pagination": pagination}));
     }
 }
