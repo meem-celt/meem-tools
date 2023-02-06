@@ -62,7 +62,7 @@
     </tbody>
   </table>
 </div>
-<app-revenue-recon-info [pageId]="pageId" [leadName]="leadName" [pageName]="pageName" [api]="api" [revenueReconHeight]="revenueReconHeight"
+<app-revenue-recon-info [pageId]="pageId" [leadName]="leadName" [pageName]="pageName" [api]="api"
   *ngIf="(pageName === 'Lead' || pageName === 'Campaign') && revenueDataFetch"></app-revenue-recon-info>
 <app-revenue-recon-goal-level [pageId]="pageId" [goalReconData]="goalReconData" (displayDataChange)="valueChangeDetect($event)" 
   *ngIf="pageName === 'Goal'" (cancelTrigger)="cancel()"></app-revenue-recon-goal-level>
