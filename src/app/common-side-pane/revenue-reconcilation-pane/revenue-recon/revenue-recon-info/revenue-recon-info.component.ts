@@ -20,7 +20,6 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
   @Input() leadName: number;
   @Input() pageName;
   @Input() api;
-  @Input() revenueReconHeight;
   originalOrder = (): number => { return 0; }
   bookedRevenue = 0;
   deliveredRevenue = 0;
