@@ -110,6 +110,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     }
 
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
+      this.fields.disabled = true;
       this.form.controls[this.fields.key].disable();
     }
 
@@ -351,6 +352,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (!this.fields.metaData['disableByDefault']) {
         this.fields.disabled = false;
       } else {
+        this.fields.disabled = true;
         this.form.controls[this.fields.key].disable();
       }
       this.setValue('');
@@ -685,6 +687,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         if (result && result.results && result.results[0]) {
           this.setValue(result.results[0], true);
           if (this.fields.metaData['disableByDefault']) {
+            this.fields.disabled = true;
             this.form.controls[this.fields.key].disable();
           }
         }
