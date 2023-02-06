@@ -99,7 +99,7 @@
                             [data]="docs[currentDoc]"></app-meta-data-grid>
                     </div>
                     <div class="d-flex flex-column flex-grow-1" *ngIf="docFormGroup.includes('uploadROLeadForm')">
-                        <app-pane-tabs [tabs]="addiotionalRoWorkflow ? ['Line Items', 'Supporting Documents'] : ['Line Items']" 
+                        <app-pane-tabs [tabs]="['Line Items', 'Supporting Documents']" 
                             [count]="count" [small]="true" (changeTab)="currentTab = $event"></app-pane-tabs>
                         <div *ngIf="currentTab === 0" class="details-wrapper">
                             <ng-container *ngIf="docs[currentDoc]['lineItems']?.length">
@@ -147,7 +147,7 @@
                                 No Supporting Documents Associated</div>
                         </div>
                     </div>
-                    <div *ngIf="addiotionalRoWorkflow && docFormGroup && docFormGroup=='uploadROLeadForm'" class="footer mt-auto py-3 px-4">
+                    <div *ngIf="docFormGroup && docFormGroup=='uploadROLeadForm'" class="footer mt-auto py-3 px-4">
                         <button class="btn btn-primary w-100" (click)="roLocked ? generateReport() : confirmGenerate()">
                             {{ (roLocked ? 'Download ' : 'Generate ') + clientDocName }} Report</button>
                     </div>
