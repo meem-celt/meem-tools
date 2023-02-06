@@ -50,4 +50,5 @@ export namespace DatatableConfig {
     export const NEWSFEEDPANE = 'NewsFeedPane';
     export const CREATIVESNEW = 'creativesNewModal';
     export const NOTIFICATIONSPANE = 'notificationsPane';
+    export const SIMPLEBULKWIZARD = 'simpleBulkWizard';
 }

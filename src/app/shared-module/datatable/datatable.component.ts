@@ -23,6 +23,8 @@ import { format, toDate, addDays } from 'date-fns/esm';
 import { UserService } from 'src/app/_services/user.service';
 import { MetricService } from 'src/app/_services/metric.service';
 import _ from 'lodash';
+import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
+import { BsModalService } from 'ngx-bootstrap/modal';
 
 @Component({
   selector: 'app-datatable',
@@ -167,7 +169,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     private mixpanelService: MixpanelService,
     private userService: UserService,
     private formUtilService: FormUtilService,
-    private metricService: MetricService
+    private metricService: MetricService,
+    private modalService: BsModalService
   ) {
     this.dataTableHeight = this.minHeight ? document.documentElement.style.getPropertyValue('--minHeight') : document.documentElement.style.getPropertyValue('--height');
     this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
@@ -892,7 +895,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   getDataForTableUsingPost(submissionParams, updateAllCount) {
     this.dataAPI = this.service.postBaseURL('core/report/', submissionParams).pipe(map(result => { return { results: result } }))
       .subscribe((result) => {
-        this.rows = result?.['results'] ? [...result['results']] : [];
+        // this.rows = result?.['results'] ? [...result['results']] : [];
+        this.rows = [
+          {
+            "dimensionsDict__bu": "test",
+            "dimensionsDict__property": "prop1",
+            "date": "2023-02-06",
+            "metricsDict__rate": 123
+          }
+        ];
         this.count = this.rows.length;
         this.loadingIndicator = false;
         this.initialLoad = false;
@@ -1453,6 +1464,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       
       case "viewTicket":
         this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: DatatableConfig.TICKETPANE, 'id': rowData?.ticket_ids ? rowData?.ticket_ids : '' });
+        break;
+      case DatatableConfig.SIMPLEBULKWIZARD:
+        const resolvedData = Object.assign(rowData, {rate: 123});
+        this.modalService.show(WizardComponent, {
+          id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+          ignoreBackdropClick: true, keyboard: false, initialState: { name: 'mediaPlanner', externalData: resolvedData }
+        });
         break;
     }
     if (event.option?.actionType?.name) {

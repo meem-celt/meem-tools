@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
 import _ from "lodash";
 import { combineLatest, debounceTime, lastValueFrom, Subscription } from 'rxjs';
@@ -11,7 +11,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './simple-bulk-operation.component.html',
   styleUrls: ['./simple-bulk-operation.component.scss']
 })
-export class SimpleBulkOperationComponent {
+export class SimpleBulkOperationComponent implements OnChanges {
   @Output() valueUpdated = new EventEmitter<boolean>();
   @Output() isFormValid = new EventEmitter<boolean>();
   @Output() outputFormListener = new EventEmitter<boolean>();
@@ -38,6 +38,25 @@ export class SimpleBulkOperationComponent {
 
   }
 
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.externalData) {
+      this.loadExternalData();
+    }
+  }
+
+  loadExternalData() {
+    setTimeout(() => {
+      if (this.secondFormGroup) {
+        const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+        formArray.clear();
+        this.addFgToFormArray(this.externalData);
+      } else {
+        this.loadExternalData();
+      }
+    }, 250);
+  }
+
   outputFormGroupParent(event: FormGroup) {
     const lookUpKeys = ['lead'];
     let lookUpkeysChangeListner = {};
@@ -61,7 +80,6 @@ export class SimpleBulkOperationComponent {
       getParams[key] = this.fieldCS.getProcessedData(params[key]);
     });
     this.secondFormGroup.reset();
-    console.log(getParams);
     lastValueFrom(this.api.getBaseURL(url + this.api.toQueryParams(getParams))).then(result => {
       this.addValues(result);
       this.dataShare.setLoaderState({ loading: false });
@@ -81,12 +99,13 @@ export class SimpleBulkOperationComponent {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
       formArray.clear();
       for (let i = 0; i < values.length; i++) {
-        this.addFgToFormArray(formArray, values[i]);
+        this.addFgToFormArray(values[i]);
       }
     }
   }
 
-  addFgToFormArray(formArray, value) {
+  addFgToFormArray(value) {
+    const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
     let fields = _.cloneDeep(this.arrayFormField);
     this.fieldCS.populateValuesToFormFields(fields, value);
     let fg: FormGroup = this.fieldCS.toFormGroup(fields)

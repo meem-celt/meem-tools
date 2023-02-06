@@ -75,7 +75,7 @@ export class SummaryTableComponent {
               "pitched": 4
             }
           ];
-          eval(this.evalResponse);
+          eval(this.evalResponse); // in config write the JS code to save value to local variable data.
           this.data = data ? data : {};
           this.loaded = true;
           this.cdr.detectChanges();
