@@ -23,13 +23,14 @@ export class WizardService {
     wizardData: any
     createAnotherFunction: any;
     allFields: BaseInputField<any>[];
+    hasUpload = false;
 
     constructor(private dataShare: DataShareService, private service: ApiService,
         private mixpanelService: MixpanelService, private utilService: UtilsService,
         private fieldCS: FieldControlService, private router: Router) { }
 
     async submitWizard(wizardData: any, id: string, duplicateData: boolean, activityStartTime: number, wizardTitle: string, 
-        createAnother: boolean, createAnotherFunction: any, processedData?: any, formType = 'wizard') {
+        createAnother: boolean, createAnotherFunction: any, hasUpload = false, processedData?: any, formType = 'wizard') {
         this.wizardTitle = wizardTitle;
         this.activityStartTime = activityStartTime;
         this.wizardData = wizardData;
@@ -40,6 +41,7 @@ export class WizardService {
         this.createAnotherFunction = createAnotherFunction;
         this.responseFromApi = null;
         this.navigationId = null;
+        this.hasUpload = hasUpload;
         let submitFormData: any;
         if (processedData) {
             submitFormData = { ...processedData };
@@ -210,6 +212,9 @@ export class WizardService {
         if (!this.wizardData?.meta?.api_urls?.length || this.apiCount === this.wizardData.meta.api_urls.length) {
             this.dataShare.setLoaderState({ loading: false });
             if (!isError) {
+                if (this.hasUpload) {
+                  this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': id, 'noRedirection': true });
+                }
                 this.redirectToNewlyCreated();
             }
         }
