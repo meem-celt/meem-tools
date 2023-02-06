@@ -167,7 +167,7 @@ export class MetricService {
 
         if (filters?.pagination) {
             Object.assign(returnParams, {
-                // 'meta_in_response': true,
+                'meta_in_response': true,
                 'pagination': {
                     limit: filters.pagination['value'],
                     offset: filters.pagination['offset']

@@ -119,8 +119,12 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     }
     this.dataSubscription = this.service.postBaseURL(url, this.params).subscribe({ next: result => {
       if (['Table'].includes(this.chartType) && !this.config.noPagination) {
-        this.data = this.offset == 0 ? [...result] : [...this.data, ...result];
-        this.offset += 20;
+        this.data = this.offset == 0 ? [...result.results] : [...this.data, ...result.results];
+        if (result.count > this.offset + 20) {
+          this.offset += 20;
+        } else {
+          this.offset = -1;
+        }
         this.scrollApi = false;
       } else {
         this.data = Array.isArray(result) ? [...result] : result;
@@ -172,10 +176,14 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     }
     let params = this.metricService.setParams(bottomInfoConfig, filter);
     if (this.globalFilter && !bottomInfoConfig?.metrics && url == 'core/report/') {
-      params.reports[1].report_parameters.date_range = {
-        start_date: Utility.toISOLocal(toDate(addYears(new Date(start_date), -1))).split('T')[0],
-        end_date: Utility.toISOLocal(toDate(addYears(new Date(end_date), -1))).split('T')[0]
-      }
+      params.reports.forEach((eachParams: any) => {
+        if (eachParams?.report_parameters?.annotate && JSON.stringify(eachParams.report_parameters.annotate).includes('Previous')) {
+          eachParams.report_parameters.date_range = {
+            start_date: Utility.toISOLocal(toDate(addYears(new Date(start_date), -1))).split('T')[0],
+            end_date: Utility.toISOLocal(toDate(addYears(new Date(end_date), -1))).split('T')[0]
+          }
+        }
+      });
     }
     if (this.bottomDataSubscription) {
       this.bottomDataSubscription.unsubscribe();
