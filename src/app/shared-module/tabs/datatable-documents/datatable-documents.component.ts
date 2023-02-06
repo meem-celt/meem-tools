@@ -70,7 +70,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   roDocsMeta = {};
   groupByMeta = {};
   groupByDataLoader = false;
-  addiotionalRoWorkflow = false;
+  additionalRoWorkflow = false;
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router,
@@ -94,7 +94,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
     });
-    this.addiotionalRoWorkflow = this.utilsService.isPageComponentActions('roSupportingDocs');
+    this.additionalRoWorkflow = this.utilsService.isPageComponentActions('roSupportingDocs');
   }
 
   disabledConfig() {

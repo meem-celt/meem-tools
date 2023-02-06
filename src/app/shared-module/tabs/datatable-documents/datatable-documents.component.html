@@ -117,7 +117,7 @@
         </ng-container>
         <ng-container *ngIf="activeTab === 'roDocs'  && !docView">
             <div style="padding-left: 18px !important;" class="row mx-0 tabs-row mt-3 pt-2"
-                [ngClass]="addiotionalRoWorkflow ? (docMetaInfoLoader ? 'pointer-disable' : 'op-1') : 'd-none'">
+                [ngClass]="additionalRoWorkflow ? (docMetaInfoLoader ? 'pointer-disable' : 'op-1') : 'd-none'">
                 <app-common-form [formName]="'roDocumentGroupBy'" [horizontalOrientation]="true" [submitOnChange]="true"
                     (processedValues)="groupByDataLoader = false;groupBy($event);"></app-common-form>
             </div>
