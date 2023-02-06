@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnInit, Output, EventEmitter, ElementRef } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnInit, Output, EventEmitter, ElementRef, OnDestroy } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
@@ -6,7 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { SnackBarMessage } from 'src/app/_models/snackbar';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { catchError, forkJoin, Observable, of, pairwise } from 'rxjs';
+import { catchError, forkJoin, Observable, of, pairwise, Subscription } from 'rxjs';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 import { WizardService } from 'src/app/wizard-module/_service/wizard.service';
 
@@ -15,7 +15,7 @@ import { WizardService } from 'src/app/wizard-module/_service/wizard.service';
   templateUrl: './form-pane.component.html',
   styleUrls: ['./form-pane.component.scss']
 })
-export class FormPaneComponent implements OnInit {
+export class FormPaneComponent implements OnInit, OnDestroy {
   @Output() closePane = new EventEmitter<boolean>();
   @Input() data: any;
   id: string;
@@ -65,6 +65,7 @@ export class FormPaneComponent implements OnInit {
   activeTab: any;
   tabConfig: any;
   validations: boolean[];
+  uploadSubscription: Subscription;
   gridConfig = {
     'templateColumns': 3,
     'mode': 'light',
@@ -82,13 +83,12 @@ export class FormPaneComponent implements OnInit {
     private mixpanelService: MixpanelService, 
     private el: ElementRef,
     private utilService: UtilsService,
-    private wizardService: WizardService) {
-      this.dataShare.getDocumentUploadIndex().subscribe(index => {
-        this.index = index;
-      });
-    }
+    private wizardService: WizardService) { }
 
   ngOnInit() {
+    this.uploadSubscription = this.dataShare.getDocumentUploadIndex().subscribe(index => {
+      this.index = index;
+    });
     if (this.data?.data) {
       this.id = this.data.data['id'];
       this.isConfigDisabled = this.data.data['isConfigDisabled'];
@@ -163,6 +163,7 @@ export class FormPaneComponent implements OnInit {
   }
 
   async updateData(result: any) {
+    this.formData = result;
     if (this.tabConfig?.meta?.validations && (!this.id || this.isDuplicate)) {
       this.validations = this.tabConfig.meta.validations;
     } else if (this.id && !this.isDuplicate) {
@@ -229,7 +230,7 @@ export class FormPaneComponent implements OnInit {
         this.activeTab = this.tabs[this.activeTabIndex];
         this.cdr.detectChanges();
       }
-    } else {
+    } else if (this.switchIndex != -1) {
       this.formData = this.utilService.setSubmitData(this.formData, data);
     }    
   }
@@ -357,7 +358,7 @@ export class FormPaneComponent implements OnInit {
     if (!this.validations.includes(false)) {
       if (this.isTab) {
         this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
-        this.wizardService.submitWizard(this.tabConfig, this.id, this.isDuplicate, this.activityStartTime, this.title, !this.isSavePressed, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.closePane.emit(false); } }, !!this.index, this.formDataProcessed, 'sidePane').then(result => {
+        this.wizardService.submitWizard(this.tabConfig, this.id, this.isDuplicate, this.activityStartTime, this.title, !this.isSavePressed, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.closePane.emit(false); this.ngOnDestroy(); } }, !!this.index, this.formDataProcessed, 'sidePane').then(result => {
           this.cdr.detectChanges();
         });
         return;
@@ -485,5 +486,11 @@ export class FormPaneComponent implements OnInit {
     let type = this.id ? 'Update' : 'Create';
     let timeTaken = new Date().getTime() - this.activityStartTime;
     this.mixpanelService.sidePaneEvent(title, type, success, error, id, timeTaken);
+  }
+
+  ngOnDestroy(): void {
+    if (this.uploadSubscription) {
+      this.uploadSubscription.unsubscribe();
+    }
   }
 }
