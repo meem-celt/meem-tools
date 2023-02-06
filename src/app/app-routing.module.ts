@@ -17,7 +17,7 @@ const routes: Routes = [
   { path: 'creatives', loadChildren: () => import('./creatives-repository-module/creatives-repository.module').then(m => m.CreativesRepositoryModule), canActivate: [AuthGuard] },
   { path: 'notification', loadChildren: () => import('./notification-module/notification.module').then(m => m.NotificationModule), canActivate: [AuthGuard] },
   { path: 'systems', loadChildren: () => import('./systems-module/systems.module').then(m => m.SystemsModule) },
-  { path: 'sdm', loadChildren: () => import('./supply-demand-management/supply-demand-management.module'). then(m => m.SupplyDemandManagementModule)},
+  { path: 'sdms', loadChildren: () => import('./supply-demand-management/supply-demand-management.module'). then(m => m.SupplyDemandManagementModule)},
   { path: '**', redirectTo: 'systems/pageNotFound' }
 ];
 

@@ -5,8 +5,8 @@ import { SdmComponent } from './sdm/sdm.component';
 import { SuperWidgetComponent } from './super-widget/super-widget.component';
 
 const routes: Routes = [
-  {path: '', component: SdmComponent },
-  {path: 'super', component: SuperWidgetComponent },
+  {path: 'calendar', component: SdmComponent },
+  {path: 'superWidget', component: SuperWidgetComponent },
   {path: '**', redirectTo: 'login'}
 ];
 
