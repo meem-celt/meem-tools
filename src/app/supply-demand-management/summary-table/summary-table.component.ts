@@ -1,5 +1,4 @@
 import { ChangeDetectorRef, Component, Input } from '@angular/core';
-import { CompactType, GridsterConfig, GridsterItem, GridType } from 'angular-gridster2';
 import { lastValueFrom, Subscription } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
@@ -14,7 +13,8 @@ import { MetricService } from 'src/app/_services/metric.service';
 export class SummaryTableComponent {
   @Input() name;
   config: any;
-  data;
+  evalResponse: string;
+  data = {};
   globalFilterSubscription: Subscription;
   globalFilter: any;
   globalFilterChanged = 0;
@@ -25,6 +25,7 @@ export class SummaryTableComponent {
     'templateRows': 2,
     'mixPanelExpanded': false
   };
+  loaded = false;
 
 
   constructor(private dataShare: DataShareService,
@@ -48,7 +49,8 @@ export class SummaryTableComponent {
     parms['type'] = "summaryTable";
     lastValueFrom(this.api.getConfiguration(this.api.toQueryParams(parms))).then(result => {
       if (result && Array.isArray(result) && result.length > 0) {
-        this.config = { "params": result[0]['config'] };
+        this.config = { "params": result[0]['config']['report_parameter'] };
+        this.evalResponse = result[0]['config']['handle_response']['value'];
         this.getData();
       }
     });
@@ -60,7 +62,22 @@ export class SummaryTableComponent {
       const params = this.metricService.setParams(this.config, this.globalFilter);
       lastValueFrom(this.api.postBaseURL('core/report/', params)).then(result => {
         if (result && Array.isArray(result)) {
-          this.data = Utility.flattenArrayToDictUsingKeyValueInEachDict(result, key);
+          let data = {};
+          result = [
+            {
+              "booked": 1,
+              "property": "hpw1",
+              "pitched": 2
+            },
+            {
+              "booked": 3,
+              "property": "hpw2",
+              "pitched": 4
+            }
+          ];
+          eval(this.evalResponse);
+          this.data = data ? data : {};
+          this.loaded = true;
           this.cdr.detectChanges();
         }
       });
