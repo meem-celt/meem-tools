@@ -110,7 +110,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     }
 
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
-      this.fields.disabled = true;
+      this.form.controls[this.fields.key].disable();
     }
 
     if (this.fields.metaData && this.fields.metaData.dynamicValueChanger) {
@@ -122,6 +122,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
   setValueOnRouteMatch() {
     if (this.fields.metaData['disableBasedOnRoute']) {
+      this.form.controls[this.fields.key].disable();
       let urls = Object.keys(this.fields.metaData)
       urls = urls.filter(el => el !== 'disableBasedOnRoute');
       let fieldUrl;
@@ -350,7 +351,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (!this.fields.metaData['disableByDefault']) {
         this.fields.disabled = false;
       } else {
-        this.fields.disabled = true;
+        this.form.controls[this.fields.key].disable();
       }
       this.setValue('');
       this.form.controls[this.fields.key].enable();
@@ -547,7 +548,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       }
 
       if (this.fields.metaData && this.fields.metaData['disabledOnUpdate']) {
-        this.fields.disabled = true;
+        this.form.controls[this.fields.key].disable();
       }
 
       this.fields.url = url.includes('$urlId') ? url.replace('$urlId', this.urlId) : url;
