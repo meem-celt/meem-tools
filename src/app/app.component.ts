@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { InitialAPIService } from './_services/initialAPI.service';
 import packageJson from '../../package.json';

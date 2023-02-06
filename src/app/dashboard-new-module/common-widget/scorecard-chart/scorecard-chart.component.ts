@@ -53,7 +53,12 @@ export class ScorecardChartComponent implements OnChanges {
     } else {
       metricKey = Object.keys(this.data[0])[0];
     }
-    this.mainValue = this.data[0][metricKey] ?? 0;
+
+    if (Array.isArray(this.data)) {
+      this.mainValue = this.data[0][metricKey] ?? 0;
+    } else {
+      this.mainValue = this.data[metricKey] ?? 0;
+    }
   }
 
   getBottomData() {

@@ -1,7 +1,7 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { CompactType, GridsterConfig, GridsterItem, GridType }  from 'angular-gridster2';
+import { CompactType, GridsterConfig, GridsterItem, GridType, GridsterComponent }  from 'angular-gridster2';
 import { Utility } from 'src/app/_helper/utils';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -17,6 +17,7 @@ import { UserService } from '../_services/user.service';
   }
 })
 export class DashboardNewComponent implements OnInit {
+  @ViewChild(GridsterComponent) gridster: GridsterComponent;
   serializedData = [];
   newSerializedData = [];
   expanded = false;
@@ -33,7 +34,6 @@ export class DashboardNewComponent implements OnInit {
   routeSubscription: Subscription;
   globalFilterSubscription: Subscription;
   globalFilter: any;
-  recheck = 0;
   config: string;
   apiData: any;
   apply = false;
@@ -60,6 +60,23 @@ export class DashboardNewComponent implements OnInit {
       if (result && (result.hasOwnProperty('DayRange') || result.hasOwnProperty('MonthRange') || result.hasOwnProperty('YearRange')) && !Utility.deepEqual(this.globalFilter, result)) {
         this.globalFilter = Object.assign({}, result);
       }
+      if (result == null) {
+        this.dashboard = [];
+        this.globalFilter = null;
+        this.expanded = false;
+        setTimeout(() => {
+          this.newSerializedData = [...this.serializedData];
+          this.dashboard = this.serializedData.map(card => {
+            return {
+              x: card.x_axis,
+              y: card.y_axis,
+              cols: card.width ?? 1,
+              rows: card.height ?? 1
+            };
+          });
+          this.cdr.detectChanges();
+        }, 250);
+      }
     });
     this.routeSubscription = this.route.params.subscribe(params => {
       this.apply = false;
@@ -82,6 +99,7 @@ export class DashboardNewComponent implements OnInit {
 
   handleExpandDashboardGraph(index: number) {
     if (this.expanded) {
+      this.newSerializedData = [...this.serializedData];
       this.dashboard = this.serializedData.map(card => {
         return {
           x: card.x_axis,
@@ -90,22 +108,23 @@ export class DashboardNewComponent implements OnInit {
           rows: card.height ?? 1
         };
       });
-      this.newSerializedData = [...this.serializedData];
     } else {
+      this.newSerializedData = [{...this.serializedData[index], expanded: true}];
       this.dashboard = [{
         x: 0,
         y: 0,
         cols: 4,
         rows: 4
       }];
-      this.newSerializedData = [{...this.serializedData[index], expanded: true}];
     }
+
+    setTimeout(() => {
+      this.gridster.updateGrid();
+    }, 2000);
 
     this.expanded = !this.expanded;
     setTimeout(() => {
-      this.recheck = this.recheck + 1;
       window.scroll({ top: 0, left: 0, behavior: 'smooth' });
-      this.cdr.detectChanges();
     }, 50);
   }
 
