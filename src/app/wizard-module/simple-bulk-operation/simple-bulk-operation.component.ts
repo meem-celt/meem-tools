@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
 import _ from "lodash";
-import { combineLatest, debounceTime, lastValueFrom, Observable, Subscription } from 'rxjs';
+import { combineLatest, debounceTime, lastValueFrom, Subscription } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -81,13 +81,16 @@ export class SimpleBulkOperationComponent {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
       formArray.clear();
       for (let i = 0; i < values.length; i++) {
-        let fg: FormGroup = this.fieldCS.toFormGroup(this.arrayFormField);
-        Object.keys(values[i]).forEach(key => {
-          fg.controls[key].setValue(values[i][key]);
-        });
-        formArray.push(fg);
+        this.addFgToFormArray(formArray, values[i]);
       }
     }
+  }
+
+  addFgToFormArray(formArray, value) {
+    let fields = _.cloneDeep(this.arrayFormField);
+    this.fieldCS.populateValuesToFormFields(fields, value);
+    let fg: FormGroup = this.fieldCS.toFormGroup(fields)
+    formArray.push(fg);
   }
 
   setArrayFormGroup(formName) {
