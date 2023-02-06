@@ -830,23 +830,13 @@ export class UploadModalComponent {
     this.hide = false;
   }
 
-  setUploadTabs() {
-    this.pageConfig.getPageComponentActions().subscribe(result => {
-      if (result.map(el => el.name).includes('roSupportingDocs')) {
-        if(!this.tabs.includes('RO Supporting Documents')){
-          this.tabs.push("RO Supporting Documents");
-        }
-      }
-    })
-  }
-
   openUploadModal() {
     this.tabs = ["Document Details"];
     this.modalRef = this.modalService.show(this.uploadModal, { id: 1, class: 'modal-upload modal-dialog-centered modal-md modal-custom-width',backdrop: 'static', keyboard: false });
     document.getElementsByClassName('modal-upload')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
     document.getElementsByClassName('modal-upload')[0].parentElement.style.zIndex = '1056';
     if (this.formGroupName.includes('uploadROLeadForm')) {
-      this.setUploadTabs();
+      this.tabs.push("RO Supporting Documents");
     }
   }
 }
