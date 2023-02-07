@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnInit, Output, EventEmitter, ElementRef } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnInit, Output, EventEmitter, ElementRef, OnDestroy } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
@@ -6,7 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { SnackBarMessage } from 'src/app/_models/snackbar';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { catchError, forkJoin, Observable, of, pairwise } from 'rxjs';
+import { catchError, forkJoin, Observable, of, pairwise, Subscription } from 'rxjs';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 import { WizardService } from 'src/app/wizard-module/_service/wizard.service';
 
@@ -15,7 +15,7 @@ import { WizardService } from 'src/app/wizard-module/_service/wizard.service';
   templateUrl: './form-pane.component.html',
   styleUrls: ['./form-pane.component.scss']
 })
-export class FormPaneComponent implements OnInit {
+export class FormPaneComponent implements OnInit, OnDestroy {
   @Output() closePane = new EventEmitter<boolean>();
   @Input() data: any;
   id: string;
@@ -41,15 +41,12 @@ export class FormPaneComponent implements OnInit {
   hasUploadComponent: boolean = false;
   uploadFormGroup: string = '';
   hasAdditionalFields = false;
-  isAnotherTab = false;
   parentEntityData = [];
   tabs = [];
   activeTabIndex = 0;
   switchIndex = 0;
   customSubmitButtonName = '';
-  editEntityName;
   saved = false;
-  formValid = true;
   index: any;
   errorField: string;
   uploadError: string;
@@ -68,6 +65,7 @@ export class FormPaneComponent implements OnInit {
   activeTab: any;
   tabConfig: any;
   validations: boolean[];
+  uploadSubscription: Subscription;
   gridConfig = {
     'templateColumns': 3,
     'mode': 'light',
@@ -85,13 +83,12 @@ export class FormPaneComponent implements OnInit {
     private mixpanelService: MixpanelService, 
     private el: ElementRef,
     private utilService: UtilsService,
-    private wizardService: WizardService) {
-      this.dataShare.getDocumentUploadIndex().subscribe(index => {
-        this.index = index;
-      });
-    }
+    private wizardService: WizardService) { }
 
   ngOnInit() {
+    this.uploadSubscription = this.dataShare.getDocumentUploadIndex().subscribe(index => {
+      this.index = index;
+    });
     if (this.data?.data) {
       this.id = this.data.data['id'];
       this.isConfigDisabled = this.data.data['isConfigDisabled'];
@@ -166,6 +163,7 @@ export class FormPaneComponent implements OnInit {
   }
 
   async updateData(result: any) {
+    this.formData = result;
     if (this.tabConfig?.meta?.validations && (!this.id || this.isDuplicate)) {
       this.validations = this.tabConfig.meta.validations;
     } else if (this.id && !this.isDuplicate) {
@@ -184,7 +182,7 @@ export class FormPaneComponent implements OnInit {
     this.dataShare.setLoaderState({ loading: false });
   }
   
-  loadForm(formData) {
+  loadForm(formData: any) {
     formData.forEach(fields => {
       if (!this.loader) {
         this.loader = true;
@@ -199,51 +197,23 @@ export class FormPaneComponent implements OnInit {
         this.successSnackbarMessage = fields.success_snackbar;
         this.errorSnackbarMessage = fields.error_snackbar;
       }
-      
-      // Check if edit
-      // if (this.formSubmitUrl && this.id && !this.isFormReset) {
-      //   fields['fields'] = fields['fields'].filter(field => !field['metaData'] || !field['metaData']['hiddenOnEdit']);
-      // }
-
-      if (fields.meta && fields.meta['isAnotherTab']) {
-        this.isAnotherTab = true;
-        this.tabs = [];
-        fields.meta['tabs'].forEach((tab: any) => {
-          this.tabs.push(tab.name);
-        });
-        if (this.id) {
-          if (fields.meta['setTitle'] && fields.meta['getTitleUrl']) {
-            this.api.getBaseURL(fields.meta['getTitleUrl'] + this.id + '/?fields=id,name').subscribe({ next: res => {
-              if (res && res['name']) {
-                this.editEntityName = res.name;
-              }
-            }, error: error => {
-              this.utilService.setErrors(error);
-            }});
-          }
-        }
-      }
       if (fields.meta && fields.meta['customSubmitButtonName']) {
        this.customSubmitButtonName = fields.meta['customSubmitButtonName'];
       }
       this.labelFields = fields['fields'];
     });
-    if (formData.length > 0 && formData[0]?.meta) {
-      this.hasUploadComponent = formData[0]?.meta?.hasUploadComponent ? true : false;
-    }
-    if(formData.length > 0 && formData[0]?.meta?.uploadDocumntRequiredFields){
-      this.uploadDocumentRequiredFields = formData[0]['meta']['uploadDocumntRequiredFields'];
-      let result = formData[0]['fields'].find( ({ key }) => key === 'documents' );
-      this.uploadError = result.errorLabel;
-    } else {
-      this.uploadDocumentRequiredFields = {};
-      this.uploadError = '';
-    }
+    this.hasUploadComponent = this.labelFields.findIndex(field => field.controlType == 'uploadButton') != -1;
   }
 
   changeTab(tab: number) {
     this.switchIndex = tab;
-    tab == -1 ? this.submit++ : this.submitWithoutError++;
+    if (this.activeTab.controlType == 'basicDetailsComponent') {
+      tab == -1 ? this.submit++ : this.submitWithoutError++;
+    } else {
+      this.activeTabIndex = this.switchIndex;
+      this.activeTab = this.tabs[this.activeTabIndex];
+      this.cdr.detectChanges();
+    }
   }
 
   save(data: any, processed = false) {
@@ -260,7 +230,7 @@ export class FormPaneComponent implements OnInit {
         this.activeTab = this.tabs[this.activeTabIndex];
         this.cdr.detectChanges();
       }
-    } else {
+    } else if (this.switchIndex != -1) {
       this.formData = this.utilService.setSubmitData(this.formData, data);
     }    
   }
@@ -385,22 +355,14 @@ export class FormPaneComponent implements OnInit {
   }
 
   onSubmit() {
-    if (this.isTab) {
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
-      this.wizardService.submitWizard(this.tabConfig, this.id, this.isDuplicate, this.activityStartTime, this.title, !this.isSavePressed, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.closePane.emit(false); } }, this.formDataProcessed, 'sidePane').then(result => {
-        this.cdr.detectChanges();
-      });
-      return;
-    }
-
-    this.formValid = true;
-    if (this.hasUploadComponent && this.uploadDocumentRequiredFields && this.uploadDocumentRequired(this.form.value) && this.index <= 0) {
-      this.formValid = false;
-      let msg = this.uploadError + ' ' + this.errorField;
-      this.utilService.setToast(msg);
-    }
-
-    if (this.formValid) {
+    if (!this.validations.includes(false)) {
+      if (this.isTab) {
+        this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
+        this.wizardService.submitWizard(this.tabConfig, this.id, this.isDuplicate, this.activityStartTime, this.title, !this.isSavePressed, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.closePane.emit(false); this.ngOnDestroy(); } }, !!this.index, this.formDataProcessed, 'sidePane').then(result => {
+          this.cdr.detectChanges();
+        });
+        return;
+      }
       this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
       if (this.formMeta?.['isExtraParams'] && this.formMeta?.['params'] && ((!this.formMeta['isSavePressed'] && !this.isSavePressed) || this.isSavePressed)) {
         this.formMeta['params'].forEach(param => {
@@ -423,18 +385,6 @@ export class FormPaneComponent implements OnInit {
         this.api.postBaseURL(this.formSubmitUrl, this.formDataProcessed).subscribe({ next: result => {
           this.mixpanelWidgetEvent(true, 'NA', result.id);
           this.utilService.setToast(this.successSnackbarMessage.message);
-
-          if (this.formMeta?.['sequentialRequestConfig']) {
-            const sequentialRequestConfig = this.formMeta?.['sequentialRequestConfig'];
-            const fieldName = sequentialRequestConfig?.['url'].match(/{{(.*)}}/).pop();
-            const url = sequentialRequestConfig?.['url'].replace('{{'+fieldName+'}}', result[fieldName])
-            
-            this.api.getBaseURL(url).subscribe({ next: result => {
-              this.utilService.setToast(result.message);
-            }, error: error => {
-              this.utilService.setToast(sequentialRequestConfig.errorMsg);
-            }});
-          }
 
           if (this.isSavePressed) {
             if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
@@ -536,5 +486,11 @@ export class FormPaneComponent implements OnInit {
     let type = this.id ? 'Update' : 'Create';
     let timeTaken = new Date().getTime() - this.activityStartTime;
     this.mixpanelService.sidePaneEvent(title, type, success, error, id, timeTaken);
+  }
+
+  ngOnDestroy(): void {
+    if (this.uploadSubscription) {
+      this.uploadSubscription.unsubscribe();
+    }
   }
 }
