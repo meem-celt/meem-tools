@@ -17,10 +17,35 @@ export class FileIngestionSystemComponent {
   filesArray = [];
   maxFiles = 1;
   totalFiles = 0;
-
+  metaConfig = {
+    "title": "Supply Demand Allocation Ingestion",
+    "templateDownloadURL": "",
+    "api": "core/ingestion/",
+    "keys": {
+      "pk": "id",
+      "title": "name",
+      "last_modified": "created_date",
+      "download": "file"
+    }
+  };
+  fileData = [];
   constructor(private utilService: UtilsService,
     private modalService: BsModalService) {
-
+      // remove later
+      let x = {
+        "id" : 1,
+        "title" : "Row1",
+        "last_modified" : "2023-02-03T13:18:03.175408Z",
+        "download" : "file",
+        "icon" : "",
+        "key1" : "Key1",
+        "key2" : 4234,
+        "key3"  : "key3",
+        "modified_by" : "Me",
+      };
+      for(let i=0 ;i<=10 ; i++) {
+        this.fileData.push(x)
+      }
   }
 
 

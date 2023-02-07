@@ -177,6 +177,7 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
 import { MultiDatepickerComponent } from './custom-forms/multi-datepicker/multi-datepicker.component';
 import { DynamicColumnsComponent } from './datatable/dynamic-columns/dynamic-columns.component';
 import { FileIngestionSystemComponent } from './file-ingestion-system/file-ingestion-system.component';
+import { FileHistoryComponent } from './file-ingestion-system/file-history/file-history.component';
 
 @NgModule({
   declarations: [
@@ -332,7 +333,8 @@ import { FileIngestionSystemComponent } from './file-ingestion-system/file-inges
     PopupInfoComponent,
     MultiDatepickerComponent,
     DynamicColumnsComponent,
-    FileIngestionSystemComponent
+    FileIngestionSystemComponent,
+    FileHistoryComponent
   ],
   imports: [
     CommonModule,

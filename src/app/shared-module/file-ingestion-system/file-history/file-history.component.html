@@ -1,0 +1,51 @@
+<div class="form-group my-3 px-4" *ngIf="meta?.isSearchBar">
+    <label>Search</label>
+    <input type="text" class="form-control" placeholder="Search" (input)="search($event.target.value)">
+</div>
+<div class="mr-1 loadingAnim" *ngIf="fileData && fileData.length >= 0 && loaded" (scroll)="scroll()"
+    class="history-scroll">
+    <div class="d-flex flex-row align-items-center justify-content-between cursor history px-3"
+        *ngFor="let data of fileData | filter:searchValue;let i=index">
+        <div *ngTemplateOutlet="historyRowTemplate;context:{historyData:data, historyMeta: meta}"></div>
+    </div>
+    <div *ngIf="fileData && fileData.length > 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">
+        <span *ngIf="!scrollLoader">End of the List</span>
+        <div class="spinner-border text-primary " role="status" style="width: 2rem; height: 2rem;z-index: 10000;"
+            *ngIf="scrollLoader">
+            <span class="sr-only">Loading...</span>
+        </div>
+    </div>
+    <div *ngIf="fileData.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No
+        History To Be Displayed</div>
+</div>
+
+<ng-template #historyRowTemplate let-historyData="historyData" let-historyMeta="historyMeta">
+    <span *ngIf="meta?.firstSection.type === 'logo' && meta?.firstSection.logo"
+        [innerHTML]="meta.firstSection.logo | iconHtml : 'ic-24 w-color px-2'"></span>
+    <div class="row d-flex flex-column w-75" *ngIf="meta?.middleSection">
+        <div class="d-flex flex-row"
+            *ngIf="meta?.middleSection?.mainHeader?.key && historyData[meta.middleSection.mainHeader.key]">
+            <div class="sbh-14 d-color history-name" style="max-width: 100px;" appEllipses>{{
+                historyData[meta.middleSection.mainHeader.key] }}</div>
+        </div>
+        <div class="sbh-10 d-color mt-2 op-5"
+            *ngIf="meta?.middleSection?.subHeader?.keysArr && meta?.middleSection?.subHeader?.keysArr.length > 0">
+            <span *ngFor="let subMeta of meta.middleSection.subHeader.keysArr;let i=index">
+                <span *ngIf="subMeta?.key">
+                    {{ (historyData[subMeta.key] || isNumber(historyData[subMeta.key])) ? historyData[subMeta?.key] :
+                    '-' }}
+                </span>
+                <span *ngIf="i !== meta.middleSection.subHeader.keysArr.length - 1">|</span>
+            </span>
+        </div>
+    </div>
+    <div class="row d-flex flex-column align-items-end mx-0" *ngIf="meta?.lastSection">
+        <div class="t-10 d-color op-5 text-nowrap" *ngIf="meta?.lastSection?.mainHeader?.key">
+            {{ historyData[meta.lastSection.mainHeader.key] ? historyData[meta.lastSection.mainHeader.key] : '-' }}
+        </div>
+        <div class="t-10 manatee-color text-nowrap" *ngIf="meta?.lastSection?.subHeader?.key">
+            {{ historyData[meta.lastSection.subHeader.key] ? (historyData[meta.lastSection.subHeader.key] |
+            formatTimeDifference) : '-' }}
+        </div>
+    </div>
+</ng-template>
