@@ -434,6 +434,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           return;
         }
       }
+      if(this.fields.metaData['lookUp']['setDataFilterUrl']==this.activeUrl){
+        url = url + this.fields.metaData['lookUp']['filterField'] + this.urlId +'&'
+      }
       this.fields.url = url;
       if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id")) {
         let url = this.fields.url.split('?fields')[0] + 'count/?fields' + this.fields.url.split('?fields')[1] + 'id='.concat(this.form.controls[this.fields.key].value['id']);
