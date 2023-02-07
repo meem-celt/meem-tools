@@ -902,7 +902,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (this.fields.metaData['setValueByUrlParams']) {
       let fields, url;
       if (this.route.url.includes(this.fields.metaData['routeURL'])) {
-        fields = this.fields.metaData['fields'] ? this.fields.metaData['fields'] : '/?field=id,name';
+        fields = this.fields.metaData['fields'] ? this.fields.metaData['fields'] : '/?fields=id,name';
         url = this.fields.metaData['url'];
       } else if (this.fields.metaData['routeURL'].length > 0) {
         let index = this.fields.metaData['routeURL'].findIndex(ele => this.route.url.includes(ele.key));
@@ -928,6 +928,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           }
           if (res) {
             this.form.controls[this.fields.key].setValue(res);
+            this.disableOnUpdate();
           }
         });
       }
