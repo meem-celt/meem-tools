@@ -6,6 +6,7 @@ import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { addDays, toDate, format, subDays } from 'date-fns/esm';
+import { ParentComponent } from '../../parent/parent.component';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -13,7 +14,7 @@ import { addDays, toDate, format, subDays } from 'date-fns/esm';
   styleUrls: ['./date-range-picker.component.scss'],
 })
 
-export class DateRangePickerComponent implements AfterViewInit {
+export class DateRangePickerComponent extends ParentComponent implements AfterViewInit {
   @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
   @ViewChild('dp') datepicker: BsDaterangepickerDirective;
   @Output() isOpened = new EventEmitter<boolean>(false);
@@ -32,13 +33,13 @@ export class DateRangePickerComponent implements AfterViewInit {
   disabledValue = '';
   setHeight: string = 'h40';
   isDatePickerRange = false;
-  editValue: any[];
+  editValue: string[];
 
   constructor(private dataShare: DataShareService,
     private cdr: ChangeDetectorRef,
     private service: ApiService) {
-    this.bsConfig = Object.assign({},
-      {
+      super();
+      this.bsConfig = Object.assign({}, {
         containerClass: 'theme-default date-range-picker-text',
         rangeInputFormat: 'DD MMM \'YY',
         isAnimated: true,
@@ -125,7 +126,7 @@ export class DateRangePickerComponent implements AfterViewInit {
         this.preselect = null;
       }
       this.setDisabledValue();
-      this.checkMinMaxValidation();
+      this.checkMinMaxValidation(this.fields, this.form, this.editValue, this.minDate, this.maxDate);
     });
     this.dataShare.getToggleCloseDatePicker().subscribe(event => {
       if (this.datepicker) {
@@ -212,32 +213,6 @@ export class DateRangePickerComponent implements AfterViewInit {
     }
     this.form.controls[this.fields.key].markAsDirty();
     this.cdr.detectChanges();
-  }
-
-  checkMinMaxValidation() {
-    let dateRange = this.form.controls[this.fields.key].value;
-    if (dateRange) {
-      let startDate = new Date(dateRange[0]);
-      let endDate = new Date(dateRange[1]);
-      let editStartDate = null;
-      let editEndDate = null;
-      if (this.editValue) {
-        editStartDate = new Date(this.editValue[0]);
-        editEndDate = new Date(this.editValue[1]);
-      }
-      if (this.minDate && this.minDate > startDate && (!editStartDate || editStartDate != startDate)) {
-        this.form.setErrors({ 'customError': 'Start date cannot be before ' + this.minDate.toISOString().split('T')[0] + (editStartDate ? ' except ' + editStartDate.toISOString().split('T')[0] : '') });
-        this.form.controls[this.fields.key].setErrors({ 'customError': 'Start date cannot be before ' + this.minDate.toISOString().split('T')[0] + (editStartDate ? ' except ' + editStartDate.toISOString().split('T')[0] : '') });
-        return;
-      }
-      if (this.maxDate && this.maxDate < endDate && (!editEndDate || editEndDate != endDate)) {
-        this.form.setErrors({ 'customError': 'End date cannot be after ' + this.maxDate.toISOString().split('T')[0] + (editEndDate ? ' except ' + editEndDate.toISOString().split('T')[0] : '') });
-        this.form.controls[this.fields.key].setErrors({ 'customError': 'End date cannot be after ' + this.maxDate.toISOString().split('T')[0] + (editEndDate ? ' except ' + editEndDate.toISOString().split('T')[0] : '') });
-        return;
-      }
-      this.form.setErrors(null);
-      this.form.controls[this.fields.key].setErrors(null);
-    }
   }
 
   getDateValue() {
