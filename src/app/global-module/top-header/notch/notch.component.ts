@@ -231,10 +231,12 @@ export class NotchComponent {
   }
 
   setLoader() {
+    this.loaded = false;
+    this.isTooltip = true;
     setTimeout(() => {
       this.loaded = true;
-    }, 500);
-    this.isTooltip = true;
+      this.cdr.detectChanges();
+    }, 200);
   }
 
   setArrowPosition() {

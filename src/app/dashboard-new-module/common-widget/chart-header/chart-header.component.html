@@ -1,0 +1,57 @@
+<div *ngIf="!config.hideHeader" class="row options-row m-0 d-flex justify-content-between">
+    <div *ngIf="!(searchInput && config.width == 1 && !expanded)" class="d-flex align-items-center pw-color">
+        <span class="sbh-14">{{ config.title ?? '' }}</span>
+        <span *ngIf="config?.tooltip" class="icon3-info-2 ic-16 pl-1" container="body" [tooltip]="config.tooltip"></span>
+    </div>
+    <div *ngIf="formName && !formBottom" class="d-flex align-items-center flex-grow-1">
+        <app-common-form [formName]="formName" (values)="filterEmit.emit($event)" [showLoader]="false"
+            [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
+    </div>
+    <div class="d-flex align-items-center">
+        <div *ngIf="chartMetrics?.length && legend === 'top'" class="p-2 mx-2 series-indicators d-flex background-midnight-express-color justify-content-end">
+            <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
+                <span class="squircle mr-1" [style]="'background-color: ' + metric.color + ';'"></span>
+                <span class="t-10 cg-color">{{ metric.name }}</span>
+            </div>
+        </div>
+        <div *ngIf="['Line', 'Bar', 'Combine', 'Table', 'MultiTable'].includes(chartType)" class="d-flex">
+            <ng-container *ngIf="(resultArrived && !resultEmpty) || searchValue">
+                <span *ngIf="['Table', 'MultiTable'].includes(chartType)" class="d-inline-flex ml-3 mr-2" 
+                    (clickOutside)="searchInput = !!searchValue?.length">
+                    <span class="icon2-search ic-16 pl-0 cursor" (click)="searchInput = !searchInput"
+                        [ngClass]="searchInput ? 'w-color' : 'l-color'"></span>
+                    <span *ngIf="searchInput" class="pl-1 position-relative">
+                        <span *ngIf="searchValue?.length" class="icon2-cross ic-10 l-color search-cross cursor position-absolute" 
+                            (click)="searchValue = ''; onSearchValueChanges('')"></span>
+                        <input class="material-text-field w-color t-14" type="text" placeholder="Search"
+                            (ngModelChange)="onSearchValueChanges($event)" [(ngModel)]="searchValue" appPrefixFocus />
+                    </span>
+                </span>
+                <span class="icon2-download ic-16 l-color ml-3 mr-2 cursor" (click)="downloadEmit.emit(true)"></span>
+                <div *ngIf="chartSwitch?.length" class="date-toggler row ml-3 mr-2">
+                    <a *ngFor="let chart of chartSwitch" [ngClass]="chart.type == chartType ? 'active' : ''" class="option t-10 op5" 
+                        (click)="chart.type != chartType && switchChartEmit.emit(chart.type)">
+                        <span [ngClass]="chart.icon" class="ic-12"></span>
+                    </a>
+                </div>
+            </ng-container>
+            <span class="ic-16 l-color ml-3 mr-2 cursor" [ngClass]="expanded ? 'icon2-collapse' : 'icon2-expand'" 
+                (click)="expandEmit.emit(true)"></span>
+        </div>
+    </div>
+</div>
+<div *ngIf="formName && formBottom" class="row options-row m-0 pl-2 d-flex align-items-center">
+    <div class="pl-1">
+        <app-common-form [formName]="formName" (values)="filterEmit.emit($event)" [showLoader]="false"
+            [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
+    </div>
+</div>
+<div *ngIf="config?.message" class="row m-0 py-1 d-flex note-message">
+    <span class="t-12 mx-3 my-2 px-4 py-2 font-italic note dark rounded ts6">{{ config.message }}</span>
+</div>
+<div *ngIf="chartMetrics.length > 0 && legend === 'bottom'" class="p-2 mx-3 mt-3 series-indicators d-flex background-midnight-express-color">
+    <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
+        <span class="squircle mr-1" [style]="'background-color: ' + metric.color + ';'"></span>
+        <span class="t-10 cg-color">{{ metric.name }}</span>
+    </div>
+</div>

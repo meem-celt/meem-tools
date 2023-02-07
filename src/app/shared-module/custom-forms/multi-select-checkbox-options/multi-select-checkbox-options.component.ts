@@ -51,6 +51,7 @@ export class MultiSelectCheckboxOptionsComponent implements AfterViewInit {
       if (this.firstOption) {
         this.options.splice(0, 0, this.firstOption);
       }
+      this.cdr.detectChanges();
     });
   }
 

@@ -47,7 +47,7 @@ export class FormUtilService {
                 configDisabled['errorMessage'] = `You don't have permission to ${config.name.toLowerCase()}`;
             }
         }
-
+        id = extraOptions?.id ?? id;
         if (config.meta) {
             if (config.meta['checkFormType']) {
                 await this.setFormType(config, id).then(res => {
@@ -187,9 +187,7 @@ export class FormUtilService {
       }
 
     setDuplicateEntityForm(url: any, id: string) {
-        console.log(url);
         this.pageConfig.getButtonConfig('isDuplicate').subscribe(async result => {
-            console.log(result);
             let config = result.reverse().find(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == url)));
             if (config && config.type) {
                 let duplicateData = {

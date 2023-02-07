@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { bottomHalfLoadingAnimation } from '../../_shared-utility/dataLoadingAnimations';
@@ -24,7 +24,7 @@ export class ContentTreeWrapperComponent implements OnInit {
   // Search String
   searchString: string = '';
 
-  constructor (
+  constructor (private cdr: ChangeDetectorRef,
     private service: ApiService
   ) { }
 
@@ -55,6 +55,7 @@ export class ContentTreeWrapperComponent implements OnInit {
       this.active = activeTab.name;
       this.activeControlType = activeTab.controlType;
       this.searchString = '';
+      this.cdr.detectChanges();
     }, 100);
   }
 }

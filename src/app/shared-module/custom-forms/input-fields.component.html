@@ -1,6 +1,6 @@
 <div *ngIf="fields && !isRemoved" [ngClass]="horizontalOrientation ? 'flex-row ml-1 mr-3 align-items-center' : ('w-100 form-group flex-column mt-1 ' + (column ? 'mb-0' : 'mb-3') + ' align-items-start')"
     [formGroup]="form" [hidden]="isHidden" class="d-flex">
-    <div *ngIf="horizontalOrientation && darkTheme && !hideVerticalBar" class="bsg-color mr-3 vertical-line"></div>
+    <div *ngIf="horizontalOrientation && darkTheme" class="bsg-color vertical-line" [ngClass]="hideVerticalBar ? 'op0' : 'mr-3'"></div>
     <app-input-label *ngIf="!['toggle', 'uploadButton', 'imageUpload'].includes(fields.controlType)" [fields]="fields" 
         [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"
         [ngClass]="horizontalOrientation ? '' : 'w-100'"></app-input-label>
@@ -17,7 +17,7 @@
         <app-toggle-field *ngSwitchCase="'toggle'" [isTargeting]="isTargeting" [fields]="fields" [form]="form"></app-toggle-field>
         <app-basic-dropdown *ngSwitchCase="'basicDropdown'" [fields]="fields" [form]="form"></app-basic-dropdown>
         <app-simple-dropdown *ngSwitchCase="'simpleDropDown'" [fields]="fields" [form]="form"></app-simple-dropdown>
-        <app-dashboard-dropdown *ngSwitchCase="'dashboardDropdown'" [fields]="fields" [form]="form"></app-dashboard-dropdown>
+        <app-dashboard-dropdown *ngSwitchCase="'dashboardDropdown'" [fields]="fields" [form]="form" [globalFilter]="globalFilter"></app-dashboard-dropdown>
         <app-typehead-dropdown *ngSwitchCase="'typeheadDropdown'" [darkTheme]="darkTheme" [fields]="fields" [form]="form"></app-typehead-dropdown>
         <app-multi-select-typehead-drop-down *ngSwitchCase="'multiSelectDropDown'" [fields]="fields" [form]="form" (valueChange)='getExcludingParams($event)'></app-multi-select-typehead-drop-down>
         <app-multi-select-checkbox *ngSwitchCase="'multiSelectCheckbox'" [fields]="fields" [form]="form"></app-multi-select-checkbox>
@@ -45,7 +45,7 @@
         <app-multi-input-fields *ngSwitchCase="'multiInputFields'" [fields]="fields" [form]="form" [formName]="formName"></app-multi-input-fields>
         <ngx-otp-input *ngSwitchCase="'otp'" [fields]="fields" [form]="form"></ngx-otp-input>
     </div>
-    <div *ngIf="!horizontalOrientation && ((form.controls?.[fields.key]?.touched && form.controls?.[fields.key]?.invalid) || fields?.metaData?.createRightPane)" class="d-flex flex-column justify-content-between w-100 mt-2">
+    <div *ngIf="!horizontalOrientation && (((form.controls?.[fields.key]?.touched || form.controls?.[fields.key]?.dirty) && form.controls?.[fields.key]?.invalid) || fields?.metaData?.createRightPane)" class="d-flex flex-column justify-content-between w-100 mt-2">
         <app-error-state [fields]="fields" [form]="form" [rowForm]="rowForm"></app-error-state>
         <app-create-button-form-field [fields]="fields" [form]="form"></app-create-button-form-field>
     </div>

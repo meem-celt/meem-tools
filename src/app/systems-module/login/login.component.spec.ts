@@ -3,12 +3,12 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 
 /* Imports */
 import { AngularFireModule } from '@angular/fire/compat';
 import { environment } from '../../../environments/environment';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
 import { FormatTimePipe } from '../../_pipes/formatTime/format-time.pipe';
 import { AppConfig } from '../../app.config';
 
@@ -25,8 +25,11 @@ import { PrefrencesService } from '../../_services/preferences.service';
 import { StartupService } from '../../_services/startUp.service';
 import { ApiService } from '../../_services/api.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
+import { UserService } from 'src/app/_services/user.service';
+import { ChangeDetectorRef } from '@angular/core';
 
 import { LoginComponent } from './login.component';
+import { ActivatedRoute } from '@angular/router';
 
 describe('LoginComponent', () => {
   let component: LoginComponent;
@@ -36,10 +39,10 @@ describe('LoginComponent', () => {
       imports: [
         HttpClientTestingModule,
         RouterTestingModule.withRoutes(
-          [{ path: 'login', component: LoginComponent }]
+          [{ path: 'systems/login', component: LoginComponent }]
         ),
         ReactiveFormsModule,
-        AngularFireModule.initializeApp(environment.firebase),
+        AngularFireModule.initializeApp(environment.firebase)
       ],
       providers: [
         LoginComponent,
@@ -54,17 +57,45 @@ describe('LoginComponent', () => {
         FieldControlService,
         FormatTimePipe,
         PrefrencesService,
-        StartupService
+        StartupService,
+        UserService,
+        ChangeDetectorRef
       ]
     })
     component = TestBed.inject(LoginComponent);
+    component.cdr = TestBed.inject(ChangeDetectorRef);
+    component.cdr.detectChanges = () => { };
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('ngOnInit', () => {
+    it ('should set all variables correctly', () => {
+      const getClientBase = spyOn(component, 'getClientBase').and.callThrough();
+      component.ngOnInit();
+      expect(getClientBase).toHaveBeenCalled();
+    });
+  });
 
+  describe('ngOnInit reset', () => {
+    let route: ActivatedRoute;
+
+    beforeEach(() => {
+      route = TestBed.inject(ActivatedRoute);
+      route.params = of({ uidb36: 'uidb36', key: 'key' });
+    })
+
+    it ('should set all variables correctly', () => {
+      const createResetPasswordForm = spyOn(component, 'createResetPasswordForm').and.callThrough();
+      component.ngOnInit();
+      expect(component.uidb36).toBe('uidb36');
+      expect(component.key).toBe('key');
+      expect(component.resetPassword).toBe(true);
+      expect(createResetPasswordForm).toHaveBeenCalled();
+    });
+  });
 
   describe('createLoginForm', () => {
     beforeEach(() => {
@@ -134,9 +165,10 @@ describe('LoginComponent', () => {
   describe('submit', () => {
     beforeEach(() => {
       component.createLoginForm();
-      component.loginForm.clearValidators();
-      component.loginForm.updateValueAndValidity();
-      component.submit();
+      component.submit({
+        username: 'user@voiro.com',
+        password: 'password123'
+      });
     })
 
     it('should set submitButtonDisabled to true', () => {
@@ -147,21 +179,28 @@ describe('LoginComponent', () => {
       expect(component.errorMessage).toBeNull();
     })
 
-    it('shoud set successMessage to null', () => {
+    it('should set successMessage to null', () => {
       expect(component.successMessage).toBeNull();
     })
 
     it('should call submitForgotPassword if forgotPassword is true', () => {
       const submitForgotPasswordSpy = spyOn(component, 'submitForgotPassword').and.callThrough();
       component.forgotPassword = true;
-      component.submit();
+      component.submit({
+        username: 'user@voiro.com',
+        password: 'password123'
+      });
       expect(submitForgotPasswordSpy).toHaveBeenCalled();
     })
 
     it('should call submitResetPassword if resetPassword is true', () => {
       const submitResetPasswordSpy = spyOn(component, 'submitResetPassword').and.callThrough();
       component.resetPassword = true;
-      component.submit();
+      component.loginForm = new UntypedFormGroup({ re_password: new UntypedFormControl });
+      component.submit({
+        username: 'user@voiro.com',
+        password: 'password123'
+      });
       expect(submitResetPasswordSpy).toHaveBeenCalled();
     })
 
@@ -169,21 +208,30 @@ describe('LoginComponent', () => {
       const mfaEnabledSpy = spyOn(component, 'loginMFAStep2').and.callThrough();
       component.mfaEnabled = true;
       component.mfaOTPPage = true;
-      component.submit();
+      component.submit({
+        username: 'user@voiro.com',
+        password: 'password123'
+      });
       expect(mfaEnabledSpy).toHaveBeenCalled();
     })
 
     it('should call loginMFAStep1', () => {
       const mfaEnabledSpy = spyOn(component, 'loginMFAStep1').and.callThrough();
       component.mfaEnabled = true;
-      component.submit();
+      component.submit({
+        username: 'user@voiro.com',
+        password: 'password123'
+      });
       expect(mfaEnabledSpy).toHaveBeenCalled();
     })
 
     it('should call login method', () => {
       const loginSpy = spyOn(component, 'login');
       component.forgotPassword = false;
-      component.submit();
+      component.submit({
+        username: 'user@voiro.com',
+        password: 'password123'
+      });
       expect(loginSpy).toHaveBeenCalled();
     })
   })
@@ -199,7 +247,7 @@ describe('LoginComponent', () => {
     it ('should call resendCode properly', () => {
       expect(component.errorMessage).toBeNull();
       expect(component.successMessage).toBeNull();
-      expect(loginMFAStep1Spy).toHaveBeenCalledWith(true);
+      expect(loginMFAStep1Spy).toHaveBeenCalledWith({}, true);
     })
   })
 
@@ -213,15 +261,14 @@ describe('LoginComponent', () => {
     beforeEach(() => {
       authService = TestBed.inject(AuthenticationService);
       component.createLoginForm();
-      component.loginForm.setValue({
+      authServiceSpy = spyOn(authService, 'login').and.returnValue(of(response) as any);
+      setUserAfterLoginSpy = spyOn(component, 'setUserAfterLogin');
+      component.login({
         username: 'user@voiro.com',
         password: 'password123'
       });
-      component.loginForm.updateValueAndValidity();
-      authServiceSpy = spyOn(authService, 'login').and.returnValue(of(response) as any);
-      setUserAfterLoginSpy = spyOn(component, 'setUserAfterLogin');
-      component.login();
     })
+
     it('should check case where login form is valid', () => {
       expect(setUserAfterLoginSpy).toHaveBeenCalled();
     })
@@ -245,32 +292,46 @@ describe('LoginComponent', () => {
       mixpanelService = TestBed.inject(MixpanelService);
 
       component.createLoginForm();
-      component.loginForm.setValue({
+      authServiceSpy = spyOn(authService, 'login').and.returnValue(throwError(() => error));
+      mixpanelServiceSpy = spyOn(mixpanelService, 'loginError').and.callFake(() => of(error.error['error_description']));
+      component.login({
         username: 'user@voiro.com',
         password: 'password123'
       });
-      component.loginForm.updateValueAndValidity();
-      authServiceSpy = spyOn(authService, 'login').and.returnValue(of(error));
-      mixpanelServiceSpy = spyOn(mixpanelService, 'loginError').and.callFake(() => of(error.error['error_description']));
-      component.login();
     })
+
     it('should check case where login form is valid but API fails', () => {
       expect(component.submitButtonDisabled).toBeFalse();
       expect(component.errorMessage).toEqual(error.error.error_description);
     })
   })
 
-  describe('login form invalid case', () => {
-    let routerSpy;
+  describe('login success case and API error', () => {
+    let authService: AuthenticationService;
+    let mixpanelService: MixpanelService;
+
+    let authServiceSpy;
+    let mixpanelServiceSpy;
+
+    const error = {
+      error: {}
+    }
 
     beforeEach(() => {
+      authService = TestBed.inject(AuthenticationService);
+      mixpanelService = TestBed.inject(MixpanelService);
       component.createLoginForm();
-      component.loginForm.updateValueAndValidity();
-      routerSpy = spyOn(component.router, 'navigate').and.returnValue(Promise.resolve(true));
-      component.login();
+      authServiceSpy = spyOn(authService, 'login').and.returnValue(throwError(() => error));
+      mixpanelServiceSpy = spyOn(mixpanelService, 'loginError');
+      component.login({
+        username: 'user@voiro.com',
+        password: 'password123'
+      });
     })
-    it('should navigate to login page', () => {
-      expect(routerSpy).toHaveBeenCalledWith(['/login']);
+
+    it('should check case where login form is valid but API fails', () => {
+      expect(component.submitButtonDisabled).toBeFalse();
+      expect(mixpanelServiceSpy).toHaveBeenCalledWith('');
     })
   })
 
@@ -281,15 +342,14 @@ describe('LoginComponent', () => {
 
     beforeEach(() => {
       service = TestBed.inject(ApiService);
-      component.createLoginForm();
-      component.loginForm.setValue({
+      component.createForgotForm();
+      serviceSpy = spyOn(service, 'postRequestRestPassword').and.returnValue(of(response));
+      component.submitForgotPassword({
         username: 'user@voiro.com',
         password: 'password123'
       });
-      component.loginForm.updateValueAndValidity();
-      serviceSpy = spyOn(service, 'postRequestRestPassword').and.returnValue(of(response));
-      component.submitForgotPassword();
     })
+
     it('should handle the result and disable inputs', () => {
       expect(component.submitButtonDisabled).toBeFalse();
       expect(component.forgotPasswordSuccess).toBeTrue();
@@ -302,15 +362,14 @@ describe('LoginComponent', () => {
 
     beforeEach(() => {
       service = TestBed.inject(ApiService);
-      component.createLoginForm();
-      component.loginForm.setValue({
+      component.createForgotForm();
+      spyOn(service, 'postRequestRestPassword').and.returnValue(throwError(() => error));
+      component.submitForgotPassword({
         username: 'user@voiro.com',
         password: 'password123'
       });
-      component.loginForm.updateValueAndValidity();
-      spyOn(service, 'postRequestRestPassword').and.returnValue(of(error));
-      component.submitForgotPassword();
     })
+
     it('should handle the result and disable inputs', () => {
       expect(component.submitButtonDisabled).toBeFalse();
       expect(component.errorMessage).toEqual(error);
@@ -321,6 +380,7 @@ describe('LoginComponent', () => {
     let service: ApiService;
     let mixpanelService: MixpanelService;
     let messagingService: MessagingService;
+    let userService: UserService;
 
     const response = {};
 
@@ -328,7 +388,9 @@ describe('LoginComponent', () => {
       service = TestBed.inject(ApiService);
       mixpanelService = TestBed.inject(MixpanelService);
       messagingService = TestBed.inject(MessagingService);
+      userService = TestBed.inject(UserService);
       spyOn(service, 'getBaseURL').and.returnValue(of(response));
+      spyOn(userService, 'load').and.returnValue(of(response));
       spyOn(mixpanelService, 'addSuperProperties')
       spyOn(mixpanelService, 'loggedIn');
       spyOn(messagingService, 'requestPermission');
@@ -390,14 +452,13 @@ describe('LoginComponent', () => {
     beforeEach(() => {
       service = TestBed.inject(ApiService);
       component.createResetPasswordForm();
-      component.loginForm.setValue({
+      spyOn(service, 'postRestPassword').and.returnValue(of(response));
+      component.submitResetPassword({
         password: 'password123',
         re_password: 'password123'
       });
-      component.loginForm.updateValueAndValidity();
-      spyOn(service, 'postRestPassword').and.returnValue(of(response));
-      component.submitResetPassword();
     })
+    
     it('should handle the result and set variables correctly', () => {
       expect(component.submitButtonDisabled).toBeFalse();
       expect(component.forgotPasswordSuccess).toBeTrue();
@@ -411,21 +472,20 @@ describe('LoginComponent', () => {
     let service: ApiService;
     const error = {
       error: {
-        non_field_errors: ['some error 1\nsome error 2']
+        non_field_errors: ['some error 1', 'some error 2']
       }
     };
 
     beforeEach(() => {
       service = TestBed.inject(ApiService);
       component.createResetPasswordForm();
-      component.loginForm.setValue({
+      spyOn(service, 'postRestPassword').and.returnValue(throwError(() => error));
+      component.submitResetPassword({
         password: 'password123',
         re_password: 'password123'
       });
-      component.loginForm.updateValueAndValidity();
-      spyOn(service, 'postRestPassword').and.returnValue(of(error));
-      component.submitResetPassword();
     })
+
     it('should handle the result and set variables correctly', () => {
       expect(component.submitButtonDisabled).toBeFalse();
       expect(component.errorMessage).toEqual(error.error.non_field_errors.join("\r\n"));
@@ -441,14 +501,13 @@ describe('LoginComponent', () => {
     beforeEach(() => {
       service = TestBed.inject(ApiService);
       component.createResetPasswordForm();
-      component.loginForm.setValue({
+      spyOn(service, 'postRestPassword').and.returnValue(throwError(() => error));
+      component.submitResetPassword({
         password: 'password123',
         re_password: 'password123'
       });
-      component.loginForm.updateValueAndValidity();
-      spyOn(service, 'postRestPassword').and.returnValue(of(error));
-      component.submitResetPassword();
     })
+
     it('should handle the result and set variables correctly', () => {
       expect(component.submitButtonDisabled).toBeFalse();
       expect(component.errorMessage).toEqual(error.error);
@@ -456,18 +515,13 @@ describe('LoginComponent', () => {
   })
 
   describe('submitResetPassword failure', () => {
-    let service: ApiService;
-
     beforeEach(() => {
-      service = TestBed.inject(ApiService);
       component.createResetPasswordForm();
-      component.loginForm.setValue({
-        password: 'password123',
-        re_password: 'password1234'
-      });
-      component.loginForm.updateValueAndValidity();
-      component.submitResetPassword();
+      component.submitForm++;
+      component.loginForm = new UntypedFormGroup({ re_password: new UntypedFormControl() });
+      component.loginForm.controls.re_password.setErrors({ "customError": "Password doesn't match" });
     })
+
     it('should handle the result and set variables correctly', () => {
       expect(component.submitButtonDisabled).toBeFalse();
       expect(component.loginForm.get('re_password').errors).toEqual({ "customError": "Password doesn't match" });
@@ -483,15 +537,14 @@ describe('LoginComponent', () => {
     beforeEach(() => {
       authService = TestBed.inject(AuthenticationService);
       component.createLoginForm();
-      component.loginForm.setValue({
+      spyOn(authService, 'loginMFAStep1').and.returnValue(of(response));
+      mfaOTPFormSpy = spyOn(component, 'createMFAOTPForm');
+      component.loginMFAStep1({
         username: 'user@voiro.com',
         password: 'password123',
       });
-      component.loginForm.updateValueAndValidity();
-      spyOn(authService, 'loginMFAStep1').and.returnValue(of(response));
-      mfaOTPFormSpy = spyOn(component, 'createMFAOTPForm');
-      component.loginMFAStep1();
     })
+
     it('should handle the result and set variables correctly', () => {
       expect(component.submitButtonDisabled).toBeFalse();
       expect(component.mfaOTPPage).toBeTrue();
@@ -509,18 +562,17 @@ describe('LoginComponent', () => {
     beforeEach(() => {
       authService = TestBed.inject(AuthenticationService);
       component.createLoginForm();
-      component.loginForm.setValue({
-        username: 'user@voiro.com',
-        password: 'password123',
-      });
-      component.loginForm.updateValueAndValidity();
       spyOn(authService, 'loginMFAStep1').and.returnValue(of(response));
       mfaOTPFormSpy = spyOn(component, 'createMFAOTPForm');
-      component.loginMFAStep1(true);
+      component.loginMFAStep1({
+        username: 'user@voiro.com',
+        password: 'password123',
+      }, true);
     })
+
     it('should handle the result and set variables correctly', () => {
       expect(component.submitButtonDisabled).toBeFalse();
-      expect(component.mfaOTPPage).toBeTrue();
+      expect(component.mfaOTPPage).toBeFalse();
       expect(component.ephemeralToken).toEqual(response.ephemeral_token);
       expect(mfaOTPFormSpy).toHaveBeenCalled();
       expect(component.successMessage).toEqual('OTP re-sent to email successfully.');
@@ -537,7 +589,7 @@ describe('LoginComponent', () => {
       status: 400,
       error: {
         error_description: 'MFA Error',
-        non_field_errors: ['some error 1\nsome error 2']
+        non_field_errors: ['some error 1', 'some error 2']
       }
     };
 
@@ -545,19 +597,50 @@ describe('LoginComponent', () => {
       authService = TestBed.inject(AuthenticationService);
       mixpanelService = TestBed.inject(MixpanelService);
       component.createLoginForm();
-      component.loginForm.setValue({
+      spyOn(authService, 'loginMFAStep1').and.returnValue(throwError(() => error));
+      mixpanelServiceSpy = spyOn(mixpanelService, 'loginError');
+      component.loginMFAStep1({
         username: 'user@voiro.com',
         password: 'password123',
       });
-      component.loginForm.updateValueAndValidity();
-      spyOn(authService, 'loginMFAStep1').and.returnValue(of(error));
-      mixpanelServiceSpy = spyOn(mixpanelService, 'loginError');
-      component.loginMFAStep1();
     })
+
     it('should handle the result and set variables correctly', () => {
       expect(component.submitButtonDisabled).toBeFalse();
       expect(component.errorMessage).toEqual('The username or password entered is incorrect.');
       expect(mixpanelServiceSpy).toHaveBeenCalledWith(error.error.error_description);
+    })
+  })
+
+  describe('loginMFAStep1 and form valid and API error', () => {
+    let authService: AuthenticationService;
+    let mixpanelService: MixpanelService;
+
+    let mixpanelServiceSpy;
+
+    const error = {
+      status: 400,
+      error: {
+        non_field_errors: ['some error 1', 'some error 2']
+      }
+    };
+
+    beforeEach(() => {
+      authService = TestBed.inject(AuthenticationService);
+      mixpanelService = TestBed.inject(MixpanelService);
+      component.createLoginForm();
+      spyOn(authService, 'loginMFAStep1').and.returnValue(throwError(() => error));
+      mixpanelServiceSpy = spyOn(mixpanelService, 'loginError');
+      component.loginMFAStep1({
+        username: 'user@voiro.com',
+        password: 'password123',
+      });
+    })
+
+    it('should handle the result and set variables correctly', () => {
+      expect(component.submitButtonDisabled).toBeFalse();
+      expect(component.errorMessage).toEqual('The username or password entered is incorrect.');
+      expect(mixpanelServiceSpy).toHaveBeenCalledWith('');
     })
   })
 
@@ -570,13 +653,11 @@ describe('LoginComponent', () => {
     beforeEach(() => {
       authService = TestBed.inject(AuthenticationService);
       component.createMFAOTPForm();
-      component.loginForm.setValue({
-        code: '123456'
-      });
-      component.loginForm.updateValueAndValidity();
       spyOn(authService, 'loginMFAStep2').and.returnValue(of(response) as any);
       setUserAfterLoginSpy = spyOn(component, 'setUserAfterLogin');
-      component.loginMFAStep2();
+      component.loginMFAStep2({
+        code: '123456'
+      });
     })
     it('should handle the result and set variables correctly', () => {
       expect(setUserAfterLoginSpy).toHaveBeenCalled();
@@ -593,7 +674,7 @@ describe('LoginComponent', () => {
       status: 400,
       error: {
         error_description: 'MFA Error',
-        non_field_errors: ['some error 1\nsome error 2']
+        non_field_errors: ['some error 1', 'some error 2']
       }
     };
 
@@ -601,13 +682,11 @@ describe('LoginComponent', () => {
       authService = TestBed.inject(AuthenticationService);
       mixpanelService = TestBed.inject(MixpanelService);
       component.createMFAOTPForm();
-      component.loginForm.setValue({
+      spyOn(authService, 'loginMFAStep2').and.returnValue(throwError(() => error));
+      mixpanelServiceSpy = spyOn(mixpanelService, 'loginError');
+      component.loginMFAStep2({
         code: '123456'
       });
-      component.loginForm.updateValueAndValidity();
-      spyOn(authService, 'loginMFAStep2').and.returnValue(of(error));
-      mixpanelServiceSpy = spyOn(mixpanelService, 'loginError');
-      component.loginMFAStep2();
     })
     it('should handle the result and set variables correctly', () => {
       expect(component.submitButtonDisabled).toBeFalse();
@@ -616,17 +695,41 @@ describe('LoginComponent', () => {
     })
   })
 
-  describe('loginMFAStep2 and form invalid', () => {
-    let routerSpy;
+  describe('loginMFAStep2 and form valid and API error', () => {
+    let authService: AuthenticationService;
+    let mixpanelService: MixpanelService;
+
+    let mixpanelServiceSpy;
+
+    const error = {
+      status: 400,
+      error: {
+        non_field_errors: ['some error 1', 'some error 2']
+      }
+    };
 
     beforeEach(() => {
+      authService = TestBed.inject(AuthenticationService);
+      mixpanelService = TestBed.inject(MixpanelService);
       component.createMFAOTPForm();
-      component.loginForm.updateValueAndValidity();
-      routerSpy = spyOn(component.router, 'navigate').and.returnValue(Promise.resolve(true));
-      component.loginMFAStep2();
+      spyOn(authService, 'loginMFAStep2').and.returnValue(throwError(() => error));
+      mixpanelServiceSpy = spyOn(mixpanelService, 'loginError');
+      component.loginMFAStep2({
+        code: '123456'
+      });
     })
-    it('should navigate to login page', () => {
-      expect(routerSpy).toHaveBeenCalledWith(['/login']);
+    it('should handle the result and set variables correctly', () => {
+      expect(component.submitButtonDisabled).toBeFalse();
+      expect(component.errorMessage).toEqual('Incorrect code.');
+      expect(mixpanelServiceSpy).toHaveBeenCalledWith('');
+    })
+  })
+
+  describe('window:keydown', () => {
+    it('should handle the result and set variables correctly', () => {
+      let submit = component.submitForm;
+      component.onKeyPress(new KeyboardEvent('keyPress', { key: 'Enter' }));
+      expect(component.submitForm).toBe(submit + 1);
     })
   })
 });

@@ -6,8 +6,7 @@ import { CreativeDetailComponent } from './creative-detail/creative-detail.compo
 
 const routes: Routes = [
   { path: 'creativesRepository', component: CreativesRepositoryComponent, canActivate: [AuthGuard] },
-  { path: 'creativeDetail/:id', component: CreativeDetailComponent, canActivate: [AuthGuard] },
-  { path: '**', redirectTo: 'login' }
+  { path: 'creativeDetail/:id', component: CreativeDetailComponent, canActivate: [AuthGuard] }
 ];
 
 @NgModule({

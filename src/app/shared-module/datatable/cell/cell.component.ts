@@ -88,6 +88,10 @@ export class CellComponent implements OnChanges {
     if (this.cellColumn.columnType === 'boolean') {
       this.isBoolean = this.cellValue instanceof Array ? Boolean(this.cellValue.length) : Boolean(this.cellValue);
     }
+    if(this.cellColumn.columnType==='rawText' && typeof this.cellValue === 'boolean'){
+      let textArr = this.cellValue.toString();
+      this.cellValue = textArr.charAt(0).toUpperCase() + textArr.slice(1);
+    }
     if (!this.cellValue && this.cellValue !== 0) {
       this.cellValue = '-';
     }
@@ -153,7 +157,7 @@ export class CellComponent implements OnChanges {
         popUpHeading: currentRowData[popUpMeta.title],
         columnHeading: popUpMeta.headings,
         values: values,
-        currency: currentRowData.currency.name,
+        currency: currentRowData.currency.shortForm,
         datatable: true
       };
       this.dataShare.setPopUpInfo({
