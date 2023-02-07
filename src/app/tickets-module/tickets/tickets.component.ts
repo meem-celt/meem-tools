@@ -1,26 +1,24 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { lastValueFrom, Subscription } from 'rxjs';
 import { format, startOfMonth } from 'date-fns/esm';
-import { lastValueFrom } from 'rxjs';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UserService } from 'src/app/_services/user.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-tickets',
   templateUrl: './tickets.component.html',
-  styleUrls: ['./tickets.component.scss'],
   host: {
     class: 'd-flex container-fluid'
   }
 })
 export class TicketsComponent implements OnInit {
   page = DatatableConfig.TICKETS;
-  title = 'Tickets';
-  userDetails: any;
   /* Variables for tickets breakdown widget */
   widgetHeight = 185;
   summaryData;
@@ -67,10 +65,9 @@ export class TicketsComponent implements OnInit {
     title: 'Tickets Raised Today',
   };
   ticketsCreatedToday;
-
-  /* Filter Handling */
-  datatableFilterParams: any;
   expandTableView = false;
+  globalFilterSubscription: Subscription;
+  globalFilter: any;
 
   // Mixpanel
   startTime: number;
@@ -82,32 +79,33 @@ export class TicketsComponent implements OnInit {
     private router: Router,
     private breadcrumbService: BreadcrumbService,
     private mixpanelService: MixpanelService,
-    private userService: UserService
-  ) {
-    this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: this.title, url: this.router.url });
-    this.userDetails = { ...this.userService.userProfileDetails };
-  }
+    private userService: UserService) { }
 
   ngOnInit(): void {
-    this.dataShare.setStickyHeaderTitle({ 'page': 'tickets', 'title': this.title });
+    this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(result => {
+      if (result && Object.keys(result)) {
+        Object.keys(result).forEach(key => {
+          if (result[key] === undefined || result[key] === null) {
+            delete result[key];
+          }
+        });
+      }
+      if (result && !Utility.deepEqual(this.globalFilter, result)) {
+        this.globalFilter = Object.assign({}, result);
+      }
+    });
+    this.dataShare.setStickyHeaderTitle({ 'page': 'tickets', 'title': 'Tickets' });
     this.dataShare.setPermission('admin');
-    this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: this.title, url: this.router.url });
+    this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: 'Tickets', url: this.router.url });
     localStorage.removeItem('ticketId');
     this.getDataForWidgets();
-  }
-
-  valueChangeDetect(event) {
-    if (event) {
-      this.datatableFilterParams = event;
-      this.getDataForWidgets();
-    }
   }
 
   getDataForWidgets() {
     this.startTime = new Date().getTime();
     // Get count of tickets created today.
     let today = format(new Date(), "yyyy-MM-dd");
-    let reporter = this.userDetails?.id;
+    let reporter = this.userService?.userProfileDetails?.id;
     this.service.getTicket('count', { ticket_creation_date: today, reporter }).subscribe(result => {
       this.ticketsCreatedToday = result + '';
       this.endTime = new Date().getTime();
@@ -124,7 +122,7 @@ export class TicketsComponent implements OnInit {
       lastValueFrom(this.service.getTicket('count', { expected_due_date: today })).then(result => {
         overdueToday = result;
         // Get number of tickets in each status
-        let userId = this.userDetails?.id;
+        let userId = this.userService?.userProfileDetails?.id;
         let submissionParams = {
           "report_parameters": {
             "time_dimension": "month",
@@ -177,7 +175,6 @@ export class TicketsComponent implements OnInit {
 
   toggleView(event) {
     this.expandTableView = event;
-    this.dataShare.togglDataTableExpanded(event);
   }
 
   convertToSnakeCase(str) {

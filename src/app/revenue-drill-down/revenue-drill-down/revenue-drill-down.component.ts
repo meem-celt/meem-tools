@@ -246,7 +246,6 @@ export class RevenueDrillDownComponent implements OnInit {
 
   toggleView(event) {
     this.expandTableView = event;
-    this.dataShare.togglDataTableExpanded(event);
   }
 
   // Function for Mixpanel Tracking

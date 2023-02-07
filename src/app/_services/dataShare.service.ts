@@ -15,7 +15,6 @@ export class DataShareService {
     private resetUploadModal = new BehaviorSubject<boolean>(true);
     private refreshOrgLogo = new BehaviorSubject<boolean>(false);
     private dropDownData = new BehaviorSubject<{}>({});
-    private isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private togglePopulateMetadataModal = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null, 'key': null });
     private wizardRightClick = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0 });
     private selectedRateCardJourney = new BehaviorSubject<{}>({});
@@ -285,14 +284,6 @@ export class DataShareService {
 
     getToggleCommonSidePaneState() {
         return this.toggleCommonSidePane.asObservable();
-    }
-
-    togglDataTableExpanded(state) {
-        this.isDataTableExpanded.next(state);
-    }
-
-    getDataTableExpanded() {
-        return this.isDataTableExpanded.asObservable();
     }
 
     toggleTargetingReset(state) {

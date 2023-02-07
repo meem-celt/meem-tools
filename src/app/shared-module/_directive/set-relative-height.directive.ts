@@ -1,18 +1,13 @@
 import { Directive, ElementRef } from '@angular/core';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Directive({
   selector: '[setRelativeHeight]'
 })
 export class SetRelativeHeightDirective {
-  constructor(private _elementRef: ElementRef, private dataShare: DataShareService) {
-    this.dataShare.getDataTableExpanded().subscribe(resuult => {
-      this.setRelativeHeight();
-    });
-  }
+  constructor(private _elementRef: ElementRef) { }
 
   ngAfterViewInit() {
-      this._elementRef.nativeElement.style.height = "440px";
+    this._elementRef.nativeElement.style.height = "440px";
   }
 
   setRelativeHeight() {
