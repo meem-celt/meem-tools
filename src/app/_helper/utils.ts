@@ -192,10 +192,10 @@ export class Utility {
     let newData = {};
     if (keysConfig && Object.keys(keysConfig).length > 0) {
       Object.keys(keysConfig).forEach(key => {
-        if (key.includes("__")) {
-          newData[keysConfig[key]] = this.byString(data, key.replace('__', '.'));
-        } else if (data && data.hasOwnProperty(key) && keysConfig[key]) {
+        if (data && data.hasOwnProperty(key) && keysConfig[key]) {
           newData[keysConfig[key]] = data[key];
+        } else if (key.includes("__")) {
+          newData[keysConfig[key]] = this.byString(data, key.replace('__', '.'));
         }
       });
     }

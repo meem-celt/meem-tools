@@ -1466,7 +1466,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: DatatableConfig.TICKETPANE, 'id': rowData?.ticket_ids ? rowData?.ticket_ids : '' });
         break;
       case DatatableConfig.SIMPLEBULKWIZARD:
-        const resolvedData = Object.assign(rowData, {rate: 123});
+        const resolvedData = Utility.renameKeyWithNewName(event.option?.meta?.keyMapping, event.data);
         this.modalService.show(WizardComponent, {
           id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
           ignoreBackdropClick: true, keyboard: false, initialState: { name: 'mediaPlanner', externalData: resolvedData }
