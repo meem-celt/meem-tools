@@ -1,10 +1,11 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
-import { addDays, addMonths, addYears, format } from 'date-fns/esm';
+import { format } from 'date-fns/esm';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
 import { MetricService } from 'src/app/_services/metric.service';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'dashboard-line-bar-chart',
@@ -17,8 +18,10 @@ export class LineBarChartComponent implements OnChanges {
   @Input() type: string;
   @Input() expanded: boolean;
   @Input() data = [];
-  @Input() timeDimension: string;
+  @Input() globalFilter: any;
+  @Input() subFilter: any;
   @Input() download: number;
+  timeDimension: string;
   currencyFormat: string;
   decimalsFormat: number;
   firstLoad = true;
@@ -74,6 +77,13 @@ export class LineBarChartComponent implements OnChanges {
             value = this.data.find(el => el[this.dimensions['key']] == items[0].name);
           } else {
             value = this.data.find(el => el[this.timeDimension] == items[0].name);
+          }
+          let tooltipValue = value[metrics[j]['key']];
+          if (this.hideAxis) {
+            let metricArray = this.data.map((el: any) => el[metrics[j]['key']]);
+            let maxValue = Math.max.apply(null, metricArray);
+            let minValue = Math.min.apply(null, metricArray);
+            tooltipValue = (tooltipValue * (maxValue - minValue)) + minValue;
           }
           tooltip += '<div class="sub-text w-color text-uppercase">' + (value ? this.metricService.formatValue(this.maxValue, value[metrics[j]['key']], false, this.currencyFormat, this.decimalsFormat, metrics[j]['isPercentage'], this.formatValues) : 0) + ' ' + (metrics[j]['isPercentage'] ? '%' : (this.formatValues ? this.maxValue.symbol : '')) + '</div>';
         }
@@ -185,7 +195,8 @@ export class LineBarChartComponent implements OnChanges {
     series: []
   };
 
-  constructor(private preference: PrefrencesService, private dataShare: DataShareService, private metricService: MetricService) {
+  constructor(private preference: PrefrencesService, private dataShare: DataShareService, private metricService: MetricService,
+    private service: ApiService) {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
       this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
@@ -197,7 +208,7 @@ export class LineBarChartComponent implements OnChanges {
       this.setLimit();
       this.getData();
     }
-    if (changes.data && (!changes.config || changes.config.firstChange)) {
+    if (changes.data?.currentValue && (!changes.config || changes.config.firstChange)) {
       if (changes.data.firstChange) {
         this.setInitialValues();
       }
@@ -292,6 +303,7 @@ export class LineBarChartComponent implements OnChanges {
         }
       });
     }
+    this.timeDimension = this.subFilter?.timeDimension?.label.toLowerCase();
     this.chartOption.xAxis.axisLabel['width'] = 115;
     this.chartOption.xAxis.axisLabel['overflow'] = 'break';
     if (this.config?.metrics && Object.keys(this.config.metrics).length) {
@@ -334,6 +346,15 @@ export class LineBarChartComponent implements OnChanges {
           }
         });
         this.metricsEvent.emit(this.chartMetrics);
+      }
+      if (!this.timeDimension) {
+        if (Object.keys(this.data[0]).includes('month')) {
+          this.timeDimension = 'month';
+        } else if (Object.keys(this.data[0]).includes('year')) {
+          this.timeDimension = 'year';
+        } else {
+          this.timeDimension = 'day';
+        }
       }
       this.totalLength = this.data.length;
       this.setLimit();
@@ -465,10 +486,10 @@ export class LineBarChartComponent implements OnChanges {
         }
       } else {
         Object.assign(series.itemStyle, {
-          color: this.chartMetrics[index]['color']
+          color: element['color']
         });
         Object.assign(series.lineStyle, {
-          color: this.chartMetrics[index]['color']
+          color: element['color']
         });
         for (let i = 0; i < this.chartOption.xAxis.data.length; i++) {
           let value: any;
@@ -477,7 +498,19 @@ export class LineBarChartComponent implements OnChanges {
           } else {
             value = this.data.find((el: any) => el[this.timeDimension] == this.chartOption.xAxis.data[i]);
           }
-          let pushValue = value?.[element.key] ? this.metricService.formatValue(this.maxValue, value[element.key], false, this.currencyFormat, this.decimalsFormat, false, this.formatValues) : 0;
+          let pushValue = value?.[element.key];
+          if (pushValue) {
+            if (this.hideAxis) {
+              let metricArray = this.data.map((el: any) => el[element.key]);
+              let maxValue = Math.max.apply(null, metricArray);
+              let minValue = Math.min.apply(null, metricArray);
+              pushValue = (pushValue - minValue) / (maxValue - minValue);
+            } else {
+              pushValue = this.metricService.formatValue(this.maxValue, pushValue, false, this.currencyFormat, this.decimalsFormat, false, this.formatValues);
+            }
+          } else {
+            pushValue = null;
+          }
           series.data.push(pushValue);
         }
         this.chartOption.series.push(series);
@@ -569,6 +602,20 @@ export class LineBarChartComponent implements OnChanges {
       }
       return obj
     })];
-    this.metricService.downloadFile(this.config, this.data, columns, this.timeDimension);
+    let url = this.config.url ?? 'core/report/';
+    let filter = {};
+    if (this.globalFilter) {
+      filter = { ...this.globalFilter };
+    }
+    if (this.subFilter) {
+      filter = { ...filter, ...this.subFilter };
+    }
+    let params = this.metricService.setParams(this.config, filter);
+    let downloadData = {
+      title: this.config?.title ?? 'chart',
+      columns: columns,
+      dataDownloadObservable: this.service.postBaseURL(url, params)
+    };
+    this.dataShare.showDownloadPopup(downloadData);
   }
 }

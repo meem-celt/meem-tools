@@ -221,7 +221,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     }, 250);
   }
 
-  loadForm(formData: any, formName: string) {    
+  loadForm(formData: any, formName: string) { 
     formData.forEach(fields => {
       this.formConfig.emit(fields);
       if (fields.isMainForm) {
