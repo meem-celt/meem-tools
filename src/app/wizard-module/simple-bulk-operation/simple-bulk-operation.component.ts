@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
 import _ from "lodash";
 import { combineLatest, debounceTime, lastValueFrom, Subscription } from 'rxjs';
@@ -11,7 +11,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './simple-bulk-operation.component.html',
   styleUrls: ['./simple-bulk-operation.component.scss']
 })
-export class SimpleBulkOperationComponent implements OnChanges {
+export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   @Output() valueUpdated = new EventEmitter<boolean>();
   @Output() isFormValid = new EventEmitter<boolean>();
   @Output() outputFormListener = new EventEmitter<boolean>();
@@ -24,20 +24,34 @@ export class SimpleBulkOperationComponent implements OnChanges {
   @Input() reset: number;
   @Input() tabConfig: any;
   @Input() externalData: any;
-  formName: string = 'bulkLineItemForMediaPlan';
+  formName: string;
   formConfiguration: any;
   changeListnerSubscriberForText: Subscription;
   secondFormGroup: FormGroup;
   arrayFormField = [];
+  data = {};
+  metaDataConfig: any = {
+    'templateColumns': 3,
+    'mode': 'dark',
+    'isDetailPage': false,
+    'templateRows': 2,
+    'mixPanelExpanded': false
+  };
+
 
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
-    private dataShare: DataShareService) {
-      this.setArrayFormGroup("bulkLineItemForMediaPlan_lineitems");
-
+    private dataShare: DataShareService,
+    private cdr: ChangeDetectorRef) {
+      
   }
 
+  ngAfterViewInit(): void {
+    this.setArrayFormGroup();
+    this.formName = this.tabConfig?.formGroup;
+    this.cdr.detectChanges();
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.externalData) {
@@ -58,7 +72,7 @@ export class SimpleBulkOperationComponent implements OnChanges {
   }
 
   outputFormGroupParent(event: FormGroup) {
-    const lookUpKeys = ['lead'];
+    const lookUpKeys = this.tabConfig.meta?.parentForm?.lookUpKeys;
     let lookUpkeysChangeListner = {};
     lookUpKeys.forEach((field: string) => {
       if (field && event?.controls?.[field]) {
@@ -70,11 +84,26 @@ export class SimpleBulkOperationComponent implements OnChanges {
       .subscribe(change => {
         this.dataShare.setLoaderState({ loading: true });
         this.getSecondaryData(change);
+        this.getPrimaryData(change);
       });
   }
 
+  getPrimaryData(params) {
+    let getParams = {};
+    const url = this.tabConfig.meta?.parentForm?.url;
+    Object.keys(params).forEach(key => {
+      getParams[key] = this.fieldCS.getProcessedData(params[key]);
+    });
+    this.data= {};
+    lastValueFrom(this.api.getBaseURL(url + this.api.toQueryParams(getParams))).then(result => {
+      if (result && Array.isArray(result.results) && result.results.length > 0) {
+        this.data = result.results[0];
+      }
+    });
+  }
+
   getSecondaryData(params) {
-    const url = 'core/lineItem/?fields=id,rate&noPagination=true&';
+    const url = this.tabConfig.meta?.secondayForm?.url;
     let getParams = {};
     Object.keys(params).forEach(key => {
       getParams[key] = this.fieldCS.getProcessedData(params[key]);
@@ -91,7 +120,17 @@ export class SimpleBulkOperationComponent implements OnChanges {
 
   outputFormGroup(formGroup) {
     this.secondFormGroup = formGroup;
+    this.secondFormGroup.valueChanges.pipe(debounceTime(500)).subscribe(event => {
+      this.processDataForSummaryWidget(event[this.arrayField]);
+    });
     this.outputFormListener.emit(formGroup);
+  }
+
+  processDataForSummaryWidget(event) {
+    const config = this.tabConfig.meta?.summaryWidget?.calculated_metrics;
+    eval(config);
+    this.data = {...this.data};
+    this.cdr.detectChanges();
   }
 
   addValues(values) {
@@ -112,7 +151,8 @@ export class SimpleBulkOperationComponent implements OnChanges {
     formArray.push(fg);
   }
 
-  setArrayFormGroup(formName) {
+  setArrayFormGroup() {
+    const formName = this.tabConfig.meta?.secondayForm?.formName;
     this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
       if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
         this.arrayFormField = this.fieldCS.toExistingFormFieldObjects(this.arrayFormField, result['results'][0]['fields']);
@@ -139,6 +179,6 @@ export class SimpleBulkOperationComponent implements OnChanges {
   }
 
   get arrayField() {
-    return "lineitems";
+    return this.tabConfig.meta?.arrayFieldName;
   }
 }
