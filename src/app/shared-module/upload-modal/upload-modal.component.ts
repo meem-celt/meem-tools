@@ -242,9 +242,11 @@ export class UploadModalComponent {
   }
 
   editForm() {
-    if (this.checkForErrors()) {
-      return;
-    }
+    if(this.activeFileIndex != -1){
+      if (this.checkForErrors()) {
+        return;
+      }
+    }    
     this.dataShare.setLoaderState({ loading: true });
     if (this.isNewRecord) {
       this.dataShare.setUploadDocsInfo({ type: 'getDocsInfo', value: this.overallForm.value });
@@ -361,6 +363,7 @@ export class UploadModalComponent {
   }
 
   checkForErrors() {
+    console.log( this.overallForm.controls[this.activeFileIndex]);
     this.overallForm.controls[this.activeFileIndex].markAllAsTouched();
     if (!this.overallForm.valid) {
       let hiddenObjects = [];
