@@ -209,12 +209,10 @@ export class WizardService {
             errorMessage = metaDataURL.errorMessage.replace('created', title);
             this.utilService.setToast(!isError ? successMessage : errorMessage, !isError ? 'success' : 'error');
         }
-        console.log(this.hasUpload);
         if (!this.wizardData?.meta?.api_urls?.length || this.apiCount === this.wizardData.meta.api_urls.length) {
             this.dataShare.setLoaderState({ loading: false });
             if (!isError) {
                 if (this.hasUpload) {
-                    console.log('hi1');
                     this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': this.responseFromApi, 'noRedirection': true });
                 }
                 this.redirectToNewlyCreated();

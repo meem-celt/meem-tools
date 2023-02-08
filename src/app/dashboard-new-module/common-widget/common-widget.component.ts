@@ -45,6 +45,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   ngOnInit(): void {
     if (this.noGlobalFilter && (!this.config?.sub_filter || this.formLoaded)) {
       this.setInitialData();
+      this.getData();
     }
   }
 
