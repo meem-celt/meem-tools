@@ -158,7 +158,7 @@ export class FormPaneComponent implements OnInit, OnDestroy {
         this.updateData(formattedResults);
       });
     } else {
-      this.updateData({});
+      this.updateData(this.data?.data?.externalData ?? {});
     }
   }
 
