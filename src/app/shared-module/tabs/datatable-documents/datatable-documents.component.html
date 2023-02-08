@@ -209,12 +209,8 @@
                         *ngFor="let doc of dealGridDocuments; let i = index"
                         class="col-12 p-0 m-0 supporting-doc-wrapper mb-3 mr-3">
                         <div class="row m-0 h-100">
-                            <div (mouseenter)="dealGridPreviewHover[i] = true"
-                                (mouseleave)="dealGridPreviewHover[i] = false"
-                                class="col-4 supporting-doc-inner-wrapper p-0">
-                                <span *ngIf="dealGridPreviewHover[i]; else fileIcon"
-                                    (click)="handleDownload(doc); $event.stopPropagation()"
-                                    class="icon2-download file-icon"></span>
+                            <div class="col-4 supporting-doc-inner-wrapper p-0">
+                                <span *ngIf="dealGridPreviewHover[i]; else fileIcon" class="file-icon"></span>
                                 <ng-template #fileIcon>
                                     <span *ngIf="!dealGridPreviewHover[i]" class="icon2-ro-doc file-icon"></span>
                                 </ng-template>
@@ -237,12 +233,8 @@
                         *ngFor="let doc of supportingDocuments; let i = index"
                         class="col-12 p-0 m-0 supporting-doc-wrapper mb-3 mr-3">
                         <div class="row m-0 h-100">
-                            <div (mouseenter)="additionalGridPreviewHover[i] = true"
-                                (mouseleave)="additionalGridPreviewHover[i] = false"
-                                class="col-4 supporting-doc-inner-wrapper p-0">
-                                <span *ngIf="additionalGridPreviewHover[i]; else fileIcon"
-                                    (click)="handleDownload(doc); $event.stopPropagation()"
-                                    class="icon2-download file-icon"></span>
+                            <div class="col-4 supporting-doc-inner-wrapper p-0">
+                                <span *ngIf="additionalGridPreviewHover[i]; else fileIcon" class=" file-icon"></span>
                                 <ng-template #fileIcon>
                                     <span *ngIf="!additionalGridPreviewHover[i]" class="icon2-ro-doc file-icon"></span>
                                 </ng-template>
