@@ -32,6 +32,16 @@ export class FileIngestionSystemComponent {
   historyMeta = {
     "url": "core/lead/?fields=id,name&",
     "isSearchBar" : true,
+    "title": "History",
+    "hoverActions" : [
+      {
+        "url" : "core/download",
+        "type" : "download",
+        "tooltip" : "Download",
+        "tooltipPlacement" : "left",
+        "class" : "icon2-download ic-16 d-color"
+      }
+    ],
     'height': 350,
     "firstSection": {
       "type": "logo",

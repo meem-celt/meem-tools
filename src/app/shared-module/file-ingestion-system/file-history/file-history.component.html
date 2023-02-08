@@ -1,5 +1,5 @@
 <div class="form-group my-3 px-4" *ngIf="meta?.isSearchBar">
-    <label>Search</label>
+    <label class="sbh-10 sb-color text-uppercase">{{ meta?.title ? meta.title : '' }}</label>
     <input type="text" class="form-control" placeholder="Search" (input)="search($event.target.value)">
 </div>
 <div class="mr-1 loadingAnim" *ngIf="fileData && fileData.length >= 0 && loaded" (scroll)="scroll()"
