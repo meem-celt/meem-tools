@@ -1,18 +1,39 @@
-<div class="d-flex flex-column h-100 p-3">
-  <div class="progress_chart_wrapper mb-2">
-    <ng-container *ngFor="let value of values; let i = index">
-      <div *ngIf="i == 0" class="bar" [style.width.%]="value.width" [style.backgroundColor]="value.color"></div>
-      <div *ngIf="i != 0" class="subbar" [style.left.%]="value.width" [style.backgroundColor]="value.color"></div>
-      <div *ngIf="i != 0" [ngClass]="i % 2 == 0 ? 'arrow' : 'alternate-arrow'" [style.left]="'calc(' + value.width + '% - 1px)'"
-        [style]="'border-bottom: 3px solid ' + value.color"></div>
-    </ng-container>
+<div class="d-flex h-100">
+  <div *ngIf="config?.highlight" class="col-3 pb-3 pl-3 h-100 d-flex flex-column justify-content-end bdpwb-color">
+    <span class="t-34 mb-2 w-color mr-4" tooltip="{{ data?.[0]?.[config.highlight.key] ? (data[0][config.highlight.key] | formatNumberCommas : { 'type': 'number' }) : '' }}">
+      {{ data?.[0]?.[config.highlight.key] ? (data[0][config.highlight.key] | numberFormat: decimalsFormat : currencyFormat) : 0 }}{{ config.highlight.isPercentage ? ' %' : '' }}
+    </span>
+    <span class="sbh-10 l-color text-uppercase ts6">{{ config.highlight.name }}</span>
   </div>
-  <div class="d-flex flex-column">
-    <div *ngFor="let value of values; let i = index" class="d-flex justify-content-between t-12 bottom-divider p-2">
-      <span [style.color]="value.color">{{ value.name }}</span>
-      <span class="pww-color" tooltip="{{ value.value ? (value.value | formatNumberCommas : { 'type': 'number' }) : '' }}">
-        {{ value.value ? (value.value | numberFormat: decimalsFormat : currencyFormat) : 0 }}
-      </span>
+  <div class="d-flex flex-column h-100 justify-content-around flex-grow-1" [ngClass]="config.width > 1 ? 'p-4' : 'p-3'">
+    <div class="progress_chart_wrapper mb-2">
+      <ng-container *ngFor="let value of values; let i = index">
+        <div *ngIf="i == 0" class="bar" [style.width.%]="value.width" [style.backgroundColor]="value.color"></div>
+        <div *ngIf="i != 0" class="subbar" [style.left.%]="value.width" [style.backgroundColor]="value.color"></div>
+        <div *ngIf="i != 0" [ngClass]="i % 2 == 0 ? 'arrow' : 'alternate-arrow'" [style.left]="'calc(' + value.width + '% - 1px)'"
+          [style]="'border-bottom: 3px solid ' + value.color"></div>
+      </ng-container>
+    </div>
+    <div *ngIf="config.width == 1" class="d-flex flex-column">
+      <div *ngFor="let value of values;" class="d-flex justify-content-between t-12 bottom-divider p-2">
+        <span [style.color]="value.color">{{ value.name }}</span>
+        <span class="pww-color" tooltip="{{ value.tooltipValue }}">
+          {{ value.formattedValue }}
+        </span>
+      </div>
+    </div>
+    <div *ngIf="config.width > 1" class="d-flex flex-wrap justify-content-around pb-2 px-0 pt-0">
+      <div *ngFor="let value of values; let i = index" class="d-flex flex-column m-2">
+        <div class="m-0 t-14 w-color">
+          <span class="ml-3" tooltip="{{ value.tooltipValue }}" placement="top">{{ value.formattedValue }}</span>
+        </div>
+        <div class="d-flex align-items-center mt-1 justify-content-center">
+          <span class="squircle mr-2" [style.backgroundColor]="value.color"></span>
+          <div class="sub-text l-color text-uppercase">
+            {{ value.name }}
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>

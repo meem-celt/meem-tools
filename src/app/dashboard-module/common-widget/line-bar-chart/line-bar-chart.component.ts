@@ -74,7 +74,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
         let colors = [...this.colors];
         for (let i = 0; i < metrics.length; i++) {
           test += '<div class="d-flex flex-row align-items-end"><div>';
-          test += '<span class="squircle mr-2" style="background-color: ' + colors[i] + ';">';
+          test += '<span class="circtangle mr-2" style="background-color: ' + colors[i] + ';">';
           test += '</span></div><div class="sub-text l-color text-uppercase">' + metrics[i].name + '</div></div>';
         }
         test += '</div><div class="d-flex flex-column align-items-end">';

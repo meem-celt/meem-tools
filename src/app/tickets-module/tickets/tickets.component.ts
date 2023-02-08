@@ -1,10 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { lastValueFrom, Subscription } from 'rxjs';
-import { format, startOfMonth } from 'date-fns/esm';
+import { Subscription } from 'rxjs';
+import { addDays, addYears, endOfMonth, format, startOfMonth } from 'date-fns/esm';
 import { CompactType, GridsterConfig, GridType } from 'angular-gridster2';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
-import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UserService } from 'src/app/_services/user.service';
@@ -19,52 +18,6 @@ import { Utility } from 'src/app/_helper/utils';
 })
 export class TicketsComponent implements OnInit {
   page = DatatableConfig.TICKETS;
-  /* Variables for tickets breakdown widget */
-  widgetHeight = 185;
-  summaryData;
-  widgetHeader = {
-    title: 'Tickets SLA',
-    subtitle: ''
-  }
-  widgetMappings = [
-    {
-      label: 'Overdue',
-      isMain: true,
-      isBar: false,
-      isPercentage: true,
-      value: 'overdue'
-    },
-    {
-      label: 'To Do',
-      isMain: false,
-      isBar: false,
-      value: 'to_do'
-    },
-    {
-      label: 'Completed',
-      isMain: false,
-      isBar: true,
-      value: 'completed'
-    },
-    {
-      label: 'In Progress',
-      isMain: false,
-      isBar: false,
-      value: 'in_progress'
-    },
-    {
-      label: 'Not Started',
-      isMain: false,
-      isBar: false,
-      value: 'not_started'
-    }
-  ]
-
-  /* Variables for critical tickets widget */
-  ticketsCreatedTodayHeader = {
-    title: 'Tickets Raised Today',
-  };
-  ticketsCreatedToday;
   expandTableView = false;
   globalFilterSubscription: Subscription;
   globalFilter: any;
@@ -97,38 +50,300 @@ export class TicketsComponent implements OnInit {
       rows: 1
     }
   ];
-  config = [
-    {
-      x_axis: 0,
-      y_axis: 0,
-      width: 1,
-      height: 1,
-      chart_type: 'Scorecard'
-    },
-    {
-      x_axis: 1,
-      y_axis: 0,
-      width: 2,
-      height: 1,
-      chart_type: 'Progress'
-    },
-    {
-      x_axis: 2,
-      y_axis: 0,
-      width: 1,
-      height: 1,
-      chart_type: 'Scorecard'
-    }
-  ];
+  config = [];
 
   constructor(
-    private service: ApiService,
     private dataShare: DataShareService,
     private router: Router,
     private breadcrumbService: BreadcrumbService,
     private userService: UserService) { }
 
   ngOnInit(): void {
+    let today = new Date();
+    let userId = this.userService?.userProfileDetails?.id;
+    this.config = [
+      {
+        "x_axis": 0,
+        "y_axis": 0,
+        "width": 1,
+        "height": 1,
+        "chart_type": "Scorecard",
+        "url": "core/ticket/metrics/",
+        "params": {
+          "report_parameters": {
+            "annotate": [
+              {
+                "field": "status__count",
+                "name": "Ticket_Count"
+              }
+            ],
+            "date_range": {
+              "end_date": format(addDays(today, -1), "yyyy-MM-dd"),
+              "start_date": format(addYears(today, -4), "yyyy-MM-dd")
+            },
+            "metrics": [
+              "status__count"
+            ],
+            "start_date_field_name": "expected_due_date",
+            "end_date_field_name": "expected_due_date",
+            "dimension_filters": [
+              {
+                "filters": [
+                  {
+                    "field": "reporter",
+                    "value": userId,
+                    "operator_string": "=",
+                    "include": true
+                  }
+                ]
+              }
+            ]
+          },
+        },
+        "title": "Tickets Breached SLA"
+      },
+      {
+        "x_axis": 1,
+        "y_axis": 0,
+        "width": 2,
+        "height": 1,
+        "chart_type": "Progress",
+        "params": {
+          "reports": [
+            {
+              "report_parameters": {
+                "annotate": [
+                  {
+                    "field": "status__count",
+                    "name": "Ticket Count"
+                  }
+                ],
+                "date_range": {
+                  "end_date": format(endOfMonth(today), "yyyy-MM-dd"),
+                  "start_date": format(startOfMonth(today), "yyyy-MM-dd")
+                },
+                "metrics": [
+                  "status__count"
+                ],
+                "dimensions": [
+                  "status__name"
+                ],
+                "dimension_filters": [
+                  {
+                    "filters": [
+                      {
+                        "field": "assignees",
+                        "value": userId,
+                        "operator_string": "=",
+                        "include": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              "view": "core.views.TicketNewViewSet"
+            },
+            {
+              "report_parameters": {
+                "annotate": [
+                  {
+                    "field": "status__count",
+                    "name": "Overdue_Count"
+                  }
+                ],
+                "date_range": {
+                  "end_date": format(addDays(today, -1), "yyyy-MM-dd"),
+                  "start_date": format(addYears(today, -4), "yyyy-MM-dd")
+                },
+                "metrics": [
+                  "status__count"
+                ],
+                "start_date_field_name": "expected_due_date",
+                "end_date_field_name": "expected_due_date",
+                "dimension_filters": [
+                  {
+                    "filters": [
+                      {
+                        "field": "assignees",
+                        "value": userId,
+                        "operator_string": "=",
+                        "include": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              "view": "core.views.TicketNewViewSet"
+            },
+            {
+              "report_parameters": {
+                "annotate": [
+                  {
+                    "field": "status__count",
+                    "name": "Created_Count"
+                  }
+                ],
+                "date_range": {
+                  "end_date": format(endOfMonth(today), "yyyy-MM-dd"),
+                  "start_date": format(startOfMonth(today), "yyyy-MM-dd")
+                },
+                "metrics": [
+                  "status__count"
+                ],
+                "dimension_filters": [
+                  {
+                    "filters": [
+                      {
+                        "field": "assignees",
+                        "value": userId,
+                        "operator_string": "=",
+                        "include": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              "view": "core.views.TicketNewViewSet"
+            }
+          ]
+        },
+        "title": "Tickets SLA (MTD)",
+        "dimensions": {
+          "Completed": {
+            "color": "#FFFFFF",
+            "key": "status__name",
+            "metric": "Ticket Count",
+            "bar": true
+          },
+          "In Progress": {
+            "color": "#19D27E",
+            "key": "status__name",
+            "metric": "Ticket Count"
+          },
+          "Not Started": {
+            "color": "#FF9800",
+            "key": "status__name",
+            "metric": "Ticket Count"
+          }
+        },
+        "highlight": {
+          "name": "Overdue",
+          "key": "Overdue",
+          "isPercentage": true
+        }
+      },
+      {
+        "x_axis": 2,
+        "y_axis": 0,
+        "width": 1,
+        "height": 1,
+        "chart_type": "Scorecard",
+        "url": "core/ticket/metrics/",
+        "params": {
+          "report_parameters": {
+            "annotate": [
+              {
+                "field": "status__count",
+                "name": "Ticket_Count"
+              }
+            ],
+            "date_range": {
+              "end_date": format(today, "yyyy-MM-dd"),
+              "start_date": format(today, "yyyy-MM-dd")
+            },
+            "metrics": [
+              "status__count"
+            ],
+            "dimension_filters": [
+              {
+                "filters": [
+                  {
+                    "field": "reporter",
+                    "value": userId,
+                    "operator_string": "=",
+                    "include": true
+                  }
+                ]
+              }
+            ]
+          },
+        },
+        "title": "Tickets Raised Today",
+        "bottomInfo": {
+          "params": {
+            "metrics": [
+              {
+                "formula": "((Ticket_Count - Previous_Ticket_Count) / Previous_Ticket_Count) * 100",
+                "name": "Percentage Change",
+                "returnType": "float"
+              }
+            ],
+            "reports": [
+              {
+                "report_parameters": {
+                  "annotate": [
+                    {
+                      "field": "status__count",
+                      "name": "Ticket_Count"
+                    }
+                  ],
+                  "date_range": {
+                    "end_date": format(today, "yyyy-MM-dd"),
+                    "start_date": format(today, "yyyy-MM-dd")
+                  },
+                  "metrics": [
+                    "status__count"
+                  ],
+                  "dimension_filters": [
+                    {
+                      "filters": [
+                        {
+                          "field": "reporter",
+                          "value": userId,
+                          "operator_string": "=",
+                          "include": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "view": "core.views.TicketNewViewSet"
+              },
+              {
+                "report_parameters": {
+                  "annotate": [
+                    {
+                      "field": "status__count",
+                      "name": "Previous_Ticket_Count"
+                    }
+                  ],
+                  "date_range": {
+                    "end_date": format(addYears(today, -1), "yyyy-MM-dd"),
+                    "start_date": format(addYears(today, -1), "yyyy-MM-dd")
+                  },
+                  "metrics": [
+                    "status__count"
+                  ],
+                  "dimension_filters": [
+                    {
+                      "filters": [
+                        {
+                          "field": "reporter",
+                          "value": userId,
+                          "operator_string": "=",
+                          "include": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "view": "core.views.TicketNewViewSet"
+              }
+            ]
+          }
+        }
+      }
+    ];
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(result => {
       let formatData = {};
       if (result && Object.keys(result).length) {
@@ -150,79 +365,6 @@ export class TicketsComponent implements OnInit {
     this.dataShare.setPermission('admin');
     this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: 'Tickets', url: this.router.url });
     localStorage.removeItem('ticketId');
-    this.getDataForWidgets();
-  }
-
-  getDataForWidgets() {
-    // this.startTime = new Date().getTime();
-    // Get count of tickets created today.
-    let today = format(new Date(), "yyyy-MM-dd");
-    let reporter = this.userService?.userProfileDetails?.id;
-    this.service.getTicket('count', { ticket_creation_date: today, reporter }).subscribe(result => {
-      this.ticketsCreatedToday = result + '';
-      // this.endTime = new Date().getTime();
-      // this.mixpanelWidgetEvent('Tickets Raised Today');
-    })
-
-    // Get count of overdue tickets.
-    let monthRangeValue = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' + format((new Date()), 'yyyy-MM-dd');
-    let createdThisMonth = 0;
-    let overdueToday = 0;
-
-    lastValueFrom(this.service.getTicket('count', { ticket_creation_date__range: monthRangeValue })).then(result => {
-      createdThisMonth = result;
-      lastValueFrom(this.service.getTicket('count', { expected_due_date: today })).then(result => {
-        overdueToday = result;
-        // Get number of tickets in each status
-        let userId = this.userService?.userProfileDetails?.id;
-        let submissionParams = {
-          "report_parameters": {
-            "time_dimension": "month",
-            "date_range": {
-              "start_date": format(startOfMonth(new Date()), 'yyyy-MM-dd'),
-              "end_date": format(new Date(), "yyyy-MM-dd")
-            },
-            "dimensions": [
-              "status", "status__name"
-            ],
-            "dimension_filters": [
-              {
-                "filters": [
-                  {
-                    "field": "assignees",
-                    "value": userId,
-                    "operator_string": "=",
-                    "include": true
-                  }
-                ],
-                "operator_string": "or"
-              }
-            ],
-            "metrics": ["status__count"],
-            "order_by": [
-            ]
-          }
-        }
-        this.service.getTicketMetrics(submissionParams).subscribe(result => {
-          // Initialization
-          this.summaryData = {};
-          this.widgetMappings.forEach(item => {
-            this.summaryData[item['value']] = 0;
-          })
-
-          if (createdThisMonth > 0)
-            this.summaryData['overdue'] = Math.round((overdueToday / createdThisMonth) * 100);
-          else
-            this.summaryData['overdue'] = 0;
-
-          result.forEach(status => {
-            this.summaryData[this.convertToSnakeCase(status['status__name'])] = status['status__count'];
-          })
-          // this.endTime = new Date().getTime();
-          // this.mixpanelWidgetEvent('Tickets SLA');
-        })
-      })
-    });
   }
 
   toggleView(event: boolean) {

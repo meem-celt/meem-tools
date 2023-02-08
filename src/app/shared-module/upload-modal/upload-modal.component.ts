@@ -545,6 +545,7 @@ export class UploadModalComponent {
         this.dataShare.setPageReload(true);
         this.navigateId = '';
         this.dataShare.closeDialogBox();
+        this.closeModalWithoutReload(true);
         this.dataShare.setLoaderState({ loading: false });
       }
     }
