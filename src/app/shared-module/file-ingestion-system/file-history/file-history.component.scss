@@ -1,25 +1,5 @@
 @import 'voiro-color';
 
-.history {
-    height: 60px;
-}
-
-.history:hover {
-    background-color: $hue !important;
-}
-
-::-webkit-scrollbar-thumb:vertical {
-    background-color: $light-gray;
-}
-  
-.history:nth-child(odd) {
-    background-color: $ghost-white;
-}
-
-.history:nth-child(even) {
-    background-color: $white-color;
-}
-
 .history-scroll {
     overflow-y: scroll;
 }

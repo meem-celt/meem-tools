@@ -29,6 +29,50 @@ export class FileIngestionSystemComponent {
     }
   };
   fileData = [];
+  historyMeta = {
+    "url": "core/lead/?fields=id,name&",
+    "isSearchBar" : true,
+    'height': 350,
+    "firstSection": {
+      "type": "logo",
+      "class": "ic-24 w-color px-2",
+      "logo": "lineItem"
+    },
+    "middleSection": {
+      "mainHeader": {
+        "key": "title",
+        "class": "sbh-14 d-color",
+        "width": 200
+      },
+      "subHeader": {
+        class: "sbh-10 d-color ",
+        "keysArr": [
+          {
+            "key": "key1",
+            "class": ""
+          },
+          {
+            "key": "key2",
+            "class": ""
+          },
+          {
+            "key": "key3",
+            "class": ""
+          }
+        ]
+      }
+    },
+    "lastSection": {
+      "mainHeader": {
+        "key": "modified_by",
+        "class": "t-10 d-color"
+      },
+      "subHeader": {
+        "key": "last_modified",
+        "class": "t-10 manatee-color"
+      }
+    }
+  }
   constructor(private utilService: UtilsService,
     private modalService: BsModalService) {
       // remove later

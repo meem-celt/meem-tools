@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, Input } from '@angular/core';
+import { Meta } from '@angular/platform-browser';
 import { Subject, debounceTime } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -9,56 +10,12 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class FileHistoryComponent {
   @Input() fileData;
+  @Input() meta;
   loaded = false;
   scrollLoader = false;
   startHistory = 0;
-  isNumber = isNaN;
   searchValue: string = '';
   private subject: Subject<any> = new Subject();
-  meta = {
-    "url": "core/lead/?fields=id,name&",
-    "isSearchBar" : true,
-    'height': 350,
-    "firstSection": {
-      "type": "logo",
-      "class": "ic-24 w-color px-2",
-      "logo": "lineItem"
-    },
-    "middleSection": {
-      "mainHeader": {
-        "key": "title",
-        "class": "sbh-14 d-color",
-        "width": 200
-      },
-      "subHeader": {
-        class: "sbh-10 d-color ",
-        "keysArr": [
-          {
-            "key": "key1",
-            "class": ""
-          },
-          {
-            "key": "key2",
-            "class": ""
-          },
-          {
-            "key": "key3",
-            "class": ""
-          }
-        ]
-      }
-    },
-    "lastSection": {
-      "mainHeader": {
-        "key": "modified_by",
-        "class": "t-10 d-color"
-      },
-      "subHeader": {
-        "key": "last_modified",
-        "class": "t-10 manatee-color"
-      }
-    }
-  }
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {

@@ -178,6 +178,7 @@ import { MultiDatepickerComponent } from './custom-forms/multi-datepicker/multi-
 import { DynamicColumnsComponent } from './datatable/dynamic-columns/dynamic-columns.component';
 import { FileIngestionSystemComponent } from './file-ingestion-system/file-ingestion-system.component';
 import { FileHistoryComponent } from './file-ingestion-system/file-history/file-history.component';
+import { HistoryComponent } from './file-ingestion-system/file-history/history/history.component';
 
 @NgModule({
   declarations: [
@@ -334,7 +335,8 @@ import { FileHistoryComponent } from './file-ingestion-system/file-history/file-
     MultiDatepickerComponent,
     DynamicColumnsComponent,
     FileIngestionSystemComponent,
-    FileHistoryComponent
+    FileHistoryComponent,
+    HistoryComponent
   ],
   imports: [
     CommonModule,
