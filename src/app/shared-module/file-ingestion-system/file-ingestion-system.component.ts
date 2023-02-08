@@ -40,11 +40,18 @@ export class FileIngestionSystemComponent {
     "title": "History",
     "hoverActions" : [
       {
-        "url" : "core/download",
         "type" : "download",
         "tooltip" : "Download",
         "tooltipPlacement" : "left",
-        "class" : "icon2-download ic-16 d-color"
+        "class" : "icon2-download ic-16 d-color",
+        "download" : {
+          "url": "core/report?",
+          "urlParams" : {'fields' : 'id,name,report_file'},
+          "lookUpParam" : "id",
+          "lookUpKeyInDownloadData" : "report_file",
+          "success" : "Report download Success",
+          "error" : "Report download failed"
+        }
       }
     ],
     'height': 350,
