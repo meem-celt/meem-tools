@@ -2,9 +2,14 @@
     <label class="sbh-10 sb-color text-uppercase">{{ meta?.title ? meta.title : '' }}</label>
     <input type="text" class="form-control" placeholder="Search" (input)="search($event.target.value)">
 </div>
-<div class="mr-1 loadingAnim" *ngIf="fileData && fileData.length >= 0 && loaded" (scroll)="scroll()"
-    class="history-scroll" [style.height.px]="(meta?.height) ? meta.height : '350'">
-    <div *ngFor="let data of fileData | filter:searchValue;let i=index">
+<div *ngIf="!dataFetch && scrollLoader"
+    class="text-center shb-14 text-uppercase blue-haze-color my-5">
+    <div class="spinner-border text-primary" role="status" style="width: 2rem; height: 2rem;z-index: 10000;">
+    </div>
+</div>
+<div class="mr-1 loadingAnim" *ngIf="fileData && fileData.length >= 0 && dataFetch" (scroll)="scroll()"
+    class="history-scroll" id="history-scroll" [style.height.px]="(meta?.height) ? meta.height : '350'">
+    <div *ngFor="let data of fileData;let i=index">
         <app-history [historyData]="data" [meta]="meta"></app-history>
     </div>
     <div *ngIf="fileData && fileData.length > 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">
@@ -15,5 +20,5 @@
         </div>
     </div>
     <div *ngIf="fileData.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No
-        History To Be Displayed</div>
+        Data To Be Displayed</div>
 </div>

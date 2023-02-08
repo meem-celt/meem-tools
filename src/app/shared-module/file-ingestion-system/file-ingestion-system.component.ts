@@ -30,8 +30,13 @@ export class FileIngestionSystemComponent {
   };
   fileData = [];
   historyMeta = {
-    "url": "core/lead/?fields=id,name&",
+    "url": "core/lead/?",
+    "urlParams" : {
+      "fields" : "id,name",
+      "depth"  : 1
+    },
     "isSearchBar" : true,
+    "isSearchUsingURL" : true,
     "title": "History",
     "hoverActions" : [
       {
