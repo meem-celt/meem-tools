@@ -63,18 +63,6 @@ export class SummaryTableComponent {
       lastValueFrom(this.api.postBaseURL('core/report/', params)).then(result => {
         if (result && Array.isArray(result)) {
           let data = {};
-          result = [
-            {
-              "booked": 1,
-              "property": "hpw1",
-              "pitched": 2
-            },
-            {
-              "booked": 3,
-              "property": "hpw2",
-              "pitched": 4
-            }
-          ];
           eval(this.evalResponse); // in config write the JS code to save value to local variable data.
           this.data = data ? data : {};
           this.loaded = true;
