@@ -897,7 +897,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   isSelect(opt) {
-    if (this.valueDropDown && opt.id === this.valueDropDown['id']) {
+    const lookUpKey = this.fields?.metaData?.['pkKey'] ? this.fields.metaData['pkKey'] : 'id';
+    if (this.valueDropDown && (opt[lookUpKey] === this.valueDropDown[lookUpKey])) {
       return true;
     }
     return false;

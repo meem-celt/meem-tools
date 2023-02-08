@@ -65,8 +65,10 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     setTimeout(() => {
       if (this.secondFormGroup) {
         const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-        formArray.clear();
-        this.addFgToFormArray(this.externalData);
+        if (formArray) {
+          formArray.clear();
+          this.addFgToFormArray(this.externalData);
+        }
       } else {
         this.loadExternalData();
       }
@@ -110,11 +112,17 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     Object.keys(params).forEach(key => {
       getParams[key] = this.fieldCS.getProcessedData(params[key]);
     });
-    this.secondFormGroup.reset();
+    const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+    const values = formArray.value.filter(el => el.id === undefined );
     lastValueFrom(this.api.getBaseURL(url + this.api.toQueryParams(getParams))).then(result => {
-      this.addValues(result);
+      //this.addValues(result);
+      console.log(values)
+      formArray.clear();
+      this.addFgToFormArray(values);
       this.dataShare.setLoaderState({ loading: false });
     }).catch(error => {
+      formArray.clear();
+      this.addFgToFormArray(values);
       this.dataShare.setLoaderState({ loading: false });
       console.log(error)
     });
@@ -138,7 +146,6 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   addValues(values) {
     if (this.secondFormGroup && this.secondFormGroup.get(this.arrayField)) {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-      formArray.clear();
       for (let i = 0; i < values.length; i++) {
         this.addFgToFormArray(values[i]);
       }

@@ -856,16 +856,19 @@ export class FieldControlService {
               }
               formValue[field['key']] = formValue[field['key']].map((el: any) => {
                 let newObj = Object.assign({}, el);
+                const multiInputFormFields = JSON.parse(sessionStorage.getItem('multiInputFormFields'));
                 for (let key in newObj) {
+                  const fieldConfig = multiInputFormFields?.[(field['key'])].filter(el => el.key === key);
                   if (newObj[key] === undefined) {
                     delete newObj[key];
+                  } else if(fieldConfig?.[0]?.['metaData']?.['customFieldForPost'] && newObj[key].hasOwnProperty(fieldConfig[0]['metaData']['customFieldForPost'])) {
+                    newObj[key] = newObj[key][fieldConfig[0]['metaData']['customFieldForPost']];
                   } else if (newObj[key]?.id) {
                     newObj[key] = newObj[key].id;
                   } else if(typeof(newObj[key]) === 'object' && !isNaN(Date.parse(newObj[key]))) {
                     newObj[key] = format(newObj[key], 'yyyy-MM-dd');
                   }
                 }
-                const multiInputFormFields = JSON.parse(sessionStorage.getItem('multiInputFormFields'));
                 if(multiInputFormFields && multiInputFormFields.hasOwnProperty(field['key']) && multiInputFormFields?.[(field['key'])]) {
                   newObj = this.setCustomFieldsData(newObj, multiInputFormFields[(field['key'])]);
                 }
