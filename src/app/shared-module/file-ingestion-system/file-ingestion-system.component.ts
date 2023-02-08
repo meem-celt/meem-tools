@@ -26,75 +26,75 @@ export class FileIngestionSystemComponent {
       "title": "name",
       "last_modified": "created_date",
       "download": "file"
+    },
+    historyMeta : {
+      "url": "core/lead/?",
+      "urlParams" : {
+        "fields" : "id,name",
+        "depth"  : 1
+      },
+      "isSearchBar" : true,
+      "isSearchUsingURL" : true,
+      "title": "History",
+      "hoverActions" : [
+        {
+          "type" : "download",
+          "tooltip" : "Download",
+          "tooltipPlacement" : "left",
+          "class" : "icon2-download ic-16 d-color",
+          "download" : {
+            "url": "core/report?",
+            "urlParams" : {'fields' : 'id,name,report_file'},
+            "lookUpParam" : "id",
+            "lookUpKeyInDownloadData" : "report_file",
+            "success" : "Report download Success",
+            "error" : "Report download failed"
+          }
+        }
+      ],
+      'height': 350,
+      "firstSection": {
+        "type": "logo",
+        "class": "ic-24 w-color px-2",
+        "logo": "lineItem"
+      },
+      "middleSection": {
+        "mainHeader": {
+          "key": "title",
+          "class": "sbh-14 d-color",
+          "width": 200
+        },
+        "subHeader": {
+          class: "sbh-10 d-color ",
+          "keysArr": [
+            {
+              "key": "key1",
+              "class": ""
+            },
+            {
+              "key": "key2",
+              "class": ""
+            },
+            {
+              "key": "key3",
+              "class": ""
+            }
+          ]
+        }
+      },
+      "lastSection": {
+        "mainHeader": {
+          "key": "modified_by",
+          "class": "t-10 d-color"
+        },
+        "subHeader": {
+          "key": "last_modified",
+          "class": "t-10 manatee-color"
+        }
+      }
     }
   };
   fileData = [];
-  historyMeta = {
-    "url": "core/lead/?",
-    "urlParams" : {
-      "fields" : "id,name",
-      "depth"  : 1
-    },
-    "isSearchBar" : true,
-    "isSearchUsingURL" : true,
-    "title": "History",
-    "hoverActions" : [
-      {
-        "type" : "download",
-        "tooltip" : "Download",
-        "tooltipPlacement" : "left",
-        "class" : "icon2-download ic-16 d-color",
-        "download" : {
-          "url": "core/report?",
-          "urlParams" : {'fields' : 'id,name,report_file'},
-          "lookUpParam" : "id",
-          "lookUpKeyInDownloadData" : "report_file",
-          "success" : "Report download Success",
-          "error" : "Report download failed"
-        }
-      }
-    ],
-    'height': 350,
-    "firstSection": {
-      "type": "logo",
-      "class": "ic-24 w-color px-2",
-      "logo": "lineItem"
-    },
-    "middleSection": {
-      "mainHeader": {
-        "key": "title",
-        "class": "sbh-14 d-color",
-        "width": 200
-      },
-      "subHeader": {
-        class: "sbh-10 d-color ",
-        "keysArr": [
-          {
-            "key": "key1",
-            "class": ""
-          },
-          {
-            "key": "key2",
-            "class": ""
-          },
-          {
-            "key": "key3",
-            "class": ""
-          }
-        ]
-      }
-    },
-    "lastSection": {
-      "mainHeader": {
-        "key": "modified_by",
-        "class": "t-10 d-color"
-      },
-      "subHeader": {
-        "key": "last_modified",
-        "class": "t-10 manatee-color"
-      }
-    }
-  }
   constructor(private utilService: UtilsService,
     private modalService: BsModalService) {
       // remove later

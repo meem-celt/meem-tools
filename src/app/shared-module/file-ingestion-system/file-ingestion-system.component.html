@@ -24,8 +24,8 @@
             </div>
         </div>
         <div class="border-right"></div>
-        <div class="w-50">
-            <app-file-history [fileData]="fileData" [meta]="historyMeta"></app-file-history>
+        <div class="w-50" *ngIf="metaConfig.historyMeta">
+            <app-file-history [fileData]="fileData" [meta]="metaConfig.historyMeta"></app-file-history>
         </div>
     </div>
 </div>
