@@ -7,6 +7,7 @@ import { TicketsRoutingModule } from './tickets-routing.module';
 import { TicketDetailComponent } from './ticket-detail/ticket-detail.component';
 import { CreatedTodayWidgetComponent } from './tickets/created-today-widget/created-today-widget.component';
 import { TicketTimelineComponent } from './ticket-detail/ticket-timeline/ticket-timeline.component';
+import { DashboardNewModule } from '../dashboard-new-module/dashboard-new.module';
 
 @NgModule({
   declarations: [
@@ -20,7 +21,8 @@ import { TicketTimelineComponent } from './ticket-detail/ticket-timeline/ticket-
     FormsModule,
     ReactiveFormsModule,
     SharedModuleModule,
-    TicketsRoutingModule
+    TicketsRoutingModule,
+    DashboardNewModule
   ],
   exports: [
     TicketTimelineComponent

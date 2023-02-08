@@ -126,6 +126,7 @@ export class UploadModalComponent {
     })
 
     this.navigateIdSubscription = this.dataShare.getUploadDocsAfterCreate().subscribe(result => {
+      console.log(result);
       if (result['navigateId'] !== '') {
         if (result['noRedirection']) {
           this.noRedirection = true;
@@ -133,6 +134,7 @@ export class UploadModalComponent {
           this.noRedirection = false;
         }
         this.navigateId = result['navigateId'];
+        console.log('hi2');
         this.submitForm(true);
       }
     })
@@ -381,6 +383,7 @@ export class UploadModalComponent {
     if (!uploadAfterCreation && this.checkForErrors()) {
       return;
     }
+    console.log('hi3');
     this.dataShare.setLoaderState({ loading: true });
     let form;
     this.successUpload = 0;
@@ -391,6 +394,7 @@ export class UploadModalComponent {
     this.isNewRecord = (!isNaN(Number(this.pageId)) || !isNaN(Number(this.parentRecordId))) ? false : true;
 
     if (this.insidePane) {
+      console.log('hi4');
       this.isNewRecord = this.isSidePaneEditMode ? false : true;
     }
 
@@ -403,6 +407,7 @@ export class UploadModalComponent {
     } else {
       currentId = !isNaN(this.pageId) ? this.pageId : '';
     }
+    console.log(currentId);
 
     if (this.isNewRecord) { //Submit logic for new records
       if (uploadAfterCreation) {
@@ -413,6 +418,7 @@ export class UploadModalComponent {
         return;
       }
     }
+    console.log('hi5');
 
     // Upload each of the files.
     if (this.overallForm.value.length > 0) {
@@ -496,6 +502,7 @@ export class UploadModalComponent {
             });
           }
         } else {
+          console.log(this.insidePane, this.navigateId, this.isSidePaneEditMode);
           if ((this.insidePane && this.navigateId) || !this.insidePane || this.isSidePaneEditMode) {
             this.service.uploadDocuments(this.url, form).subscribe(result => {
               if (result) {

@@ -1,11 +1,24 @@
 @import "voiro-color";
 
 .input-group-btn {
-    border-top-right-radius: 6px;
-    border-bottom-right-radius: 6px;
-    border: solid 1px $light-gray;
-    // border-left: none !important;
-    background-color: $patten-blue;
+    &:not(.dark) {
+        border-top-right-radius: 6px;
+        border-bottom-right-radius: 6px;
+        border: solid 1px $light-gray;
+        background-color: $patten-blue;
+    }
+    &.dark {
+        color: $slate-gray;
+    }
+    &.horizontal {
+        height: 16px;
+    }
+}
+
+.input-group.horizontal {
+    width: 75px;
+    flex-wrap: nowrap;
+    align-items: center;
 }
 
 /* remove border between controls */
@@ -27,6 +40,19 @@
     &::placeholder {
         color: $slate-gray !important;
         font-size: 12px;
+    }
+
+    &.horizontal {
+        flex: 0 0 60px;
+        height: 14px;
+    }
+
+    &.dark:focus {
+        background-color: transparent;
+    }
+
+    &[readonly] {
+        background-color: transparent;
     }
 }
 

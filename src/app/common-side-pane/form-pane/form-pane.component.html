@@ -33,13 +33,13 @@
                 <button type="button" class="btn btn-link btn-sm px-0" (click)="reset()">Reset</button>
             </div>
             <div class="mx-4">
-                <div class="t-12 fw-400 p-2 ml-0 mr-3 mb-2 mt-2 font-italic note rounded" *ngIf="errorMessage">
+                <div class="t-12 fw-400 p-2 ml-0 mb-2 mt-2 font-italic note rounded" *ngIf="errorMessage">
                     {{ errorMessage | clientNameConvention | async }}
                 </div>
             </div>
         </ng-container>
 
-        <div [style.height]="'calc(100vh - 200px' + (errorMessage ? ' - 8px' : '') + (id ? ' + 27px' : '') + (isTab ? ' + 11px': '') + ')'" 
+        <div [style.height]="'calc(100vh - 160px' + (errorMessage ? ' - 43px' : '') + (id ? ' + 27px' : '') + (isTab ? ' - 27px': '') + ')'" 
             class="px-4 overflow-y-auto">
             <div *ngIf="activeTab?.meta?.summary" class="mb-4">
                 <app-meta-data-grid [entityId]="id" [componentName]="activeTab.meta.summary" [metaDataConfig]="gridConfig"></app-meta-data-grid>

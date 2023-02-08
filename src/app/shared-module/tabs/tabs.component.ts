@@ -345,6 +345,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
 
     if (this.firstTab) {
       this.mixPanelTabClickedEvent(activeTab);
+      this.dataShare.togglDataTableExpanded(true);
     } else {
       this.firstTab = false;
     }

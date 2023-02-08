@@ -1,28 +1,14 @@
-<div class="container-fluid row col mx-0 p-0 d-flex col flex-column w-100 mt-4 pt-1">
-    <div *ngIf="!expandTableView" class="d-flex row top-half">
-        <div class="col-8">
-            <app-revenue-breakdown-widget 
-                [useCurrencyFormat]="'false'"
-                [showDate]="false"
-                [mappings]="widgetMappings"
-                [height]="widgetHeight"
-                [header]="widgetHeader"
-                [summaryData]="summaryData">
-            </app-revenue-breakdown-widget>                        
+<gridster *ngIf="grid?.length && !expandTableView" [options]="options" class="top-half">
+    <gridster-item *ngFor="let item of grid; let i = index" [item]="item">
+        <div class="gridster-item-content">
+            <dashboard-common-widget [config]="config[i]" [noGlobalFilter]="true"></dashboard-common-widget>
         </div>
-        <div class="col-4">
-            <app-created-today-widget
-                [header]="ticketsCreatedTodayHeader"
-                [data]="ticketsCreatedToday"
-            >
-            </app-created-today-widget>
-        </div>
-    </div>
-    <div id="tabs" class="mx-0 p-0 mt-3">
-        <app-tabs *ngIf="globalFilter"
-            [datatableFilterParams]="globalFilter"
-            (expandTable)="toggleView($event)"
-            [pageName]="page">
-        </app-tabs>
-    </div>
+    </gridster-item>
+</gridster>
+<div id="tabs" class="mx-0 mt-3" style="padding: 0 20px">
+    <app-tabs *ngIf="globalFilter"
+        [datatableFilterParams]="globalFilter"
+        (expandTable)="toggleView($event)"
+        [pageName]="page">
+    </app-tabs>
 </div>

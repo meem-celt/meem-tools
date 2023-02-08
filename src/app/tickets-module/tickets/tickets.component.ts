@@ -2,11 +2,11 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { lastValueFrom, Subscription } from 'rxjs';
 import { format, startOfMonth } from 'date-fns/esm';
+import { CompactType, GridsterConfig, GridType } from 'angular-gridster2';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UserService } from 'src/app/_services/user.service';
 import { Utility } from 'src/app/_helper/utils';
 
@@ -14,7 +14,7 @@ import { Utility } from 'src/app/_helper/utils';
   selector: 'app-tickets',
   templateUrl: './tickets.component.html',
   host: {
-    class: 'd-flex container-fluid'
+    class: 'd-flex flex-column container-fluid dashwrap'
   }
 })
 export class TicketsComponent implements OnInit {
@@ -68,30 +68,82 @@ export class TicketsComponent implements OnInit {
   expandTableView = false;
   globalFilterSubscription: Subscription;
   globalFilter: any;
-
-  // Mixpanel
-  startTime: number;
-  endTime: number;
+  options: GridsterConfig = {
+    maxCols: 4,
+    minCols: 4,
+    gridType: GridType.VerticalFixed,
+    compactType: CompactType.CompactUpAndLeft,
+    fixedRowHeight: 196,
+    setGridSize: true,
+    margin: 20
+  };
+  grid = [
+    {
+      x: 0,
+      y: 0,
+      cols: 1,
+      rows: 1
+    },
+    {
+      x: 1,
+      y: 0,
+      cols: 2,
+      rows: 1
+    },
+    {
+      x: 2,
+      y: 0,
+      cols: 1,
+      rows: 1
+    }
+  ];
+  config = [
+    {
+      x_axis: 0,
+      y_axis: 0,
+      width: 1,
+      height: 1,
+      chart_type: 'Scorecard'
+    },
+    {
+      x_axis: 1,
+      y_axis: 0,
+      width: 2,
+      height: 1,
+      chart_type: 'Progress'
+    },
+    {
+      x_axis: 2,
+      y_axis: 0,
+      width: 1,
+      height: 1,
+      chart_type: 'Scorecard'
+    }
+  ];
 
   constructor(
     private service: ApiService,
     private dataShare: DataShareService,
     private router: Router,
     private breadcrumbService: BreadcrumbService,
-    private mixpanelService: MixpanelService,
     private userService: UserService) { }
 
   ngOnInit(): void {
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(result => {
-      if (result && Object.keys(result)) {
+      let formatData = {};
+      if (result && Object.keys(result).length) {
         Object.keys(result).forEach(key => {
-          if (result[key] === undefined || result[key] === null) {
-            delete result[key];
+          if (result[key] !== undefined && result[key] !== null) {
+            if (Array.isArray(result[key])) {
+              formatData[key] = result[key].map((value: any) => typeof value == 'object' ? value?.id : value).join(',');
+            } else {
+              formatData[key] = typeof result[key] == 'object' ? result[key]?.id : result[key];
+            }
           }
         });
       }
-      if (result && !Utility.deepEqual(this.globalFilter, result)) {
-        this.globalFilter = Object.assign({}, result);
+      if (Object.keys(formatData).length && !Utility.deepEqual(this.globalFilter, formatData)) {
+        this.globalFilter = {...formatData};
       }
     });
     this.dataShare.setStickyHeaderTitle({ 'page': 'tickets', 'title': 'Tickets' });
@@ -102,14 +154,14 @@ export class TicketsComponent implements OnInit {
   }
 
   getDataForWidgets() {
-    this.startTime = new Date().getTime();
+    // this.startTime = new Date().getTime();
     // Get count of tickets created today.
     let today = format(new Date(), "yyyy-MM-dd");
     let reporter = this.userService?.userProfileDetails?.id;
     this.service.getTicket('count', { ticket_creation_date: today, reporter }).subscribe(result => {
       this.ticketsCreatedToday = result + '';
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent('Tickets Raised Today');
+      // this.endTime = new Date().getTime();
+      // this.mixpanelWidgetEvent('Tickets Raised Today');
     })
 
     // Get count of overdue tickets.
@@ -166,15 +218,16 @@ export class TicketsComponent implements OnInit {
           result.forEach(status => {
             this.summaryData[this.convertToSnakeCase(status['status__name'])] = status['status__count'];
           })
-          this.endTime = new Date().getTime();
-          this.mixpanelWidgetEvent('Tickets SLA');
+          // this.endTime = new Date().getTime();
+          // this.mixpanelWidgetEvent('Tickets SLA');
         })
       })
     });
   }
 
-  toggleView(event) {
+  toggleView(event: boolean) {
     this.expandTableView = event;
+    this.dataShare.togglDataTableExpanded(event);
   }
 
   convertToSnakeCase(str) {
@@ -188,10 +241,5 @@ export class TicketsComponent implements OnInit {
         str1 = str1 + (str[i]).toLowerCase();
     }
     return str1;
-  }
-
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent(title) {
-    this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
   }
 }

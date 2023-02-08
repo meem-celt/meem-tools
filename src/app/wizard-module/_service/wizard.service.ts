@@ -209,11 +209,13 @@ export class WizardService {
             errorMessage = metaDataURL.errorMessage.replace('created', title);
             this.utilService.setToast(!isError ? successMessage : errorMessage, !isError ? 'success' : 'error');
         }
+        console.log(this.hasUpload);
         if (!this.wizardData?.meta?.api_urls?.length || this.apiCount === this.wizardData.meta.api_urls.length) {
             this.dataShare.setLoaderState({ loading: false });
             if (!isError) {
                 if (this.hasUpload) {
-                  this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': id, 'noRedirection': true });
+                    console.log('hi1');
+                    this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': this.responseFromApi, 'noRedirection': true });
                 }
                 this.redirectToNewlyCreated();
             }
@@ -236,11 +238,16 @@ export class WizardService {
     }
 
     setKeysBasedOnAPIResponse(response, postUrlObj) {
-        if (response && postUrlObj['setKeyFromResponse'] && postUrlObj['setResponseKey']) {
-            if (Array.isArray(response)) {
-                this.responseFromApi = response.map(el => el[postUrlObj['setResponseKey']]);
-            } else {
-                this.responseFromApi = response[postUrlObj['setResponseKey']];
+        if (response && postUrlObj['setResponseKey']) {
+            if (postUrlObj['setKeyFromResponse']) {
+                if (Array.isArray(response)) {
+                    this.responseFromApi = response.map(el => el[postUrlObj['setResponseKey']]);
+                } else {
+                    this.responseFromApi = response[postUrlObj['setResponseKey']];
+                }
+            }
+            if (postUrlObj['storeKeyInLocalStorage']) {
+                localStorage.setItem(postUrlObj['storeKeyInLocalStorage'], response[postUrlObj['setResponseKey']]);
             }
         }
         if (response && postUrlObj['setNavigation'] && postUrlObj['setNavigationKey']) {

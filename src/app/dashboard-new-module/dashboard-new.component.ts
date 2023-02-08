@@ -50,7 +50,7 @@ export class DashboardNewComponent implements OnInit {
 
   ngOnInit(): void {
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(result => {
-      if (result && Object.keys(result)) {
+      if (result && Object.keys(result).length) {
         Object.keys(result).forEach(key => {
           if (result[key] === undefined || result[key] === null) {
             delete result[key];
