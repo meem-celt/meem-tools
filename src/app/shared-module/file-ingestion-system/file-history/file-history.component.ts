@@ -18,17 +18,20 @@ export class FileHistoryComponent {
   meta = {
     "url": "core/lead/?fields=id,name&",
     "isSearchBar" : true,
+    'height': 350,
     "firstSection": {
       "type": "logo",
-      "class": "",
+      "class": "ic-24 w-color px-2",
       "logo": "lineItem"
     },
     "middleSection": {
       "mainHeader": {
         "key": "title",
-        "class": ""
+        "class": "sbh-14 d-color",
+        "width": 200
       },
       "subHeader": {
+        class: "sbh-10 d-color ",
         "keysArr": [
           {
             "key": "key1",
@@ -48,11 +51,11 @@ export class FileHistoryComponent {
     "lastSection": {
       "mainHeader": {
         "key": "modified_by",
-        "class": ""
+        "class": "t-10 d-color"
       },
       "subHeader": {
         "key": "last_modified",
-        "class": ""
+        "class": "t-10 manatee-color"
       }
     }
   }
