@@ -13,7 +13,7 @@ export class HistoryComponent {
   isNumber = isNaN;
   showActionButton = false;
 
-  constructor(private service: ApiService, private utilsService: UtilsService) {}
+  constructor(private service: ApiService, private utilsService: UtilsService) { }
 
   actionOnClick(action) {
     if (action.type) {

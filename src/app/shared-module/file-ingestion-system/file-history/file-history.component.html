@@ -2,8 +2,7 @@
     <label class="sbh-10 sb-color text-uppercase">{{ meta?.title ? meta.title : '' }}</label>
     <input type="text" class="form-control" placeholder="Search" (input)="search($event.target.value)">
 </div>
-<div *ngIf="!dataFetch && scrollLoader"
-    class="text-center shb-14 text-uppercase blue-haze-color my-5">
+<div *ngIf="!dataFetch && scrollLoader" class="text-center shb-14 text-uppercase blue-haze-color my-5">
     <div class="spinner-border text-primary" role="status" style="width: 2rem; height: 2rem;z-index: 10000;">
     </div>
 </div>

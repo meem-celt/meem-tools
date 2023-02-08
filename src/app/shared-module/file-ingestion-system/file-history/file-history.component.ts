@@ -22,7 +22,7 @@ export class FileHistoryComponent {
     private cdr: ChangeDetectorRef) {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
-      (this.meta?.isSearchUsingURL && this.meta?.url) ? this.filterDataBySearchText(): '';
+      (this.meta?.isSearchUsingURL && this.meta?.url) ? this.filterDataBySearchText() : '';
     });
   }
 
