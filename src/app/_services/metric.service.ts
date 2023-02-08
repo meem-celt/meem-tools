@@ -117,6 +117,8 @@ export class MetricService {
                             filters[key].forEach((value: any) => {
                                 if (!isNaN(value.id)) {
                                     values.push(value.id);
+                                } else if (value.hasOwnProperty("name") && value.name) {
+                                    values.push(value.name);
                                 }
                             });
                             dimensionFilters.push({
