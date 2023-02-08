@@ -25,7 +25,6 @@ export class HistoryComponent {
             downloadMeta?.['lookUpParam'] && this.historyData?.hasOwnProperty(downloadMeta['lookUpParam']) ? params[downloadMeta['lookUpParam']] = this.historyData[downloadMeta['lookUpParam']] : '';
             const url = downloadMeta.url + this.service.toQueryParams(params);
             if (url) {
-              console.log(url)
               this.service.getBaseURL(url).subscribe({
                 next: result => {
                   if (downloadMeta?.['lookUpKeyInDownloadData'] && result.hasOwnProperty(downloadMeta?.['lookUpKeyInDownloadData']) && result[downloadMeta?.['lookUpKeyInDownloadData']].length > 0) {

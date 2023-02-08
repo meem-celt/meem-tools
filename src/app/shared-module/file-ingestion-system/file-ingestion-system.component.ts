@@ -29,6 +29,7 @@ export class FileIngestionSystemComponent {
     },
     historyMeta : {
       "url": "core/lead/?",
+      "loaderPosition" : 60,
       "urlParams" : {
         "fields" : "id,name",
         "depth"  : 1

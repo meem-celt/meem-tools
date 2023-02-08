@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, HostListener, Input } from '@angular/core
 import { Meta } from '@angular/platform-browser';
 import { Subject, debounceTime } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-file-history',
@@ -19,7 +20,8 @@ export class FileHistoryComponent {
   private subject: Subject<any> = new Subject();
 
   constructor(private service: ApiService,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef,
+    private dataShare: DataShareService) {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
       (this.meta?.isSearchUsingURL && this.meta?.url) ? this.filterDataBySearchText() : '';
@@ -35,6 +37,7 @@ export class FileHistoryComponent {
 
   reloadData() {
     this.dataFetch = false;
+    this.dataShare.setLoaderState({ loading: true, loaderPosition: (this.meta?.loaderPosition ? this.meta?.loaderPosition : 50) });
     this.getData();
   }
 
@@ -57,6 +60,7 @@ export class FileHistoryComponent {
   unsetLoader() {
     this.scrollLoader = false;
     this.dataFetch = true;
+    this.dataShare.setLoaderState({ loading: false });
     this.cdr.detectChanges();
   }
 
