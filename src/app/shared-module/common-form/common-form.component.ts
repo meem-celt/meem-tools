@@ -336,8 +336,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       }
       keys = keys.filter(el => !(el in dynamicFieldsKey));
       if (this.fields.some(el => el['metaData'].hasOwnProperty('isCustomField'))) {
-        const customFieldKey = this.metaValues?.['customFieldKey'] ? this.metaValues?.['customFieldKey'] : 'customFields';
-        keys.push(customFieldKey);
+        this.metaValues?.['customFieldKeys'] && Array.isArray(this.metaValues?.['customFieldKeys']) ? keys = [...keys, ...this.metaValues?.['customFieldKeys']] : keys.push('customFields');
       }
       const params = {
         "fields": keys.join(","),

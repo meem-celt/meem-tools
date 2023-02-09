@@ -793,19 +793,21 @@ export class UtilsService {
   }
   
   setSubmitData(existingData: any, updateData: any, metaData?) {
-    const customFieldKey = metaData?.['customFieldKey'] ? metaData?.['customFieldKey'] : 'customFields';
+    const customFieldKeys = metaData?.['customFieldKeys'] && Array.isArray(metaData?.['customFieldKeys']) ? metaData['customFieldKeys'] : ['customFields'];
     let returnData: any;
     let customFieldsData: any;
-    if (!existingData) {
-      existingData = {};
-    }
-    if (existingData[customFieldKey] && updateData[customFieldKey]) {
-      customFieldsData = { ...existingData[customFieldKey], ...updateData[customFieldKey] };
-    }
-    returnData = { ...existingData, ...updateData };
-    if (customFieldsData) {
-      returnData[customFieldKey] = customFieldsData;
-    }
+    customFieldKeys.forEach(customFieldKey => {
+      if (!existingData) {
+        existingData = {};
+      }
+      if (existingData[customFieldKey] && updateData[customFieldKey]) {
+        customFieldsData = { ...existingData[customFieldKey], ...updateData[customFieldKey] };
+      }
+      returnData = { ...existingData, ...updateData };
+      if (customFieldsData) {
+        returnData[customFieldKey] = customFieldsData;
+      }
+    });
     return returnData;
   }
 

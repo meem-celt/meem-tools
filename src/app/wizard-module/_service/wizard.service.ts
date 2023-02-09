@@ -246,11 +246,13 @@ export class WizardService {
     }
 
     removeCustomFieldsData(data, meta?) {
-        const customFieldKey = meta?.['customFieldKey'] ? meta?.['customFieldKey'] : 'customFields';
-        if (data.hasOwnProperty(customFieldKey)) {
-            Object.assign(data, data[customFieldKey]);
-            delete data[customFieldKey];
-        }
+        const customFieldKeys = meta?.['customFieldKeys'] && Array.isArray(meta?.['customFieldKeys']) ? meta['customFieldKeys'] : ['customFields'];
+        customFieldKeys.forEach(customFieldKey => {
+            if (data.hasOwnProperty(customFieldKey)) {
+                Object.assign(data, data[customFieldKey]);
+                delete data[customFieldKey];
+            }
+        });
     }
 
     async formGroupValidation(data: any, formName: string) {
