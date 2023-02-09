@@ -79,7 +79,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
       if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
         this.meta = result['results'][0].meta;
-        this.title = result['results'][0].title ? result['results'][0].title : '';
+        this.title = result['results'][0].title ?? '';
         this.editButton = this.meta?.['editTitle'] ? this.meta['editTitle'] : '';
         this.style = this.meta?.style;
         this.url = result['results'][0].url;
@@ -173,7 +173,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     if (this.meta?.delete && index < this.array.value.length &&  this.array.value[index].id) {
       this.dataShare.showDialogBox({
         icon: "icon2-warning",
-        title:  "Delete",
+        title:  "Delete" + (this.title ? (' ' + this.title) : ''),
         message: "Are you sure you want to delete?",
         actions: [
           {
@@ -188,13 +188,13 @@ export class MultiInputFieldsComponent implements AfterViewInit {
                 next: () => {
                   this.array.removeAt(index);
                   this.dataShare.setLoaderState({ loading: false });
-                  this.utilService.setToast("Deleted successfully");
+                  this.utilService.setToast((this.title ? (this.title + ' ') : '') + "Deleted successfully");
                   this.dataShare.setPageReload(true);
                   this.cdr.detectChanges();
                 },
                 error: () => {
                   this.dataShare.setLoaderState({ loading: false });
-                  this.utilService.setToast("Failed to delete");
+                  this.utilService.setToast("Failed to delete" + (this.title ? (' ' + this.title) : ''));
                 }
               });
             }
