@@ -29,7 +29,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-6 d-flex align-items-center" *ngIf="!isExpand && uploadDocsInfo.length>1" style="height: 70px;" (click)="isFilePreview ? isExpand = !isExpand : openEditUploadModal()">
+            <div class="col-6 d-flex align-items-center" *ngIf="!isExpand && uploadDocsInfo.length > 1" style="height: 70px;" (click)="isFilePreview ? isExpand = !isExpand : openEditUploadModal()">
                 <span class="link-btn primary-color t-12 fw-400 mx-2">+ {{ uploadDocsInfo.length -1 }} more</span>
             </div>
         </div>

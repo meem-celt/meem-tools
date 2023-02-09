@@ -1,13 +1,13 @@
 import { Component, OnInit, OnDestroy, Input, ChangeDetectorRef } from '@angular/core';
-import { bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
-import { LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_RO, LEAD_UPLOAD_SUPPORTING } from 'src/app/_config/uploadConstants.config';
+import { ActivatedRoute, Router } from '@angular/router';
+import { forkJoin, lastValueFrom, Observable, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ActivatedRoute, Router } from '@angular/router';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { defaultIfEmpty, forkJoin, lastValueFrom, Observable, Subscription, switchMap } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
+import { LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_RO, LEAD_UPLOAD_SUPPORTING } from 'src/app/_config/uploadConstants.config';
+import { bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-datatable-documents',
@@ -70,6 +70,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   roDocsMeta = {};
   groupByMeta = {};
   groupByDataLoader = false;
+  additionalRoWorkflow = false;
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router,
@@ -93,6 +94,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
     });
+    this.additionalRoWorkflow = this.utilsService.isPageComponentActions('roSupportingDocs');
   }
 
   disabledConfig() {
@@ -405,7 +407,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
       'noPagination' : true
     }
     await lastValueFrom(this.service.getBaseURL('core/brand/?' + this.service.toQueryParams(params))).then(res => {
-      brands = res ? res : [];
+      brands = res && Array.isArray(res) ? res.filter(el => el.roDocs_count > 0)  : [];
     });
     return brands;
   }
@@ -467,7 +469,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     });
   }
 
-  ngOnDestroy() {
+  ngOnDestroy(): void {
     if (this.routeSubscription) {
       this.routeSubscription.unsubscribe();
     }

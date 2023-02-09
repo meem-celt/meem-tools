@@ -19,8 +19,8 @@
                     [ngClass]="docView ? 'active':'inactive'">Document
                     View</span>
                 <span class="p-1 r-option toggle text-center" (click)="docView=false;getDocuments();docMetaInfoLoader=true;"
-                    [ngClass]="docView ? 'inactive':'active'">RO - Li
-                    Grouping</span>
+                    [ngClass]="docView ? 'inactive':'active'">
+                    {{ 'RO' | clientNameConvention | async }} - Li Grouping</span>
             </div>
             <div class="position-relative pr-4" [ngClass]="activeTab === 'supportingDocs' ? 'ml-auto' : ''" *ngIf="permission=='edit' || permission=='admin'" dropdown>
                 <a placement="bottom" class="mr-0 pr-0 cursor" dropdownToggle>
@@ -39,7 +39,8 @@
                     </li>
                     <li role="menuitem">
                         <span class="dropdown-item cursor t-12 text-capitalize py-2"
-                            (click)="openUploadModal('uploadSupportingDocs')">Upload Additional Documents</span>
+                            (click)="openUploadModal('uploadSupportingDocs')">
+                            Upload {{ 'Supporting Documents' | clientNameConvention | async }}</span>
                     </li>
                 </span>
             </div>
@@ -71,10 +72,10 @@
                                 {{ doc['name'] }}
                             </div>
                             <div class="col-5 text-right t-10 d-color"
-                                tooltip="{{ doc['roValue']  | formatNumberCommas : {'type':'currency', 'currency': currency.name} }}"
+                                tooltip="{{ doc['roValue']  | formatNumberCommas : {'type':'currency', 'currency': ((currency?.shortForm) ? currency.shortForm : currency.name)} }}"
                                 placement="top" placement="top" appEllipses *ngIf="doc?.['roValue'] && currency?.name">
                                 {{ doc['roValue'] | formatNumber:"":{'style':
-                                'currency','currency': currency.name, 'suffix':true,'suffixForm':
+                                'currency','currency': ((currency?.shortForm) ? currency.shortForm : currency.name), 'suffix':true,'suffixForm':
                                 'short','maximumFractionDigits':2} }}
                             </div>
                         </div>
@@ -116,7 +117,7 @@
         </ng-container>
         <ng-container *ngIf="activeTab === 'roDocs'  && !docView">
             <div style="padding-left: 18px !important;" class="row mx-0 tabs-row mt-3 pt-2"
-                [ngClass]="docMetaInfoLoader ? 'pointer-disable' : 'op-1'">
+                [ngClass]="additionalRoWorkflow ? (docMetaInfoLoader ? 'pointer-disable' : 'op-1') : 'd-none'">
                 <app-common-form [formName]="'roDocumentGroupBy'" [horizontalOrientation]="true" [submitOnChange]="true"
                     (processedValues)="groupByDataLoader = false;groupBy($event);"></app-common-form>
             </div>
@@ -198,7 +199,7 @@
         <ng-container *ngIf="activeTab === 'supportingDocs' && !docLoader">
             <div class="tab-inner-wrapper px-4">
                 <div class="row m-0">
-                    <span class="sbh-14 d-color">Signed/Approved Deal Grid Documents ({{dealGridDocuments.length}})</span>
+                    <span class="sbh-14 d-color">Deal Grid Documents ({{dealGridDocuments.length}})</span>
                 </div>
                 <div *ngIf="dealGridDocuments.length === 0" class="row m-0">
                     <div class="col text-uppercase text-center my-4 blue-haze-color">No Deal Grid Documents</div>
@@ -208,12 +209,8 @@
                         *ngFor="let doc of dealGridDocuments; let i = index"
                         class="col-12 p-0 m-0 supporting-doc-wrapper mb-3 mr-3">
                         <div class="row m-0 h-100">
-                            <div (mouseenter)="dealGridPreviewHover[i] = true"
-                                (mouseleave)="dealGridPreviewHover[i] = false"
-                                class="col-4 supporting-doc-inner-wrapper p-0">
-                                <span *ngIf="dealGridPreviewHover[i]; else fileIcon"
-                                    (click)="handleDownload(doc); $event.stopPropagation()"
-                                    class="icon2-download file-icon"></span>
+                            <div class="col-4 supporting-doc-inner-wrapper p-0">
+                                <span *ngIf="dealGridPreviewHover[i]; else fileIcon" class="file-icon"></span>
                                 <ng-template #fileIcon>
                                     <span *ngIf="!dealGridPreviewHover[i]" class="icon2-ro-doc file-icon"></span>
                                 </ng-template>
@@ -226,22 +223,18 @@
                     </div>
                 </div>
                 <div class="row m-0">
-                    <span class="sbh-14 d-color">Additional Documents ({{supportingDocuments.length}})</span>
+                    <span class="sbh-14 d-color">{{ 'Supporting Documents' | clientNameConvention | async }} ({{supportingDocuments.length}})</span>
                 </div>
                 <div *ngIf="supportingDocuments.length === 0" class="row m-0">
-                    <div class="col text-uppercase text-center my-4 blue-haze-color">No Additional Documents</div>
+                    <div class="col text-uppercase text-center my-4 blue-haze-color">No {{ 'Supporting Documents' | clientNameConvention | async }}</div>
                 </div>
                 <div *ngIf="supportingDocuments.length > 0" class="row m-0 my-4">
                     <div (click)="openFilePreviewModal(i, 'uploadSupportingDocs')"
                         *ngFor="let doc of supportingDocuments; let i = index"
                         class="col-12 p-0 m-0 supporting-doc-wrapper mb-3 mr-3">
                         <div class="row m-0 h-100">
-                            <div (mouseenter)="additionalGridPreviewHover[i] = true"
-                                (mouseleave)="additionalGridPreviewHover[i] = false"
-                                class="col-4 supporting-doc-inner-wrapper p-0">
-                                <span *ngIf="additionalGridPreviewHover[i]; else fileIcon"
-                                    (click)="handleDownload(doc); $event.stopPropagation()"
-                                    class="icon2-download file-icon"></span>
+                            <div class="col-4 supporting-doc-inner-wrapper p-0">
+                                <span *ngIf="additionalGridPreviewHover[i]; else fileIcon" class=" file-icon"></span>
                                 <ng-template #fileIcon>
                                     <span *ngIf="!additionalGridPreviewHover[i]" class="icon2-ro-doc file-icon"></span>
                                 </ng-template>
@@ -295,19 +288,19 @@
                         <div class="col-7 align pr-0">
                             <div *ngIf="roDocsMeta?.[docsGroup]?.['firstValue']?.['firstKey']">
                                 <span class="t-10 ts6 d-color text-uppercase"
-                                    tooltip="{{ doc[roDocsMeta?.[docsGroup]['firstValue']['firstKey']] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
+                                    tooltip="{{ doc[roDocsMeta?.[docsGroup]['firstValue']['firstKey']] | formatNumberCommas : {'type':'currency', 'currency': ((currency?.shortForm) ? currency.shortForm : currency.name)}  }} "
                                     placement="top" appEllipses [hideTooltip]="true" style="max-width: 150px;">
                                     {{ doc[roDocsMeta?.[docsGroup]['firstValue']['firstKey']] | formatNumber:"":{'style':
-                                    'currency','currency': currency.name, 'suffix':true,'suffixForm':
+                                    'currency','currency': ((currency?.shortForm) ? currency.shortForm : currency.name), 'suffix':true,'suffixForm':
                                     'short','maximumFractionDigits':2} }}
                                 </span>
                                 <span *ngIf="roDocsMeta?.[docsGroup]?.['firstValue']?.['secondKey']">
                                     /
                                     <span class="t-10 ts6 d-color text-uppercase"
-                                        tooltip="{{ doc?.[roDocsMeta?.[docsGroup]['firstValue']['secondKey']] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
+                                        tooltip="{{ doc?.[roDocsMeta?.[docsGroup]['firstValue']['secondKey']] | formatNumberCommas : {'type':'currency', 'currency': ((currency?.shortForm) ? currency.shortForm : currency.name)}  }} "
                                         placement="top" appEllipses [hideTooltip]="true" style="max-width: 70px;">
                                         {{ doc?.[roDocsMeta?.[docsGroup]['firstValue']['secondKey']] | formatNumber:"":{'style':
-                                        'currency','currency': currency.name, 'suffix':true,'suffixForm':
+                                        'currency','currency': ((currency?.shortForm) ? currency.shortForm : currency.name), 'suffix':true,'suffixForm':
                                         'short','maximumFractionDigits':2} }}
                                     </span>
                                 </span>
@@ -317,14 +310,14 @@
                         </div>
                         <div class="col-5 p-0 mt-n2" *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['key']">
                             <div *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['type'] === 'formatCurrency'"
-                                tooltip="{{ doc[roDocsMeta[docsGroup]['secondValue']['key']] | formatNumberCommas : {'type':'currency', 'currency': currency.name}  }} "
+                                tooltip="{{ doc[roDocsMeta[docsGroup]['secondValue']['key']] | formatNumberCommas : {'type':'currency', 'currency': ((currency?.shortForm) ? currency.shortForm : currency.name)}  }} "
                                 placement="top" appEllipses [hideTooltip]="true" class="t-10 ts6 d-color text-uppercase">
                                 {{ doc?.[roDocsMeta[docsGroup]['secondValue']['key']] | formatNumber:"":{'style':
-                                'currency','currency': currency.name, 'suffix':true,'suffixForm':
+                                'currency','currency': currency?.shortForm ? currency?.shortForm : ((currency?.shortForm) ? currency.shortForm : currency.name), 'suffix':true,'suffixForm':
                                 'short','maximumFractionDigits':2} }}
                             </div>
-                            <div *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['type'] !== 'formatCurrency'" ><span
-                                    class="t-10 ts6 d-color">{{ doc?.[roDocsMeta[docsGroup]['secondValue']['key']] ||
+                            <div *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['type'] !== 'formatCurrency'"><span
+                                    class="t-10 ts6 d-color" appEllipses style="max-width: 100px;">{{ doc?.[roDocsMeta[docsGroup]['secondValue']['key']] ||
                                     doc?.[roDocsMeta[docsGroup]['secondValue']['key']] >= 0 ?
                                     doc[roDocsMeta[docsGroup]['secondValue']['key']] : '-' }}</span></div>
                             <div class="sbh-10 ts6 l-color text-uppercase">{{ roDocsMeta[docsGroup]['secondValue']['label'] }}</div>
