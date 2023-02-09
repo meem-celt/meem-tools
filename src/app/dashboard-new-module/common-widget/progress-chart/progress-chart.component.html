@@ -22,7 +22,7 @@
         </span>
       </div>
     </div>
-    <div *ngIf="config.width > 1" class="d-flex flex-wrap justify-content-around pb-2 px-0 pt-0">
+    <div *ngIf="config.width > 1" class="d-flex flex-wrap justify-content-around pt-2 px-0 pt-0">
       <div *ngFor="let value of values; let i = index" class="d-flex flex-column m-2">
         <div class="m-0 t-14 w-color">
           <span class="ml-3" tooltip="{{ value.tooltipValue }}" placement="top">{{ value.formattedValue }}</span>
