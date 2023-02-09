@@ -130,8 +130,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
       } else {
         this.data = Array.isArray(result) ? [...result] : result;
       }
-      if (this.chartType)
-      if ((!this.data && this.data !== 0) || (Array.isArray(this.data) && !this.data.length)) {
+      if ((!this.data && this.data !== 0) || (Array.isArray(this.data) && !this.data.length) && !this.config?.showEmpty) {
         this.resultsArrived(true);
       } else {
         this.resultsArrived(false);

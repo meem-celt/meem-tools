@@ -108,6 +108,7 @@ export class TicketsComponent implements OnInit {
         "width": 2,
         "height": 1,
         "chart_type": "Progress",
+        "showEmpty": true,
         "params": {
           "reports": [
             {

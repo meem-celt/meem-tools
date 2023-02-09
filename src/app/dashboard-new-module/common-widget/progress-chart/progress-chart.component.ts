@@ -41,7 +41,7 @@ export class ProgressChartComponent implements OnChanges {
     this.values = [];
     if (this.config?.dimensions && Object.keys(this.config.dimensions).length) {
       Object.entries(this.config.dimensions).forEach(([key, dimension]) => {
-        let value = Array.isArray(this.data) ? this.data.find((row: any) => row[dimension['key']] == key)[dimension['metric']] : 0;
+        let value = Array.isArray(this.data) ? (this.data.find((row: any) => row[dimension['key']] == key)?.[dimension['metric']] ?? 0) : 0;
         this.pushChartData(dimension['name'] ?? key, value, dimension['color'], dimension['bar']);
       });
     } else if (this.config?.metrics && Object.keys(this.config.metrics).length) {
