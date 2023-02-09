@@ -1343,10 +1343,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
       case "edit":
         if (['Meeting', 'Contact', 'Master Agencies', 'Action Item', 'Commitment'].includes(this.footerTitle) && id) {
-          this.dataShare.toggleCommonSidePaneState({
-            'id': id,
-            'key': this.rowAction.key, 'isOpened': true
-          });
+          this.dataShare.toggleCommonSidePaneState({ 'id': id, 'isOpened': true, 'paneType': DatatableConfig.FORMPANE, 'data': { 'key': this.rowAction.key } });
         } else {
           this.formUtilService.setCreateEditForm(id, this.getAddButtonId(detailPageUrl, addButtonId), event?.data?.current_user_permission);
         }
