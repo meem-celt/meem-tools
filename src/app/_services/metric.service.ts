@@ -31,7 +31,7 @@ export class MetricService {
                 if (exists > -1) {
                     dimensionFilters.splice(exists, 1);
                 }
-                let ignoreFilters = ['dimensionType', 'CustomRange', 'YearRange', 'MonthRange', 'DayRange', 'search'];
+                let ignoreFilters = ['dimensionType', 'CustomRange', 'YearRange', 'MonthRange', 'DayRange', 'search', 'pagination'];
                 if (config?.ignoreGlobalFilters?.length) {
                     ignoreFilters = [...ignoreFilters, ...config.ignoreGlobalFilters];
                 }
@@ -89,16 +89,6 @@ export class MetricService {
                                             'field_name': timeDimension
                                         }
                                     ]
-                                });
-                            });
-                        } else if (key == 'pagination') {
-                            params.forEach((param: any) => {
-                                Object.assign(param.report_parameters, {
-                                    // 'meta_in_response': true,
-                                    'pagination': {
-                                        limit: filters[key]['value'],
-                                        offset: filters[key]['offset']
-                                    }
                                 });
                             });
                         } else if (Array.isArray(filters[key])) {
@@ -160,19 +150,32 @@ export class MetricService {
             }
         });
 
+        let returnParams: any;
+
         if (url == 'core/report/') {
-            let addedParams = {
+            returnParams = {
                 reports: [...params]
             };
             Object.entries(config.params).forEach(([key, property]) => {
                 if (key != 'reports') {
-                    addedParams[key] = property;
+                    returnParams[key] = property;
                 }
             });
-            return {...addedParams};
         } else {
-            return {...params[0]};
+            returnParams = {...params[0]};
         }
+
+        if (filters?.pagination) {
+            Object.assign(returnParams.report_parameters, {
+                'meta_in_response': true,
+                'pagination': {
+                    limit: filters.pagination['value'],
+                    offset: filters.pagination['offset']
+                }
+            });
+        }
+
+        return returnParams;
     }
 
     formatValue(maxValue: any, value: number, suffix = true, currencyFormat: string, decimalsFormat: number, isPercentage = false, formatValues = true) {

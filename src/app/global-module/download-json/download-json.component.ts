@@ -24,7 +24,7 @@ export class DownloadJSONComponent implements OnInit {
   showDropDown = false;
   fileTypeOptions = [
     { label: '.csv', value: 'csv' },
-    { label: '.xlsx', value: 'xlsx' }
+    { label: '.xls', value: 'xls' }
   ];
 
   constructor(private modalService: BsModalService,
@@ -76,21 +76,21 @@ export class DownloadJSONComponent implements OnInit {
     // For other browsers: 
     // Create a link pointing to the ObjectURL containing the blob.
     const downloadData = window.URL.createObjectURL(newBlob);
+    const value = this.downloadForm.value;
     let link = document.createElement('a');
     link.href = downloadData;
-    const value = this.downloadForm.value
     link.download = `${value.file_name}.${value.format}`;
     // this is necessary as link.click() does not work on the latest firefox
     link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
 
-    setTimeout(function () {
+    setTimeout(() => {
       // For Firefox it is necessary to delay revoking the ObjectURL
       window.URL.revokeObjectURL(data);
       link.remove();
     }, 100);
     this.closeAndDestroy();
     this.utilService.clearToast();
-    this.utilService.setToast('Download successful');
+    this.utilService.setToast('Downloaded successfully');
   }
 
   download() {
@@ -100,14 +100,19 @@ export class DownloadJSONComponent implements OnInit {
         let data: string;
         if (this.columns?.length) {
           let time_dimension = this.timely ? (this.timely.substring(0, 1) + this.timely.substring(1)) : '';
-          data = [
+          result = [
             this.columns.map((column: any) => column.name == 'time_dimension' ? time_dimension : column.name),
               ...result.map((row: any) => {
                   let output = [];
                   this.columns.forEach((column: any) => output.push(this.formatDownloadData(row[column.key == 'time_dimension' ? this.timely : column.key], column?.type, this.timely)));
                   return output;
               })
-          ].map(e => e.join(',')).join('\n');
+          ];
+          if (this.downloadForm.value.format == 'csv') {
+            data = result.map((e: string[]) => e.join(',')).join('\n');
+          } else {
+            data = this.convertToXlsxData(result);
+          }
         } else {
           data = result;
         }
@@ -118,6 +123,32 @@ export class DownloadJSONComponent implements OnInit {
     }
   }
 
+  convertToXlsxData(data: string[][]) {
+    let xlsxData = '';
+    xlsxData += '<?xml version="1.0"?>\n';
+    xlsxData += '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"\n';
+    xlsxData += ' xmlns:o="urn:schemas-microsoft-com:office:office"\n';
+    xlsxData += ' xmlns:x="urn:schemas-microsoft-com:office:excel"\n';
+    xlsxData += ' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"\n';
+    xlsxData += ' xmlns:html="http://www.w3.org/TR/REC-html40">\n';
+    xlsxData += ' <Worksheet ss:Name="Sheet1">\n';
+    xlsxData += '  <Table>\n';
+  
+    for (let i = 0; i < data.length; i++) {
+      xlsxData += '   <Row>\n';
+      for (let j = 0; j < data[i].length; j++) {
+        xlsxData += '    <Cell><Data ss:Type="String">' + data[i][j] + '</Data></Cell>\n';
+      }
+      xlsxData += '   </Row>\n';
+    }
+  
+    xlsxData += '  </Table>\n';
+    xlsxData += ' </Worksheet>\n';
+    xlsxData += '</Workbook>\n';
+  
+    return xlsxData;
+  }
+  
   formatDownloadData(value: any, type: string, timely: string) {
     if (!type) {
       return value;
