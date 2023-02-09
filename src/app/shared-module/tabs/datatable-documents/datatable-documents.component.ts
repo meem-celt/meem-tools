@@ -75,7 +75,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router,
     private cdr: ChangeDetectorRef) { }
 
-  ngAfterViewInit() {
+  ngOnInit(): void {
     this.routeSubscription = this.route.params.subscribe(params => {
       if ('id' in params) {
         this.urlId = params["id"];
@@ -88,9 +88,6 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
         this.getDocuments();
       }
     });
-  }
-
-  ngOnInit(): void {
     this.disabledConfig();
     this.loaded = true;
     this.dataShare.getPermission().subscribe(permission => {
