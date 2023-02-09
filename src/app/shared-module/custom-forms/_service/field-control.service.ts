@@ -275,7 +275,8 @@ export class FieldControlService {
     return name;
   }
 
-  setCustomFieldsData(patchData: any, customFields: any[]) {
+  setCustomFieldsData(patchData: any, customFields: any[], metaValues) {
+    const customFieldKey = metaValues?.['customFieldKey'] ? metaValues?.['customFieldKey'] : 'customFields';
     let formattedCustomFields = {};
     customFields = customFields.filter(field => field?.metaData?.['isCustomField']);
     if (customFields?.length) {
@@ -286,7 +287,7 @@ export class FieldControlService {
         }
       });
       if (Object.keys(formattedCustomFields).length) {
-        patchData['customFields'] = formattedCustomFields;
+        patchData[customFieldKey] = formattedCustomFields;
       }
     }
     return patchData;

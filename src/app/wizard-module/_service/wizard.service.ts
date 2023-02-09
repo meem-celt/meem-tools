@@ -245,16 +245,22 @@ export class WizardService {
         }
     }
 
+    removeCustomFieldsData(data, meta?) {
+        const customFieldKey = meta?.['customFieldKey'] ? meta?.['customFieldKey'] : 'customFields';
+        if (data.hasOwnProperty(customFieldKey)) {
+            Object.assign(data, data[customFieldKey]);
+            delete data[customFieldKey];
+        }
+    }
+
     async formGroupValidation(data: any, formName: string) {
-        if (data.hasOwnProperty('customFields')) {
-            Object.assign(data, data['customFields']);
-            delete data['customFields'];
-        } 
+        this.removeCustomFieldsData(data);
         let formGroupConfig: any;
         await lastValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
             formGroupConfig = result;
         });
         if (formGroupConfig && Array.isArray(formGroupConfig.results) && formGroupConfig.results.length > 0) {
+            this.removeCustomFieldsData(data, formGroupConfig.results[0].meta);
             const extraFields = await this.fieldCS.getDynamicField(formGroupConfig.results[0].fields, this.service, data);
             if (extraFields && extraFields.length > 0) {
                 formGroupConfig.results[0].fields.push(...extraFields);
@@ -350,15 +356,13 @@ export class WizardService {
 
     async checkFormGroup(errorFields: string[], formName: string): Promise<string | false> {
         let data = JSON.parse(sessionStorage.getItem('wizard'));
-        if (data.hasOwnProperty('customFields')) {
-            Object.assign(data, data['customFields']);
-            delete data['customFields'];
-        } 
+        this.removeCustomFieldsData(data);
         let formGroupConfig: any;
         await lastValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
             formGroupConfig = result;
         });
         if (formGroupConfig && Array.isArray(formGroupConfig.results) && formGroupConfig.results.length > 0) {
+            this.removeCustomFieldsData(data, formGroupConfig.results[0].meta);
             const extraFields = await this.fieldCS.getDynamicField(formGroupConfig.results[0].fields, this.service, data);
             if (extraFields && extraFields.length > 0) {
                 formGroupConfig.results[0].fields.push(...extraFields);

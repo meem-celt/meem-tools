@@ -9,6 +9,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
 import { BaseInputField } from '../custom-forms/base-input.field';
+import { WizardService } from 'src/app/wizard-module/_service/wizard.service';
 
 @Component({
   selector: 'app-common-form',
@@ -69,7 +70,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
     private api: ApiService, private cdr: ChangeDetectorRef, 
     private util: UtilsService, private el: ElementRef,
-    private utilService: UtilsService, private fb: UntypedFormBuilder) { 
+    private utilService: UtilsService, private fb: UntypedFormBuilder,
+    private wizardService : WizardService) { 
       this.dataShare.getPermission().subscribe(permission=>{
         this.permission = permission;
       });
@@ -120,13 +122,13 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
             }
           });
           processedValue = this.fieldCS.toValues(changedFields, this.form.getRawValue());
-          processedValue = this.fieldCS.setCustomFieldsData(processedValue, changedFields);
+          processedValue = this.fieldCS.setCustomFieldsData(processedValue, changedFields, this.metaValues);
         } else {
           processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue());
-          processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.fields);
+          processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.fields, this.metaValues);
         }
         let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
-        value = this.fieldCS.setCustomFieldsData(value, this.fields);
+        value = this.fieldCS.setCustomFieldsData(value, this.fields, this.metaValues);
         this.values.emit(value);
         this.processedValues.emit(processedValue);
         this.form.markAsUntouched();
@@ -272,10 +274,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     this.fields = this.fieldCS.toFormFieldObjects(this.fields);
     if (data && typeof data === 'object' && Object.keys(data).length > 0) {
       let combineData = {};
-      if (data.hasOwnProperty('customFields')) {
-        Object.assign(data, data['customFields']);
-        delete data['customFields'];
-      } 
+      this.wizardService.removeCustomFieldsData(data, this.metaValues);
       if (this.externalDataChange) {
         combineData = Object.assign({}, this.fieldCS.getValidValue(this.fieldCS.toValuesExceptional(this.fields, this.form.value)), data);
       } else {
@@ -337,17 +336,15 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       }
       keys = keys.filter(el => !(el in dynamicFieldsKey));
       if (this.fields.some(el => el['metaData'].hasOwnProperty('isCustomField'))) {
-        keys.push('customFields');
+        const customFieldKey = this.metaValues?.['customFieldKey'] ? this.metaValues?.['customFieldKey'] : 'customFields';
+        keys.push(customFieldKey);
       }
       const params = {
         "fields": keys.join(","),
         "depth": this.metaValues && this.metaValues['useCustomDepth'] ? this.metaValues['useCustomDepth'] : 1
       };
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
-        if (result.hasOwnProperty('customFields')) {
-          Object.assign(result, result['customFields']);
-          delete result['customFields'];
-        }
+        this.wizardService.removeCustomFieldsData(result, this.metaValues);
         result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
         this.fieldsData = result;
         this.setDataToExistingForm(result, formName, fields);
@@ -574,9 +571,9 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
           }
           this.formValueSubscription = this.form.valueChanges.pipe(debounceTime(1000)).subscribe(() => {
             let processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue());
-            processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.fields);
+            processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.fields, this.metaValues);
             let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
-            value = this.fieldCS.setCustomFieldsData(value, this.fields);
+            value = this.fieldCS.setCustomFieldsData(value, this.fields, this.metaValues);
             this.values.emit(value);
             this.processedValues.emit(processedValue);
           });

@@ -792,18 +792,19 @@ export class UtilsService {
     return noTargetingServers;
   }
   
-  setSubmitData(existingData: any, updateData: any) {
+  setSubmitData(existingData: any, updateData: any, metaData?) {
+    const customFieldKey = metaData?.['customFieldKey'] ? metaData?.['customFieldKey'] : 'customFields';
     let returnData: any;
     let customFieldsData: any;
     if (!existingData) {
       existingData = {};
     }
-    if (existingData['customFields'] && updateData['customFields']) {
-      customFieldsData = { ...existingData["customFields"], ...updateData["customFields"] };
+    if (existingData[customFieldKey] && updateData[customFieldKey]) {
+      customFieldsData = { ...existingData[customFieldKey], ...updateData[customFieldKey] };
     }
     returnData = { ...existingData, ...updateData };
     if (customFieldsData) {
-      returnData['customFields'] = customFieldsData;
+      returnData[customFieldKey] = customFieldsData;
     }
     return returnData;
   }
