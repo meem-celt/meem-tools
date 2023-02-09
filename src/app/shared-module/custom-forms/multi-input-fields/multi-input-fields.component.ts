@@ -175,6 +175,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         icon: "icon2-warning",
         title:  "Delete" + (this.title ? (' ' + this.title) : ''),
         message: "Are you sure you want to delete this" + (this.title ? (' ' + this.title) : '') + "?",
+        irreversible: true,
         actions: [
           {
             text: "Cancel",
