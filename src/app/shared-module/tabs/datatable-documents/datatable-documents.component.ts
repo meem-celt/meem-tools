@@ -1,13 +1,13 @@
 import { Component, OnInit, OnDestroy, Input, ChangeDetectorRef } from '@angular/core';
-import { bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
-import { LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_RO, LEAD_UPLOAD_SUPPORTING } from 'src/app/_config/uploadConstants.config';
+import { ActivatedRoute, Router } from '@angular/router';
+import { forkJoin, lastValueFrom, Observable, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ActivatedRoute, Router } from '@angular/router';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { defaultIfEmpty, forkJoin, lastValueFrom, Observable, Subscription, switchMap } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
+import { LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_RO, LEAD_UPLOAD_SUPPORTING } from 'src/app/_config/uploadConstants.config';
+import { bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-datatable-documents',
@@ -21,7 +21,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   activeTab = 'roDocs';
   routeSubscription: Subscription;
   reloadSubscription: Subscription;
-
+  dataSubscription: Subscription;
   // Document Arrays
   roDocuments = [];
   originalDocList = [];
@@ -77,15 +77,15 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
-    this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
-      if (result === true) {
-        this.disabledConfig();
-        this.getDocuments();
-      }
-    });
     this.routeSubscription = this.route.params.subscribe(params => {
       if ('id' in params) {
         this.urlId = params["id"];
+        this.getDocuments();
+      }
+    });
+    this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+      if (result === true) {
+        this.disabledConfig();
         this.getDocuments();
       }
     });
@@ -270,6 +270,9 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   }
 
   getDocuments() {
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
     this.roDocuments = [];
     this.dealGridDocuments = [];
     this.supportingDocuments = [];
@@ -279,7 +282,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     this.docLoader = true;
     if (this.urlId) {
       if (this.filters?.['roDocUrl']) {
-        this.service.getDocumentsArray(this.filters['roDocUrl'], this.urlId).subscribe(result => {
+        this.dataSubscription = this.service.getDocumentsArray(this.filters['roDocUrl'], this.urlId).subscribe(result => {
           result  = this.roDocsMeta?.['renameKeyWithNewName'] && result?.length > 0 ? result.map( el => el = {...el,...(Utility.renameKeyWithNewName(this.roDocsMeta['renameKeyWithNewName'], el)) }) : result;
           this.roDocuments = result;
           this.originalRoDocsData['roDocuments'] = this.roDocsData['roDocuments'] = result;
@@ -320,14 +323,14 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
         }, err => this.docLoader = false);
       }
       if (this.filters?.['dealGridUrl']) {
-        this.service.getDocumentsArraySupporting(this.filters['dealGridUrl'], this.urlId).subscribe(result => {
+        this.dataSubscription = this.service.getDocumentsArraySupporting(this.filters['dealGridUrl'], this.urlId).subscribe(result => {
           this.dealGridDocuments = result;
           this.dealGridDocuments.map(()=>this.dealGridPreviewHover.push(false));
           this.cdr.detectChanges();
         }, err => this.docLoader = false);
       }
       if (this.filters?.['supportingDocsUrl']) {
-        this.service.getDocumentsArraySupporting(this.filters['supportingDocsUrl'], this.urlId).subscribe(result => {
+        this.dataSubscription = this.service.getDocumentsArraySupporting(this.filters['supportingDocsUrl'], this.urlId).subscribe(result => {
           this.supportingDocuments = result;
           this.dealGridDocuments.map(()=>this.additionalGridPreviewHover.push(false));
           this.cdr.detectChanges();
@@ -466,12 +469,15 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     });
   }
 
-  ngOnDestroy() {
+  ngOnDestroy(): void {
+    if (this.routeSubscription) {
+      this.routeSubscription.unsubscribe();
+    }
     if (this.reloadSubscription) {
       this.reloadSubscription.unsubscribe();
     }
-    if (this.routeSubscription) {
-      this.routeSubscription.unsubscribe();
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
     }
   }
 }

@@ -16,13 +16,21 @@ export class TicketPaneComponent implements OnInit {
   name: string;
   status: string;
   subTab = 0;
-  tabs = ['Timeline'];
+  tabs = ['Timeline','Creatives'];
+  creativeData: {};
   permission: string;
+  mappings = {    
+    'Banner ID': 'extra_data__banner_id',
+    'Status': 'ticket_creative_status__name',
+    'Creative': 'extra_data__creative_link',
+    'Landing Page': 'extra_data__landing_page_link'
+  };
   
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.id = this.data.id;
+    this.setCreativesData(this.id);
   }
 
   getBaseData(result: any) {
@@ -37,5 +45,14 @@ export class TicketPaneComponent implements OnInit {
         this.cdr.detectChanges();
       });
     }
+  }
+
+  setCreativesData(id: number) {
+    this.service.getBaseURL(`creatives/creative/?depth=1&noPagination=true&ordering=created_date&ticket=` + id).subscribe(res => {
+      if (res) {
+        this.creativeData = { 'details': [ ...res ] }
+      }
+      this.cdr.detectChanges();
+    });
   }
 }

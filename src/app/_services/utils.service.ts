@@ -808,15 +808,22 @@ export class UtilsService {
   setSubmitData(existingData: any, updateData: any) {
     let returnData: any;
     let customFieldsData: any;
+    let extraFieldsData: any;
     if (!existingData) {
       existingData = {};
     }
     if (existingData['customFields'] && updateData['customFields']) {
       customFieldsData = { ...existingData["customFields"], ...updateData["customFields"] };
     }
+    if (existingData['extra_data'] && updateData['extra_data']) {
+      extraFieldsData = { ...existingData["extra_data"], ...updateData["extra_data"] };
+    }
     returnData = { ...existingData, ...updateData };
     if (customFieldsData) {
       returnData['customFields'] = customFieldsData;
+    }
+    if (extraFieldsData) {
+      returnData['extra_data'] = extraFieldsData;
     }
     return returnData;
   }

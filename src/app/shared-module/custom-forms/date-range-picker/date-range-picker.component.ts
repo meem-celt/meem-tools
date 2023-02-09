@@ -42,7 +42,7 @@ export class DateRangePickerComponent implements AfterViewInit {
         rangeInputFormat: 'DD MMM \'YY',
         isAnimated: true,
         rangeSeparator: ' - ',
-        adaptivePosition: true,
+        adaptivePosition: false,
         showWeekNumbers: false,
         showPreviousMonth: false,
         customTodayClass: 'custom-today-class'

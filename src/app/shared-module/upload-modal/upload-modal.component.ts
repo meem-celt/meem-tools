@@ -392,7 +392,6 @@ export class UploadModalComponent {
     this.dataShare.setLoaderState({ loading: true });
     let form;
     this.successUpload = 0;
-    const supportingFiles = [...this.supportingFiles];
     this.overallForm.setErrors({ 'invalid': true });
     let routes = this.router.url.split('/');
     this.pageId = routes[routes.length - 1];
@@ -508,9 +507,9 @@ export class UploadModalComponent {
             this.service.uploadDocuments(this.url, form).subscribe(result => {
               if (result) {
                 // Has supporting files.
-                if (supportingFiles.length > 0) {
+                if (this.supportingFiles?.length) {
                   let supportingSuccess = 0;
-                  supportingFiles.forEach((file) => {
+                  this.supportingFiles.forEach((file) => {
                     if(index === file['object_id']) {
                       let form = new FormData();
                       form.append('ro', result['id']);
@@ -528,7 +527,7 @@ export class UploadModalComponent {
                       supportingSuccess = supportingSuccess + 1;
                     }
                   })
-                  if (supportingSuccess === supportingFiles[index].length) {
+                  if (supportingSuccess === this.supportingFiles[index].length) {
                     this.utilService.setToast("RO Supporting Documents uploaded successfully", "success");
                   }
                 }
@@ -550,14 +549,14 @@ export class UploadModalComponent {
     if (this.uploadOverallFormLength && this.successUpload && (this.successUpload === this.uploadOverallFormLength)) {
       this.utilService.setToast(edit ? 'Document metadata has been edited.' : 'Document uploaded successfully.');
       this.uploadOverallFormLength = 0;
-      // if (this.isSidePaneEditMode) {
       this.dataShare.setUploadDocsInfo({ type: 'reloadUpload', value: this.overallForm.value });
-      // }
       if (!this.noRedirection) {
         this.closeModal();
       } else {
+        this.dataShare.setPageReload(true);
         this.navigateId = '';
         this.dataShare.closeDialogBox();
+        this.closeModalWithoutReload(true);
         this.dataShare.setLoaderState({ loading: false });
       }
     }

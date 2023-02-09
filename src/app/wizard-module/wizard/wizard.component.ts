@@ -58,7 +58,6 @@ export class WizardComponent implements OnInit {
   initialValue: any;
   populated = false;
   modalSubscription: Subscription;
-  wizardRedirectionURL: string;
   targetingType: string;
   disableButton = false;
   reset = 0;
@@ -129,7 +128,6 @@ export class WizardComponent implements OnInit {
         this.wizardTitle = result[0]['title'];
         this.activeTab = this.wizardTabs[this.activeTabIndex];
         this.formGroup = this.getDynamicFormName();
-        this.wizardRedirectionURL = result[0].redirectionURL;
         this.targetingType = result[0]?.meta?.type ? result[0]['meta']['type'] : '';
         this.setWizardData();
       }
@@ -301,7 +299,7 @@ export class WizardComponent implements OnInit {
   saveWizardItem() {
     this.isProcessing = true;
     this.dataShare.setLoaderState({ loading: true });
-    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, this.createAnother, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(async result => {
+    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.createAnother, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(async result => {
       this.errorFields = [];
       this.errorCount = 0;
       Object.keys(this.errorFieldSubscriptions).forEach(errorField => {

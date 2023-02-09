@@ -21,7 +21,7 @@ export class ChannelsComponent implements OnInit {
   advertisers: any;
   agency: any;
   brands: any;
-  loader: boolean = false;
+  loader = false;
 
   constructor(private dataShare: DataShareService,
     private api: ApiService,
