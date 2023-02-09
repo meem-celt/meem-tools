@@ -21,7 +21,7 @@ export class TicketPaneComponent implements OnInit {
   permission: string;
   mappings = {    
     'Banner ID': 'extra_data__banner_id',
-    'Status': 'ticket_creative_status',
+    'Status': 'ticket_creative_status__name',
     'Creative': 'extra_data__creative_link',
     'Landing Page': 'extra_data__landing_page_link'
   };
@@ -46,8 +46,9 @@ export class TicketPaneComponent implements OnInit {
       });
     }
   }
-  setCreativesData(id) {
-    this.service.getBaseURL(`creatives/creative/?noPagination=true&ticket=` + id).subscribe(res => {
+
+  setCreativesData(id: number) {
+    this.service.getBaseURL(`creatives/creative/?depth=1&noPagination=true&ordering=created_date&ticket=` + id).subscribe(res => {
       if (res) {
         this.creativeData = { 'details': [ ...res ] }
       }

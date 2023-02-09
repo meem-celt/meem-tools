@@ -384,7 +384,6 @@ export class UploadModalComponent {
     this.dataShare.setLoaderState({ loading: true });
     let form;
     this.successUpload = 0;
-    const supportingFiles = [...this.supportingFiles];
     this.overallForm.setErrors({ 'invalid': true });
     let routes = this.router.url.split('/');
     this.pageId = routes[routes.length - 1];
@@ -500,9 +499,9 @@ export class UploadModalComponent {
             this.service.uploadDocuments(this.url, form).subscribe(result => {
               if (result) {
                 // Has supporting files.
-                if (supportingFiles.length > 0) {
+                if (this.supportingFiles?.length) {
                   let supportingSuccess = 0;
-                  supportingFiles.forEach(file => {
+                  this.supportingFiles.forEach(file => {
                     let form = new FormData();
                     form.append('ro', result['id']);
                     form.append('document', file);
@@ -516,7 +515,7 @@ export class UploadModalComponent {
                       }
                     });
                   })
-                  if (supportingSuccess === supportingFiles[index].length) {
+                  if (supportingSuccess === this.supportingFiles[index].length) {
                     this.utilService.setToast("RO Supporting Documents uploaded successfully", "success");
                   }
                 }

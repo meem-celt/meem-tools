@@ -173,7 +173,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     if (this.meta?.delete && index < this.array.value.length &&  this.array.value[index].id) {
       this.dataShare.showDialogBox({
         icon: "icon2-warning",
-        title:  "DELETE",
+        title:  "Delete",
         message: "Are you sure you want to delete?",
         actions: [
           {
@@ -189,6 +189,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
                   this.array.removeAt(index);
                   this.dataShare.setLoaderState({ loading: false });
                   this.utilService.setToast("Deleted successfully");
+                  this.dataShare.setPageReload(true);
                   this.cdr.detectChanges();
                 },
                 error: () => {
