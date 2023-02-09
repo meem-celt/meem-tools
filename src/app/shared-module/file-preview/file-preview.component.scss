@@ -83,3 +83,9 @@
         padding: 10px 17px;
     }
 }
+
+.hover-action:hover {
+    opacity: 0.75;
+    color: $black !important;
+    text-decoration: none;
+}

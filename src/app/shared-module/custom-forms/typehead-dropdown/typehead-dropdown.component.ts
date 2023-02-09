@@ -139,7 +139,11 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       urlToMatch = urlToMatch.join('/');
       if (urls.includes(urlToMatch)) {
         let url = `${fieldUrl}${this.fields.metaData[urlToMatch]['param']}=${id}`;
-        if (this.fields.metaData[urlToMatch]['id']) {
+        if(this.fields.metaData?.[urlToMatch]?.['setParams']) {
+          this.params[this.fields.metaData?.[urlToMatch]?.param] = id;
+          return;
+        }
+        if (this.fields?.metaData?.[urlToMatch]?.['id']) {
           url = `${fieldUrl}${this.fields.metaData[urlToMatch]['param']}=${this.fields.metaData[urlToMatch]['id']}`;
         }
         if (url.includes('?createRightPane')) {
@@ -163,7 +167,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (this.fields?.metaData?.externalUrl && !this.form['isEditForm']) {
       lastValueFrom(this.service.getBaseURL(this.fields.metaData.externalUrl.replace('$urlId', this.urlId))).then(result => {
         let id = this.utilService.getValueFromInfiniteDepth(this.fields.metaData.key, result);
-        id ? this.form.controls[this.fields.key].setValue({ id: result[this.fields.metaData.key] }) : true;
+        (id && !this.form.controls[this.fields.key]?.value) ? this.form.controls[this.fields.key].setValue({ id: result[this.fields.metaData.key] }) : true;
+        this.form.controls[this.fields.key].markAsDirty();
       });
     }
   }
@@ -216,6 +221,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.form.controls[this.fields.key].statusChanges.subscribe(res => {
       if (res === 'DISABLED') {
         this.fields.disabled = true;
+      } else {
+        this.fields.disabled = false;
       }
     });
   }
@@ -732,7 +739,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     }
     params['start'] = this.next;
     const queryParams = Object.assign({}, params, this.params);
-
+    
     const lookUp = this.fields.metaData['lookUp'];
     let url;
     if (this.form['isEditForm'] && this.fields?.metaData?.editUrl) {
@@ -776,7 +783,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         }
       }
       this.options = this.options.concat(result['results']);
-
+      
       if (this.fields['metaData']['showAll']) {
         let firstOption = { id: 0, name: 'All' };
         this.options.splice(0, 0, firstOption);

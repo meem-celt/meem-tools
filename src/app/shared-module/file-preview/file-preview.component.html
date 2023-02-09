@@ -81,16 +81,16 @@
                     <div class="px-4 mb-2">
                         <div class="row mx-0 my-3">
                             <div class="col-12 d-flex justify-content-between px-0" *ngIf="permission=='edit' || permission=='admin'">
-                                <a class="cg-color t-12 cursor" (click)="replaceFile.click()"
+                                <a class="cg-color t-12 cursor hover-action" (click)="replaceFile.click()"
                                     [style.visibility]="docFormGroup && docFormGroup.includes('Lead') ? 'visible' : 'hidden'">
                                     <span class="ic-12 icon3-swap cg-color mr-1"></span>
                                     Replace Document
                                 </a>
                                 <input #replaceFile type="file" style="display:none"
                                     (change)="handleFileReplace(replaceFile)">
-                                <a (click)="openEditModal()" class="cg-color t-12 cursor"><span
+                                <a (click)="openEditModal()" class="cg-color t-12 cursor "><span
                                     class="icon3-edit ic-12 cg-color mr-1"></span>Edit</a>
-                                <a (click)="openDeleteModal()" class="cg-color t-12 cursor"><span
+                                <a (click)="openDeleteModal()" class="cg-color t-12 cursor hover-action"><span
                                     class="icon2-delete ic-12 cg-color mr-1"></span>Delete</a>
                             </div>
                         </div>
@@ -99,7 +99,8 @@
                             [data]="docs[currentDoc]"></app-meta-data-grid>
                     </div>
                     <div class="d-flex flex-column flex-grow-1" *ngIf="docFormGroup.includes('uploadROLeadForm')">
-                        <app-pane-tabs [tabs]="tabs" [small]="true" (changeTab)="currentTab = $event"></app-pane-tabs>
+                        <app-pane-tabs [tabs]="['Line Items', 'Supporting Documents']" 
+                            [count]="count" [small]="true" (changeTab)="currentTab = $event"></app-pane-tabs>
                         <div *ngIf="currentTab === 0" class="details-wrapper">
                             <ng-container *ngIf="docs[currentDoc]['lineItems']?.length">
                                 <div *ngFor="let lineItem of docs[currentDoc]['lineItems']"

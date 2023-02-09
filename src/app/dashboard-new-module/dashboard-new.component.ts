@@ -1,12 +1,13 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { CompactType, GridsterConfig, GridsterItem, GridType }  from 'angular-gridster2';
+import { CompactType, GridsterConfig, GridsterItem, GridType, GridsterComponent }  from 'angular-gridster2';
 import { Utility } from 'src/app/_helper/utils';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ApiService } from 'src/app/_services/api.service';
+import { UserService } from '../_services/user.service';
 
 @Component({
   selector: 'app-dashboard-new',
@@ -16,6 +17,7 @@ import { ApiService } from 'src/app/_services/api.service';
   }
 })
 export class DashboardNewComponent implements OnInit {
+  @ViewChild(GridsterComponent) gridster: GridsterComponent;
   serializedData = [];
   newSerializedData = [];
   expanded = false;
@@ -32,7 +34,6 @@ export class DashboardNewComponent implements OnInit {
   routeSubscription: Subscription;
   globalFilterSubscription: Subscription;
   globalFilter: any;
-  recheck = 0;
   config: string;
   apiData: any;
   apply = false;
@@ -43,7 +44,8 @@ export class DashboardNewComponent implements OnInit {
     private dataShare: DataShareService,
     private utilService: UtilsService,
     private service: ApiService,
-    private cdr: ChangeDetectorRef
+    public cdr: ChangeDetectorRef,
+    private userService: UserService
   ) { }
 
   ngOnInit(): void {
@@ -58,8 +60,26 @@ export class DashboardNewComponent implements OnInit {
       if (result && (result.hasOwnProperty('DayRange') || result.hasOwnProperty('MonthRange') || result.hasOwnProperty('YearRange')) && !Utility.deepEqual(this.globalFilter, result)) {
         this.globalFilter = Object.assign({}, result);
       }
+      if (result == null) {
+        this.dashboard = [];
+        this.globalFilter = null;
+        this.expanded = false;
+        setTimeout(() => {
+          this.newSerializedData = [...this.serializedData];
+          this.dashboard = this.serializedData.map(card => {
+            return {
+              x: card.x_axis,
+              y: card.y_axis,
+              cols: card.width ?? 1,
+              rows: card.height ?? 1
+            };
+          });
+          this.cdr.detectChanges();
+        }, 250);
+      }
     });
     this.routeSubscription = this.route.params.subscribe(params => {
+      this.apply = false;
       let name = params['id'];
 
       if (name) {
@@ -68,47 +88,53 @@ export class DashboardNewComponent implements OnInit {
         this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: name, url: this.router.url });
         this.getDashboard(name);
       } else {
-        this.apply = true;
-        // this.router.navigateByUrl('systems/pageNotFound');
+        if (this.userService.userProfileDetails?.is_superuser) {
+          this.apply = true;
+        } else {
+          this.router.navigateByUrl('systems/pageNotFound');
+        }
       }
     });
   }
 
   handleExpandDashboardGraph(index: number) {
     if (this.expanded) {
+      this.newSerializedData = [...this.serializedData];
       this.dashboard = this.serializedData.map(card => {
         return {
           x: card.x_axis,
           y: card.y_axis,
-          cols: card.width,
-          rows: card.height
+          cols: card.width ?? 1,
+          rows: card.height ?? 1
         };
       });
-      this.newSerializedData = [...this.serializedData];
     } else {
+      this.newSerializedData = [{...this.serializedData[index], expanded: true}];
       this.dashboard = [{
         x: 0,
         y: 0,
         cols: 4,
         rows: 4
       }];
-      this.newSerializedData = [{...this.serializedData[index], expanded: true}];
     }
+
+    setTimeout(() => {
+      this.gridster.updateGrid();
+    }, 2000);
 
     this.expanded = !this.expanded;
     setTimeout(() => {
-      this.recheck = this.recheck + 1;
       window.scroll({ top: 0, left: 0, behavior: 'smooth' });
-      this.cdr.detectChanges();
     }, 50);
   }
 
   getDashboard(name: string) {
-    this.service.getConfiguration('type=Dashboard&name=' + name).subscribe({ next: result => {
-      if (result?.[0]?.config?.cards) {
-        this.service.getConfiguration('type=Card&name__in=' + result[0].config.cards.map((cardThrough: any) => cardThrough?.card ?? '').join(',')).subscribe(cards => {
+    this.service.getConfiguration('type=Dashboard').subscribe({ next: result => {
+      let dashboard = result.find(dash => dash.name == name);
+      if (dashboard?.config?.cards) {
+        this.service.getConfiguration('type=Card&name__in=' + dashboard.config.cards.map((cardThrough: any) => cardThrough?.card ?? '').join(',')).subscribe(cards => {
           cards = cards.map(card => {
-            return { ...card.config, ...result[0].config.cards.find((cardThrough: any) => cardThrough?.card == card.name) };
+            return { ...card.config, ...dashboard.config.cards.find((cardThrough: any) => cardThrough?.card == card.name) };
           });
           this.serializedData = [...cards];
           this.newSerializedData = [...cards];
@@ -116,8 +142,8 @@ export class DashboardNewComponent implements OnInit {
             return {
               x: card.x_axis,
               y: card.y_axis,
-              cols: card.width,
-              rows: card.height
+              cols: card.width ?? 1,
+              rows: card.height ?? 1
             };
           });
           this.cdr.detectChanges();
@@ -134,7 +160,7 @@ export class DashboardNewComponent implements OnInit {
     try {
       this.apiData = JSON.parse(this.config);
     } catch (e) {
-      this.utilService.setToast('Invalid JSON', 'error');
+      this.utilService.setToast('Invalid JSON');
       return false;
     }
     if (Array.isArray(this.apiData)) {
@@ -149,8 +175,8 @@ export class DashboardNewComponent implements OnInit {
       return {
         x: card.x_axis,
         y: card.y_axis,
-        cols: card.width,
-        rows: card.height
+        cols: card.width ?? 1,
+        rows: card.height ?? 1
       };
     });
   }

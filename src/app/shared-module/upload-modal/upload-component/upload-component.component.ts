@@ -27,9 +27,9 @@ export class UploadComponent implements OnChanges {
   @Input() uploadSize: number;
   @Input() maxFiles: number;
   @Input() totalFiles: number;
+  @Input() activeIndex = -1;
   files: NgxFileDropEntry[] = [];
   filesArray = [];
-  activeIndex = -1;
   acceptedFileFormats = '*';
   maxUploadSize: number;
 

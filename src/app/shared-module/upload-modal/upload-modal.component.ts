@@ -332,7 +332,8 @@ export class UploadModalComponent {
               if (this.supportingFiles.length > 0) {
                 let supportingSuccess = 0;
                 this.supportingFiles.forEach(file => {
-                  if (file.object_id == result['id']) {
+                  // upload new supporting files only
+                  if (file.object_id == result['id'] && !file['id']) {
                     let form = new FormData();
                     form.append('ro', result['id']);
                     form.append('document', file);
@@ -345,6 +346,8 @@ export class UploadModalComponent {
                         supportingSuccess = supportingSuccess + 1;
                       }
                     });
+                  } else {
+                    supportingSuccess = supportingSuccess + 1;
                   }
                 })
                 if (supportingSuccess === this.supportingFiles.length) {
@@ -365,6 +368,8 @@ export class UploadModalComponent {
   checkForErrors() {
     this.overallForm.controls[this.activeFileIndex].markAllAsTouched();
     if (!this.overallForm.valid) {
+      const index = this.overallForm.controls.findIndex(controls => controls.invalid);
+      index >= 0 ? this.setActiveFileIndex(index) : ''; 
       let hiddenObjects = [];
       this.formFields.map(ele => ele?.metaData?.['hidden'] == true || ele?.metaData?.['isHidden'] == true ? hiddenObjects.push(ele.key) : true);
       let filteredObjects = Object.keys(this.overallForm.controls[this.activeFileIndex]['controls']).filter(control_name => this.overallForm.controls[this.activeFileIndex]['controls'][control_name]['status'] == 'INVALID');
@@ -372,7 +377,8 @@ export class UploadModalComponent {
       if (filteredObjects.length > 0) {
         this.currentTab = 0;
         setTimeout(() => {
-          document.getElementById(filteredObjects[0] + "_field").scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" });
+          document.getElementById(index + '_upload_field') ? document.getElementById(index + '_upload_field').scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" }) : '';
+          document.getElementById(filteredObjects[0] + "_field") ? document.getElementById(filteredObjects[0] + "_field").scrollIntoView({ behavior: "smooth", block: "end", inline: "nearest" }) : '';
         }, 50);
       }
     }
@@ -504,19 +510,23 @@ export class UploadModalComponent {
                 // Has supporting files.
                 if (supportingFiles.length > 0) {
                   let supportingSuccess = 0;
-                  supportingFiles.forEach(file => {
-                    let form = new FormData();
-                    form.append('ro', result['id']);
-                    form.append('document', file);
-                    form.append('name', file['name']);
-                    this.service.updateLeadROSupportDoc(form).subscribe({
-                      next: () => {
-                        supportingSuccess = supportingSuccess + 1;
-                      },
-                      error: () => {
-                        supportingSuccess = supportingSuccess + 1;
-                      }
-                    });
+                  supportingFiles.forEach((file) => {
+                    if(index === file['object_id']) {
+                      let form = new FormData();
+                      form.append('ro', result['id']);
+                      form.append('document', file);
+                      form.append('name', file['name']);
+                      this.service.updateLeadROSupportDoc(form).subscribe({
+                        next: () => {
+                          supportingSuccess = supportingSuccess + 1;
+                        },
+                        error: () => {
+                          supportingSuccess = supportingSuccess + 1;
+                        }
+                      });
+                    } else {
+                      supportingSuccess = supportingSuccess + 1;
+                    }
                   })
                   if (supportingSuccess === supportingFiles[index].length) {
                     this.utilService.setToast("RO Supporting Documents uploaded successfully", "success");
@@ -554,7 +564,7 @@ export class UploadModalComponent {
   }
 
   filterSupportingDocs(){
-    return this.supportingFiles.filter(ele=>ele.object_id==this.files[this.activeFileIndex].id);
+    return this.supportingFiles.filter(ele=>ele.object_id== (this.files[this.activeFileIndex].id ? this.files[this.activeFileIndex].id : this.activeFileIndex));
   }
   
   setActiveFileIndex(index) {
@@ -612,7 +622,7 @@ export class UploadModalComponent {
   }
 
   handleFileUploadForSupportingDoc(files) {
-    files['object_id'] = this.files[this.activeFileIndex].id;
+    files['object_id'] = this.files[this.activeFileIndex].id ? this.files[this.activeFileIndex].id : this.activeFileIndex;
     files['ro'] = this.files[this.activeFileIndex].id;
     files['unique_id'] = this.supportingFiles.length;
     this.supportingFiles.push(files);
@@ -734,7 +744,7 @@ export class UploadModalComponent {
       next: () => {
         if (deleteApi == 'deleteGenericDoc' || deleteApi === 'deleteLeadROSupportDoc') {
           this.showDeleteSuccessToast(false);
-          let index = this.supportingFiles.findIndex(ele => ele.id = deleteId);
+          let index = this.supportingFiles.findIndex(ele => ele.id == deleteId);
           index > -1 ? this.supportingFiles.splice(index, 1) : '';
         } else {
           this.showDeleteSuccessToast();
@@ -827,23 +837,13 @@ export class UploadModalComponent {
     this.hide = false;
   }
 
-  setUploadTabs() {
-    this.pageConfig.getPageComponentActions().subscribe(result => {
-      if (result.map(el => el.name).includes('roSupportingDocs')) {
-        if(!this.tabs.includes('RO Supporting Documents')){
-          this.tabs.push("RO Supporting Documents");
-        }
-      }
-    })
-  }
-
   openUploadModal() {
     this.tabs = ["Document Details"];
     this.modalRef = this.modalService.show(this.uploadModal, { id: 1, class: 'modal-upload modal-dialog-centered modal-md modal-custom-width',backdrop: 'static', keyboard: false });
     document.getElementsByClassName('modal-upload')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
     document.getElementsByClassName('modal-upload')[0].parentElement.style.zIndex = '1056';
     if (this.formGroupName.includes('uploadROLeadForm')) {
-      this.setUploadTabs();
+      this.tabs.push("RO Supporting Documents");
     }
   }
 }

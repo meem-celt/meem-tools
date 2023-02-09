@@ -19,7 +19,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   loaded: boolean = false;
   urlId: string;
   activeTab = 'roDocs';
-
+  routeSubscription: Subscription;
   reloadSubscription: Subscription;
 
   // Document Arrays
@@ -70,33 +70,31 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   roDocsMeta = {};
   groupByMeta = {};
   groupByDataLoader = false;
+  additionalRoWorkflow = false;
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef) { }
+
+  ngOnInit(): void {
     this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
       if (result === true) {
         this.disabledConfig();
         this.getDocuments();
       }
     });
-  }
-
-  ngAfterViewInit() {
-    this.route.params.subscribe(params => {
+    this.routeSubscription = this.route.params.subscribe(params => {
       if ('id' in params) {
         this.urlId = params["id"];
         this.getDocuments();
       }
     });
-  }
-
-  ngOnInit(): void {
     this.disabledConfig();
     this.loaded = true;
     this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
     });
+    this.additionalRoWorkflow = this.utilsService.isPageComponentActions('roSupportingDocs');
   }
 
   disabledConfig() {
@@ -406,7 +404,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
       'noPagination' : true
     }
     await lastValueFrom(this.service.getBaseURL('core/brand/?' + this.service.toQueryParams(params))).then(res => {
-      brands = res ? res : [];
+      brands = res && Array.isArray(res) ? res.filter(el => el.roDocs_count > 0)  : [];
     });
     return brands;
   }
@@ -469,6 +467,11 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.reloadSubscription.unsubscribe();
+    if (this.reloadSubscription) {
+      this.reloadSubscription.unsubscribe();
+    }
+    if (this.routeSubscription) {
+      this.routeSubscription.unsubscribe();
+    }
   }
 }

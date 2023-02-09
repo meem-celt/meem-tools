@@ -109,6 +109,9 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   setValues() {
+    if(Array.isArray(this.fields.value)) {
+      this.fields.value = this.fields.value.filter(el => Object.keys(el).length !== 0);
+    }
     if (this.fields?.value?.length > 0) {
       for (let i = 0; i < this.fields.value.length; i++) {
         this.addItem();
