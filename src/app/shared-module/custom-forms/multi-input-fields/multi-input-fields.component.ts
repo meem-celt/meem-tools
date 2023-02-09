@@ -182,7 +182,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
             class: "btn btn-light btn-lg sbh-14 d-color mr-2"
           }, {
             text:  "Delete",
-            class: "btn btn-primary sbh-14 btn-lg",
+            class: "btn btn-danger sbh-14 btn-lg",
             onClick: () => {
               this.dataShare.setLoaderState({ loading: true });
               this.api.deleteBaseUrl(this.url, this.array.value[index].id).subscribe({
