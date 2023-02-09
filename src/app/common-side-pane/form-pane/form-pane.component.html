@@ -40,7 +40,7 @@
         </ng-container>
 
         <div [style.height]="'calc(100vh - 160px' + (errorMessage ? ' - 43px' : '') + (id ? ' + 27px' : '') + (isTab ? ' - 27px': '') + ')'" 
-            class="px-4 overflow-y-auto">
+            class="px-4 overflow-y-auto" [style]="id ? 'padding-top: 10px;' : ''">
             <div *ngIf="activeTab?.meta?.summary" class="mb-4">
                 <app-meta-data-grid [entityId]="id" [componentName]="activeTab.meta.summary" [metaDataConfig]="gridConfig"></app-meta-data-grid>
             </div>

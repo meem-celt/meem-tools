@@ -146,16 +146,16 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
 
   getTableFormat(tableDetails: any) {
     // Creates a display format for the Creative
-    let creativeTableHTML = `<div class="d-flex flex-column my-3 mx-2">`;
-    for (const [key, value] of Object.entries(this.mappings)) {
+    let creativeTableHTML = `<div class="d-flex flex-column my-0 mx-2">`;
+    Object.entries(this.mappings).forEach(([key, value]) => {
       let values = this.util.getValueFromInfiniteDepth(value.toString(), tableDetails)
       creativeTableHTML += `
-        <div class="m-0 d-flex flex-row">
+        <div class="mt-2 d-flex flex-row">
           <div class="sbh-10 ts6 l-color text-uppercase targeting-sub-title">${key}</div>
           <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${values?values:'-'} </div>          
         </div>
         `;
-    };
+    });
     creativeTableHTML += `<div>`;
     return creativeTableHTML;
   }

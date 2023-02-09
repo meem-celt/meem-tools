@@ -174,7 +174,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       this.dataShare.showDialogBox({
         icon: "icon2-warning",
         title:  "Delete" + (this.title ? (' ' + this.title) : ''),
-        message: "Are you sure you want to delete?",
+        message: "Are you sure you want to delete this" + (this.title ? (' ' + this.title) : '') + "?",
         actions: [
           {
             text: "Cancel",
