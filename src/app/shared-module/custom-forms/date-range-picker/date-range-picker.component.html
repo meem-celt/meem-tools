@@ -1,7 +1,7 @@
 <div [formGroup]="form" class="has-feedback" [ngClass]="horizontalOrientation ? 'mt-1 pl-1' : ''">
     <input class="form-control" type="hidden" [formControlName]="fields.key" />
     <div class="input-group add-on" [ngClass]="setHeight" *ngIf="!fields.disabled">
-        <input class="form-control h-100"
+        <input class="form-control h-100" readonly="true"
             [ngClass]="{'input-focus-blue':datepickerOpen, 'dark' : darkTheme, 'horizontal p-0': horizontalOrientation,'error': form.get(fields.key).touched && form.get(fields.key)?.errors}"
             [placeholder]="fields.placeHolder" type="text" [id]="fields.key" bsDaterangepicker [(bsValue)]="preselect"
             value="{{ getDateValue() | dateRangeFormat }}" [bsConfig]="bsConfig" (keypress)="$event.preventDefault()"
