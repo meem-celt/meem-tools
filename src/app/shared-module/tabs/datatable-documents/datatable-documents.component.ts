@@ -19,9 +19,9 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   loaded: boolean = false;
   urlId: string;
   activeTab = 'roDocs';
-
+  routeSubscription: Subscription;
   reloadSubscription: Subscription;
-
+  dataSubscription: Subscription;
   // Document Arrays
   roDocuments = [];
   originalDocList = [];
@@ -73,19 +73,18 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router,
-    private cdr: ChangeDetectorRef) {
-    this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
-      if (result === true) {
-        this.disabledConfig();
+    private cdr: ChangeDetectorRef) { }
+
+  ngAfterViewInit() {
+    this.routeSubscription = this.route.params.subscribe(params => {
+      if ('id' in params) {
+        this.urlId = params["id"];
         this.getDocuments();
       }
     });
-  }
-
-  ngAfterViewInit() {
-    this.route.params.subscribe(params => {
-      if ('id' in params) {
-        this.urlId = params["id"];
+    this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+      if (result === true) {
+        this.disabledConfig();
         this.getDocuments();
       }
     });
@@ -272,6 +271,9 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   }
 
   getDocuments() {
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
     this.roDocuments = [];
     this.dealGridDocuments = [];
     this.supportingDocuments = [];
@@ -281,7 +283,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     this.docLoader = true;
     if (this.urlId) {
       if (this.filters?.['roDocUrl']) {
-        this.service.getDocumentsArray(this.filters['roDocUrl'], this.urlId).subscribe(result => {
+        this.dataSubscription = this.service.getDocumentsArray(this.filters['roDocUrl'], this.urlId).subscribe(result => {
           result  = this.roDocsMeta?.['renameKeyWithNewName'] && result?.length > 0 ? result.map( el => el = {...el,...(Utility.renameKeyWithNewName(this.roDocsMeta['renameKeyWithNewName'], el)) }) : result;
           this.roDocuments = result;
           this.originalRoDocsData['roDocuments'] = this.roDocsData['roDocuments'] = result;
@@ -322,14 +324,14 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
         }, err => this.docLoader = false);
       }
       if (this.filters?.['dealGridUrl']) {
-        this.service.getDocumentsArraySupporting(this.filters['dealGridUrl'], this.urlId).subscribe(result => {
+        this.dataSubscription = this.service.getDocumentsArraySupporting(this.filters['dealGridUrl'], this.urlId).subscribe(result => {
           this.dealGridDocuments = result;
           this.dealGridDocuments.map(()=>this.dealGridPreviewHover.push(false));
           this.cdr.detectChanges();
         }, err => this.docLoader = false);
       }
       if (this.filters?.['supportingDocsUrl']) {
-        this.service.getDocumentsArraySupporting(this.filters['supportingDocsUrl'], this.urlId).subscribe(result => {
+        this.dataSubscription = this.service.getDocumentsArraySupporting(this.filters['supportingDocsUrl'], this.urlId).subscribe(result => {
           this.supportingDocuments = result;
           this.dealGridDocuments.map(()=>this.additionalGridPreviewHover.push(false));
           this.cdr.detectChanges();
@@ -469,6 +471,14 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.reloadSubscription.unsubscribe();
+    if (this.routeSubscription) {
+      this.routeSubscription.unsubscribe();
+    }
+    if (this.reloadSubscription) {
+      this.reloadSubscription.unsubscribe();
+    }
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
   }
 }
