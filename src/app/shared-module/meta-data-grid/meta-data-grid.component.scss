@@ -15,12 +15,12 @@
         background-color: $white-color;
         .iconClass {
             width: 120px !important;
-                .icon-bg {
-                    border-radius: 2px;
-                    max-width: 20px;
-                    padding: 5px;
-                }
+            .icon-bg {
+                border-radius: 2px;
+                max-width: 20px;
+                padding: 5px;
             }
+        }
     }
 
     &.dark {

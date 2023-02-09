@@ -131,7 +131,7 @@ export class BulkEditModalComponent implements OnInit {
     this.dataShare.showDialogBox({
       icon: "icon2-warning",
       title: "Discard",
-      message: "Are you sure you want to discard changes?",
+      message: "Are you sure you want to close the popup?",
       actions: [
         {
           text: "Cancel",

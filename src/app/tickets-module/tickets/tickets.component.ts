@@ -25,7 +25,7 @@ export class TicketsComponent implements OnInit {
   widgetHeight = 185;
   summaryData;
   widgetHeader = {
-    title: 'Tickets SLA',
+    title: 'Tickets SLA (MTD)',
     subtitle: ''
   }
   widgetMappings = [
