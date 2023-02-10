@@ -79,7 +79,7 @@ export class TicketsSummaryComponent implements OnInit {
             ],
             "date_range": {
               "end_date": format(addDays(today, -1), "yyyy-MM-dd"),
-              "start_date": format(addYears(today, -4), "yyyy-MM-dd")
+              "start_date": format(addYears(today, -2), "yyyy-MM-dd")
             },
             "metrics": [
               "status__count"
@@ -154,7 +154,7 @@ export class TicketsSummaryComponent implements OnInit {
                 ],
                 "date_range": {
                   "end_date": format(addDays(today, -1), "yyyy-MM-dd"),
-                  "start_date": format(addYears(today, -4), "yyyy-MM-dd")
+                  "start_date": format(addYears(today, -2), "yyyy-MM-dd")
                 },
                 "metrics": [
                   "status__count"

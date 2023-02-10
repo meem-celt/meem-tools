@@ -3,7 +3,7 @@
   <div *ngIf="!fields.disabled" [class]="'input-group add-on ' + (setHeight ?? '')" [ngClass]="{'horizontal': horizontalOrientation}">
     <input class="form-control h-100" [readonly]="horizontalOrientation"
       [ngClass]="{'input-focus-blue' : datepickerOpen, 'error': form?.get(fields.key)?.touched && form?.get(fields.key)?.errors, 'dark' : darkTheme, 'horizontal p-0': horizontalOrientation}"
-      [placeholder]="fields.placeHolder" type="text" [id]="fields.key" bsDatepicker [minDate]="minDate"
+      [placeholder]="horizontalOrientation ? 'dd MMM\'yy' : fields.placeHolder" type="text" [id]="fields.key" bsDatepicker [minDate]="minDate"
       [(bsValue)]="preselect" [bsConfig]="bsConfig" (onHidden)="closeable(true)" (onShown)="closeable(false)"
       (bsValueChange)="onValueChange($event)" #singleDatePicker #dp="bsDatepicker" autocomplete="off"
       (keypress)="$event.preventDefault()"/>
