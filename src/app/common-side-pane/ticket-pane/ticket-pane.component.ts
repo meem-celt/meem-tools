@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-ticket-pane',
@@ -16,7 +17,7 @@ export class TicketPaneComponent implements OnInit {
   name: string;
   status: string;
   subTab = 0;
-  tabs = ['Timeline','Creatives'];
+  tabs = ['Timeline'];
   creativeData: {};
   permission: string;
   mappings = {    
@@ -26,11 +27,14 @@ export class TicketPaneComponent implements OnInit {
     'Landing Page': 'extra_data__landing_page_link'
   };
   
-  constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
+  constructor(private service: ApiService, private cdr: ChangeDetectorRef, private utils: UtilsService) { }
 
   ngOnInit(): void {
     this.id = this.data.id;
-    this.setCreativesData(this.id);
+    if (this.utils.isPageComponentActions('TicketCreatives')) {
+      this.tabs.push('Creatives');
+      this.setCreativesData(this.id);
+    }
   }
 
   getBaseData(result: any) {
