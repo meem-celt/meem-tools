@@ -261,8 +261,11 @@ export class MetricService {
 
     getAllowedDimesions(report_parameters, passed_dimesions) {
         const allowed_dimensions = report_parameters?.dimensions ?? [];
+        const annotate = report_parameters?.annotate ?? [];
         const dimesions = passed_dimesions.length > 0 ? passed_dimesions : report_parameters.dimensions;
-        return allowed_dimensions.length > 0 ? dimesions.filter(el => allowed_dimensions.includes(el)) : dimesions;
+        const annotate_allowed_dimesions = annotate.filter(el => dimesions.includes(el['name'])).map(el => el.field);
+        return allowed_dimensions.length > 0 ? dimesions.concat(annotate_allowed_dimesions).filter(el => allowed_dimensions.includes(el)) : dimesions;
+
     }
 
     getAllowedMetrics(report_parameters, allowed_metrics) {

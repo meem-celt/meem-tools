@@ -1763,7 +1763,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   get dynamicColumns() {
-    return this.columns.filter(col => col.isDynamicDimension);
+    return this.columns.filter(col => col.isDimension);
   }
 
   ngOnDestroy() {
