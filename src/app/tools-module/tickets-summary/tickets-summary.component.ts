@@ -10,13 +10,13 @@ import { UserService } from 'src/app/_services/user.service';
 import { Utility } from 'src/app/_helper/utils';
 
 @Component({
-  selector: 'app-tickets',
-  templateUrl: './tickets.component.html',
+  selector: 'app-tickets-summary',
+  templateUrl: './tickets-summary.component.html',
   host: {
     class: 'd-flex flex-column container-fluid dashwrap'
   }
 })
-export class TicketsComponent implements OnInit {
+export class TicketsSummaryComponent implements OnInit {
   page = DatatableConfig.TICKETS;
   expandTableView = false;
   globalFilterSubscription: Subscription;
