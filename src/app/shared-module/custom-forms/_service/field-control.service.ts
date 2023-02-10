@@ -518,6 +518,18 @@ export class FieldControlService {
     return formFields;
   }
 
+  setCustomDataForMultiInputFields(metaData, field, newObj) {
+    if (metaData?.['customFieldKeys']) {
+      let customFieldsMapping = [];
+      Object.keys(metaData?.['customFieldKeys']).forEach(customField => {
+        let extraFieldsMapping = [...field?.['metaData']['customFieldKeys'][customField]];
+        extraFieldsMapping.forEach((field: string) => { customFieldsMapping.push({ key: field, metaData: { "customFieldDict": customField !== 'customFields' ? customField : '', "isCustomField": true } }) });
+      });
+      newObj = this.setCustomFieldsData(newObj, customFieldsMapping);
+    }
+    return newObj;
+  }
+
   populateFormData(formFields: any[], leadFormData: any = {}) {
     for (let i = 0; i < formFields.length; i++) {
       if (formFields[i]['key'] in leadFormData) {
@@ -634,6 +646,7 @@ export class FieldControlService {
                     newObj[key] = null;
                   }
                 }
+                newObj = this.setCustomDataForMultiInputFields(field['metaData'], field, newObj);
                 return newObj;
               }); 
               values[field['key']] = formValue[field['key']];
@@ -863,6 +876,7 @@ export class FieldControlService {
                     newObj[key] = newObj[key].id;
                   }
                 }
+                newObj = this.setCustomDataForMultiInputFields(field['metaData'], field, newObj);
                 return newObj;
               });
               values[field['key']] = formValue[field['key']];
