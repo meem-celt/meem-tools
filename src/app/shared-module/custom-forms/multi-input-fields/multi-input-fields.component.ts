@@ -18,7 +18,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   formFields = [];
   array: UntypedFormArray;
   formLoaded: boolean = false;
-  buttonText = ' + Add more';
+  buttonText = 'Add more';
   externalCall: boolean = false;
   activeUrl: any;
   id: any;
