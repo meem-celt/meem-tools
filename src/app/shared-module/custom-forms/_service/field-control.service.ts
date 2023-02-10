@@ -275,23 +275,20 @@ export class FieldControlService {
     return name;
   }
 
-  setCustomFieldsData(patchData: any, customFields: any[], metaValues) {
-    const customFieldKeys = metaValues?.['customFieldKeys'] && Array.isArray(metaValues?.['customFieldKeys']) ? metaValues['customFieldKeys'] : ['customFields'];
-    customFieldKeys.forEach(customFieldKey => {
-      let formattedCustomFields = {};
-      customFields = customFieldKey === 'customFields' ? customFields.filter(field => field?.metaData?.['isCustomField'] && !field?.metaData?.['customFieldDict']) : customFields.filter(field => field?.metaData?.['isCustomField'] && field?.metaData?.['customFieldDict'] === customFieldKey);
-      if (customFields?.length) {
-        customFields.forEach(field => {
-          if (field.key) {
-            formattedCustomFields[field.key] = patchData[field.key];
-            delete patchData[field.key];
-          }
-        });
-        if (Object.keys(formattedCustomFields).length) {
-          patchData[customFieldKey] = formattedCustomFields;
+  setCustomFieldsData(patchData: any, customFields: any[]) {
+    customFields = customFields.filter(field => field?.metaData?.['isCustomField']);
+    if (customFields?.length) {
+      customFields.forEach(field => {
+        if (field.key) {
+          let formattedCustomFields = {};          
+          formattedCustomFields[field.key] = patchData[field.key];
+          const customFieldKey = field?.metaData?.['customFieldDict'] ?  field.metaData['customFieldDict'] : 'customFields';
+          patchData[customFieldKey] = patchData?.[customFieldKey] ? patchData?.[customFieldKey] : {};
+          patchData[customFieldKey] = {...patchData[customFieldKey], ...formattedCustomFields};
+          delete patchData[field.key];
         }
-      }
-    });
+      });
+    }
     return patchData;
   }
 

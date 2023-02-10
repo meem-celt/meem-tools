@@ -233,7 +233,7 @@ export class WizardRateDetailsComponent implements OnInit {
 
   submitForm(event: any) {
     if (event) {
-      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('wizard')), event, this.formConfig?.meta);
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('wizard')), event, this.formConfig?.fields);
       Object.assign(data, { discount: this.discount });
       sessionStorage.setItem('wizard', JSON.stringify(data));
     }
@@ -244,7 +244,7 @@ export class WizardRateDetailsComponent implements OnInit {
       if (event?.rateCard && Object.keys(event?.rateCard)?.length && event?.rateCard?.id) {
         event.rateCard = event.rateCard.id;
       }
-      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('wizardProcessed')), event, this.formConfig?.meta);
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('wizardProcessed')), event, this.formConfig?.fields);
       sessionStorage.setItem('wizardProcessed', JSON.stringify(data));
     }
     setTimeout(() => {
