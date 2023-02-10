@@ -32,6 +32,7 @@ export class DateRangePickerComponent implements AfterViewInit {
   disabledValue = '';
   setHeight: string = 'h40';
   isDatePickerRange = false;
+  placement = 'bottom';
 
   constructor(private dataShare: DataShareService,
     private cdr: ChangeDetectorRef,
@@ -61,6 +62,9 @@ export class DateRangePickerComponent implements AfterViewInit {
   }
 
   ngOnInit() {
+    if (this.fields["metaData"]["placement"]) {
+      this.placement = this.fields["metaData"]["placement"];
+    }
     if (this.fields["metaData"]["left90"]) {
       this.bsConfig.containerClass += ' datepicker-left-90';
     }
