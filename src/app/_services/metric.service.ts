@@ -4,6 +4,7 @@ import { format } from 'date-fns/esm'
 import { UtilsService } from './utils.service';
 import { Sorting } from '../shared-module/datatable/header-cell/header-cell.component';
 import { PrefrencesService } from './preferences.service';
+import _ from 'lodash';
 
 @Injectable({
     providedIn: 'root'
@@ -147,7 +148,7 @@ export class MetricService {
             });
         }
         params.forEach((param: any) => {
-            let rowDimensionFilters = [...dimensionFilters];
+            let rowDimensionFilters = this.getDimensionFilterAnnotate(param.report_parameters?.annotate ?? [], _.cloneDeep(dimensionFilters));
             if (param.report_parameters.dimension_filters?.length) {
                 rowDimensionFilters = [...rowDimensionFilters, ...param.report_parameters.dimension_filters[0]['filters']];
             }
@@ -259,7 +260,27 @@ export class MetricService {
         }
     }
 
-    getAllowedDimesions(report_parameters, passed_dimesions) {
+
+    getDimensionFilterAnnotate(annotate, dimensionFilters) {
+        let newDimensionsFilter  = [];
+        if (annotate.length > 0) {
+            dimensionFilters.forEach(el => {
+                let t = el;
+                if (el?.field) {
+                    const filterd_annotate = annotate.filter(an => an.name == el.field);
+                    if (filterd_annotate && filterd_annotate.length > 0) {
+                        t.field = filterd_annotate[0].field;
+                    }
+                }
+                newDimensionsFilter.push(t);
+            });
+        } else {
+            newDimensionsFilter = [...dimensionFilters];
+        }
+        return newDimensionsFilter;
+    }
+
+    getAllowedDimensions(report_parameters, passed_dimesions) {
         const allowed_dimensions = report_parameters?.dimensions ?? [];
         const annotate = report_parameters?.annotate ?? [];
         const dimesions = passed_dimesions.length > 0 ? passed_dimesions : report_parameters.dimensions;
@@ -312,7 +333,7 @@ export class MetricService {
         let reports = [];
         const supported_metrics = this.getSupportedMetrics(passed_dimesions);
         config.reports.forEach( report => {
-            const dimensions = this.getAllowedDimesions(report.report_parameters, passed_dimesions);
+            const dimensions = this.getAllowedDimensions(report.report_parameters, passed_dimesions);
             const metrics = this.getAllowedMetrics(report.report_parameters, supported_metrics);
             if ((dimensions && dimensions.length > 0) || (metrics && metrics.length > 0)) {
                 let t = Object.assign({}, report);
@@ -327,6 +348,6 @@ export class MetricService {
             offset: offset
         }
         const updated_config = Object.assign(config, {"reports": reports});
-        return this.setParams({ "params": updated_config }, Object.assign({}, globalFilter, subFilter, {"pagination": pagination}));
+        return this.setParams({ "params": updated_config }, Object.assign({}, globalFilter, subFilter, {"pagination": false}));
     }
 }
