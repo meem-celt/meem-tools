@@ -5,7 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
 import { ApiService } from 'src/app/_services/api.service';
-import { addDays, toDate, format, subDays } from 'date-fns/esm';
+import { addDays, toDate, format, subDays, startOfWeek } from 'date-fns/esm';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -99,6 +99,9 @@ export class DateRangePickerComponent implements AfterViewInit {
     if (this.fields.metaData.defaultValue) {
       if (this.fields.metaData.defaultValue === 'Today') {
         this.preselect = [new Date(), new Date()];
+      }
+      if (this.fields.metaData.defaultValue === 'Last Week') {
+        this.preselect = [startOfWeek(addDays(new Date(), -1)), new Date()];
       }
       const startDay = format(new Date(this.preselect[0]), "dd MMM") + '\'' + format(new Date(this.preselect[0]), "yy");
       const endDay = format(new Date(this.preselect[1]), "dd MMM") + '\'' + format(new Date(this.preselect[1]), "yy");

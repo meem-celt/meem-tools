@@ -133,7 +133,12 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
         this.resultsArrived(false);
       }
     }, error: error => {
-      this.resultsArrived(true);
+      if (this.config?.showEmpty) {
+        this.data = [];
+        this.resultsArrived(false);
+      } else {
+        this.resultsArrived(true);
+      }
     }});
     this.getBottomData();
   }

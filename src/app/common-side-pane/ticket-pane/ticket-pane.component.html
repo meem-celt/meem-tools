@@ -10,8 +10,8 @@
         <div class="cursor" (click)="closePane.emit(false)"><span
             class="icon2-cross fs-16 cove-gray-color ic-12"></span></div>
     </div>
-    <hr>
-    <div class="overflow-y-scroll">
+    <hr class="mb-0">
+    <div class="overflow-y-scroll pt-2" style="height: calc(100vh - 142px);">
         <div class="mx-4">
             <div class="row m-0 mt-1 d-flex justify-content-end">
                 <span class="status-badge">{{ status }}</span>
@@ -20,7 +20,7 @@
         </div>
         <div class="mt-2">
             <app-pane-tabs [tabs]="tabs" (changeTab)="subTab = $event" [small]="true"></app-pane-tabs>
-            <div class="ml-1" style="height: calc(100vh - 450px); padding: 4px 0;">
+            <div class="ml-1" style="padding: 4px 0;">
                 <app-ticket-timeline *ngIf="subTab === 0" [id]="id" [showHeader]="false"></app-ticket-timeline>
                 <app-targeting-summary *ngIf="subTab === 1" [summaryData]="creativeData" [mappings]="mappings"></app-targeting-summary>
             </div>
