@@ -1,8 +1,8 @@
 <div class="d-flex flex-row align-items-center justify-content-between cursor history px-3"
     (mouseenter)="showActionButton = true;" (mouseleave)="showActionButton = false;">
-    <span *ngIf="meta?.firstSection.type === 'logo' && meta?.firstSection.logo"
-        [innerHTML]="meta.firstSection.logo | iconHtml : (meta?.firstSection?.class ? meta.firstSection.class : 'ic-24 w-color px-2')"></span>
-    <div class="row d-flex flex-column w-75" *ngIf="meta?.middleSection">
+    <span *ngIf="meta?.firstSection?.type === 'logo' && meta?.firstSection?.logo"
+        [innerHTML]="meta.firstSection?.logo | iconHtml : (meta?.firstSection?.class ? meta.firstSection?.class : 'ic-24 w-color px-2')"></span>
+    <div class="row d-flex flex-column w-75 ml-2" *ngIf="meta?.middleSection">
         <div class="d-flex flex-row"
             *ngIf="meta?.middleSection?.mainHeader?.key && historyData[meta.middleSection.mainHeader.key]">
             <div class="history-name"
@@ -42,12 +42,11 @@
         <div [style.visibility]="showActionButton ? 'hidden': 'visible'">
             <div class="op-5 text-nowrap" *ngIf="meta?.lastSection?.mainHeader?.key"
                 [ngClass]="(meta?.lastSection?.subHeader?.class ? meta.lastSection?.subHeader.class : 't-10 d-color')">
-                {{ historyData[meta.lastSection.mainHeader.key] ? historyData[meta.lastSection.mainHeader.key] : '-' }}
+                {{ historyData[meta.lastSection.mainHeader.key] | date: "dd MMM '''yy" }}
             </div>
             <div class="text-nowrap" *ngIf="meta?.lastSection?.subHeader?.key"
                 [ngClass]="(meta?.lastSection?.subHeader?.class ? meta.lastSection?.subHeader.class : 't-10 manatee-color')">
-                {{ historyData[meta.lastSection.subHeader.key] ? (historyData[meta.lastSection.subHeader.key] |
-                formatTimeDifference) : '-' }}
+                {{ historyData[meta.lastSection.subHeader.key] | date: "dd MMM '''yy" }}
             </div>
         </div>
     </div>
