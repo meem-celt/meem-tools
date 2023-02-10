@@ -54,7 +54,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.externalData) {
+    if (changes.externalData.currentValue) {
       this.loadExternalData();
     }
   }

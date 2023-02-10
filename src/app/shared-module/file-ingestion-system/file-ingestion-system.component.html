@@ -1,8 +1,6 @@
-<div class="h-100 w-100 bw-color rounded" style="min-height: 550px;max-height: 550px;">
+<div class="h-100 w-100 bw-color rounded" style="min-height: 550px;max-height: 550px;" *ngIf="metaConfig">
     <div class="d-flex align-items-center justify-content-between shb-20 m-3 p-3">
-        <div>
-            Upload
-        </div>
+        <div class="d-color">{{ metaConfig?.title ? metaConfig.title : '-' }}</div>
         <div class="col-1 p-0 d-flex flex-row-reverse">
             <span class="icon2-cross cg-color ic-12 cursor" (click)="closeModal()"></span>
         </div>
@@ -26,11 +24,8 @@
             </div>
         </div>
         <div class="border-right"></div>
-        <div class="w-50">
-            <div class="form-group px-4 my-3">
-                <label>Search</label>
-                <input type="text" class="form-control" placeholder="Search">
-            </div>
+        <div class="w-50" *ngIf="metaConfig.historyMeta">
+            <app-file-history [fileData]="fileData" [meta]="metaConfig.historyMeta"></app-file-history>
         </div>
     </div>
 </div>

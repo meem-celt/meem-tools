@@ -1,0 +1,19 @@
+<div class="form-group my-3 px-4" *ngIf="meta?.isSearchBar">
+    <label class="sbh-10 sb-color text-uppercase">{{ meta?.title ? meta.title : '' }}</label>
+    <input type="text" class="form-control" placeholder="Search" (input)="search($event.target.value)">
+</div>
+<div class="mr-1 loadingAnim" *ngIf="fileData && fileData.length >= 0 && dataFetch" (scroll)="scroll()"
+    class="history-scroll" id="history-scroll" [style.height.px]="(meta?.height) ? meta.height : '350'">
+    <div *ngFor="let data of fileData;let i=index">
+        <app-history [historyData]="data" [meta]="meta"></app-history>
+    </div>
+    <div *ngIf="fileData && fileData.length > 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">
+        <span *ngIf="!scrollLoader">End of the List</span>
+        <div class="spinner-border text-primary " role="status" style="width: 2rem; height: 2rem;z-index: 10000;"
+            *ngIf="scrollLoader">
+            <span class="sr-only">Loading...</span>
+        </div>
+    </div>
+    <div *ngIf="fileData.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No
+        Data To Be Displayed</div>
+</div>

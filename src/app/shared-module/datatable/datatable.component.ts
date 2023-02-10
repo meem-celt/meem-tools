@@ -895,15 +895,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   getDataForTableUsingPost(submissionParams, updateAllCount) {
     this.dataAPI = this.service.postBaseURL('core/report/', submissionParams).pipe(map(result => { return { results: result } }))
       .subscribe((result) => {
-        // this.rows = result?.['results'] ? [...result['results']] : [];
-        this.rows = [
-          {
-            "dimensionsDict__bu": "test",
-            "dimensionsDict__property": "prop1",
-            "date": "2023-02-06",
-            "metricsDict__rate": 123
-          }
-        ];
+        this.rows = result?.['results'] ? [...result['results']] : [];
         this.count = this.rows.length;
         this.loadingIndicator = false;
         this.initialLoad = false;
@@ -1466,7 +1458,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: DatatableConfig.TICKETPANE, 'id': rowData?.ticket_ids ? rowData?.ticket_ids : '' });
         break;
       case DatatableConfig.SIMPLEBULKWIZARD:
-        const resolvedData = Object.assign(rowData, {rate: 123});
+        const resolvedData = Utility.renameKeyWithNewName(event.option?.meta?.keyMapping, event.data);
         this.modalService.show(WizardComponent, {
           id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
           ignoreBackdropClick: true, keyboard: false, initialState: { name: 'mediaPlanner', externalData: resolvedData }
@@ -1771,7 +1763,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   get dynamicColumns() {
-    return this.columns.filter(col => col.isDynamicDimension);
+    return this.columns.filter(col => col.isDimension);
   }
 
   ngOnDestroy() {

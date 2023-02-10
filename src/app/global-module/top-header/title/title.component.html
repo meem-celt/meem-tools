@@ -95,7 +95,7 @@
 <ng-template #pages>
     <div class="d-flex flex-row align-items-center">
         <div *ngIf="pageDetails.icon" [ngClass]="pageDetails.icon" class="mr-2 ic-24"></div>
-        <div class="h-24 pw-color">
+        <div id="title-header" class="h-24 pw-color">
             {{ pageDetails.title + (pageDetails.page == 'dashboard' ? ' Dashboard' : '') }}
         </div>
         <div class="ml-3" *ngIf="pageDetails.page === 'revenueDrillDown'">
