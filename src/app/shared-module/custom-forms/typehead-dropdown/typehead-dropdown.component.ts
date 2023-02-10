@@ -123,7 +123,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
   setValueOnRouteMatch() {
     if (this.fields.metaData['disableBasedOnRoute']) {
-      this.form.controls[this.fields.key].disable();
       let urls = Object.keys(this.fields.metaData)
       urls = urls.filter(el => el !== 'disableBasedOnRoute');
       let fieldUrl;
@@ -150,12 +149,12 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           url = url.slice(0, url.indexOf('?createRightPane'));
         }
         this.service.getBaseURL(url).subscribe(data => {
-          if (data && data.results && data.results[0] && data.results[0]) {
-            if (data.results[0].hasOwnProperty('id')) {
-              this.form.controls[this.fields.key].setValue(data.results[0]);
-              this.fields.disabled = true;
-            }
-          } else if (data && data.results && data.results.length === 0 && this.form['isEditForm']) {
+          if (data?.results?.[0]?.id) {
+            this.form.controls[this.fields.key].setValue(data.results[0]);
+            this.form.controls[this.fields.key].disable();
+            this.fields.disabled = true;
+          } else if (data?.results?.length === 0 && this.form['isEditForm']) {
+            this.form.controls[this.fields.key].disable();
             this.fields.disabled = true;
           }
         });
