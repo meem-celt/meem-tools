@@ -159,6 +159,10 @@ export class WizardService {
                     if (metaDataURL?.addResponseKey) {
                         rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
                     }
+                    if (metaDataURL?.sessionStorageKey) {
+                        const sessionStorageRes = JSON.parse(sessionStorage.getItem(metaDataURL.sessionStorageKey));
+                        sessionStorageRes ? rowData = { ...rowData, ...{ [metaDataURL.sessionStorageKey]: sessionStorageRes } } : '';
+                    }
                     if (rowData?.id) {
                         apiArray.push(this.service.patchBaseURL(createEditUrl, rowData.id, rowData));
                     } else {

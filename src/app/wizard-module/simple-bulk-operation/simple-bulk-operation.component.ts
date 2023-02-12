@@ -5,6 +5,7 @@ import { combineLatest, debounceTime, lastValueFrom, Subscription } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'wizard-simple-bulk-operation',
@@ -43,7 +44,8 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
     private dataShare: DataShareService,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef,
+    private utilService: UtilsService) {
       
   }
 
@@ -54,7 +56,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.externalData.currentValue) {
+    if (changes?.externalData?.currentValue) {
       this.loadExternalData();
     }
   }
@@ -160,18 +162,17 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     });
   }
 
-
   submitForm(event: any) {
-    console.log(event)
     if (event) {
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizard")), event, this.formConfiguration.fields);
+      sessionStorage.setItem("wizard", JSON.stringify(data));
     }
   }
 
-
   saveProcessedData(event: any) {
-    console.log(event)
-
     if (event) {
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event, this.formConfiguration.fields);
+      sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
     }
     setTimeout(() => {
       this.valueUpdated.emit(true);
