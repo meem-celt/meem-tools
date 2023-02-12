@@ -874,6 +874,8 @@ export class FieldControlService {
                     delete newObj[key];
                   } else if (newObj[key]?.id) {
                     newObj[key] = newObj[key].id;
+                  } else if(typeof(newObj[key]) === 'object' && !isNaN(Date.parse(newObj[key]))) {
+                    newObj[key] = format(newObj[key], 'yyyy-MM-dd');
                   }
                 }
                 newObj = this.setCustomDataForMultiInputFields(field['metaData'], field, newObj);
