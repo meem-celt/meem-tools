@@ -518,18 +518,6 @@ export class FieldControlService {
     return formFields;
   }
 
-  setCustomDataForMultiInputFields(metaData, field, newObj) {
-    if (metaData?.['customFieldKeys']) {
-      let customFieldsMapping = [];
-      Object.keys(metaData?.['customFieldKeys']).forEach(customField => {
-        let extraFieldsMapping = [...field?.['metaData']['customFieldKeys'][customField]];
-        extraFieldsMapping.forEach((field: string) => { customFieldsMapping.push({ key: field, metaData: { "customFieldDict": customField !== 'customFields' ? customField : '', "isCustomField": true } }) });
-      });
-      newObj = this.setCustomFieldsData(newObj, customFieldsMapping);
-    }
-    return newObj;
-  }
-
   populateFormData(formFields: any[], leadFormData: any = {}) {
     for (let i = 0; i < formFields.length; i++) {
       if (formFields[i]['key'] in leadFormData) {
@@ -646,7 +634,6 @@ export class FieldControlService {
                     newObj[key] = null;
                   }
                 }
-                newObj = this.setCustomDataForMultiInputFields(field['metaData'], field, newObj);
                 return newObj;
               }); 
               values[field['key']] = formValue[field['key']];
@@ -878,7 +865,10 @@ export class FieldControlService {
                     newObj[key] = format(newObj[key], 'yyyy-MM-dd');
                   }
                 }
-                newObj = this.setCustomDataForMultiInputFields(field['metaData'], field, newObj);
+                const multiInputFormFields = JSON.parse(sessionStorage.getItem('multiInputFormFields'));
+                if(multiInputFormFields && multiInputFormFields.hasOwnProperty(field['key']) && multiInputFormFields?.[(field['key'])]?.[0]) {
+                  newObj = this.setCustomFieldsData(newObj, multiInputFormFields[(field['key'])][0]);
+                }
                 return newObj;
               });
               values[field['key']] = formValue[field['key']];

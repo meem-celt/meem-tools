@@ -91,6 +91,14 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         if (this.meta && this.meta.noLabel) {
           this.noLabel = this.meta.noLabel;
         }
+        const multiInputFormFields = JSON.parse(sessionStorage.getItem('multiInputFormFields'));
+        if (multiInputFormFields && multiInputFormFields.hasOwnProperty(this.fields.key)) {
+          multiInputFormFields[this.fields.key] = this.formFields;
+          sessionStorage.setItem('multiInputFormFields', JSON.stringify(multiInputFormFields));
+        }
+        else {
+          sessionStorage.setItem('multiInputFormFields', JSON.stringify({ [this.fields.key]: this.formFields })); 
+        }
         this.setValues();
         MultiInputFormValidator.setCustomValidatorsForMultiInputForm(this.array, result['results']);
         this.formLoaded = this.externalCall ? false : true;
