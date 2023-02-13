@@ -69,6 +69,7 @@ export class TicketsSummaryComponent implements OnInit {
         "height": 1,
         "chart_type": "Scorecard",
         "url": "core/ticket/metrics/",
+        "hideFooter": true,
         "params": {
           "report_parameters": {
             "annotate": [
@@ -240,6 +241,7 @@ export class TicketsSummaryComponent implements OnInit {
         "height": 1,
         "chart_type": "Scorecard",
         "url": "core/ticket/metrics/",
+        "hideFooter": true,
         "params": {
           "report_parameters": {
             "annotate": [
@@ -269,80 +271,7 @@ export class TicketsSummaryComponent implements OnInit {
             ]
           },
         },
-        "title": "Tickets Raised Today",
-        "bottomInfo": {
-          "params": {
-            "metrics": [
-              {
-                "formula": "((Ticket_Count - Previous_Ticket_Count) / Previous_Ticket_Count) * 100",
-                "name": "Percentage Change",
-                "returnType": "float"
-              }
-            ],
-            "reports": [
-              {
-                "report_parameters": {
-                  "annotate": [
-                    {
-                      "field": "status__count",
-                      "name": "Ticket_Count"
-                    }
-                  ],
-                  "date_range": {
-                    "end_date": format(today, "yyyy-MM-dd"),
-                    "start_date": format(today, "yyyy-MM-dd")
-                  },
-                  "metrics": [
-                    "status__count"
-                  ],
-                  "dimension_filters": [
-                    {
-                      "filters": [
-                        {
-                          "field": "reporter",
-                          "value": userId,
-                          "operator_string": "=",
-                          "include": true
-                        }
-                      ]
-                    }
-                  ]
-                },
-                "view": "core.views.TicketNewViewSet"
-              },
-              {
-                "report_parameters": {
-                  "annotate": [
-                    {
-                      "field": "status__count",
-                      "name": "Previous_Ticket_Count"
-                    }
-                  ],
-                  "date_range": {
-                    "end_date": format(addYears(today, -1), "yyyy-MM-dd"),
-                    "start_date": format(addYears(today, -1), "yyyy-MM-dd")
-                  },
-                  "metrics": [
-                    "status__count"
-                  ],
-                  "dimension_filters": [
-                    {
-                      "filters": [
-                        {
-                          "field": "reporter",
-                          "value": userId,
-                          "operator_string": "=",
-                          "include": true
-                        }
-                      ]
-                    }
-                  ]
-                },
-                "view": "core.views.TicketNewViewSet"
-              }
-            ]
-          }
-        }
+        "title": "Tickets Raised Today"
       }
     ];
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(result => {
