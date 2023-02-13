@@ -83,9 +83,13 @@ export class TitleComponent {
     });
     setTimeout(() => {
       let element = <HTMLInputElement>(document.getElementById('topHeader'));
+      let title = <HTMLInputElement>(document.getElementById('topHeaderTitle'));
       if (element) {
-        let width = (element.clientWidth - 400) + 'px';
+        let width = (element.clientWidth - (title?.clientWidth ?? 200) - 40) + 'px';
         document.documentElement.style.setProperty('--topHeader', width);
+        this.cdr.detectChanges();
+      } else {
+        document.documentElement.style.setProperty('--topHeader', '950px');
         this.cdr.detectChanges();
       }
     }, 250);

@@ -33,8 +33,8 @@
                     <li *appPageComponentAction="'notificationsPane'" class="pl-4 d-flex align-items-center">
                         <div class="notification-divider ml-1"></div>
                         <a class="cursor pr-0 pl-4" (click)="openPane('notificationsPane');" style="width: 45px;height: 45px;">
-                            <span  [innerHTML]="(isPauseNotification ? 'icon3-snoozed-notification' : 'icon3-bell') | iconHtml : 'ic-24 cg-color'"
-                            tooltip="{{ isPauseNotification ? 'Notifications paused until ' + pauseNotificationValue : 'Notifications' }}"
+                            <span [innerHTML]="(isPauseNotification ? 'icon3-snoozed-notification' : 'icon3-bell') | iconHtml : 'ic-24 cg-color pb-4'"
+                                tooltip="{{ isPauseNotification ? 'Notifications paused until ' + pauseNotificationValue : 'Notifications' }}"
                                 container="body" placement="bottom"></span>
                             <div class="position-absolute rounded-circle text-center t-12 w-color"
                                 [ngClass]="isPauseNotification ? '' : 'notification-count'"
