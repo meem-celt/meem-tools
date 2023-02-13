@@ -74,6 +74,8 @@ export class FormPaneComponent implements OnInit {
   };
   // Mixpanel
   activityStartTime = 0;
+  externalData: {};
+  customTitle: string;
 
   constructor(private dataShare: DataShareService,
     private router: Router,
@@ -94,6 +96,7 @@ export class FormPaneComponent implements OnInit {
       this.isConfigDisabled = this.data.data['isConfigDisabled'];
       this.errorMessage = this.data.data['errorMessage'];
       this.isDuplicate = this.data.data['duplicateData'];
+      this.externalData = this.data.data['externalData'];
     }
     this.summary = this.data['summary'];
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
@@ -165,6 +168,9 @@ export class FormPaneComponent implements OnInit {
       }
       if (fields.meta && fields.meta['customSubmitButtonName']) {
        this.customSubmitButtonName = fields.meta['customSubmitButtonName'];
+      }
+      if (fields.meta && fields.meta['customTitle']) {
+        this.customTitle = fields.meta['customTitle'];
       }
       this.labelFields = fields['fields'];
     });

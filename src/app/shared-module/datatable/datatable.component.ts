@@ -1375,17 +1375,28 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       addButtonId = addButtonId.slice(0, -1);
     }
     let data = { id: id, name: event?.data?.name, content_type_name: event?.data?.content_type_name };
+    let resolvedData = {};
+    if (event.option?.meta?.keyMapping && typeof event.option?.meta?.keyMapping === "object") {
+      resolvedData = Utility.renameKeyWithNewName(event.option?.meta?.keyMapping, event.data);
+    }
     switch (event.option?.actionType?.name) {
 
-      case "edit":
+      case DatatableConfig.EDIT:
         if (['Meeting', 'Contact', 'Master Agencies', 'Action Item', 'Commitment'].includes(this.footerTitle) && id) {
-          this.dataShare.toggleCommonSidePaneState({
-            'id': id,
-            'key': this.rowAction.key, 'isOpened': true
-          });
+          this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.FORMPANE, 'data': { 'id': id, 'key': this.rowAction.key, 'externalData': resolvedData } });
         } else {
           this.formUtilService.setCreateEditForm(id, this.getAddButtonId(detailPageUrl, addButtonId), event?.data?.current_user_permission);
         }
+        break;
+
+      case DatatableConfig.PREFILLSIDEPANE:
+        resolvedData = Object.assign(resolvedData, {'page': 'fixed'});
+        this.dataShare.toggleCommonSidePaneState({ 
+          'isOpened': true,
+          'activeURL': this.router.url,
+          'paneType': DatatableConfig.FORMPANE,
+          'data':{'key': this.rowAction.key, 'externalData': resolvedData} 
+        });
         break;
 
       case DatatableConfig.DUPLICATE:
@@ -1458,7 +1469,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: DatatableConfig.TICKETPANE, 'id': rowData?.ticket_ids ? rowData?.ticket_ids : '' });
         break;
       case DatatableConfig.SIMPLEBULKWIZARD:
-        const resolvedData = Utility.renameKeyWithNewName(event.option?.meta?.keyMapping, event.data);
         this.modalService.show(WizardComponent, {
           id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
           ignoreBackdropClick: true, keyboard: false, initialState: { name: 'mediaPlanner', externalData: resolvedData }
