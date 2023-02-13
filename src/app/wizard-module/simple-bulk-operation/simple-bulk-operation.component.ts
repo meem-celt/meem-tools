@@ -38,6 +38,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     'templateRows': 2,
     'mixPanelExpanded': false
   };
+  currentParentRelatedDataId = [];
 
 
 
@@ -113,16 +114,14 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       getParams[key] = this.fieldCS.getProcessedData(params[key]);
     });
     const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-    const values = formArray.value.filter(el => el.id === undefined );
+    this.currentParentRelatedDataId.forEach(id => {
+      formArray.removeAt(formArray.value.findIndex(el => el.id === id));
+    });
     lastValueFrom(this.api.getBaseURL(url + this.api.toQueryParams(getParams))).then(result => {
-      //this.addValues(result);
-      console.log(values)
-      formArray.clear();
-      this.addFgToFormArray(values);
+      this.currentParentRelatedDataId = result.map(el => el.id);
+      this.addValues(result);
       this.dataShare.setLoaderState({ loading: false });
     }).catch(error => {
-      formArray.clear();
-      this.addFgToFormArray(values);
       this.dataShare.setLoaderState({ loading: false });
       console.log(error)
     });
@@ -144,11 +143,8 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   }
 
   addValues(values) {
-    if (this.secondFormGroup && this.secondFormGroup.get(this.arrayField)) {
-      const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-      for (let i = 0; i < values.length; i++) {
-        this.addFgToFormArray(values[i]);
-      }
+    for (let i = 0; i < values.length; i++) {
+      this.addFgToFormArray(values[i]);
     }
   }
 
