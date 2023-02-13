@@ -1390,7 +1390,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case DatatableConfig.PREFILLSIDEPANE:
-        resolvedData = Object.assign(resolvedData, {'page': 'fixed'});
         this.dataShare.toggleCommonSidePaneState({ 
           'isOpened': true,
           'activeURL': this.router.url,
