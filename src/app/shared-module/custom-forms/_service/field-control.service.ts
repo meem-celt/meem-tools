@@ -866,8 +866,8 @@ export class FieldControlService {
                   }
                 }
                 const multiInputFormFields = JSON.parse(sessionStorage.getItem('multiInputFormFields'));
-                if(multiInputFormFields && multiInputFormFields.hasOwnProperty(field['key']) && multiInputFormFields?.[(field['key'])]?.[0]) {
-                  newObj = this.setCustomFieldsData(newObj, multiInputFormFields[(field['key'])][0]);
+                if(multiInputFormFields && multiInputFormFields.hasOwnProperty(field['key']) && multiInputFormFields?.[(field['key'])]) {
+                  newObj = this.setCustomFieldsData(newObj, multiInputFormFields[(field['key'])]);
                 }
                 return newObj;
               });
