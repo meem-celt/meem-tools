@@ -57,23 +57,7 @@ export class TableChartComponent implements OnChanges {
       this.getDataTableConfigurations();
     }
     if (changes.download?.currentValue) {
-      let url = this.config.url ?? 'core/report/';
-      let filter = {};
-      if (this.globalFilter) {
-        filter = { ...this.globalFilter };
-      }
-      if (this.subFilter) {
-        filter = { ...filter, ...this.subFilter };
-      }
-      let params = this.metricService.setParams(this.config, filter);
-      if (this.downloadSubscription) {
-        this.downloadSubscription.unsubscribe();
-      }
-      this.downloadSubscription = this.service.postBaseURL(url, params).subscribe({ next: result => {
-        this.metricService.downloadFile(this.config, [...result] , this.datatableConfig.meta.downloadFields, this.timeDimension);
-      }, error: error => {
-        this.utilService.setToast(this.config?.title + ' download failed');
-      }});
+      this.downloadFile();
     }
   }
 
@@ -427,5 +411,23 @@ export class TableChartComponent implements OnChanges {
     if ((obj.scrollTop / (obj.scrollHeight - obj.offsetHeight)) * 100 > 97) {
       this.scrollEmit.emit(true);
     }
+  }
+
+  downloadFile() {
+    let url = this.config.url ?? 'core/report/';
+    let filter = {};
+    if (this.globalFilter) {
+      filter = { ...this.globalFilter };
+    }
+    if (this.subFilter) {
+      filter = { ...filter, ...this.subFilter };
+    }
+    let params = this.metricService.setParams(this.config, filter);
+    let downloadData = {
+      title: this.config?.title ?? 'chart',
+      columns: this.datatableConfig.meta.downloadFields,
+      dataDownloadObservable: this.service.postBaseURL(url, params)
+    };
+    this.dataShare.showDownloadPopup(downloadData);
   }
 }
