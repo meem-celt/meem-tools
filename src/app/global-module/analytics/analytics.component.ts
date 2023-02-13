@@ -145,14 +145,12 @@ export class AnalyticsComponent implements OnInit {
         }
         let url = this.router.url;
         let title = url;
-        // if (!title.includes('dashboard')) {
-          if (title.split('/').length == 4) {
-            let titleArray = title.split('/');
-            titleArray.pop();
-            title = titleArray.join('/');
-          }
-          this.pageLoadedEvent(title);
-        // }
+        if (title.split('/').length == 4) {
+          let titleArray = title.split('/');
+          titleArray.pop();
+          title = titleArray.join('/');
+        }
+        this.pageLoadedEvent(title);
         if (!(event['url'].includes('dashboard') || event['url'].includes('systems') || event['url'].includes('settings'))) {
           this.topHalf();
         }
@@ -168,14 +166,6 @@ export class AnalyticsComponent implements OnInit {
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
       let url = this.router.url;
       let title = url;
-      // if (title.includes('dashboard')) {
-      //   if (result['title']) {
-      //     title = result['title'];
-      //   } else {
-      //     title = 'dashboard';
-      //   }
-      //   this.pageLoadedEvent(title);
-      // }
       if (result['data'] && (url.includes('leadDetail') || url.includes('lineItemDetail') || url.includes('goalDetail'))) {
         let name = '';
         if (url.includes('leadDetail')) {
