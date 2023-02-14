@@ -299,7 +299,8 @@ export class FieldControlService {
           field['value'] = values[field['key']];
         }
       } else {
-        let split_field = field['key'].split('__');
+        let split_field = field.metaData['customFieldDict'] ? field.metaData['customFieldDict'].concat('__' + field['key']) : field['key'];
+        split_field = split_field.split('__');
         // Max depth is 1
         if (values.hasOwnProperty(split_field[0]) && values[split_field[0]] && values[split_field[0]].hasOwnProperty(split_field[1])) {
           if (typeof values[field['key']] != 'object' || Object.keys(values[split_field[0]][split_field[1]]).length) {
