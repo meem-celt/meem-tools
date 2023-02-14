@@ -44,7 +44,7 @@
                                 [targetingType]="targetingType" [submitWithoutErrorField]="submitWithoutErrorField"></wizard-targeting>
                             <wizard-simple-bulk-operation *ngSwitchCase="'simpleBulkOperation'" [externalData]="externalData" [tabConfig]="activeTab"
                                 (isFormValid)="setValidation($event)" [submit]="submit" [loaderPosition]="loaderPosition"
-                                (valueUpdated)="changeTab()" [submitWithoutErrorField]="submitWithoutErrorField"></wizard-simple-bulk-operation>
+                                (valueUpdated)="changeTab()" [submitWithoutErrorField]="submitWithoutErrorField" [errorResponseAfterSubmit]="errorResponseAfterSubmit"></wizard-simple-bulk-operation>
                         </div>
                         <div class="footer row m-0">
                             <button *ngIf="activeTabIndex != 0" (click)="handleTabChanged(activeTabIndex - 1)" class="btn wizard-btn prev-btn">

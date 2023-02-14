@@ -4,7 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { lastValueFrom, forkJoin, Observable, map } from 'rxjs';
+import { lastValueFrom, forkJoin, Observable, map, catchError, of } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { UntypedFormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
@@ -65,7 +65,7 @@ export class WizardService {
                 if (this.apiCount > 1) {
                     return true;
                 } else {
-                    return success['status'] == 500 ? {} : success['error'];
+                    return success['status'] == 500 ? {} : success;
                 }
             }
         }
@@ -189,13 +189,16 @@ export class WizardService {
             }
         }
         return await lastValueFrom(api).then(result => {
+            console.log(result)
             this.setKeysBasedOnAPIResponse(result, metaDataURL);
             if (this.apiCount == 1) {
                 this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
             }
+            isError = Array.isArray(result) && result.some(el => el.hasOwnProperty('apiStatus')) ? true : isError;
             this.toNavigate(isError, metaDataURL, id, duplicateData);
-            return true;
+            return Array.isArray(result) && isError ? result : true;
         }, (error) => {
+            console.log(error)
             isError = true;
             if (this.apiCount == 1) {
                 this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));

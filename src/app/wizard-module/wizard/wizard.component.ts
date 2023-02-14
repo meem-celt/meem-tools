@@ -74,6 +74,7 @@ export class WizardComponent implements OnInit {
   currentTabFormGroup: UntypedFormGroup;
   // Mixpanel
   activityStartTime = 0;
+  errorResponseAfterSubmit = [];
 
   constructor(
     private modalService: BsModalService,
@@ -302,7 +303,7 @@ export class WizardComponent implements OnInit {
   saveWizardItem() {
     this.isProcessing = true;
     this.dataShare.setLoaderState({ loading: true });
-    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, this.createAnother, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(async result => {
+    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, this.createAnother, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(async (result:any) => {
       this.errorFields = [];
       this.errorCount = 0;
       Object.keys(this.errorFieldSubscriptions).forEach(errorField => {
@@ -316,11 +317,22 @@ export class WizardComponent implements OnInit {
         this.dataShare.setRateCardJourney({});
         this.cdr.detectChanges();
       } else {
-        if (result?.non_field_errors) {
-          result.non_field_errors = result.non_field_errors.filter((el: any) => typeof el == 'object');
-          result = Object.assign(result, ...result.non_field_errors);
-          delete result.non_field_errors;
+        if(Array.isArray(result)) {
+          result.forEach(element => {
+            if (element?.['non_field_errors']) {
+              element['non_field_errors'] = element['non_field_errors'].filter((el: any) => typeof el == 'object');
+              element = Object.assign(element, ...element['non_field_errors']);
+              delete element['non_field_errors'];
+            }
+          });
         }
+        if (result?.['non_field_errors']) {
+          result['non_field_errors'] = result['non_field_errors'].filter((el: any) => typeof el == 'object');
+          result = Object.assign(result, ...result['non_field_errors']);
+          delete result['non_field_errors'];
+        }
+        console.log(result)
+        this.errorResponseAfterSubmit = (result);
         Object.keys(result).forEach(errorField => {
           if (Array.isArray(result[errorField])) {
             if (result[errorField].length) {

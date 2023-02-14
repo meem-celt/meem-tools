@@ -25,6 +25,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   @Input() reset: number;
   @Input() tabConfig: any;
   @Input() externalData: any;
+  @Input() errorResponseAfterSubmit:any
   formName: string;
   formConfiguration: any;
   changeListnerSubscriberForText: Subscription;
@@ -59,6 +60,27 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes?.externalData?.currentValue) {
       this.loadExternalData();
+    }
+    if (changes?.errorResponseAfterSubmit?.currentValue) {
+      console.log(changes.errorResponseAfterSubmit.currentValue)
+      const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+      this.errorResponseAfterSubmit.forEach((response, index) => {
+        const controls = formArray.controls?.[index]?.['controls'] ?? '';
+        if (controls) {
+          if (response.hasOwnProperty("id")) {
+            controls['id'].setValue(response['id']);
+          } else {
+            Object.keys(response).map(errorField => {
+              if (controls[errorField]) {
+                controls[errorField].setErrors({ 'customError': response[errorField] });
+                controls[errorField]['customError'] = response[errorField];
+                controls[errorField].markAsDirty();
+                controls[errorField].markAsTouched();
+              }
+            });
+          }
+        }
+      });
     }
   }
 
