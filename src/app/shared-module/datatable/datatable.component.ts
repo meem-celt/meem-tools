@@ -757,6 +757,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   fetch(offset: number, updateAllCount?: boolean, pageChange?: boolean) {
     this.columns = this.getValidColumns();
+    this.getWidth();
     if (this.dataAPI) {
       this.dataAPI.unsubscribe();
     }
