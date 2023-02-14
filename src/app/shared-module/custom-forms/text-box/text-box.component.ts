@@ -24,6 +24,8 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
   decimalPlaces = 2;
   numberPattern = "/\d+/g";
   disabled = false;
+  validators = Validators;
+  valueChangeCount = 0;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService,
     private dataShare: DataShareService,
@@ -113,6 +115,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
         .pipe(debounceTime(500))
         .subscribe(change => {
           eval(eval_code);
+          this.valueChangeCount++;
         });
     }
   }
