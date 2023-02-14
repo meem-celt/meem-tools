@@ -98,7 +98,7 @@ export class CreativePaneComponent implements OnInit {
     this.closePane.emit(false);
     
     if (doRedirection) {
-      this.router.navigate(['/creatives/creativeDetail', this.id]);
+      this.router.navigateByUrl('/tools/creativeDetail/' + this.id);
     }
   }
 }

@@ -45,8 +45,6 @@ export class CommonSidePaneComponent implements OnInit {
         if (result['isOpened']) {
           this.paneData = result;
           this.setValues();
-        } else if (result['reloadTab']) {
-          this.dataShare.setTabReload(result['reloadTab']);
         } else if (result['redirectUrl']) {
           setTimeout(() => {
             if (result['queryParams']) {
@@ -54,7 +52,9 @@ export class CommonSidePaneComponent implements OnInit {
             } else {
               this.router.navigateByUrl(result['redirectUrl'] + result['navigateId']);
             }
-          }, 2000);
+          }, 1000);
+        } else if (result['reload']) {
+          this.dataShare.setPageReload(true);
         }
         this.isPaneOpen = result['isOpened'];
         this.cdr.detectChanges();

@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
+import { Component, ViewChild, OnInit, OnDestroy, TemplateRef } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UntypedFormGroup } from '@angular/forms';
@@ -14,7 +14,7 @@ import { Subscription } from 'rxjs';
   styleUrls: ['./dialog.component.scss']
 })
 export class DialogComponent implements OnInit, OnDestroy {
-  @ViewChild('confirmDialog') confirmDialog;
+  @ViewChild('confirmDialog') confirmDialog: TemplateRef<any>;
   dialog: any;
   isSubmit = false;
   submit = 0;
@@ -54,9 +54,10 @@ export class DialogComponent implements OnInit, OnDestroy {
           this.dialog = dialog;
           this.isSubmit = false;
           this.initialLoad = true;
-          this.modalService.show(this.confirmDialog, { id: 101, class: 'modal-popup modal-dialog-centered modal-md', backdrop: 'static', keyboard: false });
+          let dialogOptions = { id: 101, class: 'modal-popup modal-dialog-centered modal-md' };
+          this.modalService.show(this.confirmDialog, dialogOptions);
           this.isFormActive = typeof (this.dialog?.formExternalData?.['is_active']) === 'boolean' ? this.dialog.formExternalData['is_active'] : true;
-          document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1055';
+          document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1056';
           if (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.className.includes('modal-backdrop')) {
             (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).style.zIndex = '1054';
           } else {
@@ -104,19 +105,21 @@ export class DialogComponent implements OnInit, OnDestroy {
         param = this[this.formConfig.meta['customParamFunction']](param);
       }
 
-      this.api.postBaseURL(url, param).subscribe({ next: result => {
-        this.mixpanelWidgetEvent(true, 'NA', result.id);
-        this.utilService.setToast(this.formConfig.success_snackbar.message);
-        this.dataShareService.setPageReload(true);
-        this.closeAndDestroy();
-        if (this.formConfig.meta['redirectionUrl']) {
-          this.router.navigate([this.formConfig.meta['redirectionUrl'], result.id]);
+      this.api.postBaseURL(url, param).subscribe({
+        next: result => {
+          this.mixpanelWidgetEvent(true, 'NA', result.id);
+          this.utilService.setToast(this.formConfig.success_snackbar.message);
+          this.dataShareService.setPageReload(true);
+          this.closeAndDestroy();
+          if (this.formConfig.meta['redirectionUrl']) {
+            this.router.navigate([this.formConfig.meta['redirectionUrl'], result.id]);
+          }
+        }, error: error => {
+          this.mixpanelWidgetEvent(false, error.toString(), '');
+          this.utilService.setToast(this.formConfig.error_snackbar.message);
+          this.closeAndDestroy();
         }
-      }, error: error => {
-        this.mixpanelWidgetEvent(false, error.toString(), '');
-        this.utilService.setToast(this.formConfig.error_snackbar.message);
-        this.closeAndDestroy();
-      }});
+      });
     }
   }
 

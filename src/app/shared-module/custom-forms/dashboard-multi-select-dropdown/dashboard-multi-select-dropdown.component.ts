@@ -84,7 +84,9 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   }
 
   onDropDownClick(event: any) {
-    this.getData();
+    if (!this.options.length) {
+      this.getData();
+    }
     this.isExpanded = !this.isExpanded;
     const top = (event.clientY + 10) + 'px';
     const left = (event.clientX - (this.rightAlign ? 0 : 300)) + 'px';
@@ -116,10 +118,6 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
         data.splice(index, 1);
       }
     }
-    if ((this.start == -1 && data.length == this.options.length)) {
-      data = [];
-      event.target.checked = false;
-    }
     this.selectedOptions = [...data];
     this.isCheckedAll = this.selectedOptions.length == 0;
     this.cdr.detectChanges();
@@ -127,6 +125,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
 
   setAll() {
     this.selectedOptions = [];
+    this.isCheckedAll = true;
     this.cdr.detectChanges();
   }
 

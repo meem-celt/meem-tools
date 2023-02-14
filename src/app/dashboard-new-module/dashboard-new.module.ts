@@ -12,7 +12,6 @@ import { ProgressChartComponent } from './common-widget/progress-chart/progress-
 import { ScorecardChartComponent } from './common-widget/scorecard-chart/scorecard-chart.component';
 import { ChartCellComponent } from './common-widget/table-chart/chart-cell/chart-cell.component';
 import { TableChartComponent } from './common-widget/table-chart/table-chart.component';
-import { SearchTableChartPipe } from 'src/app/_pipes/search-table-chart.pipe';
 import { DashboardNewRoutingModule } from './dashboard-new-routing.module';
 
 import { SharedModuleModule } from '../shared-module/shared-module.module';
@@ -31,8 +30,7 @@ import { NgxEchartsModule } from 'ngx-echarts';
     ProgressChartComponent,
     ScorecardChartComponent,
     ChartCellComponent,
-    TableChartComponent,
-    SearchTableChartPipe
+    TableChartComponent
   ],
   imports: [
     SharedModuleModule,
@@ -49,8 +47,9 @@ import { NgxEchartsModule } from 'ngx-echarts';
     })
   ],
   exports: [
-    CommonWidgetComponent,
-    SearchTableChartPipe
+    GridsterComponent,
+    GridsterItemComponent,
+    CommonWidgetComponent
   ],
 })
 export class DashboardNewModule { }
