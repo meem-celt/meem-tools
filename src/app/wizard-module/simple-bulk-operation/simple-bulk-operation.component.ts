@@ -62,7 +62,6 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       this.loadExternalData();
     }
     if (changes?.errorResponseAfterSubmit?.currentValue) {
-      console.log(changes.errorResponseAfterSubmit.currentValue)
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
       this.errorResponseAfterSubmit.forEach((response, index) => {
         const controls = formArray.controls?.[index]?.['controls'] ?? '';
