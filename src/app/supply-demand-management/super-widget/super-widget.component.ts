@@ -25,10 +25,9 @@ export class SuperWidgetComponent {
     private router: Router,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
-    private breadcrumbService: BreadcrumbService,
-    private api: ApiService) {
+    private breadcrumbService: BreadcrumbService) {
     this.dataShare.setStickyHeaderTitle({ 'page': 'superWidget', 'title': "Super Widget" });
-    this.breadcrumbService.addBreadcrumb({type: 'superWidget', label: "superWidget", url: this.router.url });
+    this.breadcrumbService.addBreadcrumb({type: 'superWidget', label: "Super Widget", url: this.router.url });
   }
 
   ngOnInit() {

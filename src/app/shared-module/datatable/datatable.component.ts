@@ -64,6 +64,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @ViewChild(DatatableComponent) table: DatatableComponent;
 
   columns: Array<any> = new Array<any>();
+  backUpColumnsConfig: Array<any> = new Array<any>();
   rows: Array<any> = new Array<any>();
   swapRows: Array<any> = new Array<any>();
   temp: Array<any> = new Array<any>();
@@ -92,8 +93,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   //dynamic fields
   tableApiURL: string;
-  lastColumnName: string;
-  lastColumnFieldType: string;
   isCheckable: boolean = true;
   isBulkArchivable: boolean = false;
   isBulkEditable: boolean = false;
@@ -541,6 +540,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.dataTableTitle = result.name;
           this.dataTableDisplayName = result.displayName;
           this.columns = result.columns;
+          this.backUpColumnsConfig = result.columns;
           this.dynamicDimensions = this.dynamicColumns.map(el => el.dataKey);
           this.hoverIcons = result.hoverIcons;
           this.isCheckable = result.isCheckBox;
@@ -606,7 +606,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           if (this.tableApiURL && Object.keys(this.extraMetaFilters).length > 0) {
             this.tableApiURL = this.tableApiURL + '&' + this.service.toQueryParams(this.extraMetaFilters);
           }
-          this.lastColumn();
           this.getWidth();
 
           this.loaded = true;
@@ -757,6 +756,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   fetch(offset: number, updateAllCount?: boolean, pageChange?: boolean) {
+    this.columns = this.getValidColumns();
+    this.getWidth();
     if (this.dataAPI) {
       this.dataAPI.unsubscribe();
     }
@@ -808,9 +809,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         } else if (this.dTMeta['isReportMetricAPI']) {
           // new report api support only "core/report"
           const report_parameters = _.cloneDeep(this.dataTableMeta.report_parameters);
-          console.log(this.dataTableMeta.report_parameters);
+          const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
           const dt_report_params = this.metricService.setDatatableParams(
-            report_parameters, this.globalFilter, this.filters, this.dynamicDimensions, this.sortingFilter, this.offset, this.limit);
+            report_parameters, this.globalFilter, this.filters, this.dynamicDimensions.concat(nonDynamicDimensionKey), this.sortingFilter, this.offset, this.limit);
           this.getDataForTableUsingPost(dt_report_params, updateAllCount)
         } else {
           let submissionParams = this.getSubmissionParams();
@@ -915,9 +916,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
-  lastColumn() {
-    this.lastColumnName = this.columns[this.columns.length - 1].name;
-    this.lastColumnFieldType = this.columns[this.columns.length - 1].columnType;
+  get lastColumnName() {
+    return this.columns[this.columns.length - 1].name;
+  }
+
+  get lastColumnFieldType() {
+    return this.columns[this.columns.length - 1].columnType;
   }
 
 
@@ -1758,21 +1762,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   getValidColumns() {
     if (this.dTMeta['isReportMetricAPI']) {
-      let allowed_columns = [];
+      const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
       const allowed_keys = this.dynamicDimensions.concat(this.metricService.getSupportedMetrics(this.dynamicDimensions));
-      this.columns.forEach(col => {
-        if (allowed_keys.includes(col.dataKey)) {
-          allowed_columns.push(col);
-        }
-      })
-      return allowed_columns;
+      return this.backUpColumnsConfig.filter(el => allowed_keys.concat(nonDynamicDimensionKey).includes(el.dataKey));
     } else {
-      return this.columns;
+      return this.backUpColumnsConfig;
     }
   }
 
   get dynamicColumns() {
-    return this.columns.filter(col => col.isDimension);
+    return this.backUpColumnsConfig.filter(col => col.isDimension && col.meta?.showInDynamicDimension);
   }
 
   ngOnDestroy() {
