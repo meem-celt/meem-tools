@@ -24,6 +24,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
   decimalPlaces = 2;
   numberPattern = "/\d+/g";
   disabled = false;
+  validators = Validators;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService,
     private dataShare: DataShareService,
