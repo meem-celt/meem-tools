@@ -4,12 +4,13 @@ import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/da
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
 import { FieldControlService } from '../_service/field-control.service';
+import { ParentComponent } from '../../parent/parent.component';
 @Component({
   selector: 'app-single-date-picker',
   templateUrl: './single-date-picker.component.html',
   styleUrls: ['./single-date-picker.component.scss']
 })
-export class SingleDatePickerComponent implements AfterViewInit {
+export class SingleDatePickerComponent extends ParentComponent implements AfterViewInit {
   @Output() public isOpened = new EventEmitter<boolean>(false);
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
@@ -21,10 +22,14 @@ export class SingleDatePickerComponent implements AfterViewInit {
   dateValue: any;
   disabledValue: string;
   setHeight: string = 'h40';
-  minDate: any;
+  minDate: Date;
+  editValue: Date;
+  firstChange = true;
+
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
-    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
+    private cdr: ChangeDetectorRef) {
+    super();
     this._bsDatePicker.dateInputFormat = 'DD MMM \'YY';
     this._bsDatePicker.isAnimated = true;
     this._bsDatePicker.adaptivePosition = true;
@@ -37,10 +42,16 @@ export class SingleDatePickerComponent implements AfterViewInit {
     this.getHeight();
     this.fields["queryOperator"] = "";
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
+      if (this.form['isEditForm'] && this.firstChange) {
+        this.editValue = val;
+      }
       if (val === null || val === undefined) {
         this.singleDatePickerRef.nativeElement.value = null;
       }
       this.preselect = val;
+      if (this.form.controls[this.fields.key].value) {
+        this.checkMinValidation(this.fields, this.form, this.editValue ? new Date(this.editValue) : null, this.minDate, new Date(this.form.controls[this.fields.key].value))
+      }
     });
     if (this.fields.disabled) {
       this.setDisabledValue();

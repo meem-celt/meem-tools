@@ -34,6 +34,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   setHeight: string = 'h40';
   isDatePickerRange = false;
   editValue: string[];
+  firstChange = true;
 
   constructor(private dataShare: DataShareService,
     private cdr: ChangeDetectorRef,
@@ -110,9 +111,6 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   }
 
   ngAfterViewInit() {
-    if (this.form['isEditForm'] && this.fields.value) {
-      this.editValue = this.fields.value;
-    }
     this.getHeight();
     this.checkIsDatePickerRange();
     if (this.fields.key === "dateRange") {
@@ -121,12 +119,19 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
       this.fields["queryOperator"] = "__range";
     }
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
+      if (this.form['isEditForm'] && this.firstChange) {
+        this.editValue = val;
+      }
       if (val === null && this.datePickerRangeRef) {
         this.datePickerRangeRef.nativeElement.value = null;
         this.preselect = null;
       }
       this.setDisabledValue();
-      this.checkMinMaxValidation(this.fields, this.form, this.editValue, this.minDate, this.maxDate);
+      if (this.form.controls[this.fields.key].value?.[0]) {
+        if (!this.checkMinValidation(this.fields, this.form, this.editValue?.[0] ? new Date(this.editValue[0]) : null, this.minDate, new Date(this.form.controls[this.fields.key].value[0]))) {
+          this.checkMaxValidation(this.fields, this.form, this.editValue?.[1] ? new Date(this.editValue[1]) : null, this.maxDate, new Date(this.form.controls[this.fields.key].value[1]));
+        }
+      }
     });
     this.dataShare.getToggleCloseDatePicker().subscribe(event => {
       if (this.datepicker) {

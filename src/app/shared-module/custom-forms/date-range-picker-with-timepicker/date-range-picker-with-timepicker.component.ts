@@ -41,6 +41,7 @@ export class DateRangePickerWithTimepickerComponent extends ParentComponent impl
   minDate: Date;
   maxDate: Date;
   editValue: string[];
+  firstChange = true;
 
   constructor(private dataShare: DataShareService, private service: ApiService,
     private cdr: ChangeDetectorRef, private modalService: BsModalService) {
@@ -68,13 +69,13 @@ export class DateRangePickerWithTimepickerComponent extends ParentComponent impl
   }
 
   ngAfterViewInit() {
-    if (this.form['isEditForm'] && this.fields.value) {
-      this.editValue = this.fields.value;
-    }
     this.getHeight();
     this.fields["queryOperator"] = "__range";
 
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
+      if (this.form['isEditForm'] && this.firstChange) {
+        this.editValue = val;
+      }
       if (val === null || val === undefined) {
         this.formattedValue = null;
         this.disabledValue = null;
@@ -82,16 +83,14 @@ export class DateRangePickerWithTimepickerComponent extends ParentComponent impl
           this.datePickerRangeRef.nativeElement.value = null;
         }
       } else {
-        if ((val?.[0] && this.minDate && new Date(this.minDate) > new Date(val[0])) || 
-          (val?.[1] && this.maxDate && new Date(this.maxDate) < new Date(val[1]))) {
-          this.preselect = [];
-          this.form.controls[this.fields.key].setValue(null);
-        } else {
-          this.preselect = val;
-        }
+        this.preselect = val;
         this.formattedValue = DateRangeTimePipe.prototype.transform(this.preselect);
       }
-      this.checkMinMaxValidation(this.fields, this.form, this.editValue, this.minDate, this.maxDate);
+      if (this.form.controls[this.fields.key].value?.[0]) {
+        if (!this.checkMinValidation(this.fields, this.form, this.editValue?.[0] ? new Date(this.editValue[0]) : null, this.minDate, new Date(this.form.controls[this.fields.key].value[0]))) {
+          this.checkMaxValidation(this.fields, this.form, this.editValue?.[1] ? new Date(this.editValue[1]) : null, this.maxDate, new Date(this.form.controls[this.fields.key].value[1]));
+        }
+      }
     });
     if (this.fields.disabled) {
       this.setDisabledValue();

@@ -55,29 +55,25 @@ export class ParentComponent {
     }
   }
 
-  checkMinMaxValidation(fields: BaseInputField<any>, form: UntypedFormGroup, editValue: string[], minDate: Date, maxDate: Date) {
-    let dateRange = form.controls[fields.key].value;
-    if (dateRange) {
-      let startDate = new Date(dateRange[0]);
-      let endDate = new Date(dateRange[1]);
-      let editStartDate = null;
-      let editEndDate = null;
-      if (editValue) {
-        editStartDate = new Date(editValue[0]);
-        editEndDate = new Date(editValue[1]);
-      }
-      if (minDate && minDate > startDate && (!editStartDate || editStartDate != startDate)) {
-        form.setErrors({ 'customError': 'Start date cannot be before ' + minDate.toISOString().split('T')[0] + (editStartDate ? ' except ' + editStartDate.toISOString().split('T')[0] : '') });
-        form.controls[fields.key].setErrors({ 'customError': 'Start date cannot be before ' + minDate.toISOString().split('T')[0] + (editStartDate ? ' except ' + editStartDate.toISOString().split('T')[0] : '') });
-        return;
-      }
-      if (maxDate && maxDate < endDate && (!editEndDate || editEndDate != endDate)) {
-        form.setErrors({ 'customError': 'End date cannot be after ' + maxDate.toISOString().split('T')[0] + (editEndDate ? ' except ' + editEndDate.toISOString().split('T')[0] : '') });
-        form.controls[fields.key].setErrors({ 'customError': 'End date cannot be after ' + maxDate.toISOString().split('T')[0] + (editEndDate ? ' except ' + editEndDate.toISOString().split('T')[0] : '') });
-        return;
-      }
-      form.setErrors(null);
-      form.controls[fields.key].setErrors(null);
+  checkMinValidation(fields: BaseInputField<any>, form: UntypedFormGroup, editValue: Date, minDate: Date, startDate: Date, single = false) {
+    if (minDate && minDate > startDate && (!editValue || editValue != startDate)) {
+      form.setErrors({ 'customError': (single ? '' : 'Start ') + 'Date cannot be before ' + minDate.toISOString().split('T')[0] + (editValue ? ' except ' + editValue.toISOString().split('T')[0] : '') });
+      form.controls[fields.key].setErrors({ 'customError': (single ? '' : 'Start ') + 'Date cannot be before ' + minDate.toISOString().split('T')[0] + (editValue ? ' except ' + editValue.toISOString().split('T')[0] : '') });
+      return true;
     }
+    form.setErrors(null);
+    form.controls[fields.key].setErrors(null);
+    return false;
+  }
+
+  checkMaxValidation(fields: BaseInputField<any>, form: UntypedFormGroup, editValue: Date, maxDate: Date, endDate: Date) {
+    if (maxDate && maxDate < endDate && (!editValue || editValue != endDate)) {
+      form.setErrors({ 'customError': 'End Date cannot be after ' + maxDate.toISOString().split('T')[0] + (editValue ? ' except ' + editValue.toISOString().split('T')[0] : '') });
+      form.controls[fields.key].setErrors({ 'customError': 'End Date cannot be after ' + maxDate.toISOString().split('T')[0] + (editValue ? ' except ' + editValue.toISOString().split('T')[0] : '') });
+      return true;
+    }
+    form.setErrors(null);
+    form.controls[fields.key].setErrors(null);
+    return false;
   }
 }
