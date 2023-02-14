@@ -164,9 +164,9 @@ export class WizardService {
                         sessionStorageRes ? rowData = { ...rowData, ...{ [metaDataURL.sessionStorageKey]: sessionStorageRes } } : '';
                     }
                     if (rowData?.id) {
-                        apiArray.push(this.service.patchBaseURL(createEditUrl, rowData.id, rowData));
+                        apiArray.push(this.service.patchBaseURL(createEditUrl, rowData.id, rowData).pipe(catchError(error => of({...error}))));
                     } else {
-                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
+                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(catchError(error => of({...error}))));
                     }
                 });
                 api = forkJoin(apiArray);
@@ -194,7 +194,7 @@ export class WizardService {
             if (this.apiCount == 1) {
                 this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
             }
-            isError = Array.isArray(result) && result.some(el => el.hasOwnProperty('apiStatus')) ? true : isError;
+            isError = Array.isArray(result) && result.some(el => el.hasOwnProperty('error')) ? true : false;
             this.toNavigate(isError, metaDataURL, id, duplicateData);
             return Array.isArray(result) && isError ? result : true;
         }, (error) => {
