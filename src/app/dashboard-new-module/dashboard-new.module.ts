@@ -47,6 +47,8 @@ import { NgxEchartsModule } from 'ngx-echarts';
     })
   ],
   exports: [
+    GridsterComponent,
+    GridsterItemComponent,
     CommonWidgetComponent
   ],
 })

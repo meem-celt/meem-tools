@@ -1,16 +1,16 @@
-<div [formGroup]="form" class="has-feedback">
+<div [formGroup]="form" class="has-feedback" [ngClass]="horizontalOrientation ? 'pl-1' : ''">
   <input class="form-control" type="hidden" [formControlName]="fields.key" />
-  <div class="input-group add-on" [ngClass]="setHeight" *ngIf="!fields.disabled">
-    <input class="form-control h-100"
-      [ngClass]="{'input-focus-blue' : datepickerOpen, 'error': form.get(fields.key).touched && form.get(fields.key)?.errors}"
-      [placeholder]="fields.placeHolder" type="text" [id]="fields.key" bsDatepicker
+  <div *ngIf="!fields.disabled" [class]="'input-group add-on ' + (setHeight ?? '')" [ngClass]="{'horizontal': horizontalOrientation}">
+    <input class="form-control h-100" [readonly]="horizontalOrientation"
+      [ngClass]="{'input-focus-blue' : datepickerOpen, 'error': form?.get(fields.key)?.touched && form?.get(fields.key)?.errors, 'dark' : darkTheme, 'horizontal p-0': horizontalOrientation}"
+      [placeholder]="horizontalOrientation ? 'dd MMM \'yy' : fields.placeHolder" type="text" [id]="fields.key" bsDatepicker
       [(bsValue)]="preselect" [bsConfig]="bsConfig" (onHidden)="closeable(true)" (onShown)="closeable(false)"
       (bsValueChange)="onValueChange($event)" #singleDatePicker #dp="bsDatepicker" autocomplete="off"
       (keypress)="$event.preventDefault()"/>
     <div class="input-group-btn d-flex align-items-center h-100"
-      [ngClass]="{'error-button': form.get(fields.key).touched && form.get(fields.key)?.errors, 'input-focus-blue' : datepickerOpen }">
+      [ngClass]="{'error-button': form.get(fields.key).touched && form.get(fields.key)?.errors, 'input-focus-blue' : datepickerOpen, 'dark' : darkTheme, 'horizontal' : horizontalOrientation }">
       <button type="button" class="btn btn-default" (click)="singleDatePicker.click()">
-        <span class="icon2-calendar icon-size-16 d-color"></span>
+        <span class="icon2-calendar icon-size-16" [ngClass]="darkTheme ? 'sg-color' : 'd-color'"></span>
       </button>
     </div>
   </div>

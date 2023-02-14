@@ -22,17 +22,17 @@ export class FlipkartService {
       "CPTS": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
       "CPD": 100,
       "SOV%": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
-      "defaultEquation": (val['original_value'] / val['originalRate']) * unitCostDivider,
-    }
+      "defaultEquation": (val['original_value'] / val['originalRate']) * unitCostDivider
+    };
 
     const quantity = Math.floor(quantityEquationMap[selectedRateCard?.['revenueTypeDict']?.name] || quantityEquationMap['defaultEquation']);
     form.get('quantity').setValue(quantity)
     
-    if(percentageRevenueTypes.includes(selectedRateCard?.['revenueTypeDict']?.name)) {
-      const netBudget = val['original_value'] - (val['original_value'] * ((val['originalRate'] - val['rate']) / val['originalRate']))
+    if (percentageRevenueTypes.includes(selectedRateCard?.['revenueTypeDict']?.name)) {
+      const netBudget = val['original_value'] - (val['original_value'] * ((val['originalRate'] - val['rate']) / val['originalRate']));
       form.get('value').setValue(netBudget);
     } else {
-      form.get('value').setValue((val['rate'] * quantity) / unitCostDivider);
+      form.get('value').setValue((val['rate'] * (quantityEquationMap[selectedRateCard?.['revenueTypeDict']?.name] || quantityEquationMap['defaultEquation'])) / unitCostDivider);
     }
 
     form.get('quantity').markAsDirty();

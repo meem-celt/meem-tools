@@ -441,6 +441,12 @@ export class UtilsService {
           configs.dataDict[key]['dependantKey']['value'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['dependantKey']['key'], data);
         }
 
+        if (configs.dataDict[key].hasOwnProperty('keys') && Array.isArray(configs.dataDict[key]['keys'])) {
+          configs.dataDict[key]['keys'].forEach((configKey: string) => {
+            data.hasOwnProperty(configKey) ? configs.dataDict[key][configKey] = data[configKey] : '';
+          });
+        }
+
         if (configs.dataDict[key].hasOwnProperty('range_keys')) {
           metaValue = [];
           let range_keys = Object.assign({}, configs.dataDict[key].range_keys);
@@ -481,6 +487,13 @@ export class UtilsService {
         let valid = true;
         if (config?.conditionalShow) {
           eval(config.conditionalShow);
+        }
+        if(config.hasOwnProperty('keyPipe') && data?.[key]) {
+            config['keyValue'] = data[key];
+        }
+        if(config.hasOwnProperty('checkIfImage') && data?.[config['checkIfImage']]) {
+          config['imageName'] = data?.[config['checkIfImage']];
+          config['url'] = data['url']
         }
         if (valid) {
           metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'], pipe: configs.dataDict[key]['pipe'], tooltipPos: configs.dataDict[key].hasOwnProperty('tooltipPos') ? configs.dataDict[key]['tooltipPos'] : 'left', config: config });
@@ -795,15 +808,22 @@ export class UtilsService {
   setSubmitData(existingData: any, updateData: any) {
     let returnData: any;
     let customFieldsData: any;
+    let extraFieldsData: any;
     if (!existingData) {
       existingData = {};
     }
     if (existingData['customFields'] && updateData['customFields']) {
       customFieldsData = { ...existingData["customFields"], ...updateData["customFields"] };
     }
+    if (existingData['extra_data'] && updateData['extra_data']) {
+      extraFieldsData = { ...existingData["extra_data"], ...updateData["extra_data"] };
+    }
     returnData = { ...existingData, ...updateData };
     if (customFieldsData) {
       returnData['customFields'] = customFieldsData;
+    }
+    if (extraFieldsData) {
+      returnData['extra_data'] = extraFieldsData;
     }
     return returnData;
   }

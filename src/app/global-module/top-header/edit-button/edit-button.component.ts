@@ -43,7 +43,7 @@ export class EditButtonComponent implements AfterViewInit {
         let buttonConfig = [];
         result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === url) { buttonConfig.push(el) } }));
         if (buttonConfig.length > 0) {
-          if (buttonConfig[0] && buttonConfig[0]['meta'] && buttonConfig[0]['meta']['isSetConfigType']) {
+          if (buttonConfig[0] && buttonConfig[0]['meta'] && buttonConfig[0]['meta']['checkFormType']) {
             this.setFormType(buttonConfig);
           }
           let routes = this.router.url.split('/');
@@ -74,20 +74,21 @@ export class EditButtonComponent implements AfterViewInit {
     }
   }
 
-  setFormType(buttonConfig) {
+  setFormType(buttonConfig: any[]) {
     const id = this.utilService.getIdFromRoute();
-    const param = buttonConfig[0]['meta']['param'].join(',');
-    const url = buttonConfig[0]['meta']['url'] + 'id=' + id + '&fields=' + param + '&';
+    const param = buttonConfig[0]['meta']['checkFormType']['param'];
+    const url = buttonConfig[0]['meta']['checkFormType']['url'] + 'id=' + id + '&fields=' + param + '&';
+    let typeConfig = buttonConfig[0];
     this.service.getBaseURL(url).subscribe(result => {
       if (result && result.results) {
-        const type = result.results[0].lineitem_type;
-        let config = buttonConfig[0]['meta']['formTypeMapping'].filter(el => el.value === type);
-        if (config.length > 0) {
-          buttonConfig[0].type = config[0].type;
-          buttonConfig[0].key = config[0].key;
-          buttonConfig[0].name = config[0].name;
-          buttonConfig[0].formName = config[0].formName;
-          this.editConfig = buttonConfig[0];
+        const type = result.results[0][param];
+        let config = buttonConfig[0]['meta']['checkFormType']['formTypeMapping'].find((el: any) => el.value === type);
+        if (config) {
+          typeConfig.type = config.type;
+          typeConfig.key = config.key;
+          typeConfig.name = config.name;
+          typeConfig.formName = config.formName;
+          this.editConfig = typeConfig;
         }
       }
     });

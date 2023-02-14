@@ -79,7 +79,7 @@ export class AnalyticsComponent implements OnInit {
       if (event instanceof ResolveStart) {
         let route = event.url;
         let routeRedirect = event.urlAfterRedirects;
-        if (route.includes('tickets') || route.includes('revenueDrilldown') || route.includes('revenueRecon')) {
+        if (route.includes('ticket') || route.includes('revenueDrilldown') || route.includes('revenueRecon')) {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
         } else if (route.includes('dashboard')) {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
@@ -90,7 +90,7 @@ export class AnalyticsComponent implements OnInit {
         }
         if (route.includes('settings') || route.includes('dashboard') || route.includes('login')) {
           document.documentElement.style.setProperty('--backgroundImageHeight', '100%');
-        } else if (route.includes('simulation') || route.includes('notification')) {
+        } else if (route.includes('simulation') || route.includes('notification') || route.includes('creatives')) {
           document.documentElement.style.setProperty('--backgroundImageHeight', '50%');
         } else if (route.includes('systems') || routeRedirect.includes('systems')) {
           document.documentElement.style.setProperty('--backgroundImageHeight', '0%');
@@ -145,14 +145,12 @@ export class AnalyticsComponent implements OnInit {
         }
         let url = this.router.url;
         let title = url;
-        if (!title.includes('dashboard')) {
-          if (title.split('/').length == 4) {
-            let titleArray = title.split('/');
-            titleArray.pop();
-            title = titleArray.join('/');
-          }
-          this.pageLoadedEvent(title);
+        if (title.split('/').length == 4) {
+          let titleArray = title.split('/');
+          titleArray.pop();
+          title = titleArray.join('/');
         }
+        this.pageLoadedEvent(title);
         if (!(event['url'].includes('dashboard') || event['url'].includes('systems') || event['url'].includes('settings'))) {
           this.topHalf();
         }
@@ -168,14 +166,6 @@ export class AnalyticsComponent implements OnInit {
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
       let url = this.router.url;
       let title = url;
-      if (title.includes('dashboard')) {
-        if (result['title']) {
-          title = result['title'];
-        } else {
-          title = 'dashboard';
-        }
-        this.pageLoadedEvent(title);
-      }
       if (result['data'] && (url.includes('leadDetail') || url.includes('lineItemDetail') || url.includes('goalDetail'))) {
         let name = '';
         if (url.includes('leadDetail')) {

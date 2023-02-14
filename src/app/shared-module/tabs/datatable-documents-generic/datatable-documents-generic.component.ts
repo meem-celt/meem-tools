@@ -1,9 +1,10 @@
 import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
-import { bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
+import { ActivatedRoute } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ActivatedRoute } from '@angular/router';
 import { GENERIC_DOC_UPLOAD, TICKETS_UPLOAD } from 'src/app/_config/uploadConstants.config';
+import { bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-datatable-documents-generic',
@@ -14,9 +15,9 @@ import { GENERIC_DOC_UPLOAD, TICKETS_UPLOAD } from 'src/app/_config/uploadConsta
 export class DatatableDocumentsGenericComponent implements AfterViewInit {
   public loaded: boolean = false;
   public urlId: string;
-
-  public reloadSubscription;
-
+  routeSubscription: Subscription;
+  reloadSubscription: Subscription;
+  dataSubscription: Subscription;
   // Document Arrays
   public documents = [];
 
@@ -32,7 +33,10 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
   docTitle;
   permission: string;
 
-  constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService, private cdr: ChangeDetectorRef) {
+  constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService, 
+    private cdr: ChangeDetectorRef) { }
+
+  ngAfterViewInit() {
     this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
       if (result === true) {
         this.documents = [];
@@ -40,16 +44,15 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
           this.formatMeta();
         }
       }
-    })
-   }
+    });
 
-  ngAfterViewInit() {
-    this.route.params.subscribe(params => {
+    this.routeSubscription = this.route.params.subscribe(params => {
       if ('id' in params) {
         this.urlId = params["id"];
         this.formatMeta();
       }
     });
+
     this.dataShare.getPermission().subscribe(permission => {
       this.permission = permission;
     })
@@ -76,34 +79,19 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
     this.loaded = true;
   }
   
-  getDocuments(url, obj) {
-    if (obj.isGenericComponent) {
-      if (obj.isScreenShotComponent) {
-        return this.service.getBaseURL(url + this.urlId).subscribe(result => {
-          obj.docs = [...result['results']];
-          this.documents.push(obj);
-          this.cdr.detectChanges();
-        });
-      } else if (obj.isChannelsComponent) {
-        return this.service.getBaseURL(url + this.urlId + '/documents/?depth=1').subscribe(result => {
-          obj.docs = [...result['results']];
-          this.documents.push(obj);
-          this.cdr.detectChanges();
-        });
-      } else {
-        this.service.getAllGenericDocs(url, this.urlId).subscribe(result => {
-          obj.docs = [...result];
-          this.documents.push(obj);
-          this.cdr.detectChanges();
-        });
-      }
-    } else {
-      return this.service.getBaseURL(url + this.urlId).subscribe(result => {
-        obj.docs = [...result['results']];
-        this.documents.push(obj);
-        this.cdr.detectChanges();
-      });
+  getDocuments(url: string, obj: any) {
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
     }
+    let apiUrl = url + this.urlId;
+    if (obj.isGenericComponent && !obj.isScreenShotComponent) {
+      apiUrl += '/documents/?depth=1';
+    }
+    this.dataSubscription = this.service.getBaseURL(apiUrl).subscribe(result => {
+      obj.docs = [...result['results']];
+      this.documents.push(obj);
+      this.cdr.detectChanges();
+    });
   }
 
   openUploadModal(col) {
@@ -164,6 +152,14 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
   }
 
   ngOnDestroy() {
-    this.reloadSubscription.unsubscribe();
+    if (this.routeSubscription) {
+      this.routeSubscription.unsubscribe();
+    }
+    if (this.reloadSubscription) {
+      this.reloadSubscription.unsubscribe();
+    }
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
   }
 }

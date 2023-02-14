@@ -11,13 +11,15 @@ import { ParentComponent } from '../../parent/parent.component';
   styleUrls: ['./single-date-picker.component.scss']
 })
 export class SingleDatePickerComponent extends ParentComponent implements AfterViewInit {
-  @Output() public isOpened = new EventEmitter<boolean>(false);
+  @ViewChild('singleDatePicker') singleDatePickerRef: ElementRef;
+  @ViewChild('dp') datepicker: BsDaterangepickerDirective;
+  @Output() isOpened = new EventEmitter<boolean>(false);
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
   @Input() preselect: any;
   @Input() datepickerOpen: boolean = false;
-  @ViewChild('singleDatePicker') singleDatePickerRef: ElementRef;
-  @ViewChild('dp') datepicker: BsDaterangepickerDirective;
+  @Input() darkTheme = false;
+  @Input() horizontalOrientation = false;
   bsConfig: Partial<BsDatepickerConfig>;
   dateValue: any;
   disabledValue: string;
@@ -32,7 +34,7 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
     super();
     this._bsDatePicker.dateInputFormat = 'DD MMM \'YY';
     this._bsDatePicker.isAnimated = true;
-    this._bsDatePicker.adaptivePosition = true;
+    this._bsDatePicker.adaptivePosition = false;
     this._bsDatePicker.showWeekNumbers = false;
     this._bsDatePicker.minMode = 'day';
     this._bsDatePicker.containerClass = 'theme-default single-date-picker-text';
@@ -94,7 +96,7 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
       value = new Date(changes.preselect.currentValue.getTime() - changes.preselect.currentValue.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
       this.form.controls[this.fields.key].setValue(value);
     } else {
-      if (this.form.controls[this.fields.key].value) {
+      if (this.form?.controls?.[this.fields.key]?.value) {
         this.preselect = new Date(this.form.controls[this.fields.key].value);
         this.checkForDisabledField();
       }

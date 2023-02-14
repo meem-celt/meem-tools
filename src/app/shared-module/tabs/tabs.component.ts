@@ -73,10 +73,6 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   loaded = false;
   externalDatatableFilterParams;
   permission: string;
-  /* Document URLs */
-  roDocUrl = '';
-  dealGridUrl = '';
-  supportingDocsUrl = '';
 
   documentsGenericMeta;
   tabReloadSubscription;
@@ -319,14 +315,6 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = null;
         }
-        this.roDocUrl = '';
-        break;
-      case 'datatableDocuments':
-        if (activeTab['metaFilters']) {
-          this.roDocUrl = activeTab['metaFilters']['roDocUrl'];
-          this.dealGridUrl = activeTab['metaFilters']['dealGridUrl'];
-          this.supportingDocsUrl = activeTab['metaFilters']['supportingDocsUrl'];
-        }
         break;
       case 'datatableDocumentsGeneric':
         if (activeTab['meta']) {
@@ -357,6 +345,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
 
     if (this.firstTab) {
       this.mixPanelTabClickedEvent(activeTab);
+      this.dataShare.togglDataTableExpanded(true);
     } else {
       this.firstTab = false;
     }

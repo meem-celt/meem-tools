@@ -5,6 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
 import { MetricService } from 'src/app/_services/metric.service';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'dashboard-line-bar-chart',
@@ -17,6 +18,7 @@ export class LineBarChartComponent implements OnChanges {
   @Input() type: string;
   @Input() expanded: boolean;
   @Input() data = [];
+  @Input() globalFilter: any;
   @Input() subFilter: any;
   @Input() download: number;
   timeDimension: string;
@@ -65,7 +67,7 @@ export class LineBarChartComponent implements OnChanges {
         let metrics = [...this.chartMetrics];
         for (let i = 0; i < metrics.length; i++) {
           tooltip += '<div class="d-flex flex-row align-items-end"><div>';
-          tooltip += '<span class="squircle mr-2" style="background-color: ' + metrics[i].color + ';">';
+          tooltip += '<span class="circtangle mr-2" style="background-color: ' + metrics[i].color + ';">';
           tooltip += '</span></div><div class="sub-text l-color text-uppercase">' + metrics[i].name + '</div></div>';
         }
         tooltip += '</div><div class="d-flex flex-column align-items-end">';
@@ -193,7 +195,8 @@ export class LineBarChartComponent implements OnChanges {
     series: []
   };
 
-  constructor(private preference: PrefrencesService, private dataShare: DataShareService, private metricService: MetricService) {
+  constructor(private preference: PrefrencesService, private dataShare: DataShareService, private metricService: MetricService,
+    private service: ApiService) {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
       this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
@@ -476,7 +479,7 @@ export class LineBarChartComponent implements OnChanges {
                 series.markPoint.data.push(lineMarkPoint);
               }
             }
-            let trailValue = Math.max(...allValues) - (value ? this.metricService.formatValue(this.maxValue, value[this.chartMetrics['key']], false, this.currencyFormat, this.decimalsFormat, false, this.formatValues) : 0);
+            let trailValue = Math.max(...allValues) - (value ? Number(this.metricService.formatValue(this.maxValue, value[this.chartMetrics['key']], false, this.currencyFormat, this.decimalsFormat, false, this.formatValues)) : 0);
             series.data.push(trailValue);
           }
           this.chartOption.series.push(series);
@@ -599,6 +602,20 @@ export class LineBarChartComponent implements OnChanges {
       }
       return obj
     })];
-    this.metricService.downloadFile(this.config, this.data, columns, this.timeDimension);
+    let url = this.config.url ?? 'core/report/';
+    let filter = {};
+    if (this.globalFilter) {
+      filter = { ...this.globalFilter };
+    }
+    if (this.subFilter) {
+      filter = { ...filter, ...this.subFilter };
+    }
+    let params = this.metricService.setParams(this.config, filter);
+    let downloadData = {
+      title: this.config?.title ?? 'chart',
+      columns: columns,
+      dataDownloadObservable: this.service.postBaseURL(url, params)
+    };
+    this.dataShare.showDownloadPopup(downloadData);
   }
 }
