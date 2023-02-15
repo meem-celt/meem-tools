@@ -128,6 +128,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (this.form['isEditForm'] && this.firstChange) {
         this.editValue = val;
+        this.firstChange = false;
       }
       if (val === null && this.datePickerRangeRef) {
         this.datePickerRangeRef.nativeElement.value = null;

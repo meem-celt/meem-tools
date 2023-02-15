@@ -75,6 +75,7 @@ export class DateRangePickerWithTimepickerComponent extends ParentComponent impl
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (this.form['isEditForm'] && this.firstChange) {
         this.editValue = val;
+        this.firstChange = false;
       }
       if (val === null || val === undefined) {
         this.formattedValue = null;

@@ -46,6 +46,7 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (this.form['isEditForm'] && this.firstChange) {
         this.editValue = val;
+        this.firstChange = false;
       }
       if (val === null || val === undefined) {
         this.singleDatePickerRef.nativeElement.value = null;
