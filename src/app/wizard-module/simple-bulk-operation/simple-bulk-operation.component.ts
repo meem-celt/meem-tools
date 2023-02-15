@@ -29,6 +29,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   formName: string;
   formConfiguration: any;
   changeListnerSubscriberForText: Subscription;
+  parentFormGroup: FormGroup;
   secondFormGroup: FormGroup;
   arrayFormField = [];
   data = {};
@@ -40,6 +41,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     'mixPanelExpanded': false
   };
   currentParentRelatedDataId = [];
+  updatedSubmit;
 
 
 
@@ -82,6 +84,12 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
         }
       });
     }
+    if (changes.submit.currentValue) {
+      if (this.parentFormGroup && this.parentFormGroup.valid) {
+        this.updatedSubmit = changes.submit.currentValue;
+      }
+      this.parentFormGroup.markAllAsTouched();
+    }
   }
 
   loadExternalData() {
@@ -99,6 +107,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   }
 
   outputFormGroupParent(event: FormGroup) {
+    this.parentFormGroup = event;
     const lookUpKeys = this.tabConfig.meta?.parentForm?.lookUpKeys;
     let lookUpkeysChangeListner = {};
     lookUpKeys.forEach((field: string) => {
