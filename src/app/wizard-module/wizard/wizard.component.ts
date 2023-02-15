@@ -74,7 +74,7 @@ export class WizardComponent implements OnInit {
   currentTabFormGroup: UntypedFormGroup;
   // Mixpanel
   activityStartTime = 0;
-  errorResponseAfterSubmit = [];
+  errorResponseAfterSubmit:any;
 
   constructor(
     private modalService: BsModalService,
@@ -300,6 +300,15 @@ export class WizardComponent implements OnInit {
     return formGroupTab['formGroup'];
   }
 
+  removeNonFieldErrors(element) {
+    if (element?.['non_field_errors']) {
+      element['non_field_errors'] = element['non_field_errors'].filter((el: any) => typeof el == 'object');
+      element = Object.assign(element, ...element['non_field_errors']);
+      delete element['non_field_errors'];
+    }
+    return element;
+  }
+
   saveWizardItem() {
     this.isProcessing = true;
     this.dataShare.setLoaderState({ loading: true });
@@ -317,34 +326,25 @@ export class WizardComponent implements OnInit {
         this.dataShare.setRateCardJourney({});
         this.cdr.detectChanges();
       } else {
-        if(Array.isArray(result)) {
-          result.forEach(element => {
-            if (element?.['non_field_errors']) {
-              element['non_field_errors'] = element['non_field_errors'].filter((el: any) => typeof el == 'object');
-              element = Object.assign(element, ...element['non_field_errors']);
-              delete element['non_field_errors'];
+        if(Array.isArray((result))) {
+          result.forEach(element => { this.removeNonFieldErrors(element) });
+          this.errorResponseAfterSubmit = result;
+        } else if(typeof(result) === 'object') {
+          result?.['non_field_errors'] ? this.removeNonFieldErrors(result) : ''
+          Object.keys(result).forEach(errorField => {
+            if (Array.isArray(result[errorField])) {
+              if (result[errorField].length) {
+                result[errorField] = result[errorField][0];
+              } else {
+                delete result[errorField];
+              }
+            }
+            if (typeof result[errorField] != 'string') {
+              delete result[errorField];
             }
           });
         }
-        if (result?.['non_field_errors']) {
-          result['non_field_errors'] = result['non_field_errors'].filter((el: any) => typeof el == 'object');
-          result = Object.assign(result, ...result['non_field_errors']);
-          delete result['non_field_errors'];
-        }
-        console.log(result)
-        this.errorResponseAfterSubmit = (result);
-        Object.keys(result).forEach(errorField => {
-          if (Array.isArray(result[errorField])) {
-            if (result[errorField].length) {
-              result[errorField] = result[errorField][0];
-            } else {
-              delete result[errorField];
-            }
-          }
-          if (typeof result[errorField] != 'string') {
-            delete result[errorField];
-          }
-        });
+
         this.wizardService.navigateToError(result, this.wizardTabs).then(promiseResult => {
           let errorTabs = promiseResult[0];
           let firstError = promiseResult[1];

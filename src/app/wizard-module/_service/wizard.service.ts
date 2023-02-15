@@ -164,9 +164,9 @@ export class WizardService {
                         sessionStorageRes ? rowData = { ...rowData, ...{ [metaDataURL.sessionStorageKey]: sessionStorageRes } } : '';
                     }
                     if (rowData?.id) {
-                        apiArray.push(this.service.patchBaseURL(createEditUrl, rowData.id, rowData).pipe(catchError(error => of({...error}))));
+                        apiArray.push(this.service.patchBaseURL(createEditUrl, rowData.id, rowData).pipe(catchError(err => { err?.error ? err.error['apiStatus'] = err.status : ''; return of(err?.error); })));
                     } else {
-                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(catchError(error => of({...error}))));
+                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; return of(error?.error); })));
                     }
                 });
                 api = forkJoin(apiArray);
@@ -189,16 +189,14 @@ export class WizardService {
             }
         }
         return await lastValueFrom(api).then(result => {
-            console.log(result)
             this.setKeysBasedOnAPIResponse(result, metaDataURL);
             if (this.apiCount == 1) {
                 this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
             }
-            isError = Array.isArray(result) && result.some(el => el.hasOwnProperty('error')) ? true : false;
+            isError = Array.isArray(result) && result.some(el => el.hasOwnProperty('apiStatus')) ? true : false;
             this.toNavigate(isError, metaDataURL, id, duplicateData);
             return Array.isArray(result) && isError ? result : true;
         }, (error) => {
-            console.log(error)
             isError = true;
             if (this.apiCount == 1) {
                 this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
