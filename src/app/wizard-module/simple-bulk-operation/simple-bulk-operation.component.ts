@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
 import _ from "lodash";
 import { combineLatest, debounceTime, lastValueFrom, Subscription } from 'rxjs';
@@ -11,7 +11,8 @@ import { UtilsService } from 'src/app/_services/utils.service';
 @Component({
   selector: 'wizard-simple-bulk-operation',
   templateUrl: './simple-bulk-operation.component.html',
-  styleUrls: ['./simple-bulk-operation.component.scss']
+  styleUrls: ['./simple-bulk-operation.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   @Output() valueUpdated = new EventEmitter<boolean>();
