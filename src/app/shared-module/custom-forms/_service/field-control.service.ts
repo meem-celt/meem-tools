@@ -869,6 +869,8 @@ export class FieldControlService {
                     newObj[key] = newObj[key].id;
                   } else if(typeof(newObj[key]) === 'object' && !isNaN(Date.parse(newObj[key]))) {
                     newObj[key] = format(newObj[key], 'yyyy-MM-dd');
+                  } else if(typeof(newObj[key]) === 'string' && newObj[key]?.includes(',') && Utility.isValidDate(new Date(newObj[key].split(',')[0]))) {
+                    newObj ={...newObj, ...this.toValues(fieldConfig, {[key] : newObj[key]})};
                   }
                 }
                 if(multiInputFormFields && multiInputFormFields.hasOwnProperty(field['key']) && multiInputFormFields?.[(field['key'])]) {

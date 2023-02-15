@@ -232,7 +232,7 @@ export class DateRangePickerComponent implements AfterViewInit {
     if (this.form.controls[this.fields.key]) {
       if (this.preselect === undefined && this.form.controls[this.fields.key].value) {
         const dates = this.form.controls[this.fields.key].value.split(",")
-        this.preselect = [new Date(dates[0]), new Date(dates[1])];
+        this.preselect = dates.length === 1 ? [new Date(dates[0]), new Date(dates[0])] : [new Date(dates[0]), new Date(dates[1])];
       }
       return this.form.controls[this.fields.key].value;
     } else {
