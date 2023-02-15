@@ -77,7 +77,7 @@ export class MonthRangePickerComponent implements AfterViewInit {
       this.setDisabledValue();
     }
     if (this.fields.metaData) {
-      if (this.fields.metaData.defaultValue) {
+      if (this.fields.metaData.defaultValue && !this.form['isEditForm']) {
         let defaultmonthRange = [];
         let yesterday = addDays(new Date(), -1);
         if (this.fields.metaData.defaultValue === 'last year') {
@@ -130,6 +130,8 @@ export class MonthRangePickerComponent implements AfterViewInit {
       value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(endOfMonth(event[1]).getTime() - endOfMonth(event[1]).getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
     }
     this.form.controls[this.fields.key].setValue(value);
+    this.form.controls[this.fields.key].markAsDirty();
+    this.form.controls[this.fields.key].markAsTouched();
   }
 
   setDisabledValue() {
