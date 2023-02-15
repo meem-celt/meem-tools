@@ -70,8 +70,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
     private api: ApiService, private cdr: ChangeDetectorRef, 
     private util: UtilsService, private el: ElementRef,
-    private utilService: UtilsService, private fb: UntypedFormBuilder,
-    private wizardService : WizardService) { 
+    private utilService: UtilsService, private fb: UntypedFormBuilder) { 
       this.dataShare.getPermission().subscribe(permission=>{
         this.permission = permission;
       });

@@ -22,7 +22,7 @@ export class MetricService {
         });
     }
 
-    setParams(config: any, filters: any): any {
+    setParams(config: any, filters: any, viewBy="default"): any {
         let params: any;
         let dimensionFilters = [];
         let url = config?.url ?? 'core/report/';
@@ -37,6 +37,7 @@ export class MetricService {
                 param.report_parameters = {};
             }
         });
+        config.params.metrics = this.getViewByMetric(config.params, viewBy);
         if (filters) {
             Object.keys(filters).forEach(key => {
                 let exists = dimensionFilters.findIndex(filter => filter.field == key);
@@ -329,7 +330,20 @@ export class MetricService {
         return ordering;
     }
 
-    setDatatableParams(config: any, globalFilter: any, subFilter: any, passed_dimesions = [], sortingFilter, offset, limit) {
+    getViewByMetric(report_parameters, viewBy) {
+        const metrics = report_parameters.metrics;
+        if (metrics && Array.isArray(metrics)) {
+            return metrics;
+        } else if (metrics && typeof(metrics) == "object") {
+            if (metrics.hasOwnProperty(viewBy)) {
+                return metrics[viewBy]
+            } else if (metrics.hasOwnProperty('default')) {
+                return metrics['default'];
+            }
+        }
+    }
+
+    setDatatableParams(config: any, globalFilter: any, subFilter: any, passed_dimesions = [], sortingFilter, viewBy, offset, limit) {
         let reports = [];
         const supported_metrics = this.getSupportedMetrics(passed_dimesions);
         config.reports.forEach( report => {
@@ -348,6 +362,6 @@ export class MetricService {
             offset: offset
         }
         const updated_config = Object.assign(config, {"reports": reports});
-        return this.setParams({ "params": updated_config }, Object.assign({}, globalFilter, subFilter, {"pagination": false}));
+        return this.setParams({ "params": updated_config }, Object.assign({}, globalFilter, subFilter, {"pagination": false}), viewBy);
     }
 }

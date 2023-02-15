@@ -52,6 +52,7 @@ export class DataShareService {
     private notificationAction =  new BehaviorSubject<{}>({});
     private dialogForm = new BehaviorSubject<{}>({});;
     private popUpInfo = new BehaviorSubject<{}>({});
+    private viewBy = new BehaviorSubject<string>('default');
 
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
@@ -490,5 +491,13 @@ export class DataShareService {
 
     getDialogForm() {
         return this.dialogForm.asObservable();
+    }
+
+    setviewBy(state) {
+        this.viewBy.next(state);
+    }
+
+    getviewBy() {
+        return this.viewBy.asObservable();
     }
 }

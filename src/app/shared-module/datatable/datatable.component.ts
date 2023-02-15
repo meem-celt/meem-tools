@@ -152,6 +152,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   globalFilterSubscription: Subscription;
   globalFilter: any;
   globalFilterChanged = 0;
+  viewBy = "default";
 
   // Mixpanel
   startTime: number;
@@ -208,7 +209,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     this.pageComponent();
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(filters => {
       this.globalFilter = filters;
-      console.log(this.globalFilter)
+      this.fetch(this.offset);
+    });
+    this.dataShare.getviewBy().subscribe(value => {
+      this.viewBy = value;
       this.fetch(this.offset);
     });
     this.cdr.detectChanges();
@@ -811,7 +815,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           const report_parameters = _.cloneDeep(this.dataTableMeta.report_parameters);
           const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
           const dt_report_params = this.metricService.setDatatableParams(
-            report_parameters, this.globalFilter, this.filters, this.dynamicDimensions.concat(nonDynamicDimensionKey), this.sortingFilter, this.offset, this.limit);
+            report_parameters, this.globalFilter, this.filters, this.dynamicDimensions.concat(nonDynamicDimensionKey), this.sortingFilter, this.viewBy,
+            this.offset, this.limit);
           this.getDataForTableUsingPost(dt_report_params, updateAllCount)
         } else {
           let submissionParams = this.getSubmissionParams();
