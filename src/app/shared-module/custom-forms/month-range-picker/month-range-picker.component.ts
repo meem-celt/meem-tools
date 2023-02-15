@@ -61,6 +61,7 @@ export class MonthRangePickerComponent implements AfterViewInit {
         const startMonth = `${new Date(val.split(',')[0]).toLocaleString('default', { month: 'short' })} '${new Date(val.split(',')[0]).getUTCFullYear() % 100}`;
         const endMonth = `${new Date(val.split(',')[1]).toLocaleString('default', { month: 'short' })} '${new Date(val.split(',')[1]).getUTCFullYear() % 100}`;
         this.datePickerRangeRef.nativeElement.value = `${startMonth} - ${endMonth}`;;
+        val && val?.split(',')?.[0] && val?.split(',')?.[1] ? this.preselect = [new Date(val.split(',')[0]), new Date(val.split(',')[1])] : '';
       }
     });
     this.dataShare.getToggleCloseDatePicker().subscribe(event => {
