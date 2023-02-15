@@ -77,6 +77,11 @@ export class AnalyticsComponent implements OnInit {
         }
       }
       if (event instanceof ResolveStart) {
+        if (event.url != event.urlAfterRedirects && ['/systems/pageNotFound', '/systems/permissionDenied'].includes(event.urlAfterRedirects)) {
+          localStorage.setItem('previousUrl', event.url);
+        } else {
+          localStorage.removeItem('previousUrl');
+        }
         let route = event.url;
         let routeRedirect = event.urlAfterRedirects;
         if (route.includes('ticket') || route.includes('revenueDrilldown') || route.includes('revenueRecon')) {
