@@ -378,7 +378,7 @@ export class NotificationService {
       endTimeText = this.getLocalTimeZone(preference.value['endTime']);
     } else if (type === 'DND' && preference.is_active && preference.value && (typeof (preference.value) === 'object' && Object.keys(preference.value).length !== 0)) {
       const currentWeekDay = (format(new Date(), 'EEEE')).toLowerCase();
-      if (preference.value?.[currentWeekDay]?.['endTime'] && preference.value?.[currentWeekDay]?.['startTime']) {
+      if (preference.value?.[currentWeekDay]?.is_active && preference.value?.[currentWeekDay]?.['endTime'] && preference.value?.[currentWeekDay]?.['startTime']) {
         startTimeText = this.getLocalTimeZone(Utility.toISOLocal(new Date()).split('T')[0] + 'T' + preference.value[currentWeekDay].startTime);
         endTimeText = this.getLocalTimeZone(Utility.toISOLocal(new Date()).split('T')[0] + 'T' + preference.value[currentWeekDay].endTime);
       }
@@ -428,7 +428,7 @@ export class NotificationService {
         } else {
           let preferenceData = res.results.filter(el => el.preference && (typeof (el.preference) === 'object' && Object.keys(el.preference).length !== 0));
           if (preferenceData.length >= 0) {
-            pauseOrDNDNotificationData = preferenceData.reverse().map(el => this.convertDateByLocalTimeZone(el)).filter(el => !isNaN(el.time) && el.is_active);
+            pauseOrDNDNotificationData = preferenceData.reverse().map(el => this.convertDateByLocalTimeZone(el)).filter(el => !isNaN(el.time));
             return pauseOrDNDNotificationData;
           }
         }
