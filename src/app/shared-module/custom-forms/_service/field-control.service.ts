@@ -396,6 +396,7 @@ export class FieldControlService {
             }
             break;
           case (InputFieldConfig.datepickerRange):
+          case (InputFieldConfig.monthRangePicker):     
             if (field.metaData['range_keys']) {
               const startKey = field.metaData['range_keys']['start_date'];
               const endKey = field.metaData['range_keys']['end_date'];
@@ -922,6 +923,7 @@ export class FieldControlService {
     fields.forEach(field => {
       switch (field['controlType']) {
         case (InputFieldConfig.datepickerRange):
+        case (InputFieldConfig.monthRangePicker):
           if ('metaData' in field && 'range_keys' in field.metaData) {
             if (field.metaData['range_keys'].hasOwnProperty('start_date')) {
               keys.push(field.metaData['range_keys']['start_date'])
@@ -930,6 +932,7 @@ export class FieldControlService {
               keys.push(field.metaData['range_keys']['end_date'])
             }
           }
+          break;
         case (InputFieldConfig.datepickerRangeWithTimepicker):
           if ('metaData' in field && 'range_keys' in field.metaData) {
             if (field.metaData.hasOwnProperty('range_keys') && field.metaData['range_keys'].hasOwnProperty('start_date')) {
@@ -951,6 +954,7 @@ export class FieldControlService {
               keys.push(field.metaData['range_keys']['start_dateTime']);
             }
           }
+          break;
         case (InputFieldConfig.datepickerRangeWithTimepicker):
           if ('metaData' in field && 'range_keys' in field.metaData) {
             keys.push(field.metaData['range_keys']['start_date'])
