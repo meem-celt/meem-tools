@@ -3,6 +3,7 @@ import { FormArray, FormGroup } from '@angular/forms';
 import _ from "lodash";
 import { combineLatest, debounceTime, lastValueFrom, Subscription } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -97,7 +98,9 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
         const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
         if (formArray) {
           formArray.clear();
-          this.addFgToFormArray(this.externalData);
+          if(Object.keys(this.externalData).length > 0) {
+            this.addFgToFormArray(this.externalData);
+          }
         }
       } else {
         this.loadExternalData();
@@ -147,14 +150,17 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     this.currentParentRelatedDataId.forEach(id => {
       formArray.removeAt(formArray.value.findIndex(el => el.id === id));
     });
-    lastValueFrom(this.api.getBaseURL(url + this.api.toQueryParams(getParams))).then(result => {
-      this.currentParentRelatedDataId = result.map(el => el.id);
-      this.addValues(result);
+    if (Object.keys(getParams).length > 0 && !Utility.isObjectEmpty(getParams)) {
+      lastValueFrom(this.api.getBaseURL(url + this.api.toQueryParams(getParams))).then(result => {
+        this.currentParentRelatedDataId = result.map(el => el.id);
+        this.addValues(result);
+        this.dataShare.setLoaderState({ loading: false });
+      }).catch(error => {
+        this.dataShare.setLoaderState({ loading: false });
+      });
+    } else {
       this.dataShare.setLoaderState({ loading: false });
-    }).catch(error => {
-      this.dataShare.setLoaderState({ loading: false });
-      console.log(error)
-    });
+    }
   }
 
   outputFormGroup(formGroup) {
