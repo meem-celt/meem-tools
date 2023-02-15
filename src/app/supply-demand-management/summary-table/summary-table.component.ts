@@ -13,7 +13,7 @@ export class SummaryTableComponent implements OnDestroy {
   @Input() name;
   config: any;
   evalResponse: string;
-  data = {};
+  data;
   globalFilterSubscription: Subscription;
   globalFilter: any;
   globalFilterChanged = 0;
@@ -26,6 +26,7 @@ export class SummaryTableComponent implements OnDestroy {
   };
   loaded = false;
   summaryAPI: any;
+  columns = [];
 
 
   constructor(private dataShare: DataShareService,
@@ -49,6 +50,7 @@ export class SummaryTableComponent implements OnDestroy {
     parms['type'] = "summaryTable";
     lastValueFrom(this.api.getConfiguration(this.api.toQueryParams(parms))).then(result => {
       if (result && Array.isArray(result) && result.length > 0) {
+        this.columns = result[0]['config']['datatable_columns'];
         this.config = { "params": result[0]['config']['report_parameter'] };
         this.evalResponse = result[0]['config']['handle_response']['value'];
         this.getData();
