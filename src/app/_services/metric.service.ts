@@ -148,7 +148,7 @@ export class MetricService {
             });
         }
         params.forEach((param: any) => {
-            let rowDimensionFilters = this.getDimensionFilterAnnotate(param.report_parameters?.annotate ?? [], Object.assign([], dimensionFilters));
+            let rowDimensionFilters = this.getDimensionFilterAnnotate(param.report_parameters?.annotate ?? [], JSON.parse(JSON.stringify(dimensionFilters)));
             if (param.report_parameters.dimension_filters?.length) {
                 rowDimensionFilters = [...rowDimensionFilters, ...param.report_parameters.dimension_filters[0]['filters']];
             }
