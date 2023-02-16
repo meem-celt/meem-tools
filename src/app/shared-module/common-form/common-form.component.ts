@@ -12,8 +12,7 @@ import { BaseInputField } from '../custom-forms/base-input.field';
 
 @Component({
   selector: 'app-common-form',
-  templateUrl: './common-form.component.html',
-  styleUrls: ['./common-form.component.scss']
+  templateUrl: './common-form.component.html'
 })
 export class CommonFormComponent implements OnChanges, OnDestroy {
   @Output() values = new EventEmitter<any>();
