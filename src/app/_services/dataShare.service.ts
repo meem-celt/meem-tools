@@ -32,6 +32,7 @@ export class DataShareService {
     private reloadBulkUploadDatatableSummaryStatus = new Subject<boolean>();
     private bulkUploadCompletedStatus = new Subject<boolean>();
     private dialogBox = new BehaviorSubject<{}>(null);
+    private downloadPopup = new BehaviorSubject<{}>(null);
     private checkApprovalStatus = new BehaviorSubject<boolean>(false);
     private isDocumentUploaded = new BehaviorSubject<number>(0);
     private entityTab = new BehaviorSubject<{}>(null);
@@ -337,6 +338,18 @@ export class DataShareService {
 
     getDialogBoxState() {
         return this.dialogBox.asObservable();
+    }
+        
+    showDownloadPopup(data: any) {
+        this.downloadPopup.next(data);
+    }
+
+    closeDownloadPopup() {
+        this.downloadPopup.next('close');
+    }
+
+    getDownloadPopupState() {
+        return this.downloadPopup.asObservable();
     }
 
     setBulkUploadDatatableSummaryStatus(status: boolean){
