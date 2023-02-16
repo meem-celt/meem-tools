@@ -76,6 +76,10 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if(changes.data && changes.data.currentValue){
+      this.data_dict = this.data;
+      this.metaDataLoaded = true;
+    }
     if (changes.data && changes.data.currentValue && this.config) {
       this.metaDataLoaded = false;
       [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat({ ...this.config }, this.data);
