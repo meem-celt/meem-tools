@@ -1,5 +1,4 @@
 import { ChangeDetectorRef, Component, Input, OnDestroy } from '@angular/core';
-import _ from 'lodash';
 import { lastValueFrom, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -67,7 +66,7 @@ export class SummaryTableComponent implements OnDestroy {
   getData() {
     const key = "property"
     if (this.config) {
-      const params = this.metricService.setParams(_.cloneDeep(this.config), this.globalFilter, this.viewBy);
+      const params = this.metricService.setParams(JSON.parse(JSON.stringify(this.config)), this.globalFilter, this.viewBy);
       if (this.summaryAPI) {
         this.summaryAPI.unsubscribe();
       }

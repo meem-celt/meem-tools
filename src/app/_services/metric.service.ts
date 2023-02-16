@@ -4,7 +4,6 @@ import { format } from 'date-fns/esm'
 import { UtilsService } from './utils.service';
 import { Sorting } from '../shared-module/datatable/header-cell/header-cell.component';
 import { PrefrencesService } from './preferences.service';
-import _ from 'lodash';
 
 @Injectable({
     providedIn: 'root'
@@ -149,7 +148,7 @@ export class MetricService {
             });
         }
         params.forEach((param: any) => {
-            let rowDimensionFilters = this.getDimensionFilterAnnotate(param.report_parameters?.annotate ?? [], _.cloneDeep(dimensionFilters));
+            let rowDimensionFilters = this.getDimensionFilterAnnotate(param.report_parameters?.annotate ?? [], Object.assign([], dimensionFilters));
             if (param.report_parameters.dimension_filters?.length) {
                 rowDimensionFilters = [...rowDimensionFilters, ...param.report_parameters.dimension_filters[0]['filters']];
             }

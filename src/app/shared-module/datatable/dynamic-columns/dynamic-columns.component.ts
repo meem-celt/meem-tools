@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
-import _ from 'lodash';
 
 @Component({
   selector: 'datatable-dynamic-columns',
@@ -23,7 +22,7 @@ export class DynamicColumnsComponent implements OnChanges {
   }
 
   getDynamicColumns() {
-    return _.cloneDeep(this.columns).filter(col => col.isDimension && col.meta?.showInDynamicDimension);
+    return [...this.columns].filter(col => col.isDimension && col.meta?.showInDynamicDimension);
   }
 
 

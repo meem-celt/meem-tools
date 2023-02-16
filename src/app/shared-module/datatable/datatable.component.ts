@@ -22,7 +22,6 @@ import { environment } from 'src/environments/environment';
 import { format, toDate, addDays } from 'date-fns/esm';
 import { UserService } from 'src/app/_services/user.service';
 import { MetricService } from 'src/app/_services/metric.service';
-import _ from 'lodash';
 import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
 import { BsModalService } from 'ngx-bootstrap/modal';
 
@@ -812,7 +811,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           }
         } else if (this.dTMeta['isReportMetricAPI']) {
           // new report api support only "core/report"
-          const report_parameters = _.cloneDeep(this.dataTableMeta.report_parameters);
+          const report_parameters = JSON.parse(JSON.stringify(this.dataTableMeta.report_parameters));
           const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
           const dt_report_params = this.metricService.setDatatableParams(
             report_parameters, this.globalFilter, this.filters, this.dynamicDimensions.concat(nonDynamicDimensionKey), this.sortingFilter, this.viewBy,
