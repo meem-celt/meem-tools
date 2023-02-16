@@ -91,19 +91,19 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   }
 
   loadExternalData() {
-    setTimeout(() => {
-      if (this.secondFormGroup && this.arrayFormField && this.arrayFormField.length > 0) {
-        const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-        if (formArray) {
-          formArray.clear();
-          if (Object.keys(this.externalData).length > 0) {
-            this.addFgToFormArray(this.externalData);
-          }
+    if (this.secondFormGroup && this.arrayFormField && this.arrayFormField.length > 0) {
+      const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+      if (formArray) {
+        formArray.clear();
+        if (Object.keys(this.externalData).length > 0) {
+          this.addFgToFormArray(this.externalData);
         }
-      } else {
-        this.loadExternalData();
       }
-    }, 250);
+    } else {
+      setTimeout(() => {
+        this.loadExternalData();
+      }, 250);
+    }
   }
 
   outputFormGroupParent(event: FormGroup) {

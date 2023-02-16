@@ -64,7 +64,6 @@ export class SummaryTableComponent implements OnDestroy {
   }
 
   getData() {
-    const key = "property"
     if (this.config) {
       const params = this.metricService.setParams(JSON.parse(JSON.stringify(this.config)), this.globalFilter, this.viewBy);
       if (this.summaryAPI) {
