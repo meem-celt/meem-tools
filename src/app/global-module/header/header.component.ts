@@ -87,7 +87,9 @@ export class HeaderComponent implements OnInit {
         if (buttonConfig.length > 0) {
           this.toolConfig = buttonConfig;
           this.toolConfig.forEach(ele => {
-            this.toolsPages.push('/' + ele.redirectionURL.split("/")[1]);
+            if (ele && ele.hasOwnProperty('redirectionURL') && ele.redirectionURL) {
+              this.toolsPages.push('/' + ele.redirectionURL.split("/")[1]);
+            }
           })
         } else {
           this.toolConfig = [];

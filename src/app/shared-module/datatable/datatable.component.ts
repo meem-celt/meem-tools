@@ -449,6 +449,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   getWidth() {
+    if (!this.dTMeta) {
+      return;
+    }
     const datatableWidth = document.getElementsByClassName("phoenix-datatable");
     if (datatableWidth.length > 0) {
       if (!this.datatableWidth || this.datatableWidth != datatableWidth[0].clientWidth) {
@@ -887,8 +890,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       if (this.filters) {
         this.filterParams.emit(this.filters);
       }
-      this.count = this.externalData ? this.externalData.length : 0;
-      this.rows = DtExtraFilterUtils.paginate(this.externalData, this.limit, this.page);
+      if (this.externalData && Array.isArray(this.externalData)) {
+        this.count = this.externalData ? this.externalData.length : 0;
+        this.rows = DtExtraFilterUtils.paginate(this.externalData, this.limit, this.page);
+      }
       this.loadingIndicator = false;
     }
 
@@ -1765,7 +1770,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
 
   getValidColumns() {
-    if (this.dTMeta['isReportMetricAPI']) {
+    if (this.dTMeta && this.dTMeta['isReportMetricAPI']) {
       const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
       const allowed_keys = this.dynamicDimensions.concat(this.metricService.getSupportedMetrics(this.dynamicDimensions));
       return this.backUpColumnsConfig.filter(el => allowed_keys.concat(nonDynamicDimensionKey).includes(el.dataKey));

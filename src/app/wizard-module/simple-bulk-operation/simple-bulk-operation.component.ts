@@ -1,6 +1,5 @@
 import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
-import _ from "lodash";
 import { combineLatest, debounceTime, lastValueFrom, Subscription } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -27,7 +26,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   @Input() reset: number;
   @Input() tabConfig: any;
   @Input() externalData: any;
-  @Input() errorResponseAfterSubmit:any
+  @Input() errorResponseAfterSubmit: any
   formName: string;
   formConfiguration: any;
   changeListnerSubscriberForText: Subscription;
@@ -51,9 +50,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     private fieldCS: FieldControlService,
     private dataShare: DataShareService,
     private cdr: ChangeDetectorRef,
-    private utilService: UtilsService) {
-      
-  }
+    private utilService: UtilsService) { }
 
   ngAfterViewInit(): void {
     this.setArrayFormGroup();
@@ -99,7 +96,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
         const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
         if (formArray) {
           formArray.clear();
-          if(Object.keys(this.externalData).length > 0) {
+          if (Object.keys(this.externalData).length > 0) {
             this.addFgToFormArray(this.externalData);
           }
         }
@@ -133,7 +130,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     Object.keys(params).forEach(key => {
       getParams[key] = this.fieldCS.getProcessedData(params[key]);
     });
-    this.data= {};
+    this.data = {};
     lastValueFrom(this.api.getBaseURL(url + this.api.toQueryParams(getParams))).then(result => {
       if (result && Array.isArray(result.results) && result.results.length > 0) {
         this.data = result.results[0];
@@ -175,7 +172,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   processDataForSummaryWidget(event) {
     const config = this.tabConfig.meta?.summaryWidget?.calculated_metrics;
     eval(config);
-    this.data = {...this.data};
+    this.data = { ...this.data };
     this.cdr.detectChanges();
   }
 
@@ -187,7 +184,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
 
   addFgToFormArray(value) {
     const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-    let fields = _.cloneDeep(this.arrayFormField);
+    let fields = [...this.arrayFormField];
     this.fieldCS.populateValuesToFormFields(fields, value);
     let fg: FormGroup = this.fieldCS.toFormGroup(fields);
     this.fieldCS.setValueToFormControl(fg, fields, value);
