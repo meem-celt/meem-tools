@@ -899,4 +899,24 @@ export class UtilsService {
       }
     });
   }
+
+  setErrorsForMultiInputFields(errorArr, formArray) {
+    errorArr.forEach((response, index) => {
+      const controls = formArray.controls?.[index]?.['controls'] ?? '';
+      if (controls) {
+        if (response.hasOwnProperty("id")) {
+          controls['id'].setValue(response['id']);
+        } else {
+          Object.keys(response).map(errorField => {
+            if (controls[errorField]) {
+              controls[errorField].setErrors({ 'customError': response[errorField] });
+              controls[errorField]['customError'] = response[errorField];
+              controls[errorField].markAsDirty();
+              controls[errorField].markAsTouched();
+            }
+          });
+        }
+      }
+    });
+  }
 }

@@ -370,8 +370,4 @@ export class Utility {
       return `${name}_${count}`;
     }
   }
-
-  static isValidDate(date) {
-    return date instanceof Date && !isNaN(date.valueOf());
-  }
 }

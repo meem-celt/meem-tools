@@ -47,6 +47,7 @@ import { Utility } from 'src/app/_helper/utils';
 import { lastValueFrom } from 'rxjs';
 import { isSameDay } from 'date-fns/esm';
 import { MultiDatepickerField } from '../multi-datepicker/multi-datepicker.field';
+import { isValid } from 'date-fns';
 
 @Injectable()
 export class FieldControlService {
@@ -869,7 +870,7 @@ export class FieldControlService {
                     newObj[key] = newObj[key].id;
                   } else if(typeof(newObj[key]) === 'object' && !isNaN(Date.parse(newObj[key]))) {
                     newObj[key] = format(newObj[key], 'yyyy-MM-dd');
-                  } else if(typeof(newObj[key]) === 'string' && newObj[key]?.includes(',') && Utility.isValidDate(new Date(newObj[key].split(',')[0]))) {
+                  } else if(typeof(newObj[key]) === 'string' && newObj[key]?.includes(',') && isValid(new Date(newObj[key].split(',')[0]))) {
                     newObj ={...newObj, ...this.toValues(fieldConfig, {[key] : newObj[key]})};
                   }
                 }
