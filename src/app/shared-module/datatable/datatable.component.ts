@@ -449,11 +449,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   getWidth() {
-    if (!this.dTMeta) {
-      return;
-    }
     const datatableWidth = document.getElementsByClassName("phoenix-datatable");
-    if (datatableWidth.length > 0) {
+    if (datatableWidth.length > 0 && this.columns.length > 0) {
       if (!this.datatableWidth || this.datatableWidth != datatableWidth[0].clientWidth) {
         this.datatableWidth = datatableWidth[0].clientWidth;
         setTimeout(() => {
@@ -491,7 +488,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       if (this.isCheckable) {
         widthTotal += 32;
       }
-      this.columns[this.columns.length - 1].width = datatableWidth[0].clientWidth - widthTotal;
+      this.columns[this.columns.length - 1].width = Math.abs(datatableWidth[0].clientWidth - widthTotal);
+      this.cdr.detectChanges();
     } else {
       setTimeout(() => {
         this.getWidth();
@@ -900,6 +898,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (this.table) {
       this.table.recalculate();
     }
+    this.cdr.detectChanges();
   }
 
   getDataForTableUsingPost(submissionParams, updateAllCount) {
@@ -1773,9 +1772,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (this.dTMeta && this.dTMeta['isReportMetricAPI']) {
       const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
       const allowed_keys = this.dynamicDimensions.concat(this.metricService.getSupportedMetrics(this.dynamicDimensions));
-      return this.backUpColumnsConfig.filter(el => allowed_keys.concat(nonDynamicDimensionKey).includes(el.dataKey));
+      return JSON.parse(JSON.stringify(this.backUpColumnsConfig)).filter(el => allowed_keys.concat(nonDynamicDimensionKey).includes(el.dataKey));
     } else {
-      return this.backUpColumnsConfig;
+      return JSON.parse(JSON.stringify(this.backUpColumnsConfig));
     }
   }
 
