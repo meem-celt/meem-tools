@@ -114,10 +114,12 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     Object.keys(params).forEach(key => {
       getParams[key] = this.fieldCS.getProcessedData(params[key]);
     });
+    getParams = Utility.renameKeyWithNewName(this.tabConfig.meta?.parentForm?.paramMapping, getParams);
     this.data = {};
     lastValueFrom(this.api.getBaseURL(url + this.api.toQueryParams(getParams))).then(result => {
       if (result && Array.isArray(result.results) && result.results.length > 0) {
         this.data = result.results[0];
+        this.cdr.detectChanges();
       }
     });
   }
