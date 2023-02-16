@@ -822,6 +822,9 @@ export class UploadModalComponent {
     docs.forEach(doc => {
       let newForm: UntypedFormGroup = this.fieldCS.toFormGroup([]);
       newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
+      if (doc['id']) {
+        newForm['isEditForm'] = true;
+      }
       let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, doc);
       formFields = this.fieldCS.toFormFieldObjects(formFields);
       if (doc['roDate']) {

@@ -3,7 +3,6 @@ import { UntypedFormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
-import { FieldControlService } from '../_service/field-control.service';
 import { ParentComponent } from '../../parent/parent.component';
 @Component({
   selector: 'app-single-date-picker',
@@ -26,7 +25,6 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
   setHeight: string = 'h40';
   minDate: Date;
   editValue: Date;
-  firstChange = true;
 
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
@@ -43,11 +41,12 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
   ngAfterViewInit() {
     this.getHeight();
     this.fields["queryOperator"] = "";
-    this.form.controls[this.fields.key].valueChanges.subscribe(val => {
-      if (this.form['isEditForm'] && this.firstChange) {
-        this.editValue = val;
-        this.firstChange = false;
+    setTimeout(() => {
+      if (this.form['isEditForm']) {
+        this.editValue = this.form.controls[this.fields.key].value;
       }
+    }, 50);
+    this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val === null || val === undefined) {
         this.singleDatePickerRef.nativeElement.value = null;
       }
@@ -84,6 +83,9 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
             this.minDate = new Date(result);
           });
           break;
+      }
+      if (this.minDate) {
+        this.minDate.setHours(0, 0, 0, 0);
       }
     }
     this.checkForDisabledField();
