@@ -9,7 +9,7 @@
         backgroundAnimationColor="#22263C" mClass="ml-1">
     </app-skelton-loader>
 </div>
-<div id="topHeader" class="mb-1" *ngIf="pageDetails && pageDetailsLoaded" style="padding-top: 16px;">
+<div class="mb-1" *ngIf="pageDetails && pageDetailsLoaded" style="padding-top: 16px;">
     <div *ngIf="pageDetails && pageDetails.data && pageDetails.page === 'summary'">
         <span *ngTemplateOutlet="mainContent"></span>
     </div>
@@ -95,7 +95,7 @@
 <ng-template #pages>
     <div class="d-flex flex-row align-items-center">
         <div *ngIf="pageDetails.icon" [ngClass]="pageDetails.icon" class="mr-2 ic-24"></div>
-        <div id="topHeaderTitle" class="d-flex flex-column">
+        <div class="d-flex flex-column">
             <div class="h-24 pw-color text-nowrap">
                 {{ pageDetails.title + (pageDetails.page == 'dashboard' ? ' Dashboard' : '') }}
             </div>
