@@ -78,7 +78,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     if (this.secondFormGroup && this.arrayFormField && this.arrayFormField.length > 0) {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
       if (formArray) {
-        formArray.clear();
+        formArray?.controls ? formArray.clear() : '';
         if (Object.keys(this.externalData).length > 0) {
           this.addFgToFormArray(this.externalData);
         }

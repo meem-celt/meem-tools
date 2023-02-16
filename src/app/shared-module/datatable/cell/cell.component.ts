@@ -22,6 +22,7 @@ export class CellComponent implements OnChanges {
   @Input() hoverIcon: any;
   @Input() changedData: any;
   @Input() pageComponentActions = [];
+  @Input() viewBy;
   endAction: boolean;
   reference_period: string;
   contentTypeValue: any;
@@ -51,6 +52,11 @@ export class CellComponent implements OnChanges {
       this.setValues();
       this.setStyles();
       this.reCalculateEndAction();
+    }
+    if (changes?.viewBy?.currentValue) {
+      if (this.cellColumn?.displayName && this.cellColumn?.meta?.['setColumnTypeByView']?.hasOwnProperty(this.viewBy)) {
+        this.cellColumn.columnType = this.cellColumn.meta['setColumnTypeByView'][this.viewBy];
+      }
     }
   }
 
