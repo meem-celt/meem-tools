@@ -33,6 +33,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     'templateRows': 2,
     'mixPanelExpanded': false
   };
+  @Input() noConfig: boolean = false;
   data_dict: any[] = [];
   count = 0;
   metaCountDisplay = 6;
@@ -80,10 +81,15 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       this.data_dict = this.data;
       this.metaDataLoaded = true;
     }
-    if (changes.data && changes.data.currentValue && this.config) {
-      this.metaDataLoaded = false;
-      [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat({ ...this.config }, this.data);
-      this.setData();
+    if (changes.data && changes.data.currentValue) {
+      if (this.noConfig) {
+        this.data_dict = this.data;
+        this.metaDataLoaded = true;
+      } else if (this.config) {
+        this.metaDataLoaded = false;
+        [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat({ ...this.config }, this.data);
+        this.setData();
+      }
     }
     if (changes.entityId && changes.entityId.currentValue && !changes.entityId.firstChange) {
       this.metaDataLoaded = false;

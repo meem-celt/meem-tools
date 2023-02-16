@@ -1,6 +1,6 @@
 <div *ngIf="contextualLevelHistoryData && loaded">
     <div class="mr-4" *ngIf="contextualLevelHistoryData.tracker_data && contextualLevelHistoryData.tracker_data.length > 0">
-          <app-meta-data-grid  [data]="contextualLevelHistoryData.tracker_data" [metaDataConfig]="metaDataConfig">
+          <app-meta-data-grid  [data]="contextualLevelHistoryData.tracker_data" [metaDataConfig]="metaDataConfig" [noConfig]="true">
           </app-meta-data-grid>
     </div>
     <div class="contextual-history-scroll pr-4" id="contextual-history-scroll" (scroll)="scroll()">
