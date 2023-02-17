@@ -60,7 +60,7 @@ export class AnalyticsComponent implements OnInit {
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
         if (event['url'] === '/') {
-          if (localStorage.getItem('currentUser')) {
+          if (!localStorage.getItem('currentUser')) {
             this.router.navigateByUrl('/systems/login');
           } else {
             this.router.navigateByUrl(this.userService.userProfileDetails.starting_page);
