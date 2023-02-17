@@ -132,7 +132,10 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     });
     const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
     this.currentParentRelatedDataId.forEach(id => {
-      formArray.removeAt(formArray.value.findIndex(el => el.id === id));
+      const index = formArray.value.findIndex(el => el.id === id);
+      if (index >=0) {
+        formArray.removeAt(index);
+      }
     });
     if (Object.keys(getParams).length > 0 && !Utility.isObjectEmpty(getParams)) {
       lastValueFrom(this.api.getBaseURL(url + this.api.toQueryParams(getParams))).then(result => {

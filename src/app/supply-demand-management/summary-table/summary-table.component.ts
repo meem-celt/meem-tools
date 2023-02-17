@@ -16,14 +16,7 @@ export class SummaryTableComponent implements OnDestroy {
   data;
   globalFilterSubscription: Subscription;
   globalFilter: any;
-  globalFilterChanged = 0;
-  metaDataConfig: any = {
-    'templateColumns': 3,
-    'mode': 'dark',
-    'isDetailPage': false,
-    'templateRows': 2,
-    'mixPanelExpanded': false
-  };
+  globalFilterChanged = 0
   loaded = false;
   summaryAPI: any;
   columns = [];
