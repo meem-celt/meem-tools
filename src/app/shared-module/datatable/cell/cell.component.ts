@@ -93,7 +93,11 @@ export class CellComponent implements OnChanges {
       this.cellValue = textArr.charAt(0).toUpperCase() + textArr.slice(1);
     }
     if (!this.cellValue && this.cellValue !== 0) {
-      this.cellValue = '-';
+      if (['revenueTrend', 'percentage'].includes(this.cellColumn.columnType)) {
+        this.cellValue = 0;
+      } else {
+        this.cellValue = '-';
+      }
     }
   }
 
