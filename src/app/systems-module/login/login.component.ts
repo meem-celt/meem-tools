@@ -338,7 +338,7 @@ export class LoginComponent implements OnInit {
       this.mixpanelService.loggedIn();
       this.messagingService.requestPermission();
       this.messagingService.receiveMessage();
-      this.router.navigateByUrl(this.returnUrl);
+      this.router.navigateByUrl(this.userService.userProfileDetails.starting_page);
       this.dataShare.setLoaderState({ loading: false });
     });
   }

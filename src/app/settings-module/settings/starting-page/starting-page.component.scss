@@ -1,0 +1,13 @@
+@import 'voiro-color';
+
+img {
+    width: 425px;
+}
+
+.page-card {
+    border: 2px solid $section-border;
+
+    &.active {
+        border: 2px solid $primary-blue;
+    }
+}

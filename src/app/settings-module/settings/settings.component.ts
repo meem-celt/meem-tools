@@ -15,7 +15,6 @@ import { UserService } from 'src/app/_services/user.service';
   }
 })
 export class SettingsComponent implements OnInit, AfterViewInit {
-  
   title = 'Settings';
   tabType = "organizationLogo";
   height = '600px';
@@ -51,6 +50,7 @@ export class SettingsComponent implements OnInit, AfterViewInit {
 
   getSettingsList() {
     this.api.getTabConfiguration('settingsPage').subscribe(result => {
+      console.log(result);
       if (result && result[0] && result[0].tab && result[0].tab.length > 0) {
         this.menu = result[0].tab;
         this.activeMenu = result[0].tab[0];
