@@ -34,7 +34,6 @@ export class ToolsComponent {
               this.toolsPages.push('/' + ele.redirectionURL.split("/")[1]);
             }
           })
-          console.log(this.toolConfig)
         } else {
           this.toolConfig = [];
         }
