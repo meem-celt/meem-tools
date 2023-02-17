@@ -654,9 +654,9 @@ export class ApiService {
   getWeekDays(): Observable<any> {
     return this.cacheHttp.get<any>({ url: this.config.weekDays });
   }
-  
+
   deleteLeadRODoc(id) {
-    return this.http.post<any>(this.config.salesx + '/leadRoDoc/' + id + '/archiveLeadRoDoc/', {}, { headers: new HttpHeaders(), responseType: 'text' as 'json' });
+    return this.http.delete<any>(this.config.core + '/leadRoDoc/' + id + '/', { headers: new HttpHeaders(), responseType: 'text' as 'json' });
   }
 
   deleteLeadDealGridDoc(id) {
