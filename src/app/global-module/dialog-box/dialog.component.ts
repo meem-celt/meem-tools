@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
+import { Component, ViewChild, OnInit, OnDestroy, TemplateRef } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UntypedFormGroup } from '@angular/forms';
@@ -14,7 +14,7 @@ import { Subscription } from 'rxjs';
   styleUrls: ['./dialog.component.scss']
 })
 export class DialogComponent implements OnInit, OnDestroy {
-  @ViewChild('confirmDialog') confirmDialog;
+  @ViewChild('confirmDialog') confirmDialog: TemplateRef<any>;
   dialog: any;
   isSubmit = false;
   submit = 0;
