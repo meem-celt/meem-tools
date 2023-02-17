@@ -60,7 +60,11 @@ export class AnalyticsComponent implements OnInit {
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
         if (event['url'] === '/') {
-          this.router.navigateByUrl('core');
+          if (localStorage.getItem('currentUser')) {
+            this.router.navigateByUrl('/systems/login');
+          } else {
+            this.router.navigateByUrl(this.userService.userProfileDetails.starting_page);
+          }
         }
         this.timeSpentOnPageEnd = new Date().getTime();
         if (!this.mixpanelService.superProperties) {
