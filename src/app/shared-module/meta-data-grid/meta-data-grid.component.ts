@@ -5,6 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { Utility } from 'src/app/_helper/utils';
 import { Router } from '@angular/router';
 
 @Component({
@@ -26,6 +27,8 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   @Input() entityId: any; //Pass the entityId and add the url in component config if data is not available in component level
   @Input() componentName: string = '';
   @Input() currentTab;
+  @Input() noConfig: boolean = false;
+  @Input() config: any;
   @Input() metaDataConfig: any = {
     'templateColumns': 2,
     'mode': 'light',
@@ -33,11 +36,9 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     'templateRows': 2,
     'mixPanelExpanded': false
   };
-  @Input() noConfig: boolean = false;
   data_dict: any[] = [];
   count = 0;
   metaCountDisplay = 6;
-  config: any;
   startTime: number;
   endTime: number;
   gridContainerClass: string = 'light mt-3';
@@ -77,7 +78,11 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.data && changes.data.currentValue) {
+    if(changes.config && changes.config.currentValue !== undefined) {
+      this.config = changes.config.currentValue;
+      this.config?.['metaDataConfig'] ? this.metaDataConfig = this.config['metaDataConfig'] : '';
+    }
+    if (changes.data && changes.data.currentValue && this.config) {
       if (this.noConfig) {
         this.data_dict = this.data;
         this.metaDataLoaded = true;
@@ -278,6 +283,10 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
 
   isArray(value: any) {
     return Array.isArray(value);
+  }
+
+  checkIfImage(filename) {
+    return Utility.checkIfImage(filename);
   }
 
   mixpanelWidgetEvent(title) {

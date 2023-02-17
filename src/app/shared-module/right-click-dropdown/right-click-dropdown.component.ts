@@ -39,9 +39,29 @@ export class RightClickDropdownComponent implements OnChanges {
     this.cdr.detectChanges();
   }
 
+  checkConditions(options) {
+    let rightClickOptions = [];
+    options.forEach(option => {
+      const meta = option['meta'];
+      if(!meta?.isNull && !meta?.isNotNull){
+        rightClickOptions.push(option);
+      } else if (typeof(meta) == "object" && meta?.isNull) {
+        if (this.data && this.data.hasOwnProperty(meta?.isNull) && (!this.data[meta.isNull] || this.data[meta.isNull] == "")) {          
+          rightClickOptions.push(option);
+        }
+      } else if (typeof(meta) == "object" && meta?.isNotNull) {
+        if (this.data && this.data.hasOwnProperty(meta?.isNotNull) && this.data[meta.isNotNull]) {
+          rightClickOptions.push(option);
+        }
+      }     
+    });
+    return rightClickOptions;
+  }
+
   setDropdown(data: any) {
     if (data['event']) {
       this.data = data['data'];
+      this.processData();
       this.getXYCordinates(data);
       this.showDropdown = true;
       this.scrollListener = this.renderer2.listen('window', 'scroll', (e) => {

@@ -242,10 +242,9 @@ export class ErrorHandlerComponent implements OnInit {
   openErrorComponent() {
     if (!this.show) {
       this.show = true;
+      this.cdr.detectChanges();
     }
-    if (!this.getFilterCount(this.errorsData, this.tab)) {
-      this.tab == 'errors' ? 'warnings' : 'errors';
-    }
+    this.tab = this.getFilterCount(this.errorsData, 'errors') ? 'errors' : 'warnings';
   }
 
   // Function for Mixpanel Tracking

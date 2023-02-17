@@ -20,7 +20,6 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
   @Input() leadName: number;
   @Input() pageName;
   @Input() api;
-  @Input() revenueReconHeight;
   originalOrder = (): number => { return 0; }
   bookedRevenue = 0;
   deliveredRevenue = 0;
@@ -47,17 +46,13 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
   constructor(private service: ApiService, private dataShare: DataShareService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
-    document.documentElement.style.setProperty('--reconInfoPaneHeight', `calc(100vh - 300px)`);
+    document.documentElement.style.setProperty('--reconInfoPaneHeight', `calc(100vh - 400px)`);
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
        this.searchText = searchTextValue.target.value;
     });
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.revenueReconHeight && changes.revenueReconHeight.currentValue) {
-      document.documentElement.style.setProperty('--reconInfoPaneHeight', `calc(100vh - ${changes.revenueReconHeight.currentValue + 250}px)`);
-    }
-
     if (changes.api && changes.api.currentValue) {
       this.getData();
     }

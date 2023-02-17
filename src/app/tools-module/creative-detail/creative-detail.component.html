@@ -12,10 +12,12 @@
                     <div class="row mx-0 d-flex justify-content-between">
                         <app-meta-data-grid [entityId]="id" [componentName]="'CreativesDetailComponent'" [metaDataConfig]="metaDataConfig" 
                             (expandEvent)="expandMetaData = $event" (outputData)="getBaseData($event)"></app-meta-data-grid>
-                        <div *ngIf="!expandMetaData && data && (data.type.key == 'image' || data.type.key == 'video')" 
-                            class="w-46 pr-0 col card rounded bvh-color d-flex justify-content-center align-items-center">
-                            <img *ngIf="data.type.key == 'image'" [src]="data.file.file" alt="" class="bordered-image">
-                            <video *ngIf="data.type.key == 'video'" [src]="data.file.file" class="bordered-image"></video>
+                        <div class="w-46 pr-0 pl-4 col">
+                            <div *ngIf="!expandMetaData && data && (data.type.key == 'image' || data.type.key == 'video')" 
+                                class="w-100 h-100 px-0 col card rounded bvh-color d-flex justify-content-center align-items-center">
+                                <img *ngIf="data.type.key == 'image'" [src]="data.file.file" alt="" class="bordered-image">
+                                <video controls *ngIf="data.type.key == 'video'" [src]="data.file.file" class="bordered-image"></video>
+                            </div>
                         </div>
                     </div>
                 </div>
