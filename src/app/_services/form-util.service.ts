@@ -149,6 +149,7 @@ export class FormUtilService {
                 window.open(config.redirectionURL, '_blank');
                 break;
             case 'routeLink':
+            case "detailPage":
                 this.router.navigateByUrl(config.redirectionURL);
                 break;
             case 'simulationModal':

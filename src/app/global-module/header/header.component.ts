@@ -54,7 +54,6 @@ export class HeaderComponent implements OnInit {
     this.getDashboardConfig();
     this.getUserDetails();
     this.getCreateButtonConfig();
-    this.getRedirectButtonConfig();
   }
 
   getUserDetails() {
@@ -81,21 +80,6 @@ export class HeaderComponent implements OnInit {
         }
       }
     });
-    this.pageConfig.getButtonConfig('toolsSideHeader').subscribe(result => {
-      if (result) {
-        let buttonConfig = result.reverse();
-        if (buttonConfig.length > 0) {
-          this.toolConfig = buttonConfig;
-          this.toolConfig.forEach(ele => {
-            if (ele && ele.hasOwnProperty('redirectionURL') && ele.redirectionURL) {
-              this.toolsPages.push('/' + ele.redirectionURL.split("/")[1]);
-            }
-          })
-        } else {
-          this.toolConfig = [];
-        }
-      }
-    });
   }
 
   getDashboardConfig() {
@@ -106,20 +90,6 @@ export class HeaderComponent implements OnInit {
         this.dashboardConfig.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
       } else {
         this.dashboardConfig = [];
-      }
-    });
-  }
-  
-  /* To redirect to old modules from Phoenix */
-  getRedirectButtonConfig() {
-    this.pageConfig.getButtonConfig('redirectURL').subscribe(result => {
-      if (result) {
-        let buttonConfig = result.reverse();
-        if (buttonConfig.length > 0) {
-          this.redirectURLConfig = buttonConfig;
-        } else {
-          this.redirectURLConfig = [];
-        }
       }
     });
   }
@@ -160,9 +130,5 @@ export class HeaderComponent implements OnInit {
     if (errorsTable) {
       this.errorsHandling.clear();
     }
-  }
-
-  get toolsActive() {
-    return this.toolsPages.findIndex(el => this.router.url.includes(el)) > -1;
   }
 }
