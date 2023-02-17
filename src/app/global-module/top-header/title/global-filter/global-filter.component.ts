@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -17,18 +17,22 @@ export class GlobalFilterComponent implements OnChanges {
   externalData: any;
   submitData: any;
   
-  constructor(private dataShare: DataShareService, private service: ApiService, private utilService: UtilsService) { }
+  constructor(private dataShare: DataShareService, private service: ApiService, private utilService: UtilsService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes?.pageName?.currentValue) {
       this.dataLoaded = false;
       this.reset = 0;
       this.formName = this.pageName + 'GlobalFilter';
-      // lastValueFrom(this.service.getUserPreference('?section=user_preference__global_filter&name=' + this.pageName)).then(result => {
-      //   this.externalData = result;
+      lastValueFrom(this.service.getUserPreference('?section=user_preference__global_filter&name=' + this.pageName)).then(result => {
+        if (result && Object.keys(result).length) {
+          this.externalData = result;
+          this.dataShare.setGlobalFilter(result);
+        }
         this.dataLoaded = true;
-      //   this.cdr.detectChanges();
-      // });
+        this.cdr.detectChanges();
+      });
     }
   }
 
