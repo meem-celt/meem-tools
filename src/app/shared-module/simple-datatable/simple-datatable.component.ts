@@ -50,7 +50,7 @@ export class SimpleDatatableComponent {
       if (result && Array.isArray(result) && result.length > 0) {
         this.overAllConfig = result[0]?.config ?? {};
         const dataTableConfig = result?.[0]?.['config']?.['columnType'] ? this.getDataTableConfig(result[0]['config']['columnType']) : {};
-        this.columns = dataTableConfig?.['columns'] ? dataTableConfig?.['columns'].reverse() : [];
+        this.columns = dataTableConfig?.['columns'] ? dataTableConfig?.['columns'].sort((a, b) => a.orderingNumber - b.orderingNumber) : [];
         this.config = { "params": result[0]['config']['report_parameter'] };
         this.evalResponse = result[0]['config']['handle_response']['value'];
         this.getData();
