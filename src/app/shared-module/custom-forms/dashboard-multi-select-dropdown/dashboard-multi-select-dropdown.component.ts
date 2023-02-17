@@ -39,13 +39,15 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
       this.start = 0;
       this.getData();
     });
-    if (this.form.controls[this.fields.key].value) {
-      this.selectedOptions = [...this.form.controls[this.fields.key].value];
-      this.isCheckedAll = this.selectedOptions.length == 0;
-      this.displayText = this.getDisplayText();
-    } else {
-      this.setDefaultCurrentUser();
-    }
+    setTimeout(() => {
+      if (this.form.controls[this.fields.key].value) {
+        this.selectedOptions = [...this.form.controls[this.fields.key].value];
+        this.isCheckedAll = this.selectedOptions.length == 0;
+        this.displayText = this.getDisplayText();
+      } else {
+        this.setDefaultCurrentUser();
+      }
+    }, 250);
     if (this.fields.metaData?.selectAll) {
       this.selectAll = true;
       this.isCheckedAll = true;
