@@ -1,0 +1,101 @@
+import { ChangeDetectorRef, Component, Input } from '@angular/core';
+import { Subscription, lastValueFrom } from 'rxjs';
+import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { MetricService } from 'src/app/_services/metric.service';
+
+@Component({
+  selector: 'app-simple-datatable',
+  templateUrl: './simple-datatable.component.html',
+  styleUrls: ['./simple-datatable.component.scss']
+})
+export class SimpleDatatableComponent {
+  @Input() name;
+  config: any;
+  evalResponse: string;
+  data;
+  globalFilterSubscription: Subscription;
+  globalFilter: any;
+  globalFilterChanged = 0
+  loaded = false;
+  summaryAPI: any;
+  columns = [];
+  viewBy: string;
+  overAllConfig: any;
+
+  constructor(private dataShare: DataShareService,
+    private api: ApiService,
+    private metricService: MetricService,
+    private cdr: ChangeDetectorRef) { }
+
+  ngOnInit() {
+    this.getSummaryTableConfig();
+    this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(filters => {
+      this.globalFilter = filters;
+      this.getData();
+      this.globalFilterChanged++;
+      this.cdr.detectChanges();
+    });
+    this.dataShare.getviewBy().subscribe(value => {
+      this.viewBy = value;
+      this.getData();
+    });
+  }
+
+  getSummaryTableConfig() {
+    let params = {};
+    params['name'] = this.name + "-summaryTable";
+    params['type'] = "summaryTable";
+    lastValueFrom(this.api.getConfiguration(this.api.toQueryParams(params))).then(result => {
+      if (result && Array.isArray(result) && result.length > 0) {
+        this.overAllConfig = result[0]?.config ?? {};
+        const dataTableConfig = result?.[0]?.['config']?.['columnType'] ? this.getDataTableConfig(result[0]['config']['columnType']) : {};
+        this.columns = dataTableConfig?.['columns'] ? dataTableConfig?.['columns'].reverse() : [];
+        this.config = { "params": result[0]['config']['report_parameter'] };
+        this.evalResponse = result[0]['config']['handle_response']['value'];
+        this.getData();
+      }
+    });
+  } 
+
+  getDataTableConfig(dataTable) {
+    let dataTableConfig = [];
+    this.api.getDataTableConfigurations(dataTable).subscribe(result => dataTableConfig = result?.results?.[0] ?? {});
+    return dataTableConfig;
+  }
+
+  getSummaryData(params) {
+    if (this.summaryAPI) {
+      this.summaryAPI.unsubscribe();
+    }
+    if (this.overAllConfig?.getSummaryDataAPI && this.overAllConfig?.getSummaryDataAPIType) {
+      if (this.overAllConfig.getSummaryDataAPIType === 'post')
+        this.summaryAPI = this.api.postBaseURL(this.overAllConfig.getSummaryDataAPI, params).subscribe({
+          next: result => {
+            if (result && Array.isArray(result)) {
+              let data = {};
+              this.evalResponse ? eval(this.evalResponse) : ''; // in config write the JS code to save value to local variable data.
+              this.data = data ? data : {};
+              this.loaded = true;
+              this.cdr.detectChanges();
+            }
+          }, error: error => {
+          }
+        })
+    }
+  }
+
+  getData() {
+    if (this.config) {
+      const params = this.metricService.setParams(JSON.parse(JSON.stringify(this.config)), this.globalFilter, this.viewBy);
+      this.columns.map(config => { config?.type && config?.['setColumnTypeByView']?.[this.viewBy] ? config.type = config['setColumnTypeByView'][this.viewBy] : config });
+      this.getSummaryData(params);
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.summaryAPI) {
+      this.summaryAPI.unsubscribe();
+    }
+  }
+}
