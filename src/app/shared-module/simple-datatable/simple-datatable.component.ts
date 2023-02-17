@@ -21,6 +21,7 @@ export class SimpleDatatableComponent {
   summaryAPI: any;
   columns = [];
   viewBy: string;
+  overAllConfig: any;
 
   constructor(private dataShare: DataShareService,
     private api: ApiService,
@@ -42,11 +43,12 @@ export class SimpleDatatableComponent {
   }
 
   getSummaryTableConfig() {
-    let parms = {};
-    parms['name'] = this.name + "-summaryTable";
-    parms['type'] = "summaryTable";
-    lastValueFrom(this.api.getConfiguration(this.api.toQueryParams(parms))).then(result => {
+    let params = {};
+    params['name'] = this.name + "-summaryTable";
+    params['type'] = "summaryTable";
+    lastValueFrom(this.api.getConfiguration(this.api.toQueryParams(params))).then(result => {
       if (result && Array.isArray(result) && result.length > 0) {
+        this.overAllConfig = result[0]?.config ?? {};
         const dataTableConfig = result?.[0]?.['config']?.['columnType'] ? this.getDataTableConfig(result[0]['config']['columnType']) : {};
         this.columns = dataTableConfig?.['columns'] ? dataTableConfig?.['columns'].reverse() : [];
         this.config = { "params": result[0]['config']['report_parameter'] };
@@ -62,25 +64,32 @@ export class SimpleDatatableComponent {
     return dataTableConfig;
   }
 
+  getSummaryData(params) {
+    if (this.summaryAPI) {
+      this.summaryAPI.unsubscribe();
+    }
+    if (this.overAllConfig?.getSummaryDataAPI && this.overAllConfig?.getSummaryDataAPIType) {
+      if (this.overAllConfig.getSummaryDataAPIType === 'post')
+        this.summaryAPI = this.api.postBaseURL(this.overAllConfig.getSummaryDataAPI, params).subscribe({
+          next: result => {
+            if (result && Array.isArray(result)) {
+              let data = {};
+              this.evalResponse ? eval(this.evalResponse) : ''; // in config write the JS code to save value to local variable data.
+              this.data = data ? data : {};
+              this.loaded = true;
+              this.cdr.detectChanges();
+            }
+          }, error: error => {
+          }
+        })
+    }
+  }
+
   getData() {
     if (this.config) {
       const params = this.metricService.setParams(JSON.parse(JSON.stringify(this.config)), this.globalFilter, this.viewBy);
       this.columns.map(config => { config?.type && config?.['setColumnTypeByView']?.[this.viewBy] ? config.type = config['setColumnTypeByView'][this.viewBy] : config });
-      if (this.summaryAPI) {
-        this.summaryAPI.unsubscribe();
-      }
-      this.summaryAPI = this.api.postBaseURL('core/report/', params).subscribe({ next: result => {
-        if (result && Array.isArray(result)) {
-          let data = {};
-          eval(this.evalResponse); // in config write the JS code to save value to local variable data.
-          this.data = data ? data : {};
-          console.log(this.data)
-          this.loaded = true;
-          this.cdr.detectChanges();
-        }
-      }, error: error => {
-        console.log(error)
-      }})
+      this.getSummaryData(params);
     }
   }
 
