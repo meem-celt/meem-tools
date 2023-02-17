@@ -46,11 +46,11 @@ export class SimpleDatatableComponent {
     let params = {};
     params['name'] = this.name + "-summaryTable";
     params['type'] = "summaryTable";
-    lastValueFrom(this.api.getConfiguration(this.api.toQueryParams(params))).then(result => {
+    lastValueFrom(this.api.getConfiguration(this.api.toQueryParams(params))).then(async result => {
       if (result && Array.isArray(result) && result.length > 0) {
         this.overAllConfig = result[0]?.config ?? {};
-        const dataTableConfig = result?.[0]?.['config']?.['columnType'] ? this.getDataTableConfig(result[0]['config']['columnType']) : {};
-        this.columns = dataTableConfig?.['columns'] ? dataTableConfig?.['columns'].reverse() : [];
+        const dataTableConfig = result?.[0]?.['config']?.['columnType'] ? await this.getDataTableConfig(result[0]['config']['columnType']) : {};
+        this.columns = dataTableConfig?.['columns'] ? dataTableConfig?.['columns'].sort((a, b) => a.orderingNumber - b.orderingNumber) : [];
         this.config = { "params": result[0]['config']['report_parameter'] };
         this.evalResponse = result[0]['config']['handle_response']['value'];
         this.getData();
@@ -58,9 +58,9 @@ export class SimpleDatatableComponent {
     });
   } 
 
-  getDataTableConfig(dataTable) {
+  async getDataTableConfig(dataTable) {
     let dataTableConfig = [];
-    this.api.getDataTableConfigurations(dataTable).subscribe(result => dataTableConfig = result?.results?.[0] ?? {});
+    await lastValueFrom(this.api.getDataTableConfigurations(dataTable)).then(result => dataTableConfig = result?.results?.[0] ?? {});
     return dataTableConfig;
   }
 
