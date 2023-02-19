@@ -10,5 +10,8 @@
             </span>
         </div>
     </label>
-    <div class="sbh-14 fw-400 wsp-color ml-3 mt-n2" *ngIf="fields?.metaData?.labelByFormKey && form?.controls[fields.metaData.labelByFormKey]?.value">{{ form.controls[fields.metaData.labelByFormKey].value }}</div>
+    <div *ngIf="fields?.metaData?.labelByFormKey && form?.controls[fields.metaData.labelByFormKey]?.value"
+        class="sbh-14 fw-400 wsp-color ml-2 mt-n2 position-absolute" style="left: 40px">
+        {{ form.controls[fields.metaData.labelByFormKey].value }}
+    </div>
 </div>

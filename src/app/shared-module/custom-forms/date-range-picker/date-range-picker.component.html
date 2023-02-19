@@ -7,7 +7,7 @@
             value="{{ getDateValue() | dateRangeFormat }}" [bsConfig]="bsConfig" (keypress)="$event.preventDefault()"
             (onHidden)="closeable(true)" (onShown)="closeable(false)" (bsValueChange)="onValueChange($event)"
             #dp="bsDaterangepicker" [maxDate]="maxDate" [minDate]="minDate" #datePickerRange appFieldFocus autocomplete="off"
-            [readonly]="horizontalOrientation" />
+            [readonly]="horizontalOrientation" [placement]="placement" />
         <div [ngClass]="{'input-focus-blue' : datepickerOpen, 'dark' : darkTheme, 'horizontal' : horizontalOrientation, 'error-button': form.get(fields.key).touched && form.get(fields.key)?.errors }"
             class="input-group-btn d-flex align-items-center h-100">
             <button type="button" class="btn btn-default" (click)="datePickerRange.click();" >

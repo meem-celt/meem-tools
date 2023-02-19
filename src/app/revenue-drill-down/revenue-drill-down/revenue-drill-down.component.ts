@@ -244,7 +244,7 @@ export class RevenueDrillDownComponent implements OnInit {
     }
   }
 
-  toggleView(event) {
+  toggleView(event: boolean) {
     this.expandTableView = event;
     this.dataShare.togglDataTableExpanded(event);
   }

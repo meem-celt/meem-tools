@@ -237,6 +237,13 @@
     background-color: $ghost-white !important;
 }
 
+.background-section-border-color, .bsb-color {
+    background-color: $section-border !important;
+}
+
+.background-dashboard-progress-widget-border-color, .bdpwb-color {
+    background-color: $dashboard-progress-widget-border !important;
+}
 
 .submit-button, .sb-button {
     background-color: #1e90ff;
@@ -396,6 +403,15 @@
 
 .text-28, .t-28 {
     font-size: 28px;
+    font-weight: normal;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+}
+
+.text-34, .t-34 {
+    font-size: 34px;
     font-weight: normal;
     font-stretch: normal;
     font-style: normal;

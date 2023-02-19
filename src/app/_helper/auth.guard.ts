@@ -24,30 +24,29 @@ export class AuthGuard implements CanActivate {
     }
 
     check(state: RouterStateSnapshot, allowURLs: string[]) {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) {
+            localStorage.removeItem('currentUser');
+            sessionStorage.clear();
+            // not logged in so redirect to login page with the return url
+            this.router.navigate(['systems/login'], { queryParams: { returnUrl: state.url } });
+            return false;
+        }
+
         let parsedUrlForCheck = state.url.split('?');
         parsedUrlForCheck = parsedUrlForCheck[0].split("/");
         if (((parsedUrlForCheck.includes('dashboard') || parsedUrlForCheck.includes('dashboardNew')) && parsedUrlForCheck.length > 2)
             || Utility.isPostiveNumber(parsedUrlForCheck[parsedUrlForCheck.length - 1])) {
             parsedUrlForCheck.splice(-1, 1);
         }
-        const reformedCheckURL = parsedUrlForCheck.join("/");
-        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-        if (currentUser && allowURLs.includes(reformedCheckURL)) {
-            if (allowURLs.includes(reformedCheckURL)) {
-                if (state.url.includes('/login')) {
-                    this.router.navigate(['core']);
-                }
-            } else {
-                this.router.navigateByUrl('systems/pageNotFound');
+        if (allowURLs.includes(parsedUrlForCheck.join('/'))) {
+            if (state.url.includes('/login')) {
+                this.router.navigate(['core']);
             }
-            // logged in so return true
-            return true;
+        } else {
+            this.router.navigateByUrl('systems/pageNotFound');
         }
-
-        localStorage.removeItem('currentUser');
-        sessionStorage.clear();
-        // not logged in so redirect to login page with the return url
-        this.router.navigate(['systems/login'], { queryParams: { returnUrl: state.url } });
-        return false;
+        // logged in so return true
+        return true;
     }
 }

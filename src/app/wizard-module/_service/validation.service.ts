@@ -76,7 +76,11 @@ export class BulkWizardValidationService {
                 if (value.hasOwnProperty('customFields')) {
                     Object.assign(value, value['customFields']);
                     delete value['customFields'];
-                } 
+                }
+                if (value.hasOwnProperty('extra_data')) {
+                    Object.assign(value, value['extra_data']);
+                    delete value['extra_data'];
+                }
                 current_adserver = current_adserver[0];
                 let formGroupConfigAdServer = JSON.parse(sessionStorage.getItem('formGroupConfigAdServer'));
                 let finalFields = await this.fieldCS.getDynamicField(formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields'], this.api, value);

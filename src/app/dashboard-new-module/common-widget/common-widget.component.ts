@@ -43,15 +43,13 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private metricService: MetricService) { }
 
   ngOnInit(): void {
+    this.setInitialData();
     if (this.noGlobalFilter && (!this.config?.sub_filter || this.formLoaded)) {
-      this.setInitialData();
+      this.getData();
     }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (!this.initialLoad) {
-      this.setInitialData();
-    }
     if (changes.globalFilter?.currentValue && (!this.config?.sub_filter || this.formLoaded)) {
       this.scrollApi = false;
       this.offset = 0;
@@ -129,14 +127,18 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
       } else {
         this.data = Array.isArray(result) ? [...result] : result;
       }
-      if (this.chartType)
-      if ((!this.data && this.data !== 0) || (Array.isArray(this.data) && !this.data.length)) {
+      if ((!this.data && this.data !== 0) || (Array.isArray(this.data) && !this.data.length) && !this.config?.showEmpty) {
         this.resultsArrived(true);
       } else {
         this.resultsArrived(false);
       }
     }, error: error => {
-      this.resultsArrived(true);
+      if (this.config?.showEmpty) {
+        this.data = [];
+        this.resultsArrived(false);
+      } else {
+        this.resultsArrived(true);
+      }
     }});
     this.getBottomData();
   }
