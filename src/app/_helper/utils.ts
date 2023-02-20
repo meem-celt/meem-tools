@@ -185,7 +185,6 @@ export class Utility {
 
   static isObjectEmpty(obj: any, ignoreKeys=[]): boolean {
     let isEmpty = true;
-    console.log(obj, ignoreKeys)
     for(let key in obj) {
       if(obj[key] && !ignoreKeys.includes(key)) {
         isEmpty = false;

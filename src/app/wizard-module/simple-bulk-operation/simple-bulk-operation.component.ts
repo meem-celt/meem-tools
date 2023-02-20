@@ -159,8 +159,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
         deleteIndexs.push(index);
       }
     });
-    console.log(deleteIndexs)
-    deleteIndexs.forEach(index => {
+    deleteIndexs.reverse().forEach(index => {
       formArray.removeAt(index);
     })
   }
