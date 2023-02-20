@@ -38,7 +38,6 @@ import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { TabsComponent } from './tabs/tabs.component';
 import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
 import { ValueRangeComponent } from './custom-forms/value-range/value-range.component';
-import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-dropdown.component';
 import { KeyValueComponent } from './custom-forms/key-value/key-value.component';
@@ -202,7 +201,6 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     TabsComponent,
     MultiSelectCheckboxComponent,
     ValueRangeComponent,
-    NonAjaxSearchPipe,
     EllipsesDirective,
     SimpleDropdownComponent,
     BooleanCheckboxComponent,
@@ -410,7 +408,6 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
   ],
   providers: [
     FormatNumberPipe,
-    NonAjaxSearchPipe,
     BsModalRef,
     AlignValuesRightPipe,
     ClientNameConventionService,
