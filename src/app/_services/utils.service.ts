@@ -792,19 +792,25 @@ export class UtilsService {
     return noTargetingServers;
   }
   
-  setSubmitData(existingData: any, updateData: any) {
+  setSubmitData(existingData: any, updateData: any, fields?) {
+    let customFieldKeys = ['customFields'];
+    if (fields.some(el => el['metaData'] && el['metaData'].hasOwnProperty('customFieldDict'))) {
+      fields.forEach(el => el.metaData?.['isCustomField'] && el.metaData?.['customFieldDict'] && !customFieldKeys.includes(el.metaData?.['customFieldDict']) ? customFieldKeys.push(el.metaData['customFieldDict']) : '');
+    }
     let returnData: any;
     let customFieldsData: any;
-    if (!existingData) {
-      existingData = {};
-    }
-    if (existingData['customFields'] && updateData['customFields']) {
-      customFieldsData = { ...existingData["customFields"], ...updateData["customFields"] };
-    }
-    returnData = { ...existingData, ...updateData };
-    if (customFieldsData) {
-      returnData['customFields'] = customFieldsData;
-    }
+    customFieldKeys.forEach(customFieldKey => {
+      if (!existingData) {
+        existingData = {};
+      }
+      if (existingData[customFieldKey] && updateData[customFieldKey]) {
+        customFieldsData = { ...existingData[customFieldKey], ...updateData[customFieldKey] };
+      }
+      returnData = { ...existingData, ...updateData };
+      if (customFieldsData) {
+        returnData[customFieldKey] = customFieldsData;
+      }
+    });
     return returnData;
   }
 
@@ -879,5 +885,38 @@ export class UtilsService {
       url = url ? url + (url.slice(-1) !== '?' ? '&' : '') + this.service.toQueryParams(finalParams) + '&' : '';
     }
     return url;
+  }
+
+  removeCustomFieldsData(data, fields?) {
+    let customFieldKeys = ['customFields'];
+    if (fields && fields.some(el => el['metaData'].hasOwnProperty('customFieldDict'))) {
+      fields && fields.forEach(el => el.metaData?.['isCustomField'] && el.metaData?.['customFieldDict'] && !customFieldKeys.includes(el.metaData?.['customFieldDict']) ? customFieldKeys.push(el.metaData['customFieldDict']) : '');
+    }
+    customFieldKeys.forEach(customFieldKey => {
+      if (data.hasOwnProperty(customFieldKey)) {
+        Object.assign(data, data[customFieldKey]);
+        delete data[customFieldKey];
+      }
+    });
+  }
+
+  setErrorsForMultiInputFields(errorArr, formArray) {
+    errorArr.forEach((response, index) => {
+      const controls = formArray.controls?.[index]?.['controls'] ?? '';
+      if (controls) {
+        if (response.hasOwnProperty("id")) {
+          controls['id'].setValue(response['id']);
+        } else {
+          Object.keys(response).map(errorField => {
+            if (controls[errorField]) {
+              controls[errorField].setErrors({ 'customError': response[errorField] });
+              controls[errorField]['customError'] = response[errorField];
+              controls[errorField].markAsDirty();
+              controls[errorField].markAsTouched();
+            }
+          });
+        }
+      }
+    });
   }
 }

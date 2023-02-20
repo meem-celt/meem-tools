@@ -25,7 +25,7 @@
         </div>
     </span>
     <span id="menus" class="d-flex" *ngIf="(selected.length==0 || (selected.length > 0 && !isBulkArchivable)) && loaded">
-        <datatable-dynamic-columns *ngIf="dynamicColumns.length > 0" [columns]="dynamicColumns"
+        <datatable-dynamic-columns *ngIf="dynamicColumns.length > 0" [columns]="backUpColumnsConfig"
             (updateDynamicColumn)="dynamicDimensions=$event;fetch(offset);"></datatable-dynamic-columns>
         <span class="dropdown" *ngIf="filterAble">
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event)">
@@ -142,7 +142,7 @@
                 </ngx-datatable-column>
                 <!-- Checkbox End -->
 
-                <ngx-datatable-column *ngFor="let column of getValidColumns();" name="{{column.name}}" prop="{{column.dataKey}}"
+                <ngx-datatable-column *ngFor="let column of columns;" name="{{column.name}}" prop="{{column.dataKey}}"
                     [minWidth]="column.width" [maxWidth]="column.width" [sortable]="column.isSortable"
                     [resizeable]="false" [headerClass]="column.width ? '' : 'p-0'"
                     [cellClass]="column.width ? '' : 'cursor p-0' ">
@@ -165,7 +165,7 @@
                             [rowIndex]="getRowIndex(row)" [hoverIcons]="hoverIcons" [hoverIcon]="row.hoverIcon"
                             [cellValue]="value" (endActionEmitter)="endAction($event)" [endKey]="lastColumnName"
                             [pageComponentActions]="pageComponentActions" [endCellColumn]="lastColumnFieldType"
-                            [cellColumn]="column" [changedData]="rows"></app-cell>
+                            [cellColumn]="column" [changedData]="rows" [viewBy]="viewBy"></app-cell>
                     </ng-template>
                     <!-- end of row cell call back -->
                 </ngx-datatable-column>

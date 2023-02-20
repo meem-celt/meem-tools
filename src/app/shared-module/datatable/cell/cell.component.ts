@@ -22,6 +22,7 @@ export class CellComponent implements OnChanges {
   @Input() hoverIcon: any;
   @Input() changedData: any;
   @Input() pageComponentActions = [];
+  @Input() viewBy;
   endAction: boolean;
   reference_period: string;
   contentTypeValue: any;
@@ -51,6 +52,11 @@ export class CellComponent implements OnChanges {
       this.setValues();
       this.setStyles();
       this.reCalculateEndAction();
+    }
+    if (changes?.viewBy?.currentValue) {
+      if (this.cellColumn?.displayName && this.cellColumn?.meta?.['setColumnTypeByView']?.hasOwnProperty(this.viewBy)) {
+        this.cellColumn.columnType = this.cellColumn.meta['setColumnTypeByView'][this.viewBy];
+      }
     }
   }
 
@@ -82,7 +88,7 @@ export class CellComponent implements OnChanges {
     if (this.cellColumn.value !== null && this.cellColumn.value && typeof (this.cellColumn.value) === 'string') {
       this.cellColumn.value = JSON.parse(this.cellColumn.value);
     }
-    if (this.hoverIcons.length > 0) {
+    if (this.hoverIcons?.length > 0) {
       this.contentTypeValue = this.changedData[this.rowIndex];
     }
     if (this.cellColumn.columnType === 'boolean') {
@@ -169,7 +175,7 @@ export class CellComponent implements OnChanges {
 
   reCalculateEndAction() {
     this.endAction = false;
-    if (this.cellColumn.name === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons.length !== 0) {
+    if (this.cellColumn.name === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons?.length !== 0) {
       if (Object.keys(this.hoverIcons[0]).length > 0) {
         //check if hoverIcons array contains only metadata
         if (Object.keys(this.hoverIcons[0]).length === 1 && Object.keys(this.hoverIcons[0]).includes('metaData')) {

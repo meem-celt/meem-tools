@@ -183,6 +183,17 @@ export class Utility {
     return /^\d+$/.test(value);
   }
 
+  static isObjectEmpty(obj: any): boolean {
+    let isEmpty = true;
+    for(let key in obj) {
+      if(obj[key]) {
+        isEmpty = false;
+        break;
+      }
+    }
+    return isEmpty;
+  }
+
   static resolve(path, obj = self, separator = '.') {
     const properties = Array.isArray(path) ? path : path.split(separator)
     return properties.reduce((prev, curr) => prev && prev[curr], obj)

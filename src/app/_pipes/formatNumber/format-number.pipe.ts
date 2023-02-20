@@ -70,7 +70,10 @@ export class FormatNumberPipe implements PipeTransform {
     }
     if('style' in options && options['style'] == 'currency' && (!('currency' in options) || !options['currency'])){
       options['currency'] = this.currency;
-    } 
+    }
+    if (typeof(number) == "string" && isNaN(number)) {
+      number = 0;
+    }
     if ('suffix' in options && options['suffix']) {
         var absNumber = Math.abs(number)
         if (!(locale in this.locales)) {

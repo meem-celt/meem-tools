@@ -4,7 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { lastValueFrom, forkJoin, Observable, map } from 'rxjs';
+import { lastValueFrom, forkJoin, Observable, map, catchError, of } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { UntypedFormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
@@ -65,7 +65,7 @@ export class WizardService {
                 if (this.apiCount > 1) {
                     return true;
                 } else {
-                    return success['status'] == 500 ? {} : success['error'];
+                    return success['status'] == 500 ? {} : success;
                 }
             }
         }
@@ -159,10 +159,14 @@ export class WizardService {
                     if (metaDataURL?.addResponseKey) {
                         rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
                     }
+                    if (metaDataURL?.sessionStorageKey) {
+                        const sessionStorageRes = JSON.parse(sessionStorage.getItem(metaDataURL.sessionStorageKey));
+                        sessionStorageRes ? rowData = { ...rowData, ...{ [metaDataURL.sessionStorageKey]: sessionStorageRes } } : '';
+                    }
                     if (rowData?.id) {
-                        apiArray.push(this.service.patchBaseURL(createEditUrl, rowData.id, rowData));
+                        apiArray.push(this.service.patchBaseURL(createEditUrl, rowData.id, rowData).pipe(catchError(err => { err?.error ? err.error['apiStatus'] = err.status : ''; return of(err?.error); })));
                     } else {
-                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
+                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; return of(error?.error); })));
                     }
                 });
                 api = forkJoin(apiArray);
@@ -189,8 +193,9 @@ export class WizardService {
             if (this.apiCount == 1) {
                 this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
             }
+            isError = Array.isArray(result) && result.some(el => el.hasOwnProperty('apiStatus')) ? true : false;
             this.toNavigate(isError, metaDataURL, id, duplicateData);
-            return true;
+            return Array.isArray(result) && isError ? result : true;
         }, (error) => {
             isError = true;
             if (this.apiCount == 1) {
@@ -246,15 +251,13 @@ export class WizardService {
     }
 
     async formGroupValidation(data: any, formName: string) {
-        if (data.hasOwnProperty('customFields')) {
-            Object.assign(data, data['customFields']);
-            delete data['customFields'];
-        } 
+        this.utilService.removeCustomFieldsData(data);
         let formGroupConfig: any;
         await lastValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
             formGroupConfig = result;
         });
         if (formGroupConfig && Array.isArray(formGroupConfig.results) && formGroupConfig.results.length > 0) {
+            this.utilService.removeCustomFieldsData(data, formGroupConfig.results[0].fields);
             const extraFields = await this.fieldCS.getDynamicField(formGroupConfig.results[0].fields, this.service, data);
             if (extraFields && extraFields.length > 0) {
                 formGroupConfig.results[0].fields.push(...extraFields);
@@ -350,15 +353,13 @@ export class WizardService {
 
     async checkFormGroup(errorFields: string[], formName: string): Promise<string | false> {
         let data = JSON.parse(sessionStorage.getItem('wizard'));
-        if (data.hasOwnProperty('customFields')) {
-            Object.assign(data, data['customFields']);
-            delete data['customFields'];
-        } 
+        this.utilService.removeCustomFieldsData(data);
         let formGroupConfig: any;
         await lastValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
             formGroupConfig = result;
         });
         if (formGroupConfig && Array.isArray(formGroupConfig.results) && formGroupConfig.results.length > 0) {
+            this.utilService.removeCustomFieldsData(data, formGroupConfig.results[0].meta);
             const extraFields = await this.fieldCS.getDynamicField(formGroupConfig.results[0].fields, this.service, data);
             if (extraFields && extraFields.length > 0) {
                 formGroupConfig.results[0].fields.push(...extraFields);

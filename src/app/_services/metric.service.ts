@@ -4,7 +4,6 @@ import { format } from 'date-fns/esm'
 import { UtilsService } from './utils.service';
 import { Sorting } from '../shared-module/datatable/header-cell/header-cell.component';
 import { PrefrencesService } from './preferences.service';
-import _ from 'lodash';
 
 @Injectable({
     providedIn: 'root'
@@ -22,7 +21,7 @@ export class MetricService {
         });
     }
 
-    setParams(config: any, filters: any): any {
+    setParams(config: any, filters: any, viewBy="default"): any {
         let params: any;
         let dimensionFilters = [];
         let url = config?.url ?? 'core/report/';
@@ -37,6 +36,7 @@ export class MetricService {
                 param.report_parameters = {};
             }
         });
+        config.params.metrics = this.getViewByMetric(config.params, viewBy);
         if (filters) {
             Object.keys(filters).forEach(key => {
                 let exists = dimensionFilters.findIndex(filter => filter.field == key);
@@ -138,7 +138,7 @@ export class MetricService {
             });
         }
         params.forEach((param: any) => {
-            let rowDimensionFilters = this.getDimensionFilterAnnotate(param.report_parameters?.annotate ?? [], _.cloneDeep(dimensionFilters));
+            let rowDimensionFilters = this.getDimensionFilterAnnotate(param.report_parameters?.annotate ?? [], JSON.parse(JSON.stringify(dimensionFilters)));
             if (param.report_parameters.dimension_filters?.length) {
                 rowDimensionFilters = [...rowDimensionFilters, ...param.report_parameters.dimension_filters[0]['filters']];
             }
@@ -289,7 +289,20 @@ export class MetricService {
         return ordering;
     }
 
-    setDatatableParams(config: any, globalFilter: any, subFilter: any, passed_dimesions = [], sortingFilter, offset, limit) {
+    getViewByMetric(report_parameters, viewBy) {
+        const metrics = report_parameters.metrics;
+        if (metrics && Array.isArray(metrics)) {
+            return metrics;
+        } else if (metrics && typeof(metrics) == "object") {
+            if (metrics.hasOwnProperty(viewBy)) {
+                return metrics[viewBy]
+            } else if (metrics.hasOwnProperty('default')) {
+                return metrics['default'];
+            }
+        }
+    }
+
+    setDatatableParams(config: any, globalFilter: any, subFilter: any, passed_dimesions = [], sortingFilter, viewBy, offset, limit) {
         let reports = [];
         const supported_metrics = this.getSupportedMetrics(passed_dimesions);
         config.reports.forEach( report => {
@@ -308,6 +321,6 @@ export class MetricService {
             offset: offset
         }
         const updated_config = Object.assign(config, {"reports": reports});
-        return this.setParams({ "params": updated_config }, Object.assign({}, globalFilter, subFilter, {"pagination": false}));
+        return this.setParams({ "params": updated_config }, Object.assign({}, globalFilter, subFilter, {"pagination": false}), viewBy);
     }
 }

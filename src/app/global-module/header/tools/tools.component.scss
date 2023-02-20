@@ -1,0 +1,56 @@
+@import 'voiro-color';
+
+li {
+    cursor: pointer;
+}
+
+.menu-right {
+    left: 32px !important;
+    right: auto !important;
+    border: none;   
+    box-shadow: 0 10px 24px 0 rgba(32, 32, 35, 0.3);
+    &.top {
+        top: -24px !important;
+        bottom: auto !important;
+    }
+    &.bottom {
+        top: auto !important;
+        bottom: 0 !important;
+    }
+}
+
+.dropdown-item {
+    border-radius: unset !important;
+    font-size: 12px;
+    align-items: start;
+    justify-content: start;
+    padding: 0.5rem 1rem;
+
+}
+
+
+.fs-20 {
+    font-size: 20px;
+}
+
+.bottom-nav {
+    display: flex; 
+    flex-direction: column; 
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+.scroller {
+    overflow-x: hidden;
+    overflow-y: auto;
+    position: relative;
+    left: 6px;
+    width: calc(100% - 6px);
+}
+
+.main-navigation {
+    li {
+        width: 44px;
+        height: 44px;
+    }
+}

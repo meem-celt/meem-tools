@@ -105,8 +105,8 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     this.subject.next(text);
   }
 
-  isChecked(id: number) {
-    if (this.selectedOptions.findIndex((x: any) => x[this.pkKey] === id) !== -1) {
+  isChecked(key) {
+    if (this.selectedOptions.findIndex((x: any) => x[this.pkKey] === key) !== -1) {
       return true;
     }
     return false;

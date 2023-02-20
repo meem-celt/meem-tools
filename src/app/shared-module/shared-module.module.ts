@@ -179,6 +179,7 @@ import { DynamicColumnsComponent } from './datatable/dynamic-columns/dynamic-col
 import { FileIngestionSystemComponent } from './file-ingestion-system/file-ingestion-system.component';
 import { FileHistoryComponent } from './file-ingestion-system/file-history/file-history.component';
 import { HistoryComponent } from './file-ingestion-system/file-history/history/history.component';
+import { SimpleDatatableComponent } from './simple-datatable/simple-datatable.component';
 
 @NgModule({
   declarations: [
@@ -336,7 +337,8 @@ import { HistoryComponent } from './file-ingestion-system/file-history/history/h
     DynamicColumnsComponent,
     FileIngestionSystemComponent,
     FileHistoryComponent,
-    HistoryComponent
+    HistoryComponent,
+    SimpleDatatableComponent
   ],
   imports: [
     CommonModule,
@@ -417,7 +419,8 @@ import { HistoryComponent } from './file-ingestion-system/file-history/history/h
     CommonDropdownComponent,
     LoaderComponent,
     PopupInfoComponent,
-    FileIngestionSystemComponent
+    FileIngestionSystemComponent,
+    SimpleDatatableComponent
   ],
   providers: [
     FormatNumberPipe,

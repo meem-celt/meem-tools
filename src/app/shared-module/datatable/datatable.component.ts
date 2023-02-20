@@ -22,7 +22,6 @@ import { environment } from 'src/environments/environment';
 import { format, toDate, addDays } from 'date-fns/esm';
 import { UserService } from 'src/app/_services/user.service';
 import { MetricService } from 'src/app/_services/metric.service';
-import _ from 'lodash';
 import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
 import { BsModalService } from 'ngx-bootstrap/modal';
 
@@ -64,6 +63,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @ViewChild(DatatableComponent) table: DatatableComponent;
 
   columns: Array<any> = new Array<any>();
+  backUpColumnsConfig: Array<any> = new Array<any>();
   rows: Array<any> = new Array<any>();
   swapRows: Array<any> = new Array<any>();
   temp: Array<any> = new Array<any>();
@@ -92,8 +92,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   //dynamic fields
   tableApiURL: string;
-  lastColumnName: string;
-  lastColumnFieldType: string;
   isCheckable: boolean = true;
   isBulkArchivable: boolean = false;
   isBulkEditable: boolean = false;
@@ -153,6 +151,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   globalFilterSubscription: Subscription;
   globalFilter: any;
   globalFilterChanged = 0;
+  viewBy = "default";
 
   // Mixpanel
   startTime: number;
@@ -209,7 +208,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     this.pageComponent();
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(filters => {
       this.globalFilter = filters;
-      console.log(this.globalFilter)
+      this.fetch(this.offset);
+    });
+    this.dataShare.getviewBy().subscribe(value => {
+      this.viewBy = value;
       this.fetch(this.offset);
     });
     this.cdr.detectChanges();
@@ -448,7 +450,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   getWidth() {
     const datatableWidth = document.getElementsByClassName("phoenix-datatable");
-    if (datatableWidth.length > 0) {
+    if (datatableWidth.length > 0 && this.columns.length > 0) {
       if (!this.datatableWidth || this.datatableWidth != datatableWidth[0].clientWidth) {
         this.datatableWidth = datatableWidth[0].clientWidth;
         setTimeout(() => {
@@ -486,7 +488,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       if (this.isCheckable) {
         widthTotal += 32;
       }
-      this.columns[this.columns.length - 1].width = datatableWidth[0].clientWidth - widthTotal;
+      this.columns[this.columns.length - 1].width = Math.abs(datatableWidth[0].clientWidth - widthTotal);
+      this.cdr.detectChanges();
     } else {
       setTimeout(() => {
         this.getWidth();
@@ -541,6 +544,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.dataTableTitle = result.name;
           this.dataTableDisplayName = result.displayName;
           this.columns = result.columns;
+          this.backUpColumnsConfig = result.columns;
           this.dynamicDimensions = this.dynamicColumns.map(el => el.dataKey);
           this.hoverIcons = result.hoverIcons;
           this.isCheckable = result.isCheckBox;
@@ -606,7 +610,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           if (this.tableApiURL && Object.keys(this.extraMetaFilters).length > 0) {
             this.tableApiURL = this.tableApiURL + '&' + this.service.toQueryParams(this.extraMetaFilters);
           }
-          this.lastColumn();
           this.getWidth();
 
           this.loaded = true;
@@ -757,6 +760,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   fetch(offset: number, updateAllCount?: boolean, pageChange?: boolean) {
+    this.columns = this.getValidColumns();
+    this.getWidth();
     if (this.dataAPI) {
       this.dataAPI.unsubscribe();
     }
@@ -807,10 +812,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           }
         } else if (this.dTMeta['isReportMetricAPI']) {
           // new report api support only "core/report"
-          const report_parameters = _.cloneDeep(this.dataTableMeta.report_parameters);
-          console.log(this.dataTableMeta.report_parameters);
+          const report_parameters = JSON.parse(JSON.stringify(this.dataTableMeta.report_parameters));
+          const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
           const dt_report_params = this.metricService.setDatatableParams(
-            report_parameters, this.globalFilter, this.filters, this.dynamicDimensions, this.sortingFilter, this.offset, this.limit);
+            report_parameters, this.globalFilter, this.filters, this.dynamicDimensions.concat(nonDynamicDimensionKey), this.sortingFilter, this.viewBy,
+            this.offset, this.limit);
           this.getDataForTableUsingPost(dt_report_params, updateAllCount)
         } else {
           let submissionParams = this.getSubmissionParams();
@@ -882,14 +888,17 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       if (this.filters) {
         this.filterParams.emit(this.filters);
       }
-      this.count = this.externalData ? this.externalData.length : 0;
-      this.rows = DtExtraFilterUtils.paginate(this.externalData, this.limit, this.page);
+      if (this.externalData && Array.isArray(this.externalData)) {
+        this.count = this.externalData ? this.externalData.length : 0;
+        this.rows = DtExtraFilterUtils.paginate(this.externalData, this.limit, this.page);
+      }
       this.loadingIndicator = false;
     }
 
     if (this.table) {
       this.table.recalculate();
     }
+    this.cdr.detectChanges();
   }
 
   getDataForTableUsingPost(submissionParams, updateAllCount) {
@@ -915,9 +924,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
-  lastColumn() {
-    this.lastColumnName = this.columns[this.columns.length - 1].name;
-    this.lastColumnFieldType = this.columns[this.columns.length - 1].columnType;
+  get lastColumnName() {
+    return this.columns[this.columns.length - 1].name;
+  }
+
+  get lastColumnFieldType() {
+    return this.columns[this.columns.length - 1].columnType;
   }
 
 
@@ -1757,22 +1769,17 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
 
   getValidColumns() {
-    if (this.dTMeta['isReportMetricAPI']) {
-      let allowed_columns = [];
+    if (this.dTMeta && this.dTMeta['isReportMetricAPI']) {
+      const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
       const allowed_keys = this.dynamicDimensions.concat(this.metricService.getSupportedMetrics(this.dynamicDimensions));
-      this.columns.forEach(col => {
-        if (allowed_keys.includes(col.dataKey)) {
-          allowed_columns.push(col);
-        }
-      })
-      return allowed_columns;
+      return JSON.parse(JSON.stringify(this.backUpColumnsConfig)).filter(el => allowed_keys.concat(nonDynamicDimensionKey).includes(el.dataKey));
     } else {
-      return this.columns;
+      return JSON.parse(JSON.stringify(this.backUpColumnsConfig));
     }
   }
 
   get dynamicColumns() {
-    return this.columns.filter(col => col.isDimension);
+    return this.backUpColumnsConfig.filter(col => col.isDimension && col.meta?.showInDynamicDimension);
   }
 
   ngOnDestroy() {

@@ -23,6 +23,7 @@ export class FileHistoryComponent {
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService) {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.fileData = [];
       this.searchValue = searchTextValue;
       (this.meta?.isSearchUsingURL && this.meta?.url) ? this.filterDataBySearchText() : '';
     });

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
+import { FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -20,15 +20,15 @@ export class SuperWidgetComponent {
   globalFilterSubscription: Subscription;
   globalFilter: any = {};
   globalFilterChanged = 0;
+  viewByForm: FormGroup;
 
   constructor(
     private router: Router,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
-    private breadcrumbService: BreadcrumbService,
-    private api: ApiService) {
+    private breadcrumbService: BreadcrumbService) {
     this.dataShare.setStickyHeaderTitle({ 'page': 'superWidget', 'title': "Super Widget" });
-    this.breadcrumbService.addBreadcrumb({type: 'superWidget', label: "superWidget", url: this.router.url });
+    this.breadcrumbService.addBreadcrumb({type: 'superWidget', label: "Super Widget", url: this.router.url });
   }
 
   ngOnInit() {
@@ -39,6 +39,13 @@ export class SuperWidgetComponent {
           this.globalFilterChanged++;
           this.cdr.detectChanges();
       }
+    });
+  }
+
+  viewBy(event: FormGroup) {
+    this.viewByForm = event;
+    this.viewByForm.valueChanges.subscribe(changes => {
+      this.dataShare.setviewBy(changes.view_by?.label)
     });
   }
 
