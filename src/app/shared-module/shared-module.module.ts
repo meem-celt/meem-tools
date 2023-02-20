@@ -96,7 +96,6 @@ import { SearchFocusDirective } from './_directive/search-focus.directive';
 import { ImageUploadComponent } from './custom-forms/image-upload/image-upload.component';
 import { ToggleFieldComponent } from './custom-forms/toggle-field/toggle-field.component';
 import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
-import { RevenueReconciledComponent } from '../revenue-drill-down/revenue-drill-down/revenue-reconciled/revenue-reconciled.component';
 import { RevenueBreakdownWidgetComponent } from './charts/revenue-breakdown-widget/revenue-breakdown-widget.component';
 import { TextAreaComponent } from './custom-forms/text-area/text-area.component';
 import { CreateButtonFormFieldComponent } from './custom-forms/create-button-form-field/create-button-form-field.component';
@@ -263,7 +262,6 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     MultiSelectCheckboxDropdownTogglableComponent,
     CommonFormComponent,
     DoubleClickFieldComponent,
-    RevenueReconciledComponent,
     DatatableDocumentsGenericComponent,
     ClientNameConventionPipe,
     DummyTabComponent,
@@ -378,7 +376,6 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     DoubleClickFieldComponent,
     CommonDatatableComponent,
     TypeIconPipe,
-    RevenueReconciledComponent,
     DictToArrayPipe,
     StatusHTMLPipe,
     ClientNameConventionPipe,

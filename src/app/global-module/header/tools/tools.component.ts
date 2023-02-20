@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AppConfig } from 'src/app/app.config';
 import { FormUtilService } from 'src/app/_services/form-util.service';
@@ -9,52 +9,25 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
   templateUrl: './tools.component.html',
   styleUrls: ['./tools.component.scss']
 })
-export class ToolsComponent {
+export class ToolsComponent implements OnInit {
   toolConfig = [];
-  toolsPages = [];
   redirectURLConfig = [];
  
-  constructor(private pageConfig: PageComponentActionsService,
-    public router: Router,
-    private formUtilService: FormUtilService,
-    public config: AppConfig) {
-      this.getTools();
-      this.getRedirectButtonConfig();
+  constructor(private pageConfig: PageComponentActionsService, public router: Router,
+    private formUtilService: FormUtilService, public config: AppConfig) { }
+
+  ngOnInit(): void {
+    this.getButtonConfig('toolsSideHeader', 'toolConfig');
+    this.getButtonConfig('redirectURL', 'redirectURLConfig');
   }
 
 
-  getTools() {
-    this.pageConfig.getButtonConfig('toolsSideHeader').subscribe(result => {
-      if (result) {
-        let buttonConfig = result.reverse();
-        if (buttonConfig.length > 0) {
-          this.toolConfig = buttonConfig;
-          this.toolConfig.forEach(ele => {
-            if (ele && ele.hasOwnProperty('redirectionURL') && ele.redirectionURL) {
-              this.toolsPages.push('/' + ele.redirectionURL.split("/")[1]);
-            }
-          })
-        } else {
-          this.toolConfig = [];
-        }
-      }
-    });
-  }
-
-  get toolsActive() {
-    return this.toolsPages.findIndex(el => this.router.url.includes(el)) > -1;
-  }
-
-  /* To redirect to old modules from Phoenix */
-  getRedirectButtonConfig() {
-    this.pageConfig.getButtonConfig('redirectURL').subscribe(result => {
-      if (result) {
-        let buttonConfig = result.reverse();
-        if (buttonConfig.length > 0) {
-          this.redirectURLConfig = buttonConfig;
-        } else {
-          this.redirectURLConfig = [];
-        }
+  getButtonConfig(identifier: string, variable: string) {
+    this.pageConfig.getButtonConfig(identifier).subscribe(result => {
+      if (result?.length) {
+        this[variable] = result.reverse();
+      } else {
+        this[variable] = [];
       }
     });
   }
@@ -65,4 +38,7 @@ export class ToolsComponent {
     }
   }  
 
+  get toolsActive() {
+    return this.router.url.includes('tools');
+  }
 }
