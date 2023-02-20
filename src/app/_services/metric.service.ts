@@ -180,7 +180,7 @@ export class MetricService {
         }
 
         if (filters?.pagination) {
-            Object.assign(returnParams.report_parameters, {
+            Object.assign(url == 'core/report/' ? returnParams : returnParams.report_parameters, {
                 'meta_in_response': true,
                 'pagination': {
                     limit: filters.pagination['value'],
