@@ -30,7 +30,17 @@ export class ParentComponent {
 
       lookUpKey.forEach((key, index) => {
         if (form && form.controls && form.controls.hasOwnProperty(key)) {
+          
           form.controls[key].valueChanges.subscribe((value) => {
+            if (form.controls[key].value && form.controls[key].value.toString() == lookUpValue[index]) {
+              if (fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
+                form.controls[fields.key].disable();
+                fields.disabled = true;
+              }
+            } else {
+              form.controls[fields.key].enable();
+              fields.disabled = false;
+            }
             value = value && value.hasOwnProperty('name') ? value['name'] : value;
             if(fields.metaData['disableBasedOnOtherFieldValues']['setName'] && fields.metaData['disableBasedOnOtherFieldValues']['appendText']){
               form.controls[fields.key].setValue(Utility.addUniqueName(value, fields.metaData['disableBasedOnOtherFieldValues']['appendText']))

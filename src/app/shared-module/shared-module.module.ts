@@ -132,7 +132,6 @@ import { ContentTreeWrapperComponent } from './custom-forms/content-tree-wrapper
 import { ContentTreeComponent } from './custom-forms/content-tree-wrapper/content-tree/content-tree.component';
 import { NotificationsPermissionsComponent } from './notifications-permissions/notifications-permissions.component';
 import { MetaDataGridComponent } from './meta-data-grid/meta-data-grid.component';
-import { GridContainerComponent } from './grid-container/grid-container/grid-container.component';
 import { FormatTimeDifferencePipe } from '../_pipes/format-time-difference.pipe';
 import { IconHtmlPipe } from './_pipes/icon-html/icon-html.pipe';
 
@@ -301,7 +300,6 @@ import { SimpleDatatableComponent } from './simple-datatable/simple-datatable.co
     ContentTreeComponent,
     NotificationsPermissionsComponent,
     MetaDataGridComponent,
-    GridContainerComponent,
     FormatTimeDifferencePipe,
     IconHtmlPipe,
     TextBoxEditorComponent,
@@ -399,7 +397,6 @@ import { SimpleDatatableComponent } from './simple-datatable/simple-datatable.co
     FormatTimePipe,
     NotificationsPermissionsComponent,
     MetaDataGridComponent,
-    GridContainerComponent,
     FormatTimeDifferencePipe,
     IconHtmlPipe,
     ClipboardDirective,

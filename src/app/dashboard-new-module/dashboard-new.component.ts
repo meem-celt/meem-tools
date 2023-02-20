@@ -2,12 +2,12 @@ import { Component, OnInit, ChangeDetectorRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CompactType, GridsterConfig, GridsterItem, GridType, GridsterComponent }  from 'angular-gridster2';
-import { Utility } from 'src/app/_helper/utils';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ApiService } from 'src/app/_services/api.service';
-import { UserService } from '../_services/user.service';
+import { UserService } from 'src/app/_services/user.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-dashboard-new',
@@ -50,7 +50,7 @@ export class DashboardNewComponent implements OnInit {
 
   ngOnInit(): void {
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(result => {
-      if (result && Object.keys(result)) {
+      if (result && Object.keys(result).length) {
         Object.keys(result).forEach(key => {
           if (result[key] === undefined || result[key] === null) {
             delete result[key];

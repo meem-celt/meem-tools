@@ -23,8 +23,9 @@
 
 <app-pane-tabs [tabs]="tabs" (changeTab)="changeTab($event)"></app-pane-tabs>
 
-<div *ngIf="tab === 1" [ngClass]="contextName === 'Goal' ? 'overflow-y-scroll' : 'overflow-y-hidden'"
-    [style]="'height: calc(100vh - ' + (contextName === 'Goal' ? (goalName ? 250 : 190) : 110) + 'px);'">
+<div *ngIf="tab === 1"
+    [style]="'height: calc(100vh - ' + (contextName === 'Goal' ? (goalName ? 250 : 190) : 110) + 'px);'"
+    class="overflow-y-scroll">
     <app-revenue-recon [pageId]="id" [leadName]="leadNameClick ? leadNameClick : data.name" [contextName]="contextName" (cancelTrigger)="close()"></app-revenue-recon>
 </div>
 
