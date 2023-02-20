@@ -152,16 +152,17 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
         deleteIndexs.push(index);
       }
     });
-
-    this.currentParentRelatedDataId.forEach(id => {
-      const index = formArray.value.findIndex(el => el.id === id);
-      if (index >=0) {
-        deleteIndexs.push(index);
-      }
-    });
-    deleteIndexs.reverse().forEach(index => {
+     deleteIndexs.reverse().forEach(index => {
       formArray.removeAt(index);
     })
+
+    this.currentParentRelatedDataId.reverse().forEach(id => {
+      const index = formArray.value.findIndex(el => el.id === id);
+      if (index >=0) {
+        formArray.removeAt(index);
+      }
+    });
+   
   }
 
   outputFormGroup(formGroup) {
