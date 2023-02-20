@@ -103,7 +103,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       .pipe(debounceTime(500))
       .subscribe(change => {
         this.dataShare.setLoaderState({ loading: true });
-        this.removeNonAssoicatedData();
+        this.removeNonAssociatedData();
         this.getSecondaryData(change);
         this.getPrimaryData(change);
       });
@@ -144,15 +144,15 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     }
   }
 
-  removeNonAssoicatedData() {
+  removeNonAssociatedData() {
     const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-    let deleteIndexs = [];
+    let deleteIndexes = [];
     formArray.controls.forEach((fg: FormGroup, index) => {
       if (!fg.valid && Utility.isObjectEmpty(fg.value, this.arrayFormField.filter(el => el.metaData?.isHidden).map(el => el.key))) {
-        deleteIndexs.push(index);
+        deleteIndexes.push(index);
       }
     });
-     deleteIndexs.reverse().forEach(index => {
+     deleteIndexes.reverse().forEach(index => {
       formArray.removeAt(index);
     })
 
