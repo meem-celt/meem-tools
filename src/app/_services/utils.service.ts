@@ -807,7 +807,7 @@ export class UtilsService {
   
   setSubmitData(existingData: any, updateData: any, fields?) {
     let customFieldKeys = ['customFields'];
-    if (fields.some(el => el['metaData'] && el['metaData'].hasOwnProperty('customFieldDict'))) {
+    if (fields && Array.isArray(fields) && fields.some(el => el['metaData'] && el['metaData'].hasOwnProperty('customFieldDict'))) {
       fields.forEach(el => el.metaData?.['isCustomField'] && el.metaData?.['customFieldDict'] && !customFieldKeys.includes(el.metaData?.['customFieldDict']) ? customFieldKeys.push(el.metaData['customFieldDict']) : '');
     }
     let returnData: any;
