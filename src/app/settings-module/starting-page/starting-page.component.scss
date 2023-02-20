@@ -5,9 +5,9 @@ img {
 }
 
 .page-card {
-    border: 2px solid $section-border;
+    border: 3px solid $section-border;
 
     &.active {
-        border: 2px solid $primary-blue;
+        border: 3px solid $primary-blue;
     }
 }

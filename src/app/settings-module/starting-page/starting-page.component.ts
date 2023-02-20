@@ -18,6 +18,7 @@ export class StartingPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.startingPage = this.userService.userProfileDetails.starting_page;
+    this.pages.unshift(this.pages.splice(this.pages.findIndex(page => page == this.startingPage), 1)[0]);
   }
 
   setPage(page: string) {
@@ -25,7 +26,7 @@ export class StartingPageComponent implements OnInit {
     this.service.postUserPreference({ section: 'user_preference__starting_page', value: page }).subscribe(() => {
       this.startingPage = page;
       this.dataShare.setLoaderState({ loading: false });
-      this.utilService.setToast('Starting Page updated successfully.')
+      this.utilService.setToast('Starting Page updated successfully.');
     });
   }
 }
