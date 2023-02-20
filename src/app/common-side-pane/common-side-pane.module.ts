@@ -7,7 +7,7 @@ import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
-import { TicketsModule } from 'src/app/tickets-module/tickets.module';
+import { ToolsModule } from 'src/app/tools-module/tools.module';
 
 import { CommonSidePaneComponent } from './common-side-pane.component';
 
@@ -58,7 +58,6 @@ import { NotificationSidePaneComponent } from './notification-side-pane/notifica
 import { ApiService } from '../_services/api.service';
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
-import { NotificationModule } from '../notification-module/notification.module';
 
 @NgModule({
   declarations: [
@@ -106,13 +105,12 @@ import { NotificationModule } from '../notification-module/notification.module';
     FormsModule,
     ReactiveFormsModule,
     SharedModuleModule,
-    TicketsModule,
+    ToolsModule,
     TooltipModule.forRoot(),
     AccordionModule.forRoot(),
     NgxFileDropModule,
     ModalModule.forRoot(),
-    DashboardModule,
-    NotificationModule
+    DashboardModule
   ],
   exports: [
     CommonSidePaneComponent

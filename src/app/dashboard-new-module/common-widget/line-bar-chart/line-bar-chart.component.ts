@@ -67,7 +67,7 @@ export class LineBarChartComponent implements OnChanges {
         let metrics = [...this.chartMetrics];
         for (let i = 0; i < metrics.length; i++) {
           tooltip += '<div class="d-flex flex-row align-items-end"><div>';
-          tooltip += '<span class="squircle mr-2" style="background-color: ' + metrics[i].color + ';">';
+          tooltip += '<span class="circtangle mr-2" style="background-color: ' + metrics[i].color + ';">';
           tooltip += '</span></div><div class="sub-text l-color text-uppercase">' + metrics[i].name + '</div></div>';
         }
         tooltip += '</div><div class="d-flex flex-column align-items-end">';
@@ -479,7 +479,7 @@ export class LineBarChartComponent implements OnChanges {
                 series.markPoint.data.push(lineMarkPoint);
               }
             }
-            let trailValue = Math.max(...allValues) - (value ? this.metricService.formatValue(this.maxValue, value[this.chartMetrics['key']], false, this.currencyFormat, this.decimalsFormat, false, this.formatValues) : 0);
+            let trailValue = Math.max(...allValues) - (value ? Number(this.metricService.formatValue(this.maxValue, value[this.chartMetrics['key']], false, this.currencyFormat, this.decimalsFormat, false, this.formatValues)) : 0);
             series.data.push(trailValue);
           }
           this.chartOption.series.push(series);

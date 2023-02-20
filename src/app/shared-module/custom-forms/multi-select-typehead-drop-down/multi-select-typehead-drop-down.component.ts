@@ -92,6 +92,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
 
     this.overrideWidth();
     this.setValueFromUrl();
+    this.setDefaultValueSelf();
     this.overrideLeftColWidth();
     this.setValueIfFieldHasLookUp();
     this.setSearchFilterByLocalStorageKey();
@@ -136,6 +137,33 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
           this.updateValue(result.results[0][field]);
         }
       });
+    }
+  }
+
+  setDefaultValueSelf() {
+    if (this.fields.metaData && this.fields.metaData['initialDefaultValueSelf'] && this.fields.metaData['initialDefaultValueSelfURL']
+      && !this.form['isEditForm']) {
+      let fields = "id,name";
+      fields = this.fields.metaData["extraParams"] ? fields + ',' + this.fields.metaData["extraParams"].join() : fields;
+      this.service.getBaseURL("core/users/me/?fields=" + fields).subscribe(result => {
+        if (this.fields.metaData['lookUpKey']) {
+          if (result && (!result.hasOwnProperty(this.fields.metaData['lookUpKey']) || (result.hasOwnProperty(this.fields.metaData['lookUpKey']) && !result[this.fields.metaData['lookUpKey']]))) {
+            return;
+          }
+        }
+        if (result && result.hasOwnProperty('id') && result.hasOwnProperty('name')) {
+          const url = this.fields.metaData['initialDefaultValueSelfURL'];
+          this.service.getBaseURL(url + result['id']).subscribe(data => {
+            if (data && data.results.length > 0 && data.results[0]) {
+              this.valueDropDown = [''];
+              this.setValue(data.results[0]);
+              if (this.fields.metaData['disable']) {
+                this.form.controls[this.fields.key].disable();
+              }
+            }
+          });
+        }
+      })
     }
   }
 

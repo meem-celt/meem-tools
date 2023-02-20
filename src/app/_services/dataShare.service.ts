@@ -295,7 +295,7 @@ export class DataShareService {
     getDataTableExpanded() {
         return this.isDataTableExpanded.asObservable();
     }
-
+    
     toggleTargetingReset(state) {
         this.targetingReset.next(state);
     }

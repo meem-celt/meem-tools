@@ -33,6 +33,7 @@
         }
         .file-details-wrapper {
             padding: 0 8px;
+            width: calc(100% - 60px);
             .badge-complete {
                 font-weight: bold;
                 height: 12px;

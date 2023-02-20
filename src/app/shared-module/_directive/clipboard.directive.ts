@@ -46,6 +46,7 @@ export class ClipboardDirective {
     this.renderer.addClass(this.clipboard, 'cursor');
     this.renderer.addClass(this.clipboard, 'icon3-clipboard');
     this.renderer.addClass(this.clipboard, 'cg-color');
+    this.renderer.addClass(this.clipboard, 'position-relative');
     this.setWidth('add');
 
     this.clipboard.addEventListener('mouseenter', () => {
@@ -68,6 +69,7 @@ export class ClipboardDirective {
     this.renderer.addClass(this.tooltip, 'ng-tooltip-show');
     this.renderer.addClass(this.tooltip, 'ng-tooltip');
     this.renderer.addClass(this.tooltip, 'ng-tooltip-bottom');
+    this.renderer.addClass(this.tooltip, 'text-nowrap');
 
     this.renderer.appendChild(
       this.tooltip,
@@ -80,7 +82,8 @@ export class ClipboardDirective {
     const childPos = this.clipboard.offsetLeft;
 
     // Subtracting 50px to center the tooltip.
-    this.renderer.setStyle(this.tooltip, 'left',  childPos - 50 + 'px');
+    this.renderer.setStyle(this.tooltip, 'left', '-53px');
+    this.renderer.setStyle(this.tooltip, 'top', '200%');
     this.renderer.appendChild(this.clipboard, this.tooltip);
   }
 
@@ -108,7 +111,7 @@ export class ClipboardDirective {
     this.renderer.setProperty(this.tooltip, 'textContent', 'Copied!');
 
     const childPos = this.clipboard.offsetLeft;
-    this.renderer.setStyle(this.tooltip, 'left',  childPos - 20 + 'px');
+    this.renderer.setStyle(this.tooltip, 'left',  '-53px');
   }
 
   setWidth(mode) {
