@@ -89,6 +89,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
             this.maxDate = addDays(toDate(new Date()), Number(this.fields["metaData"]["maxDate"]));
             break;  
       }
+      this.maxDate.setHours(0,0,0,0);
     }
     if (this.fields["metaData"]["minDate"] && !this.form['isEditForm']) {
       switch (this.fields["metaData"]["minDate"]) {
@@ -99,6 +100,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
           this.minDate = addDays(toDate(new Date()), Number(this.fields["metaData"]["minDate"]));
           break;    
       }
+      this.minDate.setHours(0,0,0,0);
     }
     if (this.fields["metaData"]["showPreviousMonth"]) {
       this.bsConfig.showPreviousMonth = true;
@@ -135,9 +137,9 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
         this.preselect = null;
       }
       this.setDisabledValue();
-      if (this.form.controls[this.fields.key].value?.[0]) {
-        if (!this.checkMinValidation(this.fields, this.form, this.editValue?.[0] ? new Date(this.editValue[0]) : null, this.minDate, new Date(this.form.controls[this.fields.key].value[0]))) {
-          this.checkMaxValidation(this.fields, this.form, this.editValue?.[1] ? new Date(this.editValue[1]) : null, this.maxDate, new Date(this.form.controls[this.fields.key].value[1]));
+      if (this.form.controls[this.fields.key].value) {
+        if (!this.checkMinValidation(this.fields, this.form, this.editValue?.[0] ? new Date(this.editValue[0]) : null, this.minDate, new Date(this.form.controls[this.fields.key].value.split(',')[0]))) {
+          this.checkMaxValidation(this.fields, this.form, this.editValue?.[1] ? new Date(this.editValue[1]) : null, this.maxDate, new Date(this.form.controls[this.fields.key].value.split(',')[1]));
         }
       }
     });
