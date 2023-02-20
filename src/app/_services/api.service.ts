@@ -1035,4 +1035,8 @@ export class ApiService {
   postUserPreference(data: any): Observable<any> {
     return this.http.post<any>(this.config.userPreference, data, { headers: this.headers });
   }
+
+  getLandingPages(): Observable<any> {
+    return this.http.get<any>(this.config.landingPages, { headers: this.headers });
+  }
 }

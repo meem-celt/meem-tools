@@ -36,7 +36,7 @@
                     <app-tabs *ngSwitchCase="'phoenixTab'" [pageName]="activeMenu.meta.key"
                         [minHeight]="height" [limit]="limit" [darkBackground]="false"></app-tabs>
                     <app-common-form *ngSwitchCase="'phoenixForms'" [formName]="activeMenu.formGroup"></app-common-form>
-                    <app-starting-page *ngSwitchCase="'landingPage'" [pages]="activeMenu.meta.pages"></app-starting-page>
+                    <app-starting-page *ngSwitchCase="'landingPage'"></app-starting-page>
                 </div>
             </div>
         </div>
