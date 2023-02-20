@@ -326,7 +326,7 @@ export class UploadModalComponent {
             }
           }
         } else {
-          this.service.updateLeadDocuments(this.url, this.documentIds[index], form).subscribe(result => {
+          this.service.updateLeadDocuments(this.url, this.documentIds[index], form).subscribe({ next: result => {
             if (result) {
               // Has supporting files.
               if (this.supportingFiles.length > 0) {
@@ -357,7 +357,27 @@ export class UploadModalComponent {
               this.successUpload = this.successUpload + 1;
             }
             this.checkIfAllDocsUploaded(true);
-          });
+          },  error: error => {
+            if (error?.error) {
+              error = error.error;
+              if (error?.non_field_errors) {
+                error.non_field_errors = error.non_field_errors.filter((el: any) => typeof el == 'object');
+                error = Object.assign(error, ...error.non_field_errors);
+                delete error.non_field_errors;
+              }
+              Object.keys(error).forEach(errorField => {
+                if (Array.isArray(error[errorField])) {
+                  if (error[errorField].length) {
+                    error[errorField] = error[errorField][0];
+                  }
+                }
+                if (typeof error[errorField] == 'string') {
+                  this.utilService.setToast(errorField + ': ' + error[errorField]);
+                }
+              });
+              this.dataShare.setLoaderState({ loading: false });
+            }
+          }});
         }
       })
     } else {
@@ -504,7 +524,7 @@ export class UploadModalComponent {
           }
         } else {
           if ((this.insidePane && this.navigateId) || !this.insidePane || this.isSidePaneEditMode) {
-            this.service.uploadDocuments(this.url, form).subscribe(result => {
+            this.service.uploadDocuments(this.url, form).subscribe({ next: result => {
               if (result) {
                 // Has supporting files.
                 if (this.supportingFiles?.length) {
@@ -534,7 +554,27 @@ export class UploadModalComponent {
                 this.successUpload = this.successUpload + 1;
               }
               this.checkIfAllDocsUploaded();
-            });
+            }, error: error => {
+              if (error?.error) {
+                error = error.error;
+                if (error?.non_field_errors) {
+                  error.non_field_errors = error.non_field_errors.filter((el: any) => typeof el == 'object');
+                  error = Object.assign(error, ...error.non_field_errors);
+                  delete error.non_field_errors;
+                }
+                Object.keys(error).forEach(errorField => {
+                  if (Array.isArray(error[errorField])) {
+                    if (error[errorField].length) {
+                      error[errorField] = error[errorField][0];
+                    }
+                  }
+                  if (typeof error[errorField] == 'string') {
+                    this.utilService.setToast(errorField + ': ' + error[errorField]);
+                  }
+                });
+                this.dataShare.setLoaderState({ loading: false });
+              }
+            }});
           } else {
             this.closeModalForUpload();
           }
