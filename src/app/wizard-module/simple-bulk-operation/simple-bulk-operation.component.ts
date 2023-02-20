@@ -103,6 +103,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       .pipe(debounceTime(500))
       .subscribe(change => {
         this.dataShare.setLoaderState({ loading: true });
+        this.removeNonAssociatedData();
         this.getSecondaryData(change);
         this.getPrimaryData(change);
       });
@@ -130,13 +131,6 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     Object.keys(params).forEach(key => {
       getParams[key] = this.fieldCS.getProcessedData(params[key]);
     });
-    const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-    this.currentParentRelatedDataId.forEach(id => {
-      const index = formArray.value.findIndex(el => el.id === id);
-      if (index >=0) {
-        formArray.removeAt(index);
-      }
-    });
     if (Object.keys(getParams).length > 0 && !Utility.isObjectEmpty(getParams)) {
       lastValueFrom(this.api.getBaseURL(url + this.api.toQueryParams(getParams))).then(result => {
         this.currentParentRelatedDataId = result.map(el => el.id);
@@ -148,6 +142,27 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     } else {
       this.dataShare.setLoaderState({ loading: false });
     }
+  }
+
+  removeNonAssociatedData() {
+    const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+    let deleteIndexes = [];
+    formArray.controls.forEach((fg: FormGroup, index) => {
+      if (!fg.valid && Utility.isObjectEmpty(fg.value, this.arrayFormField.filter(el => el.metaData?.isHidden).map(el => el.key))) {
+        deleteIndexes.push(index);
+      }
+    });
+     deleteIndexes.reverse().forEach(index => {
+      formArray.removeAt(index);
+    })
+
+    this.currentParentRelatedDataId.reverse().forEach(id => {
+      const index = formArray.value.findIndex(el => el.id === id);
+      if (index >=0) {
+        formArray.removeAt(index);
+      }
+    });
+   
   }
 
   outputFormGroup(formGroup) {

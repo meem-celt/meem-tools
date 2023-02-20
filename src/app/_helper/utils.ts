@@ -183,10 +183,10 @@ export class Utility {
     return /^\d+$/.test(value);
   }
 
-  static isObjectEmpty(obj: any): boolean {
+  static isObjectEmpty(obj: any, ignoreKeys=[]): boolean {
     let isEmpty = true;
     for(let key in obj) {
-      if(obj[key]) {
+      if(obj[key] && !ignoreKeys.includes(key)) {
         isEmpty = false;
         break;
       }
