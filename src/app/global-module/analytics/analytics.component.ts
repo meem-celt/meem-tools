@@ -59,6 +59,9 @@ export class AnalyticsComponent implements OnInit {
     }
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
+        if (!this.userService?.userProfileDetails && localStorage.getItem('userProfileDetails')) {
+          this.userService.userProfileDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+        }
         if (event['url'] === '/') {
           if (!localStorage.getItem('currentUser')) {
             this.router.navigateByUrl('/systems/login');
@@ -145,11 +148,11 @@ export class AnalyticsComponent implements OnInit {
               }
             });
             this.callFCMService();
-          } else if (this.userPilotEnabled) {
-            if (this.userService?.userProfileDetails) {
-              this.userService.load().subscribe();
+          } else {
+            this.userService.load().subscribe();
+            if (this.userPilotEnabled) {
+              Userpilot.reload();
             }
-            Userpilot.reload();
           }
           sessionStorage.removeItem('wizard');
           sessionStorage.removeItem('wizardProcessed');

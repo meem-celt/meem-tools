@@ -6,6 +6,7 @@ import { DataShareService } from './dataShare.service';
 @Injectable()
 export class UserService {
     public userProfileDetails: any;
+    public loaded = false;
 
     constructor(private service: ApiService, private dataShare: DataShareService) { }
 
@@ -18,6 +19,8 @@ export class UserService {
                 }
                 this.userProfileDetails = { ...values };
                 this.dataShare.toggleNewOrgLogo(true);
+                this.loaded = true;
+                localStorage.setItem('userProfileDetails', JSON.stringify(this.userProfileDetails));
             }));
         }));
     }
