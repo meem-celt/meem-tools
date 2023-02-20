@@ -7,7 +7,7 @@ import { SharedModuleModule } from '../shared-module/shared-module.module';
 
 /* Components */
 import { SettingsComponent } from './settings.component';
-import { ChangeImageModalComponent } from './change-image-modal/change-image-modal.component';
+import { ChangeImageModalComponent } from './organization-logo/change-image-modal/change-image-modal.component';
 import { OrganizationLogoComponent } from './organization-logo/organization-logo.component';
 import { StartingPageComponent } from './starting-page/starting-page.component';
 
