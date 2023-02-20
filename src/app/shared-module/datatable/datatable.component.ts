@@ -807,18 +807,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           }
 
           if (submissionParams.hasOwnProperty('reports')) {
-            this.dataAPI = this.service.postBaseURL('core/report/', submissionParams).pipe(map(result => { return { results: result } }))
-              .subscribe((result) => {
-                this.rows = result?.['results'] ? [...result['results']] : [];
-                this.count = this.rows.length;
-                this.loadingIndicator = false;
-                this.initialLoad = false;
-                this.outputRowCount(updateAllCount);
-                this.toggleMinHeight();
-                this.endTime = new Date().getTime();
-                this.mixPanelDataTableUpdatedEvent();
-                this.cdr.detectChanges();
-              });
+              this.getDataForTableUsingPost(submissionParams, updateAllCount);
           } else {
             this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
               .subscribe((result) => {
@@ -870,6 +859,21 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (this.table) {
       this.table.recalculate();
     }
+    this.cdr.detectChanges();
+  }
+
+  getDataForTableUsingPost(submissionParams, updateAllCount) {
+    this.dataAPI = this.service.postBaseURL('core/report/', submissionParams).subscribe((result) => {
+        this.count = result['recordsTotal'];
+        this.rows = [...result['results']];
+        this.loadingIndicator = false;
+        this.initialLoad = false;
+        this.outputRowCount(updateAllCount);
+        this.toggleMinHeight();
+        this.endTime = new Date().getTime();
+        this.mixPanelDataTableUpdatedEvent();
+        this.cdr.detectChanges();
+      });
   }
 
   outputRowCount(updateAllCount: boolean) {
