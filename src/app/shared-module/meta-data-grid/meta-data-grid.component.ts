@@ -5,6 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { Utility } from 'src/app/_helper/utils';
 import { Router } from '@angular/router';
 
 @Component({
@@ -26,6 +27,8 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   @Input() entityId: any; //Pass the entityId and add the url in component config if data is not available in component level
   @Input() componentName: string = '';
   @Input() currentTab;
+  @Input() noConfig: boolean = false;
+  @Input() config: any;
   @Input() metaDataConfig: any = {
     'templateColumns': 2,
     'mode': 'light',
@@ -36,7 +39,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   data_dict: any[] = [];
   count = 0;
   metaCountDisplay = 6;
-  config: any;
   startTime: number;
   endTime: number;
   gridContainerClass: string = 'light mt-3';
@@ -76,10 +78,19 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if(changes.config && changes.config.currentValue !== undefined) {
+      this.config = changes.config.currentValue;
+      this.config?.['metaDataConfig'] ? this.metaDataConfig = this.config['metaDataConfig'] : '';
+    }
     if (changes.data && changes.data.currentValue && this.config) {
-      this.metaDataLoaded = false;
-      [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat({ ...this.config }, this.data);
-      this.setData();
+      if (this.noConfig) {
+        this.data_dict = this.data;
+        this.metaDataLoaded = true;
+      } else if (this.config) {
+        this.metaDataLoaded = false;
+        [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat({ ...this.config }, this.data);
+        this.setData();
+      }
     }
     if (changes.entityId && changes.entityId.currentValue && !changes.entityId.firstChange) {
       this.metaDataLoaded = false;
@@ -272,6 +283,10 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
 
   isArray(value: any) {
     return Array.isArray(value);
+  }
+
+  checkIfImage(filename) {
+    return Utility.checkIfImage(filename);
   }
 
   mixpanelWidgetEvent(title) {

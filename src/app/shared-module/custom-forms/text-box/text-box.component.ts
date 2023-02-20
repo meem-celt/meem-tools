@@ -425,5 +425,6 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
     if (this.changeListnerSubscriberForText) {
       this.changeListnerSubscriberForText.unsubscribe();
     }
+    this.fields.disabled = false;
   }
 } 

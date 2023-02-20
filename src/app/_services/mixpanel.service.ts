@@ -199,6 +199,18 @@ export class MixpanelService {
     this.track('WizardEvent', obj);
   }
 
+  datatableFormEvent(entity: string, type: string, success: boolean, error: string, id: string, timeTaken: number) {
+    let obj = {
+      'Entity': entity,
+      'ID': id,
+      'Type': type,
+      'TimeTaken': timeTaken,
+      'Success': success,
+      'FailureReason': error
+    };
+    this.track('WizardEvent', obj);
+  }
+
   sidePaneTabChangedEvent(tabName: string, sidePaneName: string) {
     let obj = {
       'Tab': tabName,

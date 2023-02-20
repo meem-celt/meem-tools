@@ -192,9 +192,9 @@ export class MetricService {
         return returnParams;
     }
 
-    formatValue(maxValue: any, value: number, suffix = true, currencyFormat: string, decimalsFormat: number, isPercentage = false, formatValues = true) {
+    formatValue(maxValue: any, value: number, suffix = true, currencyFormat: string, decimalsFormat: number, isPercentage = false, formatValues = true, currencyPrefix = '') {
         if (value === undefined || value === null) {
-            return 0;
+            return '0';
         }
         let returnValue: any;
         if (isPercentage) {
@@ -206,11 +206,11 @@ export class MetricService {
                 returnValue = value.toFixed(decimalsFormat);
             }
         }
-        returnValue = Number(returnValue);
+        returnValue = Number(returnValue).toString();
         if (suffix) {
             returnValue += ' ' + maxValue.symbol
         }
-        return returnValue;
+        return currencyPrefix + returnValue;
     }
   
     percentage(showPercentage: boolean, total: number, value: number) {

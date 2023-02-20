@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { NotificationValidator } from 'src/app/notification-module/notification-validator';
+import { NotificationValidator } from 'src/app/_helper/notification-validator';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -99,6 +99,8 @@ export class NotificationSidePaneComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-     if(this.dataShareSubscription) { this.dataShareSubscription.unsubscribe(); }
+    if (this.dataShareSubscription) { 
+      this.dataShareSubscription.unsubscribe();
+    }
   }
 }
