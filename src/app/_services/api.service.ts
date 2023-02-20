@@ -7,8 +7,8 @@ import { LoginModel } from '../_models/login';
 import { Notch } from '../global-module/top-header/notch/notch';
 import { GoalStateObject } from '../core-module/lead-detail/delivery-status/delivery-status'
 import { LineItemTargetingObject } from '../_models/lineItemDetail';
-import { DataTableConfirgurations } from '../shared-module/datatable/_models/datatable.model';
-import { Tabs } from '../shared-module/_model/tab.model';
+import { DataTableConfirgurations } from '../_models/datatable.model';
+import { Tabs } from '../_models/tab.model';
 import { HttpClientService } from './http-client.service';
 import { ConfigurationModel } from '../_models/configuration.model';
 
