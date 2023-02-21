@@ -360,11 +360,6 @@ export class UploadModalComponent {
           },  error: error => {
             if (error?.error) {
               error = error.error;
-              if (error?.non_field_errors) {
-                error.non_field_errors = error.non_field_errors.filter((el: any) => typeof el == 'object');
-                error = Object.assign(error, ...error.non_field_errors);
-                delete error.non_field_errors;
-              }
               Object.keys(error).forEach(errorField => {
                 if (Array.isArray(error[errorField])) {
                   if (error[errorField].length) {
@@ -372,7 +367,7 @@ export class UploadModalComponent {
                   }
                 }
                 if (typeof error[errorField] == 'string') {
-                  this.utilService.setToast(errorField + ': ' + error[errorField]);
+                  this.utilService.setToast((errorField != 'non_field_errors' ? (errorField + ': ') : '') + error[errorField]);
                 }
               });
               this.dataShare.setLoaderState({ loading: false });
@@ -557,11 +552,6 @@ export class UploadModalComponent {
             }, error: error => {
               if (error?.error) {
                 error = error.error;
-                if (error?.non_field_errors) {
-                  error.non_field_errors = error.non_field_errors.filter((el: any) => typeof el == 'object');
-                  error = Object.assign(error, ...error.non_field_errors);
-                  delete error.non_field_errors;
-                }
                 Object.keys(error).forEach(errorField => {
                   if (Array.isArray(error[errorField])) {
                     if (error[errorField].length) {
@@ -569,7 +559,7 @@ export class UploadModalComponent {
                     }
                   }
                   if (typeof error[errorField] == 'string') {
-                    this.utilService.setToast(errorField + ': ' + error[errorField]);
+                    this.utilService.setToast((errorField != 'non_field_errors' ? (errorField + ': ') : '') + error[errorField]);
                   }
                 });
                 this.dataShare.setLoaderState({ loading: false });
