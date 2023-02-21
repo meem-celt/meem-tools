@@ -9,7 +9,7 @@
         backgroundAnimationColor="#22263C" mClass="ml-1">
     </app-skelton-loader>
 </div>
-<div id="topHeader" class="mb-1" *ngIf="pageDetails && pageDetailsLoaded" style="padding-top: 16px;">
+<div id="topHeader" class="my-3" *ngIf="pageDetails && pageDetailsLoaded">
     <div *ngIf="pageDetails && pageDetails.data && pageDetails.page === 'summary'">
         <span *ngTemplateOutlet="mainContent"></span>
     </div>
