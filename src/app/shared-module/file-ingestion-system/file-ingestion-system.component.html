@@ -1,15 +1,12 @@
-<div class="h-100 w-100 bw-color rounded" style="min-height: 550px;max-height: 550px;" *ngIf="metaConfig">
-    <div class="d-flex align-items-center justify-content-between shb-20 m-3 p-3">
+<div class="h-100 w-100 bw-color rounded" style="height: 550px;" *ngIf="metaConfig">
+    <div class="d-flex align-items-center justify-content-between shb-20 p-4 border-bottom">
         <div class="d-color">{{ metaConfig?.title ? metaConfig.title : '-' }}</div>
-        <div class="col-1 p-0 d-flex flex-row-reverse">
-            <span class="icon2-cross cg-color ic-12 cursor" (click)="closeModal()"></span>
-        </div>
+        <span class="icon2-cross cg-color ic-12 cursor" (click)="closeModal()"></span>
     </div>
-    <div class="border-bottom"></div>
-    <div class="d-flex" style="min-height: 470px;max-height: 470px;">
-        <div class="w-50 p-3">
+    <div class="d-flex" style="height: 486px;">
+        <div class="w-50 p-4 border-right">
             <button type="button" class="btn btn-outline-primary btn-lg btn-block" (click)="downloadTemplate()">Download Template</button>
-            <div class="mt-3" >
+            <div class="mt-4" >
                 <ngx-file-drop dropZoneClassName="upload-component-dropzone-wrapper file-ingestion" (onFileDrop)="dropped($event)" [accept]="acceptedFileFormats">
                     <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
                         <div class="row mt-4 mb-4 cursor upload-file justify-content-center align-items-center" (click)="openFileSelector()">
@@ -23,7 +20,6 @@
                 </ngx-file-drop>
             </div>
         </div>
-        <div class="border-right"></div>
         <div class="w-50" *ngIf="metaConfig.historyMeta">
             <app-file-history [fileData]="fileData" [meta]="metaConfig.historyMeta"></app-file-history>
         </div>

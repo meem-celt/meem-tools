@@ -1,13 +1,11 @@
-import { ChangeDetectorRef, Component, HostListener, Input } from '@angular/core';
-import { Meta } from '@angular/platform-browser';
+import { ChangeDetectorRef, Component, Input } from '@angular/core';
 import { Subject, debounceTime } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-file-history',
-  templateUrl: './file-history.component.html',
-  styleUrls: ['./file-history.component.scss']
+  templateUrl: './file-history.component.html'
 })
 export class FileHistoryComponent {
   @Input() fileData = [];
@@ -21,18 +19,18 @@ export class FileHistoryComponent {
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
-    private dataShare: DataShareService) {
+    private dataShare: DataShareService) { }
+
+  ngOnInit() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.fileData = [];
       this.searchValue = searchTextValue;
-      (this.meta?.isSearchUsingURL && this.meta?.url) ? this.filterDataBySearchText() : '';
+      if (this.meta?.isSearchUsingURL && this.meta?.url) {
+        this.filterDataBySearchText();
+      }
     });
-  }
-
-  ngOnInit() {
     if (this.meta?.url) {
-      this.resetParams();
-      this.reloadData();
+      this.filterDataBySearchText();
     }
   }
 
@@ -43,12 +41,8 @@ export class FileHistoryComponent {
   }
 
   filterDataBySearchText() {
-    this.resetParams();
-    this.reloadData();
-  }
-
-  resetParams() {
     this.resetData();
+    this.reloadData();
   }
 
   resetData() {
@@ -89,13 +83,13 @@ export class FileHistoryComponent {
     this.subject.next(searchTextValue);
   }
 
-  @HostListener('scroll')
-  scroll() {
-    let obj = document.getElementById('history-scroll');
-    if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {
+  scroll(event: any) {
+    let obj = event.target;
+    if ((obj.scrollTop / (obj.scrollHeight - obj.offsetHeight)) * 100 > 97 && this.startHistory !== null) {
       this.params['start'] = this.startHistory;
-      if (!this.scrollLoader)
+      if (!this.scrollLoader) {
         this.getData();
+      }
     }
   }
 }
