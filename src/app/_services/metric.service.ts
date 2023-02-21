@@ -21,7 +21,7 @@ export class MetricService {
         });
     }
 
-    setParams(config: any, filters: any, viewBy="default"): any {
+    setParams(config: any, filters: any): any {
         let params: any;
         let dimensionFilters = [];
         let url = config?.url ?? 'core/report/';
@@ -36,7 +36,6 @@ export class MetricService {
                 param.report_parameters = {};
             }
         });
-        config.params.metrics = this.getViewByMetric(config.params, viewBy);
         if (filters) {
             Object.keys(filters).forEach(key => {
                 let exists = dimensionFilters.findIndex(filter => filter.field == key);
@@ -103,6 +102,8 @@ export class MetricService {
                                     ]
                                 });
                             });
+                        } else if (key.includes('view_by')) {
+                            config.params.metrics = this.getViewByMetric(config.params, filter);
                         } else if (Array.isArray(filters[key])) {
                             let values = [];
                             filters[key].forEach((value: any) => {
@@ -302,7 +303,7 @@ export class MetricService {
         }
     }
 
-    setDatatableParams(config: any, globalFilter: any, subFilter: any, passed_dimesions = [], sortingFilter, viewBy, offset, limit) {
+    setDatatableParams(config: any, globalFilter: any, subFilter: any, passed_dimesions = [], sortingFilter, offset, limit) {
         let reports = [];
         const supported_metrics = this.getSupportedMetrics(passed_dimesions);
         config.reports.forEach( report => {
@@ -321,6 +322,6 @@ export class MetricService {
             offset: offset
         }
         const updated_config = Object.assign(config, {"reports": reports});
-        return this.setParams({ "params": updated_config }, Object.assign({}, globalFilter, subFilter, {"pagination": pagination}), viewBy);
+        return this.setParams({ "params": updated_config }, Object.assign({}, globalFilter, subFilter, {"pagination": pagination}));
     }
 }
