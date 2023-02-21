@@ -9,14 +9,12 @@ import { SharedModuleModule } from '../shared-module/shared-module.module';
 import { SettingsComponent } from './settings.component';
 import { ChangeImageModalComponent } from './organization-logo/change-image-modal/change-image-modal.component';
 import { OrganizationLogoComponent } from './organization-logo/organization-logo.component';
-import { StartingPageComponent } from './starting-page/starting-page.component';
 
 @NgModule({
   declarations: [
     SettingsComponent,
     ChangeImageModalComponent,
-    OrganizationLogoComponent,
-    StartingPageComponent
+    OrganizationLogoComponent
   ],
   imports: [
     CommonModule,

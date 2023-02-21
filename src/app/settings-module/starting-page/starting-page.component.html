@@ -1,8 +1,0 @@
-<app-common-loader *ngIf="!loaded"></app-common-loader>
-<div *ngIf="loaded" class="d-flex flex-wrap justify-content-around py-4">
-    <div *ngFor="let page of pages" [ngClass]="page.url == startingPage ? 'active' : ''"
-        class="d-flex flex-column mb-4 align-items-center page-card px-3 py-4 rounded cursor" (click)="setPage(page.url)">
-        <img [src]="'./assets/images/' + page.name + '.png'" />
-        <span class="d-block t-14 pt-3">{{ page.name }}</span>
-    </div>
-</div>
