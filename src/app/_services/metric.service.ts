@@ -321,6 +321,6 @@ export class MetricService {
             offset: offset
         }
         const updated_config = Object.assign(config, {"reports": reports});
-        return this.setParams({ "params": updated_config }, Object.assign({}, globalFilter, subFilter, {"pagination": false}), viewBy);
+        return this.setParams({ "params": updated_config }, Object.assign({}, globalFilter, subFilter, {"pagination": pagination}), viewBy);
     }
 }
