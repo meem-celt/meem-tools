@@ -98,8 +98,6 @@ export class RightClickDropdownComponent implements OnChanges {
     const screenHeight = window.innerHeight;
     const totalDropdownHeight = (this.displayOptions.length * 32) + 16;
 
-    console.log(this.top, this.options.length, totalDropdownHeight);
-
     //If the dropdown goes below visible screen, then push it up
     if (this.top + totalDropdownHeight > screenHeight) {
       this.top -= totalDropdownHeight;
