@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { NgxFileDropEntry } from 'ngx-file-drop';
+import { lastValueFrom } from 'rxjs';
+import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -11,93 +13,30 @@ import { UtilsService } from 'src/app/_services/utils.service';
     class: 'd-flex bw-color rounded'
   }
 })
-export class FileIngestionSystemComponent {
+export class FileIngestionSystemComponent implements OnInit {
+  @Input() name;
   acceptedFileFormats = '*';
   files: NgxFileDropEntry[] = [];
   filesArray = [];
   maxFiles = 1;
   totalFiles = 0;
-  metaConfig = {
-    "title": "Supply Demand Allocation Ingestion",
-    "templateDownloadURL": "",
-    "api": "core/ingestion/",
-    "keys": {
-      "pk": "id",
-      "title": "name",
-      "last_modified": "created_date",
-      "download": "file"
-    },
-    historyMeta : {
-      "url": "core/lead/?",
-      "loaderPosition" : 60,
-      "urlParams" : {
-        "fields" : "id,name,created_date",
-        "depth"  : 0
-      },
-      "isSearchBar" : true,
-      "isSearchUsingURL" : true,
-      "title": "History",
-      "hoverActions" : [
-        {
-          "type" : "download",
-          "tooltip" : "Download",
-          "tooltipPlacement" : "left",
-          "class" : "icon2-download ic-16 d-color",
-          "download" : {
-            "url": "core/report?",
-            "urlParams" : {'fields' : 'id,name,report_file'},
-            "lookUpParam" : "id",
-            "lookUpKeyInDownloadData" : "report_file",
-            "success" : "Report download Success",
-            "error" : "Report download failed"
-          }
-        }
-      ],
-      'height': 350,
-      // "firstSection": {
-      //   "type": "logo",
-      //   "class": "ic-24 w-color px-2",
-      //   "logo": "lineItem"
-      // },
-      "middleSection": {
-        "mainHeader": {
-          "key": "name",
-          "class": "sbh-14 d-color",
-          "width": 200
-        },
-        // "subHeader": {
-        //   class: "sbh-10 d-color ",
-        //   "keysArr": [
-        //     {
-        //       "key": "key1",
-        //       "class": ""
-        //     },
-        //     {
-        //       "key": "key2",
-        //       "class": ""
-        //     },
-        //     {
-        //       "key": "key3",
-        //       "class": ""
-        //     }
-        //   ]
-        // }
-      },
-      "lastSection": {
-        "mainHeader": {
-          "key": "created_date",
-          "class": "t-10 d-color"
-        },
-        // "subHeader": {
-        //   "key": "last_modified",
-        //   "class": "t-10 manatee-color"
-        // }
-      }
-    }
-  };
+  metaConfig;
   fileData = [];
   constructor(private utilService: UtilsService,
+    private api: ApiService,
     private modalService: BsModalService) {
+  }
+
+  ngOnInit(): void {
+    this.getConfig(this.name);
+  }
+
+  getConfig(name) {
+    lastValueFrom(this.api.getConfiguration(this.api.toQueryParams({'name': name}))).then(result => {
+      if (result && Array.isArray(result) ) {
+        this.metaConfig = result[0]['config'];
+      }
+    })
   }
 
 
@@ -123,13 +62,34 @@ export class FileIngestionSystemComponent {
         // }
         const reader = new FileReader();
         reader.readAsDataURL(file);
-
         reader.onloadend = () => {
-          file['url'] = reader.result;
+          file['file'] = reader.result;
         }
-
+        this.handleFileUpload(file);
+        
         this.filesArray.push(file);
       });
+    }
+  }
+
+  handleFileUpload(file) {
+    const fileUploadKey = this.metaConfig?.keys?.download ?? null;
+    const titleKey = this.metaConfig?.keys?.title ?? null;
+    const uploadAPI = this.metaConfig?.api ?? null;
+    if (fileUploadKey && titleKey && uploadAPI) {
+      let form = new FormData();
+      let _file = new File([file], file.name);
+      form.append(fileUploadKey, _file, file.name);
+      form.append(titleKey, file.name);
+      lastValueFrom(this.api.postBaseURL(uploadAPI, form)).then(result => {
+        this.utilService.setToast("Successfully Uploaded!!");
+        this.closeModal();
+      }, (error) => {
+        this.utilService.setErrors(error);
+      });
+
+    } else {
+      console.error("Config error please config admin")
     }
   }
 
