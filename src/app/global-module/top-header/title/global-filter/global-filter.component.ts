@@ -13,7 +13,8 @@ export class GlobalFilterComponent implements OnChanges {
   formLoaded = false;
   formName: string;
   reset = 0;
-  dataLoaded = false;
+  // dataLoaded = false;
+  dataLoaded = true;
   externalData: any;
   submitData: any;
   
@@ -22,17 +23,17 @@ export class GlobalFilterComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes?.pageName?.currentValue) {
-      this.dataLoaded = false;
+      // this.dataLoaded = false;
       this.reset = 0;
       this.formName = this.pageName + 'GlobalFilter';
-      lastValueFrom(this.service.getUserPreference('?section=user_preference__global_filter&name=' + this.pageName)).then(result => {
-        if (result && Object.keys(result).length) {
-          this.externalData = result;
-          this.dataShare.setGlobalFilter(result);
-        }
-        this.dataLoaded = true;
-        this.cdr.detectChanges();
-      });
+      // lastValueFrom(this.service.getUserPreference('?section=user_preference__global_filter&name=' + this.pageName)).then(result => {
+      //   if (result && Object.keys(result).length) {
+      //     this.externalData = result;
+      //     this.dataShare.setGlobalFilter(result);
+      //   }
+      //   this.dataLoaded = true;
+      //   this.cdr.detectChanges();
+      // });
     }
   }
 

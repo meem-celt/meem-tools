@@ -18,6 +18,9 @@ export class UserService {
                     values = Object.assign(values, { team: teamData.results[0].team });
                 }
                 this.userProfileDetails = { ...values };
+                if (!this.userProfileDetails?.starting_page) {
+                    this.userProfileDetails['starting_page'] = '/core';
+                }
                 this.dataShare.toggleNewOrgLogo(true);
                 this.loaded = true;
                 localStorage.setItem('userProfileDetails', JSON.stringify(this.userProfileDetails));
