@@ -48,9 +48,9 @@ export class GlobalFilterComponent implements OnChanges {
       name: this.pageName,
       value: this.submitData
     };
-    lastValueFrom(this.service.postUserPreference(data)).then(result => {
-      this.utilService.setToast('Global Filters saved successfully.');
-    });
+    // lastValueFrom(this.service.postUserPreference(data)).then(result => {
+    //   this.utilService.setToast('Global Filters saved successfully.');
+    // });
   }
 
   resetForm() {

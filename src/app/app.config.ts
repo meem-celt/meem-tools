@@ -92,6 +92,4 @@ export class AppConfig {
     public readonly newsFeed = this.gethost() + 'core/news_feed/';
     public readonly pushNotification = this.gethost() + 'push_notification/';
     public readonly configuration = this.gethost() + 'cosmetix/configuration/?fields=name,config&noPagination=true&is_active=true&';
-    public readonly userPreference = this.gethost() + 'core/user_preference/';
-    public readonly landingPages = this.gethost() + 'cosmetix/landingPages/?is_active=true';
 }

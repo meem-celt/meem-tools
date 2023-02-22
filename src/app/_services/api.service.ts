@@ -1027,16 +1027,4 @@ export class ApiService {
   setPauseOrDNDNotification(data): Observable<any> {
     return this.http.post<any>(this.config.pushNotification +  'preference/create_or_update/', data, { headers: this.headers });
   }
-
-  getUserPreference(params: string): Observable<any> {
-    return this.http.get<any>(this.config.userPreference + params, { headers: this.headers });
-  }
-
-  postUserPreference(data: any): Observable<any> {
-    return this.http.post<any>(this.config.userPreference, data, { headers: this.headers });
-  }
-
-  getLandingPages(): Observable<any> {
-    return this.http.get<any>(this.config.landingPages, { headers: this.headers });
-  }
 }

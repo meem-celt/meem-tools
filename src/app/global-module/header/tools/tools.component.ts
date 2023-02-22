@@ -21,7 +21,6 @@ export class ToolsComponent implements OnInit {
     this.getButtonConfig('redirectURL', 'redirectURLConfig');
   }
 
-
   getButtonConfig(identifier: string, variable: string) {
     this.pageConfig.getButtonConfig(identifier).subscribe(result => {
       if (result?.length) {
