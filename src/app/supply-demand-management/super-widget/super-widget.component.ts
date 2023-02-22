@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-super-widget',
@@ -26,8 +27,9 @@ export class SuperWidgetComponent {
     private router: Router,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
-    private breadcrumbService: BreadcrumbService) {
-    this.dataShare.setPermission('admin');
+    private breadcrumbService: BreadcrumbService,
+    private userService: UserService) {
+    this.dataShare.setPermission(this.userService.userProfileDetails?.is_superuser ? 'admin' : 'edit');
     this.dataShare.setStickyHeaderTitle({ 'page': 'superWidget', 'title': "Super Widget" });
     this.breadcrumbService.addBreadcrumb({type: 'superWidget', label: "Super Widget", url: this.router.url });
   }
