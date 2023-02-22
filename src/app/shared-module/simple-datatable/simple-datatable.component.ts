@@ -36,10 +36,6 @@ export class SimpleDatatableComponent {
       this.globalFilterChanged++;
       this.cdr.detectChanges();
     });
-    this.dataShare.getviewBy().subscribe(value => {
-      this.viewBy = value;
-      this.getData();
-    });
   }
 
   getSummaryTableConfig() {
@@ -87,7 +83,7 @@ export class SimpleDatatableComponent {
 
   getData() {
     if (this.config) {
-      const params = this.metricService.setParams(JSON.parse(JSON.stringify(this.config)), this.globalFilter, this.viewBy);
+      const params = this.metricService.setParams(JSON.parse(JSON.stringify(this.config)), this.globalFilter);
       this.columns.map(config => { config?.type && config?.['setColumnTypeByView']?.[this.viewBy] ? config.type = config['setColumnTypeByView'][this.viewBy] : config });
       this.getSummaryData(params);
     }

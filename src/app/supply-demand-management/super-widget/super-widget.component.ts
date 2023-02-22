@@ -41,12 +41,4 @@ export class SuperWidgetComponent {
       }
     });
   }
-
-  viewBy(event: FormGroup) {
-    this.viewByForm = event;
-    this.viewByForm.valueChanges.subscribe(changes => {
-      this.dataShare.setviewBy(changes.view_by?.label)
-    });
-  }
-
 }
