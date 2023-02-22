@@ -149,7 +149,6 @@ import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-
 import { FormatDatePipe } from '../_pipes/formatDate/format-date.pipe';
 
 import { DatatableChartComponent } from './tabs/datatable-chart/datatable-chart.component';
-import { ChartistModule } from 'ng-chartist';
 import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/chart-details.component';
 import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
 import { ClipboardDirective } from './_directive/clipboard.directive';
@@ -173,6 +172,7 @@ import { EntityOptionsComponent } from '../shared-module/entity-options/entity-o
 import { CommonDropdownComponent } from './common-dropdown/common-dropdown.component';
 import { LoaderComponent } from './loader/loader.component';
 import { PopupInfoComponent } from './popup-info/popup-info.component';
+import { NgxEchartsModule } from 'ngx-echarts';
 
 @NgModule({
   declarations: [
@@ -342,7 +342,9 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     RouterModule,
     TooltipModule.forRoot(),
     AccordionModule.forRoot(),
-    ChartistModule
+    NgxEchartsModule.forRoot({
+      echarts: () => import('echarts')
+    })
   ],
   exports: [
     TabsComponent,
