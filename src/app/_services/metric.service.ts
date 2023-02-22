@@ -153,13 +153,13 @@ export class MetricService {
                         'value': filters.search.value
                     }];
                     filter = this.getDimensionFilterAnnotate(param.report_parameters?.annotate ?? [], JSON.parse(JSON.stringify(filter)));
-                    let eachDimensionFilters = [...rowDimensionFilters];
                     if (filter && filter.length > 0 && param.report_parameters.dimensions.includes(filter[0].field)) {
-                        eachDimensionFilters.push(filter);
+                        let eachDimensionFilters = [...rowDimensionFilters];
+                        eachDimensionFilters.push(filter[0]);
+                        overallDimensionFilters.push({
+                            filters: [...eachDimensionFilters]
+                        });
                     }
-                    overallDimensionFilters.push({
-                        filters: [...eachDimensionFilters]
-                    });
                 });
                 param.report_parameters.dimension_filters = [...overallDimensionFilters];
             } else if (rowDimensionFilters.length) {
