@@ -1,5 +1,5 @@
 import { BaseInputField } from '../base-input.field';
-import { InputFieldConfig } from  '../../_config/input-field.config';
+import { InputFieldConfig } from  '../../../_config/input-field.config';
 
 export class MultiSelectCheckboxField extends BaseInputField<string> {
   controlType = InputFieldConfig.multiSelectCheckbox;

@@ -3,7 +3,7 @@ import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
-import { InputFieldConfig } from 'src/app/shared-module/_config/input-field.config';
+import { InputFieldConfig } from 'src/app/_config/input-field.config';
 
 @Component({
   selector: 'app-day-part-select-days',

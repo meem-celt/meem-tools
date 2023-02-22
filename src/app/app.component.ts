@@ -13,10 +13,8 @@ export class AppComponent  {
   isSystemsPage: boolean;
   version = packageJson.version;
 
-  constructor(private router: Router,
-    private initialAPI: InitialAPIService,
-    private cdr: ChangeDetectorRef) {
-    this.router.events.forEach((event:any) => {
+  constructor(private router: Router, private initialAPI: InitialAPIService, private cdr: ChangeDetectorRef) {
+    this.router.events.forEach((event: any) => {
       if (event instanceof NavigationEnd) {
         if (event['url'].includes('systems') || event['urlAfterRedirects'].includes('systems')) {
           this.isSystemsPage = true;

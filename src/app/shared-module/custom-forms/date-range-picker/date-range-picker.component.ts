@@ -3,7 +3,7 @@ import { UntypedFormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
-import { InputFieldConfig } from '../../_config/input-field.config';
+import { InputFieldConfig } from '../../../_config/input-field.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { addDays, toDate, format, subDays, startOfWeek } from 'date-fns/esm';
 import { ParentComponent } from '../../parent/parent.component';
@@ -112,10 +112,12 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
       if (this.fields.metaData.defaultValue === 'Last Week') {
         this.preselect = [startOfWeek(addDays(new Date(), -1)), new Date()];
       }
-      const startDay = format(new Date(this.preselect[0]), "dd MMM") + '\'' + format(new Date(this.preselect[0]), "yy");
-      const endDay = format(new Date(this.preselect[1]), "dd MMM") + '\'' + format(new Date(this.preselect[1]), "yy");
-      this.datePickerRangeRef.nativeElement.value = `${startDay} - ${endDay}`;
-      this.onValueChange(this.preselect);
+      if (this.preselect) {
+        const startDay = format(new Date(this.preselect[0]), "dd MMM") + '\'' + format(new Date(this.preselect[0]), "yy");
+        const endDay = format(new Date(this.preselect[1]), "dd MMM") + '\'' + format(new Date(this.preselect[1]), "yy");
+        this.datePickerRangeRef.nativeElement.value = `${startDay} - ${endDay}`;
+        this.onValueChange(this.preselect);
+      }
     }
   }
 

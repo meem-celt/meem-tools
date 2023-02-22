@@ -67,13 +67,15 @@ export class MonthPickerComponent implements AfterViewInit {
 
   setDefaultValue() {
     setTimeout(() => {
-      if(!this.form.controls[this.fields.key].value) {
+      if (!this.form.controls[this.fields.key].value) {
         const value = new Date(this.preselect.getTime() - this.preselect.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
         this.initialValue = this.preselect;
         this.inputValue = Utility.monthFormatting(value);
         this.form.controls[this.fields.key].setValue(value);
+      } else {
+        this.initialValue = new Date(this.form.controls[this.fields.key].value);
       }
-    }, 500);
+    }, 250);
   }
 
   onValueChange(event) {

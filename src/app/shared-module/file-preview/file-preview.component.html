@@ -147,10 +147,12 @@
                                 No Supporting Documents Associated</div>
                         </div>
                     </div>
-                    <div *ngIf="docFormGroup && docFormGroup=='uploadROLeadForm'" class="footer mt-auto py-3 px-4">
-                        <button class="btn btn-primary w-100" (click)="roLocked ? generateReport() : confirmGenerate()">
-                            {{ (roLocked ? 'Download ' : 'Generate ') + clientDocName }} Report</button>
-                    </div>
+                    <ng-container *ngIf="docFormGroup && docFormGroup=='uploadROLeadForm'">
+                        <div *appPageComponentAction="'generateRoReport'" class="footer mt-auto py-3 px-4">
+                            <button class="btn btn-primary w-100" (click)="roLocked ? generateReport() : confirmGenerate()">
+                                {{ (roLocked ? 'Download ' : 'Generate ') + clientDocName }} Report</button>
+                        </div>
+                    </ng-container>
                 </div>
             </div>
             <a *ngIf="docs.length > 1" (click)="navigate('l')" class="nav-oval-left">
