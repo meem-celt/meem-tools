@@ -816,6 +816,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           // new report api support only "core/report"
           const report_parameters = JSON.parse(JSON.stringify(this.dataTableMeta.report_parameters));
           const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
+          Object.assign(this.filters, { 'search': {"value": this.searchValue, 'searchFields': this.searchFields.replaceAll('$', '').split(',')} });
           const dt_report_params = this.metricService.setDatatableParams(
             report_parameters, this.globalFilter, this.filters, this.dynamicDimensions.concat(nonDynamicDimensionKey), this.sortingFilter,
             this.offset, this.limit);
