@@ -3,7 +3,7 @@
         <div class="header" [ngClass]="wizardTabs.length == 1 ? 'pb-2': ''">
             <div class="row m-0 d-flex align-items-center">
                 <div class="col-11 p-0 h-24 d-flex">
-                    <span>{{ duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create') }} {{ wizardTitle | clientNameConvention | async }}</span>
+                    <span>{{ duplicateData ? 'Duplicate' : !tabConfig?.meta?.buttonText ? (id ? 'Update' : 'Create') : '' }} {{ wizardTitle | clientNameConvention | async }}</span>
                     <span class="t-12 fw-100 mx-3 mt-0 p-2 font-italic note rounded ts6" *ngIf="errorMessage">
                         {{ errorMessage | clientNameConvention | async }}
                     </span>
@@ -23,11 +23,11 @@
             <div class="row h-100 m-0">
                 <div [ngClass]="showSummary ? 'col-9 p-0 pr-2' : 'col-12 p-0'" class="h-100">
                     <div *ngIf="activeTab" class="rounded bw-color h-100 d-flex flex-column wizard-form-pane">
-                        <div class="header sbh-14 d-color row m-0 px-4">
+                        <div class="header sbh-14 d-color row m-0 px-4" *ngIf="!activeTab?.meta?.disableHeader">
                             {{ activeTab?.displayName ? activeTab.displayName : activeTab?.name }}
                         </div>
                         <div [ngSwitch]="activeTab.controlType" class="overflow-x-hidden" [style.height]="'calc(100% - 112px)'" 
-                            [ngClass]="{'overflow-y-hidden': activeTab.controlType == 'targetingComponent'}">
+                            [ngClass]="{'overflow-y-hidden': activeTab.controlType == 'targetingComponent', 'mt-3' : activeTab?.meta?.disableHeader}">
                             <wizard-basic-details *ngSwitchCase="'basicDetailsComponent'" [id]="id" [summary]="showSummary"
                                 [formName]="formGroup" [duplicateData]="duplicateData" [submit]="submit"
                                 [sessionStorageUpdate]="sessionStorageUpdate" [loaderPosition]="loaderPosition" 
@@ -57,7 +57,7 @@
                                     <span class="ml-1 icon2-chevron-right ic-10"></span>
                                 </button>
                                 <button *ngIf="!showSummary" [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true;handleTabChanged(wizardTabs.length)" 
-                                    class="btn wizard-btn ml-3">{{ duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create') }}</button>
+                                    class="btn wizard-btn ml-3">{{ duplicateData ? 'Duplicate' : tabConfig?.meta?.buttonText ?? (id ? 'Update' : 'Create') }}</button>
                             </div>
                         </div>
                     </div>
