@@ -107,10 +107,12 @@ export class DateRangePickerComponent implements AfterViewInit {
       if (this.fields.metaData.defaultValue === 'Last Week') {
         this.preselect = [startOfWeek(addDays(new Date(), -1)), new Date()];
       }
-      const startDay = format(new Date(this.preselect[0]), "dd MMM") + '\'' + format(new Date(this.preselect[0]), "yy");
-      const endDay = format(new Date(this.preselect[1]), "dd MMM") + '\'' + format(new Date(this.preselect[1]), "yy");
-      this.datePickerRangeRef.nativeElement.value = `${startDay} - ${endDay}`;
-      this.onValueChange(this.preselect);
+      if (this.preselect) {
+        const startDay = format(new Date(this.preselect[0]), "dd MMM") + '\'' + format(new Date(this.preselect[0]), "yy");
+        const endDay = format(new Date(this.preselect[1]), "dd MMM") + '\'' + format(new Date(this.preselect[1]), "yy");
+        this.datePickerRangeRef.nativeElement.value = `${startDay} - ${endDay}`;
+        this.onValueChange(this.preselect);
+      }
     }
   }
 
