@@ -65,6 +65,7 @@ export class SimpleDatatableComponent {
       this.summaryAPI.unsubscribe();
     }
     if (this.overAllConfig?.getSummaryDataAPI && this.overAllConfig?.getSummaryDataAPIType) {
+      this.loaded = false;
       if (this.overAllConfig.getSummaryDataAPIType === 'post')
         this.summaryAPI = this.api.postBaseURL(this.overAllConfig.getSummaryDataAPI, params).subscribe({
           next: result => {
@@ -76,6 +77,7 @@ export class SimpleDatatableComponent {
               this.cdr.detectChanges();
             }
           }, error: error => {
+            this.loaded = true;
           }
         })
     }
@@ -84,6 +86,7 @@ export class SimpleDatatableComponent {
   getData() {
     if (this.config) {
       const params = this.metricService.setParams(JSON.parse(JSON.stringify(this.config)), this.globalFilter);
+      this.viewBy = this.globalFilter?.view_by?.label ?? this.viewBy;
       this.columns.map(config => { config?.type && config?.['setColumnTypeByView']?.[this.viewBy] ? config.type = config['setColumnTypeByView'][this.viewBy] : config });
       this.getSummaryData(params);
     }

@@ -27,6 +27,7 @@ export class SuperWidgetComponent {
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService) {
+    this.dataShare.setPermission('admin');
     this.dataShare.setStickyHeaderTitle({ 'page': 'superWidget', 'title': "Super Widget" });
     this.breadcrumbService.addBreadcrumb({type: 'superWidget', label: "Super Widget", url: this.router.url });
   }
