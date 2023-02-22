@@ -29,8 +29,7 @@
                         class="icon2-chevron-left w-color chart-control-round bd-color p-2 d-flex align-items-center justify-content-center"></span>
                 </a>
             </a>
-            <x-chartist *ngIf="!resultEmpty" [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
-                [events]="revenueGraphEvents"></x-chartist>
+                <div echarts [initOpts]="initOpts" [options]="options" [autoResize]="true"></div>
             <a class="graph-next-date-range" (click)="actionPerformed('nextDateRange')"
                 [ngClass]="disableNextRangeButton ? 'cursor-disabled op5' : 'cursor op1'">
                 <span

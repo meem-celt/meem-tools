@@ -173,6 +173,7 @@ import { EntityOptionsComponent } from '../shared-module/entity-options/entity-o
 import { CommonDropdownComponent } from './common-dropdown/common-dropdown.component';
 import { LoaderComponent } from './loader/loader.component';
 import { PopupInfoComponent } from './popup-info/popup-info.component';
+import { NgxEchartsModule } from 'ngx-echarts';
 
 @NgModule({
   declarations: [
@@ -342,7 +343,10 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     RouterModule,
     TooltipModule.forRoot(),
     AccordionModule.forRoot(),
-    ChartistModule
+    ChartistModule,
+    NgxEchartsModule.forRoot({
+      echarts: () => import('echarts')
+    })
   ],
   exports: [
     TabsComponent,
