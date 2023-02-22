@@ -208,6 +208,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     this.pageComponent();
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(filters => {
       this.globalFilter = filters;
+      this.viewBy = this.globalFilter?.view_by?.label ?? this.viewBy;
       this.fetch(this.offset);
     });
     this.cdr.detectChanges();

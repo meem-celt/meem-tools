@@ -1,5 +1,9 @@
 @import 'voiro-color';
 
+table {
+    table-layout: fixed;
+}
+
 .header {
     color: $shadow-blue-color;
     height: 44px;
