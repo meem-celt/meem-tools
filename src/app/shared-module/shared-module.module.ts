@@ -149,7 +149,6 @@ import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-
 import { FormatDatePipe } from '../_pipes/formatDate/format-date.pipe';
 
 import { DatatableChartComponent } from './tabs/datatable-chart/datatable-chart.component';
-import { ChartistModule } from 'ng-chartist';
 import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/chart-details.component';
 import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
 import { ClipboardDirective } from './_directive/clipboard.directive';
@@ -343,7 +342,6 @@ import { NgxEchartsModule } from 'ngx-echarts';
     RouterModule,
     TooltipModule.forRoot(),
     AccordionModule.forRoot(),
-    ChartistModule,
     NgxEchartsModule.forRoot({
       echarts: () => import('echarts')
     })
