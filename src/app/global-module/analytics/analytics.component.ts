@@ -63,7 +63,9 @@ export class AnalyticsComponent implements OnInit {
           this.userService.userProfileDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
         }
         if (event['url'] === '/') {
-          if (!localStorage.getItem('currentUser')) {
+          if (!localStorage.getItem('currentUser') || !this.userService.userProfileDetails?.starting_page) {
+            localStorage.clear();
+            sessionStorage.clear();
             this.router.navigateByUrl('/systems/login');
           } else {
             this.router.navigateByUrl(this.userService.userProfileDetails.starting_page);
@@ -126,6 +128,9 @@ export class AnalyticsComponent implements OnInit {
           });
         } else if (event['url'].includes('systems') || event['urlAfterRedirects'].includes('systems')) {
           this.isSystemsPage = true;
+          if (!this.initialLoad) {
+            this.userService.load().subscribe();
+          }
         } else {
           this.isSystemsPage = false;
           if (environment.cache) {
