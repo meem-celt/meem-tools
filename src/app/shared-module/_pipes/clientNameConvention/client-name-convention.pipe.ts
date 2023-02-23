@@ -7,7 +7,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 export class ClientNameConventionPipe implements PipeTransform {
   constructor(private utilService: UtilsService) { }
 
-  transform(value: string): Promise<string> {
-    return this.utilService.setClientNameConventionForSentence(value);
+  transform(value: string, exact = false): Promise<string> {
+    return this.utilService.setClientNameConventionForSentence(value, exact);
   }
 }

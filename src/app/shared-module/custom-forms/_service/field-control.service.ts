@@ -11,7 +11,7 @@ import { DatePickerRangeField } from '../date-range-picker/datepicker-range.fiel
 import { TagField } from '../tags/tags.field';
 import { ProgressChipsField } from '../progress-chips/progess-chips.field';
 import { MultiSelectTypeheadDropdownField } from '../multi-select-typehead-drop-down/multi-select-typehead-drop-down.field';
-import { InputFieldConfig } from '../../_config/input-field.config';
+import { InputFieldConfig } from '../../../_config/input-field.config';
 import { MultiSelectCheckboxField } from '../multi-select-checkbox/multi-select-checkbox.field';
 import { ValueRangeField } from '../value-range/value-range.field';
 import { SimpleDropdownField } from '../simple-dropdown/simple-dropdown.field';

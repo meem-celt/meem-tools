@@ -15,9 +15,7 @@ export class DynamicColumnsComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.columns.currentValue) {
       this.dynamicColumns = this.getDynamicColumns();
-      for (let i=0;i<this.dynamicColumns.length;i++) {
-        this.dynamicColumns[i]['isChecked'] = true;
-      }
+      this.reset();
     }  
   }
 
@@ -34,5 +32,10 @@ export class DynamicColumnsComponent implements OnChanges {
     this.updateDynamicColumn.emit(this.dynamicColumns.filter(el => el.isChecked).map(el => el.dataKey));
   }
 
+  reset() {
+    for (let i=0;i<this.dynamicColumns.length;i++) {
+      this.dynamicColumns[i]['isChecked'] = true;
+    }
+  }
 
 }

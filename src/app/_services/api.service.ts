@@ -7,8 +7,8 @@ import { LoginModel } from '../_models/login';
 import { Notch } from '../global-module/top-header/notch/notch';
 import { GoalStateObject } from '../core-module/lead-detail/delivery-status/delivery-status'
 import { LineItemTargetingObject } from '../_models/lineItemDetail';
-import { DataTableConfirgurations } from '../shared-module/datatable/_models/datatable.model';
-import { Tabs } from '../shared-module/_model/tab.model';
+import { DataTableConfirgurations } from '../_models/datatable.model';
+import { Tabs } from '../_models/tab.model';
 import { HttpClientService } from './http-client.service';
 import { ConfigurationModel } from '../_models/configuration.model';
 
@@ -381,7 +381,7 @@ export class ApiService {
   }
 
   getUserProfileDetails(): Observable<any> {
-    return this.http.get<any>(this.config.users + 'me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation,first_name,last_name,is_superuser', { headers: this.headers });
+    return this.http.get<any>(this.config.users + 'me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation,first_name,last_name,is_superuser,starting_page', { headers: this.headers });
   }
 
   getUserTeamDetails(id): Observable<any> {

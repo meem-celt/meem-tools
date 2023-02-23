@@ -3,13 +3,13 @@ import { UntypedFormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
-import { FieldControlService } from '../_service/field-control.service';
+import { ParentComponent } from '../../parent/parent.component';
 @Component({
   selector: 'app-single-date-picker',
   templateUrl: './single-date-picker.component.html',
   styleUrls: ['./single-date-picker.component.scss']
 })
-export class SingleDatePickerComponent implements AfterViewInit {
+export class SingleDatePickerComponent extends ParentComponent implements AfterViewInit {
   @ViewChild('singleDatePicker') singleDatePickerRef: ElementRef;
   @ViewChild('dp') datepicker: BsDaterangepickerDirective;
   @Output() isOpened = new EventEmitter<boolean>(false);
@@ -23,10 +23,13 @@ export class SingleDatePickerComponent implements AfterViewInit {
   dateValue: any;
   disabledValue: string;
   setHeight: string = 'h40';
-  minDate: any;
+  minDate: Date;
+  editValue: Date;
+
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
-    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
+    private cdr: ChangeDetectorRef) {
+    super();
     this._bsDatePicker.dateInputFormat = 'DD MMM \'YY';
     this._bsDatePicker.isAnimated = true;
     this._bsDatePicker.adaptivePosition = false;
@@ -38,11 +41,19 @@ export class SingleDatePickerComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.getHeight();
     this.fields["queryOperator"] = "";
+    setTimeout(() => {
+      if (this.form['isEditForm']) {
+        this.editValue = this.form.controls[this.fields.key].value;
+      }
+    }, 50);
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val === null || val === undefined) {
         this.singleDatePickerRef.nativeElement.value = null;
       }
       this.preselect = val;
+      if (this.form.controls[this.fields.key].value) {
+        this.checkMinValidation(this.fields, this.form, this.editValue ? new Date(this.editValue) : null, this.minDate, new Date(this.form.controls[this.fields.key].value))
+      }
     });
     if (this.fields.disabled) {
       this.setDisabledValue();
@@ -72,6 +83,9 @@ export class SingleDatePickerComponent implements AfterViewInit {
             this.minDate = new Date(result);
           });
           break;
+      }
+      if (this.minDate) {
+        this.minDate.setHours(0, 0, 0, 0);
       }
     }
     this.checkForDisabledField();

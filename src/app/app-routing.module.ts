@@ -9,8 +9,6 @@ const routes: Routes = [
   { path: 'dashboardNew/:id', loadChildren: () => import('./dashboard-new-module/dashboard-new.module').then(m => m.DashboardNewModule), canActivate: [AuthGuard] },
   { path: 'dashboardNew', loadChildren: () => import('./dashboard-new-module/dashboard-new.module').then(m => m.DashboardNewModule), canActivate: [AuthGuard] },
   { path: 'settings', loadChildren: () => import('./settings-module/settings.module').then(m => m.SettingsModule), canActivate: [AuthGuard] },
-  { path: 'revenueDrilldown', loadChildren: () => import('./revenue-drill-down/revenue-drill-down.module').then(m => m.RevenueDrillDownModule), canActivate: [AuthGuard] },
-  { path: 'revenueRecon', loadChildren: () => import('./revenue-reconciliation/revenue-reconciliation.module').then(m => m.RevenueReconciliationModule), canActivate: [AuthGuard] },
   { path: 'tools', loadChildren: () => import('./tools-module/tools.module').then(m => m.ToolsModule), canActivate: [AuthGuard] },
   { path: 'training', loadChildren: () => import('./training/training.module').then(m => m.TrainingModule), canActivate: [AuthGuard] },
   { path: 'simulation', loadChildren: () => import('./simulation-module/simulation.module').then(m => m.SimulationModule), canActivate: [AuthGuard] },
