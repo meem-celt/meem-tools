@@ -17,10 +17,6 @@ import { RevenueReconciledComponent } from './revenue-drill-down/revenue-reconci
 import { DashboardNewModule } from '../dashboard-new-module/dashboard-new.module';
 import { DashboardModule } from '../dashboard-module/dashboard.module';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
-import { RouterModule } from '@angular/router';
-import { AccordionModule } from 'ngx-bootstrap/accordion';
-import { TabsModule } from 'ngx-bootstrap/tabs';
-import { CoreModule } from '../core-module/core.module';
 import { SimulationComponent } from './simulation/simulation.component';
 import { CreateSimulationComponent } from './simulation/create-simulation/create-simulation.component';
 import { BasicSimulationComponent } from './simulation/create-simulation/basic-simulation/basic-simulation.component';
@@ -57,12 +53,8 @@ import { ToolsRoutingModule } from './tools-routing.module';
     ToolsRoutingModule,
     DashboardNewModule,
     TooltipModule.forRoot(),
-    RouterModule,
     ReactiveFormsModule,
-    AccordionModule.forRoot(),
-    TabsModule.forRoot(),
     TooltipModule.forRoot(),
-    CoreModule,
     DashboardModule,
     TooltipModule.forRoot()
   ],

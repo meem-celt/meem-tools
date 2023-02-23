@@ -285,7 +285,6 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   onSubmit() {
     this.isCreateEditSimulation = true;
     this.submitTargeting.emit(true);
-    console.log(this.activeWizardTab)
     if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent') {
       let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
       this.saveProcessedData(wizardProcessed);

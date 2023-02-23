@@ -147,18 +147,16 @@ export class FormUtilService {
             case 'link':
                 window.open(config.redirectionURL, '_blank');
                 break;
+            case "detailPage":
+                this.router.navigateByUrl(config.redirectionURL);
+                break;
             case 'routeLink':
                 if(config?.['meta'] && config.meta?.['isStateToBePassed']){
                     this.router.navigateByUrl(config.redirectionURL, { state: { formGroupConfig: config } });
                 } else {
                     this.router.navigateByUrl(config.redirectionURL);
-                }
-            case "detailPage":
-                this.router.navigateByUrl(config.redirectionURL);
-                break;
-                //need to check weather the below case can be removed or not
-            case 'simulationModal':
-                this.router.navigate(['/simulation/createSimulation'], { state: { formGroupConfig: config } });    
+                };
+                break;  
             default:
                 break;
         }
