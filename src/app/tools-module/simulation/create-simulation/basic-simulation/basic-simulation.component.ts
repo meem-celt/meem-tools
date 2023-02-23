@@ -260,7 +260,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
           this.utilService.setToasterHTML('generating', 'Generating Simulation');
         }
         const currentTabOnLoad = wizard['dimension'] === 'Campaign' ? 'Goal' : wizard['dimension'];
-        this.router.navigate(['/simulation'], { state: { currentTabOnLoad: currentTabOnLoad } });
+        this.router.navigate(['/tools/simulation'], { state: { currentTabOnLoad: currentTabOnLoad } });
       }, error: err => {
         this.isCreateEditSimulation = false;
         this.mixpanelWidgetEvent(false);
@@ -285,6 +285,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   onSubmit() {
     this.isCreateEditSimulation = true;
     this.submitTargeting.emit(true);
+    console.log(this.activeWizardTab)
     if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent') {
       let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
       this.saveProcessedData(wizardProcessed);

@@ -70,7 +70,7 @@ export class DatatableChartComponent implements OnInit {
     this.apiService.cancelSimulationForecast(this.pageId).subscribe({ next: res => {
       if (res) {
         this.setLoader();
-        this.router.navigate(['/simulation']);
+        this.router.navigate(['/tools/simulation']);
       }
     }, error: err => {
       this.setLoader();

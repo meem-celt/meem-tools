@@ -6,13 +6,22 @@ import { NotificationCenterComponent } from './notification-center/notification-
 import { CreativesRepositoryComponent } from './creatives-repository/creatives-repository.component';
 import { CreativeDetailComponent } from './creative-detail/creative-detail.component';
 import { AuthGuard } from 'src/app/_helper/auth.guard';
+import { CreateSimulationComponent } from './simulation/create-simulation/create-simulation.component';
+import { SimulationDetailsComponent } from './simulation/simulation-details/simulation-details.component';
+import { SimulationComponent } from './simulation/simulation.component';
 
 const routes: Routes = [
   { path: 'ticketSummary', component: TicketsSummaryComponent, canActivate: [AuthGuard] },
   { path: 'ticketDetail/:id', component: TicketDetailComponent, canActivate: [AuthGuard] },
   { path: 'notifications', component: NotificationCenterComponent, canActivate: [AuthGuard] },
   { path: 'creativesRepository', component: CreativesRepositoryComponent, canActivate: [AuthGuard] },
-  { path: 'creativeDetail/:id', component: CreativeDetailComponent, canActivate: [AuthGuard] }
+  { path: 'creativeDetail/:id', component: CreativeDetailComponent, canActivate: [AuthGuard] },
+  {
+    path: 'simulation', children: [{ path: '', component: SimulationComponent, canActivate: [AuthGuard] },
+    { path: 'createSimulation', component: CreateSimulationComponent, canActivate: [AuthGuard] },
+    { path: 'simulationDetails/:id', component: SimulationDetailsComponent, canActivate: [AuthGuard] }
+  ]
+  }
 ];
 
 @NgModule({

@@ -13,7 +13,6 @@ const routes: Routes = [
   { path: 'revenueRecon', loadChildren: () => import('./revenue-reconciliation/revenue-reconciliation.module').then(m => m.RevenueReconciliationModule), canActivate: [AuthGuard] },
   { path: 'tools', loadChildren: () => import('./tools-module/tools.module').then(m => m.ToolsModule), canActivate: [AuthGuard] },
   { path: 'training', loadChildren: () => import('./training/training.module').then(m => m.TrainingModule), canActivate: [AuthGuard] },
-  { path: 'simulation', loadChildren: () => import('./simulation-module/simulation.module').then(m => m.SimulationModule), canActivate: [AuthGuard] },
   { path: 'systems', loadChildren: () => import('./systems-module/systems.module').then(m => m.SystemsModule) },
   { path: '**', redirectTo: 'systems/pageNotFound' }
 ];

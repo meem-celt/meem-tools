@@ -172,7 +172,7 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
 
   discardSimulationCreate() {
     if(this.id) {
-      this.router.navigate(['/simulation']);
+      this.router.navigate(['/tools/simulation']);
     } else {
       this.dataShare.showDialogBox({
         icon: 'icon2-warning',
@@ -188,7 +188,7 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
             class: "btn btn-primary sbh-14 btn-lg",
             closeable: true,
             onClick: () => {
-              this.router.navigate(['/simulation']);
+              this.router.navigate(['/tools/simulation']);
             }
           }
         ]
