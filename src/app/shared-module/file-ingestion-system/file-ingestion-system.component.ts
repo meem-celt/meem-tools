@@ -66,7 +66,6 @@ export class FileIngestionSystemComponent implements OnInit {
           file['file'] = reader.result;
         }
         this.handleFileUpload(file);
-        
         this.filesArray.push(file);
       });
     }
@@ -76,19 +75,24 @@ export class FileIngestionSystemComponent implements OnInit {
     const fileUploadKey = this.metaConfig?.keys?.download ?? null;
     const titleKey = this.metaConfig?.keys?.title ?? null;
     const uploadAPI = this.metaConfig?.api ?? null;
+    this.totalFiles = 0;
+    this.filesArray = [];
     if (fileUploadKey && titleKey && uploadAPI) {
       let form = new FormData();
       let _file = new File([file], file.name);
       form.append(fileUploadKey, _file, file.name);
       form.append(titleKey, file.name);
-      lastValueFrom(this.api.postBaseURL(uploadAPI, form)).then(result => {
+      lastValueFrom(this.api.postFormDataBaseURL(uploadAPI, form)).then(result => {
         this.utilService.setToast("Successfully Uploaded!!");
         this.closeModal();
       }, (error) => {
         this.utilService.setErrors(error);
+        this.utilService.setToast("Error while uploading!!!")
+        this.closeModal();
       });
 
     } else {
+      this.utilService.setToast("Error while uploading!!!")
       console.error("Config error please config admin")
     }
   }
@@ -98,7 +102,14 @@ export class FileIngestionSystemComponent implements OnInit {
   }
 
   downloadTemplate() {
-    
+   const  downloadURL =  this.metaConfig?.templateDownloadURL ?? null;
+   if (downloadURL) {
+     lastValueFrom(this.api.getBase(downloadURL)).then(result => {
+      this.utilService.setToast("Successfully Downloaded!!");
+     }, error => {
+      this.utilService.setToast("Error while downlading template!!!")
+     })
+   }
   }
 
 }
