@@ -28,7 +28,9 @@ export class DashboardDropdownComponent implements OnInit {
     if (this.fields.metaData?.icon) {
       this.icon = this.fields.metaData.icon;
     }
-    this.getOptions();
+    setTimeout(() => {
+      this.getOptions();
+    }, 250);
   }
 
   getOptions() {
@@ -36,7 +38,11 @@ export class DashboardDropdownComponent implements OnInit {
       if (result) {
         this.options = [...result]
         this.initialLoad = true;
-        this.setDefaultValue();
+        if (!this.form.controls[this.fields.key].value) {
+          this.setDefaultValue();
+        } else {
+          this.selectedOption = this.form.controls[this.fields.key].value;
+        }
       }
     });
   }

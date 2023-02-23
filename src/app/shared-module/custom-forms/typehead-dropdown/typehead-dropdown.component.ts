@@ -37,6 +37,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   dialogListenerSubscriber : Subscription;
   dynamicValueChanger = false;
   dataSubscription: Subscription;
+  showValue = '';
+  checkForCustomNameField = false;
   
   constructor(private service: ApiService,
     private route: Router,
@@ -99,6 +101,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           this.valueDropDown = {};
           this.initial_state = true;;
         }
+        this.showValue = this.getValue();
       });
 
     // Add the All option if selected in metadata
@@ -116,6 +119,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
     if (this.fields.metaData && this.fields.metaData.dynamicValueChanger) {
       this.dynamicValueChanger = true;
+    }
+
+    if (this.fields?.metaData?.customNameField) {
+      this.checkForCustomNameField = true;
     }
 
     this.cdr.detectChanges();
@@ -728,10 +735,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     }
   }
 
-  get activeId() {
-    return this.valueDropDown ? this.valueDropDown['id'] : null;
-  }
-
   getData(params = {}) {
     if (this.next == null) {
       return;
@@ -985,14 +988,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       }
 
       sessionStorage.setItem(this.fields.metaData.setSessionValue, value);
-    }
-  }
-
-  get checkForCustomNameField() {
-    if (this.fields.metaData && this.fields.metaData['customNameField']) {
-      return true;
-    } else {
-      return false;
     }
   }
 

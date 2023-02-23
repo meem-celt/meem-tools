@@ -3,7 +3,7 @@ import { ApiService } from '../../../_services/api.service';
 import { UntypedFormGroup } from '@angular/forms';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { InputFieldConfig } from '../../_config/input-field.config';
+import { InputFieldConfig } from '../../../_config/input-field.config';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({

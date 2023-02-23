@@ -326,7 +326,7 @@ export class UploadModalComponent {
             }
           }
         } else {
-          this.service.updateLeadDocuments(this.url, this.documentIds[index], form).subscribe(result => {
+          this.service.updateLeadDocuments(this.url, this.documentIds[index], form).subscribe({ next: result => {
             if (result) {
               // Has supporting files.
               if (this.supportingFiles.length > 0) {
@@ -357,7 +357,22 @@ export class UploadModalComponent {
               this.successUpload = this.successUpload + 1;
             }
             this.checkIfAllDocsUploaded(true);
-          });
+          },  error: error => {
+            if (error?.error) {
+              error = error.error;
+              Object.keys(error).forEach(errorField => {
+                if (Array.isArray(error[errorField])) {
+                  if (error[errorField].length) {
+                    error[errorField] = error[errorField][0];
+                  }
+                }
+                if (typeof error[errorField] == 'string') {
+                  this.utilService.setToast((errorField != 'non_field_errors' ? (errorField + ': ') : '') + error[errorField]);
+                }
+              });
+              this.dataShare.setLoaderState({ loading: false });
+            }
+          }});
         }
       })
     } else {
@@ -504,7 +519,7 @@ export class UploadModalComponent {
           }
         } else {
           if ((this.insidePane && this.navigateId) || !this.insidePane || this.isSidePaneEditMode) {
-            this.service.uploadDocuments(this.url, form).subscribe(result => {
+            this.service.uploadDocuments(this.url, form).subscribe({ next: result => {
               if (result) {
                 // Has supporting files.
                 if (this.supportingFiles?.length) {
@@ -534,7 +549,22 @@ export class UploadModalComponent {
                 this.successUpload = this.successUpload + 1;
               }
               this.checkIfAllDocsUploaded();
-            });
+            }, error: error => {
+              if (error?.error) {
+                error = error.error;
+                Object.keys(error).forEach(errorField => {
+                  if (Array.isArray(error[errorField])) {
+                    if (error[errorField].length) {
+                      error[errorField] = error[errorField][0];
+                    }
+                  }
+                  if (typeof error[errorField] == 'string') {
+                    this.utilService.setToast((errorField != 'non_field_errors' ? (errorField + ': ') : '') + error[errorField]);
+                  }
+                });
+                this.dataShare.setLoaderState({ loading: false });
+              }
+            }});
           } else {
             this.closeModalForUpload();
           }
@@ -822,6 +852,9 @@ export class UploadModalComponent {
     docs.forEach(doc => {
       let newForm: UntypedFormGroup = this.fieldCS.toFormGroup([]);
       newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
+      if (doc['id']) {
+        newForm['isEditForm'] = true;
+      }
       let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, doc);
       formFields = this.fieldCS.toFormFieldObjects(formFields);
       if (doc['roDate']) {
@@ -842,7 +875,7 @@ export class UploadModalComponent {
     document.getElementsByClassName('modal-upload')[0].parentElement.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
     document.getElementsByClassName('modal-upload')[0].parentElement.style.zIndex = '1056';
     if (this.formGroupName.includes('uploadROLeadForm')) {
-      this.tabs.push("RO Supporting Documents");
+      this.tabs.push("Supporting Documents");
     }
   }
 }

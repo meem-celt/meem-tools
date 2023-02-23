@@ -52,8 +52,7 @@
         <ng-container *ngIf="activeTab === 'roDocs'  && docView && !docLoader">
             <div class="tab-inner-wrapper">
                 <div *ngIf="roDocuments.length === 0" class="row m-0 mt-2">
-                    <div class="col text-uppercase text-center my-4 blue-haze-color">No {{ 'RO' | clientNameConvention |
-                        async }} Documents</div>
+                    <div class="col text-uppercase text-center my-4 blue-haze-color">No {{ 'RO' | clientNameConvention | async }} Documents</div>
                 </div>
                 <div *ngIf="roDocuments.length > 0" class="row mx-4">
                     <div (click)="openFilePreviewModal(i, 'uploadRODocuments')" *ngFor="let doc of roDocuments; let i=index;"
@@ -305,7 +304,7 @@
                                     </span>
                                 </span>
                             </div>
-                            <div class="sbh-10 ts6 l-color text-uppercase">{{ roDocsMeta?.[docsGroup]?.['firstValue']?.['label'] }}
+                            <div class="sbh-10 ts6 l-color text-uppercase">{{ roDocsMeta?.[docsGroup]?.['firstValue']?.['label'] | clientNameConvention | async }}
                             </div>
                         </div>
                         <div class="col-5 p-0 mt-n2" *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['key']">
@@ -320,7 +319,7 @@
                                     class="t-10 ts6 d-color" appEllipses style="max-width: 100px;">{{ doc?.[roDocsMeta[docsGroup]['secondValue']['key']] ||
                                     doc?.[roDocsMeta[docsGroup]['secondValue']['key']] >= 0 ?
                                     doc[roDocsMeta[docsGroup]['secondValue']['key']] : '-' }}</span></div>
-                            <div class="sbh-10 ts6 l-color text-uppercase">{{ roDocsMeta[docsGroup]['secondValue']['label'] }}</div>
+                            <div class="sbh-10 ts6 l-color text-uppercase">{{ roDocsMeta[docsGroup]['secondValue']['label'] | clientNameConvention | async }}</div>
                         </div>
                     </div>
                 </div>
