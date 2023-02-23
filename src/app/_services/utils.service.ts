@@ -170,6 +170,18 @@ export class UtilsService {
         this.errorsHandling.add(data);
       }
     }
+    if (res.hasOwnProperty('non_field_warnings')) {
+      if (res['non_field_warnings'].length > 0) {
+        let data = {
+          "name": title?title:'Warnings',
+          "errorsCount": res['non_field_warnings'].length,
+          "lastModified": new Date(),
+          "errorDetails": res.non_field_warnings,
+          "errorType": 'warnings'
+        }
+        this.errorsHandling.add(data);
+      }
+    }
     if (res.hasOwnProperty('field_errors')) {
       if (res['field_errors'].length > 0) {
         let data = {
