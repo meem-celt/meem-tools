@@ -200,7 +200,6 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   }
 
   submitForm(event: any) {
-    console.log(event)
     if (event) {
       let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizard")), event, this.formConfiguration.fields);
       sessionStorage.setItem("wizard", JSON.stringify(data));
