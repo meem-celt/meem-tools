@@ -112,10 +112,10 @@ export class FileIngestionSystemComponent implements OnInit {
       const fileName = "template"; //contentDisposition.split(';')[1].split('filename')[1].split('=')[1].trim();
       downloadLink.download = fileName;
       downloadLink.click();
-      this.utilService.setToast("Successfully Downloaded!!");
+      this.utilService.setToast("Successfully Downloaded!");
     }, error: error=>{
       console.log(error);
-      this.utilService.setToast("Error while downlading template!!!");
+      this.utilService.setToast("Error while downlading template!");
     }})
    }
   }
