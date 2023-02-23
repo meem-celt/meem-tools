@@ -3,6 +3,7 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { NgxFileDropEntry } from 'ngx-file-drop';
 import { lastValueFrom } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -20,10 +21,12 @@ export class FileIngestionSystemComponent implements OnInit {
   filesArray = [];
   maxFiles = 1;
   totalFiles = 0;
+  activeFileIndex = 0;
   metaConfig;
   fileData = [];
   constructor(private utilService: UtilsService,
     private api: ApiService,
+    private dataShare: DataShareService,
     private modalService: BsModalService) {
   }
 
@@ -65,13 +68,14 @@ export class FileIngestionSystemComponent implements OnInit {
         reader.onloadend = () => {
           file['file'] = reader.result;
         }
-        this.handleFileUpload(file);
         this.filesArray.push(file);
       });
     }
   }
 
-  handleFileUpload(file) {
+  handleFileUpload() {
+    this.dataShare.setLoaderState({ loading: true });
+    const file = this.filesArray[0];
     const fileUploadKey = this.metaConfig?.keys?.download ?? null;
     const titleKey = this.metaConfig?.keys?.title ?? null;
     const uploadAPI = this.metaConfig?.api ?? null;
@@ -83,11 +87,13 @@ export class FileIngestionSystemComponent implements OnInit {
       form.append(fileUploadKey, _file, file.name);
       form.append(titleKey, file.name);
       lastValueFrom(this.api.postFormDataBaseURL(uploadAPI, form)).then(result => {
-        this.utilService.setToast("Successfully Uploaded!!");
+        this.utilService.setToast("Successfully Uploaded!");
         this.closeModal();
+        this.dataShare.setLoaderState({ loading: false });
       }, (error) => {
         this.utilService.setErrors(error?.error);
-        this.utilService.setToast("Error while uploading!!!")
+        this.utilService.setToast("Error while uploading!")
+        this.dataShare.setLoaderState({ loading: false });
         this.closeModal();
       });
 
@@ -95,6 +101,11 @@ export class FileIngestionSystemComponent implements OnInit {
       this.utilService.setToast("Error while uploading!!!")
       console.error("Config error please config admin")
     }
+  }
+
+  handleFileRemoved(index) {
+    this.totalFiles--;
+    this.filesArray.splice(index, 1);
   }
 
   closeModal() {
