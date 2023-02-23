@@ -17,6 +17,13 @@ export class StatusIconComponent {
     if (this.form.controls[this.fields.key].value) {
        this.status = this.form.controls[this.fields.key].value;
     }
+    if(this.form?.controls?.[this.fields.key]) {
+      this.form.controls[this.fields.key].valueChanges.subscribe(value => {
+          if(value) {
+            this.status = value;
+          }
+      });
+    }
     this.cdr.detectChanges();
   }
  
