@@ -34,13 +34,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   secondFormGroup: FormGroup;
   arrayFormField = [];
   data = {};
-  metaDataConfig: any = {
-    'templateColumns': 3,
-    'mode': 'dark',
-    'isDetailPage': false,
-    'templateRows': 2,
-    'mixPanelExpanded': false
-  };
+  metaDataConfig: any = {};
   currentParentRelatedDataId = [];
   updatedSubmit;
 
@@ -67,7 +61,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       this.utilService.setErrorsForMultiInputFields(this.errorResponseAfterSubmit, formArray);
     }
     if (changes.submit.currentValue) {
-      if (this.parentFormGroup && this.parentFormGroup.valid) {
+      if (this.parentFormGroup && (this.parentFormGroup.valid || this.parentFormGroup.disabled)) {
         this.updatedSubmit = changes.submit.currentValue;
       }
       this.parentFormGroup.markAllAsTouched();
@@ -200,11 +194,13 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
       if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
         this.arrayFormField = this.fieldCS.toExistingFormFieldObjects(this.arrayFormField, result['results'][0]['fields']);
+        this.metaDataConfig = result['results'][0]?.meta?.metaDataConfig ?? this.metaDataConfig;
       }
     });
   }
 
   submitForm(event: any) {
+    console.log(event)
     if (event) {
       let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizard")), event, this.formConfiguration.fields);
       sessionStorage.setItem("wizard", JSON.stringify(data));
