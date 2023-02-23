@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -13,14 +14,11 @@ export class HistoryComponent {
   isNumber = isNaN;
   showActionButton = false;
 
-  constructor(private service: ApiService, private utilsService: UtilsService) { }
-
-  ngOnInit() {
-    console.log(this.meta);
-  }
+  constructor(private service: ApiService,
+    private utilsService: UtilsService) { }
 
   actionOnClick(action) {
-    if (action.type) {
+    if (action.type) {  
       switch (action.type) {
         case ('download'):
           const downloadMeta = action.download;
@@ -31,12 +29,9 @@ export class HistoryComponent {
             if (url) {
               this.service.getBaseURL(url).subscribe({
                 next: result => {
-                  if (downloadMeta?.['lookUpKeyInDownloadData'] && result.hasOwnProperty(downloadMeta?.['lookUpKeyInDownloadData']) && result[downloadMeta?.['lookUpKeyInDownloadData']].length > 0) {
-                    let a = document.createElement("a");
-                    document.body.appendChild(a);
-                    a.href = result[downloadMeta?.['lookUpKeyInDownloadData']];
-                    a.click();
-                    document.body.removeChild(a);
+                  const downloadkey = downloadMeta?.['lookUpKeyInDownloadData'];
+                  if (result && Array.isArray(result?.results) && result.results.length > 0 && result.results[0].hasOwnProperty(downloadkey) && result.results[0][downloadkey]) {
+                    Utility.downloadFile(result.results[0][downloadkey]);
                     downloadMeta?.success ? this.utilsService.setToasterHTML('success', downloadMeta?.success, 'close') : '';
                   }
                 }, error: error => {
