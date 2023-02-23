@@ -6,8 +6,9 @@
         </div>
     </div>
     <div class="dropdown-menu dropdown-menu-right"   [ngClass]="columnSelection?'display-dropdown':''" #columnSelectionTarget>
-        <div class="title">
-            Dimensions
+        <div class="d-flex align-items-center justify-content-between">
+            <span class="title">Dimensions</span>
+            <span class="btn btn-link btn-sm mr-2" (click)="reset();">Reset</span>
         </div>
         <div class="dropdown-divider"></div>
             <div class="checkbox-list">
