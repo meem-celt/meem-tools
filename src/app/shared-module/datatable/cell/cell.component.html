@@ -16,7 +16,7 @@
         <span tooltip="{{ cellValue | formatNumberCommas : {'type':'number'} }}" placement="top" container="body">>{{
             cellValue | numberFormat }}</span>
     </span>
-    <span *ngIf="cellColumn.columnType==='impressionByNumber'" [ngClass]="endAction ? 'end-date' : ''" class="w-100">
+    <span *ngIf="cellColumn.columnType==='rawNumber'" [ngClass]="endAction ? 'end-date' : ''" class="w-100">
         <span tooltip="{{ cellValue | formatNumberCommas : {'type':'number'} }}" placement="top" container="body">
             {{ cellValue | formatNumberCommas : {'type':'number'} }}</span>
     </span>
