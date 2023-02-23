@@ -27,7 +27,6 @@ export class SimulationComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    console.log('hi')
     this.dataShare.setStickyHeaderTitle({ 'page': 'simulation', 'title': this.title });
     this.dataShare.setPermission('admin');
     this.breadcrumbService.addBreadcrumb({ type: 'Simulation', label: this.title, url: this.router.url });

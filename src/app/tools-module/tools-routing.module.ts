@@ -24,9 +24,8 @@ const routes: Routes = [
     path: 'simulation', children: [{ path: '', component: SimulationComponent, canActivate: [AuthGuard] },
     { path: 'createSimulation', component: CreateSimulationComponent, canActivate: [AuthGuard] },
     { path: 'simulationDetails/:id', component: SimulationDetailsComponent, canActivate: [AuthGuard] }
-  ]
+    ]
   }
- 
 ];
 
 @NgModule({
