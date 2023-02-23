@@ -179,6 +179,7 @@ import { FileIngestionSystemComponent } from './file-ingestion-system/file-inges
 import { FileHistoryComponent } from './file-ingestion-system/file-history/file-history.component';
 import { HistoryComponent } from './file-ingestion-system/file-history/history/history.component';
 import { SimpleDatatableComponent } from './simple-datatable/simple-datatable.component';
+import { StatusIconComponent } from './custom-forms/status-icon/status-icon.component';
 
 @NgModule({
   declarations: [
@@ -336,7 +337,8 @@ import { SimpleDatatableComponent } from './simple-datatable/simple-datatable.co
     FileIngestionSystemComponent,
     FileHistoryComponent,
     HistoryComponent,
-    SimpleDatatableComponent
+    SimpleDatatableComponent,
+    StatusIconComponent
   ],
   imports: [
     CommonModule,

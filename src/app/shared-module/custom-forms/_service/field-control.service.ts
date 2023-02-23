@@ -48,6 +48,7 @@ import { lastValueFrom } from 'rxjs';
 import { isSameDay } from 'date-fns/esm';
 import { MultiDatepickerField } from '../multi-datepicker/multi-datepicker.field';
 import { isValid } from 'date-fns';
+import { StatusIcon } from '../status-icon/status-icon.field';
 
 @Injectable()
 export class FieldControlService {
@@ -245,6 +246,9 @@ export class FieldControlService {
       case (InputFieldConfig.multiDatepicker):
         control = new MultiDatepickerField(field);
         break;
+      case (InputFieldConfig.statusIcon):
+          control = new StatusIcon(field);
+          break;
       default:
         control = null;
         break;

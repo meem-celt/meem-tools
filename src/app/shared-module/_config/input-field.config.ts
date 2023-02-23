@@ -42,6 +42,7 @@ export namespace InputFieldConfig {
     export const multiInputFields = 'multiInputFields';
     export const multiDatepicker = 'multiDatepicker';
     export const otp = 'otp';
+    export const statusIcon = 'statusIcon';
     export const weekArray = [
         {
           id: 0,
