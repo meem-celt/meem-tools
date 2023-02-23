@@ -6,10 +6,10 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
-  selector: 'revenue-recon-wrapper',
-  templateUrl: './revenue-recon-wrapper.component.html'
+  selector: 'revenue-recon',
+  templateUrl: './revenue-recon.component.html'
 })
-export class RevenueReconWrapperComponent implements OnInit, OnDestroy {
+export class RevenueReconComponent implements OnInit, OnDestroy {
   globalFilterSubscription: Subscription;
   globalFilter: any;
   globalFilterChanged = 0;

@@ -1,4 +1,4 @@
-import { UiElement } from '../../_model/tab.model';
+import { UiElement } from './tab.model';
 
 export class Page {
     id: number;
@@ -70,14 +70,3 @@ export class DataTableConfirgurations {
     rowAction: RowAction;
     displayName: string;
 }
-
-// export class DataTableConfirgurations {
-//     id: number;
-//     created_date: Date;
-//     modified_date: Date;
-//     is_deleted: boolean;
-//     orderingNumber: number;
-//     isActive: boolean;
-//     page: Page;
-//     dataTable: DataTable;
-// }

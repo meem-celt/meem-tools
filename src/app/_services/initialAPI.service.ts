@@ -18,7 +18,7 @@ export class InitialAPIService {
         initialApis.push(this.pageConfig.getPageComponentActions());
         initialApis.push(this.preferences.getPreferences());
         initialApis.push(this.clientNameService.getClientNameConventions());
-        if (!this.userService?.userProfileDetails) {
+        if (!this.userService.loaded) {
             initialApis.push(this.userService.load());
         }
         return forkJoin(initialApis);

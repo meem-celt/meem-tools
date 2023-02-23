@@ -38,7 +38,6 @@ import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { TabsComponent } from './tabs/tabs.component';
 import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
 import { ValueRangeComponent } from './custom-forms/value-range/value-range.component';
-import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-dropdown.component';
 import { KeyValueComponent } from './custom-forms/key-value/key-value.component';
@@ -97,7 +96,6 @@ import { SearchFocusDirective } from './_directive/search-focus.directive';
 import { ImageUploadComponent } from './custom-forms/image-upload/image-upload.component';
 import { ToggleFieldComponent } from './custom-forms/toggle-field/toggle-field.component';
 import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
-import { RevenueReconciledComponent } from '../revenue-drill-down/revenue-drill-down/revenue-reconciled/revenue-reconciled.component';
 import { RevenueBreakdownWidgetComponent } from './charts/revenue-breakdown-widget/revenue-breakdown-widget.component';
 import { TextAreaComponent } from './custom-forms/text-area/text-area.component';
 import { CreateButtonFormFieldComponent } from './custom-forms/create-button-form-field/create-button-form-field.component';
@@ -149,7 +147,6 @@ import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-
 import { FormatDatePipe } from '../_pipes/formatDate/format-date.pipe';
 
 import { DatatableChartComponent } from './tabs/datatable-chart/datatable-chart.component';
-import { ChartistModule } from 'ng-chartist';
 import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/chart-details.component';
 import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
 import { ClipboardDirective } from './_directive/clipboard.directive';
@@ -180,6 +177,7 @@ import { FileHistoryComponent } from './file-ingestion-system/file-history/file-
 import { HistoryComponent } from './file-ingestion-system/file-history/history/history.component';
 import { SimpleDatatableComponent } from './simple-datatable/simple-datatable.component';
 import { StatusIconComponent } from './custom-forms/status-icon/status-icon.component';
+import { NgxEchartsModule } from 'ngx-echarts';
 
 @NgModule({
   declarations: [
@@ -208,7 +206,6 @@ import { StatusIconComponent } from './custom-forms/status-icon/status-icon.comp
     TabsComponent,
     MultiSelectCheckboxComponent,
     ValueRangeComponent,
-    NonAjaxSearchPipe,
     EllipsesDirective,
     SimpleDropdownComponent,
     BooleanCheckboxComponent,
@@ -271,7 +268,6 @@ import { StatusIconComponent } from './custom-forms/status-icon/status-icon.comp
     MultiSelectCheckboxDropdownTogglableComponent,
     CommonFormComponent,
     DoubleClickFieldComponent,
-    RevenueReconciledComponent,
     DatatableDocumentsGenericComponent,
     ClientNameConventionPipe,
     DummyTabComponent,
@@ -356,7 +352,9 @@ import { StatusIconComponent } from './custom-forms/status-icon/status-icon.comp
     RouterModule,
     TooltipModule.forRoot(),
     AccordionModule.forRoot(),
-    ChartistModule
+    NgxEchartsModule.forRoot({
+      echarts: () => import('echarts')
+    })
   ],
   exports: [
     TabsComponent,
@@ -392,7 +390,6 @@ import { StatusIconComponent } from './custom-forms/status-icon/status-icon.comp
     DoubleClickFieldComponent,
     CommonDatatableComponent,
     TypeIconPipe,
-    RevenueReconciledComponent,
     DictToArrayPipe,
     StatusHTMLPipe,
     ClientNameConventionPipe,
@@ -423,7 +420,6 @@ import { StatusIconComponent } from './custom-forms/status-icon/status-icon.comp
   ],
   providers: [
     FormatNumberPipe,
-    NonAjaxSearchPipe,
     BsModalRef,
     AlignValuesRightPipe,
     ClientNameConventionService,

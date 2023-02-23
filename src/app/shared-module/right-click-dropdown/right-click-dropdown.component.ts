@@ -12,6 +12,7 @@ export class RightClickDropdownComponent implements OnChanges {
   scrollListener: any;
   showDropdown = false;
   options: any[] = [];
+  displayOptions: any[] = [];
   data: any;
   left = 0;
   top = 0;
@@ -40,11 +41,11 @@ export class RightClickDropdownComponent implements OnChanges {
     this.cdr.detectChanges();
   }
 
-  checkConditions(options) {
+  checkConditions(options: any[]) {
     let rightClickOptions = [];
     options.forEach(option => {
       const meta = option['meta'];
-      if(!meta?.isNull && !meta?.isNotNull){
+      if (!meta?.isNull && !meta?.isNotNull) {
         rightClickOptions.push(option);
       } else if (typeof(meta) == "object" && meta?.isNull) {
         if (this.data && this.data.hasOwnProperty(meta?.isNull) && (!this.data[meta.isNull] || this.data[meta.isNull] == "")) {          
@@ -64,15 +65,10 @@ export class RightClickDropdownComponent implements OnChanges {
       this.data = data['data'];
       this.processData();
       this.getXYCordinates(data);
-      this.showDropdown = true;
-      this.scrollListener = this.renderer2.listen('window', 'scroll', (e) => {
-        this.closeDropdown();
-      });
     } else {
       this.options = data['dropdownOptions'];
       this.processData();
     }
-    this.cdr.detectChanges();
   }
 
   processData() {
@@ -93,7 +89,7 @@ export class RightClickDropdownComponent implements OnChanges {
     }
 
     this.options = sortedOption;
-    this.cdr.detectChanges();
+    this.displayOptions = this.checkConditions(this.options);
   }
 
   getXYCordinates(data: any){
@@ -101,11 +97,17 @@ export class RightClickDropdownComponent implements OnChanges {
     this.top = data['event'].y;
 
     const screenHeight = window.innerHeight;
-    const totalDropdownHeight = (this.options.length * 32) + 16;
+    const totalDropdownHeight = (this.displayOptions.length * 32) + 16;
 
     //If the dropdown goes below visible screen, then push it up
     if (this.top + totalDropdownHeight > screenHeight) {
       this.top -= totalDropdownHeight;
     }
+
+    this.showDropdown = true;
+    this.scrollListener = this.renderer2.listen('window', 'scroll', (e) => {
+      this.closeDropdown();
+    });
+    this.cdr.detectChanges();
   }
 }

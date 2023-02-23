@@ -19,8 +19,7 @@
                 </div>
             </div>
             <!-- Right Pane -->
-
-            <div id="tabs" class="col-9 p-4" *ngIf="activeMenu">
+            <div id="tabs" class="col-9 p-4 h-100" *ngIf="activeMenu">
                 <div class="row m-0">
                     <div class="col t-14 p-0">
                         {{ activeMenu.displayName ? activeMenu.displayName : activeMenu.name }}
@@ -31,21 +30,14 @@
                         {{ activeMenu.description }}
                     </div>
                 </div>
-                <div [ngSwitch]="activeMenu.controlType" class="mt-2" id="tabs">
+                <div [ngSwitch]="activeMenu.controlType" id="tabs" class="mt-2 overflow-y-auto" 
+                    style="height: calc(100% - 30px)">
                     <app-organization-logo *ngSwitchCase="'organizationLogo'"></app-organization-logo>
-                    <app-tabs *ngSwitchCase="'phoenixTab'" 
-                        [pageName]="activeMenu.meta.key"
-                        [minHeight]="height"
-                        [limit]="limit"
-                        [darkBackground]="false"
-                    ></app-tabs>
-                    <app-common-form *ngSwitchCase="'phoenixForms'"
-                        [formName]="activeMenu.formGroup" 
-                    ></app-common-form> 
-                    <!-- Common Form component is added. Needs code refractor to make it work -->
+                    <app-tabs *ngSwitchCase="'phoenixTab'" [pageName]="activeMenu.meta.key"
+                        [minHeight]="height" [limit]="limit" [darkBackground]="false"></app-tabs>
+                    <app-common-form *ngSwitchCase="'phoenixForms'" [formName]="activeMenu.formGroup"></app-common-form>
                 </div>
             </div>
-            
         </div>
     </div>
 </div>

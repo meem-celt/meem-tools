@@ -300,24 +300,30 @@ export class UtilsService {
     return returnDisabled;
   }
 
-  async setClientNameConventionForSentence(name: string) {
+  async setClientNameConventionForSentence(name: string, exactMatch = false) {
     if (name) {
       await lastValueFrom(this.clientNameService.getClientNameConventions()).then(clientNameConvention => {
         if (clientNameConvention && Array.isArray(clientNameConvention)) {
           for (let i = 0; i < clientNameConvention.length; i++) {
             let el = clientNameConvention[i];
             let exact = el.identifiers;
-            let upperCase = this.toCase(exact, 'upper');
-            let lowerCase = this.toCase(exact, 'lower');
-            if (name.includes(exact) || name.includes(upperCase) || name.includes(lowerCase)) {
-              if (name.includes(exact)) {
-                name = name.replace(exact, el.value);
-              } else if (name.includes(upperCase)) {
-                name = name.replace(upperCase, this.toCase(el.value, 'upper'));
-              } else if (name.includes(lowerCase)) {
-                name = name.replace(lowerCase, this.toCase(el.value, 'lower'));
+            if (exactMatch) {
+              if (name == exact) {
+                name = el.value;
               }
-              break;
+            } else {
+              let upperCase = this.toCase(exact, 'upper');
+              let lowerCase = this.toCase(exact, 'lower');
+              if (name.includes(exact) || name.includes(upperCase) || name.includes(lowerCase)) {
+                if (name.includes(exact)) {
+                  name = name.replace(exact, el.value);
+                } else if (name.includes(upperCase)) {
+                  name = name.replace(upperCase, this.toCase(el.value, 'upper'));
+                } else if (name.includes(lowerCase)) {
+                  name = name.replace(lowerCase, this.toCase(el.value, 'lower'));
+                }
+                break;
+              }
             }
           }
           return name;
