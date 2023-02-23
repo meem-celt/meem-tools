@@ -9,7 +9,13 @@ import { NotificationCenterComponent } from './notification-center/notification-
 import { NotificationDetailsComponent } from './notification-center/notification-details/notification-details.component';
 import { CreativesRepositoryComponent } from './creatives-repository/creatives-repository.component';
 import { CreativeDetailComponent } from './creative-detail/creative-detail.component';
+import { RevenueReconComponent } from './revenue-recon/revenue-recon.component';
+import { RevenueDrillDownComponent } from './revenue-drill-down/revenue-drill-down.component';
+import { RevenueFiltersComponent } from './revenue-drill-down/revenue-filters/revenue-filters.component';
+import { SelectOrgComponent } from './revenue-drill-down/revenue-filters/select-org/select-org.component';
+import { RevenueReconciledComponent } from './revenue-drill-down/revenue-reconciled/revenue-reconciled.component';
 import { DashboardNewModule } from '../dashboard-new-module/dashboard-new.module';
+import { DashboardModule } from '../dashboard-module/dashboard.module';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { RouterModule } from '@angular/router';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
@@ -37,7 +43,12 @@ import { ToolsRoutingModule } from './tools-routing.module';
     BasicSimulationComponent,
     SimulationDetailsComponent,
     SimulationTargetingComponent,
-    SimulationTargetingFormComponent
+    SimulationTargetingFormComponent,
+    RevenueReconComponent,
+    RevenueDrillDownComponent,
+    RevenueFiltersComponent,
+    SelectOrgComponent,
+    RevenueReconciledComponent
   ],
   imports: [
     CommonModule,
@@ -52,6 +63,8 @@ import { ToolsRoutingModule } from './tools-routing.module';
     TabsModule.forRoot(),
     TooltipModule.forRoot(),
     CoreModule,
+    DashboardModule,
+    TooltipModule.forRoot()
   ],
   exports: [
     TicketTimelineComponent,

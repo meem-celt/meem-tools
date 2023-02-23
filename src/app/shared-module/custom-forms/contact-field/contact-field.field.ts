@@ -1,4 +1,4 @@
-import { InputFieldConfig } from '../../_config/input-field.config';
+import { InputFieldConfig } from '../../../_config/input-field.config';
 import { BaseInputField } from '../base-input.field';
 
 export class ContactField extends BaseInputField<string> {

@@ -1,14 +1,14 @@
 import { Component } from '@angular/core';
+import { UntypedFormGroup } from '@angular/forms';
+import { format, isSameDay } from 'date-fns/esm';
 import { Utility } from 'src/app/_helper/utils';
+import { BaseInputField } from '../custom-forms/base-input.field';
 
 @Component({
   selector: 'parent-app',
   template: ''
 })
 export class ParentComponent {
-
-  constructor() { }
-
   getAppendedData(results, appendingData) {
     if (results && appendingData.hasOwnProperty('parentField') && appendingData.hasOwnProperty('field')) {
       results.map(x => x.name = x[appendingData['parentField']] && x[appendingData['parentField']][appendingData['field']] ? x[appendingData['parentField']][appendingData['field']] + ' - ' + x['name'] : x['name']);
@@ -64,5 +64,31 @@ export class ParentComponent {
         }
       })
     }
+  }
+
+  checkMinValidation(fields: BaseInputField<any>, form: UntypedFormGroup, editValue: Date, minDate: Date, startDate: Date, single = false) {
+    if (minDate && minDate > startDate && (!editValue || !isSameDay(editValue, startDate))) {
+      let displayMinDate = format(new Date(minDate), "dd MMM' ''").concat(format(new Date(minDate), 'yy'));
+      let displayEditValue = editValue ? format(new Date(editValue), "dd MMM' ''").concat(format(new Date(editValue), 'yy')) : '';
+      form.setErrors({ 'customError': (single ? '' : 'Start ') + 'Date cannot be before ' + displayMinDate + (editValue ? ' except ' + displayEditValue : '') });
+      form.controls[fields.key].setErrors({ 'customError': (single ? '' : 'Start ') + 'Date cannot be before ' + displayMinDate + (editValue && !isSameDay(minDate, editValue) ? ' except ' + displayEditValue : '') });
+      return true;
+    }
+    form.setErrors(null);
+    form.controls[fields.key].setErrors(null);
+    return false;
+  }
+
+  checkMaxValidation(fields: BaseInputField<any>, form: UntypedFormGroup, editValue: Date, maxDate: Date, endDate: Date) {
+    if (maxDate && maxDate < endDate && (!editValue || editValue != endDate)) {
+      let displayMaxDate = format(new Date(maxDate), "dd MMM' ''").concat(format(new Date(maxDate), 'yy'));
+      let displayEditValue = editValue ? format(new Date(editValue), "dd MMM' ''").concat(format(new Date(editValue), 'yy')) : '';
+      form.setErrors({ 'customError': 'End Date cannot be after ' + displayMaxDate + (editValue ? ' except ' + displayEditValue : '') });
+      form.controls[fields.key].setErrors({ 'customError': 'End Date cannot be after ' + displayMaxDate + (editValue && !isSameDay(maxDate, editValue) ? ' except ' + displayEditValue : '') });
+      return true;
+    }
+    form.setErrors(null);
+    form.controls[fields.key].setErrors(null);
+    return false;
   }
 }

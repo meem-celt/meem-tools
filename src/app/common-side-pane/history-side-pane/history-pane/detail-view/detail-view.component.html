@@ -2,13 +2,25 @@
     <div class="d-flex flex-row justify-content-between align-items-center">
         <div class="d-flex flex-row mt-3 ml-3 mb-2 align-items-center" *ngIf="dropdownOptions && selectedOption">
             <span class="sbh-12 mt-1 sg-color"> Show {{ title || 'history' }} :</span>
-            <app-dashboard-dropdown [lightBackground]="'true'" [customClass]="customClass"
-                [dropdownOptions]="dropdownOptions" [dashboardLarge]="dashboardLarge" [defaultOption]="selectedOption"
-                (optionChanged)="dropDownSelect($event)">
-            </app-dashboard-dropdown>
+            <div class="btn-group dashboard-dropdown-light" [ngClass]="true ? 'dashboard-dropdown-light' : 'dashboard-dropdown' " dropdown>
+                <button
+                    clickOutside
+                    (clickOutside)="isExpanded = false"
+                    (click)="isExpanded = !isExpanded"
+                    id="button-basic" dropdownToggle type="button" class="btn p-0 ml-1 text-nowrap" [ngClass]="customClass ? customClass : 'cg-color t-12'" aria-controls="dropdown-basic">
+                    {{ (selectedOption.label | clientNameConvention | async )  }} 
+                    <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
+                </button>
+                <div class="positon-absolute dropdown-content mt-4 mx-4" *ngIf="isExpanded">
+                    <ng-container *ngFor="let opt of dropdownOptions;">
+                        <div class="dropdown-options px-3 py-2 cursor" (click)="dropDownSelect(opt)">
+                            <span>{{ opt.label}}</span>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
         </div>
-    
-        <div *ngIf="searchShowable">
+    <div *ngIf="searchShowable">
             <span (clickOutside)="searchValue.length === 0 ? searchInput = false : searchInput = true"
                 class="d-inline-flex mt-1 mr-4 ml-2">
                 <span>

@@ -78,22 +78,10 @@ export class TitleComponent {
         let config = result.reverse().filter(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == this.pageDetails.title)));
         if (config && config.length > 0) {
           this.showGlobalFilter = true;
+          this.cdr.detectChanges();
         }
       }
     });
-    setTimeout(() => {
-      let element = <HTMLInputElement>(document.getElementById('topHeader'));
-      let title = <HTMLInputElement>(document.getElementById('topHeaderTitle'));
-      if (element) {
-        let width = (element.clientWidth - (title?.clientWidth ?? 200) - 85) + 'px';
-        document.documentElement.style.setProperty('--topHeader', width);
-        this.cdr.detectChanges();
-      } else {
-        document.documentElement.style.setProperty('--topHeader', '950px');
-        this.cdr.detectChanges();
-      }
-    }, 250);
-    this.cdr.detectChanges();
   }
 
   changeDrilldown(event) {

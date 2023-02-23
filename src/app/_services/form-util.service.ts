@@ -153,6 +153,8 @@ export class FormUtilService {
                 } else {
                     this.router.navigateByUrl(config.redirectionURL);
                 }
+            case "detailPage":
+                this.router.navigateByUrl(config.redirectionURL);
                 break;
                 //need to check weather the below case can be removed or not
             case 'simulationModal':

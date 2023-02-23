@@ -1,14 +1,10 @@
 import { Injectable } from '@angular/core';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
-import { format } from 'date-fns/esm'
-import { UtilsService } from './utils.service';
 
 @Injectable({
     providedIn: 'root'
 })
 export class MetricService {
-    constructor(private utilService: UtilsService) {}
-
     setParams(config: any, filters: any): any {
         let params: any;
         let dimensionFilters = [];

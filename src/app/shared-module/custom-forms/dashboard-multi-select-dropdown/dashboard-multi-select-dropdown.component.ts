@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, ChangeDetectorRef, ViewChild, ElementRef, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { debounceTime, Subject, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
@@ -39,7 +39,15 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
       this.start = 0;
       this.getData();
     });
-    this.setDefaultCurrentUser();
+    setTimeout(() => {
+      if (this.form.controls[this.fields.key].value) {
+        this.selectedOptions = [...this.form.controls[this.fields.key].value];
+        this.isCheckedAll = this.selectedOptions.length == 0;
+        this.displayText = this.getDisplayText();
+      } else {
+        this.setDefaultCurrentUser();
+      }
+    }, 250);
     if (this.fields.metaData?.selectAll) {
       this.selectAll = true;
       this.isCheckedAll = true;

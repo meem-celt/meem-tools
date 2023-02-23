@@ -63,6 +63,9 @@ export class InputFieldsComponent implements OnInit {
         }
       }
     }
+    if (this.isHidden) {
+      this.hideVerticalBar = true;
+    }
   }
 
   getExcludingParams($event) {
