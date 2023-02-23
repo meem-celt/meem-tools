@@ -1,11 +1,11 @@
 <div [formGroup]="form" class="btn-group dashboard-dropdown" dropdown>
-    <button *ngIf="initialLoad" id="button-basic" dropdownToggle type="button" class="btn t-12 sg-color p-0 ml-1 text-nowrap"
-        (clickOutside)="isExpanded = false" (click)="onDropDownClick($event)" aria-controls="dropdown-basic">
+    <button *ngIf="initialLoad" [id]="fields.key" dropdownToggle type="button" class="btn t-12 sg-color p-0 ml-1 text-nowrap"
+        (clickOutside)="isExpanded = false" (click)="onDropDownClick($event)" attr.aria-controls="{{fields.key}}">
         <span *ngIf="icon" [ngClass]="icon" class="icon toggle-icon mr-1"></span>
         {{ selectedOption && selectedOption[labelField] ? selectedOption[labelField] : '' }} 
         <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
     </button>
-    <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic" #dropdownList
+    <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" [attr.aria-labelledby]="fields.key" #dropdownList
         [ngClass]="globalFilter ? 'position-fixed' : ''">
         <ng-container *ngFor="let option of options">
             <li role="menuitem"><a class="dropdown-item t-12 py-2" (click)="handleOptionChange(option)"

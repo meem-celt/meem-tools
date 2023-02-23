@@ -51,7 +51,7 @@
             </span>
             <span *ngIf="searchInput" class="pl-0">
                 <span *ngIf="searchValue.length > 0" class="icon2-cross ic-8 l-color search-cross cursor"
-                    (click)="filters['search'] = ''; fetch(0); searchValue = ''; searchText.emit(' ')"></span>
+                    (click)="filters['search'] = '';searchValue = ''; searchText.emit(' ');fetch(0);"></span>
                 <input class="material-text-field" type="text" placeholder="Search"
                     [ngClass]="darkBackground ? 'pw-color' : 'd-color'" (ngModelChange)="onValueChanges($event)"
                     [(ngModel)]="searchValue" appPrefixFocus>

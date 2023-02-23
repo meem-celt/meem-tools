@@ -3,7 +3,7 @@
         <div [formGroupName]="i">
             <div class="m-0 d-flex justify-content-start position-relative" [ngClass]="[meta?.extraCSS ?? (isVertical ? '' : 'row'), isVertical ? 'flex-column' : 'align-items-center']">
                 <app-input-fields *ngFor="let field of formFields; let i=index;" 
-                    [ngClass]="(isVertical ? ((a.get(field.key)?.touched || a.get(field.key)?.dirty) && a.get(field.key)?.invalid ? 'mb-3' : '') : !field?.metaData?.isHidden ? 'ml-2' : '') + ' ' + (field?.metaData?.extraCSS ?? '')" 
+                    [ngClass]="(isVertical ? ((a.get(field.key)?.touched || a.get(field.key)?.dirty) && a.get(field.key)?.invalid ? 'mb-3' : '') : (!field?.metaData?.isHidden) ? 'mr-2' : '') + ' ' + (field?.metaData?.extraCSS ?? '')" 
                     [ngStyle]="field?.metaData?.style" [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
                 <div class="hover-options-text ml-3 mt-2 justify-content-center pb-1 remove-button" [ngClass]="meta?.isRemoveButtonHidden ? 'd-none' : (isVertical ? 'd-flex' : 'd-flex cursor')"
                     (click)="!isVertical && deleteItem(i)">

@@ -146,16 +146,20 @@ export class MetricService {
             if (filters?.search) {
                 let overallDimensionFilters = [];
                 filters.search.searchFields.forEach((field: string) => {
-                    let eachDimensionFilters = [...rowDimensionFilters];
-                    eachDimensionFilters.push({
+                    let filter = [{
                         'field': field,
                         'include': true,
                         'operator_string': 'icontains',
                         'value': filters.search.value
-                    });
-                    overallDimensionFilters.push({
-                        filters: [...eachDimensionFilters]
-                    });
+                    }];
+                    filter = this.getDimensionFilterAnnotate(param.report_parameters?.annotate ?? [], JSON.parse(JSON.stringify(filter)));
+                    if (filter && filter.length > 0 && param.report_parameters.dimensions.includes(filter[0].field)) {
+                        let eachDimensionFilters = [...rowDimensionFilters];
+                        eachDimensionFilters.push(filter[0]);
+                        overallDimensionFilters.push({
+                            filters: [...eachDimensionFilters]
+                        });
+                    }
                 });
                 param.report_parameters.dimension_filters = [...overallDimensionFilters];
             } else if (rowDimensionFilters.length) {

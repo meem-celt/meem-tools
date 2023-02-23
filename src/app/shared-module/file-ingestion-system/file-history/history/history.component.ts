@@ -15,6 +15,10 @@ export class HistoryComponent {
 
   constructor(private service: ApiService, private utilsService: UtilsService) { }
 
+  ngOnInit() {
+    console.log(this.meta);
+  }
+
   actionOnClick(action) {
     if (action.type) {
       switch (action.type) {
