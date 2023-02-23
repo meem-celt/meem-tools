@@ -20,12 +20,9 @@ const routes: Routes = [
   { path: 'creativeDetail/:id', component: CreativeDetailComponent, canActivate: [AuthGuard] },
   { path: 'revenueRecon', component: RevenueReconComponent, canActivate: [AuthGuard] },
   { path: 'revenueDrilldown', component: RevenueDrillDownComponent, canActivate: [AuthGuard] },
-  {
-    path: 'simulation', children: [{ path: '', component: SimulationComponent, canActivate: [AuthGuard] },
-    { path: 'createSimulation', component: CreateSimulationComponent, canActivate: [AuthGuard] },
-    { path: 'simulationDetails/:id', component: SimulationDetailsComponent, canActivate: [AuthGuard] }
-    ]
-  }
+  { path: 'simulationSummary', component: SimulationComponent, canActivate: [AuthGuard] },
+  { path: 'createSimulation', component: CreateSimulationComponent, canActivate: [AuthGuard] },
+  { path: 'simulationDetails/:id', component: SimulationDetailsComponent, canActivate: [AuthGuard] }
 ];
 
 @NgModule({

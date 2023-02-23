@@ -12,7 +12,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   }
 })
 export class SimulationComponent implements OnInit {
-  title = 'Simulation';
+  title = 'Simulation Summary';
   datatableFilterParams = {};
   page = DatatableConfig.SIMULATION;
   currentTabOnLoad;
