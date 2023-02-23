@@ -104,11 +104,19 @@ export class FileIngestionSystemComponent implements OnInit {
   downloadTemplate() {
    const  downloadURL =  this.metaConfig?.templateDownloadURL ?? null;
    if (downloadURL) {
-     lastValueFrom(this.api.getBase(downloadURL)).then(result => {
+    lastValueFrom(this.api.getFileFromApi(downloadURL)).then(response => {})
+    this.api.getFileFromApi(downloadURL).subscribe({ next: response =>{
+      const downloadLink = document.createElement('a');
+      downloadLink.href = URL.createObjectURL(new Blob([response.body], { type: response.body.type }));
+      // const contentDisposition = response.headers.get('content-disposition');
+      const fileName = "template"; //contentDisposition.split(';')[1].split('filename')[1].split('=')[1].trim();
+      downloadLink.download = fileName;
+      downloadLink.click();
       this.utilService.setToast("Successfully Downloaded!!");
-     }, error => {
-      this.utilService.setToast("Error while downlading template!!!")
-     })
+    }, error: error=>{
+      console.log(error);
+      this.utilService.setToast("Error while downlading template!!!");
+    }})
    }
   }
 
