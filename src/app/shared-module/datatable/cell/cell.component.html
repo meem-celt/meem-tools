@@ -238,8 +238,8 @@
         </div>
     </span>
     <span *ngIf="cellColumn.columnType === 'statusWithIcon' && contentTypeValue"
-        [ngClass]="endAction ? 'end-date' : ''">
-        <div class="d-flex flex-row align-items-center mt-1 mx-1">
+        [ngClass]="[endAction ? 'end-date' : '', (cellColumn?.meta?.innerCSS) ?? '' ]" class="w-100">
+        <div class="mt-1 mx-1">
             <span [ngClass]="endAction ? 'end-date' : ''"
                 [innerHTML]="(cellColumn?.meta?.lookUpKey && cellValue[cellColumn.meta.lookUpKey] ? cellValue[cellColumn.meta.lookUpKey] : cellValue) | iconHtml : 'ic-14 d-color'"
                 placement="top" container="body" [tooltip]="cellColumn?.meta?.disableStatus ? tooltip : ''"
