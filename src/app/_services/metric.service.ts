@@ -281,6 +281,7 @@ export class MetricService {
 
     getSortingParams(sortingFilter: Sorting[], reports) {
         let ordering = [];
+        let existing_orderBy = reports.order_by;
         const allowed_sorting_keys = reports.dimensions.concat(reports.metrics.map(el => el.name));
         sortingFilter.forEach(sort => {
             if (allowed_sorting_keys.includes(sort.orderingKey)) {
@@ -291,7 +292,7 @@ export class MetricService {
                 })
             }
         })
-        return ordering;
+        return ordering.length > 0 ? ordering : existing_orderBy && Array.isArray(existing_orderBy) && existing_orderBy.length > 0 ? existing_orderBy : [];
     }
 
     getViewByMetric(report_parameters, viewBy) {
