@@ -86,7 +86,7 @@ export class FileIngestionSystemComponent implements OnInit {
         this.utilService.setToast("Successfully Uploaded!!");
         this.closeModal();
       }, (error) => {
-        this.utilService.setErrors(error);
+        this.utilService.setErrors(error?.error);
         this.utilService.setToast("Error while uploading!!!")
         this.closeModal();
       });
