@@ -60,7 +60,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
       this.utilService.setErrorsForMultiInputFields(this.errorResponseAfterSubmit, formArray);
     }
-    if (changes.submit.currentValue) {
+    if (changes?.submit?.currentValue) {
       if (this.parentFormGroup && (this.parentFormGroup.valid || this.parentFormGroup.disabled)) {
         this.updatedSubmit = changes.submit.currentValue;
       }

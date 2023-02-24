@@ -13,6 +13,9 @@
                 <div *ngIf="isVertical" class="bsb-color mr-3 mb-2 horizontal-line"></div>
             </div>
         </div>
+        <div *ngIf="a?.['customError']" class="text-danger text-capitaliaze t-12">
+            <div *ngFor="let error of (a['customError']);let i =index" class="d-fex flex-col">{{ error }}</div>
+        </div>
     </div>
     <div *ngIf="array?.['customError']" class="text-danger text-capitaliaze t-12">{{ array['customError'] }}</div>
     <div [ngClass]="isVertical ? 'd-flex justify-content-center mt-1' : ''">

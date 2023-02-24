@@ -935,6 +935,7 @@ export class UtilsService {
     errorArr.forEach((response, index) => {
       const controls = formArray.controls?.[index]?.['controls'] ?? '';
       if (controls) {
+        formArray.controls[index]['customError'] = [];
         if (response.hasOwnProperty("id")) {
           controls['id'].setValue(response['id']);
         } else {
@@ -944,6 +945,8 @@ export class UtilsService {
               controls[errorField]['customError'] = response[errorField];
               controls[errorField].markAsDirty();
               controls[errorField].markAsTouched();
+            } else {
+               errorField !== 'apiStatus' ? formArray.controls[index]['customError'].push(response[errorField]) : '';
             }
           });
         }
