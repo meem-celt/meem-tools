@@ -178,6 +178,7 @@ import { HistoryComponent } from './file-ingestion-system/file-history/history/h
 import { SimpleDatatableComponent } from './simple-datatable/simple-datatable.component';
 import { StatusIconComponent } from './custom-forms/status-icon/status-icon.component';
 import { NgxEchartsModule } from 'ngx-echarts';
+import { InformationComponent } from './datatable/cell/information/information.component';
 
 @NgModule({
   declarations: [
@@ -334,7 +335,8 @@ import { NgxEchartsModule } from 'ngx-echarts';
     FileHistoryComponent,
     HistoryComponent,
     SimpleDatatableComponent,
-    StatusIconComponent
+    StatusIconComponent,
+    InformationComponent
   ],
   imports: [
     CommonModule,
