@@ -161,7 +161,7 @@
                     <!-- Start of row cell call back -->
                     <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
-                        <app-cell (dropDownActionEmitter)="dropDownActionEmitter.emit($event)"
+                        <app-cell (dropDownActionEmitter)="dropDownActionEmitter.emit($event)" [data]="row"
                             [rowIndex]="getRowIndex(row)" [hoverIcons]="hoverIcons" [hoverIcon]="row.hoverIcon"
                             [cellValue]="value" (endActionEmitter)="endAction($event)" [endKey]="lastColumnName"
                             [pageComponentActions]="pageComponentActions" [endCellColumn]="lastColumnFieldType"

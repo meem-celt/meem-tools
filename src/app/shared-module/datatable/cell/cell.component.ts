@@ -23,6 +23,7 @@ export class CellComponent implements OnChanges {
   @Input() changedData: any;
   @Input() pageComponentActions = [];
   @Input() viewBy;
+  @Input() data;
   endAction: boolean;
   reference_period: string;
   contentTypeValue: any;
