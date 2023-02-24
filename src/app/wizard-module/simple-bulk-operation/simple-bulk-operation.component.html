@@ -2,11 +2,12 @@
     <app-common-form class="col-3" 
     [formName]="'mediaPlanLeadSelector'"
     [submit]="updatedSubmit"
+    [externalData]="externalData"
     (outputFormGroup)="outputFormGroupParent($event)"
     ></app-common-form>
     <app-meta-data-grid *ngIf="formName" [metaDataConfig]="metaDataConfig" [data]="data" [componentName]="formName"></app-meta-data-grid>
 </div>
-<div class="d-flex col-12 m-3" style="overflow-y: scroll; height: calc(100vh - 350px);">
+<div class="d-flex col-12 m-3" style="height: calc(100vh - 350px);">
     <app-common-form [formName]="formName"
         [id]="id" [submit]="updatedSubmit" (processedValues)="saveProcessedData($event)"
         (values)="submitForm($event)" (isFormValid)="isFormValid.emit($event)" [reset]="reset"
