@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
@@ -6,7 +6,7 @@ import { ApiService } from 'src/app/_services/api.service';
 @Component({
   selector: 'cell-information',
   templateUrl: './information.component.html',
-  styleUrls: ['./information.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'ml-2'
   }
@@ -31,26 +31,18 @@ export class InformationComponent implements OnChanges {
       } else {
         this.informationConfig = null;
       }
+      this.cdr.detectChanges();
     }
   }
 
 
   getData() {
     if (!this.responseData) {
-      const params = Utility.renameKeyWithNewName(this.informationConfig?.mappingKey, this.data);
+      let params = Object.assign(this.informationConfig?.defaultParams ?? {}, Utility.renameKeyWithNewName(this.informationConfig?.mappingKey, this.data));
       lastValueFrom(this.api.getBaseURL(this.informationConfig.url + this.api.toQueryParams(params) )).then(result => {
           eval(this.informationConfig?.eval)
           this.cdr.detectChanges();
       });
-    }
-  }
-
-
-  get tooltip() {
-    if (this.responseData) {
-      return this.responseData;
-    } else {
-      return "Loading..."
     }
   }
 }
