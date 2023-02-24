@@ -98,6 +98,8 @@ export class InputLabelComponent implements AfterViewInit {
       this.form.controls[meta['lookUpKey']].valueChanges.subscribe(result => {
         if(result && result.hasOwnProperty('name')) {
            this.fields.label = meta['lookUpValues'][result['name']] ? meta['lookUpValues'][result['name']]: this.fields.label;
+           this.fields.placeHolder = meta['lookUpPlaceholder'][result['name']] ? meta['lookUpPlaceholder'][result['name']]: this.fields.placeholder;
+           this.cdr.detectChanges();
         }
       });
     }
