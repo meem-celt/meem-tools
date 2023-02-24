@@ -1,11 +1,41 @@
 <div class="h-100 w-100 bw-color rounded" style="height: 550px;" *ngIf="metaConfig">
     <div class="d-flex align-items-center justify-content-between shb-20 p-4 border-bottom">
-        <div class="d-color">{{ metaConfig?.title ? metaConfig.title : '-' }}</div>
+        <div class="d-color sbh-16">{{ metaConfig?.title ? metaConfig.title : '-' }}</div>
         <span class="icon2-cross cg-color ic-12 cursor" (click)="closeModal()"></span>
     </div>
     <div class="d-flex" style="height: 486px;">
         <div class="w-50 p-4 border-right">
-            <button type="button" class="btn btn-outline-primary btn-lg btn-block" (click)="downloadTemplate()">Download Template</button>
+            <button type="button" class="btn btn-outline-primary btn-md btn-block" (click)="downloadTemplate()">Download Template</button>
+            <div class="creatives-list mt-2">
+                <div *ngIf="files.length > 0">
+                    <ng-container *ngFor="let file of filesArray; let i = index">
+                        <div class="left-file-preview position-relative mt-2">
+                            <div class="left-file-preview-inner">
+                                <div class="file-icon-wrapper overflow-hidden">
+                                    <ng-template #icon>
+                                        <span class="file-icon icon2-creatives"></span>
+                                    </ng-template>
+                                </div>
+                                <div class="file-details-wrapper d-flex flex-column justify-content-between pb-1">
+                                    <div class="d-flex flex-column justify-content-start">
+                                        <div style="max-width: 150px;" class="d-color t-14 mb-1" [appEllipses]="file['name']">
+                                            {{ file['name'] }}
+                                        </div>
+                                        <div class="row m-0 sg-color t-10">
+                                            <ng-container *ngIf="['video', 'image'].includes(file['type']['key'])">
+                                                <div>{{ (file['fileFormat'] ? file['fileFormat'] + ' | ' : '') + (file['dimensions']
+                                                    ? file['dimensions'] + ' | ' : '') + (file['size'] ? file['size'] : '') }}</div>
+                                            </ng-container>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <span *ngIf="!file['isImport']" (click)="handleFileRemoved(i)" class="remove-oval">---</span>
+                            <!-- <span *ngIf="i === activeFileIndex" class="icon2-chevron-right t-10 align-self-center ml-2 active-icon"></span> -->
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
             <div class="mt-4" >
                 <ngx-file-drop dropZoneClassName="upload-component-dropzone-wrapper file-ingestion" (onFileDrop)="dropped($event)" [accept]="acceptedFileFormats">
                     <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
@@ -23,5 +53,16 @@
         <div class="w-50" *ngIf="metaConfig.historyMeta">
             <app-file-history [fileData]="fileData" [meta]="metaConfig.historyMeta"></app-file-history>
         </div>
+    </div>
+    <div class="border-top">
+        <footer class="footer px-4 py-3">
+            <div class="d-flex justify-content-end">
+                <button type="button" (click)="closeModal();" class="btn btn-link btn-md" style="min-height:40px" >cancel</button>
+                <button type="button" (click)="handleFileUpload();" [disabled]="filesArray.length == 0"
+                    class="btn btn-primary btn-md sbh-14" style="min-height:40px">
+                    Upload
+                </button>
+            </div>
+        </footer>
     </div>
 </div>

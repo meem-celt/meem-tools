@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { lastValueFrom, Observable } from 'rxjs';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { AppConfig } from '../app.config';
 
 import { LoginModel } from '../_models/login';
@@ -1030,5 +1030,9 @@ export class ApiService {
 
   getBase(url): Observable<any> {
     return this.http.get<any>(url, { headers: this.headers });
+  }
+
+  getFileFromApi(url: string): Observable<HttpResponse<Blob>> {
+    return this.http.get<Blob>(url, { observe: 'response', responseType: 'blob' as 'json'});
   }
 }
