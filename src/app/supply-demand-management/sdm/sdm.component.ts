@@ -60,7 +60,6 @@ export class SdmComponent {
   }
 
   action(event) {
-    console.log(event)
     switch(event.type) {
       case "mediaPlan":
         this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, 'paneType': 'FormPane', 'data':{'key': 'createMediaPlan'} });
@@ -71,7 +70,6 @@ export class SdmComponent {
         this.cdr.detectChanges();
         break;
       case "dayClick":
-        console.log(event)
         this.modalService.show(DayDetailComponent, {
           id: 32, class: 'modal-lg modal-dialog-centered rounded',
           ignoreBackdropClick: false, keyboard: false, initialState: { externalData: event }

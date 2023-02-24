@@ -67,7 +67,7 @@ export class SummaryTableComponent implements OnDestroy {
           this.cdr.detectChanges();
         }
       }, error: error => {
-        console.log(error)
+        console.error(error)
       }})
     }
   }

@@ -16,7 +16,6 @@ export class PropertyComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.data.currentValue) {
-      console.log(this.data)
       this.createWidgetData(changes.data.currentValue)
     }
   }
