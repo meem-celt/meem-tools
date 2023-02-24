@@ -1,4 +1,4 @@
-import { Component, TemplateRef, Input, OnChanges, SimpleChanges, Renderer2 } from '@angular/core';
+import { Component, TemplateRef, Input, OnChanges, SimpleChanges, Renderer2, Output, EventEmitter } from '@angular/core';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { UntypedFormGroup, UntypedFormControl, Validators } from '@angular/forms';
@@ -13,6 +13,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
   styleUrls: ['./download-json.component.scss']
 })
 export class DownloadJSONComponent implements OnChanges {
+  @Output() public datatableDownloadEmit = new EventEmitter<{}>();
   @Input() tableId: number;
   @Input() params: any;
   @Input() isMetrics: boolean = false;
@@ -148,7 +149,10 @@ export class DownloadJSONComponent implements OnChanges {
 
   download() {
     if (this.downloadForm.valid) {
-      if (!this.isMetrics) {
+      if (this.meta && this.meta['isReportMetricAPI']) {
+        this.datatableDownloadEmit.emit(this.downloadForm.value);
+        this.cancel();
+      } else if (!this.isMetrics) {
         if (this.useExternalDataForDownload) {
           let result = '';
           this.customColumns = this.customColumns.sort((a, b) => a.order - b.order);

@@ -37,7 +37,7 @@
         <span *ngIf="downloadAble">
             <app-download-json [customPageHeader]="customPageHeader" [meta]="dTMeta" [useExternalDataForDownload]="useExternalDataForDownload" [externalData]="externalData" [isMetrics]="isMetrics"
                 [customColumns]="customColumns" [externalParams]="externalParams" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="downloadUrl ? downloadUrl : tableApiURL"
-                [title]="getPluralForm(footerTitle)" [filters]="filters" [urlId]="urlId" [currentTab]="currentTab">
+                [title]="getPluralForm(footerTitle)" [filters]="filters" [urlId]="urlId" [currentTab]="currentTab" (datatableDownloadEmit)="downloadDatatable($event)">
             </app-download-json>
         </span>
         <span class="dropdown" *ngIf="columnSelectionAble">
