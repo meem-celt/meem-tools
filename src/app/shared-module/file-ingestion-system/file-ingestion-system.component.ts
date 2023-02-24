@@ -119,8 +119,7 @@ export class FileIngestionSystemComponent implements OnInit {
     this.api.getFileFromApi(downloadURL).subscribe({ next: response =>{
       const downloadLink = document.createElement('a');
       downloadLink.href = URL.createObjectURL(new Blob([response.body], { type: response.body.type }));
-      // const contentDisposition = response.headers.get('content-disposition');
-      const fileName = "template"; //contentDisposition.split(';')[1].split('filename')[1].split('=')[1].trim();
+      const fileName = "template";
       downloadLink.download = fileName;
       downloadLink.click();
       this.utilService.setToast("Successfully Downloaded!");
