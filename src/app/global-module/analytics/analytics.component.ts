@@ -63,12 +63,12 @@ export class AnalyticsComponent implements OnInit {
           this.userService.userProfileDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
         }
         if (event['url'] === '/') {
-          if (!localStorage.getItem('currentUser') || !this.userService.userProfileDetails?.starting_page) {
+          if (!localStorage.getItem('currentUser') || !this.userService.userProfileDetails?.landing_page) {
             localStorage.clear();
             sessionStorage.clear();
             this.router.navigateByUrl('/systems/login');
           } else {
-            this.router.navigateByUrl(this.userService.userProfileDetails.starting_page);
+            this.router.navigateByUrl(this.userService.userProfileDetails.landing_page);
           }
         }
         this.timeSpentOnPageEnd = new Date().getTime();

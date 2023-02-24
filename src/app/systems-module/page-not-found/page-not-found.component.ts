@@ -22,6 +22,6 @@ export class PageNotFoundComponent implements OnInit {
   }
 
   home() {
-    this.router.navigateByUrl(this.userService.userProfileDetails.starting_page);
+    this.router.navigateByUrl(this.userService.userProfileDetails.landing_page);
   }
 }
