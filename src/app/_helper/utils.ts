@@ -392,12 +392,6 @@ export class Utility {
 
   static downloadFileFromAPI(response, value) {
     var newBlob = new Blob([response]);
-    const navigator = (window.navigator as any);
-    if (navigator && navigator.msSaveOrOpenBlob) {
-      navigator.msSaveOrOpenBlob(newBlob);
-      return;
-    }
-
     // For other browsers: 
     // Create a link pointing to the ObjectURL containing the blob.
     const downloadData = window.URL.createObjectURL(newBlob);

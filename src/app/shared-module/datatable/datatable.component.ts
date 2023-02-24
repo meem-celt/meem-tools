@@ -933,14 +933,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     const dt_report_params = this.metricService.setDatatableParams(
       report_parameters, this.globalFilter, this.filters, this.dynamicDimensions.concat(nonDynamicDimensionKey), this.sortingFilter,
       this.offset, this.limit, true);
-    this.utilService.setToast("File will be downloaded in sometime!");
+    this.utilService.setToast('', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14"> ' + this.footerTitle + ' will be downloaded in sometime! &nbsp;&nbsp; </span><span class="t-14 l-color"></span>' });
     this.service.postBaseUrlCSV('core/report/', dt_report_params).subscribe({
       next: response => {
         Utility.downloadFileFromAPI(response, event);
+        this.utilService.setToast("Downloaded Successfully");
       }, error: error => {
-        console.log(error);
-        this.dataShare.setLoaderState({ loading: false });
-        this.utilService.setToast("Error while downlading!");
+        this.utilService.setToast(this.footerTitle + " download failed.");
       }
     });
   }
