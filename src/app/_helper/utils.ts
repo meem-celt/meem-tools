@@ -389,4 +389,29 @@ export class Utility {
     a.click();
     document.body.removeChild(a);
   }
+
+  static downloadFileFromAPI(response, value) {
+    var newBlob = new Blob([response]);
+    const navigator = (window.navigator as any);
+    if (navigator && navigator.msSaveOrOpenBlob) {
+      navigator.msSaveOrOpenBlob(newBlob);
+      return;
+    }
+
+    // For other browsers: 
+    // Create a link pointing to the ObjectURL containing the blob.
+    const downloadData = window.URL.createObjectURL(newBlob);
+
+    var link = document.createElement('a');
+    link.href = downloadData;
+    link.download = `${value.file_name}.${value.format}`;
+    // this is necessary as link.click() does not work on the latest firefox
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+
+    setTimeout(function () {
+      // For Firefox it is necessary to delay revoking the ObjectURL
+      window.URL.revokeObjectURL(response);
+      link.remove();
+    }, 100);
+  }
 }
