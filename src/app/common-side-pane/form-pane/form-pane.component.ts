@@ -110,6 +110,7 @@ export class FormPaneComponent implements OnInit, OnDestroy {
           }
         }
         this.validations = [false];
+        this.formData = this.data.data['externalData'];
       }
     }
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
