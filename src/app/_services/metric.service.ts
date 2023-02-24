@@ -193,6 +193,12 @@ export class MetricService {
             });
         }
 
+        if (filters?.download) {
+            Object.assign(url == 'core/report/' ? returnParams : returnParams.report_parameters, {
+                "download": true
+            });
+        }
+
         return returnParams;
     }
 
@@ -307,7 +313,7 @@ export class MetricService {
         }
     }
 
-    setDatatableParams(config: any, globalFilter: any, subFilter: any, passed_dimesions = [], sortingFilter, offset, limit) {
+    setDatatableParams(config: any, globalFilter: any, subFilter: any, passed_dimesions = [], sortingFilter, offset, limit, download = false) {
         let reports = [];
         const supported_metrics = this.getSupportedMetrics(passed_dimesions);
         config.reports.forEach( report => {
@@ -321,11 +327,17 @@ export class MetricService {
                 reports.push(t);
             }
         });
-        const pagination = {
-            value: limit,
-            offset: offset
+        let filters = {};
+        Object.assign(filters, globalFilter, subFilter);
+        if (download) {
+            Object.assign(filters, {"download": true});
+        } else {
+            Object.assign(filters, {"pagination": {
+                value: limit,
+                offset: offset
+            }});
         }
         const updated_config = Object.assign(config, {"reports": reports});
-        return this.setParams({ "params": updated_config }, Object.assign({}, globalFilter, subFilter, {"pagination": pagination}));
+        return this.setParams({ "params": updated_config }, filters);
     }
 }

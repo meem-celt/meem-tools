@@ -926,6 +926,24 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
+  downloadDatatable(event) {
+    const report_parameters = JSON.parse(JSON.stringify(this.dataTableMeta.report_parameters));
+    const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
+    Object.assign(this.filters, { 'search': { "value": this.searchValue, 'searchFields': this.searchFields.replaceAll('$', '').split(',') } });
+    const dt_report_params = this.metricService.setDatatableParams(
+      report_parameters, this.globalFilter, this.filters, this.dynamicDimensions.concat(nonDynamicDimensionKey), this.sortingFilter,
+      this.offset, this.limit, true);
+    this.utilService.setToast('', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14"> ' + this.footerTitle + ' will be downloaded in sometime! &nbsp;&nbsp; </span><span class="t-14 l-color"></span>' });
+    this.service.postBaseUrlCSV('core/report/', dt_report_params).subscribe({
+      next: response => {
+        Utility.downloadFileFromAPI(response, event);
+        this.utilService.setToast("Downloaded Successfully");
+      }, error: error => {
+        this.utilService.setToast(this.footerTitle + " download failed.");
+      }
+    });
+  }
+
   get lastColumnName() {
     return this.columns[this.columns.length - 1].name;
   }
