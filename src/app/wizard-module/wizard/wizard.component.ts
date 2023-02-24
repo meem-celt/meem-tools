@@ -560,38 +560,40 @@ export class WizardComponent implements OnInit {
   }
 
   setErrors(event: UntypedFormGroup, currentPage = false) {
-    this.currentTabFormGroup = event;
-    let first = true;
-    for (let i = 0; i < this.errorFields.length; i++) {
-      let formField = this.currentTabFormGroup.controls[this.errorFields[i]];
-      if (formField) {
-        if (this.errorFieldSubscriptions[this.errorFields[i]]) {
-          this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
-        }
-        if (first) {
-          first = false;
-          setTimeout(() => {
-            const firstElementWithError = this.el.nativeElement.querySelector('#' + this.errorFields[i] + "_field");
-            if (firstElementWithError) {
-              firstElementWithError.scrollIntoView({behavior: "smooth", block:"end"});
-            }
-            this.cdr.detectChanges();
-          }, currentPage ? 0 : 2000);
-        }
-        setTimeout(() => {
-          formField.markAsTouched();
-          formField.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
-          event.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
-        }, currentPage ? 0 : 1500);
-        this.errorFieldSubscriptions[this.errorFields[i]] = formField.valueChanges.pipe(pairwise()).subscribe(([previousValue, currentValue]) => {
-          if (previousValue != currentValue) {
-            formField.setErrors(null);
-            event.setErrors(null);
+    if(event) {
+      this.currentTabFormGroup = event;
+      let first = true;
+      for (let i = 0; i < this.errorFields.length; i++) {
+        let formField = this.currentTabFormGroup.controls[this.errorFields[i]];
+        if (formField) {
+          if (this.errorFieldSubscriptions[this.errorFields[i]]) {
             this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
-            delete this.errorFieldSubscriptions[this.errorFields[i]];
-            this.errorFields.splice(i, 1);
           }
-        });
+          if (first) {
+            first = false;
+            setTimeout(() => {
+              const firstElementWithError = this.el.nativeElement.querySelector('#' + this.errorFields[i] + "_field");
+              if (firstElementWithError) {
+                firstElementWithError.scrollIntoView({behavior: "smooth", block:"end"});
+              }
+              this.cdr.detectChanges();
+            }, currentPage ? 0 : 2000);
+          }
+          setTimeout(() => {
+            formField.markAsTouched();
+            formField.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
+            event.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
+          }, currentPage ? 0 : 1500);
+          this.errorFieldSubscriptions[this.errorFields[i]] = formField.valueChanges.pipe(pairwise()).subscribe(([previousValue, currentValue]) => {
+            if (previousValue != currentValue) {
+              formField.setErrors(null);
+              event.setErrors(null);
+              this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
+              delete this.errorFieldSubscriptions[this.errorFields[i]];
+              this.errorFields.splice(i, 1);
+            }
+          });
+        }
       }
     }
   }
