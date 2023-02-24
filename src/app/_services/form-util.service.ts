@@ -147,10 +147,8 @@ export class FormUtilService {
             case 'link':
                 window.open(config.redirectionURL, '_blank');
                 break;
-            case "detailPage":
-                this.router.navigateByUrl(config.redirectionURL);
-                break;
             case 'routeLink':
+            case "detailPage":
                 if(config?.['meta'] && config.meta?.['isStateToBePassed']){
                     this.router.navigateByUrl(config.redirectionURL, { state: { formGroupConfig: config } });
                 } else {
