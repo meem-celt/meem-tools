@@ -22,7 +22,7 @@ const routes: Routes = [
   { path: 'revenueDrilldown', component: RevenueDrillDownComponent, canActivate: [AuthGuard] },
   { path: 'simulationSummary', component: SimulationComponent, canActivate: [AuthGuard] },
   { path: 'createSimulation', component: CreateSimulationComponent, canActivate: [AuthGuard] },
-  { path: 'simulationDetails/:id', component: SimulationDetailsComponent, canActivate: [AuthGuard] }
+  { path: 'simulationDetail/:id', component: SimulationDetailsComponent, canActivate: [AuthGuard] }
 ];
 
 @NgModule({
