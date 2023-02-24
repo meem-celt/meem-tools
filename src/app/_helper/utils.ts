@@ -380,4 +380,13 @@ export class Utility {
       return `${name}_${count}`;
     }
   }
+
+  static downloadFile(url) {
+    let a = document.createElement("a");
+    document.body.appendChild(a);
+    a.href = url;
+    a.target = '_blank';
+    a.click();
+    document.body.removeChild(a);
+  }
 }
