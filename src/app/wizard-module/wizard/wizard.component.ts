@@ -560,7 +560,7 @@ export class WizardComponent implements OnInit {
   }
 
   setErrors(event: UntypedFormGroup, currentPage = false) {
-    if(event) {
+    if (event) {
       this.currentTabFormGroup = event;
       let first = true;
       for (let i = 0; i < this.errorFields.length; i++) {
@@ -574,7 +574,7 @@ export class WizardComponent implements OnInit {
             setTimeout(() => {
               const firstElementWithError = this.el.nativeElement.querySelector('#' + this.errorFields[i] + "_field");
               if (firstElementWithError) {
-                firstElementWithError.scrollIntoView({behavior: "smooth", block:"end"});
+                firstElementWithError.scrollIntoView({ behavior: "smooth", block: "end" });
               }
               this.cdr.detectChanges();
             }, currentPage ? 0 : 2000);
