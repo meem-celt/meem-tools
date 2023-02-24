@@ -1390,7 +1390,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
     let data = { id: id, name: event?.data?.name, content_type_name: event?.data?.content_type_name };
     let resolvedData = {};
-    if(event?.option?.meta?.keyMapping && typeof rightClickConfig?.keyMapping === "object") {
+    if(event?.option?.meta?.keyMapping && typeof event?.option?.meta?.keyMapping === "object") {
       resolvedData = Utility.renameKeyWithNewName(event.option.meta.keyMapping, event.data);
     }
     switch (event.option?.actionType?.name) {
