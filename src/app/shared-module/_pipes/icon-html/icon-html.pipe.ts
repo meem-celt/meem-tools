@@ -85,7 +85,8 @@ export class IconHtmlPipe implements PipeTransform {
       case "Failed":
       case "failed":
       case "FAILED": 
-      case "Rejected":         
+      case "Rejected":      
+      case "Invalid":   
         html = `
             <span class="icon3-rejected ${customClasses ? customClasses : ''}"></span>
             `
@@ -129,6 +130,7 @@ export class IconHtmlPipe implements PipeTransform {
       case "SUCCESS":
       case "Inventory Available":
       case "Goal Available":
+      case "Valid":   
         html = `
             <span class="icon2-ready" style="font-size: 14px; ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span></span>
             `
