@@ -1101,6 +1101,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           this.form.controls[el['valueListenerKey']].valueChanges.subscribe(value => {
             if (value && value.hasOwnProperty(el['valueKey'])) {
               this.setParamsWithGetData({ [el.mapKey]: value[el['valueKey']] });
+              if(this.form.controls[el['valueListenerKey']].touched) {
+                this.form.controls[this.fields.key].setValue(null);
+              }
             }
           });
         }

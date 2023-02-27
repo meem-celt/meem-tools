@@ -10,10 +10,16 @@ export class StatusIconComponent {
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
   status;
+  iconKey;
+  toolTipKey;
 
   constructor(private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit() {
+    if(this.fields?.metaData) {
+      this.iconKey = this.fields.metaData?.iconKey ?? this.iconKey;
+      this.toolTipKey = this.fields.metaData?.toolTipKey ?? this.toolTipKey;
+    }
     if (this.form.controls[this.fields.key].value) {
        this.status = this.form.controls[this.fields.key].value;
     }
@@ -21,6 +27,7 @@ export class StatusIconComponent {
       this.form.controls[this.fields.key].valueChanges.subscribe(value => {
           if(value) {
             this.status = value;
+            this.cdr.detectChanges();
           }
       });
     }
