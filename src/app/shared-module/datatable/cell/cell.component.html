@@ -13,7 +13,7 @@
             cellValue ? cellValue.toFixed(2) : 0 }} %</span>
     </span>
     <span *ngIf="cellColumn.columnType==='number'" [ngClass]="endAction ? 'end-date' : ''" class="w-100">
-        <span tooltip="{{ cellValue | formatNumberCommas : {'type':'number'} }}" placement="top" container="body">>{{
+        <span tooltip="{{ cellValue | formatNumberCommas : {'type':'number'} }}" placement="top" container="body">{{
             cellValue | numberFormat }}</span>
     </span>
     <span *ngIf="cellColumn.columnType==='rawNumber'" [ngClass]="endAction ? 'end-date' : ''">
