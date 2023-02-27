@@ -5,7 +5,10 @@
     [externalData]="externalData"
     (outputFormGroup)="outputFormGroupParent($event)"
     ></app-common-form>
-    <app-meta-data-grid *ngIf="formName && (metaDataConfig | json) != '{}'" [metaDataConfig]="metaDataConfig" [data]="data" [componentName]="formName"></app-meta-data-grid>
+    <div [ngClass]="metaDataConfig?.cssClass ?? ''">
+        <app-meta-data-grid *ngIf="formName && (metaDataConfig | json) != '{}'" [metaDataConfig]="metaDataConfig"
+            [data]="data" [componentName]="formName"></app-meta-data-grid>
+    </div>
 </div>
 <div class="d-flex col-12 m-3" style="height: calc(100vh - 350px);">
     <app-common-form [formName]="formName"
