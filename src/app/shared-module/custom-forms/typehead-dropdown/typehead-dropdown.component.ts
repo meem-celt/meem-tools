@@ -1094,7 +1094,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   setDynamicFilters() {
-    let dynamicFiltersMeta = this.fields?.metaData?.['setDynamicFilters'] ?? {};
+    let dynamicFiltersMeta = this.fields?.metaData?.['setDynamicFilters'];
     if (dynamicFiltersMeta && Array.isArray(dynamicFiltersMeta)) {
       dynamicFiltersMeta.forEach(el => {
         if (el?.mapKey && el?.valueKey && this.form?.controls?.[el['valueListenerKey']]) {
