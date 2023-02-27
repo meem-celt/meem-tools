@@ -40,6 +40,7 @@ export class CellComponent implements OnChanges {
   isBoolean: boolean;
   tooltip: string;
   currentPermission: string;
+  utility = Utility;
 
   constructor(
     private preferences: PrefrencesService,
