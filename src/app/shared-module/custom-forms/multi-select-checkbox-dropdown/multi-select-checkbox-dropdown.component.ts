@@ -25,6 +25,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   setHeight: string = 'h40';
   loading = false;
   singleCheckbox = false;
+  pkKey = "id";
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) { }
@@ -32,6 +33,9 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   ngAfterViewInit() {
     if (this.fields.metaData && this.fields.metaData['singleCheckbox']) {
       this.singleCheckbox = true;
+    }
+    if (this.fields.metaData?.customPrimaryKey) {
+      this.pkKey = this.fields.metaData.customPrimaryKey;
     }
     this.getHeight();
     this.setDefaultOption();
@@ -122,7 +126,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   checkIfAlreadySelected(object_id) {
     if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
       const selectedItems = this.form.controls[this.fields.key].value;
-      if (selectedItems && selectedItems.length > 0 && selectedItems.findIndex(el => el["id"] == object_id) !== -1) {
+      if (selectedItems && selectedItems.length > 0 && selectedItems.findIndex(el => el[this.pkKey] == object_id) !== -1) {
         return true;
       }
       return false;
@@ -135,35 +139,35 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
       values = this.form.controls[this.fields.key].value;
       if (values.length > 0) {
         const isAll = this.options.filter(el => el["name"]?.toLowerCase() == 'all');
-        if (isAll.length > 0 && object_id == isAll[0]["id"] && event.target.checked) {
+        if (isAll.length > 0 && object_id == isAll[0][this.pkKey] && event.target.checked) {
           values = isAll;
         } else {
-          if (isAll.length > 0 && object_id != isAll[0]["id"]) {
-            const index = values.findIndex(el => el["id"] == isAll[0]["id"]);
+          if (isAll.length > 0 && object_id != isAll[0][this.pkKey]) {
+            const index = values.findIndex(el => el[this.pkKey] == isAll[0][this.pkKey]);
             if (index > -1) {
               values.splice(index, 1);
             }
           }
           if (event.target.checked) {
-            const index = this.options.findIndex(el => el["id"] == object_id);
+            const index = this.options.findIndex(el => el[this.pkKey] == object_id);
             if (index > -1) {
               values.push(this.options[index]);
             }
           } else {
-            const index = values.findIndex(el => el["id"] == object_id);
+            const index = values.findIndex(el => el[this.pkKey] == object_id);
             if (index > -1) {
               values.splice(index, 1);
             }
           }
         }
       } else {
-        const index = this.options.findIndex(el => el["id"] == object_id);
+        const index = this.options.findIndex(el => el[this.pkKey] == object_id);
         if (index > -1) {
           values = [this.options[index]];
         }
       }
     } else {
-      const index = this.options.findIndex(el => el["id"] == object_id);
+      const index = this.options.findIndex(el => el[this.pkKey] == object_id);
       if (index > -1) {
         values.push(this.options[index]);
       }

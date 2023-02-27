@@ -76,6 +76,9 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
         this.checkIfAlreadyExist(res);
         this.checkToSumUpValuesInOtherField(res);
         this.checkForParentAndSetErrors(res);
+        if(this.fields?.metaData?.['type'] === 'number' && (res).toString().includes(',') ) {
+          this.form.controls[this.fields.key].setValue(res.replaceAll(',', '') )
+        }  
       } else {
         this.form.controls[this.fields.key].setValue(null, { emitEvent: false });
         if (!this.form.controls[this.fields.key].invalid) {
