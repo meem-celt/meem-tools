@@ -9,7 +9,6 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
 import { BaseInputField } from '../custom-forms/base-input.field';
-import { WizardService } from 'src/app/wizard-module/_service/wizard.service';
 
 @Component({
   selector: 'app-common-form',
@@ -26,7 +25,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Output() removeKeysFromStorage = new EventEmitter<Object>();
   @Output() formConfig = new EventEmitter<any>();
   @Output() formLoaded = new EventEmitter<boolean>();
-  @Output() formConfiguration = new EventEmitter<any>();
+  @Output() fieldsConfiguration = new EventEmitter<any>();
   @Input() formName: string;
   @Input() id: number;
   @Input() form: UntypedFormGroup;
@@ -125,10 +124,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         }
         processedValue = this.fieldCS.toValues(processedFields, this.form.getRawValue(), this.form['isEditForm']);
         processedValue = this.fieldCS.setCustomFieldsData(processedValue, processedFields);
-        processedValue = this.fieldCS.setExtraFieldsData(processedValue, processedFields);
         let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
         value = this.fieldCS.setCustomFieldsData(value, this.fields);
-        value = this.fieldCS.setExtraFieldsData(value, this.fields);
         this.values.emit(value);
         this.processedValues.emit(processedValue);
         this.form.markAsUntouched();
@@ -216,7 +213,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         if (!result.results || result.results.length == 0) {
           this.formLoaded.emit(true);
         }
-        this.formConfiguration.emit(result.results);
         this.loadForm(result.results, (parentKey ? parentKey : formName));
         this.setFormOrderingState(result.results, parentKey);
         this.cdr.detectChanges();
@@ -240,6 +236,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.outputFormGroupEmitter();
       this.getEditData(fields['fields'].map((el: any) => el.key), formName, fields['fields']);
+      this.fieldsConfiguration.emit(this.fields);
     });
     if (formData && formData[0] && formData[0]['meta']) {
       if (formData[0]['meta']['hasUploadComponent']) {
@@ -577,10 +574,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
           this.formValueSubscription = this.form.valueChanges.pipe(debounceTime(1000)).subscribe(() => {
             let processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue(), this.form['isEditForm']);
             processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.fields);
-            processedValue = this.fieldCS.setExtraFieldsData(processedValue, this.fields);
             let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
             value = this.fieldCS.setCustomFieldsData(value, this.fields);
-            value = this.fieldCS.setExtraFieldsData(value, this.fields);
             this.values.emit(value);
             this.processedValues.emit(processedValue);
           });
