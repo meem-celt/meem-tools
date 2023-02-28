@@ -188,7 +188,7 @@ export class IconHtmlPipe implements PipeTransform {
         break;  
         
         case 'Processing':
-          html = `<div class="d-flex justify-content-center align-items-center spinner-loader"
+          html = `<div class="justify-content-center align-items-center spinner-loader"
                     style="min-height:10px;color: #707493">
                     <div class="spinner-border" style="width: 1rem; height: 1rem;" role="status"></div>
                   </div>`
