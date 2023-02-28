@@ -418,7 +418,8 @@ import { InformationComponent } from './datatable/cell/information/information.c
     LoaderComponent,
     PopupInfoComponent,
     FileIngestionSystemComponent,
-    SimpleDatatableComponent
+    SimpleDatatableComponent,
+    StatusIconComponent
   ],
   providers: [
     FormatNumberPipe,
