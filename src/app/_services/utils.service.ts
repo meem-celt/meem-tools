@@ -653,7 +653,7 @@ export class UtilsService {
     return obj;
   }
   
-  setToasterHTML(status: string, text: string, closeButtonText? :string) {
+  setToasterHTML(status: string, text: string, closeButtonText? :string , multipleErrors?) {
     let spinner = '';
     switch (status) {
       case ('success'):
@@ -668,7 +668,15 @@ export class UtilsService {
       default:
         break;
     }
-    this.setToast('', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` }, closeButtonText);
+    let snackbarText = !multipleErrors ? text : '';
+    if(multipleErrors && Array.isArray(multipleErrors)) {
+      let innerText = ''
+      multipleErrors.forEach(error => {
+        innerText += `<div class="mt-1">${error}&nbsp;&nbsp;</div>`
+      });
+      snackbarText = `<div class="mx-0>${innerText}</div>`
+    }
+    this.setToast('', { html: spinner + `<span class="ml-2 d-color sbh-14">${snackbarText} &nbsp;&nbsp;</span>` }, closeButtonText);
   }
 
   isFileExtensionMatching(filename, extensions) {
