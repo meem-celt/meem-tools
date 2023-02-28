@@ -193,7 +193,7 @@ export class WizardComponent implements OnInit {
   async updateData(result: any) {
     sessionStorage.setItem("wizard", JSON.stringify(result));
     if (this.tabConfig?.meta?.validations && (!this.id || this.duplicateData)) {
-      this.validations = this.tabConfig.meta.validations;
+      this.validations = [...this.tabConfig.meta.validations];
     } else if (this.id && !this.duplicateData) {
       this.validations = [];
       for (let i = 0; i < this.wizardTabs.length; i++) {
@@ -375,13 +375,15 @@ export class WizardComponent implements OnInit {
     this.id = null;
     this.caption = '';
     this.changeTabIndex = 0;
-    sessionStorage.removeItem('wizard');
+    sessionStorage.setItem('wizard', '{}');
     sessionStorage.removeItem('wizardProcessed');
     sessionStorage.removeItem("lineItem");
     this.populated = false;
     this.errorCount = 0;
     this.summaryTabs = [];
-    this.updateData({});
+    this.validations = this.tabConfig?.meta?.validations ? [...this.tabConfig.meta.validations] : Array(this.wizardTabs.length).fill(false);
+    this.setSummaryData();
+    this.loaded = true;
     if (this.activeTabIndex == 0) {
       this.reset++;
     } else {
