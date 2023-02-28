@@ -24,7 +24,7 @@ export class StatusIconComponent {
     if(this.statusConfig) {
       this.setConfigs(this.statusConfig);
     }
-    if (this.form.controls[this.fields.key].value) {
+    if (this.form?.controls?.[this.fields.key]?.value) {
        this.status = this.form.controls[this.fields.key].value;
     }
     if(this.form?.controls?.[this.fields.key]) {

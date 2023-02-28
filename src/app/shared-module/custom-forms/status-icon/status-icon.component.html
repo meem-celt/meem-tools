@@ -1,4 +1,4 @@
-<div [formGroup]="form" *ngIf="iconKey && status?.[iconKey]">
+<div *ngIf="iconKey && status?.[iconKey]">
     <div class="justify-content-center align-items-center"
         [innerHTML]="status[iconKey] | iconHtml : extraCSS ?? 'ic-12 d-color pr-2'"
         tooltip="{{ status[toolTipKey] ?? ''}}" container="body"
