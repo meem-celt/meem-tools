@@ -939,13 +939,18 @@ export class UtilsService {
     });
   }
 
-  setErrorsForMultiInputFields(errorArr, formArray) {
+  setErrorsForMultiInputFields(errorArr, formArray, meta) {
     errorArr.forEach((response, index) => {
       const controls = formArray.controls?.[index]?.['controls'] ?? '';
       if (controls) {
         formArray.controls[index]['customError'] = [];
         if (response.hasOwnProperty("id")) {
           controls['id'].setValue(response['id']);
+          if (meta?.['updateFieldsAfterSubmit'] && Array.isArray(meta['updateFieldsAfterSubmit'])) {
+            meta['updateFieldsAfterSubmit'].forEach(el => {
+              controls[el] ? controls[el].setValue(response[el]) : '';
+            });
+          }
         } else {
           Object.keys(response).map(errorField => {
             if (controls[errorField]) {
