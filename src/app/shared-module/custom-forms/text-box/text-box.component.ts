@@ -25,6 +25,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
   numberPattern = "/\d+/g";
   disabled = false;
   validators = Validators;
+  Utility = Utility;
   valueChangeCount = 0;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService,
