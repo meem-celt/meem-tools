@@ -20,7 +20,7 @@ export class LeadSummaryTabComponent {
   lineItemsData = [];
   popUpMeta = {};
   popUpData = {};
-  fields = 'id,name,value,startDate,endDate,discount,rate,quantity,display_value,currency,rate_card_dimension_name,rateDetails';
+  fields = 'id,name,value,startDate,endDate,discount,rate,quantity,display_value,currency,rate_card_dimension_name,rateDetails,media_plan_status';
   allLoaded = [false, false];
   constructor(private service: ApiService, private router: Router) { }
 
@@ -50,6 +50,7 @@ export class LeadSummaryTabComponent {
             data['id'] = lineItem.id;
             data['name'] = lineItem.name;
             data['value'] = lineItem.value;
+            data['media_plan_status'] = lineItem.media_plan_status;
             data['info'] = [
               { 'name': 'start-end', 'value': `${format(new Date(lineItem['startDate']), "dd MMM' ''").concat(format(new Date(lineItem['startDate']), 'yy'))} - ${format(new Date(lineItem['endDate']), "dd MMM' ''").concat(format(new Date(lineItem['endDate']), 'yy'))}` },
               { 'name': 'RATE / QTY (DISC.)', 'value': `${lineItem.rate} / ${lineItem.quantity} (${discount})`},

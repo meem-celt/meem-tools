@@ -9,16 +9,20 @@ import { UntypedFormGroup } from '@angular/forms';
 export class StatusIconComponent {
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
-  status;
+  @Input() statusConfig = {};
+  @Input() status;
   iconKey;
   toolTipKey;
+  extraCSS;
 
   constructor(private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit() {
     if(this.fields?.metaData) {
-      this.iconKey = this.fields.metaData?.iconKey ?? this.iconKey;
-      this.toolTipKey = this.fields.metaData?.toolTipKey ?? this.toolTipKey;
+      this.setConfigs(this.fields.metaData);
+    }
+    if(this.statusConfig) {
+      this.setConfigs(this.statusConfig);
     }
     if (this.form.controls[this.fields.key].value) {
        this.status = this.form.controls[this.fields.key].value;
@@ -32,6 +36,12 @@ export class StatusIconComponent {
       });
     }
     this.cdr.detectChanges();
+  }
+
+  setConfigs(config) {
+    this.iconKey = config?.['iconKey'] ?? this.iconKey;
+    this.toolTipKey = config?.['toolTipKey'] ?? this.toolTipKey;
+    this.extraCSS = config?.['extraCSS'] ?? this.extraCSS;
   }
  
 }
