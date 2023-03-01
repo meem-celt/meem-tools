@@ -202,7 +202,7 @@ export class WizardService {
                 this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')), formType);
             }
             this.toNavigate(isError, metaDataURL, id, duplicateData);
-            return error?.isError ?? error;
+            return error?.error ?? error;
         });
     }
 
