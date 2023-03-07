@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
-import { Router, NavigationEnd, NavigationStart, ActivatedRoute, RouteConfigLoadEnd, RoutesRecognized, ActivationStart, ActivationEnd, ChildActivationEnd, ResolveStart } from '@angular/router';
+import { Router, NavigationEnd, NavigationStart, ActivatedRoute, ResolveStart } from '@angular/router';
 import { lastValueFrom } from 'rxjs';
 import { NgxHotjarService } from 'ngx-hotjar';
 import { Userpilot } from 'userpilot';
@@ -33,7 +33,7 @@ export class AnalyticsComponent implements OnInit {
   userDetails: any;
   commonSidePaneToggle = false;
   userPilotEnabled = false;
-  isLoginPage = true;
+  isSystemsPage = true;
   loader: any;
   topHalfBoundHeight: number;
 
@@ -54,11 +54,23 @@ export class AnalyticsComponent implements OnInit {
   ) {
     this.mixpanelService.initializeMixPanel();
     this.userDetails = { ...this.userService.userProfileDetails };
-    if (!this.router.url.includes('/login')) {
-      this.isLoginPage = false;
+    if (!this.router.url.includes('systems')) {
+      this.isSystemsPage = false;
     }
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
+        if (!this.userService?.userProfileDetails && localStorage.getItem('userProfileDetails')) {
+          this.userService.userProfileDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+        }
+        if (event['url'] === '/') {
+          if (!localStorage.getItem('currentUser') || !this.userService.userProfileDetails?.starting_page) {
+            localStorage.clear();
+            sessionStorage.clear();
+            this.router.navigateByUrl('/systems/login');
+          } else {
+            this.router.navigateByUrl(this.userService.userProfileDetails.starting_page);
+          }
+        }
         this.timeSpentOnPageEnd = new Date().getTime();
         if (!this.mixpanelService.superProperties) {
           if (this.userService.userProfileDetails) {
@@ -74,26 +86,33 @@ export class AnalyticsComponent implements OnInit {
         }
       }
       if (event instanceof ResolveStart) {
+        if (event.url != event.urlAfterRedirects) {
+          if (['/systems/pageNotFound', '/systems/permissionDenied'].includes(event.urlAfterRedirects)) {
+            localStorage.setItem('previousUrl', event.url);
+          } else {
+            localStorage.removeItem('previousUrl');
+          }
+        }
         let route = event.url;
-        if (route.includes('tickets') || route.includes('revenueDrilldown') || route.includes('revenueRecon')) {
+        let routeRedirect = event.urlAfterRedirects;
+        if (route.includes('ticket') || route.includes('revenueDrilldown') || route.includes('revenueRecon')) {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
         } else if (route.includes('dashboard')) {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
         } else if (route.includes('settings')) {
-          document.getElementsByTagName('body')[0].style.background = 'linear-gradient(180deg, #1A1C2A 40%, #DFDFE6 40%)';
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'linear-gradient(180deg, #1A1C2A 40%, #DFDFE6 40%)';
         } else {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
         }
-        if (route.includes('dashboard') || route.includes('login')) {
-          document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
-        } else if (route.includes('settings')) {
-          document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
+        if (route.includes('settings') || route.includes('dashboard') || route.includes('login')) {
+          document.documentElement.style.setProperty('--backgroundImageHeight', '100%');
+        } else if (route.includes('simulation') || route.includes('notification') || route.includes('creatives')) {
+          document.documentElement.style.setProperty('--backgroundImageHeight', '50%');
+        } else if (route.includes('systems') || routeRedirect.includes('systems')) {
+          document.documentElement.style.setProperty('--backgroundImageHeight', '0%');
         }
       }
       if (event instanceof NavigationEnd) {
-        if (event['url'] === '/') {
-          this.router.navigateByUrl('core');
-        }
         if (event.id === 1 && event.url === event.urlAfterRedirects) {
           let crumbs = JSON.parse(localStorage.getItem('breadcrumbs'));
           this.breadcrumbService.setArray(crumbs);
@@ -102,14 +121,18 @@ export class AnalyticsComponent implements OnInit {
         this.timeSpentOnPageStart1 = new Date().getTime();
 
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
-          this.pageLoadedEvent("Login");
+          this.pageLoadedEvent('Login');
           this.initialLoad = true;
-          this.isLoginPage = true;
           lastValueFrom(this.service.getBaseURL('core/users/me/?fields=id,username')).then(result => {
             this.router.navigateByUrl('core');
           });
+        } else if (event['url'].includes('systems') || event['urlAfterRedirects'].includes('systems')) {
+          this.isSystemsPage = true;
+          if (!this.initialLoad) {
+            this.userService.load().subscribe();
+          }
         } else {
-          this.isLoginPage = false;
+          this.isSystemsPage = false;
           if (environment.cache) {
             if (this.cacheResetInterval) {
               clearInterval(this.cacheResetInterval);
@@ -130,24 +153,24 @@ export class AnalyticsComponent implements OnInit {
               }
             });
             this.callFCMService();
-          } else if (this.userPilotEnabled) {
-            if (this.userService?.userProfileDetails) {
-              this.userService.load().subscribe();
+          } else {
+            this.userService.load().subscribe();
+            if (this.userPilotEnabled) {
+              Userpilot.reload();
             }
-            Userpilot.reload();
-          }           
+          }
+          sessionStorage.removeItem('wizard');
+          sessionStorage.removeItem('wizardProcessed');
         }
         let url = this.router.url;
         let title = url;
-        if (!title.includes('dashboard')) {
-          if (title.split('/').length == 4) {
-            let titleArray = title.split('/');
-            titleArray.pop();
-            title = titleArray.join('/');
-          }
-          this.pageLoadedEvent(title);
+        if (title.split('/').length == 4) {
+          let titleArray = title.split('/');
+          titleArray.pop();
+          title = titleArray.join('/');
         }
-        if (!(event['url'].includes('dashboard') || event['url'].includes('login') || event['url'].includes('settings'))) {
+        this.pageLoadedEvent(title);
+        if (!(event['url'].includes('dashboard') || event['url'].includes('systems') || event['url'].includes('settings'))) {
           this.topHalf();
         }
       }
@@ -162,14 +185,6 @@ export class AnalyticsComponent implements OnInit {
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
       let url = this.router.url;
       let title = url;
-      if (title.includes('dashboard')) {
-        if (result['title']) {
-          title = result['title'];
-        } else {
-          title = 'dashboard';
-        }
-        this.pageLoadedEvent(title);
-      }
       if (result['data'] && (url.includes('leadDetail') || url.includes('lineItemDetail') || url.includes('goalDetail'))) {
         let name = '';
         if (url.includes('leadDetail')) {
@@ -203,7 +218,7 @@ export class AnalyticsComponent implements OnInit {
   }
 
   topHalf() {
-    const topHalf = document.getElementsByClassName("top-half");
+    const topHalf = document.getElementsByClassName('top-half');
     if (topHalf.length) {
       let topHalfBoundHeight = topHalf[0].getBoundingClientRect().height;
       if (topHalfBoundHeight) {
@@ -249,8 +264,8 @@ export class AnalyticsComponent implements OnInit {
 
   userPilot(preferences, users) {    
     if (preferences && users) {
-      const userPiloKey = preferences[preferences.findIndex(x => x['name'] === "userPilotKey")]['value'];
-      this.userPilotEnabled = preferences[preferences.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
+      const userPiloKey = preferences[preferences.findIndex(x => x['name'] === 'userPilotKey')]['value'];
+      this.userPilotEnabled = preferences[preferences.findIndex(x => x['name'] === 'userPilotEnabled')]['value'];
       if (userPiloKey && this.userPilotEnabled) {
         Userpilot.initialize(userPiloKey);
         Userpilot.identify(users.id, { name: users.first_name, email: users.email, created_at: users.last_login });
@@ -260,9 +275,9 @@ export class AnalyticsComponent implements OnInit {
     
   loadHotjar(preferences, user) {
     if (preferences) {
-      const hotjarId = preferences[preferences.findIndex(x => x['name'] === "hotjarId")]['value'];
-      const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
-      const hotjarSV = preferences[preferences.findIndex(x => x['name'] === "hotjarSV")]['value'];
+      const hotjarId = preferences[preferences.findIndex(x => x['name'] === 'hotjarId')]['value'];
+      const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === 'hotjarEnabled')]['value'];
+      const hotjarSV = preferences[preferences.findIndex(x => x['name'] === 'hotjarSV')]['value'];
       if (hotjarId && hotjarEnabled && hotjarSV) {
         this.hjService.hj(hotjarId, hotjarSV);
       }
@@ -337,7 +352,7 @@ export class AnalyticsComponent implements OnInit {
 
   @HostListener('window:keydown', ['$event'])
   onKeyPress(event: KeyboardEvent) {
-    if ((event.ctrlKey || event.metaKey) && event.key == "/" && !this.isLoginPage) {
+    if ((event.ctrlKey || event.metaKey) && event.key == '/' && !this.isSystemsPage) {
       if (this.modalService.getModalsCount() > 0 || this.commonSidePaneToggle) {
         return;
       }
@@ -347,7 +362,7 @@ export class AnalyticsComponent implements OnInit {
     }
   }
   
-  @HostListener("window:beforeunload", ["$event"])
+  @HostListener('window:beforeunload', ['$event'])
   applicationClose(event: any) {
     this.pageLoadedEvent('/');
   }

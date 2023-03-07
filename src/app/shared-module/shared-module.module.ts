@@ -38,7 +38,6 @@ import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { TabsComponent } from './tabs/tabs.component';
 import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
 import { ValueRangeComponent } from './custom-forms/value-range/value-range.component';
-import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-dropdown.component';
 import { KeyValueComponent } from './custom-forms/key-value/key-value.component';
@@ -97,7 +96,6 @@ import { SearchFocusDirective } from './_directive/search-focus.directive';
 import { ImageUploadComponent } from './custom-forms/image-upload/image-upload.component';
 import { ToggleFieldComponent } from './custom-forms/toggle-field/toggle-field.component';
 import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
-import { RevenueReconciledComponent } from '../revenue-drill-down/revenue-drill-down/revenue-reconciled/revenue-reconciled.component';
 import { RevenueBreakdownWidgetComponent } from './charts/revenue-breakdown-widget/revenue-breakdown-widget.component';
 import { TextAreaComponent } from './custom-forms/text-area/text-area.component';
 import { CreateButtonFormFieldComponent } from './custom-forms/create-button-form-field/create-button-form-field.component';
@@ -132,7 +130,6 @@ import { ContentTreeWrapperComponent } from './custom-forms/content-tree-wrapper
 import { ContentTreeComponent } from './custom-forms/content-tree-wrapper/content-tree/content-tree.component';
 import { NotificationsPermissionsComponent } from './notifications-permissions/notifications-permissions.component';
 import { MetaDataGridComponent } from './meta-data-grid/meta-data-grid.component';
-import { GridContainerComponent } from './grid-container/grid-container/grid-container.component';
 import { FormatTimeDifferencePipe } from '../_pipes/format-time-difference.pipe';
 import { IconHtmlPipe } from './_pipes/icon-html/icon-html.pipe';
 
@@ -150,7 +147,6 @@ import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-
 import { FormatDatePipe } from '../_pipes/formatDate/format-date.pipe';
 
 import { DatatableChartComponent } from './tabs/datatable-chart/datatable-chart.component';
-import { ChartistModule } from 'ng-chartist';
 import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/chart-details.component';
 import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
 import { ClipboardDirective } from './_directive/clipboard.directive';
@@ -171,8 +167,10 @@ import { TerminologyComponent } from './Terminology/terminology.component';
 import { FormatNumberCommasDirective } from './_directive/format-number-commas/format-number-commas.directive';
 import { CampaignSummaryPaneComponent } from '../shared-module/campaign-summary-pane/campaign-summary-pane.component';
 import { EntityOptionsComponent } from '../shared-module/entity-options/entity-options.component';
+import { CommonDropdownComponent } from './common-dropdown/common-dropdown.component';
 import { LoaderComponent } from './loader/loader.component';
 import { PopupInfoComponent } from './popup-info/popup-info.component';
+import { NgxEchartsModule } from 'ngx-echarts';
 
 @NgModule({
   declarations: [
@@ -201,7 +199,6 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     TabsComponent,
     MultiSelectCheckboxComponent,
     ValueRangeComponent,
-    NonAjaxSearchPipe,
     EllipsesDirective,
     SimpleDropdownComponent,
     BooleanCheckboxComponent,
@@ -264,7 +261,6 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     MultiSelectCheckboxDropdownTogglableComponent,
     CommonFormComponent,
     DoubleClickFieldComponent,
-    RevenueReconciledComponent,
     DatatableDocumentsGenericComponent,
     ClientNameConventionPipe,
     DummyTabComponent,
@@ -294,7 +290,6 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     ContentTreeComponent,
     NotificationsPermissionsComponent,
     MetaDataGridComponent,
-    GridContainerComponent,
     FormatTimeDifferencePipe,
     IconHtmlPipe,
     TextBoxEditorComponent,
@@ -323,6 +318,7 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     FormatNumberCommasDirective,
     CampaignSummaryPaneComponent,
     EntityOptionsComponent,
+    CommonDropdownComponent,
     LoaderComponent,
     PopupInfoComponent
   ],
@@ -342,7 +338,9 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     RouterModule,
     TooltipModule.forRoot(),
     AccordionModule.forRoot(),
-    ChartistModule
+    NgxEchartsModule.forRoot({
+      echarts: () => import('echarts')
+    })
   ],
   exports: [
     TabsComponent,
@@ -378,14 +376,12 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     DoubleClickFieldComponent,
     CommonDatatableComponent,
     TypeIconPipe,
-    RevenueReconciledComponent,
     DictToArrayPipe,
     StatusHTMLPipe,
     ClientNameConventionPipe,
     FormatTimePipe,
     NotificationsPermissionsComponent,
     MetaDataGridComponent,
-    GridContainerComponent,
     FormatTimeDifferencePipe,
     IconHtmlPipe,
     ClipboardDirective,
@@ -401,12 +397,13 @@ import { PopupInfoComponent } from './popup-info/popup-info.component';
     RightClickDropdownComponent,
     CampaignSummaryPaneComponent,
     EntityOptionsComponent,
+    DatatableToggleComponent,
+    CommonDropdownComponent,
     LoaderComponent,
     PopupInfoComponent
   ],
   providers: [
     FormatNumberPipe,
-    NonAjaxSearchPipe,
     BsModalRef,
     AlignValuesRightPipe,
     ClientNameConventionService,

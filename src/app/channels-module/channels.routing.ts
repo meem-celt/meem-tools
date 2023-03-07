@@ -12,8 +12,7 @@ const routes: Routes = [
   { path: '', component: ChannelsComponent, canActivate: [AuthGuard] },
   { path: 'advertiser/:id', component: AdvertiserDetailComponent, canActivate: [AuthGuard] },
   { path: 'brand/:id', component: BrandDetailComponent, canActivate: [AuthGuard] },
-  { path: 'agency/:id', component: AgencyDetailComponent, canActivate: [AuthGuard] },
-  { path: '**', redirectTo: 'login' }
+  { path: 'agency/:id', component: AgencyDetailComponent, canActivate: [AuthGuard] }
 ];
 
 @NgModule({

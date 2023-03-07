@@ -11,7 +11,7 @@ import { DatePickerRangeField } from '../date-range-picker/datepicker-range.fiel
 import { TagField } from '../tags/tags.field';
 import { ProgressChipsField } from '../progress-chips/progess-chips.field';
 import { MultiSelectTypeheadDropdownField } from '../multi-select-typehead-drop-down/multi-select-typehead-drop-down.field';
-import { InputFieldConfig } from '../../_config/input-field.config';
+import { InputFieldConfig } from '../../../_config/input-field.config';
 import { MultiSelectCheckboxField } from '../multi-select-checkbox/multi-select-checkbox.field';
 import { ValueRangeField } from '../value-range/value-range.field';
 import { SimpleDropdownField } from '../simple-dropdown/simple-dropdown.field';
@@ -288,6 +288,23 @@ export class FieldControlService {
     return patchData;
   }
 
+  setExtraFieldsData(patchData: any, extraFields: any[]) {
+    let formattedExtraFields = {};
+    extraFields = extraFields.filter(field => field?.metaData?.['isExtraField']);
+    if (extraFields?.length) {
+      extraFields.forEach(field => {
+        if (field.key && patchData.hasOwnProperty(field.key)) {
+          formattedExtraFields[field.key] = patchData[field.key];
+          delete patchData[field.key];
+        }
+      });
+      if (Object.keys(formattedExtraFields).length) {
+        patchData['extra_data'] = formattedExtraFields;
+      }
+    }
+    return patchData;
+  }
+
   populateValuesToFormFields(formFields, values) {
     formFields.forEach(field => {
       if (values.hasOwnProperty(field['key'])) {
@@ -445,7 +462,6 @@ export class FieldControlService {
                 formGroup.controls[field['key']].setValue([startDate, endDate]);
               }else{
                 formGroup.controls[field['key']].setValue(null);
-                formGroup.controls[field['key']].markAsTouched();
                 formGroup.controls[field['key']].setErrors({'incorrect': true,'customError':`Please enter a valid ${field?.label?.toLowerCase()}`});
               }
             }
@@ -470,7 +486,10 @@ export class FieldControlService {
             break;
           case (InputFieldConfig.multiInputFields):
             if (field['value'] !== undefined && Array.isArray(field['value']) && field['value'].length > 0) {
-              formGroup.controls[field['key']].setValue(field['value']);
+              const new_valid_value = this.getValidValueFromArray(field['value']);
+              if (new_valid_value && Array.isArray(new_valid_value) && new_valid_value.length > 0) {
+                formGroup.controls[field['key']].setValue(new_valid_value);
+              }
             }
             break;
           case (InputFieldConfig.percentageCalculator):
@@ -489,6 +508,22 @@ export class FieldControlService {
         }
       }
     });
+  }
+
+  getValidValueFromArray(value: any[]) {
+    let new_value = [];
+    value.forEach((element: any) => {
+      let newValue = { ...element };
+      if (element?.extra_data) {
+        delete newValue.extra_data;
+        newValue = { ...newValue, ...element.extra_data };
+      }
+      const check = Object.keys(newValue).some((key) => newValue[key]);
+      if (check) {
+        new_value.push(newValue);
+      }
+    });
+    return new_value;
   }
 
   setDisabledOnUpdate(formFields, flag, permission) {
@@ -616,6 +651,11 @@ export class FieldControlService {
                     newObj[key] = null;
                   }
                 }
+                if (field['metaData']?.['extraFields']) {
+                  let extraFieldsMapping = [...field['metaData']['extraFields']];
+                  extraFieldsMapping = extraFieldsMapping.map((field: string) => { return { key: field, metaData: { isExtraField: true } } });
+                  newObj = this.setExtraFieldsData(newObj, extraFieldsMapping);
+                }
                 return newObj;
               }); 
               values[field['key']] = formValue[field['key']];
@@ -693,7 +733,7 @@ export class FieldControlService {
     }
   }
 
-  toValues(formFields: BaseInputField<any>[], formValue: any) {
+  toValues(formFields: BaseInputField<any>[], formValue: any, isEdit = false) {
     let values = {};
     formFields.forEach((field) => {
       switch (field['controlType']) {
@@ -707,7 +747,7 @@ export class FieldControlService {
               values[field['key']] = formValue[field['key']];
             } else if (initial_value) {
               values[field['key']] = initial_value;
-            } else if ((formValue[field['key']] === null || formValue[field['key']] === undefined)) {
+            } else if (formValue[field['key']] === null || formValue[field['key']] === undefined) {
               values[field['key']] = null;
             }
           break;
@@ -839,11 +879,16 @@ export class FieldControlService {
               formValue[field['key']] = formValue[field['key']].map((el: any) => {
                 let newObj = Object.assign({}, el);
                 for (let key in newObj) {
-                  if (newObj[key] === undefined) {
+                  if (newObj[key] === undefined || (newObj[key] === null && !isEdit)) {
                     delete newObj[key];
                   } else if (newObj[key]?.id) {
                     newObj[key] = newObj[key].id;
                   }
+                }
+                if (field['metaData']?.['extraFields']) {
+                  let extraFieldsMapping = [...field['metaData']['extraFields']];
+                  extraFieldsMapping = extraFieldsMapping.map((field: string) => { return { key: field, metaData: { isExtraField: true } } });
+                  newObj = this.setExtraFieldsData(newObj, extraFieldsMapping);
                 }
                 return newObj;
               });
@@ -867,8 +912,11 @@ export class FieldControlService {
           }
           break;
         default:
-          formValue[field['key']] === 0 || typeof formValue[field['key']] == "boolean" || formValue[field['key']] ? values[field['key']] = formValue[field['key']] : true;
+          values[field['key']] = formValue[field['key']];
           break;
+      }
+      if (values[field['key']] === undefined || (values[field['key']] === null && !isEdit)) {
+        delete values[field['key']];
       }
     });
     return values;

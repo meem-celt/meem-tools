@@ -1,40 +1,49 @@
 <ng-template #confirmDialog>
-    <div class="container bw-color">
+    <div class="container bw-color" (clickOutside)="dialog['isBackdropDisabled'] || initialLoad ? initialLoad = false : closeAndDestroy()">
         <div class="position-absolute w-100 h-100 spinner d-flex justify-content-center align-items-center" *ngIf="isSubmit">
             <div>
                 <span class="spinner-border text-primary"></span>
             </div>
         </div>
-
-        <div class="my-3" [ngClass]="dialog.formName ? 'sbh-14' : 'sbh-12'">
-            {{ dialog.title }}
+        <div class="d-flex flex-row p-0 justify-content-between align-items-center">
+            <div class="my-3" [ngClass]= "[dialog.titleClass ? dialog.titleClass : '', dialog.formName ? 'sbh-14' : 'sbh-12' ]">
+                {{ dialog.title }}
+            </div>
+            <datatable-toggle class="mr-3 my-3" [cellValue]="isFormActive" (valueChanged)="isFormActive=$event;"
+                [buttonCSS]="dialog?.isFormActiveToggle?.buttonCSS  ? dialog?.isFormActiveToggle.buttonCSS : ''"
+                *ngIf="dialog?.isFormActiveToggle">
+            </datatable-toggle>
+            <div class="cursor mx-3 p-0" *ngIf="dialog.isCrossIcon"><span class="icon2-cross sg-color ic-10"
+                (click)="closeAndDestroy()"></span>
+            </div>
         </div>
         <div class="dropdown-divider" *ngIf="dialog.title"></div>
 
-        <div class="row m-0 mt-3" [ngClass]="dialog.formName ? '' : 'my-3'">
+        <div class="row m-0 mt-3" [ngClass]="[dialog.formName ? '' : 'my-3', !isFormActive ? 'dashboard-disable' : '']" >
             <div class="col-1" *ngIf="enableIcon || !dialog.formName">
                 <span [ngClass]="{ 'danger-color': dialog.irreversible }">
                     <i class="mr-2 ic-24" [ngClass]="dialog.icon"></i>
                 </span>
             </div>
             <div class="col-11" *ngIf="enableMessage || !dialog.formName" [ngClass]="enableMessage ? 'mb-3' : ''">
-                <span class="sbh-14">{{ dialog.message }}</span>
+                <span class="sbh-14" [ngClass]="dialog.messageClass ? dialog.messageClass : ''">{{ dialog.message }}</span>
                 <ng-container *ngIf="dialog.irreversible">
                     <br>
                     <span class="t-10 cg-color">You cannot undo this action</span>
                 </ng-container>
             </div>
             <div class="col-12" *ngIf="dialog.formName">
-                <app-common-form [form]="form" [formName]="dialog.formName" [submit]="submit" [darkTheme]="dialog?.darkForm"
-                    [externalData]="dialog?.formData" (values)="submitForm($event)" (isFormValid)="formValid=$event" 
-                    (formConfig)="formConfigListener($event)"></app-common-form>
+                <app-common-form [form]="form" [formName]="dialog.formName" [submit]="submit" [column]="column" (values)="submitForm($event)"
+                (isFormValid)="formValid=$event" (formConfig)="formConfigListener($event)" [externalData]="dialog?.formExternalData ? dialog.formExternalData : {}"
+                (formConfiguration)="currentFormConfig=$event?.[0] ? $event[0] : '';" (outputFormGroup)="getCurrentFormGroup($event)"></app-common-form>
             </div>
+            <span class="sbh-12 fw-400 sg-color px-3 mt-3" *ngIf="currentFormConfig?.meta?.message">{{ currentFormConfig.meta['message'] }}</span>
         </div>
         
         <div class="dropdown-divider" *ngIf="!dialog.title"></div>
         <div class="d-flex justify-content-end my-3" [ngClass]="dialog.formName ? 'mr-3' : ''">
-            <button [disabled]="!formValid && action.submit"  *ngFor="let action of dialog.actions" type="button" (click)="actionClick(action)" 
-                [class]="action.class" [ngClass]="isSubmit ? 'op5 cursor-disabled' : 'op1'">{{ action.text }}</button>
+            <button [disabled]="!formValid && action.submit && !dialog?.isSkipButtonDisable"  *ngFor="let action of dialog.actions" type="button" (click)="actionClick(action)" 
+                [class]="action.class" [ngClass]="isSubmit ? 'op5 cursor-disabled' : 'op1'" [hidden]="action.isHidden">{{ action.text }}</button>
         </div>
     </div>
 </ng-template>

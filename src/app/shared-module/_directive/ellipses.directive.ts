@@ -90,6 +90,9 @@ export class EllipsesDirective implements AfterViewInit, OnChanges {
           this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.text);
         }
       }
+      if (this.tooltip) { 
+        this.hide(); 
+      }
     }
   }
 

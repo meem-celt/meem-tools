@@ -46,6 +46,7 @@ export class DetailViewComponent {
   filter: boolean = false;
   prevFilter: any = {};
   filteredData: any;
+  public isExpanded: boolean = false;
   constructor(private service: ApiService,
     private textFilter: FilterPipe,
     private cdr: ChangeDetectorRef

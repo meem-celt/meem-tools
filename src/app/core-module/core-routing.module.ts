@@ -11,15 +11,14 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
 import { AdDetailComponent } from './ad-detail/ad-detail.component';
 
 const routes: Routes = [
-  {path: '', component: LeadSummaryComponent, canActivate: [AuthGuard] },
-  {path: 'leadDetail/:id', component: LeadDetailComponent, canActivate: [AuthGuard] },
-  {path: 'lineItemDetail/:id', component: LineItemDetailComponent, canActivate: [AuthGuard] },
-  {path: 'proposalLineItemDetail/:id', component: ProposalLineItemDetailComponent, canActivate: [AuthGuard] },
-  {path: 'goalDetail/:id', component: GoalDetailComponent, canActivate: [AuthGuard] },
-  {path: 'campaignDetail/:id', component: CampaignDetailComponent, canActivate: [AuthGuard] },
-  {path: 'proposalDetail/:id', component: ProposalDetailComponent, canActivate: [AuthGuard] },
-  {path: 'adDetail/:id', component: AdDetailComponent, canActivate: [AuthGuard] },
-  {path: '**', redirectTo: 'login'}
+  { path: '', component: LeadSummaryComponent, canActivate: [AuthGuard] },
+  { path: 'leadDetail/:id', component: LeadDetailComponent, canActivate: [AuthGuard] },
+  { path: 'lineItemDetail/:id', component: LineItemDetailComponent, canActivate: [AuthGuard] },
+  { path: 'proposalLineItemDetail/:id', component: ProposalLineItemDetailComponent, canActivate: [AuthGuard] },
+  { path: 'goalDetail/:id', component: GoalDetailComponent, canActivate: [AuthGuard] },
+  { path: 'campaignDetail/:id', component: CampaignDetailComponent, canActivate: [AuthGuard] },
+  { path: 'proposalDetail/:id', component: ProposalDetailComponent, canActivate: [AuthGuard] },
+  { path: 'adDetail/:id', component: AdDetailComponent, canActivate: [AuthGuard] }
 ];
 
 @NgModule({

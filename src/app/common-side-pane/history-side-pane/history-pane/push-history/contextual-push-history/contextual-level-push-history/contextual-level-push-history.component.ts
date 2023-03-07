@@ -35,6 +35,10 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
   contextualParams = {};
   scrollLoader = false;
   private subject: Subject<any> = new Subject();
+  metaDataConfig = {
+    templateColumns: 2,
+    column: true
+  };
   constructor(private api: ApiService,
     private textFilter: FilterPipe,
     private dataShare: DataShareService,

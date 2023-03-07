@@ -1,23 +1,29 @@
-<div [ngClass]="rowForm ? 'position-absolute' : ''" 
-    class="text-danger text-capitaliaze t-12" [id]="fields.key + '_field'">
-    <div *ngIf="fieldControl.errors?.minlength">
-        {{ fields.errorLabel }} must be at least {{ fields.minLength }} characters long.
+<div *ngIf="fieldControl.touched || fieldControl.dirty || fieldControl['warning']">
+    <div [ngClass]="[rowForm ? 'position-absolute' : '', fields?.metaData?.['customCSS'] ? fields.metaData.customCSS : '']" 
+        class="text-danger text-capitaliaze t-12" [id]="fields.key + '_field'" *ngIf="fieldControl.invalid">
+        <div *ngIf="fieldControl.errors?.minlength">
+            {{ fields.errorLabel }} must be at least {{ fields.minLength }} characters long.
+        </div>
+        <div *ngIf="fieldControl.errors?.maxlength">
+            {{ fields.errorLabel }} must be at most {{ fields.maxLength }} characters long.
+        </div>
+        <div *ngIf="fieldControl.errors?.pattern">
+            <span *ngIf="!fields?.metaData?.patternCustomError">Please enter a valid {{ fields.errorLabel }}.</span>
+            <span *ngIf="fields?.metaData?.patternCustomError">{{ fields.errorLabel }}.</span>
+        </div>
+        <div *ngIf="fieldControl.errors?.customError">
+            {{ fieldControl.errors.customError }}.
+        </div>
+        <div *ngIf="fieldControl.errors?.email">
+            <span *ngIf="!fields?.metaData?.customError">Please enter a valid email address</span>
+            <span *ngIf="fields?.metaData?.customError">{{ fields.errorLabel }}.</span>
+        </div>
+        <div *ngIf="fieldControl.errors?.required">
+            {{ formatText + ' is a required field.' }} 
+        </div>
     </div>
-    <div *ngIf="fieldControl.errors?.maxlength">
-        {{ fields.errorLabel }} must be at most {{ fields.maxLength }} characters long.
+    <div *ngIf="fieldControl?.['warning']" class="d-flex flex-row mx-0 wn-color-dark t-12 align-items-center">
+        <span class="icon2-warning mr-2"></span>
+        <span *ngIf="fields?.metaData?.customWarning">{{ fields?.metaData?.customWarning }}</span>
     </div>
-    <div *ngIf="fieldControl.errors?.pattern">
-        <span *ngIf="!fields?.metaData?.patternCustomError">Please enter a valid {{ fields.errorLabel }}.</span>
-        <span *ngIf="fields?.metaData?.patternCustomError">{{ fields.errorLabel }}.</span>
-    </div>
-    <div *ngIf="fieldControl.errors?.customError">
-        {{ fieldControl.errors.customError }}.
-    </div>
-    <div *ngIf="fieldControl.errors?.email">
-        <span *ngIf="!fields?.metaData?.customError">Please enter a valid email address</span>
-        <span *ngIf="fields?.metaData?.customError">{{ fields.errorLabel }}.</span>
-    </div>
-    <div *ngIf="fieldControl.touched && fieldControl.errors?.required">
-        {{ formatText + ' is a required field.' }} 
-    </div>
-</div> 
+</div>

@@ -1,15 +1,16 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ApiService } from 'src/app/_services/api.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-cell',
   templateUrl: './cell.component.html',
   styleUrls: ['./cell.component.scss']
 })
-export class CellComponent implements OnInit {
+export class CellComponent implements OnChanges {
   @Output() endActionEmitter = new EventEmitter<{}>();
   @Output() dropDownActionEmitter = new EventEmitter<{}>();
   @Input() cellValue: any;
@@ -44,11 +45,13 @@ export class CellComponent implements OnInit {
     private dataShare: DataShareService,
     private util: UtilsService) { }
 
-  ngOnInit(): void {
-    this.setFormats();
-    this.setValues();
-    this.setStyles();
-    this.reCalculateEndAction();
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.cellValue && changes.cellValue.currentValue !== undefined) {
+      this.setFormats();
+      this.setValues();
+      this.setStyles();
+      this.reCalculateEndAction();
+    }
   }
 
   setValues() {
@@ -74,7 +77,7 @@ export class CellComponent implements OnInit {
       this.contentTypeValue = this.changedData[this.rowIndex];
     }
     if (this.cellColumn.columnType === 'array' && this.cellValue?.length) {
-      this.cellValue = this.cellValue.join(', ');
+      this.cellValue = this.getArrayCellValue(this.cellValue);
     }
     if (this.cellColumn.value !== null && this.cellColumn.value && typeof (this.cellColumn.value) === 'string') {
       this.cellColumn.value = JSON.parse(this.cellColumn.value);
@@ -85,8 +88,16 @@ export class CellComponent implements OnInit {
     if (this.cellColumn.columnType === 'boolean') {
       this.isBoolean = this.cellValue instanceof Array ? Boolean(this.cellValue.length) : Boolean(this.cellValue);
     }
+    if(this.cellColumn.columnType === 'rawText' && typeof this.cellValue === 'boolean'){
+      let textArr = this.cellValue.toString();
+      this.cellValue = textArr.charAt(0).toUpperCase() + textArr.slice(1);
+    }
     if (!this.cellValue && this.cellValue !== 0) {
-      this.cellValue = '-';
+      if (['revenueTrend', 'percentage'].includes(this.cellColumn.columnType)) {
+        this.cellValue = 0;
+      } else {
+        this.cellValue = '-';
+      }
     }
   }
 
@@ -109,6 +120,21 @@ export class CellComponent implements OnInit {
       this.currentPermission = permission;
     });
     this.maximumFractionDigits = this.cellColumn.meta?.maximumFractionDigits ? Number(this.cellColumn.meta.maximumFractionDigits) : 0;
+  }
+
+  getArrayCellValue(value: any[] | string) {
+    if (value && Array.isArray(value)) {
+      if (this.cellColumn && this.cellColumn['override_data_key']) {
+        if (this.cellColumn['override_data_key'].includes('.')) {
+          let override_data_key = this.cellColumn['override_data_key'].split('.');
+          override_data_key.shift();
+          value = value.map(el => Utility.byString(el, override_data_key.join(".")));
+        }
+      }
+      value = value.join(', ');
+    }
+
+    return value;
   }
 
   dropDownOptionChange(option: any) {
@@ -135,7 +161,7 @@ export class CellComponent implements OnInit {
         popUpHeading: currentRowData[popUpMeta.title],
         columnHeading: popUpMeta.headings,
         values: values,
-        currency: currentRowData.currency.name,
+        currency: currentRowData.currency.shortForm,
         datatable: true
       };
       this.dataShare.setPopUpInfo({

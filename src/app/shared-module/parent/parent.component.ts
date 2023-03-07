@@ -1,13 +1,14 @@
 import { Component } from '@angular/core';
+import { UntypedFormGroup } from '@angular/forms';
+import { format, isSameDay } from 'date-fns/esm';
+import { Utility } from 'src/app/_helper/utils';
+import { BaseInputField } from '../custom-forms/base-input.field';
 
 @Component({
   selector: 'parent-app',
   template: ''
 })
 export class ParentComponent {
-
-  constructor() { }
-
   getAppendedData(results, appendingData) {
     if (results && appendingData.hasOwnProperty('parentField') && appendingData.hasOwnProperty('field')) {
       results.map(x => x.name = x[appendingData['parentField']] && x[appendingData['parentField']][appendingData['field']] ? x[appendingData['parentField']][appendingData['field']] + ' - ' + x['name'] : x['name']);
@@ -21,28 +22,73 @@ export class ParentComponent {
     if (fields && fields.metaData && fields.metaData['disableBasedOnOtherFieldValues']) {
       let lookUpKey = fields.metaData['disableBasedOnOtherFieldValues']['lookUpKey'];
       let lookUpValue = fields.metaData['disableBasedOnOtherFieldValues']['lookUpValue'];
-      let fieldValue;
-      if (form && form.controls && form.controls.hasOwnProperty(lookUpKey)) {
-        form.controls[lookUpKey].valueChanges.subscribe((value) => {
-          if (Array.isArray(lookUpValue)) {
-            let index = lookUpValue.findIndex(ele => ele == value['name']);
-            fieldValue = index > -1 ? lookUpValue[index] : false;
-          } else {
-            fieldValue = lookUpValue;
-          }
-          if (value && value.hasOwnProperty('name') && value['name'] === fieldValue) {
-            if (fields.metaData['disableBasedOnOtherFieldValues']['value']) {
-              const value = fields.metaData['disableBasedOnOtherFieldValues']['value'];
-              form.controls[fields.key].setValue(value);
+
+      lookUpKey = Array.isArray(lookUpKey) ? lookUpKey : [lookUpKey];
+      lookUpValue = Array.isArray(lookUpValue) ? lookUpValue : [lookUpValue];
+      let isDisabled: boolean = false;
+
+      lookUpKey.forEach((key, index) => {
+        if (form && form.controls && form.controls.hasOwnProperty(key)) {
+          
+          form.controls[key].valueChanges.subscribe((value) => {
+            if (form.controls[key].value && form.controls[key].value.toString() == lookUpValue[index]) {
+              if (fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
+                form.controls[fields.key].disable();
+                fields.disabled = true;
+              }
+            } else {
+              form.controls[fields.key].enable();
+              fields.disabled = false;
             }
-            if (fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
-              form.controls[fields.key].disable();
+            value = value && value.hasOwnProperty('name') ? value['name'] : value;
+            if(fields.metaData['disableBasedOnOtherFieldValues']['setName'] && fields.metaData['disableBasedOnOtherFieldValues']['appendText']){
+              form.controls[fields.key].setValue(Utility.addUniqueName(value, fields.metaData['disableBasedOnOtherFieldValues']['appendText']))
             }
-          } else {
-            form.controls[fields.key].enable();
-          }
-        });
-      }
+            if (value === lookUpValue[index]) {
+              form.controls[fields.key].reset();
+              if (fields.metaData['disableBasedOnOtherFieldValues']['value']) {
+                const value = fields.metaData['disableBasedOnOtherFieldValues']['value'];
+                form.controls[fields.key].setValue(value);
+              }
+              if (fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
+                form.controls[fields.key].disable();
+                form.controls[fields.key].markAsDirty();
+                isDisabled = true;
+              }
+            } else {
+              if (!isDisabled || form.controls[fields.key].disabled) {
+                form.controls[fields.key].enable();
+              }
+            }
+          });
+        }
+      })
     }
+  }
+
+  checkMinValidation(fields: BaseInputField<any>, form: UntypedFormGroup, editValue: Date, minDate: Date, startDate: Date, single = false) {
+    if (minDate && minDate > startDate && (!editValue || !isSameDay(editValue, startDate))) {
+      let displayMinDate = format(new Date(minDate), "dd MMM' ''").concat(format(new Date(minDate), 'yy'));
+      let displayEditValue = editValue ? format(new Date(editValue), "dd MMM' ''").concat(format(new Date(editValue), 'yy')) : '';
+      form.setErrors({ 'customError': (single ? '' : 'Start ') + 'Date cannot be before ' + displayMinDate + (editValue ? ' except ' + displayEditValue : '') });
+      form.controls[fields.key].setErrors({ 'customError': (single ? '' : 'Start ') + 'Date cannot be before ' + displayMinDate + (editValue && !isSameDay(minDate, editValue) ? ' except ' + displayEditValue : '') });
+      return true;
+    }
+    form.setErrors(null);
+    form.controls[fields.key].setErrors(null);
+    return false;
+  }
+
+  checkMaxValidation(fields: BaseInputField<any>, form: UntypedFormGroup, editValue: Date, maxDate: Date, endDate: Date) {
+    if (maxDate && maxDate < endDate && (!editValue || editValue != endDate)) {
+      let displayMaxDate = format(new Date(maxDate), "dd MMM' ''").concat(format(new Date(maxDate), 'yy'));
+      let displayEditValue = editValue ? format(new Date(editValue), "dd MMM' ''").concat(format(new Date(editValue), 'yy')) : '';
+      form.setErrors({ 'customError': 'End Date cannot be after ' + displayMaxDate + (editValue ? ' except ' + displayEditValue : '') });
+      form.controls[fields.key].setErrors({ 'customError': 'End Date cannot be after ' + displayMaxDate + (editValue && !isSameDay(maxDate, editValue) ? ' except ' + displayEditValue : '') });
+      return true;
+    }
+    form.setErrors(null);
+    form.controls[fields.key].setErrors(null);
+    return false;
   }
 }

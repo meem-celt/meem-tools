@@ -78,18 +78,10 @@ export class TitleComponent {
         let config = result.reverse().filter(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == this.pageDetails.title)));
         if (config && config.length > 0) {
           this.showGlobalFilter = true;
+          this.cdr.detectChanges();
         }
       }
     });
-    setTimeout(() => {
-      let element = <HTMLInputElement>(document.getElementById('topHeader'));
-      if (element) {
-        let width = (element.clientWidth - 400) + 'px';
-        document.documentElement.style.setProperty('--topHeader', width);
-        this.cdr.detectChanges();
-      }
-    }, 250);
-    this.cdr.detectChanges();
   }
 
   changeDrilldown(event) {

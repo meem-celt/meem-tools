@@ -1,11 +1,13 @@
 import { Component, OnInit, HostListener, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Title } from '@angular/platform-browser';
+import { format } from 'date-fns/esm';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { ApiService } from 'src/app/_services/api.service';
-import { format } from 'date-fns/esm';
+import { NotificationService } from 'src/app/_services/notification.service';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-top-header',
@@ -18,6 +20,10 @@ export class TopHeaderComponent implements OnInit {
   reportRead = true;
   titleSubscription: any;
   permission: string;
+  notificationRead = true;
+  isPauseNotification = false;
+  pauseNotificationValue;
+  notificationCount = 0;
 
   constructor(private dataShare: DataShareService,
     private utilService: UtilsService,
@@ -25,7 +31,9 @@ export class TopHeaderComponent implements OnInit {
     private api: ApiService,
     private cdr: ChangeDetectorRef,
     private route: ActivatedRoute,
-    private titleService: Title) { }
+    private titleService: Title,
+    private notificationService: NotificationService, 
+    private userService: UserService) { }
 
   ngOnInit() {
     if (this.titleSubscription) {
@@ -48,7 +56,19 @@ export class TopHeaderComponent implements OnInit {
       this.reportsNotification(value);
       this.isNotificationRead();
     });
+
+    this.dataShare.getNotificationAction().subscribe(res => {
+      if(res?.['IsDNDEnabled']) {
+       this.isPauseNotificationsEnabled();
+      }
+      if(res?.['IsMarkAsReadNotification']) {
+       this.getNotificationsCount();
+      }
+   });
+
     this.isNotificationRead();
+    this.getNotificationsCount();
+    this.isPauseNotificationsEnabled();
     this.route.queryParams.subscribe(params => {
       if (params['notificationType'] && params['notificationId'] && params['objId']) {
         if (params['notificationType'] === 'reportjob') {
@@ -129,6 +149,26 @@ export class TopHeaderComponent implements OnInit {
 
   openPane(type: string) {
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': type });
+  }
+
+  getNotificationsCount() {
+    let params = {'user' : this.userService?.userProfileDetails?.id ?? '', 'is_read' : false };
+    this.api.getNotificationsCount(this.api.toQueryParams(params)).subscribe(res => {
+      if (!isNaN(res) && res >= 0) {
+        this.notificationRead = res > 0 ? false : true;
+        this.notificationCount = res;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  isPauseNotificationsEnabled() {
+    const getPauseNotificationValue = async() => await this.notificationService.getIfPauseOrDNDNotificationEnabledByUser();
+    getPauseNotificationValue().then(value => {
+      this.isPauseNotification = value && value.length > 0 ? true : false;
+      this.pauseNotificationValue = value  && Array.isArray(value) ? value.map(el => ' ' + el.dateTimeText + ' (' + el.type  + ')').join(',') : '';       
+      this.cdr.detectChanges();
+    });
   }
 
   @HostListener("window:scroll", [])

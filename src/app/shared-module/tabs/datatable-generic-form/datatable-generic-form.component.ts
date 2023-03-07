@@ -38,16 +38,14 @@ export class DatatableGenericFormComponent implements OnChanges {
     private wizardService: WizardService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService, 
-    private utilService: UtilsService
-    ) { 
-
+    private utilService: UtilsService) { 
     this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
       if (result && this.loaded) {
         this.loaded = false;
         this.tabsLoaded = false;
         this.getActivePreset();
       }
-    })
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -145,7 +143,7 @@ export class DatatableGenericFormComponent implements OnChanges {
   onSubmit() {
     this.tabSelect = true;
     this.loaded = false;
-    this.wizardService.submitWizard({ meta: this.elementTabMeta }, this.pageId, false, this.activityStartTime, 'Brief', '', false, { ngOnDestroy: () => { } }, this.processedValues).then(result => {
+    this.wizardService.submitWizard({ meta: this.elementTabMeta }, this.pageId, false, this.activityStartTime, 'Lead', false, { ngOnDestroy: () => { } }, false, this.processedValues, 'datatableForm').then(result => {
       result ? this.getFormValues(this.configs, false) : this.loaded = true;
       this.activityStartTime = undefined;
       this.processedValues = {};

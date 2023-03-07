@@ -6,8 +6,8 @@ import { SettingsRoutingModule } from './settings-routing.module';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
 
 /* Components */
-import { SettingsComponent } from './settings/settings.component';
-import { ChangeImageModalComponent } from './change-image-modal/change-image-modal.component';
+import { SettingsComponent } from './settings.component';
+import { ChangeImageModalComponent } from './organization-logo/change-image-modal/change-image-modal.component';
 import { OrganizationLogoComponent } from './organization-logo/organization-logo.component';
 
 @NgModule({

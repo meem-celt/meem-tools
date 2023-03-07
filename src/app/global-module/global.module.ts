@@ -9,6 +9,7 @@ import { AnalyticsComponent } from './analytics/analytics.component';
 import { ErrorsComponent } from './error-handler/errors/errors.component';
 import { ErrorHandlerComponent } from './error-handler/error-handler.component';
 import { DialogComponent } from './dialog-box/dialog.component';
+import { DownloadJSONComponent } from './download-json/download-json.component';
 import { HeaderComponent } from './header/header.component';
 import { FooterComponent } from './footer/footer.component';
 import { SearchComponent } from './search/search.component';
@@ -45,6 +46,7 @@ import { NgxFileDropModule } from 'ngx-file-drop';
 import { ImageCropperModule } from 'ngx-image-cropper';
 import { NgxHotjarModule } from 'ngx-hotjar';
 import { ChartistModule } from 'ng-chartist';
+import { ToolsComponent } from './header/tools/tools.component';
 
 @NgModule({
   declarations: [
@@ -53,6 +55,7 @@ import { ChartistModule } from 'ng-chartist';
     ErrorsComponent,
     ErrorHandlerComponent,
     DialogComponent,
+    DownloadJSONComponent,
     ChangeProfileModalComponent,
     HeaderComponent,
     FooterComponent,
@@ -66,7 +69,8 @@ import { ChartistModule } from 'ng-chartist';
     ObjectStatusComponent,
     EditButtonComponent,
     ChangeHistoryButtonComponent,
-    CommentButtonComponent
+    CommentButtonComponent,
+    ToolsComponent
   ],
   imports: [
     CommonModule,

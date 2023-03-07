@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ElementRef } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectorRef, ElementRef } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -58,7 +58,6 @@ export class WizardComponent implements OnInit {
   initialValue: any;
   populated = false;
   modalSubscription: Subscription;
-  wizardRedirectionURL: string;
   targetingType: string;
   disableButton = false;
   reset = 0;
@@ -129,7 +128,6 @@ export class WizardComponent implements OnInit {
         this.wizardTitle = result[0]['title'];
         this.activeTab = this.wizardTabs[this.activeTabIndex];
         this.formGroup = this.getDynamicFormName();
-        this.wizardRedirectionURL = result[0].redirectionURL;
         this.targetingType = result[0]?.meta?.type ? result[0]['meta']['type'] : '';
         this.setWizardData();
       }
@@ -301,7 +299,7 @@ export class WizardComponent implements OnInit {
   saveWizardItem() {
     this.isProcessing = true;
     this.dataShare.setLoaderState({ loading: true });
-    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, this.createAnother, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(async result => {
+    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.createAnother, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(async result => {
       this.errorFields = [];
       this.errorCount = 0;
       Object.keys(this.errorFieldSubscriptions).forEach(errorField => {
@@ -380,7 +378,6 @@ export class WizardComponent implements OnInit {
     sessionStorage.removeItem('wizard');
     sessionStorage.removeItem('wizardProcessed');
     sessionStorage.removeItem("lineItem");
-    sessionStorage.removeItem("fixedValue");
     this.populated = false;
     this.errorCount = 0;
     this.summaryTabs = [];
@@ -614,7 +611,6 @@ export class WizardComponent implements OnInit {
     sessionStorage.removeItem('wizard');
     sessionStorage.removeItem('wizardProcessed');
     sessionStorage.removeItem("lineItem");
-    sessionStorage.removeItem("fixedValue");
     this.dataShare.setRateCardJourney({});
     this.populated = false;
     document.querySelector("body").className = 'overflow-y-auto';

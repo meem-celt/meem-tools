@@ -5,7 +5,8 @@
         {{ selectedOption && selectedOption[labelField] ? selectedOption[labelField] : '' }} 
         <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
     </button>
-    <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu position-fixed" role="menu" aria-labelledby="button-basic" #dropdownList>
+    <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic" #dropdownList
+        [ngClass]="globalFilter ? 'position-fixed' : ''">
         <ng-container *ngFor="let option of options">
             <li role="menuitem"><a class="dropdown-item t-12 py-2" (click)="handleOptionChange(option)"
                 [ngClass]="(selectedOption && selectedOption[labelField] == option[labelField]) ? 'active' : ''">{{ option[labelField] }}</a></li>

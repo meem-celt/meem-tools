@@ -23,27 +23,30 @@ export class WizardService {
     wizardData: any
     createAnotherFunction: any;
     allFields: BaseInputField<any>[];
+    hasUpload = false;
 
     constructor(private dataShare: DataShareService, private service: ApiService,
         private mixpanelService: MixpanelService, private utilService: UtilsService,
         private fieldCS: FieldControlService, private router: Router) { }
 
     async submitWizard(wizardData: any, id: string, duplicateData: boolean, activityStartTime: number, wizardTitle: string, 
-        wizardRedirectionURL: string, createAnother: boolean, createAnotherFunction: any, processedData?: any) {
+        createAnother: boolean, createAnotherFunction: any, hasUpload = false, processedData?: any, formType = 'wizard') {
         this.wizardTitle = wizardTitle;
         this.activityStartTime = activityStartTime;
-        this.wizardRedirectionURL = wizardRedirectionURL;
+        this.wizardData = wizardData;
+        this.wizardRedirectionURL = this.wizardData?.redirectionURL ?? '';
         this.createAnother = createAnother;
         this.edit = !!id;
         this.duplicateData = duplicateData;
-        this.wizardData = wizardData;
         this.createAnotherFunction = createAnotherFunction;
         this.responseFromApi = null;
         this.navigationId = null;
-        let submitFormData: any = JSON.parse(sessionStorage.getItem('wizardProcessed'));
+        this.hasUpload = hasUpload;
+        let submitFormData: any;
         if (processedData) {
             submitFormData = { ...processedData };
         } else {
+            submitFormData = JSON.parse(sessionStorage.getItem('wizardProcessed'));
             this.dataShare.setLoaderState({ loading: true });
         }
         this.changeParamForSubmit(submitFormData, wizardData, id, duplicateData);
@@ -58,7 +61,7 @@ export class WizardService {
             this.apiCount += 1;
             let success: boolean;
             let apiUrl = api_urls.find(el => el?.hasOwnProperty('orderingSequence') && el.orderingSequence === i + 1);
-            await this.createEditWizardData(apiUrl, submitFormData, id, duplicateData).then(result => {
+            await this.createEditWizardData(apiUrl, submitFormData, id, duplicateData, formType).then(result => {
                 success = result;
             });
             if (success !== true) {
@@ -111,7 +114,7 @@ export class WizardService {
         }
     }
 
-    async createEditWizardData(metaDataURL: any, submitFormData: any, id: string, duplicateData: boolean): Promise<any> {
+    async createEditWizardData(metaDataURL: any, submitFormData: any, id: string, duplicateData: boolean, formType: string): Promise<any> {
         let isError = false;
         let createEditUrl = metaDataURL['url'];
         let newSubmitFormData: any;
@@ -167,7 +170,7 @@ export class WizardService {
                 });
                 api = forkJoin(apiArray);
             } else {
-                this.toNavigate(isError, metaDataURL, id, duplicateData);
+                this.toNavigate(isError, metaDataURL, id, duplicateData, true);
                 return true;
             }
         } else if (id && !isTargetingComponent && !duplicateData) {
@@ -184,22 +187,22 @@ export class WizardService {
         return await lastValueFrom(api).then(result => {
             this.setKeysBasedOnAPIResponse(result, metaDataURL);
             if (this.apiCount == 1) {
-                this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
+                this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')), formType);
             }
             this.toNavigate(isError, metaDataURL, id, duplicateData);
             return true;
         }, (error) => {
             isError = true;
             if (this.apiCount == 1) {
-                this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
+                this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')), formType);
             }
             this.toNavigate(isError, metaDataURL, id, duplicateData);
             return error;
         });
     }
 
-    toNavigate(isError: boolean, metaDataURL: any, id: string, duplicateData: boolean) {
-        if (metaDataURL?.successMessage && metaDataURL?.errorMessage && isError !== null) {
+    toNavigate(isError: boolean, metaDataURL: any, id: string, duplicateData: boolean, skip = false) {
+        if (metaDataURL?.successMessage && metaDataURL?.errorMessage && isError !== null && !skip) {
             let successMessage: string, errorMessage: string, title: string;
             title = duplicateData ? 'duplicated' : (id ? 'updated' : 'created');
             successMessage = metaDataURL.successMessage.replace('created', title);
@@ -209,6 +212,9 @@ export class WizardService {
         if (!this.wizardData?.meta?.api_urls?.length || this.apiCount === this.wizardData.meta.api_urls.length) {
             this.dataShare.setLoaderState({ loading: false });
             if (!isError) {
+                if (this.hasUpload) {
+                    this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': this.responseFromApi, 'noRedirection': true });
+                }
                 this.redirectToNewlyCreated();
             }
         }
@@ -218,7 +224,7 @@ export class WizardService {
         if (this.createAnother) {
             this.createAnotherFunction.function();
         } else {
-            let activeUrl = this.utilService.getIdFromRoute();
+            let activeUrl = this.utilService.getRoute();
             if (!this.wizardRedirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 
                 && this.wizardData.meta.nonRedirectionRoutes.includes(activeUrl)) || (this.edit && !this.duplicateData)) {
                 this.dataShare.setPageReload(true);
@@ -230,11 +236,16 @@ export class WizardService {
     }
 
     setKeysBasedOnAPIResponse(response, postUrlObj) {
-        if (response && postUrlObj['setKeyFromResponse'] && postUrlObj['setResponseKey']) {
-            if (Array.isArray(response)) {
-                this.responseFromApi = response.map(el => el[postUrlObj['setResponseKey']]);
-            } else {
-                this.responseFromApi = response[postUrlObj['setResponseKey']];
+        if (response && postUrlObj['setResponseKey']) {
+            if (postUrlObj['setKeyFromResponse']) {
+                if (Array.isArray(response)) {
+                    this.responseFromApi = response.map(el => el[postUrlObj['setResponseKey']]);
+                } else {
+                    this.responseFromApi = response[postUrlObj['setResponseKey']];
+                }
+            }
+            if (postUrlObj['storeKeyInLocalStorage']) {
+                localStorage.setItem(postUrlObj['storeKeyInLocalStorage'], response[postUrlObj['setResponseKey']]);
             }
         }
         if (response && postUrlObj['setNavigation'] && postUrlObj['setNavigationKey']) {
@@ -246,7 +257,11 @@ export class WizardService {
         if (data.hasOwnProperty('customFields')) {
             Object.assign(data, data['customFields']);
             delete data['customFields'];
-        } 
+        }
+        if (data.hasOwnProperty('extra_data')) {
+            Object.assign(data, data['extra_data']);
+            delete data['extra_data'];
+        }
         let formGroupConfig: any;
         await lastValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
             formGroupConfig = result;
@@ -350,7 +365,11 @@ export class WizardService {
         if (data.hasOwnProperty('customFields')) {
             Object.assign(data, data['customFields']);
             delete data['customFields'];
-        } 
+        }
+        if (data.hasOwnProperty('extra_data')) {
+            Object.assign(data, data['extra_data']);
+            delete data['extra_data'];
+        }
         let formGroupConfig: any;
         await lastValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
             formGroupConfig = result;
@@ -374,8 +393,8 @@ export class WizardService {
     }
 
     // Function for Mixpanel Tracking
-    mixpanelWidgetEvent(success: boolean, error: string, id: string, type: string) {
+    mixpanelWidgetEvent(success: boolean, error: string, id: string, type: string, formType: string) {
         let timeTaken = new Date().getTime() - this.activityStartTime;
-        this.mixpanelService.wizardEvent(this.wizardTitle, type, success, error, id, timeTaken);
+        this.mixpanelService[formType + 'Event'](this.wizardTitle, type, success, error, id, timeTaken);
     }
 }

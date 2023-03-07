@@ -18,11 +18,10 @@
               <ul *dropdownMenu class="dropdown-menu menu-right top create-new-menu" style="cursor: default">
                 <div class="sbh-14 d-color p-3">Dashboards</div>
                 <div>
-                  <span *ngFor="let config of dashboardConfig">
-                    <li *ngIf="!config.hideFromDashboardDropdown" class="dropdown-item t-12" role="menuitem" [routerLink]="'/dashboard/' + config.id">
-                      {{ config.display_name }}
-                    </li>
-                  </span>
+                  <li *ngFor="let config of dashboardConfig" class="dropdown-item t-12" role="menuitem" 
+                    [routerLink]="'/dashboard' + (config.new ? 'New/' : '/') + config.name">
+                    {{ config.name }}
+                  </li>
                 </div>
               </ul>
             </li>
@@ -75,31 +74,7 @@
               <span class="icon2-mention cg-color "></span>
             </a>
           </li>
-          <li class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownTools="bs-dropdown">
-            <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right"
-              triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false"
-              [ngClass]="toolsActive ? 'active' : ''">
-              <span class="icon2-tool cg-color"></span>
-            </a>
-            <ul *dropdownMenu class="dropdown-menu menu-right bottom">
-              <div class="sbh-14 d-color p-3">Tools</div>
-              <div style="overflow-y: scroll;">
-                <ng-container *ngFor="let tool of toolConfig">
-                  <li role="menuitem">
-                    <a class="dropdown-item" href="#" [routerLink]="tool.redirectionURL" routerLinkActive="active">
-                      {{tool.name}}
-                    </a>
-                  </li>
-                </ng-container>
-                <!-- Redirect URLs from Phoenix to Old UI -->
-                <div *ngIf="redirectURLConfig && redirectURLConfig.length > 0">
-                  <li role="menuitem" *ngFor="let config of redirectURLConfig">
-                    <a class="dropdown-item" [href]="config.baseUrl + config.redirectionURL" target="_blank">{{config.name}}</a>
-                  </li>
-                </div>
-              </div>
-            </ul>
-          </li>
+          <header-tools></header-tools>
         </ul>
 
         <ul class="main-navigation pt-1">

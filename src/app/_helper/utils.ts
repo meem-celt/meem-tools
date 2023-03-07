@@ -1,4 +1,4 @@
-import { format } from 'date-fns/esm';
+import { endOfMonth, format, lastDayOfWeek, startOfMonth, startOfTomorrow } from 'date-fns/esm';
 
 export class Utility {
   static validURL(str) {
@@ -9,6 +9,15 @@ export class Utility {
       '(\\?[;&a-z\\d%_.~+=-]*)?' + // query string
       '(\\#[-a-z\\d_]*)?$', 'i'); // fragment locator
     return !!pattern.test(str);
+  }
+
+  static getRandomColor(colors?) {
+    colors = colors ? colors : ['#FF5252', '#FF9800', '#37DEFC'];
+    return colors[Math.floor(Math.random() * colors.length)];
+  }
+
+  static getRandomNumberBetween(min = 1, max = 1000) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
   }
 
   static camelCaseToSentenceCase(str) {
@@ -219,7 +228,7 @@ export class Utility {
           lead = JSON.parse(sessionStorage.getItem(fields.metaData['appendCurrency']['storageKey']));
           break;
         case "form":
-          lead =form.controls[fields.metaData['appendCurrency']['key']].value;
+          lead = form.controls[fields.metaData['appendCurrency']['key']].value;
           break;
       }
       if (lead && fields.metaData['appendCurrency'].hasOwnProperty('key') && fields.metaData['appendCurrency']['key']) {
@@ -232,7 +241,7 @@ export class Utility {
     }
   }
 
-  static fetchFieldValueFromStorage(key, storageKey, storageType, form=null) {
+  static fetchFieldValueFromStorage(key, storageKey, storageType, form = null) {
     if (storageType) {
       let value;
       switch (storageType) {
@@ -243,7 +252,7 @@ export class Utility {
           value = JSON.parse(sessionStorage.getItem(storageKey));
           break;
         case "form":
-          if (form && storageKey && (storageKey in form.controls)){
+          if (form && storageKey && (storageKey in form.controls)) {
             value = form.controls[storageKey].value;
             break;
           }
@@ -261,9 +270,9 @@ export class Utility {
   static deepEqual(x, y) {
     return (x && y && typeof x === 'object' && typeof y === 'object') ?
       (Object.keys(x).length === Object.keys(y).length) &&
-        Object.keys(x).reduce(function(isEqual, key) {
-          return isEqual && Utility.deepEqual(x[key], y[key]);
-        }, true) : (x === y);
+      Object.keys(x).reduce(function (isEqual, key) {
+        return isEqual && Utility.deepEqual(x[key], y[key]);
+      }, true) : (x === y);
   }
 
   static arrayDeepEqual(x, y) {
@@ -278,15 +287,15 @@ export class Utility {
     }
   }
 
-  
+
   static listFilterUsingParams(list, params) {
-    return list.filter(function(item) {
+    return list.filter(function (item) {
       for (var key in params) {
-          if (item[key] === undefined ||  item[key]['id'] != params[key])
-              return false;
+        if (item[key] === undefined || item[key]['id'] != params[key])
+          return false;
       }
       return true;
-  });
+    });
   }
 
   static getIdFromObject(value) {
@@ -296,5 +305,53 @@ export class Utility {
       return value["id"]
     }
     return null;
+  }
+
+  static checkIfImage(filename) {
+    if (filename) {
+      if (!filename.match(/.(jpg|jpeg|png|gif)$/i)) {
+        return false;
+      } else {
+        return true;
+      }
+    }
+  }
+
+  static setDateFormatBasedOnString(dateString) {
+    let date;
+    switch (dateString) {
+      case ('today'):
+        date = format(new Date(), 'yyyy-MM-dd');
+        return date;
+
+      case ('tomorrow'):
+        date = format(startOfTomorrow(), 'yyyy-MM-dd');
+        return date;
+
+      case ('weekend'):
+        const startOfWeek = lastDayOfWeek(new Date());
+        date = [format(startOfWeek, 'yyyy-MM-dd'), format(new Date(lastDayOfWeek(new Date(), { weekStartsOn: 1 })), 'yyyy-MM-dd')];
+        return date;
+
+      case ('currentMonth'):
+        date = [format(startOfMonth(new Date()), 'yyyy-MM-dd'), format(endOfMonth(new Date()), 'yyyy-MM-dd')];
+        return date;
+    }
+    return date;
+  }
+
+  static addUniqueName(name: string, type: string) {
+    let count = 1;
+    let slicedChar: any = name;
+    if (type == 'dateTimeStamp') {
+      let todaysDate = new Date();
+      let formattedDate = `${todaysDate.getDate()}${todaysDate.getMonth() + 1}${todaysDate.getFullYear()}${todaysDate.getSeconds()}`;
+      return `${name}_${formattedDate}`;
+    } else  if(type == 'underscore_1'){
+      if (slicedChar.includes('_') && slicedChar.split('_') && parseInt(slicedChar.split('_')[slicedChar.split('_').length - 1])) {
+        count = slicedChar.split('_')[slicedChar.split('_').length - 1];
+      }
+      return `${name}_${count}`;
+    }
   }
 }

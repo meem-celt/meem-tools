@@ -9,6 +9,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
+import { MessagingService } from 'src/app/_services/messaging.service';
 import { UserService } from 'src/app/_services/user.service';
 
 @Component({
@@ -40,14 +41,8 @@ export class HeaderComponent implements OnInit {
     private errorsHandling : ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
     private formUtilService: FormUtilService,
-    private userService: UserService) {
-      this.dataShare.getNewOrgLogo().subscribe(result => {
-        if (result) {
-          this.getUserDetails();
-          this.dataShare.toggleNewOrgLogo(false);
-        }
-      })
-    }
+    private messagingService: MessagingService,
+    private userService: UserService) { }
 
   ngOnInit(): void {
     this.dataShare.getNewOrgLogo().subscribe(result => {
@@ -59,7 +54,6 @@ export class HeaderComponent implements OnInit {
     this.getDashboardConfig();
     this.getUserDetails();
     this.getCreateButtonConfig();
-    this.getRedirectButtonConfig();
   }
 
   getUserDetails() {
@@ -86,41 +80,16 @@ export class HeaderComponent implements OnInit {
         }
       }
     });
-    this.pageConfig.getButtonConfig('toolsSideHeader').subscribe(result => {
-      if (result) {
-        let buttonConfig = result.reverse();
-        if (buttonConfig.length > 0) {
-          this.toolConfig = buttonConfig;
-          this.toolConfig.forEach(ele => {
-            this.toolsPages.push('/' + ele.redirectionURL.split("/")[1]);
-          })
-        } else {
-          this.toolConfig = [];
-        }
-      }
-    });
   }
 
   getDashboardConfig() {
-    this.apiService.getDashboard('fields=id,display_name,hideFromDashboardDropdown').subscribe((result: any) => {
-      if (result && result.length > 0) {
-        this.dashboardConfig = result.reverse();
+    this.apiService.getConfiguration('type=Dashboard').subscribe(result => {
+      if (result?.length) {
+        this.dashboardConfig = result.map(el => { return { ...el.config, name: el.name }});
+        this.dashboardConfig = this.dashboardConfig.filter(el => !el.hideFromDropdown);
+        this.dashboardConfig.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
       } else {
         this.dashboardConfig = [];
-      }
-    });
-  }
-  
-  /* To redirect to old modules from Phoenix */
-  getRedirectButtonConfig() {
-    this.pageConfig.getButtonConfig('redirectURL').subscribe(result => {
-      if (result) {
-        let buttonConfig = result.reverse();
-        if (buttonConfig.length > 0) {
-          this.redirectURLConfig = buttonConfig;
-        } else {
-          this.redirectURLConfig = [];
-        }
       }
     });
   }
@@ -133,9 +102,10 @@ export class HeaderComponent implements OnInit {
 
   logout() {
     this.checkForErrors();
+    this.messagingService.deregisterDeviceWithPhoenix();
     localStorage.clear();
     sessionStorage.clear();
-    this.router.navigateByUrl('/login');
+    this.router.navigateByUrl('systems/login');
   }
 
   openChangeModal() {
@@ -160,9 +130,5 @@ export class HeaderComponent implements OnInit {
     if (errorsTable) {
       this.errorsHandling.clear();
     }
-  }
-
-  get toolsActive() {
-    return this.toolsPages.findIndex(el => this.router.url.includes(el)) > -1;
   }
 }

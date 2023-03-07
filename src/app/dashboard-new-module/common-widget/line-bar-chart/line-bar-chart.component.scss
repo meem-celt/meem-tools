@@ -1,0 +1,40 @@
+.icon2-chevron-left, .icon2-chevron-right {
+    bottom: 17.5px;
+
+    &.w1h2 {
+        bottom: 27.5px;
+    }
+
+    &.w2h2 {
+        bottom: 37.5px;
+    }
+}
+
+.icon2-chevron-left {
+    left: 32.5px;
+}
+
+.icon2-chevron-right {
+    right: 25px;
+}
+
+.icon2-chevron-up, .icon2-chevron-down {
+    left: 35px;
+}
+
+.icon2-chevron-up {
+    top: 105px;
+}
+
+.icon2-chevron-down {
+    bottom: 20px;
+}
+
+div {
+    &.w1h2 {
+        padding: 5px 10px 10px 10px;
+    }
+    &.w2h1 {
+        padding: 15px 15px 20px 20px;
+    }
+}

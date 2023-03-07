@@ -44,8 +44,8 @@ import { RevenueChartBarComponent } from './revenue-chart-bar/revenue-chart-bar.
 import { RevenueDailyComponent } from './revenue-daily/revenue-daily.component';
 import { RevenueLineDailyComponent } from './revenue-daily/revenue-line-daily/revenue-line-daily.component';
 import { RevenueBarDailyComponent } from './revenue-daily/revenue-bar-daily/revenue-bar-daily.component';
-import { NgxEchartsModule } from 'ngx-echarts';
 import { SearchTableChartPipe } from 'src/app/_pipes/search-table-chart.pipe';
+import { NgxEchartsModule } from 'ngx-echarts';
 
 @NgModule({
   declarations: [

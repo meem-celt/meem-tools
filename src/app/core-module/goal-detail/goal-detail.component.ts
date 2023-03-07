@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
@@ -19,7 +19,7 @@ export class GoalDetailComponent extends DetailPageComponent implements OnInit, 
   constructor(route: ActivatedRoute, router: Router, 
     private dataShare: DataShareService, 
     private breadcrumbService: BreadcrumbService, 
-    private cdr : ChangeDetectorRef,
+    public cdr : ChangeDetectorRef,
     private utilsService : UtilsService) { 
     super(route, router);
   }

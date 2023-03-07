@@ -47,7 +47,7 @@ export class FormUtilService {
                 configDisabled['errorMessage'] = `You don't have permission to ${config.name.toLowerCase()}`;
             }
         }
-
+        id = extraOptions?.id ?? id;
         if (config.meta) {
             if (config.meta['checkFormType']) {
                 await this.setFormType(config, id).then(res => {
@@ -148,6 +148,7 @@ export class FormUtilService {
                 window.open(config.redirectionURL, '_blank');
                 break;
             case 'routeLink':
+            case "detailPage":
                 this.router.navigateByUrl(config.redirectionURL);
                 break;
             case 'simulationModal':

@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, HostListener } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { Subject } from 'rxjs';
@@ -14,7 +14,6 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
   @ViewChild('dropDown') dropDown: ElementRef;
-  @ViewChild('scrollMe') private myScrollContainer: ElementRef;
 
   private searchSubject: Subject<any> = new Subject();
 
@@ -93,12 +92,14 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
 
   getData() {
     this.loading = true;
-    this.cdr.detectChanges();
     let params = {
       'limit': 10,
       'start': this.offset
     };
-    if (this.searchTerm && this.searchTerm.length > 0) {
+    if(this.fields.metaData['customKeySearch']){
+      let customKey = this.fields.metaData['customKeySearch'];
+      params[customKey]= this.searchTerm;
+    } else if (this.searchTerm && this.searchTerm.length > 0) {
       params['search'] = this.searchTerm;
     }
     if (this.fields.url) {
@@ -133,7 +134,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
       values = this.form.controls[this.fields.key].value;
       if (values.length > 0) {
-        const isAll = this.options.filter(el => el["name"].toLowerCase() == 'all');
+        const isAll = this.options.filter(el => el["name"]?.toLowerCase() == 'all');
         if (isAll.length > 0 && object_id == isAll[0]["id"] && event.target.checked) {
           values = isAll;
         } else {
@@ -174,10 +175,10 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   }
 
   // Lazyload Callback
-  onScroll(event) {
-    let element = this.myScrollContainer.nativeElement;
-    let atBottom = (element.scrollHeight - element.scrollTop) === element.clientHeight;
-    if (atBottom) {
+  @HostListener('scroll')
+  scroll() {
+    let obj = document.getElementById('horizontal-scroll');
+    if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight)) {
       this.offset += 10;
       this.getData();
     }

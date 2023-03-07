@@ -4,7 +4,7 @@
             <div class="radio m-0">
                 <input *ngIf="node.data.rates && node.data.rates.length > 0"
                     (click)="handleRadioChange($event, node.data)" id="radio-{{node.data.id}}" name="radio"
-                    type="radio">
+                    type="radio" [disabled]="disabled">
                 <label *ngIf="searchString.length > 0" [innerHTML]="getInnerHTML(node.data, index)" id="data-search-{{index}}" for="radio-{{node.data.id}}"
                     class="radio-label cursor t-12 d-color ">{{ node.data.journeyPathString }}</label>
                 <label *ngIf="searchString.length === 0" for="radio-{{node.data.id}}" 

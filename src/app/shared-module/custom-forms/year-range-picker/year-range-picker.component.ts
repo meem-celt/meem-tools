@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { BsDatepickerConfig } from 'ngx-bootstrap/datepicker';
 import { startOfYear, endOfYear } from 'date-fns/esm';
@@ -20,7 +20,7 @@ export class YearRangePickerComponent implements AfterViewInit {
     containerClass: 'theme-default month-range-picker-text',
     rangeInputFormat: 'YYYY',
     rangeSeparator: ' - ',
-    adaptivePosition: true,
+    adaptivePosition: false,
     showWeekNumbers: false,
     minMode: 'year',
     isAnimated: true

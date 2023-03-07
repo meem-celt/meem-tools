@@ -32,6 +32,7 @@ export class DataShareService {
     private reloadBulkUploadDatatableSummaryStatus = new Subject<boolean>();
     private bulkUploadCompletedStatus = new Subject<boolean>();
     private dialogBox = new BehaviorSubject<{}>(null);
+    private downloadPopup = new BehaviorSubject<{}>(null);
     private checkApprovalStatus = new BehaviorSubject<boolean>(false);
     private isDocumentUploaded = new BehaviorSubject<number>(0);
     private entityTab = new BehaviorSubject<{}>(null);
@@ -49,6 +50,8 @@ export class DataShareService {
     private rightClickEntityDetails = new BehaviorSubject<{}>({});
     private formPaneStatus = new BehaviorSubject<{}>({});
     private pushToAdserverButtonStatus = new Subject<boolean>();
+    private notificationAction =  new BehaviorSubject<{}>({});
+    private dialogForm = new BehaviorSubject<{}>({});;
     private popUpInfo = new BehaviorSubject<{}>({});
 
     getFilePreviewModalState() {
@@ -196,8 +199,9 @@ export class DataShareService {
         return { 'currentYear': currentYear, 'currentMonth': currentMonth };
     }
 
-    getRandomColor() {
+    getRandomColor(exist: string[] = []) {
         let colors = ['#FF5252', '#FF9800', '#FCD740', '#19D27E', '#37DEFC', '#7B40FF', '#FC4DC5'];
+        colors = colors.filter(color => !exist.includes(color));
         return colors[Math.floor(Math.random() * colors.length)];
     }
 
@@ -291,7 +295,7 @@ export class DataShareService {
     getDataTableExpanded() {
         return this.isDataTableExpanded.asObservable();
     }
-
+    
     toggleTargetingReset(state) {
         this.targetingReset.next(state);
     }
@@ -333,6 +337,18 @@ export class DataShareService {
 
     getDialogBoxState() {
         return this.dialogBox.asObservable();
+    }
+        
+    showDownloadPopup(data: any) {
+        this.downloadPopup.next(data);
+    }
+
+    closeDownloadPopup() {
+        this.downloadPopup.next('close');
+    }
+
+    getDownloadPopupState() {
+        return this.downloadPopup.asObservable();
     }
 
     setBulkUploadDatatableSummaryStatus(status: boolean){
@@ -471,5 +487,21 @@ export class DataShareService {
 
     getPushToAdserverButtonStatus() {
         return this.pushToAdserverButtonStatus.asObservable();
+    }
+
+    setNotificationAction(state) {
+        this.notificationAction.next(state);
+    }
+
+    getNotificationAction() {
+        return this.notificationAction.asObservable();
+    }
+
+    toggleDialogForm(state) {
+        this.dialogForm.next(state);
+    }
+
+    getDialogForm() {
+        return this.dialogForm.asObservable();
     }
 }
