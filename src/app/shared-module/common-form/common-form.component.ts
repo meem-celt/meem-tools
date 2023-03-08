@@ -3,7 +3,7 @@ import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { debounceTime, startWith } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
 import { OrderingState, dynamicSubscription } from 'src/app/_models/orderingState';
-import { InputFieldConfig } from '../_config/input-field.config';
+import { InputFieldConfig } from '../../_config/input-field.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -12,8 +12,7 @@ import { BaseInputField } from '../custom-forms/base-input.field';
 
 @Component({
   selector: 'app-common-form',
-  templateUrl: './common-form.component.html',
-  styleUrls: ['./common-form.component.scss']
+  templateUrl: './common-form.component.html'
 })
 export class CommonFormComponent implements OnChanges, OnDestroy {
   @Output() values = new EventEmitter<any>();

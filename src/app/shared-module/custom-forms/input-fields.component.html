@@ -1,6 +1,5 @@
 <div *ngIf="fields && !isRemoved" [ngClass]="horizontalOrientation ? 'flex-row ml-1 mr-3 align-items-center' : ('w-100 form-group flex-column mt-1 ' + (column ? 'mb-0' : 'mb-3') + ' align-items-start')"
     [formGroup]="form" [hidden]="isHidden" class="d-flex">
-    <div *ngIf="horizontalOrientation && darkTheme" class="bsg-color vertical-line" [ngClass]="hideVerticalBar ? 'op0' : 'mr-3'"></div>
     <app-input-label *ngIf="!['toggle', 'uploadButton', 'imageUpload'].includes(fields.controlType)" [fields]="fields" 
         [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"
         [ngClass]="horizontalOrientation ? '' : 'w-100'"></app-input-label>
@@ -49,4 +48,5 @@
         <app-error-state [fields]="fields" [form]="form" [rowForm]="rowForm"></app-error-state>
         <app-create-button-form-field [fields]="fields" [form]="form"></app-create-button-form-field>
     </div>
+    <div *ngIf="horizontalOrientation && darkTheme" class="bsg-color vertical-line" [ngClass]="hideVerticalBar ? 'op0' : 'ml-3'"></div>
 </div>

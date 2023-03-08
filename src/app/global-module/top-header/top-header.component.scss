@@ -29,3 +29,7 @@
     height: 25px;
     background-color: $dark-slate-gray;
 }
+
+.icon3-snoozed-notification .path3::before {
+    color: $orange-peel !important;
+}

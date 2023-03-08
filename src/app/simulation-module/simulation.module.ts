@@ -27,7 +27,7 @@ import { CoreModule } from '../core-module/core.module';
     AccordionModule.forRoot(),
     TabsModule.forRoot(),
     TooltipModule.forRoot(),
-    CoreModule
-  ]
+    CoreModule,
+  ],
 })
 export class SimulationModule { }

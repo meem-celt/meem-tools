@@ -5,6 +5,8 @@ import { TicketDetailComponent } from './ticket-detail/ticket-detail.component';
 import { NotificationCenterComponent } from './notification-center/notification-center.component';
 import { CreativesRepositoryComponent } from './creatives-repository/creatives-repository.component';
 import { CreativeDetailComponent } from './creative-detail/creative-detail.component';
+import { RevenueReconComponent } from './revenue-recon/revenue-recon.component';
+import { RevenueDrillDownComponent } from './revenue-drill-down/revenue-drill-down.component';
 import { AuthGuard } from 'src/app/_helper/auth.guard';
 
 const routes: Routes = [
@@ -12,7 +14,9 @@ const routes: Routes = [
   { path: 'ticketDetail/:id', component: TicketDetailComponent, canActivate: [AuthGuard] },
   { path: 'notifications', component: NotificationCenterComponent, canActivate: [AuthGuard] },
   { path: 'creativesRepository', component: CreativesRepositoryComponent, canActivate: [AuthGuard] },
-  { path: 'creativeDetail/:id', component: CreativeDetailComponent, canActivate: [AuthGuard] }
+  { path: 'creativeDetail/:id', component: CreativeDetailComponent, canActivate: [AuthGuard] },
+  { path: 'revenueRecon', component: RevenueReconComponent, canActivate: [AuthGuard] },
+  { path: 'revenueDrilldown', component: RevenueDrillDownComponent, canActivate: [AuthGuard] }
 ];
 
 @NgModule({

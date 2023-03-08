@@ -27,6 +27,8 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   @Input() entityId: any; //Pass the entityId and add the url in component config if data is not available in component level
   @Input() componentName: string = '';
   @Input() currentTab;
+  @Input() noConfig: boolean = false;
+  @Input() config: any;
   @Input() metaDataConfig: any = {
     'templateColumns': 2,
     'mode': 'light',
@@ -34,8 +36,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     'templateRows': 2,
     'mixPanelExpanded': false
   };
-  @Input() config: any;
-  @Input() noConfig: boolean = false;
   data_dict: any[] = [];
   count = 0;
   metaCountDisplay = 6;
@@ -78,7 +78,11 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.data && changes.data.currentValue) {
+    if (changes.config && changes.config.currentValue !== undefined) {
+      this.config = changes.config.currentValue;
+      this.config?.['metaDataConfig'] ? this.metaDataConfig = this.config['metaDataConfig'] : '';
+    }
+    if (changes.data && changes.data.currentValue && this.config) {
       if (this.noConfig) {
         this.data_dict = this.data;
         this.metaDataLoaded = true;
