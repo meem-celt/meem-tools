@@ -208,7 +208,9 @@ export class FormPaneComponent implements OnInit, OnDestroy {
       }
       this.labelFields = fields['fields'];
     });
-    this.hasUploadComponent = this.labelFields.findIndex(field => field.controlType == 'uploadButton') != -1;
+    if (!this.hasUploadComponent) {
+      this.hasUploadComponent = this.labelFields.findIndex(field => field.controlType == 'uploadButton') != -1;
+    }
   }
 
   changeTab(tab: number) {
