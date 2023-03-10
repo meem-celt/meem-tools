@@ -7,17 +7,17 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UserService } from 'src/app/_services/user.service';
 
 @Component({
-  selector: 'app-super-widget',
-  templateUrl: './super-widget.component.html',
-  styleUrls: ['./super-widget.component.scss'],
+  selector: 'app-supply-center',
+  templateUrl: './supply-center.component.html',
+  styleUrls: ['./supply-center.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'd-flex container-fluid flex-column p-0'
   }
 })
-export class SuperWidgetComponent {
+export class SupplyCenterComponent {
   loaded = true;
-  pageName = "superWidget";
+  pageName = "supplyCenter";
   globalFilterSubscription: Subscription;
   globalFilter: any = {};
   globalFilterChanged = 0;
