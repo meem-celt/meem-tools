@@ -75,6 +75,8 @@ export class FormPaneComponent implements OnInit, OnDestroy {
   };
   // Mixpanel
   activityStartTime = 0;
+  externalData: {};
+  customTitle: string;
 
   constructor(private dataShare: DataShareService,
     private router: Router,
@@ -94,6 +96,7 @@ export class FormPaneComponent implements OnInit, OnDestroy {
       this.isConfigDisabled = this.data.data['isConfigDisabled'];
       this.errorMessage = this.data.data['errorMessage'];
       this.isDuplicate = this.data.data['duplicateData'];
+      this.externalData = this.data.data['externalData'];
       this.isTab = this.data.data['isTab'];
 
       if (this.isTab) {
@@ -107,10 +110,10 @@ export class FormPaneComponent implements OnInit, OnDestroy {
           }
         }
         this.validations = [false];
+        if (this.data?.data?.['externalData'] && !this.utilService.isObjectEmpty(this.data.data['externalData'])) {
+          this.formData = this.data.data['externalData'];
+        }
       }
-    }
-    if (this.data?.data?.externalData) {
-      this.formData = this.data.data.externalData;
     }
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
     this.activityStartTime = new Date().getTime();
@@ -200,9 +203,14 @@ export class FormPaneComponent implements OnInit, OnDestroy {
       if (fields.meta && fields.meta['customSubmitButtonName']) {
        this.customSubmitButtonName = fields.meta['customSubmitButtonName'];
       }
+      if (fields.meta && fields.meta['customTitle']) {
+        this.customTitle = fields.meta['customTitle'];
+      }
       this.labelFields = fields['fields'];
     });
-    this.hasUploadComponent = this.labelFields.findIndex(field => field.controlType == 'uploadButton') != -1;
+    if (!this.hasUploadComponent) {
+      this.hasUploadComponent = this.labelFields.findIndex(field => field.controlType == 'uploadButton') != -1;
+    }
   }
 
   changeTab(tab: number) {
@@ -427,11 +435,17 @@ export class FormPaneComponent implements OnInit, OnDestroy {
       });
       this.errorFields = Object.keys(result);
       this.errorSummary = { ...result };
+      let overAllErrors = [];
       this.errorFields.forEach(error => {
         let field = this.labelFields.find(labelField => labelField.key == error);
-        this.errorSummary[field.label] = this.errorSummary[error];
+        if(field) {
+          this.errorSummary[field.label] = this.errorSummary[error];
+        } else {
+          overAllErrors.push(result[error]);
+        }
         delete this.errorSummary[error];
       });
+      overAllErrors.length > 0 ? this.utilService.setToasterHTML('error',overAllErrors.length === 1 ? overAllErrors[0] : '', 'close', overAllErrors.length > 1 ? overAllErrors : '') : ''
       this.setErrors(this.form);
     }
 

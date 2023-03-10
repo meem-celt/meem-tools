@@ -80,6 +80,9 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     if (this.fields["metaData"]["customClass"]) {
       this.bsConfig.containerClass += this.fields["metaData"]["customClass"];
     }
+    if (this.fields["metaData"]["adaptivePosition"]) {
+      this.bsConfig.adaptivePosition = true;
+    }
     if (this.fields["metaData"]["maxDate"]) {
       switch (this.fields["metaData"]["maxDate"]) {
         case "today":
@@ -161,6 +164,8 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     this.setByDefaultValue();
     this.disableFieldOnUpdate();
     this.checkIfTimeSelectedAlreadyPast();
+    this.setDefaultToCurrentMonthOrLastYear();
+
     this.cdr.detectChanges();
   }
 
@@ -177,6 +182,23 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
       }
     }
     this.cdr.detectChanges();
+  }
+
+
+  setDefaultToCurrentMonthOrLastYear() {
+    if (this.fields.metaData?.setDefaultRange) {
+      let defaultmonthRange = [];
+      let yesterday = addDays(new Date(), -1);
+      if (this.fields.metaData.defaultValue === 'last year') {
+        defaultmonthRange = [new Date(yesterday.getFullYear() - 1, yesterday.getMonth() + 1, 1), yesterday];
+      } else {
+        defaultmonthRange = [new Date(yesterday.getFullYear(), yesterday.getMonth(), 1), yesterday];
+      }
+      const startMonth = `${new Date(defaultmonthRange[0]).toLocaleString('default', { month: 'short' })} '${new Date(defaultmonthRange[0]).getUTCFullYear() % 100}`;
+      const endMonth = `${new Date(defaultmonthRange[1]).toLocaleString('default', { month: 'short' })} '${new Date(defaultmonthRange[1]).getUTCFullYear() % 100}`;
+      this.datePickerRangeRef.nativeElement.value = `${startMonth} - ${endMonth}`;
+      this.onValueChange(defaultmonthRange);
+    }
   }
 
   checkIsDatePickerRange() {
@@ -236,7 +258,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     if (this.form.controls[this.fields.key]) {
       if (this.preselect === undefined && this.form.controls[this.fields.key].value) {
         const dates = this.form.controls[this.fields.key].value.split(",")
-        this.preselect = [new Date(dates[0]), new Date(dates[1])];
+        this.preselect = dates.length === 1 ? [new Date(dates[0]), new Date(dates[0])] : [new Date(dates[0]), new Date(dates[1])];
       }
       return this.form.controls[this.fields.key].value;
     } else {

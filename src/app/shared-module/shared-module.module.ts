@@ -170,7 +170,15 @@ import { EntityOptionsComponent } from '../shared-module/entity-options/entity-o
 import { CommonDropdownComponent } from './common-dropdown/common-dropdown.component';
 import { LoaderComponent } from './loader/loader.component';
 import { PopupInfoComponent } from './popup-info/popup-info.component';
+import { MultiDatepickerComponent } from './custom-forms/multi-datepicker/multi-datepicker.component';
+import { DynamicColumnsComponent } from './datatable/dynamic-columns/dynamic-columns.component';
+import { FileIngestionSystemComponent } from './file-ingestion-system/file-ingestion-system.component';
+import { FileHistoryComponent } from './file-ingestion-system/file-history/file-history.component';
+import { HistoryComponent } from './file-ingestion-system/file-history/history/history.component';
+import { SimpleDatatableComponent } from './simple-datatable/simple-datatable.component';
+import { StatusIconComponent } from './custom-forms/status-icon/status-icon.component';
 import { NgxEchartsModule } from 'ngx-echarts';
+import { InformationComponent } from './datatable/cell/information/information.component';
 
 @NgModule({
   declarations: [
@@ -320,7 +328,15 @@ import { NgxEchartsModule } from 'ngx-echarts';
     EntityOptionsComponent,
     CommonDropdownComponent,
     LoaderComponent,
-    PopupInfoComponent
+    PopupInfoComponent,
+    MultiDatepickerComponent,
+    DynamicColumnsComponent,
+    FileIngestionSystemComponent,
+    FileHistoryComponent,
+    HistoryComponent,
+    SimpleDatatableComponent,
+    StatusIconComponent,
+    InformationComponent
   ],
   imports: [
     CommonModule,
@@ -400,7 +416,10 @@ import { NgxEchartsModule } from 'ngx-echarts';
     DatatableToggleComponent,
     CommonDropdownComponent,
     LoaderComponent,
-    PopupInfoComponent
+    PopupInfoComponent,
+    FileIngestionSystemComponent,
+    SimpleDatatableComponent,
+    StatusIconComponent
   ],
   providers: [
     FormatNumberPipe,

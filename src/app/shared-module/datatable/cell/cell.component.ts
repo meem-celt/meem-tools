@@ -22,6 +22,8 @@ export class CellComponent implements OnChanges {
   @Input() hoverIcon: any;
   @Input() changedData: any;
   @Input() pageComponentActions = [];
+  @Input() viewBy;
+  @Input() data;
   endAction: boolean;
   reference_period: string;
   contentTypeValue: any;
@@ -38,6 +40,7 @@ export class CellComponent implements OnChanges {
   isBoolean: boolean;
   tooltip: string;
   currentPermission: string;
+  utility = Utility;
 
   constructor(
     private preferences: PrefrencesService,
@@ -51,6 +54,11 @@ export class CellComponent implements OnChanges {
       this.setValues();
       this.setStyles();
       this.reCalculateEndAction();
+    }
+    if (changes?.viewBy?.currentValue) {
+      if (this.cellColumn?.displayName && this.cellColumn?.meta?.['setColumnTypeByView']?.hasOwnProperty(this.viewBy)) {
+        this.cellColumn.columnType = this.cellColumn.meta['setColumnTypeByView'][this.viewBy];
+      }
     }
   }
 
@@ -82,7 +90,7 @@ export class CellComponent implements OnChanges {
     if (this.cellColumn.value !== null && this.cellColumn.value && typeof (this.cellColumn.value) === 'string') {
       this.cellColumn.value = JSON.parse(this.cellColumn.value);
     }
-    if (this.hoverIcons.length > 0) {
+    if (this.hoverIcons?.length > 0) {
       this.contentTypeValue = this.changedData[this.rowIndex];
     }
     if (this.cellColumn.columnType === 'boolean') {
@@ -173,7 +181,7 @@ export class CellComponent implements OnChanges {
 
   reCalculateEndAction() {
     this.endAction = false;
-    if (this.cellColumn.name === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons.length !== 0) {
+    if (this.cellColumn.name === this.endKey && this.endCellColumn === this.cellColumn.columnType && Array.isArray(this.hoverIcons) && this.hoverIcons?.length !== 0) {
       if (Object.keys(this.hoverIcons[0]).length > 0) {
         //check if hoverIcons array contains only metadata
         if (Object.keys(this.hoverIcons[0]).length === 1 && Object.keys(this.hoverIcons[0]).includes('metaData')) {
@@ -250,8 +258,13 @@ export class CellComponent implements OnChanges {
     let tooltip = '';
     if (this.contentTypeValue && cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && cellColumn.value['lookUpColumn']['columnType'] === 'toolTip'
       && cellColumn.value['lookUpColumn']['columnKey']) {
+      const lookUpColumn = cellColumn.value['lookUpColumn'];
       if (this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']] && typeof (cellColumn.value['lookUpColumn']['columnKey']) === 'string') {
-        tooltip = this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']];
+        if (lookUpColumn?.['subKey'] && this.contentTypeValue[lookUpColumn['columnKey']].hasOwnProperty(lookUpColumn['subKey'])) {
+          tooltip = this.contentTypeValue[lookUpColumn['columnKey']][lookUpColumn['subKey']];
+        } else {
+          tooltip = this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']];
+        }
       } else if (Array.isArray(cellColumn.value['lookUpColumn']['columnKey'])) {
         cellColumn.value['lookUpColumn']['columnKey'].some(tooltipKey => {
           if (this.contentTypeValue[tooltipKey]) {

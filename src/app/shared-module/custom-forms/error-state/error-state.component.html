@@ -4,6 +4,12 @@
         <div *ngIf="fieldControl.errors?.minlength">
             {{ fields.errorLabel }} must be at least {{ fields.minLength }} characters long.
         </div>
+        <div *ngIf="fieldControl.errors?.min">
+            {{ fields.errorLabel }} must be at least {{ fieldControl.errors?.min.min }}.
+        </div>
+        <div *ngIf="fieldControl.errors?.max">
+            {{ fields.errorLabel }} must be less than {{ fieldControl.errors?.max.max }}.
+        </div>
         <div *ngIf="fieldControl.errors?.maxlength">
             {{ fields.errorLabel }} must be at most {{ fields.maxLength }} characters long.
         </div>

@@ -9,6 +9,10 @@ import { BaseInputField } from '../custom-forms/base-input.field';
   template: ''
 })
 export class ParentComponent {
+  isDisabled = false;
+
+  constructor() { }
+
   getAppendedData(results, appendingData) {
     if (results && appendingData.hasOwnProperty('parentField') && appendingData.hasOwnProperty('field')) {
       results.map(x => x.name = x[appendingData['parentField']] && x[appendingData['parentField']][appendingData['field']] ? x[appendingData['parentField']][appendingData['field']] + ' - ' + x['name'] : x['name']);

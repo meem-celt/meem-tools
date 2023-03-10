@@ -72,6 +72,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.setDisableBasedOnOtherFields(this.fields, this.form);
     this.setDefaultLoggedInOrgUser();
     this.setUrlByExternalApi();
+    this.setDynamicFilters();
     if (this.form) {
       setTimeout(() => {
         if(!this.form['isEditForm']) {
@@ -898,13 +899,15 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
   @HostListener('scroll') scroll() {
     let obj = document.getElementById('typehead-dropdown-scroller');
-    if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight)) {
+    let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
+    if ((objScrollHeight / (obj.scrollHeight - obj.offsetHeight)) * 100 > 97) {
       this.getData();
     }
   }
 
   isSelect(opt) {
-    if (this.valueDropDown && opt.id === this.valueDropDown['id']) {
+    const lookUpKey = this.fields?.metaData?.['pkKey'] ? this.fields.metaData['pkKey'] : 'id';
+    if (this.valueDropDown && (opt[lookUpKey] === this.valueDropDown[lookUpKey])) {
       return true;
     }
     return false;
@@ -1083,6 +1086,24 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
                   this.cdr.detectChanges();
                 }
               });
+            }
+          });
+        }
+      });
+    }
+  }
+
+  setDynamicFilters() {
+    let dynamicFiltersMeta = this.fields?.metaData?.['setDynamicFilters'];
+    if (dynamicFiltersMeta && Array.isArray(dynamicFiltersMeta)) {
+      dynamicFiltersMeta.forEach(el => {
+        if (el?.mapKey && el?.valueKey && this.form?.controls?.[el['valueListenerKey']]) {
+          this.form.controls[el['valueListenerKey']].valueChanges.subscribe(value => {
+            if (value && value.hasOwnProperty(el['valueKey'])) {
+              this.setParamsWithGetData({ [el.mapKey]: value[el['valueKey']] });
+              if(this.form.controls[el['valueListenerKey']].touched) {
+                this.form.controls[this.fields.key].setValue(null);
+              }
             }
           });
         }

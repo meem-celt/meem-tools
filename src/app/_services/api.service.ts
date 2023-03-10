@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { lastValueFrom, Observable } from 'rxjs';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { AppConfig } from '../app.config';
 
 import { LoginModel } from '../_models/login';
@@ -381,7 +381,7 @@ export class ApiService {
   }
 
   getUserProfileDetails(): Observable<any> {
-    return this.http.get<any>(this.config.users + 'me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation,first_name,last_name,is_superuser,starting_page,display_picture', { headers: this.headers });
+    return this.http.get<any>(this.config.users + 'me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation,first_name,last_name,is_superuser,landing_page,display_picture', { headers: this.headers });
   }
 
   getUserTeamDetails(id): Observable<any> {
@@ -1026,5 +1026,13 @@ export class ApiService {
 
   setPauseOrDNDNotification(data): Observable<any> {
     return this.http.post<any>(this.config.pushNotification +  'preference/create_or_update/', data, { headers: this.headers });
+  }
+
+  getBase(url): Observable<any> {
+    return this.http.get<any>(url, { headers: this.headers });
+  }
+
+  getFileFromApi(url: string): Observable<HttpResponse<Blob>> {
+    return this.http.get<Blob>(url, { observe: 'response', responseType: 'blob' as 'json'});
   }
 }

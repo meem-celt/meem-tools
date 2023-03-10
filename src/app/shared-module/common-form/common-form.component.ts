@@ -9,10 +9,14 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
 import { BaseInputField } from '../custom-forms/base-input.field';
+import { WizardService } from 'src/app/wizard-module/_service/wizard.service';
 
 @Component({
   selector: 'app-common-form',
-  templateUrl: './common-form.component.html'
+  templateUrl: './common-form.component.html',
+  host: {
+    class: 'w-100'
+  }
 })
 export class CommonFormComponent implements OnChanges, OnDestroy {
   @Output() values = new EventEmitter<any>();
@@ -270,14 +274,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     this.fields = this.fieldCS.toFormFieldObjects(this.fields);
     if (data && typeof data === 'object' && Object.keys(data).length > 0) {
       let combineData = {};
-      if (data.hasOwnProperty('customFields')) {
-        Object.assign(data, data['customFields']);
-        delete data['customFields'];
-      }
-      if (data.hasOwnProperty('extra_data')) {
-        Object.assign(data, data['extra_data']);
-        delete data['extra_data'];
-      }
+      this.utilService.removeCustomFieldsData(data, this.fields);
       if (this.externalDataChange) {
         combineData = Object.assign({}, this.fieldCS.getValidValue(this.fieldCS.toValuesExceptional(this.fields, this.form.value)), data);
       } else {
@@ -340,6 +337,9 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       keys = keys.filter(el => !(el in dynamicFieldsKey));
       if (this.fields.some(el => el['metaData'].hasOwnProperty('isCustomField'))) {
         keys.push('customFields');
+        if (this.fields.some(el => el['metaData'].hasOwnProperty('customFieldDict'))) {
+          fields && fields.forEach(el => el.metaData?.['isCustomField'] && el.metaData?.['customFieldDict'] && !keys.includes(el.metaData?.['customFieldDict']) ? keys.push(el.metaData['customFieldDict']) : '');
+        }
       }
       if (this.fields.some(el => el['metaData'].hasOwnProperty('isExtraField'))) {
         keys.push('extra_data');
@@ -349,14 +349,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         "depth": this.metaValues && this.metaValues['useCustomDepth'] ? this.metaValues['useCustomDepth'] : 1
       };
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
-        if (result.hasOwnProperty('customFields')) {
-          Object.assign(result, result['customFields']);
-          delete result['customFields'];
-        }
-        if (result.hasOwnProperty('extra_data')) {
-          Object.assign(result, result['extra_data']);
-          delete result['extra_data'];
-        }
+        this.utilService.removeCustomFieldsData(result, this.fields);
         result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
         this.fieldsData = result;
         this.setDataToExistingForm(result, formName, fields);
