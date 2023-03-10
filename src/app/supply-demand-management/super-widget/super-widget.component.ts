@@ -30,8 +30,8 @@ export class SuperWidgetComponent {
     private breadcrumbService: BreadcrumbService,
     private userService: UserService) {
     this.dataShare.setPermission(this.userService.userProfileDetails?.is_superuser ? 'admin' : 'edit');
-    this.dataShare.setStickyHeaderTitle({ 'page': 'superWidget', 'title': "Super Widget" });
-    this.breadcrumbService.addBreadcrumb({type: 'superWidget', label: "Super Widget", url: this.router.url });
+    this.dataShare.setStickyHeaderTitle({ 'page': 'Supply Center', 'title': "Supply Center" });
+    this.breadcrumbService.addBreadcrumb({type: 'Supply Center', label: "Supply Center", url: this.router.url });
   }
 
   ngOnInit() {
