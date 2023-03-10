@@ -5,7 +5,8 @@ import { AppConfig } from '../app.config';
 
 @Injectable()
 export class StartupService {
-    public startupData: any;
+
+    private _startupData: any;
 
     constructor(private http: HttpClient,
         private config: AppConfig) {}
@@ -14,10 +15,14 @@ export class StartupService {
     // Important: It should return a Promise
     load(): Promise<any> {
 
-        this.startupData = null;
+        this._startupData = null;
 
         return lastValueFrom(this.http.get(this.config.base_api))
-            .then((data: any) => this.startupData = data)
+            .then((data: any) => this._startupData = data)
             .catch((err: any) => Promise.resolve());
+    }
+
+    get startupData(): any {
+        return this._startupData;
     }
 }
