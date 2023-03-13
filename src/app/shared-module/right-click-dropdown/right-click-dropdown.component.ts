@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectorRef, Renderer2, ChangeDetectionStrategy } from '@angular/core';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'right-click-dropdown',
@@ -17,7 +18,8 @@ export class RightClickDropdownComponent implements OnChanges {
   left = 0;
   top = 0;
 
-  constructor(private cdr: ChangeDetectorRef, private renderer2: Renderer2) { }
+  constructor(private cdr: ChangeDetectorRef, private renderer2: Renderer2,
+    private userService: UserService) { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.rightClickData.currentValue) {
@@ -45,9 +47,7 @@ export class RightClickDropdownComponent implements OnChanges {
     let rightClickOptions = [];
     options.forEach(option => {
       const meta = option['meta'];
-      if (!meta?.isNull && !meta?.isNotNull) {
-        rightClickOptions.push(option);
-      } else if (typeof(meta) == "object" && meta?.isNull) {
+      if (typeof(meta) == "object" && meta?.isNull) {
         if (this.data && this.data.hasOwnProperty(meta?.isNull) && (!this.data[meta.isNull] || this.data[meta.isNull] == "")) {          
           rightClickOptions.push(option);
         }
@@ -55,6 +55,13 @@ export class RightClickDropdownComponent implements OnChanges {
         if (this.data && this.data.hasOwnProperty(meta?.isNotNull) && this.data[meta.isNotNull]) {
           rightClickOptions.push(option);
         }
+      } else if (typeof (meta) == "object" && meta?.disableBasedOnUsersData && meta.lookUpKey) {
+        const data = this.userService.userProfileDetails;
+        if (data?.hasOwnProperty(meta.lookUpKey) && data[meta.lookUpKey]) {
+          rightClickOptions.push(option);
+        }
+      } else {
+        rightClickOptions.push(option);
       }     
     });
     return rightClickOptions;
