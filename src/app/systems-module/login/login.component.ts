@@ -11,9 +11,8 @@ import { MixpanelService } from '../../_services/mixpanel.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { NgxOtpField } from '../../shared-module/custom-forms/ngx-otp-input/ngx-otp-input.field';
 import { StartupService } from '../../_services/startUp.service';
-import { GoogleSSOService } from './google-sso/google-sso.service';
-import { OneloginSSOService } from './onelogin/onelogin-sso.service';
 import { Client } from './client.model';
+import { GoogleSSOService } from './google-sso/google-sso.service';
 
 @Component({
   selector: 'app-login',
@@ -53,8 +52,7 @@ export class LoginComponent implements OnInit {
     private mixpanelService: MixpanelService,
     private startUpService: StartupService,
     public cdr: ChangeDetectorRef,
-    private googleSSOService: GoogleSSOService,
-    private oneloginSSOService: OneloginSSOService) {
+    private googleSSOService: GoogleSSOService) {
   } 
 
   ngOnInit() {
