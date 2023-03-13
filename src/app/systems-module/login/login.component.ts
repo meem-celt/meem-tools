@@ -6,13 +6,14 @@ import { AuthenticationService } from '../../_services/authentication.service';
 import { TextboxField } from '../../shared-module/custom-forms/text-box/textbox.field';
 import { BaseInputField } from '../../shared-module/custom-forms/base-input.field';
 import { environment } from '../../../environments/environment';
-import { MessagingService } from '../../_services/messaging.service';
 import { ApiService } from '../../_services/api.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { NgxOtpField } from '../../shared-module/custom-forms/ngx-otp-input/ngx-otp-input.field';
 import { StartupService } from '../../_services/startUp.service';
-import { UserService } from '../../_services/user.service';
+import { GoogleSSOService } from './google-sso/google-sso.service';
+import { OneloginSSOService } from './onelogin/onelogin-sso.service';
+import { Client } from './client.model';
 
 @Component({
   selector: 'app-login',
@@ -26,7 +27,7 @@ export class LoginComponent implements OnInit {
   loginFields: any[];
   errorMessage: string;
   successMessage: string;
-  client: {client_id: string, client_logo: string};
+  client: Client;
   forgotPassword: boolean;
   buttonText: string;
   forgotPasswordSuccess = false;
@@ -41,17 +42,19 @@ export class LoginComponent implements OnInit {
   uidb36: string;
   key: string;
   submitForm = 0;
+  googleSSOEnabled: boolean = false;
+  oneloginSSOEnabled: boolean = false;
 
   constructor(private authService: AuthenticationService,
     public router: Router,
     private route: ActivatedRoute,
-    private messagingService: MessagingService,
     private service: ApiService,
     private dataShare: DataShareService,
     private mixpanelService: MixpanelService,
     private startUpService: StartupService,
-    private userService: UserService,
-    public cdr: ChangeDetectorRef) {
+    public cdr: ChangeDetectorRef,
+    private googleSSOService: GoogleSSOService,
+    private oneloginSSOService: OneloginSSOService) {
   } 
 
   ngOnInit() {
@@ -267,7 +270,7 @@ export class LoginComponent implements OnInit {
   login(data: any) {
     data = Object.assign({}, data, environment.test_user);
     this.authService.login(data).subscribe({ next: result => {
-      this.setUserAfterLogin();
+      this.authService.setUserAfterLogin();
     }, error: error => {
       this.dataShare.setLoaderState({ loading: false });
       this.submitButtonDisabled = false;
@@ -313,7 +316,7 @@ export class LoginComponent implements OnInit {
     data.username = this.userName;
     data.ephemeral_token = this.ephemeralToken;
     this.authService.loginMFAStep2(data).subscribe({ next: result => {
-      this.setUserAfterLogin();
+      this.authService.setUserAfterLogin();
     }, error: error => {
       this.submitButtonDisabled = false;
       this.dataShare.setLoaderState({ loading: false });
@@ -332,20 +335,22 @@ export class LoginComponent implements OnInit {
     this.loginMFAStep1({}, true);
   }
 
-  setUserAfterLogin() {
-    this.userService.load().subscribe(result => {
-      this.mixpanelService.addSuperProperties();
-      this.mixpanelService.loggedIn();
-      this.messagingService.requestPermission();
-      this.messagingService.receiveMessage();
-      this.router.navigateByUrl(this.userService.userProfileDetails.starting_page);
-      this.dataShare.setLoaderState({ loading: false });
-    });
-  }
-
   getClientBase() {
     this.client = this.startUpService.startupData;
     this.mfaEnabled = this.client ? this.client['enable_two_factor_authentication'] : false;
+    this.googleSSOEnabled = this.client ? this.client['enable_google_sso'] : false;
+    this.oneloginSSOEnabled = this.client ? this.client['enable_onelogin_sso'] : false;
+  }
+
+  loginWithSSO(provider) {
+    switch(provider) {
+      case "google":
+        this.googleSSOService.googleSSOLoginStep1();
+        break;
+      case "onelogin":
+        window.location.replace(this.client.one_login_auth_code_url); 
+        break;
+    }
   }
 
   @HostListener('window:keydown', ['$event'])
