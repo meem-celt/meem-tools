@@ -111,6 +111,8 @@ export class HeaderComponent implements OnInit {
       data['token'] = currentUser.access_token
       lastValueFrom(this.apiService.logout(data)).then(result => {
         this.clearSessions();
+      }).catch(error => {
+        this.clearSessions();  
       });
     } else {
       this.clearSessions();
