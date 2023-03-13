@@ -10,6 +10,7 @@ export class AppConfig {
     
     public readonly baseUrl = this.gethost();
     public readonly login = this.gethost() + 'o/token/';
+    public readonly logout = this.gethost() + 'auth/logout/';
     public readonly mfaLoginStep1 = this.gethost() + 'auth/login/'
     public readonly mfaLoginStep2 = this.gethost() + 'accounts/generate_token/'
 
@@ -95,5 +96,5 @@ export class AppConfig {
     public readonly googleSSOLoginStep1 = this.gethost() + 'accounts/get_google_oauth_link/'
     public readonly googleSSOLoginStep2 = this.gethost() + 'accounts/handle_oauth_auth_code_token_based/'
     public readonly oneloginSSOLoginStep1 = this.gethost() + 'accounts/get_google_oauth_link/'
-    public readonly oneloginSSOLoginStep2 = this.gethost() + 'accounts/handle_oauth_auth_code_token_based/'
+    public readonly oneloginSSOLoginStep2 = this.gethost() + 'accounts/auth/'
 }

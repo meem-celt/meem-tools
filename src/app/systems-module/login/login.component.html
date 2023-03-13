@@ -56,7 +56,7 @@
                     <button class="btn btn-link" (click)="resendCode()">Resend Code</button>
                 </div>
             </div>
-            <hr *ngIf="googleSSOEnabled">
+            <hr *ngIf="googleSSOEnabled || oneloginSSOEnabled">
             <div *ngIf="googleSSOEnabled" class="google-btn cursor" (click)="loginWithSSO('google')">
                 <div class="google-icon-wrapper">
                     <img class="google-icon"
@@ -64,6 +64,8 @@
                 </div>
                 <p class="btn-text"><b>Sign in with google</b></p>
             </div>
+
+            <button class="btn btn-primary btn-block" (click)="loginWithSSO('onelogin')">Sign in with OneLogin</button>
 
             <div *ngIf="errorMessage && !successMessage" class="mt-2 alert alert-danger text-center">
                 {{ errorMessage }}

@@ -6,15 +6,14 @@ import { AuthenticationService } from '../../_services/authentication.service';
 import { TextboxField } from '../../shared-module/custom-forms/text-box/textbox.field';
 import { BaseInputField } from '../../shared-module/custom-forms/base-input.field';
 import { environment } from '../../../environments/environment';
-import { MessagingService } from '../../_services/messaging.service';
 import { ApiService } from '../../_services/api.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { NgxOtpField } from '../../shared-module/custom-forms/ngx-otp-input/ngx-otp-input.field';
 import { StartupService } from '../../_services/startUp.service';
-import { UserService } from '../../_services/user.service';
 import { GoogleSSOService } from './google-sso/google-sso.service';
 import { OneloginSSOService } from './onelogin/onelogin-sso.service';
+import { Client } from './client.model';
 
 @Component({
   selector: 'app-login',
@@ -28,7 +27,7 @@ export class LoginComponent implements OnInit {
   loginFields: any[];
   errorMessage: string;
   successMessage: string;
-  client: {client_id: string, client_logo: string};
+  client: Client;
   forgotPassword: boolean;
   buttonText: string;
   forgotPasswordSuccess = false;
@@ -349,7 +348,7 @@ export class LoginComponent implements OnInit {
         this.googleSSOService.googleSSOLoginStep1();
         break;
       case "onelogin":
-        this.oneloginSSOService.oneloginSSOLoginStep1();
+        window.location.replace(this.client.one_login_auth_code_url); 
         break;
     }
   }
