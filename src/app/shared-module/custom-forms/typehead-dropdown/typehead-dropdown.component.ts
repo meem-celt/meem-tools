@@ -47,9 +47,17 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     private dataShare: DataShareService,
     public utilService: UtilsService) {
     super();
+    this.dataShare.getSessionValue().subscribe(res => {
+       if(res) {
+          if(this.fields?.metaData?.hasOwnProperty('setDynamicFilters')) {
+            super.setDynamicFilters();
+          }
+       }
+    });
   }
 
   ngAfterViewInit() {
+    super.initFormGroup(this);
     [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.route.url.split("?")[0]);
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
@@ -991,6 +999,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       }
 
       sessionStorage.setItem(this.fields.metaData.setSessionValue, value);
+      if(this.fields.metaData['shareSessionValueByShareService']) {
+        this.dataShare.toggleSessionValue(true);
+      }
     }
   }
 
@@ -1086,24 +1097,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
                   this.cdr.detectChanges();
                 }
               });
-            }
-          });
-        }
-      });
-    }
-  }
-
-  setDynamicFilters() {
-    let dynamicFiltersMeta = this.fields?.metaData?.['setDynamicFilters'];
-    if (dynamicFiltersMeta && Array.isArray(dynamicFiltersMeta)) {
-      dynamicFiltersMeta.forEach(el => {
-        if (el?.mapKey && el?.valueKey && this.form?.controls?.[el['valueListenerKey']]) {
-          this.form.controls[el['valueListenerKey']].valueChanges.subscribe(value => {
-            if (value && value.hasOwnProperty(el['valueKey'])) {
-              this.setParamsWithGetData({ [el.mapKey]: value[el['valueKey']] });
-              if(this.form.controls[el['valueListenerKey']].touched) {
-                this.form.controls[this.fields.key].setValue(null);
-              }
             }
           });
         }

@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, Injector } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { format, isSameDay } from 'date-fns/esm';
 import { Utility } from 'src/app/_helper/utils';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { NotificationService } from 'src/app/_services/notification.service';
 import { BaseInputField } from '../custom-forms/base-input.field';
 
 @Component({
@@ -10,8 +12,21 @@ import { BaseInputField } from '../custom-forms/base-input.field';
 })
 export class ParentComponent {
   isDisabled = false;
+  public currentField;
+  public currentForm;
+  public currentParams;
+  public nextCount;
 
   constructor() { }
+
+  initFormGroup(data): void {
+    if (data) {
+      this.currentField = data.fields;
+      this.currentForm = data.form;
+      this.nextCount = data.next;
+      this.currentParams = data.params;
+    }
+  }
 
   getAppendedData(results, appendingData) {
     if (results && appendingData.hasOwnProperty('parentField') && appendingData.hasOwnProperty('field')) {
@@ -33,7 +48,7 @@ export class ParentComponent {
 
       lookUpKey.forEach((key, index) => {
         if (form && form.controls && form.controls.hasOwnProperty(key)) {
-          
+
           form.controls[key].valueChanges.subscribe((value) => {
             if (form.controls[key].value && form.controls[key].value.toString() == lookUpValue[index]) {
               if (fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
@@ -45,7 +60,7 @@ export class ParentComponent {
               fields.disabled = false;
             }
             value = value && value.hasOwnProperty('name') ? value['name'] : value;
-            if(fields.metaData['disableBasedOnOtherFieldValues']['setName'] && fields.metaData['disableBasedOnOtherFieldValues']['appendText']){
+            if (fields.metaData['disableBasedOnOtherFieldValues']['setName'] && fields.metaData['disableBasedOnOtherFieldValues']['appendText']) {
               form.controls[fields.key].setValue(Utility.addUniqueName(value, fields.metaData['disableBasedOnOtherFieldValues']['appendText']))
             }
             if (value === lookUpValue[index]) {
@@ -94,5 +109,39 @@ export class ParentComponent {
     form.setErrors(null);
     form.controls[fields.key].setErrors(null);
     return false;
+  }
+
+  setDynamicFilters() {
+    if (this.currentField && this.currentForm) {
+      let dynamicFiltersMeta = this.currentField?.metaData?.['setDynamicFilters'];
+      if (dynamicFiltersMeta && Array.isArray(dynamicFiltersMeta)) {
+        dynamicFiltersMeta.forEach(el => {
+          if (el?.mapKey && el?.valueKey && this.currentForm?.controls?.[el['valueListenerKey']]) {
+            this.currentForm.controls[el['valueListenerKey']].valueChanges.subscribe(value => {
+              if (value && value.hasOwnProperty(el['valueKey'])) {
+                this.setParamsWithGetData({ [el.mapKey]: value[el['valueKey']] });
+                if (this.currentForm.controls[el['valueListenerKey']].touched) {
+                  this.currentForm.controls[this.currentField.key].setValue(null);
+                }
+              }
+            });
+          } else {
+            if (el?.['setParamBySession']) {
+              let data = JSON.parse(sessionStorage.getItem(el['valueListenerKey']));
+              if (data) {
+                if (el?.lookUpNoId) {
+                  this.setParamsWithGetData({ [el.mapKey]: data });
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+  }
+
+  setParamsWithGetData(params) {
+    this.nextCount = 0;
+    Object.assign(this.currentParams, params);
   }
 }
