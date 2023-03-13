@@ -106,6 +106,7 @@ export class HeaderComponent implements OnInit {
 
   logout() {
     const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    this.messagingService.deregisterDeviceWithPhoenix();
     let data = Object.assign({}, environment.test_user);
     if (currentUser && currentUser.access_token) {
       data['token'] = currentUser.access_token
@@ -121,7 +122,6 @@ export class HeaderComponent implements OnInit {
 
   clearSessions() {
     this.checkForErrors();
-    this.messagingService.deregisterDeviceWithPhoenix();
     localStorage.clear();
     sessionStorage.clear();
     this.router.navigateByUrl('systems/login');
