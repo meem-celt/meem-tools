@@ -131,12 +131,19 @@ export class ParentComponent {
               if (data) {
                 if (el?.lookUpNoId) {
                   this.setParamsWithGetData({ [el.mapKey]: data });
+                  this.removeValuesBasedOnKey(el);
                 }
               }
             }
           }
         });
       }
+    }
+  }
+
+  removeValuesBasedOnKey(el) {
+    if (el?.['checkForResetField'] && !this.currentForm?.controls?.[el['checkForResetField']].value) {
+      this.currentForm.controls[this.currentField.key].setValue(null);
     }
   }
 
