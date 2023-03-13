@@ -109,14 +109,20 @@ export class HeaderComponent implements OnInit {
     let data = Object.assign({}, environment.test_user);
     if (currentUser && currentUser.access_token) {
       data['token'] = currentUser.access_token
+      lastValueFrom(this.apiService.logout(data)).then(result => {
+        this.clearSessions();
+      });
+    } else {
+      this.clearSessions();
     }
-    lastValueFrom(this.apiService.logout(data)).then(result => {
-      this.checkForErrors();
-      this.messagingService.deregisterDeviceWithPhoenix();
-      localStorage.clear();
-      sessionStorage.clear();
-      this.router.navigateByUrl('systems/login');
-    });
+  }
+
+  clearSessions() {
+    this.checkForErrors();
+    this.messagingService.deregisterDeviceWithPhoenix();
+    localStorage.clear();
+    sessionStorage.clear();
+    this.router.navigateByUrl('systems/login');
   }
 
   openChangeModal() {
