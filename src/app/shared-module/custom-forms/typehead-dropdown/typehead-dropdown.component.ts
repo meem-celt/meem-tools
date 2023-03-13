@@ -50,7 +50,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.dataShare.getSessionValue().subscribe(res => {
        if(res) {
           if(this.fields?.metaData?.hasOwnProperty('setDynamicFilters')) {
-            super.setDynamicFilters();
+            this.setDynamicFilters();
           }
        }
     });
