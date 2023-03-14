@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectorRef, Renderer2, ChangeDetectionStrategy } from '@angular/core';
-import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'right-click-dropdown',
@@ -56,7 +55,7 @@ export class RightClickDropdownComponent implements OnChanges {
         if (this.data && this.data.hasOwnProperty(meta?.isNotNull) && this.data[meta.isNotNull]) {
           rightClickOptions.push(option);
         }
-      }   
+      }     
     });
     return rightClickOptions;
   }
