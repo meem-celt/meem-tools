@@ -18,8 +18,7 @@ export class RightClickDropdownComponent implements OnChanges {
   left = 0;
   top = 0;
 
-  constructor(private cdr: ChangeDetectorRef, private renderer2: Renderer2,
-    private userService: UserService) { }
+  constructor(private cdr: ChangeDetectorRef, private renderer2: Renderer2) { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.rightClickData.currentValue) {
