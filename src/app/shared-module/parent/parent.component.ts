@@ -1,4 +1,4 @@
-import { Component, Injector } from '@angular/core';
+import { Component, Injector, Input } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { format, isSameDay } from 'date-fns/esm';
 import { Utility } from 'src/app/_helper/utils';
@@ -12,20 +12,14 @@ import { BaseInputField } from '../custom-forms/base-input.field';
 })
 export class ParentComponent {
   isDisabled = false;
-  public currentField;
-  public currentForm;
-  public currentParams;
-  public nextCount;
-
-  constructor() { }
-
-  initFormGroup(data): void {
-    if (data) {
-      this.currentField = data.fields;
-      this.currentForm = data.form;
-      this.nextCount = data.next;
-      this.currentParams = data.params;
-    }
+  @Input() fields: any;
+  @Input() form: UntypedFormGroup;
+  next = 0;
+  params = {};
+  dataShareService;
+  enableShareData = false;
+  constructor(private injectorObj: Injector) {
+    this.dataShareService = this.injectorObj.get(DataShareService);
   }
 
   getAppendedData(results, appendingData) {
@@ -111,44 +105,62 @@ export class ParentComponent {
     return false;
   }
 
-  setDynamicFilters() {
-    if (this.currentField && this.currentForm) {
-      let dynamicFiltersMeta = this.currentField?.metaData?.['setDynamicFilters'];
-      if (dynamicFiltersMeta && Array.isArray(dynamicFiltersMeta)) {
-        dynamicFiltersMeta.forEach(el => {
-          if (el?.mapKey && el?.valueKey && this.currentForm?.controls?.[el['valueListenerKey']]) {
-            this.currentForm.controls[el['valueListenerKey']].valueChanges.subscribe(value => {
-              if (value && value.hasOwnProperty(el['valueKey'])) {
-                this.setParamsWithGetData({ [el.mapKey]: value[el['valueKey']] });
-                if (this.currentForm.controls[el['valueListenerKey']].touched) {
-                  this.currentForm.controls[this.currentField.key].setValue(null);
-                }
-              }
-            });
-          } else {
-            if (el?.['setParamBySession']) {
-              let data = JSON.parse(sessionStorage.getItem(el['valueListenerKey']));
-              if (data) {
-                if (el?.lookUpNoId) {
-                  this.setParamsWithGetData({ [el.mapKey]: data });
-                  this.removeValuesBasedOnKey(el);
-                }
-              }
-            }
-          }
-        });
-      }
+  setParamsByMeta(metaData, res) {
+    const meta = metaData?.[res.key] ?? {};
+    if (meta?.['mapKey'] && meta['valueKey'] && res.data.hasOwnProperty(meta['valueKey'])) {
+      this.setParamsWithGetData({ [meta.mapKey]: res.data[meta['valueKey']] });
+      this.removeValuesBasedOnKey(meta);
     }
   }
 
-  removeValuesBasedOnKey(el) {
-    if (el?.['checkForResetField'] && !this.currentForm?.controls?.[el['checkForResetField']].value) {
-      this.currentForm.controls[this.currentField.key].setValue(null);
+  removeValuesBasedOnKey(meta) {
+    if (meta?.['checkForResetField'] && !this.form?.controls?.[meta['checkForResetField']]?.value) {
+      this.form.controls[this.fields.key].setValue(null);
+    }
+  }
+
+  getValueByShareService() {
+    if (this.enableShareData) {
+      this.dataShareService.getSessionValue().subscribe(res => {
+        if (res && this.fields?.metaData?.hasOwnProperty('setDynamicFiltersBySharingData')) {
+          this.setParamsByMeta(this.fields.metaData['setDynamicFiltersBySharingData'], res);
+        }
+      });
+    }
+  }
+
+  sharedValueByShareService() {
+    if (this.fields?.metaData?.enableShareData) {
+      this.enableShareData = true;
+    }
+    if (this.fields?.metaData?.shareValueBySharedService && this.form?.controls?.[this.fields.key]) {
+      this.form.controls[this.fields.key].valueChanges.subscribe(res => {
+        this.dataShareService.toggleSessionValue({ 'key': this.fields.key, 'data': res });
+      });
+    }
+  }
+
+  setDynamicFilters() {
+    let dynamicFiltersMeta = this.fields?.metaData?.['setDynamicFilters'];
+    if (dynamicFiltersMeta) {
+      Object.keys(dynamicFiltersMeta).forEach(el => {
+        const meta = dynamicFiltersMeta[el];
+        if (meta?.mapKey && meta?.valueKey && this.form?.controls?.[el]) {
+          this.form.controls[el].valueChanges.subscribe(value => {
+            if (value) {
+              this.setParamsByMeta(this.fields.metaData['setDynamicFilters'], { 'key': el, 'data': value });
+              if (this.form.controls[el].touched) {
+                this.form.controls[this.fields.key].setValue(null);
+              }
+            }
+          });
+        }
+      });
     }
   }
 
   setParamsWithGetData(params) {
-    this.nextCount = 0;
-    Object.assign(this.currentParams, params);
+    this.next = 0;
+    Object.assign(this.params, params);
   }
 }

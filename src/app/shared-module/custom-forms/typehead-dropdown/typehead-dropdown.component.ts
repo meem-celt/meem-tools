@@ -1,5 +1,4 @@
-import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
+import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, OnDestroy, Injector } from '@angular/core';
 import { debounceTime, distinctUntilChanged, startWith, pairwise } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -17,18 +16,14 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./typehead-dropdown.component.scss']
 })
 export class TypeheadDropdownComponent extends ParentComponent implements AfterViewInit, OnDestroy {
-  @Input() fields: any;
-  @Input() form: UntypedFormGroup;
   @Input() darkTheme: boolean;
   @ViewChild('dropDown') dropDown: ElementRef;
   show = false;
   options: any = [];
   valueDropDown: any;
-  next = 0;
   initial_state = true;
   initial_value = true;
   fetchDropdOwnData = false;
-  params = {};
   urlId: any;
   activeUrl: any;
   urlVal: any;
@@ -44,20 +39,13 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     private route: Router,
     private cdr: ChangeDetectorRef,
     private utilsService: UtilsService,
+    public utilService: UtilsService,
     private dataShare: DataShareService,
-    public utilService: UtilsService) {
-    super();
-    this.dataShare.getSessionValue().subscribe(res => {
-       if(res) {
-          if(this.fields?.metaData?.hasOwnProperty('setDynamicFilters')) {
-            this.setDynamicFilters();
-          }
-       }
-    });
+    private injector: Injector) {
+    super(injector);
   }
 
   ngAfterViewInit() {
-    super.initFormGroup(this);
     [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.route.url.split("?")[0]);
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
@@ -80,6 +68,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.setDisableBasedOnOtherFields(this.fields, this.form);
     this.setDefaultLoggedInOrgUser();
     this.setUrlByExternalApi();
+    this.sharedValueByShareService();
+    this.getValueByShareService();
     this.setDynamicFilters();
     if (this.form) {
       setTimeout(() => {
@@ -644,11 +634,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.cdr.detectChanges();
   }
 
-  setParamsWithGetData(params) {
-    this.next = 0;
-    Object.assign(this.params, params);
-  }
-
   setValueBasedOnUrl() {
     if (this.fields.metaData.hasOwnProperty('setValueBasedOnUrl') && this.fields.metaData['setValueBasedOnUrl']) {
       let urlExist = false, key;
@@ -999,9 +984,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       }
 
       sessionStorage.setItem(this.fields.metaData.setSessionValue, value);
-      if(this.fields.metaData['shareSessionValueByShareService']) {
-        this.dataShare.toggleSessionValue(true);
-      }
     }
   }
 
