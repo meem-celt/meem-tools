@@ -47,7 +47,9 @@ export class RightClickDropdownComponent implements OnChanges {
     let rightClickOptions = [];
     options.forEach(option => {
       const meta = option['meta'];
-      if (typeof(meta) == "object" && meta?.isNull) {
+      if (!meta?.isNull && !meta?.isNotNull) {
+        rightClickOptions.push(option);
+      } else if (typeof(meta) == "object" && meta?.isNull) {
         if (this.data && this.data.hasOwnProperty(meta?.isNull) && (!this.data[meta.isNull] || this.data[meta.isNull] == "")) {          
           rightClickOptions.push(option);
         }
@@ -55,14 +57,7 @@ export class RightClickDropdownComponent implements OnChanges {
         if (this.data && this.data.hasOwnProperty(meta?.isNotNull) && this.data[meta.isNotNull]) {
           rightClickOptions.push(option);
         }
-      } else if (typeof (meta) == "object" && meta?.disableBasedOnUsersData && meta.lookUpKey) {
-        const data = this.userService.userProfileDetails;
-        if (data?.hasOwnProperty(meta.lookUpKey) && data[meta.lookUpKey]) {
-          rightClickOptions.push(option);
-        }
-      } else {
-        rightClickOptions.push(option);
-      }     
+      }   
     });
     return rightClickOptions;
   }
