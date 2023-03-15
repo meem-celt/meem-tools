@@ -1390,7 +1390,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
-  handleRightClickSelection(event) {
+  async handleRightClickSelection(event) {
     const url = this.getEndActionUrl();
     const rowData = event.data;
     const id = event.data[this.rowAction.id_selector];
@@ -1411,8 +1411,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (rightClickConfig?.keyMapping && typeof rightClickConfig?.keyMapping === "object" && event?.option?.name && rightClickConfig?.keyMapping?.[event.option.name]) {
         resolvedData = Utility.renameKeyWithNewName(rightClickConfig.keyMapping[event.option.name], event.data);
     }
+    const checkIfAllowedActionMeta = this.dataTableConfig?.meta?.['checkIfAllowedAction']?.[event.option.name] ?? {};
+    let isActionAllowed = checkIfAllowedActionMeta?.type ? false : true;
+    if (!isActionAllowed) {
+      isActionAllowed = await this.utilService.checkIfActionAllowed(checkIfAllowedActionMeta, rowData);
+    }
+    if (!isActionAllowed && checkIfAllowedActionMeta['message']) {
+      this.utilService.setToast(checkIfAllowedActionMeta['message']);
+      return;
+    }
     switch (event.option?.actionType?.name) {
-
       case DatatableConfig.EDIT:
         if (['Meeting', 'Contact', 'Master Agencies', 'Action Item', 'Commitment'].includes(this.footerTitle) && id) {
           this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.FORMPANE, 'data': { 'id': id, 'key': this.rowAction.key, 'externalData': resolvedData } });
