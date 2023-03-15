@@ -12,9 +12,10 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { MessagingService } from 'src/app/_services/messaging.service';
+import { UserService } from 'src/app/_services/user.service';
+import { StartupService } from 'src/app/_services/startUp.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { environment } from 'src/environments/environment';
-import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-analytics',
@@ -50,7 +51,8 @@ export class AnalyticsComponent implements OnInit {
     private modalService: BsModalService,
     private cdr: ChangeDetectorRef,
     private messagingService: MessagingService, 
-    private userService: UserService
+    private userService: UserService,
+    private startUpService: StartupService
   ) {
     this.mixpanelService.initializeMixPanel();
     this.userDetails = { ...this.userService.userProfileDetails };
@@ -155,6 +157,7 @@ export class AnalyticsComponent implements OnInit {
             this.callFCMService();
           } else {
             this.userService.load().subscribe();
+            this.startUpService.load();
             if (this.userPilotEnabled) {
               Userpilot.reload();
             }
