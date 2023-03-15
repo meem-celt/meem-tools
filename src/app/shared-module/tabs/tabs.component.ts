@@ -386,6 +386,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   getData(page_name) {
     if (page_name) {
       this.service.getTabConfiguration(page_name).subscribe((result: any) => {
+        this.isShowAble = result?.[0]?.isShowAble;
         this.tabs.emit(result);
         if (Array.isArray(result) && result.length > 0 && result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
           this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
@@ -819,7 +820,6 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
           }
         }
       }
-      this.isShowAble = this.result[0].isShowAble;
       this.cdr.detectChanges();
       // load dynamic tab , once all tab data is loaded
       if (this.entityTabDataOnNavigation?.entityTabData?.tabConfig?.name) {
