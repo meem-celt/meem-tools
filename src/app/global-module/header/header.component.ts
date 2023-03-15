@@ -12,6 +12,8 @@ import { FormUtilService } from 'src/app/_services/form-util.service';
 import { MessagingService } from 'src/app/_services/messaging.service';
 import { StartupService } from 'src/app/_services/startUp.service';
 import { UserService } from 'src/app/_services/user.service';
+import { lastValueFrom } from 'rxjs';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-header',
@@ -103,8 +105,23 @@ export class HeaderComponent implements OnInit {
   }  
 
   logout() {
-    this.checkForErrors();
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
     this.messagingService.deregisterDeviceWithPhoenix();
+    let data = Object.assign({}, environment.test_user);
+    if (currentUser && currentUser.access_token) {
+      data['token'] = currentUser.access_token
+      lastValueFrom(this.apiService.logout(data)).then(result => {
+        this.clearSessions();
+      }).catch(error => {
+        this.clearSessions();  
+      });
+    } else {
+      this.clearSessions();
+    }
+  }
+
+  clearSessions() {
+    this.checkForErrors();
     localStorage.clear();
     sessionStorage.clear();
     this.router.navigateByUrl('systems/login');
