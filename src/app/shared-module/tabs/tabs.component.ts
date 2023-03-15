@@ -322,9 +322,8 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
         }
         break;
       case 'datatableGenericFormComponent':
-        if (activeTab?.metaFilters?.type.includes('sales') && activeTab?.metaFilters?.customConfigTypes.includes(this.leadType) && activeTab?.metaFilters?.tabsAdditionalCheck) {
-          this.formGroup = '';
-          this.getUpdatedTabConfigAfterChecks(activeTab['metaFilters']['tabsAdditionalCheck']);
+        if (activeTab?.meta?.customConfigTypes.includes(this.leadType) && activeTab?.meta?.tabsAdditionalCheck) {
+          this.getUpdatedTabConfigAfterChecks(activeTab['meta']['tabsAdditionalCheck']);
         }
         break;
     }
@@ -362,37 +361,25 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     return true;
   }
 
-  getNewTabConfigsBasedOnCount(url, name, tabMode = true) {
+  getNewTabConfigsBasedOnCount(url, name) {
     this.service.getTabCount(url).subscribe(result => {
       if (result > 0) {
         this.initialLoaded = false;
-        if (tabMode) {
-          this.getData(name);
-        } else {
-          this.formGroup = name;
-          this.cdr.detectChanges();
-        }
+        this.formGroup = name;
+        this.cdr.detectChanges();
       }
     })
   }
 
   getUpdatedTabConfigAfterChecks(url_checks) {
     url_checks.forEach(el => {
-        let url = '';
-        let tabMode = true;
-        if (el['appendUserId']) {
-          tabMode = false;
-          if (this.userId) {
-            url = el.url + this.userId + '&';
-          } else {
-            this.getUserDetails();
-            url = el.url + this.userId + '&';
-            this.getNewTabConfigsBasedOnCount(url, el.tabConfigName, tabMode);
-          }
-        } else {
-          url = DatatableUrlReform.urlReform(el.url + this.urlId);
-        }
-        this.getNewTabConfigsBasedOnCount(url, el.tabConfigName, tabMode)
+      let url = '';
+      if (el['appendUserId']) {
+        url = el.url + this.userId + '&';
+      } else {
+        url = DatatableUrlReform.urlReform(el.url + this.urlId);
+      }
+      this.getNewTabConfigsBasedOnCount(url, el.tabConfigName)
     })
   }
 
