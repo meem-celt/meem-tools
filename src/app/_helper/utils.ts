@@ -408,4 +408,11 @@ export class Utility {
       link.remove();
     }, 100);
   }
+
+  static isArray(value) {
+    if (Array.isArray(value)) {
+      return true;
+    }
+    return false;
+  }
 }

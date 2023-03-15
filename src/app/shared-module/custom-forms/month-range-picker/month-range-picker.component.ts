@@ -132,7 +132,6 @@ export class MonthRangePickerComponent implements AfterViewInit {
     }
     this.form.controls[this.fields.key].setValue(value);
     this.form.controls[this.fields.key].markAsDirty();
-    this.form.controls[this.fields.key].markAsTouched();
   }
 
   setDisabledValue() {

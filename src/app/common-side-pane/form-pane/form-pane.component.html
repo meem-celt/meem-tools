@@ -46,7 +46,7 @@
             </div>
             <app-common-form [id]="id" [formName]="activeTab.formGroup" (formConfiguration)="loadForm($event)" 
                 (values)="save($event)" (processedValues)="save($event, true)" (isFormValid)="validations[activeTabIndex] = $event"
-                [reset]="resetVal" [submit]="submit" [loaderPosition]="expandSidePane ? 80 : 85" [externalData]="formData"
+                [reset]="resetVal" [submit]="submit" [loaderPosition]="85" [externalData]="formData"
                 [submitWithoutErrorField]="submitWithoutError" (outputFormGroup)="setErrors($event)"></app-common-form>
         </div>
 

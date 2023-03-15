@@ -38,6 +38,7 @@ export class CellComponent implements OnChanges {
   isBoolean: boolean;
   tooltip: string;
   currentPermission: string;
+  utility = Utility;
 
   constructor(
     private preferences: PrefrencesService,
@@ -178,7 +179,7 @@ export class CellComponent implements OnChanges {
 
   reCalculateEndAction() {
     this.endAction = false;
-    if (this.cellColumn.name === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons?.length !== 0) {
+    if (this.cellColumn.name === this.endKey && this.endCellColumn === this.cellColumn.columnType && Array.isArray(this.hoverIcons) && this.hoverIcons?.length !== 0) {
       if (Object.keys(this.hoverIcons[0]).length > 0) {
         //check if hoverIcons array contains only metadata
         if (Object.keys(this.hoverIcons[0]).length === 1 && Object.keys(this.hoverIcons[0]).includes('metaData')) {

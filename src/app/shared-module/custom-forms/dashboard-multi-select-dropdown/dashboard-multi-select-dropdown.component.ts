@@ -29,6 +29,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   subject: Subject<string> = new Subject();
   isCheckedAll: boolean;
   pkKey = "id";
+  params = {};
 
   constructor(private api: ApiService, private cdr: ChangeDetectorRef, private userService: UserService) { }
 
@@ -59,6 +60,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     if (this.fields.metaData?.customPrimaryKey) {
       this.pkKey = this.fields.metaData.customPrimaryKey;
     }
+    this.setDynamicFilters();
   }
 
   setDefaultCurrentUser() {
@@ -74,13 +76,12 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   }
 
   getData() {
-    let params = {};
     if (!this.fields?.metaData?.isCustomApi) {
-      params['length'] = 10;
-      params['start'] = this.start;
+      this.params['length'] = 10;
+      this.params['start'] = this.start;
     }
-    params['search'] = this.searchText;
-    let url = this.fields.url.concat(this.api.toQueryParams(params)) + '&';
+    this.params['search'] = this.searchText;
+    let url = this.fields.url.concat(this.api.toQueryParams(this.params)) + '&';
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
@@ -175,6 +176,28 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
       }
     } else {
       return 'All';
+    }
+  }
+
+  setParamsWithGetData(params) {
+    Object.assign(this.params, params);
+  }
+
+  setDynamicFilters() {
+    let dynamicFiltersMeta = this.fields?.metaData?.['setDynamicFilters'];
+    if (dynamicFiltersMeta && Array.isArray(dynamicFiltersMeta)) {
+      dynamicFiltersMeta.forEach(el => {
+        if (el?.mapKey && el?.valueKey && this.form?.controls?.[el['valueListenerKey']]) {
+          this.form.controls[el['valueListenerKey']].valueChanges.subscribe(changedValueArr => {
+            const values = changedValueArr.map(changedValue => changedValue[el.valueKey]).join();
+            this.setParamsWithGetData({ [el.mapKey]: values });
+            this.setAll();
+            this.selectAll = true;
+            this.getData();
+            this.applyChanges();
+          });
+        }
+      });
     }
   }
 }
