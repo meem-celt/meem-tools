@@ -814,7 +814,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           }
         } else if (this.dTMeta['isReportMetricAPI']) {
           // new report api support only "core/report"
-          const report_parameters = JSON.parse(JSON.stringify(this.dataTableMeta.report_parameters));
+          const report_parameters = JSON.parse(JSON.stringify(this.metricService.getViewByReportingParameters(this.dataTableMeta.report_parameters, this.viewBy)));
           const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
           Object.assign(this.filters, { 'search': {"value": this.searchValue, 'searchFields': this.searchFields.replaceAll('$', '').split(',')} });
           const dt_report_params = this.metricService.setDatatableParams(
