@@ -1,0 +1,6 @@
+<div [formGroup]="form">
+    <div class="justify-content-center align-items-center mt-4"
+        [innerHTML]="status.icon | iconHtml : fields?.metaData?.extraCSS ?? 'ic-12 d-color pr-2'" *ngIf="status?.icon"
+        tooltip="{{ status?.reasons ?? ''}}" container="body"
+        [placement]="fields?.metaData.toolTipPlacement ?? 'bottom'"></div>
+</div>

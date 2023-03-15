@@ -1,7 +1,8 @@
-<div class="d-inline-flex float-right justify-content-end p-0 filters" style="position: relative; top: 4px;">
+<div class="d-inline-flex float-right justify-content-end p-0 filters" style="position: relative; top: 4px;" *ngIf="!innerView">
     <app-skelton-loader *ngIf="!loaded && darkBackground" width='100' height="30" backgroundColor='#2E3146' bottom='0'
         backgroundAnimationColor='#22263C'>
     </app-skelton-loader>
+
 
     <span class="align-right px-0">
         <button *ngIf="dropDownOptions.length > 0" [disabled]="selected.length==0" (click)="show = !show"
@@ -23,7 +24,9 @@
             </ng-container>
         </div>
     </span>
-    <span id="menus" *ngIf="(selected.length==0 || (selected.length > 0 && !isBulkArchivable)) && loaded">
+    <span id="menus" class="d-flex" *ngIf="(selected.length==0 || (selected.length > 0 && !isBulkArchivable)) && loaded">
+        <datatable-dynamic-columns *ngIf="dynamicColumns.length > 0" [columns]="backUpColumnsConfig"
+            (updateDynamicColumn)="dynamicDimensions=$event;fetch(offset);"></datatable-dynamic-columns>
         <span class="dropdown" *ngIf="filterAble">
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event)">
             </app-filter>
@@ -34,7 +37,7 @@
         <span *ngIf="downloadAble">
             <app-download-json [customPageHeader]="customPageHeader" [meta]="dTMeta" [useExternalDataForDownload]="useExternalDataForDownload" [externalData]="externalData" [isMetrics]="isMetrics"
                 [customColumns]="customColumns" [externalParams]="externalParams" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="downloadUrl ? downloadUrl : tableApiURL"
-                [title]="getPluralForm(footerTitle)" [filters]="filters" [urlId]="urlId" [currentTab]="currentTab">
+                [title]="getPluralForm(footerTitle)" [filters]="filters" [urlId]="urlId" [currentTab]="currentTab" (datatableDownloadEmit)="downloadDatatable($event)">
             </app-download-json>
         </span>
         <span class="dropdown" *ngIf="columnSelectionAble">
@@ -48,7 +51,7 @@
             </span>
             <span *ngIf="searchInput" class="pl-0">
                 <span *ngIf="searchValue.length > 0" class="icon2-cross ic-8 l-color search-cross cursor"
-                    (click)="filters['search'] = ''; fetch(0); searchValue = ''; searchText.emit(' ')"></span>
+                    (click)="filters['search'] = '';searchValue = ''; searchText.emit(' ');fetch(0);"></span>
                 <input class="material-text-field" type="text" placeholder="Search"
                     [ngClass]="darkBackground ? 'pw-color' : 'd-color'" (ngModelChange)="onValueChanges($event)"
                     [(ngModel)]="searchValue" appPrefixFocus>
@@ -82,6 +85,32 @@
                 (select)="onSelect($event)" (click)="createEntity($event)" style="min-height:10px !important"
                 class="{{ dataTableHeightClass }}" (tableContextmenu)="onTableContextMenu($event)">
 
+                <ngx-datatable-row-detail [rowHeight]="'auto'" (toggle)="onDetailToggle($event)" >
+                    <ng-template let-row="row" let-expanded="expanded" ngx-datatable-row-detail-template>
+                        <div  class="col-12" (contextmenu)="$event.stopPropagation()">
+                            <app-datatable  [dataTableId]="'232'" [innerView]="true" [limit]="50"></app-datatable>
+                        </div>
+                    </ng-template>
+                  </ngx-datatable-row-detail>
+                  <!-- Column Templates -->
+                  <ngx-datatable-column *ngIf="isRowisExpandable"
+                    [minWidth]="'32'"
+                    [maxWidth]="'32'"
+                    [resizeable]="false"
+                    [sortable]="false"
+                    [draggable]="false"
+                    [canAutoResize]="false"
+                  >
+                    <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
+                        <div
+                            class="d-flex align-items-center justify-content-center icon-chevron-right sbh-16 cursor"
+                            style="transition: .3s all;"
+                            [style.transform]="expanded ? 'rotate(90deg)' : 'none'"
+                            (click)="toggleExpandRow(row)">
+                        </div>
+                    </ng-template>
+                  </ngx-datatable-column>
+
                 <!-- Checkbox Start -->
                 <ngx-datatable-column [minWidth]="'32'" [maxWidth]="'32'" *ngIf="isCheckable" [resizeable]="false">
 
@@ -105,9 +134,9 @@
                     <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
                         <div class="md-checkbox">
-                            <input id="all_table_new_check_box_td_{{getRowIndex(row) + tableUniqueId}}" type="checkbox"
+                            <input id="all_table_new_check_box_td_{{row['id'] + tableUniqueId}}" type="checkbox"
                                 [checked]="isSelected" (change)="onCheckboxChangeFn($event)">
-                            <label for="all_table_new_check_box_td_{{getRowIndex(row) + tableUniqueId}}"></label>
+                            <label for="all_table_new_check_box_td_{{row['id'] + tableUniqueId}}"></label>
                         </div>
                     </ng-template>
                 </ngx-datatable-column>
@@ -132,11 +161,11 @@
                     <!-- Start of row cell call back -->
                     <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
-                        <app-cell (dropDownActionEmitter)="dropDownActionEmitter.emit($event)"
-                            [rowIndex]="getRowIndex(row)" [hoverIcons]="hoverIcons" [hoverIcon]="row.hoverIcon"
-                            [cellValue]="value" (endActionEmitter)="endAction($event)" [endKey]="lastColumnName"
+                        <app-cell (dropDownActionEmitter)="dropDownActionEmitter.emit($event)" [data]="row"
+                            [hoverIcons]="hoverIcons" [hoverIcon]="row.hoverIcon"
+                            [cellValue]="value" (endActionEmitter)="endAction($event, row)" [endKey]="lastColumnName"
                             [pageComponentActions]="pageComponentActions" [endCellColumn]="lastColumnFieldType"
-                            [cellColumn]="column" [changedData]="rows"></app-cell>
+                            [cellColumn]="column" [viewBy]="viewBy"></app-cell>
                     </ng-template>
                     <!-- end of row cell call back -->
                 </ngx-datatable-column>

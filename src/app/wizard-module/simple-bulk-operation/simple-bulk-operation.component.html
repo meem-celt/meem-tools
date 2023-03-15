@@ -1,0 +1,17 @@
+<div class="d-flex justify-content-between col-12">
+    <app-common-form class="col-3" 
+    [formName]="'mediaPlanLeadSelector'"
+    [submit]="updatedSubmit"
+    [externalData]="externalData"
+    (outputFormGroup)="outputFormGroupParent($event)"
+    ></app-common-form>
+    <app-meta-data-grid *ngIf="formName && (metaDataConfig | json) != '{}'" [metaDataConfig]="metaDataConfig" [data]="data" [componentName]="formName"></app-meta-data-grid>
+</div>
+<div class="d-flex col-12 m-3" style="height: calc(100vh - 350px);">
+    <app-common-form [formName]="formName"
+        [id]="id" [submit]="updatedSubmit" (processedValues)="saveProcessedData($event)"
+        (values)="submitForm($event)" (isFormValid)="isFormValid.emit($event)" [reset]="reset"
+        [sessionStorageDelete]="true" [loaderPosition]="loaderPosition"
+        (outputFormGroup)="outputFormGroup($event)" (formConfig)="formConfiguration = $event" 
+        [submitWithoutErrorField]="submitWithoutErrorField"></app-common-form>
+</div>

@@ -1,0 +1,31 @@
+<app-skelton-loader *ngIf="!loaded" height="120" mClass='mb-3' backgroundColor="#2E3146"
+	backgroundAnimationColor='#22263C'></app-skelton-loader>
+<div *ngIf="loaded" class="overflow-auto rounded">
+	<table class="col-12 w-100 loadingAnim">
+		<thead>
+			<tr>
+				<th *ngFor="let column of columns;let i=index" scope="row"
+					class="booked sbh-10 text-uppercase pt-3 pb-0 px-2 border-right border-bottom bmc-color header ts6 seperator">
+					<div class="text-center">{{ column.name }}</div>
+				</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr *ngFor="let item of data;let i=index">
+				<td *ngFor="let column of columns;"
+					class="revenue-months sbh-14 pt-2 pb-0 border-top-0 border-right seperator bmc-color w-color">
+					<span [ngSwitch]="column.type">
+						<p *ngSwitchCase="'number'" class="pt-1 text-nowrap ts6 text-uppercase px-3">{{ item[column.key]
+							| formatNumberCommas : {'type':'number', 'maximumFractionDigits': 2} }}</p>
+						<p *ngSwitchDefault class="pt-1 text-nowrap ts6 text-uppercase px-3">{{ item[column.key] }}</p>
+					</span>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+	<div *ngIf="data &&  data.length == 0">
+		<span
+			class=" d-flex flex-column align-items-center justify-content-between pt-1 text-nowrap ts6 text-uppercase p-3 bmc-color w-color w-100">No
+			data</span>
+	</div>
+</div>

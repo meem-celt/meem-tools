@@ -75,6 +75,8 @@ export class FormPaneComponent implements OnInit, OnDestroy {
   };
   // Mixpanel
   activityStartTime = 0;
+  externalData: {};
+  customTitle: string;
 
   constructor(private dataShare: DataShareService,
     private router: Router,
@@ -94,6 +96,7 @@ export class FormPaneComponent implements OnInit, OnDestroy {
       this.isConfigDisabled = this.data.data['isConfigDisabled'];
       this.errorMessage = this.data.data['errorMessage'];
       this.isDuplicate = this.data.data['duplicateData'];
+      this.externalData = this.data.data['externalData'];
       this.isTab = this.data.data['isTab'];
 
       if (this.isTab) {
@@ -107,10 +110,8 @@ export class FormPaneComponent implements OnInit, OnDestroy {
           }
         }
         this.validations = [false];
+        this.formData = this.data.data['externalData'];
       }
-    }
-    if (this.data?.data?.externalData) {
-      this.formData = this.data.data.externalData;
     }
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
     this.activityStartTime = new Date().getTime();
@@ -199,6 +200,9 @@ export class FormPaneComponent implements OnInit, OnDestroy {
       }
       if (fields.meta && fields.meta['customSubmitButtonName']) {
        this.customSubmitButtonName = fields.meta['customSubmitButtonName'];
+      }
+      if (fields.meta && fields.meta['customTitle']) {
+        this.customTitle = fields.meta['customTitle'];
       }
       this.labelFields = fields['fields'];
     });

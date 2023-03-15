@@ -14,14 +14,14 @@ export class CellComponent implements OnChanges {
   @Output() endActionEmitter = new EventEmitter<{}>();
   @Output() dropDownActionEmitter = new EventEmitter<{}>();
   @Input() cellValue: any;
-  @Input() rowIndex: number;
   @Input() endKey: number;
   @Input() endCellColumn: string;
   @Input() cellColumn: any;
   @Input() hoverIcons: any;
   @Input() hoverIcon: any;
-  @Input() changedData: any;
   @Input() pageComponentActions = [];
+  @Input() viewBy: string;
+  @Input() data: any;
   endAction: boolean;
   reference_period: string;
   contentTypeValue: any;
@@ -52,6 +52,11 @@ export class CellComponent implements OnChanges {
       this.setStyles();
       this.reCalculateEndAction();
     }
+    if (changes?.viewBy?.currentValue) {
+      if (this.cellColumn?.displayName && this.cellColumn?.meta?.['setColumnTypeByView']?.hasOwnProperty(this.viewBy)) {
+        this.cellColumn.columnType = this.cellColumn.meta['setColumnTypeByView'][this.viewBy];
+      }
+    }
   }
 
   setValues() {
@@ -60,21 +65,21 @@ export class CellComponent implements OnChanges {
     }
     if (['rawTextMultivalues', 'multiValues'].includes(this.cellColumn.columnType) && this.cellColumn.value?.['lookUpColumn']) {
       this.cellColumn?.meta?.dropDown ? this.selectedOption = this.cellValue : '';
-      this.contentTypeValue = this.changedData[this.rowIndex];
+      this.contentTypeValue = this.data;
     }
     if (this.cellColumn?.meta?.currencyLookup) {
-      this.currency = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.currencyLookup, this.changedData[this.rowIndex]);
+      this.currency = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.currencyLookup, this.data);
     }
     if (this.cellColumn?.columnType === 'rateByQuantity') {
       if (this.cellColumn?.meta?.quantityLookup) {
-        this.quantity = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.quantityLookup, this.changedData[this.rowIndex]);
+        this.quantity = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.quantityLookup, this.data);
       }
       if (this.cellColumn?.meta?.rateLookup) {
-        this.rate = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.rateLookup, this.changedData[this.rowIndex]);
+        this.rate = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.rateLookup, this.data);
       }
     }
     if (['contentType', 'revenueInPercentage', 'currencyWithDependentField', 'statusWithIcon'].includes(this.cellColumn.columnType)) {
-      this.contentTypeValue = this.changedData[this.rowIndex];
+      this.contentTypeValue = this.data;
     }
     if (this.cellColumn.columnType === 'array' && this.cellValue?.length) {
       this.cellValue = this.getArrayCellValue(this.cellValue);
@@ -82,8 +87,8 @@ export class CellComponent implements OnChanges {
     if (this.cellColumn.value !== null && this.cellColumn.value && typeof (this.cellColumn.value) === 'string') {
       this.cellColumn.value = JSON.parse(this.cellColumn.value);
     }
-    if (this.hoverIcons.length > 0) {
-      this.contentTypeValue = this.changedData[this.rowIndex];
+    if (this.hoverIcons?.length > 0) {
+      this.contentTypeValue = this.data;
     }
     if (this.cellColumn.columnType === 'boolean') {
       this.isBoolean = this.cellValue instanceof Array ? Boolean(this.cellValue.length) : Boolean(this.cellValue);
@@ -139,7 +144,7 @@ export class CellComponent implements OnChanges {
 
   dropDownOptionChange(option: any) {
     this.selectedOption = option.value;
-    let currentRowData = this.changedData[this.rowIndex];
+    let currentRowData = this.data;
     let data = { rowData: [currentRowData], selectedOption: this.selectedOption };
     this.dropDownActionEmitter.emit(data);
   }
@@ -148,7 +153,7 @@ export class CellComponent implements OnChanges {
     event.stopPropagation();
     if (this.cellColumn.meta && this.cellColumn.meta['isShowPopUp']) {
       let popUpMeta = this.cellColumn.meta['isShowPopUp'];
-      let currentRowData = this.changedData[this.rowIndex];
+      let currentRowData = this.data;
       let values =[];
       if (popUpMeta.values) {
         for (let i = 0; i < popUpMeta.values.length; i++) {
@@ -173,7 +178,7 @@ export class CellComponent implements OnChanges {
 
   reCalculateEndAction() {
     this.endAction = false;
-    if (this.cellColumn.name === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons.length !== 0) {
+    if (this.cellColumn.name === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons?.length !== 0) {
       if (Object.keys(this.hoverIcons[0]).length > 0) {
         //check if hoverIcons array contains only metadata
         if (Object.keys(this.hoverIcons[0]).length === 1 && Object.keys(this.hoverIcons[0]).includes('metaData')) {
@@ -195,7 +200,7 @@ export class CellComponent implements OnChanges {
 
   actionEmitter(event: any, type: string, formName?: any) {
     event.stopPropagation();
-    this.endActionEmitter.emit({ 'type': type, 'id': this.rowIndex, 'formName': formName });
+    this.endActionEmitter.emit({ 'type': type, 'formName': formName });
   }
 
   getStyleColor(data: string) {
@@ -220,21 +225,18 @@ export class CellComponent implements OnChanges {
   }
 
   goToDebugLog() {
-    if (this.changedData) {
-      let data = this.changedData[this.rowIndex];
-      this.dataShare.toggleDebugLog({ 'isOpened': true, 'data': data });
-    }
+    this.dataShare.toggleDebugLog({ 'isOpened': true, 'data': this.data });
   }
 
   handleToggleEvent() {
     const toggleConfig = this.cellColumn?.meta?.toggleConfig;
 
     if (toggleConfig) {
-      const url = toggleConfig.url + this.changedData[this.rowIndex]['id'] + '/';
-      const params = { [toggleConfig.field]: !this.changedData[this.rowIndex][toggleConfig.field] };
+      const url = toggleConfig.url + this.data['id'] + '/';
+      const params = { [toggleConfig.field]: !this.data[toggleConfig.field] };
 
       this.service.datatableToggleAPI(url, params).subscribe(result => {
-        this.changedData[this.rowIndex][toggleConfig.field] = result?.[toggleConfig.field];
+        this.data[toggleConfig.field] = result?.[toggleConfig.field];
         const nameField = toggleConfig.successMsg.match(/{{(.*)}}/).pop(); //Getting name field from successMsg
 
         if (result?.[toggleConfig.field]) {
@@ -250,8 +252,13 @@ export class CellComponent implements OnChanges {
     let tooltip = '';
     if (this.contentTypeValue && cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && cellColumn.value['lookUpColumn']['columnType'] === 'toolTip'
       && cellColumn.value['lookUpColumn']['columnKey']) {
+      const lookUpColumn = cellColumn.value['lookUpColumn'];
       if (this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']] && typeof (cellColumn.value['lookUpColumn']['columnKey']) === 'string') {
-        tooltip = this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']];
+        if (lookUpColumn?.['subKey'] && this.contentTypeValue[lookUpColumn['columnKey']].hasOwnProperty(lookUpColumn['subKey'])) {
+          tooltip = this.contentTypeValue[lookUpColumn['columnKey']][lookUpColumn['subKey']];
+        } else {
+          tooltip = this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']];
+        }
       } else if (Array.isArray(cellColumn.value['lookUpColumn']['columnKey'])) {
         cellColumn.value['lookUpColumn']['columnKey'].some(tooltipKey => {
           if (this.contentTypeValue[tooltipKey]) {

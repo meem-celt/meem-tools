@@ -28,6 +28,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   rightAlign = false;
   subject: Subject<string> = new Subject();
   isCheckedAll: boolean;
+  pkKey = "id";
 
   constructor(private api: ApiService, private cdr: ChangeDetectorRef, private userService: UserService) { }
 
@@ -54,6 +55,9 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     }
     if (this.fields.metaData?.rightAlign) {
       this.rightAlign = this.fields.metaData.rightAlign;
+    }
+    if (this.fields.metaData?.customPrimaryKey) {
+      this.pkKey = this.fields.metaData.customPrimaryKey;
     }
   }
 
@@ -109,8 +113,8 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     this.subject.next(text);
   }
 
-  isChecked(id: number) {
-    if (this.selectedOptions.findIndex((x: any) => x.id === id) !== -1) {
+  isChecked(key) {
+    if (this.selectedOptions.findIndex((x: any) => x[this.pkKey] === key) !== -1) {
       return true;
     }
     return false;
@@ -121,7 +125,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     if (event.target.checked) {
       data.push(opt);
     } else {
-      let index = data.findIndex(x => x.id === opt.id);
+      let index = data.findIndex(x => x[this.pkKey] === opt[this.pkKey]);
       if (index > -1) {
         data.splice(index, 1);
       }

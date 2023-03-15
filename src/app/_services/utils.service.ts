@@ -170,6 +170,18 @@ export class UtilsService {
         this.errorsHandling.add(data);
       }
     }
+    if (res.hasOwnProperty('non_field_warnings')) {
+      if (res['non_field_warnings'].length > 0) {
+        let data = {
+          "name": title?title:'Warnings',
+          "errorsCount": res['non_field_warnings'].length,
+          "lastModified": new Date(),
+          "errorDetails": res.non_field_warnings,
+          "errorType": 'warnings'
+        }
+        this.errorsHandling.add(data);
+      }
+    }
     if (res.hasOwnProperty('field_errors')) {
       if (res['field_errors'].length > 0) {
         let data = {
@@ -811,26 +823,25 @@ export class UtilsService {
     return noTargetingServers;
   }
   
-  setSubmitData(existingData: any, updateData: any) {
+  setSubmitData(existingData: any, updateData: any, fields?) {
+    let customFieldKeys = ['customFields'];
+    if (fields && Array.isArray(fields) && fields.some(el => el['metaData'] && el['metaData'].hasOwnProperty('customFieldDict'))) {
+      fields.forEach(el => el.metaData?.['isCustomField'] && el.metaData?.['customFieldDict'] && !customFieldKeys.includes(el.metaData?.['customFieldDict']) ? customFieldKeys.push(el.metaData['customFieldDict']) : '');
+    }
     let returnData: any;
     let customFieldsData: any;
-    let extraFieldsData: any;
-    if (!existingData) {
-      existingData = {};
-    }
-    if (existingData['customFields'] && updateData['customFields']) {
-      customFieldsData = { ...existingData["customFields"], ...updateData["customFields"] };
-    }
-    if (existingData['extra_data'] && updateData['extra_data']) {
-      extraFieldsData = { ...existingData["extra_data"], ...updateData["extra_data"] };
-    }
-    returnData = { ...existingData, ...updateData };
-    if (customFieldsData) {
-      returnData['customFields'] = customFieldsData;
-    }
-    if (extraFieldsData) {
-      returnData['extra_data'] = extraFieldsData;
-    }
+    customFieldKeys.forEach(customFieldKey => {
+      if (!existingData) {
+        existingData = {};
+      }
+      if (existingData[customFieldKey] && updateData[customFieldKey]) {
+        customFieldsData = { ...existingData[customFieldKey], ...updateData[customFieldKey] };
+      }
+      returnData = { ...existingData, ...updateData };
+      if (customFieldsData) {
+        returnData[customFieldKey] = customFieldsData;
+      }
+    });
     return returnData;
   }
 
@@ -905,5 +916,41 @@ export class UtilsService {
       url = url ? url + (url.slice(-1) !== '?' ? '&' : '') + this.service.toQueryParams(finalParams) + '&' : '';
     }
     return url;
+  }
+
+  removeCustomFieldsData(data, fields?) {
+    let customFieldKeys = ['customFields'];
+    if (fields && Array.isArray(fields) && fields.some(el => el?.metaData && el['metaData'].hasOwnProperty('customFieldDict'))) {
+      fields && fields.forEach(el => el.metaData?.['isCustomField'] && el.metaData?.['customFieldDict'] && !customFieldKeys.includes(el.metaData?.['customFieldDict']) ? customFieldKeys.push(el.metaData['customFieldDict']) : '');
+    }
+    customFieldKeys.forEach(customFieldKey => {
+      if (data.hasOwnProperty(customFieldKey)) {
+        Object.assign(data, data[customFieldKey]);
+        delete data[customFieldKey];
+      }
+    });
+  }
+
+  setErrorsForMultiInputFields(errorArr, formArray) {
+    errorArr.forEach((response, index) => {
+      const controls = formArray.controls?.[index]?.['controls'] ?? '';
+      if (controls) {
+        formArray.controls[index]['customError'] = [];
+        if (response.hasOwnProperty("id")) {
+          controls['id'].setValue(response['id']);
+        } else {
+          Object.keys(response).map(errorField => {
+            if (controls[errorField]) {
+              controls[errorField].setErrors({ 'customError': response[errorField] });
+              controls[errorField]['customError'] = response[errorField];
+              controls[errorField].markAsDirty();
+              controls[errorField].markAsTouched();
+            } else {
+               errorField !== 'apiStatus' ? formArray.controls[index]['customError'].push(response[errorField]) : '';
+            }
+          });
+        }
+      }
+    });
   }
 }

@@ -21,6 +21,7 @@ export class WizardComponent implements OnInit {
   @Input() duplicateData: boolean;
   @Input() isConfigDisabled: boolean;
   @Input() errorMessage: string;
+  @Input() externalData: any;
   dataObj = {};
   caption = '';
   captionIcon: string;
@@ -72,6 +73,7 @@ export class WizardComponent implements OnInit {
   currentTabFormGroup: UntypedFormGroup;
   // Mixpanel
   activityStartTime = 0;
+  errorResponseAfterSubmit:any;
 
   constructor(
     private modalService: BsModalService,
@@ -296,6 +298,15 @@ export class WizardComponent implements OnInit {
     return formGroupTab['formGroup'];
   }
 
+  removeNonFieldErrors(element) {
+    if (element?.['non_field_errors']) {
+      element['non_field_errors'] = element['non_field_errors'].filter((el: any) => typeof el == 'object');
+      element = Object.assign(element, ...element['non_field_errors']);
+      delete element['non_field_errors'];
+    }
+    return element;
+  }
+
   saveWizardItem() {
     this.isProcessing = true;
     this.dataShare.setLoaderState({ loading: true });
@@ -313,23 +324,25 @@ export class WizardComponent implements OnInit {
         this.dataShare.setRateCardJourney({});
         this.cdr.detectChanges();
       } else {
-        if (result?.non_field_errors) {
-          result.non_field_errors = result.non_field_errors.filter((el: any) => typeof el == 'object');
-          result = Object.assign(result, ...result.non_field_errors);
-          delete result.non_field_errors;
-        }
-        Object.keys(result).forEach(errorField => {
-          if (Array.isArray(result[errorField])) {
-            if (result[errorField].length) {
-              result[errorField] = result[errorField][0];
-            } else {
+        if(Array.isArray((result))) {
+          result.forEach(element => { this.removeNonFieldErrors(element) });
+          this.errorResponseAfterSubmit = result;
+        } else if(typeof(result) === 'object') {
+          result?.['non_field_errors'] ? this.removeNonFieldErrors(result) : ''
+          Object.keys(result).forEach(errorField => {
+            if (Array.isArray(result[errorField])) {
+              if (result[errorField].length) {
+                result[errorField] = result[errorField][0];
+              } else {
+                delete result[errorField];
+              }
+            }
+            if (typeof result[errorField] != 'string') {
               delete result[errorField];
             }
-          }
-          if (typeof result[errorField] != 'string') {
-            delete result[errorField];
-          }
-        });
+          });
+        }
+
         this.wizardService.navigateToError(result, this.wizardTabs).then(promiseResult => {
           let errorTabs = promiseResult[0];
           let firstError = promiseResult[1];
@@ -396,7 +409,7 @@ export class WizardComponent implements OnInit {
     } else {
       this.header = '';
     }
-    if (this.tabConfig.meta.summary?.targeting) {
+    if (this.tabConfig.meta?.summary?.targeting) {
       this.preset = '';
       if (this.tabConfig.meta?.preset) {
         this.preset = this.tabConfig.meta.preset;
@@ -547,38 +560,40 @@ export class WizardComponent implements OnInit {
   }
 
   setErrors(event: UntypedFormGroup, currentPage = false) {
-    this.currentTabFormGroup = event;
-    let first = true;
-    for (let i = 0; i < this.errorFields.length; i++) {
-      let formField = this.currentTabFormGroup.controls[this.errorFields[i]];
-      if (formField) {
-        if (this.errorFieldSubscriptions[this.errorFields[i]]) {
-          this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
-        }
-        if (first) {
-          first = false;
-          setTimeout(() => {
-            const firstElementWithError = this.el.nativeElement.querySelector('#' + this.errorFields[i] + "_field");
-            if (firstElementWithError) {
-              firstElementWithError.scrollIntoView({behavior: "smooth", block:"end"});
-            }
-            this.cdr.detectChanges();
-          }, currentPage ? 0 : 2000);
-        }
-        setTimeout(() => {
-          formField.markAsTouched();
-          formField.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
-          event.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
-        }, currentPage ? 0 : 1500);
-        this.errorFieldSubscriptions[this.errorFields[i]] = formField.valueChanges.pipe(pairwise()).subscribe(([previousValue, currentValue]) => {
-          if (previousValue != currentValue) {
-            formField.setErrors(null);
-            event.setErrors(null);
+    if (event) {
+      this.currentTabFormGroup = event;
+      let first = true;
+      for (let i = 0; i < this.errorFields.length; i++) {
+        let formField = this.currentTabFormGroup.controls[this.errorFields[i]];
+        if (formField) {
+          if (this.errorFieldSubscriptions[this.errorFields[i]]) {
             this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
-            delete this.errorFieldSubscriptions[this.errorFields[i]];
-            this.errorFields.splice(i, 1);
           }
-        });
+          if (first) {
+            first = false;
+            setTimeout(() => {
+              const firstElementWithError = this.el.nativeElement.querySelector('#' + this.errorFields[i] + "_field");
+              if (firstElementWithError) {
+                firstElementWithError.scrollIntoView({ behavior: "smooth", block: "end" });
+              }
+              this.cdr.detectChanges();
+            }, currentPage ? 0 : 2000);
+          }
+          setTimeout(() => {
+            formField.markAsTouched();
+            formField.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
+            event.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
+          }, currentPage ? 0 : 1500);
+          this.errorFieldSubscriptions[this.errorFields[i]] = formField.valueChanges.pipe(pairwise()).subscribe(([previousValue, currentValue]) => {
+            if (previousValue != currentValue) {
+              formField.setErrors(null);
+              event.setErrors(null);
+              this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
+              delete this.errorFieldSubscriptions[this.errorFields[i]];
+              this.errorFields.splice(i, 1);
+            }
+          });
+        }
       }
     }
   }
