@@ -1416,8 +1416,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (checkIfAllowedActionMeta) {
       isActionAllowed = await this.utilService.checkIfActionAllowed(checkIfAllowedActionMeta, rowData);
     }
-    if (!isActionAllowed && checkIfAllowedActionMeta['message']) {
-      this.utilService.setToast(checkIfAllowedActionMeta['message']);
+    if (!isActionAllowed) {
+      if (checkIfAllowedActionMeta['message']) {
+        this.utilService.setToast(checkIfAllowedActionMeta['message']);
+      }
       return;
     }
     switch (event.option?.actionType?.name) {
