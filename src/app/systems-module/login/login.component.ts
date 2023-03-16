@@ -67,6 +67,12 @@ export class LoginComponent implements OnInit {
         this.createLoginForm();
       }
     });
+    const stateData = this.router.getCurrentNavigation().extras.state;
+    if (stateData && Object.keys(stateData).length > 0) {
+      if (stateData.hasOwnProperty("errorMessage")) {
+        this.errorMessage = stateData["errorMessage"];
+      }
+    }
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/core';
   }
 
