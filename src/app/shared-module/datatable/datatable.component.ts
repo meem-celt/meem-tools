@@ -814,7 +814,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           }
         } else if (this.dTMeta['isReportMetricAPI']) {
           // new report api support only "core/report"
-          const report_parameters = JSON.parse(JSON.stringify(this.dataTableMeta.report_parameters));
+          const report_parameters = JSON.parse(JSON.stringify(this.metricService.getViewByReportingParameters(this.dataTableMeta.report_parameters, this.viewBy)));
           const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
           Object.assign(this.filters, { 'search': {"value": this.searchValue, 'searchFields': this.searchFields.replaceAll('$', '').split(',')} });
           const dt_report_params = this.metricService.setDatatableParams(
@@ -927,7 +927,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   downloadDatatable(event) {
-    const report_parameters = JSON.parse(JSON.stringify(this.dataTableMeta.report_parameters));
+    const report_parameters = JSON.parse(JSON.stringify(this.metricService.getViewByReportingParameters(this.dataTableMeta.report_parameters, this.viewBy)));
     const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
     Object.assign(this.filters, { 'search': { "value": this.searchValue, 'searchFields': this.searchFields.replaceAll('$', '').split(',') } });
     const dt_report_params = this.metricService.setDatatableParams(
@@ -1409,11 +1409,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     let data = { id: id, name: event?.data?.name, content_type_name: event?.data?.content_type_name };
     let resolvedData = {};
     if (rightClickConfig?.keyMapping && typeof rightClickConfig?.keyMapping === "object" && event?.option?.name && rightClickConfig?.keyMapping?.[event.option.name]) {
-        resolvedData = Utility.renameKeyWithNewName(rightClickConfig.keyMapping[event.option.name], event.data);
+      resolvedData = Utility.renameKeyWithNewName(rightClickConfig.keyMapping[event.option.name], event.data);
     }
-    const checkIfAllowedActionMeta = this.dataTableConfig?.meta?.['checkIfAllowedAction']?.[event.option.name] ?? {};
-    let isActionAllowed = checkIfAllowedActionMeta?.type ? false : true;
-    if (!isActionAllowed) {
+    const checkIfAllowedActionMeta = rightClickConfig?.['checkIfAllowedAction']?.[event.option.name];
+    let isActionAllowed = true;
+    if (checkIfAllowedActionMeta) {
       isActionAllowed = await this.utilService.checkIfActionAllowed(checkIfAllowedActionMeta, rowData);
     }
     if (!isActionAllowed && checkIfAllowedActionMeta['message']) {
