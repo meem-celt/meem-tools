@@ -1411,9 +1411,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (rightClickConfig?.keyMapping && typeof rightClickConfig?.keyMapping === "object" && event?.option?.name && rightClickConfig?.keyMapping?.[event.option.name]) {
         resolvedData = Utility.renameKeyWithNewName(rightClickConfig.keyMapping[event.option.name], event.data);
     }
-    const checkIfAllowedActionMeta = this.dataTableConfig?.meta?.['checkIfAllowedAction']?.[event.option.name] ?? {};
-    let isActionAllowed = checkIfAllowedActionMeta?.type ? false : true;
-    if (!isActionAllowed) {
+    const checkIfAllowedActionMeta = rightClickConfig?.[event.option.name]?.['checkIfAllowedAction'];
+    let isActionAllowed = true;
+    if (checkIfAllowedActionMeta) {
       isActionAllowed = await this.utilService.checkIfActionAllowed(checkIfAllowedActionMeta, rowData);
     }
     if (!isActionAllowed && checkIfAllowedActionMeta['message']) {
