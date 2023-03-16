@@ -22,21 +22,26 @@ export class OneloginComponent {
     private utilService: UtilsService
   ) {
     this.route.queryParams.subscribe(getParams => {
-      this.dataShare.setLoaderState({ loading: true });
-        const params = {
-          'code': getParams['code']
-        }
-        const starttime = new Date().getTime();
-        lastValueFrom(this.http.post<any>(this.config.oneloginSSOLoginStep2, params)).then(user => {
-            this.authService.assignUser(starttime, user)
-            this.authService.setUserAfterLogin();
+      if (getParams.hasOwnProperty("code")) {
+        this.dataShare.setLoaderState({ loading: true });
+          const params = {
+            'code': getParams['code']
+          }
+          const starttime = new Date().getTime();
+          lastValueFrom(this.http.post<any>(this.config.oneloginSSOLoginStep2, params)).then(user => {
+              this.authService.assignUser(starttime, user)
+              this.authService.setUserAfterLogin();
+              this.dataShare.setLoaderState({ loading: false });
+          }).catch(error => {
+            this.utilService.setToast("Please contact admin for the further support");
+            console.error(error.error);
+            this.router.navigate(['systems/login'], {state: {errorMessage: error.error.join(" ,")}});
             this.dataShare.setLoaderState({ loading: false });
-        }).catch(error => {
-          this.utilService.setToast("Please contact admin for the further support");
-          console.error(error.error);
-          this.router.navigateByUrl('/');
-          this.dataShare.setLoaderState({ loading: false });
-        });
+          });
+      } else if (getParams.hasOwnProperty("error") && getParams.hasOwnProperty("error_description")) {
+        this.router.navigate(['systems/login'], {state: {errorMessage: decodeURI(getParams["error_description"])}});
+        this.dataShare.setLoaderState({ loading: false });
+      }
     });
   }
 }

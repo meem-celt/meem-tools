@@ -124,7 +124,7 @@ export class AnalyticsComponent implements OnInit {
           this.pageLoadedEvent('Login');
           this.initialLoad = true;
           lastValueFrom(this.service.getBaseURL('core/users/me/?fields=id,username')).then(result => {
-            this.router.navigateByUrl('core');
+            this.router.navigateByUrl(this.userService.userProfileDetails.landing_page);
           });
         } else if (event['url'].includes('systems') || event['urlAfterRedirects'].includes('systems')) {
           this.isSystemsPage = true;
