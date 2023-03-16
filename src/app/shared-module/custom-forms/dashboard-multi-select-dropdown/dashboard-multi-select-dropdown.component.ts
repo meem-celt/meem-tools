@@ -179,10 +179,6 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     }
   }
 
-  setParamsWithGetData(params) {
-    Object.assign(this.params, params);
-  }
-
   setDynamicFilters() {
     let dynamicFiltersMeta = this.fields?.metaData?.['setDynamicFilters'];
     if (dynamicFiltersMeta && Array.isArray(dynamicFiltersMeta)) {
@@ -190,9 +186,10 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
         if (el?.mapKey && el?.valueKey && this.form?.controls?.[el['valueListenerKey']]) {
           this.form.controls[el['valueListenerKey']].valueChanges.subscribe(changedValueArr => {
             const values = changedValueArr.map(changedValue => changedValue[el.valueKey]).join();
-            this.setParamsWithGetData({ [el.mapKey]: values });
+            Object.assign(this.params, { [el.mapKey]: values });
+            this.options = [];
+            this.start = 0;
             this.setAll();
-            this.selectAll = true;
             this.getData();
             this.applyChanges();
           });
