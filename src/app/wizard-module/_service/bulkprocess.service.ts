@@ -161,9 +161,9 @@ export class BulkService {
                     this.updateGoalData(result['id'], newSubmitFormData.name);
                     return { 'status': true, 'result': result, type: 'Create', id: result['id'], 'errorMessage': '' };
                 }, error => {
-                    if (typeof error.error === 'object' && Object.keys(error.error).length > 0 && !metaDataURL?.checkToBypassAPI) {
-                        this.updateGoalData(error.error,newSubmitFormData.name, true); 
-                    }
+                    if (typeof error.error === 'object' && Object.keys(error.error).length > 0) {
+                        this.updateGoalData(error.error,submitFormData.name, true); 
+                    } 
                     return { 'status': false, 'result': error, type: 'Create', id: '', 'errorMessage': error.error ? error.error.toString() : '' };
                 });
             } else {
