@@ -102,9 +102,14 @@ export class HeaderComponent implements OnInit {
   }  
 
   logout() {
+    this.messagingService.deregisterDeviceWithPhoenix();
     lastValueFrom(this.apiService.logout()).then(result => {
       this.checkForErrors();
-      this.messagingService.deregisterDeviceWithPhoenix();
+      localStorage.clear();
+      sessionStorage.clear();
+      this.router.navigateByUrl('systems/login');
+    }, error => {
+      this.checkForErrors();
       localStorage.clear();
       sessionStorage.clear();
       this.router.navigateByUrl('systems/login');
