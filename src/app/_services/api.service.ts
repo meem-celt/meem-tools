@@ -30,7 +30,7 @@ export class ApiService {
     return this.http.post<LoginModel>(this.config.login, data, { headers: this.headers });
   }
 
-  logout(): Observable<LoginModel> {
+  logout(): Observable<any> {
     return this.http.delete<any>(this.config.logout, { headers: this.headers });
   }
 

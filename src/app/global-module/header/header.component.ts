@@ -102,13 +102,13 @@ export class HeaderComponent implements OnInit {
   }  
 
   logout() {
-    // lastValueFrom(this.apiService.logout()).then(result => {
+    lastValueFrom(this.apiService.logout()).then(result => {
       this.checkForErrors();
       this.messagingService.deregisterDeviceWithPhoenix();
       localStorage.clear();
       sessionStorage.clear();
       this.router.navigateByUrl('systems/login');
-    // })
+    });
   }
 
   openChangeModal() {
