@@ -791,8 +791,8 @@ export class UtilsService {
 
   isObjectEmpty(obj: any): boolean {
     let isEmpty = true;
-    for(let key in obj) {
-      if(obj[key]) {
+    for (let key in obj) {
+      if (obj[key]) {
         isEmpty = false;
         break;
       }
@@ -980,12 +980,12 @@ export class UtilsService {
               Object.assign(params, { [meta.checkForParams[el]]: rowData[el] });
             });
             if (this.isObjectEmpty(params)) {
-              return true;
+              return false;
             }
             url = meta.url + this.service.toQueryParams(params);
           }
           let result = await lastValueFrom(this.service.getBaseURL(url));
-          isActionAllowed = result?.[meta?.lookUpKey] ?? true;
+          isActionAllowed = result?.[meta?.lookUpKey] ?? false;
         }
         break;
       case ('eval'):

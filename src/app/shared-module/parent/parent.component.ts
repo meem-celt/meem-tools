@@ -3,7 +3,6 @@ import { UntypedFormGroup } from '@angular/forms';
 import { format, isSameDay } from 'date-fns/esm';
 import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { NotificationService } from 'src/app/_services/notification.service';
 import { BaseInputField } from '../custom-forms/base-input.field';
 
 @Component({
@@ -17,7 +16,7 @@ export class ParentComponent {
   next = 0;
   params = {};
   dataShareService;
-  enableShareData = false;
+  
   constructor(private injectorObj: Injector) {
     this.dataShareService = this.injectorObj.get(DataShareService);
   }
@@ -120,7 +119,7 @@ export class ParentComponent {
   }
 
   getValueByShareService() {
-    if (this.enableShareData) {
+    if (this.fields?.metaData?.enableShareData) {
       this.dataShareService.getSessionValue().subscribe(res => {
         if (res && this.fields?.metaData?.hasOwnProperty('setDynamicFiltersBySharingData')) {
           this.setParamsByMeta(this.fields.metaData['setDynamicFiltersBySharingData'], res);
@@ -130,9 +129,6 @@ export class ParentComponent {
   }
 
   sharedValueByShareService() {
-    if (this.fields?.metaData?.enableShareData) {
-      this.enableShareData = true;
-    }
     if (this.fields?.metaData?.shareValueBySharedService && this.form?.controls?.[this.fields.key]) {
       this.form.controls[this.fields.key].valueChanges.subscribe(res => {
         this.dataShareService.toggleSessionValue({ 'key': this.fields.key, 'data': res });
