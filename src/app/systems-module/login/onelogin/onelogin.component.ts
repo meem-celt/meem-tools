@@ -34,8 +34,8 @@ export class OneloginComponent {
               this.dataShare.setLoaderState({ loading: false });
           }).catch(error => {
             this.utilService.setToast("Please contact admin for the further support");
-            console.error(error.error);
-            this.router.navigate(['systems/login'], {state: {errorMessage: error.error.join(" ,")}});
+            console.error(error.error.errors);
+            this.router.navigate(['systems/login'], {state: {errorMessage: error.error.errors.join(" ,")}});
             this.dataShare.setLoaderState({ loading: false });
           });
       } else if (getParams.hasOwnProperty("error") && getParams.hasOwnProperty("error_description")) {
