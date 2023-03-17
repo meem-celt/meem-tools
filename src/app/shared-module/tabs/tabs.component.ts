@@ -322,9 +322,8 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
         }
         break;
       case 'datatableGenericFormComponent':
-        if (activeTab?.metaFilters?.type.includes('sales') && activeTab?.metaFilters?.customConfigTypes.includes(this.leadType) && activeTab?.metaFilters?.tabsAdditionalCheck) {
-          this.formGroup = '';
-          this.getUpdatedTabConfigAfterChecks(activeTab['metaFilters']['tabsAdditionalCheck']);
+        if (activeTab?.meta?.customConfigTypes.includes(this.leadType) && activeTab?.meta?.tabsAdditionalCheck) {
+          this.getUpdatedTabConfigAfterChecks(activeTab['meta']['tabsAdditionalCheck']);
         }
         break;
     }
@@ -362,43 +361,32 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     return true;
   }
 
-  getNewTabConfigsBasedOnCount(url, name, tabMode = true) {
+  getNewTabConfigsBasedOnCount(url, name) {
     this.service.getTabCount(url).subscribe(result => {
       if (result > 0) {
         this.initialLoaded = false;
-        if (tabMode) {
-          this.getData(name);
-        } else {
-          this.formGroup = name;
-          this.cdr.detectChanges();
-        }
+        this.formGroup = name;
+        this.cdr.detectChanges();
       }
     })
   }
 
   getUpdatedTabConfigAfterChecks(url_checks) {
     url_checks.forEach(el => {
-        let url = '';
-        let tabMode = true;
-        if (el['appendUserId']) {
-          tabMode = false;
-          if (this.userId) {
-            url = el.url + this.userId + '&';
-          } else {
-            this.getUserDetails();
-            url = el.url + this.userId + '&';
-            this.getNewTabConfigsBasedOnCount(url, el.tabConfigName, tabMode);
-          }
-        } else {
-          url = DatatableUrlReform.urlReform(el.url + this.urlId);
-        }
-        this.getNewTabConfigsBasedOnCount(url, el.tabConfigName, tabMode)
+      let url = '';
+      if (el['appendUserId']) {
+        url = el.url + this.userId + '&';
+      } else {
+        url = DatatableUrlReform.urlReform(el.url + this.urlId);
+      }
+      this.getNewTabConfigsBasedOnCount(url, el.tabConfigName)
     })
   }
 
   getData(page_name) {
     if (page_name) {
       this.service.getTabConfiguration(page_name).subscribe((result: any) => {
+        this.isShowAble = result?.[0]?.isShowAble;
         this.tabs.emit(result);
         if (Array.isArray(result) && result.length > 0 && result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
           this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
@@ -832,7 +820,6 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
           }
         }
       }
-      this.isShowAble = this.result[0].isShowAble;
       this.cdr.detectChanges();
       // load dynamic tab , once all tab data is loaded
       if (this.entityTabDataOnNavigation?.entityTabData?.tabConfig?.name) {

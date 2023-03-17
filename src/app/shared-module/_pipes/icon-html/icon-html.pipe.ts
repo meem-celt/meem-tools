@@ -169,6 +169,7 @@ export class IconHtmlPipe implements PipeTransform {
               `;
         break;       
 
+      case 'Ticket':
       case 'ticket':
         html = `
             <span class="icon3-ticket ${customClasses ? customClasses : ''}"></span> 
