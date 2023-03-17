@@ -103,6 +103,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         }
         this.showValue = this.getValue();
       });
+      setTimeout(() => {
+        this.showValue = this.getValue();
+      }, 500);
 
     // Add the All option if selected in metadata
     if (this.fields['metaData']['showAll']) {
@@ -457,6 +460,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           if (result === 0) {
             this.setValue(null, true);
           }
+        }, error => {
+          this.setValue(null, true);
         });
       }
 
