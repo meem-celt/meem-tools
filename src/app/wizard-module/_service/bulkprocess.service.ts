@@ -170,7 +170,7 @@ export class BulkService {
                 return await lastValueFrom(this.apiService.patchBaseURL(url, newSubmitFormData['id'], newSubmitFormData)).then(result => {
                     return { 'status': true, 'result': result, type: 'Update', id: newSubmitFormData['id'], 'errorMessage': '' };
                 }, error => {
-                    if (typeof error.error === 'object' && Object.keys(error.error).length > 0 && !metaDataURL?.checkToBypassAPI) {
+                    if (typeof error.error === 'object' && Object.keys(error.error).length > 0) {
                         this.updateGoalData(error.error,newSubmitFormData.name, true); 
                     }
                     return { 'status': false, 'result': error, type: 'Update', id: newSubmitFormData['id'], 'errorMessage': error.error ? error.error.toString() : '' };
