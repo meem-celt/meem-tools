@@ -1,4 +1,5 @@
 import { Component, OnInit, OnChanges, Input, EventEmitter, Output, SimpleChanges } from '@angular/core';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 import { FlipkartService } from 'src/app/_services/flipkart.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -21,11 +22,9 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
   @Input() reset: number;
   externalData: any;
   formConfiguration: any;
+  fieldConfiguration: BaseInputField<any>[];
 
-  constructor(
-    private flipkartService: FlipkartService,
-    private utilService: UtilsService
-  ) { }
+  constructor(private flipkartService: FlipkartService, private utilService: UtilsService) { }
 
   ngOnInit(): void {
     this.loadForm();

@@ -28,7 +28,6 @@ export class DialogComponent implements OnInit, OnDestroy {
   initialLoad = false;
   column: boolean = false;
   isFormActive = true;
-  currentFormConfig;
 
   // Mixpanel
   activityStartTime = 0;

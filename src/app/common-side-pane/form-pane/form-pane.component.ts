@@ -43,7 +43,6 @@ export class FormPaneComponent implements OnInit, OnDestroy {
   errorFields: string[] = [];
   errorSummary: any;
   errorFieldSubscriptions: any = {};
-  labelFields: BaseInputField<any>[];
   formData: any;
   formDataProcessed: any;
   activeTab: any;
@@ -52,6 +51,7 @@ export class FormPaneComponent implements OnInit, OnDestroy {
   uploadSubscription: Subscription;
   externalData: {};
   customTitle: string;
+  fieldConfiguration: BaseInputField<any>[];
   gridConfig = {
     'templateColumns': 3,
     'mode': 'light',
@@ -170,28 +170,25 @@ export class FormPaneComponent implements OnInit, OnDestroy {
   }
   
   loadForm(formData: any) {
-    formData.forEach(fields => {
-      if (!this.loader) {
-        this.loader = true;
-        this.dataShare.setLoaderState({ loading: false });
-        if (!this.isTab) {
-          this.title = fields.title.replace('Create ', '').replace('Edit ', '').replace('Duplicate ', '');
-        }
+    if (!this.loader) {
+      this.loader = true;
+      this.dataShare.setLoaderState({ loading: false });
+      if (!this.isTab) {
+        this.title = formData.title.replace('Create ', '').replace('Edit ', '').replace('Duplicate ', '');
       }
-      if (fields.isMainForm) {
-        this.formSubmitUrl = fields.url;
-        this.formMeta = fields.meta;
-        this.successSnackbarMessage = fields.success_snackbar;
-        this.errorSnackbarMessage = fields.error_snackbar;
-      }
-      if (fields.meta && fields.meta['customSubmitButtonName']) {
-       this.customSubmitButtonName = fields.meta['customSubmitButtonName'];
-      }
-      if (fields.meta && fields.meta['customTitle']) {
-        this.customTitle = fields.meta['customTitle'];
-      }
-      this.labelFields = fields['fields'];
-    });
+    }
+    if (formData.isMainForm) {
+      this.formSubmitUrl = formData.url;
+      this.formMeta = formData.meta;
+      this.successSnackbarMessage = formData.success_snackbar;
+      this.errorSnackbarMessage = formData.error_snackbar;
+    }
+    if (formData.meta && formData.meta['customSubmitButtonName']) {
+     this.customSubmitButtonName = formData.meta['customSubmitButtonName'];
+    }
+    if (formData.meta && formData.meta['customTitle']) {
+      this.customTitle = formData.meta['customTitle'];
+    }
   }
 
   changeTab(tab: number) {
@@ -207,7 +204,7 @@ export class FormPaneComponent implements OnInit, OnDestroy {
 
   save(data: any, processed = false) {
     if (processed) {
-      this.formDataProcessed = this.utilService.setSubmitData(this.formDataProcessed, data);
+      this.formDataProcessed = this.utilService.setSubmitData(this.formDataProcessed, data, this.fieldConfiguration);
       if (this.switchIndex == -1) {
         if (this.validations.includes(false)) {
           this.changeTab(this.validations.findIndex(el => !el));
@@ -220,7 +217,7 @@ export class FormPaneComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
       }
     } else if (this.switchIndex != -1) {
-      this.formData = this.utilService.setSubmitData(this.formData, data);
+      this.formData = this.utilService.setSubmitData(this.formData, data, this.fieldConfiguration);
     }    
   }
   
@@ -367,8 +364,8 @@ export class FormPaneComponent implements OnInit, OnDestroy {
       this.errorSummary = { ...result };
       let overAllErrors = [];
       this.errorFields.forEach(error => {
-        let field = this.labelFields.find(labelField => labelField.key == error);
-        if(field) {
+        let field = this.fieldConfiguration.find(labelField => labelField.key == error);
+        if (field) {
           this.errorSummary[field.label] = this.errorSummary[error];
         } else {
           overAllErrors.push(result[error]);

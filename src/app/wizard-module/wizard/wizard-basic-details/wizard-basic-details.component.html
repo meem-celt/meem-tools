@@ -4,5 +4,6 @@
         (values)="submitForm($event)" (isFormValid)="isFormValid.emit($event)" [reset]="reset"
         [sessionStorageDelete]="true" [loaderPosition]="loaderPosition"
         (outputFormGroup)="outputFormGroup($event)" (formConfig)="formConfiguration = $event" 
-        [submitWithoutErrorField]="submitWithoutErrorField"></app-common-form>
+        [submitWithoutErrorField]="submitWithoutErrorField" 
+        (fieldsConfiguration)="fieldConfiguration = $event"></app-common-form>
 </div>
