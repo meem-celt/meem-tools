@@ -182,12 +182,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   toggleExpandRow(row) {
-    console.log('Toggled Expand Row!', row);
     this.table.rowDetail.toggleExpandRow(row);
   }
 
   onDetailToggle(event) {
-    console.log('Detail Toggled', event);
+    
   }
 
   ngOnInit() {
@@ -959,12 +958,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     };
   }
 
-  getRowIndex(row): number {
-    if (this.table && this.table.bodyComponent) {
-      return this.table.bodyComponent.getRowIndex(row);
-    }
-  }
-
   LoadInfo(offset) {
     // For pagination
     this.page = offset.page;
@@ -1068,10 +1061,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     return url;
   }
 
-  getRowId(id): string {
-    return this.rows[id]['id'];
-  }
-
   getBulkSelectedIds() {
     return this.selected.map(value => value.id);
   }
@@ -1116,8 +1105,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
-  endAction(event) {
-    let id = this.getRowId(event.id);
+  endAction(event: any, row: any) {
+    let id = row['id'];
     let url = this.getEndActionUrl();
 
     switch (event.type) {
@@ -1144,7 +1133,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case (DatatableConfig.TICKETPANE):
-        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: event.type, 'id': this.rows[event.id].hasOwnProperty('ticket_ids') ? this.rows[event.id].ticket_ids : '' });
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: event.type, 'id': row?.ticket_ids ?? '' });
         break;
     }
 

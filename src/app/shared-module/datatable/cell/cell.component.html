@@ -111,7 +111,7 @@
                 [ngClass]="cellValue === 'SUCCESS' ? 'success-color' : 'danger-color'">{{
                 cellValue }}</span>
             <span class="sbh-10 fw-400 pb-color cursor" 
-                *ngIf="cellValue === 'FAILED' && changedData[this.rowIndex]?.['entity_log_data']?.['response_data']"
+                *ngIf="cellValue === 'FAILED' && data?.['entity_log_data']?.['response_data']"
                 (click)="goToDebugLog()">Error: 404</span>
         </div>
     </span>

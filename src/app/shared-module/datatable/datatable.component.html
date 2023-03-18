@@ -134,9 +134,9 @@
                     <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
                         <div class="md-checkbox">
-                            <input id="all_table_new_check_box_td_{{getRowIndex(row) + tableUniqueId}}" type="checkbox"
+                            <input id="all_table_new_check_box_td_{{row['id'] + tableUniqueId}}" type="checkbox"
                                 [checked]="isSelected" (change)="onCheckboxChangeFn($event)">
-                            <label for="all_table_new_check_box_td_{{getRowIndex(row) + tableUniqueId}}"></label>
+                            <label for="all_table_new_check_box_td_{{row['id'] + tableUniqueId}}"></label>
                         </div>
                     </ng-template>
                 </ngx-datatable-column>
@@ -162,10 +162,10 @@
                     <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
                         <app-cell (dropDownActionEmitter)="dropDownActionEmitter.emit($event)" [data]="row"
-                            [rowIndex]="getRowIndex(row)" [hoverIcons]="hoverIcons" [hoverIcon]="row.hoverIcon"
-                            [cellValue]="value" (endActionEmitter)="endAction($event)" [endKey]="lastColumnName"
+                            [hoverIcons]="hoverIcons" [hoverIcon]="row.hoverIcon"
+                            [cellValue]="value" (endActionEmitter)="endAction($event, row)" [endKey]="lastColumnName"
                             [pageComponentActions]="pageComponentActions" [endCellColumn]="lastColumnFieldType"
-                            [cellColumn]="column" [changedData]="rows" [viewBy]="viewBy"></app-cell>
+                            [cellColumn]="column" [viewBy]="viewBy"></app-cell>
                     </ng-template>
                     <!-- end of row cell call back -->
                 </ngx-datatable-column>
