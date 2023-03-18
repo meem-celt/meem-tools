@@ -182,12 +182,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   toggleExpandRow(row) {
-    console.log('Toggled Expand Row!', row);
     this.table.rowDetail.toggleExpandRow(row);
   }
 
   onDetailToggle(event) {
-    console.log('Detail Toggled', event);
+    
   }
 
   ngOnInit() {
