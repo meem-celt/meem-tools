@@ -116,6 +116,7 @@ export class HeaderComponent implements OnInit {
     this.checkForErrors();
     localStorage.clear();
     sessionStorage.clear();
+    this.userService.userProfileDetails = null;
     this.router.navigateByUrl('systems/login');
   }
 
