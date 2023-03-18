@@ -1,28 +1,19 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { lastValueFrom } from 'rxjs';
+import { forkJoin, lastValueFrom, Observable, tap } from 'rxjs';
 import { AppConfig } from '../app.config';
+import { UserService } from './user.service';
 
 @Injectable()
 export class StartupService {
+    public startupData: any;
 
-    private _startupData: any;
-
-    constructor(private http: HttpClient,
-        private config: AppConfig) {}
-
-    // This is the method you want to call at bootstrap
-    // Important: It should return a Promise
+    constructor(private http: HttpClient, private config: AppConfig, private userService: UserService) {}
+        
     load(): Promise<any> {
-
-        this._startupData = null;
-
-        return lastValueFrom(this.http.get(this.config.base_api))
-            .then((data: any) => this._startupData = data)
-            .catch((err: any) => Promise.resolve());
-    }
-
-    get startupData(): any {
-        return this._startupData;
+        let observableArray: Array<Observable<any>> = [];
+        observableArray.push(this.http.get(this.config.base_api).pipe(tap((data: any) => this.startupData = data)));
+        observableArray.push(this.userService.load());
+        return lastValueFrom(forkJoin(observableArray));
     }
 }

@@ -12,9 +12,9 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { MessagingService } from 'src/app/_services/messaging.service';
+import { UserService } from 'src/app/_services/user.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { environment } from 'src/environments/environment';
-import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-analytics',
@@ -53,15 +53,12 @@ export class AnalyticsComponent implements OnInit {
     private userService: UserService
   ) {
     this.mixpanelService.initializeMixPanel();
-    this.userDetails = { ...this.userService.userProfileDetails };
     if (!this.router.url.includes('systems')) {
       this.isSystemsPage = false;
     }
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
-        if (!this.userService?.userProfileDetails && localStorage.getItem('userProfileDetails')) {
-          this.userService.userProfileDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
-        }
+        this.userDetails = { ...this.userService.userProfileDetails };
         if (event['url'] === '/') {
           if (!localStorage.getItem('currentUser') || !this.userService.userProfileDetails?.starting_page) {
             localStorage.clear();
@@ -73,7 +70,7 @@ export class AnalyticsComponent implements OnInit {
         }
         this.timeSpentOnPageEnd = new Date().getTime();
         if (!this.mixpanelService.superProperties) {
-          if (this.userService.userProfileDetails) {
+          if (this.userDetails) {
             this.mixpanelService.addSuperProperties();
           }
           this.getSessionData();
@@ -123,14 +120,11 @@ export class AnalyticsComponent implements OnInit {
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.pageLoadedEvent('Login');
           this.initialLoad = true;
-          lastValueFrom(this.service.getBaseURL('core/users/me/?fields=id,username')).then(result => {
-            this.router.navigateByUrl('core');
-          });
+          if (localStorage.getItem('currentUser') && this.userDetails?.landing_page) {
+            this.router.navigateByUrl(this.userDetails.landing_page);
+          }
         } else if (event['url'].includes('systems') || event['urlAfterRedirects'].includes('systems')) {
           this.isSystemsPage = true;
-          if (!this.initialLoad) {
-            this.userService.load().subscribe();
-          }
         } else {
           this.isSystemsPage = false;
           if (environment.cache) {
@@ -154,7 +148,6 @@ export class AnalyticsComponent implements OnInit {
             });
             this.callFCMService();
           } else {
-            this.userService.load().subscribe();
             if (this.userPilotEnabled) {
               Userpilot.reload();
             }
@@ -184,7 +177,6 @@ export class AnalyticsComponent implements OnInit {
     
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
       let url = this.router.url;
-      let title = url;
       if (result['data'] && (url.includes('leadDetail') || url.includes('lineItemDetail') || url.includes('goalDetail'))) {
         let name = '';
         if (url.includes('leadDetail')) {
@@ -312,7 +304,6 @@ export class AnalyticsComponent implements OnInit {
     Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
       localStorage.removeItem(key);
     });
-    // location.reload();
   }
 
   openTabUsingQueryParams() {
