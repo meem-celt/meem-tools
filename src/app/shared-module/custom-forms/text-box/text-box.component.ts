@@ -1,5 +1,5 @@
-import { AfterViewInit, ChangeDetectorRef, Component, Input, OnDestroy } from '@angular/core';
-import { UntypedFormGroup, Validators } from '@angular/forms';
+import { AfterViewInit, ChangeDetectorRef, Component, Injector, Input, OnDestroy } from '@angular/core';
+import { Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subscription, combineLatest, Observable } from 'rxjs';
 import { debounceTime, startWith } from 'rxjs/operators';
@@ -15,8 +15,6 @@ import { ParentComponent } from '../../parent/parent.component';
   styleUrls: ['./text-box.component.scss']
 })
 export class TextBoxComponent extends ParentComponent implements AfterViewInit, OnDestroy {
-  @Input() fields: any;
-  @Input() form: UntypedFormGroup;
   params = {};
   urlId: any;
   activeUrl: any;
@@ -25,12 +23,14 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
   numberPattern = "/\d+/g";
   disabled = false;
   validators = Validators;
+  Utility = Utility;
   valueChangeCount = 0;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService,
     private dataShare: DataShareService,
-    private route: Router, private utilsService: UtilsService) {
-    super();
+    private route: Router, private utilsService: UtilsService,
+    private injector: Injector) {
+    super(injector);
   }
 
   ngAfterViewInit() {

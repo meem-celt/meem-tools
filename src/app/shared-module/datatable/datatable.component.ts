@@ -182,12 +182,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   toggleExpandRow(row) {
-    console.log('Toggled Expand Row!', row);
     this.table.rowDetail.toggleExpandRow(row);
   }
 
   onDetailToggle(event) {
-    console.log('Detail Toggled', event);
+    
   }
 
   ngOnInit() {
@@ -814,7 +813,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           }
         } else if (this.dTMeta['isReportMetricAPI']) {
           // new report api support only "core/report"
-          const report_parameters = JSON.parse(JSON.stringify(this.dataTableMeta.report_parameters));
+          const report_parameters = JSON.parse(JSON.stringify(this.metricService.getViewByReportingParameters(this.dataTableMeta.report_parameters, this.viewBy)));
           const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
           Object.assign(this.filters, { 'search': {"value": this.searchValue, 'searchFields': this.searchFields.replaceAll('$', '').split(',')} });
           const dt_report_params = this.metricService.setDatatableParams(
@@ -927,7 +926,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   downloadDatatable(event) {
-    const report_parameters = JSON.parse(JSON.stringify(this.dataTableMeta.report_parameters));
+    const report_parameters = JSON.parse(JSON.stringify(this.metricService.getViewByReportingParameters(this.dataTableMeta.report_parameters, this.viewBy)));
     const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
     Object.assign(this.filters, { 'search': { "value": this.searchValue, 'searchFields': this.searchFields.replaceAll('$', '').split(',') } });
     const dt_report_params = this.metricService.setDatatableParams(
@@ -957,12 +956,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     return {
       'is-female is-circle': value === 'female'
     };
-  }
-
-  getRowIndex(row): number {
-    if (this.table && this.table.bodyComponent) {
-      return this.table.bodyComponent.getRowIndex(row);
-    }
   }
 
   LoadInfo(offset) {
@@ -1068,10 +1061,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     return url;
   }
 
-  getRowId(id): string {
-    return this.rows[id]['id'];
-  }
-
   getBulkSelectedIds() {
     return this.selected.map(value => value.id);
   }
@@ -1116,8 +1105,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
-  endAction(event) {
-    let id = this.getRowId(event.id);
+  endAction(event: any, row: any) {
+    let id = row['id'];
     let url = this.getEndActionUrl();
 
     switch (event.type) {
@@ -1144,7 +1133,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case (DatatableConfig.TICKETPANE):
-        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: event.type, 'id': this.rows[event.id].hasOwnProperty('ticket_ids') ? this.rows[event.id].ticket_ids : '' });
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: event.type, 'id': row?.ticket_ids ?? '' });
         break;
     }
 
@@ -1390,7 +1379,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
-  handleRightClickSelection(event) {
+  async handleRightClickSelection(event) {
     const url = this.getEndActionUrl();
     const rowData = event.data;
     const id = event.data[this.rowAction.id_selector];
@@ -1409,10 +1398,20 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     let data = { id: id, name: event?.data?.name, content_type_name: event?.data?.content_type_name };
     let resolvedData = {};
     if (rightClickConfig?.keyMapping && typeof rightClickConfig?.keyMapping === "object" && event?.option?.name && rightClickConfig?.keyMapping?.[event.option.name]) {
-        resolvedData = Utility.renameKeyWithNewName(rightClickConfig.keyMapping[event.option.name], event.data);
+      resolvedData = Utility.renameKeyWithNewName(rightClickConfig.keyMapping[event.option.name], event.data);
+    }
+    const checkIfAllowedActionMeta = rightClickConfig?.['checkIfAllowedAction']?.[event.option.name];
+    let isActionAllowed = true;
+    if (checkIfAllowedActionMeta) {
+      isActionAllowed = await this.utilService.checkIfActionAllowed(checkIfAllowedActionMeta, rowData);
+    }
+    if (!isActionAllowed) {
+      if (checkIfAllowedActionMeta['message']) {
+        this.utilService.setToast(checkIfAllowedActionMeta['message']);
+      }
+      return;
     }
     switch (event.option?.actionType?.name) {
-
       case DatatableConfig.EDIT:
         if (['Meeting', 'Contact', 'Master Agencies', 'Action Item', 'Commitment'].includes(this.footerTitle) && id) {
           this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.FORMPANE, 'data': { 'id': id, 'key': this.rowAction.key, 'externalData': resolvedData } });

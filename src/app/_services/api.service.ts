@@ -30,6 +30,10 @@ export class ApiService {
     return this.http.post<LoginModel>(this.config.login, data, { headers: this.headers });
   }
 
+  logout(data): Observable<any> {
+    return this.http.post<any>(this.config.logout, data, { headers: this.headers });
+  }
+
   postLead(data): Observable<any> {
     return this.http.post<any>(this.config.lead, data, { headers: this.headers });
   }
@@ -381,7 +385,7 @@ export class ApiService {
   }
 
   getUserProfileDetails(): Observable<any> {
-    return this.http.get<any>(this.config.users + 'me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation,first_name,last_name,is_superuser,landing_page', { headers: this.headers });
+    return this.http.get<any>(this.config.users + 'me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation,first_name,last_name,is_superuser,landing_page,display_picture', { headers: this.headers });
   }
 
   getUserTeamDetails(id): Observable<any> {

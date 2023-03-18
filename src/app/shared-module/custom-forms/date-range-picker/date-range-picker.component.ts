@@ -1,5 +1,4 @@
-import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
+import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, Output, EventEmitter, Injector } from '@angular/core';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -18,8 +17,6 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
   @ViewChild('dp') datepicker: BsDaterangepickerDirective;
   @Output() isOpened = new EventEmitter<boolean>(false);
-  @Input() fields: any;
-  @Input() form: UntypedFormGroup;
   @Input() preselect: any;
   @Input() datepickerOpen: boolean = false;
   @Input() darkTheme = false;
@@ -39,8 +36,9 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
 
   constructor(private dataShare: DataShareService,
     private cdr: ChangeDetectorRef,
-    private service: ApiService) {
-      super();
+    private service: ApiService,
+    private injector: Injector) {
+      super(injector);
       this.bsConfig = Object.assign({}, {
         containerClass: 'theme-default date-range-picker-text',
         rangeInputFormat: 'DD MMM \'YY',
@@ -79,6 +77,9 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     }
     if (this.fields["metaData"]["customClass"]) {
       this.bsConfig.containerClass += this.fields["metaData"]["customClass"];
+    }
+    if (this.fields["metaData"]["adaptivePosition"]) {
+      this.bsConfig.adaptivePosition = true;
     }
     if (this.fields["metaData"]["maxDate"]) {
       switch (this.fields["metaData"]["maxDate"]) {

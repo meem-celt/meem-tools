@@ -36,9 +36,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   data = {};
   metaDataConfig: any = {};
   currentParentRelatedDataId = [];
-  updatedSubmit;
-
-
+  updatedSubmit: number;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
@@ -58,7 +56,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     }
     if (changes?.errorResponseAfterSubmit?.currentValue) {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-      this.utilService.setErrorsForMultiInputFields(this.errorResponseAfterSubmit, formArray);
+      this.utilService.setErrorsForMultiInputFields(this.errorResponseAfterSubmit, formArray, this.tabConfig.meta);
     }
     if (changes?.submit?.currentValue) {
       if (this.parentFormGroup && (this.parentFormGroup.valid || this.parentFormGroup.disabled)) {

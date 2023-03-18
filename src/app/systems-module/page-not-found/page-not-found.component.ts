@@ -19,6 +19,13 @@ export class PageNotFoundComponent implements OnInit {
     if (route) {
       this.route = window.location.protocol + '//' + window.location.host + '/' + environment.base_url.replace('/', '') + route;
     }
+    this.clearCosmetixCache();
+  }
+
+  clearCosmetixCache() {
+    Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
+      localStorage.removeItem(key);
+    });
   }
 
   home() {

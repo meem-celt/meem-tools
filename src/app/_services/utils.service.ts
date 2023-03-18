@@ -654,7 +654,7 @@ export class UtilsService {
     return obj;
   }
   
-  setToasterHTML(status: string, text: string, closeButtonText? :string) {
+  setToasterHTML(status: string, text: string, closeButtonText? :string , multipleErrors?) {
     let spinner = '';
     switch (status) {
       case ('success'):
@@ -669,7 +669,15 @@ export class UtilsService {
       default:
         break;
     }
-    this.setToast('', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` }, closeButtonText);
+    let snackbarText = !multipleErrors ? text : '';
+    if(multipleErrors && Array.isArray(multipleErrors)) {
+      let innerText = ''
+      multipleErrors.forEach(error => {
+        innerText += `<div class="mt-1">${error}&nbsp;&nbsp;</div>`
+      });
+      snackbarText = `<div class="mx-0>${innerText}</div>`
+    }
+    this.setToast('', { html: spinner + `<span class="ml-2 d-color sbh-14">${snackbarText} &nbsp;&nbsp;</span>` }, closeButtonText);
   }
 
   isFileExtensionMatching(filename, extensions) {
@@ -784,8 +792,8 @@ export class UtilsService {
 
   isObjectEmpty(obj: any): boolean {
     let isEmpty = true;
-    for(let key in obj) {
-      if(obj[key]) {
+    for (let key in obj) {
+      if (obj[key]) {
         isEmpty = false;
         break;
       }
@@ -941,13 +949,18 @@ export class UtilsService {
     });
   }
 
-  setErrorsForMultiInputFields(errorArr, formArray) {
+  setErrorsForMultiInputFields(errorArr, formArray, meta) {
     errorArr.forEach((response, index) => {
       const controls = formArray.controls?.[index]?.['controls'] ?? '';
       if (controls) {
         formArray.controls[index]['customError'] = [];
         if (response.hasOwnProperty("id")) {
           controls['id'].setValue(response['id']);
+          if (meta?.['updateFieldsAfterSubmit'] && Array.isArray(meta['updateFieldsAfterSubmit'])) {
+            meta['updateFieldsAfterSubmit'].forEach(el => {
+              controls[el] ? controls[el].setValue(response[el]) : '';
+            });
+          }
         } else {
           Object.keys(response).map(errorField => {
             if (controls[errorField]) {
@@ -962,5 +975,34 @@ export class UtilsService {
         }
       }
     });
+  }
+
+  async checkIfActionAllowed(meta: any, rowData: any) {
+    let isActionAllowed = false;
+
+    switch (meta.type) {
+      case ('api'):
+        let url = meta?.url;
+        if (meta?.url) {
+          if (meta?.checkForParams) {
+            let params = {};
+            Object.keys(meta?.checkForParams).forEach(el => {
+              Object.assign(params, { [meta.checkForParams[el]]: rowData[el] });
+            });
+            if (this.isObjectEmpty(params)) {
+              return false;
+            }
+            url = meta.url + this.service.toQueryParams(params);
+          }
+          let result = await lastValueFrom(this.service.getBaseURL(url));
+          isActionAllowed = result?.[meta?.lookUpKey] ?? false;
+        }
+        break;
+      case ('eval'):
+        eval(meta.eval);
+        break;
+    }
+
+    return isActionAllowed;
   }
 }

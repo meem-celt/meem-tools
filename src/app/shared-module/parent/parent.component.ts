@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, Injector, Input } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { format, isSameDay } from 'date-fns/esm';
 import { Utility } from 'src/app/_helper/utils';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BaseInputField } from '../custom-forms/base-input.field';
 
 @Component({
@@ -10,8 +11,15 @@ import { BaseInputField } from '../custom-forms/base-input.field';
 })
 export class ParentComponent {
   isDisabled = false;
-
-  constructor() { }
+  @Input() fields: any;
+  @Input() form: UntypedFormGroup;
+  next = 0;
+  params = {};
+  dataShareService;
+  
+  constructor(private injectorObj: Injector) {
+    this.dataShareService = this.injectorObj.get(DataShareService);
+  }
 
   getAppendedData(results, appendingData) {
     if (results && appendingData.hasOwnProperty('parentField') && appendingData.hasOwnProperty('field')) {
@@ -33,7 +41,7 @@ export class ParentComponent {
 
       lookUpKey.forEach((key, index) => {
         if (form && form.controls && form.controls.hasOwnProperty(key)) {
-          
+
           form.controls[key].valueChanges.subscribe((value) => {
             if (form.controls[key].value && form.controls[key].value.toString() == lookUpValue[index]) {
               if (fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
@@ -45,7 +53,7 @@ export class ParentComponent {
               fields.disabled = false;
             }
             value = value && value.hasOwnProperty('name') ? value['name'] : value;
-            if(fields.metaData['disableBasedOnOtherFieldValues']['setName'] && fields.metaData['disableBasedOnOtherFieldValues']['appendText']){
+            if (fields.metaData['disableBasedOnOtherFieldValues']['setName'] && fields.metaData['disableBasedOnOtherFieldValues']['appendText']) {
               form.controls[fields.key].setValue(Utility.addUniqueName(value, fields.metaData['disableBasedOnOtherFieldValues']['appendText']))
             }
             if (value === lookUpValue[index]) {
@@ -94,5 +102,61 @@ export class ParentComponent {
     form.setErrors(null);
     form.controls[fields.key].setErrors(null);
     return false;
+  }
+
+  setParamsByMeta(metaData, res) {
+    const meta = metaData?.[res.key] ?? {};
+    if (meta?.['mapKey'] && meta['valueKey'] && res.data.hasOwnProperty(meta['valueKey'])) {
+      this.setParamsWithGetData({ [meta.mapKey]: res.data[meta['valueKey']] });
+      this.removeValuesBasedOnKey(meta);
+    }
+  }
+
+  removeValuesBasedOnKey(meta) {
+    if (meta?.['checkForResetField'] && !this.form?.controls?.[meta['checkForResetField']]?.value) {
+      this.form.controls[this.fields.key].setValue(null);
+    }
+  }
+
+  getValueByShareService() {
+    if (this.fields?.metaData?.enableShareData) {
+      this.dataShareService.getSessionValue().subscribe(res => {
+        if (res && this.fields?.metaData?.hasOwnProperty('setDynamicFiltersBySharingData')) {
+          this.setParamsByMeta(this.fields.metaData['setDynamicFiltersBySharingData'], res);
+        }
+      });
+    }
+  }
+
+  sharedValueByShareService() {
+    if (this.fields?.metaData?.shareValueBySharedService && this.form?.controls?.[this.fields.key]) {
+      this.form.controls[this.fields.key].valueChanges.subscribe(res => {
+        this.dataShareService.toggleSessionValue({ 'key': this.fields.key, 'data': res });
+      });
+    }
+  }
+
+  setDynamicFilters() {
+    let dynamicFiltersMeta = this.fields?.metaData?.['setDynamicFilters'];
+    if (dynamicFiltersMeta) {
+      Object.keys(dynamicFiltersMeta).forEach(el => {
+        const meta = dynamicFiltersMeta[el];
+        if (meta?.mapKey && meta?.valueKey && this.form?.controls?.[el]) {
+          this.form.controls[el].valueChanges.subscribe(value => {
+            if (value) {
+              this.setParamsByMeta(this.fields.metaData['setDynamicFilters'], { 'key': el, 'data': value });
+              if (this.form.controls[el].touched) {
+                this.form.controls[this.fields.key].setValue(null);
+              }
+            }
+          });
+        }
+      });
+    }
+  }
+
+  setParamsWithGetData(params) {
+    this.next = 0;
+    Object.assign(this.params, params);
   }
 }

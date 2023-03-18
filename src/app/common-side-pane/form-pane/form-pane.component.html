@@ -46,9 +46,9 @@
             </div>
             <app-common-form [id]="id" [formName]="activeTab.formGroup" (formConfig)="loadForm($event)" 
                 (values)="save($event)" (processedValues)="save($event, true)" (isFormValid)="validations[activeTabIndex] = $event"
-                [reset]="resetVal" [submit]="submit" [loaderPosition]="expandSidePane ? 80 : 85" [externalData]="formData"
+                [reset]="resetVal" [submit]="submit" [loaderPosition]="85" [externalData]="formData"
                 [submitWithoutErrorField]="submitWithoutError" (outputFormGroup)="setErrors($event)"
-                (fieldsConfiguration)="loadFields($event)"></app-common-form>
+                (fieldsConfiguration)="fieldConfiguration = $event"></app-common-form>
         </div>
 
         <ng-container *ngIf="loader">

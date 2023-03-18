@@ -19,42 +19,26 @@ export class FormPaneComponent implements OnInit, OnDestroy {
   @Output() closePane = new EventEmitter<boolean>();
   @Input() data: any;
   id: string;
-  parentEntityId: string;
-  isConfigDisabled: Boolean;
+  isConfigDisabled: boolean;
   errorMessage: string;
   title: string;
   loader = false;
   isTab = false;
-  isFormReset = false;
   formSubmitUrl: string;
-  fields: any[] = [];
   form: UntypedFormGroup;
   formMeta = {};
-  addMore: string = "";
   successSnackbarMessage?: SnackBarMessage;
   errorSnackbarMessage?: SnackBarMessage;
   isSavePressed: boolean;
-  previousValues: {} = {};
-  currentValues: {} = {};
-  fieldsData;
-  addFieldsBasedOnValues;
-  hasUploadComponent: boolean = false;
-  uploadFormGroup: string = '';
-  hasAdditionalFields = false;
-  parentEntityData = [];
   tabs = [];
   activeTabIndex = 0;
   switchIndex = 0;
   customSubmitButtonName = '';
-  saved = false;
   index: any;
   errorField: string;
-  uploadError: string;
-  uploadDocumentRequiredFields = {};
   resetVal = 0;
   submit = 0;
   submitWithoutError = 0;
-  expandSidePane = false;
   isDuplicate = false;
   errorFields: string[] = [];
   errorSummary: any;
@@ -65,6 +49,9 @@ export class FormPaneComponent implements OnInit, OnDestroy {
   tabConfig: any;
   validations: boolean[];
   uploadSubscription: Subscription;
+  externalData: {};
+  customTitle: string;
+  fieldConfiguration: BaseInputField<any>[];
   gridConfig = {
     'templateColumns': 3,
     'mode': 'light',
@@ -74,9 +61,6 @@ export class FormPaneComponent implements OnInit, OnDestroy {
   };
   // Mixpanel
   activityStartTime = 0;
-  externalData: {};
-  customTitle: string;
-  fieldConfiguration: BaseInputField<any>[];
 
   constructor(private dataShare: DataShareService,
     private router: Router,
@@ -110,7 +94,9 @@ export class FormPaneComponent implements OnInit, OnDestroy {
           }
         }
         this.validations = [false];
-        this.formData = this.data.data['externalData'];
+        if (this.data?.data?.['externalData'] && !this.utilService.isObjectEmpty(this.data.data['externalData'])) {
+          this.formData = this.data.data['externalData'];
+        }
       }
     }
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
@@ -205,11 +191,6 @@ export class FormPaneComponent implements OnInit, OnDestroy {
     }
   }
 
-  loadFields(fields: BaseInputField<any>[]) {
-    this.fieldConfiguration = fields;
-    this.hasUploadComponent = this.fieldConfiguration.findIndex(field => field.controlType == 'uploadButton') != -1;
-  }
-
   changeTab(tab: number) {
     this.switchIndex = tab;
     if (this.activeTab.controlType == 'basicDetailsComponent') {
@@ -240,53 +221,20 @@ export class FormPaneComponent implements OnInit, OnDestroy {
     }    
   }
   
-  closeNav(id = null) {
-    let noRedirection = false, data = {}, noRedirectUrlCheck: string[] = [];
+  closeNav(id: string) {
+    let noRedirection = false, data = {};
+    let noRedirectUrlCheck: string[] = this.formMeta?.['noRedirectUrlCheck'] ?? [];
     if (this.formMeta?.['redirectUrl']) {
       noRedirectUrlCheck.push(this.formMeta['redirectUrl']);
     }
-    if (this.formMeta?.['noRedirectUrlCheck']) {
-      noRedirectUrlCheck = [...noRedirectUrlCheck, ...this.formMeta['noRedirectUrlCheck']];
-    }
     noRedirection = noRedirectUrlCheck.findIndex(route => this.router.url.includes(route)) != -1;
-    if (this.id) {
-      if (this.formMeta && !noRedirection) {
-        data = { 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': this.id, queryParams: this.formMeta['queryParams'] };
-      } else {
-        noRedirection = true;
-      }
-      this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': this.id });
-      this.dataShare.toggleCommonSidePaneState({ 'isOpened': false, ...data });
-      this.dataShare.setLoaderState({ loading: false });
-      this.id = null;
+    if (this.formMeta?.['redirectUrl'] && !noRedirection) {
+      data = { 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': this.id ?? id, queryParams: this.formMeta['queryParams'] };
     } else {
-      if (this.hasUploadComponent) {
-        if (this.isSavePressed && this.saved) {
-          if (noRedirection) {
-            this.dataShare.setLoaderState({ loading: false });
-          } else if (this.formMeta?.['redirectUrl']) {
-            data = { 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': id };
-            this.dataShare.setUploadDocsAfterCreate(data);
-          } else {
-            noRedirection = true;
-            data = { 'activeURL': this.router.url, 'navigateId': id }
-            this.dataShare.setUploadDocsAfterCreate(data);
-          }
-        } else {
-          this.dataShare.setLoaderState({ loading: false });
-        }
-      } else {
-        if (this.formMeta) {
-          data = { 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': id, queryParams: this.formMeta['queryParams'] };
-        } else {
-          noRedirection = true;
-        }
-        this.dataShare.setLoaderState({ loading: false });
-      }
-      this.saved = false;
+      data = { 'activeURL': this.router.url, 'navigateId': id, reload: true };
     }
-    if (noRedirection) {
-      data = { ...data, reload: true };
+    if (!this.id && this.index > 0) {
+      this.dataShare.setUploadDocsAfterCreate(data);
     }
     setTimeout(() => {
       this.dataShare.setLoaderState({ loading: false });
@@ -330,23 +278,6 @@ export class FormPaneComponent implements OnInit, OnDestroy {
     this.dataShare.setDocumentUploadIndex(0);
   }
 
-  uploadDocumentRequired(values) {
-    let flag = false;
-    this.errorField = '';
-    Object.entries(this.uploadDocumentRequiredFields).forEach(
-      ([key, value]) => {
-        this.errorField += value;
-        if (values.hasOwnProperty(key) && values[key] && typeof values[key] === 'object' && values[key].name) {
-          if (values[key].name === value) {
-            flag = true;
-          } else {
-            return false;
-          }
-        }
-      });
-      return flag;
-  }
-
   createAnotherFunction() {
     this.formDataProcessed = {};
     this.formData = {};
@@ -376,9 +307,9 @@ export class FormPaneComponent implements OnInit, OnDestroy {
           this.mixpanelWidgetEvent(true, 'NA', this.id.toString());
           this.utilService.setToast(this.successSnackbarMessage.message);
           if (this.isSavePressed) {
-            this.saved = true;
-            this.closeNav();
+            this.closeNav(this.id);
           }
+          this.id = null;
           this.reset();
           this.cdr.detectChanges();
         }, error: error => {
@@ -392,7 +323,6 @@ export class FormPaneComponent implements OnInit, OnDestroy {
             localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
           }
           if (this.isSavePressed) {
-            this.saved = true;
             this.closeNav(result.id);
           } else {
             if (this.index > 0) {
@@ -432,11 +362,17 @@ export class FormPaneComponent implements OnInit, OnDestroy {
       });
       this.errorFields = Object.keys(result);
       this.errorSummary = { ...result };
+      let overAllErrors = [];
       this.errorFields.forEach(error => {
         let field = this.fieldConfiguration.find(labelField => labelField.key == error);
-        this.errorSummary[field.label] = this.errorSummary[error];
+        if (field) {
+          this.errorSummary[field.label] = this.errorSummary[error];
+        } else {
+          overAllErrors.push(result[error]);
+        }
         delete this.errorSummary[error];
       });
+      overAllErrors.length > 0 ? this.utilService.setToasterHTML('error',overAllErrors.length === 1 ? overAllErrors[0] : '', 'close', overAllErrors.length > 1 ? overAllErrors : '') : ''
       this.setErrors(this.form);
     }
 
