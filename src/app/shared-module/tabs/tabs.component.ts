@@ -96,7 +96,6 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   currentTab: any;
   loadFromSubscription: string;
   title: string;
-  firstTab = true;
   entityTabDataOnNavigation;
   reportParams = {
     'date_range': {
@@ -145,7 +144,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
           this.showEntityTab = true;
           this.entityTabData = tab;
           this.appendEntityTab();
-          this.loadTab(tab);
+          this.loadTab(tab, false, true);
           this.cdr.detectChanges();
         }
       });
@@ -250,7 +249,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     if (this.data && this.activeControlType) {
       let tab = this.data.find(item => item.displayName ? item.displayName === result : item.name === result);
       if (tab) {
-        this.loadTab(tab);
+        this.loadTab(tab, false, true);
       }
     } else {
       setTimeout(() => {
@@ -265,7 +264,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     this.teamId = data?.team;
   }
 
-  loadTab(activeTab: any, dynamicTab = false) {
+  loadTab(activeTab: any, dynamicTab = false, click = false) {
     this.currentTab = activeTab;
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
@@ -331,11 +330,11 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
       this.limit = !isNaN(activeTab['meta']['limit']) ? activeTab['meta']['limit'] : this.limit;
     }
 
-    if (this.firstTab) {
+    if (click) {
       this.mixPanelTabClickedEvent(activeTab);
       this.dataShare.togglDataTableExpanded(true);
     } else {
-      this.firstTab = false;
+      this.mixpanelService.setFirstTab(activeTab.displayName);
     }
   }
 

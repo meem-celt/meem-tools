@@ -4,6 +4,7 @@ import { differenceInMonths } from 'date-fns/esm';
 import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { MetricService } from 'src/app/_services/metric.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
 
 @Component({
@@ -40,7 +41,8 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   scrollApi: boolean;
   searchFields: string[];
 
-  constructor(private cdr: ChangeDetectorRef, private service: ApiService, private metricService: MetricService) { }
+  constructor(private cdr: ChangeDetectorRef, private service: ApiService, private metricService: MetricService,
+    private dataShare: DataShareService) { }
 
   ngOnInit(): void {
     this.setInitialData();
@@ -232,6 +234,26 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
       this.download = 0;
       this.getData();
     }
+  }
+
+  downloadFile() {
+    let url = this.config.url ?? 'core/report/';
+    let filter = {};
+    if (this.globalFilter) {
+      filter = { ...this.globalFilter };
+    }
+    if (this.subFilter) {
+      filter = { ...filter, ...this.subFilter };
+    }
+    filter['download'] = true;
+    let params = this.metricService.setParams(this.config, filter);
+    let downloadData = {
+      title: this.config?.title ?? 'chart',
+      url: url,
+      data: params,
+      noFormat: true
+    };
+    this.dataShare.showDownloadPopup(downloadData);
   }
 
   ngOnDestroy(): void {

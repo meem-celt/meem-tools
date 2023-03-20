@@ -41,7 +41,7 @@ export class MetricService {
                 if (exists > -1) {
                     dimensionFilters.splice(exists, 1);
                 }
-                let ignoreFilters = ['dimensionType', 'CustomRange', 'YearRange', 'MonthRange', 'DayRange', 'search', 'pagination', 'view_by'];
+                let ignoreFilters = ['dimensionType', 'CustomRange', 'YearRange', 'MonthRange', 'DayRange', 'search', 'pagination', 'view_by', 'download'];
                 if (config?.ignoreGlobalFilters?.length) {
                     ignoreFilters = [...ignoreFilters, ...config.ignoreGlobalFilters];
                 }
@@ -181,19 +181,17 @@ export class MetricService {
             returnParams = {...params[0]};
         }
 
-        if (filters?.pagination) {
+        if (filters?.download) {
+            Object.assign(url == 'core/report/' ? returnParams : returnParams.report_parameters, {
+                'download': true
+            });
+        } else if (filters?.pagination) {
             Object.assign(url == 'core/report/' ? returnParams : returnParams.report_parameters, {
                 'meta_in_response': true,
                 'pagination': {
                     limit: filters.pagination['value'],
                     offset: filters.pagination['offset']
                 }
-            });
-        }
-
-        if (filters?.download) {
-            Object.assign(url == 'core/report/' ? returnParams : returnParams.report_parameters, {
-                "download": true
             });
         }
 
