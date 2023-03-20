@@ -117,12 +117,12 @@ export class ParentComponent {
 
   resetValueBasedOnCount() {
     if (this.form?.controls?.[this.fields.key]?.value && this.fields.url) {
-      let value = this.form?.controls?.[this.fields.key]?.value;
+      let value = this.form.controls[this.fields.key].value;
       let params = {};
-      const paramsKey = this.fields?.custome_display_key ?? this.fields?.metaData?.['customNameField'] ?? value?.["name"] ?? value?.["id"] ??  '';
-      if(paramsKey && value.hasOwnProperty(paramsKey)) {
-        params[paramsKey] = value[paramsKey];
-      } 
+      const paramsKey = (this.fields?.custome_display_key) ? this.fields.custome_display_key : (this.fields?.metaData?.['customNameField']) ? this.fields.metaData['customNameField'] : (value?.['id']) ? value.id : (value?.['name']) ? value.name : '';
+      if(paramsKey) {
+        params[paramsKey] = value.hasOwnProperty(paramsKey) ? value[paramsKey] : typeof(value) === 'string' ? value : '';
+      }
       const url = this.fields.url.split('?fields')[0] + 'count/?fields' + this.fields.url.split('?fields')[1] + this.apiService.toQueryParams(params) + '&';
       this.apiService.getBaseURL(url + this.apiService.toQueryParams(this.params)).subscribe({
         next:
