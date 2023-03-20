@@ -111,27 +111,34 @@ export class ParentComponent {
     const meta = metaData?.[res.key] ?? {};
     if (meta?.['mapKey'] && meta['valueKey'] && res.data.hasOwnProperty(meta['valueKey'])) {
       this.setParamsWithGetData({ [meta.mapKey]: res.data[meta['valueKey']] });
-      this.removeValuesBasedOnKey(meta);
-    }
-  }
-
-  removeValuesBasedOnKey(meta) {
-    if (meta?.['checkForResetField'] && !this.form?.controls?.[meta['checkForResetField']]?.value) {
-      if (this.form?.controls?.[this.fields.key]?.value?.hasOwnProperty('name') && this.fields.url) {
-        this.params['search'] = this.form.controls[this.fields.key].value.name;
-        const url = this.fields.url.split('?fields')[0] + 'count/?fields' + this.fields.url.split('?fields')[1];
-        this.apiService.getBaseURL(url + this.apiService.toQueryParams(this.params)).subscribe({
-          next:
-            result => {
-              if (result === 0) {
-                this.form.controls[this.fields.key].setValue(null);
-              }
-            }
-        });
+      if (meta?.['checkForResetField'] && !this.form?.controls?.[meta['checkForResetField']]?.value) {
+         this.resetValueBasedOnCount();
       }
     }
   }
 
+  resetValueBasedOnCount() {
+    if (this.form?.controls?.[this.fields.key]?.value && this.fields.url) {
+      let value = this.form?.controls?.[this.fields.key]?.value;
+      const params = {};
+      if (this.fields?.metaData?.['customNameField'] && value?.hasOwnProperty(this.fields.metaData['customNameField'])) {
+        params[this.fields.metaData['customNameField']] = value[this.fields.metaData['customNameField']];
+      }
+      value?.hasOwnProperty("id") ? params['id'] = value.id : (value?.hasOwnProperty("name")) ? params['name'] = value.name : '';
+      const url = this.fields.url.split('?fields')[0] + 'count/?fields' + this.fields.url.split('?fields')[1] + this.apiService.toQueryParams(params) + '&';
+      this.apiService.getBaseURL(url + this.apiService.toQueryParams(this.params)).subscribe({
+        next:
+          result => {
+            if (result === 0) {
+              this.form.controls[this.fields.key].setValue(null);
+            }
+          }
+      }, error => {
+        this.form.controls[this.fields.key].setValue(null);
+      });
+    }
+  }
+  
   getValueByShareService() {
     if (this.fields?.metaData?.enableShareData) {
       this.dataShareService.getSessionValue().subscribe(res => {
