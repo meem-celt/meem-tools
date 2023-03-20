@@ -151,8 +151,7 @@ export class ParentComponent {
 
   sharedValueByShareService() {
     if (this.fields?.metaData?.shareValueBySharedService && this.form?.controls?.[this.fields.key]) {
-      let value = this.form.controls[this.fields.key].value;
-      this.dataShareService.toggleSessionValue({ 'key': this.fields.key, 'data': value ?? {} });
+      this.dataShareService.toggleSessionValue({ 'key': this.fields.key, 'data': this.form.controls[this.fields.key]?.value ?? {} });
       this.form.controls[this.fields.key].valueChanges.subscribe(res => {
         this.dataShareService.toggleSessionValue({ 'key': this.fields.key, 'data': res });
       });
