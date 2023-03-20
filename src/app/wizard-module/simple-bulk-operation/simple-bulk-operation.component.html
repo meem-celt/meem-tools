@@ -6,7 +6,7 @@
             [data]="data" [componentName]="formName"></app-meta-data-grid>
     </div>
 </div>
-<div [ngClass]="parentFormGroup.valid ? 'd-flex' : 'd-none'" class="col-12 my-3 px-4" style="height: calc(100vh - 350px);">
+<div [ngClass]="parentFormGroup?.valid ? 'd-flex' : 'd-none'" class="col-12 my-3 px-4" style="height: calc(100vh - 350px);">
     <app-common-form [formName]="formName"
         [id]="id" [submit]="updatedSubmit" (processedValues)="saveProcessedData($event)"
         (values)="submitForm($event)" (isFormValid)="isFormValid.emit($event)" [reset]="reset"
