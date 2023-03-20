@@ -2,6 +2,7 @@ import { Component, Injector, Input } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { format, isSameDay } from 'date-fns/esm';
 import { Utility } from 'src/app/_helper/utils';
+import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BaseInputField } from '../custom-forms/base-input.field';
 
@@ -16,9 +17,11 @@ export class ParentComponent {
   next = 0;
   params = {};
   dataShareService;
+  apiService;
   
   constructor(private injectorObj: Injector) {
     this.dataShareService = this.injectorObj.get(DataShareService);
+    this.apiService = this.injectorObj.get(ApiService);
   }
 
   getAppendedData(results, appendingData) {
@@ -114,7 +117,18 @@ export class ParentComponent {
 
   removeValuesBasedOnKey(meta) {
     if (meta?.['checkForResetField'] && !this.form?.controls?.[meta['checkForResetField']]?.value) {
-      this.form.controls[this.fields.key].setValue(null);
+      if (this.form?.controls?.[this.fields.key]?.value?.hasOwnProperty('name') && this.fields.url) {
+        this.params['search'] = this.form.controls[this.fields.key].value.name;
+        const url = this.fields.url.split('?fields')[0] + 'count/?fields' + this.fields.url.split('?fields')[1];
+        this.apiService.getBaseURL(url + this.apiService.toQueryParams(this.params)).subscribe({
+          next:
+            result => {
+              if (result === 0) {
+                this.form.controls[this.fields.key].setValue(null);
+              }
+            }
+        });
+      }
     }
   }
 
