@@ -2,6 +2,7 @@ import { Component, Injector, Input } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { format, isSameDay } from 'date-fns/esm';
 import { Utility } from 'src/app/_helper/utils';
+import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BaseInputField } from '../custom-forms/base-input.field';
 
@@ -16,9 +17,11 @@ export class ParentComponent {
   next = 0;
   params = {};
   dataShareService;
+  apiService;
   
   constructor(private injectorObj: Injector) {
     this.dataShareService = this.injectorObj.get(DataShareService);
+    this.apiService = this.injectorObj.get(ApiService);
   }
 
   getAppendedData(results, appendingData) {
@@ -108,16 +111,32 @@ export class ParentComponent {
     const meta = metaData?.[res.key] ?? {};
     if (meta?.['mapKey'] && meta['valueKey'] && res.data.hasOwnProperty(meta['valueKey'])) {
       this.setParamsWithGetData({ [meta.mapKey]: res.data[meta['valueKey']] });
-      this.removeValuesBasedOnKey(meta);
+      this.resetValueBasedOnCount();
     }
   }
 
-  removeValuesBasedOnKey(meta) {
-    if (meta?.['checkForResetField'] && !this.form?.controls?.[meta['checkForResetField']]?.value) {
-      this.form.controls[this.fields.key].setValue(null);
+  resetValueBasedOnCount() {
+    if (this.form?.controls?.[this.fields.key]?.value && this.fields.url) {
+      let value = this.form.controls[this.fields.key].value;
+      let params = {};
+      const paramsKey = (this.fields?.custome_display_key) ? this.fields.custome_display_key : (this.fields?.metaData?.['customNameField']) ? this.fields.metaData['customNameField'] : (value?.['id']) ? value.id : (value?.['name']) ? value.name : '';
+      if(paramsKey) {
+        params[paramsKey] = value.hasOwnProperty(paramsKey) ? value[paramsKey] : typeof(value) === 'string' ? value : '';
+        const url = this.fields.url.split('?fields')[0] + 'count/?fields' + this.fields.url.split('?fields')[1] + this.apiService.toQueryParams(params) + '&';
+        this.apiService.getBaseURL(url + this.apiService.toQueryParams(this.params)).subscribe({
+          next:
+            result => {
+              if (result === 0) {
+                this.form.controls[this.fields.key].setValue(null);
+              }
+            }
+        }, error => {
+          this.form.controls[this.fields.key].setValue(null);
+        });
+      }
     }
   }
-
+  
   getValueByShareService() {
     if (this.fields?.metaData?.enableShareData) {
       this.dataShareService.getSessionValue().subscribe(res => {
@@ -130,6 +149,7 @@ export class ParentComponent {
 
   sharedValueByShareService() {
     if (this.fields?.metaData?.shareValueBySharedService && this.form?.controls?.[this.fields.key]) {
+      this.dataShareService.toggleSessionValue({ 'key': this.fields.key, 'data': this.form.controls[this.fields.key]?.value ?? {} });
       this.form.controls[this.fields.key].valueChanges.subscribe(res => {
         this.dataShareService.toggleSessionValue({ 'key': this.fields.key, 'data': res });
       });
