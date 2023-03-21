@@ -122,18 +122,18 @@ export class ParentComponent {
       const paramsKey = (this.fields?.custome_display_key) ? this.fields.custome_display_key : (this.fields?.metaData?.['customNameField']) ? this.fields.metaData['customNameField'] : (value?.['id']) ? value.id : (value?.['name']) ? value.name : '';
       if(paramsKey) {
         params[paramsKey] = value.hasOwnProperty(paramsKey) ? value[paramsKey] : typeof(value) === 'string' ? value : '';
-      }
-      const url = this.fields.url.split('?fields')[0] + 'count/?fields' + this.fields.url.split('?fields')[1] + this.apiService.toQueryParams(params) + '&';
-      this.apiService.getBaseURL(url + this.apiService.toQueryParams(this.params)).subscribe({
-        next:
-          result => {
-            if (result === 0) {
-              this.form.controls[this.fields.key].setValue(null);
+        const url = this.fields.url.split('?fields')[0] + 'count/?fields' + this.fields.url.split('?fields')[1] + this.apiService.toQueryParams(params) + '&';
+        this.apiService.getBaseURL(url + this.apiService.toQueryParams(this.params)).subscribe({
+          next:
+            result => {
+              if (result === 0) {
+                this.form.controls[this.fields.key].setValue(null);
+              }
             }
-          }
-      }, error => {
-        this.form.controls[this.fields.key].setValue(null);
-      });
+        }, error => {
+          this.form.controls[this.fields.key].setValue(null);
+        });
+      }
     }
   }
   
