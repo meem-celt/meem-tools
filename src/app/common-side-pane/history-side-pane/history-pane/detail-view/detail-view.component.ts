@@ -95,7 +95,7 @@ export class DetailViewComponent {
     }
   }
 
-  getData(url: string) {
+getData(url: string) {
     this.service.getBaseURL(url).subscribe({
       next: result => {
         this.data = result?.results.slice(0, -1);
@@ -125,11 +125,10 @@ export class DetailViewComponent {
                   fields__new__name: value['new'] ? (value['new']['name'] ? value['new']['name'] : (value['new'].length > 0 ? this.getConcatenatedValues(value['new']) : '-')) : '',
                   history_user: item?.user?.name,
                   history_user_id: item?.user?.id,
-                  history_date: item?.modified_date,
+                  history_date: this.metaData?.["convertTimeZone"] ?  new Date(item?.modified_date).toLocaleString('en-US', {timeZone: this.metaData?.["timeZone"]}) : item?.modified_date,
                   history_id: item.id,
                   history_reason: item?.change_reason,
                 };
-
                 if (data['history_reason'] && data['history_reason'] == "Uploaded") {
                   data['fields__field'] = data['fields__content_name'];
                   delete data['fields__new__name'];

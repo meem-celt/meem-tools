@@ -125,7 +125,7 @@
                     {{ contentTypeValue[columnValue.key] }}
                 </span>
                 <span class="sbh-10 fw-400 manatee-color" *ngIf="columnValue && columnValue.type ==='date'">
-                    {{ contentTypeValue[columnValue.key] | timeFormat | date: "dd MMM '''yy hh:mm:aa" }}</span>
+                    {{ columnValue?.convertTimeZone ? contentTypeValue[columnValue.key] : (contentTypeValue[columnValue.key] | timeFormat | date: "dd MMM '''yy hh:mm:aa")}}</span>
             </div>
         </div>
     </span>
