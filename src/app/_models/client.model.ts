@@ -14,7 +14,6 @@ export interface Client {
     client_id: string;
     client_logo?: any;
     enable_two_factor_authentication: boolean;
-    enable_voiro_login: boolean;
     enable_google_sso: boolean;
     enable_onelogin_sso: boolean;
     one_login_auth_code_url: string;

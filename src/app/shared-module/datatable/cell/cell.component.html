@@ -246,7 +246,7 @@
                 *ngIf="cellValue"></span>
             <span class="ml-1" placement="top" container="body" [tooltip]="tooltip" *ngIf="!cellColumn?.meta?.disableStatus">
                 {{ (cellColumn?.meta?.lookUpKey && cellValue[cellColumn.meta.lookUpKey] ?
-                (cellValue[cellColumn.meta.lookUpKey]).toLowerCase() : cellValue ? (cellValue.toLowerCase() | titlecase) : '-')
+                (cellValue[cellColumn.meta.lookUpKey]).toLowerCase() : cellValue ? (cellValue.toString().toLowerCase() | titlecase) : '-')
                 }}</span>
         </div>
     </span>

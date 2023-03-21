@@ -67,7 +67,7 @@ export class MixpanelService {
   }
 
   loginError(errorDetails: string) {
-    mixpanel.track('LoginError', {
+    this.track('LoginError', {
       'ErrorType': errorDetails,
       'Attempt': ++this.attemptsTaken
     });
