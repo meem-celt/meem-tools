@@ -1,7 +1,8 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 import { AuthGuard } from '../_helper/auth.guard';
-// import { HomeComponent } from './home/home.component';
+import { HomeComponent } from './home/home.component';
+import { TrainingNavComponent } from './training-nav/training-nav.component'
 // import { StickyHeaderComponent } from './sticky-header/sticky-header.component';
 // import { ChannelsComponent } from './channels/channels.component';
 // import { DashboardComponent } from './dashboard/dashboard.component';
@@ -22,7 +23,8 @@ import { AuthGuard } from '../_helper/auth.guard';
 // import { RevenueReconciliationComponent } from './revenue-reconciliation/revenue-reconciliation.component';
 
 const routes: Routes = [
-  // {path: '', component: HomeComponent, canActivate: [AuthGuard] },
+   {path: '', component: HomeComponent, canActivate: [AuthGuard] },
+   {path: '', component: TrainingNavComponent, canActivate: [AuthGuard] },
   // {path: 'stickyHeader', component: StickyHeaderComponent, canActivate: [AuthGuard] },
   // {path: 'channels', component: ChannelsComponent, canActivate: [AuthGuard] },
   // {path: 'dashboard', component: DashboardComponent, canActivate: [AuthGuard] },

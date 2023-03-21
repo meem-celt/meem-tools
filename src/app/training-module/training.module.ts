@@ -2,8 +2,8 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { TrainingRoutingModule } from './training-routing.module';
-// import { HomeComponent } from './home/home.component';
-// import { TrainingNavComponent } from './training-nav/training-nav.component';
+import { HomeComponent } from './home/home.component';
+import { TrainingNavComponent } from './training-nav/training-nav.component';
 // import { StickyHeaderComponent } from './sticky-header/sticky-header.component';
 // import { ChannelsComponent } from './channels/channels.component';
 // import { DashboardComponent } from './dashboard/dashboard.component';
@@ -25,8 +25,8 @@ import { TrainingRoutingModule } from './training-routing.module';
 
 @NgModule({
   declarations: [
-    // TrainingNavComponent,
-    // HomeComponent,
+     TrainingNavComponent,
+     HomeComponent,
     // StickyHeaderComponent,
     // ChannelsComponent,
     // DashboardComponent,
