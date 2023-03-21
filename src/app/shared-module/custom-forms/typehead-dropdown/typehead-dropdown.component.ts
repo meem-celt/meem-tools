@@ -461,6 +461,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           if (result === 0) {
             this.setValue(null, true);
           }
+        }, error => {
+          this.setValue(null, true);
         });
       }
 

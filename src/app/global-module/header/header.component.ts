@@ -10,6 +10,7 @@ import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { MessagingService } from 'src/app/_services/messaging.service';
+import { StartupService } from 'src/app/_services/startUp.service';
 import { UserService } from 'src/app/_services/user.service';
 import { lastValueFrom } from 'rxjs';
 
@@ -43,6 +44,7 @@ export class HeaderComponent implements OnInit {
     private pageConfig: PageComponentActionsService,
     private formUtilService: FormUtilService,
     private messagingService: MessagingService,
+    private startUpService: StartupService,
     private userService: UserService) { }
 
   ngOnInit(): void {
@@ -59,7 +61,7 @@ export class HeaderComponent implements OnInit {
 
   getUserDetails() {
     this.name = this.userService.userProfileDetails?.first_name + ' ' + this.userService.userProfileDetails?.last_name;
-    this.logo = this.userService.userProfileDetails?.logo;
+    this.logo = this.startUpService.startupData?.logo;
     this.displayPicture = this.userService.userProfileDetails?.display_picture;
     if (!this.displayPicture) {
       this.ovalBgColor = this.dataShare.getRandomColor();
@@ -102,13 +104,20 @@ export class HeaderComponent implements OnInit {
   }  
 
   logout() {
-    // lastValueFrom(this.apiService.logout()).then(result => {
-      this.checkForErrors();
-      this.messagingService.deregisterDeviceWithPhoenix();
-      localStorage.clear();
-      sessionStorage.clear();
-      this.router.navigateByUrl('systems/login');
-    // })
+    this.messagingService.deregisterDeviceWithPhoenix();
+    lastValueFrom(this.apiService.logout()).then(result => {
+      this.clearSessions();
+    }, error => {
+      this.clearSessions();
+    });
+  }
+
+  clearSessions() {
+    this.checkForErrors();
+    localStorage.clear();
+    sessionStorage.clear();
+    this.userService.userProfileDetails = null;
+    this.router.navigateByUrl('systems/login');
   }
 
   openChangeModal() {

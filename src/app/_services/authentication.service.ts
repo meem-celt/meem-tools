@@ -51,12 +51,12 @@ export class AuthenticationService {
 
     setUserAfterLogin() {
         this.userService.load().subscribe(result => {
-          this.mixpanelService.addSuperProperties();
-          this.mixpanelService.loggedIn();
-          this.messagingService.requestPermission();
-          this.messagingService.receiveMessage();
-          this.router.navigateByUrl(this.userService.userProfileDetails.starting_page);
-          this.dataShare.setLoaderState({ loading: false });
+            this.mixpanelService.addSuperProperties();
+            this.mixpanelService.loggedIn();
+            this.messagingService.requestPermission();
+            this.messagingService.receiveMessage();
+            this.router.navigateByUrl(this.userService.userProfileDetails.starting_page);
+            this.dataShare.setLoaderState({ loading: false });
         });
-      }
+    }
 }
