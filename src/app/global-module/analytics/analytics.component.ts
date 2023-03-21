@@ -60,12 +60,12 @@ export class AnalyticsComponent implements OnInit {
       if (event instanceof NavigationStart) {
         this.userDetails = { ...this.userService.userProfileDetails };
         if (event['url'] === '/') {
-          if (!localStorage.getItem('currentUser') || !this.userService.userProfileDetails?.starting_page) {
+          if (!localStorage.getItem('currentUser') || !this.userDetails?.starting_page) {
             localStorage.clear();
             sessionStorage.clear();
             this.router.navigateByUrl('/systems/login');
           } else {
-            this.router.navigateByUrl(this.userService.userProfileDetails.starting_page);
+            this.router.navigateByUrl(this.userDetails.starting_page);
           }
         }
         this.timeSpentOnPageEnd = new Date().getTime();
@@ -120,9 +120,6 @@ export class AnalyticsComponent implements OnInit {
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.pageLoadedEvent('Login');
           this.initialLoad = true;
-          if (localStorage.getItem('currentUser') && this.userDetails?.landing_page) {
-            this.router.navigateByUrl(this.userDetails.landing_page);
-          }
         } else if (event['url'].includes('systems') || event['urlAfterRedirects'].includes('systems')) {
           this.isSystemsPage = true;
         } else {
