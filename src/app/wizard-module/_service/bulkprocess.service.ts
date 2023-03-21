@@ -141,7 +141,10 @@ export class BulkService {
         submitFormData = this.changeParamForSubmit(this.config, submitFormData)
         if (metaDataURL) {
             if ("parseURL" in metaDataURL && "url" in metaDataURL && metaDataURL["parseURL"] && previousResponse) {
-                url = eval(metaDataURL["url"]);
+                if (previousResponse['id']) {
+                    url = eval(metaDataURL["url"]);
+                }
+                return { 'status': false, 'result': previousResponse, type: 'Create', id: '', 'errorMessage': previousResponse.error.toString() ?? '' };
             } else {
                 url = metaDataURL["url"];
             }
@@ -161,8 +164,8 @@ export class BulkService {
                     this.updateGoalData(result['id'], newSubmitFormData.name);
                     return { 'status': true, 'result': result, type: 'Create', id: result['id'], 'errorMessage': '' };
                 }, error => {
-                    if (typeof error.error === 'object' && Object.keys(error.error).length > 0 && !metaDataURL?.checkToBypassAPI) {
-                        this.updateGoalData(error.error,newSubmitFormData.name, true); 
+                    if (typeof error.error === 'object' && Object.keys(error.error).length > 0) {
+                        this.updateGoalData(error.error,submitFormData.name, true); 
                     }
                     return { 'status': false, 'result': error, type: 'Create', id: '', 'errorMessage': error.error ? error.error.toString() : '' };
                 });
@@ -170,7 +173,7 @@ export class BulkService {
                 return await lastValueFrom(this.apiService.patchBaseURL(url, newSubmitFormData['id'], newSubmitFormData)).then(result => {
                     return { 'status': true, 'result': result, type: 'Update', id: newSubmitFormData['id'], 'errorMessage': '' };
                 }, error => {
-                    if (typeof error.error === 'object' && Object.keys(error.error).length > 0 && !metaDataURL?.checkToBypassAPI) {
+                    if (typeof error.error === 'object' && Object.keys(error.error).length > 0) {
                         this.updateGoalData(error.error,newSubmitFormData.name, true); 
                     }
                     return { 'status': false, 'result': error, type: 'Update', id: newSubmitFormData['id'], 'errorMessage': error.error ? error.error.toString() : '' };
