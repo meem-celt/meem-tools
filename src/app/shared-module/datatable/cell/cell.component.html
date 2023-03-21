@@ -237,7 +237,7 @@
             <span [ngClass]="endAction ? 'end-date' : ''" [innerHTML]="cellValue | iconHtml : 'ic-14 d-color'"
                 *ngIf="cellValue"></span>
             <span class="ml-1" placement="top" container="body" [tooltip]="tooltip">
-                {{ cellValue ? (cellValue.toLowerCase() | titlecase) : '-' }}</span>
+                {{ cellValue ? (cellValue.toString().toLowerCase() | titlecase) : '-' }}</span>
         </div>
     </span>
     <span *ngIf="cellColumn.columnType==='datatableToggle'" [ngClass]="endAction ? 'end-date' : ''">
