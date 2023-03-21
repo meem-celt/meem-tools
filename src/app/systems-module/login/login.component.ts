@@ -330,7 +330,6 @@ export class LoginComponent implements OnInit {
     if (localStorage.getItem('currentUser') && this.userService.userProfileDetails?.landing_page) {
       this.router.navigateByUrl(this.userService.userProfileDetails.landing_page);
     } else {
-      window.location.replace(this.client.one_login_auth_code_url); 
       if (this.client['enable_google_sso']) {
         this.loginWithSSO('google');
       }
