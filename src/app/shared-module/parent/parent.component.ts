@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, Injector, Input } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { format, isSameDay } from 'date-fns/esm';
 import { Utility } from 'src/app/_helper/utils';
+import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BaseInputField } from '../custom-forms/base-input.field';
 
 @Component({
@@ -10,8 +12,17 @@ import { BaseInputField } from '../custom-forms/base-input.field';
 })
 export class ParentComponent {
   isDisabled = false;
-
-  constructor() { }
+  @Input() fields: any;
+  @Input() form: UntypedFormGroup;
+  next = 0;
+  params = {};
+  dataShareService;
+  apiService;
+  
+  constructor(private injectorObj: Injector) {
+    this.dataShareService = this.injectorObj.get(DataShareService);
+    this.apiService = this.injectorObj.get(ApiService);
+  }
 
   getAppendedData(results, appendingData) {
     if (results && appendingData.hasOwnProperty('parentField') && appendingData.hasOwnProperty('field')) {
@@ -33,7 +44,7 @@ export class ParentComponent {
 
       lookUpKey.forEach((key, index) => {
         if (form && form.controls && form.controls.hasOwnProperty(key)) {
-          
+
           form.controls[key].valueChanges.subscribe((value) => {
             if (form.controls[key].value && form.controls[key].value.toString() == lookUpValue[index]) {
               if (fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
@@ -45,7 +56,7 @@ export class ParentComponent {
               fields.disabled = false;
             }
             value = value && value.hasOwnProperty('name') ? value['name'] : value;
-            if(fields.metaData['disableBasedOnOtherFieldValues']['setName'] && fields.metaData['disableBasedOnOtherFieldValues']['appendText']){
+            if (fields.metaData['disableBasedOnOtherFieldValues']['setName'] && fields.metaData['disableBasedOnOtherFieldValues']['appendText']) {
               form.controls[fields.key].setValue(Utility.addUniqueName(value, fields.metaData['disableBasedOnOtherFieldValues']['appendText']))
             }
             if (value === lookUpValue[index]) {
@@ -94,5 +105,78 @@ export class ParentComponent {
     form.setErrors(null);
     form.controls[fields.key].setErrors(null);
     return false;
+  }
+
+  setParamsByMeta(metaData, res) {
+    const meta = metaData?.[res.key] ?? {};
+    if (meta?.['mapKey'] && meta['valueKey'] && res.data.hasOwnProperty(meta['valueKey'])) {
+      this.setParamsWithGetData({ [meta.mapKey]: res.data[meta['valueKey']] });
+      this.resetValueBasedOnCount();
+    }
+  }
+
+  resetValueBasedOnCount() {
+    if (this.form?.controls?.[this.fields.key]?.value && this.fields.url) {
+      let value = this.form.controls[this.fields.key].value;
+      let params = {};
+      const paramsKey = (this.fields?.custome_display_key) ? this.fields.custome_display_key : (this.fields?.metaData?.['customNameField']) ? this.fields.metaData['customNameField'] : (value?.['id']) ? value.id : (value?.['name']) ? value.name : '';
+      if(paramsKey) {
+        params[paramsKey] = value.hasOwnProperty(paramsKey) ? value[paramsKey] : typeof(value) === 'string' ? value : '';
+        const url = this.fields.url.split('?fields')[0] + 'count/?fields' + this.fields.url.split('?fields')[1] + this.apiService.toQueryParams(params) + '&';
+        this.apiService.getBaseURL(url + this.apiService.toQueryParams(this.params)).subscribe({
+          next:
+            result => {
+              if (result === 0) {
+                this.form.controls[this.fields.key].setValue(null);
+              }
+            }
+        }, error => {
+          this.form.controls[this.fields.key].setValue(null);
+        });
+      }
+    }
+  }
+  
+  getValueByShareService() {
+    if (this.fields?.metaData?.enableShareData) {
+      this.dataShareService.getSessionValue().subscribe(res => {
+        if (res && this.fields?.metaData?.hasOwnProperty('setDynamicFiltersBySharingData')) {
+          this.setParamsByMeta(this.fields.metaData['setDynamicFiltersBySharingData'], res);
+        }
+      });
+    }
+  }
+
+  sharedValueByShareService() {
+    if (this.fields?.metaData?.shareValueBySharedService && this.form?.controls?.[this.fields.key]) {
+      this.dataShareService.toggleSessionValue({ 'key': this.fields.key, 'data': this.form.controls[this.fields.key]?.value ?? {} });
+      this.form.controls[this.fields.key].valueChanges.subscribe(res => {
+        this.dataShareService.toggleSessionValue({ 'key': this.fields.key, 'data': res });
+      });
+    }
+  }
+
+  setDynamicFilters() {
+    let dynamicFiltersMeta = this.fields?.metaData?.['setDynamicFilters'];
+    if (dynamicFiltersMeta) {
+      Object.keys(dynamicFiltersMeta).forEach(el => {
+        const meta = dynamicFiltersMeta[el];
+        if (meta?.mapKey && meta?.valueKey && this.form?.controls?.[el]) {
+          this.form.controls[el].valueChanges.subscribe(value => {
+            if (value) {
+              this.setParamsByMeta(this.fields.metaData['setDynamicFilters'], { 'key': el, 'data': value });
+              if (this.form.controls[el].touched) {
+                this.form.controls[this.fields.key].setValue(null);
+              }
+            }
+          });
+        }
+      });
+    }
+  }
+
+  setParamsWithGetData(params) {
+    this.next = 0;
+    Object.assign(this.params, params);
   }
 }

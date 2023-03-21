@@ -36,9 +36,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   data = {};
   metaDataConfig: any = {};
   currentParentRelatedDataId = [];
-  updatedSubmit;
-
-
+  updatedSubmit: number;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,

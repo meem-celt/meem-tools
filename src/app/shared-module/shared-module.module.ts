@@ -32,7 +32,6 @@ import { SingleDatePickerComponent } from './custom-forms/single-date-picker/sin
 import { FormArrayComponent } from './custom-forms/form-array/form-array.component';
 import { MultiSelectTypeheadDropDownComponent } from './custom-forms/multi-select-typehead-drop-down/multi-select-typehead-drop-down.component';
 import { ColumnSelectionComponent } from './datatable/column-selection/column-selection.component';
-import { DownloadJSONComponent } from './datatable/download-json/download-json.component';
 
 import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { TabsComponent } from './tabs/tabs.component';
@@ -203,7 +202,6 @@ import { InformationComponent } from './datatable/cell/information/information.c
     FormArrayComponent,
     MultiSelectTypeheadDropDownComponent,
     ColumnSelectionComponent,
-    DownloadJSONComponent,
     TabsComponent,
     MultiSelectCheckboxComponent,
     ValueRangeComponent,

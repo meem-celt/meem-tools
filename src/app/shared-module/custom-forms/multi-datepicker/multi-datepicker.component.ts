@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, forwardRef, Input, ViewChild } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR, UntypedFormGroup } from '@angular/forms';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, forwardRef, Injector, Input, ViewChild } from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { ParentComponent } from '../../parent/parent.component';
 
@@ -18,8 +18,6 @@ import { ParentComponent } from '../../parent/parent.component';
 export class MultiDatepickerComponent extends ParentComponent implements ControlValueAccessor {
   @ViewChild('singleDatePicker') singleDatePickerRef: ElementRef;
   @ViewChild('dp') datepicker: BsDaterangepickerDirective;
-  @Input() form: UntypedFormGroup;
-  @Input() fields: any;
   @Input() datepickerOpen: boolean = false;
   @Input() preselect: any;
   bsConfig: Partial<BsDatepickerConfig>;
@@ -27,8 +25,8 @@ export class MultiDatepickerComponent extends ParentComponent implements Control
   values = [];
 
   constructor(private _bsDatePicker: BsDatepickerConfig,
-    private cdr: ChangeDetectorRef) {
-    super();
+    private cdr: ChangeDetectorRef, private injector: Injector) {
+    super(injector);
     this._bsDatePicker.dateInputFormat = 'DD MMM \'YY';
     this._bsDatePicker.adaptivePosition = true;
     this._bsDatePicker.showWeekNumbers = false;

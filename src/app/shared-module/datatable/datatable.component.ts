@@ -1,7 +1,7 @@
 import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, OnChanges, HostListener, OnDestroy } from '@angular/core';
 import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
 import { debounceTime, map } from 'rxjs/operators';
-import { Subject, Subscription } from 'rxjs';
+import { lastValueFrom, Subject, Subscription } from 'rxjs';
 import { ApiService } from '../../_services/api.service';
 import { Sorting } from './header-cell/header-cell.component';
 import { ColumnReorder } from '../../_models/column-reorder.model';
@@ -24,6 +24,7 @@ import { UserService } from 'src/app/_services/user.service';
 import { MetricService } from 'src/app/_services/metric.service';
 import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
 import { BsModalService } from 'ngx-bootstrap/modal';
+import { AppConfig } from './../../app.config';
 
 @Component({
   selector: 'app-datatable',
@@ -64,6 +65,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   columns: Array<any> = new Array<any>();
   backUpColumnsConfig: Array<any> = new Array<any>();
+  dynamicColumns: Array<any> = new Array<any>();
   rows: Array<any> = new Array<any>();
   swapRows: Array<any> = new Array<any>();
   temp: Array<any> = new Array<any>();
@@ -152,11 +154,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   globalFilter: any;
   globalFilterChanged = 0;
   viewBy = "default";
+  dynamicDimensions = [];
+  lastColumn: any;
 
   // Mixpanel
   startTime: number;
   endTime: number;
-  dynamicDimensions = [];
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -169,7 +172,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     private userService: UserService,
     private formUtilService: FormUtilService,
     private metricService: MetricService,
-    private modalService: BsModalService
+    private modalService: BsModalService,
+    private config: AppConfig
   ) {
     this.dataTableHeight = this.minHeight ? document.documentElement.style.getPropertyValue('--minHeight') : document.documentElement.style.getPropertyValue('--height');
     this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
@@ -182,12 +186,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   toggleExpandRow(row) {
-    console.log('Toggled Expand Row!', row);
     this.table.rowDetail.toggleExpandRow(row);
   }
 
   onDetailToggle(event) {
-    console.log('Detail Toggled', event);
+    
   }
 
   ngOnInit() {
@@ -480,7 +483,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           else
             column.width = column.width * 0.625;
         }
-        if (column.name == this.lastColumnName) {
+        if (column.name == this.lastColumn.name) {
           column['min-width'] = column.width;
           column.width = null;
         }
@@ -546,6 +549,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.dataTableDisplayName = result.displayName;
           this.columns = result.columns;
           this.backUpColumnsConfig = result.columns;
+          this.dynamicColumns = [...this.backUpColumnsConfig.filter(col => col.isDimension && col.meta?.showInDynamicDimension)];
           this.dynamicDimensions = this.dynamicColumns.map(el => el.dataKey);
           this.hoverIcons = result.hoverIcons;
           this.isCheckable = result.isCheckBox;
@@ -613,7 +617,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           }
           this.getWidth();
           this.toggleMinHeight();
-
+          this.lastColumn = this.columns[this.columns.length - 1];
           this.loaded = true;
 
           if (this.externalDatatableFilterParams && Object.keys(this.externalDatatableFilterParams).length > 0) {
@@ -814,7 +818,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           }
         } else if (this.dTMeta['isReportMetricAPI']) {
           // new report api support only "core/report"
-          const report_parameters = JSON.parse(JSON.stringify(this.dataTableMeta.report_parameters));
+          const report_parameters = JSON.parse(JSON.stringify(this.metricService.getViewByReportingParameters(this.dataTableMeta.report_parameters, this.viewBy)));
           const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
           Object.assign(this.filters, { 'search': {"value": this.searchValue, 'searchFields': this.searchFields.replaceAll('$', '').split(',')} });
           const dt_report_params = this.metricService.setDatatableParams(
@@ -925,33 +929,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.rowCount.emit(this.count);
     }
   }
-
-  downloadDatatable(event) {
-    const report_parameters = JSON.parse(JSON.stringify(this.dataTableMeta.report_parameters));
-    const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
-    Object.assign(this.filters, { 'search': { "value": this.searchValue, 'searchFields': this.searchFields.replaceAll('$', '').split(',') } });
-    const dt_report_params = this.metricService.setDatatableParams(
-      report_parameters, this.globalFilter, this.filters, this.dynamicDimensions.concat(nonDynamicDimensionKey), this.sortingFilter,
-      this.offset, this.limit, true);
-    this.utilService.setToast('', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14"> ' + this.footerTitle + ' will be downloaded in sometime! &nbsp;&nbsp; </span><span class="t-14 l-color"></span>' });
-    this.service.postBaseUrlCSV('core/report/', dt_report_params).subscribe({
-      next: response => {
-        Utility.downloadFileFromAPI(response, event);
-        this.utilService.setToast("Downloaded Successfully");
-      }, error: error => {
-        this.utilService.setToast(this.footerTitle + " download failed.");
-      }
-    });
-  }
-
-  get lastColumnName() {
-    return this.columns[this.columns.length - 1].name;
-  }
-
-  get lastColumnFieldType() {
-    return this.columns[this.columns.length - 1].columnType;
-  }
-
 
   getCellClass({ row, column, value }): any {
     return {
@@ -1380,7 +1357,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
-  handleRightClickSelection(event) {
+  async handleRightClickSelection(event) {
     const url = this.getEndActionUrl();
     const rowData = event.data;
     const id = event.data[this.rowAction.id_selector];
@@ -1399,10 +1376,20 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     let data = { id: id, name: event?.data?.name, content_type_name: event?.data?.content_type_name };
     let resolvedData = {};
     if (rightClickConfig?.keyMapping && typeof rightClickConfig?.keyMapping === "object" && event?.option?.name && rightClickConfig?.keyMapping?.[event.option.name]) {
-        resolvedData = Utility.renameKeyWithNewName(rightClickConfig.keyMapping[event.option.name], event.data);
+      resolvedData = Utility.renameKeyWithNewName(rightClickConfig.keyMapping[event.option.name], event.data);
+    }
+    const checkIfAllowedActionMeta = rightClickConfig?.['checkIfAllowedAction']?.[event.option.name];
+    let isActionAllowed = true;
+    if (checkIfAllowedActionMeta) {
+      isActionAllowed = await this.utilService.checkIfActionAllowed(checkIfAllowedActionMeta, rowData);
+    }
+    if (!isActionAllowed) {
+      if (checkIfAllowedActionMeta['message']) {
+        this.utilService.setToast(checkIfAllowedActionMeta['message']);
+      }
+      return;
     }
     switch (event.option?.actionType?.name) {
-
       case DatatableConfig.EDIT:
         if (['Meeting', 'Contact', 'Master Agencies', 'Action Item', 'Commitment'].includes(this.footerTitle) && id) {
           this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.FORMPANE, 'data': { 'id': id, 'key': this.rowAction.key, 'externalData': resolvedData } });
@@ -1785,19 +1772,104 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
-
   getValidColumns() {
     if (this.dTMeta && this.dTMeta['isReportMetricAPI']) {
       const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
       const allowed_keys = this.dynamicDimensions.concat(this.metricService.getSupportedMetrics(this.dynamicDimensions));
-      return JSON.parse(JSON.stringify(this.backUpColumnsConfig)).filter(el => allowed_keys.concat(nonDynamicDimensionKey).includes(el.dataKey));
+      return [...this.backUpColumnsConfig].filter(el => allowed_keys.concat(nonDynamicDimensionKey).includes(el.dataKey));
     } else {
-      return JSON.parse(JSON.stringify(this.backUpColumnsConfig));
+      return [...this.backUpColumnsConfig];
     }
   }
 
-  get dynamicColumns() {
-    return this.backUpColumnsConfig.filter(col => col.isDimension && col.meta?.showInDynamicDimension);
+  downloadTitle() {
+    let title: string;
+    if (this.customPageHeader) {
+      this.dataShare.getHistoryPaneDetails().subscribe(result => {
+        title = this.customPageHeader + '_' + result['name'];
+        this.download(title);
+      });
+    } else {
+      this.dataShare.getStickyHeaderTitle().subscribe(result => {
+        title = this.customPageHeader + '_' + result['name'];
+        let pageHeader = '';
+        if (result['title']) {
+          pageHeader = result['title'];
+        }
+        if (result['data'] && result['data'].name) {
+          pageHeader = result['data'].name;
+        }
+        title = pageHeader + '_' + this.footerTitle;
+        this.download(title);
+      });
+    }
+  }
+
+  download(title: string) {
+    if (this.dTMeta?.['isReportMetricAPI']) {
+      const report_parameters = JSON.parse(JSON.stringify(this.metricService.getViewByReportingParameters(this.dataTableMeta.report_parameters, this.viewBy)));
+      const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
+      Object.assign(this.filters, { 'search': { 'value': this.searchValue, 'searchFields': this.searchFields.replaceAll('$', '').split(',') } });
+      const dt_report_params = this.metricService.setDatatableParams(
+        report_parameters, this.globalFilter, this.filters, this.dynamicDimensions.concat(nonDynamicDimensionKey), this.sortingFilter,
+        this.offset, this.limit, true);
+
+      this.dataShare.showDownloadPopup({
+        title: title,
+        url: 'core/report/',
+        data: dt_report_params,
+        noFormat: true
+      });
+    } else if (!this.isMetrics) {
+      let downloadUrl = this.downloadUrl ?? this.tableApiURL;
+      if (this.externalParams) {
+        let params = JSON.parse(JSON.stringify(this.externalParams))
+        params['report_parameters']['download'] = true;
+
+        this.dataShare.showDownloadPopup({
+          title: title,
+          url: downloadUrl,
+          data: params,
+          noFormat: true
+        });
+      } else {
+        let datatableURLFilters = '';
+        downloadUrl = this.dTMeta?.['urlForDownload'] ?? downloadUrl;
+        if (this.urlId) {
+          let downloadUrlArr = downloadUrl.split('&');
+          let paramString = downloadUrl.split('&').filter(el => el.includes(this.urlId));
+          downloadUrl = downloadUrlArr.join('&');
+          if (paramString && paramString[0]) {
+            let param = paramString[0].split('=')[0];
+            if (param?.includes('?')) {
+              param = param.slice(param.indexOf('?') + 1, param.length);
+            }
+            this.filters[param] = this.urlId;
+          }
+        }
+        if (downloadUrl.split('?')[1]) {
+          datatableURLFilters = '&' + downloadUrl.split('?')[1];
+        }
+        downloadUrl = downloadUrl.split('?')[0];
+
+        this.dataShare.showDownloadPopup({
+          title: title,
+          url: `${this.config.baseUrl}${downloadUrl}datatableDownload/?dataTable=${this.dataTableId}&preference=true&download_format={format}&${this.service.toQueryParams(this.filters)}${datatableURLFilters}`
+        });
+      }
+    } else {
+      let downloadParams = this.getSubmissionParams();
+      delete downloadParams['report_parameters']['format_currency'];
+      delete downloadParams['report_parameters']['format_currency_configs'];
+      downloadParams['report_parameters']['download'] = true;
+
+      this.dataShare.showDownloadPopup({
+        title: title,
+        url: 'core/programmatic_delivery_data/metrics/?partner__is_active=true',
+        data: downloadParams,
+        noFormat: true
+      });
+    }
   }
 
   ngOnDestroy() {
