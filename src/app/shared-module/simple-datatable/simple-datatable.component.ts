@@ -47,7 +47,7 @@ export class SimpleDatatableComponent {
         this.overAllConfig = result[0]?.config ?? {};
         const dataTableConfig = result?.[0]?.['config']?.['columnType'] ? await this.getDataTableConfig(result[0]['config']['columnType']) : {};
         this.columns = dataTableConfig?.['columns'] ? dataTableConfig?.['columns'].sort((a, b) => a.orderingNumber - b.orderingNumber) : [];
-        this.config = { "params": result[0]['config']['report_parameter'] };
+        this.config = result[0]['config']['reports'];
         this.evalResponse = result[0]['config']['handle_response']['value'];
         this.getData();
       }
@@ -85,8 +85,9 @@ export class SimpleDatatableComponent {
 
   getData() {
     if (this.config) {
-      const params = this.metricService.setParams(JSON.parse(JSON.stringify(this.config)), this.globalFilter);
       this.viewBy = this.globalFilter?.view_by?.label ?? this.viewBy;
+      const reporting_parameters = JSON.parse(JSON.stringify(this.metricService.getViewByReportingParameters(this.config, this.viewBy)));
+      const params = this.metricService.setParams(JSON.parse(JSON.stringify({ "params": reporting_parameters })), this.globalFilter);
       this.columns.map(config => { config?.type && config?.['setColumnTypeByView']?.[this.viewBy] ? config.type = config['setColumnTypeByView'][this.viewBy] : config });
       this.getSummaryData(params);
     }

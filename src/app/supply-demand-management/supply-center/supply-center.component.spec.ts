@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SuperWidgetComponent } from './super-widget.component';
+import { SupplyCenterComponent } from './supply-center.component';
 
-describe('SuperWidgetComponent', () => {
-  let component: SuperWidgetComponent;
-  let fixture: ComponentFixture<SuperWidgetComponent>;
+describe('SupplyCenterComponent', () => {
+  let component: SupplyCenterComponent;
+  let fixture: ComponentFixture<SupplyCenterComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ SuperWidgetComponent ]
+      declarations: [ SupplyCenterComponent ]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(SuperWidgetComponent);
+    fixture = TestBed.createComponent(SupplyCenterComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

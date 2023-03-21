@@ -53,6 +53,7 @@ export class DataShareService {
     private notificationAction =  new BehaviorSubject<{}>({});
     private dialogForm = new BehaviorSubject<{}>({});;
     private popUpInfo = new BehaviorSubject<{}>({});
+    private isSetSessionValue =  new BehaviorSubject<boolean>(false);
 
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
@@ -503,5 +504,13 @@ export class DataShareService {
 
     getDialogForm() {
         return this.dialogForm.asObservable();
+    }
+
+    toggleSessionValue(state) {
+        this.isSetSessionValue.next(state);
+    }
+
+    getSessionValue() {
+        return this.isSetSessionValue.asObservable();
     }
 }
