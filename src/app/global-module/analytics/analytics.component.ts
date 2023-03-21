@@ -120,9 +120,6 @@ export class AnalyticsComponent implements OnInit {
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.pageLoadedEvent('Login');
           this.initialLoad = true;
-          if (localStorage.getItem('currentUser') && this.userDetails?.landing_page) {
-            this.router.navigateByUrl(this.userDetails.landing_page);
-          }
         } else if (event['url'].includes('systems') || event['urlAfterRedirects'].includes('systems')) {
           this.isSystemsPage = true;
         } else {
