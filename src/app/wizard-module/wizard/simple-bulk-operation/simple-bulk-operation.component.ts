@@ -10,7 +10,6 @@ import { UtilsService } from 'src/app/_services/utils.service';
 @Component({
   selector: 'wizard-simple-bulk-operation',
   templateUrl: './simple-bulk-operation.component.html',
-  styleUrls: ['./simple-bulk-operation.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {

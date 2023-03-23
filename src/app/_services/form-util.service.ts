@@ -1,20 +1,20 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { lastValueFrom } from 'rxjs';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BulkWizardComponent } from './../wizard-module/bulk-wizard/bulk-wizard.component';
 import { WizardComponent } from './../wizard-module/wizard/wizard.component';
 import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal.component';
 import { CreativesNewModalComponent } from '../shared-module/creatives-new/creatives-new-modal.component';
 import { BulkEditModalComponent } from '../shared-module/bulk-edit-modal/bulk-edit-modal.component';
+import { FileIngestionSystemComponent } from '../tools-module/file-ingestion-system/file-ingestion-system.component';
 import { DataShareService } from './dataShare.service';
 import { UtilsService } from './utils.service';
-import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from 'src/app/_config/uploadConstants.config';
-import { Router } from '@angular/router';
-import { Utility } from 'src/app/_helper/utils';
 import { PageComponentActionsService } from './pageConfig.service';
 import { ApiService } from './api.service';
+import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from 'src/app/_config/uploadConstants.config';
 import { DatatableConfig } from '../_config/datatable.config';
-import { lastValueFrom } from 'rxjs';
-import { FileIngestionSystemComponent } from '../shared-module/file-ingestion-system/file-ingestion-system.component';
+import { Utility } from 'src/app/_helper/utils';
 
 @Injectable({
     providedIn: 'root'

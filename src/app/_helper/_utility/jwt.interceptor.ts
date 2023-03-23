@@ -3,8 +3,8 @@ import { Router } from '@angular/router';
 import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor } from '@angular/common/http';
 import { Observable, BehaviorSubject, throwError } from 'rxjs';
 import { filter, take, switchMap, catchError, finalize } from 'rxjs/operators';
-import { AuthenticationService } from '../_services/authentication.service';
-import { UserService } from '../_services/user.service';
+import { AuthenticationService } from 'src/app/_services/authentication.service';
+import { UserService } from 'src/app/_services/user.service';
 import { environment } from 'src/environments/environment';
 
 @Injectable()

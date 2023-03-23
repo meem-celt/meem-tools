@@ -5,7 +5,6 @@ import { ApiService } from 'src/app/_services/api.service';
 @Component({
   selector: 'app-day-detail',
   templateUrl: './day-detail.component.html',
-  styleUrls: ['./day-detail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'container-fluid p-3'
