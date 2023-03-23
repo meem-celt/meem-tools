@@ -1,13 +1,13 @@
 <div *ngIf="formLoaded" [formGroup]="form" [ngStyle]="readOnly ? meta?.readOnlystyle : meta?.style">
     <div *ngFor="let a of form.get(fields.key)['controls']; let i = index" [formArrayName]="fields.key" [id]="fields.key + '#' + i">
         <div [formGroupName]="i">
-            <div class="m-0 d-flex justify-content-start position-relative" [ngClass]="[meta?.extraCSS ?? (isVertical ? '' : 'row'), isVertical ? 'flex-column' : 'align-items-center', isVertical ? '' : 'max-content']">
+            <div class="m-0 d-flex justify-content-start position-relative" [ngClass]="[meta?.extraCSS ?? (isVertical ? '' : 'row'), isVertical ? 'flex-column' : 'align-items-start', isVertical ? '' : 'max-content']">
                 <app-input-fields *ngFor="let field of formFields; let i=index;" 
                     [ngClass]="(isVertical ? ((a.get(field.key)?.touched || a.get(field.key)?.dirty) && a.get(field.key)?.invalid ? 'mb-3' : '') : (!field?.metaData?.isHidden) ? 'mr-2' : '') + ' ' + (field?.metaData?.extraCSS ?? '')" 
                     [ngStyle]="field?.metaData?.style" [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
-                <div class="hover-options-text ml-3 justify-content-center pb-3 remove-button" [ngClass]="meta?.isRemoveButtonHidden ? 'd-none' : (isVertical ? 'd-flex' : 'd-flex cursor')"
-                    (click)="!isVertical && deleteItem(i)" [ngStyle]="meta.removeButtonStyle">
-                    <span [ngClass]="isVertical ? 'btn btn-secondary btn-failed align-items-center' : 'icon2-cross ic-12 cg-color'"
+                <div class="hover-options-text ml-3 justify-content-center remove-button mt-3 mt-4 pt-3 pr-2" [ngClass]="meta?.isRemoveButtonHidden ? 'd-none' : (isVertical ? 'd-flex' : 'd-flex cursor')"
+                    (click)="!isVertical && deleteItem(i)">
+                    <span [ngClass]="isVertical ? 'btn btn-secondary btn-failed align-items-center' : 'icon2-cross ic-12 cg-color mt-1'"
                         (click)="isVertical && deleteItem(i)">{{ isVertical ? ' - Remove' : '' }}</span>
                 </div>
                 <div *ngIf="isVertical" class="bsb-color mr-3 mb-2 horizontal-line"></div>

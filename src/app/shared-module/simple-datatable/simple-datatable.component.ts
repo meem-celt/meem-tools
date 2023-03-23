@@ -16,7 +16,6 @@ export class SimpleDatatableComponent {
   data;
   globalFilterSubscription: Subscription;
   globalFilter: any;
-  globalFilterChanged = 0
   loaded = false;
   summaryAPI: any;
   columns = [];
@@ -33,7 +32,6 @@ export class SimpleDatatableComponent {
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(filters => {
       this.globalFilter = filters;
       this.getData();
-      this.globalFilterChanged++;
       this.cdr.detectChanges();
     });
   }
@@ -84,11 +82,15 @@ export class SimpleDatatableComponent {
   }
 
   getData() {
-    if (this.config) {
-      this.viewBy = this.globalFilter?.view_by?.label ?? this.viewBy;
+    this.viewBy = this.globalFilter?.view_by?.label ?? this.viewBy;
+    if (this.config && this.viewBy) {
       const reporting_parameters = JSON.parse(JSON.stringify(this.metricService.getViewByReportingParameters(this.config, this.viewBy)));
       const params = this.metricService.setParams(JSON.parse(JSON.stringify({ "params": reporting_parameters })), this.globalFilter);
-      this.columns.map(config => { config?.type && config?.['setColumnTypeByView']?.[this.viewBy] ? config.type = config['setColumnTypeByView'][this.viewBy] : config });
+      this.columns.forEach(config => { 
+        if (config?.type && config?.['setColumnTypeByView']?.[this.viewBy]) {
+          config.type = config['setColumnTypeByView'][this.viewBy];
+        }
+      });
       this.getSummaryData(params);
     }
   }
