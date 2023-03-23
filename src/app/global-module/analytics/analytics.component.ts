@@ -118,8 +118,13 @@ export class AnalyticsComponent implements OnInit {
         this.timeSpentOnPageStart1 = new Date().getTime();
 
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
+          this.isSystemsPage = true;
           this.pageLoadedEvent('Login');
           this.initialLoad = true;
+          if (localStorage.getItem('currentUser') && this.userDetails?.landing_page) {
+            this.router.navigateByUrl(this.userDetails.landing_page);
+            this.isSystemsPage = false;
+          }
         } else if (event['url'].includes('systems') || event['urlAfterRedirects'].includes('systems')) {
           this.isSystemsPage = true;
           if (localStorage.getItem('currentUser') && this.userService.userProfileDetails?.landing_page) {

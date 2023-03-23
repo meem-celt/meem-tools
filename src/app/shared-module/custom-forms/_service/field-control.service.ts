@@ -287,29 +287,12 @@ export class FieldControlService {
         if (field.key) {
           let formattedCustomFields = {};          
           formattedCustomFields[field.key] = patchData[field.key];
-          const customFieldKey = field?.metaData?.['customFieldDict'] ?  field.metaData['customFieldDict'] : 'customFields';
-          patchData[customFieldKey] = patchData?.[customFieldKey] ? patchData?.[customFieldKey] : {};
+          const customFieldKey = field?.metaData?.['customFieldDict'] ?? 'customFields';
+          patchData[customFieldKey] = patchData?.[customFieldKey] ?? {};
           patchData[customFieldKey] = {...patchData[customFieldKey], ...formattedCustomFields};
           delete patchData[field.key];
         }
       });
-    }
-    return patchData;
-  }
-
-  setExtraFieldsData(patchData: any, extraFields: any[]) {
-    let formattedExtraFields = {};
-    extraFields = extraFields.filter(field => field?.metaData?.['isExtraField']);
-    if (extraFields?.length) {
-      extraFields.forEach(field => {
-        if (field.key && patchData.hasOwnProperty(field.key)) {
-          formattedExtraFields[field.key] = patchData[field.key];
-          delete patchData[field.key];
-        }
-      });
-      if (Object.keys(formattedExtraFields).length) {
-        patchData['extra_data'] = formattedExtraFields;
-      }
     }
     return patchData;
   }
@@ -662,10 +645,18 @@ export class FieldControlService {
                     newObj[key] = null;
                   }
                 }
-                if (field['metaData']?.['extraFields']) {
-                  let extraFieldsMapping = [...field['metaData']['extraFields']];
-                  extraFieldsMapping = extraFieldsMapping.map((field: string) => { return { key: field, metaData: { isExtraField: true } } });
-                  newObj = this.setExtraFieldsData(newObj, extraFieldsMapping);
+                if (field['metaData']?.['customFields']) {
+                  let customFieldsMapping = [...field['metaData']['customFields']];
+                  customFieldsMapping = customFieldsMapping.map((field: any) => { 
+                    return { 
+                      key: field.key, 
+                      metaData: { 
+                        isCustomField: true, 
+                        customFieldDict: field.customFieldDict ?? 'customFields' 
+                      } 
+                    };
+                  });
+                  newObj = this.setCustomFieldsData(newObj, customFieldsMapping);
                 }
                 return newObj;
               }); 

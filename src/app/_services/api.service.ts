@@ -55,9 +55,16 @@ export class ApiService {
     return this.http.get(url, { headers: this.headers });
   }
 
-  getDataTableDownload(endPoint, dataTableID, preference, file_name = "export", format = "csv", filters) {
-    const url = `${this.config.baseUrl}${endPoint}?dataTable=${dataTableID}&preference=${preference}&file_name=${file_name}&download_format=${format}&${filters}`;
-    return this.http.get(url, { responseType: 'blob' });
+  datatableDownload(url: string, data?: any) {
+    let headers = new HttpHeaders({
+      'Content-Type': 'application/json; charset=utf-8',
+      'Accept': '*/*'
+    });
+    if (data) {
+      return this.http.post(url, data, { headers: headers, responseType: 'blob' });
+    } else {
+      return this.http.get(url, { headers: headers, responseType: 'blob' });
+    }
   }
 
   putDatatableReorder(id, data) {
@@ -593,22 +600,6 @@ export class ApiService {
 
   getProgrammaticDeliveryDataMetrics(params, filters = {}): Observable<any> {
     return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/' + '?partner__is_active=true&' + this.toQueryParams(filters), params, { headers: this.headers });
-  }
-
-  getProgrammaticDeliveryDataMetricsCSV(params, filters = {}): Observable<any> {
-    let headers = new HttpHeaders({
-      'Content-Type': 'application/json; charset=utf-8',
-      'Accept': '*/*'
-    });
-    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/' + '?partner__is_active=true&' + this.toQueryParams(filters), params, { headers: headers, responseType: 'blob' as 'json' });
-  }
-
-  postBaseUrlCSV(url, data): Observable<any> {
-    let headers = new HttpHeaders({
-      'Content-Type': 'application/json; charset=utf-8',
-      'Accept': '*/*'
-    });
-    return this.http.post<any>(this.config.baseUrl + url , data, { headers: headers, responseType: 'blob' as 'json' });
   }
 
   getProgrammaticDeliveryDataMetricsForDataTable(params, offset, filters, limit): Observable<any> {

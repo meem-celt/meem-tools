@@ -58,16 +58,16 @@ export class SummaryTableComponent implements OnDestroy {
       if (this.summaryAPI) {
         this.summaryAPI.unsubscribe();
       }
+      let data = {};
       this.summaryAPI = this.api.postBaseURL('core/report/', params).subscribe({ next: result => {
         if (result && Array.isArray(result)) {
-          let data = {};
           eval(this.evalResponse); // in config write the JS code to save value to local variable data.
           this.data = data ? data : {};
           this.loaded = true;
           this.cdr.detectChanges();
         }
       }, error: error => {
-        console.log(error)
+        console.error(error)
       }})
     }
   }

@@ -18,12 +18,11 @@ export class DayDetailComponent implements OnInit {
     private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
-    console.log(this.externalData, "init")
     lastValueFrom(this.api.getBase('./assets/json/sdms_detail_data.json')).then(result => {
       this.datas = result;
       this.cdr.detectChanges();
     }).catch(error => {
-      console.log(error)
+      console.error(error)
     });
   }
 }

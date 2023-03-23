@@ -4,7 +4,8 @@ import { GoogleSsoComponent } from './login/google-sso/google-sso.component';
 import { LoginComponent } from './login/login.component';
 import { OneloginComponent } from './login/onelogin/onelogin.component';
 import { PageNotFoundComponent } from './page-not-found/page-not-found.component';
-import { PermissionDeniedComponent } from './permission-denied/permission-denied.component'
+import { PermissionDeniedComponent } from './permission-denied/permission-denied.component';
+import { InternalServerErrorComponent } from './internal-server-error/internal-server-error.component';
 
 const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -12,7 +13,8 @@ const routes: Routes = [
   { path: 'login/google', component: GoogleSsoComponent },
   { path: 'login/onelogin', component: OneloginComponent },
   { path: 'pageNotFound', component: PageNotFoundComponent },
-  { path: 'permissionDenied', component: PermissionDeniedComponent }
+  { path: 'permissionDenied', component: PermissionDeniedComponent },
+  { path: 'internalServerError', component: InternalServerErrorComponent }
 ];
 
 @NgModule({
