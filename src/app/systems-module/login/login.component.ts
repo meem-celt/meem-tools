@@ -13,7 +13,6 @@ import { NgxOtpField } from '../../shared-module/custom-forms/ngx-otp-input/ngx-
 import { StartupService } from '../../_services/startUp.service';
 import { Client } from '../../_models/client.model';
 import { AppConfig } from 'src/app/app.config';
-import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-login',
@@ -42,6 +41,9 @@ export class LoginComponent implements OnInit {
   uidb36: string;
   key: string;
   submitForm = 0;
+  googleSSOEnabled: boolean;
+  oneloginSSOEnabled: boolean;
+  enableVoiroLogin: boolean;
 
   constructor(private authService: AuthenticationService,
     public router: Router,
@@ -50,7 +52,6 @@ export class LoginComponent implements OnInit {
     private dataShare: DataShareService,
     private mixpanelService: MixpanelService,
     private startUpService: StartupService,
-    private userService: UserService,
     private cdr: ChangeDetectorRef,
     private config: AppConfig) {
   } 
@@ -326,17 +327,9 @@ export class LoginComponent implements OnInit {
   getClientBase() {
     this.client = this.startUpService.startupData;
     this.mfaEnabled = this.client ? this.client['enable_two_factor_authentication'] : false;
-    
-    if (localStorage.getItem('currentUser') && this.userService.userProfileDetails?.landing_page) {
-      this.router.navigateByUrl(this.userService.userProfileDetails.landing_page);
-    } else {
-      if (this.client['enable_google_sso']) {
-        this.loginWithSSO('google');
-      }
-      if (this.client['enable_onelogin_sso']) {
-        this.loginWithSSO('onelogin');
-      }
-    }
+    this.googleSSOEnabled = !!this.client['enable_google_sso'];
+    this.oneloginSSOEnabled = !!this.client['enable_google_sso'];
+    this.enableVoiroLogin = !!this.client['enable_voiro_login'];
   }
 
   loginWithSSO(provider: string) {
