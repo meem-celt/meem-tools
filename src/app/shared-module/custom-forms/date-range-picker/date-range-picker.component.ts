@@ -120,6 +120,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
         this.onValueChange(this.preselect);
       }
     }
+    this.getValueByShareService();
   }
 
   ngAfterViewInit() {
@@ -140,11 +141,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
         this.preselect = null;
       }
       this.setDisabledValue();
-      if (this.form.controls[this.fields.key].value) {
-        if (!this.checkMinValidation(this.fields, this.form, this.editValue?.[0] ? new Date(this.editValue[0]) : null, this.minDate, new Date(this.form.controls[this.fields.key].value.split(',')[0]))) {
-          this.checkMaxValidation(this.fields, this.form, this.editValue?.[1] ? new Date(this.editValue[1]) : null, this.maxDate, new Date(this.form.controls[this.fields.key].value.split(',')[1]));
-        }
-      }
+      this.checkMinMaxValidations();
     });
     this.dataShare.getToggleCloseDatePicker().subscribe(event => {
       if (this.datepicker) {
@@ -182,6 +179,31 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     this.cdr.detectChanges();
   }
 
+  checkMinMaxValidations() {
+    if (this.form.controls[this.fields.key].value) {
+      if (!this.checkMinValidation(this.fields, this.form, this.editValue?.[0] ? new Date(this.editValue[0]) : null, this.minDate, new Date(this.form.controls[this.fields.key].value.split(',')[0]))) {
+        this.checkMaxValidation(this.fields, this.form, this.editValue?.[1] ? new Date(this.editValue[1]) : null, this.maxDate, new Date(this.form.controls[this.fields.key].value.split(',')[1]));
+      }
+    }
+  }
+
+  getValueByShareService() {
+    if (this.fields?.metaData?.enableShareData) {
+      this.dataShareService.getSessionValue().subscribe(res => {
+        if (res && this.fields?.metaData?.setDynamicMinMaxValidation) {
+          if (this.fields.metaData.setDynamicMinMaxValidation?.minField && res.data[this.fields.metaData.setDynamicMinMaxValidation.minField]) {
+            let minDate = new Date(res.data[this.fields.metaData.setDynamicMinMaxValidation.minField]);
+            this.minDate = this.minDate ? new Date(Math.max(...[this.minDate.getTime(), minDate.getTime()])) : minDate;
+          }
+          if (this.fields.metaData.setDynamicMinMaxValidation?.maxField && res.data[this.fields.metaData.setDynamicMinMaxValidation.maxField]) {
+            let maxDate = new Date(res.data[this.fields.metaData.setDynamicMinMaxValidation.maxField]);
+            this.maxDate = this.maxDate ? new Date(Math.min(...[this.maxDate.getTime(), maxDate.getTime()])) : maxDate;
+          }
+          this.checkMinMaxValidations();
+        }
+      });
+    }
+  }
 
   setDefaultToCurrentMonthOrLastYear() {
     if (this.fields.metaData?.setDefaultRange) {
@@ -202,16 +224,6 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   checkIsDatePickerRange() {
     if (this.fields['controlType'] === "datepickerRange") {
       this.isDatePickerRange = true;
-    }
-  }
-
-  get isLabelShowAble(): boolean {
-    if (this.isDatePickerRange && this.fields.label) {
-      return true;
-    } else if (this.fields.label && !this.preselect) {
-      return true;
-    } else {
-      return false;
     }
   }
 
@@ -330,9 +342,5 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
         });
       }
     }
-  }
-
-  get isSameComponent() {
-    return this.fields.controlType === InputFieldConfig.datepickerRange;
   }
 }
