@@ -5,7 +5,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { ModalModule } from 'ngx-bootstrap/modal';
-import { NgxFileDropModule } from 'ngx-file-drop';
 import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
 import { ToolsModule } from 'src/app/tools-module/tools.module';
 
@@ -108,7 +107,6 @@ import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
     ToolsModule,
     TooltipModule.forRoot(),
     AccordionModule.forRoot(),
-    NgxFileDropModule,
     ModalModule.forRoot(),
     DashboardModule
   ],

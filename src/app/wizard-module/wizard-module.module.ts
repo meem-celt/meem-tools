@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { TreeModule } from '@circlon/angular-tree-component';
-import { NgxFileDropModule } from 'ngx-file-drop';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { SharedModuleModule } from './../shared-module/shared-module.module';
@@ -30,7 +29,7 @@ import { OverallLoaderComponent } from './bulk-wizard/datatable-summary/overall-
 
 import { WizardService } from './_service/wizard.service';
 import { BulkWizardService } from './_service/bulk-wizard.service';
-import { SimpleBulkOperationComponent } from './simple-bulk-operation/simple-bulk-operation.component';
+import { SimpleBulkOperationComponent } from './wizard/simple-bulk-operation/simple-bulk-operation.component';
 
 @NgModule({
   declarations: [
@@ -61,7 +60,6 @@ import { SimpleBulkOperationComponent } from './simple-bulk-operation/simple-bul
     SharedModuleModule,
     ModalModule.forRoot(),
     TreeModule,
-    NgxFileDropModule,
     TooltipModule.forRoot()
   ],
   providers: [
