@@ -1093,6 +1093,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   ngOnDestroy() {
+    if (this.changeListenerSubscriber) {
+      this.changeListenerSubscriber.unsubscribe();
+    }
     if (this.dialogListenerSubscriber) {
       this.dialogListenerSubscriber.unsubscribe();
     }

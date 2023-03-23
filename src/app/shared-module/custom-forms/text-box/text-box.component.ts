@@ -403,6 +403,9 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
   }
 
   ngOnDestroy(): void {
+    if (this.changeListenerSubscriber) {
+      this.changeListenerSubscriber.unsubscribe();
+    }
     if (this.changeListnerSubscriberForText) {
       this.changeListnerSubscriberForText.unsubscribe();
     }
