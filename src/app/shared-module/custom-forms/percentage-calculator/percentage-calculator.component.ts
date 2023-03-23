@@ -80,7 +80,7 @@ export class PercentageCalculatorComponent implements AfterViewInit {
     });
   }
 
-  handlePercentageChange(value) {
+  handlePercentageChange(value: string | number) {
     let percentValue = Number(value);
     if (percentValue) {
       let value = (this.fixedValue / percentValue) * 100;
