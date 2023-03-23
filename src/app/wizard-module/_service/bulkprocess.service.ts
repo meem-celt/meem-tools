@@ -143,8 +143,9 @@ export class BulkService {
             if ("parseURL" in metaDataURL && "url" in metaDataURL && metaDataURL["parseURL"] && previousResponse) {
                 if (previousResponse['id']) {
                     url = eval(metaDataURL["url"]);
+                } else {
+                    return { 'status': false, 'result': previousResponse, type: 'Create', id: '', 'errorMessage': previousResponse.error.toString() ?? '' };
                 }
-                return { 'status': false, 'result': previousResponse, type: 'Create', id: '', 'errorMessage': previousResponse.error.toString() ?? '' };
             } else {
                 url = metaDataURL["url"];
             }
