@@ -56,9 +56,9 @@
                 </div>
             </div>
 
-            <hr *ngIf="(googleSSOEnabled || oneloginSSOEnabled) && client.enable_voiro_login">
+            <hr *ngIf="(googleSSOEnabled || oneloginSSOEnabled) && enableVoiroLogin">
 
-            <div [ngClass]="(googleSSOEnabled || oneloginSSOEnabled) && client.enable_voiro_login ? '' : 'mt-5'"></div>
+            <div [ngClass]="(googleSSOEnabled || oneloginSSOEnabled) && enableVoiroLogin ? '' : 'mt-5'"></div>
 
             <button *ngIf="googleSSOEnabled" class="btn btn-primary btn-block" (click)="loginWithSSO('google')">Sign in with Google</button>
 

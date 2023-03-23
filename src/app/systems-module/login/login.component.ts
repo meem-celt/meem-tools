@@ -327,9 +327,9 @@ export class LoginComponent implements OnInit {
   getClientBase() {
     this.client = this.startUpService.startupData;
     this.mfaEnabled = this.client ? this.client['enable_two_factor_authentication'] : false;
-    this.googleSSOEnabled = !!this.client['enable_google_sso'];
-    this.oneloginSSOEnabled = !!this.client['enable_google_sso'];
-    this.enableVoiroLogin = !!this.client['enable_voiro_login'];
+    this.googleSSOEnabled = this.client ? this.client['enable_google_sso'] : false;
+    this.oneloginSSOEnabled = this.client ? this.client['enable_onelogin_sso'] : false;
+    this.enableVoiroLogin = this.client ? this.client['enable_voiro_login'] : false;
   }
 
   loginWithSSO(provider: string) {
