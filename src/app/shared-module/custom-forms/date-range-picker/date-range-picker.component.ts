@@ -24,8 +24,10 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   today = new Date();
   tempDate = subDays(this.today, 7).toISOString().split('T')[0].concat(',', this.today.toISOString().split('T')[0]);
   appendTime = null;
-  maxDate = null;
-  minDate = null;
+  defaultMinDate: Date;
+  defaultMaxDate: Date;
+  minDate: Date;
+  maxDate: Date;
   bsConfig: Partial<BsDatepickerConfig>;
   disabledValue = '';
   setHeight: string = 'h40';
@@ -91,6 +93,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
             break;  
       }
       this.maxDate.setHours(0,0,0,0);
+      this.defaultMaxDate = this.maxDate;
     }
     if (this.fields["metaData"]["minDate"] && !this.form['isEditForm']) {
       switch (this.fields["metaData"]["minDate"]) {
@@ -102,6 +105,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
           break;    
       }
       this.minDate.setHours(0,0,0,0);
+      this.defaultMinDate = this.minDate;
     }
     if (this.fields["metaData"]["showPreviousMonth"]) {
       this.bsConfig.showPreviousMonth = true;
@@ -191,15 +195,27 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     if (this.fields?.metaData?.enableShareData) {
       this.dataShareService.getSessionValue().subscribe(res => {
         if (res && this.fields?.metaData?.setDynamicMinMaxValidation) {
+          if (this.defaultMinDate) {
+            this.minDate = this.defaultMinDate;
+          } else {
+            this.minDate = undefined;
+          }
+          if (this.defaultMaxDate) {
+            this.maxDate = this.defaultMaxDate;
+          } else {
+            this.maxDate = undefined;
+          }
           if (this.fields.metaData.setDynamicMinMaxValidation?.minField && res.data[this.fields.metaData.setDynamicMinMaxValidation.minField]) {
             let minDate = new Date(res.data[this.fields.metaData.setDynamicMinMaxValidation.minField]);
-            this.minDate = this.minDate ? new Date(Math.max(...[this.minDate.getTime(), minDate.getTime()])) : minDate;
+            this.minDate = this.defaultMinDate ? new Date(Math.max(...[this.defaultMinDate.getTime(), minDate.getTime()])) : minDate;
           }
           if (this.fields.metaData.setDynamicMinMaxValidation?.maxField && res.data[this.fields.metaData.setDynamicMinMaxValidation.maxField]) {
             let maxDate = new Date(res.data[this.fields.metaData.setDynamicMinMaxValidation.maxField]);
-            this.maxDate = this.maxDate ? new Date(Math.min(...[this.maxDate.getTime(), maxDate.getTime()])) : maxDate;
+            this.maxDate = this.defaultMaxDate ? new Date(Math.min(...[this.defaultMaxDate.getTime(), maxDate.getTime()])) : maxDate;
           }
-          this.checkMinMaxValidations();
+          setTimeout(() => {
+            this.checkMinMaxValidations();
+          }, 500);
         }
       });
     }

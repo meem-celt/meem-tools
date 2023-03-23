@@ -310,10 +310,6 @@ export class DateRangePickerWithTimepickerComponent extends ParentComponent impl
     this.maxDate = undefined;
   }
 
-  get isSameComponent() {
-    return this.fields.controlType === InputFieldConfig.datepickerRangeWithTimepicker;
-  }
-
   setDateRangeTime(fieldValue, oldValue, newValue) {
     const oldValueCopy = oldValue;
     this.preselect = newValue;
