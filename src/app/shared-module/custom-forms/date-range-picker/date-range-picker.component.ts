@@ -191,12 +191,12 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     if (this.fields?.metaData?.enableShareData) {
       this.dataShareService.getSessionValue().subscribe(res => {
         if (res && this.fields?.metaData?.setDynamicMinMaxValidation) {
-          if (this.fields.metaData.setDynamicMinMaxValidation?.minField && res[this.fields.metaData.setDynamicMinMaxValidation.minField]) {
-            let minDate = new Date(res[this.fields.metaData.setDynamicMinMaxValidation.minField]);
+          if (this.fields.metaData.setDynamicMinMaxValidation?.minField && res.data[this.fields.metaData.setDynamicMinMaxValidation.minField]) {
+            let minDate = new Date(res.data[this.fields.metaData.setDynamicMinMaxValidation.minField]);
             this.minDate = this.minDate ? new Date(Math.max(...[this.minDate.getTime(), minDate.getTime()])) : minDate;
           }
-          if (this.fields.metaData.setDynamicMinMaxValidation?.maxField && res[this.fields.metaData.setDynamicMinMaxValidation.maxField]) {
-            let maxDate = new Date(res[this.fields.metaData.setDynamicMinMaxValidation.maxField]);
+          if (this.fields.metaData.setDynamicMinMaxValidation?.maxField && res.data[this.fields.metaData.setDynamicMinMaxValidation.maxField]) {
+            let maxDate = new Date(res.data[this.fields.metaData.setDynamicMinMaxValidation.maxField]);
             this.maxDate = this.maxDate ? new Date(Math.min(...[this.maxDate.getTime(), maxDate.getTime()])) : maxDate;
           }
           this.checkMinMaxValidations();
