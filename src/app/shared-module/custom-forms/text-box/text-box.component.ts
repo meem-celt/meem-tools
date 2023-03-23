@@ -24,7 +24,6 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
   disabled = false;
   validators = Validators;
   Utility = Utility;
-  valueChangeCount = 0;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService,
     private dataShare: DataShareService,
@@ -92,7 +91,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
     } else if (this.form && this.form['isDuplicateEntity']) {
       this.checkIfAlreadyExist(this.fields.value);
     }
-    this.processValueUsingValuelistner();
+    this.processValueUsingValueListener();
     this.setValueOnRouteMatch();
     this.setValueBasedOnKeysValue();
     this.checkIfAlreadyExistWithinParentEntiy();
@@ -100,27 +99,6 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
     this.disableOnUpdate();
     this.setDefaultValueSelf();
     this.cdr.detectChanges();
-  }
-
-
-  processValueUsingValuelistner() {
-    if (this.fields.metaData?.processValueUsingValuelistner) {
-      const lookUpKeys = this.fields.metaData?.processValueUsingValuelistner?.lookUpKeys;
-      const eval_code = this.fields.metaData?.processValueUsingValuelistner?.eval;
-      let lookUpkeysChangeListner = {};
-      lookUpKeys.forEach((field: string) => {
-        if (field && this.form?.controls?.[field]) {
-            const tempValue = this.form.controls[field].value ?? null;
-            lookUpkeysChangeListner[field] = this.form.controls[field].valueChanges.pipe(startWith(tempValue));
-          }
-      });
-      this.changeListnerSubscriberForText = combineLatest(lookUpkeysChangeListner)
-        .pipe(debounceTime(500))
-        .subscribe(change => {
-          eval(eval_code);
-          this.valueChangeCount++;
-        });
-    }
   }
 
   disableOnUpdate() {

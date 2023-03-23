@@ -1,6 +1,8 @@
 import { Component, Injector, Input } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { format, isSameDay } from 'date-fns/esm';
+import { Subscription, combineLatest } from 'rxjs';
+import { debounceTime, startWith } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -18,6 +20,9 @@ export class ParentComponent {
   params = {};
   dataShareService;
   apiService;
+  changeListenerSubscriber: Subscription;
+  valueChangeCount = 0;
+  Utility = Utility;
   
   constructor(private injectorObj: Injector) {
     this.dataShareService = this.injectorObj.get(DataShareService);
@@ -179,4 +184,25 @@ export class ParentComponent {
     this.next = 0;
     Object.assign(this.params, params);
   }
+
+  processValueUsingValueListener() {
+    if (this.fields.metaData?.processValueUsingValuelistner) {
+      const lookUpKeys = this.fields.metaData?.processValueUsingValuelistner?.lookUpKeys;
+      const eval_code = this.fields.metaData?.processValueUsingValuelistner?.eval;
+      let lookUpKeysChangeListener = {};
+      lookUpKeys.forEach((field: string) => {
+        if (field && this.form?.controls?.[field]) {
+            const tempValue = this.form.controls[field].value ?? null;
+            lookUpKeysChangeListener[field] = this.form.controls[field].valueChanges.pipe(startWith(tempValue));
+          }
+      });
+      this.changeListenerSubscriber = combineLatest(lookUpKeysChangeListener)
+        .pipe(debounceTime(500))
+        .subscribe(change => {
+          eval(eval_code);
+          this.valueChangeCount++;
+        });
+    }
+  }
+
 }
