@@ -1,29 +1,26 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { lastValueFrom, Subscription } from 'rxjs';
 import { endOfMonth, format, startOfMonth } from 'date-fns/esm';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { lastValueFrom, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { DayDetailComponent } from '../day-detail/day-detail.component';
+import { DayDetailComponent } from './day-detail/day-detail.component';
 
 @Component({
-  selector: 'app-sdm',
-  templateUrl: './sdm.component.html',
-  styleUrls: ['./sdm.component.scss'],
+  selector: 'app-supply-demand-management',
+  templateUrl: './supply-demand-management.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'd-flex container-fluid flex-column px-0'
   }
 })
-export class SdmComponent {
+export class SupplyDemandManagementComponent {
   data = [];
   loaded = false;
-
   globalFilterSubscription: Subscription;
   globalFilter: any = {};
-  globalFilterChanged = 0;
 
   constructor(
     private router: Router,
@@ -31,18 +28,16 @@ export class SdmComponent {
     private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private modalService: BsModalService,
-    private api: ApiService) {
-    this.dataShare.setStickyHeaderTitle({ 'page': 'sdm', 'title': "Supply Demand Management" });
-    this.breadcrumbService.addBreadcrumb({type: 'sdm', label: "sdm", url: this.router.url });
-    this.getdata();
-  }
+    private api: ApiService) { }
 
   ngOnInit() {
+    this.dataShare.setStickyHeaderTitle({ 'page': 'Supply Demand Management', 'title': 'Supply Demand Management' });
+    this.breadcrumbService.addBreadcrumb({ type: 'Supply Demand Management', label: 'Supply Demand Management', url: this.router.url });
+    this.getdata();
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(filters => {
       if (this.globalFilter && Object.keys(this.globalFilter).length > 0 && this.globalFilter.hasOwnProperty('MonthRange')) {
         const params = Object.assign({}, filters, {'MonthRange': this.globalFilter['MonthRange']});
           this.globalFilter = params;
-          this.globalFilterChanged++;
           this.cdr.detectChanges();
       }
     });
@@ -66,7 +61,6 @@ export class SdmComponent {
         break;
       case "monthLoad":
         this.globalFilter['MonthRange'] = format(startOfMonth(new Date(event['currentMonth'])), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date(event['currentMonth'])), 'yyyy-MM-dd');
-        this.globalFilterChanged++;
         this.cdr.detectChanges();
         break;
       case "dayClick":

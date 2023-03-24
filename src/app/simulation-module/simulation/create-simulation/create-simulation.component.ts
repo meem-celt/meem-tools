@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
@@ -8,6 +8,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   selector: 'app-create-simulation',
   templateUrl: './create-simulation.component.html',
   styleUrls: ['./create-simulation.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'd-flex container-fluid'
   }

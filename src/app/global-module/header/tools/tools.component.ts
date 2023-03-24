@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { AppConfig } from 'src/app/app.config';
+import { NavigationEnd, Router } from '@angular/router';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { AppConfig } from 'src/app/app.config';
 
 @Component({
   selector: 'header-tools',
@@ -12,11 +12,17 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 export class ToolsComponent implements OnInit {
   toolConfig = [];
   redirectURLConfig = [];
+  toolsActive: boolean;
  
   constructor(private pageConfig: PageComponentActionsService, public router: Router,
     private formUtilService: FormUtilService, public config: AppConfig) { }
 
   ngOnInit(): void {
+    this.router.events.subscribe((event: any) => {
+      if (event instanceof NavigationEnd) {
+        this.toolsActive = (event['url'].includes('tools') || event['urlAfterRedirects'].includes('tools'));
+      }
+    });
     this.getButtonConfig('toolsSideHeader', 'toolConfig');
     this.getButtonConfig('redirectURL', 'redirectURLConfig');
   }
@@ -35,9 +41,5 @@ export class ToolsComponent implements OnInit {
     if (config?.type) {
       this.formUtilService.setCreateEntityForm(config, false, {}, {});
     }
-  }  
-
-  get toolsActive() {
-    return this.router.url.includes('tools');
   }
 }

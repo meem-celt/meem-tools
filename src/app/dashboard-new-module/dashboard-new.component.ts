@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CompactType, GridsterConfig, GridsterItem, GridType, GridsterComponent }  from 'angular-gridster2';
@@ -12,6 +12,7 @@ import { Utility } from 'src/app/_helper/utils';
 @Component({
   selector: 'app-dashboard-new',
   templateUrl: './dashboard-new.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'd-flex flex-column container-fluid dashwrap'
   }
