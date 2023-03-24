@@ -200,7 +200,6 @@ export class ParentComponent {
         .pipe(debounceTime(500))
         .subscribe(change => {
           eval(eval_code);
-          this.valueChangeCount++;
         });
     }
   }
