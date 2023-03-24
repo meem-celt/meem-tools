@@ -128,9 +128,6 @@ export class AnalyticsComponent implements OnInit {
           }
         } else if (event['url'].includes('systems') || event['urlAfterRedirects'].includes('systems')) {
           this.isSystemsPage = true;
-          if (localStorage.getItem('currentUser') && this.userService.userProfileDetails?.landing_page) {
-            this.router.navigateByUrl(this.userService.userProfileDetails.landing_page);
-          }
         } else {
           this.isSystemsPage = false;
           if (environment.cache) {
