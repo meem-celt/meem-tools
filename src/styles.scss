@@ -3137,3 +3137,51 @@ gridster-item {
 input::-ms-reveal, input::-ms-clear {
     display: none;
 }
+
+.content-block {
+	padding-right: 80px;
+	padding-bottom: 40px;
+	padding-left: 80px;
+	border-bottom: 1px solid #ecebeb;
+}
+
+.bordered-image {
+	border-style: solid;
+	border-width: 2px;
+	border-color: #ddd;
+  }
+  .full-width-video {
+	margin-top: 20px;
+	margin-bottom: 20px;
+  }
+  .w-embed:before,
+  .w-embed:after {
+    content: " ";
+    display: table;
+    grid-column-start: 1;
+    grid-row-start: 1;
+    grid-column-end: 2;
+    grid-row-end: 2;
+  }
+  .w-embed:after {
+    clear: both;
+  }
+  .w-video {
+    width: 100%;
+    position: relative;
+    padding: 0;
+  }
+  .w-video iframe,
+  .w-video object,
+  .w-video embed {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .paragraph {
+	padding-right: 0px;
+	padding-left: 0px;
+	font-family: Montserrat, sans-serif;
+  }

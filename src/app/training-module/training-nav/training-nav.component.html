@@ -2,57 +2,53 @@
   role="banner" class="w-nav mt-5" style="background-color: black;">
   <a href="https://www.voiro.com" class="w-inline-block"><img src="./assets/images/training/logo_exploreVoiro.png"
       loading="lazy" alt="" class="image-7"></a>
-<div style="background-color: black; position: relative;">
-    <ul class="nav nav-tabs ml-5" style="border:none;margin-bottom: 0px;">
+<div class="ml-5 nav-menu mt-3"style="background-color: black;">
+    <ul class="nav nav-tabs ml-5" style="border:none;">
     <li class="nav-item">
-      <a routerLink="/training-module" aria-current="page" class="dropdown nav-link navlink"><strong>HOME</strong></a>
+      <a routerLink="/training" aria-current="page" class="dropdown nav-link navlink"><strong>HOME</strong></a>
     </li>
     <li class="nav-item dropdown">
       <a class="nav-link navlink dropdown-toggle" data-bs-toggle="dropdown"><strong>VIEW INSIGHTS </strong></a>
       <ul class="dropdown-menu" style="padding: 0px; max-width: max-content;">
-        <a routerLink="/training-module/stickyHeader" class="dropdown-navlink dropdown-item w-dropdown-link">Sticky Headers</a>
-        <a routerLink="/training-module/dashboard" class="dropdown-navlink dropdown-item w-dropdown-link">Dashboards</a>
-        <a routerLink="/training-module/errorAndWarnings" class="dropdown-navlink dropdown-item w-dropdown-link">Errors &amp; Warnings</a>
-        <a routerLink="/training-module/channels" class="dropdown-navlink dropdown-item w-dropdown-link">Channels</a>
-        <a routerLink="/training-module/revenueDrillDown" class="dropdown-navlink dropdown-item w-dropdown-link">Revenue Drill-down</a>
+        <div *ngFor="let ele of viewInsights | keyvalue: keepOriginalOrder;">
+        <a routerLink="{{ele.value}}" class="dropdown-navlink dropdown-item w-dropdown-link">{{ele.key}}</a>
+      </div>
       </ul>
     </li>
     <li class="nav-item dropdown">
       <a class="nav-link navlink dropdown-toggle" data-bs-toggle="dropdown"><strong>CREATE </strong></a>
       <ul class="dropdown-menu" style="padding: 0px; max-width: max-content;">
-        <a routerLink="/training-module/leads" class="dropdown-navlink dropdown-item w-dropdown-link">Leads</a>
-        <a routerLink="/training-module/lineItems" class="dropdown-navlink dropdown-item w-dropdown-link">Line Items</a>
-        <a routerLink="/training-module/campaigns" class="dropdown-navlink dropdown-item w-dropdown-link">Campaigns</a>
-        <a routerLink="/training-module/goals" class="dropdown-navlink dropdown-item w-dropdown-link">Goals</a>
-        <a routerLink="/training-module/tickets" class="dropdown-navlink dropdown-item w-dropdown-link">Tickets</a>
-        <a routerLink="/training-module/proposals" class="dropdown-navlink dropdown-item w-dropdown-link">Proposals</a>
+        <div *ngFor="let ele of create | keyvalue: keepOriginalOrder;">
+          <a routerLink="{{ele.value}}" class="dropdown-navlink dropdown-item w-dropdown-link">{{ele.key}}</a>
+        </div>
       </ul>
     </li>
     <li class="nav-item dropdown">
       <a class="nav-link navlink dropdown-toggle" data-bs-toggle="dropdown"><strong>AUTOMATE </strong></a>
       <ul class="dropdown-menu" style="padding: 0px; max-width: max-content;">
-        <a routerLink="/training-module/leads" class="dropdown-navlink dropdown-item w-dropdown-link">Advertiser Detail</a>
-        <a routerLink="/training-module/lineItems" class="dropdown-navlink dropdown-item w-dropdown-link">Brand Detail</a>
-        <a routerLink="/training-module/campaigns" class="dropdown-navlink dropdown-item w-dropdown-link">Agency Detail</a>
-      </ul>
+        <div *ngFor="let ele of automate | keyvalue: keepOriginalOrder;">
+          <a routerLink="{{ele.value}}" class="dropdown-navlink dropdown-item w-dropdown-link">{{ele.key}}</a>
+        </div>
+        </ul>
     </li>
     <li class="nav-item dropdown">
       <a class="nav-link navlink dropdown-toggle" data-bs-toggle="dropdown"><strong>ORGANISE </strong></a>
       <ul class="dropdown-menu" style="padding: 0px; max-width: max-content;">
-        <a routerLink="/training-module/lineItems" class="dropdown-navlink dropdown-item w-dropdown-link">Contacts</a>
-        <a routerLink="/training-module/campaigns" class="dropdown-navlink dropdown-item w-dropdown-link">Meetings</a>
+        <div *ngFor="let ele of organize | keyvalue: keepOriginalOrder;">
+          <a routerLink="{{ele.value}}" class="dropdown-navlink dropdown-item w-dropdown-link">{{ele.key}}</a>
+        </div>  
       </ul>
     </li>
     <li class="nav-item dropdown">
       <a class="nav-link navlink dropdown-toggle" data-bs-toggle="dropdown"><strong>ANALYSE </strong></a>
       <ul class="dropdown-menu" style="padding: 0px; max-width: max-content;">
-        <a routerLink="/training-module/leads" class="dropdown-navlink dropdown-item w-dropdown-link">Reports</a>
+        <a routerLink="/training/reports" class="dropdown-navlink dropdown-item w-dropdown-link">Reports</a>
       </ul>
     </li>
     <li class="nav-item dropdown">
       <a class="nav-link navlink dropdown-toggle" data-bs-toggle="dropdown"><strong>RECONSILE </strong></a>
       <ul class="dropdown-menu" style="padding: 0px; max-width: max-content;">
-        <a routerLink="/training-module/leads" class="dropdown-navlink dropdown-item w-dropdown-link">Revenue Reconciliation</a>
+        <a routerLink="/training/revenueReconciliation" class="dropdown-navlink dropdown-item w-dropdown-link">Revenue Reconciliation</a>
       </ul>
     </li>
   </ul>

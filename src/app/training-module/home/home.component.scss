@@ -1,1 +1,32 @@
-@import 'learn';
+.image {
+    margin-right: auto;
+    margin-left: auto;
+    padding-top: 40px;
+    padding-bottom: 20px;
+    clear: both;
+    text-align: left;
+    -o-object-fit: fill;
+    object-fit: fill;
+    padding-top: 20px;
+    width: 100%;
+  }
+  .paragraph {
+    padding-right: 0px;
+    padding-left: 0px;
+    font-family: Montserrat, sans-serif;
+  }
+  .bold-text {
+    color: #38b5b9;
+  }
+  .bold-text-2 {
+    color: #333;
+  }
+  .in-page-link {
+    color: #38b5b9;
+    cursor: pointer;
+  }
+  .section-training {
+    padding-right: 80px;
+    padding-left: 80px;
+    background-color: white;
+  }
