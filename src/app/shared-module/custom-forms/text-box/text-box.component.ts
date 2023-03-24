@@ -1,8 +1,8 @@
-import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
-import { UntypedFormGroup, Validators } from '@angular/forms';
+import { AfterViewInit, ChangeDetectorRef, Component, Injector, Input, OnDestroy } from '@angular/core';
+import { Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subscription, combineLatest, Observable } from 'rxjs';
-import { debounceTime } from 'rxjs/operators';
+import { debounceTime, startWith } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -14,9 +14,7 @@ import { ParentComponent } from '../../parent/parent.component';
   templateUrl: './text-box.component.html',
   styleUrls: ['./text-box.component.scss']
 })
-export class TextBoxComponent extends ParentComponent implements AfterViewInit {
-  @Input() fields: any;
-  @Input() form: UntypedFormGroup;
+export class TextBoxComponent extends ParentComponent implements AfterViewInit, OnDestroy {
   params = {};
   urlId: any;
   activeUrl: any;
@@ -24,11 +22,15 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
   decimalPlaces = 2;
   numberPattern = "/\d+/g";
   disabled = false;
+  validators = Validators;
+  Utility = Utility;
+  valueChangeCount = 0;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService,
     private dataShare: DataShareService,
-    private route: Router, private utilsService: UtilsService) {
-    super();
+    private route: Router, private utilsService: UtilsService,
+    private injector: Injector) {
+    super(injector);
   }
 
   ngAfterViewInit() {
@@ -74,6 +76,9 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
         this.checkIfAlreadyExist(res);
         this.checkToSumUpValuesInOtherField(res);
         this.checkForParentAndSetErrors(res);
+        if(this.fields?.metaData?.['type'] === 'number' && (res).toString().includes(',') ) {
+          this.form.controls[this.fields.key].setValue(res.replaceAll(',', '') )
+        }  
       } else {
         this.form.controls[this.fields.key].setValue(null, { emitEvent: false });
         if (!this.form.controls[this.fields.key].invalid) {
@@ -87,13 +92,35 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
     } else if (this.form && this.form['isDuplicateEntity']) {
       this.checkIfAlreadyExist(this.fields.value);
     }
+    this.processValueUsingValuelistner();
     this.setValueOnRouteMatch();
     this.setValueBasedOnKeysValue();
     this.checkIfAlreadyExistWithinParentEntiy();
     this.setDisableBasedOnOtherFields(this.fields, this.form);
-    this.cdr.detectChanges();
     this.disableOnUpdate();
     this.setDefaultValueSelf();
+    this.cdr.detectChanges();
+  }
+
+
+  processValueUsingValuelistner() {
+    if (this.fields.metaData?.processValueUsingValuelistner) {
+      const lookUpKeys = this.fields.metaData?.processValueUsingValuelistner?.lookUpKeys;
+      const eval_code = this.fields.metaData?.processValueUsingValuelistner?.eval;
+      let lookUpkeysChangeListner = {};
+      lookUpKeys.forEach((field: string) => {
+        if (field && this.form?.controls?.[field]) {
+            const tempValue = this.form.controls[field].value ?? null;
+            lookUpkeysChangeListner[field] = this.form.controls[field].valueChanges.pipe(startWith(tempValue));
+          }
+      });
+      this.changeListnerSubscriberForText = combineLatest(lookUpkeysChangeListner)
+        .pipe(debounceTime(500))
+        .subscribe(change => {
+          eval(eval_code);
+          this.valueChangeCount++;
+        });
+    }
   }
 
   disableOnUpdate() {
@@ -396,8 +423,11 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
       }
     }
   }
-   
-  ngOnDestroy() {
+
+  ngOnDestroy(): void {
+    if (this.changeListnerSubscriberForText) {
+      this.changeListnerSubscriberForText.unsubscribe();
+    }
     this.fields.disabled = false;
   }
 } 

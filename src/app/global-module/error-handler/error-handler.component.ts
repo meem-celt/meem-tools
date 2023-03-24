@@ -1,4 +1,4 @@
-import { Component, OnInit, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ElementRef, ViewChild, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { Subject } from 'rxjs';
 import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
@@ -9,7 +9,8 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 @Component({
   selector: 'app-error-handler',
   templateUrl: './error-handler.component.html',
-  styleUrls: ['./error-handler.component.scss']
+  styleUrls: ['./error-handler.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ErrorHandlerComponent implements OnInit {
   show = false;

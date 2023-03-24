@@ -1,0 +1,58 @@
+[
+    {
+        "day": "TEST1",
+        "overall": 65,
+        "cpm": 120,
+        "cpd": 45,
+        "start_date": "2023-01-15",
+        "end_date": "2023-01-15"
+    },
+    {
+        "day": "TEST2",
+        "overall": 65,
+        "cpm": 120,
+        "cpd": 45,
+        "start_date": "2023-01-16",
+        "end_date": "2023-01-16"
+    },
+    {
+        "day": "TEST4",
+        "overall": 65,
+        "cpm": 120,
+        "cpd": 45,
+        "start_date": "2023-01-18",
+        "end_date": "2023-01-18"
+    },
+    {
+        "day": "TEST2",
+        "overall": 65,
+        "cpm": 120,
+        "cpd": 45,
+        "start_date": "2023-01-07",
+        "end_date": "2023-01-07"
+    },
+    {
+        "day": "TEST2",
+        "overall": 65,
+        "cpm": 120,
+        "cpd": 45,
+        "start_date": "2023-01-10",
+        "end_date": "2023-01-10"
+    },
+    {
+        "day": "TEST2",
+        "overall": 65,
+        "cpm": 120,
+        "cpd": 45,
+        "start_date": "2023-01-24",
+        "end_date": "2023-01-24"
+    },
+    {
+        "day": "TEST2",
+        "overall": 65,
+        "cpm": 120,
+        "cpd": 45,
+        "start_date": "2023-01-17",
+        "end_date": "2023-01-17"
+    }
+]

@@ -23,7 +23,12 @@ export class NumberFormatPipe implements PipeTransform {
   }
 
   transform(number: number, decimals = null, locale?: string, si = null): any {
+    let isNegative = false;
+    if (number < 0) {
+      isNegative = true;
+      number = Math.abs(number);
+    }
     const formattedNumber = NumberFormat.nFormatter(Number.isNaN(Number(number)) ? 0 : number, decimals === null ? this.decimals : decimals, locale ? locale : this.locale, si);
-    return Number.isNaN(Number(formattedNumber)) && formattedNumber['value'] ? formattedNumber['value'] + ' ' + formattedNumber['symbol'] : formattedNumber;
+    return Number.isNaN(Number(formattedNumber)) && formattedNumber['value'] ? (isNegative ? -Math.abs(formattedNumber['value']) : formattedNumber['value']) + ' ' + formattedNumber['symbol'] : formattedNumber;
   }
 }

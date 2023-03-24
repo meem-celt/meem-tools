@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -7,13 +7,14 @@ import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NotificationService } from 'src/app/_services/notification.service';
-import { NotificationValidator } from '../../_helper/notification-validator';
+import { NotificationValidator } from 'src/app/_helper/_utility/notification-validator';
 
 
 @Component({
   selector: 'app-notification-center',
   templateUrl: './notification-center.component.html',
   styleUrls: ['./notification-center.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'd-flex container-fluid'
   }

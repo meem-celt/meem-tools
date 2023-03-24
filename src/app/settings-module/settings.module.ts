@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { NgxFileDropModule } from 'ngx-file-drop';
 import { ImageCropperModule } from 'ngx-image-cropper';
 import { SettingsRoutingModule } from './settings-routing.module';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
@@ -20,7 +19,6 @@ import { OrganizationLogoComponent } from './organization-logo/organization-logo
     CommonModule,
     SharedModuleModule,
     SettingsRoutingModule,
-    NgxFileDropModule,
     ImageCropperModule
   ],
   providers: [] 

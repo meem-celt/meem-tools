@@ -1,0 +1,22 @@
+<div [formGroup]="form" class="has-feedback">
+    <input class="form-control" type="hidden" [formControlName]="fields.key"/>
+    <div id="textarea" #textArea class="multi-datepicker-textarea rounded add-on d-flex align-items-center w-100 mw-100 flex-wrap"
+        [ngClass]="{'error':form.get(fields.key).touched && form.get(fields.key).errors, 'field-focus': dp.isOpen }"
+        (click)="singleDatePicker.click()">
+        <span [ngClass]="fields.metaData['dark'] ? 'tag-dark' : 'tag'"
+            class="badge-pill badge-primary d-flex align-items-center px-2 py-1 m-1" *ngFor="let val of values">
+            <span class="text text-nowrap">{{ val | date: "dd MMM '''yy" }}</span>
+            <a *ngIf="!isDisabled" [ngClass]="fields.metaData['dark'] ? 'w-color' : ''"
+                (click)="$event.stopPropagation();$event.preventDefault();writeValue(val);"
+                class="ml-2 table-delete-btn"><span class="icon2-cross t-10"></span></a>
+        </span>
+    </div>
+    <div class="input-group add-on d-none">
+        <input type="hidden" class="form-control h-100"
+            [ngClass]="{'input-focus-blue' : datepickerOpen, 'error': form.get(fields.key).touched && form.get(fields.key)?.errors}"
+            [placeholder]="fields.placeHolder" type="text" [id]="fields.key" bsDatepicker
+            [(bsValue)]="preselect" [bsConfig]="bsConfig"
+            (bsValueChange)="onValueChange($event)" #singleDatePicker #dp="bsDatepicker" autocomplete="off"
+            (keypress)="$event.preventDefault()"/>
+    </div>
+</div>

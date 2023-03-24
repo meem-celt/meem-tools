@@ -46,6 +46,9 @@ import { TextboxEditorField } from '../text-box-editor/text-box-editor.field';
 import { Utility } from 'src/app/_helper/utils';
 import { lastValueFrom } from 'rxjs';
 import { isSameDay } from 'date-fns/esm';
+import { MultiDatepickerField } from '../multi-datepicker/multi-datepicker.field';
+import { isValid } from 'date-fns';
+import { StatusIcon } from '../status-icon/status-icon.field';
 
 @Injectable()
 export class FieldControlService {
@@ -240,6 +243,12 @@ export class FieldControlService {
       case (InputFieldConfig.multiInputFields):
         control = new MultiInputFieldsField(field);
         break;
+      case (InputFieldConfig.multiDatepicker):
+        control = new MultiDatepickerField(field);
+        break;
+      case (InputFieldConfig.statusIcon):
+          control = new StatusIcon(field);
+          break;
       default:
         control = null;
         break;
@@ -272,35 +281,18 @@ export class FieldControlService {
   }
 
   setCustomFieldsData(patchData: any, customFields: any[]) {
-    let formattedCustomFields = {};
     customFields = customFields.filter(field => field?.metaData?.['isCustomField']);
     if (customFields?.length) {
       customFields.forEach(field => {
         if (field.key) {
+          let formattedCustomFields = {};          
           formattedCustomFields[field.key] = patchData[field.key];
+          const customFieldKey = field?.metaData?.['customFieldDict'] ?? 'customFields';
+          patchData[customFieldKey] = patchData?.[customFieldKey] ?? {};
+          patchData[customFieldKey] = {...patchData[customFieldKey], ...formattedCustomFields};
           delete patchData[field.key];
         }
       });
-      if (Object.keys(formattedCustomFields).length) {
-        patchData['customFields'] = formattedCustomFields;
-      }
-    }
-    return patchData;
-  }
-
-  setExtraFieldsData(patchData: any, extraFields: any[]) {
-    let formattedExtraFields = {};
-    extraFields = extraFields.filter(field => field?.metaData?.['isExtraField']);
-    if (extraFields?.length) {
-      extraFields.forEach(field => {
-        if (field.key && patchData.hasOwnProperty(field.key)) {
-          formattedExtraFields[field.key] = patchData[field.key];
-          delete patchData[field.key];
-        }
-      });
-      if (Object.keys(formattedExtraFields).length) {
-        patchData['extra_data'] = formattedExtraFields;
-      }
     }
     return patchData;
   }
@@ -312,7 +304,8 @@ export class FieldControlService {
           field['value'] = values[field['key']];
         }
       } else {
-        let split_field = field['key'].split('__');
+        let split_field = field.metaData['customFieldDict'] ? field.metaData['customFieldDict'].concat('__' + field['key']) : field['key'];
+        split_field = split_field.split('__');
         // Max depth is 1
         if (values.hasOwnProperty(split_field[0]) && values[split_field[0]] && values[split_field[0]].hasOwnProperty(split_field[1])) {
           if (typeof values[field['key']] != 'object' || Object.keys(values[split_field[0]][split_field[1]]).length) {
@@ -408,6 +401,7 @@ export class FieldControlService {
             }
             break;
           case (InputFieldConfig.datepickerRange):
+          case (InputFieldConfig.monthRangePicker):     
             if (field.metaData['range_keys']) {
               const startKey = field.metaData['range_keys']['start_date'];
               const endKey = field.metaData['range_keys']['end_date'];
@@ -651,10 +645,18 @@ export class FieldControlService {
                     newObj[key] = null;
                   }
                 }
-                if (field['metaData']?.['extraFields']) {
-                  let extraFieldsMapping = [...field['metaData']['extraFields']];
-                  extraFieldsMapping = extraFieldsMapping.map((field: string) => { return { key: field, metaData: { isExtraField: true } } });
-                  newObj = this.setExtraFieldsData(newObj, extraFieldsMapping);
+                if (field['metaData']?.['customFields']) {
+                  let customFieldsMapping = [...field['metaData']['customFields']];
+                  customFieldsMapping = customFieldsMapping.map((field: any) => { 
+                    return { 
+                      key: field.key, 
+                      metaData: { 
+                        isCustomField: true, 
+                        customFieldDict: field.customFieldDict ?? 'customFields' 
+                      } 
+                    };
+                  });
+                  newObj = this.setCustomFieldsData(newObj, customFieldsMapping);
                 }
                 return newObj;
               }); 
@@ -878,17 +880,23 @@ export class FieldControlService {
               }
               formValue[field['key']] = formValue[field['key']].map((el: any) => {
                 let newObj = Object.assign({}, el);
+                const multiInputFormFields = JSON.parse(sessionStorage.getItem('multiInputFormFields'));
                 for (let key in newObj) {
+                  const fieldConfig = multiInputFormFields?.[(field['key'])].filter(el => el.key === key);
                   if (newObj[key] === undefined || (newObj[key] === null && !isEdit)) {
                     delete newObj[key];
+                  } else if(fieldConfig?.[0]?.['metaData']?.['customFieldForPost'] && newObj[key].hasOwnProperty(fieldConfig[0]['metaData']['customFieldForPost'])) {
+                    newObj[key] = newObj[key][fieldConfig[0]['metaData']['customFieldForPost']];
                   } else if (newObj[key]?.id) {
                     newObj[key] = newObj[key].id;
+                  } else if(typeof(newObj[key]) === 'object' && !isNaN(Date.parse(newObj[key]))) {
+                    newObj[key] = format(newObj[key], 'yyyy-MM-dd');
+                  } else if(typeof(newObj[key]) === 'string' && newObj[key]?.includes(',') && isValid(new Date(newObj[key].split(',')[0]))) {
+                    newObj ={...newObj, ...this.toValues(fieldConfig, {[key] : newObj[key]})};
                   }
                 }
-                if (field['metaData']?.['extraFields']) {
-                  let extraFieldsMapping = [...field['metaData']['extraFields']];
-                  extraFieldsMapping = extraFieldsMapping.map((field: string) => { return { key: field, metaData: { isExtraField: true } } });
-                  newObj = this.setExtraFieldsData(newObj, extraFieldsMapping);
+                if(multiInputFormFields && multiInputFormFields.hasOwnProperty(field['key']) && multiInputFormFields?.[(field['key'])]) {
+                  newObj = this.setCustomFieldsData(newObj, multiInputFormFields[(field['key'])]);
                 }
                 return newObj;
               });
@@ -942,6 +950,7 @@ export class FieldControlService {
     fields.forEach(field => {
       switch (field['controlType']) {
         case (InputFieldConfig.datepickerRange):
+        case (InputFieldConfig.monthRangePicker):
           if ('metaData' in field && 'range_keys' in field.metaData) {
             if (field.metaData['range_keys'].hasOwnProperty('start_date')) {
               keys.push(field.metaData['range_keys']['start_date'])
@@ -950,6 +959,7 @@ export class FieldControlService {
               keys.push(field.metaData['range_keys']['end_date'])
             }
           }
+          break;
         case (InputFieldConfig.datepickerRangeWithTimepicker):
           if ('metaData' in field && 'range_keys' in field.metaData) {
             if (field.metaData.hasOwnProperty('range_keys') && field.metaData['range_keys'].hasOwnProperty('start_date')) {
@@ -971,6 +981,7 @@ export class FieldControlService {
               keys.push(field.metaData['range_keys']['start_dateTime']);
             }
           }
+          break;
         case (InputFieldConfig.datepickerRangeWithTimepicker):
           if ('metaData' in field && 'range_keys' in field.metaData) {
             keys.push(field.metaData['range_keys']['start_date'])
@@ -1060,6 +1071,15 @@ export class FieldControlService {
       additionalFormName += value.toString();
     }
     return additionalFormName;
+  }
+
+  getProcessedData(data) {
+    if (data && data.hasOwnProperty("id") && data.hasOwnProperty("name")) {
+      data = data['id'];
+    } else if (data && Array.isArray(data) && data.length > 0 && data[0].hasOwnProperty("id")) {
+      data = data.map(el => el.id);
+    }
+    return data;
   }
 
   async getDynamicField(fields: BaseInputField<any>[], apiService: ApiService, data: any, completedFields: string[] = [], additionalFields: BaseInputField<any>[] = []) {

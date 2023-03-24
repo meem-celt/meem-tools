@@ -1,13 +1,14 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CompactType, GridsterConfig, GridsterItem, GridType } from 'angular-gridster2';
 import { endOfMonth, format, startOfMonth } from 'date-fns/esm';
-import { filter, Subscription } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'revenue-recon',
-  templateUrl: './revenue-recon.component.html'
+  templateUrl: './revenue-recon.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RevenueReconComponent implements OnInit, OnDestroy {
   globalFilterSubscription: Subscription;
@@ -40,6 +41,7 @@ export class RevenueReconComponent implements OnInit, OnDestroy {
         this.globalFilter = params;
         this.globalFilterChanged++;
       }
+      this.cdr.detectChanges();
     });
     this.getDashboardConfig();
     this.dataShare.setStickyHeaderTitle({ 'page': 'revenueRecon', 'title': 'Revenue Recon' });
@@ -57,8 +59,8 @@ export class RevenueReconComponent implements OnInit, OnDestroy {
             rows: card.height / 2
           };
         });
-        this.cdr.detectChanges();
       }
+      this.cdr.detectChanges();
     });
   }
 

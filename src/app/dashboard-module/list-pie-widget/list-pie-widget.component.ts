@@ -418,7 +418,7 @@ export class ListPieWidgetComponent implements OnInit {
     let url = '';
 
     if (this.type == 'tickets') {
-      url = "tickets/ticketDetail/" + id;
+      url = "tools/ticketDetail/" + id;
     } else {
       let tabName = '';
       let formName = '';

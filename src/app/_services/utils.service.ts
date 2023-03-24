@@ -13,6 +13,7 @@ import { AppConfig } from '../app.config';
 import { Utility } from '../_helper/utils';
 import { environment } from 'src/environments/environment';
 import { differenceInMinutes } from 'date-fns/esm';
+import { BaseInputField } from '../shared-module/custom-forms/base-input.field';
 
 @Injectable({
   providedIn: 'root'
@@ -166,6 +167,18 @@ export class UtilsService {
           "lastModified": new Date(),
           "errorDetails": res.non_field_errors,
           "errorType": 'errors'
+        }
+        this.errorsHandling.add(data);
+      }
+    }
+    if (res.hasOwnProperty('non_field_warnings')) {
+      if (res['non_field_warnings'].length > 0) {
+        let data = {
+          "name": title?title:'Warnings',
+          "errorsCount": res['non_field_warnings'].length,
+          "lastModified": new Date(),
+          "errorDetails": res.non_field_warnings,
+          "errorType": 'warnings'
         }
         this.errorsHandling.add(data);
       }
@@ -641,7 +654,7 @@ export class UtilsService {
     return obj;
   }
   
-  setToasterHTML(status: string, text: string, closeButtonText? :string) {
+  setToasterHTML(status: string, text: string, closeButtonText? :string , multipleErrors?) {
     let spinner = '';
     switch (status) {
       case ('success'):
@@ -656,7 +669,15 @@ export class UtilsService {
       default:
         break;
     }
-    this.setToast('', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` }, closeButtonText);
+    let snackbarText = !multipleErrors ? text : '';
+    if(multipleErrors && Array.isArray(multipleErrors)) {
+      let innerText = ''
+      multipleErrors.forEach(error => {
+        innerText += `<div class="mt-1">${error}&nbsp;&nbsp;</div>`
+      });
+      snackbarText = `<div class="mx-0>${innerText}</div>`
+    }
+    this.setToast('', { html: spinner + `<span class="ml-2 d-color sbh-14">${snackbarText} &nbsp;&nbsp;</span>` }, closeButtonText);
   }
 
   isFileExtensionMatching(filename, extensions) {
@@ -771,8 +792,8 @@ export class UtilsService {
 
   isObjectEmpty(obj: any): boolean {
     let isEmpty = true;
-    for(let key in obj) {
-      if(obj[key]) {
+    for (let key in obj) {
+      if (obj[key]) {
         isEmpty = false;
         break;
       }
@@ -811,26 +832,34 @@ export class UtilsService {
     return noTargetingServers;
   }
   
-  setSubmitData(existingData: any, updateData: any) {
-    let returnData: any;
-    let customFieldsData: any;
-    let extraFieldsData: any;
+  setSubmitData(existingData: any, updateData: any, fields?: BaseInputField<any>[]) {
+    let customFieldKeys = [];
+    let returnData = {};
+    let customFieldsData = {};
+    if (fields && Array.isArray(fields)) {
+      fields.forEach(el => {
+        if (el.metaData?.['isCustomField']) {
+          let key = el.metaData?.['customFieldDict'] ?? 'customFields';
+          if (!customFieldKeys.includes(key)) {
+            customFieldKeys.push(key);
+          }
+        }
+      });
+    } else {
+      customFieldKeys.push('customFields');
+    }
     if (!existingData) {
       existingData = {};
     }
-    if (existingData['customFields'] && updateData['customFields']) {
-      customFieldsData = { ...existingData["customFields"], ...updateData["customFields"] };
-    }
-    if (existingData['extra_data'] && updateData['extra_data']) {
-      extraFieldsData = { ...existingData["extra_data"], ...updateData["extra_data"] };
-    }
+    customFieldKeys.forEach(customFieldKey => {
+      if (existingData[customFieldKey] && updateData[customFieldKey]) {
+        customFieldsData[customFieldKey] = { ...existingData[customFieldKey], ...updateData[customFieldKey] };
+      }
+    });
     returnData = { ...existingData, ...updateData };
-    if (customFieldsData) {
-      returnData['customFields'] = customFieldsData;
-    }
-    if (extraFieldsData) {
-      returnData['extra_data'] = extraFieldsData;
-    }
+    Object.keys(customFieldsData).forEach(customFieldKey => {
+      returnData[customFieldKey] = customFieldsData[customFieldKey];
+    });
     return returnData;
   }
 
@@ -905,5 +934,75 @@ export class UtilsService {
       url = url ? url + (url.slice(-1) !== '?' ? '&' : '') + this.service.toQueryParams(finalParams) + '&' : '';
     }
     return url;
+  }
+
+  removeCustomFieldsData(data, fields?) {
+    let customFieldKeys = ['customFields'];
+    if (fields && Array.isArray(fields) && fields.some(el => el?.metaData && el['metaData'].hasOwnProperty('customFieldDict'))) {
+      fields && fields.forEach(el => el.metaData?.['isCustomField'] && el.metaData?.['customFieldDict'] && !customFieldKeys.includes(el.metaData?.['customFieldDict']) ? customFieldKeys.push(el.metaData['customFieldDict']) : '');
+    }
+    customFieldKeys.forEach(customFieldKey => {
+      if (data.hasOwnProperty(customFieldKey)) {
+        Object.assign(data, data[customFieldKey]);
+        delete data[customFieldKey];
+      }
+    });
+  }
+
+  setErrorsForMultiInputFields(errorArr, formArray, meta) {
+    errorArr.forEach((response, index) => {
+      const controls = formArray.controls?.[index]?.['controls'] ?? '';
+      if (controls) {
+        formArray.controls[index]['customError'] = [];
+        if (response.hasOwnProperty("id")) {
+          controls['id'].setValue(response['id']);
+          if (meta?.['updateFieldsAfterSubmit'] && Array.isArray(meta['updateFieldsAfterSubmit'])) {
+            meta['updateFieldsAfterSubmit'].forEach(el => {
+              controls[el] ? controls[el].setValue(response[el]) : '';
+            });
+          }
+        } else {
+          Object.keys(response).map(errorField => {
+            if (controls[errorField]) {
+              controls[errorField].setErrors({ 'customError': response[errorField] });
+              controls[errorField]['customError'] = response[errorField];
+              controls[errorField].markAsDirty();
+              controls[errorField].markAsTouched();
+            } else {
+               errorField !== 'apiStatus' ? formArray.controls[index]['customError'].push(response[errorField]) : '';
+            }
+          });
+        }
+      }
+    });
+  }
+
+  async checkIfActionAllowed(meta: any, rowData: any) {
+    let isActionAllowed = false;
+
+    switch (meta.type) {
+      case ('api'):
+        let url = meta?.url;
+        if (meta?.url) {
+          if (meta?.checkForParams) {
+            let params = {};
+            Object.keys(meta?.checkForParams).forEach(el => {
+              Object.assign(params, { [meta.checkForParams[el]]: rowData[el] });
+            });
+            if (this.isObjectEmpty(params)) {
+              return false;
+            }
+            url = meta.url + this.service.toQueryParams(params);
+          }
+          let result = await lastValueFrom(this.service.getBaseURL(url));
+          isActionAllowed = result?.[meta?.lookUpKey] ?? false;
+        }
+        break;
+      case ('eval'):
+        eval(meta.eval);
+        break;
+    }
+
+    return isActionAllowed;
   }
 }

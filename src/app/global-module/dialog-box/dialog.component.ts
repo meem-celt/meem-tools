@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnInit, OnDestroy, TemplateRef } from '@angular/core';
+import { Component, ViewChild, OnInit, OnDestroy, TemplateRef, ChangeDetectionStrategy } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UntypedFormGroup } from '@angular/forms';
@@ -11,7 +11,8 @@ import { Subscription } from 'rxjs';
 @Component({
   selector: 'dialog-box',
   templateUrl: './dialog.component.html',
-  styleUrls: ['./dialog.component.scss']
+  styleUrls: ['./dialog.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DialogComponent implements OnInit, OnDestroy {
   @ViewChild('confirmDialog') confirmDialog: TemplateRef<any>;
@@ -28,7 +29,6 @@ export class DialogComponent implements OnInit, OnDestroy {
   initialLoad = false;
   column: boolean = false;
   isFormActive = true;
-  currentFormConfig;
 
   // Mixpanel
   activityStartTime = 0;
