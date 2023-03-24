@@ -49,7 +49,7 @@ export class WizardService {
             submitFormData = JSON.parse(sessionStorage.getItem('wizardProcessed'));
             this.dataShare.setLoaderState({ loading: true });
         }
-        this.changeParamForSubmit(submitFormData, wizardData, id, duplicateData);
+        submitFormData = this.changeParamForSubmit(submitFormData, wizardData, id, duplicateData);
         let api_urls: any[];
         this.apiCount = 0;
         if (wizardData?.meta?.api_urls) {
@@ -112,6 +112,7 @@ export class WizardService {
                 delete formData[key];
             });
         }
+        return formData;
     }
 
     async createEditWizardData(metaDataURL: any, submitFormData: any, id: string, duplicateData: boolean, formType: string): Promise<any> {
