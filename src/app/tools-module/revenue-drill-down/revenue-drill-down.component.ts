@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
@@ -12,6 +12,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
   selector: 'app-revenue-drill-down',
   templateUrl: './revenue-drill-down.component.html',
   styleUrls: ['./revenue-drill-down.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'd-flex container-fluid'
   }

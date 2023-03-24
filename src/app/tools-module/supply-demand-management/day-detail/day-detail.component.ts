@@ -1,11 +1,10 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-day-detail',
   templateUrl: './day-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'container-fluid p-3'
   }

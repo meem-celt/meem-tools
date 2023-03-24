@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { lastValueFrom, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
@@ -7,7 +7,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-simulation-details',
-  templateUrl: './simulation-details.component.html'
+  templateUrl: './simulation-details.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SimulationDetailsComponent implements OnInit {
   private routeSub: Subscription;
@@ -20,7 +21,8 @@ export class SimulationDetailsComponent implements OnInit {
     private route: ActivatedRoute,
     private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
-    private apiService: ApiService) { }
+    private apiService: ApiService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.routeSub = this.route.params.subscribe(params => {
@@ -44,6 +46,7 @@ export class SimulationDetailsComponent implements OnInit {
             this.dataShare.setStickyHeaderTitle({ 'page': 'simulation-details', 'title': this.title });
             this.breadcrumbService.addBreadcrumb({ type: 'Simulation Detail', label: this.title, url: this.router.url });
           }
+          this.cdr.detectChanges();
         });
       }
     });
@@ -61,7 +64,7 @@ export class SimulationDetailsComponent implements OnInit {
       if (res && res.results) {
         forecastingDimensions = res.results;
         return forecastingDimensions;
-      };
+      }
     });
     return forecastingDimensions;
   }

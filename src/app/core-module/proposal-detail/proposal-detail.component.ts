@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -10,6 +10,7 @@ import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-pa
     selector: 'app-proposal-detail',
     templateUrl: './proposal-detail.component.html',
     styleUrls: ['./../../shared-module/detail-page/detail-page.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
     animations: [titleLoadingAnimation],
     host: {
         class: 'd-flex container-fluid'
