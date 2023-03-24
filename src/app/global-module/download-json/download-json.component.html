@@ -4,7 +4,7 @@
             Download {{ title | clientNameConvention | async }}
         </div>
         <div class="dropdown-divider my-2"></div>
-        <form [formGroup]="downloadForm" (ngSubmit)="download()">
+        <form [formGroup]="downloadForm" (ngSubmit)="download(downloadForm.value)">
             <div class="df-container">
                 <label class="input-group-label text-uppercase sbh-10">Download document as</label>
                 <div class="input-group">

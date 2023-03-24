@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef, OnInit } from '@angular/core';
+import { Component, ViewChild, ElementRef, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
@@ -17,7 +17,8 @@ import { lastValueFrom } from 'rxjs';
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
-  styleUrls: ['./header.component.scss']
+  styleUrls: ['./header.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class HeaderComponent implements OnInit {
   @ViewChild('changeProfileModal', { static: false }) changeProfileModal: ChangeProfileModalComponent;
@@ -37,7 +38,7 @@ export class HeaderComponent implements OnInit {
   constructor(
     private apiService: ApiService,
     public router: Router,
-    public config: AppConfig,
+    private config: AppConfig,
     private dataShare: DataShareService,
     private modalService: BsModalService,
     private errorsHandling : ErrorHandlingService,
@@ -45,7 +46,8 @@ export class HeaderComponent implements OnInit {
     private formUtilService: FormUtilService,
     private messagingService: MessagingService,
     private startUpService: StartupService,
-    private userService: UserService) { }
+    private userService: UserService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.dataShare.getNewOrgLogo().subscribe(result => {
@@ -82,6 +84,7 @@ export class HeaderComponent implements OnInit {
           this.createConfig = [];
         }
       }
+      this.cdr.detectChanges();
     });
   }
 
@@ -94,6 +97,7 @@ export class HeaderComponent implements OnInit {
       } else {
         this.dashboardConfig = [];
       }
+      this.cdr.detectChanges();
     });
   }
 
@@ -118,6 +122,7 @@ export class HeaderComponent implements OnInit {
     sessionStorage.clear();
     this.userService.userProfileDetails = null;
     this.router.navigateByUrl('systems/login');
+    this.cdr.detectChanges();
   }
 
   openChangeModal() {

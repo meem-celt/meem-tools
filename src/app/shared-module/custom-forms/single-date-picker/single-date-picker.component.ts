@@ -1,5 +1,4 @@
-import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, EventEmitter, Output } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
+import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, EventEmitter, Output, Injector } from '@angular/core';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -13,8 +12,6 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
   @ViewChild('singleDatePicker') singleDatePickerRef: ElementRef;
   @ViewChild('dp') datepicker: BsDaterangepickerDirective;
   @Output() isOpened = new EventEmitter<boolean>(false);
-  @Input() fields: any;
-  @Input() form: UntypedFormGroup;
   @Input() preselect: any;
   @Input() datepickerOpen: boolean = false;
   @Input() darkTheme = false;
@@ -28,8 +25,9 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
 
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
-    private cdr: ChangeDetectorRef) {
-    super();
+    private cdr: ChangeDetectorRef,
+    private injector: Injector) {
+    super(injector);
     this._bsDatePicker.dateInputFormat = 'DD MMM \'YY';
     this._bsDatePicker.isAnimated = true;
     this._bsDatePicker.adaptivePosition = false;

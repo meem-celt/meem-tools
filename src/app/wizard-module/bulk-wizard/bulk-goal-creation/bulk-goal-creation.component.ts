@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, OnInit } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -63,12 +63,14 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   dataLoaded = false;
   goalSubmit = 0;
   lineItemFirstLoadData = {};
+
   constructor(private api: ApiService,
     private utilService: UtilsService,
     private fieldCS: FieldControlService,
     private mixpanelService: MixpanelService,
     private dataShare: DataShareService,
-    private fb: FormBuilder) { 
+    private fb: FormBuilder,
+    private cdr: ChangeDetectorRef) { 
       this.dataShare.setLoaderState({ loading: true });
       this.validation = new BulkWizardValidationService(this.fieldCS, this.api, this.dataShare);
     }
@@ -650,7 +652,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             currentLineItemMeta = Utility.renameKeyWithNewName(extraFields, currentLineItemMeta);
             let goalMapData = {};
             if (revenueTypeCheck && currentLineItemMeta && currentLineItemMeta.hasOwnProperty('revenueType') && currentLineItemMeta['revenueType'] && currentLineItemMeta['revenueType'].hasOwnProperty('id')) {
-              let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService, this.fieldCS);
+              let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService, this.fieldCS, this.cdr);
               goalMapData = bulkService.getCampaignType(currentLineItemMeta['revenueType']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
             }
             let rawData = Object.assign({}, ad_server_defaults, currentLineItemMeta, goalMapData);

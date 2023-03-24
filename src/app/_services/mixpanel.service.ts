@@ -80,6 +80,10 @@ export class MixpanelService {
   }
 
   /********** DATATABLE EVENTS **********/
+  setFirstTab(name: string) {
+    this.tabName = name;
+  }
+
   tabClicked(name: string, expanded: boolean) {
     this.tabName = name;
     this.tabExpand = expanded;

@@ -7,7 +7,9 @@ import { CreativesRepositoryComponent } from './creatives-repository/creatives-r
 import { CreativeDetailComponent } from './creative-detail/creative-detail.component';
 import { RevenueReconComponent } from './revenue-recon/revenue-recon.component';
 import { RevenueDrillDownComponent } from './revenue-drill-down/revenue-drill-down.component';
-import { AuthGuard } from 'src/app/_helper/auth.guard';
+import { SupplyCenterComponent } from './supply-center/supply-center.component';
+import { SupplyDemandManagementComponent } from './supply-demand-management/supply-demand-management.component';
+import { AuthGuard } from 'src/app/_helper/_utility/auth.guard';
 
 const routes: Routes = [
   { path: 'ticketSummary', component: TicketsSummaryComponent, canActivate: [AuthGuard] },
@@ -16,7 +18,9 @@ const routes: Routes = [
   { path: 'creativesRepository', component: CreativesRepositoryComponent, canActivate: [AuthGuard] },
   { path: 'creativeDetail/:id', component: CreativeDetailComponent, canActivate: [AuthGuard] },
   { path: 'revenueRecon', component: RevenueReconComponent, canActivate: [AuthGuard] },
-  { path: 'revenueDrilldown', component: RevenueDrillDownComponent, canActivate: [AuthGuard] }
+  { path: 'revenueDrilldown', component: RevenueDrillDownComponent, canActivate: [AuthGuard] },
+  { path: 'supplyCenter', component: SupplyCenterComponent, canActivate: [AuthGuard] },
+  { path: 'supplyDemandManagement', component: SupplyDemandManagementComponent, canActivate: [AuthGuard] }
 ];
 
 @NgModule({

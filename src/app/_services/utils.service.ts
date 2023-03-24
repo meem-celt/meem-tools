@@ -13,6 +13,7 @@ import { AppConfig } from '../app.config';
 import { Utility } from '../_helper/utils';
 import { environment } from 'src/environments/environment';
 import { differenceInMinutes } from 'date-fns/esm';
+import { BaseInputField } from '../shared-module/custom-forms/base-input.field';
 
 @Injectable({
   providedIn: 'root'
@@ -791,8 +792,8 @@ export class UtilsService {
 
   isObjectEmpty(obj: any): boolean {
     let isEmpty = true;
-    for(let key in obj) {
-      if(obj[key]) {
+    for (let key in obj) {
+      if (obj[key]) {
         isEmpty = false;
         break;
       }
@@ -831,24 +832,33 @@ export class UtilsService {
     return noTargetingServers;
   }
   
-  setSubmitData(existingData: any, updateData: any, fields?) {
-    let customFieldKeys = ['customFields'];
-    if (fields && Array.isArray(fields) && fields.some(el => el['metaData'] && el['metaData'].hasOwnProperty('customFieldDict'))) {
-      fields.forEach(el => el.metaData?.['isCustomField'] && el.metaData?.['customFieldDict'] && !customFieldKeys.includes(el.metaData?.['customFieldDict']) ? customFieldKeys.push(el.metaData['customFieldDict']) : '');
+  setSubmitData(existingData: any, updateData: any, fields?: BaseInputField<any>[]) {
+    let customFieldKeys = [];
+    let returnData = {};
+    let customFieldsData = {};
+    if (fields && Array.isArray(fields)) {
+      fields.forEach(el => {
+        if (el.metaData?.['isCustomField']) {
+          let key = el.metaData?.['customFieldDict'] ?? 'customFields';
+          if (!customFieldKeys.includes(key)) {
+            customFieldKeys.push(key);
+          }
+        }
+      });
+    } else {
+      customFieldKeys.push('customFields');
     }
-    let returnData: any;
-    let customFieldsData: any;
+    if (!existingData) {
+      existingData = {};
+    }
     customFieldKeys.forEach(customFieldKey => {
-      if (!existingData) {
-        existingData = {};
-      }
       if (existingData[customFieldKey] && updateData[customFieldKey]) {
-        customFieldsData = { ...existingData[customFieldKey], ...updateData[customFieldKey] };
+        customFieldsData[customFieldKey] = { ...existingData[customFieldKey], ...updateData[customFieldKey] };
       }
-      returnData = { ...existingData, ...updateData };
-      if (customFieldsData) {
-        returnData[customFieldKey] = customFieldsData;
-      }
+    });
+    returnData = { ...existingData, ...updateData };
+    Object.keys(customFieldsData).forEach(customFieldKey => {
+      returnData[customFieldKey] = customFieldsData[customFieldKey];
     });
     return returnData;
   }
@@ -965,5 +975,34 @@ export class UtilsService {
         }
       }
     });
+  }
+
+  async checkIfActionAllowed(meta: any, rowData: any) {
+    let isActionAllowed = false;
+
+    switch (meta.type) {
+      case ('api'):
+        let url = meta?.url;
+        if (meta?.url) {
+          if (meta?.checkForParams) {
+            let params = {};
+            Object.keys(meta?.checkForParams).forEach(el => {
+              Object.assign(params, { [meta.checkForParams[el]]: rowData[el] });
+            });
+            if (this.isObjectEmpty(params)) {
+              return false;
+            }
+            url = meta.url + this.service.toQueryParams(params);
+          }
+          let result = await lastValueFrom(this.service.getBaseURL(url));
+          isActionAllowed = result?.[meta?.lookUpKey] ?? false;
+        }
+        break;
+      case ('eval'):
+        eval(meta.eval);
+        break;
+    }
+
+    return isActionAllowed;
   }
 }

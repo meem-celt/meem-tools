@@ -1,11 +1,10 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ElementRef } from '@angular/core';
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { FormControl, NgControl, ReactiveFormsModule } from '@angular/forms';
+import { fakeAsync, TestBed } from '@angular/core/testing';
+import { NgControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { of } from 'rxjs';
 import { AppConfig } from 'src/app/app.config';
-import { MockElementRef } from 'src/app/_mocks/mock-element-ref';
+import { MockElementRef } from 'src/app/_helper/_mocks/mock-element-ref';
 import { FormatNumberCommasPipe } from 'src/app/_pipes/formatNumberCommas/format-number-commas.pipe';
 import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { CacheService } from 'src/app/_services/cache.service';

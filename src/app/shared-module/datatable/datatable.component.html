@@ -35,10 +35,9 @@
             <terminology [data]="terminologyData" ></terminology>
         </span>
         <span *ngIf="downloadAble">
-            <app-download-json [customPageHeader]="customPageHeader" [meta]="dTMeta" [useExternalDataForDownload]="useExternalDataForDownload" [externalData]="externalData" [isMetrics]="isMetrics"
-                [customColumns]="customColumns" [externalParams]="externalParams" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="downloadUrl ? downloadUrl : tableApiURL"
-                [title]="getPluralForm(footerTitle)" [filters]="filters" [urlId]="urlId" [currentTab]="currentTab" (datatableDownloadEmit)="downloadDatatable($event)">
-            </app-download-json>
+            <a (click)="downloadTitle()">
+                <span class="icon2-download cursor ic-16 sg-color"></span>
+            </a>
         </span>
         <span class="dropdown" *ngIf="columnSelectionAble">
             <app-column-selection [minSelectionAllowed]="minColumnsShowable" [maxSelectionAllowed]="maxColumnsShowable"
@@ -134,9 +133,9 @@
                     <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
                         <div class="md-checkbox">
-                            <input id="all_table_new_check_box_td_{{getRowIndex(row) + tableUniqueId}}" type="checkbox"
+                            <input id="all_table_new_check_box_td_{{row['id'] + tableUniqueId}}" type="checkbox"
                                 [checked]="isSelected" (change)="onCheckboxChangeFn($event)">
-                            <label for="all_table_new_check_box_td_{{getRowIndex(row) + tableUniqueId}}"></label>
+                            <label for="all_table_new_check_box_td_{{row['id'] + tableUniqueId}}"></label>
                         </div>
                     </ng-template>
                 </ngx-datatable-column>
@@ -153,7 +152,7 @@
                         <app-header-cell [headerColumn]="column" [isExpandable]="isExpandable"
                             (expandable)="toggleTableView($event)" (sorting)="sortCallback($event)"
                             [draggable]="columnDraggable" [columnKey]="column.name"
-                            [endColumnType]="lastColumnFieldType" [endKey]="lastColumnName" [isExpand]="expand">
+                            [endColumnType]="lastColumn.columnType" [endKey]="lastColumn.name" [isExpand]="expand">
                         </app-header-cell>
                     </ng-template>
                     <!-- end of header cell call back -->
@@ -162,10 +161,10 @@
                     <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
                         <app-cell (dropDownActionEmitter)="dropDownActionEmitter.emit($event)" [data]="row"
-                            [rowIndex]="getRowIndex(row)" [hoverIcons]="hoverIcons" [hoverIcon]="row.hoverIcon"
-                            [cellValue]="value" (endActionEmitter)="endAction($event)" [endKey]="lastColumnName"
-                            [pageComponentActions]="pageComponentActions" [endCellColumn]="lastColumnFieldType"
-                            [cellColumn]="column" [changedData]="rows" [viewBy]="viewBy"></app-cell>
+                            [hoverIcons]="hoverIcons" [hoverIcon]="row.hoverIcon"
+                            [cellValue]="value" (endActionEmitter)="endAction($event, row)" [endKey]="lastColumn.name"
+                            [pageComponentActions]="pageComponentActions" [endCellColumn]="lastColumn.columnType"
+                            [cellColumn]="column" [viewBy]="viewBy"></app-cell>
                     </ng-template>
                     <!-- end of row cell call back -->
                 </ngx-datatable-column>

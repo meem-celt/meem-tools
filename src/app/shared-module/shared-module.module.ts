@@ -32,7 +32,6 @@ import { SingleDatePickerComponent } from './custom-forms/single-date-picker/sin
 import { FormArrayComponent } from './custom-forms/form-array/form-array.component';
 import { MultiSelectTypeheadDropDownComponent } from './custom-forms/multi-select-typehead-drop-down/multi-select-typehead-drop-down.component';
 import { ColumnSelectionComponent } from './datatable/column-selection/column-selection.component';
-import { DownloadJSONComponent } from './datatable/download-json/download-json.component';
 
 import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { TabsComponent } from './tabs/tabs.component';
@@ -172,9 +171,6 @@ import { LoaderComponent } from './loader/loader.component';
 import { PopupInfoComponent } from './popup-info/popup-info.component';
 import { MultiDatepickerComponent } from './custom-forms/multi-datepicker/multi-datepicker.component';
 import { DynamicColumnsComponent } from './datatable/dynamic-columns/dynamic-columns.component';
-import { FileIngestionSystemComponent } from './file-ingestion-system/file-ingestion-system.component';
-import { FileHistoryComponent } from './file-ingestion-system/file-history/file-history.component';
-import { HistoryComponent } from './file-ingestion-system/file-history/history/history.component';
 import { SimpleDatatableComponent } from './simple-datatable/simple-datatable.component';
 import { StatusIconComponent } from './custom-forms/status-icon/status-icon.component';
 import { NgxEchartsModule } from 'ngx-echarts';
@@ -203,7 +199,6 @@ import { InformationComponent } from './datatable/cell/information/information.c
     FormArrayComponent,
     MultiSelectTypeheadDropDownComponent,
     ColumnSelectionComponent,
-    DownloadJSONComponent,
     TabsComponent,
     MultiSelectCheckboxComponent,
     ValueRangeComponent,
@@ -331,9 +326,6 @@ import { InformationComponent } from './datatable/cell/information/information.c
     PopupInfoComponent,
     MultiDatepickerComponent,
     DynamicColumnsComponent,
-    FileIngestionSystemComponent,
-    FileHistoryComponent,
-    HistoryComponent,
     SimpleDatatableComponent,
     StatusIconComponent,
     InformationComponent
@@ -417,9 +409,9 @@ import { InformationComponent } from './datatable/cell/information/information.c
     CommonDropdownComponent,
     LoaderComponent,
     PopupInfoComponent,
-    FileIngestionSystemComponent,
     SimpleDatatableComponent,
-    StatusIconComponent
+    StatusIconComponent,
+    NgxFileDropModule
   ],
   providers: [
     FormatNumberPipe,
