@@ -364,13 +364,11 @@ export class FormPaneComponent implements OnInit, OnDestroy {
       this.errorSummary = { ...result };
       let overAllErrors = [];
       this.errorFields.forEach(error => {
+        overAllErrors.push(result[error]);
         let field = this.fieldConfiguration.find(labelField => labelField.key == error);
-        if (field) {
-          this.errorSummary[field.label] = this.errorSummary[error];
-        } else {
-          overAllErrors.push(result[error]);
+        if (!field) {
+          delete this.errorSummary[error];
         }
-        delete this.errorSummary[error];
       });
       overAllErrors.length > 0 ? this.utilService.setToasterHTML('error',overAllErrors.length === 1 ? overAllErrors[0] : '', 'close', overAllErrors.length > 1 ? overAllErrors : '') : ''
       this.setErrors(this.form);
@@ -392,16 +390,18 @@ export class FormPaneComponent implements OnInit, OnDestroy {
         if (this.errorFieldSubscriptions[this.errorFields[i]]) {
           this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
         }
-        if (first) {
-          first = false;
-          const firstElementWithError = this.el.nativeElement.querySelector('#' + this.errorFields[i] + "_field");
-          if (firstElementWithError) {
-            firstElementWithError.scrollIntoView({behavior: "smooth", block:"end"});
-          }
-          this.cdr.detectChanges();
-        }
         formField.setErrors({ 'incorrect': true, 'customError': this.errorSummary[this.errorFields[i]] });
         event.setErrors({ 'incorrect': true, 'customError': this.errorSummary[this.errorFields[i]] });
+        if (first) {
+          first = false;
+          setTimeout(() => {
+            const firstElementWithError = this.el.nativeElement.querySelector('#' + this.errorFields[i] + "_field");
+            if (firstElementWithError) {
+              firstElementWithError.scrollIntoView({behavior: "smooth", block:"end"});
+            }
+            this.cdr.detectChanges();
+          }, 250)
+        }
         this.errorFieldSubscriptions[this.errorFields[i]] = formField.valueChanges.pipe(pairwise()).subscribe(([previousValue, currentValue]) => {
           if (previousValue != currentValue) {
             formField.setErrors(null);
