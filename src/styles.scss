@@ -2042,7 +2042,14 @@ label {
     background-color: #e5e5e5;
 }
 
-
+.section-4 {
+	padding-right: 80px;
+	padding-bottom: 40px;
+	padding-left: 80px;
+	border-style: solid;
+	border-width: 0.5px;
+	border-color: #ecebeb;
+}
 .tr-title{
   width: 100px;
 	text-overflow: ellipsis;
@@ -3144,6 +3151,14 @@ input::-ms-reveal, input::-ms-clear {
 
 .padding-left-80, .pl-80{
 	padding-left: 80px;
+}
+
+.padding-botton-20, .pb-20{
+	padding-bottom: 20px;
+}
+
+.padding-top-20, .pt-20{
+	padding-top: 20px;
 }
 
 .in-page-link-training {
