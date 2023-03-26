@@ -21,11 +21,11 @@ import { UserService } from '../_services/user.service';
 import { AppConfig } from '../app.config';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 
-import { DashboardNewComponent } from './dashboard-new.component';
+import { DashboardComponent } from './dashboard.component';
 import { PageNotFoundComponent } from '../systems-module/page-not-found/page-not-found.component';
 
-describe('DashboardNewComponent', () => {
-    let component: DashboardNewComponent;
+describe('DashboardComponent', () => {
+    let component: DashboardComponent;
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -37,7 +37,7 @@ describe('DashboardNewComponent', () => {
                 ReactiveFormsModule
             ],
             providers: [
-                DashboardNewComponent,
+                DashboardComponent,
                 DataShareService,
                 BreadcrumbService,
                 ClientNameConventionService,
@@ -51,7 +51,7 @@ describe('DashboardNewComponent', () => {
                 ChangeDetectorRef
             ]
         });
-        component = TestBed.inject(DashboardNewComponent);
+        component = TestBed.inject(DashboardComponent);
         component.cdr = TestBed.inject(ChangeDetectorRef);
         component.cdr.detectChanges = () => { };
     });

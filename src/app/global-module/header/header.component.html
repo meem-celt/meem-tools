@@ -18,9 +18,10 @@
               <ul *dropdownMenu class="dropdown-menu menu-right top create-new-menu" style="cursor: default">
                 <div class="sbh-14 d-color p-3">Dashboards</div>
                 <div>
-                  <li *ngFor="let config of dashboardConfig" class="dropdown-item t-12" role="menuitem" 
-                    [routerLink]="'/dashboard' + (config.new ? 'New/' : '/') + config.name">
-                    {{ config.name }}
+                  <li *ngFor="let config of dashboardConfig" role="menuitem">
+                    <a class="dropdown-item t-12" href="#" [routerLink]="config.url" routerLinkActive="active">
+                      {{ config.name }}
+                    </a>
                   </li>
                 </div>
               </ul>

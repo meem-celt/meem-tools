@@ -1,46 +1,41 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectorRef } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { NumberFormat } from 'src/app/_utility/NumberFormat';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { EChartsOption } from 'echarts';
-import { Subscription } from 'rxjs';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { MetricService } from 'src/app/_services/metric.service';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { NumberFormat } from 'src/app/_utility/NumberFormat';
 
 @Component({
   selector: 'dashboard-donut-pie-chart',
   templateUrl: './donut-pie-chart.component.html'
 })
-export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
-  @Output() loadedEvent = new EventEmitter<any>();
-  @Output() resultsArrivedEvent = new EventEmitter<any>();
-  @Output() emptyEvent = new EventEmitter<any>();
-  @Input() cardData: any;
+export class DonutPieChartComponent implements OnChanges {
+  @Output() empty: EventEmitter<boolean> = new EventEmitter();
+  @Input() config: any;
   @Input() type: string;
-  @Input() params: any;
-  @Input() paramsChanged: number;
-  @Input() filtersMixpanel: any;
-  resultArrived = false;
-  resultEmpty = false;
+  @Input() data = [];
   currencyFormat: string;
+  decimalsFormat: number;
+  numberFormat: string;
   showPercentage = false;
   showTotal = false;
-  dimensionGraph = false;
   total = 0;
-  values = [];
+  formattedTotal = '';
   maxValue: any;
-  chartMetrics = [];
-  colors = [];
+  values = [];
+  colors: string[] = [];
   chartOption: EChartsOption = {
     tooltip: {
       trigger: 'item',
       backgroundColor: '#11131e',
       borderWidth: 0,
       formatter: (item: any) => {
-        let test = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ml-3">';
-        test += this.formatValue(item.value) + '</span></div><div class="d-flex align-items-center"><div>';
-        test += '<span class="oval mr-2" style="background-color: ' + item.color + ';"></span></div>';
-        test += '<div class="sub-text l-color text-uppercase">' + item.name + '</div></div></div>';
-        return test;
+        let tooltip = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ml-3">';
+        tooltip += this.metricService.formatValue(this.maxValue, item.value, true, this.currencyFormat, this.decimalsFormat) + '</span></div><div class="d-flex align-items-center"><div>';
+        tooltip += '<span class="oval mr-2" style="background-color: ' + item.color + ';"></span></div>';
+        tooltip += '<div class="sub-text l-color text-uppercase">' + item.name + '</div></div></div>';
+        return tooltip;
       },
       position: (point: any, params: any, dom: any, rect: any, size: any) => {
         let x = point[0];
@@ -108,34 +103,30 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
       }
     ]
   };
-  dataSubscription: Subscription;
-  decimalsFormat: number;
 
-  // Mixpanel
-  startTime: number;
-  endTime: number;
-
-  constructor(private apiService: ApiService, 
-    private preference: PrefrencesService,
-    private mixpanelService: MixpanelService,
-    private cdr: ChangeDetectorRef) { }
-
-  ngOnInit(): void {
+  constructor(private preference: PrefrencesService, private dataShare: DataShareService, 
+    private metricService: MetricService, private utils: UtilsService) {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
       this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
+      this.numberFormat = result.filter(el => el['name'] == 'number_locale')[0]['value'];
     });
-    if (this.cardData.chart_meta) {
-      this.showTotal = !!this.cardData.chart_meta['showTotal'];
-      this.showPercentage = !!this.cardData.chart_meta['showPercentage'];
-      this.dimensionGraph = !!this.cardData.chart_meta['dimensionGraph'];
-      if (this.cardData.chart_meta['currencyFormat']) {
-        this.currencyFormat = this.cardData.chart_meta['currencyFormat'];
-      }
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.data?.currentValue) {
+      this.setInitialValues();
+      this.getData();
     }
-    this.colors = [...this.cardData.colors];
-    this.chartOption.series[0].color = [...this.cardData.colors];
-    this.chartOption.series[0].name = this.cardData.title;
+  }
+
+  setInitialValues() {
+    this.showTotal = !!this.config['showTotal'];
+    this.showPercentage = !!this.config['showPercentage'];
+    if (this.config['currencyFormat']) {
+      this.currencyFormat = this.config['currencyFormat'];
+    }
+    this.chartOption.series[0].name = this.config.title;
     if (this.type == 'Donut') {
       this.chartOption.series[0].radius = ['65%', '90%'];
     } else if (this.type == 'Pie') {
@@ -143,138 +134,73 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes.paramsChanged) {
-      this.resultArrived = false;
-      this.resultsArrivedEvent.emit(false);
-      if (this.params.report_parameters.date_range.end_date) {
-        this.getData();
-      }
-    }
-  }
-
   getData() {
-    this.startTime = new Date().getTime();
     this.chartOption.series[0].data = [];
-    this.chartMetrics = [];
     this.total = 0;
-    this.values = [];
-    if (this.dataSubscription) {
-      this.dataSubscription.unsubscribe();
-    }
-    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
-      if (this.dimensionGraph) {
-        let nullValue = result.findIndex((el: any) => el[this.cardData.dimension] == null);
-        if (nullValue > -1) {
-          let emptyNull = true;
-          if (!this.cardData?.chart_meta?.hideOthers) {
-            this.cardData.metrics.forEach((element: any) => {
-              if (result[nullValue][element.key + '__sum']) {
-                emptyNull = false;
-              }
-            });
-          }
-          if (!emptyNull) {
-            result[nullValue][this.cardData.dimension] = 'Others';
-          } else {
-            result.splice(nullValue, 1);
-          }
-        }
-      }
-      if (result.length) {
-        let allArray = [];
-        if (this.dimensionGraph) {
-          let dimensions = this.cardData.chart_meta?.dimensions;
-          if (dimensions?.length) {
-            dimensions.forEach((dimension: any) => {
-              let name = dimension?.name ? dimension.name : dimension.key;
-              let row = result.find((row: any) => row[this.cardData.dimension] == dimension.key);
-              let value = 0;
-              let key = dimension?.metric ? dimension.metric : (this.cardData.metrics[0].key + '__sum');
-              if (row) {
-                value = row[key] === null ? 0 : row[key];
-              }
-              this.chartOption.series[0].data.push({ 'name': name, 'value': value });
-              this.values.push({ 'name': name, 'value': value });
-              allArray.push(value);
-              this.total += value;
-            });
-            if (this.total == 0) {
-              this.resultsArrived(true);
-              return;
-            }
-          } else {
-            result.forEach((row: any) => {
-              let value = row[this.cardData.metrics[0].key + '__sum'] === null ? 0 : row[this.cardData.metrics[0].key + '__sum'];
-              this.chartOption.series[0].data.push({ 'name': row[this.cardData.dimension], 'value': value });
-              this.values.push({ 'name': row[this.cardData.dimension], 'value': value });
-              allArray.push(value);
-              this.total += value;
-            });
-          }
-        } else {
-          result = result[0];
-          this.cardData.metrics.forEach((element: any) => {
-            let value = result[element.key + '__sum'] === null ? 0 : result[element.key + '__sum'];
-            this.chartOption.series[0].data.push({ 'name': element.name, 'value': value });
-            this.values.push({ 'name': element.name, 'value': value });
-            allArray.push(value);
-            this.total += value;
-          });
-        }
-        allArray.push(this.total);
-        this.maxValue = Math.max.apply(null, allArray);
-        this.maxValue = NumberFormat.nFormatter(this.maxValue, 2, this.currencyFormat);
-        if (this.type == 'Donut' && this.showTotal) {
-          this.chartOption.series[0].label = {
-            color: '#FFF',
-            fontSize: this.cardData.card_type_name == 'A2V' ? '22' : '14',
-            position: 'center',
-            formatter: () => {
-              return this.formatValue(this.total);
-            }
-          }
-        }
-        this.resultsArrived(false);
-      } else {
-        this.resultsArrived(true);
-      }
-    }, error => {
-      this.resultsArrived(true);
-    });
-  }
-
-  resultsArrived(empty: boolean) {
-    this.resultEmpty = empty;
-    this.emptyEvent.emit(empty);
-    this.resultArrived = true;
-    this.resultsArrivedEvent.emit(true);
-    this.loadedEvent.emit(true);
-    this.endTime = new Date().getTime();
-    this.mixpanelWidgetEvent();
-    this.cdr.detectChanges();
-  }
-
-  formatValue(value: number) {
-    return Number(NumberFormat.nFormatter(value, this.decimalsFormat, this.currencyFormat, this.maxValue.si)) + ' ' + this.maxValue.symbol;
-  }
-
-  percentage(value: number) {
-    if (this.showPercentage) {
-      return '(' + (this.total != 0 ? ((value / this.total) * 100).toFixed(2) : 0) + '%)';
+    this.colors = [];
+    if (this.config?.dimensions && Object.keys(this.config.dimensions).length) {
+      Object.entries(this.config.dimensions).forEach(([key, dimension]) => {
+        let value = Array.isArray(this.data) ? this.data.find((row: any) => row[dimension['key']] == key)[dimension['metric']] : 0;
+        this.pushChartData(dimension['name'] ?? key, value, dimension['color']);
+      });
+    } else if (this.config?.metrics && Object.keys(this.config.metrics).length) {
+      Object.entries(this.config.metrics).forEach(([key, metric]) => {
+        this.pushChartData(metric['name'] ?? key, this.data[key], metric['color']);
+      });
     } else {
-      return '';
+      let dimension = '';
+      let metric = [];
+      let data = Array.isArray(this.data) ? this.data[0] : this.data;
+      for (let i = 0; i < Object.keys(data).length; i++) {
+        let key = Object.keys(data)[i];
+        let value = data[key];
+
+        if (typeof value == 'number') {
+          metric.push(key)
+        } else {
+          dimension = key;
+        }
+      }
+
+      if (dimension) {
+        this.data.forEach(row => {
+          this.pushChartData(dimension['name'], row[metric[0]]);
+        });
+      } else {
+        Object.entries(this.data).forEach(([key, metric]) => {
+          this.pushChartData(key, metric);
+        });
+      }
+    }
+    if (this.total == 0) {
+      this.empty.emit(true);
+      return;
+    }
+    this.maxValue = NumberFormat.nFormatter(this.total, this.decimalsFormat, this.currencyFormat);
+    this.formattedTotal = this.metricService.formatValue(this.maxValue, this.total, true, this.currencyFormat, this.decimalsFormat);
+    this.values.forEach(value => {
+      value['formattedValue'] = this.metricService.formatValue(this.maxValue, value.value, true, this.currencyFormat, this.decimalsFormat) + ' ' + this.metricService.percentage(this.showPercentage, this.total, value.value);
+      value['tooltipValue'] = value.value ? this.utils.getcommaSeparatedNumber(value.value, this.numberFormat) : '';
+    });
+    this.chartOption.series[0].color = [...this.colors];
+    if (this.type == 'Donut' && this.showTotal) {
+      this.chartOption.series[0].label = {
+        color: '#FFF',
+        fontSize: this.config.height == 2 ? '22' : '14',
+        position: 'center',
+        formatter: () => {
+          return this.formattedTotal;
+        }
+      }
     }
   }
 
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime, this.filtersMixpanel);
-  }
-
-  ngOnDestroy(): void {
-    if (this.dataSubscription) {
-      this.dataSubscription.unsubscribe();
-    }
+  pushChartData(name: string, value: any, color?: string) {
+    value = value ?? 0;
+    color = color ?? this.dataShare.getRandomColor(this.colors);
+    this.colors.push(color);
+    this.chartOption.series[0].data.push({ name, value });
+    this.values.push({ name, value, color });
+    this.total += value;
   }
 }

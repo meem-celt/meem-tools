@@ -1,19 +1,22 @@
-import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
-import { addDays, addYears, differenceInMonths, format, startOfToday, startOfTomorrow } from 'date-fns/esm';
-import { Subject, Subscription } from 'rxjs';
-import { debounceTime } from 'rxjs/operators';
+import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, OnDestroy } from '@angular/core';
+import { addYears, toDate } from 'date-fns';
+import { differenceInMonths } from 'date-fns/esm';
+import { Subscription } from 'rxjs';
+import { ApiService } from 'src/app/_services/api.service';
+import { MetricService } from 'src/app/_services/metric.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
-  selector: 'dashboard-common-widget-old',
+  selector: 'dashboard-common-widget',
   templateUrl: './common-widget.component.html',
   styleUrls: ['./common-widget.component.scss']
 })
-export class CommonWidgetComponent implements OnInit, OnChanges {
+export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();
-  @Input() cardData: any;
+  @Input() config: any;
   @Input() globalFilter: any;
   @Input() globalFilterChanged: number;
-  @Input() recheck: number;
+  @Input() noGlobalFilter: boolean;
   expanded = false;
   initialLoad = false;
   resultArrived = false;
@@ -21,309 +24,182 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   formLoaded = false;
   height = 196;
   chartType: string;
-  colors = [];
   chartMetrics = [];
-  legend: string;
-  params = {
-    'report_parameters': {
-      'date_range': {
-        'start_date': '',
-        'end_date': ''
-      },
-      'dimensions': [],
-      'metrics': [],
-      'dimension_filters': []
-    }
-  };
-  paramsChanged = 0;
-  filtersMixpanel = [];
-  download = 0;
-  searchSubject: Subject<string> = new Subject();
-  searchSubscription: Subscription;
-  searchInput = false;
+  data: any;
+  bottomData: any;
+  params: any;
+  offset = 0;
   searchValue = '';
   formName: string;
-  formBottom: boolean;
   subFilter: any;
-  excludedFilters: string[] = [];
-  chartSwitch: any[];
-  downloadable = false;
-  searchable = false;
   tabs = [];
-  tabIndex: number;
-  calculatedMetrics = {};
-  activeChart = 0;
+  tabIndex = 0;
+  dataSubscription: Subscription;
+  bottomDataSubscription: Subscription;
+  download = 0;
+  scrollApi: boolean;
+  searchFields: string[];
 
-  constructor(private cdr: ChangeDetectorRef) { }
+  constructor(private cdr: ChangeDetectorRef, private service: ApiService, private metricService: MetricService) { }
 
   ngOnInit(): void {
-    this.searchSubscription = this.searchSubject.pipe(debounceTime(500)).subscribe(searchTextValue => {
-      this.searchValue = searchTextValue;
-    });
-    this.height = this.cardData.chart_meta?.height || (this.cardData.height * 108) - 20;
-    this.setInitialValues();
-    this.formName = this.cardData?.sub_filter_form;
-    this.formBottom = this.cardData.chart_meta?.formBottom;
-  }
-
-  setInitialValues() {
-    if (this.cardData.chart_meta?.chartSwitch) {
-      this.chartSwitch = this.cardData.chart_meta.chartSwitch;
-    }
-    this.chartType = this.cardData.chart_type_name;
-    if (this.cardData.colors) {
-      this.colors = [...this.cardData.colors];
-    }
-    if (this.chartType == 'Custom') {
-      this.initialLoad = true;
-      this.resultArrived = true;
-    }
-    if (['Bar', 'Line', 'Combine'].includes(this.chartType)) {
-      this.legend = this.cardData.card_type_name == 'A2H' ? 'top' : 'bottom';
-    }
-    let metrics = [];
-    let dimensions = [];
-    if (this.cardData.metrics) {
-      this.cardData.metrics.forEach((element: any) => {
-        metrics.push(element.key);
-      });
-    }
-    if (this.cardData.dimension) {
-      if (this.cardData.dimension.includes(',')) {
-        dimensions = [...this.cardData.dimension.split(',')];
-      } else {
-        dimensions.push(this.cardData.dimension);
-      }
-    }
-    if (this.cardData.chart_meta?.calculatedMetrics) {
-      if (Array.isArray(this.cardData.chart_meta.calculatedMetrics)) {
-        this.cardData.chart_meta.calculatedMetrics.forEach((metric: any) => {
-          this.calculatedMetrics = Object.assign(this.calculatedMetrics, metric);
-        });
-      } else {
-        this.calculatedMetrics = Object.assign(this.calculatedMetrics, this.cardData.chart_meta.calculatedMetrics);
-      }
-      this.params.report_parameters['calculated_metrics'] = Object.assign({}, this.calculatedMetrics);
-    }
-    if (this.cardData.chart_meta?.dimensionFilters) {
-      this.params.report_parameters.dimension_filters = [...this.cardData.chart_meta.dimensionFilters];
-    }
-    this.params.report_parameters.metrics = [...metrics];
-    this.params.report_parameters.dimensions = [...dimensions];
-    if (this.cardData.chart_meta?.excludedFilters) {
-      this.excludedFilters = this.cardData.chart_meta.excludedFilters;
+    this.setInitialData();
+    if (this.noGlobalFilter && (!this.config?.sub_filter || this.formLoaded)) {
+      this.getData();
     }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.globalFilterChanged && (!this.formName || this.formLoaded)) {
-      if (this.globalFilter && (this.globalFilter.hasOwnProperty('MonthRange') || this.globalFilter.hasOwnProperty('YearRange'))) {
-        this.setParams();
-      }
-      this.paramsChanged++;
+    if (changes.globalFilter?.currentValue && (!this.config?.sub_filter || this.formLoaded)) {
+      this.scrollApi = false;
+      this.offset = 0;
+      this.download = 0;
+      this.getData();
     }
-    if (changes.recheck?.currentValue && !this.initialLoad) {
-      this.resultArrived = false;
-      setTimeout(() => {
-        this.resultArrived = true;
-        this.cdr.detectChanges();
-      }, 250);
+  }
+
+  setInitialData() {
+    if (!this.config.chart_type) {
+      this.config.chart_type = 'Line';
     }
+    if (!this.config.height) {
+      this.config.height = 1;
+    }
+    if (!this.config.width) {
+      this.config.width = 1;
+    }
+    this.expanded = !!this.config.expanded;
+    if (this.expanded) {
+      this.height = (4 * 196) + 60;
+    } else {
+      this.height = (this.config.height * 196) + ((this.config.height - 1) * 20);
+    }
+    this.chartType = this.config.chart_type;
+    this.formName = this.config?.sub_filter;
   }
 
   applyFilter(event: any) {
-    this.formLoaded = true;
     this.subFilter = event;
-    this.setParams();
-    this.paramsChanged++;
+    this.formLoaded = true;
+    if (this.globalFilter || this.noGlobalFilter) {
+      this.scrollApi = false;
+      this.offset = 0;
+      this.download = 0;
+      this.getData();
+    }
   }
 
-  setParams() {
-    this.filtersMixpanel = [];
-    let timeLabel = this.globalFilter.hasOwnProperty('MonthRange') ? 'MonthRange' : (this.globalFilter.hasOwnProperty('YearRange') ? 'YearRange' : 'DayRange');
-    if (this.cardData.chart_meta?.timeKey) {
-      this.params.report_parameters.date_range.start_date = format(addYears(startOfToday(), -3), 'yyyy-MM-dd');
-      this.params.report_parameters.date_range.end_date = format(startOfToday(), 'yyyy-MM-dd');
-    } else {
-      this.params.report_parameters.date_range.start_date = this.globalFilter[timeLabel].split(',')[0];
-      this.params.report_parameters.date_range.end_date = this.globalFilter[timeLabel].split(',')[1];
-      this.filtersMixpanel.push({ 'Time': timeLabel });
-      let rangeParam = {};
-      rangeParam[timeLabel] = this.globalFilter[timeLabel];
-      this.filtersMixpanel.push(rangeParam);
+  getData() {
+    let url = this.config.url ?? 'core/report/';
+    let filter = {};
+    if (this.globalFilter) {
+      filter = { ...this.globalFilter };
     }
-    this.params.report_parameters.dimension_filters = [];
-    if (this.cardData.chart_meta?.dimensionFilters) {
-      this.params.report_parameters.dimension_filters = [...this.cardData.chart_meta.dimensionFilters];
-    }
-    let dimension_filter = {
-      'filters': []
-    };
-    Object.keys(this.globalFilter).forEach(key => {
-      if (key != 'time' && key != (timeLabel)) {
-        if (!this.excludedFilters.includes(key) && this.globalFilter[key]?.length) {
-          let dimensionParamValue = '';
-          let values = [];
-          this.globalFilter[key].forEach((value: any) => {
-            if (!isNaN(value.id)) {
-              values.push(value.id);
-              dimensionParamValue += value.name + ',';
-            }
-          });
-          if (this.cardData.chart_meta?.replaceGlobalFilter) {
-            this.cardData.chart_meta.replaceGlobalFilter.forEach((filter: any) => {
-              if (filter.key == key) {
-                key = filter.replaceKey;
-              }
-            });
-          }
-          dimension_filter.filters.push({
-            'field': key,
-            'include': true,
-            'operator_string': 'in',
-            'value': values
-          });
-          dimensionParamValue = dimensionParamValue.slice(0, -1);
-          let dimensionKey = key.split('__');
-          let dimensionParam = {};
-          dimensionParam[dimensionKey[dimensionKey.length - 1]] = dimensionParamValue;
-          this.filtersMixpanel.push(dimensionParam);
-        }
-      }
-    });
     if (this.subFilter) {
-      Object.keys(this.subFilter).forEach(key => {
-        let exists = dimension_filter.filters.findIndex(filter => filter.field == key);
-        if (exists > -1) {
-          dimension_filter.filters.splice(exists, 1);
-        }
-        if (!key.includes('compare') && this.subFilter[key] && 
-          (!Array.isArray(this.subFilter[key]) || (Array.isArray(this.subFilter[key]) && this.subFilter[key].length))) {
-          let filter = this.subFilter[key].hasOwnProperty('id') ? this.subFilter[key]['id'] : (this.subFilter[key].hasOwnProperty('value') ? this.subFilter[key]['value'] : this.subFilter[key]['label']);
-          if (!['dimensionType', 'CustomRange'].includes(key) && (filter || Array.isArray(this.subFilter[key]))) {
-            if (key == 'time') {
-              let timeKey = this.cardData.chart_meta.timeKey;
-              let value = '';
-              switch(filter) {
-                case 'Tomorrow':
-                  value = format(startOfTomorrow(), 'yyyy-MM-dd');
-                  value += ',' + value;
-                  break;
-                case 'Today':
-                  value = format(startOfToday(), 'yyyy-MM-dd');
-                  value += ',' + value;
-                  break;
-                case 'Next 7 days':
-                  value = format(startOfToday(), 'yyyy-MM-dd');
-                  value += ',' + format(addDays(new Date(), 6), 'yyyy-MM-dd');
-                  break;
-                case 'Custom':
-                  value = this.subFilter['CustomRange'];
-                  break;
-              }
-              if (value?.length) {
-                dimension_filter.filters.push({
-                  'field': timeKey + '__range',
-                  'include': true,
-                  'operator_string': '=',
-                  'value': value.split(',')
-                });
-              }
-            } else if (key == 'dimension') {
-              let value = filter;
-              let dimensions = [];
-              if (value.includes(',')) {
-                dimensions = [...value.split(',')];
-              } else {
-                dimensions.push(value);
-              }
-              this.params.report_parameters.dimensions = [...dimensions];
-            } else if (key == 'metric') {
-              this.params.report_parameters.metrics = [filter];
-              this.cardData = Object.assign(this.cardData, {
-                metrics: [{ key: filter, name: this.subFilter[key]['label'] }]
-              });
-            } else if (Array.isArray(this.subFilter[key])) {
-              let values = [];
-              this.subFilter[key].forEach((value: any) => {
-                if (!isNaN(value.id)) {
-                  values.push(value.id);
-                }
-              });
-              dimension_filter.filters.push({
-                'field': key,
-                'include': true,
-                'operator_string': 'in',
-                'value': values
-              });
-            } else {
-              dimension_filter.filters.push({
-                'field': filter == 'null' ? (key + '__isnull') : key,
-                'include': true,
-                'operator_string': '=',
-                'value': filter == 'null' ? true : filter
-              });
-            }
-
-            if (this.cardData?.chart_meta?.replaceCalculatedMetrics && key == this.cardData.chart_meta.replaceCalculatedMetrics.key) {
-              this.params.report_parameters['calculated_metrics'] = Object.assign({}, this.calculatedMetrics);
-              Object.keys(this.params.report_parameters['calculated_metrics']).forEach(metric => {
-                this.params.report_parameters['calculated_metrics'][metric] = this.params.report_parameters['calculated_metrics'][metric].replace('{0}', this.subFilter[key][this.cardData.chart_meta.replaceCalculatedMetrics.field]);
-              });
-            }
-          }
-          let dimensionKey = key.split('__');
-          let dimensionParam = {};
-          dimensionParam[dimensionKey[dimensionKey.length - 1]] = this.subFilter[key];
-          this.filtersMixpanel.push(dimensionParam);
-        }
-      });
+      filter = { ...filter, ...this.subFilter };
     }
-    this.params.report_parameters.dimension_filters.push(dimension_filter);
-    if (this.cardData.chart_meta?.order_by) {
-      Object.assign(this.params.report_parameters, {
-        'order_by': [
-          {
-            'field_name': (this.cardData.chart_meta.order_by + '__sum'),
-            'sort_order': 'descending'
-          }
-        ]
-      });
-    } else if ((!this.cardData.chart_meta?.timeKey && ['Bar', 'Line', 'Combine'].includes(this.chartType) && 
-      !this.cardData.chart_meta?.dimensionAxis) || this.cardData.chart_meta?.time_dimension) {
-      let time_dimension: string;
-      if (this.cardData.chart_meta?.rangeBasedDimension && timeLabel.replace('Range', '') == 'Month' 
-        && differenceInMonths(new Date(this.params.report_parameters.date_range.end_date), new Date(this.params.report_parameters.date_range.start_date)) == 0) {
-        time_dimension = 'day';
+    if (this.searchValue) {
+      filter['search'] = {
+        value: this.searchValue,
+        searchFields: this.searchFields
+      };
+    }
+    if (['Table'].includes(this.chartType) && !this.config.noPagination) {
+      filter['pagination'] = {
+        value: this.config?.limit ?? 20,
+        offset: this.offset
+      };
+    }
+    this.params = this.metricService.setParams(this.config, filter);
+    this.resultArrived = false;
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
+    this.dataSubscription = this.service.postBaseURL(url, this.params).subscribe({ next: result => {
+      if (['Table'].includes(this.chartType) && !this.config.noPagination) {
+        this.data = this.offset == 0 ? [...result.results] : [...this.data, ...result.results];
+        if (result.count > this.offset + 20) {
+          this.offset += 20;
+        } else {
+          this.offset = -1;
+        }
+        this.scrollApi = false;
       } else {
-        time_dimension = (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : timeLabel.replace('Range', '').toLowerCase());
+        this.data = Array.isArray(result) ? [...result] : result;
       }
-      Object.assign(this.params.report_parameters, {
-        'time_dimension': time_dimension,
-        'order_by': [
-          {
-            'field_name': time_dimension
-          }
-        ]
-      });
-    } else {
-      if (this.params.report_parameters['time_dimension']) {
-        delete this.params.report_parameters['time_dimension'];
+      if ((!this.data && this.data !== 0) || (Array.isArray(this.data) && !this.data.length) && !this.config?.showEmpty) {
+        this.resultsArrived(true);
+      } else {
+        this.resultsArrived(false);
       }
-      if (this.params.report_parameters['order_by']) {
-        delete this.params.report_parameters['order_by'];
+    }, error: error => {
+      if (this.config?.showEmpty) {
+        this.data = [];
+        this.resultsArrived(false);
+      } else {
+        this.resultsArrived(true);
       }
-    }
+    }});
+    this.getBottomData();
   }
 
-  expand() {
-    this.expandEmit.emit(true);
-    if (this.expanded) {
-      this.height = (this.cardData.height * 108) - 20;
-    } else {
-      this.height = (7 * 108) - 20;
+  getBottomData() {
+    if (!(this.chartType === 'Scorecard' && this.config?.bottomInfo)) {
+      return;
     }
-    this.expanded = !this.expanded;
+    let start_date: Date;
+    let end_date: Date;
+    if (this.globalFilter) {
+      let timeLabel: string;
+      if (this.globalFilter.hasOwnProperty('MonthRange')) {
+        timeLabel = 'MonthRange';
+      } else if (this.globalFilter.hasOwnProperty('YearRange')) {
+        timeLabel = 'YearRange';
+      } else if (this.globalFilter.hasOwnProperty('DayRange')) {
+        timeLabel = 'DayRange';
+      }
+      if (!(timeLabel && this.globalFilter[timeLabel])) {
+        return;
+      }
+      start_date = new Date(this.globalFilter[timeLabel].split(',')[0]);
+      end_date = new Date(this.globalFilter[timeLabel].split(',')[1]);
+      if (differenceInMonths(end_date, start_date) >= 12) {
+        return;
+      }
+    }
+    let url = this.config.bottomInfo.url ?? 'core/report/';
+    let bottomInfoConfig = { chart_type: 'Scorecard', ...this.config.bottomInfo };
+    let filter = {};
+    if (this.globalFilter) {
+      filter = { ...this.globalFilter };
+    }
+    if (this.subFilter) {
+      filter = { ...filter, ...this.subFilter };
+    }
+    let params = this.metricService.setParams(bottomInfoConfig, filter);
+    if (this.globalFilter && !bottomInfoConfig?.metrics && url == 'core/report/') {
+      params.reports.forEach((eachParams: any) => {
+        if (eachParams?.report_parameters?.annotate && JSON.stringify(eachParams.report_parameters.annotate).includes('Previous')) {
+          eachParams.report_parameters.date_range = {
+            start_date: Utility.toISOLocal(toDate(addYears(new Date(start_date), -1))).split('T')[0],
+            end_date: Utility.toISOLocal(toDate(addYears(new Date(end_date), -1))).split('T')[0]
+          }
+        }
+      });
+    }
+    if (this.bottomDataSubscription) {
+      this.bottomDataSubscription.unsubscribe();
+    }
+    this.bottomDataSubscription = this.service.postBaseURL(url, params).subscribe(result => {
+      this.bottomData = Array.isArray(result) ? [...result] : result;
+      this.cdr.detectChanges();
+    });
+  }
+
+  resultsArrived(empty: boolean) {
+    this.resultArrived = true;
+    this.resultEmpty = empty;
+    this.initialLoad = true;
     this.cdr.detectChanges();
   }
 
@@ -332,17 +208,35 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     this.cdr.detectChanges();
   }
 
-  onSearchValueChanges(event: any) {
-    this.searchSubject.next(event);
+  switchChart(chartType: string) {
+    this.resultArrived = false;
+    this.chartMetrics = [];
+    this.chartType = chartType;
+    this.config = { ...this.config, chart_type: chartType };
+    setTimeout(() => {
+      this.resultArrived = true;
+      this.cdr.detectChanges();
+    }, 250);
   }
 
-  switchChart(chartIndex: number) {
-    this.initialLoad = false;
-    this.resultArrived = false;
-    this.resultEmpty = false;
-    this.chartMetrics = [];
-    this.cardData.card_type_name = this.chartSwitch[chartIndex]['type'];
-    this.chartType = this.chartSwitch[chartIndex]['type'];
-    this.activeChart = chartIndex;
+  search(event: string) {
+    this.searchValue = event;
+    this.offset = 0;
+    this.download = 0;
+    this.getData();
+  }
+
+  scroll() {
+    if (this.offset != -1 && this.resultArrived && !this.config.noPagination) {
+      this.scrollApi = true;
+      this.download = 0;
+      this.getData();
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
   }
 }
