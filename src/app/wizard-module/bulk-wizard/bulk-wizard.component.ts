@@ -55,7 +55,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   activityStartTime: number;
   mixpanelTitle: string;
   bulkSuccess: boolean = false;
-  tabChangeClicked = false;
+  tabChangeClicked = true;
   constructor(private modalService: BsModalService,
     private router: Router,
     private service: ApiService,
