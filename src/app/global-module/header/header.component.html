@@ -20,7 +20,7 @@
                 <div>
                   <li *ngFor="let config of dashboardConfig" role="menuitem">
                     <a class="dropdown-item t-12" href="#" [routerLink]="config.url" routerLinkActive="active">
-                      {{ config.name }}
+                      {{ (config.name | clientNameConvention | async) }}
                     </a>
                   </li>
                 </div>
