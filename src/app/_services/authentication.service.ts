@@ -3,10 +3,18 @@ import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs/operators';
 import { AppConfig } from 'src/app/app.config';
 import { LoginModel } from 'src/app/_models/login';
+import { UserService } from './user.service';
+import { MixpanelService } from './mixpanel.service';
+import { MessagingService } from './messaging.service';
+import { Router } from '@angular/router';
+import { DataShareService } from './dataShare.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthenticationService {
-    constructor(private http: HttpClient, private config: AppConfig) { }
+    constructor(private http: HttpClient, private config: AppConfig,
+        private userService: UserService, private mixpanelService: MixpanelService,
+        private messagingService: MessagingService, private router: Router,
+        private dataShare: DataShareService) { }
 
     login(data: any) {
         const startTime = new Date().getTime();
@@ -40,4 +48,15 @@ export class AuthenticationService {
         localStorage.setItem('currentUser', JSON.stringify(user));
         return user;
     }
+
+    setUserAfterLogin() {
+        this.userService.load().subscribe(result => {
+          this.mixpanelService.addSuperProperties();
+          this.mixpanelService.loggedIn();
+          this.messagingService.requestPermission();
+          this.messagingService.receiveMessage();
+          this.router.navigateByUrl(this.userService.userProfileDetails.starting_page);
+          this.dataShare.setLoaderState({ loading: false });
+        });
+      }
 }
