@@ -49,4 +49,14 @@ export class AuthGuard implements CanActivate {
         // logged in so return true
         return true;
     }
+
+    isUrlActive(url) {
+        let isUrlActive = false;
+        this.pageConfig.getPagePermissions().subscribe(result => {
+            if (Array.isArray(result)) {
+                return isUrlActive = result.some(el => el.name === url);
+            }
+        });
+        return isUrlActive;
+    }
 }
