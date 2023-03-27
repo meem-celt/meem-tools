@@ -3157,6 +3157,17 @@ input::-ms-reveal, input::-ms-clear {
 	padding-bottom: 20px;
 }
 
+.display-inline-block {
+	display: inline-block;
+}
+
+.rich-text-block-3 {
+	position: static;
+	display: inline-block;
+	-o-object-fit: fill;
+	object-fit: fill;
+  }
+
 .padding-top-20, .pt-20{
 	padding-top: 20px;
 }

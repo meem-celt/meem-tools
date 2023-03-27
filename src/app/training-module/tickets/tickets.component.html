@@ -1,5 +1,5 @@
 <app-training-nav></app-training-nav>
-<div class="section-19 content-block w-100 float-left white-background-training">
+<div class="pl-80 pr-80 content-block w-100 float-left white-background-training">
     <h1 id="Title" class="heading">Tickets</h1>
     <p class="paragraph">The Tickets feature lets you view tickets created by you, assigned to you, and your team’s tickets. It also lets you create tickets from here.<br>‍<br>
       <a (click)="view('how-to-view-tickets')" class="in-page-link">How To View Tickets</a><br>
@@ -16,7 +16,7 @@
         <p>To view tickets:</p>
         <ol role="list">
           <li>
-            <div class="rich-text-block-12 w-richtext">
+            <div class="display-inline-block w-richtext">
               <p>Click the Tools icon on the navigation bar:</p>
               <figure style="max-width:30px" class="w-richtext-align-normal w-richtext-figure-type-image">
                 <div><img src="./assets/images/training/tools.png" class="w-100 float-left white-background-training" loading="lazy" alt=""></div>
@@ -44,7 +44,7 @@
         <p>To create a ticket:</p>
         <ol role="list">
           <li>
-            <div class="rich-text-block-13 w-richtext">
+            <div class="display-inline-block w-richtext">
               <p>Click the Create icon on the top right hand corner of your screen:</p>
               <figure style="max-width:30px" class="w-richtext-align-floatleft w-richtext-figure-type-image">
                 <div><img src="./assets/images/training/create-copy.png" class="w-100 float-left white-background-training" loading="lazy" alt=""></div>
@@ -63,26 +63,43 @@
     <h2 id="how-to-edit-a-ticket" class="heading">How To Edit A Ticket</h2>
     <div class="w-row">
       <div class="pl-0 pr-0 w-col w-50">
-        <div data-animation="slide" data-duration="500" data-infinite="1" class="slider-5 w-slider">
-          <div class="w-slider-mask">
-            <div class="w-slide"><img src="./assets/images/training/Edit-Tickets_1.png" class="w-100 float-left white-background-training pb-20" loading="lazy" sizes="100vw" alt=""></div>
-            <div class="w-slide"><img src="./assets/images/training/Edit-Tickets_2.png" class="w-100 float-left white-background-training pb-20" loading="lazy" sizes="100vw" alt=""></div>
-            <div class="w-slide"><img src="./assets/images/training/Edit-Tickets_3.png" class="w-100 float-left white-background-training" loading="lazy" sizes="100vw" alt=""></div>
+        <div id="carouselExampleIndicators" class="carousel slide" data-mdb-ride="carousel">
+          <div class="carousel-indicators">
+            <button type="button" data-mdb-target="#carouselExampleIndicators" data-mdb-slide-to="0"
+              class="active" aria-current="true" aria-label="Slide 1"></button>
+            <button type="button" data-mdb-target="#carouselExampleIndicators" data-mdb-slide-to="1"
+              aria-label="Slide 2"></button>
+            <button type="button" data-mdb-target="#carouselExampleIndicators" data-mdb-slide-to="2"
+              aria-label="Slide 3"></button>
           </div>
-          <div class="w-slider-arrow-left">
-            <div class="slider-icon w-icon-slider-left"></div>
+          <div class="carousel-inner">
+            <div class="carousel-item active">
+              <img src="./assets/images/training/Edit-Tickets_1.png" class="d-block w-100"/>
+            </div>
+            <div class="carousel-item">
+              <img src="./assets/images/training/Edit-Tickets_2.png" class="d-block w-100"/>
+            </div>
+            <div class="carousel-item">
+              <img src="./assets/images/training/Edit-Tickets_3.png" class="d-block w-100"/>
+            </div>
           </div>
-          <div class="w-slider-arrow-right">
-            <div class="slider-icon w-icon-slider-right"></div>
-          </div>
-          <div class="w-slider-nav w-round d-flex justify-content-center"></div>
-        </div>
+          <button class="carousel-control-prev" type="button" data-mdb-target="#carouselExampleIndicators"
+            data-mdb-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+          </button>
+          <button class="carousel-control-next" type="button" data-mdb-target="#carouselExampleIndicators"
+            data-mdb-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+          </button>
+        </div>          
       </div>
       <div class="fss w-col w-50">
         <p>To create a ticket:</p>
         <ol role="list">
           <li>
-            <div class="rich-text-block-13 w-richtext">
+            <div class="display-inline-block w-richtext">
               <p>Click the Tools icon on the navigation bar:</p>
               <figure style="max-width:30px" class="w-richtext-align-floatleft w-richtext-figure-type-image">
                 <div><img src="./assets/images/training/tools.png" class="w-100 float-left white-background-training" loading="lazy" alt=""></div>
