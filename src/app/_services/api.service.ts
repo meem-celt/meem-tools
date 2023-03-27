@@ -807,7 +807,7 @@ export class ApiService {
     return this.http.get<any>(this.config.campaign + campaignId + '/generate_campaign_io_number/', { headers: new HttpHeaders() });
   }
   
-  getConfiguration(params: string): Observable<any[]> {
+  getConfiguration(params: string): Observable<ConfigurationModel[]> {
     return this.cacheHttp.get({ url: this.config.configuration + params, headers: this.headers });
   }
   
