@@ -25,7 +25,7 @@ export class TexthighlightPipe implements PipeTransform {
   }
 
   setEllipsesText(parentWidth, data, showTooltip) {
-    let text = data.name;
+    let text = data.display_entity_name || data.name;
     if (showTooltip) {
       if (parentWidth !== 0) {
         let fontSize = '14px';

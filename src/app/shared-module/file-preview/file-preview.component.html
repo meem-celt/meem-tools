@@ -149,7 +149,7 @@
                     </div>
                     <ng-container *ngIf="docFormGroup && docFormGroup=='uploadROLeadForm'">
                         <div *appPageComponentAction="'generateRoReport'" class="footer mt-auto py-3 px-4">
-                            <button class="btn btn-primary w-100" (click)="roLocked ? generateReport() : confirmGenerate()">
+                            <button class="btn btn-primary w-100" (click)="generateReport()">
                                 {{ (roLocked ? 'Download ' : 'Generate ') + clientDocName }} Report</button>
                         </div>
                     </ng-container>

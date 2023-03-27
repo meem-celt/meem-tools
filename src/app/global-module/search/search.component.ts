@@ -74,8 +74,8 @@ export class SearchComponent implements AfterViewInit {
 	}
 
 	getActiveSearchModels() {
-		this.api.getActiveSearchModel().subscribe(results => {
-			this.searchModels = results;
+			this.api.getConfiguration('type=GlobalSearchConfig').subscribe(results => {
+			this.searchModels = results.map(model => model.config);
 			this.activeModel = this.searchModels[0];
 		});
 	}
@@ -86,10 +86,10 @@ export class SearchComponent implements AfterViewInit {
 		this.modelSearchResult = {};
 		this.modelSearchCount = {};
 		this.nextUrl = 0;
-
 		if (this.toggle) {
 			this.placeholder = this.activeModel['name'].toLowerCase();
-			this.api.getAdvanceSearchFilter(this.activeModel['model']).subscribe(result => {
+			this.api.getConfiguration(this.activeModel['model']).subscribe(result => {
+				result = result.map(model => model.config);
 				this.avaiableFilters = result[0].fields;
 				if (this.searchInput.value) {
 					this.advanceSearchFetch = false;
@@ -123,8 +123,8 @@ export class SearchComponent implements AfterViewInit {
 				}
 				const searchTerm = model.url + "search=" + this.searchInput.value + "&length=3" + searchFields;
 				this.api.getBaseURL(searchTerm).subscribe(result => {
-					this.modelSearchResult[model.model] = result['results'];
-					this.modelSearchCount[model.model] = result['recordsTotal'];
+					this.modelSearchResult[model.content_type] = result['results'];
+					this.modelSearchCount[model.content_type] = result['recordsTotal'];
 					count += 1;
 					if (result['results'].length > 0) {
 						this.isSearchEmpty = false;
@@ -228,7 +228,7 @@ export class SearchComponent implements AfterViewInit {
 	}
 
 	navigations(data, id) {
-		const action = this.searchModels.find(el => el.model === data['content_type']);
+		const action = this.searchModels.find(el => el.content_type === data['content_type']);
 		if (action) {
 			switch (action.controlType) {
 				case (SearchConfig.LINK):
@@ -380,7 +380,7 @@ export class SearchComponent implements AfterViewInit {
 	}
 
 	getContentIcon(model) {
-		return this.searchModels.find(el => el.model === model)['icon_classes'];
+		return this.searchModels.find(el => el.content_type === model)['icon_classes'];
 	}
 
 	isHTMLString(value) {

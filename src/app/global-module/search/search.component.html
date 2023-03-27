@@ -18,7 +18,7 @@
                 <div class="p-3 t-14 d-color d-flex align-items-center dropdown-item cursor"
                     *ngFor="let model of searchModels"
                     (click)="activeModel=model;toggleView();showDropDown = !showDropDown;activeFilter = [];"
-                    [ngClass]="model.model == activeModel.model ? 'active-item': ''">
+                    [ngClass]="model.content_type == activeModel.content_type ? 'active-item': ''">
                     <div *ngIf="isHTMLString(model.icon_classes)" [innerHTML]="model.icon_classes"></div>
                     <i *ngIf="!isHTMLString(model.icon_classes)" [ngClass]="model.icon_classes" class="d-color mr-1 icon"></i>
                     <span class="text-nowrap">{{ model.name | clientNameConvention | async }}</span>
@@ -97,19 +97,19 @@
             <div *ngIf="isSearchEmpty" class="t-12 ts6 d-color text-center">No Results To Be Displayed</div>
             <div *ngIf="!isSearchEmpty" class="results-box">
                 <div *ngFor="let model of searchModels">
-                    <div class="d-flex justify-content-between" *ngIf="modelSearchCount[model.model] > 0">
+                    <div class="d-flex justify-content-between" *ngIf="modelSearchCount[model.content_type] > 0">
                         <span class="text-uppercase sbh-10 l-color p-2 ts-6">{{ model.name | clientNameConvention | async }}
-                            ({{modelSearchCount[model.model]}})</span>
+                            ({{modelSearchCount[model.content_type]}})</span>
                         <button type="button" class="btn btn-link t-10"
                             (click)="showMore(model)"
-                            *ngIf="modelSearchCount[model.model] > 3 && model['SearchResultLength'] <= 3">Show
+                            *ngIf="modelSearchCount[model.content_type] > 3 && model['SearchResultLength'] <= 3">Show
                             More</button>
                         <button type="button" class="btn btn-link t-10" (click)="model['SearchResultLength'] = 3"
                             *ngIf="model['SearchResultLength'] > 3">Show Less</button>
                     </div>
                     <div class="search-item p-2 my-1 cursor d-flex flex-row"
-                        *ngFor="let result of modelSearchResult[model.model] | slice:0: model['SearchResultLength'];let i =  index"
-                        (click)="action(result, model.model)" (mouseenter)="onMouseEnter(result,i)" id="data-row-{{i}}" (mouseleave)="onMouseLeave()">
+                        *ngFor="let result of modelSearchResult[model.content_type]; let i =  index"
+                        (click)="action(result, model.content_type)" (mouseenter)="onMouseEnter(result,i)" id="data-row-{{i}}" (mouseleave)="onMouseLeave()">
                         <div *ngIf="model.name.toLowerCase() === 'features'">
                             <div *ngIf="result['icon_class_html']" [innerHTML]="result['icon_class_html']"></div>
                             <i *ngIf="result['icon_class']" [ngClass]="result['icon_classes']" class="d-color mr-1 icon"></i>
