@@ -71,6 +71,7 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
 
     setTimeout(() => {
       this.setDefaultValue();
+      this.checkForDisabledField();
     }, 500);
 
     if (this.fields.metaData && this.fields.metaData['minDate']) {
@@ -79,16 +80,18 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
           this.minDate = new Date();
           break;
         default:
-          this.form.controls[this.fields.metaData['minDate']].valueChanges.subscribe(result => {
-            this.minDate = new Date(result);
-          });
-          break;
+          setTimeout(()=>{
+            this.form.controls[this.fields.metaData['minDate']].valueChanges.subscribe(result => {              
+              this.minDate = new Date(result);
+           });
+           
+          }, 1000)
+          
       }
       if (this.minDate) {
         this.minDate.setHours(0, 0, 0, 0);
       }
     }
-    this.checkForDisabledField();
     this.cdr.detectChanges();
   }
 
@@ -101,6 +104,7 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
     } else {
       if (this.form?.controls?.[this.fields.key]?.value) {
         this.preselect = new Date(this.form.controls[this.fields.key].value);
+        debugger
         this.checkForDisabledField();
       }
     }
@@ -156,6 +160,7 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
     }
     this.dataShare.toggleIsDirectiveClose(event);
   }
+  
   setDisabledValue() {
     if (this.form.controls[this.fields.key]) {
       this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);
