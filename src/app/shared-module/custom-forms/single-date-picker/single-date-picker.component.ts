@@ -47,6 +47,7 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
       }
     }, 50);
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
+      console.log(this.fields.key,val)
       if (val === null || val === undefined) {
         this.singleDatePickerRef.nativeElement.value = null;
       }
@@ -71,6 +72,7 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
 
     setTimeout(() => {
       this.setDefaultValue();
+      this.checkForDisabledField();
     }, 500);
 
     if (this.fields.metaData && this.fields.metaData['minDate']) {
@@ -88,7 +90,7 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
         this.minDate.setHours(0, 0, 0, 0);
       }
     }
-    this.checkForDisabledField();
+    
     this.cdr.detectChanges();
   }
 
