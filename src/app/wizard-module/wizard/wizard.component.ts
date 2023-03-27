@@ -70,6 +70,7 @@ export class WizardComponent implements OnInit {
   activeSummaryTab = 0;
   errorSummary: any;
   currentTabFormGroup: UntypedFormGroup;
+  tabChangeClicked = false;
   // Mixpanel
   activityStartTime = 0;
 
@@ -226,6 +227,7 @@ export class WizardComponent implements OnInit {
   }
 
   handleTabChanged(index: number) {
+    this.tabChangeClicked = true;
     setTimeout(() => { 
       this.disableButton = false;
       this.cdr.detectChanges();
@@ -269,6 +271,10 @@ export class WizardComponent implements OnInit {
   }
 
   changeTab() {
+    if (!this.tabChangeClicked) {
+      this.setSummaryData();
+      return;
+    }
     if (this.changeTabIndex == this.wizardTabs.length) {
       const invalidTab = this.validations.indexOf(false);
       if(invalidTab > -1) {
@@ -283,6 +289,7 @@ export class WizardComponent implements OnInit {
       this.activeTabIndex = this.changeTabIndex;
       this.activeTab = this.wizardTabs[this.activeTabIndex];
     }
+    this.tabChangeClicked = false;
     this.formGroup = this.getDynamicFormName();
     this.cdr.detectChanges();
   }
@@ -367,6 +374,7 @@ export class WizardComponent implements OnInit {
           this.cdr.detectChanges();
         });
       }
+      this.tabChangeClicked = false;
     });
   }
 
