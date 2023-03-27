@@ -88,10 +88,10 @@ export class SearchComponent implements AfterViewInit {
 		this.nextUrl = 0;
 		if (this.toggle) {
 			this.placeholder = this.activeModel['name'].toLowerCase();
-				this.avaiableFilters = this.searchModels[0].fields;
+				this.avaiableFilters = this.searchModels.find(model => model.content_type == this.activeModel['content_type']).fields;
 				if (this.searchInput.value) {
 					this.advanceSearchFetch = false;
-					this.searchUrl = this.searchModels[0].url;
+					this.searchUrl = this.searchModels.find(model => model.content_type == this.activeModel['content_type']).url;
 					this.search();
 				} else {
 					this.basicSearchFetch = false;
@@ -207,7 +207,7 @@ export class SearchComponent implements AfterViewInit {
 			}
 			data.value = value;
 		} else {
-			data.content_type = this.activeModel['model'];
+			data.content_type = this.activeModel['content_type'];
 			if (typeof searchTerm.value === 'object') {
 				// Advance search history navigation
 				Object.assign(value, searchTerm['value']);
