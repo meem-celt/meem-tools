@@ -2015,16 +2015,6 @@ label {
     color: #495057;
 }
 
-.heading {
-	font-family: 'Roboto';
-	font-size: 20px;
-	font-weight: bold;
-	font-stretch: normal;
-	font-style: normal;
-	line-height: normal;
-	letter-spacing: normal;
-	color: #2f325a;
-}
 ::-webkit-scrollbar {
 	width: 6px;
 	height: 6px;
@@ -3188,6 +3178,23 @@ input::-ms-reveal, input::-ms-clear {
 	border-bottom: 1px solid #ecebeb;
 }
 
+  .w-row:before,
+  .w-row:after {
+    content: " ";
+    display: table;
+    grid-column-start: 1;
+    grid-row-start: 1;
+    grid-column-end: 2;
+    grid-row-end: 2;
+  }
+  .w-row:after {
+    clear: both;
+  }
+  .w-row .w-row {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
 .w-richtext figure {
     position: relative;
     max-width: 60%;
@@ -3244,10 +3251,13 @@ input::-ms-reveal, input::-ms-clear {
 	padding-left: 0px;
 	font-family: Montserrat, sans-serif;
   }
+  
   .heading {
+	font-weight: bold;
 	padding-right: 0px;
 	padding-left: 0px;
 	font-family: Montserrat, sans-serif;
 	font-size: 18px;
 	margin: 0;
+	line-height: 44px;
   }
