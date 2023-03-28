@@ -14,7 +14,7 @@
                 <span class="icon icon2-search pl-0 sg-color ic-16"></span>
             </div>
             <input class="material-text-field rounded-top-right rounded-bottom-right" type="text"
-                placeholder="{{placeholder}}" (keyup)="onKeyUp($event)" [(ngModel)]="searchText">
+                placeholder="{{ placeholder | clientNameConvention | async }}" (keyup)="onKeyUp($event)" [(ngModel)]="searchText">
         </div>
         <div class="ml-4 pl-1 pb-color sbh-12 cursor" (click)="markAsRead('all')"
             [ngClass]="notificationsData.length === 0 ? 'op5 cursor-disabled' : 'op1'">Mark all as read</div>
