@@ -118,7 +118,7 @@
                     *ngIf="columnValue && columnValue.appendText">
                     {{ columnValue.appendText }}
                 </span>
-                <span container="body" [appEllipses]="contentTypeValue[columnValue.key]" class="sbh-12 fw-400"
+                <span container="body" [appEllipses]="contentTypeValue[columnValue.key]"  [placement]="'left'" class="sbh-12 fw-400"
                     [ngStyle]="cellColumn.value['lookUpColumn']['valueStyles']" *ngIf="columnValue && columnValue.type ==='rawText'"
                     style="max-width: 125px;">
                     {{ contentTypeValue[columnValue.key] }}
