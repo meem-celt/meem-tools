@@ -123,7 +123,7 @@ getData(url: string) {
                   fields__content_id: value?.['content_id'] ? value?.['content_id'] : '',
                   fields__old__name: value['old'] ? (value['old']['name'] ? value['old']['name'] : (value['old'].length > 0 ? this.getConcatenatedValues(value['old']) : '-')) : '',
                   fields__new__name: value['new'] ? (value['new']['name'] ? value['new']['name'] : (value['new'].length > 0 ? this.getConcatenatedValues(value['new']) : '-')) : '',
-                  history_user: item?.user?.name,
+                  history_user: item?.username?.name,
                   history_user_id: item?.user?.id,
                   history_date: this.metaData?.["convertTimeZone"] ?  new Date(item?.modified_date).toLocaleString('en-US', {timeZone: this.metaData?.["timeZone"]}) : item?.modified_date,
                   history_id: item.id,

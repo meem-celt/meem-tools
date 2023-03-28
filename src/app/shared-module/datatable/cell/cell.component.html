@@ -119,11 +119,13 @@
                     *ngIf="columnValue && columnValue.appendText">
                     {{ columnValue.appendText }}
                 </span>
-                <span container="body" [appEllipses]="contentTypeValue[columnValue.key]"
-                    class="sbh-12 fw-400 " [ngStyle]="cellColumn.value['lookUpColumn']['valueStyles']"
-                    *ngIf="columnValue && columnValue.type ==='rawText'" style="max-width: 125px;">
-                    {{ contentTypeValue[columnValue.key] }}
-                </span>
+                <div>
+                    <span container="body" [appEllipses]="contentTypeValue[columnValue.key]" class="sbh-12 fw-400"
+                        [ngStyle]="cellColumn.value['lookUpColumn']['valueStyles']"
+                        *ngIf="columnValue && columnValue.type ==='rawText'" style="max-width: 125px;">
+                        {{ contentTypeValue[columnValue.key] }}
+                    </span>
+                </div>
                 <span class="sbh-10 fw-400 manatee-color" *ngIf="columnValue && columnValue.type ==='date'">
                     {{ columnValue?.convertTimeZone ? contentTypeValue[columnValue.key] : (contentTypeValue[columnValue.key] | timeFormat | date: "dd MMM '''yy hh:mm:aa")}}</span>
             </div>
