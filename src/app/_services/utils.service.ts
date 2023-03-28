@@ -648,7 +648,7 @@ export class UtilsService {
         spinner = `<span class="icon2-ready" style="font-size: 14px;}"><span class="path1"></span><span class="path2"></span></span>`;
         break;
       case ('generating'):
-        spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
+        spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only"></span></div>';
         break;
       case ('warning'):
         spinner = '<div class="icon3-info sbh-20 text-primary" role="status"></div>';
