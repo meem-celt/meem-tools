@@ -98,7 +98,7 @@ export class DetailViewComponent {
 getData(url: string) {
     this.service.getBaseURL(url).subscribe({
       next: result => {
-        this.data = result?.results.slice(0, -1);
+        this.data = result?.slice(0, -1);
         this.historyLog = [];
         this.data.map((item: any) => {
           if (Object.keys(item['diff']).length == 0) {
