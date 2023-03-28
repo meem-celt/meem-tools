@@ -32,7 +32,7 @@ export class ScorecardChartComponent implements OnChanges {
     this.isPercentage = this.config?.isPercentage;
     this.subText = this.config?.bottomInfo?.text;
     this.hideFooter = this.config?.hideFooter;
-    this.color = this.config.colors?.[0] ?? '#d8d8d8';
+    this.color = this.config?.color ?? '#d8d8d8';
     this.noShortForm = this.config?.noShortForm;
   }
 
