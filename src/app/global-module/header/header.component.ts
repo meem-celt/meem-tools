@@ -11,6 +11,7 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { MessagingService } from 'src/app/_services/messaging.service';
 import { UserService } from 'src/app/_services/user.service';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-header',
@@ -101,11 +102,18 @@ export class HeaderComponent implements OnInit {
   }  
 
   logout() {
-    this.checkForErrors();
     this.messagingService.deregisterDeviceWithPhoenix();
-    localStorage.clear();
-    sessionStorage.clear();
-    this.router.navigateByUrl('systems/login');
+    lastValueFrom(this.apiService.logout()).then(result => {
+      this.checkForErrors();
+      localStorage.clear();
+      sessionStorage.clear();
+      this.router.navigateByUrl('systems/login');
+    }, error => {
+      this.checkForErrors();
+      localStorage.clear();
+      sessionStorage.clear();
+      this.router.navigateByUrl('systems/login');
+    });
   }
 
   openChangeModal() {
