@@ -27,7 +27,7 @@
     "@fullstory/browser": "^1.6.2",
     "@swimlane/ngx-datatable": "^20.1.0",
     "angular-gridster2": "^15.0.0",
-    "bootstrap": "^4.5.0",
+    "bootstrap": "^5.2.3",
     "chartist": "^0.11.4",
     "chartist-plugin-fill-donut": "^0.1.4",
     "chartist-plugin-htmllabels": "^0.4.0",
