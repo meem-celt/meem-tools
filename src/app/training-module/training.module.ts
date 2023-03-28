@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { CarouselModule } from 'ngx-bootstrap/carousel';
 
 import { TrainingRoutingModule } from './training-routing.module';
 import { HomeComponent } from './home/home.component';
@@ -48,6 +49,7 @@ import { RevenueReconciliationComponent } from './revenue-reconciliation/revenue
   ],
   imports: [
     CommonModule,
+    CarouselModule.forRoot(),
     TrainingRoutingModule
   ]
 })

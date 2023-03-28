@@ -1,10 +1,10 @@
 <app-training-nav></app-training-nav>
 <div class="ps-80 pe-80 content-block w-100 float-left white-background-training">
     <h1 id="Title" class="heading">Tickets</h1>
-    <p class="paragraph">The Tickets feature lets you view tickets created by you, assigned to you, and your team’s tickets. It also lets you create tickets from here.<br>‍<br>
+    <p class="paragraph">The Tickets feature lets you view tickets created by you, assigned to you, and your team's tickets. It also lets you create tickets from here.<br><br>
       <a (click)="view('how-to-view-tickets')" class="in-page-link-training fc-green">How To View Tickets</a><br>
       <a (click)="view('how-to-create-a-ticket')" class="in-page-link-training fc-green">How To Create A Ticket</a><br>
-      <a (click)="view('how-to-edit-a-ticket')" class="in-page-link-training fc-green">How To Edit A Ticket</a>‍<br>
+      <a (click)="view('how-to-edit-a-ticket')" class="in-page-link-training fc-green">How To Edit A Ticket</a><br>
     </p>
     <div style="padding-top:56.17021276595745%" class="w-video w-embed"><iframe class="embedly-embed" src="https://cdn.embedly.com/widgets/media.html?src=https%3A%2F%2Fwww.youtube.com%2Fembed%2FXpiYq-p29pc&display_name=YouTube&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DXpiYq-p29pc&image=http%3A%2F%2Fi.ytimg.com%2Fvi%2FXpiYq-p29pc%2Fhqdefault.jpg&key=96f1f04c5f4143bcb0f2e68c87d65feb&type=text%2Fhtml&schema=youtube" scrolling="no" title="YouTube embed" frameborder="0" allow="autoplay; fullscreen" allowfullscreen="true"></iframe></div>
   </div>
@@ -27,9 +27,9 @@
           <li class="list-item-decimal">The Tickets screen is displayed. This screen contains:</li>
           <li class="list-item-none">
             <ul role="list">
-              <li class="list-item-circle">Ticket filters on the left-hand panel<br>This is where you select various filters to narrow down on the tickets you’re looking for.</li>
+              <li class="list-item-circle">Ticket filters on the left-hand panel<br>This is where you select various filters to narrow down on the tickets you're looking for.</li>
               <li class="list-item-circle">Dashboard<br>Displays the tickets SLA and the tickets raised today.</li>
-              <li class="list-item-circle">Data table<br>Contains three tabs -- My Tickets, My Team’s Tickets, and Created By Me.</li>
+              <li class="list-item-circle">Data table<br>Contains three tabs -- My Tickets, My Team's Tickets, and Created By Me.</li>
             </ul>
           </li>
         </ol>
@@ -45,7 +45,7 @@
         <ol role="list">
           <li>
             <div class="display-inline-block w-richtext">
-              <p>Click the Create icon on the top right hand corner of your screen:</p>
+              <p>Click the Create icon on the top right hand corner of your screen:</p>
               <figure style="max-width:30px" class="w-richtext-align-floatleft w-richtext-figure-type-image">
                 <div><img src="./assets/images/training/create-copy.png" class="w-100 float-left white-background-training" loading="lazy" alt=""></div>
               </figure>
@@ -63,44 +63,24 @@
     <h2 id="how-to-edit-a-ticket" class="heading">How To Edit A Ticket</h2>
     <div class="row">
       <div class="ps-0 pe-0 col w-50">
-        <div id="carouselExampleIndicators" class="carousel slide" data-mdb-ride="carousel">
-          <div class="carousel-indicators">
-            <button type="button" data-mdb-target="#carouselExampleIndicators" data-mdb-slide-to="0"
-              class="active" aria-current="true" aria-label="Slide 1"></button>
-            <button type="button" data-mdb-target="#carouselExampleIndicators" data-mdb-slide-to="1"
-              aria-label="Slide 2"></button>
-            <button type="button" data-mdb-target="#carouselExampleIndicators" data-mdb-slide-to="2"
-              aria-label="Slide 3"></button>
-          </div>
-          <div class="carousel-inner">
-            <div class="carousel-item active">
-              <img src="./assets/images/training/Edit-Tickets_1.png" class="d-block w-100"/>
-            </div>
-            <div class="carousel-item">
-              <img src="./assets/images/training/Edit-Tickets_2.png" class="d-block w-100"/>
-            </div>
-            <div class="carousel-item">
-              <img src="./assets/images/training/Edit-Tickets_3.png" class="d-block w-100"/>
-            </div>
-          </div>
-          <button class="carousel-control-prev" type="button" data-mdb-target="#carouselExampleIndicators"
-            data-mdb-slide="prev">
-            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Previous</span>
-          </button>
-          <button class="carousel-control-next" type="button" data-mdb-target="#carouselExampleIndicators"
-            data-mdb-slide="next">
-            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Next</span>
-          </button>
-        </div>          
+        <carousel>
+          <slide>
+            <img src="./assets/images/training/Edit-Tickets_1.png" alt="first slide" class="d-block w-100">
+          </slide>
+          <slide>
+            <img src="./assets/images/training/Edit-Tickets_2.png" alt="second slide" class="d-block w-100">
+          </slide>
+          <slide>
+            <img src="./assets/images/training/Edit-Tickets_3.png" alt="third slide" class="d-block w-100">
+          </slide>
+        </carousel>
       </div>
       <div class="fss col w-50">
         <p>To create a ticket:</p>
         <ol role="list">
           <li>
             <div class="display-inline-block w-richtext">
-              <p>Click the Tools icon on the navigation bar:</p>
+              <p>Click the Tools icon on the navigation bar:</p>
               <figure style="max-width:30px" class="w-richtext-align-floatleft w-richtext-figure-type-image">
                 <div><img src="./assets/images/training/tools.png" class="w-100 float-left white-background-training" loading="lazy" alt=""></div>
               </figure>
