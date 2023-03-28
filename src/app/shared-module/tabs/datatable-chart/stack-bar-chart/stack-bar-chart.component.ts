@@ -349,7 +349,7 @@ export class StackBarChartComponent implements OnInit {
         }
         metricHTML += `<div class="d-flex flex-row justify-content-between">
                         <div class="text-nowrap sbh-10 mb-1 text-uppercase" style="color:#8C93B8">${this.toolTipMetricsDict[metric] ? this.toolTipMetricsDict[metric] : metric}  </div>
-                        <div class="text-nowrap sbh-12 fw-400 pww-color mb-1 text-right"> ${formatedValue + ' ' + this.max_currency.symbol}</div>
+                        <div class="text-nowrap sbh-12 fw-400 pww-color mb-1 text-end"> ${formatedValue + ' ' + this.max_currency.symbol}</div>
                     </div>`;
       });
       let finalHTML = `<div class="d-flex flex-column" style="z-index:100000 !important">

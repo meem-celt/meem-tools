@@ -70,7 +70,7 @@
                             <div appEllipses class="col-7 sbh-10 d-color text-nowrap">
                                 {{ doc['name'] }}
                             </div>
-                            <div class="col-5 text-right t-10 d-color"
+                            <div class="col-5 text-end t-10 d-color"
                                 tooltip="{{ doc['roValue']  | formatNumberCommas : {'type':'currency', 'currency': ((currency?.shortForm) ? currency.shortForm : currency.name)} }}"
                                 placement="top" placement="top" appEllipses *ngIf="doc?.['roValue'] && currency?.name">
                                 {{ doc['roValue'] | formatNumber:"":{'style':

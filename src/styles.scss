@@ -78,7 +78,7 @@ body {
 }
 
 a {
-	text-decoration: none;
+	text-decoration: none !important;
 }
 
 body.fade-out {
@@ -3273,4 +3273,8 @@ input::-ms-clear {
 	padding-bottom: 40px;
 	padding-left: 80px;
 	border: 0.5px solid #ecebeb;
+}
+
+label {
+	margin-bottom: 0.5rem
 }

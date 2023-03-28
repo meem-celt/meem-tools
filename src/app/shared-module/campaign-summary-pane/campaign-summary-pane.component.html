@@ -2,7 +2,7 @@
 <div class="bw-color rounded h-100" id="result_panel" *ngIf="loaded" @bottom-half>
   <div class="row d-flex justify-content-between top-header m-0 loadingAnim">
     <div class="sbh-14 pt-1 pb-1 d-color ms-1">Campaigns ({{ getFilterCount(data | filter:searchText) }})</div>
-    <div class="col text-right" *ngIf="data.length > 0">
+    <div class="col text-end" *ngIf="data.length > 0">
       <div class="row d-flex flex-row-reverse">
         <span (clickOutside)="searchInput = searchText.length !== 0" class="d-inline-flex ps-0">
           <span class="pt-1 pe-1">

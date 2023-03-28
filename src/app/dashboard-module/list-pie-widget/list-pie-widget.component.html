@@ -81,7 +81,7 @@
                         </span>
                     </div>
                 </div>
-                <div [class]="(config['showIcon'] ? 'col-2' : 'col-3') + ' text-right ps-0'">
+                <div [class]="(config['showIcon'] ? 'col-2' : 'col-3') + ' text-end ps-0'">
                     <div [class]="config['data']['right-title']['class']"
                         [ngClass]="dynamicFunction(config['data']['right-title']['function_class'], item, config['data']['right-title']['functionKey'])">
                         <span *ngIf="config['data']['right-title']['prefix']"
@@ -129,7 +129,7 @@
             <div class="col-10 my-1">
                 <span class="t-12 w-color">{{ item['title'] }}</span>
             </div>
-            <div class="col-2 my-1 text-right">
+            <div class="col-2 my-1 text-end">
                 <span class="t-12 w-color">{{ count[item['title']] }}</span>
             </div>
         </div>
