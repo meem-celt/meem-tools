@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router, CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { lastValueFrom } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { PageComponentActionsService } from '../../_services/pageConfig.service';
 import { Utility } from '../utils';
@@ -50,13 +51,13 @@ export class AuthGuard implements CanActivate {
         return true;
     }
 
-    isUrlActive(url) {
+    async isUrlActive(url) {
         let isUrlActive = false;
-        this.pageConfig.getPagePermissions().subscribe(result => {
+        await lastValueFrom(this.pageConfig.getPagePermissions()).then(result => {
             if (Array.isArray(result)) {
                 return isUrlActive = result.some(el => el.name === url);
             }
-        });
+        }, err => { return isUrlActive = false; });
         return isUrlActive;
     }
 }

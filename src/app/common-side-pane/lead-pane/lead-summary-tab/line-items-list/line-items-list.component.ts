@@ -20,8 +20,8 @@ export class LineItemsListComponent {
     private dataShare: DataShareService,
     private authGuard: AuthGuard) { }
 
-  navigate(id: string) {
-    if (this.authGuard.isUrlActive('/core/lineItemDetail')) {
+  async navigate(id: string) {
+    if (await this.authGuard.isUrlActive('/core/lineItemDetail')) {
       this.router.navigate(['/core/lineItemDetail/', id]);
     }
   }
