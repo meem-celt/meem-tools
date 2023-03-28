@@ -114,18 +114,15 @@
         [ngClass]="endAction ? 'end-date' : ''">
         <div class="d-flex flex-column" *ngFor="let columnValue of cellColumn.value['lookUpColumn']['columnValues']">
             <div class="d-flex flex-row justify-content-evenly" *ngIf="contentTypeValue[columnValue.key]">
-                <span class="sbh-12 mr-2 fw-400 manatee-color"
-                    [ngStyle]="cellColumn.value['lookUpColumn']['appendTextStyles']"
+                <span class="sbh-12 mr-2 fw-400 manatee-color" [ngStyle]="cellColumn.value['lookUpColumn']['appendTextStyles']"
                     *ngIf="columnValue && columnValue.appendText">
                     {{ columnValue.appendText }}
                 </span>
-                <div>
-                    <span container="body" [appEllipses]="contentTypeValue[columnValue.key]" class="sbh-12 fw-400"
-                        [ngStyle]="cellColumn.value['lookUpColumn']['valueStyles']"
-                        *ngIf="columnValue && columnValue.type ==='rawText'" style="max-width: 125px;">
-                        {{ contentTypeValue[columnValue.key] }}
-                    </span>
-                </div>
+                <span container="body" [appEllipses]="contentTypeValue[columnValue.key]" class="sbh-12 fw-400"
+                    [ngStyle]="cellColumn.value['lookUpColumn']['valueStyles']" *ngIf="columnValue && columnValue.type ==='rawText'"
+                    style="max-width: 125px;">
+                    {{ contentTypeValue[columnValue.key] }}
+                </span>
                 <span class="sbh-10 fw-400 manatee-color" *ngIf="columnValue && columnValue.type ==='date'">
                     {{ columnValue?.convertTimeZone ? contentTypeValue[columnValue.key] : (contentTypeValue[columnValue.key] | timeFormat | date: "dd MMM '''yy hh:mm:aa")}}</span>
             </div>
