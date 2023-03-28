@@ -36,9 +36,9 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
       backgroundColor: '#11131e',
       borderWidth: 0,
       formatter: (item: any) => {
-        let test = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ml-3">';
+        let test = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ms-3">';
         test += this.formatValue(item.value) + '</span></div><div class="d-flex align-items-center"><div>';
-        test += '<span class="oval mr-2" style="background-color: ' + item.color + ';"></span></div>';
+        test += '<span class="oval me-2" style="background-color: ' + item.color + ';"></span></div>';
         test += '<div class="sub-text l-color text-uppercase">' + item.name + '</div></div></div>';
         return test;
       },

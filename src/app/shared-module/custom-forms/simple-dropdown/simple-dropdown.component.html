@@ -16,7 +16,7 @@
             <input [id]="fields.key" type="text"  class="form-control" [value]="showValue" 
                 [placeholder]="fields.placeHolder" disabled>
         </div>
-        <div class="col-12 pr-2 dropdown-content dropdown-scroller" *ngIf="show && !fields.disabled">
+        <div class="col-12 pe-2 dropdown-content dropdown-scroller" *ngIf="show && !fields.disabled">
             <div class="dropdown-options w-100 cursor" *ngFor="let opt of options" (click)="setValue(opt)"
                 [ngClass]="isSelect(opt) ?  'pb-color' : 'dark-gray' ">{{opt.name}}</div>
         </div>

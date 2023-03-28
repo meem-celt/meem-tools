@@ -3,7 +3,7 @@
     <div *ngIf="chartType != 'custom' && cardData.title" class="row options-row m-0 d-flex justify-content-between">
         <div *ngIf="!(searchInput && cardData.card_type_name == 'A2V' && !expanded)" class="d-flex align-items-center pw-color">
             <span class="sbh-14">{{ cardData.title }}</span>
-            <span *ngIf="cardData.chart_meta?.headerTooltip" class="icon3-info-2 ic-16 pl-1" [tooltip]="cardData.chart_meta.headerTooltip"></span>
+            <span *ngIf="cardData.chart_meta?.headerTooltip" class="icon3-info-2 ic-16 ps-1" [tooltip]="cardData.chart_meta.headerTooltip"></span>
         </div>
         <div *ngIf="globalFilter && formName && !formBottom" class="d-flex align-items-center flex-grow-1">
             <app-common-form [formName]="formName" (values)="applyFilter($event)" [showLoader]="false"
@@ -20,35 +20,35 @@
         <div class="d-flex align-items-center">
             <div *ngIf="chartMetrics.length > 0 && legend === 'top'" class="p-2 mx-2 series-indicators d-flex background-midnight-express-color justify-content-end">
                 <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
-                    <span class="circtangle mr-1" [style]="'background-color: ' + colors[i] + ';'"></span>
+                    <span class="circtangle me-1" [style]="'background-color: ' + colors[i] + ';'"></span>
                     <span class="t-10 cg-color">{{ metric.name }}</span>
                 </div>
             </div>
             <div *ngIf="['Line', 'Bar', 'Combine', 'Table', 'MultiTable'].includes(chartType) && resultArrived && !resultEmpty" class="d-flex">
-                <span *ngIf="['Table', 'MultiTable'].includes(chartType) && searchable" class="d-inline-flex ml-3 mr-2" 
+                <span *ngIf="['Table', 'MultiTable'].includes(chartType) && searchable" class="d-inline-flex ms-3 me-2" 
                     (clickOutside)="searchInput = (searchValue.length !== 0)">
-                    <span class="icon2-search ic-16 pl-0 cursor" (click)="searchInput = !searchInput"
+                    <span class="icon2-search ic-16 ps-0 cursor" (click)="searchInput = !searchInput"
                         [ngClass]="searchInput ? 'w-color' : 'l-color'"></span>
-                    <span *ngIf="searchInput" class="pl-1 position-relative">
+                    <span *ngIf="searchInput" class="ps-1 position-relative">
                         <span *ngIf="searchValue.length > 0" class="icon2-cross ic-10 l-color search-cross cursor position-absolute" 
                             (click)="searchValue = ''; onSearchValueChanges('')"></span>
                         <input class="material-text-field w-color t-14" type="text" placeholder="Search"
                             (ngModelChange)="onSearchValueChanges($event)" [(ngModel)]="searchValue" appPrefixFocus />
                     </span>
                 </span>
-                <span *ngIf="downloadable" class="icon2-download ic-16 l-color ml-3 mr-2 cursor" (click)="download = download + 1"></span>
-                <div *ngIf="chartSwitch?.length" class="date-toggler row ml-3 mr-2">
+                <span *ngIf="downloadable" class="icon2-download ic-16 l-color ms-3 me-2 cursor" (click)="download = download + 1"></span>
+                <div *ngIf="chartSwitch?.length" class="date-toggler row ms-3 me-2">
                     <a *ngFor="let chart of chartSwitch; let i = index" [ngClass]="activeChart == i ? 'active' : ''" class="option t-10 op5" 
                         (click)="activeChart != i && switchChart(i)">
                         <span [ngClass]="chart.icon" class="ic-12"></span>
                     </a>
                 </div>
-                <span class="ic-16 l-color ml-3 mr-2 cursor" [ngClass]="expanded ? 'icon2-collapse' : 'icon2-expand'" (click)="expand()"></span>
+                <span class="ic-16 l-color ms-3 me-2 cursor" [ngClass]="expanded ? 'icon2-collapse' : 'icon2-expand'" (click)="expand()"></span>
             </div>
         </div>
     </div>
-    <div *ngIf="globalFilter && formName && formBottom" class="row options-row m-0 pl-2 d-flex align-items-center">
-        <div class="pl-1">
+    <div *ngIf="globalFilter && formName && formBottom" class="row options-row m-0 ps-2 d-flex align-items-center">
+        <div class="ps-1">
             <app-common-form [formName]="formName" (values)="applyFilter($event)" [showLoader]="false"
                 [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
         </div>
@@ -58,7 +58,7 @@
     </div>
     <div *ngIf="chartMetrics.length > 0 && legend === 'bottom'" class="p-2 mx-3 mt-3 series-indicators d-flex background-midnight-express-color">
         <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
-            <span class="circtangle mr-1" [style]="'background-color: ' + colors[i] + ';'"></span>
+            <span class="circtangle me-1" [style]="'background-color: ' + colors[i] + ';'"></span>
             <span class="t-10 cg-color">{{ metric.name }}</span>
         </div>
     </div>

@@ -153,7 +153,7 @@ export class CommonSidePaneComponent implements OnInit {
       actions: [
         {
           text: "Cancel",
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2"
+          class: "btn btn-light btn-lg sbh-14 d-color me-2"
         }, {
           text: "Discard",
           class: "btn btn-primary sbh-14 btn-lg",

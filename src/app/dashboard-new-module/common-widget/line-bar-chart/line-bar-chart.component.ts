@@ -61,13 +61,13 @@ export class LineBarChartComponent implements OnChanges {
             title = format(new Date(items[0].name), "dd MMM");
           }
         }
-        let tooltip = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ml-3 mb-1">';
+        let tooltip = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ms-3 mb-1">';
         tooltip += title + '</span></div><div class="d-flex flex-row align-items-center pt-1">';
-        tooltip += '<div class="d-flex flex-column align-items-start pr-3">';
+        tooltip += '<div class="d-flex flex-column align-items-start pe-3">';
         let metrics = [...this.chartMetrics];
         for (let i = 0; i < metrics.length; i++) {
           tooltip += '<div class="d-flex flex-row align-items-end"><div>';
-          tooltip += '<span class="circtangle mr-2" style="background-color: ' + metrics[i].color + ';">';
+          tooltip += '<span class="circtangle me-2" style="background-color: ' + metrics[i].color + ';">';
           tooltip += '</span></div><div class="sub-text l-color text-uppercase">' + metrics[i].name + '</div></div>';
         }
         tooltip += '</div><div class="d-flex flex-column align-items-end">';

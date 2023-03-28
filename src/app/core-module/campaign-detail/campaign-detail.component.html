@@ -1,7 +1,7 @@
 <div class="container-fluid row col mx-0 flex-column p-0">
     <div class="top-half p-0 w-100" *ngIf="!expandTableView">
         <div class="caption d-flex w-100" @title>
-            <div class="col-6 pl-0 h-100">
+            <div class="col-6 ps-0 h-100">
                 <app-entity-options [advertiser]="data?.advertiser?.name" [brand]="data?.brand?.name" 
                     [options]="data?.campaignOptions" [loaded]="loaded"></app-entity-options>
             </div>
@@ -13,7 +13,7 @@
                 [metaDataConfig]="metaDataConfig" (expandEvent)="onExpandMetadata($event)" (outputData)="getBaseData($event)"></app-meta-data-grid>
                 
             <delivery-status *ngIf="!expandMetaData" [context]="'campaign'" [id]="id" [param]="'campaign'" (expandEvent)="onExpandWidget($event)"
-                [ngClass]="expandWidget? 'col-12 px-0' : 'w-46 pr-0 col'"></delivery-status>
+                [ngClass]="expandWidget? 'col-12 px-0' : 'w-46 pe-0 col'"></delivery-status>
         </div>
     </div>
     <div class="bottom-half d-flex w-100" id="tabs">

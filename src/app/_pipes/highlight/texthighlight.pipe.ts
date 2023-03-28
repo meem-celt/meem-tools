@@ -15,11 +15,11 @@ export class TexthighlightPipe implements PipeTransform {
       }).join('|');
       const regex = new RegExp(pattern, 'gi');
       const text = this.truncatedText.replace(regex, (match) => `<span class = "background-light-blue">${match}</span>`);
-      const html = `<span class="t-12 d-color ml-2">${text}</span>`
+      const html = `<span class="t-12 d-color ms-2">${text}</span>`
       return html;
     } else {
       this.setEllipsesText(width, data, showTooltip);
-      const html = `<span class="t-12 d-color ml-2">${this.truncatedText}</span>`
+      const html = `<span class="t-12 d-color ms-2">${this.truncatedText}</span>`
       return html;
     }
   }

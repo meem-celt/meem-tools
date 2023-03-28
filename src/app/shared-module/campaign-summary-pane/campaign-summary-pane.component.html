@@ -1,16 +1,16 @@
 <app-skelton-loader *ngIf="!loaded" height="465" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
 <div class="bw-color rounded h-100" id="result_panel" *ngIf="loaded" @bottom-half>
   <div class="row d-flex justify-content-between top-header m-0 loadingAnim">
-    <div class="sbh-14 pt-1 pb-1 d-color ml-1">Campaigns ({{ getFilterCount(data | filter:searchText) }})</div>
+    <div class="sbh-14 pt-1 pb-1 d-color ms-1">Campaigns ({{ getFilterCount(data | filter:searchText) }})</div>
     <div class="col text-right" *ngIf="data.length > 0">
       <div class="row d-flex flex-row-reverse">
-        <span (clickOutside)="searchInput = searchText.length !== 0" class="d-inline-flex pl-0">
-          <span class="pt-1 pr-1">
+        <span (clickOutside)="searchInput = searchText.length !== 0" class="d-inline-flex ps-0">
+          <span class="pt-1 pe-1">
             <a href="Javascript:;" (click)="searchInput = true">
-              <span class="icon2-search ic-16 pl-0 sg-color"></span>
+              <span class="icon2-search ic-16 ps-0 sg-color"></span>
             </a>
           </span>
-          <span *ngIf="searchInput" class="pl-0">
+          <span *ngIf="searchInput" class="ps-0">
             <span *ngIf="searchText.length > 0" class="icon2-cross ic-8 l-color search-cross cursor"
               (click)="searchText = ''; searchInput = false"></span>
             <input class="material-text-field" type="text" placeholder="Search" (keyup)="onKeyUp($event)" />

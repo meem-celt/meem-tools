@@ -2,15 +2,15 @@
     <ng-container *ngIf="modalLoaded; else notLoaded">
         <div class="d-flex justify-content-between p-4 border-bottom flex-grow-1 flex-shrink-1">
             <div class="d-flex pull-left mb-0 align-items-center">
-                <span class="sbh-20 d-color mr-3">Creatives</span>
-                <span class="type-header sbh-12 d-color p-2 text-uppercase mr-3">ad type: {{ adData.type.name.toUpperCase() }}</span>
+                <span class="sbh-20 d-color me-3">Creatives</span>
+                <span class="type-header sbh-12 d-color p-2 text-uppercase me-3">ad type: {{ adData.type.name.toUpperCase() }}</span>
             </div>
-            <div class="d-flex ml-auto align-items-center">
+            <div class="d-flex ms-auto align-items-center">
                 <!-- <button *ngIf="adData.type.name == 'Image'" class="btn wizard-btn" (click)="bulk.click()">
                     Bulk Upload
                 </button> -->
                 <input #bulk type="file" [hidden]="true" multiple [accept]="acceptFileTypes" (change)="bulkUpload(bulk)" />
-                <button type="button" class="close ml-4 mr-2" aria-label="Close" (click)="closeModal()">
+                <button type="button" class="close ms-4 me-2" aria-label="Close" (click)="closeModal()">
                     <span class="icon2-cross fs-16 sg-color"></span>
                 </button>
             </div>
@@ -45,7 +45,7 @@
                                         <ngx-doc-viewer *ngIf="!creativeSubmitData[i]['file']" [url]="creativeData[i]['file']" 
                                             [disableContent]="'popout'" viewer="google" class="viewer-wrapper h-100"></ngx-doc-viewer>
                                         <div *ngIf="creativeSubmitData[i]['file']" class="d-flex flex-column justify-content-center align-items-center">
-                                            <span class="ic-24 pww-color cursor html-icon">&lt;/&gt;</span>
+                                            <span class="ic-24 pww-color cursor htms-icon">&lt;/&gt;</span>
                                             <!-- (click)="openHtmlPopup(i)" -->
                                         </div>
                                     </ng-container>
@@ -62,10 +62,10 @@
                                 dropZoneClassName="upload-component-dropzone-wrapper" (onFileDrop)="dropped($event, i)" [accept]="acceptFileTypes">
                                 <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
                                     <span *ngIf="isOverrideMacro" class="icon3-link ic-12 pww-color position-absolute cursor" (click)="isUrlClick[i] = !isUrlClick[i]"></span>
-                                    <span *ngIf="adSubmitData?.['type']?.name == 'Rich Media (HTML)'" class="ic-10 pww-color position-absolute cursor html-icon" (click)="openHtmlPopup(i)">&lt;/&gt;</span>
+                                    <span *ngIf="adSubmitData?.['type']?.name == 'Rich Media (HTML)'" class="ic-10 pww-color position-absolute cursor htms-icon" (click)="openHtmlPopup(i)">&lt;/&gt;</span>
                                     <div class="row mt-4 mb-4 cursor upload-file justify-content-center align-items-center" (click)="openFileSelector()">
                                         <span class="ic-48 icon3-upload d-block"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>
-                                        <div class="ml-3 mt-2 t-12 d-color">
+                                        <div class="ms-3 mt-2 t-12 d-color">
                                             <span class="pb-color"><a>Upload file </a></span>or just drag and drop here.
                                             <br>
                                             <br>
@@ -90,7 +90,7 @@
                                 <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
                                     <div class="row mt-4 mb-4 cursor upload-file justify-content-center align-items-center" (click)="openFileSelector()">
                                         <span class="ic-48 icon3-upload d-block"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>
-                                        <div class="ml-3 mt-2 t-12 d-color">
+                                        <div class="ms-3 mt-2 t-12 d-color">
                                             <span class="pb-color"><a>Upload file </a></span>or just drag and drop here.
                                             <br>
                                             <br>
@@ -109,10 +109,10 @@
                             </ngx-file-drop>
                         </div>
                         <div class="mt-3 mb-2 d-flex position-relative flex-wrap">
-                            <div *ngFor="let creative of creativeData; let i = index" class="d-flex flex-column position-relative audio-wrapper mr-3 mb-3">
+                            <div *ngFor="let creative of creativeData; let i = index" class="d-flex flex-column position-relative audio-wrapper me-3 mb-3">
                                 <div class="d-flex justify-content-between align-items-center">
                                     <span class="t-14 d-color p-3">{{ creative.name || creativeSubmitData[i]['name'] }}</span>
-                                    <span class="icon2-cross ic-8 pww-color cursor mr-3" (click)="deleteAudio(i)"></span>
+                                    <span class="icon2-cross ic-8 pww-color cursor me-3" (click)="deleteAudio(i)"></span>
                                 </div>
                                 <audio [src]="creativeSubmitData[i]['file'] ? creativeSubmitData[i]['bypassUrl'] : creativeData[i]['file']" controls></audio>
                             </div>
@@ -130,7 +130,7 @@
             </div>
         </div>
         <div class="d-flex flex-row-reverse px-4 py-3">
-            <button class="btn btn-primary btn-md mr-2" (click)="submit()">
+            <button class="btn btn-primary btn-md me-2" (click)="submit()">
                 Save
             </button>
         </div>

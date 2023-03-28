@@ -1,7 +1,7 @@
-<div *ngIf="data" class="ml-3">
+<div *ngIf="data" class="ms-3">
     <span *ngIf="data.type == 'progressBar'">
       <i class="live_badge"></i>
-      <span class="ml-2 sbh-12 live ts8">LIVE</span>
+      <span class="ms-2 sbh-12 live ts8">LIVE</span>
     </span>
     <span *ngIf="data.type == 'pipeline'">
       <div class="d-flex align-items-center" style="margin-left: 1px;">
@@ -17,8 +17,8 @@
           </span>
         </i>
         <div class="d-flex flex-column">
-        <span class="t-12 w-color ml-2"> {{ data['text'] }} </span>
-        <span class="t-10 w-color ml-2" *ngIf="data['text']=='Pending Approval'"> {{ data['sub-text'] }} </span>
+        <span class="t-12 w-color ms-2"> {{ data['text'] }} </span>
+        <span class="t-10 w-color ms-2" *ngIf="data['text']=='Pending Approval'"> {{ data['sub-text'] }} </span>
       </div>
       </div>
     </span>

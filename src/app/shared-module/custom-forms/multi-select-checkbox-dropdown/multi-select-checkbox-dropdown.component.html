@@ -5,14 +5,14 @@
         <i class="icon ic-12 icon2-search"></i>
       </span>
     </div>
-    <input class="form-control pl-0 t-10 sg-color h-100 rounded-right" type="text" [id]="fields.key"
+    <input class="form-control ps-0 t-10 sg-color h-100 rounded-right" type="text" [id]="fields.key"
       [placeholder]="fields.placeHolder" (input)="search($event.target.value)" autocomplete="off"
       appFieldFocus />
     <input type="hidden" [formControlName]="fields.key" appFieldFocus />
   </div>
 
   <div id="horizontal-scroll" (scroll)="!singleCheckbox && scroll()" class="overflow-auto text-12 d-color scrollable-menu"
-    [ngClass]="singleCheckbox ? 'ml-4' : 'p-2'">
+    [ngClass]="singleCheckbox ? 'ms-4' : 'p-2'">
     <div class="custom-control custom-checkbox my-2 d-flex" *ngFor="let option of options; let i = index;">
       <input class="custom-control-input" type="checkbox" id="item{{option.id}}{{fields.key}}"
         (change)="updateSelection($event, option.id)" [checked]="checkIfAlreadySelected(option.id)">

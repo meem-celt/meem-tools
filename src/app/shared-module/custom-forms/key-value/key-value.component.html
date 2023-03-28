@@ -5,23 +5,23 @@
             </div>
         </div>
     </div>
-    <div class="mb-2 pl-3 pt-4 section" [ngClass]="mini ? '' : 'mr-5'">
+    <div class="mb-2 ps-3 pt-4 section" [ngClass]="mini ? '' : 'me-5'">
         <div class="d-flex flex-row justify-content-between">
             <span class="sbh-12 section-name">Section {{formData.section}}</span>
-            <button type="button" (click)="removeSection(formData.id)" class="btn btn-link sbh-12 pr-4 remove-section">
+            <button type="button" (click)="removeSection(formData.id)" class="btn btn-link sbh-12 pe-4 remove-section">
                 Delete Section</button>
         </div>
-        <form [formGroup]="form" class="pl-1">
+        <form [formGroup]="form" class="ps-1">
             <div class="main-form" [formArrayName]="formData.id" *ngFor="let a of formData.data; let i = index">
                 <div [formGroupName]="i">
-                    <div class="row d-flex pl-3 align-items-center">
+                    <div class="row d-flex ps-3 align-items-center">
                         <div [ngClass]="field.controlType === 'simpleDropDown' ? (mini ? 'col-3' : 'col-2') : 'col-4 p-0'" *ngFor="let field of formFields" class="fields">
                             <app-key-value-input-fields [fields]="field" [form]="a" (keyChanges)='geKey($event)'
                                 (click)=onChange()>
                             </app-key-value-input-fields>
                         </div>
-                        <div class="hover-options-text ml-auto" [ngClass]="mini ? '' : 'mr-3'" (click)="deleteItem(formData.id,i)">
-                            <div class="icon2-cross ic-12 mr-4 mt-3 cg-color cursor"></div>
+                        <div class="hover-options-text ms-auto" [ngClass]="mini ? '' : 'me-3'" (click)="deleteItem(formData.id,i)">
+                            <div class="icon2-cross ic-12 me-4 mt-3 cg-color cursor"></div>
                         </div>
                     </div>
                 </div>

@@ -5,7 +5,7 @@
     <hr>
     <div class="col flex-column d-flex justify-content-between pt-3 pb-3">
         <div class="row d-flex justify-content-start align-items-center pw-color cursor" *ngFor="let data of widgets" (click)="getDynamicTab(data.key)">
-            <span class="sbh-14 w-color mr-3" *ngIf="data.count>=0">{{ data.count }}</span>
+            <span class="sbh-14 w-color me-3" *ngIf="data.count>=0">{{ data.count }}</span>
             <span class="t-12" *ngIf="data.name">{{ data.name | clientNameConvention | async }}</span>
         </div>
     </div>
