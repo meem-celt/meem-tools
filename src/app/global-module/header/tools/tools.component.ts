@@ -35,7 +35,7 @@ export class ToolsComponent implements OnInit {
     if (config?.type) {
       this.formUtilService.setCreateEntityForm(config, false, {}, {});
     }
-  }
+  }  
 
   get toolsActive() {
     return this.router.url.includes('tools');

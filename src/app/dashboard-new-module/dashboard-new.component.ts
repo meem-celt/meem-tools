@@ -91,7 +91,7 @@ export class DashboardNewComponent implements OnInit {
         if (this.userService.userProfileDetails?.is_superuser) {
           this.apply = true;
         } else {
-          this.router.navigateByUrl('systems/pageNotFound', { replaceUrl: true });
+          this.router.navigateByUrl('systems/pageNotFound');
         }
       }
     });
@@ -149,10 +149,10 @@ export class DashboardNewComponent implements OnInit {
           this.cdr.detectChanges();
         });
       } else {
-        this.router.navigateByUrl('systems/pageNotFound', { replaceUrl: true });
+        this.router.navigateByUrl('systems/pageNotFound');
       }
     }, error: error => {
-      this.router.navigateByUrl('systems/pageNotFound', { replaceUrl: true });
+      this.router.navigateByUrl('systems/pageNotFound');
     }});
   }
 

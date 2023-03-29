@@ -273,9 +273,8 @@ export class SearchComponent implements AfterViewInit {
 			if (this.toggle) {
 				this.modelWiseSearchHistory = this.basicSearchHistory.filter(history => history.content_type === this.activeModel['model']);
 			}
-			setTimeout(() => {
+			setTimeout(res => {
 				this.basicSearchFetch = true;
-				this.cdr.detectChanges();
 			}, 500)
 		});
 	}
