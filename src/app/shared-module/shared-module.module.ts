@@ -410,8 +410,7 @@ import { InformationComponent } from './datatable/cell/information/information.c
     LoaderComponent,
     PopupInfoComponent,
     SimpleDatatableComponent,
-    StatusIconComponent,
-    NgxFileDropModule
+    StatusIconComponent
   ],
   providers: [
     FormatNumberPipe,

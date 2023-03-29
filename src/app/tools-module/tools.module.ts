@@ -28,6 +28,7 @@ import { DashboardNewModule } from '../dashboard-new-module/dashboard-new.module
 import { DashboardModule } from '../dashboard-module/dashboard.module';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { FullCalendarModule } from '@fullcalendar/angular';
+import { NgxFileDropModule } from 'ngx-file-drop';
 
 @NgModule({
   declarations: [
@@ -61,7 +62,8 @@ import { FullCalendarModule } from '@fullcalendar/angular';
     DashboardNewModule,
     DashboardModule,
     TooltipModule.forRoot(),
-    FullCalendarModule
+    FullCalendarModule,
+    NgxFileDropModule
   ],
   exports: [
     TicketTimelineComponent,

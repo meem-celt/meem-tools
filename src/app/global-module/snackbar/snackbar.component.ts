@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Snack } from 'src/app/_models/snackbar';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -6,8 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 @Component({
   selector: 'app-snackbar',
   templateUrl: './snackbar.component.html',
-  styleUrls: ['./snackbar.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./snackbar.component.scss']
 })
 export class SnackbarComponent implements OnInit, OnDestroy {
   snacks: Array<Snack> = [];

@@ -71,6 +71,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.sharedValueByShareService();
     this.getValueByShareService();
     this.setDynamicFilters();
+    this.processValueUsingValueListener();
     if (this.form) {
       setTimeout(() => {
         if(!this.form['isEditForm']) {
@@ -1094,6 +1095,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   ngOnDestroy() {
+    if (this.changeListenerSubscriber) {
+      this.changeListenerSubscriber.unsubscribe();
+    }
     if (this.dialogListenerSubscriber) {
       this.dialogListenerSubscriber.unsubscribe();
     }

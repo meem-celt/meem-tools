@@ -12,7 +12,7 @@ export class InternalServerErrorComponent {
   constructor(public router: Router, public location: Location, private userService: UserService) { }
 
   home() {
-    this.router.navigateByUrl(this.userService.userProfileDetails.starting_page);
+    this.router.navigateByUrl(this.userService.userProfileDetails.landing_page);
   }
 
   reload() {

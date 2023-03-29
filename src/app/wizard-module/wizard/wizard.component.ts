@@ -580,6 +580,10 @@ export class WizardComponent implements OnInit {
           if (this.errorFieldSubscriptions[this.errorFields[i]]) {
             this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
           }
+          setTimeout(() => {
+            formField.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
+            event.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
+          }, currentPage ? 0 : 1500);
           if (first) {
             first = false;
             setTimeout(() => {
@@ -588,13 +592,8 @@ export class WizardComponent implements OnInit {
                 firstElementWithError.scrollIntoView({ behavior: "smooth", block: "end" });
               }
               this.cdr.detectChanges();
-            }, currentPage ? 0 : 2000);
+            }, currentPage ? 250 : 1750);
           }
-          setTimeout(() => {
-            formField.markAsTouched();
-            formField.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
-            event.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
-          }, currentPage ? 0 : 1500);
           this.errorFieldSubscriptions[this.errorFields[i]] = formField.valueChanges.pipe(pairwise()).subscribe(([previousValue, currentValue]) => {
             if (previousValue != currentValue) {
               formField.setErrors(null);

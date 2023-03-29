@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { Router, NavigationEnd, NavigationStart, ActivatedRoute, ResolveStart } from '@angular/router';
 import { lastValueFrom } from 'rxjs';
 import { NgxHotjarService } from 'ngx-hotjar';
@@ -19,8 +19,7 @@ import { environment } from 'src/environments/environment';
 @Component({
   selector: 'app-analytics',
   templateUrl: './analytics.component.html',
-  styleUrls: ['./analytics.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./analytics.component.scss']
 })
 export class AnalyticsComponent implements OnInit {
   previousPage = '';
@@ -84,12 +83,8 @@ export class AnalyticsComponent implements OnInit {
         }
       }
       if (event instanceof ResolveStart) {
-        if (event.url != event.urlAfterRedirects) {
-          if (['/systems/pageNotFound', '/systems/permissionDenied'].includes(event.urlAfterRedirects)) {
-            localStorage.setItem('previousUrl', event.url);
-          } else {
-            localStorage.removeItem('previousUrl');
-          }
+        if (!event.url.includes('systems')) {
+          localStorage.setItem('previousUrl', event.url);
         }
         let route = event.url;
         let routeRedirect = event.urlAfterRedirects;

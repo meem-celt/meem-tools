@@ -17,11 +17,11 @@
             <span *ngIf="fields?.metaData?.patternCustomError">{{ fields.errorLabel }}.</span>
         </span>
         <span *ngIf="fieldControl.errors?.customError">
-            {{ fieldControl.errors.customError }}.
+            {{ fieldControl.errors.customError }}
         </span>
         <span *ngIf="fieldControl.errors?.email">
             <span *ngIf="!fields?.metaData?.customError">Please enter a valid email address</span>
-            <span *ngIf="fields?.metaData?.customError">{{ fields.errorLabel }}.</span>
+            <span *ngIf="fields?.metaData?.customError">{{ fields.errorLabel }}</span>
         </span>
         <span *ngIf="fieldControl.errors?.required">
             {{ formatText + ' is a required field.' }} 

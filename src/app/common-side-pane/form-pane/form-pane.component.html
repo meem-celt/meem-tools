@@ -15,7 +15,7 @@
                 (changeTab)="changeTab($event)"></app-pane-tabs>
         </div>
 
-        <div *ngIf="!isTab || loader" [ngSwitch]="activeTab.controlType">
+        <div *ngIf="(!isTab || loader) && activeTab?.controlType" [ngSwitch]="activeTab.controlType">
             <div *ngSwitchCase="'basicDetailsComponent'">
                 <div *ngTemplateOutlet="mainTab"></div>
             </div>

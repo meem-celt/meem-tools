@@ -55,7 +55,7 @@ export class AuthenticationService {
             this.mixpanelService.loggedIn();
             this.messagingService.requestPermission();
             this.messagingService.receiveMessage();
-            this.router.navigateByUrl(this.userService.userProfileDetails.starting_page);
+            this.router.navigateByUrl(this.userService.userProfileDetails.landing_page);
             this.dataShare.setLoaderState({ loading: false });
         });
     }

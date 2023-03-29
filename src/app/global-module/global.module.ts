@@ -42,6 +42,7 @@ import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
+import { NgxFileDropModule } from 'ngx-file-drop';
 import { ImageCropperModule } from 'ngx-image-cropper';
 import { NgxHotjarModule } from 'ngx-hotjar';
 import { ChartistModule } from 'ng-chartist';
@@ -82,6 +83,7 @@ import { ToolsComponent } from './header/tools/tools.component';
     ModalModule.forRoot(),
     TooltipModule.forRoot(),
     BsDropdownModule.forRoot(),
+    NgxFileDropModule,
     ImageCropperModule,
     NgxHotjarModule,
     ChartistModule

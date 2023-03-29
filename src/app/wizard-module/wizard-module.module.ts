@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { TreeModule } from '@circlon/angular-tree-component';
+import { NgxFileDropModule } from 'ngx-file-drop';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { SharedModuleModule } from './../shared-module/shared-module.module';
@@ -60,6 +61,7 @@ import { BulkWizardService } from './_service/bulk-wizard.service';
     SharedModuleModule,
     ModalModule.forRoot(),
     TreeModule,
+    NgxFileDropModule,
     TooltipModule.forRoot()
   ],
   providers: [
