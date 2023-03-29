@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { LoginModel } from '../../_models/login';
@@ -11,14 +11,13 @@ import { MixpanelService } from '../../_services/mixpanel.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { NgxOtpField } from '../../shared-module/custom-forms/ngx-otp-input/ngx-otp-input.field';
 import { StartupService } from '../../_services/startUp.service';
-import { Client } from '../../_models/client.model';
+import { Client } from './client.model';
 import { AppConfig } from 'src/app/app.config';
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./login.component.scss']
 })
 export class LoginComponent implements OnInit {
   loginForm: UntypedFormGroup;

@@ -3,8 +3,7 @@ import { UntypedFormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-status-icon',
-  templateUrl: './status-icon.component.html',
-  styleUrls: ['./status-icon.component.scss']
+  templateUrl: './status-icon.component.html'
 })
 export class StatusIconComponent {
   @Input() fields: any;

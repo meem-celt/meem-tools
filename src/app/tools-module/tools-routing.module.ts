@@ -9,7 +9,7 @@ import { RevenueReconComponent } from './revenue-recon/revenue-recon.component';
 import { RevenueDrillDownComponent } from './revenue-drill-down/revenue-drill-down.component';
 import { SupplyCenterComponent } from './supply-center/supply-center.component';
 import { SupplyDemandManagementComponent } from './supply-demand-management/supply-demand-management.component';
-import { AuthGuard } from 'src/app/_helper/_utility/auth.guard';
+import { AuthGuard } from 'src/app/_helper/auth.guard';
 
 const routes: Routes = [
   { path: 'ticketSummary', component: TicketsSummaryComponent, canActivate: [AuthGuard] },

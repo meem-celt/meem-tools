@@ -1,4 +1,4 @@
-import { Component, ChangeDetectorRef, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectorRef, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -10,7 +10,6 @@ import { UtilsService } from 'src/app/_services/utils.service';
   selector: 'app-channels',
   templateUrl: './channels.component.html',
   styleUrls: ['./channels.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class:'d-flex container-fluid'
   }
@@ -41,7 +40,7 @@ export class ChannelsComponent implements OnInit {
     if (!this.utilsService.isPageComponentActions('removeAgency')) {
       this.getAgency();
       this.loader = true
-    }
+    }   
   }
 
   getAdvertiser() {

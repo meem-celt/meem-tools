@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { SimulationComponent } from './simulation/simulation.component';
-import { AuthGuard } from '../_helper/_utility/auth.guard';
+import { AuthGuard } from '../_helper/auth.guard';
 import { CreateSimulationComponent } from './simulation/create-simulation/create-simulation.component';
 import { SimulationDetailsComponent } from './simulation/simulation-details/simulation-details.component';
 

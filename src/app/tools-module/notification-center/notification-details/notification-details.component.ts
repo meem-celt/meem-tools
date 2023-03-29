@@ -130,8 +130,6 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
       } else {
         this.unsetLoader();
       }
-    } else {
-      this.unsetLoader();
     }
   }
 

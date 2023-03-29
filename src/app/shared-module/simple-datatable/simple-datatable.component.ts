@@ -39,7 +39,7 @@ export class SimpleDatatableComponent {
   getSummaryTableConfig() {
     let params = {};
     params['name'] = this.name + "-summaryTable";
-    params['type'] = "summaryTable";
+    params['type'] = "ComponentConfig";
     lastValueFrom(this.api.getConfiguration(this.api.toQueryParams(params))).then(async result => {
       if (result && Array.isArray(result) && result.length > 0) {
         this.overAllConfig = result[0]?.config ?? {};

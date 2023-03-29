@@ -31,6 +31,7 @@ import { ModalModule } from 'ngx-bootstrap/modal';
 import { TimepickerModule } from 'ngx-bootstrap/timepicker';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { NgxDocViewerModule } from 'ngx-doc-viewer';
+import { NgxFileDropModule } from 'ngx-file-drop';
 import { ImageCropperModule } from 'ngx-image-cropper';
 
 /* Services */
@@ -78,6 +79,7 @@ describe('TextBoxComponent', () => {
         NgxDatatableModule,
         ReactiveFormsModule,
         NgxDocViewerModule,
+        NgxFileDropModule,
         ImageCropperModule,
         BsDatepickerModule.forRoot(),
         ModalModule.forRoot(),
