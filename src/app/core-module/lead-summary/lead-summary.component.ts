@@ -1,4 +1,4 @@
-import { Component, ChangeDetectorRef, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectorRef, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -9,7 +9,6 @@ import { ClientNameConventionService } from 'src/app/_services/clientNameConvent
   selector: 'app-lead-summary',
   templateUrl: './lead-summary.component.html',
   styleUrls: ['./lead-summary.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'd-flex container-fluid'
   }

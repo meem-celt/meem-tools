@@ -3,7 +3,7 @@ import { CalendarOptions, DateSelectArg, EventApi, EventClickArg } from '@fullca
 import { format } from 'date-fns/esm';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
-import { CalenderUtility } from '../../../_helper/_utility/calender.utils';
+import { CalenderUtility } from '../../../_utility/calender.utils';
 
 @Component({
   selector: 'app-calender',

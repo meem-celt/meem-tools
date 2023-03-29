@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
@@ -7,7 +7,6 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 @Component({
   selector: 'app-simulation',
   templateUrl: './simulation.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'd-flex container-fluid'
   }

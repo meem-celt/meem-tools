@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { addDays, addYears, endOfMonth, format, startOfMonth } from 'date-fns/esm';
@@ -12,7 +12,6 @@ import { Utility } from 'src/app/_helper/utils';
 @Component({
   selector: 'app-tickets-summary',
   templateUrl: './tickets-summary.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'd-flex flex-column container-fluid dashwrap'
   }
@@ -57,8 +56,7 @@ export class TicketsSummaryComponent implements OnInit {
     private dataShare: DataShareService,
     private router: Router,
     private breadcrumbService: BreadcrumbService,
-    private userService: UserService,
-    private cdr: ChangeDetectorRef) { }
+    private userService: UserService) { }
 
   ngOnInit(): void {
     let today = new Date();
@@ -292,7 +290,6 @@ export class TicketsSummaryComponent implements OnInit {
       if (Object.keys(formatData).length && !Utility.deepEqual(this.globalFilter, formatData)) {
         this.globalFilter = {...formatData};
       }
-      this.cdr.detectChanges();
     });
     this.dataShare.setStickyHeaderTitle({ 'page': 'tickets', 'title': 'Tickets' });
     this.dataShare.setPermission('admin');

@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
+import { CreateButton } from './createButton';
 import { DatatableUrlReform } from '../../../_utility/DatatableUrlReform';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -73,10 +74,8 @@ export class CreateButtonComponent implements OnInit {
           } else {
             this.createConfig = [];
           }
-          this.cdr.detectChanges();
         });
       }
-      this.cdr.detectChanges();
     });
   }
 

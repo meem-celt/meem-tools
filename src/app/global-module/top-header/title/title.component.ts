@@ -78,9 +78,9 @@ export class TitleComponent {
         let config = result.reverse().filter(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == this.pageDetails.title)));
         if (config && config.length > 0) {
           this.showGlobalFilter = true;
+          this.cdr.detectChanges();
         }
       }
-      this.cdr.detectChanges();
     });
   }
 
@@ -96,6 +96,18 @@ export class TitleComponent {
         this.channelLoader = true;
       }
     });
+  }
+
+  get getLeadDetailPageStatus() {
+    let flag: boolean;
+    this.includeStatusRoutes.forEach(route => {
+      if (this.router.url.includes(route)) {
+        flag = true;
+      } else {
+        flag = false;
+      }
+    });
+    return flag;
   }
 
   getTitleState(ObjectState) {

@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, ViewChild, ElementRef, HostListener, Renderer2, ChangeDetectorRef, Inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, AfterViewInit, ViewChild, ElementRef, HostListener, Renderer2, ChangeDetectorRef, Inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { UntypedFormControl } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
@@ -14,8 +14,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 @Component({
 	selector: 'app-search',
 	templateUrl: './search.component.html',
-	styleUrls: ['./search.component.scss'],
-	changeDetection: ChangeDetectionStrategy.OnPush
+	styleUrls: ['./search.component.scss']
 })
 export class SearchComponent implements AfterViewInit {
 	@ViewChild('inputSearchField', { static: true }) inputSearchField: ElementRef;
@@ -78,7 +77,6 @@ export class SearchComponent implements AfterViewInit {
 		this.api.getActiveSearchModel().subscribe(results => {
 			this.searchModels = results;
 			this.activeModel = this.searchModels[0];
-			this.cdr.detectChanges();
 		});
 	}
 
@@ -101,7 +99,6 @@ export class SearchComponent implements AfterViewInit {
 					this.basicSearchFetch = false;
 					this.getSearchHistory();
 				}
-				this.cdr.detectChanges();
 			});
 		} else {
 			this.placeholder = 'anything';
@@ -134,8 +131,8 @@ export class SearchComponent implements AfterViewInit {
 					}
 					if (count === this.searchModels.length) {
 						this.basicSearchFetch = true;
+						this.cdr.detectChanges();
 					}
-					this.cdr.detectChanges();
 				});
 			});
 		}
@@ -164,9 +161,8 @@ export class SearchComponent implements AfterViewInit {
 			} else {
 				this.nextUrl = null;
 			}
-			setTimeout(() => {
+			setTimeout(res => {
 				this.advanceSearchFetch = true;
-				this.cdr.detectChanges();
 			}, 500)
 		}, error: (error: HttpErrorResponse) => {
 			if (error.status === 400) {

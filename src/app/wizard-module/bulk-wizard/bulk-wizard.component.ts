@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -13,7 +13,6 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
   selector: 'bulk-wizard',
   templateUrl: './bulk-wizard.component.html',
   styleUrls: ['./bulk-wizard.component.scss'],
-  // changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'h-100'
   }
@@ -284,7 +283,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
         const mataDataAPI = checkForLeadType['value'][leadType];
         this.activeWizardTab.meta = mataDataAPI ? this.activeWizardTab['meta'][mataDataAPI] : this.activeWizardTab['meta'][checkForLeadType['value']['default']];
       }
-      let bulkService = new BulkService(this.service, this.dataShare, this.mixpanelService, this.fieldCS, this.cdr);
+      let bulkService = new BulkService(this.service, this.dataShare, this.mixpanelService, this.fieldCS);
       bulkService.mixpanelTitle = this.mixpanelTitle;
       bulkService.activityStartTime = this.activityStartTime;
       bulkService.processData(this.activeWizardTab.meta, data, rawData);

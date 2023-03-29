@@ -1,4 +1,3 @@
-import { ChangeDetectorRef } from "@angular/core";
 import { lastValueFrom } from "rxjs";
 import { FieldControlService } from "src/app/shared-module/custom-forms/_service/field-control.service";
 import { Utility } from "src/app/_helper/utils";
@@ -18,8 +17,7 @@ export class BulkService {
     constructor(private apiService: ApiService,
         private dataShare: DataShareService,
         private mixpanelService: MixpanelService,
-        private fieldCS: FieldControlService,
-        private cdr: ChangeDetectorRef) { }
+        private fieldCS: FieldControlService) { }
 
     process(data, rawData, path) {
         if (path.length === 0) {
@@ -34,7 +32,6 @@ export class BulkService {
                         if (validRawData) {
                             rawData[index] = processedRawData;
                         }
-                        this.cdr.detectChanges();
                     })
                 });
             }

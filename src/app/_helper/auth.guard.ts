@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Router, CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { map } from 'rxjs/operators';
-import { PageComponentActionsService } from '../../_services/pageConfig.service';
-import { Utility } from '../utils';
+import { PageComponentActionsService } from '../_services/pageConfig.service';
+import { Utility } from '../_helper/utils';
 
 @Injectable({ providedIn: 'root' })
 export class AuthGuard implements CanActivate {
