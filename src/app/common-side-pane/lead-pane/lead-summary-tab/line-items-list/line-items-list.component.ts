@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthGuard } from 'src/app/_helper/_utility/auth.guard';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -15,10 +16,14 @@ export class LineItemsListComponent {
   popUpData: any = {};
 
 
-  constructor(private router: Router, private dataShare: DataShareService) { }
+  constructor(private router: Router,
+    private dataShare: DataShareService,
+    private authGuard: AuthGuard) { }
 
-  navigate(id: string) {
-    this.router.navigate(['/core/lineItemDetail/', id]);
+  async navigate(id: string) {
+    if (await this.authGuard.isUrlActive('/core/lineItemDetail')) {
+      this.router.navigate(['/core/lineItemDetail/', id]);
+    }
   }
 
   setPopupData(event: any, data: any, isShowPopUp:boolean) {
