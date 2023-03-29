@@ -11,7 +11,7 @@ import { MixpanelService } from '../../_services/mixpanel.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { NgxOtpField } from '../../shared-module/custom-forms/ngx-otp-input/ngx-otp-input.field';
 import { StartupService } from '../../_services/startUp.service';
-import { Client } from '../../_models/client.model';
+import { Client } from './client.model';
 import { AppConfig } from 'src/app/app.config';
 
 @Component({
