@@ -7,7 +7,6 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
-import { MetricService } from 'src/app/_services/metric.service';
 import { Utility } from 'src/app/_helper/utils';
 import { environment } from 'src/environments/environment';
 import { Subscription } from 'rxjs';
@@ -27,7 +26,6 @@ export class TableChartComponent implements OnChanges {
   @Input() subFilter: any;
   @Input() data: any;
   @Input() multi = false;
-  @Input() download: number;
   timeDimension: string;
   height: number;
   columns: any[];
@@ -45,8 +43,7 @@ export class TableChartComponent implements OnChanges {
     private dataShare: DataShareService,
     private formUtilService: FormUtilService,
     private pageConfig: PageComponentActionsService,
-    private service: ApiService,
-    private metricService: MetricService
+    private service: ApiService
   ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -55,9 +52,6 @@ export class TableChartComponent implements OnChanges {
     }
     if (changes.data && changes.data.firstChange) {
       this.getDataTableConfigurations();
-    }
-    if (changes.download?.currentValue) {
-      this.downloadFile();
     }
   }
 
@@ -411,23 +405,5 @@ export class TableChartComponent implements OnChanges {
     if ((obj.scrollTop / (obj.scrollHeight - obj.offsetHeight)) * 100 > 97) {
       this.scrollEmit.emit(true);
     }
-  }
-
-  downloadFile() {
-    let url = this.config.url ?? 'core/report/';
-    let filter = {};
-    if (this.globalFilter) {
-      filter = { ...this.globalFilter };
-    }
-    if (this.subFilter) {
-      filter = { ...filter, ...this.subFilter };
-    }
-    let params = this.metricService.setParams(this.config, filter);
-    let downloadData = {
-      title: this.config?.title ?? 'chart',
-      columns: this.datatableConfig.meta.downloadFields,
-      dataDownloadObservable: this.service.postBaseURL(url, params)
-    };
-    this.dataShare.showDownloadPopup(downloadData);
   }
 }

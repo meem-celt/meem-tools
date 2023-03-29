@@ -2,10 +2,9 @@ import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from
 import { format } from 'date-fns/esm';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { MetricService } from 'src/app/_services/metric.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
-import { MetricService } from 'src/app/_services/metric.service';
-import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'dashboard-line-bar-chart',
@@ -195,8 +194,8 @@ export class LineBarChartComponent implements OnChanges {
     series: []
   };
 
-  constructor(private preference: PrefrencesService, private dataShare: DataShareService, private metricService: MetricService,
-    private service: ApiService) {
+  constructor(private preference: PrefrencesService, private dataShare: DataShareService, 
+    private metricService: MetricService) {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
       this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
@@ -217,9 +216,6 @@ export class LineBarChartComponent implements OnChanges {
     if (changes.config && !changes.config.firstChange) {
       this.setInitialValues();
       this.getData();
-    }
-    if (changes.download.currentValue) {
-      this.downloadFile();
     }
   }
 
@@ -582,40 +578,5 @@ export class LineBarChartComponent implements OnChanges {
     }
     this.setChartData();
     this.chartInstance.setOption(this.chartOption);
-  }
-
-  downloadFile() {
-    let columns = [];
-    if (!this.dimensions) {
-      columns.push({key: 'time_dimension', name: 'time_dimension', type: 'time_dimension'});
-    }
-    columns = [...columns, ...this.chartMetrics.map(metric => {
-      let obj = {};
-      if (metric.key) {
-        obj['key'] = metric.key;
-      }
-      if (metric.name) {
-        obj['name'] = metric.name;
-      }
-      if (metric.isPercentage) {
-        obj['type'] = 'percentage';
-      }
-      return obj
-    })];
-    let url = this.config.url ?? 'core/report/';
-    let filter = {};
-    if (this.globalFilter) {
-      filter = { ...this.globalFilter };
-    }
-    if (this.subFilter) {
-      filter = { ...filter, ...this.subFilter };
-    }
-    let params = this.metricService.setParams(this.config, filter);
-    let downloadData = {
-      title: this.config?.title ?? 'chart',
-      columns: columns,
-      dataDownloadObservable: this.service.postBaseURL(url, params)
-    };
-    this.dataShare.showDownloadPopup(downloadData);
   }
 }
