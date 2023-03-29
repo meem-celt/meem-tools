@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
-import { UtilsService } from './utils.service';
 import { Sorting } from '../shared-module/datatable/header-cell/header-cell.component';
 import { PrefrencesService } from './preferences.service';
 
@@ -10,8 +9,7 @@ import { PrefrencesService } from './preferences.service';
 export class MetricService {
     allowed_denied_metrics_by_dimension = {};
 
-    constructor(private utilService: UtilsService,
-        private preferences: PrefrencesService) {
+    constructor(private preferences: PrefrencesService) {
         this.preferences.getPreferences().subscribe(result => {
             const allowed_denied_metrics_by_dimension_index = result.findIndex(x => x['name'] === "allowed_denied_metrics_by_dimension");
             if (result[allowed_denied_metrics_by_dimension_index]) {

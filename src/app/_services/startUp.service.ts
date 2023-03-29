@@ -6,14 +6,18 @@ import { UserService } from './user.service';
 
 @Injectable()
 export class StartupService {
-    public startupData: any;
+    private _startupData: any;
 
     constructor(private http: HttpClient, private config: AppConfig, private userService: UserService) {}
         
     load(): Promise<any> {
         let observableArray: Array<Observable<any>> = [];
-        observableArray.push(this.http.get(this.config.base_api).pipe(tap((data: any) => this.startupData = data)));
+        observableArray.push(this.http.get(this.config.base_api).pipe(tap((data: any) => this._startupData = data)));
         observableArray.push(this.userService.load());
         return lastValueFrom(forkJoin(observableArray));
+    }
+
+    get startupData(): any {
+        return this._startupData;
     }
 }

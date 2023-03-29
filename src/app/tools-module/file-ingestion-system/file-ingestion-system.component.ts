@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { NgxFileDropEntry } from 'ngx-file-drop';
 import { lastValueFrom } from 'rxjs';
@@ -10,6 +10,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
   selector: 'app-file-ingestion-system',
   templateUrl: './file-ingestion-system.component.html',
   styleUrls: ['./file-ingestion-system.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'd-flex bw-color rounded'
   }

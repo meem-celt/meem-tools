@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { TreeModule } from '@circlon/angular-tree-component';
-import { NgxFileDropModule } from 'ngx-file-drop';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { SharedModuleModule } from './../shared-module/shared-module.module';
@@ -15,6 +14,7 @@ import { WizardRateDetailsComponent } from './wizard/wizard-rate-details/wizard-
 import { RateCardTreeComponent } from './wizard/wizard-rate-details/rate-card-tree/rate-card-tree.component';
 import { RateMatrixModalComponent } from './wizard/wizard-rate-details/rate-card-tree/rate-matrix-modal/rate-matrix-modal.component';
 import { WizardTargetingComponent } from './wizard/wizard-targeting/wizard-targeting.component';
+import { SimpleBulkOperationComponent } from './wizard/simple-bulk-operation/simple-bulk-operation.component';
 
 import { BulkWizardComponent } from './bulk-wizard/bulk-wizard.component';
 import { BulkGoalCreationComponent } from './bulk-wizard/bulk-goal-creation/bulk-goal-creation.component';
@@ -30,7 +30,6 @@ import { OverallLoaderComponent } from './bulk-wizard/datatable-summary/overall-
 
 import { WizardService } from './_service/wizard.service';
 import { BulkWizardService } from './_service/bulk-wizard.service';
-import { SimpleBulkOperationComponent } from './simple-bulk-operation/simple-bulk-operation.component';
 
 @NgModule({
   declarations: [
@@ -61,7 +60,6 @@ import { SimpleBulkOperationComponent } from './simple-bulk-operation/simple-bul
     SharedModuleModule,
     ModalModule.forRoot(),
     TreeModule,
-    NgxFileDropModule,
     TooltipModule.forRoot()
   ],
   providers: [

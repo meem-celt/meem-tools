@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { Router, NavigationEnd, NavigationStart, ActivatedRoute, ResolveStart } from '@angular/router';
 import { lastValueFrom } from 'rxjs';
 import { NgxHotjarService } from 'ngx-hotjar';
@@ -19,7 +19,8 @@ import { environment } from 'src/environments/environment';
 @Component({
   selector: 'app-analytics',
   templateUrl: './analytics.component.html',
-  styleUrls: ['./analytics.component.scss']
+  styleUrls: ['./analytics.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AnalyticsComponent implements OnInit {
   previousPage = '';
@@ -83,12 +84,8 @@ export class AnalyticsComponent implements OnInit {
         }
       }
       if (event instanceof ResolveStart) {
-        if (event.url != event.urlAfterRedirects) {
-          if (['/systems/pageNotFound', '/systems/permissionDenied'].includes(event.urlAfterRedirects)) {
-            localStorage.setItem('previousUrl', event.url);
-          } else {
-            localStorage.removeItem('previousUrl');
-          }
+        if (!event.url.includes('systems')) {
+          localStorage.setItem('previousUrl', event.url);
         }
         let route = event.url;
         let routeRedirect = event.urlAfterRedirects;
@@ -118,10 +115,12 @@ export class AnalyticsComponent implements OnInit {
         this.timeSpentOnPageStart1 = new Date().getTime();
 
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
+          this.isSystemsPage = true;
           this.pageLoadedEvent('Login');
           this.initialLoad = true;
           if (localStorage.getItem('currentUser') && this.userDetails?.landing_page) {
             this.router.navigateByUrl(this.userDetails.landing_page);
+            this.isSystemsPage = false;
           }
         } else if (event['url'].includes('systems') || event['urlAfterRedirects'].includes('systems')) {
           this.isSystemsPage = true;

@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Tab } from 'src/app/_models/tab.model';
 import { ApiService } from 'src/app/_services/api.service';
@@ -10,6 +10,7 @@ import { UserService } from 'src/app/_services/user.service';
   selector: 'app-settings',
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class:'d-flex container-fluid'
   }

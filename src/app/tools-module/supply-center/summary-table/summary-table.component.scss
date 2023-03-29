@@ -1,7 +1,5 @@
 @import 'voiro-color';
 
-
-
 .header {
     color: $shadow-blue-color;
     height: 44px;
@@ -9,5 +7,5 @@
 }
 
 .seperator {
-    border-color: #3A405E !important;
+    border-color: $popup-border-dark !important;
 }

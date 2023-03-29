@@ -7,7 +7,7 @@ import { AngularFireMessagingModule } from '@angular/fire/compat/messaging';
 
 // Services and helper
 import { AppConfig } from './app.config';
-import { JwtInterceptor } from './_helper/jwt.interceptor';
+import { JwtInterceptor } from './_helper/_utility/jwt.interceptor';
 import { PrefrencesService } from './_services/preferences.service';
 import { PageComponentActionsService } from './_services/pageConfig.service';
 import { HttpClientService } from './_services/http-client.service';

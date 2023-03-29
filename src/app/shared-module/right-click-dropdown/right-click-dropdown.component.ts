@@ -1,10 +1,9 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectorRef, Renderer2, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectorRef, Renderer2 } from '@angular/core';
 
 @Component({
   selector: 'right-click-dropdown',
   templateUrl: './right-click-dropdown.component.html',
-  styleUrls: ['./right-click-dropdown.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./right-click-dropdown.component.scss']
 })
 export class RightClickDropdownComponent implements OnChanges {
   @Output() selectedOption = new EventEmitter<any>();

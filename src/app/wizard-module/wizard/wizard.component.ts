@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ChangeDetectorRef, ElementRef } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectorRef, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -13,7 +13,8 @@ import { UntypedFormGroup } from '@angular/forms';
 @Component({
   selector: 'app-wizard',
   templateUrl: './wizard.component.html',
-  styleUrls: ['./wizard.component.scss']
+  styleUrls: ['./wizard.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class WizardComponent implements OnInit {
   @Input() name: string;
@@ -571,6 +572,10 @@ export class WizardComponent implements OnInit {
           if (this.errorFieldSubscriptions[this.errorFields[i]]) {
             this.errorFieldSubscriptions[this.errorFields[i]].unsubscribe();
           }
+          setTimeout(() => {
+            formField.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
+            event.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
+          }, currentPage ? 0 : 1500);
           if (first) {
             first = false;
             setTimeout(() => {
@@ -579,13 +584,8 @@ export class WizardComponent implements OnInit {
                 firstElementWithError.scrollIntoView({ behavior: "smooth", block: "end" });
               }
               this.cdr.detectChanges();
-            }, currentPage ? 0 : 2000);
+            }, currentPage ? 250 : 1750);
           }
-          setTimeout(() => {
-            formField.markAsTouched();
-            formField.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
-            event.setErrors({ 'incorrect': true, 'customError': this.errorSummary['errors'][this.errorFieldLabels[this.errorFields[i]]] });
-          }, currentPage ? 0 : 1500);
           this.errorFieldSubscriptions[this.errorFields[i]] = formField.valueChanges.pipe(pairwise()).subscribe(([previousValue, currentValue]) => {
             if (previousValue != currentValue) {
               formField.setErrors(null);

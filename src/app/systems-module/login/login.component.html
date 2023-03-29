@@ -56,6 +56,16 @@
                 </div>
             </div>
 
+            <ng-container *ngIf="(googleSSOEnabled || oneloginSSOEnabled) && enableVoiroLogin">
+                <hr>
+    
+                <div class="mt-5"></div>
+            </ng-container>
+
+            <button *ngIf="googleSSOEnabled" class="btn btn-primary btn-block" (click)="loginWithSSO('google')">Sign in with Google</button>
+
+            <button *ngIf="oneloginSSOEnabled" class="btn btn-primary btn-block" (click)="loginWithSSO('onelogin')">Sign in with OneLogin</button>
+
             <div *ngIf="errorMessage && !successMessage" class="mt-2 alert alert-danger text-center">
                 {{ errorMessage }}
             </div>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
@@ -6,7 +6,6 @@ import { ApiService } from 'src/app/_services/api.service';
 @Component({
   selector: 'cell-information',
   templateUrl: './information.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'ml-2'
   }
@@ -22,10 +21,10 @@ export class InformationComponent implements OnChanges {
   }
   
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.data.currentValue) {
+    if (changes.data?.currentValue) {
       this.responseData = null;
     }
-    if (changes.config.currentValue) {
+    if (changes.config?.currentValue) {
       if(this.config && this.config?.meta && this.config.meta?.information) {
         this.informationConfig = this.config.meta?.information;
       } else {
