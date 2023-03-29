@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { Router } from '@angular/router';
-import { AuthGuard } from 'src/app/_helper/_utility/auth.guard';
+import { AuthGuard } from 'src/app/_helper/auth.guard';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
