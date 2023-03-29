@@ -47,7 +47,6 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
       }
     }, 50);
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
-      console.log(this.fields.key,val)
       if (val === null || val === undefined) {
         this.singleDatePickerRef.nativeElement.value = null;
       }
