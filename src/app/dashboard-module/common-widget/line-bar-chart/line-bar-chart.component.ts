@@ -238,7 +238,7 @@ export class LineBarChartComponent implements OnChanges {
     };
     this.barSeries = {
       type: 'bar',
-      barMaxWidth: 40
+      barMaxWidth: 30
     };
     if (this.config?.['showLabel']) {
       this.barSeries['label'] = {
@@ -312,10 +312,12 @@ export class LineBarChartComponent implements OnChanges {
           name: value['name'],
           chart: value['chart'],
           prefix: value['prefix'],
+          order: value['order'] ?? 1,
           isPercentage: value['isPercentage'],
           color: color
         });
       });
+      this.chartMetrics = this.chartMetrics.sort((a, b) => a['order'] - b['order']);
       this.metricsEvent.emit(this.chartMetrics);
     }
     if (this.config?.dimensions && Object.keys(this.config.dimensions).length) {
@@ -360,7 +362,7 @@ export class LineBarChartComponent implements OnChanges {
     let allArray = [];
     this.data.forEach((row: any) => {
       this.chartMetrics.forEach((element: any) => {
-        allArray.push(row[element.key]);
+        allArray.push(row[element.key] ?? 0);
       });
     });
     this.maxValue = Math.max.apply(null, allArray);
@@ -436,8 +438,8 @@ export class LineBarChartComponent implements OnChanges {
       if (this.type == 'Bar' && this.trailing && index > 0) {
         if (index == 1) {
           Object.assign(series.itemStyle, {
-            color: this.chartMetrics[0]['color'],
-            opacity: 0.35
+            color: '#FFFFFF',
+            opacity: 0.1
           });
           for (let i = 0; i < this.chartOption.xAxis.data.length; i++) {
             let value: any;
@@ -448,25 +450,25 @@ export class LineBarChartComponent implements OnChanges {
             }
             let allValues = [];
             for (let j = 0; j < this.chartMetrics.length; j++) {
-              allValues.push((value ? this.metricService.formatValue(this.maxValue, value[this.chartMetrics['key']], false, this.currencyFormat, this.decimalsFormat, false, this.formatValues) : 0));
+              allValues.push((value ? this.metricService.formatValue(this.maxValue, value[this.chartMetrics[j]['key']], false, this.currencyFormat, this.decimalsFormat, false, this.formatValues) : 0));
 
               if (j > 0) {
                 let triangleMarkPoint = {
                   xAxis: i,
-                  yAxis: (value ? this.metricService.formatValue(this.maxValue, value[this.chartMetrics['key']], false, this.currencyFormat, this.decimalsFormat, false, this.formatValues) : 0),
+                  yAxis: (value ? this.metricService.formatValue(this.maxValue, value[this.chartMetrics[j]['key']], false, this.currencyFormat, this.decimalsFormat, false, this.formatValues) : 0),
                   symbol: 'triangle',
-                  symbolSize: [10, 5],
+                  symbolSize: [6, 4],
                   symbolRotate: 270,
-                  symbolOffset: [-22.5, 0],
+                  symbolOffset: [-17.5, 0],
                   itemStyle: {
                     color: this.chartMetrics[j]['color']
                   }
                 };
                 let lineMarkPoint = {
                   xAxis: i,
-                  yAxis: (value ? this.metricService.formatValue(this.maxValue, value[this.chartMetrics['key']], false, this.currencyFormat, this.decimalsFormat, false, this.formatValues) : 0),
+                  yAxis: (value ? this.metricService.formatValue(this.maxValue, value[this.chartMetrics[j]['key']], false, this.currencyFormat, this.decimalsFormat, false, this.formatValues) : 0),
                   symbol: 'rect',
-                  symbolSize: [40, 3],
+                  symbolSize: [30, 2],
                   itemStyle: {
                     color: this.chartMetrics[j]['color']
                   }
@@ -475,7 +477,7 @@ export class LineBarChartComponent implements OnChanges {
                 series.markPoint.data.push(lineMarkPoint);
               }
             }
-            let trailValue = Math.max(...allValues) - (value ? Number(this.metricService.formatValue(this.maxValue, value[this.chartMetrics['key']], false, this.currencyFormat, this.decimalsFormat, false, this.formatValues)) : 0);
+            let trailValue = Math.max(...allValues) - (value ? Number(this.metricService.formatValue(this.maxValue, value[this.chartMetrics[0]['key']], false, this.currencyFormat, this.decimalsFormat, false, this.formatValues)) : 0);
             series.data.push(trailValue);
           }
           this.chartOption.series.push(series);
