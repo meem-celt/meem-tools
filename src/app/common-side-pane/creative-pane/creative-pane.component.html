@@ -16,8 +16,8 @@
     </div>
     <hr>
     <div *ngIf="showPreview" class="d-flex justify-content-center">
-        <img *ngIf="isImage" [src]="fileUrl" alt="" class="white-background">
-        <video *ngIf="isVideo" [src]="fileUrl" class="white-background" controls></video>
+        <img *ngIf="isImage" [src]="fileUrl" alt="" class="bordered-image">
+        <video *ngIf="isVideo" [src]="fileUrl" class="bordered-image" controls></video>
     </div>
     <div class="mt-3">
         <app-pane-tabs [tabs]="['Basic Details']"></app-pane-tabs>
