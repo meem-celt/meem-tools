@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CompactType, GridsterConfig, GridsterItem, GridType } from 'angular-gridster2';
@@ -8,7 +8,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'revenue-recon',
-  templateUrl: './revenue-recon.component.html'
+  templateUrl: './revenue-recon.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RevenueReconComponent implements OnInit, OnDestroy {
   globalFilterSubscription: Subscription;

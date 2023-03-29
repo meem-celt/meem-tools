@@ -1,4 +1,4 @@
-import { Component, TemplateRef, OnInit, ViewChild } from '@angular/core';
+import { Component, TemplateRef, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormControl, Validators } from '@angular/forms';
 import { Observable, Subscription } from 'rxjs';
 import { BsModalService } from 'ngx-bootstrap/modal';
@@ -10,7 +10,8 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 @Component({
   selector: 'app-download-json',
   templateUrl: './download-json.component.html',
-  styleUrls: ['./download-json.component.scss']
+  styleUrls: ['./download-json.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DownloadJSONComponent implements OnInit {
   @ViewChild('confirmDialog') confirmDialog: TemplateRef<any>;
