@@ -50,8 +50,30 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
   getTicketTimeline() {
     this.startTime = new Date().getTime();
     this.service.getTicketTimeline(this.id).subscribe(result => {
-      this.timeline = this.formatTimeline(result['changeLog']);
-      this.loaded = true;      
+      let morphTimeline = [];
+      result.results.forEach((item: any) => {
+        if (item.change_reason == 'Created') {
+          let data = {
+            "field": "ticket_raised",
+            "history_user": item.user.name,
+            "history_date": item?.modified_date
+          }
+          morphTimeline.push(data)
+        } else {
+          Object.values(item?.diff).forEach((val: any) => {
+            let data = {
+              "field": val?.field,
+              "old": val?.old,
+              "new": val?.new,
+              "history_user": item.user.name,
+              "history_date": item?.modified_date
+            }
+            morphTimeline.push(data)
+          })
+        }
+      })
+      this.timeline = this.formatTimeline(morphTimeline);
+      this.loaded = true;
       this.cdr.detectChanges();
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
