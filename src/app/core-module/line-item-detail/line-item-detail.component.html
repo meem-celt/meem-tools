@@ -13,7 +13,7 @@
       <app-meta-data-grid *ngIf="!expandWidget" [entityId]="id" [componentName]="'LineItemDetailComponent'" 
         [metaDataConfig]="metaDataConfig" (expandEvent)="onExpandMetadata($event)" (outputData)="getBaseData($event)"></app-meta-data-grid>
       <delivery-status *ngIf="!expandMetaData" [id]="id" [param]="'lineItem'" (expandEvent)="onExpandWidget($event)"
-        [ngClass]="expandWidget? 'col-12 px-0' : 'w-46 pe-0 col'"></delivery-status>
+        [ngClass]="expandWidget? 'col-12 px-0' : 'w-46 ps-3 pe-0 col'"></delivery-status>
     </div>
   </div>
 
@@ -21,7 +21,7 @@
     <app-tabs *ngIf="isTargeting" class="px-0" [pageName]="page" [ngClass]="expandTableView ? 'col-12' : 'col-9'" 
       [displayData]="targetingData" (displayDataChange)="valueChangeDetect($event)" (expandTable)="toggleView($event)" 
       [preset]="preset"></app-tabs>
-    <div *ngIf="isTargeting && !expandTableView" class="col-3 mx-0 pe-0 scrollClass rounded">
+    <div *ngIf="isTargeting && !expandTableView" class="col-3 mx-0 ps-3 pe-0 scrollClass rounded">
       <app-targeting-summary  class="d-block" style="margin-top: 52px;" [header]="'Line Item Targeting Summary'" [summaryData]="targetingData" 
         [preset]="preset" setRelativeHeight></app-targeting-summary>
     </div>

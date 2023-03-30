@@ -9,7 +9,7 @@
     <div class="d-flex w-100 h-100 meta-delivery-comp">
       <app-meta-data-grid *ngIf="!expandWidget" [entityId]="id" [componentName]="'AdDetailComponent'" 
         [metaDataConfig]="metaDataConfig" (expandEvent)="onExpandMetadata($event)" (outputData)="getBaseData($event)"></app-meta-data-grid>
-      <app-ad-delivery-status *ngIf="!expandMetaData" [ngClass]="expandWidget? 'col-12 px-0' : 'w-46 pe-0 col'"
+      <app-ad-delivery-status *ngIf="!expandMetaData" [ngClass]="expandWidget? 'col-12 px-0' : 'w-46 ps-3 pe-0 col'"
         (expandEvent)="onExpandWidget($event)"></app-ad-delivery-status>
     </div>
   </div>

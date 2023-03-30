@@ -13,7 +13,7 @@
                 [metaDataConfig]="metaDataConfig" (expandEvent)="onExpandMetadata($event)" (outputData)="getBaseData($event)"></app-meta-data-grid>
                 
             <delivery-status *ngIf="!expandMetaData" [context]="'campaign'" [id]="id" [param]="'campaign'" (expandEvent)="onExpandWidget($event)"
-                [ngClass]="expandWidget? 'col-12 px-0' : 'w-46 pe-0 col'"></delivery-status>
+                [ngClass]="expandWidget? 'col-12 px-0' : 'w-46 ps-3 pe-0 col'"></delivery-status>
         </div>
     </div>
     <div class="bottom-half d-flex w-100" id="tabs">
