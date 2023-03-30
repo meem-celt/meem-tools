@@ -1654,6 +1654,13 @@ i.icon.negotiation {
 	top: 19px;
 }
 
+.btn-link{
+	text-decoration: none !important;
+	&:hover{
+		text-decoration: underline !important;
+	}
+}
+
 .btn {
 	&.--live_now {
 		color: $success_color;
