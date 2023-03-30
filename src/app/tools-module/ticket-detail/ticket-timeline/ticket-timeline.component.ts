@@ -55,7 +55,7 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
         if (item.change_reason == 'Created') {
           let data = {
             "field": "ticket_raised",
-            "history_user": item.user.name,
+            "history_user": item?.username?.name,
             "history_date": item?.modified_date
           }
           morphTimeline.push(data)
@@ -65,7 +65,7 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
               "field": val?.field,
               "old": val?.old,
               "new": val?.new,
-              "history_user": item.user.name,
+              "history_user": item?.username?.name,
               "history_date": item?.modified_date
             }
             morphTimeline.push(data)
