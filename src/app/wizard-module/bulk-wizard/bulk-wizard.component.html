@@ -8,10 +8,8 @@
                     {{ errorMessage }}
                 </span>
             </div>
-            <div class="col-1 p-0">
-                <button type="button" class="close ms-auto" aria-label="Close" (click)="openModal()">
-                    <span class="icon2-cross cg-color ic-12"></span>
-                </button>
+            <div class="cursor col-1 p-0">
+                <span class="icon2-cross float-end cg-color ic-12"(click)="openModal()"></span>
             </div>
         </div>
         <wizard-tabs [wizardTabs]="wizardTabs" [activeTabIndex]="activeTabIndex"></wizard-tabs>
