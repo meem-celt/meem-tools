@@ -74,8 +74,8 @@ export class SearchComponent implements AfterViewInit {
 	}
 
 	getActiveSearchModels() {
-		this.api.getActiveSearchModel().subscribe(results => {
-			this.searchModels = results;
+		this.api.getConfiguration('type=GlobalSearchConfig').subscribe(results => {
+			this.searchModels = results.map(model => model.config).sort((a, b) => a.orderingNumber - b.orderingNumber);
 			this.activeModel = this.searchModels[0];
 		});
 	}
@@ -86,20 +86,18 @@ export class SearchComponent implements AfterViewInit {
 		this.modelSearchResult = {};
 		this.modelSearchCount = {};
 		this.nextUrl = 0;
-
 		if (this.toggle) {
+			let currentSearchModel = this.searchModels.find(model => model.content_type == this.activeModel['content_type']);
 			this.placeholder = this.activeModel['name'].toLowerCase();
-			this.api.getAdvanceSearchFilter(this.activeModel['model']).subscribe(result => {
-				this.avaiableFilters = result[0].fields;
-				if (this.searchInput.value) {
-					this.advanceSearchFetch = false;
-					this.searchUrl = result[0].url;
-					this.search();
-				} else {
-					this.basicSearchFetch = false;
-					this.getSearchHistory();
-				}
-			});
+			this.avaiableFilters = currentSearchModel.fields;
+			if (this.searchInput.value) {
+				this.advanceSearchFetch = false;
+				this.searchUrl = currentSearchModel.url;
+				this.search();
+			} else {
+				this.basicSearchFetch = false;
+				this.getSearchHistory();
+			}
 		} else {
 			this.placeholder = 'anything';
 			this.basicSearchFetch = false;
@@ -123,8 +121,8 @@ export class SearchComponent implements AfterViewInit {
 				}
 				const searchTerm = model.url + "search=" + this.searchInput.value + "&length=3" + searchFields;
 				this.api.getBaseURL(searchTerm).subscribe(result => {
-					this.modelSearchResult[model.model] = result['results'];
-					this.modelSearchCount[model.model] = result['recordsTotal'];
+					this.modelSearchResult[model.content_type] = result['results'];
+					this.modelSearchCount[model.content_type] = result['recordsTotal'];
 					count += 1;
 					if (result['results'].length > 0) {
 						this.isSearchEmpty = false;
@@ -210,7 +208,7 @@ export class SearchComponent implements AfterViewInit {
 			}
 			data.value = value;
 		} else {
-			data.content_type = this.activeModel['model'];
+			data.content_type = this.activeModel['content_type'];
 			if (typeof searchTerm.value === 'object') {
 				// Advance search history navigation
 				Object.assign(value, searchTerm['value']);
@@ -228,7 +226,7 @@ export class SearchComponent implements AfterViewInit {
 	}
 
 	navigations(data, id) {
-		const action = this.searchModels.find(el => el.model === data['content_type']);
+		const action = this.searchModels.find(el => el.content_type === data['content_type']);
 		if (action) {
 			switch (action.controlType) {
 				case (SearchConfig.LINK):
@@ -380,7 +378,7 @@ export class SearchComponent implements AfterViewInit {
 	}
 
 	getContentIcon(model) {
-		return this.searchModels.find(el => el.model === model)['icon_classes'];
+		return this.searchModels.find(el => el.content_type === model)['icon_classes'];
 	}
 
 	isHTMLString(value) {
