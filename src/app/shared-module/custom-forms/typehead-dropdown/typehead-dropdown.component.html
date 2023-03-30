@@ -21,7 +21,7 @@
         <input [id]="fields.key" type="text" [ngClass]="darkTheme ? 'sg-color border-0' : ''" class="form-control" [value]="getValue()" 
             [placeholder]="fields.placeHolder | clientNameConvention | async" disabled>
     </div>
-    <div class="col-12 dropdown-content" *ngIf="show && !fields.disabled">
+    <div class="col-12 px-3 dropdown-content" *ngIf="show && !fields.disabled">
         <div class="input-group inside h32">
             <div class="input-group-prepend h-100">
                 <span class="input-group-text" id="basic-addon1" style="border-right: none;">

@@ -1,4 +1,4 @@
-<div class="row m-0 pane-tabs d-flex w-100" [ngClass]="{ 'dark': darkMode, 'small': small }" *ngIf="!position">
+<div class="d-flex m-0 pane-tabs d-flex w-100" [ngClass]="{ 'dark': darkMode, 'small': small }" *ngIf="!position">
     <span *ngTemplateOutlet="main"></span>
 </div>
 <div class="col m-0 p-0 pane-tabs-horizontal d-flex flex-column w-100" *ngIf="position === 'horizontal'">

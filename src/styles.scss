@@ -1661,6 +1661,9 @@ i.icon.negotiation {
 	}
 }
 
+.btn-block {
+	width: 100%;
+}
 .btn {
 	&.--live_now {
 		color: $success_color;

@@ -23,7 +23,7 @@
                 </div>
             </div>
             <div [ngClass]="leftColWidth ? leftColWidth : 'col-5'" class="border-right" *ngIf="fetchDropdOwnData">
-                <div class="input-group inside mb-2 mt-3">
+                <div class="input-group inside px-3 mb-2 mt-3">
                     <div class="input-group-prepend">
                         <span class="input-group-text">
                             <i class="icon icon2-search"></i>
@@ -67,7 +67,7 @@
                         class="t-12 d-color text-center p-2"> No Results Found</div>
                 </div>
             </div>
-            <div class="col my-3" *ngIf="fetchDropdOwnData">
+            <div class="col px-3 my-3" *ngIf="fetchDropdOwnData">
                 <div class="text-uppercase l-color sbh-10 ls6 mb-2">Selected Items ({{ valueDropDown.length }})</div>
                 <div style="height: 240px; overflow-y: auto;" #scrollBottom>
                     <span class="tag badge badge-pill badge-primary mt-2 me-2" *ngFor="let val of valueDropDown">

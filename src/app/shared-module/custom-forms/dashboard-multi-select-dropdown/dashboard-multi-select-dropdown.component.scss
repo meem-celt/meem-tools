@@ -45,6 +45,9 @@ button:disabled, button[disabled] {
         background-color: transparent;
         border-top-left-radius: 6px;
         border-bottom-left-radius: 6px;
+        border-bottom-right-radius: 0px !important;
+        border-top-right-radius: 0px !important;
+        height: 2.3rem;
     }
 }
   
