@@ -8,7 +8,7 @@
                     <div *ngIf="isHTMLString(activeModel['icon_classes'])" [innerHTML]="activeModel['icon_classes']"></div>
                     <i *ngIf="!isHTMLString(activeModel['icon_classes'])" 
                         [ngClass]="activeModel['icon_classes']" class="d-color mr-1 icon"></i>
-                    <span class="text-nowrap">{{ activeModel['name'] }}</span>
+                    <span class="text-nowrap">{{ activeModel['name'] | clientNameConvention | async }}</span>
                 </div>
                 <div>
                     <span [ngClass]="showDropDown? 'icon2-chevron-up': 'icon2-chevron-down'" class="ic-8"></span>
@@ -30,7 +30,7 @@
                 <span class="ic-12 icon2-search ic-20 pw-color"></span>
             </div>
             <input type="text" class="form-control" [formControl]="searchInput" (keyup)="onKeySearch($event)"
-                placeholder="Search for {{ placeholder }}" #inputSearchField />
+                placeholder="Search for {{ placeholder | clientNameConvention | async }}" #inputSearchField />
             <div class="input-group-append ml-0">
                 <div class="d-flex">
                     <div class="text-capitalize cg-color sbh-10 mr-2 mt-1">{{ toggle ? 'Advanced':'Basic' }} </div>
@@ -132,7 +132,7 @@
                     <span (click)="updateActiveFilter(filter.dataKey);search();" *ngFor="let filter of avaiableFilters"
                         class="t-10 ts6 l-color px-3 filter-name mx-2 mt-2 cursor"
                         [ngClass]="isActiveFilter(filter.dataKey) ? 'active-filter' : ''"><span
-                            *ngIf="isActiveFilter(filter.dataKey)" class="tick pb-color"></span>{{ filter.name }}</span>
+                            *ngIf="isActiveFilter(filter.dataKey)" class="tick pb-color"></span>{{ filter.name | clientNameConvention | async }}</span>
                 </div>
             </div>
             <div *ngIf="!basicSearchFetch && !this.searchInput.value"
