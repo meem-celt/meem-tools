@@ -19,7 +19,7 @@
         </div>
         <div class="dropdown-divider" *ngIf="dialog.title"></div>
 
-        <div class="m-0 mt-3" [ngClass]="[dialog.formName ? '' : 'my-3', !isFormActive ? 'dashboard-disable' : '']" >
+        <div class=" row m-0 mt-3" [ngClass]="[dialog.formName ? '' : 'my-3', !isFormActive ? 'dashboard-disable' : '']" >
             <div class="col-1" *ngIf="enableIcon || !dialog.formName">
                 <span [ngClass]="{ 'danger-color': dialog.irreversible }">
                     <i class="me-2 ic-24" [ngClass]="dialog.icon"></i>
