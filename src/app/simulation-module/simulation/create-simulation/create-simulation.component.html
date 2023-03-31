@@ -1,6 +1,6 @@
 <div class="container-fluid d-flex col mx-0 p-0">
     <div class="w-100 main">
-        <div class="d-flex mx-0 col-12 p-0">
+        <div class="d-flex position-relative mx-0 col-12 p-0">
             <div #basicFormRef setRelativeHeight class="col-3 px-0 simulation-form" [style.display]="expandTable ? 'none' : 'block'">
                 <app-basic-simulation [buttonConfig]="buttonConfig" style="display:block;background-color: white;"
                     (getActiveFormTab)="getActiveFormTab($event)" [simulationTargetingData]="simulationTargetingData"
@@ -39,7 +39,7 @@
                 </div>
             </div>
             <button (click)="discardSimulationCreate()"
-                class="position-relative btn btn-lg sbh-14 pb-color discard-button"> {{ id ? 'Back to Simulation tab' : 'Cancel' }} </button>
+                class="position-absolute btn btn-lg sbh-14 pb-color discard-button"> {{ id ? 'Back to Simulation tab' : 'Cancel' }} </button>
         </div>
     </div>
 </div>
