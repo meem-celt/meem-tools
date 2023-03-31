@@ -161,7 +161,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   // Mixpanel
   startTime: number;
   endTime: number;
-  reportData: any = reportData;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -820,7 +819,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           }
         } else if (this.dTMeta['isReportMetricAPI']) {
           // new report api support only "core/report"
-          const report_parameters = JSON.parse(JSON.stringify(this.metricService.getViewByReportingParameters(JSON.parse(JSON.stringify(this.reportData.report_parameters)), this.viewBy)));
+          const report_parameters = JSON.parse(JSON.stringify(this.metricService.getViewByReportingParameters(JSON.parse(JSON.stringify(this.dataTableMeta.report_parameters)), this.viewBy)));
           const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
           Object.assign(this.filters, { 'search': {"value": this.searchValue, 'searchFields': this.searchFields.replaceAll('$', '').split(',')} });
           const dt_report_params = this.metricService.setDatatableParams(
