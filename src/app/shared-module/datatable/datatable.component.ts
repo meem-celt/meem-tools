@@ -25,7 +25,6 @@ import { MetricService } from 'src/app/_services/metric.service';
 import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { AppConfig } from './../../app.config';
-import * as reportData from './dummy.json';
 
 @Component({
   selector: 'app-datatable',
