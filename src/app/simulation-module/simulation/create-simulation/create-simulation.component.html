@@ -14,7 +14,7 @@
             <app-simulation-targeting-form *ngIf="isTargetingComponent"
                 [tabMeta]="activeWizardTab && activeWizardTab['meta']" [targetingData]="simulationTargetingData"
                 [isSimulationTargeting]="true" (targetingDataChange)="submitForm($event)"
-                (valueUpdated)="getUpdatedTargetingData($event)" class="col-8 ps-3 float-end targeting mx-0 ms-5 px-0"
+                (valueUpdated)="getUpdatedTargetingData($event)" class="col-8 ps-3 float-end targeting mx-0 px-0"
                 [style.display]="expandTable ? 'none' : 'block'" [submit]="isTargetingSubmit"
                 [style.left.px]="basicFormWidth" [style.height.px]="basicFormHeight"
                 [isDisableClickOnTargeting]="isDisableClickOnTargeting"

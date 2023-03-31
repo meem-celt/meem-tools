@@ -11,7 +11,7 @@
             </a>
           </span>
           <span *ngIf="searchInput" class="ps-0">
-            <span *ngIf="searchText.length > 0" class="icon2-cross ic-8 l-color search-cross cursor"
+            <span *ngIf="searchText.length > 0" class="icon2-cross ic-8 l-color search-cross me-2 mt-1 cursor"
               (click)="searchText = ''; searchInput = false"></span>
             <input class="material-text-field" type="text" placeholder="Search" (keyup)="onKeyUp($event)" />
           </span>
