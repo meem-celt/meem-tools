@@ -1,6 +1,6 @@
-<div class="container-fluid row col mx-0 p-0" >
+<div class="container-fluid col mx-0 p-0" >
     <div class="w-100 main">
-        <div class="row mx-0 col-12 p-0">
+        <div class="d-flex mx-0 col-12 p-0">
             <app-revenue-filters 
                 class="col-3 px-0 rounded" 
                 style="background-color: white; "
@@ -10,9 +10,9 @@
                 setRelativeHeight>
             </app-revenue-filters>
             <div class="col-9 pe-0" >  
-                <div class="d-flex col flex-column pe-0" id="revenue-drilldown">
-                    <div class="d-flex row top-half" *ngIf="!expandTableView">
-                        <div class="col-8" >
+                <div class="d-flex col flex-column ps-3 pe-0" id="revenue-drilldown">
+                    <div class="d-flex top-half" *ngIf="!expandTableView">
+                        <div class="ps-3 col-8" >
                             <app-revenue-breakdown-widget 
                                 [useCurrencyFormat]="useCurrencyFormat"
                                 [showDate]="false"
@@ -22,14 +22,14 @@
                                 [summaryData]="summaryData">
                             </app-revenue-breakdown-widget>
                         </div>
-                        <div class="col-4">
+                        <div class="ps-3 col-4">
                             <app-revenue-reconciled 
                                 [header]="revenueReconciledHeader"
                                 [pipelineData]="pipelineData">
                             </app-revenue-reconciled>
                         </div>
                     </div>
-                    <div id="tabs" class="mx-0 p-0 mt-3">
+                    <div id="tabs" class="mx-0 p-0 ps-3 mt-3">
                         <app-tabs [pageName]="page" [loopValue]="selectedPartners" [limit]="10" [datatableFilterParams]="datatableFilterParams" (expandTable)="toggleView($event)"></app-tabs>
                     </div>
                 </div>

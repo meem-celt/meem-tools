@@ -30,7 +30,7 @@
                 <div class="mb-2 ps-1" style="height:200px; overflow-y: auto;" *ngIf="getFilterCount(options | filter:searchText) > 0">
                     <div class="custom-control custom-checkbox my-2 d-flex"
                         *ngFor="let option of options | filter:searchText; let i = index;">
-                        <input class="custom-control-input cursor" type="checkbox" id="item{{option.id}}"
+                        <input class="custom-control-inputme-2 mb-2 cursor" type="checkbox" id="item{{option.id}}"
                             (change)="setValue(option)" [checked]="isSelect(option.id)">
                         <label class="align-items-center d-flex cursor custom-control-label t-12 d-color cursor"
                             for="item{{option.id}}">

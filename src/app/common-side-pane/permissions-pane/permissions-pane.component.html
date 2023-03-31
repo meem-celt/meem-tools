@@ -38,7 +38,7 @@
             </div>
         </div>
         <div class="d-flex justify-content-start" *ngIf="formLoad">
-            <button type="button" (click)="submitVal()" class="btn btn-primary btn-md sbh-14"> Save </button>
+            <button type="button" (click)="submitVal()" class="btn ms-1 btn-primary btn-md sbh-14"> Save </button>
         </div>
     </div>
     <div [ngClass]="originalDirectData.length>0 && originalInheritedData.length>0 ? permission=='admin' ? 'permission-dt overflow-y-auto' : 'permission-dt-view overflow-y-auto' : ''">

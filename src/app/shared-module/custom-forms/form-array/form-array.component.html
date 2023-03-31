@@ -2,8 +2,8 @@
     <form [formGroup]="form">
         <div [formArrayName]="formArrayName" *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
             <div [formGroupName]="i">
-                <div class="row d-flex justify-content-start align-items-center">
-                    <app-input-fields class="field" *ngFor="let field of formFields" [fields]="field" [form]="a"
+                <div class="d-flex justify-content-start align-items-center">
+                    <app-input-fields class="field pe-2" *ngFor="let field of formFields" [fields]="field" [form]="a"
                         [ngClass]="[mini ? 'pe-0' : '', field?.metaData?.col ? field?.metaData?.col : 'col-3']">
                     </app-input-fields>
                     <div class="hover-options-text ms-4 cursor" (click)="deleteItem(i)">

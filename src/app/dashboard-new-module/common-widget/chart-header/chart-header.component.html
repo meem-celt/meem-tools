@@ -1,4 +1,4 @@
-<div *ngIf="!config.hideHeader" class="row options-row m-0 d-flex justify-content-between">
+<div *ngIf="!config.hideHeader" class="options-row m-0 d-flex justify-content-between">
     <div *ngIf="!(searchInput && config.width == 1 && !expanded)" class="d-flex align-items-center pw-color">
         <span class="sbh-14">{{ config.title ?? '' }}</span>
         <span *ngIf="config?.tooltip" class="icon3-info-2 ic-16 ps-1" container="body" [tooltip]="config.tooltip"></span>
@@ -40,13 +40,13 @@
         </div>
     </div>
 </div>
-<div *ngIf="formName && formBottom" class="row options-row m-0 ps-2 d-flex align-items-center">
+<div *ngIf="formName && formBottom" class="options-row m-0 ps-2 d-flex align-items-center">
     <div class="ps-1">
         <app-common-form [formName]="formName" (values)="filterEmit.emit($event)" [showLoader]="false"
             [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
     </div>
 </div>
-<div *ngIf="config?.message" class="row m-0 py-1 d-flex note-message">
+<div *ngIf="config?.message" class="m-0 py-1 d-flex note-message">
     <span class="t-12 mx-3 my-2 px-4 py-2 font-italic note dark rounded ts6">{{ config.message }}</span>
 </div>
 <div *ngIf="chartMetrics.length > 0 && legend === 'bottom'" class="p-2 mx-3 mt-3 series-indicators d-flex background-midnight-express-color">

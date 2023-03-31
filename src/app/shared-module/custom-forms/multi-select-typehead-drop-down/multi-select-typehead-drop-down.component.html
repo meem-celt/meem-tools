@@ -43,7 +43,7 @@
                     <div *ngIf="fetchSearchData">
                         <div class="custom-control custom-checkbox my-2" *ngIf="selectAllOption" 
                             [ngClass]="(!searchText || 'all'.includes(searchText.toLowerCase())) ? 'd-flex' : 'd-none'">
-                            <input class="custom-control-input cursor" type="checkbox" id="itemSelectAll"
+                            <input class="custom-control-input me-2 mb-2 cursor" type="checkbox" id="itemSelectAll"
                                 (change)="selectAll($event);" [checked]="selectAllValue">
                             <label class="align-items-center d-flex custom-control-label t-12 cursor"
                                 for="itemSelectAll" [ngClass]="selectAllValue ? 'pb-color':'d-color'">
@@ -52,7 +52,7 @@
                         </div>
                         <div class="custom-control custom-checkbox my-2 d-flex"
                             *ngFor="let option of options; let i = index;">
-                            <input class="custom-control-input " type="checkbox" id="item{{option.id}}"
+                            <input class="custom-control-input me-2 mb-2" type="checkbox" id="item{{option.id}}"
                                 [ngClass]="fields.disabled? 'cursor-disabled' : 'cursor'"
                                 (change)="setValue(option);" [checked]="isSelect(option.id)"
                                 [disabled]="fields.disabled">

@@ -1,7 +1,7 @@
 <app-skelton-loader *ngIf="!loaded" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
 <div id="datatable-documents-wrapper" class="white-background row rounded m-0" *ngIf="loaded" @bottom-half>
     <div class="p-0 loadingAnim column-wrapper">
-        <div class="row mx-0 tabs-row">
+        <div class="d-flex mx-0 tabs-row">
             <div class="ms-4 tab" [ngClass]="[activeTab === 'roDocs' ? 'active-tab' : '', docLoader ? 'op-5 cursor-disabled' : 'op-1']"
                 (click)="!docLoader ? setActiveTab('roDocs') : ''">
                 <span class="tab-text">{{ 'RO' | clientNameConvention | async }} Documents

@@ -1079,9 +1079,10 @@ i.live_badge {
 	position: relative;
 	top: -1px;
 }
+
 hr {
- opacity: 1 !important;
-}
+    opacity: 0.1;
+   }
 .tab-header {
 	display: flex;
 	align-items: center;
@@ -1437,12 +1438,14 @@ a#all_table_next {
 
 .custom-control-input { 
 	outline: 0;
-    visibility: hidden;
-    width: 15px;
-    margin: 0;
+    //visibility: hidden;
+	box-sizing: border-box;
+    //width: 15px;
+    margin: 1;
     display: block;
     float: left;
     font-size: inherit;
+	margin-left: 10px;
 }
 
 .custom-control-label::before {
@@ -1664,6 +1667,11 @@ i.icon.negotiation {
 .btn-block {
 	width: 100%;
 }
+
+.badge-pill{
+	border-radius: 10rem;
+}
+
 .btn {
 	&.--live_now {
 		color: $success_color;
