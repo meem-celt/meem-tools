@@ -7,17 +7,14 @@
     <li class="nav-item">
       <a routerLink="/training" aria-current="page" class="dropdown nav-link navlink"><strong>HOME</strong></a>
     </li>
-    <div *ngFor="let items of dropDown">
-      <li class="nav-item dropdown">
-        <a class="nav-link navlink text-uppercase dropdown-toggle" data-bs-toggle="dropdown"><strong>{{items.header}}
-          </strong></a>
-        <ul class="dropdown-menu" style="padding: 0px; max-width: max-content;">
-          <div *ngFor="let ele of items.value">
-            <a routerLink="{{ele.url}}" class="dropdown-navlink dropdown-item w-dropdown-link">{{ele.title}}</a>
-          </div>
-        </ul>
-      </li>
-    </div>
+    <li *ngFor="let items of dropDown" class="nav-item dropdown">
+      <a class="nav-link navlink text-uppercase dropdown-toggle" data-bs-toggle="dropdown"><strong>{{items.header}}
+        </strong></a>
+      <ul class="dropdown-menu" style="padding: 0px; max-width: max-content;">
+        <a *ngFor="let ele of items.value" routerLink="{{ele.url}}"
+          class="dropdown-navlink dropdown-item w-dropdown-link">{{ele.title}}</a>
+      </ul>
+    </li>
   </ul>
 </div>
 </div>
