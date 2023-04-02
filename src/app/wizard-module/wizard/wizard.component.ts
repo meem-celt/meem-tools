@@ -193,7 +193,7 @@ export class WizardComponent implements OnInit {
   async updateData(result: any) {
     sessionStorage.setItem("wizard", JSON.stringify(result));
     if (this.tabConfig?.meta?.validations && (!this.id || this.duplicateData)) {
-      this.validations = this.tabConfig.meta.validations;
+      this.validations = [...this.tabConfig.meta.validations];
     } else if (this.id && !this.duplicateData) {
       this.validations = [];
       for (let i = 0; i < this.wizardTabs.length; i++) {
@@ -375,13 +375,15 @@ export class WizardComponent implements OnInit {
     this.id = null;
     this.caption = '';
     this.changeTabIndex = 0;
-    sessionStorage.removeItem('wizard');
+    sessionStorage.setItem('wizard', '{}');
     sessionStorage.removeItem('wizardProcessed');
     sessionStorage.removeItem("lineItem");
     this.populated = false;
     this.errorCount = 0;
     this.summaryTabs = [];
-    this.updateData({});
+    this.validations = this.tabConfig?.meta?.validations ? [...this.tabConfig.meta.validations] : Array(this.wizardTabs.length).fill(false);
+    this.setSummaryData();
+    this.loaded = true;
     if (this.activeTabIndex == 0) {
       this.reset++;
     } else {
@@ -463,9 +465,9 @@ export class WizardComponent implements OnInit {
   checkValueForMetaPopulate(event, change, wizard, wizardProcessed, lookUpKey) {
     if (this.id && !this.duplicateData && wizard[lookUpKey] && change[0]['id'] === wizard[lookUpKey].id) {
       event.value[lookUpKey] = null;
-      this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, false);
+      this.checkForMetaDataPopulate(event.getRawValue(), wizard, wizardProcessed, lookUpKey, false);
     } else {
-      this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, true);
+      this.checkForMetaDataPopulate(event.getRawValue(), wizard, wizardProcessed, lookUpKey, true);
     }
   }
 
@@ -503,7 +505,7 @@ export class WizardComponent implements OnInit {
               let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
               if (wizard) {
                 if (Object.keys(wizard).length === 0) {
-                  this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, true);
+                  this.checkForMetaDataPopulate(event.getRawValue(), wizard, wizardProcessed, lookUpKey, true);
                 } else {
                   switch (change.length) {
                     case (2):
@@ -511,7 +513,7 @@ export class WizardComponent implements OnInit {
                         this.checkValueForMetaPopulate(event, change, wizard, wizardProcessed, lookUpKey);
                       } else {
                         if (change[0] === null && change[1]) {
-                          this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, false);
+                          this.checkForMetaDataPopulate(event.getRawValue(), wizard, wizardProcessed, lookUpKey, false);
                         }
                       }
                       break;
@@ -520,7 +522,7 @@ export class WizardComponent implements OnInit {
                         this.checkValueForMetaPopulate(event, change, wizard, wizardProcessed, lookUpKey);
                       } else {
                         if (change[0] === null) {
-                          this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, false);
+                          this.checkForMetaDataPopulate(event.getRawValue(), wizard, wizardProcessed, lookUpKey, false);
                         }
                       }
                       break;

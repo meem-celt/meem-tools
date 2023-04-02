@@ -156,9 +156,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
           this.isSubmit = false;
           this.dataShare.closeDialogBox();
           if (res.id){
-            setTimeout(() => {
-              this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
-            }, 2500);
+            this.router.navigateByUrl('tools/ticketDetail/' + res.id);
             this.utilService.setToast('Ticket created successfully','success');
           }
           if (res.is_notified){
@@ -184,9 +182,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
           this.isSubmit = false;
           this.dataShare.closeDialogBox();
           if (res.id){
-            setTimeout(() => {
-              this.router.navigate([]).then(result => {window.open('tickets/ticketDetail/' + res.id, '_blank')});;
-            }, 2500);
+            this.router.navigateByUrl('tools/ticketDetail/' + res.id);
             this.utilService.setToast('Ticket created successfully','success');
           }
           if (res.is_notified){
