@@ -30,7 +30,5 @@ export class TrainingNavComponent {
   organize= 
     {"Contacts": "/training/contacts",
     "Meetings": "/training/meetings"}
-  
-  constructor() { }
 
 }

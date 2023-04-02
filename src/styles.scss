@@ -4,7 +4,6 @@
 @import 'icomoon-3';
 @import 'voiro';
 @import 'bootstrap-overide';
-@import '~bootstrap/dist/css/bootstrap.min.css';
 // Fonts
 // @import url('https://fonts.googleapis.com/css?family=Roboto:100,300,400,500,700,900&display=swap');
 
@@ -3151,11 +3150,6 @@ input::-ms-clear {
 	display: inline-block;
 	-o-object-fit: fill;
 	object-fit: fill;
-}
-
-.padding-top-20,
-.pt-20 {
-	padding-top: 20px;
 }
 
 .in-page-link-training {
