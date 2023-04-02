@@ -8,7 +8,7 @@
                     <div *ngIf="isHTMLString(activeModel['icon_classes'])" [innerHTML]="activeModel['icon_classes']"></div>
                     <i *ngIf="!isHTMLString(activeModel['icon_classes'])" 
                         [ngClass]="activeModel['icon_classes']" class="d-color mr-1 icon"></i>
-                    <span class="text-nowrap">{{ activeModel['name'] }}</span>
+                    <span class="text-nowrap">{{ activeModel['name'] | clientNameConvention | async }}</span>
                 </div>
                 <div>
                     <span [ngClass]="showDropDown? 'icon2-chevron-up': 'icon2-chevron-down'" class="ic-8"></span>
@@ -18,7 +18,7 @@
                 <div class="p-3 t-14 d-color d-flex align-items-center dropdown-item cursor"
                     *ngFor="let model of searchModels"
                     (click)="activeModel=model;toggleView();showDropDown = !showDropDown;activeFilter = [];"
-                    [ngClass]="model.model == activeModel.model ? 'active-item': ''">
+                    [ngClass]="model.content_type == activeModel.content_type ? 'active-item': ''">
                     <div *ngIf="isHTMLString(model.icon_classes)" [innerHTML]="model.icon_classes"></div>
                     <i *ngIf="!isHTMLString(model.icon_classes)" [ngClass]="model.icon_classes" class="d-color mr-1 icon"></i>
                     <span class="text-nowrap">{{ model.name | clientNameConvention | async }}</span>
@@ -30,7 +30,7 @@
                 <span class="ic-12 icon2-search ic-20 pw-color"></span>
             </div>
             <input type="text" class="form-control" [formControl]="searchInput" (keyup)="onKeySearch($event)"
-                placeholder="Search for {{ placeholder }}" #inputSearchField />
+                placeholder="Search for {{ placeholder | clientNameConvention | async }}" #inputSearchField />
             <div class="input-group-append ml-0">
                 <div class="d-flex">
                     <div class="text-capitalize cg-color sbh-10 mr-2 mt-1">{{ toggle ? 'Advanced':'Basic' }} </div>
@@ -97,19 +97,19 @@
             <div *ngIf="isSearchEmpty" class="t-12 ts6 d-color text-center">No Results To Be Displayed</div>
             <div *ngIf="!isSearchEmpty" class="results-box">
                 <div *ngFor="let model of searchModels">
-                    <div class="d-flex justify-content-between" *ngIf="modelSearchCount[model.model] > 0">
+                    <div class="d-flex justify-content-between" *ngIf="modelSearchCount[model.content_type] > 0">
                         <span class="text-uppercase sbh-10 l-color p-2 ts-6">{{ model.name | clientNameConvention | async }}
-                            ({{modelSearchCount[model.model]}})</span>
+                            ({{modelSearchCount[model.content_type]}})</span>
                         <button type="button" class="btn btn-link t-10"
                             (click)="showMore(model)"
-                            *ngIf="modelSearchCount[model.model] > 3 && model['SearchResultLength'] <= 3">Show
+                            *ngIf="modelSearchCount[model.content_type] > 3 && model['SearchResultLength'] <= 3">Show
                             More</button>
                         <button type="button" class="btn btn-link t-10" (click)="model['SearchResultLength'] = 3"
                             *ngIf="model['SearchResultLength'] > 3">Show Less</button>
                     </div>
                     <div class="search-item p-2 my-1 cursor d-flex flex-row"
-                        *ngFor="let result of modelSearchResult[model.model] | slice:0: model['SearchResultLength'];let i =  index"
-                        (click)="action(result, model.model)" (mouseenter)="onMouseEnter(result,i)" id="data-row-{{i}}" (mouseleave)="onMouseLeave()">
+                        *ngFor="let result of modelSearchResult[model.content_type]; let i =  index"
+                        (click)="action(result, model.content_type)" (mouseenter)="onMouseEnter(result,i)" id="data-row-{{i}}" (mouseleave)="onMouseLeave()">
                         <div *ngIf="model.name.toLowerCase() === 'features'">
                             <div *ngIf="result['icon_class_html']" [innerHTML]="result['icon_class_html']"></div>
                             <i *ngIf="result['icon_class']" [ngClass]="result['icon_classes']" class="d-color mr-1 icon"></i>
@@ -132,7 +132,7 @@
                     <span (click)="updateActiveFilter(filter.dataKey);search();" *ngFor="let filter of avaiableFilters"
                         class="t-10 ts6 l-color px-3 filter-name mx-2 mt-2 cursor"
                         [ngClass]="isActiveFilter(filter.dataKey) ? 'active-filter' : ''"><span
-                            *ngIf="isActiveFilter(filter.dataKey)" class="tick pb-color"></span>{{ filter.name }}</span>
+                            *ngIf="isActiveFilter(filter.dataKey)" class="tick pb-color"></span>{{ filter.name | clientNameConvention | async }}</span>
                 </div>
             </div>
             <div *ngIf="!basicSearchFetch && !this.searchInput.value"
