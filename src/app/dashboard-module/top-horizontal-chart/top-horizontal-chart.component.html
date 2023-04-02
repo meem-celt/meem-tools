@@ -8,7 +8,7 @@
         </div>
         <div *ngIf="resultArrived" class="col-6 d-flex justify-content-end">
             <app-date-toggler *ngIf="resultArrived" [default]="defaultParams.report_parameters.time_dimension === 'year' ? true : false" (isYearly)="toggleMonthAndYear($event)"></app-date-toggler>
-            <a class="cursor" (click)="toggleExpand()"><span class="ic-16 l-color ml-3"
+            <a class="cursor" (click)="toggleExpand()"><span class="ic-16 l-color ms-3"
                     [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
         </div>
     </div>
@@ -19,7 +19,7 @@
             clickOutside 
             (clickOutside)="dateRangeOpen = false">
             <span class="l-color icon2-calendar"></span>
-            <div style="display: inline-block" class="t-12 l-color ml-2 mr-2 text-nowrap">
+            <div style="display: inline-block" class="t-12 l-color ms-2 me-2 text-nowrap">
                 {{ selectedYear }}</div>
             <span class="cursor ic-12 cg-color" [ngClass]="dateRangeOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"
                 (click)="dateRangeOpen = true"></span>
@@ -30,7 +30,7 @@
                     class="btn btn-primary bottom-right-submit-button btn-block mt-2">Apply</button>
             </div>
         </div>
-        <div class="col-1 py-3 ml-auto d-flex justify-content-end" style="margin-top: 3px;">
+        <div class="col-1 py-3 ms-auto d-flex justify-content-end" style="margin-top: 3px;">
             <a class="link-btn t-12" (click)="resetFilters()">Reset</a>
         </div>
     </div>

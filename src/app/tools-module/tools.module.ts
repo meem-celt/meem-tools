@@ -26,7 +26,6 @@ import { CalenderComponent } from './supply-demand-management/calender/calender.
 import { ToolsRoutingModule } from './tools-routing.module';
 import { DashboardNewModule } from '../dashboard-new-module/dashboard-new.module';
 import { DashboardModule } from '../dashboard-module/dashboard.module';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { NgxFileDropModule } from 'ngx-file-drop';
 
@@ -61,7 +60,6 @@ import { NgxFileDropModule } from 'ngx-file-drop';
     ToolsRoutingModule,
     DashboardNewModule,
     DashboardModule,
-    TooltipModule.forRoot(),
     FullCalendarModule,
     NgxFileDropModule
   ],

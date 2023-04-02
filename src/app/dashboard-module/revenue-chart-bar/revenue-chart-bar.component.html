@@ -9,8 +9,8 @@
         </div>
         <div *ngIf="resultArrived" class="col-6 d-flex justify-content-end">
             <span class="l-color icon2-calendar mt-15p"></span>
-            <span class="l-color t-12 ml-2 mt-15p">Year</span>
-            <a class="cursor" (click)="toggleExpand()"><span class="ic-16 l-color ml-3"
+            <span class="l-color t-12 ms-2 mt-15p">Year</span>
+            <a class="cursor" (click)="toggleExpand()"><span class="ic-16 l-color ms-3"
                     [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
         </div>
     </div>
@@ -20,7 +20,7 @@
             class="dropdown align-items-center py-3" (click)="dateRangeBarOpen = !dateRangeBarOpen" clickOutside
             (clickOutside)="dateRangeBarOpen = false">
             <span class="l-color icon2-calendar"></span>
-            <div style="display: inline-block;" class="t-12 l-color ml-2 mr-2 text-nowrap">{{ selectedYear }}</div>
+            <div style="display: inline-block;" class="t-12 l-color ms-2 me-2 text-nowrap">{{ selectedYear }}</div>
             <span class="cursor ic-12 cg-color"
                 [ngClass]="dateRangeBarOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
             <div class="dropdown-menu dropdown-menu-left p-3" [ngClass]="dateRangeBarOpen ? 'display-dropdown':''">
@@ -34,14 +34,14 @@
         </div>
         <!-- Dimension Dropdown -->
         <div class="dropdown d-flex dr-col align-items-center py-3 t-12">
-            <span class="icon2-drilldown cg-color ic-12 mr-1"></span>
+            <span class="icon2-drilldown cg-color ic-12 me-1"></span>
             <app-dashboard-dropdown [dropdownOptions]="dimensionFilterOptions" [defaultOption]="selectedDimension"
                 (optionChanged)="changeDimension($event)"></app-dashboard-dropdown>
         </div>
         <!-- Drilldown -->
         <div *ngIf="filterField[1]" class="dropdown dr-col py-3 text-nowrap" (click)="drilldownOpen = !drilldownOpen" clickOutside
             (clickOutside)="drilldownOpen = false">
-            <span class="t-12 l-color ml-1 mr-2 text-nowrap w-50">{{ selectedDrilldown }}</span>
+            <span class="t-12 l-color ms-1 me-2 text-nowrap w-50">{{ selectedDrilldown }}</span>
             <span class="cursor ic-12 cg-color"
                 [ngClass]="drilldownOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
             <div class="dropdown-menu dropdown-menu-left p-3" [ngClass]="drilldownOpen ? 'display-dropdown':''">
@@ -53,7 +53,7 @@
                 </form>
             </div>
         </div>
-        <div *ngIf="resultArrived" class="d-flex ml-auto">
+        <div *ngIf="resultArrived" class="d-flex ms-auto">
             <div class="t-14 my-3 d-flex justify-content-end p-0">
                 <div class="series-indicators bd-color">
                     <span class="t-10 cg-color indicator-wrapper"
@@ -64,7 +64,7 @@
                     </span>
                 </div>
             </div>
-            <div class="ml-2 py-3 d-flex justify-content-end p-0" style="margin-top: 3px;">
+            <div class="ms-2 py-3 d-flex justify-content-end p-0" style="margin-top: 3px;">
                 <a (click)="resetFilters()" class="t-12 link-btn">Reset</a>
             </div>
         </div>

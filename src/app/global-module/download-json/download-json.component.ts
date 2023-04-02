@@ -108,7 +108,7 @@ export class DownloadJSONComponent implements OnInit {
       if (!noFormat) {
         this.closeAndDestroy();
       }
-      this.utilService.setToast('', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp; </span><span class="t-14 l-color">' + this.title + '</span>' });
+      this.utilService.setToast('', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only"></span></div><span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp; </span><span class="t-14 l-color">' + this.title + '</span>' });
       this.dataSubcription = this.apiService.datatableDownload(url, this.data).subscribe({ next: result => {
         this.downloadFile(result, `${value.file_name}.${value.format}`);
         this.mixPanelDataTableDownloadEvent(true);

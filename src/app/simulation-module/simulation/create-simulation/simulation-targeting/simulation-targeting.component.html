@@ -1,4 +1,4 @@
-<app-skelton-loader *ngIf="!simulationTargetingData" height="695" class="col-3 pl-0" backgroundAnimationColor='#E5E7EF'>
+<app-skelton-loader *ngIf="!simulationTargetingData" height="695" class="col-3 ps-0" backgroundAnimationColor='#E5E7EF'>
 </app-skelton-loader>
 <div *ngIf="simulationTargetingData && activePresetType" class="targeting">
     <div class="t-12 fw-400 text-wrap warning font-italic mb-4 px-3 py-2 rounded" *ngIf="tabMeta && tabMeta['warning'] && adServer && tabMeta['warning'][adServer]">
@@ -11,7 +11,7 @@
             <span class="t-12 text-nowrap d-color">
                 {{ presetType.displayName ? presetType.displayName : presetType.name }}
                 <span class="px-1 danger-color" *ngIf="isShowTabRequired(presetType.code)">*</span>
-                <span class="t-12 text-nowrap d-color ml-1" *ngIf="dataCountStates[presetType.code]">({{
+                <span class="t-12 text-nowrap d-color ms-1" *ngIf="dataCountStates[presetType.code]">({{
                     dataCountStates[presetType.code] ? dataCountStates[presetType.code] : ''}})</span>
             </span>
             <span [ngClass]="isTabActive(presetType.code) ? 'd-block': 'd-none'"

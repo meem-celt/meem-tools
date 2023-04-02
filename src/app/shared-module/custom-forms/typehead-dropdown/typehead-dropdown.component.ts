@@ -838,7 +838,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         actions: [
           {
             text: "Cancel",
-            class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+            class: "btn btn-light btn-lg sbh-14 d-color me-2",
             onClick: () => {
               this.form.controls[this.fields.key].markAsTouched();
               return;

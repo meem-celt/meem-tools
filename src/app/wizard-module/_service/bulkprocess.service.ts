@@ -265,9 +265,9 @@ export class BulkService {
         statusObject["text"] = currentIndex.toString() + "/" + total.toString();
         statusObject["completed"] = currentIndex;
         if (result && "status" in result && result["status"]) {
-            statusObject["icon"] = "<span class='icon2-ready' style='font-size: 14px;><span class='path1'></span><span class='path2'></span></span><span class='ml-2 d-color t-10'>Completed</span>";
+            statusObject["icon"] = "<span class='icon2-ready' style='font-size: 14px;><span class='path1'></span><span class='path2'></span></span><span class='ms-2 d-color t-10'>Completed</span>";
         } else {
-            statusObject["icon"] = "<span class='icon2-failed' style='font-size: 14px;'><span class='path1'></span><span class='path2'></span><span class='path3'></span></span><span class='ml-2 d-color t-10'>Failed</span>";
+            statusObject["icon"] = "<span class='icon2-failed' style='font-size: 14px;'><span class='path1'></span><span class='path2'></span><span class='path3'></span></span><span class='ms-2 d-color t-10'>Failed</span>";
             this.goalsCompleted = false;
         }
         singleData = Object.assign(singleData, statusObject);

@@ -55,7 +55,7 @@ export class Utility {
   }
 
   static calculateMetadataTableWidth(count) {
-    let width = 'pl-0 ';
+    let width = 'ps-0 ';
     if (count >= 12 && count <= 14) {
       document.documentElement.style.setProperty('--cards-columns-count', '5');
       width += 'col-8';

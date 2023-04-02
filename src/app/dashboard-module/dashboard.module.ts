@@ -38,7 +38,6 @@ import { RevenueLineChartComponent } from './revenue-chart/revenue-line-chart/re
 import { RevenueBarChartComponent } from './revenue-chart/revenue-bar-chart/revenue-bar-chart.component';
 import { ProgrammaticLineChartComponent } from './programmatic-dashboard/programmatic-line-chart/programmatic-line-chart.component';
 import { ProgrammaticBarChartComponent } from './programmatic-dashboard/programmatic-bar-chart/programmatic-bar-chart.component';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { RevenueChartLineComponent } from './revenue-chart-line/revenue-chart-line.component';
 import { RevenueChartBarComponent } from './revenue-chart-bar/revenue-chart-bar.component';
 import { RevenueDailyComponent } from './revenue-daily/revenue-daily.component';
@@ -95,7 +94,6 @@ import { NgxEchartsModule } from 'ngx-echarts';
     GridsterComponent,
     GridsterItemComponent,
     BsDropdownModule.forRoot(),
-    TooltipModule.forRoot(),
     NgxEchartsModule.forRoot({
       echarts: () => import('echarts')
     })

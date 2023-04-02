@@ -9,7 +9,6 @@ import { BasicSimulationComponent } from './simulation/create-simulation/basic-s
 import { ReactiveFormsModule } from '@angular/forms';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { TabsModule } from 'ngx-bootstrap/tabs';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { SimulationDetailsComponent } from './simulation/simulation-details/simulation-details.component';
 import { SimulationTargetingComponent } from './simulation/create-simulation/simulation-targeting/simulation-targeting.component';
 import { SimulationTargetingFormComponent } from './simulation/create-simulation/simulation-targeting-form/simulation-targeting-form.component';
@@ -26,7 +25,6 @@ import { CoreModule } from '../core-module/core.module';
     ReactiveFormsModule,
     AccordionModule.forRoot(),
     TabsModule.forRoot(),
-    TooltipModule.forRoot(),
     CoreModule,
   ],
 })

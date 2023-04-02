@@ -4,15 +4,15 @@
             <!-- Date Range Dropdown -->
             <div class="dropdown d-flex dr-col align-items-center py-3 t-12">
                 <span class="l-color icon2-calendar"></span>
-                <span class="l-color t-12 ml-2 text-nowrap">{{dateRange}}</span>
+                <span class="l-color t-12 ms-2 text-nowrap">{{dateRange}}</span>
             </div>
 
             <!-- Programmatic Multi Select DropDown -->
-            <div *ngIf="filterField[0]" class="dropdown dr-col py-3 text-nowrap ml-4" clickOutside
+            <div *ngIf="filterField[0]" class="dropdown dr-col py-3 text-nowrap ms-4" clickOutside
                 (click)="disabled ? '' : drilldownOpen = !drilldownOpen" (clickOutside)="drilldownOpen = false">
-                <span class="t-12 l-color ml-1 mr-2 text-nowrap w-50">{{ selectedProgrammaticPartner | titlecase}}</span>
+                <span class="t-12 l-color ms-1 me-2 text-nowrap w-50">{{ selectedProgrammaticPartner | titlecase}}</span>
                 <button [disabled]=disabled id="button-basic" type="button"
-                    class="btn t-12 cg-color p-0 ml-1 text-nowrap" aria-controls="dropdown-basic">
+                    class="btn t-12 cg-color p-0 ms-1 text-nowrap" aria-controls="dropdown-basic">
                     <span [ngClass]="drilldownOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"
                         class="icon toggle-icon"></span>
                 </button>
@@ -26,14 +26,14 @@
             </div>
 
             <!-- Metric Dropdown -->
-            <div class="dropdown d-flex dr-col align-items-center py-3 t-12 ml-5">
-                <span class="icon2-drilldown cg-color ic-12 mr-1"></span>
+            <div class="dropdown d-flex dr-col align-items-center py-3 t-12 ms-5">
+                <span class="icon2-drilldown cg-color ic-12 me-1"></span>
                 <app-dashboard-dropdown [disabled]="disabled || isFormValid()" [dropdownOptions]="metrcicDropdown"
                     [defaultOption]="selectedMetric" (optionChanged)="changeMetric($event)"></app-dashboard-dropdown>
             </div>
 
-            <div *ngIf="resultArrived" class="d-flex ml-auto">
-                <div class="ml-2 py-3 d-flex justify-content-end p-0" style="margin-top: 3px;">
+            <div *ngIf="resultArrived" class="d-flex ms-auto">
+                <div class="ms-2 py-3 d-flex justify-content-end p-0" style="margin-top: 3px;">
                     <a (click)="resetFilters()" class="t-12 link-btn">Reset</a>
                 </div>
             </div>
@@ -41,7 +41,7 @@
     </form>
     <div class="t-14 mt-2 p-0 series-indicators bd-color"
         *ngIf="revenueGraphData.series && revenueGraphData.series.length > 0 && !expand && resultArrived && !resultEmpty">
-        <div class="d-flex justify-content-start pl-3" style="min-height: 24px;" *ngIf="revenueGraphData.series && revenueGraphData.series[0]['background-color']">
+        <div class="d-flex justify-content-start ps-3" style="min-height: 24px;" *ngIf="revenueGraphData.series && revenueGraphData.series[0]['background-color']">
             <span class="t-10 cg-color indicator-wrapper mt-2" *ngFor="let series of revenueGraphData.series; let i = index">
                 <span *ngIf="series && series['background-color']">
                     <span class="indicator" [ngStyle]="{'background-color': series['background-color']}"></span>

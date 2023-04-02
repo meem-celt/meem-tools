@@ -6,7 +6,7 @@
             class="dropdown align-items-center py-3" (click)="dateRangeBarOpen = !dateRangeBarOpen" clickOutside
             (clickOutside)="dateRangeBarOpen = false" *ngIf="filterField[0] && filterField[2]">
             <span class="l-color icon2-calendar"></span>
-            <div *ngIf="resultArrived" style="display: inline-block;" class="t-12 l-color ml-2 mr-2 text-nowrap">{{ selectedTime=='Year'? selectedYear: selectedMonth }}</div>
+            <div *ngIf="resultArrived" style="display: inline-block;" class="t-12 l-color ms-2 me-2 text-nowrap">{{ selectedTime=='Year'? selectedYear: selectedMonth }}</div>
             <span class="cursor ic-12 cg-color"
                 [ngClass]="dateRangeBarOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
             <div class="dropdown-menu dropdown-menu-left p-3" [ngClass]="dateRangeBarOpen ? 'display-dropdown':''">
@@ -21,7 +21,7 @@
 
         <!-- Dimension Dropdown -->
         <div *ngIf="dimensionsLoaded" class="dropdown d-flex dr-col align-items-center py-3 t-12">
-            <span class="icon2-drilldown cg-color ic-12 mr-1"></span>
+            <span class="icon2-drilldown cg-color ic-12 me-1"></span>
             <app-dashboard-dropdown [dropdownOptions]="dimensionFilterOptions" [defaultOption]="selectedDimension"
                 (optionChanged)="changeDimension($event, true)"></app-dashboard-dropdown>
         </div>
@@ -29,7 +29,7 @@
         <!-- Region Dropdown -->
         <div *ngIf="filterField[3] && showRegionDropdown" class="dropdown dr-col py-3 text-nowrap" (click)="regionOpen = !regionOpen" clickOutside
             (clickOutside)="regionOpen = false">
-            <span class="t-12 l-color ml-1 mr-2 text-nowrap w-50">{{selectedRegion}}</span>
+            <span class="t-12 l-color ms-1 me-2 text-nowrap w-50">{{selectedRegion}}</span>
             <span class="cursor ic-12 cg-color"
                 [ngClass]="regionOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
             <div class="dropdown-menu dropdown-menu-left p-3" [ngClass]="regionOpen ? 'display-dropdown':''">
@@ -45,7 +45,7 @@
         <!-- Drilldown -->
         <div *ngIf="filterField[4]" class="dropdown dr-col py-3 text-nowrap" (click)="drilldownOpen = !drilldownOpen" clickOutside
             (clickOutside)="drilldownOpen = false">
-            <span class="t-12 l-color ml-1 mr-2 text-nowrap w-50">{{ selectedDrilldown }}</span>
+            <span class="t-12 l-color ms-1 me-2 text-nowrap w-50">{{ selectedDrilldown }}</span>
             <span class="cursor ic-12 cg-color"
                 [ngClass]="drilldownOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
             <div class="dropdown-menu dropdown-menu-left p-3" [ngClass]="drilldownOpen ? 'display-dropdown':''">
@@ -61,7 +61,7 @@
 
     <!-- Reset section --> 
     <div class="loadingAnim row options-row reset-section">
-        <div *ngIf="resultArrived" class="d-flex ml-auto">
+        <div *ngIf="resultArrived" class="d-flex ms-auto">
             <div class="t-14 my-3 d-flex justify-content-end p-0 legend-section" *ngIf="!resultEmpty">
                 <div class="series-indicators bd-color">
                     <span class="t-10 cg-color indicator-wrapper"
@@ -72,7 +72,7 @@
                     </span>
                 </div>
             </div>
-            <div class="ml-2 py-3 d-flex justify-content-end p-0" style="margin-top: 2px;">
+            <div class="ms-2 py-3 d-flex justify-content-end p-0" style="margin-top: 2px;">
                 <a (click)="resetFilters()" class="t-12 link-btn">Reset</a>
             </div>
         </div>

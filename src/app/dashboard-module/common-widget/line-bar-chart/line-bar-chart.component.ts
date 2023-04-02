@@ -67,14 +67,14 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
             title = format(new Date(items[0].name), "dd MMM");
           }
         }
-        let test = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ml-3 mb-1">';
+        let test = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ms-3 mb-1">';
         test += title + '</span></div><div class="d-flex flex-row align-items-center pt-1">';
-        test += '<div class="d-flex flex-column align-items-start pr-3">';
+        test += '<div class="d-flex flex-column align-items-start pe-3">';
         let metrics = [...this.chartMetrics];
         let colors = [...this.colors];
         for (let i = 0; i < metrics.length; i++) {
           test += '<div class="d-flex flex-row align-items-end"><div>';
-          test += '<span class="circtangle mr-2" style="background-color: ' + colors[i] + ';">';
+          test += '<span class="circtangle me-2" style="background-color: ' + colors[i] + ';">';
           test += '</span></div><div class="sub-text l-color text-uppercase">' + metrics[i].name + '</div></div>';
         }
         test += '</div><div class="d-flex flex-column align-items-end">';
@@ -737,7 +737,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   downloadFile() {
-    this.utilService.setToast('', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The data is being downloaded &nbsp;&nbsp;</span><span class="t-14 l-color">' + this.cardData.title + '</span>' });
+    this.utilService.setToast('', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only"></span></div><span class="ms-2 d-color sbh-14">The data is being downloaded &nbsp;&nbsp;</span><span class="t-14 l-color">' + this.cardData.title + '</span>' });
     let time_dimension = this.timely ? (this.timely.substring(0, 1) + this.timely.substring(1).replace('ly', '')) : '';
     let response = [
       this.cardData.chart_meta.downloadFields.map((field: any) => field.name == 'time_dimension' ? time_dimension : field.name),

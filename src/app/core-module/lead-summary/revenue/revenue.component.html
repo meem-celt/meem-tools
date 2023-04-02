@@ -5,16 +5,16 @@
             Revenue Summary
         </div>
         <div class="d-flex flex-row justify-content-between align-items-center">
-            <div class="legends bd-color t-10 cg-color mr-3 p-1 pl-3 pr-3 ">
-                <span class="mr-3 f-italic ts6">*Units in {{ emptyString | formatCurrency }}</span>
+            <div class="legends bd-color t-10 cg-color me-3 p-1 ps-3 pe-3 ">
+                <span class="me-3 f-italic ts6">*Units in {{ emptyString | formatCurrency }}</span>
 
-                <span class="legend delivered mr-2 align-middle"></span>
-                <span class="mr-3 text-capitalize">Net Delivered</span>
+                <span class="legend delivered me-2 align-middle"></span>
+                <span class="me-3 text-capitalize">Net Delivered</span>
                 
-                <span class="legend booked mr-2 align-middle"></span>
-                <span class="mr-3 text-capitalize">booked</span>
+                <span class="legend booked me-2 align-middle"></span>
+                <span class="me-3 text-capitalize">booked</span>
                 
-                <span class="legend target mr-2 align-middle"></span>
+                <span class="legend target me-2 align-middle"></span>
                  <span class="text-capitalize">target</span>
             </div>
             <div class="cursor" (click)="toggleExpand()">
@@ -24,7 +24,7 @@
     </div>
     <hr>
     <div class="d-flex loadingAnim">
-        <div class="flex-column d-flex justify-content-start pr-3">
+        <div class="flex-column d-flex justify-content-start pe-3">
             <div class="sbh-10 text-uppercase ts6 targeted-by-text mt-4">Target by</div>
             <div class="radio mt-4">
                 <input id="radio-1" name="targetBy" [formControl]="targetBy" value="overall" type="radio">

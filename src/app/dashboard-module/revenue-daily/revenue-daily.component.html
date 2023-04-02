@@ -8,7 +8,7 @@
                 [defaultOption]="selectedMetric" (optionChanged)="changeMetric($event)"></app-dashboard-dropdown>
         </div>
         <div *ngIf="resultArrived" class="col-6 d-flex justify-content-end">
-            <div class="date-toggler row mr-3">
+            <div class="date-toggler row me-3">
                 <a [ngClass]="lineGraph ? 'active' : ''" (click)="lineGraph = true" class="option t-10">
                     <span class="ic-12 icon3-line-graph"></span>
                     </a>
@@ -18,15 +18,15 @@
             </div>
 
             <span *ngIf="lineGraph === true" class="l-color icon2-calendar mt-45p fs-12"></span>
-            <span *ngIf="lineGraph === true" class="l-color t-12 ml-2 mt-45p fs-12">Year</span>
+            <span *ngIf="lineGraph === true" class="l-color t-12 ms-2 mt-45p fs-12">Year</span>
 
-            <div *ngIf="lineGraph === false" class="dropdown d-flex align-items-center ml-2 t-12">
+            <div *ngIf="lineGraph === false" class="dropdown d-flex align-items-center ms-2 t-12">
                 <span class="l-color icon2-calendar"></span>
                 <app-dashboard-dropdown [dashboardLarge]="true" [dropdownOptions]="dateRangeDropdown"
                     [defaultOption]="selectedDateRange" (optionChanged)="changeDateRange($event)">
                 </app-dashboard-dropdown>
             </div>
-            <a class="cursor" (click)="toggleExpand()"><span class="ic-16 l-color ml-3"
+            <a class="cursor" (click)="toggleExpand()"><span class="ic-16 l-color ms-3"
                     [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
         </div>
     </div>

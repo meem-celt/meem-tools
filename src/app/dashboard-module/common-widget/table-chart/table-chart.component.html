@@ -2,7 +2,7 @@
     <div class="table-header-row d-flex align-items-center sb-color bdw-color">
         <ng-container *ngFor="let column of columns; let i = index">
             <div *ngIf="column.orderingNumber < (expanded ? datatableConfig.maxColumnsShowable : datatableConfig.minColumnsShowable)"
-                [ngClass]="i == 0 ? 'pr-4' : ''" [style.width.%]="100 / columnsLength">
+                [ngClass]="i == 0 ? 'pe-4' : ''" [style.width.%]="100 / columnsLength">
                 <span class="d-inline-block w-100">{{ column.meta?.displayName ? column.displayName.replace('{0}', subFilter[column.meta.displayName]).split('-')[0] : column.displayName }}</span>
             </div>
         </ng-container>

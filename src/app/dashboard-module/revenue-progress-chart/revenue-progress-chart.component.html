@@ -4,7 +4,7 @@
   <div class="loadingAnim row options-row m-0">
     <div class="col">
       <span class="pw-color sbh-14">Revenue:</span>
-      <span class="l-color t-12 ml-1">All</span>
+      <span class="l-color t-12 ms-1">All</span>
     </div>
     <div class="col d-flex justify-content-end">
       <app-date-toggler (isYearly)="changeDateRange($event)"></app-date-toggler>
@@ -26,15 +26,15 @@
   <div *ngIf="resultData && !resultEmpty && resultArrived" class="loadingAnim results-container d-flex flex-column">
     <div class="row m-0">
       <div class="col-6 t-10 target">Target</div>
-      <div class="col-6 t-12 w-color text-right">{{ resultData.target__sum }}</div>
+      <div class="col-6 t-12 w-color text-end">{{ resultData.target__sum }}</div>
     </div>
     <div class="row m-0">
       <div class="col-6 t-10 booked">In-System Booked</div>
-      <div class="col-6 t-12 w-color text-right">{{ resultData.booked_revenue__sum }}</div>
+      <div class="col-6 t-12 w-color text-end">{{ resultData.booked_revenue__sum }}</div>
     </div>
     <div class="row m-0">
       <div class="col-6 t-10 delivered">Net Delivered</div>
-      <div class="col-6 t-12 w-color text-right">{{ resultData.delivered_revenue__sum }}</div>
+      <div class="col-6 t-12 w-color text-end">{{ resultData.delivered_revenue__sum }}</div>
     </div>
   </div>
   <div class="h-100" *ngIf="!resultArrived">

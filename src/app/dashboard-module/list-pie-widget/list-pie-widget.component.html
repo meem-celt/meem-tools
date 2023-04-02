@@ -6,7 +6,7 @@
             <span class="pw-color sbh-14 text-capitalize">{{ title }}</span>
         </div>
         <div class="col-6 d-flex justify-content-end">
-            <div class="date-toggler row mr-3" *ngIf="config['view'] == 'both'">
+            <div class="date-toggler row me-3" *ngIf="config['view'] == 'both'">
                 <a [ngClass]="PieGraph ? 'active' : ''" (click)="PieGraph = true" class="option t-10 pie">
                     <span class="ic-12 icon3-pie-chart"></span>
                 </a>
@@ -22,16 +22,16 @@
                 <app-dashboard-dropdown [disabled]="disabled" [dropdownOptions]="dropdownOptions2"
                     [defaultOption]="selectedOption2" (optionChanged)="dropdownEvent2($event)"></app-dashboard-dropdown>
             </div>
-            <div class="dropdown t-12 mb-1 ml-2" *ngIf="config['view'] == 'both'">
+            <div class="dropdown t-12 mb-1 ms-2" *ngIf="config['view'] == 'both'">
                 <app-dashboard-dropdown [disabled]="disabled" [dropdownOptions]="dropdownOptions3"
                     [defaultOption]="selectedOption3" (optionChanged)="dropdownEvent3($event)"></app-dashboard-dropdown>
             </div>
-            <div [class]="'dropdown t-12 mb-1' + (config['view'] == 'both' ? ' ml-2' : '')" *ngIf="!PieGraph">
+            <div [class]="'dropdown t-12 mb-1' + (config['view'] == 'both' ? ' ms-2' : '')" *ngIf="!PieGraph">
                 <app-dashboard-dropdown [disabled]="disabled" [dropdownOptions]="dropdownOptions1"
                     [defaultOption]="selectedOption1" (optionChanged)="dropdownEvent1($event)" [count]="dropdownCount">
                 </app-dashboard-dropdown>
             </div>
-            <div class="dropdown t-12 mb-1 ml-2" *ngIf="type == 'special_dates'">
+            <div class="dropdown t-12 mb-1 ms-2" *ngIf="type == 'special_dates'">
                 <app-dashboard-dropdown [disabled]="disabled" [dropdownOptions]="dropdownOptions4"
                     [defaultOption]="selectedOption4" (optionChanged)="dropdownEvent4($event)"></app-dashboard-dropdown>
             </div>
@@ -51,7 +51,7 @@
                     <i
                         [class]="dynamicFunction(config['data']['icon']['function_class'], item, config['data']['icon']['dataKey'])"></i>
                 </div>
-                <div [class]="config['showIcon'] ? 'col-8 pl-0' : 'col-9 pr-1'">
+                <div [class]="config['showIcon'] ? 'col-8 ps-0' : 'col-9 pe-1'">
                     <div appEllipses placement="top" style="max-width: 250px"
                         [class]="config['data']['title']['class']">
                         {{ dynamicFunction(config['data']['title']['function_view'], item,
@@ -81,7 +81,7 @@
                         </span>
                     </div>
                 </div>
-                <div [class]="(config['showIcon'] ? 'col-2' : 'col-3') + ' text-right pl-0'">
+                <div [class]="(config['showIcon'] ? 'col-2' : 'col-3') + ' text-end ps-0'">
                     <div [class]="config['data']['right-title']['class']"
                         [ngClass]="dynamicFunction(config['data']['right-title']['function_class'], item, config['data']['right-title']['functionKey'])">
                         <span *ngIf="config['data']['right-title']['prefix']"
@@ -115,10 +115,10 @@
                     <div class="row m-0 flex-column cursor" *ngFor="let item of config['data_pie_chart']['pie_chart']"
                         (click)="list(item['title'])">
                         <div class="t-14 w-color">
-                            <span class="ml-3">{{ count[item['title']] }}</span>
+                            <span class="ms-3">{{ count[item['title']] }}</span>
                         </div>
                         <div class="sub-text t-9 l-color text-uppercase pt-1 pb-3">
-                            <span [class]="'oval mr-2 ' + item['color']"></span>{{ item['title'] }}
+                            <span [class]="'oval me-2 ' + item['color']"></span>{{ item['title'] }}
                         </div>
                     </div>
                 </div>
@@ -129,7 +129,7 @@
             <div class="col-10 my-1">
                 <span class="t-12 w-color">{{ item['title'] }}</span>
             </div>
-            <div class="col-2 my-1 text-right">
+            <div class="col-2 my-1 text-end">
                 <span class="t-12 w-color">{{ count[item['title']] }}</span>
             </div>
         </div>

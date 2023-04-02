@@ -1,17 +1,17 @@
 <div style="height: calc(100vh - 63px)">
     <div class="d-flex flex-column align-items-center justify-content-end h-100">
-        <div class="d-flex align-items-center justify-content-center w-90 bw-color pl-4 rounded overall-shadow" style="height: calc(100% - 63px);">
-            <div class="d-flex flex-column justify-content-center h-100 pr-3">
+        <div class="d-flex align-items-center justify-content-center w-90 bw-color ps-4 rounded overall-shadow" style="height: calc(100% - 63px);">
+            <div class="d-flex flex-column justify-content-center h-100 pe-3">
                 <img class="logo" src="./assets/images/voiro-logo-dark.svg" />
-                <span class="t-28 font-weight-bold my-3 d-color pl-2">Page Not Found.</span>
-                <span class="t-12 sgt-color mt-3 pl-2">Oops! Looks like the page you are trying to access does not exist.</span>
-                <span class="t-12 sgt-color mt-3 pl-2">Please check the URL that you tried to access {{ route ? ('(' + route + ')') : '' }}<br />or reach out to your system admin at <a href="https://mail.google.com/mail/u/0/?view=cm&fs=1&tf=1&to=admin@voiro.com" target="_blank">admin@voiro.com</a>.</span>
-                <div class="d-flex pl-2 mt-5">
+                <span class="t-28 font-weight-bold my-3 d-color ps-2">Page Not Found.</span>
+                <span class="t-12 sgt-color mt-3 ps-2">Oops! Looks like the page you are trying to access does not exist.</span>
+                <span class="t-12 sgt-color mt-3 ps-2">Please check the URL that you tried to access {{ route ? ('(' + route + ')') : '' }}<br />or reach out to your system admin at <a href="https://mail.google.com/mail/u/0/?view=cm&fs=1&tf=1&to=admin@voiro.com" target="_blank">admin@voiro.com</a>.</span>
+                <div class="d-flex ps-2 mt-5">
                     <button (click)="home()" class="btn btn-primary sbh-16 flex-grow-1" style="min-height:40px">Home</button>
-                    <button (click)="location.back()" class="btn btn-secondary sbh-16 flex-grow-1 ml-3" style="min-height:40px">Back</button>
+                    <button (click)="location.back()" class="btn btn-secondary sbh-16 flex-grow-1 ms-3" style="min-height:40px">Back</button>
                 </div>
             </div>
-            <div class="pl-5">
+            <div class="ps-5">
                 <img class="server" src="./assets/images/page-not-found.svg" />
             </div>
         </div>
