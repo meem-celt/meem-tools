@@ -41,7 +41,7 @@
     <div class="loadingAnim dashboard-chart-wrapper rounded py-0" *ngIf="resultArrived">
         <div *ngIf="expand" class="row h-100">
             <div *ngFor="let chart of revenueGraphData; let i=index" class="col"
-                style="border-right: 1px solid #1a1c2a">
+                style="border-end: 1px solid #1a1c2a">
                 <div *ngIf="!resultEmpty[i]" class="series-indicators">
                     <span class="t-12 cg-color indicator-wrapper">
                         <span [ngClass]="{'chart-series-a' : i===0, 'chart-series-b': i===1, 'chart-series-c': i===2}">
