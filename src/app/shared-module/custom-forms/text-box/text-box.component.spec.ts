@@ -29,7 +29,6 @@ import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { TimepickerModule } from 'ngx-bootstrap/timepicker';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { NgxDocViewerModule } from 'ngx-doc-viewer';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { ImageCropperModule } from 'ngx-image-cropper';
@@ -88,7 +87,6 @@ describe('TextBoxComponent', () => {
         BsDropdownModule.forRoot(),
         TimepickerModule.forRoot(),
         RouterModule,
-        TooltipModule.forRoot(),
         AccordionModule.forRoot(),
         ChartistModule
       ],

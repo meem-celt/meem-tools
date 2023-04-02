@@ -77,7 +77,6 @@ import { SelectTimeZoneComponent } from './custom-forms/day-part/day-part-input-
 import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton-loader.component';
 import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.component';
 import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
@@ -338,7 +337,6 @@ import { NgxEchartsModule } from 'ngx-echarts';
     BsDropdownModule.forRoot(),
     TimepickerModule.forRoot(),
     RouterModule,
-    TooltipModule.forRoot(),
     AccordionModule.forRoot(),
     NgxEchartsModule.forRoot({
       echarts: () => import('echarts')
