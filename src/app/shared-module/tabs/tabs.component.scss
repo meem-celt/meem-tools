@@ -54,6 +54,8 @@
 .footer {
     position: absolute;
     bottom: 0;
+    right: 300px;
+    width: calc(100% - 500px);
 } 
 
 .vertical {

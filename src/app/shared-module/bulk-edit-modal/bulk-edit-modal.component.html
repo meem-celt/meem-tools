@@ -8,7 +8,7 @@
         </div>
     
         <div class="row m-0 overflow-y-hidden" style="height: calc(100% - 65px)">
-            <div class="col-5 p-0 h-100 border-right">
+            <div class="col-5 p-0 h-100 border-end">
                 <app-pane-tabs [tabs]="tabs" (changeTab)="handleTabChange($event)"></app-pane-tabs>
     
                 <div [ngSwitch]="activeTab['controlType']" [style.height]="'calc(100% - 119px)'"
