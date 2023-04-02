@@ -1,11 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-training-nav',
   templateUrl: './training-nav.component.html',
   styleUrls: ['./training-nav.component.scss']
 })
-export class TrainingNavComponent implements OnInit {
+export class TrainingNavComponent {
   public keepOriginalOrder = (a, b) => a.key;  
   viewInsights={
     "StickyHeaders": "/training/stickyHeader",
@@ -33,6 +33,4 @@ export class TrainingNavComponent implements OnInit {
   
   constructor() { }
 
-  ngOnInit(): void {
-  }  
 }

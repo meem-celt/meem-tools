@@ -3,8 +3,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-revenue-reconciliation',
-  templateUrl: './revenue-reconciliation.component.html',
-  styleUrls: ['./revenue-reconciliation.component.scss']
+  templateUrl: './revenue-reconciliation.component.html'
 })
 export class RevenueReconciliationComponent implements OnInit {
 

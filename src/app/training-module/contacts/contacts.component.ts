@@ -3,8 +3,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-contacts',
-  templateUrl: './contacts.component.html',
-  styleUrls: ['./contacts.component.scss']
+  templateUrl: './contacts.component.html'
 })
 export class ContactsComponent implements OnInit {
 

@@ -3,8 +3,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-meetings',
-  templateUrl: './meetings.component.html',
-  styleUrls: ['./meetings.component.scss']
+  templateUrl: './meetings.component.html'
 })
 export class MeetingsComponent implements OnInit {
 

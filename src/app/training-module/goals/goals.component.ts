@@ -3,8 +3,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-goals',
-  templateUrl: './goals.component.html',
-  styleUrls: ['./goals.component.scss']
+  templateUrl: './goals.component.html'
 })
 export class GoalsComponent implements OnInit {
 

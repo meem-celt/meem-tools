@@ -3,8 +3,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-agency-detail',
-  templateUrl: './agency-detail.component.html',
-  styleUrls: ['./agency-detail.component.scss']
+  templateUrl: './agency-detail.component.html'
 })
 export class AgencyDetailComponent implements OnInit {
 

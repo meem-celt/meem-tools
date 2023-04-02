@@ -3,8 +3,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-error-and-warnings',
-  templateUrl: './error-and-warnings.component.html',
-  styleUrls: ['./error-and-warnings.component.scss']
+  templateUrl: './error-and-warnings.component.html'
 })
 export class ErrorAndWarningsComponent implements OnInit {
 

@@ -3,8 +3,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-brand-detail',
-  templateUrl: './brand-detail.component.html',
-  styleUrls: ['./brand-detail.component.scss']
+  templateUrl: './brand-detail.component.html'
 })
 export class BrandDetailComponent implements OnInit {
 

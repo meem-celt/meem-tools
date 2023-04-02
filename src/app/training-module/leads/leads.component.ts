@@ -3,8 +3,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-leads',
-  templateUrl: './leads.component.html',
-  styleUrls: ['./leads.component.scss']
+  templateUrl: './leads.component.html'
 })
 export class LeadsComponent implements OnInit {
 

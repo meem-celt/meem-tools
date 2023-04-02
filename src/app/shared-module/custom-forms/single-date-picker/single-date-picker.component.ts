@@ -88,7 +88,7 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
         this.minDate.setHours(0, 0, 0, 0);
       }
     }
-    this.checkForDisabledField();   
+    this.checkForDisabledField();
     this.cdr.detectChanges();
   }
 

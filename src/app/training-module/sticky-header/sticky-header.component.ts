@@ -3,8 +3,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-sticky-header',
-  templateUrl: './sticky-header.component.html',
-  styleUrls: ['./sticky-header.component.scss']
+  templateUrl: './sticky-header.component.html'
 })
 export class StickyHeaderComponent implements OnInit {
 
