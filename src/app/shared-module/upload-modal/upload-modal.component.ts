@@ -268,9 +268,7 @@ export class UploadModalComponent {
           const values = this.fieldCS.toValues(this.formFields, doc);
           tempForm = this.fieldCS.toFormDataFromJSON(values);
           const updatedForm = [...tempForm['entries']()];
-          updatedForm.forEach(data => {
-            values['is_ro_number_locked'] && data[0] == 'roNumber' ? '' : form.append([data[0]],data[1]);
-          });
+          updatedForm.forEach(data => { form.append([data[0]],data[1]); });
           let ind = this.files.findIndex(ele => ele.id == this.documentIds[index]);
           if (this.files[ind].lineItems.length > 0) {
             let ids = [];
