@@ -28,6 +28,8 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   rightAlign = false;
   subject: Subject<string> = new Subject();
   isCheckedAll: boolean;
+  pkKey = "id";
+  params = {};
 
   constructor(private api: ApiService, private cdr: ChangeDetectorRef, private userService: UserService) { }
 
@@ -55,6 +57,10 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     if (this.fields.metaData?.rightAlign) {
       this.rightAlign = this.fields.metaData.rightAlign;
     }
+    if (this.fields.metaData?.customPrimaryKey) {
+      this.pkKey = this.fields.metaData.customPrimaryKey;
+    }
+    this.setDynamicFilters();
   }
 
   setDefaultCurrentUser() {
@@ -70,13 +76,12 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   }
 
   getData() {
-    let params = {};
     if (!this.fields?.metaData?.isCustomApi) {
-      params['length'] = 10;
-      params['start'] = this.start;
+      this.params['length'] = 10;
+      this.params['start'] = this.start;
     }
-    params['search'] = this.searchText;
-    let url = this.fields.url.concat(this.api.toQueryParams(params)) + '&';
+    this.params['search'] = this.searchText;
+    let url = this.fields.url.concat(this.api.toQueryParams(this.params)) + '&';
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
@@ -109,8 +114,8 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     this.subject.next(text);
   }
 
-  isChecked(id: number) {
-    if (this.selectedOptions.findIndex((x: any) => x.id === id) !== -1) {
+  isChecked(key) {
+    if (this.selectedOptions.findIndex((x: any) => x[this.pkKey] === key) !== -1) {
       return true;
     }
     return false;
@@ -121,7 +126,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     if (event.target.checked) {
       data.push(opt);
     } else {
-      let index = data.findIndex(x => x.id === opt.id);
+      let index = data.findIndex(x => x[this.pkKey] === opt[this.pkKey]);
       if (index > -1) {
         data.splice(index, 1);
       }
@@ -171,6 +176,32 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
       }
     } else {
       return 'All';
+    }
+  }
+
+  setParamsForDynamicFilters(el, changedValues) {
+    const values = Array.isArray(changedValues) ? changedValues.map(changedValue => changedValue[el.valueKey]).join() : changedValues;
+    Object.assign(this.params, { [el.mapKey]: values });
+    this.options = [];
+    this.start = 0;
+    this.setAll();
+    this.getData();
+    this.applyChanges();
+  }
+
+  setDynamicFilters() {
+    let dynamicFiltersMeta = this.fields?.metaData?.['setDynamicFilters'];
+    if (dynamicFiltersMeta && Array.isArray(dynamicFiltersMeta)) {
+      dynamicFiltersMeta.forEach(el => {
+        if (el?.mapKey && el?.valueKey && this.form?.controls?.[el['valueListenerKey']]) {
+          if(this.form.controls[el['valueListenerKey']]?.value) {
+            this.setParamsForDynamicFilters(el, this.form.controls[el['valueListenerKey']].value);
+          }
+          this.form.controls[el['valueListenerKey']].valueChanges.subscribe(changedValueArr => {
+            this.setParamsForDynamicFilters(el, changedValueArr);
+          });
+        }
+      });
     }
   }
 }

@@ -243,7 +243,11 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       this.mixpanelWidgetEvent('Metadata');
     }, error: error => {
       if (this.metaDataConfig.isDetailPage) {
-        this.router.navigateByUrl('systems/permissionDenied');
+        if ([500, 404].includes(error.status)) {
+          this.router.navigateByUrl('systems/internalServerError');
+        } else {
+          this.router.navigateByUrl('systems/permissionDenied');
+        }
       }
     }});
   }
@@ -271,7 +275,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       this.metaDataConfig.templateColumns = this.metaDataConfig.templateColumns || 2;
       this.gridContainerClass = this.metaDataConfig.mode + ' mt-3';
       this.divItemClass = (this.metaDataConfig.mode == 'light' ? 'd-color' : 'w-color');
-      this.maxMetaCount = 6;
+      this.maxMetaCount = this.metaDataConfig.maxMetaCount ?? 6;
       this.itemsInOneFlow = this.metaDataConfig.templateColumns;
       this.renderBy = 'columns';
     }

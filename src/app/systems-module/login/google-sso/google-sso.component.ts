@@ -25,9 +25,8 @@ export class GoogleSsoComponent {
         }
         const starttime = new Date().getTime();
         lastValueFrom(this.http.post<any>(this.config.googleSSOLoginStep2, params)).then(user => {
-            this.authService.assignUser(starttime, user)
-            this.authService.setUserAfterLogin();
-            this.dataShare.setLoaderState({ loading: false });
+          this.authService.assignUser(starttime, user)
+          this.authService.setUserAfterLogin();
         });
     });
   }

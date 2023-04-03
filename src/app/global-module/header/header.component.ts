@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef, OnInit } from '@angular/core';
+import { Component, ViewChild, ElementRef, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
@@ -10,6 +10,7 @@ import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { MessagingService } from 'src/app/_services/messaging.service';
+import { StartupService } from 'src/app/_services/startUp.service';
 import { UserService } from 'src/app/_services/user.service';
 import { lastValueFrom } from 'rxjs';
 
@@ -36,14 +37,16 @@ export class HeaderComponent implements OnInit {
   constructor(
     private apiService: ApiService,
     public router: Router,
-    public config: AppConfig,
+    private config: AppConfig,
     private dataShare: DataShareService,
     private modalService: BsModalService,
     private errorsHandling : ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
     private formUtilService: FormUtilService,
     private messagingService: MessagingService,
-    private userService: UserService) { }
+    private startUpService: StartupService,
+    private userService: UserService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.dataShare.getNewOrgLogo().subscribe(result => {
@@ -59,7 +62,7 @@ export class HeaderComponent implements OnInit {
 
   getUserDetails() {
     this.name = this.userService.userProfileDetails?.first_name + ' ' + this.userService.userProfileDetails?.last_name;
-    this.logo = this.userService.userProfileDetails?.logo;
+    this.logo = this.startUpService.startupData?.logo;
     this.displayPicture = this.userService.userProfileDetails?.display_picture;
     if (!this.displayPicture) {
       this.ovalBgColor = this.dataShare.getRandomColor();
@@ -80,6 +83,7 @@ export class HeaderComponent implements OnInit {
           this.createConfig = [];
         }
       }
+      this.cdr.detectChanges();
     });
   }
 
@@ -92,6 +96,7 @@ export class HeaderComponent implements OnInit {
       } else {
         this.dashboardConfig = [];
       }
+      this.cdr.detectChanges();
     });
   }
 
@@ -104,16 +109,19 @@ export class HeaderComponent implements OnInit {
   logout() {
     this.messagingService.deregisterDeviceWithPhoenix();
     lastValueFrom(this.apiService.logout()).then(result => {
-      this.checkForErrors();
-      localStorage.clear();
-      sessionStorage.clear();
-      this.router.navigateByUrl('systems/login');
+      this.clearSessions();
     }, error => {
-      this.checkForErrors();
-      localStorage.clear();
-      sessionStorage.clear();
-      this.router.navigateByUrl('systems/login');
+      this.clearSessions();
     });
+  }
+
+  clearSessions() {
+    this.checkForErrors();
+    localStorage.clear();
+    sessionStorage.clear();
+    this.userService.userProfileDetails = null;
+    this.router.navigateByUrl('systems/login');
+    this.cdr.detectChanges();
   }
 
   openChangeModal() {

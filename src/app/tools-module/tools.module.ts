@@ -14,10 +14,21 @@ import { RevenueDrillDownComponent } from './revenue-drill-down/revenue-drill-do
 import { RevenueFiltersComponent } from './revenue-drill-down/revenue-filters/revenue-filters.component';
 import { SelectOrgComponent } from './revenue-drill-down/revenue-filters/select-org/select-org.component';
 import { RevenueReconciledComponent } from './revenue-drill-down/revenue-reconciled/revenue-reconciled.component';
+import { FileIngestionSystemComponent } from './file-ingestion-system/file-ingestion-system.component';
+import { FileHistoryComponent } from './file-ingestion-system/file-history/file-history.component';
+import { HistoryComponent } from './file-ingestion-system/file-history/history/history.component';
+import { SupplyCenterComponent } from './supply-center/supply-center.component';
+import { SummaryTableComponent } from './supply-center/summary-table/summary-table.component';
+import { SupplyDemandManagementComponent } from './supply-demand-management/supply-demand-management.component';
+import { DayDetailComponent } from './supply-demand-management/day-detail/day-detail.component';
+import { PropertyComponent } from './supply-demand-management/day-detail/property/property.component';
+import { CalenderComponent } from './supply-demand-management/calender/calender.component';
 import { ToolsRoutingModule } from './tools-routing.module';
 import { DashboardNewModule } from '../dashboard-new-module/dashboard-new.module';
 import { DashboardModule } from '../dashboard-module/dashboard.module';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { FullCalendarModule } from '@fullcalendar/angular';
+import { NgxFileDropModule } from 'ngx-file-drop';
 
 @NgModule({
   declarations: [
@@ -32,7 +43,16 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
     RevenueDrillDownComponent,
     RevenueFiltersComponent,
     SelectOrgComponent,
-    RevenueReconciledComponent
+    RevenueReconciledComponent,
+    FileIngestionSystemComponent,
+    FileHistoryComponent,
+    HistoryComponent,
+    SupplyCenterComponent,
+    SummaryTableComponent,
+    SupplyDemandManagementComponent,
+    DayDetailComponent,
+    PropertyComponent,
+    CalenderComponent
   ],
   imports: [
     CommonModule,
@@ -41,7 +61,9 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
     ToolsRoutingModule,
     DashboardNewModule,
     DashboardModule,
-    TooltipModule.forRoot()
+    TooltipModule.forRoot(),
+    FullCalendarModule,
+    NgxFileDropModule
   ],
   exports: [
     TicketTimelineComponent,

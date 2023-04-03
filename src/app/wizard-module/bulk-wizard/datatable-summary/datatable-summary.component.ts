@@ -32,7 +32,8 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
           this.loadData();
           this.getOverallData();
           this.getLatestWizard();
-          this.isNewGoalsExists(this.tabs)
+          this.isNewGoalsExists(this.tabs);
+          this.cdr.detectChanges();
         }, 500);
       }
     });

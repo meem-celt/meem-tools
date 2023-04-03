@@ -1,0 +1,11 @@
+@import 'voiro-color';
+
+.header {
+    color: $shadow-blue-color;
+    height: 44px;
+    vertical-align: top;
+}
+
+.seperator {
+    border-color: $popup-border-dark !important;
+}

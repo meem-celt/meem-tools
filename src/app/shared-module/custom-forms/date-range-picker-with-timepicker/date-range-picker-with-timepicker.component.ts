@@ -1,5 +1,4 @@
-import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
+import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, Output, EventEmitter, Injector } from '@angular/core';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DateRangeTimePipe } from 'src/app/shared-module/_pipes/dateRangeTimePipe/dateRangeTime.pipe';
@@ -23,8 +22,6 @@ export class DateRangePickerWithTimepickerComponent extends ParentComponent impl
   @ViewChild('dp') datepicker: BsDaterangepickerDirective;
   @ViewChild('dateRangeDialog') dateRangeDialog;
   @Output() public isOpened = new EventEmitter<boolean>(false);
-  @Input() fields: any;
-  @Input() form: UntypedFormGroup;
   @Input() preselect: any = [];
   @Input() datepickerOpen: boolean = false;
   modalRef: BsModalRef;
@@ -44,8 +41,9 @@ export class DateRangePickerWithTimepickerComponent extends ParentComponent impl
   firstChange = true;
 
   constructor(private dataShare: DataShareService, private service: ApiService,
-    private cdr: ChangeDetectorRef, private modalService: BsModalService) {
-      super();
+    private cdr: ChangeDetectorRef, private modalService: BsModalService,
+    private injector: Injector) {
+      super(injector);
       this.bsConfig = Object.assign({}, {
         containerClass: `theme-default date-range-picker-text`,
         rangeInputFormat: 'DD MMM \'YY HH:mm a',
@@ -310,10 +308,6 @@ export class DateRangePickerWithTimepickerComponent extends ParentComponent impl
   removeMinMaxDate() {
     this.minDate = undefined;
     this.maxDate = undefined;
-  }
-
-  get isSameComponent() {
-    return this.fields.controlType === InputFieldConfig.datepickerRangeWithTimepicker;
   }
 
   setDateRangeTime(fieldValue, oldValue, newValue) {

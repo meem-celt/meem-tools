@@ -85,7 +85,8 @@ export class IconHtmlPipe implements PipeTransform {
       case "Failed":
       case "failed":
       case "FAILED": 
-      case "Rejected":         
+      case "Rejected":      
+      case "Invalid":   
         html = `
             <span class="icon3-rejected ${customClasses ? customClasses : ''}"></span>
             `
@@ -129,6 +130,7 @@ export class IconHtmlPipe implements PipeTransform {
       case "SUCCESS":
       case "Inventory Available":
       case "Goal Available":
+      case "Valid":   
         html = `
             <span class="icon2-ready" style="font-size: 14px; ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span></span>
             `
@@ -184,8 +186,14 @@ export class IconHtmlPipe implements PipeTransform {
               <span class="path3"></span><span class="path4"></span>
             </span>
               `;
-        break;    
-         
+        break;  
+        
+        case 'Processing':
+          html = `<div class="justify-content-center align-items-center spinner-loader"
+                    style="min-height:10px;color: #707493">
+                    <div class="spinner-border" style="width: 1rem; height: 1rem;" role="status"></div>
+                  </div>`
+          break; 
       default:
         html = `
             <span class="${value} ${customClasses ? customClasses : ''} d-flex">

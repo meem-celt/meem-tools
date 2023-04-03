@@ -1,5 +1,4 @@
-import { Component, OnInit, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
+import { Component, OnInit, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef, Output, EventEmitter, OnDestroy, Injector } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { startWith, pairwise, debounceTime } from 'rxjs/operators';
@@ -19,8 +18,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   @ViewChild('textArea') textArea: ElementRef;
   @ViewChild('scrollBottom') scrollBottom: ElementRef;
   @Output() valueChange = new EventEmitter();
-  @Input() fields: any;
-  @Input() form: UntypedFormGroup;
   show = false;
   options = [];
   searchText = '';
@@ -48,8 +45,9 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private route: Router,
-    private utilsService: UtilsService) {
-      super();
+    private utilsService: UtilsService,
+    private injector: Injector) {
+      super(injector);
   }
 
   ngOnInit(): void {
@@ -515,11 +513,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
           }
         );
     }
-  }
-
-  setParamsWithGetData(params) {
-    this.next = 0;
-    Object.assign(this.params, params);
   }
 
   setSearchFilterByLocalStorageKey() {
