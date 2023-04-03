@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { formatDistanceToNowStrict } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
@@ -8,7 +8,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 @Component({
   selector: 'app-ticket-timeline',
   templateUrl: './ticket-timeline.component.html',
-  styleUrls: ['./ticket-timeline.component.scss']
+  styleUrls: ['./ticket-timeline.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TicketTimelineComponent implements OnInit, OnChanges {
   @Input() showHeader = true;
@@ -59,6 +60,12 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
             "history_date": item?.modified_date
           }
           morphTimeline.push(data)
+        } else if (item.change_reason == 'ticket_sla_breached') {
+          let data = {
+            "field": "sla_breached",
+            "history_date": `${item?.diff.ticket_sla_breached.new[0].name}T00:00:00.000000Z`
+          }
+          morphTimeline.push(data)
         } else {
           Object.values(item?.diff).forEach((val: any) => {
             let data = {
@@ -74,9 +81,9 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
       })
       this.timeline = this.formatTimeline(morphTimeline);
       this.loaded = true;
-      this.cdr.detectChanges();
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
+      this.cdr.detectChanges();
     })
   }
 
@@ -99,12 +106,10 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
             timeline.push(obj);
             break;
           case 'sla_breached':
-            if (node.new) {
               obj.type = 'Error';
               obj.leadText = 'Ticket breached SLA';
               obj.byline = '';
               timeline.push(obj);
-            }
             break;
 
           default:
