@@ -72,7 +72,7 @@ export class TooltipDirective {
         let leftForBottomTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
 
         // right position
-        let topForRightTooltip = hostPos.top - offset + scrollPos + paddingTop;
+        let topForRightTooltip = hostPos.top - offset + scrollPos + paddingTop + parseInt(style.height)/2;
         let leftForRightTooltip = hostPos.left + parseInt(style.width);
 
         //left position
@@ -87,7 +87,7 @@ export class TooltipDirective {
                     this.setTooltip(topForBottomTooltip, leftForBottomTooltip, `ng-tooltip-bottom`);
                     break;
                 case ('right'):
-                    this.setTooltip(topForRightTooltip, leftForRightTooltip, `ng-tooltip-left`);
+                    this.setTooltip(topForRightTooltip, leftForRightTooltip + 5, `ng-tooltip-left`);
                     break;
                 case ('left'):
                     this.setTooltip(topForLeftTooltip + 3, leftForLeftTooltip - 10, `ng-tooltip-right`);
