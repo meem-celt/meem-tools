@@ -72,11 +72,9 @@ export class DatatableGenericFormComponent implements OnChanges {
   onTabSelect(index: number) {
     if (index !== this.activeIndex) {
       this.index = index;
-      this.loaded = this.tabs[index]?.formGroup ? false : true;
       this.submit++;
       this.tabSelect = true;
       if (!this.tabs[this.activeIndex]?.formGroup) {
-        this.loaded = true;
         this.activeIndex = index;
       }
     }
