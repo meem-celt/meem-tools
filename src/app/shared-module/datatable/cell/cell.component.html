@@ -2,7 +2,9 @@
     [ngClass]="endAction ? 'show-hide-hover' : ''" class="text-12 d-color wrap-extra-text {{ isRightAliged }}">
     <span *ngIf="cellColumn.columnType==='empty'" [ngClass]="endAction ? 'end-date' : ''"></span>
     <span *ngIf="cellColumn.columnType==='rawText'" [ngClass]="endAction ? 'end-date' : ''" 
-        [appEllipses]="cellValue" class="w-100">{{ cellValue }}</span>
+        [appEllipses]="cellValue" class="w-100 show-all-text">{{ cellValue }}</span>
+    <span *ngIf="cellColumn.columnType==='rawFullText'" [ngClass]="endAction ? 'end-date' : ''" 
+        class="w-100 show-all-text">{{ cellValue }}</span>
     <div *ngIf="cellColumn.columnType === 'urlLink'" [ngClass]="endAction ? 'end-date' : ''" class="d-flex flex-row">
         <span (click)="openInNewTab(cellValue)" [appEllipses]="cellValue" [hideTooltip]="true" style="max-width: 200px"
             class="t-12 cursor pb-color mr-2">{{ cellValue }}</span>
