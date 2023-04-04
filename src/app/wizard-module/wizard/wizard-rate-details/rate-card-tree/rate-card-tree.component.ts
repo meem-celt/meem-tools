@@ -9,7 +9,8 @@ import { lastValueFrom, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-rate-card-tree',
-  templateUrl: './rate-card-tree.component.html'
+  templateUrl: './rate-card-tree.component.html',
+  styleUrls: ['./rate-card-tree.component.scss']
 })
 export class RateCardTreeComponent implements OnInit {
   @ViewChild('rateMatrixModal', { static: false }) rateMatrixModal: RateMatrixModalComponent;

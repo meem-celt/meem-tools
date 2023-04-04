@@ -84,14 +84,14 @@
     <span *ngIf="cellColumn.columnType==='icon'" [ngClass]="endAction ? 'end-date' : ''"
         [innerHTML]="cellValue | typeIcon" tooltip="{{cellValue  ? (cellValue| titlecase) : 'Direct'}}" placement="top"
         container="body"></span>
-    <span *ngIf="cellColumn.columnType==='status'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status"
+    <span *ngIf="cellColumn.columnType==='status'" [ngClass]="endAction ? 'end-date' : ''" class="w-100"
         [innerHTML]="cellValue | statusHTML"></span>
     <span *ngIf="cellColumn.columnType==='boolean'"
-        [ngClass]="{'end-date' : endAction, 'l-color': isBoolean === false}" class="cell-status">{{
+        [ngClass]="{'end-date' : endAction, 'l-color': isBoolean === false}" class="w-100">{{
         isBoolean ? cellColumn.value.success : cellColumn.value.failure | titlecase }}</span>
     <span *ngIf="cellColumn.columnType==='revenueStatus'" [style.color]="getStyleColor(cellValue)"
-        [ngClass]="endAction ? 'end-date' : ''" class="t-12 cell-status">{{ cellValue }}</span>
-    <span *ngIf="cellColumn.columnType==='meta' && utility.isArray(cellValue)" [ngClass]="endAction ? 'end-date' : ''" class="cell-status">
+        [ngClass]="endAction ? 'end-date' : ''" class="t-12 w-100">{{ cellValue }}</span>
+    <span *ngIf="cellColumn.columnType==='meta' && utility.isArray(cellValue)" [ngClass]="endAction ? 'end-date' : ''" class="w-100">
         <div class="meta-column-icons" *ngFor="let icon of cellValue">
             <span [ngClass]="icon.active ? 'd-color' : 'l-color'" class="meta-column-icon {{icon.icon}}"></span>
             <span class="meta-column-text" *ngIf="icon.text && !icon.type">
@@ -208,7 +208,7 @@
             *ngIf="cellColumn && cellColumn.value && cellColumn.value['lookUpColumn']">
             <div *ngFor="let columnValue of cellColumn.value['lookUpColumn']['columnValues']">
                 <span *ngIf="columnValue && columnValue.type === 'icon'" [ngClass]="endAction ? 'end-date' : ''"
-                    class="cell-status"
+                    class="w-100"
                     [innerHTML]="contentTypeValue[columnValue.key] | iconHtml : 'ic-20 d-color mr-1'"></span>
                 <div class="d-flex flex-column mx-3" [ngClass]="" *ngIf="columnValue && columnValue.type ==='rawText'">
                     <span class="sbh-12 fw-400 d-color manatee-color" [appEllipses]="contentTypeValue[columnValue.key] ? contentTypeValue[columnValue.key] : '-'" style="max-width: 100px;">
@@ -254,7 +254,7 @@
         <datatable-toggle [cellValue]="cellValue" [currentPermission]="currentPermission" (valueChanged)="handleToggleEvent()"></datatable-toggle>
     </span>
     <app-multi-step-progressbar *ngIf="cellColumn.columnType==='multi-step-progressbar'"
-        [ngClass]="endAction ? 'end-date' : ''" class="cell-status" [cellValue]="cellValue">
+        [ngClass]="endAction ? 'end-date' : ''" class="w-100" [cellValue]="cellValue">
     </app-multi-step-progressbar>
     <div class="end-action-buttons" *ngIf="endAction">
         <ng-container *ngFor="let icon of hoverIcons">

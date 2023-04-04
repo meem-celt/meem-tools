@@ -76,8 +76,6 @@ export class CalenderComponent implements OnChanges {
   }
 
   async handleMonthChange(payload) {
-    console.log('handleMonth change has been been');
-    console.log(payload.startStr, payload.endStr, payload)
     this.actionEmitter.emit(Object.assign(payload, {"type": "monthLoad", "currentMonth": CalenderUtility.getCurrentMonthInView(payload)}));
   }
 
@@ -102,7 +100,6 @@ export class CalenderComponent implements OnChanges {
 
   handleDateSelect(selectInfo: DateSelectArg) {
     const calendarApi = selectInfo.view.calendar;
-    console.log(selectInfo)
     calendarApi.unselect(); // clear date selection
     const initialState = {
       externalData : {
@@ -110,7 +107,6 @@ export class CalenderComponent implements OnChanges {
         end_date: CalenderUtility.getUTC(selectInfo.end)
       }
     };
-    console.log(initialState)
 
     this.actionEmitter.emit(Object.assign(initialState, {"type": "dayClick"}));
   }
@@ -122,7 +118,6 @@ export class CalenderComponent implements OnChanges {
         end_date: CalenderUtility.getUTC(clickInfo.event.end)
       }
     };
-    console.log(initialState)
 
     this.actionEmitter.emit(Object.assign(initialState, {"type": "dayClick"}));
     // if (confirm(`Are you sure you want to delete the event '${clickInfo.event.title}'`)) {
@@ -137,11 +132,9 @@ export class CalenderComponent implements OnChanges {
 
 
   mouseEnter(event) {
-    console.log(event);
   }
 
   mouseLeave(event) {
-    console.log(event)
   }
 
   explore(event, arg) {

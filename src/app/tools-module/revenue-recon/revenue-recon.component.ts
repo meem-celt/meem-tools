@@ -14,7 +14,6 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class RevenueReconComponent implements OnInit, OnDestroy {
   globalFilterSubscription: Subscription;
   globalFilter: any;
-  globalFilterChanged = 0;
   serializedData = [];
   dashboard: Array<GridsterItem>;
   options: GridsterConfig = {
@@ -40,8 +39,8 @@ export class RevenueReconComponent implements OnInit, OnDestroy {
             delete params[key];
           }
         });
-        this.globalFilter = params;
-        this.globalFilterChanged++;
+        this.globalFilter = Object.assign({}, params);
+        this.cdr.detectChanges();
       }
     });
     this.getDashboardConfig();
