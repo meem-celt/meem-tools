@@ -80,9 +80,6 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     if (this.fields["metaData"]["customClass"]) {
       this.bsConfig.containerClass += this.fields["metaData"]["customClass"];
     }
-    if (this.fields["metaData"]["adaptivePosition"]) {
-      this.bsConfig.adaptivePosition = true;
-    }
     if (this.fields["metaData"]["maxDate"]) {
       switch (this.fields["metaData"]["maxDate"]) {
         case "today":
