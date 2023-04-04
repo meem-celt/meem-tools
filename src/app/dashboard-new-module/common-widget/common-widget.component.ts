@@ -40,6 +40,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   download = 0;
   scrollApi: boolean;
   searchFields: string[];
+  limit: number;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private metricService: MetricService,
     private dataShare: DataShareService) { }
@@ -78,6 +79,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     }
     this.chartType = this.config.chart_type;
     this.formName = this.config?.sub_filter;
+    this.limit = this.config?.limit ?? 20;
   }
 
   applyFilter(event: any) {
@@ -108,7 +110,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     }
     if (['Table'].includes(this.chartType) && !this.config.noPagination) {
       filter['pagination'] = {
-        value: this.config?.limit ?? 20,
+        value: this.limit,
         offset: this.offset
       };
     }
@@ -120,8 +122,8 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     this.dataSubscription = this.service.postBaseURL(url, this.params).subscribe({ next: result => {
       if (['Table'].includes(this.chartType) && !this.config.noPagination) {
         this.data = this.offset == 0 ? [...result.results] : [...this.data, ...result.results];
-        if (result.count > this.offset + 20) {
-          this.offset += 20;
+        if (result.recordsTotal > this.offset + this.limit) {
+          this.offset += this.limit;
         } else {
           this.offset = -1;
         }
