@@ -265,7 +265,7 @@ export class UploadModalComponent {
         if (this.formGroupName == LEAD_UPLOAD_RO) {
           form = new FormData();
           let tempForm = new FormData();
-          const values = this.fieldCS.toValues(this.formFields, doc);
+          const values = this.fieldCS.toValues(this.formFields, doc, true);
           tempForm = this.fieldCS.toFormDataFromJSON(values);
           const updatedForm = [...tempForm['entries']()];
           updatedForm.forEach(data => { form.append([data[0]],data[1]); });
