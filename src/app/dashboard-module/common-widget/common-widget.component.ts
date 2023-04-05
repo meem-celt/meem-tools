@@ -18,6 +18,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() globalFilter: any;
   @Input() globalFilterChanged: number;
   @Input() noGlobalFilter: boolean;
+  @Input() optionsHeight = 196;
   expanded = false;
   initialLoad = false;
   resultArrived = false;
@@ -72,9 +73,9 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     }
     this.expanded = !!this.config.expanded;
     if (this.expanded) {
-      this.height = (4 * 196) + 60;
+      this.height = (4 * this.optionsHeight) + 60;
     } else {
-      this.height = (this.config.height * 196) + ((this.config.height - 1) * 20);
+      this.height = (this.config.height * this.optionsHeight) + ((this.config.height - 1) * 20);
     }
     this.chartType = this.config.chart_type;
     this.formName = this.config?.sub_filter;
@@ -92,6 +93,10 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   getData() {
+    if (this.config?.chart_type === 'ListPie') {
+      this.resultsArrived(false);
+      return;
+    }
     let url = this.config.url ?? 'core/report/';
     let filter = {};
     if (this.globalFilter) {

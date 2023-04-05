@@ -12,6 +12,7 @@ import { ProgressChartComponent } from './common-widget/progress-chart/progress-
 import { ScorecardChartComponent } from './common-widget/scorecard-chart/scorecard-chart.component';
 import { ChartCellComponent } from './common-widget/table-chart/chart-cell/chart-cell.component';
 import { TableChartComponent } from './common-widget/table-chart/table-chart.component';
+import { ListPieChartComponent } from './common-widget/list-pie-chart/list-pie-chart.component';
 import { DashboardRoutingModule } from './dashboard-routing.module';
 
 import { SharedModuleModule } from '../shared-module/shared-module.module';
@@ -30,7 +31,8 @@ import { NgxEchartsModule } from 'ngx-echarts';
     ProgressChartComponent,
     ScorecardChartComponent,
     ChartCellComponent,
-    TableChartComponent
+    TableChartComponent,
+    ListPieChartComponent
   ],
   imports: [
     SharedModuleModule,

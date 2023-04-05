@@ -27,6 +27,7 @@
                     (searchFieldsEmit)="searchFields = $event" [globalFilter]="globalFilter"></dashboard-table-chart>
                 <dashboard-scorecard-chart *ngSwitchCase="chartType == 'Scorecard'" [config]="config" [data]="data" 
                     [bottomData]="bottomData"></dashboard-scorecard-chart>
+                <dashboard-list-pie-chart *ngSwitchCase="chartType == 'ListPie'" [config]="config"></dashboard-list-pie-chart>
             </div>
         </ng-container>
     </div>

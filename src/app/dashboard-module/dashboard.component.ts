@@ -60,6 +60,7 @@ export class DashboardComponent implements OnInit {
       }
       if (result && (result.hasOwnProperty('DayRange') || result.hasOwnProperty('MonthRange') || result.hasOwnProperty('YearRange')) && !Utility.deepEqual(this.globalFilter, result)) {
         this.globalFilter = Object.assign({}, result);
+        this.cdr.detectChanges();
       }
       if (result == null) {
         this.dashboard = [];
