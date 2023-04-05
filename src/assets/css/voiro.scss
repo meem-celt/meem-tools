@@ -2,34 +2,6 @@
 @import 'voiro-icons';
 @import 'voiro-color';
 
-.side-pane-content {
-  position: relative;
-  min-height: 100%;
-  padding: 0px 0 70px 0; /* Header height and footer height */
-  margin: 0 auto 0 auto; /* Center content */
-  height: 100%;
-  -moz-box-sizing: border-box;
-  -webkit-box-sizing: border-box;
-  -o-box-sizing: border-box;
-  -ms-box-sizing: border-box;
-  box-sizing: border-box;
-}
-
-.top-half:hover {
-  .hover-options {
-    display: block;
-  }
-}
-.hover-options {
-  display: none;
-}
-
-.ellipse {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .ng-tooltip {
   position: absolute;
   font-size: 14px;
@@ -189,62 +161,6 @@ input:autofill:active {
   background-color: $option-white;
 }
 
-.custom-scroller {
-  /* width */
-  &::-webkit-scrollbar {
-    width: 5px;
-  }
-
-  /* Track */
-  &::-webkit-scrollbar-track {
-    background: #f1f1f1;
-  }
-
-  /* Handle */
-  &::-webkit-scrollbar-thumb {
-    background: #888;
-  }
-
-  /* Handle on hover */
-  &::-webkit-scrollbar-thumb:hover {
-    background: #555;
-  }
-}
-
-.meta-empty-box {
-  background-attachment: fixed;
-  background: repeating-linear-gradient(
-    135deg,
-    #3a3e5b,
-    #3a3e5b 1px,
-    $valhalla 1px,
-    $valhalla 12px /* determines size */
-  );
-  background: -webkit-repeating-linear-gradient(
-    135deg,
-    #3a3e5b,
-    #3a3e5b 1px,
-    $valhalla 1px,
-    $valhalla 12px /* determines size */
-  );
-  background: -moz-repeating-linear-gradient(
-    135deg,
-    #3a3e5b,
-    #3a3e5b 1px,
-    $valhalla 1px,
-    $valhalla 12px /* determines size */
-  );
-  -webkit-font-smoothing: antialiased;
-}
-
-.meta-empty-box-white {
-  background-attachment: fixed;
-  background: repeating-linear-gradient(135deg, #8990ad, #8990ad 0.5px, #ffffff 1px, #ffffff 12px);
-  background: -webkit-repeating-linear-gradient(135deg, #8990ad, #8990ad 0.5px, #ffffff 1px, #ffffff 12px);
-  background: -moz-repeating-linear-gradient(135deg, #8990ad, #8990ad 0.5px, #ffffff 1px, #ffffff 12px);
-  -webkit-font-smoothing: antialiased;
-}
-
 i.targeting_count_icon {
   width: 6px;
   height: 6px;
@@ -254,65 +170,6 @@ i.targeting_count_icon {
   position: relative;
   margin-left: 5px;
   vertical-align: middle;
-}
-
-.field-focus {
-  border-color: $primary-blue !important;
-  border-width: 2px !important;
-}
-
-.field-focus-error {
-  border-color: $danger_color !important;
-  border-width: 2px !important;
-}
-
-input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
-  margin: 0;
-}
-
-.label-tooltip-top {
-  top: -30px;
-}
-
-.hover-button {
-  width: 85px;
-  height: 28px;
-  color: $primary-blue;
-  background-color: white;
-  border: 1px solid $primary-blue;
-}
-
-.overflow-y {
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-
-.overlay {
-  position: fixed;
-  width: 100%;
-  height: 100%;
-  z-index: 1000;
-  top: 40%;
-  left: 0px;
-  filter: alpha(opacity=50);
-}
-
-.hover-state:hover {
-  background-color: rgba(34, 140, 255, 0.1);
-}
-
-.note:not(.dark) {
-  color: $olivetone-color;
-  background-color: rgb(255, 215, 64, 0.3);
-}
-
-.note.dark {
-  color: $barley-white;
-  background-color: #383A48;
 }
 
 .error {
@@ -362,40 +219,6 @@ input[type="number"]::-webkit-outer-spin-button {
         background-color: $primary-blue;
       }
     }
-}
-
-.warning-border {
-  border-color: $tango-orange !important;
-}
-.failed-border {
-  border-color: $failed !important;
-}
-
-.warning-border:focus + .warning-button {
-  border: 2px solid $tango-orange !important;
-}
-
-.warning-button {
-  border: 1px solid $tango-orange !important;
-  border-left: none !important;
-  box-sizing: border-box !important;
-}
-
-.notification-count {
-  top: 8px;
-  right: -8px;
-  background-color: $orange-peel;
-  padding: 2px;
-  height: 20px;
-  width: 20px;
-}
-
-.notification-snooze-count {
-  top: 13px;
-  right: 0px;
-  background-color: $orange-peel;
-  padding: 4px 4px;
-  z-index: -1;
 }
 
 .max-content {

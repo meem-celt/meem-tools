@@ -928,3 +928,35 @@ gridster-item {
 input::-ms-reveal, input::-ms-clear {
     display: none;
 }
+
+.note:not(.dark) {
+  color: $olivetone-color;
+  background-color: rgb(255, 215, 64, 0.3);
+}
+
+.note.dark {
+  color: $barley-white;
+  background-color: #383A48;
+}
+
+.field-focus {
+  border-color: $primary-blue !important;
+  border-width: 2px !important;
+}
+
+.field-focus-error {
+  border-color: $danger_color !important;
+  border-width: 2px !important;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  margin: 0;
+}
+
+.hover-state:hover {
+  background-color: rgba(34, 140, 255, 0.1);
+}
