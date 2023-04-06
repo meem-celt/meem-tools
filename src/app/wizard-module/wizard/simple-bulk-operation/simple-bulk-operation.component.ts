@@ -26,6 +26,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   @Input() externalData: any;
   @Input() errorResponseAfterSubmit: any
   formName: string;
+  primaryFormName;
   formConfiguration: any;
   changeListnerSubscriberForText: Subscription;
   parentFormGroup: FormGroup;
@@ -35,6 +36,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   metaDataConfig: any = {};
   currentParentRelatedDataId = [];
   updatedSubmit: number;
+  horizontalOrientation = false;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
@@ -44,7 +46,9 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
 
   ngAfterViewInit(): void {
     this.setArrayFormGroup();
-    this.formName = this.tabConfig?.formGroup;
+    this.formName = this.tabConfig?.meta?.secondaryFormName ?? this.tabConfig?.formGroup;
+    this.primaryFormName = this.tabConfig?.meta?.secondaryFormName ? this.tabConfig?.formGroup : 'mediaPlanLeadSelector';
+    this.horizontalOrientation = this.tabConfig?.meta?.horizontalOrientation ?? false;
     this.cdr.detectChanges();
   }
 

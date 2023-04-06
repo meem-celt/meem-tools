@@ -995,7 +995,7 @@ export class UtilsService {
             url = meta.url + this.service.toQueryParams(params);
           }
           let result = await lastValueFrom(this.service.getBaseURL(url));
-          isActionAllowed = result?.[meta?.lookUpKey] ?? false;
+          isActionAllowed = (result?.results && Array.isArray(result.results) && result.results?.[0]?.[meta?.lookUpKey]) ? true : result?.[meta?.lookUpKey] ?? false;
         }
         break;
       case ('eval'):

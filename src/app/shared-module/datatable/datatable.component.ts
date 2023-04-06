@@ -1490,6 +1490,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           ignoreBackdropClick: true, keyboard: false, initialState: { name: 'mediaPlanner', externalData: resolvedData }
         });
         break;
+      case DatatableConfig.EXECUTIONPLANNERWIZARD:
+        this.modalService.show(WizardComponent, {
+          id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+          ignoreBackdropClick: true, keyboard: false, initialState: { name: event.option.name, externalData: resolvedData }
+        });
+        break;   
     }
     if (event.option?.actionType?.name) {
       this.mixpanelService.dataTableActions('rightClick-' + event.option.actionType.name);
