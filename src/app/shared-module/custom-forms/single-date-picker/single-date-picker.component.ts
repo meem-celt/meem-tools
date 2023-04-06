@@ -50,7 +50,7 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
       }
       this.preselect = val;
       if (this.form.controls[this.fields.key].value) {
-        this.checkMinValidation(this.fields, this.form, this.editValue ? new Date(this.editValue) : null, this.minDate, new Date(this.form.controls[this.fields.key].value))
+        this.checkMinValidation(this.fields, this.form, this.editValue ? new Date(this.editValue) : null, this.minDate, new Date(this.form.controls[this.fields.key].value), true)
       }
     });
     if (this.fields.disabled) {
@@ -80,6 +80,7 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
         default:
           this.form.controls[this.fields.metaData['minDate']].valueChanges.subscribe(result => {
             this.minDate = new Date(result);
+            this.minDate.setHours(0, 0, 0, 0);
           });
           break;
       }
