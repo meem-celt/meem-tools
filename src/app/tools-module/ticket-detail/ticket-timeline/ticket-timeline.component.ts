@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { formatDistanceToNowStrict } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
@@ -8,7 +8,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 @Component({
   selector: 'app-ticket-timeline',
   templateUrl: './ticket-timeline.component.html',
-  styleUrls: ['./ticket-timeline.component.scss']
+  styleUrls: ['./ticket-timeline.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TicketTimelineComponent implements OnInit, OnChanges {
   @Input() showHeader = true;
@@ -50,11 +51,39 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
   getTicketTimeline() {
     this.startTime = new Date().getTime();
     this.service.getTicketTimeline(this.id).subscribe(result => {
-      this.timeline = this.formatTimeline(result['changeLog']);
-      this.loaded = true;      
-      this.cdr.detectChanges();
+      let morphTimeline = [];
+      result.results.forEach((item: any) => {
+        if (item.change_reason == 'Created') {
+          let data = {
+            "field": "ticket_raised",
+            "history_user": item?.username?.name,
+            "history_date": item?.modified_date
+          }
+          morphTimeline.push(data)
+        } else if (item.change_reason == 'ticket_sla_breached') {
+          let data = {
+            "field": "sla_breached",
+            "history_date": `${item?.diff.ticket_sla_breached.new[0].name}T00:00:00.000000Z`
+          }
+          morphTimeline.push(data)
+        } else {
+          Object.values(item?.diff).forEach((val: any) => {
+            let data = {
+              "field": val?.field,
+              "old": val?.old,
+              "new": val?.new,
+              "history_user": item?.username?.name,
+              "history_date": item?.modified_date
+            }
+            morphTimeline.push(data)
+          })
+        }
+      })
+      this.timeline = this.formatTimeline(morphTimeline);
+      this.loaded = true;
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
+      this.cdr.detectChanges();
     })
   }
 
@@ -77,12 +106,10 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
             timeline.push(obj);
             break;
           case 'sla_breached':
-            if (node.new) {
               obj.type = 'Error';
               obj.leadText = 'Ticket breached SLA';
               obj.byline = '';
               timeline.push(obj);
-            }
             break;
 
           default:
