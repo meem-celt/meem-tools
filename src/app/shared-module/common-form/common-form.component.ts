@@ -177,13 +177,17 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       this.formName ? this.getFormConfigurations(this.formName) : true;
     }
     if (changes.fields?.currentValue) {
-      this.form = this.fieldCS.toFormGroup(changes.fields.currentValue);
-      this.outputFormGroupEmitter();
-      if (this.externalData) {
-        this.externalDataChange = true;
-        this.setDataToExistingForm(this.externalData, null, null, true);
-        this.externalDataChange = false;
-      }
+      this.formValueSubscription.unsubscribe();
+      this.form.statusChanges.subscribe(() => {
+        this.form = this.fieldCS.toFormGroup(changes.fields.currentValue);
+        this.outputFormGroupEmitter();        
+        if (this.externalData) {
+          this.externalDataChange = true;
+          this.setDataToExistingForm(this.externalData, null, null, true);
+          this.externalDataChange = false;
+        }
+      });
+
       this.loader = false;
       this.cdr.detectChanges();
     }
@@ -609,6 +613,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         if (allLoaded) {
           this.firstLoad = false;
           this.formLoaded.emit(true);
+          this.form.valueChanges.subscribe(()=>{
           this.formValidSubscription = this.form.statusChanges.pipe(startWith('PENDING')).subscribe(() => {
             if (this.metaValues && this.metaValues['atLeastOneFieldIsMandatory'] 
               && this.util.isObjectEmpty(this.fieldCS.toValues(this.fields, this.form.getRawValue(), this.form['isEditForm']))) {
@@ -617,6 +622,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
               this.isFormValid.emit(this.form.valid);
             }
           });
+        });
           this.loader = false;
           if (this.showLoader) {
             this.dataShare.setLoaderState({ loading: false });

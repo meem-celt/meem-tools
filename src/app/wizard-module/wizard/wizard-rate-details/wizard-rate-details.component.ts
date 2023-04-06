@@ -123,6 +123,11 @@ export class WizardRateDetailsComponent implements OnInit {
           }
         });
         this.exchangeRate = result['exchangeRate'];
+        this.formConfig.fields.forEach(fields => {
+          if(!fields.placeHolder){
+            fields.placeHolder=''
+          }
+        })
         this.setFields = [...this.formConfig.fields];
       }
     }, error: error => {
