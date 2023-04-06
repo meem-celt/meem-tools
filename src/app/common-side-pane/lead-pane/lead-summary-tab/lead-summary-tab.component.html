@@ -4,6 +4,8 @@
       <div *ngIf="leadDetails && leadDetails.leadType && leadDetails.leadType.name" class="pt-1 pr-1 mt-3 typeIcon" placement="bottom"
         [innerHTML]="leadDetails.leadType.name | typeIcon" tooltip="{{leadDetails.leadType.name}}" container="body"></div>
       <div *ngIf="leadDetails && leadDetails.leadStatusWidget" class="ml-3 mt-3 w-30 pt-1" [innerHTML]="leadDetails.leadStatusWidget | statusHTML"></div>
+      <div *ngIf="leadDetails && leadDetails.lead_media_plan_status" class="ml-3 mt-3 w-30 pt-1" [innerHTML]="leadDetails.lead_media_plan_status | statusHTML"></div>
+      <app-status-icon  *ngIf="leadDetails?.lead_media_plan_status" class="mt-3 pt-1" [status]="leadDetails.lead_media_plan_status" [statusConfig]="{'iconKey' : 'icon', 'toolTipKey' : 'reasons'}"></app-status-icon>
     </div>
     <app-meta-data-grid [entityId]="id" [componentName]="'LeadPaneSummary'" (outputData)="getBaseData($event)" (configs)="getConfigs($event)"></app-meta-data-grid>
   </div>

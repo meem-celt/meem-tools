@@ -1,4 +1,4 @@
-import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -6,8 +6,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 @Component({
   selector: 'app-multi-select-checkbox-dropdown-togglable',
   templateUrl: './multi-select-checkbox-dropdown-togglable.component.html',
-  styleUrls: ['./multi-select-checkbox-dropdown-togglable.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./multi-select-checkbox-dropdown-togglable.component.scss']
 })
 export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewInit {
   @Input() fields: any;

@@ -1,4 +1,4 @@
-import { Component, HostListener, Input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -22,7 +22,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   @Input() id;
   @Input() isConfigDisabled:Boolean;
   @Input() errorMessage;
-
   wizardTitle: string;
   wizardTabs: any;
   initialValue: any;
@@ -55,13 +54,15 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   activityStartTime: number;
   mixpanelTitle: string;
   bulkSuccess: boolean = false;
+
   constructor(private modalService: BsModalService,
     private router: Router,
     private service: ApiService,
     private dataShare: DataShareService,
     private mixpanelService: MixpanelService,
     private utilService: UtilsService,
-    private fieldCS: FieldControlService) {
+    private fieldCS: FieldControlService,
+    private cdr: ChangeDetectorRef) {
     this.dataShare.getBulkUploadCompltedStatus().subscribe(result => {
       this.bulkSuccess = result ? true : false;
     });
@@ -145,6 +146,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     this.updateDisplayData();
     setTimeout(() => {
       this.loaded = true;
+      this.cdr.detectChanges();
     }, 1000);
   }
 
@@ -204,6 +206,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     jump==-1 ? this.changeTab({}) : this.submit++;
     setTimeout(() => {
       this.changeTabFlag = 0;
+      this.cdr.detectChanges();
     }, 1500);
   }
 
@@ -234,6 +237,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
     setTimeout(() => {
       this.tabChangeFlag = true;
+      this.cdr.detectChanges();
     });
       
     this.updateDisplayData();

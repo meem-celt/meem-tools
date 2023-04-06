@@ -32,7 +32,6 @@ import { SingleDatePickerComponent } from './custom-forms/single-date-picker/sin
 import { FormArrayComponent } from './custom-forms/form-array/form-array.component';
 import { MultiSelectTypeheadDropDownComponent } from './custom-forms/multi-select-typehead-drop-down/multi-select-typehead-drop-down.component';
 import { ColumnSelectionComponent } from './datatable/column-selection/column-selection.component';
-import { DownloadJSONComponent } from './datatable/download-json/download-json.component';
 
 import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { TabsComponent } from './tabs/tabs.component';
@@ -170,7 +169,12 @@ import { EntityOptionsComponent } from '../shared-module/entity-options/entity-o
 import { CommonDropdownComponent } from './common-dropdown/common-dropdown.component';
 import { LoaderComponent } from './loader/loader.component';
 import { PopupInfoComponent } from './popup-info/popup-info.component';
+import { MultiDatepickerComponent } from './custom-forms/multi-datepicker/multi-datepicker.component';
+import { DynamicColumnsComponent } from './datatable/dynamic-columns/dynamic-columns.component';
+import { SimpleDatatableComponent } from './simple-datatable/simple-datatable.component';
+import { StatusIconComponent } from './custom-forms/status-icon/status-icon.component';
 import { NgxEchartsModule } from 'ngx-echarts';
+import { InformationComponent } from './datatable/cell/information/information.component';
 
 @NgModule({
   declarations: [
@@ -195,7 +199,6 @@ import { NgxEchartsModule } from 'ngx-echarts';
     FormArrayComponent,
     MultiSelectTypeheadDropDownComponent,
     ColumnSelectionComponent,
-    DownloadJSONComponent,
     TabsComponent,
     MultiSelectCheckboxComponent,
     ValueRangeComponent,
@@ -320,7 +323,12 @@ import { NgxEchartsModule } from 'ngx-echarts';
     EntityOptionsComponent,
     CommonDropdownComponent,
     LoaderComponent,
-    PopupInfoComponent
+    PopupInfoComponent,
+    MultiDatepickerComponent,
+    DynamicColumnsComponent,
+    SimpleDatatableComponent,
+    StatusIconComponent,
+    InformationComponent
   ],
   imports: [
     CommonModule,
@@ -400,7 +408,9 @@ import { NgxEchartsModule } from 'ngx-echarts';
     DatatableToggleComponent,
     CommonDropdownComponent,
     LoaderComponent,
-    PopupInfoComponent
+    PopupInfoComponent,
+    SimpleDatatableComponent,
+    StatusIconComponent
   ],
   providers: [
     FormatNumberPipe,
