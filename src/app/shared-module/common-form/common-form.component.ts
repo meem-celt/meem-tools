@@ -176,17 +176,22 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       }
       this.formName ? this.getFormConfigurations(this.formName) : true;
     }
-    if (changes.fields?.currentValue) {
-      this.formValueSubscription.unsubscribe();
-      this.form.statusChanges.subscribe(() => {
+    if (changes.fields?.currentValue) {      
         this.form = this.fieldCS.toFormGroup(changes.fields.currentValue);
+        this.formValidSubscription = this.form.statusChanges.pipe(startWith('PENDING')).subscribe(() => {
+          if (this.metaValues && this.metaValues['atLeastOneFieldIsMandatory'] 
+            && this.util.isObjectEmpty(this.fieldCS.toValues(this.fields, this.form.getRawValue(), this.form['isEditForm']))) {
+            this.isFormValid.emit(false);
+          } else {
+            this.isFormValid.emit(this.form.valid);
+          }
+        });
         this.outputFormGroupEmitter();        
         if (this.externalData) {
           this.externalDataChange = true;
           this.setDataToExistingForm(this.externalData, null, null, true);
           this.externalDataChange = false;
         }
-      });
 
       this.loader = false;
       this.cdr.detectChanges();
