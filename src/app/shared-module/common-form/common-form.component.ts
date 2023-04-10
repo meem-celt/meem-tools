@@ -178,8 +178,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     }
     if (changes.fields?.currentValue) {
       this.form = this.fieldCS.toFormGroup(changes.fields.currentValue);
-      if (this.formValueSubscription) {
-        this.formValueSubscription.unsubscribe();
+      if (this.formValidSubscription) {
+        this.formValidSubscription.unsubscribe();
       }
       this.formValidSubscription = this.form.statusChanges.pipe(startWith('PENDING')).subscribe(() => {
         if (this.metaValues && this.metaValues['atLeastOneFieldIsMandatory']
