@@ -620,7 +620,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         if (allLoaded) {
           this.firstLoad = false;
           this.formLoaded.emit(true);
-          this.form.valueChanges.subscribe(()=>{
           this.formValidSubscription = this.form.statusChanges.pipe(startWith('PENDING')).subscribe(() => {
             if (this.metaValues && this.metaValues['atLeastOneFieldIsMandatory'] 
               && this.util.isObjectEmpty(this.fieldCS.toValues(this.fields, this.form.getRawValue(), this.form['isEditForm']))) {
@@ -629,7 +628,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
               this.isFormValid.emit(this.form.valid);
             }
           });
-        });
           this.loader = false;
           if (this.showLoader) {
             this.dataShare.setLoaderState({ loading: false });
