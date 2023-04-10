@@ -53,21 +53,21 @@
                 </div>
                 <div class="col-4 p-0 d-flex flex-column">
                     <div class="header align-items-center px-4 pt-4">
-                        <div class="row m-0">
+                        <div class="d-flex m-0">
                             <div *ngIf="docs[currentDoc]['title']" style="max-width: 250px" appEllipses
                                 class="sbh-14 d-color">
                                 {{docs[currentDoc]['title'] ? docs[currentDoc]['title'] : '-'}}</div>
                             <div *ngIf="!docs[currentDoc]['title']" style="max-width: 250px" appEllipses
                                 class="sbh-14 d-color">
                                 {{docs[currentDoc]['name'] ? docs[currentDoc]['name'] : '-'}}</div>
-                            <button type="button" class="close ms-auto" aria-label="Download" (click)="downloadZip()"
+                            <span type="button" class="close ms-auto" aria-label="Download" (click)="downloadZip()"
                                 [style.visibility]="docFormGroup && docFormGroup == 'uploadROLeadForm' ? 'visible' : 'hidden'">
                                 <span class="ic-14 cg-color icon2-download" tooltip="Download document as zip" placement="bottom"
                                     container="body"></span>
-                            </button>
-                            <button type="button" class="close ms-3" aria-label="Close" (click)="closeModal()">
+                        </span>
+                            <span type="button" class="close ms-3" aria-label="Close" (click)="closeModal()">
                                 <span class="ic-12 cg-color icon2-cross"></span>
-                            </button>
+                            </span>
                         </div>
                         <div class="row m-0">
                             <span class="sbh-10 l-color text-uppercase">{{title}} | {{docs[currentDoc]['id']}}</span>
