@@ -488,7 +488,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       if (this.isCheckable) {
         widthTotal += 32;
       }
-      this.columns = [...columns];
+      this.columns = columns;
       this.columns[this.columns.length - 1].width = Math.abs(datatableWidth[0].clientWidth - widthTotal);
       this.cdr.detectChanges();
     } else {
