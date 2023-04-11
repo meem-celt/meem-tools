@@ -227,7 +227,7 @@ export class WizardService {
     }
 
     redirectToNewlyCreated() {
-        if (typeof(this.createAnother) == "boolean" || (typeof(this.createAnother) == "string" && this.createAnother == 'createAnother')) {
+        if ((typeof(this.createAnother) == "boolean" && this.createAnother)|| (typeof(this.createAnother) == "string" && this.createAnother == 'createAnother')) {
             this.createAnotherFunction.function();
         } else if (this.createAnother == 'submitWithoutClose') {
             // do nothing post saving - this enbales continuing editing
