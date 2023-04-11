@@ -459,7 +459,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       }
       let screenWidth = window.screen.availWidth;
       let widthTotal = 0;
-      let columns = JSON.parse(JSON.stringify(this.backUpColumnsConfig));
+      let columns = JSON.parse(JSON.stringify(this.getValidColumns()));
       columns.forEach(column => {
         if (screenWidth >= 1920) {
           column.width = column.width;
@@ -1869,7 +1869,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   updateDynamicColumn(event: any) {
     this.dynamicDimensions = event;
-    this.columns = this.getValidColumns();
     this.getWidth();
     this.fetch(this.offset);
   }
