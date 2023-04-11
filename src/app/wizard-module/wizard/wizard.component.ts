@@ -75,6 +75,7 @@ export class WizardComponent implements OnInit {
   // Mixpanel
   activityStartTime = 0;
   errorResponseAfterSubmit:any;
+  buttonAction = '';
 
   constructor(
     private modalService: BsModalService,
@@ -311,7 +312,7 @@ export class WizardComponent implements OnInit {
   saveWizardItem() {
     this.isProcessing = true;
     this.dataShare.setLoaderState({ loading: true });
-    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.createAnother, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(async result => {
+    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.buttonAction, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(async result => {
       this.errorFields = [];
       this.errorCount = 0;
       Object.keys(this.errorFieldSubscriptions).forEach(errorField => {

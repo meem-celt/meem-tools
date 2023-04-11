@@ -17,7 +17,7 @@ export class WizardService {
     navigationId: any;
     wizardTitle: string;
     wizardRedirectionURL: string;
-    createAnother: boolean;
+    createAnother: boolean|string;
     edit: boolean;
     duplicateData: boolean;
     wizardData: any
@@ -30,7 +30,7 @@ export class WizardService {
         private fieldCS: FieldControlService, private router: Router) { }
 
     async submitWizard(wizardData: any, id: string, duplicateData: boolean, activityStartTime: number, wizardTitle: string, 
-        createAnother: boolean, createAnotherFunction: any, hasUpload = false, processedData?: any, formType = 'wizard') {
+        createAnother: boolean|string, createAnotherFunction: any, hasUpload = false, processedData?: any, formType = 'wizard') {
         this.wizardTitle = wizardTitle;
         this.activityStartTime = activityStartTime;
         this.wizardData = wizardData;
@@ -227,8 +227,10 @@ export class WizardService {
     }
 
     redirectToNewlyCreated() {
-        if (this.createAnother) {
+        if (typeof(this.createAnother) == "boolean" || (typeof(this.createAnother) == "string" && this.createAnother == 'createAnother')) {
             this.createAnotherFunction.function();
+        } else if (this.createAnother == 'submitWithoutClose') {
+            // do nothing post saving - this enbales continuing editing
         } else {
             let activeUrl = this.utilService.getRoute();
             if (!this.wizardRedirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 

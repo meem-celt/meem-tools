@@ -56,7 +56,9 @@
                                     Next
                                     <span class="ml-1 icon2-chevron-right ic-10"></span>
                                 </button>
-                                <button *ngIf="!showSummary" [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true;handleTabChanged(wizardTabs.length)" 
+                                <button *ngIf="!showSummary && tabConfig?.meta?.submitWithoutCloseButtonText" [disabled]="isConfigDisabled || disableButton" (click)="buttonAction='submitWithoutClose';disableButton=true;handleTabChanged(wizardTabs.length)" 
+                                    class="btn wizard-btn ml-3">{{ tabConfig?.meta?.submitWithoutCloseButtonText ?? (id ? 'Update' : 'Create') }}</button>
+                                <button *ngIf="!showSummary" [disabled]="isConfigDisabled || disableButton" (click)="buttonAction='';disableButton=true;handleTabChanged(wizardTabs.length)" 
                                     class="btn wizard-btn ml-3">{{ duplicateData ? 'Duplicate' : tabConfig?.meta?.buttonText ?? (id ? 'Update' : 'Create') }}</button>
                             </div>
                         </div>
@@ -92,8 +94,8 @@
                             </ng-container>
                         </div>
                         <div class="footer d-flex text-nowrap w-100 flex-row-reverse justify-content-between">
-                            <button [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true; handleTabChanged(wizardTabs.length)" class="btn btn-primary">{{ duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create') }}</button>
-                            <button [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true; createAnother = true; handleTabChanged(wizardTabs.length)" class="btn link-btn pl-0">Save & Create New</button>
+                            <button [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true;buttonAction=''; handleTabChanged(wizardTabs.length)" class="btn btn-primary">{{ duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create') }}</button>
+                            <button [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true;buttonAction='createAnother';createAnother = true; handleTabChanged(wizardTabs.length)" class="btn link-btn pl-0">Save & Create New</button>
                         </div>
                     </div>
                 </div>
