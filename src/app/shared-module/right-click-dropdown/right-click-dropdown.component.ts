@@ -1,51 +1,73 @@
-import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
-import { BsDropdownDirective } from 'ngx-bootstrap/dropdown';
-import { Subscription } from 'rxjs';
-import { DataShareService } from 'src/app/_services/dataShare.service';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ChangeDetectorRef, Renderer2 } from '@angular/core';
 
 @Component({
   selector: 'right-click-dropdown',
   templateUrl: './right-click-dropdown.component.html',
   styleUrls: ['./right-click-dropdown.component.scss']
 })
-export class RightClickDropdownComponent {
-
-  options: any[] = [];
-  data: any;
-  left: number;
-  top: number;
-  rightClickSubscription: Subscription;
-
+export class RightClickDropdownComponent implements OnChanges {
   @Output() selectedOption = new EventEmitter<any>();
-  @ViewChild('dropdown') dropdown: BsDropdownDirective;
+  @Input() rightClickData: any;
+  scrollListener: any;
+  showDropdown = false;
+  options: any[] = [];
+  displayOptions: any[] = [];
+  data: any;
+  left = 0;
+  top = 0;
 
-  constructor(
-    private dataShare: DataShareService,
-  ) {
-    this.rightClickSubscription = this.dataShare.getRightClickDropdown().subscribe(data => {
-      this.setDropdown(data);
-    })
+  constructor(private cdr: ChangeDetectorRef, private renderer2: Renderer2) { }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.rightClickData.currentValue) {
+      this.setDropdown(changes.rightClickData.currentValue);
+    }
   }
 
-  onSelect(option) {
+  onSelect(option: any) {
     this.selectedOption.emit({
       option: option,
       data: this.data
-    })
-    this.dropdown.hide();
+    });
+    this.closeDropdown();
   }
 
-  onClickOutside(event) {
-    this.dropdown.hide();
+  closeDropdown() {
+    if (this.scrollListener) {
+      this.scrollListener();
+    }
+    this.showDropdown = false;
+    this.cdr.detectChanges();
   }
 
-  setDropdown(data) {
-    this.data = data['data'];
-    data['event'].preventDefault()
-    this.options = data['dropdownOptions'];
-    this.processData()
-    this.getXYCordinates(data);
-    this.dropdown.show();
+  checkConditions(options: any[]) {
+    let rightClickOptions = [];
+    options.forEach(option => {
+      const meta = option['meta'];
+      if (!meta?.isNull && !meta?.isNotNull) {
+        rightClickOptions.push(option);
+      } else if (typeof(meta) == "object" && meta?.isNull) {
+        if (this.data && this.data.hasOwnProperty(meta?.isNull) && (!this.data[meta.isNull] || this.data[meta.isNull] == "")) {          
+          rightClickOptions.push(option);
+        }
+      } else if (typeof(meta) == "object" && meta?.isNotNull) {
+        if (this.data && this.data.hasOwnProperty(meta?.isNotNull) && this.data[meta.isNotNull]) {
+          rightClickOptions.push(option);
+        }
+      }     
+    });
+    return rightClickOptions;
+  }
+
+  setDropdown(data: any) {
+    if (data['event']) {
+      this.data = data['data'];
+      this.processData();
+      this.getXYCordinates(data);
+    } else {
+      this.options = data['dropdownOptions'];
+      this.processData();
+    }
   }
 
   processData() {
@@ -66,6 +88,7 @@ export class RightClickDropdownComponent {
     }
 
     this.options = sortedOption;
+    this.displayOptions = this.checkConditions(this.options);
   }
 
   getXYCordinates(data: any){
@@ -73,11 +96,17 @@ export class RightClickDropdownComponent {
     this.top = data['event'].y;
 
     const screenHeight = window.innerHeight;
-    const totalDropdownHeight = (this.options.length * 32) + 16;
+    const totalDropdownHeight = (this.displayOptions.length * 32) + 16;
 
     //If the dropdown goes below visible screen, then push it up
-    if(this.top + totalDropdownHeight > screenHeight) {
+    if (this.top + totalDropdownHeight > screenHeight) {
       this.top -= totalDropdownHeight;
     }
+
+    this.showDropdown = true;
+    this.scrollListener = this.renderer2.listen('window', 'scroll', (e) => {
+      this.closeDropdown();
+    });
+    this.cdr.detectChanges();
   }
 }

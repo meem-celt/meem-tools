@@ -1,0 +1,16 @@
+<app-error-handler></app-error-handler>
+    
+<app-upload-modal></app-upload-modal>
+
+<app-snackbar></app-snackbar>
+
+<app-common-side-pane></app-common-side-pane>
+
+<app-popup-info></app-popup-info>
+
+<app-download-json></app-download-json>
+
+<dialog-box></dialog-box>
+
+<app-common-loader *ngIf="loader['loading']" [global]="true" [position]="loader['loaderPosition'] ? loader['loaderPosition'] : 50" 
+    [size]="loader['loaderSize'] ? loader['loaderSize'] : 3"></app-common-loader>

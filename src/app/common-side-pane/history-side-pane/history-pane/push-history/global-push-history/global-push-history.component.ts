@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HistoryUtilsService } from 'src/app/common-side-pane/history-side-pane/history-service/history-utils/history-utils.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -30,10 +30,9 @@ export class GlobalPushHistoryComponent {
     private router: Router,
     private pageConfig: PageComponentActionsService,
     private dataShare: DataShareService,
-    private historyUtils: HistoryUtilsService) {
-      this.pageConfig.getPageComponentActions().subscribe(result => {
-          this.historyUtils.getPushHistoryParams(result,this.params);
-      });
+    private historyUtils: HistoryUtilsService,
+    private cdr: ChangeDetectorRef) {
+      this.historyUtils.getPushHistoryParams(this.params);
   }
 
   ngAfterViewInit() {
@@ -78,7 +77,7 @@ export class GlobalPushHistoryComponent {
   getGlobalHistoryData() {
     if (this.startHistory !== null) {
       this.scrollLoader = true;
-      this.api.getGlobalPushHistory(this.api.toQueryParams(this.params)).subscribe(result => {
+      this.api.getGlobalPushHistory(this.api.toQueryParams(this.params)).subscribe({ next: result => {
         if (result && result.results && result.results.length > 0) {
           this.gloabalPushHistoryData = this.gloabalPushHistoryData.concat(result.results);
           this.startHistory += result.results.length;
@@ -88,11 +87,13 @@ export class GlobalPushHistoryComponent {
         this.loaded = true;
         this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
         this.scrollLoader = false;
-      }, err => {
+        this.cdr.detectChanges();
+      }, error: err => {
         this.scrollLoader = false;
         this.loaded = true;
         this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
-      });
+        this.cdr.detectChanges();
+      }});
     }
   }
 

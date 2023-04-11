@@ -1,10 +1,11 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { ApiService } from '../../../_services/api.service';
+import { Component, Input, OnInit, ChangeDetectorRef } from '@angular/core';
+import { catchError, forkJoin, Observable, of } from 'rxjs';
+import { format } from 'date-fns/esm';
+import { ApiService } from 'src/app/_services/api.service';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { MixpanelService } from '../../../_services/mixpanel.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { format } from 'date-fns';
 
 @Component({
   selector: 'app-info',
@@ -13,64 +14,52 @@ import { format } from 'date-fns';
   animations: [topHalfLoadingAnimation]
 })
 export class InfoComponent implements OnInit {
-  @Input() public pageName;
+  @Input() pageName;
   tabConfig = 'InfoWidget';
   loaded = false;
   widgets = [[],[],[]];
   today: string;
+  objectData: [];
 
   // Mixpanel
   startTime: number;
   endTime: number;
 
-  objectData: [];
   constructor(private service: ApiService, private mixpanelService: MixpanelService,
-    private utils: UtilsService,private dataShare: DataShareService) {
-      this.today = format(new Date(), 'yyyy-MM-dd');
-      this.getData();
-     }
+    private utils: UtilsService, private dataShare: DataShareService, private cdr: ChangeDetectorRef) { }
      
 
-  ngOnInit() {
+  ngOnInit(): void {
+    this.today = format(new Date(), 'yyyy-MM-dd');
+    this.getData();
   }
 
   getData() {
     this.startTime = new Date().getTime();
     this.service.getTabConfiguration(this.tabConfig).subscribe((result) => {
-      let widget = result[0].tab;
-      let info: any;
+      let widget: Array<any> = result[0].tab;
+      let subscriptionArray: Array<Observable<any>> = [];
       widget.forEach(tab => {
         if (tab.hasOwnProperty('meta') && tab.meta.hasOwnProperty('widget')) {
           if (tab.countEndPoint.includes('dateRange')) {
             tab.countEndPoint = tab.countEndPoint.replaceAll('{dateRange}', this.today);
           }
-          this.service.getWidgetCount(tab.countEndPoint).subscribe(res => {
-            info = { key: tab.name, xpos: tab.meta.widget.xpos, ypos: tab.meta.widget.ypos, name: this.getCapitalize(tab.meta.widget.name), title: tab.meta.widget.title };
-            info['count'] = res;
-            let ind = Number(tab.meta.widget.xpos);
-            this.widgets[ind].push(info);
-          }, (error => {
-            info = { key: tab.name, xpos: tab.meta.widget.xpos, ypos: tab.meta.widget.ypos, name: this.getCapitalize(tab.meta.widget.name), title: tab.meta.widget.title };
-            info['count'] = 0;
-            let ind = Number(tab.meta.widget.xpos);
-            this.widgets[ind].push(info);
-          }));
+          subscriptionArray.push(this.service.getWidgetCount(tab.countEndPoint).pipe(catchError(error => of(0))));
         }
       });
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent();
+      forkJoin(subscriptionArray).subscribe(count => {
+        widget.forEach((tab: any, index: number) => {
+          let info = { key: tab.name, xpos: tab.meta.widget.xpos, ypos: tab.meta.widget.ypos, name: this.getCapitalize(tab.meta.widget.name), title: tab.meta.widget.title };
+          info['count'] = count[index];
+          this.widgets[Number(tab.meta.widget.xpos)].push(info);
+        });
+        this.loaded = true;
+        this.cdr.detectChanges();
+        this.endTime = new Date().getTime();
+        this.mixpanelWidgetEvent();
+      });
     });
-    setTimeout(() => {
-      this.loaded = true;
-    }, 5000);
   }
-
-
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated('Campaigns, Leads, Goals', false, this.startTime, this.endTime);
-  }
-  
 
   getDynamicTab(objectState) {
     let element = objectState.toLowerCase();
@@ -87,7 +76,6 @@ export class InfoComponent implements OnInit {
       }
     })
   }
-
 
   sortArrayAsc(widgetData) {
     return widgetData.sort((a, b) => a.ypos - b.ypos);
@@ -133,5 +121,10 @@ export class InfoComponent implements OnInit {
 
   getCapitalize(str) {
     return this.utils.getStrWithoutUnderscores(str);
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated('Campaigns, Leads, Goals', false, this.startTime, this.endTime);
   }
 }

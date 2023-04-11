@@ -1,0 +1,21 @@
+<app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0"
+    backgroundAnimationColor="#22263C">
+</app-skelton-loader>
+<div class="d-flex align-items-center text-nowrap pb-4 loadingAnim" *ngIf="loaded">
+    <div class="t-14 ship-clove-color" *ngIf="advertiser">{{ advertiser }}</div>
+    <div class="t-14 ship-clove-color pl-1" *ngIf="brand"> - {{ brand }}</div>
+    <div class="d-flex align-items-center" *ngIf="options">
+        <div class="py-1 px-2 ml-2 entity-options m-1 align-items-center"
+        *ngFor="let option of options | slice:0:3">{{ option.name }}</div>
+    </div>
+    <div class="position-relative d-inline-block" *ngIf="options && options.length - 3 > 0">
+        <div class="btn btn-link text-10" (click)="expand = !expand" (clickOutside)="expand = false">
+            + {{ options.length - 3 }} More
+        </div>
+        <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center" *ngIf="expand">
+            <div *ngFor="let option of options | slice: 3:options.length" class="m-1 entity-options-2 py-1 px-2">
+                {{ option.name }}
+            </div>
+        </div>
+    </div>
+</div>

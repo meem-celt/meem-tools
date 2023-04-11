@@ -1,4 +1,7 @@
 import { Component, OnInit, OnChanges, Input, EventEmitter, Output, SimpleChanges } from '@angular/core';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
+import { FlipkartService } from 'src/app/_services/flipkart.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'wizard-basic-details',
@@ -18,8 +21,10 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
   @Input() summary: boolean;
   @Input() reset: number;
   externalData: any;
+  formConfiguration: any;
+  fieldConfiguration: BaseInputField<any>[];
 
-  constructor() { }
+  constructor(private flipkartService: FlipkartService, private utilService: UtilsService) { }
 
   ngOnInit(): void {
     this.loadForm();
@@ -38,30 +43,40 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
     this.externalData = JSON.parse(sessionStorage.getItem("wizard"));
   }
 
-  submitForm(event) {
-    let data = JSON.parse(sessionStorage.getItem("wizard"));
-    if (!data) {
-      data = {};
+  outputFormGroup(event) {
+    this.outputFormListener.emit(event)
+    if(this.formConfiguration?.meta?.enableFlipkartLogics) {
+      let form = event;
+      const meta = this.formConfiguration.meta
+
+      if(meta.lineItemNameFields?.length) {
+        meta.lineItemNameFields?.forEach(control => {
+          form.get(control).valueChanges.subscribe(res => {
+            setTimeout(() => {
+              if(form.get(control).dirty) {
+                this.flipkartService.setLineItemName(form, this.externalData);
+              }
+            },);
+          })
+        })
+      }
     }
-    Object.assign(data, event);
-    sessionStorage.setItem("wizard", JSON.stringify(data));
+  }
+
+  submitForm(event: any) {
+    if (event) {
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizard")), event, this.formConfiguration.fields);
+      sessionStorage.setItem("wizard", JSON.stringify(data));
+    }
+  }
+
+  saveProcessedData(event: any) {
+    if (event) {
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event, this.formConfiguration.fields);
+      sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
+    }
     setTimeout(() => {
       this.valueUpdated.emit(true);
     }, 200);
-  }
-
-  saveProcessedData(event) {
-    let data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-    let changedFieldsArr = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
-    if (!data) {
-      data = {};
-    }
-    if (!changedFieldsArr) {
-      changedFieldsArr = [];
-    }
-    changedFieldsArr = changedFieldsArr.concat(Object.keys(event));
-    Object.assign(data, event);
-    sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
-    sessionStorage.setItem("fieldsProcessed", JSON.stringify(changedFieldsArr));
   }
 }

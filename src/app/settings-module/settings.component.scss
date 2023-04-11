@@ -1,0 +1,29 @@
+@import 'voiro-color';
+
+#settings-wrapper {
+    .title-header {
+        padding-left: 15px;
+        width: 150px;
+    }
+    .settings-container {
+        height: 720px;
+        background: $white-color;
+        margin-top: 26px;
+        .left-pane {
+            border-right: 1px solid $section-border;
+            .active {
+                background-color: $option-white;
+            }
+        }
+        
+    }
+}
+
+.settings-subtext {
+    padding: 6px 0;
+    color: $pale-gray;
+}
+
+.right-arrow {
+    font-size: 8px !important;
+}

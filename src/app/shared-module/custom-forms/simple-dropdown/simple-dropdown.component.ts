@@ -1,4 +1,6 @@
 import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { debounceTime } from 'rxjs/operators';
 import { UntypedFormGroup } from '@angular/forms';
 
 @Component({
@@ -12,11 +14,15 @@ export class SimpleDropdownComponent implements AfterViewInit {
   options = [{ 'name': 'IS' }, { 'name': 'IS NOT' }];
   showValue: string = '';
   show = false;
-  constructor(private cdr: ChangeDetectorRef) { }
+  constructor(private cdr: ChangeDetectorRef,
+    private utilsService: UtilsService) { }
 
   ngAfterViewInit() {
-    if (this.fields.metaData['hasCustomOptions']) {
-      this.options = this.fields.metaData['customOptions'];
+    if (this.fields?.metaData?.['hasCustomOptions']) {
+      this.options = this.fields.metaData['customOptions'] ? this.fields.metaData['customOptions'] : [];
+      if(this.fields.metaData['setCustomOptionsByTime']) {
+        this.options = this.utilsService.setDropdownDataByTime(new Date());
+      }
       if (this.form['isEditForm']) {
         if (!this.form.controls[this.fields.key].value && this.fields.metaData['defaultOptionOnEdit']) {
           this.form.controls[this.fields.key].setValue(this.fields.metaData['defaultOptionOnEdit']);
@@ -33,6 +39,8 @@ export class SimpleDropdownComponent implements AfterViewInit {
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       this.findValue(val);
     });
+    this.checkToSetCustomOptionsByDate();
+    this.setInitialValue();
     this.cdr.detectChanges();
   }
 
@@ -49,7 +57,7 @@ export class SimpleDropdownComponent implements AfterViewInit {
     }
   }
 
-  setValue(opt) {
+  setValue(opt, isUnMark?) {
     if (this.fields.metaData['useID']) {
       this.form.controls[this.fields.key].setValue(opt.id);
     } else {
@@ -58,8 +66,11 @@ export class SimpleDropdownComponent implements AfterViewInit {
       }
       this.form.controls[this.fields.key].setValue(opt.name);
     }
-    this.form.controls[this.fields.key].markAsDirty();
-    this.form.controls[this.fields.key].markAsTouched();
+
+    if(!isUnMark) {
+      this.form.controls[this.fields.key].markAsDirty();
+      this.form.controls[this.fields.key].markAsTouched();
+    }
 
     this.show = false;
     this.cdr.detectChanges();
@@ -71,4 +82,58 @@ export class SimpleDropdownComponent implements AfterViewInit {
     }
     return false;
   }
+  
+  setInitialValue() {
+     setTimeout(() => {
+      if (this.fields?.metaData?.['setInitialValue']?.value) {
+        const value = this.fields.metaData['setInitialValue'].value;
+        !this.form.controls[this.fields.key].value && value ? this.form.controls[this.fields.key].setValue(value) : '';
+        if(this.fields.metaData['setInitialValue'].isDisabled) {
+          this.fields.disabled = true;
+          this.form.controls[this.fields.key].disable();
+        }
+      }
+     }, 500);
+  }
+
+  resetOptionsByTime(date, lookUpKey) {
+    if (this.form?.controls?.[lookUpKey]?.touched || this.form?.controls?.[lookUpKey]?.dirty) {
+      this.setValue('', true);
+      this.form.controls[this.fields.key].markAsUntouched();
+    }
+    if (this.fields.metaData['setCustomOptionsByTime']) {
+      this.options = this.utilsService.setDropdownDataByTime(date, true);
+    }
+  }
+   
+  checkToSetCustomOptionsByDate() {
+    // check if date selected is today and remove past time values from dropdown
+    if (this.fields?.metaData?.['setCustomOptionsByDate']?.['lookUpKey']) {
+      const lookUpKey = this.fields.metaData['setCustomOptionsByDate']['lookUpKey'];
+      this.form.controls[lookUpKey].valueChanges
+      .pipe(debounceTime(500))
+      .subscribe(res => {
+        let date = new Date();
+        if (new Date(res).toString() !== 'Invalid Date') {
+          if (new Date().getMonth() === new Date(res).getMonth() && new Date().getDate() === new Date(res).getDate()) {
+            this.resetOptionsByTime(date, lookUpKey);
+          } else {
+            this.options = this.utilsService.setDropdownDataByTime(date);
+          }
+        } else {
+          if (res?.includes(':')) {
+            let hr = Number(res.slice(0, res.indexOf(':')));
+            const min = Number(res.slice(res.indexOf(':') + 1, res.indexOf(' ')));
+            if (!isNaN(hr) && !isNaN(min)) {
+              date = new Date(new Date().setHours(res.includes('PM') && hr !== 12 ? hr + 12 : hr === 12 && res.includes('AM') ? 0 : hr, min, 0));
+              this.resetOptionsByTime(date, lookUpKey);
+            } else {
+              this.options = this.utilsService.setDropdownDataByTime(date);
+            }
+          }
+        }
+      });
+    }
+  }
+
 }

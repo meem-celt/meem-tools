@@ -46,6 +46,6 @@
 }
 
 .recon-goal-scroll {
-    height: calc(var(--reconInfoPaneHeight));
-    overflow-y: scroll;
+    max-height: calc(var(--reconInfoPaneHeight));
+    overflow-y: auto;
 }

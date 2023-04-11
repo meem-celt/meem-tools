@@ -1,12 +1,33 @@
-import { Component } from '@angular/core';
+import { Component, Injector, Input } from '@angular/core';
+import { UntypedFormGroup } from '@angular/forms';
+import { format, isSameDay } from 'date-fns/esm';
+import { Subscription, combineLatest } from 'rxjs';
+import { debounceTime, startWith } from 'rxjs/operators';
+import { Utility } from 'src/app/_helper/utils';
+import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { BaseInputField } from '../custom-forms/base-input.field';
 
 @Component({
   selector: 'parent-app',
   template: ''
 })
 export class ParentComponent {
-
-  constructor() { }
+  isDisabled = false;
+  @Input() fields: any;
+  @Input() form: UntypedFormGroup;
+  next = 0;
+  params = {};
+  dataShareService;
+  apiService;
+  changeListenerSubscriber: Subscription;
+  valueChangeCount = 0; // Do not remove. Used in eval_code.
+  Utility = Utility;
+  
+  constructor(private injectorObj: Injector) {
+    this.dataShareService = this.injectorObj.get(DataShareService);
+    this.apiService = this.injectorObj.get(ApiService);
+  }
 
   getAppendedData(results, appendingData) {
     if (results && appendingData.hasOwnProperty('parentField') && appendingData.hasOwnProperty('field')) {
@@ -16,4 +37,171 @@ export class ParentComponent {
     }
     return results;
   }
+
+  setDisableBasedOnOtherFields(fields, form) {
+    if (fields && fields.metaData && fields.metaData['disableBasedOnOtherFieldValues']) {
+      let lookUpKey = fields.metaData['disableBasedOnOtherFieldValues']['lookUpKey'];
+      let lookUpValue = fields.metaData['disableBasedOnOtherFieldValues']['lookUpValue'];
+
+      lookUpKey = Array.isArray(lookUpKey) ? lookUpKey : [lookUpKey];
+      lookUpValue = Array.isArray(lookUpValue) ? lookUpValue : [lookUpValue];
+      let isDisabled: boolean = false;
+
+      lookUpKey.forEach((key, index) => {
+        if (form && form.controls && form.controls.hasOwnProperty(key)) {
+
+          form.controls[key].valueChanges.subscribe((value) => {
+            if (form.controls[key].value && form.controls[key].value.toString() == lookUpValue[index]) {
+              if (fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
+                form.controls[fields.key].disable();
+                fields.disabled = true;
+              }
+            } else {
+              form.controls[fields.key].enable();
+              fields.disabled = false;
+            }
+            value = value && value.hasOwnProperty('name') ? value['name'] : value;
+            if (fields.metaData['disableBasedOnOtherFieldValues']['setName'] && fields.metaData['disableBasedOnOtherFieldValues']['appendText']) {
+              form.controls[fields.key].setValue(Utility.addUniqueName(value, fields.metaData['disableBasedOnOtherFieldValues']['appendText']))
+            }
+            if (value === lookUpValue[index]) {
+              form.controls[fields.key].reset();
+              if (fields.metaData['disableBasedOnOtherFieldValues']['value']) {
+                const value = fields.metaData['disableBasedOnOtherFieldValues']['value'];
+                form.controls[fields.key].setValue(value);
+              }
+              if (fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
+                form.controls[fields.key].disable();
+                form.controls[fields.key].markAsDirty();
+                isDisabled = true;
+              }
+            } else {
+              if (!isDisabled || form.controls[fields.key].disabled) {
+                form.controls[fields.key].enable();
+              }
+            }
+          });
+        }
+      })
+    }
+  }
+
+  checkMinValidation(fields: BaseInputField<any>, form: UntypedFormGroup, editValue: Date, minDate: Date, startDate: Date, single = false) {
+    if (minDate && minDate > startDate && (!editValue || !isSameDay(editValue, startDate))) {
+      let displayMinDate = format(new Date(minDate), "dd MMM' ''").concat(format(new Date(minDate), 'yy'));
+      let displayEditValue = editValue ? format(new Date(editValue), "dd MMM' ''").concat(format(new Date(editValue), 'yy')) : '';
+      form.setErrors({ 'customError': (single ? '' : 'Start ') + 'Date cannot be before ' + displayMinDate + (editValue ? ' except ' + displayEditValue : '') });
+      form.controls[fields.key].setErrors({ 'customError': (single ? '' : 'Start ') + 'Date cannot be before ' + displayMinDate + (editValue && !isSameDay(minDate, editValue) ? ' except ' + displayEditValue : '') });
+      return true;
+    }
+    form.setErrors(null);
+    form.controls[fields.key].setErrors(null);
+    return false;
+  }
+
+  checkMaxValidation(fields: BaseInputField<any>, form: UntypedFormGroup, editValue: Date, maxDate: Date, endDate: Date) {
+    if (maxDate && maxDate < endDate && (!editValue || editValue != endDate)) {
+      let displayMaxDate = format(new Date(maxDate), "dd MMM' ''").concat(format(new Date(maxDate), 'yy'));
+      let displayEditValue = editValue ? format(new Date(editValue), "dd MMM' ''").concat(format(new Date(editValue), 'yy')) : '';
+      form.setErrors({ 'customError': 'End Date cannot be after ' + displayMaxDate + (editValue ? ' except ' + displayEditValue : '') });
+      form.controls[fields.key].setErrors({ 'customError': 'End Date cannot be after ' + displayMaxDate + (editValue && !isSameDay(maxDate, editValue) ? ' except ' + displayEditValue : '') });
+      return true;
+    }
+    form.setErrors(null);
+    form.controls[fields.key].setErrors(null);
+    return false;
+  }
+
+  setParamsByMeta(metaData, res) {
+    const meta = metaData?.[res.key] ?? {};
+    if (meta?.['mapKey'] && meta['valueKey'] && res.data.hasOwnProperty(meta['valueKey'])) {
+      this.setParamsWithGetData({ [meta.mapKey]: res.data[meta['valueKey']] });
+      this.resetValueBasedOnCount();
+    }
+  }
+
+  resetValueBasedOnCount() {
+    if (this.form?.controls?.[this.fields.key]?.value && this.fields.url) {
+      let value = this.form.controls[this.fields.key].value;
+      let params = {};
+      const paramsKey = (this.fields?.custome_display_key) ? this.fields.custome_display_key : (this.fields?.metaData?.['customNameField']) ? this.fields.metaData['customNameField'] : (value?.['id']) ? value.id : (value?.['name']) ? value.name : '';
+      if(paramsKey) {
+        params[paramsKey] = value.hasOwnProperty(paramsKey) ? value[paramsKey] : typeof(value) === 'string' ? value : '';
+        const url = this.fields.url.split('?fields')[0] + 'count/?fields' + this.fields.url.split('?fields')[1] + this.apiService.toQueryParams(params) + '&';
+        this.apiService.getBaseURL(url + this.apiService.toQueryParams(this.params)).subscribe({
+          next:
+            result => {
+              if (result === 0) {
+                this.form.controls[this.fields.key].setValue(null);
+              }
+            }
+        }, error => {
+          this.form.controls[this.fields.key].setValue(null);
+        });
+      }
+    }
+  }
+  
+  getValueByShareService() {
+    if (this.fields?.metaData?.enableShareData) {
+      this.dataShareService.getSessionValue().subscribe(res => {
+        if (res && this.fields?.metaData?.hasOwnProperty('setDynamicFiltersBySharingData')) {
+          this.setParamsByMeta(this.fields.metaData['setDynamicFiltersBySharingData'], res);
+        }
+      });
+    }
+  }
+
+  sharedValueByShareService() {
+    if (this.fields?.metaData?.shareValueBySharedService && this.form?.controls?.[this.fields.key]) {
+      this.dataShareService.toggleSessionValue({ 'key': this.fields.key, 'data': this.form.controls[this.fields.key]?.value ?? {} });
+      this.form.controls[this.fields.key].valueChanges.subscribe(res => {
+        this.dataShareService.toggleSessionValue({ 'key': this.fields.key, 'data': res });
+      });
+    }
+  }
+
+  setDynamicFilters() {
+    let dynamicFiltersMeta = this.fields?.metaData?.['setDynamicFilters'];
+    if (dynamicFiltersMeta) {
+      Object.keys(dynamicFiltersMeta).forEach(el => {
+        const meta = dynamicFiltersMeta[el];
+        if (meta?.mapKey && meta?.valueKey && this.form?.controls?.[el]) {
+          this.form.controls[el].valueChanges.subscribe(value => {
+            if (value) {
+              this.setParamsByMeta(this.fields.metaData['setDynamicFilters'], { 'key': el, 'data': value });
+              if (this.form.controls[el].touched) {
+                this.form.controls[this.fields.key].setValue(null);
+              }
+            }
+          });
+        }
+      });
+    }
+  }
+
+  setParamsWithGetData(params) {
+    this.next = 0;
+    Object.assign(this.params, params);
+  }
+
+  processValueUsingValueListener() {
+    if (this.fields.metaData?.processValueUsingValuelistner) {
+      const lookUpKeys = this.fields.metaData?.processValueUsingValuelistner?.lookUpKeys;
+      const eval_code = this.fields.metaData?.processValueUsingValuelistner?.eval;
+      let lookUpKeysChangeListener = {};
+      lookUpKeys.forEach((field: string) => {
+        if (field && this.form?.controls?.[field]) {
+            const tempValue = this.form.controls[field].value ?? null;
+            lookUpKeysChangeListener[field] = this.form.controls[field].valueChanges.pipe(startWith(tempValue));
+          }
+      });
+      this.changeListenerSubscriber = combineLatest(lookUpKeysChangeListener)
+        .pipe(debounceTime(500))
+        .subscribe(change => {
+          eval(eval_code);
+        });
+    }
+  }
+
 }

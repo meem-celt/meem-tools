@@ -1,7 +1,7 @@
 import { Component, Output, EventEmitter, ChangeDetectorRef, Input, SimpleChanges } from '@angular/core';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { UntypedFormGroup } from '@angular/forms';
-import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 import { ILineChartOptions } from 'chartist';
 import * as Chartist from 'chartist';
 import * as ChartistVerticalHint from '../../../../assets/js/chartist-plugin-verticalhint';
@@ -9,13 +9,14 @@ import * as ChartistTooltip from '../../../../assets/js/chartist-plugin-tooltip'
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { MultiSelectCheckboxDropdownSmallField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
-import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
+import { MultiSelectCheckboxDropdownSmallField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.field';
+import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.field';
 import { Utility } from 'src/app/_helper/utils';
-import { toDate, startOfYear, add, format, addMonths, isSameYear} from 'date-fns';
+import { toDate, startOfYear, add, format, addMonths, isSameYear} from 'date-fns/esm';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { MixpanelService } from '../../../_services/mixpanel.service';
 import { DashboardUtilService } from '../../../_services/dashboard-util.service';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-revenue-line-daily',
@@ -768,7 +769,7 @@ export class RevenueLineDailyComponent {
 
   getData(passedParams, passedYear, totalLength) {
     this.startTime = new Date().getTime();
-    this.apiService.getDashboardMetrics(passedParams).toPromise().then(result => {
+    lastValueFrom(this.apiService.getDashboardMetrics(passedParams)).then(result => {
       this.totalDataFecth += 1;
       // If a dimension has been selected, we need to refine the API response further.
       if (this.defaultParams.report_parameters.dimensions.length > 0) {

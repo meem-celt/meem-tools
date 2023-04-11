@@ -10,11 +10,16 @@ import { FieldControlService } from '../_service/field-control.service';
 export class TextAreaComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
+  @Input() darkTheme = false;
   valueEntered = true;
+  rows = 5;
 
   constructor(private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) { }
 
   ngAfterViewInit() {
+    if (this.fields.metaData?.rows) {
+      this.rows = this.fields.metaData?.rows;
+    }
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
       const formArrayName = this.fields.key;
       this.form.controls[formArrayName].disable();
@@ -47,12 +52,10 @@ export class TextAreaComponent implements AfterViewInit {
     if (new Date().getTime() - new Date(value).getTime() > 0) {
       this.form.controls[this.fields.key].setErrors({ 'required': true });
       this.form.controls[this.fields.key].setValue(val);
-      this.fields['showIsRequired'] = true;
       this.fields['required'] = true;
     } else {
       this.form.controls[this.fields.key].setValidators(null);
       this.form.controls[this.fields.key].setValue(val);
-      this.fields['showIsRequired'] = false;
       this.fields['required'] = false;
     }
   }

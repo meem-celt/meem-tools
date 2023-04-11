@@ -1,0 +1,152 @@
+@import 'voiro-color';
+
+.type-header {
+    border: 1px solid $ghost;
+    border-radius: 5px;
+    letter-spacing: 1px;
+}
+
+:host ::ng-deep .upload-component-dropzone-wrapper {
+    position: relative;
+    margin: 0;
+}
+
+.wizard-btn {
+    min-width: 80px;
+    height: 32px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 6px;
+    border: 1px solid $primary-blue;
+    color: $primary-blue;
+    &:hover {
+        background-color: $primary-blue;
+        color: $white-color;
+        .btn-icon {
+            color: $white-color;
+        }
+    }
+}
+
+.file-wrapper {
+    height: 250px;
+	background: #fafaff;
+    border: 1px dashed #bcc0d2;
+	border-radius: 6px;
+}
+
+.icon2-cross.position-absolute {
+    top: 10px;
+    right: 10px;
+    width: 20px;
+    height: 20px;
+    border-radius: 18px;
+    background-color: #9092a9;
+    padding-left: 5px;
+    padding-top: 5px;
+}
+
+.icon3-link.position-absolute {
+    top: 10px;
+    left: 10px;
+    width: 20px;
+    height: 20px;
+    border-radius: 18px;
+    background-color: $primary-blue;
+    padding-left: 4px;
+    padding-top: 4px;
+}
+
+img, video {
+    max-height: 100%;
+    max-width: 100%;
+}
+
+.audio-wrapper {
+	background: #fafaff;
+    border: 1px dashed #bcc0d2;
+
+    .icon2-cross {
+        width: 18px;
+        height: 18px;
+        border-radius: 18px;
+        background-color: #9092a9;
+        padding-left: 5px;
+        padding-top: 5px;
+    }
+}
+
+.html-icon.position-absolute {
+    top: 10px;
+    left: 10px;
+    width: 20px;
+    height: 20px;
+    border-radius: 18px;
+    background-color: $primary-blue;
+    padding-left: 3px;
+    padding-top: 2px;
+}
+
+.html-icon:not(.position-absolute) {
+    width: 60px;
+    height: 60px;
+    border-radius: 30px;
+    background-color: #228cff;
+    padding-left: 12px;
+    padding-top: 12px;
+}
+
+.showcase {
+    max-width: 100%;
+    max-height: 100%;
+    background-color: #C6CDE9;
+}
+
+.selection {
+    user-select: none;
+    top: 10px;
+    right: 25px;
+    
+    input {
+        position: absolute;
+        opacity: 0;
+        height: 0;
+        width: 0;
+    }
+  
+    .checkmark {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 15px;
+        width: 15px;
+        background-color: rgba(0,0,0,0.35);
+        border-radius: 15px;
+        border: none;
+  
+        &:after {
+            content: "";
+            position: absolute;
+            display: none;
+            left: 5px;
+            top: 2px;
+            width: 4px;
+            height: 9px;
+            border: solid $white-color;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+    }
+  
+    &:hover input ~ .checkmark {
+        background-color: #CCC;
+    }
+  
+    input:checked ~ .checkmark {
+        background-color: $primary-blue;
+
+        &:after {
+            display: block;
+        }
+    }
+}

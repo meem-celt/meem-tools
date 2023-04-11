@@ -46,6 +46,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
         if (this.firstOption) {
           this.options.splice(0, 0, this.firstOption);
         }
+        this.cdr.detectChanges();
       });
     } else if (this.fields.key.includes('year')) {
       let currentYear = new Date().getFullYear();
@@ -93,8 +94,8 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
       if (this.firstOption) {
         this.options.splice(0, 0, this.firstOption);
       }
+      this.cdr.detectChanges();
     }
-    this.cdr.detectChanges();
   }
 
   search(text) {

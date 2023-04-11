@@ -1,9 +1,10 @@
-import { Component, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges } from '@angular/core';
+import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup, UntypedFormArray, UntypedFormBuilder } from '@angular/forms'
 import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
-import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { MultiInputFormValidator } from './multi-input-feilds.validator';
 
 @Component({
   selector: 'app-multi-input-fields',
@@ -13,7 +14,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   @Input() form: UntypedFormGroup;
   @Input() fields: any;
   @Input() formName: string;
-
   checkUrl: boolean = true;
   formFields = [];
   array: UntypedFormArray;
@@ -35,56 +35,69 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   initialLoad: boolean = true;
   disabled = false;
   permission: string;
+  url: string;
+  maxLimit: number;
+  isVertical: boolean;
+
   constructor(private fieldCS: FieldControlService, private api: ApiService,
-    private cdr: ChangeDetectorRef, private router: Router,
-    private dataShare: DataShareService,
-    private fb: UntypedFormBuilder) { }
+    private cdr: ChangeDetectorRef, private utilService: UtilsService,
+    private dataShare: DataShareService, private fb: UntypedFormBuilder) { }
 
   ngAfterViewInit() {
     this.getFormGroup();
     this.dataShare.getReadOnlyMultiInput().subscribe((result: any) => {
-      this.checkUrl = result.url === this.currentURL ? false : true; 
+      this.checkUrl = result.url !== this.currentURL; 
       if (result.hasOwnProperty('readOnly')) {
-        this.readOnly = result.readOnly;
+        this.readOnly = result?.readOnly;
+        this.readOnly ? this.readOnlyFormLoaded = this.readOnly : true;
         this.formLoaded = false;
-        this.readOnlyFormLoaded = true;
-        this.currentURL = result.url;
-        this.externalCall = true;
-        if (this.initialLoad) {
-          this.initialLoad = false;
-        } else {
+        if (this.currentURL !== result.url || this.attributes.length == 0){
+          this.externalCall = true;
+          this.currentURL = result.url
           this.checkExternalCall();
+          this.setCustomData();
         }
       }
-    })
-
-    if (this.fields?.metaData) {
-      if (this.fields.metaData?.buttonText) {
-        this.buttonText = this.fields.metaData.buttonText;
-      }
+    });
+    if (this.fields?.metaData?.buttonText) {
+      this.buttonText = this.fields.metaData.buttonText;
     }
-    this.dataShare.getPermission().subscribe(permission=>{
+    if (this.fields?.metaData?.maxLimit) {
+      this.maxLimit = this.fields.metaData.maxLimit;
+    }
+    if (this.fields?.metaData?.isVertical) {
+      this.isVertical = this.fields.metaData.isVertical;
+    }
+    this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
     })
   }
 
   getFormGroup() {
-    let formName  = this.formName + '_'  + this.fields.key;
+    const dynamicFieldPrefix = this.fields?.metaData?.['dynamicFieldPrefix'] ? this.fields?.metaData?.['dynamicFieldPrefix'] + '_' : '';
+    let formName  = this.formName + '_' + dynamicFieldPrefix + this.fields.key;
     this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
       if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
         this.meta = result['results'][0].meta;
-        this.title = result['results'][0].title ? result['results'][0].title : '';
+        this.title = result['results'][0].title ?? '';
         this.editButton = this.meta?.['editTitle'] ? this.meta['editTitle'] : '';
         this.style = this.meta?.style;
+        this.url = result['results'][0].url;
         this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result['results'][0]['fields']);
         this.form.setControl(this.fields.key, new UntypedFormArray([]));
         this.array = this.form.get(this.fields.key) as UntypedFormArray;
         if (this.meta && this.meta.noLabel) {
           this.noLabel = this.meta.noLabel;
         }
+        const multiInputFormFields = JSON.parse(sessionStorage.getItem('multiInputFormFields')) ?? {}; 
+        multiInputFormFields[this.fields.key] = this.formFields;
+        sessionStorage.setItem('multiInputFormFields', JSON.stringify(multiInputFormFields));
         this.setValues();
+        MultiInputFormValidator.setCustomValidatorsForMultiInputForm(this.array, result['results']);
         this.formLoaded = this.externalCall ? false : true;
         this.checkExternalCall();
+        this.setCustomData();
+        this.cdr.detectChanges();
       }
     });
   }
@@ -96,16 +109,29 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   setValues() {
+    if(Array.isArray(this.fields.value)) {
+      this.fields.value = this.fields.value.filter(el => Object.keys(el).length !== 0);
+    }
     if (this.fields?.value?.length > 0) {
       for (let i = 0; i < this.fields.value.length; i++) {
+        this.addItem();
+      }
+      this.form.setControl(this.fields.key, this.setExistingValues(this.fields.value));
+    } else {
+      if (this.fields?.metaData?.startEmpty) {
+        this.cdr.detectChanges();
+      } else {
         this.addItem();
       }
     }
   }
 
-  addItem() {
+  addItem(scroll = false) {
     this.array.push(this.fieldCS.toFormGroup(this.formFields));
     this.cdr.detectChanges();
+    if (scroll) {
+      document.getElementById(this.fields.key + '#' + (this.array.length - 1)).scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
   }
 
   getAttributesDetails(url: any) {
@@ -124,20 +150,69 @@ export class MultiInputFieldsComponent implements AfterViewInit {
 
   setExistingValues(attributes: any[]): UntypedFormArray {
     this.array = new UntypedFormArray([]);
+    attributes = this.fieldCS.getValidValueFromArray(attributes);
     attributes.forEach(ele => {
       let obj = {};
-      obj[this.meta['lParam']] = ele[this.meta['lParam']];
-      obj[this.meta['rParam']] = [ele[this.meta['rParam']]];
+      if (this.meta?.['lParam'] && this.meta?.['rParam']) {
+        obj[this.meta['lParam']] = ele[this.meta['lParam']];
+        obj[this.meta['rParam']] = [ele[this.meta['rParam']]];
+      } else {
+        obj = ele;
+      }
       this.array.push(this.fb.group({
         ...obj
-      })
-      )
-    })
+      }));
+    });
     return this.array;
+  }
+  
+  setCustomData() {
+    if (this.meta?.['setCustomData']) {
+      const value = this.meta['setCustomData']['value'];
+      if (value && !this.fields.value)
+        this.form.setControl(this.fields.key, this.setExistingValues(value));
+        this.cdr.detectChanges();
+    }
   }
 
   deleteItem(index: number) {
-    this.array.removeAt(index);
+    if (this.meta?.delete && index < this.array.value.length &&  this.array.value[index].id) {
+      this.dataShare.showDialogBox({
+        icon: "icon2-warning",
+        title:  "Delete" + (this.title ? (' ' + this.title) : ''),
+        message: "Are you sure you want to delete this" + (this.title ? (' ' + this.title) : '') + "?",
+        irreversible: true,
+        actions: [
+          {
+            text: "Cancel",
+            class: "btn btn-light btn-lg sbh-14 d-color mr-2"
+          }, {
+            text:  "Delete",
+            class: "btn btn-danger sbh-14 btn-lg",
+            onClick: () => {
+              this.dataShare.setLoaderState({ loading: true });
+              this.api.deleteBaseUrl(this.url, this.array.value[index].id).subscribe({
+                next: () => {
+                  this.array.removeAt(index);
+                  this.dataShare.setLoaderState({ loading: false });
+                  this.utilService.setToast((this.title ? (this.title + ' ') : '') + "Deleted successfully");
+                  this.dataShare.setPageReload(true);
+                  this.cdr.detectChanges();
+                },
+                error: () => {
+                  this.dataShare.setLoaderState({ loading: false });
+                  this.utilService.setToast("Failed to delete" + (this.title ? (' ' + this.title) : ''));
+                }
+              });
+            }
+          }
+        ]
+      });
+    } else {
+      this.array.removeAt(index);
+    }
+    this.array.markAsTouched();
+    this.array.markAsDirty();
     this.cdr.detectChanges();
   }
 }

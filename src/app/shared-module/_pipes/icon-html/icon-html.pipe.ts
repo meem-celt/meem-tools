@@ -31,7 +31,7 @@ export class IconHtmlPipe implements PipeTransform {
 
       case "goal":
         html = `
-        <span class="icon2-goals ic-16 ${customClasses ? customClasses : ''}"></span>
+        <span class="icon2-goals ${customClasses ? customClasses : ''}"></span>
         `
         break;
 
@@ -47,18 +47,21 @@ export class IconHtmlPipe implements PipeTransform {
       case "LineItem":
       case "Line Item":
       case "icon2-line-item":
+      case "lineItem":
         html = `
         <span class="icon2-line-item ${customClasses ? customClasses : ''}"></span>
         `
         break;
 
       case "Advertiser":
+      case "advertiser": 
         html = `
           <span class="icon2-advertiser ${customClasses ? customClasses : ''}"></span>
           `
         break;
 
       case "Brand":
+      case "brand":  
         html = `
             <span class="icon2-brand ${customClasses ? customClasses : ''}"></span>
             `
@@ -81,10 +84,42 @@ export class IconHtmlPipe implements PipeTransform {
         
       case "Failed":
       case "failed":
-      case "FAILED":          
+      case "FAILED": 
+      case "Rejected":      
+      case "Invalid":   
         html = `
-            <span class="icon3-rejected  ${customClasses ? customClasses : ''}"></span>
+            <span class="icon3-rejected ${customClasses ? customClasses : ''}"></span>
             `
+        break;
+
+      case "Pending Approval":
+      html = `
+          <span class="icon2-pending ${customClasses ? customClasses : ''}"></span>
+          `
+        break;
+
+      case "Approved":
+      html = `
+          <span class="icon-approved ${customClasses ? customClasses : ''}"></span>
+          `
+        break;
+
+      case "Pending Push":
+      html = `
+          <span class="icon2-pending-pushed ${customClasses ? customClasses : ''}"></span>
+          `
+        break;
+
+      case "Partially Pushed":
+      html = `
+          <span class="icon2-partially-pushed ${customClasses ? customClasses : ''}"></span>
+          `
+        break;
+
+      case "Pushed":
+      html = `
+          <span class="icon2-pushed ${customClasses ? customClasses : ''}"></span>
+          `
         break;
 
       case "Ready":
@@ -95,12 +130,12 @@ export class IconHtmlPipe implements PipeTransform {
       case "SUCCESS":
       case "Inventory Available":
       case "Goal Available":
+      case "Valid":   
         html = `
             <span class="icon2-ready" style="font-size: 14px; ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span></span>
             `
         break; 
         
-          
       case "Inventory Not Available":
       case "Goal Not Available":
         html = `
@@ -108,9 +143,7 @@ export class IconHtmlPipe implements PipeTransform {
             `
         break;       
         
-
       case "lead":
-      case "icon2-leads":
       case "Brief":
       case "I/O":
           html = `
@@ -118,16 +151,6 @@ export class IconHtmlPipe implements PipeTransform {
               `
           break;
 
-      case "icon2-campaign":
-        html = `
-            <span class="icon2-campaign  ${customClasses ? customClasses : ''}"></span>
-            `
-        break;
-
-      case "CANCELLED":
-          html = '';
-          break; 
-          
       case 'Ad':
       case 'Vast Redirect Creative':
       case 'Image Creative':
@@ -135,14 +158,55 @@ export class IconHtmlPipe implements PipeTransform {
             <span class="icon2-creatives  ${customClasses ? customClasses : ''}"></span>
             `;
         break;
+
+      case 'triple-dot':
+        html = `
+            <span class="icon3-triple-icon ${customClasses ? customClasses : ''}"></span> 
+              `;
+        break;     
+
+      case 'reportjob':
+        html = `
+            <span class="icon2-report ${customClasses ? customClasses : ''}"></span> 
+              `;
+        break;       
+
+      case 'Ticket':
+      case 'ticket':
+        html = `
+            <span class="icon3-ticket ${customClasses ? customClasses : ''}"></span> 
+              `;
+        break;
+
+        case 'icon3-snoozed-notification':
+        html = `
+            <span class="icon3-snoozed-notification ${customClasses ? customClasses : ''} d-flex"
+             style="font-size:30px;margin:-5px;">
+              <span class="path1"></span><span class="path2"></span>
+              <span class="path3"></span><span class="path4"></span>
+            </span>
+              `;
+        break;  
         
+        case 'Processing':
+          html = `<div class="justify-content-center align-items-center spinner-loader"
+                    style="min-height:10px;color: #707493">
+                    <div class="spinner-border" style="width: 1rem; height: 1rem;" role="status"></div>
+                  </div>`
+          break; 
       default:
         html = `
-            <div class=" ${customClasses ? customClasses : ''}"></div>
+            <span class="${value} ${customClasses ? customClasses : ''} d-flex">
+              <span class="path1"></span>
+              <span class="path2"></span>
+              <span class="path3"></span>
+              <span class="path4"></span>
+              <span class="path5"></span>
+              <span class="path6"></span>
+            </span>
             `
         break;
     }
     return this.sanitized.bypassSecurityTrustHtml(html);
   }
-
 }

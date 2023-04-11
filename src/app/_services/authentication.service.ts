@@ -1,84 +1,62 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { map, tap } from 'rxjs/operators';
-import { AppConfig } from '../app.config';
-import { LoginModel } from '../_models/login';
-import { PageComponentActionsService } from './pageConfig.service';
+import { tap } from 'rxjs/operators';
+import { AppConfig } from 'src/app/app.config';
+import { LoginModel } from 'src/app/_models/login';
+import { UserService } from './user.service';
+import { MixpanelService } from './mixpanel.service';
 import { MessagingService } from './messaging.service';
+import { Router } from '@angular/router';
+import { DataShareService } from './dataShare.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthenticationService {
-    private currentUserSubject: BehaviorSubject<LoginModel>;
-    public currentUser: Observable<LoginModel>;
+    constructor(private http: HttpClient, private config: AppConfig,
+        private userService: UserService, private mixpanelService: MixpanelService,
+        private messagingService: MessagingService, private router: Router,
+        private dataShare: DataShareService) { }
 
-    constructor(private http: HttpClient,
-        private config: AppConfig,
-        private messagingService: MessagingService,
-        private pageConfig: PageComponentActionsService) {
-        this.currentUserSubject = new BehaviorSubject<LoginModel>(JSON.parse(localStorage.getItem('currentUser')));
-        this.currentUser = this.currentUserSubject.asObservable();
-    }
-
-    public get currentUserValue(): LoginModel {
-        return this.currentUserSubject.value;
-    }
-
-    login(data) {
-        const starttime = new Date().getTime();
-        return this.http.post<any>(this.config.login, data)
-            .pipe(map(user => {
-                // store user details and jwt token in local storage to keep user logged in between page refreshes
-                Object.assign(user, { "expire": starttime + user.expires_in });
-                localStorage.clear();
-                sessionStorage.clear();
-                localStorage.setItem('currentUser', JSON.stringify(user));
-                this.currentUserSubject.next(user);
-                this.pageConfig.getPagePermissions().subscribe();
-                this.pageConfig.getPageComponentActions().subscribe();
-                return user;
+    login(data: any) {
+        const startTime = new Date().getTime();
+        return this.http.post<any>(this.config.login, data).pipe(tap(user => {
+            this.assignUser(startTime, user);
+            sessionStorage.clear();
         }));
     }
 
-    loginMFAStep1(data) {
-        const starttime = new Date().getTime();
+    loginMFAStep1(data: any) {
         return this.http.post<any>(this.config.mfaLoginStep1, data);
     }
 
-    loginMFAStep2(data) {
-        const starttime = new Date().getTime();
-        return this.http.post<any>(this.config.mfaLoginStep2, data).pipe(map(user => {
-        // store user details and jwt token in local storage to keep user logged in between page refreshes
-        Object.assign(user, { "expire": starttime + user.expires_in });
-        localStorage.clear();
-        sessionStorage.clear();
-        localStorage.setItem('currentUser', JSON.stringify(user));
-        this.currentUserSubject.next(user);
-        this.pageConfig.getPagePermissions().subscribe();
-        this.pageConfig.getPageComponentActions().subscribe();
-        return user;
+    loginMFAStep2(data: any) {
+        const startTime = new Date().getTime();
+        return this.http.post<any>(this.config.mfaLoginStep2, data).pipe(tap(user => {
+            this.assignUser(startTime, user);
+            sessionStorage.clear();
         }));
     }
 
-    refreshToken(data) {
-        const starttime = new Date().getTime();
+    refreshToken(data: any) {
+        const startTime = new Date().getTime();
         return this.http.post<any>(this.config.login, data).pipe(tap((user: LoginModel) => {
-            // store user details and jwt token in local storage to keep user logged in between page refreshes
-            Object.assign(user, { "expire": starttime + user.expires_in });
-            localStorage.setItem('currentUser', JSON.stringify(user));
-            this.currentUserSubject.next(user);
-            return user;
+            this.assignUser(startTime, user);
         }));
     }
 
-    getAuthToken() {
-        return this.currentUserValue.access_token;
+    assignUser(startTime: number, user: LoginModel): LoginModel {
+        Object.assign(user, { "expire": startTime + user.expires_in });
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        return user;
     }
 
-    logout() {
-        // remove user from local storage to log user out
-        localStorage.removeItem('currentUser');
-        sessionStorage.clear();
-        this.currentUserSubject.next(null);
+    setUserAfterLogin() {
+        this.userService.load().subscribe(result => {
+            this.mixpanelService.addSuperProperties();
+            this.mixpanelService.loggedIn();
+            this.messagingService.requestPermission();
+            this.messagingService.receiveMessage();
+            this.router.navigateByUrl(this.userService.userProfileDetails.landing_page);
+            this.dataShare.setLoaderState({ loading: false });
+        });
     }
 }

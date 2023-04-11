@@ -1,8 +1,8 @@
 <app-skelton-loader *ngIf="!loaded && !insideWizard" height="440" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
 <div id="line-item-targeting-wrapper simulation-border" class="white-background row rounded m-0 h-100"
-    [ngClass]="{'wizard-pane': insideWizard, 'targeting': !insideWizard, 'simulation-border' : isSimulationTargeting}" *ngIf="loaded">
-    <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded">
+    [ngClass]="{'wizard-pane': insideWizard, 'targeting': !insideWizard, 'simulation-border' : isSimulationTargeting, 'pointer-disable' : !isDataPulledFromServer}" *ngIf="loaded">
+    <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded || !isDataPulledFromServer">
         <div class="d-flex text-center align-items-center">
             <span class="spinner-border text-primary align-middle"></span>
         </div>

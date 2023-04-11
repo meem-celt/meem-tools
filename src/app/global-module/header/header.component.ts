@@ -1,15 +1,18 @@
-import { Component, ViewChild, ElementRef, OnInit } from '@angular/core';
-import { AuthenticationService } from 'src/app/_services/authentication.service';
+import { Component, ViewChild, ElementRef, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { BasicComponent } from 'src/app/search-module/basic/basic.component';
-import { AppConfig } from 'src/app/app.config';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
+import { SearchComponent } from '../search/search.component';
+import { AppConfig } from 'src/app/app.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
+import { MessagingService } from 'src/app/_services/messaging.service';
+import { StartupService } from 'src/app/_services/startUp.service';
+import { UserService } from 'src/app/_services/user.service';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-header',
@@ -19,10 +22,10 @@ import { FormUtilService } from 'src/app/_services/form-util.service';
 export class HeaderComponent implements OnInit {
   @ViewChild('changeProfileModal', { static: false }) changeProfileModal: ChangeProfileModalComponent;
   @ViewChild('scrollElement', { static: false }) scrollElement: ElementRef;
-  displayPicture: string = '';
-  logo: string = '';
-  name: string = '';
-  ovalBgColor: string = '';
+  displayPicture = '';
+  logo = '';
+  name = '';
+  ovalBgColor = '';
   isScrollabled = false;
   createConfig = [];
   dashboardConfig = [];
@@ -31,7 +34,7 @@ export class HeaderComponent implements OnInit {
   toolConfig = [];
   redirectURLConfig = [];
   
-  constructor(private authService: AuthenticationService,
+  constructor(
     private apiService: ApiService,
     public router: Router,
     private config: AppConfig,
@@ -39,14 +42,11 @@ export class HeaderComponent implements OnInit {
     private modalService: BsModalService,
     private errorsHandling : ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
-    private formUtilService: FormUtilService) {
-      this.dataShare.getNewOrgLogo().subscribe(result => {
-        if (result) {
-          this.getUserDetails();
-          this.dataShare.toggleNewOrgLogo(false);
-        }
-      })
-    }
+    private formUtilService: FormUtilService,
+    private messagingService: MessagingService,
+    private startUpService: StartupService,
+    private userService: UserService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.dataShare.getNewOrgLogo().subscribe(result => {
@@ -58,27 +58,19 @@ export class HeaderComponent implements OnInit {
     this.getDashboardConfig();
     this.getUserDetails();
     this.getCreateButtonConfig();
-    this.getRedirectButtonConfig();
   }
 
   getUserDetails() {
-    this.apiService.getUserProfileDetails().subscribe(result => {
-      this.logo = result.logo;
-      this.name = result.first_name + ' ' + result.last_name;
-      this.displayPicture = result.display_picture;
-
-      if (!this.displayPicture) {
-        this.ovalBgColor = this.dataShare.getRandomColor();
-      }
-    });
+    this.name = this.userService.userProfileDetails?.first_name + ' ' + this.userService.userProfileDetails?.last_name;
+    this.logo = this.startUpService.startupData?.logo;
+    this.displayPicture = this.userService.userProfileDetails?.display_picture;
+    if (!this.displayPicture) {
+      this.ovalBgColor = this.dataShare.getRandomColor();
+    }
   }
 
   switchToOldUI() {
     window.open(this.config.baseUrl, "_blank");
-  }
-
-  getSwitchIcon() {
-    return document.getElementById('switch').matches(':hover') ? './assets/icons/SwitchWhite.svg': './assets/icons/Switch.svg'
   }
 
   getCreateButtonConfig() {
@@ -91,64 +83,45 @@ export class HeaderComponent implements OnInit {
           this.createConfig = [];
         }
       }
-    });
-    this.pageConfig.getButtonConfig('toolsSideHeader').subscribe(result => {
-      if (result) {
-        let buttonConfig = result.reverse();
-        if (buttonConfig.length > 0) {
-          this.toolConfig = buttonConfig;
-          this.toolConfig.forEach(ele => {
-            this.toolsPages.push('/' + ele.redirectionURL.split("/")[1]);
-          })
-        } else {
-          this.toolConfig = [];
-        }
-      }
+      this.cdr.detectChanges();
     });
   }
 
   getDashboardConfig() {
-    this.apiService.getDashboard('fields=id,display_name').subscribe((result: any) => {
-      if (result && result.length > 0) {
-        this.dashboardConfig = result.reverse();
+    this.apiService.getConfiguration('type=Dashboard').subscribe(result => {
+      if (result?.length) {
+        this.dashboardConfig = result.map(el => { return { ...el.config, name: el.name }});
+        this.dashboardConfig = this.dashboardConfig.filter(el => !el.hideFromDropdown);
+        this.dashboardConfig.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
       } else {
         this.dashboardConfig = [];
       }
-    });
-  }
-  
-  /* To redirect to old modules from Phoenix */
-  getRedirectButtonConfig() {
-    this.pageConfig.getButtonConfig('redirectURL').subscribe(result => {
-      if (result) {
-        let buttonConfig = result.reverse();
-        if (buttonConfig.length > 0) {
-          this.redirectURLConfig = buttonConfig;
-        } else {
-          this.redirectURLConfig = [];
-        }
-      }
+      this.cdr.detectChanges();
     });
   }
 
-  openDashboard(dashboardID: string) {
-    this.router.navigateByUrl('/dashboard/' + dashboardID);
-  }
-  
-  openRedirectURL(url) {
-    window.open(this.config.baseUrl + url, '_blank');
-  }
-
-  openCreateWizard(config) {
-    if (config && config.type) {
+  openCreateWizard(config: any) {
+    if (config?.type) {
       this.formUtilService.setCreateEntityForm(config, false, {}, {});
     }
   }  
 
   logout() {
+    this.messagingService.deregisterDeviceWithPhoenix();
+    lastValueFrom(this.apiService.logout()).then(result => {
+      this.clearSessions();
+    }, error => {
+      this.clearSessions();
+    });
+  }
+
+  clearSessions() {
     this.checkForErrors();
-    this.authService.logout();
-    this.router.navigateByUrl('/');
+    localStorage.clear();
+    sessionStorage.clear();
+    this.userService.userProfileDetails = null;
+    this.router.navigateByUrl('systems/login');
+    this.cdr.detectChanges();
   }
 
   openChangeModal() {
@@ -156,11 +129,8 @@ export class HeaderComponent implements OnInit {
   }
 
   openSearch() {
-    if (this.modalService.getModalsCount() > 0) {
-      this.modalService.hide(55);
-    }
     setTimeout(() => {
-      this.modalService.show(BasicComponent, {id: 55, class: 'modal-lg modal-dialog-centered rounded' });
+      this.modalService.show(SearchComponent, {id: 12, class: 'modal-lg modal-dialog-centered rounded' });
     }, 100);
   }
 
@@ -176,9 +146,5 @@ export class HeaderComponent implements OnInit {
     if (errorsTable) {
       this.errorsHandling.clear();
     }
-  }
-
-  get toolsActive() {
-    return this.toolsPages.findIndex(el => this.router.url.includes(el)) > -1;
   }
 }

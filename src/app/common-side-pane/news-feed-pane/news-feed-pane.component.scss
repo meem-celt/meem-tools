@@ -1,0 +1,30 @@
+@import 'voiro-color';
+
+.search-cross {
+  right: 0;
+  top: 6px;
+}
+
+img {
+  object-fit: cover;
+}
+
+.rightContent {
+  width: 81px;
+  height: 78px;
+  border-radius: 6px
+}
+
+a:nth-child(odd) {
+  background-color: $ghost-white;
+}
+
+a:hover {
+  background-color: $solitude;
+}
+
+.channelLogo {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}

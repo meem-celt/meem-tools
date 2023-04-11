@@ -4,8 +4,7 @@
         (clickOutside)="isExpanded = false"
         (click)="isExpanded = !isExpanded"
         id="button-basic" dropdownToggle type="button" class="btn t-12 p-0 ml-1 text-nowrap " aria-controls="dropdown-basic">
-        <span *ngIf="!pane"> {{ defaultOption.label }} </span>
-        <div *ngIf="pane" class="d-flex justify-content-center align-items-center">
+        <div class="d-flex align-items-center" [ngClass]="pane ? 'justify-content-center' : 'justify-content-between'">
             <span> {{ defaultOption.label }} </span>
             <span [ngClass]="isExpanded ? 'icon2-dropdown-up' : 'icon2-dropdown'" class="ic-20"></span>
         </div>

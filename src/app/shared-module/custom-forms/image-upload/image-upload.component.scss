@@ -10,12 +10,6 @@
         display: flex;
         flex: 1 1 auto;
         justify-content: space-between;
-        .close {
-            position: relative;
-            bottom: 2px;
-            color: $gainsboro;
-            opacity: 1;
-        }
         border-bottom: 1px solid #e2e3eb;
     }
     #img-preview {

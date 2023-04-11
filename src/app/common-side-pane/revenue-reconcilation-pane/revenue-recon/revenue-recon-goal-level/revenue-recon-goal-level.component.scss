@@ -1,17 +1,10 @@
 @import 'voiro-color';
 
-.main-row {
-  overflow-y: scroll;
-  overflow-x: hidden;
-}
-
 hr {
     border:none;
-  //  margin: 0 -15px 0 -15px;
     background-color:#8990AD;;
     height: 1px;
 }
-
 
 ::ng-deep div.panel-body {
     .targeting-sub-title {

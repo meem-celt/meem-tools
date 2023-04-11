@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { addMonths, format, endOfMonth } from 'date-fns';
+import { addMonths, format, endOfMonth } from 'date-fns/esm';
 
 @Injectable({
   providedIn: 'root'

@@ -1,5 +1,5 @@
 import { Component, OnChanges, Input, Output, SimpleChanges, EventEmitter, HostListener } from '@angular/core';
-import { isSameMonth } from 'date-fns';
+import { isSameMonth } from 'date-fns/esm';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 

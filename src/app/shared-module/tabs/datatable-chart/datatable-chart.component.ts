@@ -67,14 +67,14 @@ export class DatatableChartComponent implements OnInit {
 
   cancelSimulation() {
     this.setLoader(true);
-    this.apiService.cancelSimulationForecast(this.pageId).subscribe(res => {
+    this.apiService.cancelSimulationForecast(this.pageId).subscribe({ next: res => {
       if (res) {
         this.setLoader();
         this.router.navigate(['/simulation']);
       }
-    }, err => {
+    }, error: err => {
       this.setLoader();
-    });
+    }});
   }
 
 }

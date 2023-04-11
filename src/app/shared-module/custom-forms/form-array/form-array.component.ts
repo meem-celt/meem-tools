@@ -62,10 +62,6 @@ export class FormArrayComponent implements AfterViewInit {
     });
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    // console.log(this.formFields, "this1", this.form, "thsi1", this.formArrayName)
-  }
-
   get arrayControls(): UntypedFormArray { return this.form.get(this.formArrayName) as UntypedFormArray; }
 
   addItem() {

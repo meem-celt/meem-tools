@@ -13,17 +13,16 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   @Input() pageName: any;
   @Input() submit: any;
   @Input() meta: any;
-
-  data: any = [];
+  data: any[] = [];
   overallData: any;
   height = '600px';
   limit = 14;
   activeGoalData: any;
   activeDTTabData: any;
   bulkOperationType: string;
-  componentName: string = '';
-  existsNewGoals: boolean = false;
+  existsNewGoals = false;
   tabs: any;
+
   constructor(private dataShare: DataShareService, private cdr: ChangeDetectorRef) {
     this.setBulkOperationType();
     this.getLatestWizard();
@@ -33,7 +32,8 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
           this.loadData();
           this.getOverallData();
           this.getLatestWizard();
-          this.isNewGoalsExists(this.tabs)
+          this.isNewGoalsExists(this.tabs);
+          this.cdr.detectChanges();
         }, 500);
       }
     });
@@ -50,7 +50,6 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.componentName = this.meta[this.bulkOperationType == 'Goal' ? 'goals' : 'proposalLineItems']['componentName'];
     this.isValid.emit(true);
     setTimeout(() => {
       if (window.innerHeight) {

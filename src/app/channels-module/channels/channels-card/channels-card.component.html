@@ -1,14 +1,14 @@
 <div class="card rounded p-0 h-100" *ngIf="data" @top-half>
-    <div class="text-capitalize t-14 pw-color card-header loadingAnim">{{ name }}</div>
+    <div class="text-capitalize t-14 pw-color card-header loadingAnim">{{ clientName }}</div>
     <div class="d-flex flex-grow-1 loadingAnim" *ngIf="objectStates.activeChannelKey.count>=0 && objectStates.newlyAddedKey.count>=0">
         <div class="col-4 left p-0">
             <div class="d-flex flex-column number-col cursor justify-content-center" *ngIf="data.total_count>=0 && objectStates.activeChannelKey.count!==''" (click)="getDynamicTab(name)">
                 <span class="t-12 pw-color">{{ data.total_count }}</span>
-                <span class="text-uppercase sbh-10 cg-color text-nowrap">Total {{ name }}</span>
+                <span class="text-uppercase sbh-10 cg-color text-nowrap">Total {{ clientName }}</span>
             </div>
             <div class="d-flex flex-column number-col cursor justify-content-center" *ngIf="objectStates.activeChannelKey.count!==''" (click)="getDynamicTab(objectStates['activeChannelKey']['key'])">
                 <span class="t-12 pw-color">{{ objectStates.activeChannelKey.count }}</span>
-                <span class="text-uppercase sbh-10 cg-color text-nowrap">Active {{ name }}</span>
+                <span class="text-uppercase sbh-10 cg-color text-nowrap">Active {{ clientName }}</span>
             </div>
             <div class="d-flex flex-column number-col b-none cursor justify-content-center" *ngIf="objectStates.newlyAddedKey.count!==''" (click)="getDynamicTab(objectStates['newlyAddedKey']['key'])">
                 <span class="t-12 pw-color">{{ objectStates.newlyAddedKey.count }}</span>
@@ -16,13 +16,12 @@
             </div>
         </div>
         <div class="col-8 mb-2">
-            <div class="sbh-10 cg-color text-uppercase mt-3 ts6">Top {{ name }} - {{ currentDate | date: "MMM" }}</div>
-            <div *ngFor="let d of data.result" class="my-4 d-flex align-items-center" style="cursor: pointer;"
-                [routerLink]="['/channels', link, d.id]">
+            <div class="sbh-10 cg-color text-uppercase mt-3 ts6">Top {{ clientName }} - {{ currentDate | date: "MMM" }}</div>
+            <div *ngFor="let d of data.result" class="my-4 d-flex align-items-center cursor" [routerLink]="['/channels', link, d.id]">
                 <img class="oval rounded-circle" [src]="d.logo" *ngIf="d.logo && d.logo !== ''">
-                <span
-                    class="oval rounded-circle sbh-10 text-uppercase pww-color d-flex align-items-center justify-content-center"
-                    [style.background-color]="d.background_color" *ngIf="d.logo === ''">{{ d.name | slice: 0:1 }}</span>
+                <span *ngIf="d.logo === ''" [style.background-color]="d.background_color"
+                    class="oval rounded-circle sbh-10 text-uppercase pww-color d-flex align-items-center justify-content-center">
+                    {{ d.name | slice: 0:1 }}</span>
                 <span class="t-12 pw-color ml-2">{{ d.name }}</span>
             </div>
         </div>

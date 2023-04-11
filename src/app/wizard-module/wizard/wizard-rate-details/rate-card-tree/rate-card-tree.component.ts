@@ -5,6 +5,7 @@ import { RateMatrixModalComponent } from './rate-matrix-modal/rate-matrix-modal.
 import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
+import { lastValueFrom, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-rate-card-tree',
@@ -21,6 +22,7 @@ export class RateCardTreeComponent implements OnInit {
   @Input() rateCardId: number;
   @Input() rateCardJourney: number;
   @Input() initialLoad: boolean;
+  @Input() disabled: boolean = false;
   treeState: ITreeState;
   level = 0;
   parent = 0;
@@ -33,6 +35,7 @@ export class RateCardTreeComponent implements OnInit {
       return this.getChildNodes(node.data.level + 1, node.data.id);
     },
   };
+  rateSubscription: Subscription
 
   constructor(
     private service: ApiService,
@@ -130,17 +133,19 @@ export class RateCardTreeComponent implements OnInit {
   }
 
   getNodesWithSearch(search) {
+    if (this.rateSubscription) this.rateSubscription.unsubscribe();
     this.search = true;
     let params = `?search=${search}&noPagination=true&ordering=level,id&isHidden=false&fields=id,name,level,has_children,rates,isHidden,journeyPathString`;
-    this.service.getRateCardElements(params).then(cards => {
+    this.rateSubscription = this.service.getRateCardElements(params).subscribe(cards => {
       this.nodes = cards;
+      this.cdr.detectChanges();
     });
   }
 
   getNodes() {
     this.search = false;
     let params = `?noPagination=true&isHidden=false&ordering=level,id&level=0&fields=id,name,level,has_children,rates,isHidden`;
-    this.service.getRateCardElements(params).then(cards => {
+    lastValueFrom(this.service.getRateCardElements(params)).then(cards => {
       this.nodes = cards;
       this.preselectRateCard(this.rateCardJourney);
       this.cdr.detectChanges();
@@ -150,7 +155,7 @@ export class RateCardTreeComponent implements OnInit {
   getChildNodes(level: number, id: number) {
     this.search = false;
     let params = `?noPagination=true&ordering=level,id&isHidden=false&level=${level}&fields=id,name,level,has_children,isHidden,rates${id === 0 ? '' : `&parent=${id}`}`;
-    return this.service.getRateCardElements(params).then(cards => {
+    return lastValueFrom(this.service.getRateCardElements(params)).then(cards => {
       return cards;
     });
   }

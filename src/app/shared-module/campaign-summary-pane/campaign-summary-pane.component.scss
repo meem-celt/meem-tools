@@ -1,0 +1,74 @@
+@import 'voiro-color';
+
+#result_panel {
+    border-radius: 4px;
+    .search-result-card {
+        height: 48px;
+        border: solid 1px #e9e9eb;
+        .row {
+            margin: 0;
+        }
+        .col-8,.col-4,.col {
+            padding: 0;
+        }
+        .display-id {
+            opacity: 0.8;
+            margin: 2px 0 5px 0;
+        }
+        .state-pill {
+            border-radius: 8.5px;
+            height: 18px;
+            width: 56px;
+            margin: auto;
+            margin-right: 0;
+        }
+    }
+}
+
+.top-header {
+    height: 56px;
+    padding: 20px 16px 8px 16px;
+    border-bottom: solid 1px $solitude ;
+}
+
+#result_panel {
+    flex-direction: column;
+}
+
+.scroll {
+    /* Subtract height of top header from here */
+    overflow-y: scroll;
+    overflow-x: hidden;
+    flex: 1 1 0;
+    -webkit-overflow-scrolling: touch;
+}
+
+.card-summary {
+    border-radius: 6px;
+    border: solid 1px $white-lilac;
+    max-height: 48px;
+}
+
+.ellipsis-wrap {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.state {
+    width: 80px;
+    overflow: hidden;
+    border-radius: 8.5px;
+}
+
+.campaign-pane{
+    height: 85.5%;
+    margin-top: 1%
+}
+
+.search-cross {
+    position: absolute;
+    font-size: 10px;
+    right: 5px;
+    top: 6px;
+}

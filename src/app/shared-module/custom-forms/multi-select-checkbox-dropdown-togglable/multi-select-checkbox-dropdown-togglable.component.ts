@@ -1,8 +1,7 @@
-import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
+import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-multi-select-checkbox-dropdown-togglable',
@@ -25,7 +24,7 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
   disable = false;
 
   constructor(private service: ApiService,
-    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
+    private cdr: ChangeDetectorRef) {
   }
 
   ngAfterViewInit() {
@@ -165,7 +164,7 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
       params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
     }
 
-    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
+    this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe({ next: result => {
       this.fetchDropdOwnData = true;
       if (result['previous'] == null) {
         this.options = [];
@@ -187,11 +186,13 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
       } else {
         this.next = null;
       }
-    }, (error: HttpErrorResponse) => {
+      this.cdr.detectChanges();
+    }, error: (error: HttpErrorResponse) => {
       this.options = [];
       this.next = null;
       this.fetchDropdOwnData = true;
-    });
+      this.cdr.detectChanges();
+    }});
   }
 
   search(search) {

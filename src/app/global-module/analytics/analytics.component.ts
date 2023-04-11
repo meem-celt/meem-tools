@@ -1,27 +1,27 @@
-import { Component, HostListener } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
+import { Router, NavigationEnd, NavigationStart, ActivatedRoute, ResolveStart } from '@angular/router';
+import { lastValueFrom } from 'rxjs';
+import { NgxHotjarService } from 'ngx-hotjar';
+import { Userpilot } from 'userpilot';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { SearchComponent } from '../search/search.component';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { Router, NavigationEnd, NavigationStart, ActivatedRoute } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import * as FullStory from '@fullstory/browser';
-import { getTime, getDay } from 'date-fns';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
+import { MessagingService } from 'src/app/_services/messaging.service';
+import { UserService } from 'src/app/_services/user.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { environment } from 'src/environments/environment';
-declare var userpilotSettings: any;
-declare var userpilotInitiatorSDK: any;
-declare var hotjar: any;
-declare var hotjarIdentify: any;
 
 @Component({
   selector: 'app-analytics',
   templateUrl: './analytics.component.html',
   styleUrls: ['./analytics.component.scss']
 })
-export class AnalyticsComponent {
+export class AnalyticsComponent implements OnInit {
   previousPage = '';
   currentPage = '';
   timeSpentOnPageStart1 = 0;
@@ -30,9 +30,15 @@ export class AnalyticsComponent {
   initialLoad = true;
   currentDomain = (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
   cacheResetInterval: any;
+  userDetails: any;
   commonSidePaneToggle = false;
+  userPilotEnabled = false;
+  isSystemsPage = true;
+  loader: any;
+  topHalfBoundHeight: number;
 
   constructor(
+    private hjService: NgxHotjarService,
     private mixpanelService: MixpanelService,
     private router: Router,
     private route: ActivatedRoute,
@@ -41,22 +47,31 @@ export class AnalyticsComponent {
     private preferences: PrefrencesService,
     private breadcrumbService: BreadcrumbService,
     private errorsHandling : ErrorHandlingService,
-    private pageConfig: PageComponentActionsService
+    private modalService: BsModalService,
+    private cdr: ChangeDetectorRef,
+    private messagingService: MessagingService, 
+    private userService: UserService
   ) {
     this.mixpanelService.initializeMixPanel();
-    if (localStorage.getItem('/cosmetix/global/')) {
-      localStorage.removeItem('/cosmetix/global/');
-      this.preferences.getPreferences().subscribe();
+    if (!this.router.url.includes('systems')) {
+      this.isSystemsPage = false;
     }
-
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
+        this.userDetails = { ...this.userService.userProfileDetails };
+        if (event['url'] === '/') {
+          if (!localStorage.getItem('currentUser') || !this.userDetails?.landing_page) {
+            localStorage.clear();
+            sessionStorage.clear();
+            this.router.navigateByUrl('/systems/login');
+          } else {
+            this.router.navigateByUrl(this.userDetails.landing_page);
+          }
+        }
         this.timeSpentOnPageEnd = new Date().getTime();
         if (!this.mixpanelService.superProperties) {
-          if (localStorage.getItem('userProfileDetails')) {
+          if (this.userDetails) {
             this.mixpanelService.addSuperProperties();
-          } else if (localStorage.getItem('currentUser')) {
-            this.newSuperProperties();
           }
           this.getSessionData();
         }
@@ -65,6 +80,29 @@ export class AnalyticsComponent {
         }
         if (this.commonSidePaneToggle) {
           this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
+        }
+      }
+      if (event instanceof ResolveStart) {
+        if (!event.url.includes('systems')) {
+          localStorage.setItem('previousUrl', event.url);
+        }
+        let route = event.url;
+        let routeRedirect = event.urlAfterRedirects;
+        if (route.includes('ticket') || route.includes('revenueDrilldown') || route.includes('revenueRecon') || route.includes('sdm')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
+        } else if (route.includes('dashboard')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
+        } else if (route.includes('settings')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'linear-gradient(180deg, #1A1C2A 40%, #DFDFE6 40%)';
+        } else {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
+        }
+        if (route.includes('settings') || route.includes('dashboard') || route.includes('login')) {
+          document.documentElement.style.setProperty('--backgroundImageHeight', '100%');
+        } else if (route.includes('simulation') || route.includes('notification') || route.includes('creatives')) {
+          document.documentElement.style.setProperty('--backgroundImageHeight', '50%');
+        } else if (route.includes('systems') || routeRedirect.includes('systems')) {
+          document.documentElement.style.setProperty('--backgroundImageHeight', '0%');
         }
       }
       if (event instanceof NavigationEnd) {
@@ -76,9 +114,17 @@ export class AnalyticsComponent {
         this.timeSpentOnPageStart1 = new Date().getTime();
 
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
-          this.pageLoadedEvent("Login");
+          this.isSystemsPage = true;
+          this.pageLoadedEvent('Login');
           this.initialLoad = true;
+          if (localStorage.getItem('currentUser') && this.userDetails?.landing_page) {
+            this.router.navigateByUrl(this.userDetails.landing_page);
+            this.isSystemsPage = false;
+          }
+        } else if (event['url'].includes('systems') || event['urlAfterRedirects'].includes('systems')) {
+          this.isSystemsPage = true;
         } else {
+          this.isSystemsPage = false;
           if (environment.cache) {
             if (this.cacheResetInterval) {
               clearInterval(this.cacheResetInterval);
@@ -87,41 +133,36 @@ export class AnalyticsComponent {
             this.cacheResetInterval = setInterval(() => {
               this.cacheResetCheck();
             }, 3600000);
+          } else {
+            this.clearCosmetixCache();
           }
           if (this.initialLoad) {
             this.initialLoad = false;
             this.preferences.getPreferences().subscribe(preferences => {
               if (preferences) {
-                this.service.getUserProfileDetails().subscribe(user => {
-                  this.setUserIdWithDomain(user);
-                  this.fullStoryUser(preferences, user);
-                  this.userPilot(preferences, user);
-                  this.loadHotjar(preferences,user);
-                });
-                
+                this.userPilot(preferences, this.userDetails);
+                this.loadHotjar(preferences, this.userDetails);
               }
             });
+            this.callFCMService();
           } else {
-            userpilotInitiatorSDK.init();
+            if (this.userPilotEnabled) {
+              Userpilot.reload();
+            }
           }
-          userpilotInitiatorSDK.reload();
+          sessionStorage.removeItem('wizard');
+          sessionStorage.removeItem('wizardProcessed');
         }
         let url = this.router.url;
         let title = url;
-        if (!title.includes('dashboard')) {
-          if (title.split('/').length == 4) {
-            let titleArray = title.split('/');
-            titleArray.pop();
-            title = titleArray.join('/');
-          }
-          this.pageLoadedEvent(title);
+        if (title.split('/').length == 4) {
+          let titleArray = title.split('/');
+          titleArray.pop();
+          title = titleArray.join('/');
         }
-        if (event['url'].includes('/tickets') || event['url'].includes('/revenueDrilldown')) {
-          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
-        } else if (event['url'].includes('/dashboard')) {
-          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
-        } else {
-          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
+        this.pageLoadedEvent(title);
+        if (!(event['url'].includes('dashboard') || event['url'].includes('systems') || event['url'].includes('settings'))) {
+          this.topHalf();
         }
       }
     });
@@ -134,15 +175,6 @@ export class AnalyticsComponent {
     
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
       let url = this.router.url;
-      let title = url;
-      if (title.includes('dashboard')) {
-        if (result['title']) {
-          title = result['title'];
-        } else {
-          title = 'dashboard';
-        }
-        this.pageLoadedEvent(title);
-      }
       if (result['data'] && (url.includes('leadDetail') || url.includes('lineItemDetail') || url.includes('goalDetail'))) {
         let name = '';
         if (url.includes('leadDetail')) {
@@ -164,6 +196,32 @@ export class AnalyticsComponent {
     setTimeout(() => {
       this.openTabUsingQueryParams();
     }, 1000);
+  }
+
+  ngOnInit(): void {
+    this.dataShare.getLoaderState().subscribe(result => {
+      if (result) {
+        this.loader = result;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  topHalf() {
+    const topHalf = document.getElementsByClassName('top-half');
+    if (topHalf.length) {
+      let topHalfBoundHeight = topHalf[0].getBoundingClientRect().height;
+      if (topHalfBoundHeight) {
+        document.documentElement.style.setProperty('--backgroundImageHeight', (topHalfBoundHeight + 255).toString() + 'px');
+      }
+      if (this.topHalfBoundHeight && this.topHalfBoundHeight == topHalfBoundHeight) {
+        return;
+      }
+      this.topHalfBoundHeight = topHalfBoundHeight;
+    }
+    setTimeout(() => {
+      this.topHalf();
+    }, 100);
   }
   
   pageLoadedEvent(currentPage: string) {
@@ -194,82 +252,55 @@ export class AnalyticsComponent {
     }
   }
 
-  newSuperProperties() {
-    this.service.getBaseURL('core/users/me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation').subscribe(result => {            
-      localStorage.setItem('userProfileDetails', JSON.stringify(result));
-      this.service.getBaseURL('core/org_user/?fields=team&id=' + result['id']).subscribe(teamResult => {
-        if (teamResult?.results?.length && teamResult.results[0]?.team) {
-          let newData = Object.assign({}, result, { team: teamResult.results[0].team });
-          localStorage.setItem('userProfileDetails', JSON.stringify(newData));
-        }
-      });
-      this.mixpanelService.addSuperProperties();
-    });
-  }
-
-  fullStoryUser(preferences,users) {
-    if (preferences) {
-      const fullStoryKey = preferences[preferences.findIndex(x => x['name'] === "fullStoryKey")]['value'];
-      const fullStoryEnabled = preferences[preferences.findIndex(x => x['name'] === "fullStoryEnabled")]['value'];
-      if (fullStoryEnabled && fullStoryKey && users) {
-          FullStory.init({ orgId: fullStoryKey });
-          FullStory.identify(users.email, {
-            displayName: users.username,
-            email: users.email,
-            lastLogin: users.last_login,
-            dayOfWeek: getDay(new Date(users.last_login)),
-            timeOfDay: getTime(new Date(users.last_login))
-          });
-      }
-    }
-  }
-
-  userPilot(preferences, users) {
+  userPilot(preferences, users) {    
     if (preferences && users) {
-      const userPiloKey = preferences[preferences.findIndex(x => x['name'] === "userPilotKey")]['value'];
-      const UserPilotEnabled = preferences[preferences.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
-      if (userPiloKey && UserPilotEnabled) {
-        userpilotSettings = { token: userPiloKey };
-        userpilotInitiatorSDK.init();
-        userpilotInitiatorSDK.identify(users.id, { name: users.first_name, email: users.email, created_at: users.last_login });
-      } else {
-        userpilotSettings = { token: undefined };
+      const userPiloKey = preferences[preferences.findIndex(x => x['name'] === 'userPilotKey')]['value'];
+      this.userPilotEnabled = preferences[preferences.findIndex(x => x['name'] === 'userPilotEnabled')]['value'];
+      if (userPiloKey && this.userPilotEnabled) {
+        Userpilot.initialize(userPiloKey);
+        Userpilot.identify(users.id, { name: users.first_name, email: users.email, created_at: users.last_login });
       }
     }
   }
     
-  loadHotjar(preferences,users) {
+  loadHotjar(preferences, user) {
     if (preferences) {
-      const hotjarId = preferences[preferences.findIndex(x => x['name'] === "hotjarId")]['value'];
-      const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
-      const hotjarSV = preferences[preferences.findIndex(x => x['name'] === "hotjarSV")]['value'];
+      const hotjarId = preferences[preferences.findIndex(x => x['name'] === 'hotjarId')]['value'];
+      const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === 'hotjarEnabled')]['value'];
+      const hotjarSV = preferences[preferences.findIndex(x => x['name'] === 'hotjarSV')]['value'];
       if (hotjarId && hotjarEnabled && hotjarSV) {
-        hotjar(hotjarId, hotjarSV);
+        this.hjService.hj(hotjarId, hotjarSV);
       }
-      const userId = users.id || null;
+      const userId = user?.id || null;
       const clientDomain = this.currentDomain;
       if(userId && clientDomain){
-        hotjarIdentify(userId,clientDomain);
+        this.hjService.hj('identify', userId, {
+          'environment': clientDomain,
+      });
       }
     }
   }
 
   setUserIdWithDomain(user) {
-    if(user?.id && this.currentDomain) {
+    if (user?.id && this.currentDomain) {
       user.id = this.currentDomain + '_' + user.id;
     }
   }
   
   cacheResetCheck() {
-    this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true').subscribe(result => {
-      if (!localStorage.getItem('configUpdated') || !result?.[0]?.time || new Date(parseInt(localStorage.getItem('configUpdated'))) < new Date(result[0]['time'])) {
-        Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
-          localStorage.removeItem(key);
-        });
-        localStorage.setItem('configUpdated', new Date().getTime().toString());
-        this.pageConfig.getPagePermissions().subscribe();
-        this.pageConfig.getPageComponentActions().subscribe();
+    lastValueFrom(this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true&fields=time')).then(result => {
+      if (!(result?.[0]?.time && localStorage.getItem('configUpdated') && parseInt(localStorage.getItem('configUpdated')) === new Date(result[0]['time']).getTime())) { 
+        this.clearCosmetixCache();
+        localStorage.setItem('configUpdated', (result?.[0]?.time ? new Date(result[0]['time']) : new Date()).getTime().toString());
       }
+    }).catch(error => {
+      this.clearCosmetixCache();
+    });
+  }
+
+  clearCosmetixCache() {
+    Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
+      localStorage.removeItem(key);
     });
   }
 
@@ -302,8 +333,25 @@ export class AnalyticsComponent {
       }
     });
   }
+
+  callFCMService() {
+    this.messagingService.requestPermission();
+    this.messagingService.receiveMessage();
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKeyPress(event: KeyboardEvent) {
+    if ((event.ctrlKey || event.metaKey) && event.key == '/' && !this.isSystemsPage) {
+      if (this.modalService.getModalsCount() > 0 || this.commonSidePaneToggle) {
+        return;
+      }
+      setTimeout(() => {
+        this.modalService.show(SearchComponent, {id: 12, class: 'modal-lg modal-dialog-centered rounded' });
+      }, 100);
+    }
+  }
   
-  @HostListener("window:beforeunload", ["$event"])
+  @HostListener('window:beforeunload', ['$event'])
   applicationClose(event: any) {
     this.pageLoadedEvent('/');
   }

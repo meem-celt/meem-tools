@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { Snack } from 'src/app/_models/snackbar';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -7,11 +8,14 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './snackbar.component.html',
   styleUrls: ['./snackbar.component.scss']
 })
-export class SnackbarComponent {
+export class SnackbarComponent implements OnInit, OnDestroy {
   snacks: Array<Snack> = [];
+  snackbarSubscription: Subscription;
 
-  constructor(private dataShare: DataShareService) {
-    this.dataShare.getSnackbar().subscribe(snack => {
+  constructor(private dataShare: DataShareService, private cdr: ChangeDetectorRef) { }
+
+  ngOnInit(): void {
+    this.snackbarSubscription = this.dataShare.getSnackbar().subscribe(snack => {
       if (snack) {
         if (snack.action === 'add') {
           this.add(snack.data);
@@ -24,13 +28,13 @@ export class SnackbarComponent {
     });
   }
 
-  add(snack) {
+  add(snack: Snack) {
     let existing = this.snacks.filter(snackElem => (snackElem.msg === snack.msg || (!snack.msg && snackElem.html === snack.html)));
     if (existing.length > 0) {
       this.remove(existing[0].id);
     }
 
-    let timeout;
+    let timeout: NodeJS.Timeout;
     const id = this.uuid();
 
     if (snack.timeout) {
@@ -55,9 +59,10 @@ export class SnackbarComponent {
     }
 
     this.snacks.push(data);
+    this.cdr.detectChanges();
   }
 
-  remove(id) {
+  remove(id: string) {
     const snack = this.snacks.find(obj => obj.id === id);
 
     if (snack) {
@@ -70,6 +75,7 @@ export class SnackbarComponent {
       }
 
       this.snacks = this.snacks.filter(obj => obj.id !== id);
+      this.cdr.detectChanges();
     }
   }
 
@@ -127,5 +133,9 @@ export class SnackbarComponent {
     } else {
       return '#fff';
     }
+  }
+
+  ngOnDestroy(): void {
+    this.snackbarSubscription.unsubscribe();
   }
 }

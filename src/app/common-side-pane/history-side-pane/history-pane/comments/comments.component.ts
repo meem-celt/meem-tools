@@ -1,8 +1,10 @@
 import { ChangeDetectorRef, Component, ElementRef, Input, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import { lastValueFrom } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UserService } from 'src/app/_services/user.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -26,15 +28,17 @@ export class CommentsComponent implements OnInit {
   formName='';
   status:any;
   button: string;
+  contentType: any = {};
+
   constructor(private api: ApiService,
-    private cdr: ChangeDetectorRef,
+    private userService: UserService,
     private fieldCS: FieldControlService,
     private utilService: UtilsService,
-    public dataShare: DataShareService) {
-      this.getUserProfile();
-     }
+    public dataShare: DataShareService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
+    this.user = { ...this.userService.userProfileDetails };
     this.form = this.fieldCS.toFormGroup([]);
     this.commentStatus = {
       "Approved": { icon: "icon-approved", text: "Approved", type: "pipeline" },
@@ -47,6 +51,7 @@ export class CommentsComponent implements OnInit {
       this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane ? 80 : 85 });
       this.loaded = false;
       this.getCommments();
+      this.getContentType();
     }
   }
   
@@ -58,10 +63,6 @@ export class CommentsComponent implements OnInit {
     }
   }
 
-  ngAfterViewChecked() {        
-    this.scrollToBottom();        
-  }
-
   reset() {
     this.resetField= true;
     setTimeout(()=>{
@@ -71,24 +72,21 @@ export class CommentsComponent implements OnInit {
   }
 
   getFormConfigurations(formName): void {
-    this.api.getFormGroupConfiguration(formName).toPromise().then(result => {
+    lastValueFrom(this.api.getFormGroupConfiguration(formName)).then(result => {
       if(result.results && result.results.length>0 && result.results[0].fields){
         this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, result.results[0].fields);
         this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
+        this.scrollToBottom();
+        this.cdr.detectChanges();
       }
     },(error) => {
       this.utilService.setErrors(error);
-    });
-  }
-
-  getUserProfile() {
-    this.api.getUserProfileDetails().subscribe(user => {
-      this.user = user;
+      this.cdr.detectChanges();
     });
   }
 
   getCommments() {
-    this.api.getBaseURL(this.tab.countEndPoint).subscribe((result)=>{
+    this.api.getBaseURL(this.tab.countEndPoint).subscribe({ next: result=>{
       this.comments = result;
       this.comments.forEach(element => {
         element['background_color'] = Utility.convertStrToHexColorCode(element['user_name']);
@@ -99,8 +97,18 @@ export class CommentsComponent implements OnInit {
       });
       this.dataShare.setLoaderState({ loading: false });
       this.loaded = true;
-    },(error)=>{
+      this.cdr.detectChanges();
+    }, error: error=>{
       this.dataShare.setLoaderState({ loading: false });
+      this.cdr.detectChanges();
+    }})
+  }
+
+  getContentType() {
+    this.api.getBaseURL(this.tab.countEndPoint.replace("comments/", "")).subscribe((result)=>{
+      if(result?.content_type_id && result?.content_type_name)
+      this.contentType['id'] = result?.content_type_id;
+      this.contentType['name'] = result?.content_type_name;
     })
   }
 
@@ -136,6 +144,8 @@ export class CommentsComponent implements OnInit {
     if (this.form && this.form.valid) {
       let data;
       if (this.form.value.comments) {
+        this.detailsData['content_type_id'] = this.detailsData['content_type_id'] || this.contentType['id'];
+        this.detailsData['content_type_name'] = this.detailsData['content_type_name'] || this.contentType['name'];
         data = { "content_type": this.detailsData['content_type_id'] ? this.detailsData['content_type_id'] : '', "object_id": this.detailsData['id'], "comment": this.form.value.comments, "user": this.user ? this.user['id'] : '',logo:this.user['logo']?this.user['logo']:'' }
       }
       if (data) {
@@ -146,7 +156,6 @@ export class CommentsComponent implements OnInit {
           this.reset();
           this.getCommments();
           this.scrollToBottom();
-        }, (error: any) => {
         })
       }
     }
@@ -171,7 +180,7 @@ export class CommentsComponent implements OnInit {
           onClick: () => {}
         }, {
           text: submitText,
-          class: "btn btn-primary sbh-14 btn-lg",
+          class: "btn btn-danger sbh-14 btn-lg",
           closeable: false,
           onClick: () => {
             this.delete(id);

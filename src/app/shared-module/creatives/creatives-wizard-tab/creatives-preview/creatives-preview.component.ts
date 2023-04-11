@@ -3,6 +3,7 @@ import { UntypedFormGroup } from '@angular/forms';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 import { ApiService } from 'src/app/_services/api.service';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -22,25 +23,24 @@ export class CreativesPreviewComponent implements OnInit {
   form: UntypedFormGroup;
   submit = 0;
 
-  constructor(private utilService: UtilsService, private fileSizePipe: FileSizePipe, private service: ApiService) { }
+  constructor(private utilService: UtilsService, private fileSizePipe: FileSizePipe, private preferences: PrefrencesService) { }
 
   ngOnInit(): void {
     this.acceptedFileFormats = '.';
     for (let key in this.creativeFileFormats) {
       this.acceptedFileFormats += this.creativeFileFormats[key].replace(/,/g,',.') + ',.';
     }
-    this.acceptedFileFormats.slice(0, -2);
-
-    // Get max file upload size, if configured. 
-    this.service.getConstants().subscribe(result => {
-      const DATA_UPLOAD_MAX_MEMORY_SIZE = result.find(el => el['DATA_UPLOAD_MAX_MEMORY_SIZE']) ? result.find(el => el['DATA_UPLOAD_MAX_MEMORY_SIZE'])['DATA_UPLOAD_MAX_MEMORY_SIZE'] : [];
-      if (DATA_UPLOAD_MAX_MEMORY_SIZE && DATA_UPLOAD_MAX_MEMORY_SIZE.length > 0) {
-        this.maxUploadSize = DATA_UPLOAD_MAX_MEMORY_SIZE.find(item => item['id'] === 'DATA_UPLOAD_MAX_MEMORY_SIZE') ? DATA_UPLOAD_MAX_MEMORY_SIZE.find(item => item['id'] === 'DATA_UPLOAD_MAX_MEMORY_SIZE')['name'] : 0;
-        if (!this.maxUploadSize) {
-          this.maxUploadSize = 0;
+    this.acceptedFileFormats = this.acceptedFileFormats.slice(0, -2);
+    if (!this.maxUploadSize) {
+      this.preferences.getPreferences().subscribe(preferences => {
+        if (preferences) {
+          const fileExtensionsAllowedForUpload = preferences[preferences.findIndex(x => x['name'] === "file_extensions_allowed_for_upload")]['value'];
+          if (fileExtensionsAllowedForUpload?.maxUploadSize) {
+            this.maxUploadSize = fileExtensionsAllowedForUpload.maxUploadSize;
+          }
         }
-      }
-    });
+      });
+    }
   }
 
   resetPreview() {
@@ -67,7 +67,7 @@ export class CreativesPreviewComponent implements OnInit {
         this.handleFileUpload(file);
       });
     } else {
-      this.utilService.setToast('Allowed file types are ' + this.acceptedFileFormats.replace(/,/g, ', '), 'error');
+      this.utilService.setToast('Allowed file types are ' + this.acceptedFileFormats.replace(/,/g, ', '));
     }
   }
 
@@ -81,7 +81,7 @@ export class CreativesPreviewComponent implements OnInit {
     }
 
     if (file.size > this.maxUploadSize && this.maxUploadSize) {
-      this.utilService.setToast(`Creative cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
+      this.utilService.setToast(`Creative cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`);
       return;
     }
 

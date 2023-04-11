@@ -1,33 +1,36 @@
-import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, EventEmitter, Output } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
+import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, EventEmitter, Output, Injector } from '@angular/core';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
-import { FieldControlService } from '../_service/field-control.service';
+import { ParentComponent } from '../../parent/parent.component';
 @Component({
   selector: 'app-single-date-picker',
   templateUrl: './single-date-picker.component.html',
   styleUrls: ['./single-date-picker.component.scss']
 })
-export class SingleDatePickerComponent implements AfterViewInit {
-  @Output() public isOpened = new EventEmitter<boolean>(false);
-  @Input() fields: any;
-  @Input() form: UntypedFormGroup;
-  @Input() preselect: any;
-  @Input() datepickerOpen: boolean = false;
+export class SingleDatePickerComponent extends ParentComponent implements AfterViewInit {
   @ViewChild('singleDatePicker') singleDatePickerRef: ElementRef;
   @ViewChild('dp') datepicker: BsDaterangepickerDirective;
+  @Output() isOpened = new EventEmitter<boolean>(false);
+  @Input() preselect: any;
+  @Input() datepickerOpen: boolean = false;
+  @Input() darkTheme = false;
+  @Input() horizontalOrientation = false;
   bsConfig: Partial<BsDatepickerConfig>;
   dateValue: any;
   disabledValue: string;
   setHeight: string = 'h40';
-  minDate: any;
+  minDate: Date;
+  editValue: Date;
+
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
-    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
+    private cdr: ChangeDetectorRef,
+    private injector: Injector) {
+    super(injector);
     this._bsDatePicker.dateInputFormat = 'DD MMM \'YY';
     this._bsDatePicker.isAnimated = true;
-    this._bsDatePicker.adaptivePosition = true;
+    this._bsDatePicker.adaptivePosition = false;
     this._bsDatePicker.showWeekNumbers = false;
     this._bsDatePicker.minMode = 'day';
     this._bsDatePicker.containerClass = 'theme-default single-date-picker-text';
@@ -36,11 +39,19 @@ export class SingleDatePickerComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.getHeight();
     this.fields["queryOperator"] = "";
+    setTimeout(() => {
+      if (this.form['isEditForm']) {
+        this.editValue = this.form.controls[this.fields.key].value;
+      }
+    }, 50);
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val === null || val === undefined) {
         this.singleDatePickerRef.nativeElement.value = null;
       }
       this.preselect = val;
+      if (this.form.controls[this.fields.key].value) {
+        this.checkMinValidation(this.fields, this.form, this.editValue ? new Date(this.editValue) : null, this.minDate, new Date(this.form.controls[this.fields.key].value))
+      }
     });
     if (this.fields.disabled) {
       this.setDisabledValue();
@@ -71,6 +82,9 @@ export class SingleDatePickerComponent implements AfterViewInit {
           });
           break;
       }
+      if (this.minDate) {
+        this.minDate.setHours(0, 0, 0, 0);
+      }
     }
     this.checkForDisabledField();
     this.cdr.detectChanges();
@@ -83,7 +97,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
       value = new Date(changes.preselect.currentValue.getTime() - changes.preselect.currentValue.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
       this.form.controls[this.fields.key].setValue(value);
     } else {
-      if (this.form.controls[this.fields.key].value) {
+      if (this.form?.controls?.[this.fields.key]?.value) {
         this.preselect = new Date(this.form.controls[this.fields.key].value);
         this.checkForDisabledField();
       }
@@ -123,8 +137,8 @@ export class SingleDatePickerComponent implements AfterViewInit {
         }
         value = new Date(event.getTime() - event.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
         this.preselect = event;
-        this.form.controls[this.fields.key].markAsTouched();
         this.form.controls[this.fields.key].setValue(event);
+        this.form.controls[this.fields.key].markAsDirty();
       }
     }
   }

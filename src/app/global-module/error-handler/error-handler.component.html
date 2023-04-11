@@ -1,8 +1,8 @@
 <div class="d-flex container-fluid" id="error" #target (clickOutside)="show = false;">
   <div class="wrapper" *ngIf="errorTable && errorTable.length > 0 && !hide">
-    <div class="cursor rounded-circle icon-error" (click)="show = !show;updateTimeStamp();"
+    <div class="cursor rounded-circle icon2-error" (click)="show = !show;updateTimeStamp();"
       [ngClass]="!show ? 'd-block' : 'd-none'">
-      <img src="./assets/images/icons/Error/Errors.png" />
+      <img src="./assets/images/Errors.png" />
     </div>
     <div class="count-circle position-absolute rounded-circle sbh-14 pww-color bdc-color cursor count-circle-1"
       (click)="show = !show;updateTimeStamp()" [ngClass]="{'d-block': !show, 'd-none': show}">
@@ -16,7 +16,7 @@
     </div>
     <div class="caption-copy-wrap bab-color rounded" *ngIf="show">
       <div class="row d-flex justify-content-between align-items-end mt-2 ml-2 mr-4 loadingAnim">
-        <app-pane-tabs [tabs]="tabs" (changeTab)="tab = tabs[$event].toLowerCase()" [small]="true" [icons]="icons"
+        <app-pane-tabs [tabs]="tabs" [activeTabIndex]="tab == 'errors' ? 0 : 1" (changeTab)="tab = tabs[$event].toLowerCase()" [small]="true" [icons]="icons"
           [count]="[getFilterCount(errorsData | filter:searchText, 'errors'), getFilterCount(errorsData | filter:searchText, 'warnings')]"></app-pane-tabs>
         <div class="col text-right">
           <div class="row">

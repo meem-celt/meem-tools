@@ -1,12 +1,11 @@
-import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
+import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, Output, EventEmitter, Injector } from '@angular/core';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
-import { InputFieldConfig } from '../../_config/input-field.config';
+import { InputFieldConfig } from '../../../_config/input-field.config';
 import { ApiService } from 'src/app/_services/api.service';
-import { addDays, toDate } from 'date-fns';
+import { addDays, toDate, format, subDays, startOfWeek } from 'date-fns/esm';
+import { ParentComponent } from '../../parent/parent.component';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -14,38 +13,40 @@ import { addDays, toDate } from 'date-fns';
   styleUrls: ['./date-range-picker.component.scss'],
 })
 
-export class DateRangePickerComponent implements AfterViewInit {
-  @Output() public isOpened = new EventEmitter<boolean>(false);
-  @Input() fields: any;
-  @Input() form: UntypedFormGroup;
-  @Input() preselect: any;
-  @Input() datepickerOpen: boolean = false;
-
+export class DateRangePickerComponent extends ParentComponent implements AfterViewInit {
   @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
   @ViewChild('dp') datepicker: BsDaterangepickerDirective;
-
+  @Output() isOpened = new EventEmitter<boolean>(false);
+  @Input() preselect: any;
+  @Input() datepickerOpen: boolean = false;
+  @Input() darkTheme = false;
+  @Input() horizontalOrientation = false;
   today = new Date();
   tempDate = subDays(this.today, 7).toISOString().split('T')[0].concat(',', this.today.toISOString().split('T')[0]);
   appendTime = null;
-  maxDate = null;
-  minDate = null;
-
+  defaultMinDate: Date;
+  defaultMaxDate: Date;
+  minDate: Date;
+  maxDate: Date;
   bsConfig: Partial<BsDatepickerConfig>;
-
   disabledValue = '';
   setHeight: string = 'h40';
   isDatePickerRange = false;
+  editValue: string[];
+  firstChange = true;
+  placement = 'bottom';
 
   constructor(private dataShare: DataShareService,
     private cdr: ChangeDetectorRef,
-    private service: ApiService) {
-    this.bsConfig = Object.assign({},
-      {
+    private service: ApiService,
+    private injector: Injector) {
+      super(injector);
+      this.bsConfig = Object.assign({}, {
         containerClass: 'theme-default date-range-picker-text',
         rangeInputFormat: 'DD MMM \'YY',
         isAnimated: true,
         rangeSeparator: ' - ',
-        adaptivePosition: true,
+        adaptivePosition: false,
         showWeekNumbers: false,
         showPreviousMonth: false,
         customTodayClass: 'custom-today-class'
@@ -64,6 +65,9 @@ export class DateRangePickerComponent implements AfterViewInit {
   }
 
   ngOnInit() {
+    if (this.fields["metaData"]["placement"]) {
+      this.placement = this.fields["metaData"]["placement"];
+    }
     if (this.fields["metaData"]["left90"]) {
       this.bsConfig.containerClass += ' datepicker-left-90';
     }
@@ -72,6 +76,12 @@ export class DateRangePickerComponent implements AfterViewInit {
     }
     if (this.fields["metaData"]["left120"]) {
       this.bsConfig.containerClass += ' datepicker-left-120';
+    }
+    if (this.fields["metaData"]["customClass"]) {
+      this.bsConfig.containerClass += this.fields["metaData"]["customClass"];
+    }
+    if (this.fields["metaData"]["adaptivePosition"]) {
+      this.bsConfig.adaptivePosition = true;
     }
     if (this.fields["metaData"]["maxDate"]) {
       switch (this.fields["metaData"]["maxDate"]) {
@@ -82,8 +92,10 @@ export class DateRangePickerComponent implements AfterViewInit {
             this.maxDate = addDays(toDate(new Date()), Number(this.fields["metaData"]["maxDate"]));
             break;  
       }
+      this.maxDate.setHours(0,0,0,0);
+      this.defaultMaxDate = this.maxDate;
     }
-    if (this.fields["metaData"]["minDate"]) {
+    if (this.fields["metaData"]["minDate"] && !this.form['isEditForm']) {
       switch (this.fields["metaData"]["minDate"]) {
         case "today":
           this.minDate = new Date();
@@ -92,10 +104,27 @@ export class DateRangePickerComponent implements AfterViewInit {
           this.minDate = addDays(toDate(new Date()), Number(this.fields["metaData"]["minDate"]));
           break;    
       }
+      this.minDate.setHours(0,0,0,0);
+      this.defaultMinDate = this.minDate;
     }
     if (this.fields["metaData"]["showPreviousMonth"]) {
       this.bsConfig.showPreviousMonth = true;
     }
+    if (this.fields.metaData.defaultValue) {
+      if (this.fields.metaData.defaultValue === 'Today') {
+        this.preselect = [new Date(), new Date()];
+      }
+      if (this.fields.metaData.defaultValue === 'Last Week') {
+        this.preselect = [startOfWeek(addDays(new Date(), -1)), new Date()];
+      }
+      if (this.preselect) {
+        const startDay = format(new Date(this.preselect[0]), "dd MMM") + '\'' + format(new Date(this.preselect[0]), "yy");
+        const endDay = format(new Date(this.preselect[1]), "dd MMM") + '\'' + format(new Date(this.preselect[1]), "yy");
+        this.datePickerRangeRef.nativeElement.value = `${startDay} - ${endDay}`;
+        this.onValueChange(this.preselect);
+      }
+    }
+    this.getValueByShareService();
   }
 
   ngAfterViewInit() {
@@ -107,11 +136,16 @@ export class DateRangePickerComponent implements AfterViewInit {
       this.fields["queryOperator"] = "__range";
     }
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
+      if (this.form['isEditForm'] && this.firstChange) {
+        this.editValue = val;
+        this.firstChange = false;
+      }
       if (val === null && this.datePickerRangeRef) {
         this.datePickerRangeRef.nativeElement.value = null;
         this.preselect = null;
       }
       this.setDisabledValue();
+      this.checkMinMaxValidations();
     });
     this.dataShare.getToggleCloseDatePicker().subscribe(event => {
       if (this.datepicker) {
@@ -129,6 +163,8 @@ export class DateRangePickerComponent implements AfterViewInit {
     this.setByDefaultValue();
     this.disableFieldOnUpdate();
     this.checkIfTimeSelectedAlreadyPast();
+    this.setDefaultToCurrentMonthOrLastYear();
+
     this.cdr.detectChanges();
   }
 
@@ -147,19 +183,63 @@ export class DateRangePickerComponent implements AfterViewInit {
     this.cdr.detectChanges();
   }
 
-  checkIsDatePickerRange() {
-    if (this.fields['controlType'] === "datepickerRange") {
-      this.isDatePickerRange = true;
+  checkMinMaxValidations() {
+    if (this.form.controls[this.fields.key].value) {
+      if (!this.checkMinValidation(this.fields, this.form, this.editValue?.[0] ? new Date(this.editValue[0]) : null, this.minDate, new Date(this.form.controls[this.fields.key].value.split(',')[0]))) {
+        this.checkMaxValidation(this.fields, this.form, this.editValue?.[1] ? new Date(this.editValue[1]) : null, this.maxDate, new Date(this.form.controls[this.fields.key].value.split(',')[1]));
+      }
     }
   }
 
-  get isLabelShowAble(): boolean {
-    if (this.isDatePickerRange && this.fields.showLabel) {
-      return true;
-    } else if (this.fields.showLabel && !this.preselect) {
-      return true;
-    } else {
-      return false;
+  getValueByShareService() {
+    if (this.fields?.metaData?.enableShareData) {
+      this.dataShareService.getSessionValue().subscribe(res => {
+        if (res && this.fields?.metaData?.setDynamicMinMaxValidation) {
+          if (this.defaultMinDate) {
+            this.minDate = this.defaultMinDate;
+          } else {
+            this.minDate = undefined;
+          }
+          if (this.defaultMaxDate) {
+            this.maxDate = this.defaultMaxDate;
+          } else {
+            this.maxDate = undefined;
+          }
+          if (this.fields.metaData.setDynamicMinMaxValidation?.minField && res.data[this.fields.metaData.setDynamicMinMaxValidation.minField]) {
+            let minDate = new Date(res.data[this.fields.metaData.setDynamicMinMaxValidation.minField]);
+            this.minDate = this.defaultMinDate ? new Date(Math.max(...[this.defaultMinDate.getTime(), minDate.getTime()])) : minDate;
+          }
+          if (this.fields.metaData.setDynamicMinMaxValidation?.maxField && res.data[this.fields.metaData.setDynamicMinMaxValidation.maxField]) {
+            let maxDate = new Date(res.data[this.fields.metaData.setDynamicMinMaxValidation.maxField]);
+            this.maxDate = this.defaultMaxDate ? new Date(Math.min(...[this.defaultMaxDate.getTime(), maxDate.getTime()])) : maxDate;
+          }
+          setTimeout(() => {
+            this.checkMinMaxValidations();
+          }, 500);
+        }
+      });
+    }
+  }
+
+  setDefaultToCurrentMonthOrLastYear() {
+    if (this.fields.metaData?.setDefaultRange) {
+      let defaultmonthRange = [];
+      let yesterday = addDays(new Date(), -1);
+      if (this.fields.metaData.defaultValue === 'last year') {
+        defaultmonthRange = [new Date(yesterday.getFullYear() - 1, yesterday.getMonth() + 1, 1), yesterday];
+      } else {
+        defaultmonthRange = [new Date(yesterday.getFullYear(), yesterday.getMonth(), 1), yesterday];
+      }
+      const startMonth = `${new Date(defaultmonthRange[0]).toLocaleString('default', { month: 'short' })} '${new Date(defaultmonthRange[0]).getUTCFullYear() % 100}`;
+      const endMonth = `${new Date(defaultmonthRange[1]).toLocaleString('default', { month: 'short' })} '${new Date(defaultmonthRange[1]).getUTCFullYear() % 100}`;
+      this.datePickerRangeRef.nativeElement.value = `${startMonth} - ${endMonth}`;
+      this.onValueChange(defaultmonthRange);
+    }
+  }
+
+  checkIsDatePickerRange() {
+    if (this.fields['controlType'] === "datepickerRange") {
+      this.isDatePickerRange = true;
     }
   }
 
@@ -196,6 +276,7 @@ export class DateRangePickerComponent implements AfterViewInit {
     } else {
       this.form.controls[this.fields.key].setValue(null);
     }
+    this.form.controls[this.fields.key].markAsDirty();
     this.cdr.detectChanges();
   }
 
@@ -203,7 +284,7 @@ export class DateRangePickerComponent implements AfterViewInit {
     if (this.form.controls[this.fields.key]) {
       if (this.preselect === undefined && this.form.controls[this.fields.key].value) {
         const dates = this.form.controls[this.fields.key].value.split(",")
-        this.preselect = [new Date(dates[0]), new Date(dates[1])];
+        this.preselect = dates.length === 1 ? [new Date(dates[0]), new Date(dates[0])] : [new Date(dates[0]), new Date(dates[1])];
       }
       return this.form.controls[this.fields.key].value;
     } else {
@@ -277,9 +358,5 @@ export class DateRangePickerComponent implements AfterViewInit {
         });
       }
     }
-  }
-
-  get isSameComponent() {
-    return this.fields.controlType === InputFieldConfig.datepickerRange;
   }
 }

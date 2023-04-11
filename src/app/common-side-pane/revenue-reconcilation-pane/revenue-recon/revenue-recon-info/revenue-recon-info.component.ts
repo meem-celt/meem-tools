@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, SimpleChanges, OnChanges, HostListener } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, HostListener, ChangeDetectorRef } from '@angular/core';
 import { Subject } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { debounceTime } from 'rxjs/operators';
@@ -20,7 +20,6 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
   @Input() leadName: number;
   @Input() pageName;
   @Input() api;
-  @Input() revenueReconHeight;
   originalOrder = (): number => { return 0; }
   bookedRevenue = 0;
   deliveredRevenue = 0;
@@ -43,21 +42,17 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
   }
   locale = 'en-US';
   decimalPlaces = 2;
-  constructor(private service: ApiService, private dataShare: DataShareService, private router: Router) {
-    document.documentElement.style.setProperty('--reconInfoPaneHeight', `calc(100vh - 300px)`);
-   }
+
+  constructor(private service: ApiService, private dataShare: DataShareService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
+    document.documentElement.style.setProperty('--reconInfoPaneHeight', `calc(100vh - 400px)`);
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
        this.searchText = searchTextValue.target.value;
     });
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.revenueReconHeight && changes.revenueReconHeight.currentValue) {
-      document.documentElement.style.setProperty('--reconInfoPaneHeight', `calc(100vh - ${changes.revenueReconHeight.currentValue + 250}px)`);
-    }
-
     if (changes.api && changes.api.currentValue) {
       this.getData();
     }
@@ -66,7 +61,7 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
   getData() {
     if (this.startHistory !== null && this.service?.[this.api] && this.pageId) {
       this.scrollLoader = true;
-      this.service[this.api](this.pageId,this.service.toQueryParams(this.params)).subscribe(result => {
+      this.service[this.api](this.pageId,this.service.toQueryParams(this.params)).subscribe({ next: (result: any) => {
         this.count = result?.recordsTotal ? result.recordsTotal : 0;
         if (result && result.results && result.results.length > 0) {
           this.deliveryData = this.deliveryData.concat(result.results);
@@ -75,13 +70,14 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
           this.startHistory = null;
         }
         setTimeout(() => {
-         this.goalDetailDataFetch = true;
-        this.scrollLoader = false;
+          this.goalDetailDataFetch = true;
+          this.scrollLoader = false;
+          this.cdr.detectChanges();
         }, 500);
-      },err => {
+      }, error: (result: any) => {
         this.goalDetailDataFetch = true;
         this.scrollLoader = false;
-      });
+      }});
     }  
   }
 

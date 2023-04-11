@@ -1,0 +1,43 @@
+<div id="settings-wrapper" class="container-fluid row col mx-0 flex-column p-0">
+    <div class="settings-container rounded">
+        <div class="row h-100 m-0">
+            <!-- Left Pane -->
+            <div class="col-3 left-pane">
+                <div class="row">
+                    <div class="col p-4 sub-text sbh-10 sg-color text-uppercase">
+                        Admin Settings
+                    </div>
+                </div>
+                <!-- Options -->
+                <div class="row d-flex flex-column">
+                    <div *ngFor="let m of menu;let i=index;" class="col t-12 px-4 py-3" (click)="activeMenu=m"
+                            [ngClass]="m.id===activeMenu.id ? 'active' : 'cursor'">
+                        {{ m.displayName ? m.displayName : m.name }}
+                        <span class="icon2-chevron-right d-color t-14 float-right right-arrow" 
+                                [ngClass]="m.id===activeMenu.id ? 'd-block' : 'd-none'"></span>
+                    </div>
+                </div>
+            </div>
+            <!-- Right Pane -->
+            <div id="tabs" class="col-9 p-4 h-100" *ngIf="activeMenu">
+                <div class="row m-0">
+                    <div class="col t-14 p-0">
+                        {{ activeMenu.displayName ? activeMenu.displayName : activeMenu.name }}
+                    </div>
+                </div>
+                <div class="row m-0">
+                    <div class="col t-12 settings-subtext">
+                        {{ activeMenu.description }}
+                    </div>
+                </div>
+                <div [ngSwitch]="activeMenu.controlType" id="tabs" class="mt-2 overflow-y-auto" 
+                    style="height: calc(100% - 30px)">
+                    <app-organization-logo *ngSwitchCase="'organizationLogo'"></app-organization-logo>
+                    <app-tabs *ngSwitchCase="'phoenixTab'" [pageName]="activeMenu.meta.key"
+                        [minHeight]="height" [limit]="limit" [darkBackground]="false"></app-tabs>
+                    <app-common-form *ngSwitchCase="'phoenixForms'" [formName]="activeMenu.formGroup"></app-common-form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

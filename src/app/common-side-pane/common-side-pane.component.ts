@@ -1,18 +1,20 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { lastValueFrom } from 'rxjs';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-common-side-pane',
-  templateUrl: './common-side-pane.component.html'
+  templateUrl: './common-side-pane.component.html',
+  styleUrls: ['./common-side-pane.component.scss']
 })
 export class CommonSidePaneComponent implements OnInit {
-  @Input() paneData: any;
-  @Input() expandSidePane: boolean;
   id: string;
   isEdit = false;
   editConfig: any;
@@ -21,18 +23,51 @@ export class CommonSidePaneComponent implements OnInit {
   paneType: string;
   confirmOnClose: boolean = false;
   permission: string;
+  paneData: any;
+  expandSidePane: boolean;
+  isPaneOpen: boolean;
+  currentTab: string;
   
   constructor(private dataShare: DataShareService,
     private notificationShare: NotificationShare,
     private pageConfig: PageComponentActionsService,
     private service: ApiService,
-    private formUtilService: FormUtilService) { }
+    public cdr: ChangeDetectorRef,
+    private formUtilService: FormUtilService,
+    private router: Router,
+    private mixpanelService: MixpanelService) { }
 
   ngOnInit(): void {
+    this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
+      if (result) {
+        document.querySelector("body").className = result['isOpened'] ? 'overflow-y-hidden' : 'overflow-y-auto';
+        this.expandSidePane = result.hasOwnProperty('expandSidePane') ? result['expandSidePane'] : this.getPaneClass(result['paneType']);
+        if (result['isOpened']) {
+          this.paneData = result;
+          this.setValues();
+        } else if (result['redirectUrl']) {
+          setTimeout(() => {
+            if (result['queryParams']) {
+              this.router.navigate([result['redirectUrl']], { queryParams: result['queryParams'] });
+            } else {
+              this.router.navigateByUrl(result['redirectUrl'] + result['navigateId']);
+            }
+          }, 1000);
+        } else if (result['reload']) {
+          this.dataShare.setPageReload(true);
+        }
+        this.isPaneOpen = result['isOpened'];
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  setValues() {
     if (this.paneData) {
       this.paneType = this.paneData['paneType']; 
       this.confirmOnClose = this.paneData?.confirmOnClose;
       this.id = this.paneData['id'];
+      this.currentTab = this.paneData['currentTab'];
     }
     if ([DatatableConfig.APPROVALPANE, DatatableConfig.LEAD_DETAILS].includes(this.paneType) &&
       (this.paneData['showLeadSummary'] === undefined || this.paneData['showLeadSummary'] === null)) {
@@ -47,6 +82,7 @@ export class CommonSidePaneComponent implements OnInit {
     if (this.paneData?.permission) {
       this.permission = this.paneData.permission;
     }
+    this.mixpanelService.sidePaneSourceEvent(this.getSidePaneName());
   }
 
   getEntryLevel(entryLevel: string) {
@@ -64,9 +100,10 @@ export class CommonSidePaneComponent implements OnInit {
         result.reverse().filter(el => el['identifier'].filter((config: any) => { if (config.name === url) { buttonConfig.push(el) } }));
         if (buttonConfig.length > 0) {
           let isEditDisabled = false;
+          let config = buttonConfig[0];
 
-          if (buttonConfig && buttonConfig['type'] && buttonConfig['meta'] && buttonConfig['meta']['checkIfButtonDisabled']) {
-            await this.service.getBaseURL(buttonConfig['meta']['checkIfButtonDisabled']['url'] + this.id).toPromise().then(res => {
+          if (config && config['type'] && config['meta'] && config['meta']['checkIfButtonDisabled']) {
+            await lastValueFrom(this.service.getBaseURL(config['meta']['checkIfButtonDisabled']['url'] + this.id)).then(res => {
               if (res && res.results && res.results.length > 0) {
                 isEditDisabled = true;
               }
@@ -79,12 +116,13 @@ export class CommonSidePaneComponent implements OnInit {
 
           this.isEdit = !isEditDisabled;
           this.editConfig = buttonConfig[0];
+          this.cdr.detectChanges();
         }
       }
     });
   }
 
-  async toggleEdit(config: any) {
+  toggleEdit(config: any) {
     if (!this.isDisabled) {
       this.isDisabled = true;
       if (config && config.type) {
@@ -96,6 +134,7 @@ export class CommonSidePaneComponent implements OnInit {
 
       setTimeout(() => {
         this.isDisabled = false;
+        this.cdr.detectChanges();
       }, 2000);
     }
   }
@@ -114,17 +153,35 @@ export class CommonSidePaneComponent implements OnInit {
       actions: [
         {
           text: "Cancel",
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-          onClick: () => { }
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2"
         }, {
           text: "Discard",
           class: "btn btn-primary sbh-14 btn-lg",
-          onClick: () => {
-            this.close();
-          }
+          onClick: this.close
         }
       ]
     });
+  }
+
+  getPaneClass(paneType: string) {
+    return [DatatableConfig.REVENUEPANE, DatatableConfig.HISTORYPANE, DatatableConfig.NOTIFICATIONSPANE].includes(paneType);
+  }
+
+  getSidePaneName(): string {
+    const paneType = (this.paneType == DatatableConfig.APPROVALPANE) ? DatatableConfig.LEAD_DETAILS : this.paneType;
+    let sidePaneName = paneType[0].toUpperCase();
+
+    for(let i = 1; i < paneType.length; i++) {
+      sidePaneName += paneType.charAt(i)
+      if (paneType.charAt(i + 1) && paneType.charAt(i + 1) === paneType.charAt(i + 1).toUpperCase()) {
+        sidePaneName += ' ';
+      }
+    }
+    if (!sidePaneName.includes("Pane")) {
+      sidePaneName += ' Pane';
+    }
+
+    return sidePaneName;
   }
 
   close() {
@@ -138,4 +195,3 @@ export class CommonSidePaneComponent implements OnInit {
     }
   }
 }
-

@@ -1,17 +1,20 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { lastValueFrom } from 'rxjs';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BulkWizardComponent } from './../wizard-module/bulk-wizard/bulk-wizard.component';
 import { WizardComponent } from './../wizard-module/wizard/wizard.component';
 import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal.component';
+import { CreativesNewModalComponent } from '../shared-module/creatives-new/creatives-new-modal.component';
 import { BulkEditModalComponent } from '../shared-module/bulk-edit-modal/bulk-edit-modal.component';
+import { FileIngestionSystemComponent } from '../tools-module/file-ingestion-system/file-ingestion-system.component';
 import { DataShareService } from './dataShare.service';
 import { UtilsService } from './utils.service';
-import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/uploadConstants';
-import { Router } from '@angular/router';
-import { Utility } from 'src/app/_helper/utils';
 import { PageComponentActionsService } from './pageConfig.service';
 import { ApiService } from './api.service';
+import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from 'src/app/_config/uploadConstants.config';
 import { DatatableConfig } from '../_config/datatable.config';
+import { Utility } from 'src/app/_helper/utils';
 
 @Injectable({
     providedIn: 'root'
@@ -45,7 +48,7 @@ export class FormUtilService {
                 configDisabled['errorMessage'] = `You don't have permission to ${config.name.toLowerCase()}`;
             }
         }
-
+        id = extraOptions?.id ?? id;
         if (config.meta) {
             if (config.meta['checkFormType']) {
                 await this.setFormType(config, id).then(res => {
@@ -61,7 +64,7 @@ export class FormUtilService {
             config.meta['activeUrl'] = activeUrl;
             config.meta['urlId'] = id; 
             let exist = await this.checkForExistingEntity(config.meta);
-            if(exist){
+            if (exist) {
                 return;
             }
         }
@@ -73,7 +76,7 @@ export class FormUtilService {
                     open = res['open'];
                     if (res['snackbarMessage']) {
                         configDisabled['errorMessage'] = res['snackbarMessage'];
-                        this.utilService.setToast(res['snackbarMessage'], 'error');
+                        this.utilService.setToast(res['snackbarMessage']);
                     }
                 }
             });
@@ -103,6 +106,12 @@ export class FormUtilService {
                   ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
                 });
                 break;
+            case 'creativesNewModal':
+                this.modalService.show(CreativesNewModalComponent, {
+                    id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+                    ignoreBackdropClick: true, keyboard: false
+                });
+                break;
             case 'bulkEditModal':
                 this.modalService.show(BulkEditModalComponent, {
                   id: 12, class: 'modal-dialog-centered modal-md popup-modal-width',
@@ -110,9 +119,8 @@ export class FormUtilService {
                 });
                 break;
             case 'sidePane':
-                let options = config.key == 'createMeetingActionItems' ? { 'paneType': DatatableConfig.ACTIONITEM, 'isActionItemPane': true } : { 'paneType': DatatableConfig.FORMPANE };
-                this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, ...options, 'data':{'key': config.key, ...editData, ...configDisabled, ...extraOptions} });
-                // this.dataShare.toggleSidePaneState({ 'isOpened': true, 'key': config.key, ...editData, ...configDisabled, ...extraOptions });
+                // let options = config.key == 'createMeetingActionItems' ? { 'paneType': DatatableConfig.ACTIONITEM, 'isActionItemPane': true } : { 'paneType': DatatableConfig.FORMPANE };
+                this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, 'paneType': DatatableConfig.FORMPANE, 'data':{'key': config.key, ...editData, ...configDisabled, ...extraOptions} });
                 break;
             case 'popupForm':
                 this.dataShare.showDialogBox({
@@ -141,10 +149,18 @@ export class FormUtilService {
                 window.open(config.redirectionURL, '_blank');
                 break;
             case 'routeLink':
+            case "detailPage":
                 this.router.navigateByUrl(config.redirectionURL);
                 break;
             case 'simulationModal':
-                this.router.navigate(['/simulation/createSimulation'], { state: { formGroupConfig: config } });    
+                this.router.navigate(['/simulation/createSimulation'], { state: { formGroupConfig: config } }); 
+                break
+            case 'fileIngestion':
+                this.modalService.show(FileIngestionSystemComponent, {
+                    id: 12, class: 'modal-lg d-flex align-items-center h-100',
+                    ignoreBackdropClick: true, keyboard: false,
+                    initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
+                });
             default:
                 break;
         }
@@ -169,9 +185,9 @@ export class FormUtilService {
         let exist = false;
         if (result.activeUrl && index > -1 && result.urlId) {
           let url = result.restrictUrl + this.api.toQueryParams({ object_id: result.urlId });
-          await this.api.getBaseURL(url).toPromise().then(res => {
+          await lastValueFrom(this.api.getBaseURL(url)).then(res => {
             if (res > 0) {
-              this.utilService.setToast(result.restrictMsg, 'error');
+              this.utilService.setToast(result.restrictMsg);
               exist = true;
             }
           })
@@ -199,7 +215,7 @@ export class FormUtilService {
         const url = buttonConfig['meta']['checkFormType']['url'] + 'id=' + id + '&fields=' + param + '&';
         let typeConfig = buttonConfig;
 
-        await this.api.getBaseURL(url).toPromise().then(result => {
+        await lastValueFrom(this.api.getBaseURL(url)).then(result => {
             if (result && result.results) {
                 const type = result.results[0][param];
                 let config = buttonConfig['meta']['checkFormType']['formTypeMapping'].find((el: any) => el.value === type);

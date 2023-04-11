@@ -1,7 +1,6 @@
-import { Component, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
-import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
+import { Component, Output, EventEmitter, Input, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 @Component({
   selector: 'app-channels-revenue-graph',
   templateUrl: './channels-revenue-graph.component.html',
@@ -17,7 +16,8 @@ export class ChannelsRevenueGraphComponent {
   previousMidDate = subMonths(new Date(), 7);
   nextMidDate = addMonths(this.currentMidDate, this.expand ? 14 : 7);;
   previousAction: String;
-  constructor(private dataShare: DataShareService, private service: ApiService) { }
+
+  constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.expand && changes.expand.currentValue !== undefined) {
@@ -81,5 +81,6 @@ export class ChannelsRevenueGraphComponent {
       temp.push(t);
     }
     this.data = temp.reverse();
+    this.cdr.detectChanges();
   }
 }

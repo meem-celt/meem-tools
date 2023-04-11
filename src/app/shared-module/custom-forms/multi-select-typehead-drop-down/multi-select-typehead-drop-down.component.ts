@@ -1,27 +1,23 @@
-import { Component, OnInit, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
+import { Component, OnInit, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef, Output, EventEmitter, OnDestroy, Injector } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { startWith, pairwise, debounceTime } from 'rxjs/operators';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
-import { Subject } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
 import { ParentComponent } from '../../parent/parent.component';
-
 
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
   templateUrl: './multi-select-typehead-drop-down.component.html',
   styleUrls: ['./multi-select-typehead-drop-down.component.scss']
 })
-export class MultiSelectTypeheadDropDownComponent extends ParentComponent implements OnInit, AfterViewInit {
+export class MultiSelectTypeheadDropDownComponent extends ParentComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('dropDown') dropDown: ElementRef;
   @ViewChild('textArea') textArea: ElementRef;
   @ViewChild('scrollBottom') scrollBottom: ElementRef;
   @Output() valueChange = new EventEmitter();
-  @Input() fields: any;
-  @Input() form: UntypedFormGroup;
   show = false;
   options = [];
   searchText = '';
@@ -44,11 +40,14 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   allOptions = [];
   searchParam = 'search';
   isDisabled = false;
+  dataSubscription: Subscription;
+
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private route: Router,
-    private utilsService: UtilsService) {
-      super();
+    private utilsService: UtilsService,
+    private injector: Injector) {
+      super(injector);
   }
 
   ngOnInit(): void {
@@ -68,6 +67,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.route.url.split("?")[0]);
     if (this.form.controls[this.fields.key].value) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
+      this.appendFieldInDropdownData(this.valueDropDown);
       this.calculateTagsShowAble();
       this.updateControllerValueIfOnlyIDExists();
     }
@@ -90,6 +90,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
 
     this.overrideWidth();
     this.setValueFromUrl();
+    this.setDefaultValueSelf();
     this.overrideLeftColWidth();
     this.setValueIfFieldHasLookUp();
     this.setSearchFilterByLocalStorageKey();
@@ -131,9 +132,36 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       let id = this.route.url.split('/').pop();
       this.service.getBaseURL(url + id).subscribe(result => {
         if (result?.results?.[0]?.[field]) {
-          this.form.controls[this.fields.key].setValue(result.results[0][field]);
+          this.updateValue(result.results[0][field]);
         }
       });
+    }
+  }
+
+  setDefaultValueSelf() {
+    if (this.fields.metaData && this.fields.metaData['initialDefaultValueSelf'] && this.fields.metaData['initialDefaultValueSelfURL']
+      && !this.form['isEditForm']) {
+      let fields = "id,name";
+      fields = this.fields.metaData["extraParams"] ? fields + ',' + this.fields.metaData["extraParams"].join() : fields;
+      this.service.getBaseURL("core/users/me/?fields=" + fields).subscribe(result => {
+        if (this.fields.metaData['lookUpKey']) {
+          if (result && (!result.hasOwnProperty(this.fields.metaData['lookUpKey']) || (result.hasOwnProperty(this.fields.metaData['lookUpKey']) && !result[this.fields.metaData['lookUpKey']]))) {
+            return;
+          }
+        }
+        if (result && result.hasOwnProperty('id') && result.hasOwnProperty('name')) {
+          const url = this.fields.metaData['initialDefaultValueSelfURL'];
+          this.service.getBaseURL(url + result['id']).subscribe(data => {
+            if (data && data.results.length > 0 && data.results[0]) {
+              this.valueDropDown = [''];
+              this.setValue(data.results[0]);
+              if (this.fields.metaData['disable']) {
+                this.form.controls[this.fields.key].disable();
+              }
+            }
+          });
+        }
+      })
     }
   }
 
@@ -193,7 +221,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.pipe(startWith(1), pairwise()).subscribe(([prevValue, value]) => {
         if (value && value.hasOwnProperty('id') && value.id) {
           if (prevValue != 1 && prevValue.id != value.id) {
-            this.form.controls[this.fields.key].setValue('');
+            this.updateValue('');
           }
           this.clearFilterFromParams();
           if (this.fields.metaData['lookUp']['includeValueFromOtherField'] && value.name) {
@@ -212,7 +240,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
             this.params[this.fields.metaData['lookUp']['lookUpKey']] = value.id;
           }
         } else {
-          this.form.controls[this.fields.key].setValue('');
+          this.updateValue('');
           this.clearFilterFromParams();
         }
         this.setSelectAll();
@@ -232,7 +260,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   }
 
   calculateTagsShowAble() {
-    if (this.valueDropDown && Array.isArray(this.valueDropDown) && this.textArea.nativeElement) {
+    if (Array.isArray(this.valueDropDown) && this.valueDropDown.length>0 && this.textArea.nativeElement) {
       const textareaWidth = (this.textArea.nativeElement.clientWidth - (8 * 10) - 10);
       this.valueDropDown.forEach(el => {
         let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => (el?.[this.fields?.['custome_display_key']] ? el[this.fields['custome_display_key']] : el.name)).join("").length * 6) + 54;
@@ -259,7 +287,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       if (this.route.url.includes(this.fields.metaData['routeURL'])) {
         this.service.getBaseURL(this.fields['url'] + this.fields.metaData['url'] + pageId).subscribe(res => {
           if (res) {
-            this.form.controls[this.fields.key].setValue(res);
+            this.updateValue(res);
           }
         });
       }
@@ -290,6 +318,9 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
 
   setValueIfFieldHasLookUp() {
     if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
+      if(this.fields.metaData['lookUp'].hasOwnProperty('noLookUpOnEdit') && this.fields.metaData['lookUp']['noLookUpOnEdit'] && this.form['isEditForm']){
+        return;
+      }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
         if (value) {
           this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
@@ -316,9 +347,9 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
             value = result['results'][0][lookupKey];
           }
           if (Array.isArray(value)) {
-            this.form.controls[this.fields.key].setValue(value);
+            this.updateValue(value);
           } else {
-            this.form.controls[this.fields.key].setValue([value]);
+            this.updateValue([value]);
           }
           this.valueDropDown = this.form.controls[this.fields.key].value;
           this.textareaTags = [];
@@ -391,13 +422,12 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     if (this.next !== null) {
       this.params['start'] = this.next;
       this.fields.url = this.fields.url.includes('$urlId') ? this.fields.url.replace('$urlId', this.urlId) : this.fields.url;
-      this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
+      if (this.dataSubscription) {
+        this.dataSubscription.unsubscribe();
+      }
+      this.dataSubscription = this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe({ next: result => {
         if (result.results.length > 0) {
-          if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('appendData') && this.fields['metaData']['appendData']) {
-            if (result && result['results'] && this.fields['metaData'].hasOwnProperty('appendField')) {
-              result['results'] = this.getAppendedData(result['results'], this.fields['metaData']['appendField']);
-            }
-          }
+          this.appendFieldInDropdownData(result['results']);
           if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('customField')) {
             let obj = [];
              result['results'].map(x => { 
@@ -437,17 +467,20 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
           this.next = null;
         }
         this.cdr.detectChanges();
-      }, (error: HttpErrorResponse) => {
+      }, error: (error: HttpErrorResponse) => {
         this.options = [];
         this.next = null;
         this.fetchDropdOwnData = true;
         this.fetchSearchData = true;
-      });
+      }});
     }
   }
 
   setSearchFilterByKey() {
     if (this.fields.metaData && this.fields.metaData['filterByKey'] && this.fields.metaData['filterField']) {
+      if (!this.form.controls[this.fields.metaData['filterByKey']]) {
+        return;
+      }
       const value = this.form.controls[this.fields.metaData['filterByKey']].value;
       if (value && value.hasOwnProperty('id')) {
         this.setParamsWithGetData({ [this.fields.metaData['filterField']]: value.id });
@@ -458,7 +491,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
             if (selectedValue) {
               if (!this.form['isEditForm']) {
                 if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
-                  this.form.controls[this.fields.key].setValue(null);
+                  this.updateValue(null);
                 } else {
                   this.form.controls[this.fields.key].markAsTouched();
                 }
@@ -466,8 +499,8 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
               if (!prevValue && typeof selectedValue === 'object') {
                 this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
               }
-              if ((typeof prevValue === 'object' && prevValue.id !== selectedValue.id) || (typeof prevValue === 'number' && prevValue !== selectedValue.id && prevValue !== 1)) {
-                this.form.controls[this.fields.key].setValue(null);
+              if (prevValue && (typeof prevValue === 'object' && prevValue.id !== selectedValue.id) || (typeof prevValue === 'number' && prevValue !== selectedValue.id && prevValue !== 1)) {
+                this.updateValue(null);
               }
               if ((prevValue === 1) || (prevValue && selectedValue && prevValue.hasOwnProperty('id')
                 && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue['id'])) {
@@ -482,23 +515,20 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     }
   }
 
-  setParamsWithGetData(params) {
-    this.next = 0;
-    Object.assign(this.params, params);
-  }
-
   setSearchFilterByLocalStorageKey() {
     if (this.fields.metaData && this.fields.metaData['localStorageKey'] && this.fields.metaData['localStorageKeyField']) {
       this.next = 0;
-      this.params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
+      if (this.fields.metaData['checkFromSessionStorage'] && this.fields.metaData['wizardLookSessionStorageKey']) {
+        let storageKey = this.fields.metaData['wizardLookSessionStorageKey']
+        let id = JSON.parse(sessionStorage.getItem(storageKey))[this.fields.metaData['localStorageKey']];
+        this.params[this.fields.metaData['localStorageKeyField']] = typeof id == 'object' ? id?.id : id;
+      } else {
+        this.params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
+      }
       if (this.params[this.fields.metaData['localStorageKeyField']] !== null) {
         this.getData();
       }
     }
-
-    this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
-      this.valueDropDown = result ? result : [];
-    });
   }
 
   onKeyUp(searchTextValue: string) {
@@ -520,6 +550,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
 
   updateValue(val) {
     this.form.controls[this.fields.key].setValue(val);
+    this.form.controls[this.fields.key].markAsDirty();
   }
 
   excludeValueFromFields(data) {
@@ -633,6 +664,14 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     return this.allOptions.length > 0 && this.allOptions.length == this.valueDropDown.length;
   }
 
+  appendFieldInDropdownData(data) {
+    if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('appendData') && this.fields['metaData']['appendData']) {
+      if (data && this.fields['metaData'].hasOwnProperty('appendField')) {
+        data = this.getAppendedData(data, this.fields['metaData']['appendField']);
+      }
+    }
+  }
+
   @HostListener('scroll')
   scroll() {
     let obj = document.getElementById('multi-select-typehead-scroll');
@@ -641,4 +680,9 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     }
   }
 
+  ngOnDestroy(): void {
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
+  }
 }

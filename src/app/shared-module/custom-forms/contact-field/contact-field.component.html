@@ -2,6 +2,6 @@
     <div class="input-group">
         <input type="tel" [id]="fields.key" class="form-control input-field" [placeholder]="fields.placeHolder" 
             autocomplete="off" [formControlName]="fields.key" (input)="onInput($event)" appFieldFocus
-            [ngClass] = "{'error':form.get(fields.key).touched && form.get(fields.key).errors }">
+            [ngClass] = "{'error':(form.get(fields.key).touched || form.get(fields.key).dirty) && form.get(fields.key).errors }">
     </div>
 </div>

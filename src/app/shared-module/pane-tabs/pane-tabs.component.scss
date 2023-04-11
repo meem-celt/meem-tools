@@ -5,7 +5,7 @@
     border-bottom: 1px solid $section-border;
 
     &.dark {
-        border-bottom: 1px solid #4a5070;
+        border-bottom: 1px solid $solitude-dark;
     }
 
     div {
@@ -43,5 +43,21 @@
                 border-bottom: 2px solid $primary-blue;
             }
         }
+    }
+}
+
+.vertical {
+    overflow-x: hidden;
+    max-width: 485px;
+    min-width: 485px;
+}
+
+.pane-tabs-horizontal {
+    min-height: 550px;
+    max-height: 550px;
+    overflow-x: scroll;
+    
+    div.activeTab {
+        color: $wizard-summary-pane-bg-color;
     }
 }

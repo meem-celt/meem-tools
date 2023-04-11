@@ -1,6 +1,5 @@
-import { Component, EventEmitter, HostListener, Input, OnInit, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, HostListener, Input, Output, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 
 
 @Component({
@@ -28,7 +27,7 @@ export class GlobalViewComponent {
   params = 'start=0';
 
   constructor(private api: ApiService,
-    private dataShare: DataShareService) { }
+    private cdr: ChangeDetectorRef) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.hasOwnProperty('globalUrl') && changes.globalUrl && changes.globalUrl.currentValue) {
@@ -91,7 +90,7 @@ export class GlobalViewComponent {
         changeHistory = this.currentSearchUrl ? this.currentSearchUrl : this.globalUrl;
       }
 
-      this.api.getBaseURL(changeHistory).subscribe(result => {
+      this.api.getBaseURL(changeHistory).subscribe({ next: result => {
         if (result && result.results && result.results.length > 0) {
           if (this.tabData && this.tabData.meta && this.tabData.meta.hasOwnProperty('changeParamName')) {
             result.results = result.results.map(ele => {
@@ -121,9 +120,9 @@ export class GlobalViewComponent {
           }
         }
         this.stopLoading();
-      }, err => {
+      }, error: err => {
         this.stopLoading();
-      });
+      }});
     } else {
       this.stopLoading();
     }
@@ -132,6 +131,7 @@ export class GlobalViewComponent {
   stopLoading() {
     this.scrollLoader = false;
     this.loaded = true;
+    this.cdr.detectChanges();
   }
 
 }

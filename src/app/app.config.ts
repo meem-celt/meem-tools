@@ -10,12 +10,11 @@ export class AppConfig {
     
     public readonly baseUrl = this.gethost();
     public readonly login = this.gethost() + 'o/token/';
+    public readonly logout = this.gethost() + 'auth/logout/';
     public readonly mfaLoginStep1 = this.gethost() + 'auth/login/'
     public readonly mfaLoginStep2 = this.gethost() + 'accounts/generate_token/'
 
     public readonly core = this.gethost() + 'core';
-    public readonly todaySection = this.gethost() + 'core/today-section-data/';
-    public readonly summaryInfo = this.gethost() + 'core/lead-summary-table/';
     public readonly dataTableConfig = this.gethost() + 'cosmetix/datatableConfigurations/';
     public readonly notchData = this.gethost() + 'core/top-bar-data/';
     public readonly lead = this.gethost() + 'core/lead/';
@@ -30,6 +29,7 @@ export class AppConfig {
     public readonly lineItem = this.gethost() + 'core/lineItem/';
     public readonly goal = this.gethost() + 'core/goal/';
     public readonly ticket = this.gethost() + 'core/ticket/';
+    public readonly ticketTimeline = this.gethost() + 'core/change_history/get_field_change_data/?content_type__model=ticket&object_id=';
     public readonly salesxLineItemUrl = this.gethost() + 'salesx/lineItem/';
     public readonly radioButtonOptions = this.gethost() + 'cosmetix/radioButtonOptions/';
     public readonly checkboxOptions = this.gethost() + 'cosmetix/checkboxOptions/';
@@ -91,4 +91,10 @@ export class AppConfig {
     public readonly bigbrother = this.gethost() + 'bigbrother/';
     public readonly genericComments = this.gethost() + 'core/genericComment/';
     public readonly voodoo = this.gethost() + 'inventory_forecasting/';
+    public readonly newsFeed = this.gethost() + 'core/news_feed/';
+    public readonly pushNotification = this.gethost() + 'push_notification/';
+    public readonly configuration = this.gethost() + 'cosmetix/configuration/?fields=name,config&noPagination=true&is_active=true&';
+    public readonly googleSSOLoginStep1 = this.gethost() + 'accounts/get_google_oauth_link/'
+    public readonly googleSSOLoginStep2 = this.gethost() + 'accounts/handle_oauth_auth_code_token_based/'
+    public readonly oneloginSSOLoginStep2 = this.gethost() + 'accounts/auth/'
 }

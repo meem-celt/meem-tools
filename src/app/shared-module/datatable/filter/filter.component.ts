@@ -3,7 +3,7 @@ import { ApiService } from '../../../_services/api.service';
 import { UntypedFormGroup } from '@angular/forms';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { InputFieldConfig } from '../../_config/input-field.config';
+import { InputFieldConfig } from '../../../_config/input-field.config';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
@@ -46,7 +46,7 @@ export class FilterComponent implements OnChanges {
   
   ngOnChanges(changes: SimpleChanges) {
     this.form = this.fieldCS.toFormGroup([]);
-    if (changes.tableId && changes.tableId.currentValue !== undefined) {
+    if (changes.tableId && changes.tableId.currentValue !== undefined && changes.tableId.currentValue !== this.tableId) {
       this.uiElement = '';
       this.tableId = changes.tableId.currentValue;
       this.populate_datatable_filters();
@@ -153,8 +153,8 @@ export class FilterComponent implements OnChanges {
         this.filters[key] = value.map(el => el);
         this.overallFilters[key] = value.map(el => el);        
       } else {
-        this.filters[key] = value.map(el => el["id"]);
-        this.overallFilters[key] = value.map(el => el["id"]);
+        this.filters[key] = value.map(el => el?.["id"] ?? el["name"]);
+        this.overallFilters[key] = value.map(el => el?.["id"] ?? el["name"]);
       }
       this.filterList[datatable_filter.name] = value.map(el => el.name);
     } else {

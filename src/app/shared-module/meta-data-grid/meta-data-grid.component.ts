@@ -1,11 +1,12 @@
 import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef, OnInit, Output, EventEmitter, HostBinding } from '@angular/core';
-import { forkJoin, Observable, Subscription } from 'rxjs';
-import { Router } from '@angular/router';
+import { forkJoin, lastValueFrom, map, Observable, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { Utility } from 'src/app/_helper/utils';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-meta-data-grid',
@@ -20,73 +21,95 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   @HostBinding('style.max-width') maxWidth: any;
   @Output() expandEvent = new EventEmitter<any>();
   @Output() outputData = new EventEmitter<any>();
+  @Output() loaded = new EventEmitter<any>();
+  @Output() configs = new EventEmitter<any>();
   @Input() data: any; //Pass the data if you have it in the component level
   @Input() entityId: any; //Pass the entityId and add the url in component config if data is not available in component level
   @Input() componentName: string = '';
+  @Input() currentTab;
+  @Input() noConfig: boolean = false;
+  @Input() config: any;
   @Input() metaDataConfig: any = {
     'templateColumns': 2,
     'mode': 'light',
     'isDetailPage': false,
-    'showPerformanceRecordSection': false,
     'templateRows': 2,
-    'mixPanelExpanded': false,
+    'mixPanelExpanded': false
   };
   data_dict: any[] = [];
   count = 0;
   metaCountDisplay = 6;
-  config: any;
   startTime: number;
   endTime: number;
   gridContainerClass: string = 'light mt-3';
   divItemClass: string = 'd-color';
   maxMetaCount: number = 6;
+  values = [];
+  popUpData: any = {};
+  position;
   renderBy: string = 'columns';
   itemsInOneFlow: number = 2;
   isExpanded: boolean = false;
   metaDataLoaded: boolean = false;
-  detailPageGridItemWidth: string = 'calc((100%/4) - 2px)'
+  detailPageGridItemWidth: string = 'calc((100% / 4) - 2px)'
   metaReloadSubscription: Subscription;
 
-  constructor(
+  constructor(private router: Router,
     private cdr: ChangeDetectorRef,
     private service: ApiService,
     private utilService: UtilsService,
     private mixpanelService: MixpanelService,
     private dataShare: DataShareService
-    ) { }
+  ) { }
 
   ngOnInit() {
     this.setMetaGridMode();
     if (this.componentName) {
-      this.service.getComponentConfig(this.componentName).subscribe(configs => {
-        if (configs.length > 0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')) {
-          this.config = configs[0].config;
-          this.getMetaData();
-        } else if (configs.length > 0 && configs[0].config.hasOwnProperty('dataDict')) {
-          this.config = configs[0].config;
-          [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(JSON.parse(JSON.stringify(this.config)), this.data);
-          this.setData()
+      this.getConfig();
+    }
+    if (this.metaDataConfig?.isDetailPage) {
+      this.metaReloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+        if (result === true) {
+          this.metaDataLoaded = false;
+          this.getConfig();
         }
       });
     }
-    this.metaReloadSubscription = this.dataShare.getCommonMetaReload().subscribe(result => {
-      if (result) {
-        this.metaDataLoaded = false;
-        this.getMetaData();
-      }
-    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if(changes.config && changes.config.currentValue !== undefined) {
+      this.config = changes.config.currentValue;
+      this.config?.['metaDataConfig'] ? this.metaDataConfig = this.config['metaDataConfig'] : '';
+    }
     if (changes.data && changes.data.currentValue && this.config) {
-      this.metaDataLoaded = false;
-      [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(JSON.parse(JSON.stringify(this.config)), this.data);
-      this.setData();
+      if (this.noConfig) {
+        this.data_dict = this.data;
+        this.metaDataLoaded = true;
+      } else if (this.config) {
+        this.metaDataLoaded = false;
+        [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat({ ...this.config }, this.data);
+        this.setData();
+      }
     }
     if (changes.entityId && changes.entityId.currentValue && !changes.entityId.firstChange) {
       this.metaDataLoaded = false;
       this.getMetaData();
     }
+  }
+
+  getConfig() {
+    this.service.getComponentConfig(this.componentName).subscribe(configs => {
+      this.configs.emit(configs.length > 0 && configs[0]?.config ? configs[0].config : '');
+      if (configs.length > 0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')) {
+        this.config = configs[0].config;
+        this.getMetaData();
+      } else if (configs.length > 0 && configs[0].config.hasOwnProperty('dataDict')) {
+        this.config = configs[0].config;
+        [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat({ ...this.config }, this.data);
+        this.setData();
+      }
+    });
   }
 
   setData() {
@@ -104,13 +127,34 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
         }
       }
     }
-
     this.count = this.data_dict.length;
-    this.metaCountDisplay = this.isExpanded? this.data_dict.length: this.maxMetaCount;
+    this.metaCountDisplay = this.isExpanded ? this.data_dict.length : this.maxMetaCount;
     this.metaDataLoaded = true;
-    this.dataShare.setLoaderState({ loading: false })
+    this.loaded.emit(true);
     this.cdr.detectChanges();
   }
+
+  setPopupData(event:any, isShowPopUp:boolean, popUpMeta:any) {
+    let values =[];
+    if (popUpMeta.values) {
+      for (let i = 0; i < popUpMeta.values.length; i++) {
+        values[i] = this.data[popUpMeta.values[i]];
+      }
+    }
+    this.popUpData = {
+      isShowPopUp: isShowPopUp,
+      theme: popUpMeta.theme,
+      popUpHeading: this.data[popUpMeta.title],
+      columnHeading: popUpMeta.headings,
+      values: values,
+      currency: this.data.currency.shortForm
+    }
+    this.dataShare.setPopUpInfo({
+      data: this.popUpData,
+      event: event
+    })
+  }
+
 
   handleButtonClick(data) {
     if (data.config.showDialog) {
@@ -144,18 +188,14 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   handleButtonAPI(buttonFunc) {
-    this.service[buttonFunc](this.entityId)
-      .subscribe(
-        result => {
-          this.dataShare.setCommonMetaReload(true);
-        },
-        (error: any) => {
-          this.utilService.setToast(error.error, "error");
-        },
-        () => {
-          this.dataShare.closeDialogBox();
-        }
-      )
+    this.service[buttonFunc](this.entityId).subscribe(result => {
+      this.metaDataLoaded = false;
+      this.getMetaData();
+    }, (error: any) => {
+      this.utilService.setToast(error.error, "error");
+    }, () => {
+      this.dataShare.closeDialogBox();
+    });
   }
 
   expandView(event?: any) {
@@ -170,11 +210,11 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
         this.maxWidth = '54%';
         this.minWidth = '54%';
       }
-      this.detailPageGridItemWidth = 'calc((100%/' + columnCount + ') - 2px)';
+      this.detailPageGridItemWidth = 'calc((100% / ' + columnCount + ') - 2px)';
     }
     this.metaDataConfig.mixPanelExpanded = this.isExpanded;
     this.expandEvent.emit(this.isExpanded);
-    this.metaCountDisplay = this.isExpanded? this.data_dict.length: this.maxMetaCount;
+    this.metaCountDisplay = this.isExpanded ? this.data_dict.length : this.maxMetaCount;
   }
 
   getMetaData() {
@@ -182,43 +222,60 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     let api: Observable<any>;
     if (Array.isArray(this.config.url)) {
       let apiArray: Array<Observable<any>> = [];
-      this.config.url.forEach(url => {
-        apiArray.push(this.service.getMetaData(url.entity, this.entityId, url.params));
+      this.config.url.forEach((url: any) => {
+        apiArray.push(this.service.getMetaData(url.entity, this.entityId, url.params).pipe(map(data => data?.results?.[0] ? data?.results?.[0] : data)));
       });
       api = forkJoin(apiArray);
     } else {
       api = this.service.getMetaData(this.config.url.entity, this.entityId, this.config.url.params);
     }
-    api.subscribe(res => {
-      if (Array.isArray(res)) {
-        this.data = Object.assign({}, ...res);
+    api.subscribe({ next: result => {
+      this.data = {};
+      if (Array.isArray(result)) {
+        this.data = Object.assign({}, ...result);
       } else {
-        this.data = res;
+        this.data = result;
       }
       this.outputData.emit(this.data);
-      [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(JSON.parse(JSON.stringify(this.config)), this.data);
+      [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat({ ...this.config }, this.data);
       this.setData();
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent('Metadata');
-    });
+    }, error: error => {
+      if (this.metaDataConfig.isDetailPage) {
+        if ([500, 404].includes(error.status)) {
+          this.router.navigateByUrl('systems/internalServerError');
+        } else {
+          this.router.navigateByUrl('systems/permissionDenied');
+        }
+      }
+    }});
   }
 
   setMetaGridMode() {
     if (this.metaDataConfig?.isDetailPage) {
-      this.gridContainerClass = 'dark detailPage d-flex flex-column flex-wrap';
       this.divItemClass = 'w-color';
-      this.maxMetaCount = 12;
-      this.itemsInOneFlow = this.metaDataConfig.templateRows;
-      this.renderBy = 'rows';
-      this.detailPageGridItemWidth = 'calc((100%/4) - 2px)';
-
+      if (this.metaDataConfig?.column) {
+        this.gridContainerClass = 'dark detailPage d-flex flex-wrap';
+        this.metaDataConfig.templateColumns = this.metaDataConfig.templateColumns || 2;
+        this.renderBy = 'columns';
+        this.detailPageGridItemWidth = 'calc((100%/' + this.metaDataConfig.templateColumns + ') - 2px)';
+        this.itemsInOneFlow = this.metaDataConfig.templateColumns;
+        this.maxMetaCount = this.metaDataConfig.templateColumns;
+      } else {
+        this.gridContainerClass = 'dark detailPage d-flex flex-wrap flex-column';
+        this.itemsInOneFlow = this.metaDataConfig.templateRows;
+        this.renderBy = 'rows';
+        this.detailPageGridItemWidth = 'calc((100%/4) - 2px)';
+        this.itemsInOneFlow = this.metaDataConfig.templateRows;
+        this.maxMetaCount = 12;
+      }
     } else {
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 })
       this.metaDataConfig.mode = this.metaDataConfig.mode || 'light';
       this.metaDataConfig.templateColumns = this.metaDataConfig.templateColumns || 2;
       this.gridContainerClass = this.metaDataConfig.mode + ' mt-3';
       this.divItemClass = (this.metaDataConfig.mode == 'light' ? 'd-color' : 'w-color');
-      this.maxMetaCount = 6;
+      this.maxMetaCount = this.metaDataConfig.maxMetaCount ?? 6;
       this.itemsInOneFlow = this.metaDataConfig.templateColumns;
       this.renderBy = 'columns';
     }
@@ -228,11 +285,21 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': this.entityId, 'paneType': DatatableConfig.APPROVALPANE, 'showLeadSummary': false, 'tab': 'Approvals' });
   }
 
+  isArray(value: any) {
+    return Array.isArray(value);
+  }
+
+  checkIfImage(filename) {
+    return Utility.checkIfImage(filename);
+  }
+
   mixpanelWidgetEvent(title) {
     this.mixpanelService.widgetUpdated(title, this.metaDataConfig.mixPanelExpanded, this.startTime, this.endTime);
   }
 
   ngOnDestroy() {
-    this.metaReloadSubscription.unsubscribe();
+    if (this.metaReloadSubscription) {
+      this.metaReloadSubscription.unsubscribe();
+    }
   }
 }

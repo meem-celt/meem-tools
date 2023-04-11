@@ -1,4 +1,4 @@
-import { Component, Input, SimpleChanges, ElementRef, ViewChildren, QueryList } from '@angular/core';
+import { Component, Input, SimpleChanges, ViewChildren, QueryList, ChangeDetectorRef } from '@angular/core';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
@@ -38,7 +38,7 @@ export class RevenueBreakdownWidgetComponent {
   @ViewChildren('bar') bar!: QueryList<'bar'>;
   @ViewChildren('arrow') arrow!: QueryList<'arrow'>;
 
-  constructor(private preference: PrefrencesService) {
+  constructor(private preference: PrefrencesService, private cdr: ChangeDetectorRef) {
     this.screenWidth = window.screen.width;
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
@@ -125,6 +125,7 @@ export class RevenueBreakdownWidgetComponent {
 
     setTimeout(res => {
       this.initialLoad = true;
+      this.cdr.detectChanges();
     }, 200);
   }
 

@@ -1,11 +1,11 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { startOfMonth } from 'date-fns';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-input-fields',
-  templateUrl: './input-fields.component.html'
+  templateUrl: './input-fields.component.html',
+  host: {'class': 'd-flex'}
 })
 export class InputFieldsComponent implements OnInit {
   @Output() valueChanges = new EventEmitter();
@@ -18,6 +18,9 @@ export class InputFieldsComponent implements OnInit {
   @Input() horizontalOrientation = false;
   @Input() darkTheme = false;
   @Input() reset: boolean;
+  @Input() column = false;
+  @Input() hideVerticalBar: boolean;
+  @Input() globalFilter = false;
   preselect: any;
   isHidden = false;
   isRemoved = false;
@@ -25,9 +28,9 @@ export class InputFieldsComponent implements OnInit {
   constructor(private api: ApiService) { }
 
   ngOnInit(): void {
-    this.preselect = startOfMonth(new Date());
     if (this.fields.metaData) {
-      if (this.fields.controlType == 'multiSelectDropDown' && this.fields.metaData['localStorageKey'] && this.fields.metaData['localStorageKeyField']) {
+      if (this.fields.controlType == 'multiSelectDropDown' && this.fields.metaData['localStorageKey'] 
+        && this.fields.metaData['localStorageKeyField'] && !this.fields.metaData['checkFromSessionStorage']) {
         if (localStorage.getItem(this.fields.metaData['localStorageKey'])) {
           this.isHidden = false;
         } else {
@@ -60,10 +63,9 @@ export class InputFieldsComponent implements OnInit {
         }
       }
     }
-  }
-  
-  get isValid() {
-    return this.form.controls[this.fields.key].valid;
+    if (this.isHidden) {
+      this.hideVerticalBar = true;
+    }
   }
 
   getExcludingParams($event) {

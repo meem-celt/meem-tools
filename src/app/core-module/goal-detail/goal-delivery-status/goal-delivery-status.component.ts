@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { Router } from '@angular/router';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
@@ -24,7 +24,8 @@ export class GoalDeliveryStatusComponent implements OnInit {
   startTime: number;
   endTime: number;
 
-  constructor(private service: ApiService, private router: Router, private mixpanelService: MixpanelService, public utils: UtilsService) { }
+  constructor(private service: ApiService, private router: Router, private mixpanelService: MixpanelService, 
+    public utils: UtilsService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
     this.startTime = new Date().getTime();
@@ -75,5 +76,6 @@ export class GoalDeliveryStatusComponent implements OnInit {
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
     this.mixpanelService.widgetUpdated('Goal Delivery Status', this.expandDeliveryStatus, this.startTime, this.endTime);
+    this.cdr.detectChanges();
   }
 }

@@ -1,35 +1,48 @@
-import { Component, OnInit, Input, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-dashboard-dropdown',
   templateUrl: './dashboard-dropdown.component.html',
-  styleUrls: ['./dashboard-dropdown.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./dashboard-dropdown.component.scss']
 })
 export class DashboardDropdownComponent implements OnInit {
-  @Input() fields: any;
+  @ViewChild('dropdownList') dropdownList: ElementRef;
   @Input() form: UntypedFormGroup;
+  @Input() fields: any;
+  @Input() globalFilter = false;
   isExpanded = false;
   options = [];
   selectedOption = {};
   labelField = 'name';
+  icon: string;
+  initialLoad = false;
 
   constructor(private api: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
-    if (this.fields.metaData && this.fields.metaData['labelField']) {
-      this.labelField = this.fields.metaData['labelField'];
+    if (this.fields.metaData?.labelField) {
+      this.labelField = this.fields.metaData.labelField;
     }
-    this.getOptions();
+    if (this.fields.metaData?.icon) {
+      this.icon = this.fields.metaData.icon;
+    }
+    setTimeout(() => {
+      this.getOptions();
+    }, 250);
   }
 
   getOptions() {
     this.api.getBaseURL(this.fields.url).subscribe(result => {
       if (result) {
         this.options = [...result]
-        this.setDefaultValue();
+        this.initialLoad = true;
+        if (!this.form.controls[this.fields.key].value) {
+          this.setDefaultValue();
+        } else {
+          this.selectedOption = this.form.controls[this.fields.key].value;
+        }
       }
     });
   }
@@ -49,5 +62,19 @@ export class DashboardDropdownComponent implements OnInit {
     this.isExpanded = false;
     this.selectedOption = option;
     this.form.controls[this.fields.key].setValue(option);
+  }
+
+  onDropDownClick(event: any) {
+    this.isExpanded = !this.isExpanded;
+    if (this.globalFilter) {
+      let top: string, left: string, insetString: string;
+      top = (event.clientY + 10) + 'px';
+      left = 'calc(10rem + ' + (event.clientX - 139) + 'px)';
+      insetString =`inset: ${top} auto auto ${left}`;
+      setTimeout(() => {
+        this.dropdownList.nativeElement.style = insetString;
+        this.cdr.detectChanges();   
+      }, 50);
+    }
   }
 }

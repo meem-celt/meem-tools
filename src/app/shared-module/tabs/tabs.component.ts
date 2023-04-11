@@ -1,15 +1,18 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, OnInit, ChangeDetectorRef, AfterViewInit } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { format, startOfMonth, endOfMonth } from 'date-fns';
+import { format, toDate, addDays } from 'date-fns/esm';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
-import { DtExtraFilterUtils } from '../datatable/_utils/dtExtrafilter';
+import { DtExtraFilterUtils } from '../../_utility/dtExtrafilter';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
-import { filter } from 'rxjs/operators';
+import { filter, map } from 'rxjs/operators';
+import { lastValueFrom, Observable } from 'rxjs';
+import { Utility } from 'src/app/_helper/utils';
+import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-tabs',
@@ -17,20 +20,19 @@ import { filter } from 'rxjs/operators';
   styleUrls: ['./tabs.component.scss'],
   animations: [bottomHalfLoadingAnimation]
 })
-export class TabsComponent implements OnInit, OnChanges {
+export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   @Output() expandTable = new EventEmitter<Boolean>();
   @Output() displayDataChange = new EventEmitter<any>();
   @Output() isSummaryPaneHidden = new EventEmitter<Boolean>();
   @Output() outputData = new EventEmitter<any>();
   @Output() selectedRows = new EventEmitter<any>();
   @Output() changeActiveTab = new EventEmitter<any>();
-  @Output() reloadComponent = new EventEmitter<any>();
   @Output() searchText = new EventEmitter<any>();
   @Output() filterParams = new EventEmitter<any>();
   @Output() dropDownActionEmitter = new EventEmitter<{}>();
   @Output() tabs = new EventEmitter<{}>();
-  @Input() id;
-  @Input() public pageName;
+  @Input() id: string;
+  @Input() pageName: string;
   @Input() public displayData: any;
   @Input() public leadType: any;
   @Input() public datatableFilterParams;
@@ -43,7 +45,6 @@ export class TabsComponent implements OnInit, OnChanges {
   @Input() public externalData;
   @Input() entityTabType: string;
   @Input() downloadUrl: string;
-  @Input() externalTabConfig:any;
   @Input() externalParams: any;
   @Input() isTabInSidePane: Boolean;
   @Input() public loopValue = [];
@@ -52,9 +53,10 @@ export class TabsComponent implements OnInit, OnChanges {
   @Input() public simulationData;
   @Input() public currentTabOnLoad;
   @Input() defaultSelectAll: boolean = false;
-  @Input() public filterKeys;
   @Input() tableUniqueId: string = '0';
   @Input() rowIndicator: boolean;
+  @Input() programatic: boolean = false;
+  @Input() expand: boolean = false;
   isReset = false;
   isUpdate = 0;
   isAction = true;
@@ -69,19 +71,11 @@ export class TabsComponent implements OnInit, OnChanges {
   urlId: String;
   userId: number;
   teamId: number;
-  loaded = false;
   externalDatatableFilterParams;
   permission: string;
-  /* Document URLs */
-  roDocUrl = '';
-  dealGridUrl = '';
-  supportingDocsUrl = '';
-
   documentsGenericMeta;
-  documentReloadSubscription;
   tabReloadSubscription;
   reloadSubscription;
-  reloadTabCountSubscription;
   enableSearch: boolean = false;
   /* For Dynamic Tab */
   dynamicTabData = [];
@@ -102,6 +96,18 @@ export class TabsComponent implements OnInit, OnChanges {
   currentTab: any;
   loadFromSubscription: string;
   title: string;
+  entityTabDataOnNavigation;
+  reportParams = {
+    'date_range': {
+      'start_date': '',
+      'end_date': ''
+    },
+    'dimensions': [],
+    'metrics': [],
+    'dimension_filters': []
+  };
+  currentReportParams: any;
+  
   constructor(private service: ApiService,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
@@ -109,19 +115,12 @@ export class TabsComponent implements OnInit, OnChanges {
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef,
     private utilService: UtilsService,
+    private userService: UserService,
     private mixpanelService: MixpanelService) {
-      this.documentReloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
-        if (result) {
-          this.loaded = false;
+      this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+        if (result === true) {
           this.getTabCount();
-          setTimeout(() => {
-            this.loaded = true;
-          }, 1500);
-        }
-      });
-      this.reloadTabCountSubscription = this.dataShare.getToggleReloadTabCount().subscribe(result => {
-        if (result) {
-          this.getTabCount();
+          this.isAction = true;
         }
       });
 
@@ -134,19 +133,19 @@ export class TabsComponent implements OnInit, OnChanges {
           }
         }
       });
-
-      this.reloadSubscription = this.dataShare.getReloadTargeting().subscribe(result => {
-        if(result) {
-         this.isAction = true;
-        }
-      });
       this.entityTabSubscription = this.dataShare.getEntityTab().subscribe(tab => {
         if (tab) {
+          const tabAlreadyExistIndex = this.result?.[0]?.tab ? this.result[0].tab.findIndex(el => el.displayName === tab['displayName']) : -1;
+          if(tabAlreadyExistIndex > -1 && this.result?.[0]?.tab?.[tabAlreadyExistIndex]?.displayName) {
+            this.loadTabFromSubscription(this.result[0].tab[tabAlreadyExistIndex].displayName);
+            return;
+          }
           this.removeEntityTab();
           this.showEntityTab = true;
           this.entityTabData = tab;
           this.appendEntityTab();
-          this.loadTab(tab);
+          this.loadTab(tab, false, true);
+          this.cdr.detectChanges();
         }
       });
       this.dataShare.getToggleWidgets().subscribe(result => {
@@ -154,6 +153,12 @@ export class TabsComponent implements OnInit, OnChanges {
           this.removeEntityTab();
         }
       });
+
+      if (this.router && this.router.getCurrentNavigation()) {
+        if (this.router.getCurrentNavigation().extras && this.router.getCurrentNavigation().extras.state) {
+          this.entityTabDataOnNavigation = this.router.getCurrentNavigation().extras.state;
+        }
+      }
       
       router.events.pipe(
         filter(event => event instanceof NavigationEnd)  
@@ -171,16 +176,45 @@ export class TabsComponent implements OnInit, OnChanges {
     this.getData(this.pageName);
   }
 
-  ngAfterViewChecked() {
-    if (this.initialLoaded) {
-      this.getTabContainerWidth();
-    }
+  ngAfterViewInit(): void {
+    setTimeout(() => {
+      if (this.initialLoaded) {
+        this.getTabContainerWidth();
+      }
+    }, 500);
   }
 
   ngOnChanges(changes: SimpleChanges) {
+    if (changes?.externalParams && (changes.externalParams.firstChange || !Utility.deepEqual(changes.externalParams.previousValue, changes.externalParams.currentValue))) {
+      let dimension_filter = {
+        'filters': []
+      };
+      this.reportParams.dimension_filters = [];
+      Object.entries(changes.externalParams.currentValue).forEach(([key, value]: any) => {
+        if (key == 'MonthRange') {
+          this.reportParams.date_range.start_date = value.split(',')[0];
+          this.reportParams.date_range.end_date = value.split(',')[1];
+        } else if (value?.length || (!Array.isArray(value) && value)) {
+          if (Array.isArray(value)) {
+            value = value.map(value => value?.id ? value.id : value);
+          }
+          dimension_filter.filters.push({
+            'field': key,
+            'include': true,
+            'operator_string': Array.isArray(value) ? 'in' : '=',
+            'value': value
+          });
+        }
+      });
+      this.reportParams.dimension_filters.push(dimension_filter);
+      if (!changes.externalParams.firstChange) {
+        this.currentReportParams = { report_parameters: { ...this.combineParameters(this.currentTab.meta.params) } };
+        this.getTabCount();
+      }
+    }
     if (changes.pageName?.currentValue && !changes.pageName.firstChange) {
       this.getData(changes.pageName.currentValue);
-      this.pageConfig.getButtonConfig('targetingDatatable').toPromise().then(result => {
+      lastValueFrom(this.pageConfig.getButtonConfig('targetingDatatable')).then(result => {
         if (result && result[0] && result[0]['meta'] && result[0]['meta']['checkIfCreateOrEditDisabled'] && result[0]['meta']['checkIfCreateOrEditDisabled']['routerList']
         && result[0]['meta']['checkIfCreateOrEditDisabled']['routerList'].filter(el => this.router.url.includes(el.routeUrl)).length > 0) {
           let url = result[0]['meta']['checkIfCreateOrEditDisabled']['routerList'].filter(el => this.router.url.includes(el.routeUrl))[0]['routeUrl'];
@@ -197,39 +231,26 @@ export class TabsComponent implements OnInit, OnChanges {
       });
     }
 
-    if (changes.externalTabConfig?.currentValue) {
-      this.rowCount = {};
-      this.dynamicTabData = [];
-      this.datatableFilterParams = Object.assign({}, this.filters);
-      this.result = changes.externalTabConfig.currentValue;
-      this.getTabContainerWidth();
-    }
-
     if (changes.filters?.currentValue && !changes.filters.firstChange) {
       this.datatableFilterParams = Object.assign({}, this.filters);
       this.getTabContainerWidth();
     }
 
-    if (changes.loopValue?.currentValue && !changes.loopValue.firstChange) {
+    if (changes?.loopValue?.currentValue && !changes.loopValue.firstChange) {
       this.getData(this.pageName);
     }
 
-    if (changes.datatableFilterParams?.currentValue && !changes.datatableFilterParams.firstChange) {
-      this.loaded = false;
+    if (changes?.datatableFilterParams?.currentValue && !changes.datatableFilterParams.firstChange) {
       this.getTabCount();
     }
   }
 
   loadTabFromSubscription(result) {
-    if (this.data && this.loaded) {
-      this.loaded = false;
+    if (this.data && this.activeControlType) {
       let tab = this.data.find(item => item.displayName ? item.displayName === result : item.name === result);
       if (tab) {
-        this.loadTab(tab);
+        this.loadTab(tab, false, true);
       }
-      setTimeout(() => {
-        this.loaded = true;
-      }, 100);
     } else {
       setTimeout(() => {
         this.loadTabFromSubscription(result);
@@ -238,51 +259,49 @@ export class TabsComponent implements OnInit, OnChanges {
   }
 
   getUserDetails() {
-    let data = JSON.parse(localStorage.getItem('userProfileDetails'));
+    let data = { ...this.userService.userProfileDetails };
     this.userId = data?.id;
     this.teamId = data?.team;
   }
 
-  loadTab(activeTab, dynamicTab = false) {
+  loadTab(activeTab: any, dynamicTab = false, click = false) {
     this.currentTab = activeTab;
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
     this.formGroup = activeTab.formGroup;
     this.changeActiveTab.emit(activeTab);
+    if (this.externalParams) {
+      this.currentReportParams = { report_parameters: { ...this.combineParameters(this.currentTab.meta.params) } };
+    }
     switch (activeTab.controlType) {
       case 'datatable':
-        if (activeTab['metaFilters'] && activeTab['metaFilters']['type'].includes('programmatic')) {
+        if (activeTab['metaFilters']?.['type'] && activeTab['metaFilters']['type'].includes('programmatic')) {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = {
             ...this.customConfig,
             url: activeTab.countEndPoint,
             name: activeTab.name
           }
-        } else if (activeTab['metaFilters'] && activeTab['metaFilters']['type'].includes('tickets-lead')) {
+        } else if (activeTab['metaFilters']?.['type'] && activeTab['metaFilters']['type'].includes('tickets-lead')) {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = {
             ...this.customConfig,
             url: activeTab.countEndPoint,
             name: activeTab.name
           }
-        } else if (activeTab['metaFilters'] && activeTab['metaFilters']['appendUserId']) {
+        } else if (activeTab['metaFilters'] && activeTab['metaFilters']?.['appendUserId']) {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = {
             ...this.customConfig,
             url: activeTab.countEndPoint + this.userId,
             name: activeTab.name
           }
+        } else if (activeTab['metaFilters'] && activeTab['metaFilters']['url']) {
+          this.activeConfig = activeTab.dataConfig;
+          this.customConfig = activeTab['metaFilters'];
         } else {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = null;
-        }
-        this.roDocUrl = '';
-        break;
-      case 'datatableDocuments':
-        if (activeTab['metaFilters']) {
-          this.roDocUrl = activeTab['metaFilters']['roDocUrl'];
-          this.dealGridUrl = activeTab['metaFilters']['dealGridUrl'];
-          this.supportingDocsUrl = activeTab['metaFilters']['supportingDocsUrl'];
         }
         break;
       case 'datatableDocumentsGeneric':
@@ -291,9 +310,8 @@ export class TabsComponent implements OnInit, OnChanges {
         }
         break;
       case 'datatableGenericFormComponent':
-        if(activeTab?.metaFilters?.type.includes('sales') && activeTab?.metaFilters?.customConfigTypes.includes(this.leadType) && activeTab?.metaFilters?.tabsAdditionalCheck) {
-          this.formGroup = '';
-          this.getUpdatedTabConfigAfterChecks(activeTab['metaFilters']['tabsAdditionalCheck']);
+        if (activeTab?.meta?.customConfigTypes.includes(this.leadType) && activeTab?.meta?.tabsAdditionalCheck) {
+          this.getUpdatedTabConfigAfterChecks(activeTab['meta']['tabsAdditionalCheck']);
         }
         break;
     }
@@ -312,7 +330,12 @@ export class TabsComponent implements OnInit, OnChanges {
       this.limit = !isNaN(activeTab['meta']['limit']) ? activeTab['meta']['limit'] : this.limit;
     }
 
-    this.mixPanelTabClickedEvent(activeTab);
+    if (click) {
+      this.mixPanelTabClickedEvent(activeTab);
+      this.dataShare.togglDataTableExpanded(true);
+    } else {
+      this.mixpanelService.setFirstTab(activeTab.displayName);
+    }
   }
 
   filterTabs(data, option) {
@@ -326,43 +349,32 @@ export class TabsComponent implements OnInit, OnChanges {
     return true;
   }
 
-  getNewTabConfigsBasedOnCount(url, name, tabMode = true) {
+  getNewTabConfigsBasedOnCount(url, name) {
     this.service.getTabCount(url).subscribe(result => {
       if (result > 0) {
         this.initialLoaded = false;
-        if (tabMode) {
-          this.getData(name);
-        } else {
-          this.formGroup = name;
-          this.cdr.detectChanges();
-        }
+        this.formGroup = name;
+        this.cdr.detectChanges();
       }
     })
   }
 
   getUpdatedTabConfigAfterChecks(url_checks) {
     url_checks.forEach(el => {
-        let url = '';
-        let tabMode = true;
-        if (el['appendUserId']) {
-          tabMode = false;
-          if (this.userId) {
-            url = el.url + this.userId + '&';
-          } else {
-            this.getUserDetails();
-            url = el.url + this.userId + '&';
-            this.getNewTabConfigsBasedOnCount(url, el.tabConfigName, tabMode);
-          }
-        } else {
-          url = DatatableUrlReform.urlReform(el.url + this.urlId);
-        }
-        this.getNewTabConfigsBasedOnCount(url, el.tabConfigName, tabMode)
+      let url = '';
+      if (el['appendUserId']) {
+        url = el.url + this.userId + '&';
+      } else {
+        url = DatatableUrlReform.urlReform(el.url + this.urlId);
+      }
+      this.getNewTabConfigsBasedOnCount(url, el.tabConfigName)
     })
   }
 
   getData(page_name) {
     if (page_name) {
       this.service.getTabConfiguration(page_name).subscribe((result: any) => {
+        this.isShowAble = result?.[0]?.isShowAble;
         this.tabs.emit(result);
         if (Array.isArray(result) && result.length > 0 && result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
           this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
@@ -431,7 +443,7 @@ export class TabsComponent implements OnInit, OnChanges {
         } else if (element?.metaFilters?.type && element['metaFilters']['type'].includes('tickets-lead')) {
           element.countEndPoint = element.countEndPoint;
         } else if (element?.metaFilters?.type && element['metaFilters']['type'].includes('sales-brief')) {
-          this.loaded = true;
+          
         } else {
           element.countEndPoint = element?.countEndPoint ? element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters))) : '';
         }
@@ -463,7 +475,7 @@ export class TabsComponent implements OnInit, OnChanges {
       }
       if (element['metaFilters']) {
         if (element['metaFilters']['useCustomDataConfig']) {
-          this.getCountForMetricsTabs(element, totalTabs, index);
+          this.getCountForMetricsTabs(element, totalTabs, index, url);
           return;
         }
         if (!this.teamId) {
@@ -482,9 +494,8 @@ export class TabsComponent implements OnInit, OnChanges {
         }).join('&');
       }
       this.getTotalCount(element, url, totalTabs, index);
-    } else {
-      this.loaded = true;
     }
+    this.cdr.detectChanges();
   }
 
   getTabCount() {
@@ -501,52 +512,122 @@ export class TabsComponent implements OnInit, OnChanges {
     }
   }
 
-  getCountForMetricsTabs(element, totalTabs, index) {
+  getCountForMetricsTabs(element, totalTabs, index, url: string) {
     let submissionParams = {};
     let filters = {};
 
     switch (element['metaFilters']['type']) {
       case 'programmatic-overall':
         submissionParams = {
-          "report_parameters": {
-            "date_range": {
-              "start_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[0] : format(startOfMonth(new Date()), 'yyyy-MM-dd'),
-              "end_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[1] : format(endOfMonth(new Date()), 'yyyy-MM-dd')
+          "reports": [
+            {
+              "view": "core.views.ProgrammaticPartnerDailyDeliveryViewSet",
+              "report_parameters": {
+                "date_range": {
+                  "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
+                  "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
+                },
+                "dimensions": [
+                  "partner__name",
+                  "partner_id"
+                ],
+                "metrics": [
+                  "impressions",
+                  "inventory",
+                  "raw_revenue",
+                  "translated_revenue"
+                ],
+                "calculated_metrics": [
+                  {
+                    "name": "translated_ecpm",
+                    "formula": "(translated_revenue__sum * 1000) / impressions__sum",
+                    "returnType": "float"
+                  },
+                  {
+                    "name": "raw_ecpm",
+                    "formula": "(raw_revenue__sum * 1000) /impressions__sum",
+                    "returnType": "float"
+                  }
+                ]
+              }
             },
-            "dimensions": ["partner__name", "partner_id"],
-            "metrics": ["impressions", "inventory", "raw_revenue", "translated_revenue"],
-            "calculated_metrics": {
-              "revenue_trend": "data.apply(lambda row: get_revenue_trade_marker(datetime.date.today() + relativedelta(days=-1), 'revenue', row.partner_id), axis=1)"
+            {
+              "view": "core.views.ProgrammaticPartnerDailyDeliveryViewSet",
+              "report_parameters": {
+                "date_range": {
+                  "start_date": Utility.toISOLocal(toDate(addDays(new Date(), -7))).split('T')[0],
+                  "end_date": Utility.toISOLocal(toDate(addDays(new Date(), -1))).split('T')[0]
+                },
+                "dimensions": [
+                  "partner__name",
+                  "partner_id"
+                ],
+                "metrics": [
+                  {
+                    "name": "revenue",
+                    "alias": "revenue_for_trend"
+                  }
+                ],
+                "calculated_metrics": [
+                  {
+                    "name": "revenue__avg",
+                    "formula": "revenue_for_trend / 7",
+                    "returnType": "float"
+                  }
+                ]
+              }
             },
-            "meta_in_response": "True"
-          }
-        }
-        if (this.externalDatatableFilterParams['partner__name'] && this.externalDatatableFilterParams['partner__name'].length > 0) {
-          let partnerFilters = [];
-          this.externalDatatableFilterParams['partner__name'].forEach(partner => {
-            let filter = {
-              'field': 'partner__name',
-              'value': partner,
-              'operator_string': '=',
-              'include': true
+            {
+              "view": "core.views.ProgrammaticPartnerDailyDeliveryViewSet",
+              "report_parameters": {
+                "date_range": {
+                  "start_date": Utility.toISOLocal(toDate(new Date())).split('T')[0],
+                  "end_date": Utility.toISOLocal(toDate(new Date())).split('T')[0]
+                },
+                "dimensions": [
+                  "partner__name",
+                  "partner_id"
+                ],                
+                "metrics": [
+                  {
+                    "name": "revenue",
+                    "alias": "today_revenue"
+                  }
+                ]
+              }
             }
-            partnerFilters.push(filter);
-          })
-
-          submissionParams['report_parameters']['dimension_filters'] = [{
-            'filters': partnerFilters,
-            'operator_string': 'or'
+          ],
+          "metrics": [
+            {
+              "name": "revenue_trend",
+              "formula": "(today_revenue - revenue__avg) / ((revenue__avg + today_revenue) * 1.0 / 2) * 100",
+              "returnType": "float"
+            }
+          ]
+        };
+        if (this.externalDatatableFilterParams['partner__name']?.length) {
+          submissionParams['reports'][0]['report_parameters']['dimension_filters'] = [{
+            'filters': [{
+              'field': 'partner__name',
+              'value': this.externalDatatableFilterParams['partner__name'],
+              'operator_string': 'in',
+              'include': true
+            }]
           }];
         }
-        filters = {};
+    
+        this.service.postBaseURL('core/report/', submissionParams).pipe(map(result => { return { results: result } })).subscribe((result) => {
+          this.rowCount[element.name] = result.results.length;
+          this.getRowCount(element.name, element.countEndPoint);
+        });
         break;
       case 'programmatic-partner':
         submissionParams = {
           "report_parameters": {
             "time_dimension": "day",
             "date_range": {
-              "start_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[0] : format(startOfMonth(new Date()), 'yyyy-MM-dd'),
-              "end_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[1] : format(endOfMonth(new Date()), 'yyyy-MM-dd')
+              "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
+              "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
             },
             "dimensions": ["partner__name"],
             "metrics": ["impressions", "inventory", "raw_revenue", "translated_revenue"],
@@ -554,22 +635,19 @@ export class TabsComponent implements OnInit, OnChanges {
           }
         }
         filters = { "partner__name": element['name'] }
+
+        if (this.externalDatatableFilterParams['inventory_type']) {
+          filters = { ...filters, 'inventory_type': this.externalDatatableFilterParams['inventory_type'] };
+        } else {
+          filters = { ...filters };
+        }
+    
+        this.service.getProgrammaticDeliveryDataMetrics(submissionParams, filters).subscribe(result => {
+          this.rowCount[element.name] = result.results.length;
+          this.getRowCount(element.name, element.countEndPoint);
+        })
         break;
     }
-
-    if (this.externalDatatableFilterParams['inventory_type']) {
-      filters = { ...filters, 'inventory_type': this.externalDatatableFilterParams['inventory_type'] };
-    } else {
-      filters = { ...filters };
-    }
-
-    this.service.getProgrammaticDeliveryDataMetrics(submissionParams, filters).subscribe(result => {
-      if (totalTabs === index + 1) {
-        this.loaded = true;
-      }
-      this.rowCount[element.name] = this.externalDatatableFilterParams ? parseInt(result.recordsTotal) : parseInt(result);
-      this.getRowCount(element.name, element.countEndPoint);
-    })
   }
 
   getTotalCount(element, url, totalTabs, index) {
@@ -577,25 +655,36 @@ export class TabsComponent implements OnInit, OnChanges {
     if (element.meta && element.meta.type === "widget_tab" && element.meta.appendDate) {
       url = url + format(new Date(), 'yyyy-MM-dd');
     }
-    if(this.externalParams){
-      url += this.service.toQueryParams(this.filters);
-       this.service.postBaseURL(url, this.externalParams)
-      .subscribe((result) => {
-        if (totalTabs === index + 1) {
-          this.loaded = true;
-        }
-        this.rowCount[element.name] = result.results.length;
-        this.getRowCount(element.name, element.countEndPoint);
-      });
-    } else {
-      this.service.getTabCount(url).subscribe(result => {
-        if (totalTabs === index + 1) {
-          this.loaded = true;
-        }
-        this.rowCount[element.name] = (typeof result == 'object') ? parseInt(result.recordsTotal) : parseInt(result);
-        this.getRowCount(element.name, element.countEndPoint);
-      });
+    let api: Observable<any>;
+    if (this.externalParams) {
+      api = this.service.postBaseURL(url, { report_parameters: { ...this.combineParameters(element.meta.params) } });
+    } else if (!this.programatic) {
+      api = this.service.getTabCount(url);
     }
+    api.subscribe(result => {
+      this.rowCount[element.name] = this.externalParams ? result.results.length : (typeof result == 'object' ? parseInt(result.recordsTotal) : parseInt(result));
+      this.getRowCount(element.name, element.countEndPoint);
+      this.cdr.detectChanges();
+    })
+  }
+
+  combineParameters(tabParams: any) {
+    let dimension_filters = [];
+    if (tabParams.dimension_filters?.length) {
+      dimension_filters = [...tabParams.dimension_filters[0].filters];
+    }
+    dimension_filters = [...dimension_filters, ...this.reportParams.dimension_filters[0].filters];
+    const params = {
+      date_range: { ...this.reportParams.date_range },
+      metrics: [...tabParams.metrics],
+      dimensions: [...tabParams.dimensions],
+      dimension_filters: [{ filters: [...dimension_filters] }],
+      meta_in_response: true
+    };
+    if (tabParams.calculated_metrics) {
+      params['calculated_metrics'] = [...tabParams.calculated_metrics];
+    }
+    return params;
   }
 
   getRowCount(name, url) {
@@ -610,11 +699,6 @@ export class TabsComponent implements OnInit, OnChanges {
       }
     }
   }
-
-  displayDataChangeDetech(event) {
-    this.displayDataChange.emit(event);
-  }
-
 
   formAction(action) {
     if (action === 'reset') {
@@ -661,7 +745,20 @@ export class TabsComponent implements OnInit, OnChanges {
       } else {
         this.result[0]?.meta?.enableTitle ? this.title = this.result[0].title : '';
         this.data = [];
-        // Loop through the loop value and generate tabs
+        // Loop through the loop value and generate tabs   
+        if (this.showMax && this.entityTabDataOnNavigation?.entityTabData?.tabConfig?.displayName) {
+          const findIndex = this.result[0].tab.findIndex(el => el.displayName === this.entityTabDataOnNavigation.entityTabData.tabConfig.displayName)
+          if (findIndex === -1) {
+            this.result[0].tab.splice(this.showMax, 0, this.entityTabDataOnNavigation.entityTabData.tabConfig);
+          } else {
+            if (findIndex === 5 && this.showMax > 5) {
+              this.result[0].tab.splice(findIndex, 1);
+              this.result[0].tab.splice(this.showMax, 0, this.entityTabDataOnNavigation.entityTabData.tabConfig);
+            } else {
+              this.currentTab = this.result[0].tab[findIndex];
+            }
+          }
+        }
         this.result[0].tab.forEach((value, index) => {
           if (index < this.showMax) {
             this.data.push(value);
@@ -700,8 +797,11 @@ export class TabsComponent implements OnInit, OnChanges {
           }
         }
       }
-      this.isShowAble = this.result[0].isShowAble;
       this.cdr.detectChanges();
+      // load dynamic tab , once all tab data is loaded
+      if (this.entityTabDataOnNavigation?.entityTabData?.tabConfig?.name) {
+        this.loadTab(this.currentTab.displayName !== this.entityTabDataOnNavigation.entityTabData.tabConfig.displayName ? this.entityTabDataOnNavigation.entityTabData.tabConfig : this.currentTab);
+      }
     }
   }
 
@@ -734,6 +834,7 @@ export class TabsComponent implements OnInit, OnChanges {
         this.initialLoaded = true;
       }
     }
+    this.cdr.detectChanges();
   }
 
   // Function to Get Maximum Count of Tabs That can be Displayed
@@ -782,10 +883,8 @@ export class TabsComponent implements OnInit, OnChanges {
   }
 
   ngOnDestroy() {
-    this.documentReloadSubscription.unsubscribe();
     this.tabReloadSubscription.unsubscribe();
     this.reloadSubscription.unsubscribe();
     this.entityTabSubscription.unsubscribe();
-    this.reloadTabCountSubscription.unsubscribe();
   }
 }

@@ -7,7 +7,7 @@ import ChartistFillDonut from 'chartist-plugin-fill-donut';
 import { PrefrencesService } from '../../_services/preferences.service';
 import { NumberFormat } from '../../_utility/NumberFormat';
 import { Utility } from '../../_helper/utils';
-import { toDate, startOfMonth, startOfYear } from 'date-fns';
+import { toDate, startOfMonth, startOfYear } from 'date-fns/esm';
 import { MixpanelService } from '../../_services/mixpanel.service';
 
 @Component({

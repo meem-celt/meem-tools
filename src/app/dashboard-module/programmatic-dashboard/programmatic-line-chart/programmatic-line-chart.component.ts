@@ -1,12 +1,12 @@
 import { Component, ChangeDetectorRef, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { UntypedFormGroup } from '@angular/forms';
-import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
-import { toDate, sub, format, differenceInCalendarDays, subDays, addDays } from 'date-fns';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
+import { toDate, sub, format, differenceInCalendarDays, subDays, addDays } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
+import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.field';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
 import { ILineChartOptions } from 'chartist';
 import * as Chartist from 'chartist';
@@ -39,6 +39,7 @@ export class ProgrammaticLineChartComponent {
 
   resultEmpty: boolean = false;
   currencyFormat: string;
+  currency: string;
 
   /* Filter Form */
   dateRangeOpen = false;
@@ -60,19 +61,15 @@ export class ProgrammaticLineChartComponent {
     { label: 'MTD', value: 'MTD' }
   ]
 
-  formatCurrencyPipe = new FormatCurrencyPipe(this.preference);
-
   metrcicDropdown = [
-    { label: 'Revenue (USD)', value: 'revenue_in_dollars' , 'apiKey' : 'revenue_in_dollars__sum' },
-    { label: `Revenue (${this.formatCurrencyPipe.transform(" ")})`, value: 'revenue', 'apiKey' : 'revenue__sum' },
-    { label: 'eCPM (USD)', value: 'ecpm_in_dollars', 'apiKey' : 'ecpm_in_dollars' },
-    { label: `eCPM (${this.formatCurrencyPipe.transform(" ")})`, value: 'ecpm', 'apiKey' : 'ecpm' },
-    { label: 'Ad Requests', value: 'inventory', 'apiKey' : 'inventory__sum' },
-    { label: 'Impressions', value: 'impressions', 'apiKey' : 'impressions__sum' },
-    { label: 'Fill Rate (%)', value: 'fill_rate', 'apiKey' : 'fill_rate' }
+    { label: 'Revenue (USD)', value: 'revenue_in_dollars' , 'apiKey' : 'revenue_in_dollars__sum', ordering: 1 },
+    { label: 'eCPM (USD)', value: 'ecpm_in_dollars', 'apiKey' : 'ecpm_in_dollars', ordering: 3 },
+    { label: 'Ad Requests', value: 'inventory', 'apiKey' : 'inventory__sum', ordering: 5 },
+    { label: 'Impressions', value: 'impressions', 'apiKey' : 'impressions__sum', ordering: 6 },
+    { label: 'Fill Rate (%)', value: 'fill_rate', 'apiKey' : 'fill_rate', ordering: 7 }
   ];
 
-  selectedMetric = this.metrcicDropdown[0];
+  selectedMetric = this.metrcicDropdown[1];
   inlast_input_value = 0;
 
   revenueGraphData = { series: [], labels: [] };
@@ -228,7 +225,7 @@ export class ProgrammaticLineChartComponent {
   startTime: number;
   endTime: number;
 
-  constructor(private apiService: ApiService, private fieldCS: FieldControlService, 
+  constructor(private apiService: ApiService, private fieldCS: FieldControlService,
     private cdr: ChangeDetectorRef, private preference: PrefrencesService,
     private mixpanelService: MixpanelService) {
     this.filterField = [
@@ -244,6 +241,12 @@ export class ProgrammaticLineChartComponent {
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+      this.currency = result.filter(el => el['name'] == 'currency')[0]['value'];
+      if (this.currency !== 'USD') {
+        this.metrcicDropdown.push({ label: `Revenue (${this.currency})`, value: 'revenue', 'apiKey': 'revenue__sum', ordering: 2 });
+        this.metrcicDropdown.push({ label: `eCPM (${this.currency})`, value: 'ecpm', 'apiKey': 'ecpm', ordering: 4 });
+        this.metrcicDropdown.sort((a, b) => a.ordering - b.ordering);
+      }
     });
     this.initialLoad = true;
     this.resultArrived = true;

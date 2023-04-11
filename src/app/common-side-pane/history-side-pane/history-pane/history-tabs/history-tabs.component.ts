@@ -68,6 +68,7 @@ export class HistoryTabsComponent implements OnInit{
         this.fromDatatable = event['fromDatatable'];
         delete event['fromDatatable'];
         this.showDetailData(event);
+        this.cdr.detectChanges();
       }
     });
   }
@@ -89,7 +90,6 @@ export class HistoryTabsComponent implements OnInit{
         this.tab = 'changeHistoryDetail';
       }
     }
-    this.cdr.detectChanges();
   }
 
   initialiseData() {
@@ -130,6 +130,7 @@ export class HistoryTabsComponent implements OnInit{
       if(this.isGlobal && this.selectedTab.hasOwnProperty('meta')){
          this.globalSearch.emit(this.selectedTab.meta);
       }
+      this.cdr.detectChanges();
     });
   }
 

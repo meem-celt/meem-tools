@@ -112,12 +112,24 @@
     color: $warning_color !important;
 }
 
+.warning-color-dark, .wn-color-dark {
+    color: $tango-orange !important;
+}
+
 .midnight-express-color, .me-color {
     color: $midnight-express !important;
 }
 
 .option-white-color, .ow-color {
     color: $option-white !important;
+}
+
+.wizard-summary-pane-bg-color, .wsp-color {
+    color: $wizard-summary-pane-bg-color !important;
+}
+
+.ghost-white-color, .gw-color {
+    color: $ghost-white !important;
 }
  
 // background-color
@@ -181,6 +193,10 @@
     background-color: $danger_color  !important;
 }
 
+.background-valhalla , .bvh-color {
+    background-color: $valhalla  !important;
+}
+
 .background-valhalla-light , .vhl-color {
     background-color: $valhalla-light  !important;
 }
@@ -213,19 +229,26 @@
     background-color: transparent !important;
 }
 
+.background-martinique-color, .bmc-color {
+    background-color: $martinique-color !important;
+}
+
+.background-ghost-white-color, .bgw-color {
+    background-color: $ghost-white !important;
+}
+
+.background-section-border-color, .bsb-color {
+    background-color: $section-border !important;
+}
+
+.background-dashboard-progress-widget-border-color, .bdpwb-color {
+    background-color: $dashboard-progress-widget-border !important;
+}
+
 .submit-button, .sb-button {
     background-color: #1e90ff;
     border-color: #1e90ff;
     border-radius: 4px;
-}
-
-.sub-header-16, .sbh-16 {
-    font-size: 16px;
-    font-weight: 500;
-    font-stretch: normal;
-    font-style: normal;
-    line-height: normal;
-    letter-spacing: normal;
 }
 
 // header with 500 
@@ -387,6 +410,15 @@
     letter-spacing: normal;
 }
 
+.text-34, .t-34 {
+    font-size: 34px;
+    font-weight: normal;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+}
+
 .text-42, .t-42 {
     font-size: 42px;
     font-weight: normal;
@@ -445,6 +477,16 @@
 
 .echo-blue, .eb-color {
     color: #B5B9CB;
+}
+
+.h-90 {
+    min-height: 90%;
+    max-height: 90%;
+}
+
+.w-90 {
+    min-width: 90%;
+    max-width: 90%;
 }
 
 .w-54 {

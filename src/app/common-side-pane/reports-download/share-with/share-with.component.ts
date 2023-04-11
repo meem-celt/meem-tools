@@ -87,9 +87,7 @@ export class ShareWithComponent {
   }
 
   updateShareWith() {
-    this.api.putReportsJob(this.id.toString() +'/addShareWith/', {'share_with': this.persons.map(el=>el.id)}).subscribe(result => {
-      // console.log(this.persons);
-    });
+    this.api.putReportsJob(this.id.toString() +'/addShareWith/', {'share_with': this.persons.map(el=>el.id)}).subscribe();
   }
 
   reset() {

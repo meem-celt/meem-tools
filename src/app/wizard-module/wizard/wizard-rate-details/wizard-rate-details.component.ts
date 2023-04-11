@@ -3,8 +3,12 @@ import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
-import { Subscription, combineLatest } from 'rxjs';
+import { Subscription, combineLatest, Observable } from 'rxjs';
 import { VoiroUtility } from 'src/app/_utility/voiro.utility';
+import { FlipkartService } from 'src/app/_services/flipkart.service';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { Utility } from 'src/app/_helper/utils';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 
 @Component({
   selector: 'wizard-rate-details',
@@ -20,7 +24,7 @@ export class WizardRateDetailsComponent implements OnInit {
   @Input() formName: string;
   @Input() duplicateData: boolean;
   @Input() loaderPosition: number;
-  fields: any;
+  formConfig: any;
   form: UntypedFormGroup;
   expandAll: boolean = false;
   collapseAll: boolean = false;
@@ -39,9 +43,19 @@ export class WizardRateDetailsComponent implements OnInit {
   newFormName: string;
   discount: number;
   treeLoaded = false;
+  rateCardTreeDisabled: boolean = false;
+  setFields: any[] = [];
+  exchangeRate: number;
+  fieldConfiguration: BaseInputField<any>[];
 
-  constructor(private dataShare: DataShareService, private service: ApiService,
-    private cdr: ChangeDetectorRef) { }
+  constructor(
+    private dataShare: DataShareService,
+    private service: ApiService,
+    private cdr: ChangeDetectorRef,
+    private flipkartService: FlipkartService,
+    private apiService: ApiService,
+    private utilService: UtilsService
+    ) { }
 
   ngOnInit(): void {
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 40 });
@@ -54,10 +68,17 @@ export class WizardRateDetailsComponent implements OnInit {
     }
     this.rateCardSubscription = this.dataShare.getRateCardJourney().subscribe(result => {
       if (Object.entries(result).length > 0) {
+        let wizard = JSON.parse(sessionStorage.getItem('wizard'));
         this.selectedRateCardJourney = result['path'];
         if (result?.['rateCard']?.['id']) {
           this.selectedRateCardId = result['rateCard']['id'];
         }
+        wizard = {
+          ...wizard,
+          rateJourney: result['path'],
+          rateCard: result['rateCard']
+        };
+        sessionStorage.setItem('wizard', JSON.stringify(wizard));
         this.selectedRateCard = result;
         this.setFormValues();
         let type = '';
@@ -88,26 +109,34 @@ export class WizardRateDetailsComponent implements OnInit {
 
   addActualRateExchangeInformation(rateId: any) {
     const lead = JSON.parse(sessionStorage.getItem('wizard'))['lead'];
-    this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), { 'rateId': rateId['rateCard']['id'] }).subscribe(result => {
-      this.fields.fields.forEach((field: any) => {
-        if (field.key === "originalRate") {
-          if (!field['metaData']) {
-            field['metaData'] = {};
+    this.service.getLead(lead['id'].toString().concat('/getExchangeRate'), { 'rateId': rateId }).subscribe({ next: result => {
+      if (result['baseCurrencyShortForm'] != result['targetCurrencyShortForm']) {
+        const randomInt = Utility.getRandomNumberBetween(100, 999);
+        this.formConfig.fields.forEach((field: any) => {
+          if (field.key === 'originalRate') {
+            if (!field['metaData']) {
+              field['metaData'] = {};
+            }
+            field['metaData']['labelTooltip'] = '1 ' + result['baseCurrencyShortForm'] + ' = ' + result['exchangeRate'] + ' ' + result['targetCurrencyShortForm'];
+            if (this.selectedRateCard['rateCard'] && (this.selectedRateCard['rateCard']['value'] || this.selectedRateCard['rateCard']['value'] === 0)) {
+              this.form.get('originalRate').setValue(this.setOriginalRateValue() * result['exchangeRate']);
+            }
+            field.id = field.id + randomInt;
           }
-          field['metaData']['labelTooltip'] = "1 " + result['baseCurrencyShortForm'] + " = " + result['exchangeRate'] + " " + result['targetCurrencyShortForm'];
-          this.form.get('originalRate').setValue(this.selectedRateCard['rateCard']['value'] * result['exchangeRate']);
-        }
-      });
-    }, (error) => {
-      this.fields.fields.forEach((field: any) => {
-        if (field.key === "originalRate") {
+        });
+        this.exchangeRate = result['exchangeRate'];
+        this.setFields = [...this.formConfig.fields];
+      }
+    }, error: error => {
+      this.formConfig.fields.forEach((field: any) => {
+        if (field.key === 'originalRate') {
           if (!field['metaData']) {
             field['meta'] = {};
           }
           field['metaData']['labelTooltip'] = null;
         }
       });
-    });
+    }});
   }
 
   searchRateCard(ev: any) {
@@ -119,26 +148,63 @@ export class WizardRateDetailsComponent implements OnInit {
     if (this.discountSubscription) {
       this.discountSubscription.unsubscribe();
     }
-    this.discountSubscription = combineLatest([
-      this.form.get('rate').valueChanges.pipe(),
-      this.form.get('quantity').valueChanges.pipe(),
-      this.form.get('originalRate').valueChanges.pipe()
-    ]).pipe(debounceTime(500)).subscribe(change => {
-      let val = { rate: this.form.get('rate').value, quantity: this.form.get('quantity').value, originalRate: this.form.get('originalRate').value };
-      if (val['rate'] || val['quantity'] || val['quantity'] === 0 || val['rate'] === 0) {
-        let data = {
-          quantity: val['quantity'],
-          revenueType: this.selectedRateCard['revenueTypeDict'],
-          startDate: this.externalData['startDate'],
-          endDate: this.externalData['endDate']
-        };
-        this.form.get('original_value').setValue(VoiroUtility.rateCalcForGoal({ rate: val['originalRate'], ...data }));
-        this.form.get('value').setValue(Number(VoiroUtility.rateCalcForGoal({ rate: val['rate'], ...data }).toFixed(this.decimalPlaces)));
+    if(this.formConfig?.meta?.enableFlipkartLogics) {
+      const meta = this.formConfig.meta;
+      this.rateCardTreeDisabled = this.flipkartService.isRateCardTreeDisabled(this.externalData)
+
+      if(meta.lineItemNameFields?.length) {
+        meta.lineItemNameFields?.forEach(control => {
+          this.form.get(control)?.valueChanges.subscribe(change => {
+            setTimeout(() => {
+              if(this.form.get(control).touched) {
+                this.flipkartService.setLineItemName(this.form, this.externalData, change);
+              }
+            },);
+          })
+        })
       }
-      if (val['originalRate'] && (val['rate'] || val['rate'] === 0)) {
-        this.discount = ((val['originalRate'] - val['rate']) / val['originalRate']) * 100;
+
+      if(meta.rateCalculationFields?.length) {
+        let lookUpkeysChangeListener: Observable<any>[] = [];
+        meta.rateCalculationFields.forEach((field: string) => {
+          field && this.form?.controls?.[field] ? lookUpkeysChangeListener.push(this.form.get(field).valueChanges.pipe()) : '';
+        });
+        this.discountSubscription = combineLatest(lookUpkeysChangeListener).pipe(debounceTime(500)).subscribe(change => {
+          this.flipkartService.setQuantityandValueForFlipkart(this.form, this.selectedRateCard);
+          if (this.form.controls['originalRate'] && this.form.controls['rate']) {
+            let val = { rate: Number(this.form.controls['rate'].value), originalRate: Number(this.form.controls['originalRate'].value) };
+            if (val['originalRate'] && (val['rate'] || val['rate'] === 0)) {
+              this.discount = Number(100 - ((val['rate'] / val['originalRate']) * 100));
+            }
+          }
+        });
       }
-    });
+
+    } else {
+      this.discountSubscription = combineLatest([
+        this.form.get('rate').valueChanges.pipe(),
+        this.form.get('quantity').valueChanges.pipe(),
+        this.form.get('originalRate').valueChanges.pipe()
+      ]).pipe(debounceTime(500)).subscribe(change => {
+        let val = { rate: change[0], quantity: change[1], originalRate: change[2] };
+  
+        if (val['rate'] || val['quantity'] || val['quantity'] === 0 || val['rate'] === 0) {
+          let data = {
+            quantity: val['quantity'],
+            revenueType: this.selectedRateCard['revenueTypeDict'],
+            startDate: this.externalData['startDate'],
+            endDate: this.externalData['endDate']
+          };
+          this.form.get('original_value').setValue(VoiroUtility.rateCalcForGoal({ rate: val['originalRate'], ...data }));
+          this.form.get('value').setValue(Number(VoiroUtility.rateCalcForGoal({ rate: val['rate'], ...data }).toFixed(this.decimalPlaces)));
+          this.form.get('original_value').markAsDirty();
+          this.form.get('value').markAsDirty();
+        }
+        if (val['originalRate'] && (val['rate'] || val['rate'] === 0)) {
+          this.discount = ((val['originalRate'] - val['rate']) / val['originalRate']) * 100;
+        }
+      });
+    }
     setTimeout(() => {
       this.setFormValues();
     }, 1000);
@@ -153,57 +219,61 @@ export class WizardRateDetailsComponent implements OnInit {
       this.form.get('rate_card_name').setValue(this.selectedRateCard['journey'] && this.selectedRateCard['journey']['name'] ? this.selectedRateCard['journey']['name'] : '');
       this.form.get('rateCard').setValue(this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : ''));
       if (this.selectedRateCard['rateCard'] && (this.selectedRateCard['rateCard']['value'] || this.selectedRateCard['rateCard']['value'] === 0)) {
-        this.form.get('originalRate').setValue(this.setOriginalRateValue());
+        this.form.get('originalRate').setValue(this.exchangeRate ? (this.setOriginalRateValue() * this.exchangeRate) : this.setOriginalRateValue());
       }
       if (this.form.controls['platform_type']) {
-        this.form.get('platform_type').setValue(this.selectedRateCard['platform_type_name'] ? this.selectedRateCard['platform_type_id'] : '');
+        this.form.get('platform_type').setValue(this.selectedRateCard['platform_type'] ? this.selectedRateCard['platform_type'] : null);
       }
-      this.addActualRateExchangeInformation(this.selectedRateCard);
+      if (this.formConfig?.meta?.enableFlipkartLogics && this.selectedRateCard?.journey?.id) {
+        this.apiService.getRateCardProperty(this.selectedRateCard?.journey?.id).subscribe(res=> {
+          if (res?.results?.[0]) {
+            this.form.get('lineItemDateRange').setValue([new Date(res.results[0].startDate), new Date(res.results[0].endDate)]);
+            this.form.controls['lineItemDateRange'].markAsDirty();
+            this.cdr.detectChanges();
+          }
+        })
+      }
+      if (!this.exchangeRate) {
+        this.addActualRateExchangeInformation(this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : ''));
+      } else {
+        this.exchangeRate = null;
+      }
       this.setBillableMetric();
       this.cdr.detectChanges();
     }
   }
 
   submitForm(event: any) {
-    let data = JSON.parse(sessionStorage.getItem("wizard"));
-    if (!data) {
-      data = {};
+    if (event) {
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('wizard')), event, this.fieldConfiguration);
+      Object.assign(data, { discount: this.discount });
+      sessionStorage.setItem('wizard', JSON.stringify(data));
     }
-    Object.assign(data, event);
-    Object.assign(data, {
-      discount: this.discount
-    });
-    sessionStorage.setItem("wizard", JSON.stringify(data));
+  }
+
+  saveProcessedData(event: any) {
+    if (event) {
+      if (event?.rateCard && Object.keys(event?.rateCard)?.length && event?.rateCard?.id) {
+        event.rateCard = event.rateCard.id;
+      }
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('wizardProcessed')), event, this.fieldConfiguration);
+      sessionStorage.setItem('wizardProcessed', JSON.stringify(data));
+    }
     setTimeout(() => {
       this.valueUpdated.emit(true);
     }, 200);
   }
 
-  saveProcessedData(event: any) {
-    let data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-    let changedFieldsArr = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
-    if (!data) {
-      data = {};
-    }
-    if (!changedFieldsArr) {
-      changedFieldsArr = [];
-    }
-    changedFieldsArr = changedFieldsArr.concat(Object.keys(event));
-    Object.assign(data, event);
-    sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
-    sessionStorage.setItem("fieldsProcessed", JSON.stringify(changedFieldsArr));
-  }
-
-  formConfig(fields: any) {
-    this.fields = fields;
-    if (fields?.meta?.decimalPlaces) {
-      this.decimalPlaces = fields.meta['decimalPlaces'];
+  formConfiguration(formConfig: any) {
+    this.formConfig = formConfig;
+    if (formConfig?.meta?.decimalPlaces) {
+      this.decimalPlaces = formConfig.meta['decimalPlaces'];
     }
   }
 
   setBillableMetric() {
-    if(this.fields?.fields && Array.isArray(this.fields.fields)) {
-      const billableMetricField = this.fields.fields.filter(el => el.key === 'billable_metric');
+    if(this.formConfig?.fields && Array.isArray(this.formConfig.fields)) {
+      const billableMetricField = this.formConfig.fields.filter(el => el.key === 'billable_metric');
       if(this.selectedRateCard?.['path'] && billableMetricField?.[0]?.metaData && !this.form['isEditForm']) {
         const value = billableMetricField[0].metaData['subLookUp']['value'];
         const url = billableMetricField[0].metaData['subLookUp']['fieldUrl'];
@@ -220,7 +290,7 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   ngOnDestroy() {
-    this.rateCardSubscription.unsubscribe();
-    this.discountSubscription.unsubscribe();
+    if(this.rateCardSubscription) { this.rateCardSubscription.unsubscribe() };
+    if(this.discountSubscription) { this.discountSubscription.unsubscribe() };
   }
 }

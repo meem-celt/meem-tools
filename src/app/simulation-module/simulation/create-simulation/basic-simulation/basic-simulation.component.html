@@ -12,11 +12,11 @@
                 && currentAdServer && activeWizardTab['meta']['warning'][currentAdServer]">
                     {{ activeWizardTab['meta']['warning'][currentAdServer] }}
                 </div>
-                <app-common-form [formName]="activeWizardTab.formGroup" [form]="form" [submit]="submit"
+                <app-common-form [formName]="activeWizardTab.formGroup" [form]="form" [submitWithoutErrorField]="submit"
                     [externalData]="simulationDetailsData" (processedValues)="saveProcessedData($event)"
                     (values)="submitForm($event)" (isFormValid)="checkIfFormValid($event)"
                     (outputFormGroup)="outputFormListener($event)" (formConfig)="currentFormConfig = $event"
-                    [dataManagedExternal]="dataManagedExternal" [showLoader]="false"></app-common-form>
+                    [showLoader]="false"></app-common-form>
             </div>
             <app-simulation-targeting *ngSwitchCase="'targetingComponent'"
                 [targetingType]="targetingType" [tabMeta]="activeWizardTab['meta']"

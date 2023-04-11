@@ -32,13 +32,11 @@ import { SingleDatePickerComponent } from './custom-forms/single-date-picker/sin
 import { FormArrayComponent } from './custom-forms/form-array/form-array.component';
 import { MultiSelectTypeheadDropDownComponent } from './custom-forms/multi-select-typehead-drop-down/multi-select-typehead-drop-down.component';
 import { ColumnSelectionComponent } from './datatable/column-selection/column-selection.component';
-import { DownloadJSONComponent } from './datatable/download-json/download-json.component';
 
 import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { TabsComponent } from './tabs/tabs.component';
 import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
 import { ValueRangeComponent } from './custom-forms/value-range/value-range.component';
-import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-dropdown.component';
 import { KeyValueComponent } from './custom-forms/key-value/key-value.component';
@@ -51,7 +49,6 @@ import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-gr
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { ClickOutsideDirective } from './_directive/click-outside.directive';
-import { ArrayExpandDirective } from './_directive/array-expand.directive';
 import { EllipsesDirective } from './_directive/ellipses.directive';
 import { SetRelativeHeightDirective } from './_directive/set-relative-height.directive';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
@@ -79,7 +76,6 @@ import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton
 import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.component';
 import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
-import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.directive';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
@@ -92,14 +88,13 @@ import { UploadButtonComponent } from './custom-forms/upload-button/upload-butto
 import { PageComponentActionDirective } from './_directive/pageComponentAction/page-component-action.directive';
 import { UploadModalComponent } from './upload-modal/upload-modal.component';
 import { DatatableDocumentsComponent } from './tabs/datatable-documents/datatable-documents.component';
-import { UploadComponent } from './upload-component/upload-component.component';
+import { UploadComponent } from './upload-modal/upload-component/upload-component.component';
 import { FilePreviewComponent } from './file-preview/file-preview.component';
 import { FieldFocusDirective } from './_directive/field-focus.directive';
 import { SearchFocusDirective } from './_directive/search-focus.directive';
 import { ImageUploadComponent } from './custom-forms/image-upload/image-upload.component';
 import { ToggleFieldComponent } from './custom-forms/toggle-field/toggle-field.component';
 import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
-import { RevenueReconciledComponent } from '../revenue-drill-down/revenue-drill-down/revenue-reconciled/revenue-reconciled.component';
 import { RevenueBreakdownWidgetComponent } from './charts/revenue-breakdown-widget/revenue-breakdown-widget.component';
 import { TextAreaComponent } from './custom-forms/text-area/text-area.component';
 import { CreateButtonFormFieldComponent } from './custom-forms/create-button-form-field/create-button-form-field.component';
@@ -108,48 +103,49 @@ import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/mu
 import { CommonFormComponent } from './common-form/common-form.component';
 import { DoubleClickFieldComponent } from './double-click-field/double-click-field.component';
 import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-generic/datatable-documents-generic.component';
+import { NgxOtpInputService } from './custom-forms/ngx-otp-input/ngx-otp-input.service';
 import { ClientNameConventionService } from '../_services/clientNameConvention.service';
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
 import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
 import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
 import { InputLabelComponent } from './custom-forms/input-label/input-label.component';
 import { ErrorStateComponent } from './custom-forms/error-state/error-state.component';
-import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
 import { PercentageCalculatorComponent } from './custom-forms/percentage-calculator/percentage-calculator.component';
 import { DashboardDropdownComponent } from './custom-forms/dashboard-dropdown/dashboard-dropdown.component';
 import { DashboardMutliSelectDropdownComponent } from './custom-forms/dashboard-multi-select-dropdown/dashboard-multi-select-dropdown.component';
+import { YearPickerComponent } from './custom-forms/year-picker/year-picker.component';
 import { YearRangePickerComponent } from './custom-forms/year-range-picker/year-range-picker.component';
+import { FinancialYearPickerComponent } from './custom-forms/financial-year-picker/financial-year-picker.component';
 import { MultiInputFieldsComponent } from './custom-forms/multi-input-fields/multi-input-fields.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 
-import { TopHalfActionComponent } from '../core-module/common/top-half-action/top-half-action.component';
-import { TopHalfButtonComponent } from '../core-module/common/top-half-action/top-half-button/top-half-button.component';
-import { ApprovalButtonComponent } from '../core-module/common/top-half-action/approval-button/approval-button.component';
+import { TopHalfActionComponent } from './top-half-action/top-half-action.component';
+import { TopHalfButtonComponent } from './top-half-action/top-half-button/top-half-button.component';
+import { ApprovalButtonComponent } from './top-half-action/approval-button/approval-button.component';
 
 import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
 import { ContentTreeWrapperComponent } from './custom-forms/content-tree-wrapper/content-tree-wrapper.component';
 import { ContentTreeComponent } from './custom-forms/content-tree-wrapper/content-tree/content-tree.component';
 import { NotificationsPermissionsComponent } from './notifications-permissions/notifications-permissions.component';
 import { MetaDataGridComponent } from './meta-data-grid/meta-data-grid.component';
-import { GridContainerComponent } from './grid-container/grid-container/grid-container.component';
 import { FormatTimeDifferencePipe } from '../_pipes/format-time-difference.pipe';
 import { IconHtmlPipe } from './_pipes/icon-html/icon-html.pipe';
 
 /* Creatives Components */ 
-import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal.component';
+import { CreativesModalComponent } from './creatives/creatives-modal.component';
 import { CreativesEmptyStateComponent } from './creatives/creatives-wizard-tab/creatives-empty-state/creatives-empty-state.component';
-import { CreativesFooterComponent } from '../shared-module/creatives/creatives-footer/creatives-footer.component';
-import { CreativesLinksComponent } from '../shared-module/creatives/creatives-links/creatives-links.component';
-import { CreativesListComponent } from '../shared-module/creatives/creatives-list/creatives-list.component';
+import { CreativesFooterComponent } from './creatives/creatives-footer/creatives-footer.component';
+import { CreativesLinksComponent } from './creatives/creatives-links/creatives-links.component';
+import { CreativesListComponent } from './creatives/creatives-list/creatives-list.component';
 import { CreativesPreviewComponent } from './creatives/creatives-wizard-tab/creatives-preview/creatives-preview.component';
-import { CreativesWizardTabComponent } from '../shared-module/creatives/creatives-wizard-tab/creatives-wizard-tab.component';
+import { CreativesWizardTabComponent } from './creatives/creatives-wizard-tab/creatives-wizard-tab.component';
+import { CreativesNewModalComponent } from './creatives-new/creatives-new-modal.component';
 
 import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-editor.component';
 import { FormatDatePipe } from '../_pipes/formatDate/format-date.pipe';
 
 import { DatatableChartComponent } from './tabs/datatable-chart/datatable-chart.component';
-import { ChartistModule } from 'ng-chartist';
 import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/chart-details.component';
 import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
 import { ClipboardDirective } from './_directive/clipboard.directive';
@@ -166,6 +162,19 @@ import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive
 import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/datatable-toggle.component';
 import { SpecificLoaderComponent } from './specific-loader/specific-loader.component';
 import { RightClickDropdownComponent } from './right-click-dropdown/right-click-dropdown.component';
+import { TerminologyComponent } from './Terminology/terminology.component';
+import { FormatNumberCommasDirective } from './_directive/format-number-commas/format-number-commas.directive';
+import { CampaignSummaryPaneComponent } from '../shared-module/campaign-summary-pane/campaign-summary-pane.component';
+import { EntityOptionsComponent } from '../shared-module/entity-options/entity-options.component';
+import { CommonDropdownComponent } from './common-dropdown/common-dropdown.component';
+import { LoaderComponent } from './loader/loader.component';
+import { PopupInfoComponent } from './popup-info/popup-info.component';
+import { MultiDatepickerComponent } from './custom-forms/multi-datepicker/multi-datepicker.component';
+import { DynamicColumnsComponent } from './datatable/dynamic-columns/dynamic-columns.component';
+import { SimpleDatatableComponent } from './simple-datatable/simple-datatable.component';
+import { StatusIconComponent } from './custom-forms/status-icon/status-icon.component';
+import { NgxEchartsModule } from 'ngx-echarts';
+import { InformationComponent } from './datatable/cell/information/information.component';
 
 @NgModule({
   declarations: [
@@ -190,13 +199,10 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     FormArrayComponent,
     MultiSelectTypeheadDropDownComponent,
     ColumnSelectionComponent,
-    DownloadJSONComponent,
     TabsComponent,
     MultiSelectCheckboxComponent,
     ValueRangeComponent,
-    NonAjaxSearchPipe,
     EllipsesDirective,
-    ArrayExpandDirective,
     SimpleDropdownComponent,
     BooleanCheckboxComponent,
     KeyValueComponent,
@@ -234,7 +240,6 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     SkeltonLoaderComponent,
     MonthPickerComponent,
     MonthRangePickerComponent,
-    BottomHalfDirective,
     BasicDropdownComponent,
     TrackerPartComponent,
     UploadModalComponent,
@@ -259,7 +264,6 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     MultiSelectCheckboxDropdownTogglableComponent,
     CommonFormComponent,
     DoubleClickFieldComponent,
-    RevenueReconciledComponent,
     DatatableDocumentsGenericComponent,
     ClientNameConventionPipe,
     DummyTabComponent,
@@ -267,12 +271,13 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     ClientNameConventionPipe,
     InputLabelComponent,
     ErrorStateComponent,
-    TicketTimelineComponent,
     CheckboxComponent,
     PercentageCalculatorComponent,
     DashboardDropdownComponent,
     DashboardMutliSelectDropdownComponent,
+    YearPickerComponent,
     YearRangePickerComponent,
+    FinancialYearPickerComponent,
     MultiInputFieldsComponent,
     FormatTimePipe,
     CreativesEmptyStateComponent,
@@ -282,12 +287,12 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     CreativesPreviewComponent,
     CreativesModalComponent,
     CreativesWizardTabComponent,
+    CreativesNewModalComponent,
     MultiStepProgressbarComponent,
     ContentTreeWrapperComponent,
     ContentTreeComponent,
     NotificationsPermissionsComponent,
     MetaDataGridComponent,
-    GridContainerComponent,
     FormatTimeDifferencePipe,
     IconHtmlPipe,
     TextBoxEditorComponent,
@@ -311,7 +316,19 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     PatternDirective,
     DatatableToggleComponent,
     SpecificLoaderComponent,
-    RightClickDropdownComponent
+    RightClickDropdownComponent,
+    TerminologyComponent,
+    FormatNumberCommasDirective,
+    CampaignSummaryPaneComponent,
+    EntityOptionsComponent,
+    CommonDropdownComponent,
+    LoaderComponent,
+    PopupInfoComponent,
+    MultiDatepickerComponent,
+    DynamicColumnsComponent,
+    SimpleDatatableComponent,
+    StatusIconComponent,
+    InformationComponent
   ],
   imports: [
     CommonModule,
@@ -329,7 +346,9 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     RouterModule,
     TooltipModule.forRoot(),
     AccordionModule.forRoot(),
-    ChartistModule
+    NgxEchartsModule.forRoot({
+      echarts: () => import('echarts')
+    })
   ],
   exports: [
     TabsComponent,
@@ -341,7 +360,6 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     FilterComponent,
     FormArrayComponent,
     EllipsesDirective,
-    ArrayExpandDirective,
     MultiSelectCheckboxDropdownSmallComponent,
     BreadcrumbCollapseDirective,
     D3RevenueGraphComponent,
@@ -355,7 +373,6 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     FocusOnShowDirective,
     DropdownDirectionDirective,
     SkeltonLoaderComponent,
-    BottomHalfDirective,
     SkeltonLoaderComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
@@ -367,15 +384,12 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     DoubleClickFieldComponent,
     CommonDatatableComponent,
     TypeIconPipe,
-    RevenueReconciledComponent,
     DictToArrayPipe,
     StatusHTMLPipe,
     ClientNameConventionPipe,
-    TicketTimelineComponent,
     FormatTimePipe,
     NotificationsPermissionsComponent,
     MetaDataGridComponent,
-    GridContainerComponent,
     FormatTimeDifferencePipe,
     IconHtmlPipe,
     ClipboardDirective,
@@ -388,11 +402,18 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     NgxOtpInputComponent,
     FormatNumberCommasPipe,
     SpecificLoaderComponent,
-    RightClickDropdownComponent
+    RightClickDropdownComponent,
+    CampaignSummaryPaneComponent,
+    EntityOptionsComponent,
+    DatatableToggleComponent,
+    CommonDropdownComponent,
+    LoaderComponent,
+    PopupInfoComponent,
+    SimpleDatatableComponent,
+    StatusIconComponent
   ],
   providers: [
     FormatNumberPipe,
-    NonAjaxSearchPipe,
     BsModalRef,
     AlignValuesRightPipe,
     ClientNameConventionService,
@@ -403,7 +424,9 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     FormatTimeDifferencePipe,
     DateRangeTimePipe,
     FileSizePipe,
-    FormatDatePipe
+    FormatDatePipe,
+    FormatNumberCommasPipe,
+    NgxOtpInputService
   ],
 })
 export class SharedModuleModule { }
