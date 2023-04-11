@@ -55,8 +55,14 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
         if (item.change_reason == 'Created') {
           let data = {
             "field": "ticket_raised",
-            "history_user": item.user.name,
+            "history_user": item?.username?.name,
             "history_date": item?.modified_date
+          }
+          morphTimeline.push(data)
+        } else if (item.change_reason == 'ticket_sla_breached') {
+          let data = {
+            "field": "sla_breached",
+            "history_date": `${item?.diff.ticket_sla_breached.new[0].name}T00:00:00.000000Z`
           }
           morphTimeline.push(data)
         } else {
@@ -65,7 +71,7 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
               "field": val?.field,
               "old": val?.old,
               "new": val?.new,
-              "history_user": item.user.name,
+              "history_user": item?.username?.name,
               "history_date": item?.modified_date
             }
             morphTimeline.push(data)
@@ -74,7 +80,6 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
       })
       this.timeline = this.formatTimeline(morphTimeline);
       this.loaded = true;
-      this.cdr.detectChanges();
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
     })

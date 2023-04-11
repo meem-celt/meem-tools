@@ -527,8 +527,7 @@ export class ApiService {
   }
 
   getTicketTimeline(id): Observable<any> {
-    return this.http.get<any>(this.config.ticketTimeline + `${id}&change_reason__in=Created,Updated,Deleted&diff_changes=assignees,expected_due_date,sla_breached&depth=1`, { headers: this.headers });
-  }
+    return this.http.get<any>(this.config.ticketTimeline + `${id}&change_reason__in=Created,Updated,Deleted,ticket_sla_breached&diff_changes=assignees,expected_due_date,ticket_sla_breached&fields=diff,change_reason,modified_date,username`, { headers: this.headers });  }
 
   getLeadReconReport(leadId): Observable<any> {
     return this.http.get<any>(this.config.reports + 'reconReportByLead/' + leadId + '/', { headers: this.headers })
