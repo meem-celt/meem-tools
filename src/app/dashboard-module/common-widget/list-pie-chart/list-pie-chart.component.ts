@@ -1,13 +1,11 @@
 import { Component, OnInit, Input, ElementRef, ViewChild, HostListener, ChangeDetectorRef } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
-import { IChartistData, IPieChartOptions } from 'chartist';
-import { ChartType } from 'ng-chartist';
-import ChartistFillDonut from 'chartist-plugin-fill-donut';
-import { format, formatDistance, addDays, subDays, isSameDay, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, isPast, differenceInDays, differenceInSeconds } from 'date-fns/esm';
-import { environment } from 'src/environments/environment';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { lastValueFrom } from 'rxjs';
+import { format, formatDistance, addDays, subDays, isSameDay, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, isPast, differenceInDays, differenceInSeconds } from 'date-fns/esm';
+import { EChartsOption } from 'echarts';
+import { ApiService } from 'src/app/_services/api.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UserService } from 'src/app/_services/user.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'dashboard-list-pie-chart',
@@ -22,17 +20,83 @@ export class ListPieChartComponent implements OnInit {
   user: string;
   data = [];
   PieGraph = true;
-  chartType: ChartType = 'Pie';
-  inventoryWidgetData: IChartistData = { series: [], labels: [] };
-  inventoryWidgetOptions: IPieChartOptions = {
-    showLabel: false,
-    donut: true,
-    height: '114px',
-    donutWidth: 12,
-    donutSolid: true,
-    plugins: [
-
-    ],
+  chartOption: EChartsOption = {
+    tooltip: {
+      trigger: 'item',
+      backgroundColor: '#11131e',
+      borderWidth: 0,
+      formatter: (item: any) => {
+        let tooltip = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ml-3">';
+        tooltip += item.value + '</span></div><div class="d-flex align-items-center"><div>';
+        tooltip += '<span class="oval mr-2" style="background-color: ' + item.color + ';"></span></div>';
+        tooltip += '<div class="sub-text l-color text-uppercase">' + item.name + '</div></div></div>';
+        return tooltip;
+      },
+      position: (point: any, params: any, dom: any, rect: any, size: any) => {
+        let x = point[0];
+        let y = point[1];
+        let viewWidth = size.viewSize[0];
+        let viewHeight = size.viewSize[1];
+        let boxWidth = size.contentSize[0];
+        let boxHeight = size.contentSize[1];
+        let posX = 0;
+        let posY = 0;
+        
+        if (x >= viewWidth / 2) {
+          if (x - boxWidth - 15 > 15) {
+            posX = x - boxWidth - 15; 
+          } else {
+            posX = 15;
+          }
+        } else {
+          if (x + 15 > viewWidth - boxWidth - 15) {
+            posX = viewWidth - boxWidth - 15; 
+          } else {
+            posX = x + 15; 
+          }
+        }
+        if (y >= viewHeight / 2) {
+          if (y - boxHeight - 15 > 15) {
+            posY = y - boxHeight - 15; 
+          } else {
+            posY = 15;
+          }
+        } else {
+          if (y + 15 > viewHeight - boxHeight - 15) {
+            posY = viewHeight - boxHeight - 15; 
+          } else {
+            posY = y + 15; 
+          }
+        }
+        return [posX, posY];
+      },
+      textStyle: {
+        fontSize: 10
+      }
+    },
+    series: [
+      {
+        name: '',
+        type: 'pie',
+        radius: ['65%', '90%'],
+        clockwise: false,
+        label: {
+          show: false
+        },
+        labelLine: {
+          show: false
+        },
+        data: [],
+        color: [],
+        emphasis: {
+          itemStyle: {
+            shadowBlur: 10,
+            shadowOffsetX: 0,
+            shadowColor: 'rgba(0, 0, 0, 0.5)'
+          }
+        }
+      }
+    ]
   };
   count = {};
   disabled = false;
@@ -237,6 +301,7 @@ export class ListPieChartComponent implements OnInit {
 
     if (this.config['view'] == 'both') {
       let pieData = [];
+      let colors = [];
       let countTotal = 0;
       let today = '';
       let data1 = this.config['data_pie_chart']['pie_chart'];
@@ -246,11 +311,11 @@ export class ListPieChartComponent implements OnInit {
       for (let i = 0; i < data1.length; i++) {
         this.count[data1[i]['title']] = 0;
         if (data1[i]['title'] == 'Overdue') {
-          color = 'failed';
+          color = '#FD0F36';
         } else if (data1[i]['title'] == 'Resolved') {
-          color = 'live-green';
+          color = '#19D27E';
         } else {
-          color = 'orange-peel';
+          color = '#FF9800';
         }
 
         if (!(data1[i]['title'] == 'Overdue' && this.selectedOption2['value'] == 'today')) {
@@ -279,22 +344,24 @@ export class ListPieChartComponent implements OnInit {
           let countUrl = this.config['dataUrl'][data1[i]['value']].replace("{0}", dates2).replace("{3}", view).replace("{4}", "count/?");
           await lastValueFrom(this.service.getListPieWidgetData(countUrl)).then((result) => {
             this.count[data1[i]['title']] = result;
-            if (result && parseInt(result) > 0) {
-              pieData.push({ 'name': data1[i]['title'], 'data': result, 'className': color });
-              countTotal += parseInt(result);
-            }
+            pieData.push({ 'name': data1[i]['title'], 'value': result });
+            colors.push(color)
+            countTotal += parseInt(result);
           });
         }
       }
+      console.log(pieData, colors);
 
-      this.inventoryWidgetData.series = pieData;
-      this.inventoryWidgetOptions.plugins.push(ChartistFillDonut({
-        items: [
-          {
-            content: '<h5 class="t-18 w-color">' + countTotal + '</h5>'
-          }
-        ]
-      }));
+      this.chartOption.series[0].color = [...colors];
+      this.chartOption.series[0].data = [...pieData];
+      this.chartOption.series[0].label = {
+        color: '#FFF',
+        fontSize: '14',
+        position: 'center',
+        formatter: () => {
+          return countTotal;
+        }
+      };
 
       for (let i = 0; i < data2.length; i++) {
         if (this.type == 'action_items' && data2[i]['value'] == 'created') {

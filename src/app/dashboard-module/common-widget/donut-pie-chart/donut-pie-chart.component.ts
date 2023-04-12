@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { EChartsOption } from 'echarts';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MetricService } from 'src/app/_services/metric.service';
 import { UtilsService } from 'src/app/_services/utils.service';

@@ -41,6 +41,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   download = 0;
   scrollApi: boolean;
   searchFields: string[];
+  customChart = false;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private metricService: MetricService,
     private dataShare: DataShareService) { }
@@ -64,6 +65,9 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   setInitialData() {
     if (!this.config.chart_type) {
       this.config.chart_type = 'Line';
+    }
+    if (this.config?.chart_type === 'ListPie') {
+      this.customChart = true;
     }
     if (!this.config.height) {
       this.config.height = 1;
@@ -93,7 +97,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   getData() {
-    if (this.config?.chart_type === 'ListPie') {
+    if (this.customChart) {
       this.resultsArrived(false);
       return;
     }
