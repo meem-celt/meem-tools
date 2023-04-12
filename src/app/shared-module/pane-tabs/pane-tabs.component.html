@@ -24,7 +24,7 @@
         [ngClass]="position !== 'horizontal' ? (i === activeTabIndex ? 'activeTab': 'sg-color') + (i !== activeTabIndex ? ' cursor' : '') + (small ? '' : ' ts6') + (position === 'vertical' ? ' mr-3 text-nowrap' : ' ml-4') : 
         (i === activeTabIndex ? 'bow-color wsp-color': 'd-color') + (i !== activeTabIndex ? ' cursor' : '') + ' sbh-12 fw-400 d-flex justify-content-between align-items-center py-3 pl-4'">
         <span *ngIf="icons?.length" [innerHTML]="icons[i]"></span>
-        {{ paneTab?.displayName ? paneTab.displayName : paneTab }} {{ count?.length ? ('(' + count[i] + ')') : '' }}
+        {{ (paneTab?.displayName ? paneTab.displayName : paneTab) | clientNameConvention | async }} {{ count?.length ? ('(' + count[i] + ')') : '' }}
         <span *ngIf="isValid?.length" [ngClass]="isValid[i] ? 'icon2-check blgr-color' : 'icon2-fail bwn-color'"
             class="ml-1 text-center pww-color ic-12"></span>
         <span [ngClass]="i === activeTabIndex ? 'd-block': 'd-none'" class="icon2-chevron-right ic-12 d-color mr-3 op-8"

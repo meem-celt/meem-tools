@@ -90,8 +90,8 @@ export class ParentComponent {
     if (minDate && minDate > startDate && (!editValue || !isSameDay(editValue, startDate))) {
       let displayMinDate = format(new Date(minDate), "dd MMM' ''").concat(format(new Date(minDate), 'yy'));
       let displayEditValue = editValue ? format(new Date(editValue), "dd MMM' ''").concat(format(new Date(editValue), 'yy')) : '';
-      form.setErrors({ 'customError': (single ? '' : 'Start ') + 'Date cannot be before ' + displayMinDate + (editValue ? ' except ' + displayEditValue : '') });
-      form.controls[fields.key].setErrors({ 'customError': (single ? '' : 'Start ') + 'Date cannot be before ' + displayMinDate + (editValue && !isSameDay(minDate, editValue) ? ' except ' + displayEditValue : '') });
+      form.setErrors({ 'customError': (single ? fields.label : 'Start Date') + ' cannot be before ' + displayMinDate + (editValue ? ' except ' + displayEditValue : '') });
+      form.controls[fields.key].setErrors({ 'customError': (single ? fields.label : 'Start Date') + ' cannot be before ' + displayMinDate + (editValue && !isSameDay(minDate, editValue) ? ' except ' + displayEditValue : '') });
       return true;
     }
     form.setErrors(null);
