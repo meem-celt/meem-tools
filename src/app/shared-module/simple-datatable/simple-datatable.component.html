@@ -5,7 +5,7 @@
 		<thead>
 			<tr>
 				<th *ngFor="let column of columns;let i=index" scope="row"
-					class="booked sbh-10 text-uppercase pt-3 pb-0 px-2 border-right border-bottom bmc-color header ts6 seperator">
+					class="booked sbh-10 text-uppercase pt-3 pb-0 px-2 border-end border-bottom bmc-color header ts6 seperator">
 					<div class="text-center">{{ column?.displayName ?? '-' }}</div>
 				</th>
 			</tr>
@@ -13,7 +13,7 @@
 		<tbody>
 			<tr *ngFor="let item of data;let i=index">
 				<td *ngFor="let column of columns;let i =index"
-					class="revenue-months sbh-14 pt-2 pb-3 pb-0 border-top-0 border-right seperator bmc-color w-color">
+					class="revenue-months sbh-14 pt-2 pb-3 pb-0 border-top-0 border-end seperator bmc-color w-color">
 					<app-cell [cellValue]="item[column.dataKey]" [cellColumn]="column" [viewBy]="viewBy"></app-cell>
 				</td>
 			</tr>

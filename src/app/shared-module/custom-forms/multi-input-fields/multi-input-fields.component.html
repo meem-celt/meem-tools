@@ -5,7 +5,7 @@
                 <app-input-fields *ngFor="let field of formFields; let i=index;" 
                     [ngClass]="(isVertical ? ((a.get(field.key)?.touched || a.get(field.key)?.dirty) && a.get(field.key)?.invalid ? 'mb-3' : '') : (!field?.metaData?.isHidden) ? 'me-2' : '') + ' ' + (field?.metaData?.extraCSS ?? '')" 
                     [ngStyle]="field?.metaData?.style" [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
-                <div class="hover-options-text ms-3 justify-content-center remove-button mt-3 pt-3 pe-2" [ngClass]="meta?.isRemoveButtonHidden ? 'd-none' : (isVertical ? 'd-flex' : 'd-flex cursor')"
+                <div class="hover-options-text ms-3 justify-content-center remove-button mt-3 pt-3 pe-2" [ngClass]="meta?.isRemoveButtonHidden ? 'd-none' : (isVertical ? 'd-flex' : 'd-flex cursor mt-4')"
                     (click)="!isVertical && deleteItem(i)">
                     <span [ngClass]="isVertical ? 'btn btn-secondary btn-failed align-items-center' : 'icon2-cross ic-12 cg-color mt-1'"
                         (click)="isVertical && deleteItem(i)">{{ isVertical ? ' - Remove' : '' }}</span>

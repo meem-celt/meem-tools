@@ -68,7 +68,7 @@
                 </div>
             </div>
             <div class="col px-3 my-3" *ngIf="fetchDropdOwnData">
-                <div class="text-uppercase l-color sbh-10 ls6 mb-2">Selected Items ({{ valueDropDown.length }})</div>
+                <div class="text-uppercase l-color sbh-10 ls6 mb-2" style="width: 200px;">Selected Items ({{ valueDropDown.length }})</div>
                 <div style="height: 240px; overflow-y: auto;" #scrollBottom>
                     <span class="tag badge badge-pill badge-primary mt-2 me-2" *ngFor="let val of valueDropDown">
                         <span class="text">{{ fields['custome_display_key'] ? val[fields['custome_display_key']] : val.name }}</span>
