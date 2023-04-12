@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@angular/core';
-import { ChartType } from 'ng-chartist';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { addDays, differenceInCalendarDays, format, sub, subDays, toDate } from 'date-fns/esm';
@@ -12,7 +11,6 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
   styleUrls: ['./stack-bar-chart.component.scss']
 })
 export class StackBarChartComponent implements OnInit {
-  type: ChartType = 'Bar';
   @Input() currentTab;
   @Input() pageId;
   @Input() externalData;
