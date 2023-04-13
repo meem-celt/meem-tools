@@ -652,7 +652,7 @@ export class FieldControlService {
                       key: field.key, 
                       metaData: { 
                         isCustomField: true, 
-                        customFieldDict: field.customFieldDict ?? 'customFields' 
+                        customFieldDict: field?.metaData?.customFieldDict ?? 'customFields' 
                       } 
                     };
                   });

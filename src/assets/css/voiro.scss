@@ -13,6 +13,7 @@
   z-index: 1100;
   opacity: 0;
   max-width: 500px;
+  pointer-events: none;
 }
 
 .ng-tooltip:after {
@@ -200,7 +201,7 @@ i.targeting_count_icon {
   border-radius: 4px;
   box-shadow: 0 3px 8px 0 rgba(32, 32, 35, 0.2);
   background-color: $white-color;
-  z-index: 10;
+  z-index: 11;
   padding-top: 1rem;
   padding-bottom: 1rem;
     .dropdown-options {

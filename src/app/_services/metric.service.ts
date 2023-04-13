@@ -19,6 +19,7 @@ export class MetricService {
     }
 
     setParams(config: any, filters: any): any {
+        config.params = this.getDynamicConfig(config.params, this.getKeyFromFilter(filters));
         let params: any;
         let dimensionFilters = [];
         let url = config?.url ?? 'core/report/';
@@ -196,6 +197,38 @@ export class MetricService {
         return returnParams;
     }
 
+    getKeyFromFilter(filters: any): string[] {
+        let keys: string[] = [];
+        Object.keys(filters).forEach((key: string) => {
+            if (typeof(filters[key]) == "object") {
+                if ((Array.isArray(filters[key]) && filters[key].length > 0)
+                        || Object.keys(filters[key]).length > 0) {
+                    keys.push(key);
+                }
+            }
+        });
+        return keys;
+    }
+
+    getDynamicConfig(config: any, filter_or_dimensions: string[] = []): any {
+        const dynamicConfig = config?.dynamicConfig;
+        const lookUpKeys: string[] = dynamicConfig?.lookUpKeys ?? [];
+        const filteredValue = filter_or_dimensions.filter((el: string) => lookUpKeys.includes(el));
+        if (filteredValue.length > 0) {
+            if (dynamicConfig?.report_parameters.hasOwnProperty(filteredValue.join('_'))) {
+                Object.assign(config.reports, dynamicConfig.report_parameters[filteredValue.join('_')]);
+                return config;
+            } else if (dynamicConfig?.report_parameters.hasOwnProperty('default')) {
+                Object.assign(config.reports, dynamicConfig.report_parameters[filteredValue.join('_')]);
+                return config;
+            } else {
+                console.error(filteredValue.join("_") + " key doesn't exist please config");
+            }
+        } else {
+            return config;
+        }
+    }
+
     formatValue(maxValue: any, value: number, suffix = true, currencyFormat: string, decimalsFormat: number, isPercentage = false, formatValues = true, currencyPrefix = '') {
         if (value === undefined || value === null) {
             return '0';
@@ -307,7 +340,8 @@ export class MetricService {
     setDatatableParams(config: any, globalFilter: any, subFilter: any, passed_dimesions = [], sortingFilter, offset, limit, download = false) {
         let reports = [];
         const supported_metrics = this.getSupportedMetrics(passed_dimesions);
-        config.reports.forEach( report => {
+        const dynamicConfig = this.getDynamicConfig(JSON.parse(JSON.stringify(config)), passed_dimesions);
+        dynamicConfig.reports.forEach( report => {
             const dimensions = this.getAllowedDimensions(report.report_parameters, passed_dimesions);
             const metrics = this.getAllowedMetrics(report.report_parameters, supported_metrics);
             if ((dimensions && dimensions.length > 0) || (metrics && metrics.length > 0)) {
