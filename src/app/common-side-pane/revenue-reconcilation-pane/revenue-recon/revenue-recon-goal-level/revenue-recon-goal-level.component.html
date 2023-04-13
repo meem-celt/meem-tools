@@ -65,8 +65,10 @@
                 {{ overrideRevenueIdsArr[j].monthName | date: "MMMM 'yyyy" }} </div>
               <div *ngFor="let field of reconFormFields;let fieldIndex = index;" class="mt-3"
                 [ngClass]="getColSize(field.key)">
-                <app-input-fields [fields]="field" [form]="a" *ngIf="field.key === 'reconDateRange'">
-                </app-input-fields>
+                <div class="px-3">
+                  <app-input-fields [fields]="field" [form]="a" *ngIf="field.key === 'reconDateRange'">
+                  </app-input-fields>
+                </div>
                 <div *ngIf="field.key === 'reconciledBookedRevenue'">
                   <div class="custom-control custom-checkbox d-flex px-0 mx-0"
                     style="position:absolute; left:240px;z-index: 1;top:1px">

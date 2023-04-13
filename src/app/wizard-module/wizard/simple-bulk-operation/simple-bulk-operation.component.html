@@ -1,6 +1,8 @@
 <div class="d-flex justify-content-between col-12 px-4">
-    <app-common-form class="col-3 ps-0" [formName]="'mediaPlanLeadSelector'" [submit]="updatedSubmit"
-        [externalData]="externalData" (outputFormGroup)="outputFormGroupParent($event)"></app-common-form>
+    <div class="col-3 pe-3">
+        <app-common-form [formName]="'mediaPlanLeadSelector'" [submit]="updatedSubmit" [externalData]="externalData"
+            (outputFormGroup)="outputFormGroupParent($event)"></app-common-form>
+    </div>
     <div class="col-9 pe-0">
         <app-meta-data-grid *ngIf="formName && (metaDataConfig | json) != '{}'" [metaDataConfig]="metaDataConfig"
             [data]="data" [componentName]="formName"></app-meta-data-grid>
