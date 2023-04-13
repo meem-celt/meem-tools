@@ -18,12 +18,12 @@
             <div *ngIf="options.length > 0" (scroll)="onScroll($event)" class="overflow-auto" style="height: 150px;">
                 <div *ngIf="selectAll" [ngClass]="(!searchText || 'all'.includes(searchText.toLowerCase())) ? 'd-flex' : 'd-none'" 
                     class="custom-control custom-checkbox dropdown-options my-2 d-flex" (click)="preventDeselect($event)" (change)="setAll()">
-                    <input type="checkbox" class="custom-control-input me-2 mb-2" [id]="'selectAll' + fields.key" [checked]="isCheckedAll">
+                    <input type="checkbox" class="form-check-input me-2 mb-2" [id]="'selectAll' + fields.key" [checked]="isCheckedAll">
                     <label class="custom-control-label t-12 d-color" [for]="'selectAll' + fields.key">All</label>
                 </div>
                 <div *ngFor="let opt of options" class="custom-control custom-checkbox dropdown-options my-2 d-flex" (change)="setValue(opt, $event)">
                     <ng-container *ngIf="opt !== -1">
-                        <input type="checkbox" class="custom-control-input me-2 mb-2" [id]="opt[pkKey] + fields.key" [checked]="isChecked(opt[pkKey])">
+                        <input type="checkbox" class="form-check-input me-2 mb-2" [id]="opt[pkKey] + fields.key" [checked]="isChecked(opt[pkKey])">
                         <label class="custom-control-label t-12 d-color" [for]="opt[pkKey] + fields.key">{{opt.name}}</label>
                     </ng-container>
                 </div>

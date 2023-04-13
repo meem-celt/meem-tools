@@ -19,7 +19,7 @@
             [ngClass]= "field.key !== 'timeZone' ? 'mx-3' : 'mx-0'"> 
                 <div class="custom-control custom-checkbox d-flex px-0 mx-0" *ngIf="field.key == 'timeZone'"
                  style="position:absolute; left:75px;z-index: 1;">
-                  <input class="custom-control-input me-2 mb-2" id="{{excludeTimeIdArr[i].id}}" type="checkbox"
+                  <input class="form-check-input me-2 mb-2" id="{{excludeTimeIdArr[i].id}}" type="checkbox"
                     (click)="disableForm($event,i,a)" [checked]="excludeTimeIdArr[i].checked">
                   <label class="align-items-center d-flex custom-control-label text-nowrap justify-content-center"
                     for="{{excludeTimeIdArr[i].id}}">

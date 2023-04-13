@@ -13,8 +13,8 @@
 
   <div id="horizontal-scroll" (scroll)="!singleCheckbox && scroll()" class="overflow-auto text-12 d-color scrollable-menu"
     [ngClass]="singleCheckbox ? 'ms-4' : 'p-2'">
-    <div class="custom-control custom-checkbox my-2 d-flex" *ngFor="let option of options; let i = index;">
-      <input class="custom-control-input" type="checkbox" id="item{{option[pkKey]}}{{fields.key}}"
+    <div class="custom-control custom-checkbox ms-1 my-2 d-flex" *ngFor="let option of options; let i = index;">
+      <input class="form-check-input" type="checkbox" id="item{{option[pkKey]}}{{fields.key}}"
         (change)="updateSelection($event, option[pkKey])" [checked]="checkIfAlreadySelected(option[pkKey])">
       <label class="align-items-center d-flex custom-control-label t-12 d-color" for="item{{option[pkKey]}}{{fields.key}}">
         {{option.name? option.name: option[pkKey]}}

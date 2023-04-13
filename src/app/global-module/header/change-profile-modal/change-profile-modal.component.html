@@ -29,7 +29,7 @@
           </div>
           <div class="modal-footer d-flex justify-content-between">
             <div [hidden]="fileDropped" class="t-12 custom-control custom-checkbox">
-              <input type="checkbox" class="custom-control-input me-2 mb-2 " id="default" [checked]="isDefaultImage"
+              <input type="checkbox" class="form-check-input me-2 mb-2 " id="default" [checked]="isDefaultImage"
                 (change)="isDefaultImage = !isDefaultImage;isDefaultImage ? formValid = true: formValid = false">
               <label class="custom-control-label t-12 d-color" for="default">Display default logo</label>
             </div>

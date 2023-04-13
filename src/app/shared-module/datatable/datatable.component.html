@@ -120,7 +120,7 @@
                             <label for="{{ 'check_box_th' + tableUniqueId }}"></label>
                         </div>
                         <div class="custom-control custom-checkbox" *ngIf="isIndeterminate">
-                            <input type="checkbox" class="custom-control-input me-2 mb-2"
+                            <input type="checkbox" class="custom-control-input ms-0 me-2 mb-2"
                                 id="{{ 'check_box_th' + tableUniqueId }}" [checked]="isHeaderChecked"
                                 (change)="selectAll($event)" [indeterminate]="isIndeterminate">
                             <label class="custom-control-label" for="{{ 'check_box_th' + tableUniqueId }}"></label>

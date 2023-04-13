@@ -84,7 +84,7 @@
 }
 
 
-.custom-control-input:checked~.custom-control-label {
+.form-check-input:checked~.custom-control-label {
     &::before {
         width: 15px;
         height: 15px;

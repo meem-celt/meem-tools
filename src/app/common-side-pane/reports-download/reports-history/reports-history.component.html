@@ -30,7 +30,7 @@
                     <span *ngIf="history.report_meta.type === 'campaign'" class="icon2-campaign cg-color ic-20" [ngClass]="checked.length==0 ? 'meta': 'd-none'"></span>
                     <div class="h-100" [ngClass]="checked.length==0 ? 'action-icon': 'd-flex align-items-center justify-content-center'">
                         <div class="custom-control custom-checkbox" (click)="$event.stopPropagation();">
-                            <input type="checkbox" class="custom-control-input me-2 mb-2" (change)="$event.stopPropagation();check(history.id)" 
+                            <input type="checkbox" class="form-check-input me-2 mb-2" (change)="$event.stopPropagation();check(history.id)" 
                                 [checked]="isChecked(history.id)" [id]="i">
                             <label class="custom-control-label cursor" [for]="i"></label>
                         </div>

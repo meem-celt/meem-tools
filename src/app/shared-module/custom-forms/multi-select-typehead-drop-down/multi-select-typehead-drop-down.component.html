@@ -16,13 +16,13 @@
             </span>
         </div>
        
-        <div class="col dropdown-content d-flex my-2 px-0" *ngIf="show && options" [style]="width ? ('width: ' + width) : ''">
-            <div class="col-12" style="min-height: 280px;" *ngIf="!fetchDropdOwnData">
+        <div class="col dropdown-content position-relative overflow-hidden d-flex my-2 px-0" *ngIf="show && options" [style]="width ? ('width: ' + width) : ''">
+            <div class="w-100" style="min-height: 280px;" *ngIf="!fetchDropdOwnData">
                 <div class="spinner text-center" style="padding-top: 140px;">
                     <span class="spinner-border text-primary align-middle"></span>
                 </div>
             </div>
-            <div [ngClass]="leftColWidth ? leftColWidth : 'col-5'" class="border-end" *ngIf="fetchDropdOwnData">
+            <div [ngClass]="leftColWidth ? leftColWidth : 'col-5'" class="border-end ps-3" *ngIf="fetchDropdOwnData">
                 <div class="input-group inside px-3 mb-2 mt-3">
                     <div class="input-group-prepend">
                         <span class="input-group-text">
@@ -33,7 +33,7 @@
                     (keyup)="onKeyUp($event)" autocomplete="off" appPrefixFocus appFieldFocus
                         searchFocus>
                 </div>
-                <div class="mb-2 ps-1" style="height:200px; overflow-y: auto;" id="multi-select-typehead-scroll"
+                <div class="mb-2 ps-1" style="height:240px; overflow-y: auto;" id="multi-select-typehead-scroll"
                     (scroll)="scroll()">
                     <div class="col-12" style="min-height: 280px;" *ngIf="!fetchSearchData ">
                         <div class="spinner text-center" style="padding-top: 70px;">
@@ -41,18 +41,18 @@
                         </div>
                     </div>
                     <div *ngIf="fetchSearchData">
-                        <div class="custom-control custom-checkbox my-2" *ngIf="selectAllOption" 
+                        <div class="custom-control ms-1 custom-checkbox my-2" *ngIf="selectAllOption" 
                             [ngClass]="(!searchText || 'all'.includes(searchText.toLowerCase())) ? 'd-flex' : 'd-none'">
-                            <input class="custom-control-input me-2 mb-2 cursor" type="checkbox" id="itemSelectAll"
+                            <input class="form-check-input me-2 mb-2 cursor" type="checkbox" id="itemSelectAll"
                                 (change)="selectAll($event);" [checked]="selectAllValue">
                             <label class="align-items-center d-flex custom-control-label t-12 cursor"
                                 for="itemSelectAll" [ngClass]="selectAllValue ? 'pb-color':'d-color'">
                                 All
                             </label>
                         </div>
-                        <div class="custom-control custom-checkbox my-2 d-flex"
+                        <div class="custom-control ms-1 my-2 d-flex"
                             *ngFor="let option of options; let i = index;">
-                            <input class="custom-control-input me-2 mb-2" type="checkbox" id="item{{option.id}}"
+                            <input class="form-check-input mx-2 mb-2" type="checkbox" id="item{{option.id}}"
                                 [ngClass]="fields.disabled? 'cursor-disabled' : 'cursor'"
                                 (change)="setValue(option);" [checked]="isSelect(option.id)"
                                 [disabled]="fields.disabled">
