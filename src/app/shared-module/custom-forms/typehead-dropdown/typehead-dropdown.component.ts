@@ -382,7 +382,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   setUrlByOtherField(lookUp, id) {
-    console.log(lookUp, id)
     if (lookUp['setUrl']) {
       let url = this.fields.metaData['lookUp']['fieldUrl'];
       if (lookUp['setUrlByName']) {
@@ -813,7 +812,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.params['search'] = Utility.getUrlasciiEnoded(search);
     if (this.fields.url) {
       this.next = 0;
-      console.log("here")
       this.getData();
     }
   }
