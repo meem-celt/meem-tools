@@ -209,6 +209,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         if (this.form.controls[this.fields.key].value && typeof this.form.controls[this.fields.key].value === "string") {
           if (this.fields.url.includes('constants')) {
             this.setIDName({ 'name': this.form.controls[this.fields.key].value, "id": this.form.controls[this.fields.key].value });
+          } else if (this.fields.metaData?.isPlainValue) {
+            this.setValue({ 'name': this.form.controls[this.fields.key].value, "id": this.form.controls[this.fields.key].value });
           } else {
             if (this.fields.metaData && this.fields.metaData.hasOwnProperty('customNameField')) {
               let obj = {};
@@ -380,6 +382,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   setUrlByOtherField(lookUp, id) {
+    console.log(lookUp, id)
     if (lookUp['setUrl']) {
       let url = this.fields.metaData['lookUp']['fieldUrl'];
       if (lookUp['setUrlByName']) {
@@ -810,6 +813,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.params['search'] = Utility.getUrlasciiEnoded(search);
     if (this.fields.url) {
       this.next = 0;
+      console.log("here")
       this.getData();
     }
   }
