@@ -4,7 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { lastValueFrom, forkJoin, Observable, map, catchError, of } from 'rxjs';
+import { lastValueFrom, forkJoin, Observable, map, catchError, of, tap } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { UntypedFormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
@@ -116,6 +116,8 @@ export class WizardService {
     }
 
     async createEditWizardData(metaDataURL: any, submitFormData: any, id: string, duplicateData: boolean, formType: string): Promise<any> {
+        let wizardSession = JSON.parse(sessionStorage.getItem('wizard'));
+        let wizardProcessedSession = JSON.parse(sessionStorage.getItem('wizardProcessed'));
         let isError = false;
         let createEditUrl = metaDataURL['url'];
         let newSubmitFormData: any;
@@ -154,12 +156,14 @@ export class WizardService {
         let api: Observable<any>;
         if (metaDataURL['isArray']) {
             let reformedData = [];
+            let keyFrom;
             Object.keys(newSubmitFormData).forEach(el => {
+                keyFrom = el;
                 reformedData.push(...newSubmitFormData[el]);
             });
             if (reformedData?.length) {
                 let apiArray: Observable<any>[] = [];
-                reformedData.forEach((rowData: any) => {
+                reformedData.forEach((rowData: any, index: number) => {
                     if (metaDataURL?.addResponseKey) {
                         rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
                     }
@@ -170,7 +174,12 @@ export class WizardService {
                     if (rowData?.id) {
                         apiArray.push(this.service.patchBaseURL(createEditUrl, rowData.id, rowData).pipe(catchError(err => { err?.error ? err.error['apiStatus'] = err.status : ''; return of(err?.error); })));
                     } else {
-                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; return of(error?.error); })));
+                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(tap(
+                            response => {
+                                wizardSession[keyFrom][index] = Object.assign(rowData, {'id': response.id });
+                                wizardProcessedSession[keyFrom][index] = Object.assign(rowData, {'id': response.id });
+                            }
+                        ), catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; return of(error?.error); })));
                     }
                 });
                 api = forkJoin(apiArray);
@@ -196,7 +205,12 @@ export class WizardService {
             }
             isError = Array.isArray(result) && result.some(el => el.hasOwnProperty('apiStatus')) ? true : false;
             this.toNavigate(isError, metaDataURL, id, duplicateData);
-            return Array.isArray(result) && isError ? result : true;
+            const response = Array.isArray(result) && isError ? result : true;
+            if (response == true) {
+                sessionStorage.setItem('wizard', JSON.stringify(wizardSession));
+                sessionStorage.setItem('wizardProcessed', JSON.stringify(wizardProcessedSession));
+            }
+            return response;
         }, (error) => {
             isError = true;
             if (this.apiCount == 1) {
