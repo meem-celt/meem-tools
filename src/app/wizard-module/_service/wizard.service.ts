@@ -206,7 +206,7 @@ export class WizardService {
             isError = Array.isArray(result) && result.some(el => el.hasOwnProperty('apiStatus')) ? true : false;
             this.toNavigate(isError, metaDataURL, id, duplicateData);
             const response = Array.isArray(result) && isError ? result : true;
-            if (response == true) {
+            if (response == true && this.createAnother == 'submitWithoutClose') {
                 sessionStorage.setItem('wizard', JSON.stringify(wizardSession));
                 sessionStorage.setItem('wizardProcessed', JSON.stringify(wizardProcessedSession));
             }

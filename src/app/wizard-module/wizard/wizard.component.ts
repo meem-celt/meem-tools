@@ -321,7 +321,9 @@ export class WizardComponent implements OnInit {
       });
       this.errorSummary = {};
       if (result === true) {
-        this.externalData = JSON.parse(sessionStorage.getItem('wizard'));
+        if (this.buttonAction == 'submitWithoutClose') {
+          this.externalData = JSON.parse(sessionStorage.getItem('wizard'));
+        }
         this.setTargetSummaryData(0);
         this.createAnother = false;
         this.dataShare.setRateCardJourney({});
