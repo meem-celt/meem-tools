@@ -43,6 +43,7 @@ export class TicketPaneComponent implements OnInit {
       this.status = result.status ? result.status.name : 'To do';
       this.contextName = result.content_type ? result.content_type.model : '';
       result.content_type.model === 'lineitem' ? result.content_type.model = 'lineItem' : '';
+      result.content_type.model === 'campaignadtarget' ? result.content_type.model = 'goal' : '';
       this.service.getBaseURL(`core/${result.content_type.model}/${result.object_id}/?fields=name`).subscribe(res => {
         this.name = res.name;
         this.loaded = true;

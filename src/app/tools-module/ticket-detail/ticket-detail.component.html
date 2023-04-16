@@ -1,4 +1,4 @@
-<div class="container-fluid row col mx-0 p-0 ticket-detail">
+<div class="container-fluid col mx-0 p-0 ticket-detail">
     <div class="w-100 main d-inline-flex flex-row">
         <div class="col-8 ps-0 main">
             <div class="mx-0 p-0">
@@ -11,7 +11,7 @@
                     </div>
                     <div class="d-flex col flex-column p-0" id="ticket-detail">
                         <div class="top-half">
-                            <div class="d-flex row mx-0 align-items-end mb-5">
+                            <div class="d-flex mx-0 align-items-end mb-5">
                                 <div style="width: 60%;">
                                     <app-common-form [externalData]="ticketDetails" [formName]="page" [column]="true"
                                         (isFormValid)="isFormValid = $event" [submit]="submit"
@@ -24,7 +24,7 @@
                                 <app-top-half-action class="d-flex align-items-center px-0 ps-4 mx-0 mb-1">
                                 </app-top-half-action>
                             </div>
-                            <div class="d-flex row mx-0">
+                            <div class="d-flex mx-0">
                                 <app-meta-data-grid class="w-80 me-2" [entityId]="id"
                                     [componentName]="'TicketDetailComponent'" [metaDataConfig]="metaDataConfig"
                                     (outputData)="getBaseData($event)"></app-meta-data-grid>
@@ -37,7 +37,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-4 px-0 pt-5" setRelativeHeight>
+        <div class="col-4 ps-3 pt-5" setRelativeHeight>
             <app-ticket-timeline [id]="id" [showHeader]="true"></app-ticket-timeline>
         </div>
     </div>
