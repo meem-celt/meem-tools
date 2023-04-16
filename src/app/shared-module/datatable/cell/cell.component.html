@@ -243,8 +243,10 @@
                 [innerHTML]="(cellColumn?.meta?.lookUpKey && cellValue[cellColumn.meta.lookUpKey] ? cellValue[cellColumn.meta.lookUpKey] : cellValue) | iconHtml : 'ic-14 d-color'"
                 placement="top" container="body" [tooltip]="cellColumn?.meta?.disableStatus ? tooltip : ''"
                 *ngIf="cellValue"></span>
-            <span class="ml-1" placement="top" container="body" [tooltip]="tooltip">
-                {{ cellValue ? (cellValue.toString().toLowerCase() | titlecase) : '-' }}</span>
+                <span class="ml-1" placement="top" container="body" [tooltip]="tooltip" *ngIf="!cellColumn?.meta?.disableStatus">
+                    {{ (cellColumn?.meta?.lookUpKey && cellValue[cellColumn.meta.lookUpKey] ?
+                    (cellValue[cellColumn.meta.lookUpKey]).toLowerCase() : cellValue ? (cellValue.toString().toLowerCase() | titlecase) : '-')
+                    }}</span>
         </div>
     </span>
     <span *ngIf="cellColumn.columnType==='datatableToggle'" [ngClass]="endAction ? 'end-date' : ''">
