@@ -782,6 +782,7 @@ export class UtilsService {
       case 'Proposal' : return this.config.proposal.replace(this.config.baseUrl,'');
       case 'Proposal line item' : return this.config.proposalLineItem.replace(this.config.baseUrl,'');
       case 'Campaign ad target': return this.config.goal.replace(this.config.baseUrl,'');
+      case 'campaignadtarget': return this.config.goal.replace(this.config.baseUrl,'');
       case 'Advertiser': return this.config.advertiser.replace(this.config.baseUrl,'');
       case 'Brand': return this.config.brand.replace(this.config.baseUrl,'');
       case 'Agency': return this.config.agency.replace(this.config.baseUrl,'');

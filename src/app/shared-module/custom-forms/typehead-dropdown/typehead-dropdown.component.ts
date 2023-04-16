@@ -455,7 +455,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if(this.fields.metaData['lookUp']['setDataFilterArray']){
         this.fields.metaData['lookUp']['setDataFilterArray'].find((element, index)=>{
           if(this.fields.metaData['lookUp']['setDataFilterArray'][index]['setDataFilterUrl']==this.activeUrl){
-            url = url + this.fields.metaData['lookUp']['setDataFilterArray'][index]['filterField'] + this.urlId +'&';
+            return url = url + this.fields.metaData['lookUp']['setDataFilterArray'][index]['filterField'] + this.urlId +'&';
           }
         })
       }
