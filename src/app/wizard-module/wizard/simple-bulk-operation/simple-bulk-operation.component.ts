@@ -45,11 +45,11 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     private utilService: UtilsService) { }
 
   ngAfterViewInit(): void {
-    this.setArrayFormGroup();
     this.primaryFormName = this.tabConfig?.formGroup;
     this.formName = this.tabConfig?.meta?.secondayForm?.formName;
     this.metaDataConfig = this.tabConfig?.meta?.metaDataConfig;
     this.arrayField = this.tabConfig.meta?.arrayFieldName;
+    this.setArrayFormGroup();
     this.cdr.detectChanges();
   }
 
@@ -203,7 +203,9 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
 
   setArrayFormGroup() {
     const formName = this.formName + '_' + this.arrayField;
+    console.log(formName);
     this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
+      console.log(result);
       if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
         this.arrayFormField = this.fieldCS.toExistingFormFieldObjects(this.arrayFormField, result['results'][0]['fields']);
       }
