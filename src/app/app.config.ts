@@ -29,6 +29,7 @@ export class AppConfig {
     public readonly lineItem = this.gethost() + 'core/lineItem/';
     public readonly goal = this.gethost() + 'core/goal/';
     public readonly ticket = this.gethost() + 'core/ticket/';
+    public readonly ticketTimeline = this.gethost() + 'core/change_history/get_field_change_data/?content_type__model=ticket&object_id=';
     public readonly salesxLineItemUrl = this.gethost() + 'salesx/lineItem/';
     public readonly radioButtonOptions = this.gethost() + 'cosmetix/radioButtonOptions/';
     public readonly checkboxOptions = this.gethost() + 'cosmetix/checkboxOptions/';
