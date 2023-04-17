@@ -116,8 +116,18 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
 
   executionPlannerLogic() {
     this.parentFormGroup.valueChanges.pipe(debounceTime(1000)).subscribe(() => {
-      this.data = Object.assign({}, this.parentFormGroup.getRawValue());
-      this.cdr.detectChanges();
+      if(this.parentFormGroup.touched && this.parentFormGroup.valid && this.tabConfig.meta?.executionPlannerAPI) {
+        let getParams = {};
+        Object.keys(this.parentFormGroup.getRawValue()).forEach(key => {
+          getParams[key] = this.fieldCS.getProcessedData(this.parentFormGroup.getRawValue()[key]);
+        });
+        this.api.postBaseURL(this.tabConfig.meta.executionPlannerAPI, getParams).subscribe({
+          next: result => {
+            this.data = Object.assign({}, result);
+          }
+        });
+        this.cdr.detectChanges();
+      }
     });
   }
 

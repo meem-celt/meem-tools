@@ -53,7 +53,8 @@ export class WizardService {
         let api_urls: any[];
         this.apiCount = 0;
         if (wizardData?.meta?.api_urls) {
-            api_urls = wizardData.meta.api_urls;
+            const apiUrlsMeta = wizardData?.meta?.api_urls;
+            api_urls = Array.isArray(apiUrlsMeta) ? apiUrlsMeta : (typeof (createAnother) === 'string' && apiUrlsMeta?.[createAnother]) ? apiUrlsMeta[createAnother]  : (apiUrlsMeta?.['submit']) ?? [];
         } else {
             api_urls = [{ url: wizardData.url, setNavigation: true, setNavigationKey: 'id', orderingSequence: 1 }];
         }
