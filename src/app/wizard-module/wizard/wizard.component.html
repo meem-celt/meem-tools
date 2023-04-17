@@ -57,9 +57,9 @@
                                     <span class="ml-1 icon2-chevron-right ic-10"></span>
                                 </button>
                                 <button *ngIf="!showSummary && tabConfig?.meta?.submitWithoutCloseButtonText" [disabled]="isConfigDisabled || disableButton" (click)="buttonAction='submitWithoutClose';disableButton=true;handleTabChanged(wizardTabs.length)" 
-                                    class="btn wizard-btn ml-3">{{ tabConfig?.meta?.submitWithoutCloseButtonText ?? (id ? 'Update' : 'Create') }}</button>
+                                    class="btn wizard-btn ml-3 ms-3">{{ tabConfig?.meta?.submitWithoutCloseButtonText ?? (id ? 'Update' : 'Create') }}</button>
                                 <button *ngIf="!showSummary" [disabled]="isConfigDisabled || disableButton" (click)="buttonAction='';disableButton=true;handleTabChanged(wizardTabs.length)" 
-                                    class="btn wizard-btn ml-3">{{ duplicateData ? 'Duplicate' : tabConfig?.meta?.buttonText ?? (id ? 'Update' : 'Create') }}</button>
+                                    class="btn wizard-btn ml-3 ms-3">{{ duplicateData ? 'Duplicate' : tabConfig?.meta?.buttonText ?? (id ? 'Update' : 'Create') }}</button>
                             </div>
                         </div>
                     </div>
