@@ -203,9 +203,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
 
   setArrayFormGroup() {
     const formName = this.formName + '_' + this.arrayField;
-    console.log(formName);
     this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
-      console.log(result);
       if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
         this.arrayFormField = this.fieldCS.toExistingFormFieldObjects(this.arrayFormField, result['results'][0]['fields']);
       }
