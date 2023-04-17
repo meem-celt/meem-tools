@@ -108,6 +108,9 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   addActualRateExchangeInformation(rateId: any) {
+    if (!rateId) {
+      return;
+    }
     const lead = JSON.parse(sessionStorage.getItem('wizard'))['lead'];
     this.service.getLead(lead['id'].toString().concat('/getExchangeRate'), { 'rateId': rateId }).subscribe({ next: result => {
       if (result['baseCurrencyShortForm'] != result['targetCurrencyShortForm']) {
