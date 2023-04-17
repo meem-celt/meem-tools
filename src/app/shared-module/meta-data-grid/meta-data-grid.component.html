@@ -2,11 +2,10 @@
   backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
 
 <div *ngIf="metaDataLoaded" class="grid-container"
-  [style]="'grid-template-' + renderBy +': ' + (metaDataConfig?.gridTemplate ? metaDataConfig.gridTemplate : 'repeat(' + itemsInOneFlow + ', minmax(0, 1fr))') + ';
-  height : ' + (metaDataConfig?.height ? metaDataConfig.height : '')"
+  [style]="'grid-template-' + renderBy +': ' + (metaDataConfig?.gridTemplate ? metaDataConfig.gridTemplate : 'repeat(' + itemsInOneFlow + ', minmax(0, 1fr))') + '; height : ' + (metaDataConfig?.height ? metaDataConfig.height : '')"
   [ngClass]="gridContainerClass">
   <div *ngFor="let data of data_dict | slice: 0: metaCountDisplay; let i = index" class="grid-item"
-    [ngClass]="{ 'meta-empty-box': metaDataConfig.isDetailPage && !data.name && ((data_dict.length <= 12) || (data_dict.length > 12 && i!=data_dict.length-1)), 'meta-empty-box-white': !metaDataConfig.isDetailPage && !data.name, 'p-0': (!data.name && !metaDataConfig.isDetailPage) }"
+    [ngClass]="{ 'meta-empty-box': (metaDataConfig?.mode === 'dark' || (metaDataConfig.isDetailPage && ((data_dict.length <= 12) || (data_dict.length > 12 && i!=data_dict.length-1)))) && !data.name, 'meta-empty-box-white p-0': !metaDataConfig.isDetailPage && !data.name && metaDataConfig?.mode !== 'dark' }"
     [ngStyle]="{'width': metaDataConfig.isDetailPage? detailPageGridItemWidth: ''}"
     [style]="'padding:' + (data?.config?.padding ? data.config.padding : '20px')">
     <span *ngIf="data.name && !(metaDataConfig.isDetailPage && i == 11 && data_dict.length > 12 && !isExpanded)"

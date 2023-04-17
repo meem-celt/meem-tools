@@ -1357,17 +1357,20 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
-  async handleRightClickSelection(event) {
+  async handleRightClickSelection(event: any) {
     const url = this.getEndActionUrl();
     const rowData = event.data;
-    const id = event.data[this.rowAction.id_selector];
+    let id = rowData[this.rowAction.id_selector];
     let detailPageUrl = this.dataTableConfig?.detailPageUrl;
     const rightClickConfig = this.dataTableConfig?.meta?.rightClickConfig || {};
     if (this.footerTitle == "Commitment") {
       detailPageUrl = detailPageUrl.replace('advertiserId', this.currentTab.id);
     }
+    if (rightClickConfig?.id_selector?.[event.option.name] && rowData[rightClickConfig.id_selector[event.option.name]]) {
+      id = rowData[rightClickConfig.id_selector[event.option.name]];
+    }
     this.dataShare.setRightClickEntityDetails({
-      url: url, id: id, data: event.data
+      url: url, id: id, data: rowData
     });
     let addButtonId = this.dataTableConfig?.rowAction?.key;
     if (addButtonId.charAt(addButtonId.length - 1) == '/') {
@@ -1376,7 +1379,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     let data = { id: id, name: event?.data?.name, content_type_name: event?.data?.content_type_name };
     let resolvedData = {};
     if (rightClickConfig?.keyMapping && typeof rightClickConfig?.keyMapping === "object" && event?.option?.name && rightClickConfig?.keyMapping?.[event.option.name]) {
-      resolvedData = Utility.renameKeyWithNewName(rightClickConfig.keyMapping[event.option.name], event.data);
+      resolvedData = Utility.renameKeyWithNewName(rightClickConfig.keyMapping[event.option.name], rowData);
     }
     const checkIfAllowedActionMeta = rightClickConfig?.['checkIfAllowedAction']?.[event.option.name];
     let isActionAllowed = true;
@@ -1487,15 +1490,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       case DatatableConfig.SIMPLEBULKWIZARD:
         this.modalService.show(WizardComponent, {
           id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-          ignoreBackdropClick: true, keyboard: false, initialState: { name: 'mediaPlanner', externalData: resolvedData }
-        });
-        break;
-      case DatatableConfig.EXECUTIONPLANNERWIZARD:
-        this.modalService.show(WizardComponent, {
-          id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
           ignoreBackdropClick: true, keyboard: false, initialState: { name: event.option.name, externalData: resolvedData }
         });
-        break;   
+        break;  
     }
     if (event.option?.actionType?.name) {
       this.mixpanelService.dataTableActions('rightClick-' + event.option.actionType.name);

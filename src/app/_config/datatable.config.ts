@@ -53,5 +53,4 @@ export namespace DatatableConfig {
     export const NOTIFICATIONSPANE = 'notificationsPane';
     export const SIMPLEBULKWIZARD = 'simpleBulkWizard';
     export const PREFILLSIDEPANE = 'preFillSidePane';
-    export const EXECUTIONPLANNERWIZARD = 'executionPlannerWizard';
 }

@@ -28,7 +28,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   readOnlyFormLoaded: boolean = false;
   readOnly: boolean = false;
   meta: any;
-  noLabel: boolean = false;
   lookUp: any ={id:''}; 
   currentURL: string;
   style: any;
@@ -44,6 +43,11 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     private dataShare: DataShareService, private fb: UntypedFormBuilder) { }
 
   ngAfterViewInit() {
+    this.meta = this.fields?.metaData;
+    this.title = this.meta?.title ?? '';
+    this.editButton = this.meta?.editTitle ?? '';
+    this.style = this.meta?.style;
+    this.url = this.fields.url;
     this.getFormGroup();
     this.dataShare.getReadOnlyMultiInput().subscribe((result: any) => {
       this.checkUrl = result.url !== this.currentURL; 
@@ -78,17 +82,9 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     let formName  = this.formName + '_' + dynamicFieldPrefix + this.fields.key;
     this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
       if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
-        this.meta = result['results'][0].meta;
-        this.title = result['results'][0].title ?? '';
-        this.editButton = this.meta?.['editTitle'] ? this.meta['editTitle'] : '';
-        this.style = this.meta?.style;
-        this.url = result['results'][0].url;
         this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result['results'][0]['fields']);
         this.form.setControl(this.fields.key, new UntypedFormArray([]));
         this.array = this.form.get(this.fields.key) as UntypedFormArray;
-        if (this.meta && this.meta.noLabel) {
-          this.noLabel = this.meta.noLabel;
-        }
         const multiInputFormFields = JSON.parse(sessionStorage.getItem('multiInputFormFields')) ?? {}; 
         multiInputFormFields[this.fields.key] = this.formFields;
         sessionStorage.setItem('multiInputFormFields', JSON.stringify(multiInputFormFields));

@@ -1,6 +1,6 @@
 import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
-import { combineLatest, debounceTime, lastValueFrom, Subscription } from 'rxjs';
+import { combineLatest, debounce, debounceTime, lastValueFrom, Subscription } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
@@ -26,7 +26,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   @Input() externalData: any;
   @Input() errorResponseAfterSubmit: any
   formName: string;
-  primaryFormName;
+  primaryFormName: string;
   formConfiguration: any;
   changeListnerSubscriberForText: Subscription;
   parentFormGroup: FormGroup;
@@ -36,7 +36,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   metaDataConfig: any = {};
   currentParentRelatedDataId = [];
   updatedSubmit: number;
-  horizontalOrientation = false;
+  arrayField: string;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
@@ -46,9 +46,10 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
 
   ngAfterViewInit(): void {
     this.setArrayFormGroup();
-    this.formName = this.tabConfig?.meta?.secondaryFormName ?? this.tabConfig?.formGroup;
-    this.primaryFormName = this.tabConfig?.meta?.secondaryFormName ? this.tabConfig?.formGroup : 'mediaPlanLeadSelector';
-    this.horizontalOrientation = this.tabConfig?.meta?.horizontalOrientation ?? false;
+    this.primaryFormName = this.tabConfig?.formGroup;
+    this.formName = this.tabConfig?.meta?.secondayForm?.formName;
+    this.metaDataConfig = this.tabConfig?.meta?.metaDataConfig;
+    this.arrayField = this.tabConfig.meta?.arrayFieldName;
     this.cdr.detectChanges();
   }
 
@@ -86,21 +87,32 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
 
   outputFormGroupParent(event: FormGroup) {
     this.parentFormGroup = event;
+    if (this.tabConfig.meta?.logic) {
+      this[this.tabConfig.meta.logic]();
+    }
+  }
+
+  mediaPlanLogic() {
     const lookUpKeys = this.tabConfig.meta?.parentForm?.lookUpKeys;
     let lookUpkeysChangeListner = {};
     lookUpKeys.forEach((field: string) => {
-      if (field && event?.controls?.[field]) {
-        lookUpkeysChangeListner[field] = event.controls[field].valueChanges;
+      if (field && this.parentFormGroup?.controls?.[field]) {
+        lookUpkeysChangeListner[field] = this.parentFormGroup.controls[field].valueChanges;
       }
     });
-    this.changeListnerSubscriberForText = combineLatest(lookUpkeysChangeListner)
-      .pipe(debounceTime(500))
-      .subscribe(change => {
-        this.dataShare.setLoaderState({ loading: true });
-        this.removeNonAssociatedData();
-        this.getSecondaryData(change);
-        this.getPrimaryData(change);
-      });
+    this.changeListnerSubscriberForText = combineLatest(lookUpkeysChangeListner).pipe(debounceTime(500)).subscribe(change => {
+      this.dataShare.setLoaderState({ loading: true });
+      this.removeNonAssociatedData();
+      this.getSecondaryData(change);
+      this.getPrimaryData(change);
+    });
+  }
+
+  executionPlannerLogic() {
+    this.parentFormGroup.valueChanges.pipe(debounceTime(1000)).subscribe(() => {
+      this.data = Object.assign({}, this.parentFormGroup.getRawValue());
+      this.cdr.detectChanges();
+    });
   }
 
   getPrimaryData(params) {
@@ -190,11 +202,10 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   }
 
   setArrayFormGroup() {
-    const formName = this.tabConfig.meta?.secondayForm?.formName;
+    const formName = this.formName + '_' + this.arrayField;
     this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
       if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
         this.arrayFormField = this.fieldCS.toExistingFormFieldObjects(this.arrayFormField, result['results'][0]['fields']);
-        this.metaDataConfig = result['results'][0]?.meta?.metaDataConfig ?? this.metaDataConfig;
       }
     });
   }
@@ -214,9 +225,5 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     setTimeout(() => {
       this.valueUpdated.emit(true);
     }, 200);
-  }
-
-  get arrayField() {
-    return this.tabConfig.meta?.arrayFieldName;
   }
 }
