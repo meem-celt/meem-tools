@@ -300,7 +300,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               if (data && data.results && data.results[0] && data.results[0][this.fields.metaData['lookUp']['populateKey']]) {
                 if (data.results[0][this.fields.metaData['lookUp']['populateKey']].hasOwnProperty('id')){
                   this.form.controls[this.fields.key].setValue(data.results[0][this.fields.metaData['lookUp']['populateKey']]);
-                  this.cdr.detectChanges(); 
                 }                  
               }
             } else {
@@ -315,7 +314,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             }
             if (lookUp['disabled']) {
               this.fields.disabled = true;
-            }
+            }            
+            this.cdr.detectChanges(); 
           });
         } else {
           if (this.fields.metaData['lookUp']['lookUpKeyValue']) {
