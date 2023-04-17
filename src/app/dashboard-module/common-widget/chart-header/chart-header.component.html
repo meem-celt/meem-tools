@@ -14,7 +14,7 @@
             </div>
             <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
                 <span class="circtangle mr-1" [style]="'background-color: ' + metric.color + ';'"></span>
-                <span class="t-10 cg-color">{{ metric.name }}</span>
+                <span class="t-10 cg-color">{{ metric?.name ?? metric?.key }}</span>
             </div>
         </div>
         <div *ngIf="['Line', 'Bar', 'Combine', 'Table', 'MultiTable'].includes(chartType)" class="d-flex">
@@ -58,6 +58,6 @@
     </div>
     <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
         <span class="circtangle mr-1" [style]="'background-color: ' + metric.color + ';'"></span>
-        <span class="t-10 cg-color">{{ metric.name }}</span>
+        <span class="t-10 cg-color">{{ metric?.name ?? metric?.key }}</span>
     </div>
 </div>

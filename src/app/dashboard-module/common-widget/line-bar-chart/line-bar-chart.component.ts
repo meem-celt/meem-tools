@@ -65,30 +65,26 @@ export class LineBarChartComponent implements OnChanges {
         let tooltip = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ml-3 mb-1">';
         tooltip += title + '</span></div><div class="d-flex flex-row align-items-center pt-1">';
         tooltip += '<div class="d-flex flex-column align-items-start pr-3">';
-        let metrics = [...(this.dimensionGraph ? this.chartDimensions : this.chartMetrics)];
+        let metrics = [...(this.dimensionGraph ? this.chartDimensions.filter(dimension => {
+          return typeof this.dimensionGraph != 'string' || this.subFilter?.[this.dimensionGraph].map((value: any) => value.name).includes(dimension.key);
+        }) : this.chartMetrics)];
         for (let i = 0; i < metrics.length; i++) {
           tooltip += '<div class="d-flex flex-row align-items-end"><div>';
           tooltip += '<span class="circtangle mr-2" style="background-color: ' + metrics[i].color + ';">';
-          tooltip += '</span></div><div class="sub-text l-color text-uppercase">' + metrics[i].name + '</div></div>';
+          tooltip += '</span></div><div class="sub-text l-color text-uppercase">' + (metrics[i]?.name ?? metrics[i]?.key) + '</div></div>';
         }
         tooltip += '</div><div class="d-flex flex-column align-items-end">';
         for (let j = 0; j < metrics.length; j++) {
           let value: any;
-          if (this.dimensions) {
+          if (this.dimensions && !this.dimensionGraph) {
             value = this.data.find(el => el[this.dimensions['key']] == items[0].name);
           } else if (this.dimensionGraph) {
             value = this.data.find(el => el[this.timeDimension] == items[0].name && el[this.dimensions['key']] == metrics[j]['key']);
           } else {
             value = this.data.find(el => el[this.timeDimension] == items[0].name);
           }
-          let tooltipValue = value[this.dimensionGraph ? this.chartMetrics[0]['key'] : metrics[j]['key']];
-          if (this.hideAxis) {
-            let metricArray = this.data.map((el: any) => el[metrics[j]['key']]);
-            let maxValue = Math.max.apply(null, metricArray);
-            let minValue = Math.min.apply(null, metricArray);
-            tooltipValue = (tooltipValue * (maxValue - minValue)) + minValue;
-          }
-          tooltip += '<div class="sub-text w-color text-uppercase">' + (value ? this.metricService.formatValue(this.maxValue, value[metrics[j]['key']], false, this.currencyFormat, this.decimalsFormat, metrics[j]['isPercentage'], this.formatValues) : 0) + ' ' + (metrics[j]['isPercentage'] ? '%' : (this.formatValues ? this.maxValue.symbol : '')) + '</div>';
+          let tooltipValue = value?.[this.dimensionGraph ? this.chartMetrics[0]['key'] : metrics[j]['key']];
+          tooltip += '<div class="sub-text w-color text-uppercase">' + (value ? this.metricService.formatValue(this.maxValue, tooltipValue, false, this.currencyFormat, this.decimalsFormat, metrics[j]['isPercentage'], this.formatValues) : 0) + ' ' + (metrics[j]['isPercentage'] ? '%' : (this.formatValues ? this.maxValue.symbol : '')) + '</div>';
         }
         tooltip += '</div></div>';
         return tooltip;
@@ -145,7 +141,7 @@ export class LineBarChartComponent implements OnChanges {
         color: '#6C7499',
         interval: 0,
         formatter: (value: string) => {
-          if (this.dimensions) {
+          if (this.dimensions && !this.dimensionGraph) {
             return value;
           } else {
             if (this.timeDimension == 'month') {
@@ -315,7 +311,7 @@ export class LineBarChartComponent implements OnChanges {
         this.chartMetrics.push({ 
           key: key,
           name: value['name'],
-          chart: value['chart'],
+          chart: value['chart'] ?? this.type,
           prefix: value['prefix'],
           order: value['order'] ?? 1,
           isPercentage: value['isPercentage'],
@@ -334,19 +330,17 @@ export class LineBarChartComponent implements OnChanges {
     if (this.dimensionGraph) {
       let colors = [];
       Object.entries(this.config.dimensions[this.dimensions['key']]).forEach(([key, value]) => {
-        if (typeof this.dimensionGraph == 'string' && !this.subFilter?.[this.dimensionGraph]?.find((dimension: any) => dimension.name == key)) {
-          return;
-        }
         let color = value['color'] ?? this.dataShare.getRandomColor(colors);
         colors.push(color);
         this.chartDimensions.push({ 
           key: key,
           name: value['name'],
-          chart: value['chart'],
+          chart: value['chart'] ?? this.type,
           order: value['order'] ?? 1,
           color: color
         });
       });
+      this.metricsEvent.emit(this.chartDimensions);
     }
   }
 
@@ -398,6 +392,11 @@ export class LineBarChartComponent implements OnChanges {
     if (!initialLoad && this.horizontal) {
       this.invertAxis();
     }
+    if (this.dimensionGraph) {
+      this.metricsEvent.emit(this.chartDimensions.filter(dimension => {
+        return typeof this.dimensionGraph != 'string' || this.subFilter?.[this.dimensionGraph].map((value: any) => value.name).includes(dimension.key);
+      }));
+    }
     this.chartOption.xAxis.data = [];
     this.chartOption.series = [];
     this.endIndex = this.totalLength > (this.startIndex + this.limit) ? (this.startIndex + this.limit) : this.totalLength;
@@ -406,13 +405,15 @@ export class LineBarChartComponent implements OnChanges {
         this.chartOption.xAxis.data.push(this.data[i][this.dimensions['key']]);
       }
     } else {
-      let sortedData = [...this.data].sort((a, b) => new Date(a[this.timeDimension]) > new Date(b[this.timeDimension]) ? 1 : -1);
+      let sortedData = [...new Set(this.data.map(row => row[this.timeDimension]))].sort((a, b) => new Date(a) > new Date(b) ? 1 : -1);
       for (let i = this.startIndex; i < this.endIndex; i++) {
-        let time = new Date(sortedData[i][this.timeDimension]);
+        let time = new Date(sortedData[i]);
         this.chartOption.xAxis.data.push(Utility.toISOLocal(time).split('T')[0]);
       }
     }
-    let arrayToLoop = this.dimensionGraph ? this.chartDimensions : this.chartMetrics;
+    let arrayToLoop = this.dimensionGraph ? this.chartDimensions.filter(dimension => {
+      return typeof this.dimensionGraph != 'string' || this.subFilter?.[this.dimensionGraph].map((value: any) => value.name).includes(dimension.key);
+    }) : this.chartMetrics;
     arrayToLoop.forEach((element: any, index: number) => {
       let series = Object.assign({}, ((this.type === 'Line' || element.chart === 'Line') ? this.lineSeries : this.barSeries));
       Object.assign(series, {
@@ -516,7 +517,7 @@ export class LineBarChartComponent implements OnChanges {
         });
         for (let i = 0; i < this.chartOption.xAxis.data.length; i++) {
           let value: any;
-          if (this.dimensions) {
+          if (this.dimensions && !this.dimensionGraph) {
             value = this.data.find((el: any) => el[this.dimensions['key']] == this.chartOption.xAxis.data[i]);
           } else if (this.dimensionGraph) {
             value = this.data.find((el: any) => el[this.timeDimension] == this.chartOption.xAxis.data[i] && el[this.dimensions['key']] == element['key']);
