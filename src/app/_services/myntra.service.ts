@@ -28,7 +28,7 @@ export class MyntraService {
     const lookUpKeys = meta?.lookUpKeys ?? {};
     if (Object.keys(lookUpKeys).length > 0) {
       let lookUpKeysChangeListeners = this.setChangeListener(lookUpKeys, parentFormGroup);
-      combineLatest(lookUpKeysChangeListeners).pipe(debounceTime(500)).subscribe((changes) => {
+      combineLatest(lookUpKeysChangeListeners).pipe(debounceTime(1000)).subscribe((changes) => {
         if (Object.keys(changes).length === lookUpKeys.length) {
           if (((type === 'recommendationData' && parentFormGroup.touched && parentFormGroup.valid) || type === 'executionPlannerData') && meta?.url) {
             let params = this.setParams(parentFormGroup, meta);
