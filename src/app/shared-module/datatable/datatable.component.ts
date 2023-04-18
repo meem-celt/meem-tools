@@ -249,18 +249,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         }
       }
     }
-    if (changes.dataTableId && changes.dataTableId.currentValue !== undefined) {
+    if ((changes.dataTableId && changes.dataTableId.currentValue !== undefined) 
+      || (changes.customConfig && changes.customConfig.currentValue !== undefined)) {
       this.tableConfig();
       this.resetTable();
       this.loadingIndicator = true;
       this.cdr.detectChanges();
       this.externalData ? this.setExternalData() : '';
-    }
-    if (changes.customConfig && changes.customConfig.currentValue !== undefined) {
-      this.tableConfig();
-      this.resetTable();
-      this.loadingIndicator = true;
-      this.cdr.detectChanges();
     }
     if (changes.filters && changes.filters.currentValue) {
       this.filters = changes.filters.currentValue;
@@ -464,7 +459,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       }
       let screenWidth = window.screen.availWidth;
       let widthTotal = 0;
-      this.columns.forEach(column => {
+      let columns = JSON.parse(JSON.stringify(this.getValidColumns()));
+      columns.forEach(column => {
         if (screenWidth >= 1920) {
           column.width = column.width;
         } else if (screenWidth > 1440 && screenWidth < 1920) {
@@ -492,6 +488,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       if (this.isCheckable) {
         widthTotal += 32;
       }
+      this.columns = columns;
       this.columns[this.columns.length - 1].width = Math.abs(datatableWidth[0].clientWidth - widthTotal);
       this.cdr.detectChanges();
     } else {
@@ -766,8 +763,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   fetch(offset: number, updateAllCount?: boolean, pageChange?: boolean) {
-    this.columns = this.getValidColumns();
-    this.getWidth();
     if (this.dataAPI) {
       this.dataAPI.unsubscribe();
     }
@@ -1873,6 +1868,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         noFormat: true
       });
     }
+  }
+
+  updateDynamicColumn(event: any) {
+    this.dynamicDimensions = event;
+    this.getWidth();
+    this.fetch(this.offset);
   }
 
   ngOnDestroy() {
