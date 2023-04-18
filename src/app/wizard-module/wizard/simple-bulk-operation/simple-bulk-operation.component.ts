@@ -117,25 +117,15 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   }
 
   executionPlannerLogic() {
-    this.tabConfig.meta.getExecutionPlannerRecommendationAPI = {
-      'url' : 'core/lead/1',
-      'lookUpKeys': ['number']
-    }
-
-    this.tabConfig.meta.getExecutionPlannerData = {
-      'url' : 'core/lead/',
-      'lookUpKeys': ["lineItem", "entity"],
-      "paramMapping" : {
-        "entity__name" : "entity_name",
-        "lineItem" : "entity_id"
-      },
-      "updateDataKeys" : ["number"]
-    }
-    let extraMeta = {
+    const extraMeta = {
       'secondFormGroup' : this.secondFormGroup,
       'arrayField' : this.arrayField,
       'arrayFormField' : this.arrayFormField
     }
+    this.parentFormGroup.valueChanges.pipe(debounceTime(1000)).subscribe(() => {
+      this.data = Object.assign({}, this.parentFormGroup.getRawValue());
+      this.cdr.detectChanges();
+    });
     this.myntraService.executionPlannerLogic(this.tabConfig, this.parentFormGroup, extraMeta);
   }
 
