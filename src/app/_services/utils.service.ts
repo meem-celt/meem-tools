@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { lastValueFrom, Observable } from 'rxjs';
+import { combineLatest, debounceTime, lastValueFrom, Observable, skip, startWith, take } from 'rxjs';
 import { ClientNameConventionService } from './clientNameConvention.service';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
@@ -951,6 +951,7 @@ export class UtilsService {
 
   setErrorsForMultiInputFields(errorArr, formArray, meta) {
     errorArr.forEach((response, index) => {
+      let fieldErrorListener: Observable<any>[] = [];
       const controls = formArray.controls?.[index]?.['controls'] ?? '';
       if (controls) {
         formArray.controls[index]['customError'] = [];
@@ -968,11 +969,22 @@ export class UtilsService {
               controls[errorField]['customError'] = response[errorField];
               controls[errorField].markAsDirty();
               controls[errorField].markAsTouched();
+              fieldErrorListener.push(controls[errorField].valueChanges.pipe(startWith(controls[errorField].value)));
             } else {
                errorField !== 'apiStatus' ? formArray.controls[index]['customError'].push(response[errorField]) : '';
             }
           });
         }
+      }
+      if(fieldErrorListener.length > 0) {
+        combineLatest(fieldErrorListener).pipe(skip(1), take(1), debounceTime(1000)).subscribe(res => {
+          Object.keys(controls).forEach(el => {
+            if (controls[el].status === 'INVALID') {
+              controls[el].setErrors(null)
+              controls[el]['customError'] = '';
+            }
+          });
+        });
       }
     });
   }
