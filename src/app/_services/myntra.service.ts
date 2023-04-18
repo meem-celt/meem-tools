@@ -48,9 +48,9 @@ export class MyntraService {
                 this.dataShare.setLoaderState({ loading: false });
               }
             }).catch(error => {
+              this.removeNonAssociatedData(extraMeta);
               this.dataShare.setLoaderState({ loading: false });
             });
-            //  this.cdr.detectChanges();
           }
         }
       });
