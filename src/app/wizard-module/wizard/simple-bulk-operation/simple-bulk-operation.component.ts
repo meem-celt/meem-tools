@@ -1,10 +1,11 @@
 import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
-import { combineLatest, debounce, debounceTime, lastValueFrom, Subscription } from 'rxjs';
+import { combineLatest, debounceTime, lastValueFrom, Subscription } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { MyntraService } from 'src/app/_services/myntra.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -42,7 +43,8 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     private fieldCS: FieldControlService,
     private dataShare: DataShareService,
     private cdr: ChangeDetectorRef,
-    private utilService: UtilsService) { }
+    private utilService: UtilsService,
+    private myntraService: MyntraService) { }
 
   ngAfterViewInit(): void {
     this.primaryFormName = this.tabConfig?.formGroup;
@@ -115,20 +117,26 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   }
 
   executionPlannerLogic() {
-    this.parentFormGroup.valueChanges.pipe(debounceTime(1000)).subscribe(() => {
-      if(this.parentFormGroup.touched && this.parentFormGroup.valid && this.tabConfig.meta?.executionPlannerAPI) {
-        let getParams = {};
-        Object.keys(this.parentFormGroup.getRawValue()).forEach(key => {
-          getParams[key] = this.fieldCS.getProcessedData(this.parentFormGroup.getRawValue()[key]);
-        });
-        this.api.postBaseURL(this.tabConfig.meta.executionPlannerAPI, getParams).subscribe({
-          next: result => {
-            this.data = Object.assign({}, result);
-          }
-        });
-        this.cdr.detectChanges();
-      }
-    });
+    this.tabConfig.meta.getExecutionPlannerRecommendationAPI = {
+      'url' : 'core/lead/1',
+      'lookUpKeys': ['number']
+    }
+
+    this.tabConfig.meta.getExecutionPlannerData = {
+      'url' : 'core/lead/',
+      'lookUpKeys': ["lineItem", "entity"],
+      "paramMapping" : {
+        "entity__name" : "entity_name",
+        "lineItem" : "entity_id"
+      },
+      "updateDataKeys" : ["number"]
+    }
+    let extraMeta = {
+      'secondFormGroup' : this.secondFormGroup,
+      'arrayField' : this.arrayField,
+      'arrayFormField' : this.arrayFormField
+    }
+    this.myntraService.executionPlannerLogic(this.tabConfig, this.parentFormGroup, extraMeta);
   }
 
   getPrimaryData(params) {
