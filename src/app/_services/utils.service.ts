@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { combineLatest, debounceTime, lastValueFrom, Observable, skip, startWith, take } from 'rxjs';
+import { combineLatest, debounceTime, lastValueFrom, Observable, skip, startWith, Subscription, take } from 'rxjs';
 import { ClientNameConventionService } from './clientNameConvention.service';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
@@ -977,11 +977,12 @@ export class UtilsService {
         }
       }
       if(fieldErrorListener.length > 0) {
-        combineLatest(fieldErrorListener).pipe(skip(1), take(1), debounceTime(1000)).subscribe(res => {
+        let subscription:Subscription = combineLatest(fieldErrorListener).pipe(skip(1), take(1), debounceTime(1000)).subscribe(res => {
           Object.keys(controls).forEach(el => {
             if (controls[el].status === 'INVALID') {
               controls[el].setErrors(null)
               controls[el]['customError'] = '';
+              if (subscription) { subscription.unsubscribe() };
             }
           });
         });
