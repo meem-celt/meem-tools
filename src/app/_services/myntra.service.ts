@@ -9,7 +9,7 @@ import { DataShareService } from './dataShare.service';
 @Injectable({
   providedIn: 'root'
 })
-export class MyntraService {
+export class executionPlannerService {
 
   constructor(private api: ApiService,
     private dataShare: DataShareService,

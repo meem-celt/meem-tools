@@ -5,7 +5,7 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { MyntraService } from 'src/app/_services/myntra.service';
+import { executionPlannerService } from 'src/app/_services/myntra.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -44,7 +44,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     private dataShare: DataShareService,
     private cdr: ChangeDetectorRef,
     private utilService: UtilsService,
-    private myntraService: MyntraService) { }
+    private executionPlannerService: executionPlannerService) { }
 
   ngAfterViewInit(): void {
     this.primaryFormName = this.tabConfig?.formGroup;
@@ -126,7 +126,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       this.data = Object.assign({}, this.parentFormGroup.getRawValue());
       this.cdr.detectChanges();
     });
-    this.myntraService.executionPlannerLogic(this.tabConfig, this.parentFormGroup, extraMeta);
+    this.executionPlannerService.executionPlannerLogic(this.tabConfig, this.parentFormGroup, extraMeta);
   }
 
   getPrimaryData(params) {
