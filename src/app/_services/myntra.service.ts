@@ -33,12 +33,14 @@ export class MyntraService {
           if (((type === 'recommendationData' && parentFormGroup.touched && parentFormGroup.valid) || type === 'executionPlannerData') && meta?.url) {
             let params = this.setParams(parentFormGroup, meta);
             this.dataShare.setLoaderState({ loading: true });
-            lastValueFrom(this.api.postBaseURL(meta.url, params)).then(result => {
-              if (result?.meta_data && result?.data) {
+            const api = meta?.apiType === 'get' ? this.api.getBaseURL(meta.url + this.api.toQueryParams(params)) : this.api.postBaseURL(meta.url , this.api.toQueryParams(params));
+            lastValueFrom(api).then(result => {
+              if (result?.metadata && Array.isArray(result?.data)) {
                 if (Array.isArray(meta?.updateDataKeys)) {
                   meta.updateDataKeys.forEach(el => {
-                    if (parentFormGroup?.controls?.[el] && result.meta_data?.[el]) {
-                      parentFormGroup.controls[el].setValue(result.meta_data[el], { emitEvent: false });
+                    if (parentFormGroup?.controls?.[el] && (result.metadata?.[el] || !isNaN(result.metadata[el]))) {
+                      parentFormGroup.controls[el].setValue(result.metadata[el], { emitEvent: false });
+                      parentFormGroup.controls[el].disabled();
                       parentFormGroup.controls[el].markAsUntouched();
                     }
                   });
