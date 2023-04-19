@@ -1,5 +1,6 @@
 import { Component, Injector, Input } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
+import { Router } from '@angular/router';
 import { format, isSameDay } from 'date-fns/esm';
 import { Subscription, combineLatest } from 'rxjs';
 import { debounceTime, startWith } from 'rxjs/operators';
@@ -20,6 +21,7 @@ export class ParentComponent {
   params = {};
   dataShareService;
   apiService;
+  routeService;
   changeListenerSubscriber: Subscription;
   valueChangeCount = 0; // Do not remove. Used in eval_code.
   Utility = Utility;
@@ -27,6 +29,7 @@ export class ParentComponent {
   constructor(private injectorObj: Injector) {
     this.dataShareService = this.injectorObj.get(DataShareService);
     this.apiService = this.injectorObj.get(ApiService);
+    this.routeService = this.injectorObj.get(Router);
   }
 
   getAppendedData(results, appendingData) {
@@ -204,4 +207,17 @@ export class ParentComponent {
     }
   }
 
+  setParamsByURL() {
+    if (this.fields.metaData?.['setParamsByURL']) {
+      const meta = this.fields.metaData['setParamsByURL'];
+      let routes = this.routeService.url.split('/');
+      const pageId = routes[routes.length - 1];
+      if (this.fields.metaData?.['setParamsByURL'] && pageId) {
+        let index = meta['routeURL'].findIndex(ele => this.routeService.url.includes(ele.url));
+        if (index > -1 && meta['routeURL'][index]?.param) {
+          this.setParamsWithGetData({ [meta['routeURL'][index].param]: pageId });
+        }
+      }
+    }
+  }
 }

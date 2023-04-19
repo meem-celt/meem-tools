@@ -72,6 +72,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.getValueByShareService();
     this.setDynamicFilters();
     this.processValueUsingValueListener();
+    this.setParamsByURL();
     if (this.form) {
       setTimeout(() => {
         if(!this.form['isEditForm']) {
