@@ -144,9 +144,13 @@ export class DonutPieChartComponent implements OnChanges {
         this.pushChartData(dimension['name'] ?? key, value, dimension['color']);
       });
     } else if (this.config?.metrics && Object.keys(this.config.metrics).length) {
+      let data = Array.isArray(this.data) ? this.data[0] : this.data;
       Object.entries(this.config.metrics).forEach(([key, metric]) => {
-        this.pushChartData(metric['name'] ?? key, this.data[key], metric['color']);
+        this.pushChartData(metric['name'] ?? key, data[key], metric['color']);
       });
+      if (this.config?.showTotal && this.config.showTotal !== true) {
+        this.total = data[this.config.showTotal];
+      }
     } else {
       let dimension = '';
       let metric = [];
@@ -170,6 +174,9 @@ export class DonutPieChartComponent implements OnChanges {
         Object.entries(this.data).forEach(([key, metric]) => {
           this.pushChartData(key, metric);
         });
+        if (this.config?.showTotal && this.config.showTotal !== true) {
+          this.total = data[this.config.showTotal];
+        }
       }
     }
     if (this.total == 0) {
