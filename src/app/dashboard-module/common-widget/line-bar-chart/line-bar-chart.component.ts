@@ -44,6 +44,7 @@ export class LineBarChartComponent implements OnChanges {
   barSeries: any;
   chartInstance: any;
   sizeClass: string;
+  sortedData = [];
   chartOption: any = {
     tooltip: {
       trigger: 'axis',
@@ -372,7 +373,12 @@ export class LineBarChartComponent implements OnChanges {
           this.timeDimension = 'day';
         }
       }
-      this.totalLength = this.data.length;
+      if (this.dimensions && !this.dimensionGraph) {
+        this.sortedData = [...new Set(this.data.map(row => row[this.dimensions['key']]))];
+      } else {
+        this.sortedData = [...new Set(this.data.map(row => row[this.timeDimension]))].sort((a, b) => new Date(a) > new Date(b) ? 1 : -1);
+      }
+      this.totalLength = this.sortedData.length;
       this.setLimit();
       this.showNavigation = this.totalLength > this.limit;
       this.firstLoad = false;
@@ -402,12 +408,11 @@ export class LineBarChartComponent implements OnChanges {
     this.endIndex = this.totalLength > (this.startIndex + this.limit) ? (this.startIndex + this.limit) : this.totalLength;
     if (this.dimensions && !this.dimensionGraph) {
       for (let i = this.startIndex; i < this.endIndex; i++) {
-        this.chartOption.xAxis.data.push(this.data[i][this.dimensions['key']]);
+        this.chartOption.xAxis.data.push(this.sortedData[i]);
       }
     } else {
-      let sortedData = [...new Set(this.data.map(row => row[this.timeDimension]))].sort((a, b) => new Date(a) > new Date(b) ? 1 : -1);
       for (let i = this.startIndex; i < this.endIndex; i++) {
-        let time = new Date(sortedData[i]);
+        let time = new Date(this.sortedData[i]);
         this.chartOption.xAxis.data.push(Utility.toISOLocal(time).split('T')[0]);
       }
     }

@@ -350,7 +350,6 @@ export class ListPieChartComponent implements OnInit {
           });
         }
       }
-      console.log(pieData, colors);
 
       this.chartOption.series[0].color = [...colors];
       this.chartOption.series[0].data = [...pieData];

@@ -193,7 +193,7 @@ li {
     width: calc(100% - 6px);
 }
 
-header {
+:host ::ng-deep header {
 	width: 70px;
 	background-color: $navbar_bg;
 	float: left;
