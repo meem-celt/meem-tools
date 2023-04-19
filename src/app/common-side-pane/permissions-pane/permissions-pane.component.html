@@ -22,7 +22,7 @@
 <div *ngIf="activeTab == 0">
     <!-- Top header form -->
 <div class="d-flex flex-column" *ngIf="loaded && data">
-    <div class="row ms-4 mb-2 me-4 p-0 align-items-center" *ngIf="permission=='admin'">
+    <div class="row ms-2 mb-2 me-4 p-0 align-items-center" *ngIf="permission=='admin'">
         <div class="col-9 p-0">
         <app-common-form [formName]="data.formName" (formLoaded)="formLoaded($event)" [column]="true" [reset]="resetVal" [submit]="submit" (processedValues)="onSubmit($event)"
             [loaderPosition]="expandSidePane ? 80 : 85"></app-common-form>

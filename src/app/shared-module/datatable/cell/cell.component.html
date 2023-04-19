@@ -173,7 +173,7 @@
 
     <span *ngIf="cellColumn.columnType==='multiValues' && contentTypeValue" [ngClass]="endAction ? 'end-date' : ''">
         <div class="d-flex flex-column" *ngFor="let columnValue of cellColumn.value['lookUpColumn']['columnValues']">
-            <div class="d-flex flex-row justify-content-evenly" *ngIf="contentTypeValue[columnValue.key]">
+            <div class="d-flex flex-row" *ngIf="contentTypeValue[columnValue.key]">
                 <span *ngIf="columnValue && columnValue.mainIcon"
                     [innerHTML]="contentTypeValue[columnValue.mainIcon] | iconHtml : 'ic-12 d-color pe-2'"
                     [ngClass]="columnValue?.class ? columnValue.class :''">

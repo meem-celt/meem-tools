@@ -3,9 +3,9 @@
         <ng-container *ngIf="!isDatatable || files.length > 0; else empty">
             <div *ngIf="!isDatatable" class="header">
                 <h4 class="sbh-14 d-color pull-left mb-0">Creatives</h4>
-                <button type="button" class="close ms-auto" aria-label="Close" (click)="closeModal()">
+                <span type="button" class="close ms-auto" aria-label="Close" (click)="closeModal()">
                     <span class="icon2-cross fs-16 sg-color ic-12"></span>
-                </button>
+                </span>
             </div>
             <app-pane-tabs *ngIf="tabs.length > 1" [tabs]="tabs" (changeTab)="submitEmitter('changeTab', tabs[$event])"
                 [count]="[count(tabs[0]), count(tabs[1])]"></app-pane-tabs>
