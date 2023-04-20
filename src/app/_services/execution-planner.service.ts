@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { combineLatest, debounceTime, lastValueFrom, skip } from 'rxjs';
+import { combineLatest, debounceTime, lastValueFrom, pairwise } from 'rxjs';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
 import { SimpleBulkOperationService } from './simple-bulk-operation.service';
@@ -8,7 +8,7 @@ import { SimpleBulkOperationService } from './simple-bulk-operation.service';
   providedIn: 'root'
 })
 export class executionPlannerService {
-
+  isRecommendationAPIEnable = false;
   constructor(private api: ApiService,
     private dataShare: DataShareService,
     private simpleBulkService: SimpleBulkOperationService) { }
@@ -26,9 +26,12 @@ export class executionPlannerService {
     const lookUpKeys = meta?.lookUpKeys ?? {};
     if (Object.keys(lookUpKeys).length > 0) {
       let lookUpKeysChangeListeners = this.simpleBulkService.setChangeListener(lookUpKeys, parentFormGroup);
-      combineLatest(lookUpKeysChangeListeners).pipe(debounceTime(1000)).subscribe((changes) => {
-        if (Object.keys(changes).length === lookUpKeys.length) {
-          if (((type === 'recommendationData' && parentFormGroup.touched && parentFormGroup.valid) || type === 'executionPlannerData') && meta?.url) {
+      combineLatest(lookUpKeysChangeListeners).pipe(debounceTime(1000),pairwise()).subscribe(([previousValue, currentValue]) => {
+        if (Object.keys(currentValue).length === lookUpKeys.length) {
+          if (((type === 'recommendationData' && parentFormGroup.touched && parentFormGroup.valid
+            && Object.entries(previousValue).toString() !== Object.entries(currentValue).toString()
+            && this.isRecommendationAPIEnable) || type === 'executionPlannerData') 
+            && meta?.url) {
             let params = this.simpleBulkService.setParams(parentFormGroup, meta);
             this.dataShare.setLoaderState({ loading: true });
             const api = meta?.apiType === 'get' ? this.api.getBaseURL(meta.url + this.api.toQueryParams(params)) : this.api.postBaseURL(meta.url , this.api.toQueryParams(params));
@@ -38,11 +41,12 @@ export class executionPlannerService {
                   meta.updateDataKeys.forEach(el => {
                     if (parentFormGroup?.controls?.[el] && (result.meta_data?.[el] || !isNaN(result.meta_data[el]))) {
                       parentFormGroup.controls[el].setValue(result.meta_data[el], { emitEvent: false });
-                      // parentFormGroup.controls[el].disable();
-                      parentFormGroup.controls[el].markAsUntouched();
+                      parentFormGroup.controls[el].disable();
+                      this.isRecommendationAPIEnable = false;
                     } else {
-                      // parentFormGroup.controls[el].setValue('', { emitEvent: false });
-                      // parentFormGroup.controls[el].enable();
+                      parentFormGroup.controls[el].setValue('', { emitEvent: false });
+                      parentFormGroup.controls[el].enable();
+                      this.isRecommendationAPIEnable = true;
                     }
                   });
                 }
