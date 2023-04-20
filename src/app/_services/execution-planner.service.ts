@@ -40,7 +40,7 @@ export class executionPlannerService {
                   meta.updateDataKeys.forEach(el => {
                     if (parentFormGroup?.controls?.[el] && (result.meta_data?.[el] || !isNaN(result.meta_data[el]))) {
                       parentFormGroup.controls[el].setValue(result.meta_data[el], { emitEvent: false });
-                      parentFormGroup.controls[el].disabled();
+                      parentFormGroup.controls[el].disable();
                       parentFormGroup.controls[el].markAsUntouched();
                     }
                   });
