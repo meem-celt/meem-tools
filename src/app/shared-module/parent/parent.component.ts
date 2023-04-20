@@ -207,17 +207,4 @@ export class ParentComponent {
     }
   }
 
-  setParamsByURL() {
-    if (this.fields.metaData?.['setParamsByURL']) {
-      const meta = this.fields.metaData['setParamsByURL'];
-      let routes = this.routeService.url.split('/');
-      const pageId = routes[routes.length - 1];
-      if (this.fields.metaData?.['setParamsByURL'] && pageId) {
-        let index = meta['routeURL'].findIndex(ele => this.routeService.url.includes(ele.url));
-        if (index > -1 && meta['routeURL'][index]?.param) {
-          this.setParamsWithGetData({ [meta['routeURL'][index].param]: pageId });
-        }
-      }
-    }
-  }
 }
