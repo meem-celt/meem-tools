@@ -1,10 +1,8 @@
-import { ChangeDetectorRef, Injectable } from '@angular/core';
-import { FormArray, FormGroup } from '@angular/forms';
-import { startWith, combineLatest, debounceTime, lastValueFrom, skip } from 'rxjs';
-import { FieldControlService } from '../shared-module/custom-forms/_service/field-control.service';
-import { Utility } from '../_helper/utils';
+import { Injectable } from '@angular/core';
+import { combineLatest, debounceTime, lastValueFrom, skip } from 'rxjs';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
+import { SimpleBulkOperationService } from './simple-bulk-operation.service';
 
 @Injectable({
   providedIn: 'root'
@@ -13,7 +11,7 @@ export class executionPlannerService {
 
   constructor(private api: ApiService,
     private dataShare: DataShareService,
-    private fieldCS: FieldControlService) { }
+    private simpleBulkService: SimpleBulkOperationService) { }
 
   executionPlannerLogic(tabConfig, parentFormGroup, extraMeta) {
     if (tabConfig.meta?.getExecutionPlannerRecommendationAPI) {
@@ -27,11 +25,11 @@ export class executionPlannerService {
   fetchOrSetExecutionPlannerData(meta, type, parentFormGroup, extraMeta) {
     const lookUpKeys = meta?.lookUpKeys ?? {};
     if (Object.keys(lookUpKeys).length > 0) {
-      let lookUpKeysChangeListeners = this.setChangeListener(lookUpKeys, parentFormGroup);
+      let lookUpKeysChangeListeners = this.simpleBulkService.setChangeListener(lookUpKeys, parentFormGroup);
       combineLatest(lookUpKeysChangeListeners).pipe(debounceTime(1000)).subscribe((changes) => {
         if (Object.keys(changes).length === lookUpKeys.length) {
           if (((type === 'recommendationData' && parentFormGroup.touched && parentFormGroup.valid) || type === 'executionPlannerData') && meta?.url) {
-            let params = this.setParams(parentFormGroup, meta);
+            let params = this.simpleBulkService.setParams(parentFormGroup, meta);
             this.dataShare.setLoaderState({ loading: true });
             const api = meta?.apiType === 'get' ? this.api.getBaseURL(meta.url + this.api.toQueryParams(params)) : this.api.postBaseURL(meta.url , this.api.toQueryParams(params));
             lastValueFrom(api).then(result => {
@@ -40,69 +38,25 @@ export class executionPlannerService {
                   meta.updateDataKeys.forEach(el => {
                     if (parentFormGroup?.controls?.[el] && (result.meta_data?.[el] || !isNaN(result.meta_data[el]))) {
                       parentFormGroup.controls[el].setValue(result.meta_data[el], { emitEvent: false });
-                      parentFormGroup.controls[el].disable();
+                      // parentFormGroup.controls[el].disable();
                       parentFormGroup.controls[el].markAsUntouched();
+                    } else {
+                      // parentFormGroup.controls[el].setValue('', { emitEvent: false });
+                      // parentFormGroup.controls[el].enable();
                     }
                   });
                 }
-                this.removeNonAssociatedData(extraMeta);
-                this.addValues(result.data, extraMeta);
+                this.simpleBulkService.removeNonAssociatedData(extraMeta);
+                this.simpleBulkService.addValues(result.data, extraMeta);
               }
               this.dataShare.setLoaderState({ loading: false });
             }).catch(error => {
-              this.removeNonAssociatedData(extraMeta);
+              this.simpleBulkService.removeNonAssociatedData(extraMeta);
               this.dataShare.setLoaderState({ loading: false });
             });
           }
         }
       });
-    }
-  }
-
-  setChangeListener(lookUpKeys, formGroup) {
-    let lookUpKeysChangeListeners = {};
-    lookUpKeys.forEach((field: string) => {
-      if (field && formGroup?.controls?.[field]) {
-        lookUpKeysChangeListeners[field] = formGroup.controls[field].valueChanges.pipe(startWith(formGroup.controls[field].value));
-      }
-    });
-    return lookUpKeysChangeListeners;
-  }
-
-  setParams(formGroup, meta) {
-    let getParams = {};
-    Object.keys(formGroup.getRawValue()).forEach(key => {
-      getParams[key] = this.fieldCS.getProcessedData(formGroup.getRawValue()[key]);
-    });
-    if (meta?.paramMapping) {
-      getParams = Utility.renameKeyWithNewName(meta.paramMapping, getParams);
-    }
-    return getParams;
-  }
-
-  removeNonAssociatedData(extraMeta) {
-    if (extraMeta?.secondFormGroup && extraMeta?.arrayField) {
-      const formArray = (extraMeta.secondFormGroup.controls[extraMeta.arrayField] as FormArray);
-      if (formArray) {
-        formArray.clear();
-      }
-    }
-  }
-
-  addValues(values, extraMeta) {
-    for (let i = 0; i < values.length; i++) {
-      this.addFgToFormArray(values[i], extraMeta);
-    }
-  }
-
-  addFgToFormArray(value, extraMeta) {
-    if (extraMeta?.secondFormGroup && extraMeta?.arrayField && extraMeta?.arrayFormField) {
-      const formArray = (extraMeta.secondFormGroup.controls[extraMeta.arrayField] as FormArray);
-      let fields = [...(extraMeta.arrayFormField)];
-      this.fieldCS.populateValuesToFormFields(fields, value);
-      let fg: FormGroup = this.fieldCS.toFormGroup(fields);
-      this.fieldCS.setValueToFormControl(fg, fields, value);
-      formArray.push(fg);
     }
   }
 }
