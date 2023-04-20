@@ -3,6 +3,7 @@ import { combineLatest, debounceTime, lastValueFrom, pairwise } from 'rxjs';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
 import { SimpleBulkOperationService } from './simple-bulk-operation.service';
+import { UtilsService } from './utils.service';
 
 @Injectable({
   providedIn: 'root'
@@ -11,7 +12,8 @@ export class executionPlannerService {
   isRecommendationAPIEnable = false;
   constructor(private api: ApiService,
     private dataShare: DataShareService,
-    private simpleBulkService: SimpleBulkOperationService) { }
+    private simpleBulkService: SimpleBulkOperationService,
+    private utilService: UtilsService) { }
 
   executionPlannerLogic(tabConfig, parentFormGroup, extraMeta) {
     if (tabConfig.meta?.getExecutionPlannerRecommendationAPI) {
@@ -43,6 +45,8 @@ export class executionPlannerService {
                       parentFormGroup.controls[el].setValue(result.meta_data[el], { emitEvent: false });
                       parentFormGroup.controls[el].disable();
                       this.isRecommendationAPIEnable = false;
+                      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizard")), result);
+                      sessionStorage.setItem("wizard", JSON.stringify(data));
                     } else {
                       parentFormGroup.controls[el].setValue('', { emitEvent: false });
                       parentFormGroup.controls[el].enable();
