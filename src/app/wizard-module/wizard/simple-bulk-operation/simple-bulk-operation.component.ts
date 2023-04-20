@@ -5,7 +5,7 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { executionPlannerService } from 'src/app/_services/myntra.service';
+import { executionPlannerService } from 'src/app/_services/execution-planner.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
