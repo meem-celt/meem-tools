@@ -46,7 +46,9 @@ export class TicketDetailComponent extends DetailPageComponent implements OnInit
       case 'agency':
       case 'lineItem':
       case 'advertiser':
-        return 'id,name'
+        return 'id,name';
+      case 'goal':
+        return 'id,name';
     }
   }
 
@@ -58,6 +60,8 @@ export class TicketDetailComponent extends DetailPageComponent implements OnInit
     // BE issue - ask to redo to avoid this
     if (this.ticketDetails['content_type']['model'] === 'lineitem') {
       this.ticketDetails['content_type']['model'] = 'lineItem';
+    } else if(this.ticketDetails['content_type']['model'] === 'campaignadtarget'){ 
+      this.ticketDetails['content_type']['model'] = 'goal';
     }
     let params = this.getParams(this.ticketDetails['content_type']['model']);
     this.service.getBaseURL(`core/${this.ticketDetails['content_type']['model']}/${this.ticketDetails['object_id']}/?fields=${params}`).subscribe(entityResult => {
