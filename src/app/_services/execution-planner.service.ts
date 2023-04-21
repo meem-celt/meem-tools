@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { combineLatest, debounceTime, lastValueFrom, pairwise } from 'rxjs';
+import { SimpleBulkOperationService } from '../wizard-module/_service/simple-bulk-operation.service';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
-import { SimpleBulkOperationService } from './simple-bulk-operation.service';
 import { UtilsService } from './utils.service';
 
 @Injectable({
