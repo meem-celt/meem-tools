@@ -28,7 +28,7 @@ export class executionPlannerService {
     const lookUpKeys = meta?.lookUpKeys ?? {};
     if (Object.keys(lookUpKeys).length > 0) {
       let lookUpKeysChangeListeners = this.simpleBulkService.setChangeListener(lookUpKeys, parentFormGroup);
-      combineLatest(lookUpKeysChangeListeners).pipe(debounceTime(1000),pairwise()).subscribe(([previousValue, currentValue]) => {
+      combineLatest(lookUpKeysChangeListeners).pipe(pairwise(),debounceTime(1000)).subscribe(([previousValue, currentValue]) => {
         if (Object.keys(currentValue).length === lookUpKeys.length) {
           if (((type === 'recommendationData' && parentFormGroup.touched && parentFormGroup.valid
             && Object.entries(previousValue).toString() !== Object.entries(currentValue).toString()
