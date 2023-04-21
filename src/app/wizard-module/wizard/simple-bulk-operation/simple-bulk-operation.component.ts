@@ -231,13 +231,21 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     }
   }
 
-  saveProcessedData(event: any) {
-    if (event) {
-      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event, this.formConfiguration.fields);
-      sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
-    }
+  savePrimaryProcessedData(event: any) {
+    this.saveDataInSessionStorage(event);
     setTimeout(() => {
       this.valueUpdated.emit(true);
     }, 200);
+  }
+
+  saveProcessedData(event: any) {
+    if (event) {
+      this.saveDataInSessionStorage(event);
+    }
+  }
+
+  saveDataInSessionStorage(event) {
+    let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event, this.formConfiguration.fields);
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
   }
 }
