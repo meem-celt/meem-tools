@@ -5,7 +5,7 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { executionPlannerService } from 'src/app/_services/execution-planner.service';
+import { ExecutionPlannerService } from '../../_service/execution-planner.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -44,7 +44,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     private dataShare: DataShareService,
     private cdr: ChangeDetectorRef,
     private utilService: UtilsService,
-    private executionPlannerService: executionPlannerService) { }
+    private executionPlannerService: ExecutionPlannerService) { }
 
   ngAfterViewInit(): void {
     this.primaryFormName = this.tabConfig?.formGroup;

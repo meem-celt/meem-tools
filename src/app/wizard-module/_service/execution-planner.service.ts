@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
-import { combineLatest, debounceTime, lastValueFrom, pairwise } from 'rxjs';
-import { SimpleBulkOperationService } from '../wizard-module/_service/simple-bulk-operation.service';
-import { ApiService } from './api.service';
-import { DataShareService } from './dataShare.service';
-import { UtilsService } from './utils.service';
+import { combineLatest, pairwise, debounceTime, lastValueFrom } from 'rxjs';
+import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { SimpleBulkOperationService } from './simple-bulk-operation.service';
 
 @Injectable({
   providedIn: 'root'
 })
-export class executionPlannerService {
+export class ExecutionPlannerService {
   isRecommendationAPIEnable = false;
   constructor(private api: ApiService,
     private dataShare: DataShareService,
