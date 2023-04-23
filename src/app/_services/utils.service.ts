@@ -215,6 +215,8 @@ export class UtilsService {
       case 'campaignadtarget': 
       case 'goal': 
         url = url.replace('{page}', 'goalDetail');
+        icon = 'icon2-goals';
+        tooltip = 'Goal';
         break;
       case 'lead': 
         url = url.replace('{page}', 'leadDetail');
@@ -228,9 +230,13 @@ export class UtilsService {
         break;
       case 'proposal': 
         url = url.replace('{page}', 'proposalDetail');
+        icon = "proposal";
+        tooltip = "Proposal Detail";
         break;
       case 'proposalLineItem': 
         url = url.replace('{page}', 'proposalLineItemDetail');
+        icon = "icon3-proposal-line-item";
+        tooltip = "Proposal Line Item";
         break;
       case 'advertiser': 
         url = url.replace('{page}', 'advertiser');
@@ -239,9 +245,13 @@ export class UtilsService {
         break;
       case 'brand': 
         url = url.replace('{page}', 'brand');
+        icon = 'icon2-brand';
+        tooltip = 'Brand';
         break;
       case 'agency': 
         url = url.replace('{page}', 'agency');
+        icon = 'icon2-ageny';
+        tooltip = 'Agency';
         break;
       default:
         break;
