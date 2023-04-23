@@ -175,12 +175,7 @@ export class WizardService {
                     if (rowData?.id) {
                         apiArray.push(this.service.patchBaseURL(createEditUrl, rowData.id, rowData).pipe(catchError(err => { err?.error ? err.error['apiStatus'] = err.status : ''; return of(err?.error); })));
                     } else {
-                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(tap(
-                            response => {
-                                wizardSession[keyFrom][index] = Object.assign(rowData, {'id': response.id });
-                                wizardProcessedSession[keyFrom][index] = Object.assign(rowData, {'id': response.id });
-                            }
-                        ), catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; return of(error?.error); })));
+                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; return of(error?.error); })));
                     }
                 });
                 api = forkJoin(apiArray);
@@ -200,13 +195,11 @@ export class WizardService {
             }
         }
         return await lastValueFrom(api).then(result => {
-            if (Array.isArray(result)) {
-                if (formType === 'wizard') {
+            if (Array.isArray(result) && formType === 'wizard') {
                     result.forEach((rowData, index) => {
                         wizardSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
                         wizardProcessedSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
                     });
-                }
             }
             this.setKeysBasedOnAPIResponse(result, metaDataURL);
             if (this.apiCount == 1) {

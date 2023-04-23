@@ -1355,7 +1355,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   async handleRightClickSelection(event) {
     const url = this.getEndActionUrl();
     const rowData = event.data;
-    const id = event.data[this.rowAction.id_selector];
+    let id = event.data[this.rowAction.id_selector];
+    if(!id){
+      id = rowData.id;
+    }
     let detailPageUrl = this.dataTableConfig?.detailPageUrl;
     const rightClickConfig = this.dataTableConfig?.meta?.rightClickConfig || {};
     if (this.footerTitle == "Commitment") {
@@ -1408,7 +1411,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
       case DatatableConfig.DELETE:
       case DatatableConfig.ARCHIVE:
-        this.showDialogBox(event.option?.actionType?.name, rowData.id, url);
+        this.showDialogBox(event.option?.actionType?.name, id, url);
         break;
 
       case "openInNewTab":
@@ -1451,7 +1454,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           commentEvent.data.name = rowData[rightClickConfig?.commentNameField]
           commentEvent.data.id = id;
         }
-        this.showHistoryPane("commentsPane", commentEvent, this.getAddButtonId(detailPageUrl, addButtonId), rowData.id);
+        this.showHistoryPane("commentsPane", commentEvent, this.getAddButtonId(detailPageUrl, addButtonId), id);
         break;
 
       case "reconcileRevenue":
@@ -1473,7 +1476,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case "createTicket":
-        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true,  paneType: DatatableConfig.FORMPANE, data:{ key:'createTicketTabDisabled', isTab: true, externalData: { 'content_type': { 'id': rowData.content_type_id, 'name': data.content_type_name }, 'object_id' : { 'id' : rowData.id, 'name': data.name } }}, 'permission': event?.data?.current_user_permission});
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true,  paneType: DatatableConfig.FORMPANE, data:{ key:'createTicketTabDisabled', isTab: true, externalData: { 'content_type': { 'id': rowData.content_type_id, 'name': data.content_type_name }, 'object_id' : { 'id' : data.id, 'name': data.name } }}, 'permission': event?.data?.current_user_permission});
         break;
 
       case "updateTicket":
