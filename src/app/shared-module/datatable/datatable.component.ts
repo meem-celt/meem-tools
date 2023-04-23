@@ -1356,7 +1356,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     const url = this.getEndActionUrl();
     const rowData = event.data;
     let id = event.data[this.rowAction.id_selector];
-    if(!id){
+    if (!id) {
       id = rowData.id;
     }
     let detailPageUrl = this.dataTableConfig?.detailPageUrl;

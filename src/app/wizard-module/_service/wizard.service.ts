@@ -196,10 +196,10 @@ export class WizardService {
         }
         return await lastValueFrom(api).then(result => {
             if (Array.isArray(result) && formType === 'wizard') {
-                    result.forEach((rowData, index) => {
-                        wizardSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
-                        wizardProcessedSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
-                    });
+                result.forEach((rowData, index) => {
+                    wizardSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
+                    wizardProcessedSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
+                });
             }
             this.setKeysBasedOnAPIResponse(result, metaDataURL);
             if (this.apiCount == 1) {
