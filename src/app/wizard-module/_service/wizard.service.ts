@@ -116,9 +116,12 @@ export class WizardService {
     }
 
     async createEditWizardData(metaDataURL: any, submitFormData: any, id: string, duplicateData: boolean, formType: string): Promise<any> {
+        let wizardSession = JSON.parse(sessionStorage.getItem('wizard'));
+        let wizardProcessedSession = JSON.parse(sessionStorage.getItem('wizardProcessed'));
         let isError = false;
         let createEditUrl = metaDataURL['url'];
-        let newSubmitFormData: any;
+        let newSubmitFormData: any;        
+        let keyFrom;
         if (metaDataURL['checkToBypassAPI']) {
             const data = JSON.parse(sessionStorage.getItem("wizard"));
             let searchKey = metaDataURL['checkToBypassAPI']['key'];
@@ -190,6 +193,14 @@ export class WizardService {
             }
         }
         return await lastValueFrom(api).then(result => {
+            if (Array.isArray(result)) {
+                if (formType === 'wizard') {
+                    result.forEach((rowData, index) => {
+                        wizardSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
+                        wizardProcessedSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
+                    });
+                }
+            }
             this.setKeysBasedOnAPIResponse(result, metaDataURL);
             if (this.apiCount == 1) {
                 this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')), formType);
