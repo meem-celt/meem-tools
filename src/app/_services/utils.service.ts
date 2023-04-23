@@ -230,8 +230,8 @@ export class UtilsService {
         break;
       case 'proposal': 
         url = url.replace('{page}', 'proposalDetail');
-        icon = "proposal";
-        tooltip = "Proposal Detail";
+        icon = "icon3-proposal";
+        tooltip = "Proposal";
         break;
       case 'proposalLineItem': 
         url = url.replace('{page}', 'proposalLineItemDetail');
@@ -250,7 +250,7 @@ export class UtilsService {
         break;
       case 'agency': 
         url = url.replace('{page}', 'agency');
-        icon = 'icon2-ageny';
+        icon = 'icon2-agency';
         tooltip = 'Agency';
         break;
       default:
