@@ -52,7 +52,7 @@ export class TicketPaneComponent implements OnInit {
   }
 
   setCreativesData(id: number) {
-    this.service.getBaseURL(`creatives/creative/?depth=1&noPagination=true&ordering=created_date&ticket=` + id).subscribe(res => {
+    this.service.getBaseURL(`creatives/creative/?depth=1&noPagination=true&ordering=id&ticket=` + id).subscribe(res => {
       if (res) {
         this.creativeData = { 'details': [ ...res ] }
       }

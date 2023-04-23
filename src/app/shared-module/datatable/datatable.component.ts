@@ -1408,7 +1408,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
       case DatatableConfig.DELETE:
       case DatatableConfig.ARCHIVE:
-        this.showDialogBox(event.option?.actionType?.name, id, url);
+        this.showDialogBox(event.option?.actionType?.name, rowData.id, url);
         break;
 
       case "openInNewTab":
@@ -1451,7 +1451,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           commentEvent.data.name = rowData[rightClickConfig?.commentNameField]
           commentEvent.data.id = id;
         }
-        this.showHistoryPane("commentsPane", commentEvent, this.getAddButtonId(detailPageUrl, addButtonId), id);
+        this.showHistoryPane("commentsPane", commentEvent, this.getAddButtonId(detailPageUrl, addButtonId), rowData.id);
         break;
 
       case "reconcileRevenue":
