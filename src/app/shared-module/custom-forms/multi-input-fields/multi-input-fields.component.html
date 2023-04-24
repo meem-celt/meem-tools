@@ -19,6 +19,9 @@
         </div>
     </div>
     <div *ngIf="array?.['customError']" class="text-danger text-capitaliaze t-12">{{ array['customError'] }}</div>
+    <div *ngIf="array?.['customWarning']" class="warning-color text-capitaliaze t-12">
+        <div *ngFor="let warning of array?.['customWarning'];let i =index" class="d-fex flex-col">{{ warning }}</div>
+    </div>
     <div [ngClass]="isVertical ? 'd-flex justify-content-center mt-1' : ''">
         <button *ngIf="!disabled && (!maxLimit || array.length != maxLimit)" [disabled]="permission == 'view'" type="button" (click)="addItem(true)" [ngClass]="[meta?.isAddButtonHidden ? 'd-none': 'd-block btn p-0 shadow-none']">
             <span [ngClass]="isVertical ? 'btn btn-secondary' : 'pb-color t-12'"> + {{ buttonText }} </span>

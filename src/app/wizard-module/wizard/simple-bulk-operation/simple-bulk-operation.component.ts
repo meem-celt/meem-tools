@@ -236,7 +236,10 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   savePrimaryProcessedData(event: any) {
     this.saveDataInSessionStorage(event);
     setTimeout(() => {
-      this.valueUpdated.emit(true);
+      const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+      if(formArray.value.length > 0) {
+        this.valueUpdated.emit(true);
+      }
     }, 200);
   }
 

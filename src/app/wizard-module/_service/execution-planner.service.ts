@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
+import { FormArray } from '@angular/forms';
 import { combineLatest, pairwise, debounceTime, lastValueFrom } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { UtilsService } from 'src/app/_services/utils.service';
 import { SimpleBulkOperationService } from './simple-bulk-operation.service';
 
 @Injectable({
@@ -23,19 +23,31 @@ export class ExecutionPlannerService {
     }
   }
 
+  setWarningsInSecondForm(extraMeta, overALlErrors) {
+    if (extraMeta?.secondFormGroup && extraMeta?.arrayField) {
+      const formArray = (extraMeta.secondFormGroup.controls[extraMeta.arrayField] as FormArray);
+      if (formArray?.['customWarning']) {
+        formArray['customWarning'] = [];
+      }
+      if (Array.isArray(overALlErrors?.[0]?.['over_all_errors'])) {
+        formArray['customWarning'] = overALlErrors[0]['over_all_errors'];
+      }
+    }
+  }
+
   fetchOrSetExecutionPlannerData(meta, type, parentFormGroup, extraMeta) {
     const lookUpKeys = meta?.lookUpKeys ?? {};
     if (Object.keys(lookUpKeys).length > 0) {
       let lookUpKeysChangeListeners = this.simpleBulkService.setChangeListener(lookUpKeys, parentFormGroup);
-      combineLatest(lookUpKeysChangeListeners).pipe(pairwise(),debounceTime(1000)).subscribe(([previousValue, currentValue]) => {
+      combineLatest(lookUpKeysChangeListeners).pipe(pairwise(), debounceTime(1000)).subscribe(([previousValue, currentValue]) => {
         if (Object.keys(currentValue).length === lookUpKeys.length) {
           if (((type === 'recommendationData' && parentFormGroup.touched && parentFormGroup.valid
             && Object.entries(previousValue).toString() !== Object.entries(currentValue).toString()
-            && this.isRecommendationAPIEnable) || type === 'executionPlannerData') 
+            && this.isRecommendationAPIEnable) || type === 'executionPlannerData')
             && meta?.url) {
             let params = this.simpleBulkService.setParams(parentFormGroup, meta);
             this.dataShare.setLoaderState({ loading: true });
-            const api = meta?.apiType === 'get' ? this.api.getBaseURL(meta.url + this.api.toQueryParams(params)) : this.api.postBaseURL(meta.url , this.api.toQueryParams(params));
+            const api = meta?.apiType === 'get' ? this.api.getBaseURL(meta.url + this.api.toQueryParams(params)) : this.api.postBaseURL(meta.url, this.api.toQueryParams(params));
             lastValueFrom(api).then(result => {
               if (result?.meta_data && Array.isArray(result?.data)) {
                 if (Array.isArray(meta?.updateDataKeys)) {
@@ -51,8 +63,11 @@ export class ExecutionPlannerService {
                     }
                   });
                 }
+                let overALlErrors = result.data.filter(el => el.hasOwnProperty('over_all_errors'));
+                result.data = result.data.filter(el => !el.hasOwnProperty('over_all_errors'));
                 this.simpleBulkService.removeNonAssociatedData(extraMeta);
                 this.simpleBulkService.addValues(result.data, extraMeta);
+                this.setWarningsInSecondForm(extraMeta, overALlErrors);
               }
               this.dataShare.setLoaderState({ loading: false });
             }).catch(error => {
@@ -66,7 +81,7 @@ export class ExecutionPlannerService {
   }
 
   resetPrimaryDataOnReload(parentFormGroup, externalData, meta) {
-    const reloadMetaConfig =  meta['resetPrimaryDataOnReload'] ?? {};
+    const reloadMetaConfig = meta['resetPrimaryDataOnReload'] ?? {};
     if (reloadMetaConfig?.['lookUpDict'] && !Array.isArray(externalData) && externalData?.hasOwnProperty(reloadMetaConfig['lookUpDict'])) {
       let data = externalData[reloadMetaConfig?.['lookUpDict']];
       let key = reloadMetaConfig?.['key'];
