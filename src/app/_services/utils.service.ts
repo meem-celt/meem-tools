@@ -976,6 +976,12 @@ export class UtilsService {
               fieldErrorListener.push(controls[errorField].valueChanges.pipe(startWith(controls[errorField].value)));
             } else {
               errorField !== 'apiStatus' ? (Array.isArray(response[errorField]) ? formArray.controls[index]['customError'] = response[errorField] : formArray.controls[index]['customError'].push(response[errorField])) : '';
+              if(formArray.controls[index]) {
+                formArray.controls[index].valueChanges.subscribe(el => {
+                  formArray.controls[index].setErrors(null);
+                  formArray.controls[index]['customError'] = '';
+                });
+              }
             }
           });
         }
@@ -1001,11 +1007,11 @@ export class UtilsService {
       Object.keys(errorArr).forEach(el => {
         if (Array.isArray(errorArr[el])) {
           this.setErrorsForArr(errorArr[el], formArray, meta);
-        } else if (typeof (errorArr) === 'object') {
-          Object.keys(errorArr['meta_data']).forEach(errorField => {
+        } else if (typeof (errorArr[el]) === 'object') {
+          Object.keys(errorArr[el]).forEach(errorField => {
             const control = parentFormGroup.controls[errorField];
-            if (control && errorArr?.['meta_data']?.[errorField]) {
-              this.setErrForControl(control, errorArr['meta_data'][errorField]);
+            if (control && errorArr?.[errorField]) {
+              this.setErrForControl(control, errorArr[errorField]);
             }
           });
         }
