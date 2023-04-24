@@ -1030,4 +1030,8 @@ export class ApiService {
   getFileFromApi(url: string): Observable<HttpResponse<Blob>> {
     return this.http.get<Blob>(url, { observe: 'response', responseType: 'blob' as 'json'});
   }
+
+  deleteExecutionPlannerData(url, params) {
+    return this.http.delete(this.config.baseUrl + url + '/', { headers: this.headers, body : params });
+  }
 }
