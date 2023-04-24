@@ -327,8 +327,8 @@ export class WizardComponent implements OnInit {
         this.dataShare.setRateCardJourney({});
         this.cdr.detectChanges();
       } else {
-        if(Array.isArray((result))) {
-          result.forEach(element => { this.removeNonFieldErrors(element) });
+        if(Array.isArray((result)) || result?.['apiStatus']) {
+          Array.isArray((result)) ? result.forEach(element => { this.removeNonFieldErrors(element) }) : '';
           this.errorResponseAfterSubmit = result;
         } else if(typeof(result) === 'object') {
           result?.['non_field_errors'] ? this.removeNonFieldErrors(result) : ''

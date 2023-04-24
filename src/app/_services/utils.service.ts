@@ -949,7 +949,14 @@ export class UtilsService {
     });
   }
 
-  setErrorsForMultiInputFields(errorArr, formArray, meta) {
+  setErrForControl(control , errorArr) {
+    control.setErrors({ 'customError': errorArr });
+    control['customError'] = errorArr;
+    control.markAsDirty();
+    control.markAsTouched();
+  }
+
+  setErrorsForArr(errorArr, formArray, meta) {
     errorArr.forEach((response, index) => {
       let fieldErrorListener: Observable<any>[] = [];
       const controls = formArray.controls?.[index]?.['controls'] ?? '';
@@ -965,13 +972,10 @@ export class UtilsService {
         } else {
           Object.keys(response).map(errorField => {
             if (controls[errorField]) {
-              controls[errorField].setErrors({ 'customError': response[errorField] });
-              controls[errorField]['customError'] = response[errorField];
-              controls[errorField].markAsDirty();
-              controls[errorField].markAsTouched();
+              this.setErrForControl(controls[errorField], response[errorField]);
               fieldErrorListener.push(controls[errorField].valueChanges.pipe(startWith(controls[errorField].value)));
             } else {
-               errorField !== 'apiStatus' ? formArray.controls[index]['customError'].push(response[errorField]) : '';
+              errorField !== 'apiStatus' ? (Array.isArray(response[errorField]) ? formArray.controls[index]['customError'] = response[errorField] : formArray.controls[index]['customError'].push(response[errorField])) : '';
             }
           });
         }
@@ -988,6 +992,25 @@ export class UtilsService {
         });
       }
     });
+  }
+
+  setErrorsForMultiInputFields(errorArr, formArray, parentFormGroup, meta) {
+    if(Array.isArray(errorArr)) {
+      this.setErrorsForArr(errorArr, formArray, meta);
+    } else {
+      Object.keys(errorArr).forEach(el => {
+        if (Array.isArray(errorArr[el])) {
+          this.setErrorsForArr(errorArr[el], formArray, meta);
+        } else if (typeof (errorArr) === 'object') {
+          Object.keys(errorArr['meta_data']).forEach(errorField => {
+            const control = parentFormGroup.controls[errorField];
+            if (control && errorArr?.['meta_data']?.[errorField]) {
+              this.setErrForControl(control, errorArr['meta_data'][errorField]);
+            }
+          });
+        }
+      });
+    }
   }
 
   async checkIfActionAllowed(meta: any, rowData: any) {
