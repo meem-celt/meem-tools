@@ -1,7 +1,8 @@
 <div class="d-flex justify-content-between col-12 px-4 pt-4" *ngIf="primaryFormName">
     <div [ngClass]="!metaDataConfig || metaDataConfig?.templateColumns == 8 ? 'col-3' : 'col-7'" class="pl-0">
         <app-common-form [formName]="primaryFormName" [submit]="updatedSubmit" [externalData]="externalData" 
-            (outputFormGroup)="outputFormGroupParent($event)" [column]="true" (processedValues)="savePrimaryProcessedData($event)"></app-common-form>
+            (outputFormGroup)="outputFormGroupParent($event)" [column]="true" (processedValues)="savePrimaryProcessedData($event)"
+            (values)="submitForm($event)"></app-common-form>
     </div>
     <div *ngIf="formName && metaDataConfig" [ngClass]="metaDataConfig?.templateColumns == 8 ? 'col-9' : 'col-5'" class="pr-0">
         <app-meta-data-grid [metaDataConfig]="metaDataConfig" [data]="data" [componentName]="formName"></app-meta-data-grid>

@@ -12,8 +12,7 @@ export class ExecutionPlannerService {
   isRecommendationAPIEnable = false;
   constructor(private api: ApiService,
     private dataShare: DataShareService,
-    private simpleBulkService: SimpleBulkOperationService,
-    private utilService: UtilsService) { }
+    private simpleBulkService: SimpleBulkOperationService) { }
 
   executionPlannerLogic(tabConfig, parentFormGroup, extraMeta) {
     if (tabConfig.meta?.getExecutionPlannerRecommendationAPI) {
@@ -45,8 +44,6 @@ export class ExecutionPlannerService {
                       parentFormGroup.controls[el].setValue(result.meta_data[el], { emitEvent: false });
                       parentFormGroup.controls[el].disable();
                       this.isRecommendationAPIEnable = false;
-                      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizard")), result);
-                      sessionStorage.setItem("wizard", JSON.stringify(data));
                     } else {
                       parentFormGroup.controls[el].setValue('', { emitEvent: false });
                       parentFormGroup.controls[el].enable();
@@ -65,6 +62,16 @@ export class ExecutionPlannerService {
           }
         }
       });
+    }
+  }
+
+  resetPrimaryDataOnReload(parentFormGroup, externalData, meta) {
+    const reloadMetaConfig =  meta['resetPrimaryDataOnReload'] ?? {};
+    if (reloadMetaConfig?.['lookUpDict'] && !Array.isArray(externalData) && externalData?.hasOwnProperty(reloadMetaConfig['lookUpDict'])) {
+      let data = externalData[reloadMetaConfig?.['lookUpDict']];
+      let key = reloadMetaConfig?.['key'];
+      parentFormGroup.controls[key].setValue('', { emitEvent: false });
+      parentFormGroup.controls[key].setValue(data[key]);
     }
   }
 }

@@ -76,7 +76,8 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
       if (formArray) {
         formArray?.controls ? formArray.clear() : '';
-        if (Object.keys(this.externalData).length > 0) {
+        let formData = Array.isArray(this.externalData) ? this.externalData : [];
+        if (Object.keys(formData).length > 0) {
           if (this.externalData.hasOwnProperty(this.arrayField) && Array.isArray(this.externalData[this.arrayField])) {
             this.externalData[this.arrayField].forEach(el => {
               this.addFgToFormArray(el);
@@ -85,6 +86,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
             this.addFgToFormArray(this.externalData);
           }
         }
+        this.executionPlannerService.resetPrimaryDataOnReload(this.parentFormGroup, this.externalData, this.tabConfig.meta);
       }
     } else {
       setTimeout(() => {
