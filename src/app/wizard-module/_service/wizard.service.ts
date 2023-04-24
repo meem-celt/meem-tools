@@ -204,9 +204,9 @@ export class WizardService {
             if (this.apiCount == 1) {
                 this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')), formType);
             }
-            isError = Array.isArray(result) && result.some(el => el.hasOwnProperty('apiStatus')) ? true : false;
+            isError = (Array.isArray(result) && result.some(el => el.hasOwnProperty('apiStatus')) || result.hasOwnProperty('apiStatus')) ? true : false;
             this.toNavigate(isError, metaDataURL, id, duplicateData);
-            const response = Array.isArray(result) && isError ? result : true;
+            const response = isError ? result : true;
             if (response == true) {
                 sessionStorage.setItem('wizard', JSON.stringify(wizardSession));
                 sessionStorage.setItem('wizardProcessed', JSON.stringify(wizardProcessedSession));
