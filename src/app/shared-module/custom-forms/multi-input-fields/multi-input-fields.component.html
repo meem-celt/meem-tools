@@ -7,7 +7,7 @@
                     [ngStyle]="field?.metaData?.style" [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
                 <div class="hover-options-text ms-3 justify-content-center remove-button mt-3 pt-3 pe-2 pb-1" [ngClass]="meta?.isRemoveButtonHidden ? 'd-none' : (isVertical ? 'd-flex' : 'd-flex cursor mt-4')"
                     (click)="!isVertical && deleteItem(i)">
-                    <span [ngClass]="isVertical ? 'btn btn-secondary btn-failed align-items-center' : 'icon2-cross ic-12 cg-color mt-1'"
+                    <span [ngClass]="isVertical ? 'btn btn-secondary btn-failed align-items-center mb-2' : 'icon2-cross ic-12 cg-color mt-1'"
                         (click)="isVertical && deleteItem(i)">{{ isVertical ? ' - Remove' : '' }}</span>
                 </div>
                 <div *ngIf="isVertical" class="bsb-color me-3 mb-2 horizontal-line"></div>

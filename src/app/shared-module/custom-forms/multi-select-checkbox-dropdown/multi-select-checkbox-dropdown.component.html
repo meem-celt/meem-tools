@@ -1,7 +1,7 @@
 <div [formGroup]="form" class="dropdown" #dropDown>
   <div class="input-group inside h32" [ngClass]="setHeight" *ngIf="!singleCheckbox">
     <div class="input-group-prepend h-100">
-      <span class="input-group-text" id="basic-addon1">
+      <span class="input-group-text h-100" id="basic-addon1">
         <i class="icon ic-12 icon2-search"></i>
       </span>
     </div>
@@ -14,9 +14,9 @@
   <div id="horizontal-scroll" (scroll)="!singleCheckbox && scroll()" class="overflow-auto text-12 d-color scrollable-menu"
     [ngClass]="singleCheckbox ? 'ms-4' : 'p-2'">
     <div class="custom-control custom-checkbox ms-1 my-2 d-flex" *ngFor="let option of options; let i = index;">
-      <input class="form-check-input" type="checkbox" id="item{{option[pkKey]}}{{fields.key}}"
+      <input class="form-check-input me-2 mb-2 cursor" type="checkbox" id="item{{option[pkKey]}}{{fields.key}}"
         (change)="updateSelection($event, option[pkKey])" [checked]="checkIfAlreadySelected(option[pkKey])">
-      <label class="align-items-center d-flex custom-control-label t-12 d-color" for="item{{option[pkKey]}}{{fields.key}}">
+      <label class="align-items-center d-flex custom-control-label t-12 d-color cursor" for="item{{option[pkKey]}}{{fields.key}}">
         {{option.name? option.name: option[pkKey]}}
       </label>
     </div>
