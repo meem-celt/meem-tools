@@ -976,7 +976,8 @@ export class UtilsService {
               fieldErrorListener.push(controls[errorField].valueChanges.pipe(startWith(controls[errorField].value)));
             } else {
               errorField !== 'apiStatus' ? (Array.isArray(response[errorField]) ? formArray.controls[index]['customError'] = response[errorField] : formArray.controls[index]['customError'].push(response[errorField])) : '';
-              if(formArray.controls[index]) {
+              if(formArray.controls[index]['customError'].length > 0) {
+                formArray.controls[index].setErrors(formArray.controls[index]['customError'][0]);
                 formArray.controls[index].valueChanges.subscribe(el => {
                   formArray.controls[index].setErrors(null);
                   formArray.controls[index]['customError'] = '';
