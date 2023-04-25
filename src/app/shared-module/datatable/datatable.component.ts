@@ -1811,7 +1811,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
       this.dataShare.showDownloadPopup({
         title: title,
-        url: 'core/report/',
+        url: `${this.config.baseUrl}core/report/`,
         data: dt_report_params,
         noFormat: true
       });
