@@ -1,5 +1,7 @@
 import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'dashboard-scorecard-chart',
@@ -9,6 +11,9 @@ export class ScorecardChartComponent implements OnChanges {
   @Input() config: any;
   @Input() data: any;
   @Input() bottomData: any;
+  @Input() mini: boolean;
+  @Input() clickability: boolean;
+  currency: string;
   currencyFormat: string;
   decimalsFormat: number;
   mainValue = 0;
@@ -21,10 +26,11 @@ export class ScorecardChartComponent implements OnChanges {
   noShortForm = false;
   color = '#d8d8d8';
 
-  constructor(private preference: PrefrencesService) { }
+  constructor(private preference: PrefrencesService, private service: ApiService, private utilService: UtilsService) { }
 
   ngOnInit(): void {
     this.preference.getPreferences().subscribe(result => {
+      this.currency = result.filter(el => el['name'] == 'currency')[0]['value'];
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
       this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
     });
@@ -74,6 +80,16 @@ export class ScorecardChartComponent implements OnChanges {
       this.subValue = this.bottomData[0][metricKey] ?? 0;
     } else {
       this.subValue = this.bottomData[metricKey] ?? 0;
+    }
+  }
+
+  setClickability() {
+    if (this.clickability && this.config?.clickability) {
+      this.service.getWidgetTabConfigurations(this.config.clickability).subscribe(config => {
+        if (config?.results?.length) {
+          this.utilService.addEntityTab(config.results[0]);
+        }
+      });
     }
   }
 }

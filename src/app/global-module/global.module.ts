@@ -15,6 +15,7 @@ import { FooterComponent } from './footer/footer.component';
 import { SearchComponent } from './search/search.component';
 import { TopHeaderComponent } from './top-header/top-header.component';
 
+import { ToolsComponent } from './header/tools/tools.component';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
@@ -36,6 +37,7 @@ import { DataShareService } from '../_services/dataShare.service';
 import { UserService } from '../_services/user.service';
 import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 
+import { DashboardModule } from '../dashboard-module/dashboard.module';
 import { CommonSidePaneModule } from 'src/app/common-side-pane/common-side-pane.module';
 import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
@@ -45,7 +47,6 @@ import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { ImageCropperModule } from 'ngx-image-cropper';
 import { NgxHotjarModule } from 'ngx-hotjar';
-import { ToolsComponent } from './header/tools/tools.component';
 
 @NgModule({
   declarations: [
@@ -84,7 +85,8 @@ import { ToolsComponent } from './header/tools/tools.component';
     BsDropdownModule.forRoot(),
     NgxFileDropModule,
     ImageCropperModule,
-    NgxHotjarModule
+    NgxHotjarModule,
+    DashboardModule
   ],
   exports: [
     AnalyticsComponent,

@@ -13,6 +13,7 @@ import { NumberFormat } from 'src/app/_utility/NumberFormat';
 export class ProgressChartComponent implements OnChanges {
   @Input() config: any;
   @Input() data: any[];
+  @Input() mini: boolean;
   currency: string;
   currencyFormat: string;
   decimalsFormat: number;
@@ -45,8 +46,9 @@ export class ProgressChartComponent implements OnChanges {
         this.pushChartData(dimension['name'] ?? key, value, dimension['color'], dimension['bar']);
       });
     } else if (this.config?.metrics && Object.keys(this.config.metrics).length) {
+      let data = Array.isArray(this.data) ? this.data[0] : this.data;
       Object.entries(this.config.metrics).forEach(([key, metric]) => {
-        this.pushChartData(metric['name'] ?? key, this.data[key], metric['color'], metric['bar']);
+        this.pushChartData(metric['name'] ?? key, data?.[key], metric['color'], metric['bar']);
       });
     } else {
       let dimension = '';

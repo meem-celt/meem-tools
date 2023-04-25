@@ -20,6 +20,7 @@ export class LineBarChartComponent implements OnChanges {
   @Input() globalFilter: any;
   @Input() subFilter: any;
   @Input() download: number;
+  @Input() mini: boolean;
   timeDimension: string;
   currencyFormat: string;
   decimalsFormat: number;
@@ -426,17 +427,29 @@ export class LineBarChartComponent implements OnChanges {
         data: []
       });
       if (series.type == 'line') {
-        Object.assign(series, {
-          itemStyle: {
-            color: element['color'],
-            borderColor: 'white',
-            borderWidth: 4
-          },
-          lineStyle: {
-            color: element['color'],
-            width: 4
-          }
-        });
+        if (this.mini) {
+          Object.assign(series, {
+            itemStyle: {
+              color: element['color']
+            },
+            lineStyle: {
+              color: element['color'],
+              width: 1
+            }
+          });
+        } else {
+          Object.assign(series, {
+            itemStyle: {
+              color: element['color'],
+              borderColor: 'white',
+              borderWidth: 4
+            },
+            lineStyle: {
+              color: element['color'],
+              width: 4
+            }
+          });
+        }
       } else {
         Object.assign(series, {
           itemStyle: {

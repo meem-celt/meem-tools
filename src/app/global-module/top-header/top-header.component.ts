@@ -1,6 +1,7 @@
 import { Component, OnInit, HostListener, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Title } from '@angular/platform-browser';
+import { Subscription } from 'rxjs';
 import { format } from 'date-fns/esm';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -18,11 +19,11 @@ export class TopHeaderComponent implements OnInit {
   sticky = false;
   dateString = format(new Date(), "dd MMM '\''") + format(new Date(), "yy");
   reportRead = true;
-  titleSubscription: any;
+  titleSubscription: Subscription;
   permission: string;
   notificationRead = true;
   isPauseNotification = false;
-  pauseNotificationValue;
+  pauseNotificationValue: string;
   notificationCount = 0;
 
   constructor(private dataShare: DataShareService,

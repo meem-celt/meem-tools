@@ -1,11 +1,17 @@
-<div class="d-flex flex-column h-100">
-    <div class="flex-basis-0 flex-grow-1 t-42 d-flex w-100 align-items-center pl-3" [ngStyle]="{'color': color}">
-        <span tooltip="{{ isPercentage || noShortForm ? '' : (mainValue | formatNumberCommas : { 'type': 'number' }) }}" placement="top">
+<div class="d-flex flex-column h-100" [ngClass]="clickability && config?.clickability ? 'clickability' : ''" 
+    (click)="setClickability()">
+    <div class="flex-basis-0 flex-grow-1 d-flex w-100 align-items-center" [ngStyle]="{'color': color}"
+        [ngClass]="mini ? 't-12' : 't-42 pl-3'">
+        <span tooltip="{{ isPercentage || noShortForm || mini ? '' : (mainValue | formatNumberCommas : { 'type': 'number' }) }}" placement="top">
+            {{ config?.currencyPrefix ? (currency + ' ') : '' }}
             {{ isPercentage ? mainValue.toFixed(2) : noShortForm ? (mainValue | formatNumberCommas : { 'type': 'currency' }) 
                 : (mainValue | numberFormat: decimalsFormat : currencyFormat) }} {{ isPercentage ? '%' : '' }}
         </span>
     </div>
-    <div class="footer-row m-0 l-color t-12 p-3 w-100 bdf-color" *ngIf="!hideFooter">
+    <div *ngIf="mini" class="cg-color sbh-10 text-uppercase" [ngClass]="clickability && config?.clickability ? 'hw-color' : ''">
+        {{ config.title }}
+    </div>
+    <div class="footer-row m-0 l-color t-12 p-3 w-100 bdf-color" *ngIf="!hideFooter && !mini">
         <span [ngClass]="showSubValue ? '' : 'op0'">
             <ng-container *ngIf="subText">
                 <span [ngClass]="subText?.class ? subText.class : 'w-color'">

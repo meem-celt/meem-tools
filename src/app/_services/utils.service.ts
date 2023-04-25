@@ -202,7 +202,7 @@ export class UtilsService {
   }
 
   getDetailPageUrl(type: string, id: string, base_url = true, slash = false) {
-    let url = slash ? '/{prefix}/{page}/' : '{prefix}/{page}/';
+    let url = (slash ? '/' : '') + '{prefix}/{page}/';
     url = url.replace('{prefix}', (['advertiser', 'brand', 'agency'].includes(type) ? 'channels' : 'core'));
     let icon = '';
     let tooltip = '';

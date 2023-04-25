@@ -959,3 +959,12 @@ input[type="number"]::-webkit-outer-spin-button {
 .hover-state:hover {
   background-color: rgba(34, 140, 255, 0.1);
 }
+
+.clickability {
+	cursor: pointer;
+	transform-origin: 0% 100%;
+	
+	&:hover {
+		transform: scale(1.05);
+	}
+}
