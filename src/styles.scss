@@ -959,3 +959,79 @@ input[type="number"]::-webkit-outer-spin-button {
 .hover-state:hover {
   background-color: rgba(34, 140, 255, 0.1);
 }
+
+.quick-graph-details {
+    min-width: 652px;
+    width: 100%;
+    min-height: 64px;
+    border-radius: 0 0 8px 8px;
+    background-color: #11131e;
+    padding: 16px 16px 15px;
+    transition: all 0.2s ease-in-out;
+    margin-left: auto;
+    margin-right: auto;
+    max-height: 64px;
+}
+
+.header-tooltip {
+	.tooltip-inner {
+		box-shadow: 0 2px 20px 6px rgba(0, 0, 0, 0);
+		background-color: #1f2131;
+	}
+	.tooltip-arrow::before {
+		border-bottom-color: #1f2131;
+	}
+}
+
+.header-notch-hover-graph {
+	min-width:  400px;
+    .ct-grid {
+		opacity: 0.1;
+		stroke-width: 1px;
+		stroke: #efeff4;
+		stroke-dasharray: 3px;
+	}
+	
+	.ct-label.ct-horizontal.ct-end {
+		transform: translate(-50%,0);
+		display: block;
+		text-align: center;
+	}
+
+	.ct-label.ct-vertical.ct-start {
+		position: relative;
+		top: 5px;
+	}
+
+    .ct-label {
+		font-size: 10px;
+		font-weight: normal;
+		font-stretch: normal;
+		font-style: normal;
+		line-height: normal;
+		letter-spacing: normal;
+        color: #6c7499;
+	}
+	
+	.ct-series-a {
+		.ct-line {
+			stroke: $info_color;
+			stroke-width: 1px;
+		}
+		.ct-point {
+			stroke: $info_color;
+			stroke-width: 4px;
+		}
+	}
+
+	.ct-series-b {
+		.ct-line {
+			stroke: $orange;
+			stroke-width: 1px;
+		}
+		.ct-point {
+			stroke: $orange;
+			stroke-width: 4px;
+		}
+	}
+}
