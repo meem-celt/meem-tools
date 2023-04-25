@@ -1,9 +1,9 @@
-import { Directive, Input, ElementRef, Renderer2, HostListener, AfterViewInit } from '@angular/core';
+import { Directive, Input, ElementRef, Renderer2, HostListener, OnChanges, SimpleChanges } from '@angular/core';
 
 @Directive({
     selector: '[tooltip]'
 })
-export class TooltipDirective {
+export class TooltipDirective implements OnChanges {
     @Input() tooltip: string;
     @Input() placement: string;
     tooltipElement: HTMLElement;
@@ -20,6 +20,12 @@ export class TooltipDirective {
 
     @HostListener('click') onClick() {
         if (this.tooltipElement) { this.hide(); }
+    }
+
+    ngOnChanges(changes: SimpleChanges): void {
+        if (changes.tooltip.currentValue && this.tooltipElement) {
+            this.renderer.setProperty(this.tooltipElement, 'innerHTML', this.tooltip);
+        }
     }
 
     scrollEvent(event: any) {
