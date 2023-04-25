@@ -30,7 +30,7 @@ export class ExecutionPlannerService {
 
   executionPlannerLogic(tabConfig, parentFormGroup, extraMeta) {
     this.meta = tabConfig.meta ?? {};
-    this.parentFormGroup = parentFormGroup
+    this.parentFormGroup = parentFormGroup;
     if (tabConfig.meta?.getExecutionPlannerRecommendationAPI) {
       this.fetchOrSetExecutionPlannerData(tabConfig.meta.getExecutionPlannerRecommendationAPI, 'recommendationData', parentFormGroup, extraMeta)
     }
@@ -75,7 +75,8 @@ export class ExecutionPlannerService {
                 if (Array.isArray(meta?.updateDataKeys)) {
                   meta.updateDataKeys.forEach(el => {
                     if (parentFormGroup?.controls?.[el] && (result.meta_data?.[el] || !isNaN(result.meta_data[el]))) {
-                      this.setValueToParentFormControl(parentFormGroup, el, result.meta_data[el], false, false);
+                      const isRecommendationAPIEnable = (!isNaN(result.meta_data[el]) && result.meta_data[el] <= 0) ? true : false;
+                      this.setValueToParentFormControl(parentFormGroup, el, result.meta_data[el], false, isRecommendationAPIEnable);
                     } else {
                       this.setValueToParentFormControl(parentFormGroup, el, '', false, true);
                     }
