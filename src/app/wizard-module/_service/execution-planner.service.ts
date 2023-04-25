@@ -21,7 +21,8 @@ export class ExecutionPlannerService {
           const lookUpKey = this.meta['getExecutionDataOnRemove']?.["key"] ?? '';
           if(lookUpKey && this.parentFormGroup?.controls?.[lookUpKey]?.value) {
             const value = this.parentFormGroup.controls[lookUpKey].value;
-            this.setValueToParentFormControl(this.parentFormGroup, lookUpKey, value -1, true, true);
+            const isRecommendationAPIEnable = (!isNaN(value) && value <= 0) ? false : true;
+            this.setValueToParentFormControl(this.parentFormGroup, lookUpKey, value -1, true, isRecommendationAPIEnable);
             this.parentFormGroup.markAllAsTouched();
           }
         }
@@ -53,7 +54,9 @@ export class ExecutionPlannerService {
 
   setValueToParentFormControl(form, control, value, isEventEmitter, isRecommendationAPIEnable) {
     form.controls[control].setValue(value, { emitEvent: isEventEmitter });
-    isRecommendationAPIEnable ? form.controls[control].enable() : form.controls[control].disable();
+    if(!isEventEmitter) {
+      isRecommendationAPIEnable ? form.controls[control].enable() : form.controls[control].disable();
+    }
     this.isRecommendationAPIEnable = isRecommendationAPIEnable;
   }
 
@@ -81,6 +84,9 @@ export class ExecutionPlannerService {
                       this.setValueToParentFormControl(parentFormGroup, el, '', false, true);
                     }
                   });
+                }
+                if (this.isRecommendationAPIEnable) {
+                  lookUpKeys.forEach(el => this.parentFormGroup?.controls?.[el]?.status === 'DISABLED' ? this.parentFormGroup?.controls?.[el].enable() : '');
                 }
                 let overALlErrors = result.data.filter(el => el.hasOwnProperty('over_all_errors'));
                 result.data = result.data.filter(el => !el.hasOwnProperty('over_all_errors'));
