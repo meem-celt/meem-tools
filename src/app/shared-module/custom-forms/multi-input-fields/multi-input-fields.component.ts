@@ -5,6 +5,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MultiInputFormValidator } from './multi-input-feilds.validator';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-multi-input-fields',
@@ -172,7 +173,11 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   deleteItem(index: number) {
-    if (this.meta?.delete && index < this.array.value.length &&  this.array.value[index].id) {
+    const deleteKey = this.meta?.delete?.deleteKey ?? "id";
+    if (this.meta?.delete && index < this.array.value.length &&  this.array.value[index][deleteKey]) {
+      const requestType = this.meta?.delete?.requestType ?? 'deleteBaseUrl';
+      const url = this.meta?.delete?.url ?? this.url;
+      let params = this.array.value[index].id;
       this.dataShare.showDialogBox({
         icon: "icon2-warning",
         title:  "Delete" + (this.title ? (' ' + this.title) : ''),
@@ -187,7 +192,10 @@ export class MultiInputFieldsComponent implements AfterViewInit {
             class: "btn btn-danger sbh-14 btn-lg",
             onClick: () => {
               this.dataShare.setLoaderState({ loading: true });
-              this.api.deleteBaseUrl(this.url, this.array.value[index].id).subscribe({
+              if(this.meta.delete?.paramMapping) {
+                  params = Utility.renameKeyWithNewName(this.meta.delete.paramMapping, this.array.value[index]);
+              }
+              this.api[requestType](url, params).subscribe({
                 next: () => {
                   this.array.removeAt(index);
                   this.dataShare.setLoaderState({ loading: false });

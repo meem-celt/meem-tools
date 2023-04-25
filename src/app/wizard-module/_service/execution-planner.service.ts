@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { FormArray } from '@angular/forms';
-import { combineLatest, pairwise, debounceTime, lastValueFrom } from 'rxjs';
+import { FormArray, FormGroup } from '@angular/forms';
+import { combineLatest, pairwise, debounceTime, lastValueFrom, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { SimpleBulkOperationService } from './simple-bulk-operation.service';
@@ -10,11 +10,27 @@ import { SimpleBulkOperationService } from './simple-bulk-operation.service';
 })
 export class ExecutionPlannerService {
   isRecommendationAPIEnable = false;
+  reloadSubscription : Subscription;
+  parentFormGroup : FormGroup;
+  meta = {};
   constructor(private api: ApiService,
     private dataShare: DataShareService,
-    private simpleBulkService: SimpleBulkOperationService) { }
+    private simpleBulkService: SimpleBulkOperationService) {
+      this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+        if (result === true && this.meta?.['getExecutionDataOnRemove']) {
+          const lookUpKey = this.meta['getExecutionDataOnRemove']?.["key"] ?? '';
+          if(lookUpKey && this.parentFormGroup?.controls?.[lookUpKey]?.value) {
+            const value = this.parentFormGroup.controls[lookUpKey].value;
+            this.setValueToParentFormControl(this.parentFormGroup, lookUpKey, value -1, true, true);
+            this.parentFormGroup.markAllAsTouched();
+          }
+        }
+      });
+    }
 
   executionPlannerLogic(tabConfig, parentFormGroup, extraMeta) {
+    this.meta = tabConfig.meta ?? {};
+    this.parentFormGroup = parentFormGroup
     if (tabConfig.meta?.getExecutionPlannerRecommendationAPI) {
       this.fetchOrSetExecutionPlannerData(tabConfig.meta.getExecutionPlannerRecommendationAPI, 'recommendationData', parentFormGroup, extraMeta)
     }
@@ -35,6 +51,12 @@ export class ExecutionPlannerService {
     }
   }
 
+  setValueToParentFormControl(form, control, value, isEventEmitter, isRecommendationAPIEnable) {
+    form.controls[control].setValue(value, { emitEvent: isEventEmitter });
+    isRecommendationAPIEnable ? form.controls[control].enable() : form.controls[control].disable();
+    this.isRecommendationAPIEnable = isRecommendationAPIEnable;
+  }
+
   fetchOrSetExecutionPlannerData(meta, type, parentFormGroup, extraMeta) {
     const lookUpKeys = meta?.lookUpKeys ?? {};
     if (Object.keys(lookUpKeys).length > 0) {
@@ -53,13 +75,9 @@ export class ExecutionPlannerService {
                 if (Array.isArray(meta?.updateDataKeys)) {
                   meta.updateDataKeys.forEach(el => {
                     if (parentFormGroup?.controls?.[el] && (result.meta_data?.[el] || !isNaN(result.meta_data[el]))) {
-                      parentFormGroup.controls[el].setValue(result.meta_data[el], { emitEvent: false });
-                      parentFormGroup.controls[el].disable();
-                      this.isRecommendationAPIEnable = false;
+                      this.setValueToParentFormControl(parentFormGroup, el, result.meta_data[el], false, false);
                     } else {
-                      parentFormGroup.controls[el].setValue('', { emitEvent: false });
-                      parentFormGroup.controls[el].enable();
-                      this.isRecommendationAPIEnable = true;
+                      this.setValueToParentFormControl(parentFormGroup, el, '', false, true);
                     }
                   });
                 }
