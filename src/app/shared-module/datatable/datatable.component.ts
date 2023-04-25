@@ -1,7 +1,7 @@
 import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, OnChanges, HostListener, OnDestroy } from '@angular/core';
 import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
-import { debounceTime, map } from 'rxjs/operators';
-import { lastValueFrom, Subject, Subscription } from 'rxjs';
+import { debounceTime, first } from 'rxjs/operators';
+import { Subject, Subscription } from 'rxjs';
 import { ApiService } from '../../_services/api.service';
 import { Sorting } from './header-cell/header-cell.component';
 import { ColumnReorder } from '../../_models/column-reorder.model';
@@ -1780,12 +1780,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   downloadTitle() {
     let title: string;
     if (this.customPageHeader) {
-      this.dataShare.getHistoryPaneDetails().subscribe(result => {
+      this.dataShare.getHistoryPaneDetails().pipe(first()).subscribe(result => {
         title = this.customPageHeader + '_' + result['name'];
         this.download(title);
       });
     } else {
-      this.dataShare.getStickyHeaderTitle().subscribe(result => {
+      this.dataShare.getStickyHeaderTitle().pipe(first()).subscribe(result => {
         title = this.customPageHeader + '_' + result['name'];
         let pageHeader = '';
         if (result['title']) {
