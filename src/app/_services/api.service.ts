@@ -1031,7 +1031,7 @@ export class ApiService {
     return this.http.get<Blob>(url, { observe: 'response', responseType: 'blob' as 'json'});
   }
 
-  deleteExecutionPlannerData(url, params) {
+  deleteBaseUrlWithParams(url, params) {
     return this.http.delete(this.config.baseUrl + url + '/', { headers: this.headers, body : params });
   }
 }

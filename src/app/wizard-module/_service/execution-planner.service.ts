@@ -21,7 +21,7 @@ export class ExecutionPlannerService {
           const lookUpKey = this.meta['getExecutionDataOnRemove']?.["key"] ?? '';
           if(lookUpKey && this.parentFormGroup?.controls?.[lookUpKey]?.value) {
             const value = this.parentFormGroup.controls[lookUpKey].value;
-            this.setValueTpParentFormControl(this.parentFormGroup, lookUpKey, value -1, true, true);
+            this.setValueToParentFormControl(this.parentFormGroup, lookUpKey, value -1, true, true);
             this.parentFormGroup.markAllAsTouched();
           }
         }
@@ -51,7 +51,7 @@ export class ExecutionPlannerService {
     }
   }
 
-  setValueTpParentFormControl(form, control, value, isEventEmitter, isRecommendationAPIEnable) {
+  setValueToParentFormControl(form, control, value, isEventEmitter, isRecommendationAPIEnable) {
     form.controls[control].setValue(value, { emitEvent: isEventEmitter });
     isRecommendationAPIEnable ? form.controls[control].enable() : form.controls[control].disable();
     this.isRecommendationAPIEnable = isRecommendationAPIEnable;
@@ -75,9 +75,9 @@ export class ExecutionPlannerService {
                 if (Array.isArray(meta?.updateDataKeys)) {
                   meta.updateDataKeys.forEach(el => {
                     if (parentFormGroup?.controls?.[el] && (result.meta_data?.[el] || !isNaN(result.meta_data[el]))) {
-                      this.setValueTpParentFormControl(parentFormGroup, el, result.meta_data[el], false, false);
+                      this.setValueToParentFormControl(parentFormGroup, el, result.meta_data[el], false, false);
                     } else {
-                      this.setValueTpParentFormControl(parentFormGroup, el, '', false, true);
+                      this.setValueToParentFormControl(parentFormGroup, el, '', false, true);
                     }
                   });
                 }
