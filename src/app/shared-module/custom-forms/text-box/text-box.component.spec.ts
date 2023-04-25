@@ -23,7 +23,6 @@ import { FieldControlService } from '../_service/field-control.service';
 import { RouterModule } from '@angular/router';
 import { TreeModule } from '@circlon/angular-tree-component';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
-import { ChartistModule } from 'ng-chartist';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
@@ -87,8 +86,7 @@ describe('TextBoxComponent', () => {
         BsDropdownModule.forRoot(),
         TimepickerModule.forRoot(),
         RouterModule,
-        AccordionModule.forRoot(),
-        ChartistModule
+        AccordionModule.forRoot()
       ],
       declarations: [
         TextBoxComponent

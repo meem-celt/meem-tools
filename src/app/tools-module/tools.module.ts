@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
 import { TicketsSummaryComponent } from './tickets-summary/tickets-summary.component';
 import { TicketDetailComponent } from './ticket-detail/ticket-detail.component';
@@ -24,7 +24,6 @@ import { DayDetailComponent } from './supply-demand-management/day-detail/day-de
 import { PropertyComponent } from './supply-demand-management/day-detail/property/property.component';
 import { CalenderComponent } from './supply-demand-management/calender/calender.component';
 import { ToolsRoutingModule } from './tools-routing.module';
-import { DashboardNewModule } from '../dashboard-new-module/dashboard-new.module';
 import { DashboardModule } from '../dashboard-module/dashboard.module';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { NgxFileDropModule } from 'ngx-file-drop';
@@ -56,9 +55,9 @@ import { NgxFileDropModule } from 'ngx-file-drop';
   imports: [
     CommonModule,
     FormsModule,
+    ReactiveFormsModule,
     SharedModuleModule,
     ToolsRoutingModule,
-    DashboardNewModule,
     DashboardModule,
     FullCalendarModule,
     NgxFileDropModule

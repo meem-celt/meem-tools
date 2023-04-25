@@ -1,60 +1,43 @@
-import { Component, Input, Output, EventEmitter, OnChanges, OnInit, OnDestroy, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
-import { forkJoin, Observable, Subscription } from 'rxjs';
 import { format } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
-import { environment } from 'src/environments/environment';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
+import { environment } from 'src/environments/environment';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'dashboard-table-chart',
   templateUrl: './table-chart.component.html',
   styleUrls: ['./table-chart.component.scss']
 })
-export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
-  @Output() searchable = new EventEmitter<any>();
-  @Output() downloadable = new EventEmitter<any>();
-  @Output() loadedEvent = new EventEmitter<any>();
-  @Output() resultsArrivedEvent = new EventEmitter<any>();
-  @Output() emptyEvent = new EventEmitter<any>();
-  @Input() cardData: any;
-  @Input() subFilter: any;
-  @Input() params: any;
-  @Input() paramsChanged: number;
-  @Input() filtersMixpanel: any;
+export class TableChartComponent implements OnChanges {
+  @Output() searchFieldsEmit: EventEmitter<string[]> = new EventEmitter();
+  @Output() scrollEmit: EventEmitter<boolean> = new EventEmitter();
+  @Input() config: any;
   @Input() expanded: boolean;
-  @Input() download: number;
-  @Input() searchValue: string;
   @Input() datatableConfig: any;
-  @Input() tableValue: any;
+  @Input() globalFilter: any;
+  @Input() subFilter: any;
+  @Input() data: any;
   @Input() multi = false;
-  @Input() recheck: number;
-  resultArrived = false;
-  resultEmpty = false;
-  currencyFormat: string;
+  timeDimension: string;
   height: number;
-  dataSubscription: Subscription;
   columns: any[];
+  orderedColumns: any[];
   rowAction: any;
-  searchFields: string[];
   columnsLength: number;
   rightClickData: any;
-  timely: string;
-
-  // Mixpanel
-  startTime: number;
-  endTime: number;
+  datatableName: string;
+  downloadSubscription: Subscription;
 
   constructor(
-    private apiService: ApiService, 
     private utilService: UtilsService,
-    private mixpanelService: MixpanelService, 
     private cdr: ChangeDetectorRef,
     private router: Router,
     private dataShare: DataShareService,
@@ -64,189 +47,68 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.expanded) {
-      this.expanded = changes.expanded.currentValue;
-      this.height = ((this.expanded ? 7 : this.cardData.height) * 108) - 20 - 100;
-      this.height -= this.cardData?.chart_meta?.message ? 50 : 0;
-      this.height -= this.multi ? 75 : 0;
-      this.height -= this.cardData?.sub_filter_form && this.cardData.chart_meta?.formBottom ? 50 : 0;
-      if (!changes.expanded.firstChange) {
-        this.getColumnsLength();
-        this.resultArrived = false;
-        this.resultsArrivedEvent.emit(false);
-        setTimeout(() => {
-          this.resultArrived = true;
-          this.resultsArrivedEvent.emit(true);
-          this.cdr.detectChanges();
-        }, 250);
-      }
+    if ((changes.data?.currentValue && !changes.data.firstChange) || changes.datatableConfig?.currentValue) {
+      this.setInitialValues();
     }
-    if (changes.paramsChanged && this.params.report_parameters) {
-      this.tableValue = [];
-      this.getDataTableConfigurations(true);
-    }
-    if (changes.download && !changes.download.firstChange) {
-      this.downloadFile();
-    }
-    if (changes.datatableConfig?.currentValue) {
-      this.resultArrived = true;
-      this.resultEmpty = false;
-      this.columns = this.datatableConfig.columns;
-      this.rowAction = this.datatableConfig?.rowAction;
-      this.searchFields = this.datatableConfig?.meta?.searchFields;
-      this.getColumnsLength();
-      this.cdr.detectChanges();
+    if (changes.data && changes.data.firstChange) {
+      this.getDataTableConfigurations();
     }
   }
 
-  ngOnInit(): void {
-    this.getDataTableConfigurations();
-  }
-
-  getDataTableConfigurations(getData = false) {
-    let datatable = this.cardData.chart_meta?.datatable;
+  getDataTableConfigurations() {
+    let datatable = this.config?.datatable;
     if (datatable) {
-      if (!getData || this.subFilter?.dimension) {
-        if (this.subFilter?.dimension) {
-          datatable = this.subFilter.dimension.label + ' - ' + datatable;
-        }
-        this.apiService.getDataTableConfigurations(datatable).subscribe(result => {
-          if (result.results[0]) {
-            this.datatableConfig = result.results[0];
-            this.columns = this.datatableConfig.columns.sort((a: any, b: any) => a.orderingNumber >= b.orderingNumber ? 1 : -1);
-            this.rowAction = this.datatableConfig?.rowAction;
-            this.searchFields = this.datatableConfig?.meta?.searchFields;
-            this.downloadable.emit(!!this.datatableConfig.meta?.downloadFields);
-            this.searchable.emit(!!this.datatableConfig.meta?.searchFields);
-            this.getColumnsLength();
-            this.cdr.detectChanges();
-            if (getData) {
-              this.getData();
-            }
-          }
-        });
-      } else if (getData) {
-        this.getData();
+      if (this.subFilter?.dimension) {
+        datatable = datatable + ' - ' + this.subFilter.dimension.label;
       }
+      if (this.datatableName == datatable) {
+        return;
+      }
+      this.datatableName = datatable;
+      this.service.getDataTableConfigurations(datatable).subscribe(result => {
+        if (result?.results?.[0]) {
+          this.datatableConfig = result.results[0];
+          this.setInitialValues();
+        }
+      });
     }
   }
 
-  getData() {
-    if (this.subFilter?.dimension && this.cardData.chart_meta?.extraParams) {
-      let extraParams = this.subFilter.dimension.value.split('__')[0] + '__' + this.cardData.chart_meta.extraParams;
-      if (!this.params.report_parameters.dimensions.includes(extraParams)) {
-        this.params.report_parameters.dimensions.push(extraParams);
-      }
-    }
-    this.resultArrived = false;
-    this.resultsArrivedEvent.emit(false);
-    this.startTime = new Date().getTime();
-    if (this.dataSubscription) {
-      this.dataSubscription.unsubscribe();
-    }
-    let api: Observable<any>;
-    if (this.cardData.chart_meta?.timeGraph) {
-      let apiArray: Array<Observable<any>> = [];
-      let params1 = JSON.parse(JSON.stringify(this.params));
-      let params2 = JSON.parse(JSON.stringify(this.params));
-      if (this.cardData.chart_meta.timeGraph == 'Year') {
-        params1['report_parameters']['date_range']['start_date'] = new Date(this.subFilter['compareYear1']).getFullYear() + '-01-01';
-        params1['report_parameters']['date_range']['end_date'] = new Date(this.subFilter['compareYear1']).getFullYear() + '-12-31';
-        params2['report_parameters']['date_range']['start_date'] = new Date(this.subFilter['compareYear2']).getFullYear() + '-01-01';
-        params2['report_parameters']['date_range']['end_date'] = new Date(this.subFilter['compareYear2']).getFullYear() + '-12-31';
-      }
-      apiArray.push(this.apiService.postBaseURL(this.cardData.dataURL.data.url, params1));
-      apiArray.push(this.apiService.postBaseURL(this.cardData.dataURL.data.url, params2));
-      api = forkJoin(apiArray);
+  setInitialValues() {
+    this.timeDimension = this.subFilter?.timeDimension;
+    let height: number
+    if (this.expanded) {
+      height = (4 * 196) + 60;
     } else {
-      api = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params);
+      height = (this.config.height * 196) + ((this.config.height - 1) * 20);
     }
-    this.dataSubscription = api.subscribe({ next: result => {
-      this.tableValue = [];
-      if (this.cardData.chart_meta?.timeGraph) {
-        let dimension = this.params.report_parameters.dimensions[0];
-        let timeDimension = this.cardData.chart_meta.timeGraph.toLowerCase();
-        result[0].forEach((row: any) => {
-          let newRow = {};
-          this.params.report_parameters.dimensions.forEach(dimensionName => {
-            newRow[dimensionName] = row[dimensionName];
-          });
-          newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '1'] = row[this.params['report_parameters'].metrics[0] + '__sum'];
-          let index = result[1].findIndex(el => el[dimension] == row[dimension]);
-          if (index > -1) {
-            newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '2'] = result[1][index][this.params['report_parameters'].metrics[0] + '__sum'];
-            result[1].splice(index, 1);
-          } else {
-            newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '2'] = 0;
-          }
-          this.tableValue.push(newRow);
-        });
-        result[1].forEach((row: any) => {
-          let newRow = {};
-          this.params.report_parameters.dimensions.forEach(dimensionName => {
-            newRow[dimensionName] = row[dimensionName];
-          });
-          newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '1'] = 0;
-          newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '2'] = row[this.params['report_parameters'].metrics[0] + '__sum'];
-          this.tableValue.push(newRow);
-        });
-        this.tableValue.sort((a, b) => (a[dimension] > b[dimension]) ? 1 : -1);
-      } else {
-        this.tableValue = [...result];
+    height -= 100;
+    height -= this.config?.message ? 50 : 0;
+    height -= this.multi ? 75 : 0;
+    height -= this.config?.sub_filter_form && this.config?.formBottom ? 50 : 0;
+    this.height = height;
+    this.columns = this.datatableConfig.columns.sort((a: any, b: any) => a.orderingNumber >= b.orderingNumber ? 1 : -1);
+    this.orderedColumns = [...this.columns.filter(column => column.isShownAlways), ...this.columns.filter(column => !column.isShownAlways)];
+    this.orderedColumns = this.orderedColumns.slice(0, this.expanded ? this.datatableConfig.maxColumnsShowable : this.datatableConfig.minColumnsShowable);
+    this.orderedColumns.sort((a: any, b: any) => a.orderingNumber >= b.orderingNumber ? 1 : -1);
+    this.rowAction = this.datatableConfig?.rowAction;
+    let searchFields = '';
+    this.datatableConfig.columns.forEach((column: any) => {
+      if (column.isSearchable) {
+        searchFields += ',' + (column.override_search_key ?? column.dataKey);
       }
-      this.timely = this.params.report_parameters.time_dimension;
-      if (!this.timely) {
-        let dimension = this.cardData.dimension;
-        dimension = dimension.includes(',') ? dimension.split(',')[0] : dimension;
-        let nullValue = this.tableValue.findIndex((el: any) => el[dimension] == null);
-        if (nullValue > -1) {
-          let emptyNull = true;
-          if (!this.cardData?.chart_meta?.hideOthers) {
-            this.cardData.metrics.forEach((element: any) => {
-              if (this.tableValue[nullValue][element.key + '__sum']) {
-                emptyNull = false;
-              }
-            });
-          }
-          if (!emptyNull) {
-            this.tableValue[nullValue][dimension] = 'Others';
-          } else {
-            this.tableValue.splice(nullValue, 1);
-          }
-        }
-      }
-      if (this.cardData.chart_meta?.filterResult) {
-        this.tableValue.forEach((row: any) => {
-          for (let i = 0; i < this.cardData.chart_meta.filterResult.length; i++) {
-            let filterResult = this.cardData.chart_meta.filterResult[i];
-            if (row[filterResult.labelKey.key] && row[filterResult.valueKey]) {
-              let labelKey = filterResult.labelKey.values.find((value: any) => row[filterResult.labelKey.key] == value.key);
-              if (labelKey && (!filterResult?.excludeValues || !filterResult.excludeValues.includes(row[filterResult.valueKey]))) {
-                row[labelKey.name] = row[filterResult.valueKey];
-              }
-            }
-            delete row[filterResult.labelKey.key];
-            delete row[filterResult.valueKey];
-          }
-        });
-        this.tableValue = this.clubArray(this.tableValue);
-      }
-      if (this.tableValue.length > 0) {
-        this.resultsArrived(false);
-      } else {
-        this.resultsArrived(true);
-      }
-    }, error: error => {
-      this.resultsArrived(true);
-    }});
+    });
+    this.searchFieldsEmit.emit(searchFields ? searchFields.slice(1).split(',') : []);
+    this.getColumnsLength();
+    this.cdr.detectChanges();
   }
 
   clubArray(arr: Array<any>) {
     return arr.reduce((acc, val, ind) => {
       const index = acc.findIndex((el: any) => {
         let same = true;
-        for (let i = 0; i < this.cardData.chart_meta.filterId.length; i++) {
-          if (el[this.cardData.chart_meta.filterId[i]] != val[this.cardData.chart_meta.filterId[i]]) {
+        for (let i = 0; i < this.config.filterId.length; i++) {
+          if (el[this.config.filterId[i]] != val[this.config.filterId[i]]) {
             same = false;
             break;
           }
@@ -260,62 +122,6 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
       };
       return acc;
     }, []);
-  };
-
-  resultsArrived(empty: boolean) {
-    this.resultArrived = true;
-    this.resultsArrivedEvent.emit(true);
-    this.resultEmpty = empty;
-    this.emptyEvent.emit(empty);
-    this.loadedEvent.emit(true);
-    this.endTime = new Date().getTime();
-    this.mixpanelWidgetEvent();
-    this.cdr.detectChanges();
-  }
-
-  downloadFile() {
-    this.utilService.setToast('', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only"></span></div><span class="ms-2 d-color sbh-14">The data is being downloaded &nbsp;&nbsp;</span><span class="t-14 l-color">' + this.cardData.title + '</span>' });
-    let time_dimension = this.timely ? (this.timely.substring(0, 1) + this.timely.substring(1).replace('ly', '')) : '';
-    let response = [
-      this.datatableConfig.meta.downloadFields.map((field: any) => field.name == 'time_dimension' ? time_dimension : field.name),
-      ...this.tableValue.map((row: any) => {
-        let output = [];
-        this.datatableConfig.meta.downloadFields.forEach((field: any) => output.push(this.formatDownloadData(row[field.key == 'time_dimension' ? this.timely : field.key], field?.type)));
-        return output;
-      })
-    ].map(e => e.join(",")).join("\n");
-    let csvContent = "data:text/csv;charset=utf-8,";
-    csvContent += response;
-    let encodedUri = encodeURI(csvContent);
-    let link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', this.cardData.title + '.csv');
-    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
-    this.utilService.clearToast();
-    this.utilService.setToast(this.cardData.title + ' downloaded successfully');
-  }
-
-  formatDownloadData(value: any, type: string) {
-    if (!type) {
-      return value;
-    }
-    if (type == 'percentage') {
-      return Number(value.toFixed(2)) + ' %'
-    } else if (type == 'date') {
-      return format(new Date(value), "dd MMM '\''") + format(new Date(value), "yy");
-    } else if (type == 'time_dimension') {
-      if (this.timely == 'monthly') {
-        return format(new Date(value), "MMM '\''") + format(new Date(value), "yy");
-      } else if (this.timely == 'year') {
-        return format(new Date(value), "yyyy");
-      } else {
-        return format(new Date(value), "dd MMM");
-      }
-    }
-  }
-
-  trackByFn(index: number, field: any) {
-    return field[this.rowAction.id_selector];
   }
 
   rowActionEvent(row: any) {
@@ -493,7 +299,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   getRouteTypes(routeTypes) {
-    if(routeTypes && Array.isArray(routeTypes)) {
+    if (routeTypes && Array.isArray(routeTypes)) {
       let detailPageUrl = this.datatableConfig?.detailPageUrl;
       if (detailPageUrl.charAt(detailPageUrl.length - 1) == '/') {
         detailPageUrl = detailPageUrl.slice(0, -1);
@@ -518,7 +324,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
     return url;
   }
 
-  showDialogBox(type, id, url) {
+  showDialogBox(type: string, id: string, url: string) {
     switch (type) {
       case DatatableConfig.DELETE:
         this.dataShare.showDialogBox({
@@ -567,41 +373,37 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   delete(id: string, url: string) {
-    this.service.deleteDatatableEndActionsRow(url, id).subscribe((result) => {
+    this.service.deleteDatatableEndActionsRow(url, id).subscribe({ next: result => {
       this.dataShare.closeDialogBox();
       this.utilService.setToast(this.datatableConfig.footerTitle + ' deleted successfully');
-    }, error => {
+    }, error: error => {
       this.dataShare.closeDialogBox();
       if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
         this.utilService.setToast(error["error"]['message'], 'error');
       } else {
         this.utilService.setToast('Either Configurations missing or check for error', 'error');
       }
-    });
+    }});
   }
 
   archive(id: string, url: string) {
-    this.service.archiveDatatableEndActionsRow(url, id).subscribe((result) => {
+    this.service.archiveDatatableEndActionsRow(url, id).subscribe({ next: result => {
       this.dataShare.closeDialogBox();
       this.utilService.setToast(this.datatableConfig.footerTitle + ' archived successfully');
-    }, error => {
+    }, error: error => {
       this.dataShare.closeDialogBox();
       if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
         this.utilService.setToast(error["error"]['message'], 'error');
       } else {
         this.utilService.setToast('Either Configurations missing or check for error', 'error');
       }
-    });
+    }});
   }
 
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated(this.cardData.title, this.expanded, this.startTime, this.endTime, this.filtersMixpanel);
-  }
-
-  ngOnDestroy(): void {
-    if (this.dataSubscription) {
-      this.dataSubscription.unsubscribe();
+  scroll(event: any) {
+    let obj = event.target;
+    if ((obj.scrollTop / (obj.scrollHeight - obj.offsetHeight)) * 100 > 97) {
+      this.scrollEmit.emit(true);
     }
   }
 }

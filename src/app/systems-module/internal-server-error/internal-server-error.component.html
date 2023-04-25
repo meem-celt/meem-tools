@@ -1,17 +1,18 @@
 <div style="height: calc(100vh - 63px)">
     <div class="d-flex flex-column align-items-center justify-content-end h-100">
-        <div class="d-flex align-items-center justify-content-center w-90 bw-color pl-4 rounded overall-shadow" style="height: calc(100% - 63px);">
+        <div class="d-flex align-items-center justify-content-center w-90 bw-color ps-4 rounded overall-shadow" style="height: calc(100% - 63px);">
             <div class="d-flex flex-column justify-content-center h-100 pr-3">
                 <img class="logo" src="./assets/images/voiro-logo-dark.svg" />
-                <span class="t-28 font-weight-bold my-3 d-color pl-2">Internal Server Error.</span>
-                <span class="t-12 sgt-color mt-3 pl-2">Looks like the server is experiencing an unexpected error, while processing<br />your request.</span>
-                <span class="t-12 sgt-color mt-3 pl-2">Please try refreshing and reach out to your system admin<br />at <a href="https://mail.google.com/mail/u/0/?view=cm&fs=1&tf=1&to=admin@voiro.com" target="_blank">admin@voiro.com</a> if the problem persists.</span>
-                <div class="d-flex pl-2 mt-5">
+                <span class="t-28 font-weight-bold my-3 d-color ps-2">Internal Server Error.</span>
+                <span class="t-12 sgt-color mt-3 ps-2">Looks like the server is experiencing an unexpected error, while processing<br />your request{{ route ? (' (' + route + ')') : '' }}.</span>
+                <span class="t-12 sgt-color mt-3 ps-2">Please try refreshing and reach out to Voiro Support<br />at <a href="https://mail.google.com/mail/u/0/?view=cm&fs=1&tf=1&to=support@voiro.com" target="_blank">support@voiro.com</a> if the problem persists.</span>
+                <span class="t-12 sgt-color mt-3 ps-2">User Account: {{ user }}</span>
+                <div class="d-flex ps-2 mt-5">
                     <button (click)="home()" class="btn btn-primary sbh-16 flex-grow-1" style="min-height:40px">Home</button>
                     <button (click)="reload()" class="btn btn-secondary sbh-16 flex-grow-1 ml-3" style="min-height:40px">Reload</button>
                 </div>
             </div>
-            <div class="pl-5">
+            <div class="ps-5">
                 <img class="server" src="./assets/images/internal-server-error.svg" />
             </div>
         </div>

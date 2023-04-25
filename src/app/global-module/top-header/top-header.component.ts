@@ -79,7 +79,7 @@ export class TopHeaderComponent implements OnInit {
             'readStatus': 'unread'
           }
           this.api.getNotification('notificationData/count/?'.concat(this.api.toQueryParams(data))).subscribe(result => {
-            if (result > 0) {
+            if (result) {
               this.reportsNotification(data);
             }
           });

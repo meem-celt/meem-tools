@@ -111,3 +111,17 @@ input:not(:placeholder-shown) {
   max-height: 200px;
   overflow-y: auto;
 }
+
+.warning-border {
+  border-color: $tango-orange !important;
+}
+
+.warning-border:focus + .warning-button {
+  border: 2px solid $tango-orange !important;
+}
+
+.warning-button {
+  border: 1px solid $tango-orange !important;
+  border-left: none !important;
+  box-sizing: border-box !important;
+}
