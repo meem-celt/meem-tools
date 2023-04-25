@@ -70,7 +70,13 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       if (formArray) {
         formArray?.controls ? formArray.clear() : '';
         if (Object.keys(this.externalData).length > 0) {
-          this.addFgToFormArray(this.externalData);
+          if (this.externalData.hasOwnProperty(this.arrayField) && Array.isArray(this.externalData[this.arrayField])) {
+            this.externalData[this.arrayField].forEach(el => {
+              this.addFgToFormArray(el);
+            })
+          } else {
+            this.addFgToFormArray(this.externalData);
+          }
         }
       }
     } else {
