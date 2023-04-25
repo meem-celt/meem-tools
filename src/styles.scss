@@ -971,6 +971,62 @@ input[type="number"]::-webkit-outer-spin-button {
     margin-left: auto;
     margin-right: auto;
     max-height: 64px;
+
+	.point-graphs {
+		max-width: 80px;
+		width: 100%;
+		padding-right: 15px;
+
+		.inv_graph {
+			color: $info_color;
+			
+			.ct-series-a .ct-bar,
+			.ct-series-a .ct-line,
+			.ct-series-a .ct-point,
+			.ct-series-a .ct-slice-donut {
+				stroke: #37defc !important;
+			}
+
+			.ct-series-a .ct-area,
+			.ct-series-a .ct-slice-donut-solid,
+			.ct-series-a .ct-slice-pie {
+				fill: #37defc !important;
+			}
+		}
+
+		.imp_graph {
+			color: $warning_color;
+			
+			.ct-series-a .ct-bar,
+			.ct-series-a .ct-line,
+			.ct-series-a .ct-point,
+			.ct-series-a .ct-slice-donut {
+				stroke: #ffba00 !important;
+			}
+
+			.ct-series-a .ct-area,
+			.ct-series-a .ct-slice-donut-solid,
+			.ct-series-a .ct-slice-pie {
+				fill: #ffba00 !important;
+			}
+		}
+
+		.inv_graph,
+		.imp_graph {
+			.ct-chart.inv,
+			.ct-chart.imp {
+				height: 11px;
+			}
+		}
+
+		.ct-point {
+			stroke-width: 2px;
+		}
+
+		.ct-line {
+			stroke-width: 0.5px;
+		}
+	}
 }
 
 .header-tooltip {
