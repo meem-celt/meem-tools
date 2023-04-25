@@ -27,7 +27,9 @@ export class TooltipDirective {
     }
 
     show() {
-        this.create();
+        if (this.tooltip) {
+            this.create();
+        }
         this.setPosition();
         this.renderer.addClass(this.tooltipElement, 'tooltip');
         this.renderer.addClass(this.tooltipElement, 'ng-tooltip-show');
