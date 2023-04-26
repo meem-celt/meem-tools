@@ -195,7 +195,7 @@ export class WizardService {
             }
         }
         return await lastValueFrom(api).then(result => {
-            if (Array.isArray(result) && formType === 'wizard') {
+            if (Array.isArray(result) && formType === 'wizard' && deepCloneWizardProcessedSession) {
                 deepCloneWizardProcessedSession.forEach((rowData, index) => {
                     wizardSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
                     wizardProcessedSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
