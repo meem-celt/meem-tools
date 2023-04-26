@@ -89,13 +89,12 @@ export class MetricService {
                                 param.report_template.template_name += ' - ' + filter;
                             });
                         } else if (key == 'timeDimension') {
-                            let timeDimension = filter.toLowerCase();
                             params.forEach((param: any) => {
                                 Object.assign(param.report_parameters, {
-                                    'time_dimension': timeDimension,
+                                    'time_dimension': filter,
                                     'order_by': [
                                         {
-                                            'field_name': timeDimension
+                                            'field_name': filter
                                         }
                                     ]
                                 });
