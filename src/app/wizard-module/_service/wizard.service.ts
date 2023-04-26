@@ -118,6 +118,7 @@ export class WizardService {
     async createEditWizardData(metaDataURL: any, submitFormData: any, id: string, duplicateData: boolean, formType: string): Promise<any> {
         let wizardSession = JSON.parse(sessionStorage.getItem('wizard'));
         let wizardProcessedSession = JSON.parse(sessionStorage.getItem('wizardProcessed'));
+        let deepCloneWizardProcessedSession = JSON.parse(JSON.stringify(wizardProcessedSession));
         let isError = false;
         let createEditUrl = metaDataURL['url'];
         let newSubmitFormData: any;        
@@ -157,7 +158,6 @@ export class WizardService {
         let api: Observable<any>;
         if (metaDataURL['isArray']) {
             let reformedData = [];
-            let keyFrom;
             Object.keys(newSubmitFormData).forEach(el => {
                 keyFrom = el;
                 reformedData.push(...newSubmitFormData[el]);
@@ -196,7 +196,7 @@ export class WizardService {
         }
         return await lastValueFrom(api).then(result => {
             if (Array.isArray(result) && formType === 'wizard') {
-                result.forEach((rowData, index) => {
+                deepCloneWizardProcessedSession.forEach((rowData, index) => {
                     wizardSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
                     wizardProcessedSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
                 });
