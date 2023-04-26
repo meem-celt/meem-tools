@@ -75,13 +75,9 @@ export class HeaderComponent implements OnInit {
 
   getCreateButtonConfig() {
     this.pageConfig.getButtonConfig('isSideHeader').subscribe(result => {
-      if (result) {
-        let buttonConfig = result.reverse();
-        if (buttonConfig.length > 0) {
-          this.createConfig = buttonConfig;
-        } else {
-          this.createConfig = [];
-        }
+      this.createConfig = [];
+      if (result?.length) {
+        this.createConfig = result.reverse();
       }
       this.cdr.detectChanges();
     });
