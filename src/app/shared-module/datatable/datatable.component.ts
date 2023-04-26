@@ -1802,6 +1802,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   download(title: string) {
     if (this.dTMeta?.['isReportMetricAPI']) {
+      console.log('hi1');
       const report_parameters = JSON.parse(JSON.stringify(this.metricService.getViewByReportingParameters(this.dataTableMeta.report_parameters, this.viewBy)));
       const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
       Object.assign(this.filters, { 'search': { 'value': this.searchValue, 'searchFields': this.searchFields.replaceAll('$', '').split(',') } });
@@ -1816,7 +1817,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         noFormat: true
       });
     } else if (!this.isMetrics) {
-      let downloadUrl = this.downloadUrl ?? this.tableApiURL;
+      let downloadUrl = this.config.baseUrl + (this.downloadUrl ?? this.tableApiURL);
       if (this.externalParams) {
         let params = JSON.parse(JSON.stringify(this.externalParams))
         params['report_parameters']['download'] = true;
@@ -1849,7 +1850,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
         this.dataShare.showDownloadPopup({
           title: title,
-          url: `${this.config.baseUrl}${downloadUrl}datatableDownload/?dataTable=${this.dataTableId}&preference=true&download_format={format}&${this.service.toQueryParams(this.filters)}${datatableURLFilters}`
+          url: `${downloadUrl}datatableDownload/?dataTable=${this.dataTableId}&preference=true&download_format={format}&${this.service.toQueryParams(this.filters)}${datatableURLFilters}`
         });
       }
     } else {
@@ -1860,7 +1861,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
       this.dataShare.showDownloadPopup({
         title: title,
-        url: 'core/programmatic_delivery_data/metrics/?partner__is_active=true',
+        url: `${this.config.baseUrl}core/programmatic_delivery_data/metrics/?partner__is_active=true`,
         data: downloadParams,
         noFormat: true
       });
