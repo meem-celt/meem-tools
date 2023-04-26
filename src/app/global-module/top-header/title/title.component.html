@@ -34,7 +34,7 @@
         <div *ngIf="(pageDetails.data.proposalOptions || pageDetails.data.proposalLineItemOptions) && pageDetails.data.object_state">
             <div class="d-flex" *ngIf="pageDetails.data.object_state">
                 <i class="live_badge ms-3 " *ngIf="getTitleState(pageDetails.data.object_state)" [ngClass]="{'bgDanger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"></i>
-                <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'danger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"
+                <div class="px-1 live t-12 fw-bold" [ngClass]="{'danger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"
                     *ngIf="getTitleState(pageDetails.data.object_state)">{{getTitleState(pageDetails.data.object_state)}}</div>
             </div>
         </div>
@@ -53,7 +53,7 @@
         <div *ngIf="pageDetails.data.leadData && pageDetails.data.object_state">
             <div class="d-flex" *ngIf="pageDetails.data.object_state">
                 <i class="live_badge ms-3 " *ngIf="getTitleState(pageDetails.data.object_state)" [ngClass]="{'bgDanger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"></i>
-                <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'danger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"
+                <div class="px-1 live t-12 fw-bold" [ngClass]="{'danger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"
                     *ngIf="getTitleState(pageDetails.data.object_state)">{{getTitleState(pageDetails.data.object_state)}}</div>
             </div>
         </div>
@@ -65,7 +65,7 @@
             </div>
             <div class="d-flex" *ngIf="pageDetails.data.object_state">
                 <i class="live_badge ms-3 " *ngIf="getTitleState(pageDetails.data.object_state)" [ngClass]="{'bgDanger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"></i>
-                <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'danger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"
+                <div class="px-1 live t-12 fw-bold" [ngClass]="{'danger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"
                     *ngIf="getTitleState(pageDetails.data.object_state)">{{getTitleState(pageDetails.data.object_state)}}</div>
             </div>
         </div>
@@ -87,7 +87,7 @@
         <div class="p-1 ms-3 id-box t-10 text-center" [hidden]="sticky">{{ pageDetails.data.id }}</div>
         <div class="d-flex" *ngIf="!pageDetails.data.isHidden && isActive && !sticky">
             <i class="live_badge ms-3 "></i>
-            <div class="px-1 t-12 live font-weight-bold">ACTIVE</div>
+            <div class="px-1 t-12 live fw-bold">ACTIVE</div>
         </div>
     </div>
 </ng-template>

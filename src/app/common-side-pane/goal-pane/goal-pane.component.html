@@ -21,7 +21,7 @@
       <div *ngIf="goal && goal.object_state">
         <div class="d-flex" *ngFor="let state of goal.object_state">
           <i class="live_badge ms-3 " *ngIf="getTitleState(state)" [ngClass]="{'bgDanger' : state.name==='Paused'}"></i>
-          <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'danger' : state.name==='Paused'}"
+          <div class="px-1 live t-12 fw-bold" [ngClass]="{'danger' : state.name==='Paused'}"
             *ngIf="getTitleState(state)">{{getCapitalized(state.name)}}</div>
         </div>
       </div>
