@@ -90,7 +90,6 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
         result.results = result.results.map((row: any) => { return { id: row[this.fields.metaData.customIdField], name: row['name'] } } );
       }
       this.options = [...this.options, ...result.results];
-      this.checkIfExistsOnChange();
       this.start = result.next ? (this.start + 10) : -1;
       this.loader = false;
       this.cdr.detectChanges();
@@ -161,9 +160,9 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   applyChanges() {
     if (this.selectAll && this.allOptions.length == this.selectedOptions.length && !this.fields.metaData?.setAll) {
       this.form.controls[this.fields.key].setValue([]);
-    } else {
+    } else { 
+      console.log(this.selectedOptions)     
       this.form.controls[this.fields.key].setValue(this.selectedOptions);
-      this.checkIfExistsOnChange();
     }
     this.displayText = this.getDisplayText();
   }
@@ -187,24 +186,30 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     this.options = [];
     this.start = 0;    
     this.getData();
+    this.checkIfExists();
     this.applyChanges();
   }
 
-  checkIfExistsOnChange() { 
-    let opt = [];
-    this.selectedOptions.forEach((val)=>{
-      this.options.forEach((res)=>{
-        if(val.name===res.name){
-          opt.push(val.name);
-        }       
-      })
+  checkIfExists(){
+    let url = this.fields.url.concat(this.api.toQueryParams(this.params)) + '&noPagination=true';   
+    this.api.getBaseURL(url).subscribe(result => {
+      let opt = [];
+      this.selectedOptions.forEach((val)=>{
+        result.forEach((res)=>{
+          if(val.name===res.name){
+            opt.push({'name': val.name});
+          }
+        });        
+      });
       if(opt) {
-        this.form.controls[this.fields.key].setValue(opt);
+        this.selectedOptions = opt;
       } else {
-        this.form.controls[this.fields.key].setValue([]);
-        }
-    })
-    }
+        this.setAll();
+      }
+      this.applyChanges();
+      this.cdr.detectChanges();
+    });
+  }
 
   setDynamicFilters() {
     let dynamicFiltersMeta = this.fields?.metaData?.['setDynamicFilters'];
