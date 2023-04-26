@@ -90,6 +90,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
         result.results = result.results.map((row: any) => { return { id: row[this.fields.metaData.customIdField], name: row['name'] } } );
       }
       this.options = [...this.options, ...result.results];
+      this.checkIfExistsOnChange();
       this.start = result.next ? (this.start + 10) : -1;
       this.loader = false;
       this.cdr.detectChanges();
@@ -162,6 +163,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
       this.form.controls[this.fields.key].setValue([]);
     } else {
       this.form.controls[this.fields.key].setValue(this.selectedOptions);
+      this.checkIfExistsOnChange();
     }
     this.displayText = this.getDisplayText();
   }
@@ -183,11 +185,26 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     const values = Array.isArray(changedValues) ? changedValues.map(changedValue => changedValue[el.valueKey]).join() : changedValues;
     Object.assign(this.params, { [el.mapKey]: values });
     this.options = [];
-    this.start = 0;
-    this.setAll();
+    this.start = 0;    
     this.getData();
     this.applyChanges();
   }
+
+  checkIfExistsOnChange() { 
+    let opt = [];
+    this.selectedOptions.forEach((val)=>{
+      this.options.forEach((res)=>{
+        if(val.name===res.name){
+          opt.push(val.name);
+        }       
+      })
+      if(opt) {
+        this.form.controls[this.fields.key].setValue(opt);
+      } else {
+        this.form.controls[this.fields.key].setValue([]);
+        }
+    })
+    }
 
   setDynamicFilters() {
     let dynamicFiltersMeta = this.fields?.metaData?.['setDynamicFilters'];
