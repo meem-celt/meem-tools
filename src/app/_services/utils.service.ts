@@ -1019,7 +1019,7 @@ export class UtilsService {
             } else {
               if(errorField === 'over_all_errors') {
                 formArray.setErrors(errorArr[el][errorField])
-                formArray['customError'] = errorArr[el][errorField];
+                formArray['customErrors'] = errorArr[el][errorField];
                 isError = true;
               }
             }
@@ -1029,9 +1029,9 @@ export class UtilsService {
     }
     if (isError && formArray) {
       formArray.valueChanges.subscribe(el => {
-        if (formArray['customError']) {
+        if (formArray['customErrors']) {
           formArray.setErrors(null);
-          formArray['customError'] = '';
+          formArray['customErrors'] = '';
           formArray['customWarning'] = '';
         }
       });

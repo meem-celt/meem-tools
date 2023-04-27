@@ -18,7 +18,10 @@
             <div *ngFor="let error of (a['customError']);let i =index" class="d-fex flex-col">{{ error }}</div>
         </div>
     </div>
-    <div *ngIf="array?.['customError']" class="text-danger text-capitaliaze t-12">{{ array['customError'] }}</div>
+    <div *ngIf="!array?.['customError']" class="text-danger text-capitaliaze t-12">{{ array['customError'] }}</div>
+    <div *ngIf="array?.['customErrors']" class="text-danger text-capitaliaze t-12">
+        <div *ngFor="let error of array?.['customError'];let i =index" class="d-fex flex-col">{{ error }}</div>
+    </div>
     <div *ngIf="array?.['customWarning']" class="warning-color text-capitaliaze t-12">
         <div *ngFor="let warning of array?.['customWarning'];let i =index" class="d-fex flex-col">{{ warning }}</div>
     </div>
