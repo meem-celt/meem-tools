@@ -1002,19 +1002,37 @@ export class UtilsService {
   }
 
   setErrorsForMultiInputFields(errorArr, formArray, parentFormGroup, meta) {
+    let isError = false;
     if(Array.isArray(errorArr)) {
       this.setErrorsForArr(errorArr, formArray, meta);
+      isError = true;
     } else {
       Object.keys(errorArr).forEach(el => {
         if (Array.isArray(errorArr[el])) {
           this.setErrorsForArr(errorArr[el], formArray, meta);
+          isError = true;
         } else if (typeof (errorArr[el]) === 'object') {
           Object.keys(errorArr[el]).forEach(errorField => {
             const control = parentFormGroup.controls[errorField];
-            if (control && errorArr?.[errorField]) {
-              this.setErrForControl(control, errorArr[errorField]);
+            if (control && errorArr?.[el]?.[errorField]) {
+              this.setErrForControl(control, errorArr[el][errorField]);
+            } else {
+              if(errorField === 'over_all_errors') {
+                formArray.setErrors(errorArr[el][errorField])
+                formArray['customError'] = errorArr[el][errorField];
+                isError = true;
+              }
             }
           });
+        }
+      });
+    }
+    if (isError && formArray) {
+      formArray.valueChanges.subscribe(el => {
+        if (formArray['customError']) {
+          formArray.setErrors(null);
+          formArray['customError'] = '';
+          formArray['customWarning'] = '';
         }
       });
     }
