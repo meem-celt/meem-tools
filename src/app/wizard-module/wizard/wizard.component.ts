@@ -277,11 +277,15 @@ export class WizardComponent implements OnInit {
   changeTab() {
     if (!this.tabChangeClicked) {
       this.setSummaryData();
+      this.cdr.detectChanges();
+      return;
+    }
+    if (!this.validations[this.activeTabIndex]) {
       return;
     }
     if (this.changeTabIndex == this.wizardTabs.length) {
       const invalidTab = this.validations.indexOf(false);
-      if(invalidTab > -1) {
+      if (invalidTab > -1) {
         this.activeTabIndex = invalidTab;
         this.activeTab = this.wizardTabs[this.activeTabIndex];
       } else {

@@ -55,7 +55,7 @@ export class LineBarChartComponent implements OnChanges {
         if (this.dimensions && !this.dimensionGraph) {
           title = items[0].name;
         } else {
-          if (this.timeDimension == 'month') {
+          if (this.timeDimension == 'monthly') {
             title = format(new Date(items[0].name), "MMM '\''") + format(new Date(items[0].name), "yy");
           } else if (this.timeDimension == 'year') {
             title = format(new Date(items[0].name), "yyyy");
@@ -145,7 +145,7 @@ export class LineBarChartComponent implements OnChanges {
           if (this.dimensions && !this.dimensionGraph) {
             return value;
           } else {
-            if (this.timeDimension == 'month') {
+            if (this.timeDimension == 'monthly') {
               return format(new Date(value), "MMM '\''") + format(new Date(value), "yy");
             } else if (this.timeDimension == 'year') {
               return format(new Date(value), "yyyy");
@@ -301,7 +301,7 @@ export class LineBarChartComponent implements OnChanges {
         }
       });
     }
-    this.timeDimension = this.subFilter?.timeDimension?.label.toLowerCase();
+    this.timeDimension = this.subFilter?.timeDimension?.value;
     this.chartOption.xAxis.axisLabel['width'] = 115;
     this.chartOption.xAxis.axisLabel['overflow'] = 'break';
     if (this.config?.metrics && Object.keys(this.config.metrics).length) {
@@ -365,8 +365,8 @@ export class LineBarChartComponent implements OnChanges {
         this.metricsEvent.emit(this.chartMetrics);
       }
       if (!this.timeDimension) {
-        if (Object.keys(this.data[0]).includes('month')) {
-          this.timeDimension = 'month';
+        if (Object.keys(this.data[0]).includes('monthly')) {
+          this.timeDimension = 'monthly';
         } else if (Object.keys(this.data[0]).includes('year')) {
           this.timeDimension = 'year';
         } else {

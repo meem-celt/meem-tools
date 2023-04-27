@@ -67,9 +67,8 @@ export class SearchComponent implements AfterViewInit {
 			this.advanceSearchFetch = false;
 			this.basicSearchFetch = false;
 			clearTimeout(this.timeout);
-			var $this = this;
-			this.timeout = setTimeout(function () {
-				$this.toggleView();
+			this.timeout = setTimeout(() => {
+				this.toggleView();
 			}, 500);
 		}
 	}
@@ -262,6 +261,7 @@ export class SearchComponent implements AfterViewInit {
 			result['results'] = this.randomColorLogo(result['results']);
 			if (result['previous'] == null) {
 				this.basicSearchHistory = result['results'];
+				console.log(this.basicSearchHistory, this.searchModels);
 			} else {
 				this.basicSearchHistory = this.basicSearchHistory.concat(result['results']);
 			}

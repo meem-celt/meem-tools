@@ -29,11 +29,11 @@
         </div>
         <div class="col-3 mt-3 d-flex flex-column justify-content-end p-0" *ngIf="formLoad">
             <div class="p-2">
-            <app-drilldown-toggle *appPageComponentAction="'programmaticDashboard'" [pane]="true" [dropdownOptions]="drillDownOptions" [defaultOption]="selectedUserDrilldown"
+            <app-drilldown-toggle [pane]="true" [dropdownOptions]="drillDownOptions" [defaultOption]="selectedUserDrilldown"
                 (optionChanged)="changeDrilldown($event,'users')"></app-drilldown-toggle>
             </div>
             <div class="p-2 mt-3">
-            <app-drilldown-toggle *appPageComponentAction="'programmaticDashboard'" [pane]="true" [dropdownOptions]="drillDownOptions" [defaultOption]="selectedGroupDrilldown"
+            <app-drilldown-toggle [pane]="true" [dropdownOptions]="drillDownOptions" [defaultOption]="selectedGroupDrilldown"
                 (optionChanged)="changeDrilldown($event,'groups')"></app-drilldown-toggle>
             </div>
         </div>
