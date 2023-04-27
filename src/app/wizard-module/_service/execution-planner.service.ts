@@ -21,8 +21,7 @@ export class ExecutionPlannerService {
           const lookUpKey = this.meta['getExecutionDataOnRemove']?.["key"] ?? '';
           if(lookUpKey && this.parentFormGroup?.controls?.[lookUpKey]?.value) {
             const value = this.parentFormGroup.controls[lookUpKey].value;
-            const isRecommendationAPIEnable = (!isNaN(value) && value <= 0) ? false : true;
-            this.setValueToParentFormControl(this.parentFormGroup, lookUpKey, value -1, true, isRecommendationAPIEnable);
+            this.setValueToParentFormControl(this.parentFormGroup, lookUpKey, value -1, true, true);
             this.parentFormGroup.markAllAsTouched();
           }
         }
@@ -54,9 +53,7 @@ export class ExecutionPlannerService {
 
   setValueToParentFormControl(form, control, value, isEventEmitter, isRecommendationAPIEnable) {
     form.controls[control].setValue(value, { emitEvent: isEventEmitter });
-    if(!isEventEmitter) {
-      isRecommendationAPIEnable ? form.controls[control].enable() : form.controls[control].disable();
-    }
+    isRecommendationAPIEnable ? form.controls[control].enable() : form.controls[control].disable();
     this.isRecommendationAPIEnable = isRecommendationAPIEnable;
   }
 
@@ -78,15 +75,11 @@ export class ExecutionPlannerService {
                 if (Array.isArray(meta?.updateDataKeys)) {
                   meta.updateDataKeys.forEach(el => {
                     if (parentFormGroup?.controls?.[el] && (result.meta_data?.[el] || !isNaN(result.meta_data[el]))) {
-                      const isRecommendationAPIEnable = (!isNaN(result.meta_data[el]) && result.meta_data[el] <= 0) ? true : false;
-                      this.setValueToParentFormControl(parentFormGroup, el, result.meta_data[el], false, isRecommendationAPIEnable);
+                      this.setValueToParentFormControl(parentFormGroup, el, result.meta_data[el], false, false);
                     } else {
                       this.setValueToParentFormControl(parentFormGroup, el, '', false, true);
                     }
                   });
-                }
-                if (this.isRecommendationAPIEnable) {
-                  lookUpKeys.forEach(el => this.parentFormGroup?.controls?.[el]?.status === 'DISABLED' ? this.parentFormGroup?.controls?.[el].enable() : '');
                 }
                 let overALlErrors = result.data.filter(el => el.hasOwnProperty('over_all_errors'));
                 result.data = result.data.filter(el => !el.hasOwnProperty('over_all_errors'));
