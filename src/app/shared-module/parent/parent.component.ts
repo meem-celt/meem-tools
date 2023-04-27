@@ -151,6 +151,9 @@ export class ParentComponent {
         if (res && this.fields?.metaData?.hasOwnProperty('setDynamicFiltersBySharingData')) {
           this.setParamsByMeta(this.fields.metaData['setDynamicFiltersBySharingData'], res);
         }
+        if (res && this.fields?.metaData?.hasOwnProperty('evalBySharingData') && this.fields.metaData['evalBySharingData']?.['eval']) {
+          eval(this.fields.metaData['evalBySharingData']['eval']);
+        }
       });
     }
   }

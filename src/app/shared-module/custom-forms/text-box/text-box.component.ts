@@ -98,6 +98,8 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
     this.setDisableBasedOnOtherFields(this.fields, this.form);
     this.disableOnUpdate();
     this.setDefaultValueSelf();
+    this.sharedValueByShareService();
+    this.getValueByShareService();
     this.cdr.detectChanges();
   }
 
