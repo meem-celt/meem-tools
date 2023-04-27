@@ -56,10 +56,9 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
       if (typeof (this.form.controls[this.fields.key].value) === 'number') {
         if (this.fields.metaData && this.fields.metaData.decimalPlaces) {
           this.decimalPlaces = this.fields.metaData.decimalPlaces;
-          //checking if value has decimal value or not
-          const value = this.form.controls[this.fields.key].value % 1 === 0 ? this.form.controls[this.fields.key].value : (this.form.controls[this.fields.key].value).toFixed(this.decimalPlaces);
-          this.form.controls[this.fields.key].setValue(value);
         }
+        //checking if value has decimal value or not
+        this.form.controls[this.fields.key].value % 1 !== 0 ? this.form.controls[this.fields.key].setValue((this.form.controls[this.fields.key].value).toFixed(this.decimalPlaces)) : '';
       }
     }
 
