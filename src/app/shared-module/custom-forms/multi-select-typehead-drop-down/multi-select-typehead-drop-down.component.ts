@@ -128,8 +128,8 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
 
   setDefaultValue() {
     const meta = this.fields.metaData['defaultValue'];
-    if (!this.form['isEditForm'] && meta && Array.isArray(meta)) {
-      const url = this.fields.url + '&name__in=' + meta.join(',') + '&';
+    if (!this.form['isEditForm'] && meta) {
+      const url = `${this.fields.url}&name__in=${meta}&`;
       lastValueFrom(this.service.getBaseURL(url)).then(result => {
         if (result?.results?.length) {
           result.results.forEach((opt: any) => {
