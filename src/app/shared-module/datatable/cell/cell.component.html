@@ -245,7 +245,7 @@
                 [innerHTML]="(cellColumn?.meta?.lookUpKey && cellValue[cellColumn.meta.lookUpKey] ? cellValue[cellColumn.meta.lookUpKey] : cellValue) | iconHtml : 'ic-14 d-color'"
                 placement="top" container="body" [tooltip]="cellColumn?.meta?.disableStatus ? tooltip : ''"
                 *ngIf="cellValue"></span>
-                <span class="ml-1" placement="top" container="body" [tooltip]="tooltip" *ngIf="!cellColumn?.meta?.disableStatus">
+                <span class="ms-1" placement="top" container="body" [tooltip]="tooltip" *ngIf="!cellColumn?.meta?.disableStatus">
                     {{ (cellColumn?.meta?.lookUpKey && cellValue[cellColumn.meta.lookUpKey] ?
                     (cellValue[cellColumn.meta.lookUpKey]).toLowerCase() : cellValue ? (cellValue.toString().toLowerCase() | titlecase) : '-')
                     }}</span>

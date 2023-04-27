@@ -677,7 +677,7 @@ export class UtilsService {
       });
       snackbarText = `<div class="mx-0>${innerText}</div>`
     }
-    this.setToast('', { html: spinner + `<span class="ml-2 d-color sbh-14">${snackbarText} &nbsp;&nbsp;</span>` }, closeButtonText);
+    this.setToast('', { html: spinner + `<span class="ms-2 d-color sbh-14">${snackbarText} &nbsp;&nbsp;</span>` }, closeButtonText);
   }
 
   isFileExtensionMatching(filename, extensions) {
