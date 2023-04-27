@@ -125,7 +125,9 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       'arrayFormField' : this.arrayFormField
     }
     this.parentFormGroup.valueChanges.pipe(debounceTime(1000)).subscribe(() => {
-      this.data = Object.assign({}, this.parentFormGroup.getRawValue());
+      const value = Object.assign({}, this.parentFormGroup.getRawValue());
+      const lookUpKey = this.tabConfig.meta?.summaryWidget?.["lookUpKey"] ?? '';
+      lookUpKey && value?.[lookUpKey]?.['id'] ? this.data = value : '';
       this.cdr.detectChanges();
     });
     this.executionPlannerService.executionPlannerLogic(this.tabConfig, this.parentFormGroup, extraMeta);
@@ -252,5 +254,9 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   saveDataInSessionStorage(event) {
     let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event, this.formConfiguration.fields);
     sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
+  }
+
+  ngOnDestroy() {
+    this.data = {};
   }
 }
