@@ -122,12 +122,12 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       }, 500);
     }
     this.setSelectAll();
-    this.setInitialDefaultValue();
+    this.setDefaultValue();
     this.cdr.detectChanges();
   }
 
-  setInitialDefaultValue() {
-    const meta = this.fields.metaData['initialDefaultValue'];
+  setDefaultValue() {
+    const meta = this.fields.metaData['defaultValue'];
     if (!this.form['isEditForm'] && meta && Array.isArray(meta)) {
       const url = this.fields.url + '&name__in=' + meta.join(',') + '&';
       lastValueFrom(this.service.getBaseURL(url)).then(result => {
