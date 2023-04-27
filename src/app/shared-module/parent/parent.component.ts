@@ -119,7 +119,7 @@ export class ParentComponent {
     const meta = metaData?.[res.key] ?? {};
     if (meta?.['mapKey'] && meta['valueKey'] && res.data.hasOwnProperty(meta['valueKey'])) {
       this.setParamsWithGetData({ [meta.mapKey]: res.data[meta['valueKey']] });
-      this.resetValueBasedOnCount();
+      // this.resetValueBasedOnCount();
     }
   }
 

@@ -324,6 +324,7 @@ export class WizardComponent implements OnInit {
         this.externalData = JSON.parse(sessionStorage.getItem('wizard'));
         this.setTargetSummaryData(0);
         this.createAnother = false;
+        this.dataShare.setLoaderState({ loading: false });
         this.dataShare.setRateCardJourney({});
         this.cdr.detectChanges();
       } else {
