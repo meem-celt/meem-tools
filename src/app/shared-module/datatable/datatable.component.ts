@@ -1,7 +1,7 @@
 import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, OnChanges, HostListener, OnDestroy } from '@angular/core';
 import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
-import { debounceTime, map } from 'rxjs/operators';
-import { lastValueFrom, Subject, Subscription } from 'rxjs';
+import { debounceTime, first } from 'rxjs/operators';
+import { Subject, Subscription } from 'rxjs';
 import { ApiService } from '../../_services/api.service';
 import { Sorting } from './header-cell/header-cell.component';
 import { ColumnReorder } from '../../_models/column-reorder.model';
@@ -1783,12 +1783,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   downloadTitle() {
     let title: string;
     if (this.customPageHeader) {
-      this.dataShare.getHistoryPaneDetails().subscribe(result => {
+      this.dataShare.getHistoryPaneDetails().pipe(first()).subscribe(result => {
         title = this.customPageHeader + '_' + result['name'];
         this.download(title);
       });
     } else {
-      this.dataShare.getStickyHeaderTitle().subscribe(result => {
+      this.dataShare.getStickyHeaderTitle().pipe(first()).subscribe(result => {
         title = this.customPageHeader + '_' + result['name'];
         let pageHeader = '';
         if (result['title']) {
@@ -1814,12 +1814,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
       this.dataShare.showDownloadPopup({
         title: title,
-        url: 'core/report/',
+        url: `${this.config.baseUrl}core/report/`,
         data: dt_report_params,
         noFormat: true
       });
     } else if (!this.isMetrics) {
-      let downloadUrl = this.downloadUrl ?? this.tableApiURL;
+      let downloadUrl = this.config.baseUrl + (this.downloadUrl ?? this.tableApiURL);
       if (this.externalParams) {
         let params = JSON.parse(JSON.stringify(this.externalParams))
         params['report_parameters']['download'] = true;
@@ -1852,7 +1852,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
         this.dataShare.showDownloadPopup({
           title: title,
-          url: `${this.config.baseUrl}${downloadUrl}datatableDownload/?dataTable=${this.dataTableId}&preference=true&download_format={format}&${this.service.toQueryParams(this.filters)}${datatableURLFilters}`
+          url: `${downloadUrl}datatableDownload/?dataTable=${this.dataTableId}&preference=true&download_format={format}&${this.service.toQueryParams(this.filters)}${datatableURLFilters}`
         });
       }
     } else {
@@ -1863,7 +1863,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
       this.dataShare.showDownloadPopup({
         title: title,
-        url: 'core/programmatic_delivery_data/metrics/?partner__is_active=true',
+        url: `${this.config.baseUrl}core/programmatic_delivery_data/metrics/?partner__is_active=true`,
         data: downloadParams,
         noFormat: true
       });

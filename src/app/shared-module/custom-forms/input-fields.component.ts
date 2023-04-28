@@ -20,7 +20,6 @@ export class InputFieldsComponent implements OnInit {
   @Input() reset: boolean;
   @Input() column = false;
   @Input() hideVerticalBar: boolean;
-  @Input() globalFilter = false;
   @Input() hideLabel = false;
   preselect: any;
   isHidden = false;

@@ -1,106 +1,96 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectorRef } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
+import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { MetricService } from 'src/app/_services/metric.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { Subscription } from 'rxjs';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { NumberFormat } from 'src/app/_utility/NumberFormat';
 
 @Component({
   selector: 'dashboard-progress-chart',
   templateUrl: './progress-chart.component.html',
   styleUrls: ['./progress-chart.component.scss']
 })
-export class ProgressChartComponent implements OnInit, OnChanges, OnDestroy {
-  @Output() loadedEvent = new EventEmitter<any>();
-  @Output() resultsArrivedEvent = new EventEmitter<any>();
-  @Output() emptyEvent = new EventEmitter<any>();
-  @Input() cardData: any;
-  @Input() type: string;
-  @Input() params: any;
-  @Input() paramsChanged: number;
-  @Input() filtersMixpanel: any;
-  resultArrived = false;
-  resultEmpty = false;
+export class ProgressChartComponent implements OnChanges {
+  @Input() config: any;
+  @Input() data: any[];
+  currency: string;
   currencyFormat: string;
   decimalsFormat: number;
-  dataSubscription: Subscription;
-  metricKeys: string[];
+  numberFormat: string;
   values: any[];
-  maxValue: number;
-  barKey: string;
-  colors: string[];
+  colors: string[] = [];
 
-  // Mixpanel
-  startTime: number;
-  endTime: number;
-
-  constructor(private apiService: ApiService, 
-    private preference: PrefrencesService, 
-    private mixpanelService: MixpanelService,
-    private cdr: ChangeDetectorRef) { }
-
-  ngOnInit(): void {
+  constructor(private preference: PrefrencesService, private dataShare: DataShareService, 
+    private metricService: MetricService, private utils: UtilsService) {
     this.preference.getPreferences().subscribe(result => {
+      this.currency = result.filter(el => el['name'] == 'currency')[0]['value'];
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
       this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
+      this.numberFormat = result.filter(el => el['name'] == 'number_locale')[0]['value'];
     });
-    this.colors = [...this.cardData.colors];
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.paramsChanged) {
-      this.resultArrived = false;
-      this.resultsArrivedEvent.emit(false);
-      if (this.params.report_parameters.date_range.end_date) {
-        this.getData();
-      }
+    if (changes.data?.currentValue) {
+      this.getData();
     }
   }
 
   getData() {
-    this.startTime = new Date().getTime();
-    if (this.dataSubscription) {
-      this.dataSubscription.unsubscribe();
-    }
-    this.metricKeys = this.cardData.metrics.map((metric: any) => metric.key + '__sum');
-    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
-      if (result?.length) {
-        result = result[0];
-        this.values = [];
-        this.cardData.metrics.forEach((metric: any) => {
-          this.values.push({ key: metric.key, name: metric.name, value: (result[metric.key + '__sum'] ? result[metric.key + '__sum'] : 0) });
-        });
-        this.maxValue = Math.max(...this.values.map(value => value.value));
-        this.values.forEach((value: any) => {
-          value['width'] = value.value ? ((value.value / this.maxValue) * 100) : 0;
-        });
-        this.resultsArrived(false);
-      } else {
-        this.resultsArrived(true);
+    let currencyPrefix = this.config.currencyPrefix ? (this.currency + ' ') : '';
+    this.values = [];
+    if (this.config?.dimensions && Object.keys(this.config.dimensions).length) {
+      Object.entries(this.config.dimensions).forEach(([key, dimension]) => {
+        let value = Array.isArray(this.data) ? (this.data.find((row: any) => row[dimension['key']] == key)?.[dimension['metric']] ?? 0) : 0;
+        this.pushChartData(dimension['name'] ?? key, value, dimension['color'], dimension['bar']);
+      });
+    } else if (this.config?.metrics && Object.keys(this.config.metrics).length) {
+      Object.entries(this.config.metrics).forEach(([key, metric]) => {
+        this.pushChartData(metric['name'] ?? key, this.data[key], metric['color'], metric['bar']);
+      });
+    } else {
+      let dimension = '';
+      let metric = [];
+      let data = Array.isArray(this.data) ? this.data[0] : this.data;
+      for (let i = 0; i < Object.keys(data).length; i++) {
+        let key = Object.keys(data)[i];
+        let value = data[key];
+
+        if (typeof value == 'number') {
+          metric.push(key)
+        } else {
+          dimension = key;
+        }
       }
-    }, error => {
-      this.resultsArrived(true);
+
+      if (dimension) {
+        this.data.forEach(row => {
+          this.pushChartData(dimension['name'], row[metric[0]]);
+        });
+      } else {
+        Object.entries(this.data).forEach(([key, metric]) => {
+          this.pushChartData(key, metric);
+        });
+      }
+    }
+    let barIndex = this.values.findIndex(value => value.bar);
+    if (barIndex != -1) {
+      let bar = this.values.splice(barIndex, 1);
+	    this.values.splice(0, 0, bar[0]);
+    }
+    let maxValue = Math.max(...this.values.map(value => value.value));
+    let maxValueFormat = NumberFormat.nFormatter(maxValue, this.decimalsFormat, this.currencyFormat);
+    this.values.forEach((value: any) => {
+      value['width'] = value.value ? ((value.value / maxValue) * 100) : 0;
+      value['formattedValue'] = this.metricService.formatValue(maxValueFormat, value.value, true, this.currencyFormat, this.decimalsFormat, false, true, currencyPrefix);
+      value['tooltipValue'] = value.value ? this.utils.getcommaSeparatedNumber(value.value, this.numberFormat) : '';
     });
   }
 
-  resultsArrived(empty: boolean) {
-    this.resultEmpty = empty;
-    this.emptyEvent.emit(empty);
-    this.resultArrived = true;
-    this.resultsArrivedEvent.emit(true);
-    this.loadedEvent.emit(true);
-    this.endTime = new Date().getTime();
-    this.mixpanelWidgetEvent();
-    this.cdr.detectChanges();
-  }
-
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime, this.filtersMixpanel);
-  }
-
-  ngOnDestroy(): void {
-    if (this.dataSubscription) {
-      this.dataSubscription.unsubscribe();
-    }
+  pushChartData(name: string, value: any, color?: string, bar = false) {
+    value = value ?? 0;
+    color = color ?? this.dataShare.getRandomColor(this.colors);
+    this.colors.push(color);
+    this.values.push({ name, value, color, bar });
   }
 }
