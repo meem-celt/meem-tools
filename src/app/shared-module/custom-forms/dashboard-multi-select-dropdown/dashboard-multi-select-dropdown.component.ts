@@ -160,8 +160,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   applyChanges() {
     if (this.selectAll && this.allOptions.length == this.selectedOptions.length && !this.fields.metaData?.setAll) {
       this.form.controls[this.fields.key].setValue([]);
-    } else { 
-      console.log(this.selectedOptions)     
+    } else {    
       this.form.controls[this.fields.key].setValue(this.selectedOptions);
     }
     this.displayText = this.getDisplayText();
@@ -186,18 +185,15 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     this.options = [];
     this.start = 0;    
     this.getData();
-    this.checkIfExists();
+    this.checkIfCurrentValueIsValid();
     this.applyChanges();
   }
   
-  checkIfExists() {
-    let fields = '';
+  checkIfCurrentValueIsValid() {
     let url;
     if (this.selectedOptions.length) {
-      this.selectedOptions.forEach((val, i) => {
-        fields = fields.concat(val.name + ',');
-      });
-      url = this.fields.url.concat(this.api.toQueryParams(this.params)) + '&' + this.pkKey + '__in=' + fields;
+      let fields = this.selectedOptions.map(val => val.name).join(',');
+      url = this.fields.url.concat(this.api.toQueryParams(Object.assign({}, this.params, { [this.pkKey + '__in']: fields })));
       this.api.getBaseURL(url).subscribe(result => {
         this.selectedOptions = result.results;
         this.applyChanges();
