@@ -38,7 +38,6 @@ import { GlobalReportsComponent } from './reports-download/global-reports/global
 import { ReportsHistoryComponent } from './reports-download/reports-history/reports-history.component';
 import { ReportFormComponent } from './reports-download/report-form/report-form.component';
 
-import { DashboardModule } from '../dashboard-module/dashboard.module';
 import { CreativePaneComponent } from './creative-pane/creative-pane.component';
 import { PermissionsPaneComponent } from './permissions-pane/permissions-pane.component';
 import { ReattributionPaneComponent } from './reattribution-pane/reattribution-pane.component';
@@ -109,8 +108,7 @@ import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
     TooltipModule.forRoot(),
     AccordionModule.forRoot(),
     NgxFileDropModule,
-    ModalModule.forRoot(),
-    DashboardModule
+    ModalModule.forRoot()
   ],
   exports: [
     CommonSidePaneComponent

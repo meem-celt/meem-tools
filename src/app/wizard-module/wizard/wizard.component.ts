@@ -72,6 +72,7 @@ export class WizardComponent implements OnInit {
   activeSummaryTab = 0;
   errorSummary: any;
   currentTabFormGroup: UntypedFormGroup;
+  tabChangeClicked: boolean = false;
   // Mixpanel
   activityStartTime = 0;
   errorResponseAfterSubmit:any;
@@ -230,6 +231,7 @@ export class WizardComponent implements OnInit {
   }
 
   handleTabChanged(index: number) {
+    this.tabChangeClicked = true;
     setTimeout(() => { 
       this.disableButton = false;
       this.cdr.detectChanges();
@@ -273,22 +275,32 @@ export class WizardComponent implements OnInit {
   }
 
   changeTab() {
-    if (this.changeTabIndex == this.wizardTabs.length) {
-      const invalidTab = this.validations.indexOf(false);
-      if(invalidTab > -1) {
-        this.activeTabIndex = invalidTab;
-        this.activeTab = this.wizardTabs[this.activeTabIndex];
-      } else {
-        this.saveWizardItem();
-      }
-    } else {
-      this.errorFieldSubscriptions = {};
+    if (!this.tabChangeClicked) {
       this.setSummaryData();
-      this.activeTabIndex = this.changeTabIndex;
-      this.activeTab = this.wizardTabs[this.activeTabIndex];
+      this.cdr.detectChanges();
+      return;
     }
-    this.formGroup = this.getDynamicFormName();
-    this.cdr.detectChanges();
+    if (this.validations[this.activeTabIndex]) {
+      if (this.changeTabIndex == this.wizardTabs.length) {
+        const invalidTab = this.validations.indexOf(false);
+        if (invalidTab > -1) {
+          this.activeTabIndex = invalidTab;
+          this.activeTab = this.wizardTabs[this.activeTabIndex];
+        } else {
+          this.saveWizardItem();
+        }
+      } else {
+        this.errorFieldSubscriptions = {};
+        this.setSummaryData();
+        this.activeTabIndex = this.changeTabIndex;
+        this.activeTab = this.wizardTabs[this.activeTabIndex];
+      }
+      this.tabChangeClicked = false;
+      this.formGroup = this.getDynamicFormName();
+      this.cdr.detectChanges();
+    } else {
+      return;
+    }
   }
   
   getDynamicFormName(tabIndex?: number) {
@@ -324,11 +336,12 @@ export class WizardComponent implements OnInit {
         this.externalData = JSON.parse(sessionStorage.getItem('wizard'));
         this.setTargetSummaryData(0);
         this.createAnother = false;
+        this.dataShare.setLoaderState({ loading: false });
         this.dataShare.setRateCardJourney({});
         this.cdr.detectChanges();
       } else {
-        if(Array.isArray((result))) {
-          result.forEach(element => { this.removeNonFieldErrors(element) });
+        if(Array.isArray((result)) || result?.['apiStatus']) {
+          Array.isArray((result)) ? result.forEach(element => { this.removeNonFieldErrors(element) }) : '';
           this.errorResponseAfterSubmit = result;
         } else if(typeof(result) === 'object') {
           result?.['non_field_errors'] ? this.removeNonFieldErrors(result) : ''

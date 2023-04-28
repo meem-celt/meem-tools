@@ -42,7 +42,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Input() submitOnChange: boolean;
   @Input() sessionStorageDelete = false;
   @Input() column = false;
-  @Input() globalFilter = false;
   acceptExternalData: boolean;
   fieldsData: any;
   subTitle: any;
@@ -541,8 +540,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   getBsClasses(field: any, index: number) {
     // If you need Input boxes to be displayed in one row use column, add col attribute in meta of inputField. 
     let css: string = '';
-    css += this.horizontalOrientation ? '' : 'w-100 ';
-    css += this.column && field.metaData?.col ? (field.metaData.col + (index == 0 ? ' pl-0' : '')) : '';
+    css += (this.horizontalOrientation || this.column) ? '' : 'w-100 ';
+    css += ((this.column && field.metaData?.col) ? field.metaData.col : '') + ' pl-0';
     return css;
   }
 

@@ -53,7 +53,8 @@ export class WizardService {
         let api_urls: any[];
         this.apiCount = 0;
         if (wizardData?.meta?.api_urls) {
-            api_urls = wizardData.meta.api_urls;
+            const apiUrlsMeta = wizardData?.meta?.api_urls;
+            api_urls = Array.isArray(apiUrlsMeta) ? apiUrlsMeta : (typeof (createAnother) === 'string' && apiUrlsMeta?.[createAnother]) ? apiUrlsMeta[createAnother]  : (apiUrlsMeta?.['submit']) ?? [];
         } else {
             api_urls = [{ url: wizardData.url, setNavigation: true, setNavigationKey: 'id', orderingSequence: 1 }];
         }
@@ -205,9 +206,9 @@ export class WizardService {
             if (this.apiCount == 1) {
                 this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')), formType);
             }
-            isError = Array.isArray(result) && result.some(el => el.hasOwnProperty('apiStatus')) ? true : false;
+            isError = (Array.isArray(result) && result.some(el => el.hasOwnProperty('apiStatus')) || result.hasOwnProperty('apiStatus')) ? true : false;
             this.toNavigate(isError, metaDataURL, id, duplicateData);
-            const response = Array.isArray(result) && isError ? result : true;
+            const response = isError ? result : true;
             if (response == true) {
                 sessionStorage.setItem('wizard', JSON.stringify(wizardSession));
                 sessionStorage.setItem('wizardProcessed', JSON.stringify(wizardProcessedSession));

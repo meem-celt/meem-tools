@@ -28,3 +28,9 @@ a:hover {
   height: 16px;
   border-radius: 50%;
 }
+
+.ellipse {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
