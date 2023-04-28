@@ -324,11 +324,12 @@ export class WizardComponent implements OnInit {
         this.externalData = JSON.parse(sessionStorage.getItem('wizard'));
         this.setTargetSummaryData(0);
         this.createAnother = false;
+        this.dataShare.setLoaderState({ loading: false });
         this.dataShare.setRateCardJourney({});
         this.cdr.detectChanges();
       } else {
-        if(Array.isArray((result))) {
-          result.forEach(element => { this.removeNonFieldErrors(element) });
+        if(Array.isArray((result)) || result?.['apiStatus']) {
+          Array.isArray((result)) ? result.forEach(element => { this.removeNonFieldErrors(element) }) : '';
           this.errorResponseAfterSubmit = result;
         } else if(typeof(result) === 'object') {
           result?.['non_field_errors'] ? this.removeNonFieldErrors(result) : ''

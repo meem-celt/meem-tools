@@ -1,10 +1,11 @@
 import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
-import { combineLatest, debounce, debounceTime, lastValueFrom, Subscription } from 'rxjs';
+import { combineLatest, debounceTime, lastValueFrom, Subscription } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { ExecutionPlannerService } from '../../_service/execution-planner.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -42,7 +43,8 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     private fieldCS: FieldControlService,
     private dataShare: DataShareService,
     private cdr: ChangeDetectorRef,
-    private utilService: UtilsService) { }
+    private utilService: UtilsService,
+    private executionPlannerService: ExecutionPlannerService) { }
 
   ngAfterViewInit(): void {
     this.primaryFormName = this.tabConfig?.formGroup;
@@ -59,7 +61,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     }
     if (changes?.errorResponseAfterSubmit?.currentValue) {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-      this.utilService.setErrorsForMultiInputFields(this.errorResponseAfterSubmit, formArray, this.tabConfig.meta);
+      this.utilService.setErrorsForMultiInputFields(this.errorResponseAfterSubmit, formArray, this.parentFormGroup, this.tabConfig.meta);
     }
     if (changes?.submit?.currentValue) {
       if (this.parentFormGroup && (this.parentFormGroup.valid || this.parentFormGroup.disabled)) {
@@ -74,7 +76,8 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
       if (formArray) {
         formArray?.controls ? formArray.clear() : '';
-        if (Object.keys(this.externalData).length > 0) {
+        let formData = Array.isArray(this.externalData[this.arrayField]) ? this.externalData[this.arrayField] : [];
+        if (Object.keys(formData).length > 0) {
           if (this.externalData.hasOwnProperty(this.arrayField) && Array.isArray(this.externalData[this.arrayField])) {
             this.externalData[this.arrayField].forEach(el => {
               this.addFgToFormArray(el);
@@ -83,6 +86,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
             this.addFgToFormArray(this.externalData);
           }
         }
+        this.executionPlannerService.resetPrimaryDataOnReload(this.parentFormGroup, this.externalData, this.tabConfig.meta);
       }
     } else {
       setTimeout(() => {
@@ -115,10 +119,18 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   }
 
   executionPlannerLogic() {
+    const extraMeta = {
+      'secondFormGroup' : this.secondFormGroup,
+      'arrayField' : this.arrayField,
+      'arrayFormField' : this.arrayFormField
+    }
     this.parentFormGroup.valueChanges.pipe(debounceTime(1000)).subscribe(() => {
-      this.data = Object.assign({}, this.parentFormGroup.getRawValue());
+      const value = Object.assign({}, this.parentFormGroup.getRawValue());
+      const lookUpKey = this.tabConfig.meta?.summaryWidget?.["lookUpKey"] ?? '';
+      lookUpKey && value?.[lookUpKey]?.['id'] ? this.data = value : '';
       this.cdr.detectChanges();
     });
+    this.executionPlannerService.executionPlannerLogic(this.tabConfig, this.parentFormGroup, extraMeta);
   }
 
   getPrimaryData(params) {
@@ -223,13 +235,28 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     }
   }
 
+  savePrimaryProcessedData(event: any) {
+    this.saveDataInSessionStorage(event);
+    setTimeout(() => {
+      const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+      if(formArray.value.length > 0) {
+        this.valueUpdated.emit(true);
+      }
+    }, 200);
+  }
+
   saveProcessedData(event: any) {
     if (event) {
-      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event, this.formConfiguration.fields);
-      sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
+      this.saveDataInSessionStorage(event);
     }
-    setTimeout(() => {
-      this.valueUpdated.emit(true);
-    }, 200);
+  }
+
+  saveDataInSessionStorage(event) {
+    let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event, this.formConfiguration.fields);
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
+  }
+
+  ngOnDestroy() {
+    this.data = {};
   }
 }

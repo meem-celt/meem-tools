@@ -5,7 +5,8 @@
                 <app-input-fields *ngFor="let field of formFields" [hideLabel]="meta?.tableFormat && i != 0"
                     [ngClass]="(isVertical ? ((a.get(field.key)?.touched || a.get(field.key)?.dirty) && a.get(field.key)?.invalid ? 'mb-3' : '') : (!field?.metaData?.isHidden) ? 'mr-2' : '') + ' ' + (field?.metaData?.extraCSS ?? '')" 
                     [ngStyle]="field?.metaData?.style" [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
-                <div class="hover-options-text ml-3 justify-content-center remove-button mt-3 mt-4 pt-3 pr-2" [ngClass]="meta?.isRemoveButtonHidden ? 'd-none' : (isVertical ? 'd-flex' : 'd-flex cursor')"
+                <div class="hover-options-text ml-3 justify-content-center remove-button pr-2" 
+                [ngClass]="[meta?.isRemoveButtonHidden || (meta?.hideRemoveButtonBasedOnKey && !a?.value?.[meta.hideRemoveButtonBasedOnKey]) ? 'd-none' : (isVertical ? 'd-flex' : 'd-flex cursor'), (meta?.tableFormat && i !== 0) ? 'mt-3' : 'mt-4 pt-3']"
                     (click)="!isVertical && deleteItem(i)">
                     <span [ngClass]="isVertical ? 'btn btn-secondary btn-failed align-items-center' : 'icon2-cross ic-12 cg-color mt-1'"
                         (click)="isVertical && deleteItem(i)">{{ isVertical ? ' - Remove' : '' }}</span>
@@ -17,7 +18,13 @@
             <div *ngFor="let error of (a['customError']);let i =index" class="d-fex flex-col">{{ error }}</div>
         </div>
     </div>
-    <div *ngIf="array?.['customError']" class="text-danger text-capitaliaze t-12">{{ array['customError'] }}</div>
+    <div *ngIf="!array?.['customError']" class="text-danger text-capitaliaze t-12">{{ array['customError'] }}</div>
+    <div *ngIf="array?.['customErrors']" class="text-danger text-capitaliaze t-12">
+        <div *ngFor="let error of array?.['customErrors'];let i =index" class="d-fex flex-col">{{ error }}</div>
+    </div>
+    <div *ngIf="array?.['customWarning']" class="warning-color text-capitaliaze t-12">
+        <div *ngFor="let warning of array?.['customWarning'];let i =index" class="d-fex flex-col">{{ warning }}</div>
+    </div>
     <div [ngClass]="isVertical ? 'd-flex justify-content-center mt-1' : ''">
         <button *ngIf="!disabled && (!maxLimit || array.length != maxLimit)" [disabled]="permission == 'view'" type="button" (click)="addItem(true)" [ngClass]="[meta?.isAddButtonHidden ? 'd-none': 'd-block btn p-0 shadow-none']">
             <span [ngClass]="isVertical ? 'btn btn-secondary' : 'pb-color t-12'"> + {{ buttonText }} </span>

@@ -949,7 +949,14 @@ export class UtilsService {
     });
   }
 
-  setErrorsForMultiInputFields(errorArr, formArray, meta) {
+  setErrForControl(control , errorArr) {
+    control.setErrors({ 'customError': errorArr });
+    control['customError'] = errorArr;
+    control.markAsDirty();
+    control.markAsTouched();
+  }
+
+  setErrorsForArr(errorArr, formArray, meta) {
     errorArr.forEach((response, index) => {
       let fieldErrorListener: Observable<any>[] = [];
       const controls = formArray.controls?.[index]?.['controls'] ?? '';
@@ -965,13 +972,17 @@ export class UtilsService {
         } else {
           Object.keys(response).map(errorField => {
             if (controls[errorField]) {
-              controls[errorField].setErrors({ 'customError': response[errorField] });
-              controls[errorField]['customError'] = response[errorField];
-              controls[errorField].markAsDirty();
-              controls[errorField].markAsTouched();
+              this.setErrForControl(controls[errorField], response[errorField]);
               fieldErrorListener.push(controls[errorField].valueChanges.pipe(startWith(controls[errorField].value)));
             } else {
-               errorField !== 'apiStatus' ? formArray.controls[index]['customError'].push(response[errorField]) : '';
+              errorField !== 'apiStatus' ? (Array.isArray(response[errorField]) ? formArray.controls[index]['customError'] = response[errorField] : formArray.controls[index]['customError'].push(response[errorField])) : '';
+              if(formArray.controls[index]['customError'].length > 0) {
+                formArray.controls[index].setErrors(formArray.controls[index]['customError'][0]);
+                formArray.controls[index].valueChanges.subscribe(el => {
+                  formArray.controls[index].setErrors(null);
+                  formArray.controls[index]['customError'] = '';
+                });
+              }
             }
           });
         }
@@ -988,6 +999,43 @@ export class UtilsService {
         });
       }
     });
+  }
+
+  setErrorsForMultiInputFields(errorArr, formArray, parentFormGroup, meta) {
+    let isError = false;
+    if(Array.isArray(errorArr)) {
+      this.setErrorsForArr(errorArr, formArray, meta);
+      isError = true;
+    } else {
+      Object.keys(errorArr).forEach(el => {
+        if (Array.isArray(errorArr[el])) {
+          this.setErrorsForArr(errorArr[el], formArray, meta);
+          isError = true;
+        } else if (typeof (errorArr[el]) === 'object') {
+          Object.keys(errorArr[el]).forEach(errorField => {
+            const control = parentFormGroup.controls[errorField];
+            if (control && errorArr?.[el]?.[errorField]) {
+              this.setErrForControl(control, errorArr[el][errorField]);
+            } else {
+              if(errorField === 'over_all_errors') {
+                formArray.setErrors(errorArr[el][errorField])
+                formArray['customErrors'] = errorArr[el][errorField];
+                isError = true;
+              }
+            }
+          });
+        }
+      });
+    }
+    if (isError && formArray) {
+      formArray.valueChanges.subscribe(el => {
+        if (formArray['customErrors']) {
+          formArray.setErrors(null);
+          formArray['customErrors'] = '';
+          formArray['customWarning'] = '';
+        }
+      });
+    }
   }
 
   async checkIfActionAllowed(meta: any, rowData: any) {
