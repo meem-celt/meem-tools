@@ -160,7 +160,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   applyChanges() {
     if (this.selectAll && this.allOptions.length == this.selectedOptions.length && !this.fields.metaData?.setAll) {
       this.form.controls[this.fields.key].setValue([]);
-    } else {    
+    } else {
       this.form.controls[this.fields.key].setValue(this.selectedOptions);
     }
     this.displayText = this.getDisplayText();
