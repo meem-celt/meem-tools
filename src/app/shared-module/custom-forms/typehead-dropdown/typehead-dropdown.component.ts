@@ -495,7 +495,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
           this.form.controls[this.fields.key].value === "") && (this.fields.metaData['initialDefaultValueOnEditForm'] || !this.form['isEditForm'])) {
         const valueMeta = this.fields.metaData['initialDefaultValue'];
-        if (valueMeta['name'] && !valueMeta['id'] && this.fields.url) {
+        if (valueMeta['name'] && !valueMeta['id'] && this.fields.metaData['pkKey'] != 'name' && this.fields.url) {
           const url = this.fields.url + '&name=' + valueMeta['name'] + '&';
           lastValueFrom(this.service.getBaseURL(url)).then(result => {
             result?.results?.[0] ? this.setValue(result?.results?.[0], true) : '';
@@ -909,7 +909,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   isSelect(opt) {
-    const lookUpKey = this.fields?.metaData?.['pkKey'] ? this.fields.metaData['pkKey'] : 'id';
+    const lookUpKey = this.fields?.metaData?.['pkKey'] ?? 'id';
     if (this.valueDropDown && (opt[lookUpKey] === this.valueDropDown[lookUpKey])) {
       return true;
     }
