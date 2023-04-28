@@ -261,7 +261,6 @@ export class SearchComponent implements AfterViewInit {
 			result['results'] = this.randomColorLogo(result['results']);
 			if (result['previous'] == null) {
 				this.basicSearchHistory = result['results'];
-				console.log(this.basicSearchHistory, this.searchModels);
 			} else {
 				this.basicSearchHistory = this.basicSearchHistory.concat(result['results']);
 			}

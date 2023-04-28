@@ -181,6 +181,7 @@ export class MetricService {
 
         if (filters?.download) {
             Object.assign(url == 'core/report/' ? returnParams : returnParams.report_parameters, {
+                'meta_in_response': true,
                 'download': true
             });
         } else if (filters?.pagination) {
