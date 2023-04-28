@@ -119,9 +119,11 @@ export class WizardService {
     async createEditWizardData(metaDataURL: any, submitFormData: any, id: string, duplicateData: boolean, formType: string): Promise<any> {
         let wizardSession = JSON.parse(sessionStorage.getItem('wizard'));
         let wizardProcessedSession = JSON.parse(sessionStorage.getItem('wizardProcessed'));
+        let deepCloneWizardProcessedSession = JSON.parse(JSON.stringify(wizardProcessedSession));
         let isError = false;
         let createEditUrl = metaDataURL['url'];
-        let newSubmitFormData: any;
+        let newSubmitFormData: any;        
+        let keyFrom;
         if (metaDataURL['checkToBypassAPI']) {
             const data = JSON.parse(sessionStorage.getItem("wizard"));
             let searchKey = metaDataURL['checkToBypassAPI']['key'];
@@ -157,7 +159,6 @@ export class WizardService {
         let api: Observable<any>;
         if (metaDataURL['isArray']) {
             let reformedData = [];
-            let keyFrom;
             Object.keys(newSubmitFormData).forEach(el => {
                 keyFrom = el;
                 reformedData.push(...newSubmitFormData[el]);
@@ -175,12 +176,7 @@ export class WizardService {
                     if (rowData?.id) {
                         apiArray.push(this.service.patchBaseURL(createEditUrl, rowData.id, rowData).pipe(catchError(err => { err?.error ? err.error['apiStatus'] = err.status : ''; return of(err?.error); })));
                     } else {
-                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(tap(
-                            response => {
-                                wizardSession[keyFrom][index] = Object.assign(rowData, {'id': response.id });
-                                wizardProcessedSession[keyFrom][index] = Object.assign(rowData, {'id': response.id });
-                            }
-                        ), catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; return of(error?.error); })));
+                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; return of(error?.error); })));
                     }
                 });
                 api = forkJoin(apiArray);
@@ -200,6 +196,12 @@ export class WizardService {
             }
         }
         return await lastValueFrom(api).then(result => {
+            if (Array.isArray(result) && formType === 'wizard' && Array.isArray(deepCloneWizardProcessedSession)) {
+                deepCloneWizardProcessedSession.forEach((rowData, index) => {
+                    wizardSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
+                    wizardProcessedSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
+                });
+            }
             this.setKeysBasedOnAPIResponse(result, metaDataURL);
             if (this.apiCount == 1) {
                 this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')), formType);
