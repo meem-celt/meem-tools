@@ -1,6 +1,5 @@
 import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, OnDestroy } from '@angular/core';
-import { addYears, toDate } from 'date-fns';
-import { differenceInMonths } from 'date-fns/esm';
+import { addYears, toDate, differenceInMonths } from 'date-fns/esm';
 import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { MetricService } from 'src/app/_services/metric.service';

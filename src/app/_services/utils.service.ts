@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { combineLatest, debounceTime, lastValueFrom, Observable, skip, startWith, Subscription, take } from 'rxjs';
-import { ClientNameConventionService } from './clientNameConvention.service';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
 import { PageComponentActionsService } from './pageConfig.service';
@@ -19,7 +18,7 @@ import { BaseInputField } from '../shared-module/custom-forms/base-input.field';
   providedIn: 'root'
 })
 export class UtilsService {
-  constructor(private clientNameService: ClientNameConventionService,
+  constructor(
     private service: ApiService,
     private router: Router,
     private dataShare: DataShareService,
@@ -32,9 +31,9 @@ export class UtilsService {
 
   checkForClientNameConvention() {
     let clientNameConvention = [];
-    this.clientNameService.getClientNameConventions().subscribe(result => {
-      if (result && Array.isArray(result)) {
-        clientNameConvention = result;
+    this.service.getConfiguration('type=ClientNameConvention').subscribe(result => {
+      if (result?.[0]?.config && Array.isArray(result[0].config)) {
+        clientNameConvention = result[0].config;
       }
     });
     return clientNameConvention;
@@ -42,9 +41,10 @@ export class UtilsService {
 
   setClientNameConvention(name: string) {
     let conventionName = name;
-    this.clientNameService.getClientNameConventions().subscribe(clientNameConventions => {
+    this.service.getConfiguration('type=ClientNameConvention').subscribe(result => {
+      let clientNameConventions = result?.[0]?.config;
       if (clientNameConventions && Array.isArray(clientNameConventions)) {
-        const index = clientNameConventions.findIndex(el => el.identifiers.toLowerCase() === name.toLowerCase());
+        const index = clientNameConventions.findIndex(el => el.identifier.toLowerCase() === name.toLowerCase());
         if (index >= 0) {
           conventionName = clientNameConventions[index]['value'].toString();
         }
@@ -315,11 +315,12 @@ export class UtilsService {
 
   async setClientNameConventionForSentence(name: string, exactMatch = false) {
     if (name) {
-      await lastValueFrom(this.clientNameService.getClientNameConventions()).then(clientNameConvention => {
+      await lastValueFrom(this.service.getConfiguration('type=ClientNameConvention')).then(result => {
+        let clientNameConvention = result?.[0]?.config;
         if (clientNameConvention && Array.isArray(clientNameConvention)) {
           for (let i = 0; i < clientNameConvention.length; i++) {
             let el = clientNameConvention[i];
-            let exact = el.identifiers;
+            let exact = el.identifier;
             if (exactMatch) {
               if (name == exact) {
                 name = el.value;

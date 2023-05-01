@@ -1,10 +1,9 @@
 import { Component, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
-import { Subscription } from 'rxjs';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
@@ -37,10 +36,8 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
     private route: ActivatedRoute,
     private pageConfig: PageComponentActionsService,
     private dataShare: DataShareService,
-    private clientNameConventionService: ClientNameConventionService,
     private utilService:UtilsService
-  ) {
-  }
+  ) { }
 
   ngOnInit(): void {
     this.routeSub = this.route.params.subscribe(params => {
@@ -235,11 +232,11 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   checkForClientNameConvention() {
-    this.clientNameConventionService.getClientNameConventions().subscribe(result => {
-      if (result && Array.isArray(result)) {
-        let clientNameConventions = result;
+    this.api.getConfiguration('type=ClientNameConvention').subscribe(result => {
+      let clientNameConventions = result?.[0]?.config;
+      if (clientNameConventions && Array.isArray(clientNameConventions)) {
         if (clientNameConventions && clientNameConventions.length > 0) {
-          const index = clientNameConventions.findIndex(el => el.identifiers.toLowerCase() === this.typeName.toLowerCase());
+          const index = clientNameConventions.findIndex(el => el.identifier.toLowerCase() === this.typeName.toLowerCase());
           if (index >= 0) {
             this.typeName = clientNameConventions[index]['value'].toString();
           }
