@@ -27,7 +27,7 @@
                             {{ activeTab?.displayName ? activeTab.displayName : activeTab?.name }}
                         </div>
                         <div [ngSwitch]="activeTab.controlType" class="overflow-x-auto" [style.height]="activeTab?.meta?.disableHeader ? 'calc(100% - 55px)' : 'calc(100% - 112px)'" 
-                            [ngClass]="{'overflow-y-hidden': activeTab.controlType == 'targetingComponent', 'pt-5' : activeTab?.meta?.disableHeader}">
+                            [ngClass]="{'overflow-y-hidden': activeTab.controlType == 'targetingComponent'}">
                             <wizard-basic-details *ngSwitchCase="'basicDetailsComponent'" [id]="id" [summary]="showSummary"
                                 [formName]="formGroup" [duplicateData]="duplicateData" [submit]="submit"
                                 [sessionStorageUpdate]="sessionStorageUpdate" [loaderPosition]="loaderPosition" 

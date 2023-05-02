@@ -292,13 +292,16 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       let param = {};
       if (lookUp['param']) {
         param[lookUp['param']] = value.id;
+        if(this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value['name']==='Campaign ad target'){          
+          this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value['name']='goals';
+        }
         if (this.fields.metaData['lookUp']['lookUpKeyValue'] && this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value &&
           this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value['name'] === this.fields.metaData['lookUp']['lookUpKeyValue']) {
           this.service.getBaseURL(lookUp['url'].toString().concat(this.service.toQueryParams(param))).subscribe(data => {
             if (this.fields.metaData['lookUp']['populateKey']) {
               if (data && data.results && data.results[0] && data.results[0][this.fields.metaData['lookUp']['populateKey']]) {
                 if (data.results[0][this.fields.metaData['lookUp']['populateKey']].hasOwnProperty('id')){
-                  this.form.controls[this.fields.key].setValue(data.results[0][this.fields.metaData['lookUp']['populateKey']]); 
+                  this.form.controls[this.fields.key].setValue(data.results[0][this.fields.metaData['lookUp']['populateKey']]);
                 }                  
               }
             } else {
@@ -313,7 +316,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             }
             if (lookUp['disabled']) {
               this.fields.disabled = true;
-            }
+            }            
+            this.cdr.detectChanges(); 
           });
         } else {
           if (this.fields.metaData['lookUp']['lookUpKeyValue']) {
@@ -454,8 +458,12 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           return;
         }
       }
-      if(this.fields.metaData['lookUp']['setDataFilterUrl']==this.activeUrl){
-        url = url + this.fields.metaData['lookUp']['filterField'] + this.urlId +'&'
+      if(this.fields.metaData['lookUp']['setDataFilterArray']){
+        this.fields.metaData['lookUp']['setDataFilterArray'].find((element, index)=>{
+          if(this.fields.metaData['lookUp']['setDataFilterArray'][index]['setDataFilterUrl']==this.activeUrl){
+            return url = url + this.fields.metaData['lookUp']['setDataFilterArray'][index]['filterField'] + this.urlId +'&';
+          }
+        })
       }
       this.fields.url = url;
       if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id")) {
@@ -495,7 +503,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
           this.form.controls[this.fields.key].value === "") && (this.fields.metaData['initialDefaultValueOnEditForm'] || !this.form['isEditForm'])) {
         const valueMeta = this.fields.metaData['initialDefaultValue'];
-        if (valueMeta['name'] && !valueMeta['id'] && this.fields.url) {
+        if (valueMeta['name'] && !valueMeta['id'] && this.fields.metaData['pkKey'] != 'name' && this.fields.url) {
           const url = this.fields.url + '&name=' + valueMeta['name'] + '&';
           lastValueFrom(this.service.getBaseURL(url)).then(result => {
             result?.results?.[0] ? this.setValue(result?.results?.[0], true) : '';
@@ -909,7 +917,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   isSelect(opt) {
-    const lookUpKey = this.fields?.metaData?.['pkKey'] ? this.fields.metaData['pkKey'] : 'id';
+    const lookUpKey = this.fields?.metaData?.['pkKey'] ?? 'id';
     if (this.valueDropDown && (opt[lookUpKey] === this.valueDropDown[lookUpKey])) {
       return true;
     }

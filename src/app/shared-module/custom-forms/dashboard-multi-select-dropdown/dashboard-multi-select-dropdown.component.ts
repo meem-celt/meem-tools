@@ -176,11 +176,11 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     const values = Array.isArray(changedValues) ? changedValues.map(changedValue => changedValue[el.valueKey]).join() : changedValues;
     Object.assign(this.params, { [el.mapKey]: values });
     this.options = [];
-    this.start = 0;
-    this.setAll();
+    this.start = 0;    
     this.getData();
     this.applyChanges();
   }
+  
 
   setDynamicFilters() {
     let dynamicFiltersMeta = this.fields?.metaData?.['setDynamicFilters'];
