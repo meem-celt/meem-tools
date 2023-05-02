@@ -1,5 +1,5 @@
 <div class="creatives-search row m-0 d-flex justify-content-between flex-nowrap">
-    <ng-container *ngIf="!edit">
+    <ng-container *ngIf="!edit && selectedTab != 'Creatives repository'">
         <div class="d-flex">
             <a><span class="icon2-search ic-14 pl-0 sg-color"></span></a>
             <input class="material-text-field sg-color" type="text" placeholder="Search Creatives" appPrefixFocus
@@ -13,17 +13,16 @@
             </button>
             <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
                 <li *ngFor="let type of creativeTypes" role="menuitem">
-                    <a class="dropdown-item t-12 py-2" (click)="selectedType = type">{{ type.label }}</a>
+                    <a class="dropdown-item t-12 py-2" (click)="selectedType = type; search()">{{ type.label }}</a>
                 </li>
             </ul>
         </div>
     </ng-container>
 </div>
-<div class="creatives-list m-0">
+<div class="creatives-list m-0" (scroll)="scroll($event)">
     <div *ngIf="files.length > 0">
         <ng-container *ngFor="let file of files; let i = index">
-            <div *ngIf="(!searchValue || file['name'].toLowerCase().includes(searchValue.toLowerCase())) && (!selectedType.key || file['type']['key'] == selectedType.key)" 
-                class="left-file-preview position-relative" [ngClass]="i === activeFileIndex ? 'bpw-color' : ''" 
+            <div class="left-file-preview position-relative" [ngClass]="i === activeFileIndex ? 'bpw-color' : ''" 
                 (click)="i !== activeFileIndex && setActiveFileIndex(i)">
                 <input *ngIf="file['isImport'] && !file['id']" type="checkbox" [(ngModel)]="file['isSelected']" class="mr-2 t-10 align-self-center" (click)="$event.stopPropagation()" />
                 <div class="left-file-preview-inner">
@@ -68,7 +67,7 @@
                 <span *ngIf="i === activeFileIndex" class="icon2-chevron-right t-10 align-self-center ml-2 active-icon"></span>
             </div>
         </ng-container>
-        <ng-container *ngIf="searchEmpty">
+        <ng-container *ngIf="!files.length && (searchValue || selectedType.key)">
             <div class="mt-4 t-14 sg-color text-center">
                 No search results found
             </div>

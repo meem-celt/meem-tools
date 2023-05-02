@@ -13,12 +13,15 @@ import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 export class CreativesListComponent implements OnInit, OnChanges {
   @Output() fileIndexChanged = new EventEmitter<number>();
   @Output() deleteEvent = new EventEmitter<number>();
+  @Output() searchEvent = new EventEmitter<any>();
+  @Output() scrollEvent = new EventEmitter<any>();
   @Input() name: string;
   @Input() activeFileIndex: number;
   @Input() files = [];
   @Input() creativeFileFormats: any;
   @Input() importFileFormats: string;
   @Input() edit: boolean;
+  @Input() selectedTab: string;
   subject = new Subject<string>();
   searchValue: string;
   isExpanded = false;
@@ -78,6 +81,17 @@ export class CreativesListComponent implements OnInit, OnChanges {
     }
   }
 
+  search() {
+    let params = { start: 0 };
+    if (this.searchValue) {
+      params['name__icontains'] = this.searchValue;
+    }
+    if (this.selectedType?.key) {
+      params['type__key'] = this.selectedType.key;
+    }
+    this.searchEvent.emit(params);
+  }
+
   setActiveFileIndex(index: number) {
     this.fileIndexChanged.emit(index);
   }
@@ -130,9 +144,10 @@ export class CreativesListComponent implements OnInit, OnChanges {
     }
   }
 
-  get searchEmpty(): boolean {
-    return this.files.length == 0 || this.files.filter(file => {
-      return (!this.searchValue || file['name'].toLowerCase().includes(this.searchValue.toLowerCase())) && (!this.selectedType.key || file['type']['key'] == this.selectedType.key);
-    }).length == 0;
+  scroll(event: any) {
+    let obj = event.target;
+    if ((obj.scrollTop / (obj.scrollHeight - obj.offsetHeight)) * 100 > 97) {
+      this.scrollEvent.emit(true);
+    }
   }
 }
