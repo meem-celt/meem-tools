@@ -185,21 +185,9 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     this.options = [];
     this.start = 0;    
     this.getData();
-    this.checkIfCurrentValueIsValid();
     this.applyChanges();
   }
   
-  checkIfCurrentValueIsValid() {    
-    if (this.selectedOptions.length) {
-      let fields = this.selectedOptions.map(val => val.name).join(',');
-      let url = this.fields.url.concat(this.api.toQueryParams(Object.assign({}, this.params, { [this.pkKey + '__in']: fields })));
-      this.api.getBaseURL(url).subscribe(result => {
-        this.selectedOptions = result.results;
-        this.applyChanges();
-      });
-      this.cdr.detectChanges();
-    }
-  }
 
   setDynamicFilters() {
     let dynamicFiltersMeta = this.fields?.metaData?.['setDynamicFilters'];
