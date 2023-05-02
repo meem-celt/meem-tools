@@ -61,9 +61,9 @@ export class ApiService {
       'Accept': '*/*'
     });
     if (data) {
-      return this.http.post(url, data, { headers: headers, responseType: 'blob' });
+      return this.http.post(this.config.baseUrl + url, data, { headers: headers, responseType: 'blob' });
     } else {
-      return this.http.get(url, { headers: headers, responseType: 'blob' });
+      return this.http.get(this.config.baseUrl + url, { headers: headers, responseType: 'blob' });
     }
   }
 

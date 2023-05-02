@@ -280,27 +280,26 @@ export class WizardComponent implements OnInit {
       this.cdr.detectChanges();
       return;
     }
-    if (this.validations[this.activeTabIndex]) {
-      if (this.changeTabIndex == this.wizardTabs.length) {
-        const invalidTab = this.validations.indexOf(false);
-        if (invalidTab > -1) {
-          this.activeTabIndex = invalidTab;
-          this.activeTab = this.wizardTabs[this.activeTabIndex];
-        } else {
-          this.saveWizardItem();
-        }
-      } else {
-        this.errorFieldSubscriptions = {};
-        this.setSummaryData();
-        this.activeTabIndex = this.changeTabIndex;
-        this.activeTab = this.wizardTabs[this.activeTabIndex];
-      }
-      this.tabChangeClicked = false;
-      this.formGroup = this.getDynamicFormName();
-      this.cdr.detectChanges();
-    } else {
+    this.tabChangeClicked = false;
+    if (!this.validations[this.activeTabIndex] && this.changeTabIndex > this.activeTabIndex) {
       return;
     }
+    if (this.changeTabIndex == this.wizardTabs.length) {
+      const invalidTab = this.validations.indexOf(false);
+      if (invalidTab > -1) {
+        this.activeTabIndex = invalidTab;
+        this.activeTab = this.wizardTabs[this.activeTabIndex];
+      } else {
+        this.saveWizardItem();
+      }
+    } else {
+      this.errorFieldSubscriptions = {};
+      this.setSummaryData();
+      this.activeTabIndex = this.changeTabIndex;
+      this.activeTab = this.wizardTabs[this.activeTabIndex];
+    }
+    this.formGroup = this.getDynamicFormName();
+    this.cdr.detectChanges();
   }
   
   getDynamicFormName(tabIndex?: number) {

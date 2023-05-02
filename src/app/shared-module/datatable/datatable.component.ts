@@ -1811,12 +1811,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
       this.dataShare.showDownloadPopup({
         title: title,
-        url: `${this.config.baseUrl}core/report/`,
+        url: 'core/report/',
         data: dt_report_params,
         noFormat: true
       });
     } else if (!this.isMetrics) {
-      let downloadUrl = this.config.baseUrl + (this.downloadUrl ?? this.tableApiURL);
+      let downloadUrl = this.downloadUrl ?? this.tableApiURL;
       if (this.externalParams) {
         let params = JSON.parse(JSON.stringify(this.externalParams))
         params['report_parameters']['download'] = true;
@@ -1860,7 +1860,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
       this.dataShare.showDownloadPopup({
         title: title,
-        url: `${this.config.baseUrl}core/programmatic_delivery_data/metrics/?partner__is_active=true`,
+        url: 'core/programmatic_delivery_data/metrics/?partner__is_active=true',
         data: downloadParams,
         noFormat: true
       });

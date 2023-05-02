@@ -48,13 +48,15 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     private dataShare: DataShareService) { }
 
   ngOnInit(): void {
-    this.setInitialData();
     if (this.noGlobalFilter && (!this.config?.sub_filter || this.formLoaded)) {
       this.getData();
     }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (!this.initialLoad) {
+      this.setInitialData();
+    }
     if (changes.globalFilter?.currentValue && (!this.config?.sub_filter || this.formLoaded)) {
       this.scrollApi = false;
       this.offset = 0;
@@ -64,9 +66,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setInitialData() {
-    if (!this.config.chart_type) {
-      this.config.chart_type = 'Line';
-    }
     if (this.config?.chart_type === 'ListPie') {
       this.customChart = true;
     }
@@ -82,7 +81,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     } else {
       this.height = (this.config.height * this.optionsHeight) + ((this.config.height - 1) * 20);
     }
-    this.chartType = this.config.chart_type;
+    this.chartType = this.config?.chart_type ?? 'Line';
     this.formName = this.config?.sub_filter;
     this.limit = this.config?.limit ?? 20;
   }
