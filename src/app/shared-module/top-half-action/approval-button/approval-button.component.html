@@ -1,4 +1,4 @@
-<div class="ms-3" *ngIf="!pushToMultipleGoals && loaded">
+<div class="ms-3 position-relative" *ngIf="!pushToMultipleGoals && loaded">
     <button *ngIf="buttonGroup.length > 1" [disabled]="permission=='view'" (click)="show = !show" (clickOutside)="show = false"
         class="btn btn-primary btn-md t-12 align-middle h-100" style="display: block !important">
         <div class="d-flex flex-row">
