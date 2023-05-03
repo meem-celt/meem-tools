@@ -117,9 +117,15 @@ export class ParentComponent {
 
   setParamsByMeta(metaData, res) {
     const meta = metaData?.[res.key] ?? {};
-    if (meta?.['mapKey'] && meta['valueKey'] && res.data.hasOwnProperty(meta['valueKey'])) {
-      this.setParamsWithGetData({ [meta.mapKey]: res.data[meta['valueKey']] });
-      // this.resetValueBasedOnCount();
+    if (meta?.['mapKey'] && meta['valueKey']) {
+      if (res.data.hasOwnProperty(meta['valueKey'])) {
+        this.setParamsWithGetData({ [meta.mapKey]: res.data[meta['valueKey']] });
+      }
+      if (meta['valueType'] === 'date' && !isNaN(Date.parse(res.data))) {
+        let date = new Date(res.data.getTime() - res.data.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+        date = date.includes(',') ? date.concat(',' + date) : date;
+        this.setParamsWithGetData({ [meta.mapKey]: date + ',' + date });
+      }
     }
   }
 
