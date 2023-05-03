@@ -353,14 +353,15 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       url = this.fields.metaData['lookUp']['url'] + [this.fields.metaData['lookUp']['appendID']] + '=' + ids;
       this.setParamsWithGetData({ [this.fields.metaData['lookUp']['appendID']]: ids });
       if (ids) {
-        this.apiService.getBaseURL(url).subscribe(res => {
-          res.results.find((val, i) => {
-            if (val[this.fields.metaData['lookUp']['populateKey']] === true) {
-              this.valueDropDown = this.valueDropDown.concat(val);
-              this.updateValue(this.valueDropDown);
-            }
-            return
-          });
+        this.apiService.getBaseURL(url).subscribe(res => {                   
+          res.results.forEach((val, i) => {
+            let valuenew = []
+            if (val[this.fields.metaData['lookUp']['populateKey']]) {
+              valuenew = valuenew.concat(val)            
+            } 
+            this.valueDropDown = this.valueDropDown.concat(valuenew);  
+          });       
+          this.updateValue(this.valueDropDown);
         });
       }
     };
