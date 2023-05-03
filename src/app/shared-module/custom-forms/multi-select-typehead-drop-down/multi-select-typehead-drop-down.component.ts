@@ -7,9 +7,6 @@ import { Router } from '@angular/router';
 import { Subject, Subscription, lastValueFrom } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
 import { ParentComponent } from '../../parent/parent.component';
-import { setDefaultOptions } from 'date-fns';
-import { Theme } from '@fullcalendar/core/internal';
-
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
   templateUrl: './multi-select-typehead-drop-down.component.html',
