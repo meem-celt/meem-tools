@@ -336,40 +336,36 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         return;
       }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
-        if(Array.isArray(value)){
-          this.setDefaultOptions(value);          
-      } else if (value) {
-        this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
-      }
+        if (value) {
+          if(Array.isArray(value)) {
+            this.setDefaultOptions(value)
+          };
+          this.setValuesForLookUp(value, this.fields.metaData['lookUp']);          
+        }
       });
     }
   }
 
-  
   setDefaultOptions(value) {
     let url;
-    if (this, this.fields.metaData['lookUp']['appendID']) {
-      url = this.fields.metaData['lookUp']['appendID'].concat("=")
-      value.forEach((val, i) => {
-        if (i == 0) {
-          url = url.concat(val['id']);
-        } else {
-          url = url.concat(',' + val['id']);
-        }
-      });
-      url = this.fields.metaData['lookUp']['url'].concat(url);
-      this.apiService.getBaseURL(url).subscribe(res => {
-        if (this.fields.metaData['lookUp']['populateKey']) {
-          res.results.forEach((val, i) => {
+    if (this, this.fields.metaData['lookUp']['appendID'] && this.fields.metaData['lookUp']['populateKey']) {
+      const ids = (value.map(el => el.id)).join(',');
+      url = this.fields.metaData['lookUp']['url'] + [this.fields.metaData['lookUp']['appendID']] + '=' + ids;
+      this.setParamsWithGetData({ [this.fields.metaData['lookUp']['appendID']]: ids });
+      if (ids) {
+        this.apiService.getBaseURL(url).subscribe(res => {
+          res.results.find((val, i) => {
             if (val[this.fields.metaData['lookUp']['populateKey']] === true) {
-              this.valueDropDown = val;
+              this.valueDropDown = this.valueDropDown.concat(val);
+              this.updateValue(this.valueDropDown);
             }
-          })
-        }
-      });
+            return
+          });
+        });
+      }
     };
   }
-  
+
   setValuesForLookUp(value, lookUp) {
     if (value && value.hasOwnProperty('id') && value.id && lookUp['url']) {
       this.next = 0;
