@@ -346,29 +346,29 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   }
 
   
-  setDefaultOptions(value){
+  setDefaultOptions(value) {
     let url;
-          if(this,this.fields.metaData['lookUp']['appendID']){            
-            url = this.fields.metaData['lookUp']['appendID'].concat("=")
-            value.forEach((val,i)=>{
-              if(i==0){
-                url = url.concat(val['id']);
-              } else{
-                url = url.concat(','+val['id']);
-              }
-            });
-          url = this.fields.metaData['lookUp']['url'].concat(url);
-          this.apiService.getBaseURL(url).subscribe(res =>{
-            if(this.fields.metaData['lookUp']['populateKey']) {             
-              res.results.forEach((val,i)=>{
-                if(val[this.fields.metaData['lookUp']['populateKey']]===true){
-                  this.valueDropDown = val[this.fields.metaData['lookUp']['populateKey']];
-                }
-              })
+    if (this, this.fields.metaData['lookUp']['appendID']) {
+      url = this.fields.metaData['lookUp']['appendID'].concat("=")
+      value.forEach((val, i) => {
+        if (i == 0) {
+          url = url.concat(val['id']);
+        } else {
+          url = url.concat(',' + val['id']);
+        }
+      });
+      url = this.fields.metaData['lookUp']['url'].concat(url);
+      this.apiService.getBaseURL(url).subscribe(res => {
+        if (this.fields.metaData['lookUp']['populateKey']) {
+          res.results.forEach((val, i) => {
+            if (val[this.fields.metaData['lookUp']['populateKey']] === true) {
+              this.valueDropDown = val;
             }
-        });
-      };
-    }
+          })
+        }
+      });
+    };
+  }
   
   setValuesForLookUp(value, lookUp) {
     if (value && value.hasOwnProperty('id') && value.id && lookUp['url']) {
