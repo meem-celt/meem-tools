@@ -121,8 +121,8 @@ export class ParentComponent {
       if (res.data.hasOwnProperty(meta['valueKey'])) {
         this.setParamsWithGetData({ [meta.mapKey]: res.data[meta['valueKey']] });
       }
-      if (meta['valueType'] === 'date' && !isNaN(Date.parse(res.data))) {
-        let date = new Date(res.data.getTime() - res.data.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+      if (meta['valueType'] === 'date' && Utility.isValidDate(res.data)) {
+        let date = Utility.dateFormat(res.data);
         date = date.includes(',') ? date.concat(',' + date) : date;
         this.setParamsWithGetData({ [meta.mapKey]: date + ',' + date });
       }

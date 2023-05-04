@@ -428,4 +428,12 @@ export class Utility {
     }
     return false;
   }
+
+  static isValidDate(date) {
+    return !isNaN(Date.parse(date));
+  }
+
+  static dateFormat(data) {
+    return new Date(data.getTime() - data.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+  }
 }
