@@ -484,8 +484,11 @@ export class CreativesModalComponent {
   }
 
   deleteUnSavedCreative(index: number) {
-    this.filteredFiles.splice(index, 1);
     this.savedFiles.splice(this.savedFiles.indexOf(this.filteredFiles[index]), 1);
+    this.filteredFiles.splice(index, 1);
+    if (this.isDatatable) {
+      this.files.splice(index, 1);
+    }
     let currentIndex = this.activeFileIndex;
     this.activeFileIndex = -1;
 
