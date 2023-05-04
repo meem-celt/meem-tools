@@ -1,11 +1,19 @@
-import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, Output, EventEmitter, Injector } from '@angular/core';
+import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, Output, EventEmitter, Injector, Renderer2 } from '@angular/core';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
-import { InputFieldConfig } from '../../../_config/input-field.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { addDays, toDate, format, subDays, startOfWeek } from 'date-fns/esm';
 import { ParentComponent } from '../../parent/parent.component';
+import { BehaviorSubject } from 'rxjs';
+
+interface BsDatePickerStoreView {
+  date: Date,
+  mode: keyof { 'day', 'month', 'year'}
+}
+interface BsDatePickerStoreData {
+  view:BsDatePickerStoreView
+}
 
 @Component({
   selector: 'app-date-range-picker',
@@ -35,11 +43,18 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   editValue: string[];
   firstChange = true;
   placement = 'bottom';
+  lastKnownViewDate: any;
+  selectedDates: { date: Date; tooltipText: string; }[];
+  dateCustomClasses: { date: Date; classes: string[]; }[];
+  payload: any = {};
+  showEventLegend: boolean = false;
+  showLegends: boolean = false;
 
   constructor(private dataShare: DataShareService,
     private cdr: ChangeDetectorRef,
     private service: ApiService,
-    private injector: Injector) {
+    private injector: Injector,
+    private renderer2: Renderer2) {
       super(injector);
       this.bsConfig = Object.assign({}, {
         containerClass: 'theme-default date-range-picker-text',
@@ -54,6 +69,17 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   }
 
   closeable(event) {
+    if (!event && this.showLegends) {
+      let datePickerContainerElement = document.getElementsByTagName('bs-daterangepicker-container');
+      let datePickerTextElement = document.getElementsByClassName('date-range-picker-text');
+      if (this.showEventLegend) {
+        this.renderer2.addClass(datePickerContainerElement[0], 'eventCircle');
+        this.renderer2.addClass(datePickerTextElement[0], 'eventCircleContainer');
+      } else {
+        this.renderer2.addClass(datePickerContainerElement[0], 'slotCircle');
+        this.renderer2.addClass(datePickerTextElement[0], 'slotCircleContainer');
+      }
+    }
     this.datepickerOpen = false;
     if (!event) {
       this.datepickerOpen = true;
@@ -65,6 +91,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   }
 
   ngOnInit() {
+    this.showLegends = this.isLegendVisible();
     if (this.fields["metaData"]["placement"]) {
       this.placement = this.fields["metaData"]["placement"];
     }
@@ -127,7 +154,58 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     this.getValueByShareService();
   }
 
+  onOpenCalendar(container) {
+    const store = container._store.source as BehaviorSubject<BsDatePickerStoreData>;
+    store.subscribe((data) => {
+      const date = data.view.date as Date;
+      if (!this.lastKnownViewDate || this.lastKnownViewDate.toDateString() !== date.toDateString()) {
+        if (data.view.mode === 'day') {
+          this.lastKnownViewDate = date;
+          this.getDates();
+        }
+      }
+    });
+  }
+
+  getDates() {
+    if (!this.lastKnownViewDate) {
+      this.lastKnownViewDate = new Date();
+    }
+    let firstDate = format(new Date(this.lastKnownViewDate), 'yyyy-MM-dd');
+    let lastDate = format(new Date(this.lastKnownViewDate.getFullYear(), this.lastKnownViewDate.getMonth() + 2, 0), 'yyyy-MM-dd');
+    let leadId = sessionStorage.getItem("lead");
+    this.payload = {
+      ...this.payload,
+      dateRange: `${firstDate},${lastDate}`,
+      leadId
+    }
+    if (this.showLegends && this.payload?.event && !this.payload?.page && !this.payload?.property && this.payload?.dateRange && this.payload?.leadId) {
+      this.service.getEventDates(this.payload).subscribe((data: any) => {
+        this.showEventLegend = true;
+        this.dateCustomClasses = data?.result.map((date: any) => {
+          return {
+            date: new Date(date), classes: ['border border-warning rounded-circle']
+          }
+        })
+        this.bsConfig.dateTooltipTexts = this.selectedDates;
+        this.datepicker.setConfig();
+      })
+    } else if (this.showLegends && (this.payload?.event && this.payload?.page && this.payload?.property && this.payload?.dateRange && this.payload?.leadId)) {
+      this.service.getSlotsAvailability(this.payload).subscribe((data: any) => {
+        this.showEventLegend = false;
+        this.dateCustomClasses = data?.result.map((date: any) => {
+          return {
+            date: new Date(date), classes: ['border border-warning rounded-circle']
+          }
+        })
+        this.bsConfig.dateTooltipTexts = this.selectedDates;
+        this.datepicker.setConfig();
+      })
+    }
+  }
+
   ngAfterViewInit() {
+    this.fields?.metaData?.['lookupKeys']?.length && this.listenToFieldChanges();
     this.getHeight();
     this.checkIsDatePickerRange();
     if (this.fields.key === "dateRange") {
@@ -361,5 +439,17 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
         });
       }
     }
+  }
+
+  listenToFieldChanges() {
+    this.fields?.metaData?.['lookupKeys']?.forEach((field: any) => {
+      this.form.controls?.[field].valueChanges.subscribe((val: any) => {
+        this.payload = {
+          ...this.payload,
+          [field]: val?.name
+        }
+        this.getDates();
+      })
+    })
   }
 }

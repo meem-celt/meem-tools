@@ -85,6 +85,91 @@
     content: "Select Date Range";
 }
 
+::ng-deep .slotCircleContainer::after {
+    position: absolute;
+    right: 50px;
+    top: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 4px;
+    font-stretch: normal;
+    font-style: normal;
+    letter-spacing: normal;
+    color: #2f325a;
+    padding: 0em 2em;
+    line-height: 3em;
+    border: 1px solid #a6a6a8;
+    content: "Available | \00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0Partially Available";
+    z-index: 2;
+}
+
+::ng-deep .slotCircle::before {
+    position: absolute;
+    top: 4px;
+    right: 300px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 4px;
+    font-stretch: normal;
+    font-style: normal;
+    letter-spacing: normal;
+    color: $dark-gray;
+    padding-left: 1em;
+    line-height: 4em;
+    content: "a";
+    z-index: 2;
+}
+
+::ng-deep .slotCircle::after {
+    position: absolute;
+    top: 21px;
+    right: 195px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #2f325a;
+    border: 1px solid #3f6ce7;
+    border-radius: 20px;
+    content: "a";
+    width: 25px;
+    height: 25px;
+    text-align: center;
+    z-index: 2;
+}
+
+::ng-deep .eventCircleContainer::after {
+    position: absolute;
+    right: 50px;
+    top: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 4px;
+    font-stretch: normal;
+    font-style: normal;
+    letter-spacing: normal;
+    color: #2f325a;
+    padding: 0em 2em;
+    line-height: 3em;
+    border: 1px solid #a6a6a8;
+    content: "Event Dates";
+    z-index: 2;
+}
+
+::ng-deep .eventCircle::after {
+    position: absolute;
+    top: 21px;
+    right: 154px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #2f325a;
+    border: 1px solid yellow;
+    border-radius: 20px;
+    content: "a";
+    width: 25px;
+    height: 25px;
+    text-align: center;
+    z-index: 2;
+}
+
 ::ng-deep .bs-datepicker .bs-media-container {
     border-top: 1px solid $white-lilac;
 }

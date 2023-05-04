@@ -97,4 +97,6 @@ export class AppConfig {
     public readonly googleSSOLoginStep1 = this.gethost() + 'accounts/get_google_oauth_link/'
     public readonly googleSSOLoginStep2 = this.gethost() + 'accounts/handle_oauth_auth_code_token_based/'
     public readonly oneloginSSOLoginStep2 = this.gethost() + 'accounts/auth/'
+    public readonly eventDates = this.gethost() + 'sdms/supply/get_event_dates/?';
+    public readonly slotAvailability = this.gethost() + 'sdms/supply/get_event_datewise_availability/?';
 }
