@@ -1,6 +1,6 @@
 <div class="datepicker">
     <div class="d-flex mb-3" *ngIf="!fields.disabled" >
-        <span class="tag t-10 px-2 py-1 mr-2 cursor ts6" [ngClass]="datepickerOption.value === option.value ? 'active': 'cg-color'" *ngFor="let option of datepickerOptions" (click)="onChange(option)">
+        <span class="tag t-10 px-2 py-1 me-2 cursor ts6" [ngClass]="datepickerOption.value === option.value ? 'active': 'cg-color'" *ngFor="let option of datepickerOptions" (click)="onChange(option)">
             <span *ngIf="datepickerOption.value === option.value" class="tick pb-color"></span>
             {{ option.label }}
         </span>

@@ -15,14 +15,14 @@
                 <span class="text-uppercase sbh-10 cg-color text-nowrap">Newly Added</span>
             </div>
         </div>
-        <div class="col-8 mb-2">
+        <div class="col-8 px-3 mb-2">
             <div class="sbh-10 cg-color text-uppercase mt-3 ts6">Top {{ clientName }} - {{ currentDate | date: "MMM" }}</div>
             <div *ngFor="let d of data.result" class="my-4 d-flex align-items-center cursor" [routerLink]="['/channels', link, d.id]">
                 <img class="oval rounded-circle" [src]="d.logo" *ngIf="d.logo && d.logo !== ''">
                 <span *ngIf="d.logo === ''" [style.background-color]="d.background_color"
                     class="oval rounded-circle sbh-10 text-uppercase pww-color d-flex align-items-center justify-content-center">
                     {{ d.name | slice: 0:1 }}</span>
-                <span class="t-12 pw-color ml-2">{{ d.name }}</span>
+                <span class="t-12 pw-color ms-2">{{ d.name }}</span>
             </div>
         </div>
     </div>

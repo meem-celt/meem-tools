@@ -5,13 +5,13 @@
         <div class="d-flex flex-row justify-content-end align-items-center">
             <div *ngIf="searchShowable">
                 <span (clickOutside)="globalSearchTerm.length === 0 ? searchInput = false : searchInput = true"
-                    class="d-inline-flex mt-1 mr-4 ml-2">
+                    class="d-inline-flex mt-1 me-4 ms-2">
                     <span>
                         <a href="Javascript:;" (click)="searchInput = !searchInput"> <span
-                                class="icon2-search ic-16 pl-0"
+                                class="icon2-search ic-16 ps-0"
                                 [ngClass]="searchInput ? 'w-color' : 'sg-color'"></span></a>
                     </span>
-                    <span *ngIf="searchInput" class="pl-0 d-flex flex-row">
+                    <span *ngIf="searchInput" class="ps-0 d-flex flex-row">
                         <!-- (click)="filters['search']='';fetch(0);searchValue='';searchText.emit(' ')" -->
                         <input class="material-text-field" type="text" placeholder="Search"
                             [ngClass]="darkBackground ? 'pw-color' : 'd-color'" (input)="onValueChanges($event)"
@@ -48,7 +48,7 @@
         <hr>
     </div>
     <!-- Detail Header -->
-    <div *ngIf="!isGlobal && detailsData" class="ml-4">
+    <div *ngIf="!isGlobal && detailsData" class="ms-4">
         <div class="d-flex justify-content-between align-items-start">
             <div class="d-flex flex-row align-items-center">
                 <span *ngIf="detailsData && detailsData.type"

@@ -71,7 +71,6 @@ export class FilePreviewComponent {
   async openModal() {
     this.clientDocName = await this.utilService.setClientNameConvention("RO");
     this.modalRef = this.modalService.show(this.filePreviewModal, { id: 1, class: 'modal-dialog-centered file-preview-modal', keyboard: false, ignoreBackdropClick: true  });
-    this.currentTab = 0;
   }
 
   openEditModal() {
@@ -85,7 +84,6 @@ export class FilePreviewComponent {
         'isOpened': true, 
         'formGroupName': this.docFormGroup, 
         'docs': [...this.docs], 
-        'supportingDocs': [...this.supportingDocs],
         'currentDoc': this.currentDoc, 
         'isGenericComponent': this.isGenericComponent, 
         'isScreenShotComponent': this.isScreenShotComponent,
@@ -152,7 +150,7 @@ export class FilePreviewComponent {
         actions: [
           {
             text: "Cancel",
-            class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+            class: "btn btn-light btn-lg sbh-14 d-color me-2",
             onClick: () => {}
           }, {
             text: "Delete",
@@ -248,7 +246,6 @@ export class FilePreviewComponent {
         }
         break;
     }
-    this.getTabs();
   }
 
   closeDeleteModal() {

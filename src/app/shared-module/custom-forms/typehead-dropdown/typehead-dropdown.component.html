@@ -4,7 +4,7 @@
         <div class="input-group add-on input-field" (click)="show = !show; search('')" *ngIf="!fields.disabled">
             <input class="form-control cursor" [id]="fields.key" [value]="showValue | clientNameConvention : true | async "
                 [ngClass]="{'w-color': fields.metaData['dark'], 'placeholder-color': initial_state,'sg-color border-0':darkTheme,
-                'error border-right-0': (form.get(fields.key).touched || form.get(fields.key).dirty) && form.get(fields.key).errors,
+                'error border-end-0': (form.get(fields.key).touched || form.get(fields.key).dirty) && form.get(fields.key).errors,
                 'warning-border' : form.get(fields.key)?.warning }"
                 [placeholder]="fields.placeHolder | clientNameConvention | async" readonly="readonly"  appFieldFocus>
             <div class="input-group-btn"
@@ -21,10 +21,10 @@
         <input [id]="fields.key" type="text" [ngClass]="darkTheme ? 'sg-color border-0' : ''" class="form-control" [value]="getValue()" 
             [placeholder]="fields.placeHolder | clientNameConvention | async" disabled>
     </div>
-    <div class="col-12 dropdown-content" *ngIf="show && !fields.disabled">
+    <div class="col-12 px-3 dropdown-content" *ngIf="show && !fields.disabled">
         <div class="input-group inside h32">
             <div class="input-group-prepend h-100">
-                <span class="input-group-text" id="basic-addon1" style="border-right: none;">
+                <span class="input-group-text" id="basic-addon1" style="border-end: none;">
                     <i class="icon icon2-search"></i>
                 </span>
             </div>
@@ -50,7 +50,7 @@
     <button type="button"
         (click)="fields?.['metaData']?.['getAdditionalDataByURL'] ? utilService.getAdditionalDataByURL(fields.metaData) : ''"
         *ngIf="fields?.['metaData']?.['getAdditionalDataByURL']" class="btn btn-link p-0 shadow-none">
-        <span class="icon3-refresh ic-12 mr-1"></span> 
+        <span class="icon3-refresh ic-12 me-1"></span> 
         <span class="add t-12">{{ fields.metaData['getAdditionalDataByURL']?.['buttonText'] }} </span>
     </button>
 </div>

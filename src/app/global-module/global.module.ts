@@ -41,7 +41,6 @@ import { CommonSidePaneModule } from 'src/app/common-side-pane/common-side-pane.
 import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { ModalModule } from 'ngx-bootstrap/modal';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { ImageCropperModule } from 'ngx-image-cropper';
@@ -81,7 +80,6 @@ import { ChartistModule } from 'ng-chartist';
     SharedModuleModule,
     AccordionModule.forRoot(),
     ModalModule.forRoot(),
-    TooltipModule.forRoot(),
     BsDropdownModule.forRoot(),
     NgxFileDropModule,
     ImageCropperModule,

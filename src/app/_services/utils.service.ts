@@ -672,7 +672,7 @@ export class UtilsService {
         spinner = `<span class="icon2-ready" style="font-size: 14px;}"><span class="path1"></span><span class="path2"></span></span>`;
         break;
       case ('generating'):
-        spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
+        spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only"></span></div>';
         break;
       case ('warning'):
         spinner = '<div class="icon3-info sbh-20 text-primary" role="status"></div>';
@@ -688,7 +688,7 @@ export class UtilsService {
       });
       snackbarText = `<div class="mx-0>${innerText}</div>`
     }
-    this.setToast('', { html: spinner + `<span class="ml-2 d-color sbh-14">${snackbarText} &nbsp;&nbsp;</span>` }, closeButtonText);
+    this.setToast('', { html: spinner + `<span class="ms-2 d-color sbh-14">${snackbarText} &nbsp;&nbsp;</span>` }, closeButtonText);
   }
 
   isFileExtensionMatching(filename, extensions) {
@@ -763,7 +763,7 @@ export class UtilsService {
             {
               isHidden : metaInfo['isDiscardButtonDisable'] ? metaInfo['isDiscardButtonDisable'] : false,
               text: metaInfo['discardText'] ? metaInfo['discardText'] : "No",
-              class: metaInfo['discardClass'] ? metaInfo['discardClass'] : "btn btn-light btn-lg sbh-14 d-color mr-2",
+              class: metaInfo['discardClass'] ? metaInfo['discardClass'] : "btn btn-light btn-lg sbh-14 d-color me-2",
               onClick: () => {
                 observer.next(false);
               }
@@ -787,13 +787,12 @@ export class UtilsService {
   
   getUrlBasedOnContentType(type) {
     switch(type) {
-      case 'Lead' : return this.config.lead.replace(this.config.baseUrl,'');
-      case 'Campaign' : return this.config.campaign.replace(this.config.baseUrl,'');
-      case 'Line item' : return this.config.lineItem.replace(this.config.baseUrl,'');
-      case 'Proposal' : return this.config.proposal.replace(this.config.baseUrl,'');
-      case 'Proposal line item' : return this.config.proposalLineItem.replace(this.config.baseUrl,'');
-      case 'Campaign ad target': return this.config.goal.replace(this.config.baseUrl,'');
-      case 'campaignadtarget': return this.config.goal.replace(this.config.baseUrl,'');
+      case 'Lead': return this.config.lead.replace(this.config.baseUrl,'');
+      case 'Campaign': return this.config.campaign.replace(this.config.baseUrl,'');
+      case 'lineitem': case 'lineItem': case 'Line item': return this.config.lineItem.replace(this.config.baseUrl,'');
+      case 'Proposal': return this.config.proposal.replace(this.config.baseUrl,'');
+      case 'Proposal line item': return this.config.proposalLineItem.replace(this.config.baseUrl,'');
+      case 'campaignadtarget': case 'Campaign ad target': return this.config.goal.replace(this.config.baseUrl,'');
       case 'Advertiser': return this.config.advertiser.replace(this.config.baseUrl,'');
       case 'Brand': return this.config.brand.replace(this.config.baseUrl,'');
       case 'Agency': return this.config.agency.replace(this.config.baseUrl,'');

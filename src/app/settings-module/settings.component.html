@@ -1,6 +1,6 @@
-<div id="settings-wrapper" class="container-fluid row col mx-0 flex-column p-0">
+<div id="settings-wrapper" class="container-fluid  col mx-0 flex-column p-0">
     <div class="settings-container rounded">
-        <div class="row h-100 m-0">
+        <div class="d-flex h-100 m-0">
             <!-- Left Pane -->
             <div class="col-3 left-pane">
                 <div class="row">
@@ -9,11 +9,11 @@
                     </div>
                 </div>
                 <!-- Options -->
-                <div class="row d-flex flex-column">
+                <div class="d-flex flex-column">
                     <div *ngFor="let m of menu;let i=index;" class="col t-12 px-4 py-3" (click)="activeMenu=m"
                             [ngClass]="m.id===activeMenu.id ? 'active' : 'cursor'">
                         {{ m.displayName ? m.displayName : m.name }}
-                        <span class="icon2-chevron-right d-color t-14 float-right right-arrow" 
+                        <span class="icon2-chevron-right d-color t-14 float-end right-arrow" 
                                 [ngClass]="m.id===activeMenu.id ? 'd-block' : 'd-none'"></span>
                     </div>
                 </div>

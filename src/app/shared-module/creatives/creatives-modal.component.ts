@@ -1,4 +1,4 @@
-import { Component, Input, Output, ChangeDetectorRef, EventEmitter, HostListener } from '@angular/core';
+import { Component, Input, Output, ChangeDetectorRef, EventEmitter } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -107,7 +107,7 @@ export class CreativesModalComponent {
         this.url = this.config['load']['ad']['url'];
         if (!this.files) {
           if (this.selectedTab == 'Creatives repository') {
-            this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead,imported_from_creative,dealAdTarget__deal,environmentType__name&id=' + this.urlId).subscribe(goalResult => {
+            this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead,imported_from_creative,environmentType__name&id=' + this.urlId).subscribe(goalResult => {
               if (goalResult?.results?.[0]) {
                 let result = goalResult.results[0];
                 this.environmentType = result?.environmentType?.name;
@@ -292,7 +292,7 @@ export class CreativesModalComponent {
       actions: [
         {
           text: "Cancel",
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          class: "btn btn-light btn-lg sbh-14 d-color me-2",
           onClick: () => {
             this.dataShare.closeDialogBox();
           }
@@ -350,7 +350,6 @@ export class CreativesModalComponent {
       } else {
         this.dataShare.setLoaderState({ loading: false });
       }
-      this.uploading = false;
       this.cdr.detectChanges();
     });
   }
@@ -508,7 +507,10 @@ export class CreativesModalComponent {
 
   setData(event: any, index = this.activeFileIndex) {
     let data = {};
-    if (this.selectedTab == 'Creatives repository' || this.id) {
+    if (this.selectedTab == 'Upload New') {
+      data = this.utilService.setSubmitData(this.savedFiles.filter(el => !el['isImport'])[index], event);
+      Object.assign(this.savedFiles.filter(el => !el['isImport'])[index], data);
+    } else {
       let id = this.filteredFiles[index]?.id;
       let exist = this.savedFiles.findIndex(el => el.id == id);
       if (exist != -1) { 
@@ -519,9 +521,6 @@ export class CreativesModalComponent {
         this.savedFiles.push(data);
       }
       Object.assign(this.filteredFiles[index], this.utilService.setSubmitData(this.filteredFiles[index], event));
-    } else {
-      data = this.utilService.setSubmitData(this.savedFiles.filter(el => !el['isImport'])[index], event);
-      Object.assign(this.savedFiles.filter(el => !el['isImport'])[index], data);
     }
     if (this.functionName) {
       if (this.functionParam !== undefined) {
@@ -583,14 +582,6 @@ export class CreativesModalComponent {
     this.dataShare.closeDialogBox();
     if (this.reloadSubscription) {
       this.reloadSubscription.unsubscribe();
-    }
-  }
-  
-  @HostListener("window:beforeunload", ["$event"])
-  appClose(event: any) {
-    if (this.uploading) {
-      this.utilService.setToast('Please wait for the ' + (this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' to uploaded', 'error');
-      event.preventDefault();
     }
   }
 }

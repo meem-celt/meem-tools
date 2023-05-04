@@ -8,7 +8,7 @@
             <span class="text text-nowrap">{{ val | date: "dd MMM '''yy" }}</span>
             <a *ngIf="!isDisabled" [ngClass]="fields.metaData['dark'] ? 'w-color' : ''"
                 (click)="$event.stopPropagation();$event.preventDefault();writeValue(val);"
-                class="ml-2 table-delete-btn"><span class="icon2-cross t-10"></span></a>
+                class="ms-2 table-delete-btn"><span class="icon2-cross t-10"></span></a>
         </span>
     </div>
     <div class="input-group add-on d-none">

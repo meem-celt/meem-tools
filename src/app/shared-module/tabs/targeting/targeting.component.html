@@ -7,7 +7,7 @@
             <span class="spinner-border text-primary align-middle"></span>
         </div>
     </div>
-    <div *ngIf="!presetShowDropDown" class="border-right loadingAnim h-100 col-3 p-0" style="width: 200px;"
+    <div *ngIf="!presetShowDropDown" class="border-end loadingAnim h-100 col-3 p-0" style="width: 200px;"
         [style.visibility]="formReloaded ? 'visible' : 'hidden'" 
         [ngClass]="{'d-none': isSimulationTargeting}">
         <div class="px-3 py-4 sbh-12 mg-color">TARGETING CATEGORIES</div>
@@ -21,7 +21,7 @@
                         <span class="px-1 danger-color" *ngIf="isShowTabRequired(presetType.code)">*</span>
                         <i class="targeting_count_icon icon" *ngIf="showFormMarker(presetType.code, i)"></i></span>
                     <span [ngClass]="isTabActive(presetType.code) ? 'd-block': 'd-none'"
-                        class="icon2-chevron-right ic-10 d-color mr-2"></span>
+                        class="icon2-chevron-right ic-10 d-color me-2"></span>
                 </div>
             </div>
         </div>
@@ -35,8 +35,8 @@
                         {{ tabName }}
                     </div>
                     <div *ngIf="isSimulationTargeting">
-                        <span class="t-12 fw-400 pb-color mr-4 cursor" [ngClass]= "{'component-disable op5' : isDisableClickOnTargeting}" (click)="resetForm()">Clear All</span>
-                        <span class="icon2-cross ml-auto mr-2 ic-12 cursor cg-color" (click)="isFormDisplayDataHidden.emit(true)"></span>
+                        <span class="t-12 fw-400 pb-color me-4 cursor" [ngClass]= "{'component-disable op5' : isDisableClickOnTargeting}" (click)="resetForm()">Clear All</span>
+                        <span class="icon2-cross ms-auto me-2 ic-12 cursor cg-color" (click)="isFormDisplayDataHidden.emit(true)"></span>
                     </div>
                 </div>
                 <div *ngIf="presetShowDropDown" class="d-flex justify-content-between">
@@ -96,7 +96,7 @@
                                 </app-input-fields>
                             </div>
                         </div>
-                        <div class="col-7 ml-5 pl-5">
+                        <div class="col-7 ms-5 ps-5">
                             <div *ngFor="let field of formFields">
                                 <app-tracker-part *ngIf="field.key == 'trackerOption'" id="{{field.key}}" [fields]="field" [form]="form">
                                 </app-tracker-part>
@@ -112,7 +112,7 @@
                                 </app-input-fields>
                             </div>
                         </div>
-                        <div class="col-7 ml-5 pl-5">
+                        <div class="col-7 ms-5 ps-5">
                             <div *ngFor="let field of formFields">
                                 <app-input-fields *ngIf="field.key == 'vpOverrideOptions'" id="{{field.key}}" [isTargeting]="isTargeting" [fields]="field" [form]="form">
                                 </app-input-fields>

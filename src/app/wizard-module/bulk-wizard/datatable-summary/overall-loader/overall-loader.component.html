@@ -1,5 +1,5 @@
 <div class="pt-2">
-    <div class="col-3">
+    <div class="col-3 ps-3">
         <div class="d-flex justify-content-between">
             <div class="sbh-14 d-color">{{ statusText }}</div>
             <div class="sbh-14 d-color">{{ percentageCompleted | number : '1.2-2' }} %</div>
@@ -10,8 +10,8 @@
                     <div class="progress-bar" [style.width.%]="percentageCompleted" style="height: 4px;border-radius: 50px;background-color:#19D27E"></div>
                 </div>
             </div>
-            <span *ngIf="loading" class="ml-2 d-flex align-items-center">
-                <span class="spinner-border text-primary ic-10" role="status"><span class="sr-only">Loading...</span></span>
+            <span *ngIf="loading" class="ms-2 d-flex align-items-center">
+                <span class="spinner-border text-primary ic-10" role="status"><span class="sr-only"></span></span>
             </span>
         </div>
     </div>
