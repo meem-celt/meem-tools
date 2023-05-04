@@ -292,8 +292,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       let param = {};
       if (lookUp['param']) {
         param[lookUp['param']] = value.id;
-        if(this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value['name']==='Campaign ad target'){          
-          this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value['name']='goals';
+        if (this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']]?.value['name'] === 'Campaign ad target') {
+          this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value['name'] = 'goals';
         }
         if (this.fields.metaData['lookUp']['lookUpKeyValue'] && this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value &&
           this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value['name'] === this.fields.metaData['lookUp']['lookUpKeyValue']) {
