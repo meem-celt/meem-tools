@@ -15,6 +15,7 @@ import { FooterComponent } from './footer/footer.component';
 import { SearchComponent } from './search/search.component';
 import { TopHeaderComponent } from './top-header/top-header.component';
 
+import { ToolsComponent } from './header/tools/tools.component';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
@@ -40,13 +41,11 @@ import { CommonSidePaneModule } from 'src/app/common-side-pane/common-side-pane.
 import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { ModalModule } from 'ngx-bootstrap/modal';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { ImageCropperModule } from 'ngx-image-cropper';
 import { NgxHotjarModule } from 'ngx-hotjar';
 import { ChartistModule } from 'ng-chartist';
-import { ToolsComponent } from './header/tools/tools.component';
 
 @NgModule({
   declarations: [
@@ -81,7 +80,6 @@ import { ToolsComponent } from './header/tools/tools.component';
     SharedModuleModule,
     AccordionModule.forRoot(),
     ModalModule.forRoot(),
-    TooltipModule.forRoot(),
     BsDropdownModule.forRoot(),
     NgxFileDropModule,
     ImageCropperModule,

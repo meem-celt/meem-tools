@@ -1,5 +1,5 @@
 <div class="col-12 p-0 d-flex h-100 overflow-hidden">
-    <div class="col-9 p-0 border-right" *ngIf="bulkOperationType">
+    <div class="col-9 p-0 border-end" *ngIf="bulkOperationType">
         <bulk-wizard-overall-loader class="mt-2" [isProcessing]="isProcessing" [data]="overallData" (progressBarCompleted)="centPercentage.emit($event)"></bulk-wizard-overall-loader>
         <div class="p-3" id="tabs">
             <app-tabs 

@@ -1,0 +1,262 @@
+import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { FormArray, FormGroup } from '@angular/forms';
+import { combineLatest, debounceTime, lastValueFrom, Subscription } from 'rxjs';
+import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { Utility } from 'src/app/_helper/utils';
+import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { ExecutionPlannerService } from '../../_service/execution-planner.service';
+import { UtilsService } from 'src/app/_services/utils.service';
+
+@Component({
+  selector: 'wizard-simple-bulk-operation',
+  templateUrl: './simple-bulk-operation.component.html'
+})
+export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
+  @Output() valueUpdated = new EventEmitter<boolean>();
+  @Output() isFormValid = new EventEmitter<boolean>();
+  @Output() outputFormListener = new EventEmitter<boolean>();
+  @Input() id: number;
+  @Input() submit: number;
+  @Input() submitWithoutErrorField: number;
+  @Input() sessionStorageUpdate: number;
+  @Input() loaderPosition: number;
+  @Input() summary: boolean;
+  @Input() reset: number;
+  @Input() tabConfig: any;
+  @Input() externalData: any;
+  @Input() errorResponseAfterSubmit: any
+  formName: string;
+  primaryFormName: string;
+  formConfiguration: any;
+  changeListnerSubscriberForText: Subscription;
+  parentFormGroup: FormGroup;
+  secondFormGroup: FormGroup;
+  arrayFormField = [];
+  data = {};
+  metaDataConfig: any = {};
+  currentParentRelatedDataId = [];
+  updatedSubmit: number;
+  arrayField: string;
+
+  constructor(private api: ApiService,
+    private fieldCS: FieldControlService,
+    private dataShare: DataShareService,
+    private cdr: ChangeDetectorRef,
+    private utilService: UtilsService,
+    private executionPlannerService: ExecutionPlannerService) { }
+
+  ngAfterViewInit(): void {
+    this.primaryFormName = this.tabConfig?.formGroup;
+    this.formName = this.tabConfig?.meta?.secondayForm?.formName;
+    this.metaDataConfig = this.tabConfig?.meta?.metaDataConfig;
+    this.arrayField = this.tabConfig.meta?.arrayFieldName;
+    this.setArrayFormGroup();
+    this.cdr.detectChanges();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes?.externalData?.currentValue) {
+      this.loadExternalData();
+    }
+    if (changes?.errorResponseAfterSubmit?.currentValue) {
+      const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+      this.utilService.setErrorsForMultiInputFields(this.errorResponseAfterSubmit, formArray, this.parentFormGroup, this.tabConfig.meta);
+    }
+    if (changes?.submit?.currentValue) {
+      if (this.parentFormGroup && (this.parentFormGroup.valid || this.parentFormGroup.disabled)) {
+        this.updatedSubmit = changes.submit.currentValue;
+      }
+      this.parentFormGroup.markAllAsTouched();
+    }
+  }
+
+  loadExternalData() {
+    if (this.secondFormGroup && this.arrayFormField && this.arrayFormField.length > 0) {
+      const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+      if (formArray) {
+        formArray?.controls ? formArray.clear() : '';
+        let formData = Array.isArray(this.externalData[this.arrayField]) ? this.externalData[this.arrayField] : [];
+        if (Object.keys(formData).length > 0) {
+          if (this.externalData.hasOwnProperty(this.arrayField) && Array.isArray(this.externalData[this.arrayField])) {
+            this.externalData[this.arrayField].forEach(el => {
+              this.addFgToFormArray(el);
+            })
+          } else {
+            this.addFgToFormArray(this.externalData);
+          }
+        }
+        this.executionPlannerService.resetPrimaryDataOnReload(this.parentFormGroup, this.externalData, this.tabConfig.meta);
+      }
+    } else {
+      setTimeout(() => {
+        this.loadExternalData();
+      }, 250);
+    }
+  }
+
+  outputFormGroupParent(event: FormGroup) {
+    this.parentFormGroup = event;
+    if (this.tabConfig.meta?.logic) {
+      this[this.tabConfig.meta.logic]();
+    }
+  }
+
+  mediaPlanLogic() {
+    const lookUpKeys = this.tabConfig.meta?.parentForm?.lookUpKeys;
+    let lookUpkeysChangeListner = {};
+    lookUpKeys.forEach((field: string) => {
+      if (field && this.parentFormGroup?.controls?.[field]) {
+        lookUpkeysChangeListner[field] = this.parentFormGroup.controls[field].valueChanges;
+      }
+    });
+    this.changeListnerSubscriberForText = combineLatest(lookUpkeysChangeListner).pipe(debounceTime(500)).subscribe(change => {
+      this.dataShare.setLoaderState({ loading: true });
+      this.removeNonAssociatedData();
+      this.getSecondaryData(change);
+      this.getPrimaryData(change);
+    });
+  }
+
+  executionPlannerLogic() {
+    const extraMeta = {
+      'secondFormGroup' : this.secondFormGroup,
+      'arrayField' : this.arrayField,
+      'arrayFormField' : this.arrayFormField
+    }
+    this.parentFormGroup.valueChanges.pipe(debounceTime(1000)).subscribe(() => {
+      const value = Object.assign({}, this.parentFormGroup.getRawValue());
+      const lookUpKey = this.tabConfig.meta?.summaryWidget?.["lookUpKey"] ?? '';
+      lookUpKey && value?.[lookUpKey]?.['id'] ? this.data = value : '';
+      this.cdr.detectChanges();
+    });
+    this.executionPlannerService.executionPlannerLogic(this.tabConfig, this.parentFormGroup, extraMeta);
+  }
+
+  getPrimaryData(params) {
+    let getParams = {};
+    const url = this.tabConfig.meta?.parentForm?.url;
+    Object.keys(params).forEach(key => {
+      getParams[key] = this.fieldCS.getProcessedData(params[key]);
+    });
+    getParams = Utility.renameKeyWithNewName(this.tabConfig.meta?.parentForm?.paramMapping, getParams);
+    this.data = {};
+    lastValueFrom(this.api.getBaseURL(url + this.api.toQueryParams(getParams))).then(result => {
+      if (result && Array.isArray(result.results) && result.results.length > 0) {
+        this.data = result.results[0];
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  getSecondaryData(params) {
+    const url = this.tabConfig.meta?.secondayForm?.url;
+    let getParams = {};
+    Object.keys(params).forEach(key => {
+      getParams[key] = this.fieldCS.getProcessedData(params[key]);
+    });
+    if (Object.keys(getParams).length > 0 && !Utility.isObjectEmpty(getParams)) {
+      lastValueFrom(this.api.getBaseURL(url + this.api.toQueryParams(getParams))).then(result => {
+        this.currentParentRelatedDataId = result.map(el => el.id);
+        this.addValues(result);
+        this.dataShare.setLoaderState({ loading: false });
+      }).catch(error => {
+        this.dataShare.setLoaderState({ loading: false });
+      });
+    } else {
+      this.dataShare.setLoaderState({ loading: false });
+    }
+  }
+
+  removeNonAssociatedData() {
+    const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+    let deleteIndexes = [];
+    formArray.controls.forEach((fg: FormGroup, index) => {
+      if (!fg.valid && Utility.isObjectEmpty(fg.value, this.arrayFormField.filter(el => el.metaData?.isHidden).map(el => el.key))) {
+        deleteIndexes.push(index);
+      }
+    });
+     deleteIndexes.reverse().forEach(index => {
+      formArray.removeAt(index);
+    })
+
+    this.currentParentRelatedDataId.reverse().forEach(id => {
+      const index = formArray.value.findIndex(el => el.id === id);
+      if (index >=0) {
+        formArray.removeAt(index);
+      }
+    });
+   
+  }
+
+  outputFormGroup(formGroup) {
+    this.secondFormGroup = formGroup;
+    this.secondFormGroup.valueChanges.pipe(debounceTime(500)).subscribe(event => {
+      this.processDataForSummaryWidget(event[this.arrayField]);
+    });
+    this.outputFormListener.emit(formGroup);
+  }
+
+  processDataForSummaryWidget(event) {
+    const config = this.tabConfig.meta?.summaryWidget?.calculated_metrics;
+    eval(config);
+    this.data = { ...this.data };
+    this.cdr.detectChanges();
+  }
+
+  addValues(values) {
+    for (let i = 0; i < values.length; i++) {
+      this.addFgToFormArray(values[i]);
+    }
+  }
+
+  addFgToFormArray(value) {
+    const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+    let fields = [...this.arrayFormField];
+    this.fieldCS.populateValuesToFormFields(fields, value);
+    let fg: FormGroup = this.fieldCS.toFormGroup(fields);
+    this.fieldCS.setValueToFormControl(fg, fields, value);
+    formArray.push(fg);
+  }
+
+  setArrayFormGroup() {
+    const formName = this.formName + '_' + this.arrayField;
+    this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
+      if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
+        this.arrayFormField = this.fieldCS.toExistingFormFieldObjects(this.arrayFormField, result['results'][0]['fields']);
+      }
+    });
+  }
+
+  submitForm(event: any) {
+    if (event) {
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizard")), event, this.formConfiguration.fields);
+      sessionStorage.setItem("wizard", JSON.stringify(data));
+    }
+  }
+
+  savePrimaryProcessedData(event: any) {
+    this.saveDataInSessionStorage(event);
+    setTimeout(() => {
+      const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+      if(formArray.value.length > 0) {
+        this.valueUpdated.emit(true);
+      }
+    }, 200);
+  }
+
+  saveProcessedData(event: any) {
+    if (event) {
+      this.saveDataInSessionStorage(event);
+    }
+  }
+
+  saveDataInSessionStorage(event) {
+    let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event, this.formConfiguration.fields);
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
+  }
+
+  ngOnDestroy() {
+    this.data = {};
+  }
+}

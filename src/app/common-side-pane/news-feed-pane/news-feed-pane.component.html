@@ -7,13 +7,13 @@
         {{ channelInfo?.name.charAt(0) }}
       </span>
       <img *ngIf="channelInfo?.logoImage" [src]="channelInfo?.logoImage" class="channelLogo" />
-      <span class="sbh-10 d-color text-uppercase op5 ml-2 ts6">{{ channelInfo?.name }}</span>
+      <span class="sbh-10 d-color text-uppercase op5 ms-2 ts6">{{ channelInfo?.name }}</span>
     </div>
   </div>
   <div class="d-flex align-items-center">
-    <!-- <span class="d-flex align-items-center mr-3" (clickOutside)="searchInput = !!searchValue.length">
-        <span [ngClass]="searchInput ? '' : 'cursor'" class="icon2-search ic-14 pl-0 cg-color" (click)="searchInput = true"></span>
-        <span *ngIf="searchInput" class="pl-1 position-relative">
+    <!-- <span class="d-flex align-items-center me-3" (clickOutside)="searchInput = !!searchValue.length">
+        <span [ngClass]="searchInput ? '' : 'cursor'" class="icon2-search ic-14 ps-0 cg-color" (click)="searchInput = true"></span>
+        <span *ngIf="searchInput" class="ps-1 position-relative">
           <span *ngIf="searchValue.length > 0" class="icon2-cross ic-8 search-cross cursor position-absolute cg-color" 
             (click)="onSearchValueChanges(''); searchInput = false"></span>
           <input class="material-text-field t-14" type="text" placeholder="Search"
@@ -27,7 +27,7 @@
 <div class="overflow-y-auto" style="height: calc(100vh - 50px)">
   <a *ngFor="let news of newsFeed" class="p-3 d-flex justify-content-between w-100" [href]="news.url" target="_blank">
     <div class="d-flex flex-column justify-content-center sbh-12 l-color" 
-      [ngClass]="news.media != 'No media url available' ? 'w-75 pr-2' : 'w-100'">
+      [ngClass]="news.media != 'No media url available' ? 'w-75 pe-2' : 'w-100'">
       <div>{{ news.username }}</div>
       <div class="sbh-14 d-color my-2 ellipse" placement="top" [tooltip]="news.text">{{ news.text }}</div>
       <div>{{ news["date"] | formatTimeDifference }} | {{ news["Title"] }}</div>

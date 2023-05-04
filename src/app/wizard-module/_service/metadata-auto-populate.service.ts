@@ -29,7 +29,7 @@ export class MetaDataAutoPopulateService {
           actions: [
             {
               text: "Cancel",
-              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              class: "btn btn-light btn-lg sbh-14 d-color me-2",
               onClick: () => { 
                 this.isModalOpen = false;
                 this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': { 'id': result['id'], 'key': result['key'], 'lookUpKey': result['lookUpKey'] } }); }

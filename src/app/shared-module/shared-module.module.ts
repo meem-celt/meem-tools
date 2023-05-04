@@ -32,7 +32,6 @@ import { SingleDatePickerComponent } from './custom-forms/single-date-picker/sin
 import { FormArrayComponent } from './custom-forms/form-array/form-array.component';
 import { MultiSelectTypeheadDropDownComponent } from './custom-forms/multi-select-typehead-drop-down/multi-select-typehead-drop-down.component';
 import { ColumnSelectionComponent } from './datatable/column-selection/column-selection.component';
-import { DownloadJSONComponent } from './datatable/download-json/download-json.component';
 
 import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { TabsComponent } from './tabs/tabs.component';
@@ -51,6 +50,7 @@ import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { ClickOutsideDirective } from './_directive/click-outside.directive';
 import { EllipsesDirective } from './_directive/ellipses.directive';
+import { TooltipDirective } from './_directive/tooltip.directive';
 import { SetRelativeHeightDirective } from './_directive/set-relative-height.directive';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
 import { ComboDatepickerComponent } from './custom-forms/combo-datepicker/combo-datepicker.component';
@@ -76,7 +76,6 @@ import { SelectTimeZoneComponent } from './custom-forms/day-part/day-part-input-
 import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton-loader.component';
 import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.component';
 import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
@@ -105,7 +104,6 @@ import { CommonFormComponent } from './common-form/common-form.component';
 import { DoubleClickFieldComponent } from './double-click-field/double-click-field.component';
 import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-generic/datatable-documents-generic.component';
 import { NgxOtpInputService } from './custom-forms/ngx-otp-input/ngx-otp-input.service';
-import { ClientNameConventionService } from '../_services/clientNameConvention.service';
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
 import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
 import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
@@ -170,7 +168,12 @@ import { EntityOptionsComponent } from '../shared-module/entity-options/entity-o
 import { CommonDropdownComponent } from './common-dropdown/common-dropdown.component';
 import { LoaderComponent } from './loader/loader.component';
 import { PopupInfoComponent } from './popup-info/popup-info.component';
+import { MultiDatepickerComponent } from './custom-forms/multi-datepicker/multi-datepicker.component';
+import { DynamicColumnsComponent } from './datatable/dynamic-columns/dynamic-columns.component';
+import { SimpleDatatableComponent } from './simple-datatable/simple-datatable.component';
+import { StatusIconComponent } from './custom-forms/status-icon/status-icon.component';
 import { NgxEchartsModule } from 'ngx-echarts';
+import { InformationComponent } from './datatable/cell/information/information.component';
 
 @NgModule({
   declarations: [
@@ -195,11 +198,11 @@ import { NgxEchartsModule } from 'ngx-echarts';
     FormArrayComponent,
     MultiSelectTypeheadDropDownComponent,
     ColumnSelectionComponent,
-    DownloadJSONComponent,
     TabsComponent,
     MultiSelectCheckboxComponent,
     ValueRangeComponent,
     EllipsesDirective,
+    TooltipDirective,
     SimpleDropdownComponent,
     BooleanCheckboxComponent,
     KeyValueComponent,
@@ -320,7 +323,12 @@ import { NgxEchartsModule } from 'ngx-echarts';
     EntityOptionsComponent,
     CommonDropdownComponent,
     LoaderComponent,
-    PopupInfoComponent
+    PopupInfoComponent,
+    MultiDatepickerComponent,
+    DynamicColumnsComponent,
+    SimpleDatatableComponent,
+    StatusIconComponent,
+    InformationComponent
   ],
   imports: [
     CommonModule,
@@ -336,7 +344,6 @@ import { NgxEchartsModule } from 'ngx-echarts';
     BsDropdownModule.forRoot(),
     TimepickerModule.forRoot(),
     RouterModule,
-    TooltipModule.forRoot(),
     AccordionModule.forRoot(),
     NgxEchartsModule.forRoot({
       echarts: () => import('echarts')
@@ -352,6 +359,7 @@ import { NgxEchartsModule } from 'ngx-echarts';
     FilterComponent,
     FormArrayComponent,
     EllipsesDirective,
+    TooltipDirective,
     MultiSelectCheckboxDropdownSmallComponent,
     BreadcrumbCollapseDirective,
     D3RevenueGraphComponent,
@@ -400,13 +408,14 @@ import { NgxEchartsModule } from 'ngx-echarts';
     DatatableToggleComponent,
     CommonDropdownComponent,
     LoaderComponent,
-    PopupInfoComponent
+    PopupInfoComponent,
+    SimpleDatatableComponent,
+    StatusIconComponent
   ],
   providers: [
     FormatNumberPipe,
     BsModalRef,
     AlignValuesRightPipe,
-    ClientNameConventionService,
     ClientNameConventionPipe,
     FormatTimePipe,
     NumberFormatPipe,

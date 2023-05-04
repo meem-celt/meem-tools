@@ -1,5 +1,4 @@
-import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
+import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, OnDestroy, Injector } from '@angular/core';
 import { debounceTime, distinctUntilChanged, startWith, pairwise } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -17,18 +16,14 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./typehead-dropdown.component.scss']
 })
 export class TypeheadDropdownComponent extends ParentComponent implements AfterViewInit, OnDestroy {
-  @Input() fields: any;
-  @Input() form: UntypedFormGroup;
   @Input() darkTheme: boolean;
   @ViewChild('dropDown') dropDown: ElementRef;
   show = false;
   options: any = [];
   valueDropDown: any;
-  next = 0;
   initial_state = true;
   initial_value = true;
   fetchDropdOwnData = false;
-  params = {};
   urlId: any;
   activeUrl: any;
   urlVal: any;
@@ -44,9 +39,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     private route: Router,
     private cdr: ChangeDetectorRef,
     private utilsService: UtilsService,
+    public utilService: UtilsService,
     private dataShare: DataShareService,
-    public utilService: UtilsService) {
-    super();
+    private injector: Injector) {
+    super(injector);
   }
 
   ngAfterViewInit() {
@@ -72,6 +68,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.setDisableBasedOnOtherFields(this.fields, this.form);
     this.setDefaultLoggedInOrgUser();
     this.setUrlByExternalApi();
+    this.sharedValueByShareService();
+    this.getValueByShareService();
+    this.setDynamicFilters();
+    this.processValueUsingValueListener();
     if (this.form) {
       setTimeout(() => {
         if(!this.form['isEditForm']) {
@@ -102,7 +102,12 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           this.initial_state = true;;
         }
         this.showValue = this.getValue();
+        this.cdr.detectChanges();
       });
+      setTimeout(() => {
+        this.showValue = this.getValue();
+        this.cdr.detectChanges();
+      }, 500);
 
     // Add the All option if selected in metadata
     if (this.fields['metaData']['showAll']) {
@@ -204,6 +209,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         if (this.form.controls[this.fields.key].value && typeof this.form.controls[this.fields.key].value === "string") {
           if (this.fields.url.includes('constants')) {
             this.setIDName({ 'name': this.form.controls[this.fields.key].value, "id": this.form.controls[this.fields.key].value });
+          } else if (this.fields.metaData?.isPlainValue) {
+            this.setValue({ 'name': this.form.controls[this.fields.key].value, "id": this.form.controls[this.fields.key].value });
           } else {
             if (this.fields.metaData && this.fields.metaData.hasOwnProperty('customNameField')) {
               let obj = {};
@@ -285,13 +292,16 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       let param = {};
       if (lookUp['param']) {
         param[lookUp['param']] = value.id;
+        if (this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']]?.value['name'] === 'Campaign ad target') {
+          this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value['name'] = 'goals';
+        }
         if (this.fields.metaData['lookUp']['lookUpKeyValue'] && this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value &&
           this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value['name'] === this.fields.metaData['lookUp']['lookUpKeyValue']) {
           this.service.getBaseURL(lookUp['url'].toString().concat(this.service.toQueryParams(param))).subscribe(data => {
             if (this.fields.metaData['lookUp']['populateKey']) {
               if (data && data.results && data.results[0] && data.results[0][this.fields.metaData['lookUp']['populateKey']]) {
                 if (data.results[0][this.fields.metaData['lookUp']['populateKey']].hasOwnProperty('id')){
-                  this.form.controls[this.fields.key].setValue(data.results[0][this.fields.metaData['lookUp']['populateKey']]); 
+                  this.form.controls[this.fields.key].setValue(data.results[0][this.fields.metaData['lookUp']['populateKey']]);
                 }                  
               }
             } else {
@@ -306,7 +316,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             }
             if (lookUp['disabled']) {
               this.fields.disabled = true;
-            }
+            }            
+            this.cdr.detectChanges(); 
           });
         } else {
           if (this.fields.metaData['lookUp']['lookUpKeyValue']) {
@@ -447,8 +458,12 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           return;
         }
       }
-      if(this.fields.metaData['lookUp']['setDataFilterUrl']==this.activeUrl){
-        url = url + this.fields.metaData['lookUp']['filterField'] + this.urlId +'&'
+      if(this.fields.metaData['lookUp']['setDataFilterArray']){
+        this.fields.metaData['lookUp']['setDataFilterArray'].find((element, index)=>{
+          if(this.fields.metaData['lookUp']['setDataFilterArray'][index]['setDataFilterUrl']==this.activeUrl){
+            return url = url + this.fields.metaData['lookUp']['setDataFilterArray'][index]['filterField'] + this.urlId +'&';
+          }
+        })
       }
       this.fields.url = url;
       if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id")) {
@@ -457,6 +472,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           if (result === 0) {
             this.setValue(null, true);
           }
+        }, error => {
+          this.setValue(null, true);
         });
       }
 
@@ -486,7 +503,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
           this.form.controls[this.fields.key].value === "") && (this.fields.metaData['initialDefaultValueOnEditForm'] || !this.form['isEditForm'])) {
         const valueMeta = this.fields.metaData['initialDefaultValue'];
-        if (valueMeta['name'] && !valueMeta['id'] && this.fields.url) {
+        if (valueMeta['name'] && !valueMeta['id'] && this.fields.metaData['pkKey'] != 'name' && this.fields.url) {
           const url = this.fields.url + '&name=' + valueMeta['name'] + '&';
           lastValueFrom(this.service.getBaseURL(url)).then(result => {
             result?.results?.[0] ? this.setValue(result?.results?.[0], true) : '';
@@ -633,11 +650,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         );
     }
     this.cdr.detectChanges();
-  }
-
-  setParamsWithGetData(params) {
-    this.next = 0;
-    Object.assign(this.params, params);
   }
 
   setValueBasedOnUrl() {
@@ -836,7 +848,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         actions: [
           {
             text: "Cancel",
-            class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+            class: "btn btn-light btn-lg sbh-14 d-color me-2",
             onClick: () => {
               this.form.controls[this.fields.key].markAsTouched();
               return;
@@ -898,13 +910,15 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
   @HostListener('scroll') scroll() {
     let obj = document.getElementById('typehead-dropdown-scroller');
-    if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight)) {
+    let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
+    if ((objScrollHeight / (obj.scrollHeight - obj.offsetHeight)) * 100 > 97) {
       this.getData();
     }
   }
 
   isSelect(opt) {
-    if (this.valueDropDown && opt.id === this.valueDropDown['id']) {
+    const lookUpKey = this.fields?.metaData?.['pkKey'] ?? 'id';
+    if (this.valueDropDown && (opt[lookUpKey] === this.valueDropDown[lookUpKey])) {
       return true;
     }
     return false;
@@ -1091,6 +1105,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   ngOnDestroy() {
+    if (this.changeListenerSubscriber) {
+      this.changeListenerSubscriber.unsubscribe();
+    }
     if (this.dialogListenerSubscriber) {
       this.dialogListenerSubscriber.unsubscribe();
     }

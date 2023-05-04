@@ -1,19 +1,17 @@
 <li class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownTools="bs-dropdown">
   <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right"
-    triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false"
+    triggers="mouseenter:mouseleave mouseenter:click" container="body" 
     [ngClass]="toolsActive ? 'active' : ''">
     <span class="icon2-tool cg-color"></span>
   </a>
-  <ul *dropdownMenu class="dropdown-menu menu-right bottom">
+  <ul *dropdownMenu class="dropdown-menu menu-right bottom py-0 overflow-hidden">
     <div class="sbh-14 d-color p-3">Tools</div>
     <div class="overflow-y-scroll">
-      <ng-container *ngFor="let tool of toolConfig">
-        <li role="menuitem" (click)="openTool(tool)">
-          <a class="dropdown-item" href="#" [routerLink]="tool.redirectionURL" routerLinkActive="active">
-            {{ tool.name }}
-          </a>
-        </li>
-      </ng-container>
+      <li *ngFor="let tool of toolConfig" role="menuitem" (click)="openTool(tool)">
+        <a class="dropdown-item" href="#" [routerLink]="tool.redirectionURL" routerLinkActive="active">
+          {{ tool.name }}
+        </a>
+      </li>
       <!-- Redirect URLs from Phoenix to Old UI -->
       <li role="menuitem" *ngFor="let redirect of redirectURLConfig">
         <a class="dropdown-item" [href]="config.baseUrl + redirect.redirectionURL" target="_blank">{{ redirect.name }}</a>

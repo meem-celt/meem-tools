@@ -4,11 +4,11 @@
   <div class="col d-flex align-items-center justify-content-between p-3">
     <span class="t-14 w-color text-capitalize text-nowrap">{{componentStatus}}</span>
     <div class="d-flex align-items-center">
-      <div class="d-flex mx-3 states-header mr-3 py-2  pl-4" *ngIf="!goalPushComponent && isCampaign">
-        <div class="d-flex align-items-center t-10 header mr-3 ts6"
+      <div class="d-flex mx-3 states-header me-3 py-2  ps-4" *ngIf="!goalPushComponent && isCampaign">
+        <div class="d-flex align-items-center t-10 header me-3 ts6"
           *ngFor="let data of stateData | keyvalue : originalOrder">
           <div class="bullet-icon" [style.background-color]="getStateColor(data)"></div>
-          <span class="ml-2">{{utils.getStrWithoutUnderscores(data.key)}} ({{data.value}})</span>
+          <span class="ms-2">{{utils.getStrWithoutUnderscores(data.key)}} ({{data.value}})</span>
         </div>
       </div>
       <div class="d-flex mx-3 flex-row align-items-center" *ngIf="goalPushComponent">
@@ -20,7 +20,7 @@
       </div>
       <div (click)="refreshPushStatus()" [tooltip]="'Refresh to get the latest push status'" class="d-flex mx-3 flex-row align-items-center" *ngIf="goalPushComponent">
           <a class="cursor refresh-btn t-12 d-flex">
-            <span style="margin-top: 2px" class="icon2-sync ic-12 mr-2 align-middle"></span>
+            <span style="margin-top: 2px" class="icon2-sync ic-12 me-2 align-middle"></span>
             <span class="">Refresh Status</span>
           </a>
       </div>
@@ -39,13 +39,13 @@
   <div class="d-flex justify-content-between align-items-center p-3 float-right loadingAnim"
     [style.width]="expandDeliveryStatus ? '50%' : '100%'">
     <ng-container *ngIf="!goalPushComponent && isCampaign">
-      <div class="p-delivered text-nowrap sbh-10 pr-2" tooltip="{{ nonFormattedDeliveryData['total_delivered'] | formatNumberCommas : {'type':'currency'} }}" placement="top" container="body">
+      <div class="p-delivered text-nowrap sbh-10 pe-2" tooltip="{{ nonFormattedDeliveryData['total_delivered'] | formatNumberCommas : {'type':'currency'} }}" placement="top" container="body">
         D: {{ deliveryData['total_delivered'] }}
       </div>
       <div class="progress-bar">
         <div class="progress" [style.width.%]="deliveryData['progress'] ? deliveryData['progress'] : 0"></div>
       </div>
-      <div class="p-booked text-nowrap sbh-10 pl-2" tooltip="{{ nonFormattedDeliveryData['total_booked'] | formatNumberCommas : {'type':'currency'} }}" placement="top" container="body">
+      <div class="p-booked text-nowrap sbh-10 ps-2" tooltip="{{ nonFormattedDeliveryData['total_booked'] | formatNumberCommas : {'type':'currency'} }}" placement="top" container="body">
         B: {{ deliveryData['total_booked'] }}
       </div>
     </ng-container>

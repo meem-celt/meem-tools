@@ -1,14 +1,12 @@
 import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
+import { lastValueFrom } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
-import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
-import { CreateButton } from './createButton';
-import { DatatableUrlReform } from '../../../_utility/DatatableUrlReform';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { Utility } from 'src/app/_helper/utils';
 import { FormUtilService } from 'src/app/_services/form-util.service';
-import { lastValueFrom } from 'rxjs';
+import { Utility } from 'src/app/_helper/utils';
+import { DatatableUrlReform } from 'src/app/_utility/DatatableUrlReform';
 
 @Component({
   selector: 'app-create-button',
@@ -27,7 +25,6 @@ export class CreateButtonComponent implements OnInit {
   constructor(
     private service: ApiService,
     public router: Router,
-    private clientNameService: ClientNameConventionService,
     private pageConfig: PageComponentActionsService,
     private utilService: UtilsService,
     private formUtilService: FormUtilService,
@@ -60,11 +57,12 @@ export class CreateButtonComponent implements OnInit {
           if (buttonConfig.length > 0) {
             this.createConfig = buttonConfig;          
             this.createConfig.forEach(element => {
-              this.clientNameService.getClientNameConventions().subscribe(result => {
-                if (result && Array.isArray(result)) {
-                  const index = result.findIndex(el => el.identifiers.toLowerCase() === element.name.toLowerCase());
+              this.service.getConfiguration('type=ClientNameConvention').subscribe(result => {
+                let clientNameConventions = result?.[0]?.config;
+                if (clientNameConventions && Array.isArray(clientNameConventions)) {
+                  const index = clientNameConventions.findIndex(el => el.identifier.toLowerCase() === element.name.toLowerCase());
                   if (index >= 0) {
-                    element['name'] = result[index]['value'].toString();
+                    element['name'] = clientNameConventions[index]['value'].toString();
                   }
                 }
                 return element;

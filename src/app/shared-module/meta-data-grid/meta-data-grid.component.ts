@@ -78,7 +78,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if(changes.config && changes.config.currentValue !== undefined) {
+    if (changes.config && changes.config.currentValue !== undefined) {
       this.config = changes.config.currentValue;
       this.config?.['metaDataConfig'] ? this.metaDataConfig = this.config['metaDataConfig'] : '';
     }
@@ -167,7 +167,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
             actions: [
               {
                 text: "Cancel",
-                class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+                class: "btn btn-light btn-lg sbh-14 d-color me-2",
                 onClick: () => {
                   this.dataShare.closeDialogBox();
                 }
@@ -243,7 +243,11 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       this.mixpanelWidgetEvent('Metadata');
     }, error: error => {
       if (this.metaDataConfig.isDetailPage) {
-        this.router.navigateByUrl('systems/permissionDenied');
+        if ([500, 404].includes(error.status)) {
+          this.router.navigateByUrl('systems/internalServerError');
+        } else {
+          this.router.navigateByUrl('systems/permissionDenied');
+        }
       }
     }});
   }
@@ -271,7 +275,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       this.metaDataConfig.templateColumns = this.metaDataConfig.templateColumns || 2;
       this.gridContainerClass = this.metaDataConfig.mode + ' mt-3';
       this.divItemClass = (this.metaDataConfig.mode == 'light' ? 'd-color' : 'w-color');
-      this.maxMetaCount = 6;
+      this.maxMetaCount = this.metaDataConfig.maxMetaCount ?? 6;
       this.itemsInOneFlow = this.metaDataConfig.templateColumns;
       this.renderBy = 'columns';
     }

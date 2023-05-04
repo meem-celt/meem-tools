@@ -6,11 +6,10 @@ const routes: Routes = [
   { path: 'core', loadChildren: () => import('./core-module/core.module').then(m => m.CoreModule), canActivate: [AuthGuard] },
   { path: 'channels', loadChildren: () => import('./channels-module/channels.module').then(m => m.ChannelsModule), canActivate: [AuthGuard] },
   { path: 'dashboard/:id', loadChildren: () => import('./dashboard-module/dashboard.module').then(m => m.DashboardModule), canActivate: [AuthGuard] },
-  { path: 'dashboardNew/:id', loadChildren: () => import('./dashboard-new-module/dashboard-new.module').then(m => m.DashboardNewModule), canActivate: [AuthGuard] },
-  { path: 'dashboardNew', loadChildren: () => import('./dashboard-new-module/dashboard-new.module').then(m => m.DashboardNewModule), canActivate: [AuthGuard] },
+  { path: 'dashboard', loadChildren: () => import('./dashboard-module/dashboard.module').then(m => m.DashboardModule), canActivate: [AuthGuard] },
   { path: 'settings', loadChildren: () => import('./settings-module/settings.module').then(m => m.SettingsModule), canActivate: [AuthGuard] },
   { path: 'tools', loadChildren: () => import('./tools-module/tools.module').then(m => m.ToolsModule), canActivate: [AuthGuard] },
-  { path: 'training', loadChildren: () => import('./training/training.module').then(m => m.TrainingModule), canActivate: [AuthGuard] },
+  { path: 'training', loadChildren: () => import('./training-module/training.module').then(m => m.TrainingModule), canActivate: [AuthGuard] },
   { path: 'systems', loadChildren: () => import('./systems-module/systems.module').then(m => m.SystemsModule) },
   { path: '**', redirectTo: 'systems/pageNotFound' }
 ];

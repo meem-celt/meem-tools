@@ -1,10 +1,10 @@
 <div class="d-flex flex-row top-half-button">
-    <div class="ml-3" *ngIf="isNotifyTeam">
+    <div class="ms-3" *ngIf="isNotifyTeam">
         <button (clickOutside)="show=false" class="btn btn-primary btn-md t-12 align-middle h-100"
             style="display: block !important">
             <div class="d-flex flex-row">
                 <span class="text-nowrap">Notify</span>
-                <span [ngClass]="show ? 'icon2-dropdown-up' : 'icon2-dropdown'" class=" ic-16 pl-2"
+                <span [ngClass]="show ? 'icon2-dropdown-up' : 'icon2-dropdown'" class=" ic-16 ps-2"
                     (click)="show = !show"></span>
             </div>
         </button>
@@ -14,7 +14,7 @@
         </div>
     </div>
     <button *ngIf="isPushToPTP" (click)="openConfirmModal('pushToPTP')"
-        class="btn btn-primary btn-md t-12 text-nowrap ml-3">Push To PTP</button>
+        class="btn btn-primary btn-md t-12 text-nowrap ms-3">Push To PTP</button>
     <button *ngIf="isInitiateVerification" (click)="openConfirmModal('initiateVerification')"
-        class="btn btn-primary btn-md t-12 text-nowrap ml-4">Initiate Verification</button>
+        class="btn btn-primary btn-md t-12 text-nowrap ms-4">Initiate Verification</button>
 </div>

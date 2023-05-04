@@ -1,8 +1,8 @@
 <div [formGroup]="form" class="mb-5">
     <div>
-        <span class="tag badge badge-pill badge-primary mt-2 ml-2 mb-2 mr-0" *ngFor="let val of badges">
+        <span class="tag badge badge-pill badge-primary mt-2 ms-2 mb-2 me-0" *ngFor="let val of badges">
             <span class="text">{{ val.name }}</span>
-            <a (click)="$event.stopPropagation();$event.preventDefault();delete(val.id);" class="ml-2 table-delete-btn"><span
+            <a (click)="$event.stopPropagation();$event.preventDefault();delete(val.id);" class="ms-2 table-delete-btn"><span
                 class="icon2-cross text"></span></a>
         </span>
     </div>

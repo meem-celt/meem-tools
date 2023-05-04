@@ -1,5 +1,4 @@
-import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, EventEmitter, Output } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
+import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, EventEmitter, Output, Injector } from '@angular/core';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -13,8 +12,6 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
   @ViewChild('singleDatePicker') singleDatePickerRef: ElementRef;
   @ViewChild('dp') datepicker: BsDaterangepickerDirective;
   @Output() isOpened = new EventEmitter<boolean>(false);
-  @Input() fields: any;
-  @Input() form: UntypedFormGroup;
   @Input() preselect: any;
   @Input() datepickerOpen: boolean = false;
   @Input() darkTheme = false;
@@ -28,8 +25,9 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
 
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
-    private cdr: ChangeDetectorRef) {
-    super();
+    private cdr: ChangeDetectorRef,
+    private injector: Injector) {
+    super(injector);
     this._bsDatePicker.dateInputFormat = 'DD MMM \'YY';
     this._bsDatePicker.isAnimated = true;
     this._bsDatePicker.adaptivePosition = false;
@@ -52,7 +50,7 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
       }
       this.preselect = val;
       if (this.form.controls[this.fields.key].value) {
-        this.checkMinValidation(this.fields, this.form, this.editValue ? new Date(this.editValue) : null, this.minDate, new Date(this.form.controls[this.fields.key].value))
+        this.checkMinValidation(this.fields, this.form, this.editValue ? new Date(this.editValue) : null, this.minDate, new Date(this.form.controls[this.fields.key].value), true)
       }
     });
     if (this.fields.disabled) {
@@ -71,6 +69,7 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
 
     setTimeout(() => {
       this.setDefaultValue();
+      this.checkForDisabledField();
     }, 500);
 
     if (this.fields.metaData && this.fields.metaData['minDate']) {
@@ -81,6 +80,7 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
         default:
           this.form.controls[this.fields.metaData['minDate']].valueChanges.subscribe(result => {
             this.minDate = new Date(result);
+            this.minDate.setHours(0, 0, 0, 0);
           });
           break;
       }
@@ -88,7 +88,6 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
         this.minDate.setHours(0, 0, 0, 0);
       }
     }
-    this.checkForDisabledField();
     this.cdr.detectChanges();
   }
 
@@ -156,10 +155,10 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
     }
     this.dataShare.toggleIsDirectiveClose(event);
   }
+  
   setDisabledValue() {
     if (this.form.controls[this.fields.key]) {
       this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);
-      this.form.controls[this.fields.key].setValue(this.disabledValue);
     }
   }
 

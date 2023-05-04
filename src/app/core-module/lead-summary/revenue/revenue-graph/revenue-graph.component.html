@@ -3,7 +3,7 @@
     <div class="d-flex align-items-center">
         <div class="dropdown" clickOutside (clickOutside)="dropDownOpen = false" (click)="dropDownOpen = !dropDownOpen">
             <img _ngcontent-bve-c1="" alt="avatar" src="./assets/images/avatar.svg">
-            <span class="t-12 w-color ml-1 mr-2 text-nowrap w-50">{{ username }}</span>
+            <span class="t-12 w-color ms-1 me-2 text-nowrap w-50">{{ username }}</span>
             <span class="cursor l-color" [ngClass]="dropDownOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
             <div class="dropdown-menu dropdown-menu-right p-3" [ngClass]="dropDownOpen?'display-dropdown':''" (click)="$event.stopPropagation()">
                 <form [formGroup]="dropDownForm" (ngSubmit)="applyButton();offset=0;dropDownOpen = false;">
@@ -14,7 +14,7 @@
                 </form>
             </div>
         </div>
-        <div class="pb-color t-12 cursor ml-4" (click)="reset()">Reset</div>
+        <div class="pb-color t-12 cursor ms-4" (click)="reset()">Reset</div>
     </div>
 </div>
 <div class="" *ngIf="!loader">
@@ -24,6 +24,6 @@
 </div>
 <div class="d-flex justify-content-center align-items-center spinner-loader" *ngIf="loader">
     <div class="spinner-border" style="width: 3rem; height: 3rem;" role="status">
-        <span class="sr-only">Loading...</span>
+        <span class="sr-only"></span>
     </div>
 </div>

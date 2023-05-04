@@ -1,15 +1,28 @@
 import { Injectable } from '@angular/core';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
+import { Sorting } from '../shared-module/datatable/header-cell/header-cell.component';
+import { PrefrencesService } from './preferences.service';
 
 @Injectable({
     providedIn: 'root'
 })
 export class MetricService {
+    allowed_denied_metrics_by_dimension = {};
+
+    constructor(private preferences: PrefrencesService) {
+        this.preferences.getPreferences().subscribe(result => {
+            const allowed_denied_metrics_by_dimension_index = result.findIndex(x => x['name'] === "allowed_denied_metrics_by_dimension");
+            if (result[allowed_denied_metrics_by_dimension_index]) {
+                this.allowed_denied_metrics_by_dimension = result[allowed_denied_metrics_by_dimension_index]['value'];
+            }
+        });
+    }
+
     setParams(config: any, filters: any): any {
+        config.params = this.getDynamicConfig(config.params, this.getKeyFromFilter(filters));
         let params: any;
         let dimensionFilters = [];
-        let url = config.url ?? 'core/report/';
-
+        let url = config?.url ?? 'core/report/';
         if (url == 'core/report/') {
             params = [...JSON.parse(JSON.stringify(config.params.reports))];
         } else {
@@ -27,7 +40,7 @@ export class MetricService {
                 if (exists > -1) {
                     dimensionFilters.splice(exists, 1);
                 }
-                let ignoreFilters = ['dimensionType', 'CustomRange', 'YearRange', 'MonthRange', 'DayRange', 'search', 'pagination'];
+                let ignoreFilters = ['dimensionType', 'CustomRange', 'YearRange', 'MonthRange', 'DayRange', 'search', 'pagination', 'view_by', 'download'];
                 if (config?.ignoreGlobalFilters?.length) {
                     ignoreFilters = [...ignoreFilters, ...config.ignoreGlobalFilters];
                 }
@@ -73,16 +86,15 @@ export class MetricService {
                             }
                         } else if (['dimension', 'metric', 'dimensionFilter'].includes(key)) {
                             params.forEach((param: any) => {
-                                param.report_template.template_name += ' - ' + filters[key]['label'];
+                                param.report_template.template_name += ' - ' + filter;
                             });
                         } else if (key == 'timeDimension') {
-                            let timeDimension = filters[key]['label'].toLowerCase();
                             params.forEach((param: any) => {
                                 Object.assign(param.report_parameters, {
-                                    'time_dimension': timeDimension,
+                                    'time_dimension': filter,
                                     'order_by': [
                                         {
-                                            'field_name': timeDimension
+                                            'field_name': filter
                                         }
                                     ]
                                 });
@@ -92,6 +104,8 @@ export class MetricService {
                             filters[key].forEach((value: any) => {
                                 if (!isNaN(value.id)) {
                                     values.push(value.id);
+                                } else if (value.hasOwnProperty("name") && value.name) {
+                                    values.push(value.name);
                                 }
                             });
                             dimensionFilters.push({
@@ -120,23 +134,27 @@ export class MetricService {
             });
         }
         params.forEach((param: any) => {
-            let rowDimensionFilters = [...dimensionFilters];
+            let rowDimensionFilters = this.getDimensionFilterAnnotate(param.report_parameters?.annotate ?? [], JSON.parse(JSON.stringify(dimensionFilters)));
             if (param.report_parameters.dimension_filters?.length) {
                 rowDimensionFilters = [...rowDimensionFilters, ...param.report_parameters.dimension_filters[0]['filters']];
             }
             if (filters?.search) {
                 let overallDimensionFilters = [];
                 filters.search.searchFields.forEach((field: string) => {
-                    let eachDimensionFilters = [...rowDimensionFilters];
-                    eachDimensionFilters.push({
+                    let filter = [{
                         'field': field,
                         'include': true,
                         'operator_string': 'icontains',
                         'value': filters.search.value
-                    });
-                    overallDimensionFilters.push({
-                        filters: [...eachDimensionFilters]
-                    });
+                    }];
+                    filter = this.getDimensionFilterAnnotate(param.report_parameters?.annotate ?? [], JSON.parse(JSON.stringify(filter)));
+                    if (filter && filter.length > 0 && param.report_parameters.dimensions.includes(filter[0].field)) {
+                        let eachDimensionFilters = [...rowDimensionFilters];
+                        eachDimensionFilters.push(filter[0]);
+                        overallDimensionFilters.push({
+                            filters: [...eachDimensionFilters]
+                        });
+                    }
                 });
                 param.report_parameters.dimension_filters = [...overallDimensionFilters];
             } else if (rowDimensionFilters.length) {
@@ -161,8 +179,13 @@ export class MetricService {
             returnParams = {...params[0]};
         }
 
-        if (filters?.pagination) {
-            Object.assign(returnParams.report_parameters, {
+        if (filters?.download) {
+            Object.assign(url == 'core/report/' ? returnParams : returnParams.report_parameters, {
+                'meta_in_response': true,
+                'download': true
+            });
+        } else if (filters?.pagination) {
+            Object.assign(url == 'core/report/' ? returnParams : returnParams.report_parameters, {
                 'meta_in_response': true,
                 'pagination': {
                     limit: filters.pagination['value'],
@@ -172,6 +195,38 @@ export class MetricService {
         }
 
         return returnParams;
+    }
+
+    getKeyFromFilter(filters: any): string[] {
+        let keys: string[] = [];
+        Object.keys(filters).forEach((key: string) => {
+            if (typeof(filters[key]) == "object") {
+                if ((Array.isArray(filters[key]) && filters[key].length > 0)
+                        || Object.keys(filters[key]).length > 0) {
+                    keys.push(key);
+                }
+            }
+        });
+        return keys;
+    }
+
+    getDynamicConfig(config: any, filter_or_dimensions: string[] = []): any {
+        const dynamicConfig = config?.dynamicConfig;
+        const lookUpKeys: string[] = dynamicConfig?.lookUpKeys ?? [];
+        const filteredValue = filter_or_dimensions.filter((el: string) => lookUpKeys.includes(el));
+        if (filteredValue.length > 0) {
+            if (dynamicConfig?.report_parameters.hasOwnProperty(filteredValue.join('_'))) {
+                Object.assign(config.reports, dynamicConfig.report_parameters[filteredValue.join('_')]);
+                return config;
+            } else if (dynamicConfig?.report_parameters.hasOwnProperty('default')) {
+                Object.assign(config.reports, dynamicConfig.report_parameters[filteredValue.join('_')]);
+                return config;
+            } else {
+                console.error(filteredValue.join("_") + " key doesn't exist please config");
+            }
+        } else {
+            return config;
+        }
     }
 
     formatValue(maxValue: any, value: number, suffix = true, currencyFormat: string, decimalsFormat: number, isPercentage = false, formatValues = true, currencyPrefix = '') {
@@ -201,5 +256,113 @@ export class MetricService {
         } else {
             return '';
         }
+    }
+
+    getDimensionFilterAnnotate(annotate, dimensionFilters) {
+        let newDimensionsFilter  = [];
+        if (annotate.length > 0) {
+            dimensionFilters.forEach(el => {
+                let t = el;
+                if (el?.field) {
+                    const filterd_annotate = annotate.filter(an => an.name == el.field);
+                    if (filterd_annotate && filterd_annotate.length > 0) {
+                        t.field = filterd_annotate[0].field;
+                    }
+                }
+                newDimensionsFilter.push(t);
+            });
+        } else {
+            newDimensionsFilter = [...dimensionFilters];
+        }
+        return newDimensionsFilter;
+    }
+
+    getAllowedDimensions(report_parameters, passed_dimesions) {
+        const allowed_dimensions = report_parameters?.dimensions ?? [];
+        const annotate = report_parameters?.annotate ?? [];
+        const dimesions = passed_dimesions.length > 0 ? passed_dimesions : report_parameters.dimensions;
+        const annotate_allowed_dimesions = annotate.filter(el => dimesions.includes(el['name'])).map(el => el.field);
+        return allowed_dimensions.length > 0 ? dimesions.concat(annotate_allowed_dimesions).filter(el => allowed_dimensions.includes(el)) : dimesions;
+
+    }
+
+    getAllowedMetrics(report_parameters, allowed_metrics) {
+        return allowed_metrics.length > 0 ? report_parameters.metrics.filter(el => allowed_metrics.includes(el.name)) : report_parameters.metrics;
+    }
+
+    getSupportedMetrics(dimensions) {
+        let allowed_metrics = [], exclude_metrics = [];
+        if (this.allowed_denied_metrics_by_dimension['allowed_metric_by_dimensions'] && this.allowed_denied_metrics_by_dimension['exclude_metric_by_dimensions']) {
+            const global_allowed_supported_metrics = this.allowed_denied_metrics_by_dimension['allowed_metric_by_dimensions'];
+            dimensions.forEach(dimension => {
+                if (global_allowed_supported_metrics && global_allowed_supported_metrics.hasOwnProperty(dimension)
+                    && global_allowed_supported_metrics[dimension] && Array.isArray(global_allowed_supported_metrics[dimension])) {
+                    allowed_metrics.push(...global_allowed_supported_metrics[dimension])
+                }
+            });
+            const global_exclude_supported_metrics = this.allowed_denied_metrics_by_dimension['exclude_metric_by_dimensions'];
+            dimensions.forEach(dimension => {
+                if (global_exclude_supported_metrics && global_exclude_supported_metrics.hasOwnProperty(dimension)
+                && global_exclude_supported_metrics[dimension] && Array.isArray(global_exclude_supported_metrics[dimension])) {
+                    exclude_metrics.push(...global_exclude_supported_metrics[dimension])
+                }
+            });
+            return allowed_metrics.filter(el => !exclude_metrics.includes(el));
+        }
+    }
+
+    getSortingParams(sortingFilter: Sorting[], reports) {
+        let ordering = [];
+        let existing_orderBy = reports.order_by;
+        const allowed_sorting_keys = reports.dimensions.concat(reports.metrics.map(el => el.name));
+        sortingFilter.forEach(sort => {
+            if (allowed_sorting_keys.includes(sort.orderingKey)) {
+                ordering.push({
+                    field_name : sort.orderingKey,
+                    sort_order : sort.order == '-' ? 'descending' : 'ascending'
+    
+                })
+            }
+        })
+        return ordering.length > 0 ? ordering : existing_orderBy && Array.isArray(existing_orderBy) && existing_orderBy.length > 0 ? existing_orderBy : [];
+    }
+
+    getViewByReportingParameters(report_parameters, viewBy) {
+        if (report_parameters && report_parameters.hasOwnProperty(viewBy) && typeof report_parameters[viewBy] == "object") {
+            return JSON.parse(JSON.stringify(report_parameters[viewBy]));
+        } else if (report_parameters && report_parameters.hasOwnProperty('reports')) {
+            return JSON.parse(JSON.stringify(report_parameters));
+        } else {
+            return null;
+        }
+    }
+
+    setDatatableParams(config: any, globalFilter: any, subFilter: any, passed_dimesions = [], sortingFilter, offset, limit, download = false) {
+        let reports = [];
+        const supported_metrics = this.getSupportedMetrics(passed_dimesions);
+        const dynamicConfig = this.getDynamicConfig(JSON.parse(JSON.stringify(config)), passed_dimesions);
+        dynamicConfig.reports.forEach( report => {
+            const dimensions = this.getAllowedDimensions(report.report_parameters, passed_dimesions);
+            const metrics = this.getAllowedMetrics(report.report_parameters, supported_metrics);
+            if ((dimensions && dimensions.length > 0) || (metrics && metrics.length > 0)) {
+                let t = Object.assign({}, report);
+                t.report_parameters.dimensions = dimensions;
+                t.report_parameters.metrics = metrics;
+                Object.assign(t.report_parameters, { "order_by": this.getSortingParams(sortingFilter, report.report_parameters) });
+                reports.push(t);
+            }
+        });
+        let filters = {};
+        Object.assign(filters, globalFilter, subFilter);
+        if (download) {
+            Object.assign(filters, {"download": true});
+        } else {
+            Object.assign(filters, {"pagination": {
+                value: limit,
+                offset: offset
+            }});
+        }
+        const updated_config = Object.assign(config, {"reports": reports});
+        return this.setParams({ "params": updated_config }, filters);
     }
 }

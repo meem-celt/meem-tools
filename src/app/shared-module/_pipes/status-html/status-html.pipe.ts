@@ -26,9 +26,9 @@ export class StatusHTMLPipe implements PipeTransform {
                 <div class="progress-bar" style="width:` + value['barPercentage'] + `%;height:4px;border-radius: 50px;"></div>
             </div>
             <div class="progress-labels">
-                <div class="t-10 d-color pr-4">` + this.checkNaN(leftValue['value']) + ' ' + leftValue['si'].symbol + `</div>
+                <div class="t-10 d-color pe-4">` + this.checkNaN(leftValue['value']) + ' ' + leftValue['si'].symbol + `</div>
                 <span class="t-10 l-color">` + this.checkUndefined(value['mid']) + `</span>
-                <div class="t-10 d-color pl-4">` + this.checkNaN(rightValue['value']) + ' ' + rightValue['si'].symbol +`</div>
+                <div class="t-10 d-color ps-4">` + this.checkNaN(rightValue['value']) + ' ' + rightValue['si'].symbol +`</div>
             </div>
           </div>
           `;
@@ -48,7 +48,7 @@ export class StatusHTMLPipe implements PipeTransform {
                     <span class="path6"></span>
                   </span>
                 </i>
-                <div class="d-flex flex-column ml-2">
+                <div class="d-flex flex-column ms-2">
                   <span class="t-12 d-color"> `+ value['text'] +` </span>
                   <span class="t-10 l-color"> `+ this.checkUndefined(value['sub-text']) +` </span>
                 </div>
@@ -60,7 +60,7 @@ export class StatusHTMLPipe implements PipeTransform {
   }
 
   checkNaN(value) {
-    if (value.toString().toLowerCase() == 'nan' || !value || value == NaN) {
+    if (value.toString().toLowerCase() == 'nan' || !value || Number.isNaN(value)) {
       return 0;
     }
     return value;

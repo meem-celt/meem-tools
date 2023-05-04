@@ -5,6 +5,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MultiInputFormValidator } from './multi-input-feilds.validator';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-multi-input-fields',
@@ -28,7 +29,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   readOnlyFormLoaded: boolean = false;
   readOnly: boolean = false;
   meta: any;
-  noLabel: boolean = false;
   lookUp: any ={id:''}; 
   currentURL: string;
   style: any;
@@ -44,6 +44,11 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     private dataShare: DataShareService, private fb: UntypedFormBuilder) { }
 
   ngAfterViewInit() {
+    this.meta = this.fields?.metaData;
+    this.title = this.meta?.title ?? '';
+    this.editButton = this.meta?.editTitle ?? '';
+    this.style = this.meta?.style;
+    this.url = this.fields.url;
     this.getFormGroup();
     this.dataShare.getReadOnlyMultiInput().subscribe((result: any) => {
       this.checkUrl = result.url !== this.currentURL; 
@@ -78,17 +83,12 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     let formName  = this.formName + '_' + dynamicFieldPrefix + this.fields.key;
     this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
       if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
-        this.meta = result['results'][0].meta;
-        this.title = result['results'][0].title ?? '';
-        this.editButton = this.meta?.['editTitle'] ? this.meta['editTitle'] : '';
-        this.style = this.meta?.style;
-        this.url = result['results'][0].url;
         this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result['results'][0]['fields']);
         this.form.setControl(this.fields.key, new UntypedFormArray([]));
         this.array = this.form.get(this.fields.key) as UntypedFormArray;
-        if (this.meta && this.meta.noLabel) {
-          this.noLabel = this.meta.noLabel;
-        }
+        const multiInputFormFields = JSON.parse(sessionStorage.getItem('multiInputFormFields')) ?? {}; 
+        multiInputFormFields[this.fields.key] = this.formFields;
+        sessionStorage.setItem('multiInputFormFields', JSON.stringify(multiInputFormFields));
         this.setValues();
         MultiInputFormValidator.setCustomValidatorsForMultiInputForm(this.array, result['results']);
         this.formLoaded = this.externalCall ? false : true;
@@ -173,7 +173,11 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   deleteItem(index: number) {
-    if (this.meta?.delete && index < this.array.value.length &&  this.array.value[index].id) {
+    const deleteKey = this.meta?.delete?.deleteKey ?? "id";
+    if (this.meta?.delete && index < this.array.value.length &&  this.array.value[index][deleteKey]) {
+      const requestType = this.meta?.delete?.requestType ?? 'deleteBaseUrl';
+      const url = this.meta?.delete?.url ?? this.url;
+      let params = this.array.value[index].id;
       this.dataShare.showDialogBox({
         icon: "icon2-warning",
         title:  "Delete" + (this.title ? (' ' + this.title) : ''),
@@ -182,13 +186,16 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         actions: [
           {
             text: "Cancel",
-            class: "btn btn-light btn-lg sbh-14 d-color mr-2"
+            class: "btn btn-light btn-lg sbh-14 d-color me-2"
           }, {
             text:  "Delete",
             class: "btn btn-danger sbh-14 btn-lg",
             onClick: () => {
               this.dataShare.setLoaderState({ loading: true });
-              this.api.deleteBaseUrl(this.url, this.array.value[index].id).subscribe({
+              if(this.meta.delete?.paramMapping) {
+                  params = Utility.renameKeyWithNewName(this.meta.delete.paramMapping, this.array.value[index]);
+              }
+              this.api[requestType](url, params).subscribe({
                 next: () => {
                   this.array.removeAt(index);
                   this.dataShare.setLoaderState({ loading: false });

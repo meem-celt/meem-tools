@@ -31,6 +31,8 @@ export class LeadSummaryTabComponent {
   }
 
   getConfigs(config: any) {
+    config?.['lineItemsParams'] ? this.fields += (',' + config['lineItemsParams'].join(',')) ?? '' : '';
+    this.configs = config;
     this.popUpMeta = config['isShowPopUp'];
     this.getLineItems();
   }
@@ -50,6 +52,11 @@ export class LeadSummaryTabComponent {
             data['id'] = lineItem.id;
             data['name'] = lineItem.name;
             data['value'] = lineItem.value;
+            if (this.configs?.['lineItemsParams']) {
+              this.configs['lineItemsParams'].forEach(el => {
+                lineItem?.[el] ? data[el] = lineItem[el] : '';
+              });
+            }
             data['info'] = [
               { 'name': 'start-end', 'value': `${format(new Date(lineItem['startDate']), "dd MMM' ''").concat(format(new Date(lineItem['startDate']), 'yy'))} - ${format(new Date(lineItem['endDate']), "dd MMM' ''").concat(format(new Date(lineItem['endDate']), 'yy'))}` },
               { 'name': 'RATE / QTY (DISC.)', 'value': `${lineItem.rate} / ${lineItem.quantity} (${discount})`},
