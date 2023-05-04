@@ -1,9 +1,9 @@
 <div [formGroup]="form" class="btn-group dashboard-dropdown" dropdown>
     <button [id]="fields.key" dropdownToggle type="button" class="btn t-12 sg-color p-0 ml-1 text-nowrap" 
-        (clickOutside)="isExpanded = false" (click)="onDropDownClick($event)" aria-controls="dropdown-basic">
+        (clickOutside)="isExpanded = false" (click)="isExpanded = !isExpanded" attr.aria-controls="{{fields.key}}">
         {{ displayText }} <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
     </button>
-    <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu p-3 position-fixed" #dropdownList
+    <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu p-3"
         role="menu" [attr.aria-labelledby]="fields.key">
         <div [formGroup]="form" class="dropdown form-group" (click)="$event.stopPropagation()">
             <div class="input-group inside mb-1">
@@ -32,9 +32,13 @@
                 <span class="spinner-border text-primary align-middle"></span>
             </div>
             <div *ngIf="options.length === 0 && !loader" class="d-flex align-items-center justify-content-center d-color sbh-12 pt-2">
-                No Results Found</div>
+                No Results Found
+            </div>
+            <div *ngIf="max && max < selectedOptions.length" class="sg-color t-10 mb-2">Select a maximum of {{ max }} options</div>
+            <div *ngIf="min && min > selectedOptions.length" class="sg-color t-10 mb-2">Select a minimum of {{ min }} options</div>
         </div>
         <button *ngIf="options.length > 0" class="btn btn-primary bottom-right-submit-button btn-block" 
+            [disabled]="(max && max < selectedOptions.length) || (min && min > selectedOptions.length)" 
             (click)="applyChanges()">Apply</button>
     </ul>
 </div>

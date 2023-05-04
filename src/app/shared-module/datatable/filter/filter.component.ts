@@ -46,7 +46,7 @@ export class FilterComponent implements OnChanges {
   
   ngOnChanges(changes: SimpleChanges) {
     this.form = this.fieldCS.toFormGroup([]);
-    if (changes.tableId && changes.tableId.currentValue !== undefined && changes.tableId.currentValue !== this.tableId) {
+    if (changes.tableId && changes.tableId.currentValue !== undefined) {
       this.uiElement = '';
       this.tableId = changes.tableId.currentValue;
       this.populate_datatable_filters();

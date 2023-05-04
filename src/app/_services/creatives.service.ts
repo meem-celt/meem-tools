@@ -60,7 +60,7 @@ export class CreativesService {
                     let creativeData = this.setData(file, submitConfig['creative'], result);
                     Object.assign(creativeData, this.setData(file, submitConfig['creative']['typeData'][file.type.key]));
 
-                    if (!submitConfig['file']['types'].includes(file.type.key) || (file.file?.id && !file['isImport'])) {
+                    if (!submitConfig['file']['types'].includes(file.type.key) || (!file.file?.id && !file['isImport'])) {
                         nextObservableBatch.push(this.setApi(file['creativeId'], submitConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error))));
                         return forkJoin(nextObservableBatch);
                     }

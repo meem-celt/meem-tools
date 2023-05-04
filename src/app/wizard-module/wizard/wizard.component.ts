@@ -72,9 +72,11 @@ export class WizardComponent implements OnInit {
   activeSummaryTab = 0;
   errorSummary: any;
   currentTabFormGroup: UntypedFormGroup;
+  tabChangeClicked: boolean = false;
   // Mixpanel
   activityStartTime = 0;
   errorResponseAfterSubmit:any;
+  buttonAction = '';
 
   constructor(
     private modalService: BsModalService,
@@ -229,6 +231,7 @@ export class WizardComponent implements OnInit {
   }
 
   handleTabChanged(index: number) {
+    this.tabChangeClicked = true;
     setTimeout(() => { 
       this.disableButton = false;
       this.cdr.detectChanges();
@@ -272,9 +275,18 @@ export class WizardComponent implements OnInit {
   }
 
   changeTab() {
+    if (!this.tabChangeClicked) {
+      this.setSummaryData();
+      this.cdr.detectChanges();
+      return;
+    }
+    this.tabChangeClicked = false;
+    if (!this.validations[this.activeTabIndex] && this.changeTabIndex > this.activeTabIndex) {
+      return;
+    }
     if (this.changeTabIndex == this.wizardTabs.length) {
       const invalidTab = this.validations.indexOf(false);
-      if(invalidTab > -1) {
+      if (invalidTab > -1) {
         this.activeTabIndex = invalidTab;
         this.activeTab = this.wizardTabs[this.activeTabIndex];
       } else {
@@ -311,7 +323,7 @@ export class WizardComponent implements OnInit {
   saveWizardItem() {
     this.isProcessing = true;
     this.dataShare.setLoaderState({ loading: true });
-    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.createAnother, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(async result => {
+    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.buttonAction, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(async result => {
       this.errorFields = [];
       this.errorCount = 0;
       Object.keys(this.errorFieldSubscriptions).forEach(errorField => {
@@ -320,13 +332,15 @@ export class WizardComponent implements OnInit {
       });
       this.errorSummary = {};
       if (result === true) {
+        this.externalData = JSON.parse(sessionStorage.getItem('wizard'));
         this.setTargetSummaryData(0);
         this.createAnother = false;
+        this.dataShare.setLoaderState({ loading: false });
         this.dataShare.setRateCardJourney({});
         this.cdr.detectChanges();
       } else {
-        if(Array.isArray((result))) {
-          result.forEach(element => { this.removeNonFieldErrors(element) });
+        if(Array.isArray((result)) || result?.['apiStatus']) {
+          Array.isArray((result)) ? result.forEach(element => { this.removeNonFieldErrors(element) }) : '';
           this.errorResponseAfterSubmit = result;
         } else if(typeof(result) === 'object') {
           result?.['non_field_errors'] ? this.removeNonFieldErrors(result) : ''

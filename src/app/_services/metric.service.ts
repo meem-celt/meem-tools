@@ -86,16 +86,15 @@ export class MetricService {
                             }
                         } else if (['dimension', 'metric', 'dimensionFilter'].includes(key)) {
                             params.forEach((param: any) => {
-                                param.report_template.template_name += ' - ' + filters[key]['label'];
+                                param.report_template.template_name += ' - ' + filter;
                             });
                         } else if (key == 'timeDimension') {
-                            let timeDimension = filters[key]['label'].toLowerCase();
                             params.forEach((param: any) => {
                                 Object.assign(param.report_parameters, {
-                                    'time_dimension': timeDimension,
+                                    'time_dimension': filter,
                                     'order_by': [
                                         {
-                                            'field_name': timeDimension
+                                            'field_name': filter
                                         }
                                     ]
                                 });
@@ -182,6 +181,7 @@ export class MetricService {
 
         if (filters?.download) {
             Object.assign(url == 'core/report/' ? returnParams : returnParams.report_parameters, {
+                'meta_in_response': true,
                 'download': true
             });
         } else if (filters?.pagination) {

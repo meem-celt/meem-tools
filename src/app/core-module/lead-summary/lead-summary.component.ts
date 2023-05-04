@@ -2,8 +2,8 @@ import { Component, ChangeDetectorRef, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
-import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 
 @Component({
   selector: 'app-lead-summary',
@@ -22,8 +22,8 @@ export class LeadSummaryComponent implements OnInit {
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private cdr: ChangeDetectorRef,
-    private clientNameConventionService: ClientNameConventionService,
-    private router: Router) { }
+    private router: Router,
+    private service: ApiService) { }
 
   ngOnInit(): void { 
     this.setTitle();
@@ -35,11 +35,12 @@ export class LeadSummaryComponent implements OnInit {
   }
 
   setTitle() {
-    this.clientNameConventionService.getClientNameConventions().subscribe({ next: result => {
-      if (result && Array.isArray(result)) {
-        const index = result.findIndex(el => el.identifiers.toLowerCase() === this.title.toLowerCase());
+    this.service.getConfiguration('type=ClientNameConvention').subscribe({ next: result => {
+      let clientNameConventions = result?.[0]?.config;
+      if (clientNameConventions && Array.isArray(clientNameConventions)) {
+        const index = clientNameConventions.findIndex(el => el.identifier.toLowerCase() === this.title.toLowerCase());
         if (index >= 0) {
-          this.title = result[index]['value'].toString();
+          this.title = clientNameConventions[index]['value'].toString();
         }
       }
       this.dataShare.setPermission('admin');

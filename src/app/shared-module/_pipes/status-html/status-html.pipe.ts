@@ -60,7 +60,7 @@ export class StatusHTMLPipe implements PipeTransform {
   }
 
   checkNaN(value) {
-    if (value.toString().toLowerCase() == 'nan' || !value || value == NaN) {
+    if (value.toString().toLowerCase() == 'nan' || !value || Number.isNaN(value)) {
       return 0;
     }
     return value;
