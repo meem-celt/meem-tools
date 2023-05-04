@@ -75,13 +75,9 @@ export class HeaderComponent implements OnInit {
 
   getCreateButtonConfig() {
     this.pageConfig.getButtonConfig('isSideHeader').subscribe(result => {
-      if (result) {
-        let buttonConfig = result.reverse();
-        if (buttonConfig.length > 0) {
-          this.createConfig = buttonConfig;
-        } else {
-          this.createConfig = [];
-        }
+      this.createConfig = [];
+      if (result?.length) {
+        this.createConfig = result.reverse();
       }
       this.cdr.detectChanges();
     });
@@ -90,7 +86,7 @@ export class HeaderComponent implements OnInit {
   getDashboardConfig() {
     this.apiService.getConfiguration('type=Dashboard').subscribe(result => {
       if (result?.length) {
-        this.dashboardConfig = result.map(el => { return { ...el.config, name: el.name }});
+        this.dashboardConfig = result.map(el => { return { ...el.config, name: el.name, url: '/dashboard/' + el.name }});
         this.dashboardConfig = this.dashboardConfig.filter(el => !el.hideFromDropdown);
         this.dashboardConfig.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
       } else {

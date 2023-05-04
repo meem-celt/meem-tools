@@ -1,7 +1,7 @@
 <app-skelton-loader *ngIf="!initialLoad" height="440" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
 <div class="white-background row rounded m-0" *ngIf="initialLoad">
-    <div class="loadingAnim stack-bar-chart-wrapper">
+    <div class="px-3 py-2">
         <app-chart-details [currentTab]="currentTab" [chartTab]="true" [externalData]="externalData"
             class="simulation-wrapper" (expandable)="isExpandableEvent($event)" [expand]="isExpandable"
             (extraParamsForChartEvent)="setExtraParamsForChart($event);">

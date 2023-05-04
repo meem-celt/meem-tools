@@ -7,7 +7,8 @@ import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-detail-view',
-  templateUrl: './detail-view.component.html'
+  templateUrl: './detail-view.component.html',
+  styleUrls: ['./detail-view.component.scss']
 })
 export class DetailViewComponent {
   @Input() id: number;

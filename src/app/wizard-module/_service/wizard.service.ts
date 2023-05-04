@@ -4,7 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { lastValueFrom, forkJoin, Observable, map, catchError, of } from 'rxjs';
+import { lastValueFrom, forkJoin, Observable, map, catchError, of, tap } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { UntypedFormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
@@ -17,7 +17,7 @@ export class WizardService {
     navigationId: any;
     wizardTitle: string;
     wizardRedirectionURL: string;
-    createAnother: boolean;
+    createAnother: boolean|string;
     edit: boolean;
     duplicateData: boolean;
     wizardData: any
@@ -30,7 +30,7 @@ export class WizardService {
         private fieldCS: FieldControlService, private router: Router) { }
 
     async submitWizard(wizardData: any, id: string, duplicateData: boolean, activityStartTime: number, wizardTitle: string, 
-        createAnother: boolean, createAnotherFunction: any, hasUpload = false, processedData?: any, formType = 'wizard') {
+        createAnother: boolean|string, createAnotherFunction: any, hasUpload = false, processedData?: any, formType = 'wizard') {
         this.wizardTitle = wizardTitle;
         this.activityStartTime = activityStartTime;
         this.wizardData = wizardData;
@@ -53,7 +53,8 @@ export class WizardService {
         let api_urls: any[];
         this.apiCount = 0;
         if (wizardData?.meta?.api_urls) {
-            api_urls = wizardData.meta.api_urls;
+            const apiUrlsMeta = wizardData?.meta?.api_urls;
+            api_urls = Array.isArray(apiUrlsMeta) ? apiUrlsMeta : (typeof (createAnother) === 'string' && apiUrlsMeta?.[createAnother]) ? apiUrlsMeta[createAnother]  : (apiUrlsMeta?.['submit']) ?? [];
         } else {
             api_urls = [{ url: wizardData.url, setNavigation: true, setNavigationKey: 'id', orderingSequence: 1 }];
         }
@@ -116,9 +117,13 @@ export class WizardService {
     }
 
     async createEditWizardData(metaDataURL: any, submitFormData: any, id: string, duplicateData: boolean, formType: string): Promise<any> {
+        let wizardSession = JSON.parse(sessionStorage.getItem('wizard'));
+        let wizardProcessedSession = JSON.parse(sessionStorage.getItem('wizardProcessed'));
+        let deepCloneWizardProcessedSession = JSON.parse(JSON.stringify(wizardProcessedSession));
         let isError = false;
         let createEditUrl = metaDataURL['url'];
-        let newSubmitFormData: any;
+        let newSubmitFormData: any;        
+        let keyFrom;
         if (metaDataURL['checkToBypassAPI']) {
             const data = JSON.parse(sessionStorage.getItem("wizard"));
             let searchKey = metaDataURL['checkToBypassAPI']['key'];
@@ -155,11 +160,12 @@ export class WizardService {
         if (metaDataURL['isArray']) {
             let reformedData = [];
             Object.keys(newSubmitFormData).forEach(el => {
+                keyFrom = el;
                 reformedData.push(...newSubmitFormData[el]);
             });
             if (reformedData?.length) {
                 let apiArray: Observable<any>[] = [];
-                reformedData.forEach((rowData: any) => {
+                reformedData.forEach((rowData: any, index: number) => {
                     if (metaDataURL?.addResponseKey) {
                         rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
                     }
@@ -190,13 +196,24 @@ export class WizardService {
             }
         }
         return await lastValueFrom(api).then(result => {
+            if (Array.isArray(result) && formType === 'wizard' && Array.isArray(deepCloneWizardProcessedSession)) {
+                deepCloneWizardProcessedSession.forEach((rowData, index) => {
+                    wizardSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
+                    wizardProcessedSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
+                });
+            }
             this.setKeysBasedOnAPIResponse(result, metaDataURL);
             if (this.apiCount == 1) {
                 this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')), formType);
             }
-            isError = Array.isArray(result) && result.some(el => el.hasOwnProperty('apiStatus')) ? true : false;
+            isError = (Array.isArray(result) && result.some(el => el.hasOwnProperty('apiStatus')) || result.hasOwnProperty('apiStatus')) ? true : false;
             this.toNavigate(isError, metaDataURL, id, duplicateData);
-            return Array.isArray(result) && isError ? result : true;
+            const response = isError ? result : true;
+            if (response == true) {
+                sessionStorage.setItem('wizard', JSON.stringify(wizardSession));
+                sessionStorage.setItem('wizardProcessed', JSON.stringify(wizardProcessedSession));
+            }
+            return response;
         }, (error) => {
             isError = true;
             if (this.apiCount == 1) {
@@ -227,8 +244,10 @@ export class WizardService {
     }
 
     redirectToNewlyCreated() {
-        if (this.createAnother) {
+        if ((typeof(this.createAnother) == "boolean" && this.createAnother)|| (typeof(this.createAnother) == "string" && this.createAnother == 'createAnother')) {
             this.createAnotherFunction.function();
+        } else if (this.createAnother == 'submitWithoutClose') {
+            // do nothing post saving - this enbales continuing editing
         } else {
             let activeUrl = this.utilService.getRoute();
             if (!this.wizardRedirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 

@@ -42,7 +42,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Input() submitOnChange: boolean;
   @Input() sessionStorageDelete = false;
   @Input() column = false;
-  @Input() globalFilter = false;
   acceptExternalData: boolean;
   fieldsData: any;
   subTitle: any;
@@ -177,6 +176,17 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     }
     if (changes.fields?.currentValue) {
       this.form = this.fieldCS.toFormGroup(changes.fields.currentValue);
+      if (this.formValidSubscription) {
+        this.formValidSubscription.unsubscribe();
+      }
+      this.formValidSubscription = this.form.statusChanges.pipe(startWith('PENDING')).subscribe(() => {
+        if (this.metaValues && this.metaValues['atLeastOneFieldIsMandatory']
+          && this.util.isObjectEmpty(this.fieldCS.toValues(this.fields, this.form.getRawValue(), this.form['isEditForm']))) {
+          this.isFormValid.emit(false);
+        } else {
+          this.isFormValid.emit(this.form.valid);
+        }
+      });
       this.outputFormGroupEmitter();
       if (this.externalData) {
         this.externalDataChange = true;
@@ -530,8 +540,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   getBsClasses(field: any, index: number) {
     // If you need Input boxes to be displayed in one row use column, add col attribute in meta of inputField. 
     let css: string = '';
-    css += this.horizontalOrientation ? '' : 'w-100 ';
-    css += this.column && field.metaData?.col ? (field.metaData.col + (index == 0 ? ' pl-0' : '')) : '';
+    css += (this.horizontalOrientation || this.column) ? '' : 'w-100 ';
+    css += ((this.column && field.metaData?.col) ? field.metaData.col : '') + ' pl-0';
     return css;
   }
 

@@ -6,7 +6,7 @@
                     <div class="search p-2 rounded-top-left rounded-bottom-left"><span
                         class="icon icon2-search pl-0 sg-color ic-16"></span></div>
                     <input class="material-text-field rounded-top-right rounded-bottom-right" type="text"
-                        placeholder="{{placeholder}}" (keyup)="onKeyUp($event)" [(ngModel)]="searchText">
+                        placeholder="{{ placeholder | clientNameConvention | async }}" (keyup)="onKeyUp($event)" [(ngModel)]="searchText">
                 </div>
                 <div class="mx-4 mb-3 sbh-10 sgt-color ts6">CATEGORIES</div>
                 <app-pane-tabs [tabs]="tabs" [count]="count" (changeTab)="getCurrentTab($event)" [position]="'horizontal'"></app-pane-tabs>

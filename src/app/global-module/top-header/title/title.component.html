@@ -97,7 +97,7 @@
         <div *ngIf="pageDetails.icon" [ngClass]="pageDetails.icon" class="mr-2 ic-24"></div>
         <div class="d-flex flex-column">
             <div class="h-24 pw-color text-nowrap">
-                {{ pageDetails.title + (pageDetails.page == 'dashboard' ? ' Dashboard' : '') }}
+                {{ (pageDetails.title | clientNameConvention | async) + (pageDetails.page == 'dashboard' ? ' Dashboard' : '') }}
             </div>
             <div class="t-12 l-color pt-1 font-italic" *ngIf="pageDetails.page === 'dashboard'">
                 All revenue in {{ " " | formatCurrency }}
