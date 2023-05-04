@@ -308,6 +308,7 @@ export class CreativesModalComponent {
   }
 
   isInvalidForm(): string|Boolean {
+    console.log(this.savedFiles);
     if (this.savedFiles?.length && this.savedFiles.filter(el => !el['isImport'] || el['isSelected'])?.length && !this.disabled) {
       let submitFiles = this.savedFiles.filter(el => !el['isImport'] || el['isSelected']).map(el => !el['isValid'].includes(false));
       if(submitFiles.includes(false)) {
@@ -505,21 +506,22 @@ export class CreativesModalComponent {
     }, 250);
   }
 
-  setData(event: any) {
+  setData(event: any, index = this.activeFileIndex) {
     let data = {};
     if (this.selectedTab == 'Creatives repository' || this.id) {
-      let id = this.filteredFiles[this.activeFileIndex]?.id;
+      let id = this.filteredFiles[index]?.id;
       let exist = this.savedFiles.findIndex(el => el.id == id);
-      if (exist) { 
+      if (exist != -1) { 
         data = this.utilService.setSubmitData(this.savedFiles[exist], event);
         Object.assign(this.savedFiles[exist], data);
       } else {
-        data = this.utilService.setSubmitData(this.filteredFiles[this.activeFileIndex], event);
+        data = this.utilService.setSubmitData(this.filteredFiles[index], event);
         this.savedFiles.push(data);
       }
+      Object.assign(this.filteredFiles[index], this.utilService.setSubmitData(this.filteredFiles[index], event));
     } else {
-      data = this.utilService.setSubmitData(this.savedFiles.filter(el => !el['isImport'])[this.activeFileIndex], event);
-      Object.assign(this.savedFiles.filter(el => !el['isImport'])[this.activeFileIndex], data);
+      data = this.utilService.setSubmitData(this.savedFiles.filter(el => !el['isImport'])[index], event);
+      Object.assign(this.savedFiles.filter(el => !el['isImport'])[index], data);
     }
     if (this.functionName) {
       if (this.functionParam !== undefined) {

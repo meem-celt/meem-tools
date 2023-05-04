@@ -15,6 +15,7 @@ export class CreativesListComponent implements OnInit, OnChanges {
   @Output() deleteEvent = new EventEmitter<number>();
   @Output() searchEvent = new EventEmitter<any>();
   @Output() scrollEvent = new EventEmitter<any>();
+  @Output() setData = new EventEmitter<any>();
   @Input() name: string;
   @Input() activeFileIndex: number;
   @Input() files = [];
@@ -142,6 +143,11 @@ export class CreativesListComponent implements OnInit, OnChanges {
     if (!file.size && file.file_size) {
       file['size'] = this.fileSizePipe.transform(file.file_size);
     }
+  }
+
+  check(index: number, event: any) {
+    this.setData.emit({ index, data: { isSelected: event.target.checked } });
+    event.stopPropagation();
   }
 
   scroll(event: any) {

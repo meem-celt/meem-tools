@@ -20,11 +20,12 @@
     </ng-container>
 </div>
 <div class="creatives-list m-0" (scroll)="scroll($event)">
-    <div *ngIf="files.length > 0">
+    <div *ngIf="files.length">
         <ng-container *ngFor="let file of files; let i = index">
             <div class="left-file-preview position-relative" [ngClass]="i === activeFileIndex ? 'bpw-color' : ''" 
                 (click)="i !== activeFileIndex && setActiveFileIndex(i)">
-                <input *ngIf="file['isImport'] && !file['id']" type="checkbox" [(ngModel)]="file['isSelected']" class="mr-2 t-10 align-self-center" (click)="$event.stopPropagation()" />
+                <input *ngIf="file['isImport'] && !file['id']" type="checkbox" [(ngModel)]="file['isSelected']" 
+                    class="mr-2 t-10 align-self-center" (click)="$event.stopPropagation()" (change)="check(i, $event)" />
                 <div class="left-file-preview-inner">
                     <div class="file-icon-wrapper overflow-hidden">
                         <ng-container *ngIf="file['file'] && ['image', 'video'].includes(file['type']['key']); else icon">
