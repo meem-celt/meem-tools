@@ -149,18 +149,20 @@ export class FormUtilService {
                 window.open(config.redirectionURL, '_blank');
                 break;
             case 'routeLink':
-            case "detailPage":
-                this.router.navigateByUrl(config.redirectionURL);
-                break;
-            case 'simulationModal':
-                this.router.navigate(['/simulation/createSimulation'], { state: { formGroupConfig: config } }); 
-                break
+            case 'detailPage':
+                if (config?.['meta'] && config.meta?.['isStateToBePassed']) {
+                    this.router.navigateByUrl(config.redirectionURL, { state: { formGroupConfig: config } });
+                } else {
+                    this.router.navigateByUrl(config.redirectionURL);
+                }
+                break;  
             case 'fileIngestion':
                 this.modalService.show(FileIngestionSystemComponent, {
                     id: 12, class: 'modal-lg d-flex align-items-center h-100',
                     ignoreBackdropClick: true, keyboard: false,
                     initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
                 });
+                break;
             default:
                 break;
         }
