@@ -179,7 +179,7 @@ export class ParentComponent {
       Object.keys(dynamicFiltersMeta).forEach(el => {
         const meta = dynamicFiltersMeta[el];
         if (meta?.mapKey && meta?.valueKey && this.form?.controls?.[el]) {
-          this.form.controls[el].valueChanges.pipe(debounceTime(500)).subscribe(value => {
+          this.form.controls[el].valueChanges.subscribe(value => {
             if (value) {
               this.setParamsByMeta(this.fields.metaData['setDynamicFilters'], { 'key': el, 'data': value });
               if (this.form.controls[el]?.touched && this.form.controls[el]?.value) {
