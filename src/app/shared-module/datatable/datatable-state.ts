@@ -14,7 +14,7 @@ export class DatatableState {
             <div class="d-flex justify-content-center align-items-center h-100 ${dataTableHeightClass ? dataTableHeightClass : ''}">
                 <div class="d-flex flex-column justify-content-center  align-items-center" >
                     <div class="spinner-border" style="" role="status">
-                        <span class="sr-only">Loading...</span>
+                        <span class="sr-only"></span>
                     </div>
                     ${extra}
                 </div>

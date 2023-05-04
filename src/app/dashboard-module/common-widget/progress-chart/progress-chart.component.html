@@ -1,9 +1,9 @@
 <div class="d-flex h-100">
-  <div *ngIf="config?.highlight" class="col-3 pb-3 pl-3 pr-0 h-100 d-flex flex-column justify-content-end bdpwb-color">
-    <span class="t-34 mb-2 w-color mr-4 pl-2" tooltip="{{ data?.[0]?.[config.highlight.key] ? (data[0][config.highlight.key] | formatNumberCommas : { 'type': 'number' }) : '' }}">
+  <div *ngIf="config?.highlight" class="col-3 pb-3 ps-3 pe-0 h-100 d-flex flex-column justify-content-end bdpwb-color">
+    <span class="t-34 mb-2 w-color me-4 ps-2" tooltip="{{ data?.[0]?.[config.highlight.key] ? (data[0][config.highlight.key] | formatNumberCommas : { 'type': 'number' }) : '' }}">
       {{ data?.[0]?.[config.highlight.key] ? (data[0][config.highlight.key] | numberFormat: decimalsFormat : currencyFormat) : 0 }}{{ config.highlight.isPercentage ? ' %' : '' }}
     </span>
-    <span class="sbh-10 l-color text-uppercase ts6 pl-2 pb-2">{{ config.highlight.name }}</span>
+    <span class="sbh-10 l-color text-uppercase ts6 ps-2 pb-2">{{ config.highlight.name }}</span>
   </div>
   <div class="d-flex flex-column h-100 justify-content-around flex-grow-1" [ngClass]="config.width > 1 ? 'p-4' : 'p-3'">
     <div class="progress_chart_wrapper mb-2" [ngClass]="config.width > 1 ? 'mt-3' : ''">
@@ -25,10 +25,10 @@
     <div *ngIf="config.width > 1" class="d-flex flex-wrap justify-content-around pt-2 px-0 pt-0">
       <div *ngFor="let value of values; let i = index" class="d-flex flex-column m-2">
         <div class="m-0 t-14 w-color">
-          <span class="ml-3" tooltip="{{ value.tooltipValue }}" placement="top">{{ value.formattedValue }}</span>
+          <span class="ms-3" tooltip="{{ value.tooltipValue }}" placement="top">{{ value.formattedValue }}</span>
         </div>
         <div class="d-flex align-items-center mt-1 justify-content-center">
-          <span class="squircle mr-2" [style.backgroundColor]="value.color"></span>
+          <span class="squircle me-2" [style.backgroundColor]="value.color"></span>
           <div class="sub-text l-color text-uppercase">
             {{ value.name }}
           </div>

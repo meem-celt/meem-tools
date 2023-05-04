@@ -25,7 +25,6 @@ import { PropertyComponent } from './supply-demand-management/day-detail/propert
 import { CalenderComponent } from './supply-demand-management/calender/calender.component';
 import { ToolsRoutingModule } from './tools-routing.module';
 import { DashboardModule } from '../dashboard-module/dashboard.module';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { NgxFileDropModule } from 'ngx-file-drop';
 
@@ -60,7 +59,6 @@ import { NgxFileDropModule } from 'ngx-file-drop';
     SharedModuleModule,
     ToolsRoutingModule,
     DashboardModule,
-    TooltipModule.forRoot(),
     FullCalendarModule,
     NgxFileDropModule
   ],

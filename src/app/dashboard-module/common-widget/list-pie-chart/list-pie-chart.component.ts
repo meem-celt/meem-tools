@@ -26,9 +26,9 @@ export class ListPieChartComponent implements OnInit {
       backgroundColor: '#11131e',
       borderWidth: 0,
       formatter: (item: any) => {
-        let tooltip = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ml-3">';
+        let tooltip = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ms-3">';
         tooltip += item.value + '</span></div><div class="d-flex align-items-center"><div>';
-        tooltip += '<span class="oval mr-2" style="background-color: ' + item.color + ';"></span></div>';
+        tooltip += '<span class="oval me-2" style="background-color: ' + item.color + ';"></span></div>';
         tooltip += '<div class="sub-text l-color text-uppercase">' + item.name + '</div></div></div>';
         return tooltip;
       },

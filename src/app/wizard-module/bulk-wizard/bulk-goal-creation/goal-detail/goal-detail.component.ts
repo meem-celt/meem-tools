@@ -89,7 +89,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
                   actions: [
                     {
                       text: "No",
-                      class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+                      class: "btn btn-light btn-lg sbh-14 d-color me-2",
                       onClick: () => {
                         this.savePresetDataToCurrentGoal(selectedValue, values);
                       }

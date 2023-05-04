@@ -39,9 +39,8 @@ export class TicketPaneComponent implements OnInit {
   getBaseData(result: any) {
     if (result && result.content_type.hasOwnProperty('model')) {
       this.permission = result.current_user_permission;
-      this.status = result.status ? result.status.name : 'To do';
-      this.contextName = result.content_type ? result.content_type.model : '';
-      result.content_type.model === 'lineitem' ? result.content_type.model = 'lineItem' : '';
+      this.status = result?.status?.name ?? 'To do';
+      this.contextName = result?.content_type?.model ?? '';
       let url = this.utils.getUrlBasedOnContentType(result.content_type.model) + result.object_id + '/?fields=name'
       this.service.getBaseURL(url).subscribe(res => {
         this.name = res.name;

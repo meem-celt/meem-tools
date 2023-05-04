@@ -31,8 +31,8 @@ export class ErrorHandlerComponent implements OnInit {
   pageTitle: string;
   newLoad = true;
   tabs = ['Errors', 'Warnings'];
-  icons = ['<span class="icon3-warning mr-2" style="font-size: 16px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>',
-    '<span class="icon3-warning-circle mr-2" style="font-size: 16px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>']
+  icons = ['<span class="icon3-warning me-2" style="font-size: 16px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>',
+    '<span class="icon3-warning-circle me-2" style="font-size: 16px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>']
 
   constructor(public errorHandling: ErrorHandlingService, private dataShare: DataShareService,
     private utilService: UtilsService, private mixpanelService: MixpanelService,

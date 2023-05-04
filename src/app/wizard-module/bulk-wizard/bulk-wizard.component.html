@@ -8,10 +8,8 @@
                     {{ errorMessage }}
                 </span>
             </div>
-            <div class="col-1 p-0">
-                <button type="button" class="close ml-auto" aria-label="Close" (click)="openModal()">
-                    <span class="icon2-cross cg-color ic-12"></span>
-                </button>
+            <div class="cursor col-1 p-0">
+                <span class="icon2-cross float-end cg-color ic-12"(click)="openModal()"></span>
             </div>
         </div>
         <wizard-tabs [wizardTabs]="wizardTabs" [activeTabIndex]="activeTabIndex"></wizard-tabs>
@@ -38,19 +36,19 @@
         <div class="footer row m-0 p-4 border-top ">
             <button type="button" [disabled]="activeTabIndex===0" (click)="handleTabChanged(-1)" class="btn wizard-btn prev-btn"
             [style.visibility]="(activeTabIndex > 0 && !bulkSuccess) ? 'visible' : 'hidden'">
-                <span class="mr-1 icon2-chevron-left ic-10 btn-icon"></span>
+                <span class="me-1 icon2-chevron-left ic-10 btn-icon"></span>
                 Previous
             </button>
-            <button (click)="handleTabChanged(1)" type="button" class="btn wizard-btn ml-auto"
+            <button (click)="handleTabChanged(1)" type="button" class="btn wizard-btn ms-auto"
                 *ngIf="activeTabIndex!==(wizardTabs.length - 1)">
                 Next
-                <span class="ml-1 icon2-chevron-right ic-10 btn-icon op1"></span>
+                <span class="ms-1 icon2-chevron-right ic-10 btn-icon op1"></span>
             </button>
-            <button (click)="submitWizard()" type="button" class="btn wizard-btn ml-auto"
+            <button (click)="submitWizard()" type="button" class="btn wizard-btn ms-auto"
                 *ngIf="activeTabIndex===(wizardTabs.length - 1)&&(!isCentPercentComplete&&!isProcessing)">
                 Create
             </button>
-            <button (click)="toNavigate()" type="button" class="btn wizard-btn ml-auto"
+            <button (click)="toNavigate()" type="button" class="btn wizard-btn ms-auto"
                 *ngIf="activeTabIndex===(wizardTabs.length - 1)&&(isCentPercentComplete||isProcessing)">
                 Close
             </button>

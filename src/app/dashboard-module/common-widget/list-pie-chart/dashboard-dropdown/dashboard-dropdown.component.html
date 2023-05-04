@@ -4,7 +4,7 @@
         (clickOutside)="isExpanded = false"
         (click)="isExpanded = !isExpanded"
         [disabled] = disabled
-        id="button-basic" dropdownToggle type="button" class="btn p-0 ml-1 text-nowrap" [ngClass]="customClass ? customClass : 'cg-color t-12'" aria-controls="dropdown-basic">
+        id="button-basic" dropdownToggle type="button" class="btn p-0 ms-1 text-nowrap" [ngClass]="customClass ? customClass : 'cg-color t-12'" aria-controls="dropdown-basic">
         {{ (defaultOption.label | clientNameConvention | async ) + (count && count > 0 ? ' (' + count + ')' : '') }} 
         <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
     </button>
