@@ -4,7 +4,7 @@
     [ngClass]="toolsActive ? 'active' : ''">
     <span class="icon2-tool cg-color"></span>
   </a>
-  <ul *dropdownMenu class="dropdown-menu menu-right bottom py-0 overflow-hidden">
+  <ul *dropdownMenu class="dropdown-menu menu-right bottom overflow-hidden">
     <div class="sbh-14 d-color p-3">Tools</div>
     <div class="overflow-y-scroll">
       <li *ngFor="let tool of toolConfig" role="menuitem" (click)="openTool(tool)">
