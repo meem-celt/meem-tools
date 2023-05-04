@@ -182,7 +182,7 @@ export class ParentComponent {
           this.form.controls[el].valueChanges.pipe(debounceTime(500)).subscribe(value => {
             if (value) {
               this.setParamsByMeta(this.fields.metaData['setDynamicFilters'], { 'key': el, 'data': value });
-              if (this.form.controls[el].touched) {
+              if (this.form.controls[el]?.touched && this.form.controls[el]?.value) {
                 this.form.controls[this.fields.key].setValue(null);
               }
             }
