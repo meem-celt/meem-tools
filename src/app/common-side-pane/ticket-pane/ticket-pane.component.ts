@@ -22,7 +22,6 @@ export class TicketPaneComponent implements OnInit {
   permission: string;
   mappings = {    
     'Banner ID': 'extra_data__banner_id',
-    'Status': 'ticket_creative_status__name',
     'Creative': 'extra_data__creative_link',
     'Landing Page': 'extra_data__landing_page_link'
   };
@@ -40,11 +39,10 @@ export class TicketPaneComponent implements OnInit {
   getBaseData(result: any) {
     if (result && result.content_type.hasOwnProperty('model')) {
       this.permission = result.current_user_permission;
-      this.status = result.status ? result.status.name : 'To do';
-      this.contextName = result.content_type ? result.content_type.model : '';
-      result.content_type.model === 'lineitem' ? result.content_type.model = 'lineItem' : '';
-      result.content_type.model === 'campaignadtarget' ? result.content_type.model = 'goal' : '';
-      this.service.getBaseURL(`core/${result.content_type.model}/${result.object_id}/?fields=name`).subscribe(res => {
+      this.status = result?.status?.name ?? 'To do';
+      this.contextName = result?.content_type?.model ?? '';
+      let url = this.utils.getUrlBasedOnContentType(result.content_type.model) + result.object_id + '/?fields=name'
+      this.service.getBaseURL(url).subscribe(res => {
         this.name = res.name;
         this.loaded = true;
         this.cdr.detectChanges();
@@ -53,7 +51,7 @@ export class TicketPaneComponent implements OnInit {
   }
 
   setCreativesData(id: number) {
-    this.service.getBaseURL(`creatives/creative/?depth=1&noPagination=true&ordering=created_date&ticket=` + id).subscribe(res => {
+    this.service.getBaseURL(`creatives/creative/?depth=1&noPagination=true&ordering=id&ticket=` + id).subscribe(res => {
       if (res) {
         this.creativeData = { 'details': [ ...res ] }
       }

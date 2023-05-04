@@ -13,7 +13,6 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { HttpClientService } from 'src/app/_services/http-client.service';
 import { CacheService } from 'src/app/_services/cache.service';
 import { AppConfig } from 'src/app/app.config';
-import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
@@ -99,7 +98,6 @@ describe('TextBoxComponent', () => {
         HttpClientService,
         CacheService,
         AppConfig,
-        ClientNameConventionService,
         PageComponentActionsService,
         PrefrencesService,
         FormatTimePipe,

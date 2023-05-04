@@ -61,9 +61,9 @@ export class ApiService {
       'Accept': '*/*'
     });
     if (data) {
-      return this.http.post(url, data, { headers: headers, responseType: 'blob' });
+      return this.http.post(this.config.baseUrl + url, data, { headers: headers, responseType: 'blob' });
     } else {
-      return this.http.get(url, { headers: headers, responseType: 'blob' });
+      return this.http.get(this.config.baseUrl + url, { headers: headers, responseType: 'blob' });
     }
   }
 
@@ -1029,5 +1029,9 @@ export class ApiService {
 
   getFileFromApi(url: string): Observable<HttpResponse<Blob>> {
     return this.http.get<Blob>(url, { observe: 'response', responseType: 'blob' as 'json'});
+  }
+
+  deleteBaseUrlWithParams(url, params) {
+    return this.http.delete(this.config.baseUrl + url + '/', { headers: this.headers, body : params });
   }
 }

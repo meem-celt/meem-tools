@@ -103,7 +103,7 @@ export class BulkService {
             const api_urls = this.config['api_urls'];
             const apiURLSequence = [... new Set(api_urls.map(el => el.orderingSequence))];
 
-            await (apiURLSequence.reduce(async (urlFn, urlCount, index) => {
+            await (apiURLSequence.reduce(async (urlFn, urlCount: number, index) => {
                 await urlFn;
                 if (urlCount > 1) {
                     let apiOrderingSeqArr = api_urls.filter(el => el && el.orderingSequence && el.orderingSequence === index + 1);
@@ -143,9 +143,8 @@ export class BulkService {
             if ("parseURL" in metaDataURL && "url" in metaDataURL && metaDataURL["parseURL"] && previousResponse) {
                 if (previousResponse['id']) {
                     url = eval(metaDataURL["url"]);
-                } else {
-                    return { 'status': false, 'result': previousResponse, type: 'Create', id: '', 'errorMessage': previousResponse.error.toString() ?? '' };
                 }
+                return { 'status': false, 'result': previousResponse, type: 'Create', id: '', 'errorMessage': previousResponse.error.toString() ?? '' };
             } else {
                 url = metaDataURL["url"];
             }

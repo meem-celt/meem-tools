@@ -1,5 +1,6 @@
 import { Component, Injector, Input } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
+import { Router } from '@angular/router';
 import { format, isSameDay } from 'date-fns/esm';
 import { Subscription, combineLatest } from 'rxjs';
 import { debounceTime, startWith } from 'rxjs/operators';
@@ -20,6 +21,7 @@ export class ParentComponent {
   params = {};
   dataShareService;
   apiService;
+  routeService;
   changeListenerSubscriber: Subscription;
   valueChangeCount = 0; // Do not remove. Used in eval_code.
   Utility = Utility;
@@ -27,6 +29,7 @@ export class ParentComponent {
   constructor(private injectorObj: Injector) {
     this.dataShareService = this.injectorObj.get(DataShareService);
     this.apiService = this.injectorObj.get(ApiService);
+    this.routeService = this.injectorObj.get(Router);
   }
 
   getAppendedData(results, appendingData) {
@@ -116,7 +119,7 @@ export class ParentComponent {
     const meta = metaData?.[res.key] ?? {};
     if (meta?.['mapKey'] && meta['valueKey'] && res.data.hasOwnProperty(meta['valueKey'])) {
       this.setParamsWithGetData({ [meta.mapKey]: res.data[meta['valueKey']] });
-      this.resetValueBasedOnCount();
+      // this.resetValueBasedOnCount();
     }
   }
 
@@ -147,6 +150,9 @@ export class ParentComponent {
       this.dataShareService.getSessionValue().subscribe(res => {
         if (res && this.fields?.metaData?.hasOwnProperty('setDynamicFiltersBySharingData')) {
           this.setParamsByMeta(this.fields.metaData['setDynamicFiltersBySharingData'], res);
+        }
+        if (res && this.fields?.metaData?.hasOwnProperty('evalBySharingData') && this.fields.metaData['evalBySharingData']?.['eval']) {
+          eval(this.fields.metaData['evalBySharingData']['eval']);
         }
       });
     }

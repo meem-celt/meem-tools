@@ -194,6 +194,9 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   getValueByShareService() {
     if (this.fields?.metaData?.enableShareData) {
       this.dataShareService.getSessionValue().subscribe(res => {
+        if (res && this.fields?.metaData?.hasOwnProperty('evalBySharingData') && this.fields.metaData['evalBySharingData']?.['eval']) {
+            eval(this.fields.metaData['evalBySharingData']['eval']);
+        }
         if (res && this.fields?.metaData?.setDynamicMinMaxValidation) {
           if (this.defaultMinDate) {
             this.minDate = this.defaultMinDate;
