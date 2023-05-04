@@ -346,21 +346,22 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     }
   }
 
-  setDefaultOptions(value) {
-    let url;
-    if (this, this.fields.metaData['lookUp']['appendID'] && this.fields.metaData['lookUp']['populateKey']) {
-      const ids = (value.map(el => el.id)).join(',');
-      url = this.fields.metaData['lookUp']['url'] + [this.fields.metaData['lookUp']['appendID']] + '=' + ids;
+  setDefaultOptions(value: any) {
+    if (this.fields.metaData['lookUp']['appendID'] && this.fields.metaData['lookUp']['populateKey']) {
+      const ids: string = value.map((el: any) => el.id).join(',');
+      let url = this.fields.metaData['lookUp']['url'] + [this.fields.metaData['lookUp']['appendID']] + '=' + ids;
       this.setParamsWithGetData({ [this.fields.metaData['lookUp']['appendID']]: ids });
       if (ids) {
-        this.apiService.getBaseURL(url).subscribe(res => {                   
-          res.results.forEach((val, i) => {
-            let valuenew = []
+        this.apiService.getBaseURL(url).subscribe((result: any) => {
+          if (result?.results) {
+            result = result.results;
+          }
+          this.valueDropDown = [];
+          result.forEach((val: any) => {
             if (val[this.fields.metaData['lookUp']['populateKey']]) {
-              valuenew = valuenew.concat(val)            
-            } 
-            this.valueDropDown = this.valueDropDown.concat(valuenew);  
-          });       
+              this.valueDropDown = this.valueDropDown.concat(val);
+            }
+          });
           this.updateValue(this.valueDropDown);
         });
       }
