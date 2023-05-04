@@ -332,15 +332,20 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
 
   setValueIfFieldHasLookUp() {
     if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
-      if(this.fields.metaData['lookUp'].hasOwnProperty('noLookUpOnEdit') && this.fields.metaData['lookUp']['noLookUpOnEdit'] && this.form['isEditForm']){
+      if (this.fields.metaData['lookUp'].hasOwnProperty('noLookUpOnEdit') && this.fields.metaData['lookUp']['noLookUpOnEdit'] && this.form['isEditForm']){
         return;
       }
-      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
+      let firstChange = true;
+      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe(value => {
+        if (firstChange && this.form['isEditForm']) {
+          firstChange = false;
+          return;
+        }
         if (value) {
-          if(Array.isArray(value)) {
-            this.setDefaultOptions(value)
-          };
-          this.setValuesForLookUp(value, this.fields.metaData['lookUp']);          
+          if (Array.isArray(value)) {
+            this.setDefaultOptions(value);
+          }
+          this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
         }
       });
     }
