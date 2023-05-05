@@ -661,6 +661,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                     "formula": "(raw_revenue__sum * 1000) /impressions__sum",
                     "returnType": "float"
                   }
+                ],
+                "dimension_filters": [
+                  {
+                    "filters": []
+                  }
                 ]
               }
             },
@@ -716,19 +721,29 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               "formula": "(today_revenue - revenue__avg) / ((revenue__avg + today_revenue) * 1.0 / 2) * 100",
               "returnType": "float"
             }
-          ]
+          ],
+          "meta_in_response": true,
+          "pagination": {
+            "limit": this.limit,
+            "offset": this.offset
+          }
         };
         if (this.externalDatatableFilterParams['partner__name']?.length) {
-          submissionParams['reports'][0]['report_parameters']['dimension_filters'] = [{
-            'filters': [{
-              'field': 'partner__name',
-              'value': this.externalDatatableFilterParams['partner__name'],
-              'operator_string': 'in',
-              'include': true
-            }]
-          }];
+          submissionParams['reports'][0]['report_parameters']['dimension_filters'][0]['filters'].push({
+            'field': 'partner__name',
+            'value': this.externalDatatableFilterParams['partner__name'],
+            'operator_string': 'in',
+            'include': true
+          });
         }
-        delete this.filters["partner__name"];
+        if (this.externalDatatableFilterParams['inventory_type']) {
+          submissionParams['reports'][0]['report_parameters']['dimension_filters'][0]['filters'].push({
+            'field': 'inventory_type',
+            'value': this.externalDatatableFilterParams['inventory_type'],
+            'operator_string': '=',
+            'include': true
+          });
+        }
         break;
       case 'programmatic-partner':
         submissionParams = {
@@ -753,10 +768,32 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                 "returnType": "float"
               }
             ],
-            "meta_in_response": "True"
+            "dimension_filters": [
+              {
+                "filters": []
+              }
+            ],
+            "meta_in_response": true,
+            "pagination": {
+              "limit": this.limit,
+              "offset": this.offset
+            }
           }
         }
-        this.filters = { ...this.filters, "partner__name": this.customConfig['name'] }
+        submissionParams['report_parameters']['dimension_filters'][0]['filters'].push({
+          'field': 'partner__name',
+          'value': this.customConfig['name'],
+          'operator_string': '=',
+          'include': true
+        });
+        if (this.externalDatatableFilterParams['inventory_type']) {
+          submissionParams['report_parameters']['dimension_filters'][0]['filters'].push({
+            'field': 'inventory_type',
+            'value': this.externalDatatableFilterParams['inventory_type'],
+            'operator_string': '=',
+            'include': true
+          });
+        }
         break;
     }
     return submissionParams;
@@ -823,32 +860,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         } else {
           let submissionParams = this.getSubmissionParams();
           this.isMetrics = true;
-
-          if (this.filters['monthSelection__range']) {
-            if (submissionParams.hasOwnProperty('reports')) {
-              submissionParams['reports'][0]['report_parameters']['date_range']['start_date'] = this.filters['monthSelection__range'].split(',')[0];
-              submissionParams['reports'][0]['report_parameters']['date_range']['end_date'] = this.filters['monthSelection__range'].split(',')[1];
-            } else {
-              submissionParams['report_parameters']['date_range']['start_date'] = this.filters['monthSelection__range'].split(',')[0];
-              submissionParams['report_parameters']['date_range']['end_date'] = this.filters['monthSelection__range'].split(',')[1];
-            }
-
-            delete this.filters['monthSelection__range'];
-          } else if (this.filters['programmaticPartner']) {
-            this.filters['partner__name'] = this.filters['programmaticPartner'];
-            delete this.filters['programmaticPartner'];
-          }
-
-          if (this.externalDatatableFilterParams && this.externalDatatableFilterParams['inventory_type']) {
-            this.filters['inventory_type'] = this.externalDatatableFilterParams['inventory_type'];
-          } else {
-            delete this.filters['inventory_type'];
-          }
-
           if (submissionParams.hasOwnProperty('reports')) {
             this.getDataForTableUsingPost(submissionParams, updateAllCount);
           } else {
-            this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
+            this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams)
               .subscribe((result) => {
                 this.count = result['recordsTotal'];
                 this.rows = result?.['results'] ? [...result['results']] : [];
@@ -956,7 +971,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     let data: Array<String> = Array<String>(); // varaible initialized to form the query value for order params
     if (this.dTMeta && this.dTMeta['isPostApi']) {
       let submissionParams = this.getSubmissionParams();
-      let offset = this.offset;
       this.isMetrics = true;
 
       if (this.externalParams) {
@@ -976,8 +990,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       } else if (this.dTMeta['isReportMetricAPI']) {
         this.fetch(this.offset);
       } else {
+        if (submissionParams.hasOwnProperty('reports')) {
+          this.loadingIndicator = false;
+          this.initialLoad = false;
+          return;
+        }
         submissionParams['report_parameters']['order_by'] = [{ "field_name": this.sortingFilter[0].orderingKey, "sort_order": this.sortingFilter[0].order === '-' ? 'descending' : 'ascending' }]
-        this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
+        this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams)
           .subscribe((result) => {
             this.count = result['recordsTotal'];
             this.rows = [...result['results']];
