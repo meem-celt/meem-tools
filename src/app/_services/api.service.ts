@@ -1034,12 +1034,4 @@ export class ApiService {
   deleteBaseUrlWithParams(url, params) {
     return this.http.delete(this.config.baseUrl + url + '/', { headers: this.headers, body : params });
   }
-
-  getEventDates(payload: any) {
-    return this.http.get(this.config.eventDates + this.toQueryParams(payload), { headers: this.headers })
-  }
-
-  getSlotsAvailability(payload: any) {
-    return this.http.get(this.config.slotAvailability + this.toQueryParams(payload), { headers: this.headers })
-  }
 }
