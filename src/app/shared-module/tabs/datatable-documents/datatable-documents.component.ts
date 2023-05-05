@@ -413,11 +413,9 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   }
 
   getComponentConfig(componentName) {
-    let meta = {};
-    this.service.getComponentConfig(componentName).subscribe({
-      next: (configs) => {
-        meta = configs?.[0]?.config ? configs[0].config : {};
-      }
+    let meta: any;
+    this.service.getConfiguration('type=ComponentConfig&name=' + componentName).subscribe(configs => {
+      meta = configs?.[0]?.config ?? {};
     });
     return meta;
   }
