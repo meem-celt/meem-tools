@@ -124,6 +124,7 @@ export class CreativesModalComponent {
                   this.params['depth'] = 1;
                   this.params['ordering'] = 'id';
                   this.params['start'] = 0;
+                  this.params['show_all_fields'] = true;
                   let url = this.url + '?' + this.service.toQueryParams(this.params);
                   if (this.adserver == 'DFP') {
                     this.service.getBaseURL('creatives/dfp_company/?omsAdvertiser=' + this.advertiser).subscribe(companyResult => {
@@ -155,12 +156,12 @@ export class CreativesModalComponent {
           } else if (this.isDatatable) {
             this.params['campaignAdTarget'] = this.urlId;
             this.params['ordering'] = 'id';
+            this.params['show_all_fields'] = true;
             let url = this.url + '?' + this.service.toQueryParams(this.params);
             lastValueFrom(this.service.getBaseURL(url)).then(result => {
               this.next = result.next;
               this['load' + this.adserver + 'Creatives'](result.results).pipe(defaultIfEmpty([])).subscribe((files: any[]) => {
                 this.files = files;
-                this.files.sort((a, b) => (a.id > b.id) ? -1 : 1);
                 this.activeFileIndex = 0;
                 this.filteredFiles = this.files.filter(el => !el['isImport']);
                 this.modalLoaded = true;
@@ -174,6 +175,7 @@ export class CreativesModalComponent {
           } else if (this.id) {
             this.params['campaignAdTarget'] = this.id;
             this.params['depth'] = 1;
+            this.params['show_all_fields'] = true;
             let url = this.url + '?' + this.service.toQueryParams(this.params);
             this.service.getBaseURL(url).subscribe(result => {
               this.next = result.next;
@@ -265,6 +267,8 @@ export class CreativesModalComponent {
   }
 
   handleSearch(event: any) {
+    this.activeFileIndex = -1;
+    this.dataShare.setLoaderState({ loading: true });
     let url = this.url + '?' + this.service.toQueryParams({ ...this.params, ...event });
     this.service.getBaseURL(url).subscribe(result => {
       this.next = result.next;
@@ -277,10 +281,17 @@ export class CreativesModalComponent {
       return;
     }
     this.params['start'] = this.params['start'] + 10;
-    let url = this.url + '?' + this.service.toQueryParams({ ...this.params, ...event });
-    this.service.getBaseURL(url).subscribe(result => {
+    let url = this.url + '?' + this.service.toQueryParams(this.params);
+    lastValueFrom(this.service.getBaseURL(url)).then(result => {
       this.next = result.next;
-      this.loadRepositoryCreatives([...this.files, ...result.results]);
+      if (this.isDatatable) {
+        this['load' + this.adserver + 'Creatives'](result.results).pipe(defaultIfEmpty([])).subscribe((files: any[]) => {
+          this.files = files;
+          this.filteredFiles = this.files.filter(el => !el['isImport']);
+        });
+      } else {
+        this.loadRepositoryCreatives([...this.files, ...result.results], true);
+      }
     });
   }
 
@@ -308,7 +319,6 @@ export class CreativesModalComponent {
   }
 
   isInvalidForm(): string|Boolean {
-    console.log(this.savedFiles);
     if (this.savedFiles?.length && this.savedFiles.filter(el => !el['isImport'] || el['isSelected'])?.length && !this.disabled) {
       let submitFiles = this.savedFiles.filter(el => !el['isImport'] || el['isSelected']).map(el => !el['isValid'].includes(false));
       if(submitFiles.includes(false)) {
@@ -354,7 +364,7 @@ export class CreativesModalComponent {
     });
   }
 
-  loadRepositoryCreatives(ads: any[]) {
+  loadRepositoryCreatives(ads: any[], scroll = false) {
     let files = [];
     let loadConfig = this.config['load'];
     for (let ad of ads) {
@@ -369,12 +379,14 @@ export class CreativesModalComponent {
       files.push(file);
     }
     this.files = [...files];
-    this.activeFileIndex = 0;
     this.filteredFiles = this.files.filter(el => el['isImport']);
-    this.modalLoaded = true;
-    this.loaded = true;
-    if (!this.isDatatable) {
-      this.dataShare.setLoaderState({ loading: false });
+    if (!scroll) {
+      this.activeFileIndex = 0;
+      this.modalLoaded = true;
+      this.loaded = true;
+      if (!this.isDatatable) {
+        this.dataShare.setLoaderState({ loading: false });
+      }
     }
     this.cdr.detectChanges();
   }

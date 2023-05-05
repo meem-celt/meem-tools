@@ -73,6 +73,7 @@ export class CreativesListComponent implements OnInit, OnChanges {
     this.creativeTypes = this.allCreativeTypes.filter(type => (type.key === '' || this.importFileFormats.split(',').includes(type.key)));
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
+      this.search();
     });
   }
 
