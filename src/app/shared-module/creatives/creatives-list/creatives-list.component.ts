@@ -24,6 +24,7 @@ export class CreativesListComponent implements OnInit, OnChanges {
   @Input() edit: boolean;
   @Input() selectedTab: string;
   subject = new Subject<string>();
+  scrolling = new Subject<boolean>();
   searchValue: string;
   isExpanded = false;
   allCreativeTypes = [
@@ -74,6 +75,9 @@ export class CreativesListComponent implements OnInit, OnChanges {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
       this.search();
+    });
+    this.scrolling.pipe(debounceTime(500)).subscribe(scroll => {
+      this.scrollEvent.emit(true);
     });
   }
 
@@ -154,7 +158,7 @@ export class CreativesListComponent implements OnInit, OnChanges {
   scroll(event: any) {
     let obj = event.target;
     if ((obj.scrollTop / (obj.scrollHeight - obj.offsetHeight)) * 100 > 97) {
-      this.scrollEvent.emit(true);
+      this.scrolling.next(true);
     }
   }
 }

@@ -116,41 +116,42 @@ export class CreativesModalComponent {
                   (result?.dealAdTarget?.deal?.advertiser && result?.dealAdTarget?.deal?.brand)) {
                   this.advertiser = result?.lineItem?.lead?.advertiser ? result.lineItem.lead.advertiser : result.dealAdTarget.deal.advertiser;
                   this.brand = result?.lineItem?.lead?.brand ? result.lineItem.lead.brand : result.dealAdTarget.deal.brand;
-                  if (this.config?.repoFilter) {
-                    this.params['advertiser'] = this.advertiser;
-                    this.params['brand'] = this.brand;
-                  }
-                  this.params['type__key__in'] = this.importFileFormats;
-                  this.params['depth'] = 1;
-                  this.params['ordering'] = 'id';
-                  this.params['start'] = 0;
-                  this.params['show_all_fields'] = true;
-                  let url = this.url + '?' + this.service.toQueryParams(this.params);
-                  if (this.adserver == 'DFP') {
-                    this.service.getBaseURL('creatives/dfp_company/?omsAdvertiser=' + this.advertiser).subscribe(companyResult => {
-                      if (companyResult?.results?.length) {
-                        this.dfpCompany = companyResult.results[0].id;
-                        this.service.getBaseURL(url).subscribe(result => {
-                          this.next = result.next;
-                          this.loadRepositoryCreatives(result.results);
-                        });
-                      } else {
-                        this.ngOnDestroy();
-                        if (!this.isDatatable) {
-                          this.dataShare.setLoaderState({ loading: false });
-                        }
-                        this.utilService.setToast('Advertiser not mapped to DFP');
-                      }
-                    });
-                  } else {
-                    this.service.getBaseURL(url).subscribe(result => {
-                      this.next = result.next;
-                      this.loadRepositoryCreatives(result.results);
-                    });
-                  }
-                } else {
-                  this.loadRepositoryCreatives([]);
+                } else if (this.adserver == 'DFP') {
+                  this.ngOnDestroy();
+                  this.dataShare.setLoaderState({ loading: false });
+                  this.utilService.setToast('Advertiser not mapped to DFP');
+                  return;
                 }
+                if (this.config?.repoFilter && this.advertiser && this.brand) {
+                  this.params['advertiser'] = this.advertiser;
+                  this.params['brand'] = this.brand;
+                }
+                this.params['type__key__in'] = this.importFileFormats;
+                this.params['depth'] = 1;
+                this.params['ordering'] = 'id';
+                this.params['start'] = 0;
+                this.params['show_all_fields'] = true;
+                let url = this.url + '?' + this.service.toQueryParams(this.params);
+                if (this.adserver == 'DFP') {
+                  this.service.getBaseURL('creatives/dfp_company/?omsAdvertiser=' + this.advertiser).subscribe(companyResult => {
+                    if (companyResult?.results?.length) {
+                      this.dfpCompany = companyResult.results[0].id;
+                      this.service.getBaseURL(url).subscribe(result => {
+                        this.next = result.next;
+                        this.loadRepositoryCreatives(result.results);
+                      });
+                    } else {
+                      this.ngOnDestroy();
+                      this.dataShare.setLoaderState({ loading: false });
+                      this.utilService.setToast('Advertiser not mapped to DFP');
+                    }
+                  });
+                } else {
+                  this.service.getBaseURL(url).subscribe(result => {
+                    this.next = result.next;
+                    this.loadRepositoryCreatives(result.results);
+                  });
+                } 
               }
             });
           } else if (this.isDatatable) {
@@ -267,10 +268,17 @@ export class CreativesModalComponent {
   }
 
   handleSearch(event: any) {
+    if (this.params['name__icontains']) {
+      delete this.params['name__icontains'];
+    }
+    if (this.params['type__key']) {
+      delete this.params['type__key'];
+    }
+    this.params = { ...this.params, ...event };
     this.activeFileIndex = -1;
     this.dataShare.setLoaderState({ loading: true });
-    let url = this.url + '?' + this.service.toQueryParams({ ...this.params, ...event });
-    this.service.getBaseURL(url).subscribe(result => {
+    let url = this.url + '?' + this.service.toQueryParams(this.params);
+    lastValueFrom(this.service.getBaseURL(url)).then(result => {
       this.next = result.next;
       this.loadRepositoryCreatives(result.results);
     });
@@ -280,14 +288,14 @@ export class CreativesModalComponent {
     if (!this.next) {
       return;
     }
-    this.params['start'] = this.params['start'] + 10;
-    let url = this.url + '?' + this.service.toQueryParams(this.params);
-    lastValueFrom(this.service.getBaseURL(url)).then(result => {
+    this.dataShare.setLoaderState({ loading: true });
+    lastValueFrom(this.service.getBase(this.next)).then(result => {
       this.next = result.next;
       if (this.isDatatable) {
         this['load' + this.adserver + 'Creatives'](result.results).pipe(defaultIfEmpty([])).subscribe((files: any[]) => {
           this.files = files;
           this.filteredFiles = this.files.filter(el => !el['isImport']);
+          this.dataShare.setLoaderState({ loading: false });
         });
       } else {
         this.loadRepositoryCreatives([...this.files, ...result.results], true);
@@ -384,9 +392,9 @@ export class CreativesModalComponent {
       this.activeFileIndex = 0;
       this.modalLoaded = true;
       this.loaded = true;
-      if (!this.isDatatable) {
-        this.dataShare.setLoaderState({ loading: false });
-      }
+    }
+    if (!this.isDatatable) {
+      this.dataShare.setLoaderState({ loading: false });
     }
     this.cdr.detectChanges();
   }
