@@ -10,7 +10,8 @@ import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'wizard-simple-bulk-operation',
-  templateUrl: './simple-bulk-operation.component.html'
+  templateUrl: './simple-bulk-operation.component.html',
+  providers : [ExecutionPlannerService]
 })
 export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   @Output() valueUpdated = new EventEmitter<boolean>();
@@ -122,8 +123,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     const extraMeta = {
       'secondFormGroup' : this.secondFormGroup,
       'arrayField' : this.arrayField,
-      'arrayFormField' : this.arrayFormField,
-      'cdr' : this.cdr
+      'arrayFormField' : this.arrayFormField
     }
     this.parentFormGroup.valueChanges.pipe(debounceTime(1000)).subscribe(() => {
       const value = Object.assign({}, this.parentFormGroup.getRawValue());
