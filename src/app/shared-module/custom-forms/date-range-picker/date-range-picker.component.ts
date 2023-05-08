@@ -451,11 +451,11 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
           }
           let firstDate = format(new Date(this.lastKnownViewDate), 'yyyy-MM-dd');
           let lastDate = format(new Date(this.lastKnownViewDate.getFullYear(), this.lastKnownViewDate.getMonth() + 2, 0), 'yyyy-MM-dd');
-          let leadId = eval(this.fields?.metaData?.['fetchLeadId']);
+          let additionalKey = eval(this.fields?.metaData?.['additionalKeys']?.["valueGetter"]);
           this.payload = {
             ...this.payload,
             dateRange: `${firstDate},${lastDate}`,
-            leadId
+            [this.fields?.metaData?.['additionalKeys']?.["key"]] : additionalKey
           };
           Object.entries(this.payload).forEach(
             ([key, value]: any) => {
