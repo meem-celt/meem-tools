@@ -4,7 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { startWith, pairwise, debounceTime } from 'rxjs/operators';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
-import { Subject, Subscription } from 'rxjs';
+import { Subject, Subscription, lastValueFrom } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
 import { ParentComponent } from '../../parent/parent.component';
 
@@ -122,7 +122,22 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       }, 500);
     }
     this.setSelectAll();
+    this.setDefaultValue();
     this.cdr.detectChanges();
+  }
+
+  setDefaultValue() {
+    const meta = this.fields.metaData['defaultValue'];
+    if (!this.form['isEditForm'] && meta) {
+      const url = `${this.fields.url}&name__in=${meta}&`;
+      lastValueFrom(this.service.getBaseURL(url)).then(result => {
+        if (result?.results?.length) {
+          result.results.forEach((opt: any) => {
+            this.setValue(opt);
+          });
+        }
+      });
+    }
   }
 
   setValueFromUrl() {

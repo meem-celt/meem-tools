@@ -45,7 +45,6 @@ export class FileIngestionSystemComponent implements OnInit {
 
 
   dropped(files: NgxFileDropEntry[]) {
-    console.log(files);
     this.files = files;
     for (const droppedFile of files) {
       this.totalFiles++;
@@ -125,7 +124,6 @@ export class FileIngestionSystemComponent implements OnInit {
       downloadLink.click();
       this.utilService.setToast("Successfully Downloaded!");
     }, error: error=>{
-      console.log(error);
       this.utilService.setToast("Error while downlading template!");
     }})
    }

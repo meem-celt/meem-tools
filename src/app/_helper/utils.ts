@@ -1,4 +1,5 @@
 import { endOfMonth, format, lastDayOfWeek, startOfMonth, startOfTomorrow } from 'date-fns/esm';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 export class Utility {
   static validURL(str) {
@@ -203,10 +204,22 @@ export class Utility {
     let newData = {};
     if (keysConfig && Object.keys(keysConfig).length > 0) {
       Object.keys(keysConfig).forEach(key => {
-        if (data && data.hasOwnProperty(key) && keysConfig[key]) {
-          newData[keysConfig[key]] = data[key];
-        } else if (key.includes("__")) {
-          newData[keysConfig[key]] = this.byString(data, key.replace('__', '.'));
+        let newSingleData = this.byString(data, key.replace('__', '.'));
+        if (keysConfig[key].includes('__')) {
+          let keys = keysConfig[key].split('__');
+          if (!newData?.[keys[0]]) {
+            newData[keys[0]] = {};
+          }
+          if (keys.length == 2) {
+            newData[keys[0]][keys[1]] = newSingleData;
+          } else {
+            if (!newData[keys[0]]?.[keys[1]]) {
+              newData[keys[0]][keys[1]] = {};
+            }
+            newData[keys[0]][keys[1]][keys[2]] = newSingleData;
+          }
+        } else {
+          newData[keysConfig[key]] = newSingleData;
         }
       });
     }

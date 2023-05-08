@@ -1,4 +1,4 @@
-import { Component, TemplateRef, OnInit, ViewChild } from '@angular/core';
+import { Component, TemplateRef, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { UntypedFormGroup, UntypedFormControl, Validators } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { BsModalService } from 'ngx-bootstrap/modal';
@@ -11,7 +11,8 @@ import { ApiService } from 'src/app/_services/api.service';
 @Component({
   selector: 'app-download-json',
   templateUrl: './download-json.component.html',
-  styleUrls: ['./download-json.component.scss']
+  styleUrls: ['./download-json.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DownloadJSONComponent implements OnInit {
   @ViewChild('confirmDialog') confirmDialog: TemplateRef<any>;
@@ -108,6 +109,7 @@ export class DownloadJSONComponent implements OnInit {
       if (!noFormat) {
         this.closeAndDestroy();
       }
+      this.dataShare.showDownloadPopup(null);
       this.utilService.setToast('', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp; </span><span class="t-14 l-color">' + this.title + '</span>' });
       this.dataSubcription = this.apiService.datatableDownload(url, this.data).subscribe({ next: result => {
         this.downloadFile(result, `${value.file_name}.${value.format}`);

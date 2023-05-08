@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@angular/core';
-import { ChartType } from 'ng-chartist';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { addDays, differenceInCalendarDays, format, sub, subDays, toDate } from 'date-fns/esm';
@@ -12,7 +11,6 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
   styleUrls: ['./stack-bar-chart.component.scss']
 })
 export class StackBarChartComponent implements OnInit {
-  type: ChartType = 'Bar';
   @Input() currentTab;
   @Input() pageId;
   @Input() externalData;
@@ -353,12 +351,12 @@ export class StackBarChartComponent implements OnInit {
                     </div>`;
       });
       let finalHTML = `<div class="d-flex flex-column" style="z-index:100000 !important">
-                        <span class="prog-db-tooltip-text-class pww-color t-10 fw-400 text-nowrap mb-2">${new Date(meta['day']).getDate()} ${format(new Date(meta['day']), "MMM ' ''").concat(format(new Date(meta['day']), 'yy'))}</span>
+                        <span class="pww-color t-10 fw-400 text-nowrap mb-2">${new Date(meta['day']).getDate()} ${format(new Date(meta['day']), "MMM ' ''").concat(format(new Date(meta['day']), 'yy'))}</span>
                         ${metricHTML}
                     </div>`;
       return finalHTML;
     } else {
-      return meta + ' ' + this.max_currency.symbol + `<br><span class="prog-db-tooltip-text-class text-nowrap">${this.tooltipMetric}</span>`;
+      return meta + ' ' + this.max_currency.symbol + `<br><span class="text-nowrap">${this.tooltipMetric}</span>`;
     }
   }
 

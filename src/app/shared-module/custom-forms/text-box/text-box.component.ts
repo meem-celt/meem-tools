@@ -58,8 +58,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
           this.decimalPlaces = this.fields.metaData.decimalPlaces;
         }
         //checking if value has decimal value or not
-        const value = this.form.controls[this.fields.key].value % 1 === 0 ? this.form.controls[this.fields.key].value : (this.form.controls[this.fields.key].value).toFixed(this.decimalPlaces);
-        this.form.controls[this.fields.key].setValue(value);
+        this.form.controls[this.fields.key].value % 1 !== 0 ? this.form.controls[this.fields.key].setValue((this.form.controls[this.fields.key].value).toFixed(this.decimalPlaces)) : '';
       }
     }
 
@@ -98,6 +97,8 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
     this.setDisableBasedOnOtherFields(this.fields, this.form);
     this.disableOnUpdate();
     this.setDefaultValueSelf();
+    this.sharedValueByShareService();
+    this.getValueByShareService();
     this.cdr.detectChanges();
   }
 

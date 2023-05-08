@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { lastValueFrom, Observable } from 'rxjs';
+import { combineLatest, debounceTime, lastValueFrom, Observable, skip, startWith, Subscription, take } from 'rxjs';
 import { ClientNameConventionService } from './clientNameConvention.service';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
@@ -215,6 +215,8 @@ export class UtilsService {
       case 'campaignadtarget': 
       case 'goal': 
         url = url.replace('{page}', 'goalDetail');
+        icon = 'icon2-goals';
+        tooltip = 'Goal';
         break;
       case 'lead': 
         url = url.replace('{page}', 'leadDetail');
@@ -228,9 +230,13 @@ export class UtilsService {
         break;
       case 'proposal': 
         url = url.replace('{page}', 'proposalDetail');
+        icon = "icon3-proposal";
+        tooltip = "Proposal";
         break;
       case 'proposalLineItem': 
         url = url.replace('{page}', 'proposalLineItemDetail');
+        icon = "icon3-proposal-line-item";
+        tooltip = "Proposal Line Item";
         break;
       case 'advertiser': 
         url = url.replace('{page}', 'advertiser');
@@ -239,9 +245,13 @@ export class UtilsService {
         break;
       case 'brand': 
         url = url.replace('{page}', 'brand');
+        icon = 'icon2-brand';
+        tooltip = 'Brand';
         break;
       case 'agency': 
         url = url.replace('{page}', 'agency');
+        icon = 'icon2-agency';
+        tooltip = 'Agency';
         break;
       default:
         break;
@@ -782,6 +792,7 @@ export class UtilsService {
       case 'Proposal' : return this.config.proposal.replace(this.config.baseUrl,'');
       case 'Proposal line item' : return this.config.proposalLineItem.replace(this.config.baseUrl,'');
       case 'Campaign ad target': return this.config.goal.replace(this.config.baseUrl,'');
+      case 'campaignadtarget': return this.config.goal.replace(this.config.baseUrl,'');
       case 'Advertiser': return this.config.advertiser.replace(this.config.baseUrl,'');
       case 'Brand': return this.config.brand.replace(this.config.baseUrl,'');
       case 'Agency': return this.config.agency.replace(this.config.baseUrl,'');
@@ -949,8 +960,16 @@ export class UtilsService {
     });
   }
 
-  setErrorsForMultiInputFields(errorArr, formArray, meta) {
+  setErrForControl(control , errorArr) {
+    control.setErrors({ 'customError': errorArr });
+    control['customError'] = errorArr;
+    control.markAsDirty();
+    control.markAsTouched();
+  }
+
+  setErrorsForArr(errorArr, formArray, meta) {
     errorArr.forEach((response, index) => {
+      let fieldErrorListener: Observable<any>[] = [];
       const controls = formArray.controls?.[index]?.['controls'] ?? '';
       if (controls) {
         formArray.controls[index]['customError'] = [];
@@ -964,17 +983,70 @@ export class UtilsService {
         } else {
           Object.keys(response).map(errorField => {
             if (controls[errorField]) {
-              controls[errorField].setErrors({ 'customError': response[errorField] });
-              controls[errorField]['customError'] = response[errorField];
-              controls[errorField].markAsDirty();
-              controls[errorField].markAsTouched();
+              this.setErrForControl(controls[errorField], response[errorField]);
+              fieldErrorListener.push(controls[errorField].valueChanges.pipe(startWith(controls[errorField].value)));
             } else {
-               errorField !== 'apiStatus' ? formArray.controls[index]['customError'].push(response[errorField]) : '';
+              errorField !== 'apiStatus' ? (Array.isArray(response[errorField]) ? formArray.controls[index]['customError'] = response[errorField] : formArray.controls[index]['customError'].push(response[errorField])) : '';
+              if(formArray.controls[index]['customError'].length > 0) {
+                formArray.controls[index].setErrors(formArray.controls[index]['customError'][0]);
+                formArray.controls[index].valueChanges.subscribe(el => {
+                  formArray.controls[index].setErrors(null);
+                  formArray.controls[index]['customError'] = '';
+                });
+              }
             }
           });
         }
       }
+      if(fieldErrorListener.length > 0) {
+        let subscription:Subscription = combineLatest(fieldErrorListener).pipe(skip(1), take(1), debounceTime(1000)).subscribe(res => {
+          Object.keys(controls).forEach(el => {
+            if (controls[el].status === 'INVALID') {
+              controls[el].setErrors(null)
+              controls[el]['customError'] = '';
+              if (subscription) { subscription.unsubscribe() };
+            }
+          });
+        });
+      }
     });
+  }
+
+  setErrorsForMultiInputFields(errorArr, formArray, parentFormGroup, meta) {
+    let isError = false;
+    if(Array.isArray(errorArr)) {
+      this.setErrorsForArr(errorArr, formArray, meta);
+      isError = true;
+    } else {
+      Object.keys(errorArr).forEach(el => {
+        if (Array.isArray(errorArr[el])) {
+          this.setErrorsForArr(errorArr[el], formArray, meta);
+          isError = true;
+        } else if (typeof (errorArr[el]) === 'object') {
+          Object.keys(errorArr[el]).forEach(errorField => {
+            const control = parentFormGroup.controls[errorField];
+            if (control && errorArr?.[el]?.[errorField]) {
+              this.setErrForControl(control, errorArr[el][errorField]);
+            } else {
+              if(errorField === 'over_all_errors') {
+                formArray.setErrors(errorArr[el][errorField])
+                formArray['customErrors'] = errorArr[el][errorField];
+                isError = true;
+              }
+            }
+          });
+        }
+      });
+    }
+    if (isError && formArray) {
+      formArray.valueChanges.subscribe(el => {
+        if (formArray['customErrors']) {
+          formArray.setErrors(null);
+          formArray['customErrors'] = '';
+          formArray['customWarning'] = '';
+        }
+      });
+    }
   }
 
   async checkIfActionAllowed(meta: any, rowData: any) {
@@ -995,7 +1067,7 @@ export class UtilsService {
             url = meta.url + this.service.toQueryParams(params);
           }
           let result = await lastValueFrom(this.service.getBaseURL(url));
-          isActionAllowed = result?.[meta?.lookUpKey] ?? false;
+          isActionAllowed = (result?.results && Array.isArray(result.results) && result.results?.[0]?.[meta?.lookUpKey]) ? true : result?.[meta?.lookUpKey] ?? false;
         }
         break;
       case ('eval'):
