@@ -217,7 +217,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
         }
       }
     );
-    if (this.showLegends && this.payload?.[this.fields?.metaData?.["fieldToCheck"]] && Object.values(this.payload).some((v) => v == "" || v == null || v == undefined)) {
+    if (Utility.isObjectEmpty(this.payload, this.fields?.metaData?.["fieldToCheck"])) {
       this.service.getBaseURL(eval(this.fields?.metaData?.["eventURL"])).subscribe((data: any) => {
         this.dateCustomClasses = data?.result.map((date: any) => {
           return {
@@ -227,7 +227,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
         this.bsConfig.dateTooltipTexts = this.selectedDates;
         this.datepicker.setConfig();
       })
-    } else if (!(Object.values(this.payload).some((v) => v == "" || v == null || v == undefined))) {
+    } else if (!Utility.isObjectEmpty(this.payload)) {
       this.service.getBaseURL(eval(this.fields?.metaData?.["slotsURL"])).subscribe((data: any) => {
         this.dateCustomClasses = data?.result.map((date: any) => {
           return {
