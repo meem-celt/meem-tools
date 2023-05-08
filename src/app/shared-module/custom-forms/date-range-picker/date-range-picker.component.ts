@@ -438,8 +438,8 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
       let lookUpKeysChangeListener = {};
       el.listener.forEach((field: string) => {
         if (field && this.form?.controls?.[field]) {
-          const tempValue = this.form.controls[field].value ?? null;
-          lookUpKeysChangeListener[field] = this.form.controls[field].valueChanges.pipe(startWith(tempValue));
+          const initialValue = this.form.controls[field].value ?? null;
+          lookUpKeysChangeListener[field] = this.form.controls[field].valueChanges.pipe(startWith(initialValue));
         }
       });
       this.changeListenerSubscriber = combineLatest(lookUpKeysChangeListener)
@@ -451,7 +451,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
           }
           let firstDate = format(new Date(this.lastKnownViewDate), 'yyyy-MM-dd');
           let lastDate = format(new Date(this.lastKnownViewDate.getFullYear(), this.lastKnownViewDate.getMonth() + 2, 0), 'yyyy-MM-dd');
-          let leadId = sessionStorage.getItem("lead");
+          let leadId = eval(this.fields?.metaData?.['fetchLeadId']);
           this.payload = {
             ...this.payload,
             dateRange: `${firstDate},${lastDate}`,
