@@ -433,9 +433,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     }
   }
 
-  
-
-  listenToFieldChanges() {
+   listenToFieldChanges() {
     this.fields?.metaData?.["fieldChangeListener"]?.forEach(el => {
       let lookUpKeysChangeListener = {};
       el.listener.forEach((field: string) => {
