@@ -47,6 +47,7 @@ export class ExecutionPlannerService {
       }
       if (Array.isArray(overALlErrors?.[0]?.['over_all_errors'])) {
         formArray['customWarning'] = overALlErrors[0]['over_all_errors'];
+        extraMeta?.cdr ? extraMeta.cdr.detectChanges() : '';
       }
     }
   }

@@ -122,7 +122,8 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     const extraMeta = {
       'secondFormGroup' : this.secondFormGroup,
       'arrayField' : this.arrayField,
-      'arrayFormField' : this.arrayFormField
+      'arrayFormField' : this.arrayFormField,
+      'cdr' : this.cdr
     }
     this.parentFormGroup.valueChanges.pipe(debounceTime(1000)).subscribe(() => {
       const value = Object.assign({}, this.parentFormGroup.getRawValue());
