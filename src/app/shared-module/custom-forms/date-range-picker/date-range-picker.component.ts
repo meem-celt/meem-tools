@@ -190,54 +190,10 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
       if (!this.lastKnownViewDate || this.lastKnownViewDate.toDateString() !== date.toDateString()) {
         if (data.view.mode === 'day') {
           this.lastKnownViewDate = date;
-          this.getCustomDates();
+          this.listenToFieldChanges();
         }
       }
     });
-  }
-
-  getCustomDates() {
-    if (!this.lastKnownViewDate) {
-      this.lastKnownViewDate = new Date();
-    }
-    let firstDate = format(new Date(this.lastKnownViewDate), 'yyyy-MM-dd');
-    let lastDate = format(new Date(this.lastKnownViewDate.getFullYear(), this.lastKnownViewDate.getMonth() + 2, 0), 'yyyy-MM-dd');
-    let leadId = sessionStorage.getItem("lead");
-    this.dateCustomClasses = [];
-    this.payload = {
-      ...this.payload,
-      date_range: `${firstDate},${lastDate}`,
-      leadId
-    }
-    Object.entries(this.payload).forEach(
-      ([key, value]: any) => {
-        this.payload = {
-          ...this.payload,
-          [key]: typeof value == 'object' ? value?.name : value,
-        }
-      }
-    );
-    if (Utility.isObjectEmpty(this.payload, this.fields?.metaData?.["fieldToCheck"])) {
-      this.service.getBaseURL(eval(this.fields?.metaData?.["eventURL"])).subscribe((data: any) => {
-        this.dateCustomClasses = data?.result.map((date: any) => {
-          return {
-            date: new Date(date), classes: this.fields?.metaData?.["eventCustomDateClass"]
-          }
-        })
-        this.bsConfig.dateTooltipTexts = this.selectedDates;
-        this.datepicker.setConfig();
-      })
-    } else if (!Utility.isObjectEmpty(this.payload)) {
-      this.service.getBaseURL(eval(this.fields?.metaData?.["slotsURL"])).subscribe((data: any) => {
-        this.dateCustomClasses = data?.result.map((date: any) => {
-          return {
-            date: new Date(date), classes: this.fields?.metaData?.["slotAvailableCustomDateClass"]
-          }
-        })
-        this.bsConfig.dateTooltipTexts = this.selectedDates;
-        this.datepicker.setConfig();
-      })
-    }
   }
 
   ngAfterViewInit() {
@@ -477,21 +433,43 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     }
   }
 
+  
+
   listenToFieldChanges() {
-    const lookUpKeys = this.fields?.metaData?.['lookupKeys'];
-    let lookUpKeysChangeListener = {};
-    lookUpKeys.forEach((field: string) => {
-      if (field && this.form?.controls?.[field]) {
-        const tempValue = this.form.controls[field].value ?? null;
-        lookUpKeysChangeListener[field] = this.form.controls[field].valueChanges.pipe(startWith(tempValue));
-      }
-    });
-    this.changeListenerSubscriber = combineLatest(lookUpKeysChangeListener)
-      .pipe(debounceTime(500))
-      .subscribe(change => {
-        this.payload = change;
-        this.getCustomDates();
+    this.fields?.metaData?.["fieldChangeListener"]?.forEach(el => {
+      let lookUpKeysChangeListener = {};
+      el.listener.forEach((field: string) => {
+        if (field && this.form?.controls?.[field]) {
+          const tempValue = this.form.controls[field].value ?? null;
+          lookUpKeysChangeListener[field] = this.form.controls[field].valueChanges.pipe(startWith(tempValue));
+        }
       });
+      this.changeListenerSubscriber = combineLatest(lookUpKeysChangeListener)
+        .pipe(debounceTime(500))
+        .subscribe(change => {
+          this.payload = change;
+          if (!this.lastKnownViewDate) {
+            this.lastKnownViewDate = new Date();
+          }
+          let firstDate = format(new Date(this.lastKnownViewDate), 'yyyy-MM-dd');
+          let lastDate = format(new Date(this.lastKnownViewDate.getFullYear(), this.lastKnownViewDate.getMonth() + 2, 0), 'yyyy-MM-dd');
+          let leadId = sessionStorage.getItem("lead");
+          this.payload = {
+            ...this.payload,
+            dateRange: `${firstDate},${lastDate}`,
+            leadId
+          };
+          Object.entries(this.payload).forEach(
+            ([key, value]: any) => {
+              this.payload = {
+                ...this.payload,
+                [key]: typeof value == 'object' ? value?.name : value,
+              }
+            }
+          );
+          this.service.getBaseURL(el.url + this.service.toQueryParams(this.payload)).subscribe((data: any) => this.dateCustomClasses = eval(el.eval))
+        });
+    })
   }
 
   ngOnDestroy() {
