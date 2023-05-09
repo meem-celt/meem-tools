@@ -1023,7 +1023,7 @@ export class ApiService {
     return this.http.post<any>(this.config.pushNotification +  'preference/create_or_update/', data, { headers: this.headers });
   }
 
-  getBase(url): Observable<any> {
+  getBase(url: string): Observable<any> {
     return this.http.get<any>(url, { headers: this.headers });
   }
 
