@@ -10,7 +10,6 @@ import { of, throwError } from 'rxjs';
 /* Services */
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ClientNameConventionService } from '../_services/clientNameConvention.service';
 import { HttpClientService } from '../_services/http-client.service';
 import { CacheService } from '../_services/cache.service';
 import { PageComponentActionsService } from '../_services/pageConfig.service';
@@ -40,7 +39,6 @@ describe('DashboardComponent', () => {
                 DashboardComponent,
                 DataShareService,
                 BreadcrumbService,
-                ClientNameConventionService,
                 HttpClientService,
                 CacheService,
                 PageComponentActionsService,

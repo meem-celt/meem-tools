@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
+import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -22,7 +22,7 @@ export class LeadPaneComponent implements OnInit {
   leadTab: string;
   permission: string;
   
-  constructor(private clientNameService: ClientNameConventionService, private utilsService: UtilsService) { }
+  constructor(private utilsService: UtilsService, private service: ApiService) { }
 
   ngOnInit(): void {
     this.id = this.data.id;
@@ -32,9 +32,10 @@ export class LeadPaneComponent implements OnInit {
     this.contextName = this.isPackage ? 'Package' : 'Lead';
     if (this.showLeadSummary) {
       let conventionName = this.contextName;
-      this.clientNameService.getClientNameConventions().subscribe(clientNameConventions => {
+      this.service.getConfiguration('type=ClientNameConvention').subscribe(result => {
+        let clientNameConventions = result?.[0]?.config;
         if (clientNameConventions && Array.isArray(clientNameConventions)) {
-          const index = clientNameConventions.findIndex(el => el.identifiers.toLowerCase() === conventionName.toLowerCase());
+          const index = clientNameConventions.findIndex(el => el.identifier.toLowerCase() === conventionName.toLowerCase());
           if (index >= 0) {
             conventionName = clientNameConventions[index]['value'].toString();
           }

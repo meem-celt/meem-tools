@@ -1,13 +1,13 @@
 <div>
     <div class="d-flex flex-row justify-content-between align-items-center">
-        <div class="d-flex flex-row mt-3 ml-3 mb-2 align-items-center" *ngIf="dropdownOptions && selectedOption">
+        <div class="d-flex flex-row mt-3 ms-3 mb-2 align-items-center" *ngIf="dropdownOptions && selectedOption">
             <span class="sbh-12 mt-1 sg-color"> Show {{ title || 'history' }} :</span>
             <div class="btn-group dashboard-dropdown-light" [ngClass]="true ? 'dashboard-dropdown-light' : 'dashboard-dropdown' " dropdown>
                 <button
                     clickOutside
                     (clickOutside)="isExpanded = false"
                     (click)="isExpanded = !isExpanded"
-                    id="button-basic" dropdownToggle type="button" class="btn p-0 ml-1 text-nowrap" [ngClass]="customClass ? customClass : 'cg-color t-12'" aria-controls="dropdown-basic">
+                    id="button-basic" dropdownToggle type="button" class="btn p-0 ms-1 text-nowrap" [ngClass]="customClass ? customClass : 'cg-color t-12'" aria-controls="dropdown-basic">
                     {{ (selectedOption.label | clientNameConvention | async )  }} 
                     <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
                 </button>
@@ -22,12 +22,12 @@
         </div>
     <div *ngIf="searchShowable">
             <span (clickOutside)="searchValue.length === 0 ? searchInput = false : searchInput = true"
-                class="d-inline-flex mt-1 mr-4 ml-2">
+                class="d-inline-flex mt-1 me-4 ms-2">
                 <span>
-                    <a href="Javascript:;" (click)="searchInput = !searchInput"> <span class="icon2-search ic-16 pl-0"
+                    <a href="Javascript:;" (click)="searchInput = !searchInput"> <span class="icon2-search ic-16 ps-0"
                             [ngClass]="searchInput ? 'w-color' : 'sg-color'"></span></a>
                 </span>
-                <span *ngIf="searchInput" class="pl-0 d-flex flex-row">
+                <span *ngIf="searchInput" class="ps-0 d-flex flex-row">
                     <!-- (click)="filters['search']='';fetch(0);searchValue='';searchText.emit(' ')" -->
                     <input class="material-text-field" type="text" placeholder="Search"
                         [ngClass]="darkBackground ? 'pw-color' : 'd-color'" (input) = "onValueChanges($event)"
@@ -39,7 +39,7 @@
 
     </div>
     <div *ngIf="views && selectedOption && selectedOption['name'] !== 'commentsForThis' && selectedOption['name'].includes('ForThis')">
-        <div class="ml-4 mr-4" *ngIf="historyLog && loaded" id="tabs">
+        <div class="ms-4 me-4" *ngIf="historyLog && loaded" id="tabs">
             <app-tabs (searchText)="filterSearchTextData($event)" (filterParams)="filterData($event)" [pageName]="'changeHistoryDataTable'"
                [downloadUrl]="selectedOption['url']" [externalData]="historyLog" [darkBackground]="false" [minHeight]="'320px'" [limit]="10"></app-tabs>
         </div>

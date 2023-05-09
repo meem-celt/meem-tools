@@ -54,7 +54,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   activityStartTime: number;
   mixpanelTitle: string;
   bulkSuccess: boolean = false;
-
+  tabChangeClicked = true;
   constructor(private modalService: BsModalService,
     private router: Router,
     private service: ApiService,
@@ -94,7 +94,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
       actions: [
         {
           text: "Cancel",
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          class: "btn btn-light btn-lg sbh-14 d-color me-2",
           onClick: () => {}
         }, {
           text: "Discard",
@@ -173,6 +173,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
         })
       }
       if (process) {
+        this.tabChangeClicked = true;
         this.switchTab(jump);
       } else {
         this.utilService.setToast(`No ${this.wizardTitle} added`);
@@ -190,6 +191,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
         })
         sessionStorage.setItem('wizard', JSON.stringify(wizard));
       }
+      this.tabChangeClicked = true;
       this.switchTab(jump);
     }
   }
@@ -211,6 +213,9 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   }
 
   changeTab($event) {
+    if (!this.tabChangeClicked) {
+      return;
+    }
     if (this.activeWizardTab && this.activeWizardTab.meta) {
       let clearCheck = sessionStorage.getItem('clearCheck');
       if (this.activeWizardTab.meta.clearTab && clearCheck) {
@@ -230,6 +235,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
       }
     }
 
+    this.tabChangeClicked = false;
     this.tabChangeFlag = false;
     this.changeTabFlag = 0;
     this.activeTabIndex = this.jump;

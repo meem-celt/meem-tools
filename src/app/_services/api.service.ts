@@ -970,7 +970,7 @@ export class ApiService {
   datatableToggleAPI(url: string, params: any) {
     return this.http.patch<any>(this.config.gethost() + url, params, { headers: this.headers });
   }
-  
+
   getNewsFeeds(clientName: string){
     return this.http.get<any>(this.config.newsFeed + clientName);
   }

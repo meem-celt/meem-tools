@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { combineLatest, debounceTime, lastValueFrom, Observable, skip, startWith, Subscription, take } from 'rxjs';
-import { ClientNameConventionService } from './clientNameConvention.service';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
 import { PageComponentActionsService } from './pageConfig.service';
@@ -19,7 +18,7 @@ import { BaseInputField } from '../shared-module/custom-forms/base-input.field';
   providedIn: 'root'
 })
 export class UtilsService {
-  constructor(private clientNameService: ClientNameConventionService,
+  constructor(
     private service: ApiService,
     private router: Router,
     private dataShare: DataShareService,
@@ -32,9 +31,9 @@ export class UtilsService {
 
   checkForClientNameConvention() {
     let clientNameConvention = [];
-    this.clientNameService.getClientNameConventions().subscribe(result => {
-      if (result && Array.isArray(result)) {
-        clientNameConvention = result;
+    this.service.getConfiguration('type=ClientNameConvention').subscribe(result => {
+      if (result?.[0]?.config && Array.isArray(result[0].config)) {
+        clientNameConvention = result[0].config;
       }
     });
     return clientNameConvention;
@@ -42,9 +41,10 @@ export class UtilsService {
 
   setClientNameConvention(name: string) {
     let conventionName = name;
-    this.clientNameService.getClientNameConventions().subscribe(clientNameConventions => {
+    this.service.getConfiguration('type=ClientNameConvention').subscribe(result => {
+      let clientNameConventions = result?.[0]?.config;
       if (clientNameConventions && Array.isArray(clientNameConventions)) {
-        const index = clientNameConventions.findIndex(el => el.identifiers.toLowerCase() === name.toLowerCase());
+        const index = clientNameConventions.findIndex(el => el.identifier.toLowerCase() === name.toLowerCase());
         if (index >= 0) {
           conventionName = clientNameConventions[index]['value'].toString();
         }
@@ -325,11 +325,12 @@ export class UtilsService {
 
   async setClientNameConventionForSentence(name: string, exactMatch = false) {
     if (name) {
-      await lastValueFrom(this.clientNameService.getClientNameConventions()).then(clientNameConvention => {
+      await lastValueFrom(this.service.getConfiguration('type=ClientNameConvention')).then(result => {
+        let clientNameConvention = result?.[0]?.config;
         if (clientNameConvention && Array.isArray(clientNameConvention)) {
           for (let i = 0; i < clientNameConvention.length; i++) {
             let el = clientNameConvention[i];
-            let exact = el.identifiers;
+            let exact = el.identifier;
             if (exactMatch) {
               if (name == exact) {
                 name = el.value;
@@ -671,7 +672,7 @@ export class UtilsService {
         spinner = `<span class="icon2-ready" style="font-size: 14px;}"><span class="path1"></span><span class="path2"></span></span>`;
         break;
       case ('generating'):
-        spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
+        spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only"></span></div>';
         break;
       case ('warning'):
         spinner = '<div class="icon3-info sbh-20 text-primary" role="status"></div>';
@@ -687,7 +688,7 @@ export class UtilsService {
       });
       snackbarText = `<div class="mx-0>${innerText}</div>`
     }
-    this.setToast('', { html: spinner + `<span class="ml-2 d-color sbh-14">${snackbarText} &nbsp;&nbsp;</span>` }, closeButtonText);
+    this.setToast('', { html: spinner + `<span class="ms-2 d-color sbh-14">${snackbarText} &nbsp;&nbsp;</span>` }, closeButtonText);
   }
 
   isFileExtensionMatching(filename, extensions) {
@@ -762,7 +763,7 @@ export class UtilsService {
             {
               isHidden : metaInfo['isDiscardButtonDisable'] ? metaInfo['isDiscardButtonDisable'] : false,
               text: metaInfo['discardText'] ? metaInfo['discardText'] : "No",
-              class: metaInfo['discardClass'] ? metaInfo['discardClass'] : "btn btn-light btn-lg sbh-14 d-color mr-2",
+              class: metaInfo['discardClass'] ? metaInfo['discardClass'] : "btn btn-light btn-lg sbh-14 d-color me-2",
               onClick: () => {
                 observer.next(false);
               }
@@ -786,13 +787,12 @@ export class UtilsService {
   
   getUrlBasedOnContentType(type) {
     switch(type) {
-      case 'Lead' : return this.config.lead.replace(this.config.baseUrl,'');
-      case 'Campaign' : return this.config.campaign.replace(this.config.baseUrl,'');
-      case 'Line item' : return this.config.lineItem.replace(this.config.baseUrl,'');
-      case 'Proposal' : return this.config.proposal.replace(this.config.baseUrl,'');
-      case 'Proposal line item' : return this.config.proposalLineItem.replace(this.config.baseUrl,'');
-      case 'Campaign ad target': return this.config.goal.replace(this.config.baseUrl,'');
-      case 'campaignadtarget': return this.config.goal.replace(this.config.baseUrl,'');
+      case 'Lead': return this.config.lead.replace(this.config.baseUrl,'');
+      case 'Campaign': return this.config.campaign.replace(this.config.baseUrl,'');
+      case 'lineitem': case 'lineItem': case 'Line item': return this.config.lineItem.replace(this.config.baseUrl,'');
+      case 'Proposal': return this.config.proposal.replace(this.config.baseUrl,'');
+      case 'Proposal line item': return this.config.proposalLineItem.replace(this.config.baseUrl,'');
+      case 'campaignadtarget': case 'Campaign ad target': return this.config.goal.replace(this.config.baseUrl,'');
       case 'Advertiser': return this.config.advertiser.replace(this.config.baseUrl,'');
       case 'Brand': return this.config.brand.replace(this.config.baseUrl,'');
       case 'Agency': return this.config.agency.replace(this.config.baseUrl,'');

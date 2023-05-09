@@ -7,7 +7,7 @@ import { ApiService } from 'src/app/_services/api.service';
   selector: 'cell-information',
   templateUrl: './information.component.html',
   host: {
-    class: 'ml-2'
+    class: 'ms-2'
   }
 })
 export class InformationComponent implements OnChanges {

@@ -72,7 +72,7 @@ export class WizardComponent implements OnInit {
   activeSummaryTab = 0;
   errorSummary: any;
   currentTabFormGroup: UntypedFormGroup;
-  tabChangeClicked: boolean = false;
+  tabChangeClicked = false;
   // Mixpanel
   activityStartTime = 0;
   errorResponseAfterSubmit:any;
@@ -253,7 +253,7 @@ export class WizardComponent implements OnInit {
       actions: [
         {
           text: "Cancel",
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          class: "btn btn-light btn-lg sbh-14 d-color me-2",
           onClick: () => { }
         }, {
           text: "Discard",
@@ -395,6 +395,7 @@ export class WizardComponent implements OnInit {
           this.cdr.detectChanges();
         });
       }
+      this.tabChangeClicked = false;
     });
   }
 
