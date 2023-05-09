@@ -15,7 +15,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
   }
 })
 export class ChannelsComponent implements OnInit {
-  title = 'Channels';
+  title = 'Clients';
   page = DatatableConfig.CHANNELS;
   expandDatatable = false;
   advertisers: any;
