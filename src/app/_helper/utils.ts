@@ -428,4 +428,20 @@ export class Utility {
     }
     return false;
   }
+
+  static preventDefault(e) {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  static addRemoveEventListener(isListenerToBeAdded: boolean = false) {
+    if (isListenerToBeAdded) {
+      window.addEventListener('wheel', this.preventDefault, { passive: false });
+      window.addEventListener('mousewheel', this.preventDefault, { passive: false });
+    } else {
+      console.log('remove event')
+      window.removeEventListener('wheel', this.preventDefault);
+      window.removeEventListener('mousewheel', this.preventDefault);
+    }
+  }
 }
