@@ -588,8 +588,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
       this.fields.url = url.includes('$urlId') ? url.replace('$urlId', this.urlId) : url;
       this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
-        if (result.results && result.results.length > 0 && JSON.stringify(result.results[0]) !== JSON.stringify(this.valueDropDown)) {
-          this.setValue(result.results[0]);
+        if (result.results && result.results.length >= 0) {
+          result.results.length > 0 && JSON.stringify(result.results[0]) !== JSON.stringify(this.valueDropDown) ? this.setValue(result.results[0]) : this.form.controls[this.fields.key].reset();
         }
       });
     }
