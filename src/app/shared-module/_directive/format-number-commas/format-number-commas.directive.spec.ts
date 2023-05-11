@@ -9,7 +9,6 @@ import { MockElementRef } from 'src/app/_mocks/mock-element-ref';
 import { FormatNumberCommasPipe } from 'src/app/_pipes/formatNumberCommas/format-number-commas.pipe';
 import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { CacheService } from 'src/app/_services/cache.service';
-import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { HttpClientService } from 'src/app/_services/http-client.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
@@ -30,7 +29,6 @@ describe('FormatNumberCommasDirective', () => {
       providers: [
         FormatNumberCommasDirective,
         { provide: ElementRef, useClass: MockElementRef },
-        ClientNameConventionService,
         FormatNumberCommasPipe,
         NgControl,
         HttpClientService,

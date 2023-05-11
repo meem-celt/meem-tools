@@ -7,7 +7,7 @@
             <span class="spinner-border text-primary align-middle"></span>
         </div>
     </div>
-    <div class="border-right loadingAnim" style="width: 200px;" *ngIf="tabsLoaded">
+    <div class="border-end loadingAnim" style="width: 200px;" *ngIf="tabsLoaded">
         <div class="px-3 py-4 sbh-12 mg-color border-bottom">{{ title }}</div>
         <div class="overflow-y-auto" style="height: calc(100% - 58px)">
             <div *ngFor="let tab of tabs;let index = index" (click)="onTabSelect(index)" class="cursor p-3"
@@ -39,8 +39,8 @@
             <ptp-links *ngSwitchCase="'ptp-links'"></ptp-links>
         </div>
         <div class="d-flex justify-content-end p-3 border-top footer">
-            <button class="btn btn-link btn-md pr-3" (click)="resetForm()">Cancel</button>
-            <button type="submit" class="btn btn-primary btn-md mr-3" (click)="tabSelect = false;submit=submit+1;"
+            <button class="btn btn-link btn-md pe-3" (click)="resetForm()">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-md me-3" (click)="tabSelect = false;submit=submit+1;"
                 [disabled]="permission=='view'">Update
             </button>
         </div>

@@ -1,17 +1,17 @@
 <div *ngIf="formLoaded" [formGroup]="form" [ngStyle]="readOnly ? meta?.readOnlystyle : meta?.style">
     <div *ngFor="let a of form.get(fields.key)['controls']; let i = index" [formArrayName]="fields.key" [id]="fields.key + '#' + i">
         <div [formGroupName]="i">
-            <div class="m-0 d-flex justify-content-start position-relative" [ngClass]="[meta?.extraCSS ?? (isVertical ? '' : 'row'), isVertical ? 'flex-column' : 'align-items-start', isVertical ? '' : 'max-content']">
+            <div class="m-0 d-flex justify-content-start position-relative" [ngClass]="[meta?.extraCSS ?? (isVertical ? '' : ''), isVertical ? 'flex-column' : 'align-items-start', isVertical ? '' : 'max-content']">
                 <app-input-fields *ngFor="let field of formFields" [hideLabel]="meta?.tableFormat && i != 0"
-                    [ngClass]="(isVertical ? ((a.get(field.key)?.touched || a.get(field.key)?.dirty) && a.get(field.key)?.invalid ? 'mb-3' : '') : (!field?.metaData?.isHidden) ? 'mr-2' : '') + ' ' + (field?.metaData?.extraCSS ?? '')" 
+                    [ngClass]="(isVertical ? ((a.get(field.key)?.touched || a.get(field.key)?.dirty) && a.get(field.key)?.invalid ? 'mb-3' : '') : (!field?.metaData?.isHidden) ? 'me-2' : '') + ' ' + (field?.metaData?.extraCSS ?? '')" 
                     [ngStyle]="field?.metaData?.style" [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
-                <div class="hover-options-text ml-3 justify-content-center remove-button pr-2" 
-                [ngClass]="[meta?.isRemoveButtonHidden || (meta?.hideRemoveButtonBasedOnKey && !a?.value?.[meta.hideRemoveButtonBasedOnKey]) ? 'd-none' : (isVertical ? 'd-flex' : 'd-flex cursor'), (meta?.tableFormat && i !== 0) ? 'mt-3' : 'mt-4 pt-3']"
+                <div class="hover-options-text ms-3 justify-content-center remove-button pe-2 pb-1"
+                    [ngClass]="[meta?.isRemoveButtonHidden || (meta?.hideRemoveButtonBasedOnKey && !a?.value?.[meta.hideRemoveButtonBasedOnKey]) ? 'd-none' : (isVertical ? 'd-flex' : 'd-flex cursor'), (meta?.tableFormat && i !== 0) ? 'mt-3' : 'mt-4 pt-3']"
                     (click)="!isVertical && deleteItem(i)">
-                    <span [ngClass]="isVertical ? 'btn btn-secondary btn-failed align-items-center' : 'icon2-cross ic-12 cg-color mt-1'"
+                    <span [ngClass]="isVertical ? 'btn btn-secondary btn-failed align-items-center mb-2' : 'icon2-cross ic-12 cg-color mt-1'"
                         (click)="isVertical && deleteItem(i)">{{ isVertical ? ' - Remove' : '' }}</span>
                 </div>
-                <div *ngIf="isVertical" class="bsb-color mr-3 mb-2 horizontal-line"></div>
+                <div *ngIf="isVertical" class="bsb-color me-3 mb-2 horizontal-line"></div>
             </div>
         </div>
         <div *ngIf="a?.['customError']" class="text-danger text-capitaliaze t-12">
@@ -40,10 +40,10 @@
     </div>
     <div [ngStyle]="meta?.readOnlystyle" *ngIf="attributes.length">
         <div class="d-flex flex-row pb-3" *ngFor="let data of attributes">
-            <div class="col-3 pl-0 t-10 l-color text-uppercase">
+            <div class="col-3 ps-0 t-10 l-color text-uppercase">
                 {{ data[meta['lParam']] }}
             </div>
-            <div class="col pl-0 t-12 d-color text-justify">
+            <div class="col ps-0 t-12 d-color text-justify">
                 <span *ngFor="let ele of data[meta['rParam']]; let l = last;">
                     {{ele.name}}<span *ngIf="data[meta['rParam']].length > 1 && !l">,</span>
                 </span>

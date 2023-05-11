@@ -4,7 +4,7 @@ import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
   selector: 'wizard-goal-status',
   templateUrl: './goal-status.component.html',
   host:{
-    class: 'mr-2 mt-2'
+    class: 'me-2 mt-2'
   }
 })
 export class GoalStatusComponent implements OnChanges {

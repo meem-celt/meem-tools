@@ -4,7 +4,7 @@
         <span *ngFor="let option of displayOptions">
             <li [ngClass]="{ 'border-top': option.borderTop }">
                 <span class="dropdown-item cursor fs-12 py-2" (click)="onSelect(option)">
-                    <span class="pr-2" [ngClass]="option.iconClass"></span>
+                    <span class="pe-2" [ngClass]="option.iconClass"></span>
                     <span>{{ option.displayName }}</span>
                 </span>
             </li>

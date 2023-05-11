@@ -31,8 +31,8 @@ export class ErrorHandlerComponent implements OnInit {
   pageTitle: string;
   newLoad = true;
   tabs = ['Errors', 'Warnings'];
-  icons = ['<span class="icon3-warning mr-2" style="font-size: 16px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>',
-    '<span class="icon3-warning-circle mr-2" style="font-size: 16px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>']
+  icons = ['<span class="icon3-warning me-2" style="font-size: 16px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>',
+    '<span class="icon3-warning-circle me-2" style="font-size: 16px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>']
 
   constructor(public errorHandling: ErrorHandlingService, private dataShare: DataShareService,
     private utilService: UtilsService, private mixpanelService: MixpanelService,
@@ -207,21 +207,21 @@ export class ErrorHandlerComponent implements OnInit {
         if (error) {
           let errArr = error.split(" ");
           this.clientNameConventions.findIndex((el, index) => {
-            if (errArr.includes(el.identifiers.toLowerCase()) || errArr.includes(el.identifiers)
-              || errArr.includes(el.identifiers.charAt(0).toUpperCase() + el.identifiers.slice(1))) {
+            if (errArr.includes(el.identifier.toLowerCase()) || errArr.includes(el.identifier)
+              || errArr.includes(el.identifier.charAt(0).toUpperCase() + el.identifier.slice(1))) {
 
-              if (errArr.indexOf(el.identifiers.charAt(0).toUpperCase() + el.identifiers.slice(1) > -1)) {
-                let strIndex = errArr.indexOf(el.identifiers.charAt(0).toUpperCase() + el.identifiers.slice(1));
+              if (errArr.indexOf(el.identifier.charAt(0).toUpperCase() + el.identifier.slice(1) > -1)) {
+                let strIndex = errArr.indexOf(el.identifier.charAt(0).toUpperCase() + el.identifier.slice(1));
                 errArr[strIndex] = this.clientNameConventions[index]['value'].toString();
               }
 
-              if (errArr.indexOf(el.identifiers.toLowerCase())) {
-                let strIndex = errArr.indexOf(el.identifiers.toLowerCase());
+              if (errArr.indexOf(el.identifier.toLowerCase())) {
+                let strIndex = errArr.indexOf(el.identifier.toLowerCase());
                 errArr[strIndex] = this.clientNameConventions[index]['value'].toString();
               }
 
-              if (errArr.indexOf(el.identifiers)) {
-                let strIndex = errArr.indexOf(el.identifiers);
+              if (errArr.indexOf(el.identifier)) {
+                let strIndex = errArr.indexOf(el.identifier);
                 errArr[strIndex] = this.clientNameConventions[index]['value'].toString();
               }
             }

@@ -1,7 +1,3 @@
-<div *ngIf="informationConfig" class="d-flex align-items-center" (mouseenter)="getData()" container="body" [delay]="300" [tooltip]="tooltipTmpl">
+<div *ngIf="informationConfig" class="d-flex align-items-center" (mouseenter)="getData()" container="body" [tooltip]="responseData ?? 'Loading...'">
     <span class="icon3-info-3"></span>
 </div>
-
-<ng-template #tooltipTmpl>
-    {{ responseData ?? 'Loading...' }}
-</ng-template>

@@ -13,13 +13,18 @@ import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 export class CreativesListComponent implements OnInit, OnChanges {
   @Output() fileIndexChanged = new EventEmitter<number>();
   @Output() deleteEvent = new EventEmitter<number>();
+  @Output() searchEvent = new EventEmitter<any>();
+  @Output() scrollEvent = new EventEmitter<any>();
+  @Output() setData = new EventEmitter<any>();
   @Input() name: string;
   @Input() activeFileIndex: number;
   @Input() files = [];
   @Input() creativeFileFormats: any;
   @Input() importFileFormats: string;
   @Input() edit: boolean;
+  @Input() selectedTab: string;
   subject = new Subject<string>();
+  scrolling = new Subject<boolean>();
   searchValue: string;
   isExpanded = false;
   allCreativeTypes = [
@@ -69,6 +74,10 @@ export class CreativesListComponent implements OnInit, OnChanges {
     this.creativeTypes = this.allCreativeTypes.filter(type => (type.key === '' || this.importFileFormats.split(',').includes(type.key)));
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
+      this.search();
+    });
+    this.scrolling.pipe(debounceTime(500)).subscribe(scroll => {
+      this.scrollEvent.emit(true);
     });
   }
 
@@ -76,6 +85,17 @@ export class CreativesListComponent implements OnInit, OnChanges {
     if (changes.files && changes.files.currentValue !== undefined) {
       this.files = changes.files.currentValue;
     }
+  }
+
+  search() {
+    let params = { start: 0 };
+    if (this.searchValue) {
+      params['name__icontains'] = this.searchValue;
+    }
+    if (this.selectedType?.key) {
+      params['type__key'] = this.selectedType.key;
+    }
+    this.searchEvent.emit(params);
   }
 
   setActiveFileIndex(index: number) {
@@ -92,7 +112,7 @@ export class CreativesListComponent implements OnInit, OnChanges {
       actions: [
         {
           text: "Cancel",
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          class: "btn btn-light btn-lg sbh-14 d-color me-2",
           onClick: () => { }
         }, {
           text: "Delete",
@@ -130,9 +150,15 @@ export class CreativesListComponent implements OnInit, OnChanges {
     }
   }
 
-  get searchEmpty(): boolean {
-    return this.files.length == 0 || this.files.filter(file => {
-      return (!this.searchValue || file['name'].toLowerCase().includes(this.searchValue.toLowerCase())) && (!this.selectedType.key || file['type']['key'] == this.selectedType.key);
-    }).length == 0;
+  check(index: number, event: any) {
+    this.setData.emit({ index, data: { isSelected: event.target.checked } });
+    event.stopPropagation();
+  }
+
+  scroll(event: any) {
+    let obj = event.target;
+    if ((obj.scrollTop / (obj.scrollHeight - obj.offsetHeight)) * 100 > 97) {
+      this.scrolling.next(true);
+    }
   }
 }

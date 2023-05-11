@@ -25,7 +25,6 @@ export class GoalDetailComponent extends DetailPageComponent implements OnInit, 
   }
 
   ngOnInit(): void {
-    this.page = 'goalTargeting';
     super.ngOnInit();
   }
 
@@ -33,6 +32,7 @@ export class GoalDetailComponent extends DetailPageComponent implements OnInit, 
     this.data = result;
     this.loaded = true;
     this.adServer = this.data?.server?.name;
+    this.page = 'goalTargeting' + (this.adServer !== 'DFP' ? ('_' + this.adServer + 'Goals') : '');
     this.targetingData = this.data['targetingJSON'];
     this.dataShare.setPermission(this.data.current_user_permission);
     setTimeout(() => {
