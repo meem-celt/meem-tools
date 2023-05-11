@@ -224,6 +224,7 @@ export class UtilsService {
         tooltip = 'Lead';
         break;
       case 'lineItem': 
+      case 'lineitem':
         url = url.replace('{page}', 'lineItemDetail');
         icon = 'icon2-line-item';
         tooltip = 'Line Item';
