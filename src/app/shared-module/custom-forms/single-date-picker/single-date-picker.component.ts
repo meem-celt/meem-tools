@@ -78,10 +78,12 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
           this.minDate = new Date();
           break;
         default:
-          this.form.controls[this.fields.metaData['minDate']].valueChanges.subscribe(result => {
-            this.minDate = new Date(result);
-            this.minDate.setHours(0, 0, 0, 0);
-          });
+          if (this.form.controls[this.fields.metaData['minDate']]) {
+            this.form.controls[this.fields.metaData['minDate']].valueChanges.subscribe(result => {
+              this.minDate = new Date(result);
+              this.minDate.setHours(0, 0, 0, 0);
+            });
+          }
           break;
       }
       if (this.minDate) {
