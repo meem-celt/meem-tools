@@ -210,4 +210,10 @@ export class ParentComponent {
     }
   }
 
+  processValueUsingEval() {
+    if (this.fields?.metaData?.['processValueUsingEval']?.['eval']) {
+      const eval_code = this.fields?.metaData?.['processValueUsingEval']['eval'];
+      eval(eval_code);
+    }
+  }
 }
