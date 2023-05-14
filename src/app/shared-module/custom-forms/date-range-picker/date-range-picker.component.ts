@@ -197,7 +197,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   }
 
   ngAfterViewInit() {
-    this.fields?.metaData?.['lookupKeys']?.length && this.listenToFieldChanges();
+    this.fields?.metaData?.['fieldChangeListener']?.length && this.listenToFieldChanges();
     this.getHeight();
     this.checkIsDatePickerRange();
     if (this.fields.key === "dateRange") {
