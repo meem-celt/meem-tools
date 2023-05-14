@@ -2,7 +2,7 @@
     <div class="mx-4 mt-3">
         <div class="d-flex flex-row justify-content-between">
             <div class="d-flex flex-row">
-                <span class="icon3-back slate-gray-color ic-20 cursor mr-1 mt-1" (click)="goToContextualTab()"></span>
+                <span class="icon3-back slate-gray-color ic-20 cursor me-1 mt-1" (click)="goToContextualTab()"></span>
                 <div class="d-flex flex-column mx-2">
                     <div class="d-color sb-20">{{ debugLogData.entityName }}</div>
                     <div class="sbh-10 d-color mt-1">{{ debugLogData.object_id }}</div>
@@ -12,7 +12,7 @@
             <div class="float-right pull-right pt-1">
                 <div class="d-flex flex-column align-items-end">
                     <span *ngIf="debugLogData && debugLogData.entityType"
-                        [innerHTML]="debugLogData.entityType | iconHtml : 'ic-20 d-color mr-1'"></span>
+                        [innerHTML]="debugLogData.entityType | iconHtml : 'ic-20 d-color me-1'"></span>
                     <div class="t-12" style="color: #8A8B9F;">{{ debugLogData.modified_date | formatTimeDifference }}
                     </div>
                 </div>

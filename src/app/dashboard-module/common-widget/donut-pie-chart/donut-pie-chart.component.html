@@ -5,20 +5,20 @@
             <div class="m-0 l-color pt-1" [ngClass]="config.height > config.width ? 't-20' : 't-14'">
                 Total: 
             </div>
-            <div class="m-0 w-color pt-1 ml-1" [ngClass]="config.height > config.width ? 't-20' : 't-14'">
+            <div class="m-0 w-color pt-1 ms-1" [ngClass]="config.height > config.width ? 't-20' : 't-14'">
                 <span tooltip="{{ total | formatNumberCommas : {'type':'number'} }}" placement="left">{{ formattedTotal }}</span>
             </div>
         </div>
     </div>
-    <div [ngClass]="config.height > config.width ? 'pb-2 px-0 pt-0' : 'flex-column col-6 pl-2 pr-1 py-2 h-100'"
+    <div [ngClass]="config.height > config.width ? 'pb-2 px-0 pt-0' : 'flex-column col-6 ps-2 pe-1 py-2 h-100'"
         class="d-flex flex-wrap justify-content-around">
         <div *ngFor="let value of values; let i = index" class="d-flex flex-column" 
             [ngClass]="config.height > config.width ? 'm-2' : ((i != 0 ? 'pt-2 ' : '') + 'm-0 justify-content-center flex-basis-0 flex-grow-1')">
             <div class="m-0 t-14 w-color">
-                <span class="ml-3" tooltip="{{ value.tooltipValue }}" placement="top">{{ value.formattedValue }}</span>
+                <span class="ms-3" tooltip="{{ value.tooltipValue }}" placement="top">{{ value.formattedValue }}</span>
             </div>
             <div class="d-flex align-items-center mt-1" [ngClass]="config.height > config.width ? 'justify-content-center' : ''">
-                <span class="oval mr-2" [style.backgroundColor]="value.color"></span>
+                <span class="oval me-2" [style.backgroundColor]="value.color"></span>
                 <div class="sub-text l-color text-uppercase">
                     {{ value.name }}
                 </div>

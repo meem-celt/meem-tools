@@ -1,7 +1,7 @@
 <div [formGroup]="form" class="btn-group dashboard-dropdown" dropdown>
-    <button *ngIf="initialLoad" [id]="fields.key" dropdownToggle type="button" class="btn t-12 sg-color p-0 ml-1 text-nowrap"
+    <button *ngIf="initialLoad" [id]="fields.key" dropdownToggle type="button" class="btn t-12 sg-color p-0 ms-1 text-nowrap"
         (clickOutside)="isExpanded = false" (click)="isExpanded = !isExpanded" attr.aria-controls="{{fields.key}}">
-        <span *ngIf="icon" [ngClass]="icon" class="icon toggle-icon mr-1"></span>
+        <span *ngIf="icon" [ngClass]="icon" class="icon toggle-icon me-1"></span>
         {{ selectedOption && selectedOption[labelField] ? selectedOption[labelField] : '' }} 
         <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
     </button>

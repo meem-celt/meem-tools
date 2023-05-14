@@ -1,0 +1,51 @@
+@import 'voiro-color';
+
+.dropdown{
+    color: $green-training-module;
+}
+
+.dropdown:hover>.dropdown-menu {
+    display: block;
+    padding-left: 0px;
+    outline: 0px;
+  }
+  
+  .dropdown>.dropdown-toggle:active {
+    /*Without this, clicking will make it sticky*/
+      pointer-events: none;
+  }
+
+  .dropdown-navlink {
+    background-color: $green-training-module;
+    font-family: Montserrat, sans-serif;
+    font-weight: 600;
+  }
+
+.nav-link {
+    font-family: Montserrat, sans-serif;
+    font-size: 14px;
+    display: inline-block;
+    padding: 10px 16px;
+    color: $slate-gray;
+    text-transform: capitalize;
+    cursor: pointer;
+    font-weight: 400;
+    color: $green-training-module
+}
+.navlink:hover {
+    background-color: $green-training-module;
+    color: #fff;
+  }
+
+.w-dropdown-link {
+    position: relative;
+    text-decoration: none;
+    color: #222222;
+    text-align: left;
+    white-space: nowrap;
+
+  }
+
+.nav-menu{
+    max-width: 940px;
+  }

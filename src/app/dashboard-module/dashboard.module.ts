@@ -19,7 +19,6 @@ import { DashboardRoutingModule } from './dashboard-routing.module';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
 import { GridsterComponent, GridsterItemComponent } from 'angular-gridster2';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { NgxEchartsModule } from 'ngx-echarts';
 
 @NgModule({
@@ -45,7 +44,6 @@ import { NgxEchartsModule } from 'ngx-echarts';
     GridsterComponent,
     GridsterItemComponent,
     BsDropdownModule.forRoot(),
-    TooltipModule.forRoot(),
     NgxEchartsModule.forRoot({
       echarts: () => import('echarts')
     })

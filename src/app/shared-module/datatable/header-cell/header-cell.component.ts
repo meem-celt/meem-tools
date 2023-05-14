@@ -58,7 +58,7 @@ export class HeaderCellComponent implements AfterViewInit {
   }
 
   get isRightAliged() {
-    return this.headerColumn.isRightAliged ? 'text-right' : '';
+    return this.headerColumn.isRightAliged ? 'text-end' : '';
   }
 }
 

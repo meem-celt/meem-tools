@@ -2,7 +2,7 @@
     <div class="comments mb-auto" #scrollMe *ngIf="user" (scroll)="onScroll()">
         <div class="d-flex flex-column isolate bd-highlight" style="min-height: 72px;" *ngFor="let comment of comments;let i=index;let last = last;">
                 <div class="d-flex flex-row mt-2  align-items-center">
-                    <div class="d-flex flex-row flex-grow-1 ml-3 mr-2">
+                    <div class="d-flex flex-row flex-grow-1 ms-3 me-2">
                         <img class="oval rounded-circle mt-2" [src]="comment.logo"
                             *ngIf="comment.logo && comment.logo !== ''">
                         <span
@@ -10,14 +10,14 @@
                             [style.background-color]="comment.background_color" *ngIf="comment.logo === ''">{{
                             comment.user_name | slice: 0:1 }}
                         </span>
-                        <span class="sbh-14 ml-2">{{ comment.user==user.id?'You':comment.user_name }}</span>
+                        <span class="sbh-14 ms-2">{{ comment.user==user.id?'You':comment.user_name }}</span>
                     </div>
                     
-                    <span *ngIf="comment.user==user.id" [tooltip]="'delete'" placement="bottom" (click)="commentActions(comment.id,'delete')"class="actions mr-2 mb-2 icon2-delete sg-color cursor"></span>
-                    <span class="t-12 mr-2 mb-2 manatee-color text-nowrap">{{comment.created_date | formatTimeDifference}}</span>
+                    <span *ngIf="comment.user==user.id" [tooltip]="'delete'" placement="bottom" (click)="commentActions(comment.id,'delete')"class="actions me-2 mb-2 icon2-delete sg-color cursor"></span>
+                    <span class="t-12 me-2 mb-2 manatee-color text-nowrap">{{comment.created_date | formatTimeDifference}}</span>
                     
                 </div>
-                <span class="mr-2 mb-4 comment" *ngIf="comment.status && comment.status.type == 'pipeline'">
+                <span class="me-2 mb-4 comment" *ngIf="comment.status && comment.status.type == 'pipeline'">
                     <div class="d-flex flex-row align-items-center">
                         <i class="icon">
                             <span [ngClass]="comment.status['icon']" class="icon-status">
@@ -30,16 +30,16 @@
                                 <span class="path6"></span>
                             </span>
                         </i>
-                        <span class="t-12 s-color ml-2"> {{ comment.status['text'] }} </span>
+                        <span class="t-12 s-color ms-2"> {{ comment.status['text'] }} </span>
                     </div>
                 </span>
-                <span class="t-12 mr-2 mb-2 comment text-justify" [innerHtml]="comment.comment"></span>
+                <span class="t-12 me-2 mb-2 comment text-justify" [innerHtml]="comment.comment"></span>
                 <div *ngIf="!last" class="mt-auto hr bd-highlight"> </div>
         </div>
         <div *ngIf="comments.length ===  0" style="margin-top: 35%;" class="text-center shb-14 text-uppercase blue-haze-color">No
             Comments To Be Displayed</div>
     </div>
-    <div class="ml-2 mr-2" *ngFor="let field of fields">
+    <div class="ms-2 me-2" *ngFor="let field of fields">
         <app-input-fields [reset]="resetField" [fields]="field" [form]="form"></app-input-fields>
     </div>
     <footer class="footer mx-2">

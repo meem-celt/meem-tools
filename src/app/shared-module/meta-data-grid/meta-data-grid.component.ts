@@ -78,7 +78,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if(changes.config && changes.config.currentValue !== undefined) {
+    if (changes.config && changes.config.currentValue !== undefined) {
       this.config = changes.config.currentValue;
       this.config?.['metaDataConfig'] ? this.metaDataConfig = this.config['metaDataConfig'] : '';
     }
@@ -167,7 +167,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
             actions: [
               {
                 text: "Cancel",
-                class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+                class: "btn btn-light btn-lg sbh-14 d-color me-2",
                 onClick: () => {
                   this.dataShare.closeDialogBox();
                 }

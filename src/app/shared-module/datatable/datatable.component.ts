@@ -905,8 +905,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   getDataForTableUsingPost(submissionParams, updateAllCount) {
     this.dataAPI = this.service.postBaseURL('core/report/', submissionParams).subscribe((result) => {
-        this.count = result['recordsTotal'];
-        this.rows = [...result['results']];
+        if (result && Array.isArray(result)) {
+          this.rows = result;
+          this.count = result.length;
+        } else {
+          this.count = result['recordsTotal'];
+          this.rows = [...result['results']];
+        }
         this.loadingIndicator = false;
         this.initialLoad = false;
         this.outputRowCount(updateAllCount);
@@ -1052,7 +1057,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           actions: [
             {
               text: 'Cancel',
-              class: 'btn btn-light btn-lg sbh-14 d-color mr-2',
+              class: 'btn btn-light btn-lg sbh-14 d-color me-2',
               onClick: () => { }
             }, {
               text: 'Archive',
@@ -1574,7 +1579,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           actions: [
             {
               text: "Cancel",
-              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              class: "btn btn-light btn-lg sbh-14 d-color me-2",
               onClick: () => { }
             }, {
               text: "Delete",
@@ -1595,7 +1600,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           actions: [
             {
               text: "Cancel",
-              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              class: "btn btn-light btn-lg sbh-14 d-color me-2",
               onClick: () => { }
             }, {
               text: "Archive",
@@ -1616,7 +1621,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           actions: [
             {
               text: "Cancel",
-              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              class: "btn btn-light btn-lg sbh-14 d-color me-2",
               onClick: () => { }
             }, {
               text: "Unarchive",

@@ -1,4 +1,4 @@
-<div class="rounded wizard-outline p-2 mr-3">
+<div class="rounded wizard-outline p-2 me-3">
     <div class="d-flex justify-content-between">
         <div>
             <div class="sbh-12">{{ data.name }}</div>
@@ -27,7 +27,7 @@
                     placement="top">
                     {{ exhaustedValue | numberFormat: 2 }}
                 </span>
-                <span *ngIf="exhaustedValue > data.value" class="ml-1 ic-12 icon3-warning error-icon" placement="top"
+                <span *ngIf="exhaustedValue > data.value" class="ms-1 ic-12 icon3-warning error-icon" placement="top"
                     tooltip="Exhausted value is greater than the line item value" container="body"
                     (mouseover)="$event.stopPropagation()">
                     <span class="path1"></span>
