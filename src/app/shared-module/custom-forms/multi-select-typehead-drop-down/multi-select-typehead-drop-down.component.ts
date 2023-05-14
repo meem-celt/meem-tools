@@ -144,11 +144,14 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       let url = this.fields.metaData['setValueFromUrl']['url'];
       let field = this.fields.metaData['setValueFromUrl']['field'];
       let id = this.route.url.split('/').pop();
-      this.service.getBaseURL(url + id).subscribe(result => {
-        if (result?.results?.[0]?.[field]) {
-          this.updateValue(result.results[0][field]);
-        }
-      });
+      this.service.getBaseURL(`${url}${this.fields.metaData?.['setValueFromUrl']?.['skipId'] ? '' : id}`)
+        .subscribe(result => {
+          if (result?.results?.[0]?.[field]) {
+            this.updateValue(result.results[0][field]);
+          } else {
+            this.updateValue([result])
+          }
+        });
     }
   }
 
