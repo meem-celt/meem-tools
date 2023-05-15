@@ -75,7 +75,7 @@ export class PercentageCalculatorComponent implements AfterViewInit {
     this.form.controls[this.parentField].valueChanges.pipe().subscribe(result => {
       if (result) {
         let value = (this.fixedValue / result) * 100;
-        this.form.controls[this.fields.key].setValue(Number(value.toFixed(0)));
+        this.form.controls[this.fields.key].setValue(Number(value.toFixed(2)));
       }
     });
   }
