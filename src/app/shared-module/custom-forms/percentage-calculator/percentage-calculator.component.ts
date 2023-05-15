@@ -53,7 +53,7 @@ export class PercentageCalculatorComponent implements AfterViewInit {
 
   setFixedValue() {
     if (this.form.controls[this.fields.key]?.value && this.form.controls[this.parentField]?.value) {
-      this.fixedValue = Number(((this.form.controls[this.parentField].value * this.form.controls[this.fields.key].value) / 100).toFixed(2));
+      this.fixedValue = Number(((this.form.controls[this.parentField].value * this.form.controls[this.fields.key].value) / 100).toFixed(0));         
       if (this.form.get(this.lineItemQuantity)) {
         this.form.controls[this.lineItemQuantity].setValue(this.fixedValue);
       }
@@ -75,7 +75,7 @@ export class PercentageCalculatorComponent implements AfterViewInit {
     this.form.controls[this.parentField].valueChanges.pipe().subscribe(result => {
       if (result) {
         let value = (this.fixedValue / result) * 100;
-        this.form.controls[this.fields.key].setValue(Number(value.toFixed(2)));
+        this.form.controls[this.fields.key].setValue(Number(value.toFixed(0)));
       }
     });
   }
