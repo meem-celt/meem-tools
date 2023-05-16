@@ -191,7 +191,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
 
   outputFormGroup(formGroup) {
     this.secondFormGroup = formGroup;
-    this.secondFormGroup.valueChanges.pipe(debounceTime(500)).subscribe(event => {
+    this.secondFormGroup.valueChanges.pipe(debounceTime(1000)).subscribe(event => {
       this.processDataForSummaryWidget(event[this.arrayField]);
     });
     this.outputFormListener.emit(formGroup);
