@@ -5,7 +5,6 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { ClientNameConventionPipe } from 'src/app/shared-module/_pipes/clientNameConvention/client-name-convention.pipe';
 
 @Component({
   selector: 'app-channels',
@@ -29,13 +28,12 @@ export class ChannelsComponent implements OnInit {
     private breadcrumbService: BreadcrumbService, 
     private router: Router,
     private utilsService: UtilsService, 
-    private cdr: ChangeDetectorRef,
-    private clientNameConvention: ClientNameConventionPipe) {            
+    private cdr: ChangeDetectorRef) {            
   }
 
   ngOnInit(): void {
     this.dataShare.setPermission('admin');
-    this.clientNameConvention.transform(this.title).then((value: string) => this.title = value);
+    this.utilsService.setClientNameConventionForSentence(this.title).then((value: string) => this.title = value);
     this.dataShare.setStickyHeaderTitle({ 'page': 'allChannel', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({type: 'Channels', label: this.title, url: this.router.url });
     this.getAdvertiser();
