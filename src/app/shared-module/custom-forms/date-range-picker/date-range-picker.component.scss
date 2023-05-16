@@ -115,3 +115,11 @@ input:disabled,
 input[disabled] {
     cursor: not-allowed !important;
 }
+
+::ng-deep .eventDates {
+    background-color: #e5d9fd;
+}
+
+::ng-deep .availableDates {
+    border: 1px solid #19d27e;
+}

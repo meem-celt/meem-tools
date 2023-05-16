@@ -189,6 +189,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
       const date = data.view.date as Date;
       if (!this.lastKnownViewDate || this.lastKnownViewDate.toDateString() !== date.toDateString()) {
         if (data.view.mode === 'day') {
+          this.dateCustomClasses = [];
           this.lastKnownViewDate = date;
           this.listenToFieldChanges();
         }
@@ -465,7 +466,14 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
               }
             }
           );
-          this.service.getBaseURL(el.url + this.service.toQueryParams(this.payload)).subscribe((data: any) => this.dateCustomClasses = eval(el.eval))
+          this.service.getBaseURL(el.url + this.service.toQueryParams(this.payload)).subscribe((data: any) => {
+            if (this.dateCustomClasses) {
+              this.dateCustomClasses = this.dateCustomClasses.concat(eval(el.eval));
+            } else {
+              this.dateCustomClasses = eval(el.eval);
+            }
+            this.cdr.detectChanges();
+          })
         });
     })
   }
