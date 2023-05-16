@@ -99,7 +99,6 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
     this.setDefaultValueSelf();
     this.sharedValueByShareService();
     this.getValueByShareService();
-    this.processValueUsingEval();
     this.cdr.detectChanges();
   }
 
