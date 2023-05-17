@@ -186,7 +186,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   onOpenCalendar(container) {
     const store = container._store.source as BehaviorSubject<BsDatePickerStoreData>;
     store.subscribe((data) => {
-      const date = data.view.date as Date;
+      const date = new Date(data.view.date.getFullYear(), data.view.date.getMonth(), 1) as Date;
       if (!this.lastKnownViewDate || this.lastKnownViewDate.toDateString() !== date.toDateString()) {
         if (data.view.mode === 'day') {
           this.dateCustomClasses = [];
@@ -448,7 +448,8 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
         .subscribe(change => {
           this.payload = change;
           if (!this.lastKnownViewDate) {
-            this.lastKnownViewDate = new Date();
+            let date = new Date();
+            this.lastKnownViewDate = new Date(date.getFullYear(), date.getMonth(), 1);
           }
           let firstDate = format(new Date(this.lastKnownViewDate), 'yyyy-MM-dd');
           let lastDate = format(new Date(this.lastKnownViewDate.getFullYear(), this.lastKnownViewDate.getMonth() + 2, 0), 'yyyy-MM-dd');
@@ -456,7 +457,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
           this.payload = {
             ...this.payload,
             dateRange: `${firstDate},${lastDate}`,
-            [this.fields?.metaData?.['additionalKeys']?.["key"]] : additionalKey
+            [this.fields?.metaData?.['additionalKeys']?.["key"]]: additionalKey
           };
           Object.entries(this.payload).forEach(
             ([key, value]: any) => {
@@ -467,10 +468,12 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
             }
           );
           this.service.getBaseURL(el.url + this.service.toQueryParams(this.payload)).subscribe((data: any) => {
-            if (this.dateCustomClasses) {
-              this.dateCustomClasses = this.dateCustomClasses.concat(eval(el.eval));
-            } else {
-              this.dateCustomClasses = eval(el.eval);
+            if (data) {
+              if (this.dateCustomClasses) {
+                this.dateCustomClasses = this.dateCustomClasses.concat(eval(el.eval));
+              } else {
+                this.dateCustomClasses = eval(el.eval);
+              }
             }
             this.cdr.detectChanges();
           })
