@@ -842,7 +842,7 @@ export class UploadModalComponent {
     this.editMode = true;
     let docs = [...result['docs']]
     this.files = [...result['docs']];
-    this.supportingFiles = result['supportingDocs'];
+    this.supportingFiles = result?.['supportingDocs'] ?? [];
     if (this.editMode && !this.isSidePaneEditMode && this.isNewRecord) { //logic for editing files in new record
       this.files = [...this.copiedFiles]
     }
