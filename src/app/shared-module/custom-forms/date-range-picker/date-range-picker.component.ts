@@ -45,7 +45,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   placement = 'bottom';
   lastKnownViewDate: any;
   selectedDates: { date: Date; tooltipText: string; }[];
-  dateCustomClasses: any[];
+  dateCustomClasses: any[] = [];
   payload: any = {};
   showEventLegend: boolean = false;
   showLegends: boolean = false;
@@ -469,14 +469,10 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
           );
           this.service.getBaseURL(el.url + this.service.toQueryParams(this.payload)).subscribe((data: any) => {
             if (data) {
-              if (this.dateCustomClasses) {
-                this.dateCustomClasses = this.dateCustomClasses.concat(eval(el.eval));
-              } else {
-                this.dateCustomClasses = eval(el.eval);
-              }
+              this.dateCustomClasses = this.dateCustomClasses.concat(eval(el.eval));
             }
             this.cdr.detectChanges();
-          })
+          });
         });
     })
   }
