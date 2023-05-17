@@ -148,7 +148,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         .subscribe(result => {
           if (result?.results?.[0]?.[field]) {
             this.updateValue(result.results[0][field]);
-          } else {
+          } else if (this.fields.metaData?.['setValueFromUrl']?.['skipId']) {
             this.updateValue([result])
           }
         });
