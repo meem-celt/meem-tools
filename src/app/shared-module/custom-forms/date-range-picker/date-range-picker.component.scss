@@ -85,6 +85,7 @@ $availableDatesColor: #19d27e;
     color: $dark-gray;
     padding-left: 1em;
     line-height: 4em;
+    transform: translateY(8px);
     content: "Select Date Range";
 }
 
@@ -125,4 +126,8 @@ input[disabled] {
 
 ::ng-deep .available-border-color{
     border: 1px solid $availableDatesColor;
+}
+
+::ng-deep .bs-datepicker-body table.days span {
+    margin-top: 2px;
 }
