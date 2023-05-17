@@ -921,7 +921,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   getDataForTableUsingPost(submissionParams, updateAllCount) {
     this.dataAPI = this.service.postBaseURL('core/report/', submissionParams).subscribe((result) => {
         if (result && Array.isArray(result)) {
-          this.rows = result;
+          this.rows = DtExtraFilterUtils.paginate(result, this.limit, this.page);
           this.count = result.length;
         } else {
           this.count = result['recordsTotal'];
