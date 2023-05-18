@@ -469,11 +469,20 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id")) {
         let url = this.fields.url.split('?fields')[0] + 'count/?fields' + this.fields.url.split('?fields')[1] + 'id='.concat(this.form.controls[this.fields.key].value['id']);
         this.service.getBaseURL(url).subscribe(result => {
+          // This condition is used for the metric in goals creation
           if (result === 0) {
             this.setValue(null, true);
           }
         }, error => {
-          this.setValue(null, true);
+          if (error.status == 404) {
+            let url = this.fields.url.split('?fields')[0] + '/?fields' + this.fields.url.split('?fields')[1] + 'id='.concat(this.form.controls[this.fields.key].value['id']);
+            this.service.getBaseURL(url).subscribe(result => {
+              // Dont add error condition
+              if (result && result.hasOwnProperty('results') && result.results.length == 0) {
+                this.setValue(null, true);
+              }
+            }); 
+          }
         });
       }
 
