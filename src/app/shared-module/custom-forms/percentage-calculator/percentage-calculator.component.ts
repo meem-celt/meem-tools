@@ -88,7 +88,8 @@ export class PercentageCalculatorComponent implements AfterViewInit {
     } else {
       this.form.controls[this.fields.metaData.parentField].setValue(this.fixedValue, { emitEvent: false });
     }
-
+    this.form.controls[this.fields.metaData.parentField].markAsTouched();
+    this.form.controls[this.fields.metaData.parentField].markAsDirty();
     if (percentValue <= 0 || percentValue > 100) {
       this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.label.toUpperCase() + ' must be greater than 0 and less than or equal to 100' });
     } else {
