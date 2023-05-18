@@ -270,7 +270,7 @@ export class UploadModalComponent {
           const updatedForm = [...tempForm['entries']()];
           updatedForm.forEach(data => { form.append([data[0]],data[1]); });
           let ind = this.files.findIndex(ele => ele.id == this.documentIds[index]);
-          if (this.files[ind].lineItems.length > 0) {
+          if (this.files[ind]?.lineItems?.length) {
             let ids = [];
             this.files[ind].lineItems.forEach(ele => ids.push(ele.id));
             form.append('lineItems', JSON.stringify(ids));
