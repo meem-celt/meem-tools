@@ -98,7 +98,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     this.setSearchFilterByLocalStorageKey();
     this.setSearchFilterByKey();
     this.checkIfAppendId();
-    this.setDefaultLoggedInOrgUser();
+    this.setDefaultLoggedInUser();
     // remove multiple objects with same ids
     if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.length > 0) {
       const filteredArr = this.form.controls[this.fields.key].value.reduce((acc, current) => {
@@ -728,13 +728,13 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     }
   }
 
-  setDefaultLoggedInOrgUser() {
+  setDefaultLoggedInUser() {
     if (this.fields && this.fields.metaData && this.fields.metaData['setDefaultLoggedInOrgUser']) {
-      this.service.getSalesPersonId(this.userService.userProfileDetails?.id).subscribe(salesPerson => {
+      this.service.getBaseURL(eval(this.fields.metaData?.["url"])).subscribe(salesPerson => {
         if (salesPerson.results.length) {
           this.form.controls[this.fields.key].setValue([salesPerson.results?.[0]]);
         }
-      })
+      });
     }
   }
 
