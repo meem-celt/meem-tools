@@ -468,9 +468,8 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
             }
           );
           this.service.getBaseURL(el.url + this.service.toQueryParams(this.payload)).subscribe((data: any) => {
-            if (data) {
-              this.dateCustomClasses = this.dateCustomClasses.concat(eval(el.eval));
-            }
+            eval(this.fields.metaData?.["dateCustomClassReset"]);
+            this.dateCustomClasses = this.dateCustomClasses.concat(eval(el.eval));
             this.cdr.detectChanges();
           });
         });
