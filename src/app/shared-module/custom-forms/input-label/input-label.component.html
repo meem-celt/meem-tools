@@ -5,7 +5,7 @@
         {{ ((fields.label | clientNameConvention | async) ?? fields.label) + (horizontalOrientation && !fields.metaData?.isExcludeDash ? ' - ' : '') }}
         <span *ngIf="fields.required && !fields?.metaData?.hideRequired" class="px-1 danger-color">*</span>
         <a *ngIf="tooltipText" [tooltip]="tooltipText | clientNameConvention | async" container="body" 
-            class="label-tooltip" placement="right">
+            class="label-tooltip" placement="{{ fields?.metaData?.placement ?? 'right' }}">
             <div class="icon3-info-3 fs-12 ms-1"></div>
         </a>
         <div *ngIf="fields.label && fields?.metaData?.labelIcon" class="iconClass row ps-3 align-items-center">
