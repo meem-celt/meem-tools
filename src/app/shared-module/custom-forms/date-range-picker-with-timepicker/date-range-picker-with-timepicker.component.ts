@@ -257,7 +257,7 @@ export class DateRangePickerWithTimepickerComponent extends ParentComponent impl
           if (val) {
             const lookUpId = this.form.controls[meta['lookUpKey']].value.id || this.form.controls[meta['lookUpKey']].value;
             this.service.getBaseURL(meta['lookUpUrl'] + lookUpId).subscribe(res => {
-              if (res && res.results && meta['range_keys'] && meta['range_keys']['start_date'] && meta['range_keys']['end_date']) {                
+              if (res?.results?.length && meta['range_keys'] && meta['range_keys']['start_date'] && meta['range_keys']['end_date']) {                
                 let startDate = res.results[0][meta['range_keys']['start_date']];
                 let endDate = res.results[0][meta['range_keys']['end_date']];
 
