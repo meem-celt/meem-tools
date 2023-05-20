@@ -64,7 +64,7 @@ export class ExecutionPlannerService {
       combineLatest(lookUpKeysChangeListeners).pipe(pairwise(), debounceTime(1000)).subscribe(([previousValue, currentValue]) => {
         if (Object.keys(currentValue).length === lookUpKeys.length) {
           if (((type === 'recommendationData' && parentFormGroup.touched && parentFormGroup.valid
-            && Object.entries(previousValue).toString() !== Object.entries(currentValue).toString()
+            && !Object.values(currentValue).some(el => !el)
             && this.isRecommendationAPIEnable) || type === 'executionPlannerData')
             && meta?.url) {
             let params = this.simpleBulkService.setParams(parentFormGroup, meta);
