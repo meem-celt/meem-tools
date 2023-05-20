@@ -10,7 +10,8 @@ import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'wizard-simple-bulk-operation',
-  templateUrl: './simple-bulk-operation.component.html'
+  templateUrl: './simple-bulk-operation.component.html',
+  providers : [ExecutionPlannerService]
 })
 export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   @Output() valueUpdated = new EventEmitter<boolean>();

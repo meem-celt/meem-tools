@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { ChangeDetectorRef, Injectable } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
 import { combineLatest, pairwise, debounceTime, lastValueFrom, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
@@ -15,7 +15,8 @@ export class ExecutionPlannerService {
   meta = {};
   constructor(private api: ApiService,
     private dataShare: DataShareService,
-    private simpleBulkService: SimpleBulkOperationService) {
+    private simpleBulkService: SimpleBulkOperationService,
+    private cdr: ChangeDetectorRef) {
       this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
         if (result === true && this.meta?.['getExecutionDataOnRemove']) {
           const lookUpKey = this.meta['getExecutionDataOnRemove']?.["key"] ?? '';
@@ -47,6 +48,7 @@ export class ExecutionPlannerService {
       }
       if (Array.isArray(overALlErrors?.[0]?.['over_all_errors'])) {
         formArray['customWarning'] = overALlErrors[0]['over_all_errors'];
+        this.cdr.detectChanges();
       }
     }
   }
