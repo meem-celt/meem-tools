@@ -8,6 +8,7 @@ import { lastValueFrom, forkJoin, Observable, map, catchError, of, tap } from 'r
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { UntypedFormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
+import { Utility } from 'src/app/_helper/utils';
 
 @Injectable()
 export class WizardService {
@@ -142,10 +143,10 @@ export class WizardService {
         let isTargetingComponent = metaDataURL['isTargetingComponent'];
         const responseFromApi = this.responseFromApi;
         if (excludingKeysFromJSON && Array.isArray(excludingKeysFromJSON)) {
-            newSubmitFormData = Object.entries(submitFormData).filter(entery => !excludingKeysFromJSON.includes(entery[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+            newSubmitFormData = Utility.excludeKeysFromJSON(submitFormData, excludingKeysFromJSON);
         }
         if (includingKeysFromJSON && Array.isArray(includingKeysFromJSON)) {
-            newSubmitFormData = Object.entries(submitFormData).filter(entery => includingKeysFromJSON.includes(entery[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+            newSubmitFormData = Utility.includeKeysFromJSON(submitFormData, includingKeysFromJSON);
             if (isTargetingComponent) {
                 newSubmitFormData = newSubmitFormData['targetingJSON'];
             }
@@ -166,15 +167,22 @@ export class WizardService {
             if (reformedData?.length) {
                 let apiArray: Observable<any>[] = [];
                 reformedData.forEach((rowData: any, index: number) => {
+                    const keyForPatchReq = metaDataURL?.['keyForPatchReq'] && rowData?.[metaDataURL.keyForPatchReq] ? rowData[metaDataURL.keyForPatchReq] : (rowData?.id ?? '');
                     if (metaDataURL?.addResponseKey) {
-                        rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
+                        if (Array.isArray(responseFromApi)) {
+                            if (metaDataURL?.includeKeysFromResponse) {
+                                rowData = Utility.includeKeysFromJSON(rowData, metaDataURL.includeKeysFromResponse);
+                            }
+                        } else {
+                            rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
+                        }
                     }
                     if (metaDataURL?.sessionStorageKey) {
                         const sessionStorageRes = JSON.parse(sessionStorage.getItem(metaDataURL.sessionStorageKey));
                         sessionStorageRes ? rowData = { ...rowData, ...{ [metaDataURL.sessionStorageKey]: sessionStorageRes } } : '';
                     }
-                    if (rowData?.id) {
-                        apiArray.push(this.service.patchBaseURL(createEditUrl, rowData.id, rowData).pipe(catchError(err => { err?.error ? err.error['apiStatus'] = err.status : ''; return of(err?.error); })));
+                    if (keyForPatchReq) {
+                        apiArray.push(this.service.patchBaseURL(createEditUrl, keyForPatchReq, rowData).pipe(catchError(err => { err?.error ? err.error['apiStatus'] = err.status : ''; return of(err?.error); })));
                     } else {
                         apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; return of(error?.error); })));
                     }
