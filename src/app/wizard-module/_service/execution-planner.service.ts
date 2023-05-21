@@ -73,7 +73,7 @@ export class ExecutionPlannerService {
             this.dataShare.setLoaderState({ loading: true });
             const api = meta?.apiType === 'get' ? this.api.getBaseURL(meta.url + this.api.toQueryParams(params)) : this.api.postBaseURL(meta.url, this.api.toQueryParams(params));
             lastValueFrom(api).then(result => {
-              if (result?.meta_data && Array.isArray(result?.data)) {
+              if (result?.meta_data && Object.keys(result.meta_data).length > 0 && Array.isArray(result?.data)) {
                 if (Array.isArray(meta?.updateDataKeys)) {
                   meta.updateDataKeys.forEach(el => {
                     if (parentFormGroup?.controls?.[el] && (result.meta_data?.[el] || !isNaN(result.meta_data[el]))) {
