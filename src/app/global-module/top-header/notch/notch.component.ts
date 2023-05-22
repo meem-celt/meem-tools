@@ -106,7 +106,7 @@ export class NotchComponent implements OnInit {
   ngOnInit(): void {
     this.service.getConfiguration('type=Dashboard').subscribe({ next: result => {
       let notch = result.find(dash => dash.name == 'notch');
-      this.hideNotch = !!notch?.config?.hide;
+      this.hideNotch = !notch?.config?.show;
 
       if (!this.hideNotch) {
         this.resultData = new Notch();
