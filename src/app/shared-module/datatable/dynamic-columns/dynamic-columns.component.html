@@ -1,0 +1,27 @@
+<div clickOutside (clickOutside)="columnSelection=false;">
+    <div data-toggle="dropdown" class="d-flex align-items-center justify-content-between cursor" [ngClass]="columnSelection ? 'w-color': 'sg-color'" (click)="columnSelection=!columnSelection">
+        <span class="icon2-modify ic-16"></span>
+        <div class="d-flex align-items-center justify-content-center icon-chevron-right sbh-16 cursor"
+            style="transition: .3s all;" [style.transform]="!columnSelection ? 'rotate(90deg)' : 'rotate(-90deg)'">
+        </div>
+    </div>
+    <div class="dropdown-menu dropdown-menu-right"   [ngClass]="columnSelection?'display-dropdown':''" #columnSelectionTarget>
+        <div class="d-flex align-items-center justify-content-between">
+            <span class="title">Dimensions</span>
+            <span class="btn btn-link btn-sm me-2" (click)="reset();">Reset</span>
+        </div>
+        <div class="dropdown-divider"></div>
+            <div class="checkbox-list">
+                <div *ngFor="let cols of dynamicColumns;let i=index" class="custom-control custom-checkbox">
+                    <input type="checkbox" class="form-check-input" [id]="cols.id" [checked]="cols.isChecked"  (click)="columnSelectionChange($event, i)">
+                    <label class="custom-control-label checkbox-text" [for]="cols.id"> {{ cols.displayName }}</label>
+                </div>
+            </div>
+        <div class="dropdown-divider"></div>
+        <div class="footer">
+            <button type="reset" class="btn btn-light" (click)="columnSelection = !columnSelection;">Cancel</button>
+            <button type="submit" class="btn btn-primary" (click)="applyChanges();columnSelection=false;">Apply</button>
+        </div>
+    </div>
+    
+</div>

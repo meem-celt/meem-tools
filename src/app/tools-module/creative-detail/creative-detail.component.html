@@ -2,7 +2,7 @@
     <div class="w-100 main">
         <div class="row mx-0 col-12 p-0">
             <div class="caption d-flex w-100" @title>
-                <div class="col-6 pl-0 h-100">
+                <div class="col-6 ps-0 h-100">
                     <app-entity-options [advertiser]="data?.advertiser?.name" [brand]="data?.brand?.name" 
                       [loaded]="loaded"></app-entity-options>
                 </div>
@@ -12,7 +12,7 @@
                     <div class="row mx-0 d-flex justify-content-between">
                         <app-meta-data-grid [entityId]="id" [componentName]="'CreativesDetailComponent'" [metaDataConfig]="metaDataConfig" 
                             (expandEvent)="expandMetaData = $event" (outputData)="getBaseData($event)"></app-meta-data-grid>
-                        <div class="w-46 pr-0 pl-4 col">
+                        <div class="w-46 pe-0 ps-4 col">
                             <div *ngIf="!expandMetaData && data && (data.type.key == 'image' || data.type.key == 'video')" 
                                 class="w-100 h-100 px-0 col card rounded bvh-color d-flex justify-content-center align-items-center">
                                 <img *ngIf="data.type.key == 'image'" [src]="data.file.file" alt="" class="bordered-image">

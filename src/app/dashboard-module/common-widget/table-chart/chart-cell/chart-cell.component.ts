@@ -14,6 +14,7 @@ export class ChartCellComponent implements OnInit {
   currencyFormat: string;
   decimalsFormat: number;
   dateFormat = "dd MMM '''yy";
+  progressBarPercentage: number;
 
   constructor(private preference: PrefrencesService) { }
 
@@ -25,9 +26,12 @@ export class ChartCellComponent implements OnInit {
     if (this.config?.meta?.dateFormat) {
       this.dateFormat = this.config.meta.dateFormat;
     }
+    if (this.config.columnType == 'progressBar') {
+      this.progressBarPercentage = this.getProgressBarPercentage();
+    }
   }
 
-  progressBarPercentage() {
+  getProgressBarPercentage() {
     let backgroundValue = this.row[JSON.parse(this.config.value)['backgroundKey']];
     let barValue = this.row[JSON.parse(this.config.value)['barKey']];
 

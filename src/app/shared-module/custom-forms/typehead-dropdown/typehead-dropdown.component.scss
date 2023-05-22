@@ -90,9 +90,12 @@ label {
   .input-group-text {
     background-color: transparent;
     border: solid 1px $slate-gray;
-    border-right: unset;
+    border-right: none;
+    height: 2.3rem;
     border-bottom-left-radius: 6px;
     border-top-left-radius: 6px;
+    border-bottom-right-radius: 0px !important;
+    border-top-right-radius: 0px !important;
   }
 }
 
@@ -107,4 +110,18 @@ input:not(:placeholder-shown) {
 .typehead-dropdown-scroller {
   max-height: 200px;
   overflow-y: auto;
+}
+
+.warning-border {
+  border-color: $tango-orange !important;
+}
+
+.warning-border:focus + .warning-button {
+  border: 2px solid $tango-orange !important;
+}
+
+.warning-button {
+  border: 1px solid $tango-orange !important;
+  border-left: none !important;
+  box-sizing: border-box !important;
 }

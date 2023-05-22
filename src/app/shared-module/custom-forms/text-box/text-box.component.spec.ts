@@ -13,7 +13,6 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { HttpClientService } from 'src/app/_services/http-client.service';
 import { CacheService } from 'src/app/_services/cache.service';
 import { AppConfig } from 'src/app/app.config';
-import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
@@ -23,13 +22,11 @@ import { FieldControlService } from '../_service/field-control.service';
 import { RouterModule } from '@angular/router';
 import { TreeModule } from '@circlon/angular-tree-component';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
-import { ChartistModule } from 'ng-chartist';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { TimepickerModule } from 'ngx-bootstrap/timepicker';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { NgxDocViewerModule } from 'ngx-doc-viewer';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { ImageCropperModule } from 'ngx-image-cropper';
@@ -78,8 +75,8 @@ describe('TextBoxComponent', () => {
         CommonModule,
         NgxDatatableModule,
         ReactiveFormsModule,
-        NgxFileDropModule,
         NgxDocViewerModule,
+        NgxFileDropModule,
         ImageCropperModule,
         BsDatepickerModule.forRoot(),
         ModalModule.forRoot(),
@@ -88,9 +85,7 @@ describe('TextBoxComponent', () => {
         BsDropdownModule.forRoot(),
         TimepickerModule.forRoot(),
         RouterModule,
-        TooltipModule.forRoot(),
-        AccordionModule.forRoot(),
-        ChartistModule
+        AccordionModule.forRoot()
       ],
       declarations: [
         TextBoxComponent
@@ -103,7 +98,6 @@ describe('TextBoxComponent', () => {
         HttpClientService,
         CacheService,
         AppConfig,
-        ClientNameConventionService,
         PageComponentActionsService,
         PrefrencesService,
         FormatTimePipe,

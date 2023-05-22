@@ -131,9 +131,10 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       params['fields'] = Object.keys(this.mappingConfigForLineItemMetaGoalTemplate).join(',');
       params['depth'] = 1;
       params['get_raw_processed'] = true;
+      params['noPagination'] = true;
       this.api.getLineItemCore(this.api.toQueryParams(params)).subscribe(result => {
-        if (result && result.results) {
-          this.allLineItemMeta = result.results;
+        if (result) {
+          this.allLineItemMeta = result;
         }
       });
     } else {
@@ -489,7 +490,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     } else {
       this.tabNotmoved.emit(1);
       this.isValid.emit(true);
-      this.utilService.setToast('', { html: '<span class="icon2-failed" style="font-size: 14px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span><span class="ml-2 d-color op5">Form is incomplete</span>' });
+      this.utilService.setToast('', { html: '<span class="icon2-failed" style="font-size: 14px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span><span class="ms-2 d-color op5">Form is incomplete</span>' });
     }
   }
 

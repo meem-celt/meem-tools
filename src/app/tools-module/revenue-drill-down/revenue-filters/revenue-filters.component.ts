@@ -43,7 +43,7 @@ export class RevenueFiltersComponent implements OnInit {
 
   getPartners() {
     this.service.getProgrammaticPartners().subscribe(result => {
-      this.programmaticPartners = result['results'];
+      this.programmaticPartners = result;
     })
   }
 

@@ -10,6 +10,7 @@ export class AppConfig {
     
     public readonly baseUrl = this.gethost();
     public readonly login = this.gethost() + 'o/token/';
+    public readonly logout = this.gethost() + 'auth/logout/';
     public readonly mfaLoginStep1 = this.gethost() + 'auth/login/'
     public readonly mfaLoginStep2 = this.gethost() + 'accounts/generate_token/'
 
@@ -28,6 +29,7 @@ export class AppConfig {
     public readonly lineItem = this.gethost() + 'core/lineItem/';
     public readonly goal = this.gethost() + 'core/goal/';
     public readonly ticket = this.gethost() + 'core/ticket/';
+    public readonly ticketTimeline = this.gethost() + 'core/change_history/get_field_change_data/?content_type__model=ticket&object_id=';
     public readonly salesxLineItemUrl = this.gethost() + 'salesx/lineItem/';
     public readonly radioButtonOptions = this.gethost() + 'cosmetix/radioButtonOptions/';
     public readonly checkboxOptions = this.gethost() + 'cosmetix/checkboxOptions/';
@@ -91,4 +93,7 @@ export class AppConfig {
     public readonly newsFeed = this.gethost() + 'core/news_feed/';
     public readonly pushNotification = this.gethost() + 'push_notification/';
     public readonly configuration = this.gethost() + 'cosmetix/configuration/?fields=name,config&noPagination=true&is_active=true&';
+    public readonly googleSSOLoginStep1 = this.gethost() + 'accounts/get_google_oauth_link/'
+    public readonly googleSSOLoginStep2 = this.gethost() + 'accounts/handle_oauth_auth_code_token_based/'
+    public readonly oneloginSSOLoginStep2 = this.gethost() + 'accounts/auth/'
 }

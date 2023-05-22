@@ -29,6 +29,9 @@ export class FormatNumberCommasPipe implements PipeTransform {
 
   transform(value: any, options?: any): any {
     value = value? parseFloat(value.toString().replace(',', '')) : 0;
+    if (isNaN(value)) {
+      value = 0;
+    }
     const type  = options?.type;
     let formattedValue = value;
     let currencySymbol = '';

@@ -1,11 +1,11 @@
 .icon2-chevron-left, .icon2-chevron-right {
     bottom: 17.5px;
 
-    &.A2V {
+    &.w1h2 {
         bottom: 27.5px;
     }
 
-    &.A1 {
+    &.w2h2 {
         bottom: 37.5px;
     }
 }
@@ -31,10 +31,10 @@
 }
 
 div {
-    &.A2V {
+    &.w1h2 {
         padding: 5px 10px 10px 10px;
     }
-    &.A2H {
+    &.w2h1 {
         padding: 15px 15px 20px 20px;
     }
 }

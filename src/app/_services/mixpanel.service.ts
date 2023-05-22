@@ -67,7 +67,7 @@ export class MixpanelService {
   }
 
   loginError(errorDetails: string) {
-    mixpanel.track('LoginError', {
+    this.track('LoginError', {
       'ErrorType': errorDetails,
       'Attempt': ++this.attemptsTaken
     });
@@ -80,6 +80,10 @@ export class MixpanelService {
   }
 
   /********** DATATABLE EVENTS **********/
+  setFirstTab(name: string) {
+    this.tabName = name;
+  }
+
   tabClicked(name: string, expanded: boolean) {
     this.tabName = name;
     this.tabExpand = expanded;

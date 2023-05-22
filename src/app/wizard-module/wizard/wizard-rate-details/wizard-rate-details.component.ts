@@ -8,6 +8,7 @@ import { VoiroUtility } from 'src/app/_utility/voiro.utility';
 import { FlipkartService } from 'src/app/_services/flipkart.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Utility } from 'src/app/_helper/utils';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 
 @Component({
   selector: 'wizard-rate-details',
@@ -45,6 +46,7 @@ export class WizardRateDetailsComponent implements OnInit {
   rateCardTreeDisabled: boolean = false;
   setFields: any[] = [];
   exchangeRate: number;
+  fieldConfiguration: BaseInputField<any>[];
 
   constructor(
     private dataShare: DataShareService,
@@ -106,6 +108,9 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   addActualRateExchangeInformation(rateId: any) {
+    if (!rateId) {
+      return;
+    }
     const lead = JSON.parse(sessionStorage.getItem('wizard'))['lead'];
     this.service.getLead(lead['id'].toString().concat('/getExchangeRate'), { 'rateId': rateId }).subscribe({ next: result => {
       if (result['baseCurrencyShortForm'] != result['targetCurrencyShortForm']) {
@@ -243,7 +248,7 @@ export class WizardRateDetailsComponent implements OnInit {
 
   submitForm(event: any) {
     if (event) {
-      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('wizard')), event);
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('wizard')), event, this.fieldConfiguration);
       Object.assign(data, { discount: this.discount });
       sessionStorage.setItem('wizard', JSON.stringify(data));
     }
@@ -254,7 +259,7 @@ export class WizardRateDetailsComponent implements OnInit {
       if (event?.rateCard && Object.keys(event?.rateCard)?.length && event?.rateCard?.id) {
         event.rateCard = event.rateCard.id;
       }
-      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('wizardProcessed')), event);
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('wizardProcessed')), event, this.fieldConfiguration);
       sessionStorage.setItem('wizardProcessed', JSON.stringify(data));
     }
     setTimeout(() => {

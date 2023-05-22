@@ -6,13 +6,13 @@ import { AuthenticationService } from '../../_services/authentication.service';
 import { TextboxField } from '../../shared-module/custom-forms/text-box/textbox.field';
 import { BaseInputField } from '../../shared-module/custom-forms/base-input.field';
 import { environment } from '../../../environments/environment';
-import { MessagingService } from '../../_services/messaging.service';
 import { ApiService } from '../../_services/api.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { NgxOtpField } from '../../shared-module/custom-forms/ngx-otp-input/ngx-otp-input.field';
 import { StartupService } from '../../_services/startUp.service';
-import { UserService } from '../../_services/user.service';
+import { Client } from './client.model';
+import { AppConfig } from 'src/app/app.config';
 
 @Component({
   selector: 'app-login',
@@ -23,10 +23,10 @@ export class LoginComponent implements OnInit {
   loginForm: UntypedFormGroup;
   data: LoginModel;
   returnUrl: string;
-  loginFields: any[];
+  loginFields: BaseInputField<any>[];
   errorMessage: string;
   successMessage: string;
-  client: {client_id: string, client_logo: string};
+  client: Client;
   forgotPassword: boolean;
   buttonText: string;
   forgotPasswordSuccess = false;
@@ -41,17 +41,19 @@ export class LoginComponent implements OnInit {
   uidb36: string;
   key: string;
   submitForm = 0;
+  googleSSOEnabled: boolean;
+  oneloginSSOEnabled: boolean;
+  enableVoiroLogin: boolean;
 
   constructor(private authService: AuthenticationService,
     public router: Router,
     private route: ActivatedRoute,
-    private messagingService: MessagingService,
     private service: ApiService,
     private dataShare: DataShareService,
     private mixpanelService: MixpanelService,
     private startUpService: StartupService,
-    private userService: UserService,
-    public cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef,
+    private config: AppConfig) {
   } 
 
   ngOnInit() {
@@ -66,6 +68,12 @@ export class LoginComponent implements OnInit {
         this.createLoginForm();
       }
     });
+    const stateData = this.router.getCurrentNavigation().extras.state;
+    if (stateData && Object.keys(stateData).length > 0) {
+      if (stateData.hasOwnProperty("errorMessage")) {
+        this.errorMessage = stateData["errorMessage"];
+      }
+    }
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/core';
   }
 
@@ -78,7 +86,7 @@ export class LoginComponent implements OnInit {
     this.resetPasswordSuccess = false;
     this.mfaOTPPage = false;
     this.buttonText = 'Login';
-    let login: BaseInputField<any>[] = [
+    this.loginFields = [
       new TextboxField({
         key: 'username',
         label: 'USERNAME',
@@ -99,8 +107,6 @@ export class LoginComponent implements OnInit {
         }
       })
     ];
-
-    this.loginFields = login.sort((a, b) => a.order - b.order);
   }
 
   createForgotForm() {
@@ -111,7 +117,7 @@ export class LoginComponent implements OnInit {
     this.resetPasswordSuccess = false;
     this.mfaOTPPage = false;
     this.buttonText = 'Send reset link';
-    let forgot: BaseInputField<any>[] = [
+    this.loginFields = [
       new TextboxField({
         key: 'email',
         label: 'EMAIL',
@@ -124,7 +130,6 @@ export class LoginComponent implements OnInit {
         }
       }),
     ];
-    this.loginFields = forgot;
   }
 
   createResetPasswordForm() {
@@ -134,7 +139,7 @@ export class LoginComponent implements OnInit {
     this.resetPasswordSuccess = false;
     this.mfaOTPPage = false;
     this.buttonText = 'Reset Password';
-    let forgot: BaseInputField<any>[] = [
+    this.loginFields = [
       new TextboxField({
         key: 'password',
         label: 'new password',
@@ -156,7 +161,6 @@ export class LoginComponent implements OnInit {
         }
       })
     ];
-    this.loginFields = forgot;
   }
 
   createMFAOTPForm() {
@@ -168,18 +172,6 @@ export class LoginComponent implements OnInit {
     this.resetPasswordSuccess = false;
     this.mfaOTPPage = true;
     this.buttonText = 'Verify';
-    let otp: BaseInputField<any>[] = [
-      new NgxOtpField({
-        key: 'code',
-        label: '',
-        required: true,
-        order: 1,
-        metaData: {
-          hideRequired: true
-        }
-      }),
-    ];
-
     this.loginFields = [
       new NgxOtpField({
         key: 'code',
@@ -267,7 +259,7 @@ export class LoginComponent implements OnInit {
   login(data: any) {
     data = Object.assign({}, data, environment.test_user);
     this.authService.login(data).subscribe({ next: result => {
-      this.setUserAfterLogin();
+      this.authService.setUserAfterLogin();
     }, error: error => {
       this.dataShare.setLoaderState({ loading: false });
       this.submitButtonDisabled = false;
@@ -313,7 +305,7 @@ export class LoginComponent implements OnInit {
     data.username = this.userName;
     data.ephemeral_token = this.ephemeralToken;
     this.authService.loginMFAStep2(data).subscribe({ next: result => {
-      this.setUserAfterLogin();
+      this.authService.setUserAfterLogin();
     }, error: error => {
       this.submitButtonDisabled = false;
       this.dataShare.setLoaderState({ loading: false });
@@ -332,20 +324,26 @@ export class LoginComponent implements OnInit {
     this.loginMFAStep1({}, true);
   }
 
-  setUserAfterLogin() {
-    this.userService.load().subscribe(result => {
-      this.mixpanelService.addSuperProperties();
-      this.mixpanelService.loggedIn();
-      this.messagingService.requestPermission();
-      this.messagingService.receiveMessage();
-      this.router.navigateByUrl(this.userService.userProfileDetails.starting_page);
-      this.dataShare.setLoaderState({ loading: false });
-    });
-  }
-
   getClientBase() {
     this.client = this.startUpService.startupData;
     this.mfaEnabled = this.client ? this.client['enable_two_factor_authentication'] : false;
+    this.googleSSOEnabled = this.client ? this.client['enable_google_sso'] : false;
+    this.oneloginSSOEnabled = this.client ? this.client['enable_onelogin_sso'] : false;
+    this.enableVoiroLogin = this.client ? this.client['enable_voiro_login'] : false;
+  }
+
+  loginWithSSO(provider: string) {
+    this.dataShare.setLoaderState({ loading: true, loaderSize: 5 });
+    switch(provider) {
+      case 'google':
+        this.service.getBaseURL(this.config.googleSSOLoginStep1).subscribe(result => {
+          window.location = result.link;
+        });
+        break;
+      case 'onelogin':
+        window.location.replace(this.client.one_login_auth_code_url); 
+        break;
+    }
   }
 
   @HostListener('window:keydown', ['$event'])

@@ -265,12 +265,10 @@ export class UploadModalComponent {
         if (this.formGroupName == LEAD_UPLOAD_RO) {
           form = new FormData();
           let tempForm = new FormData();
-          const values = this.fieldCS.toValues(this.formFields, doc);
+          const values = this.fieldCS.toValues(this.formFields, doc, true);
           tempForm = this.fieldCS.toFormDataFromJSON(values);
           const updatedForm = [...tempForm['entries']()];
-          updatedForm.forEach(data => {
-            values['is_ro_number_locked'] && data[0] == 'roNumber' ? '' : form.append([data[0]],data[1]);
-          });
+          updatedForm.forEach(data => { form.append([data[0]],data[1]); });
           let ind = this.files.findIndex(ele => ele.id == this.documentIds[index]);
           if (this.files[ind].lineItems.length > 0) {
             let ids = [];
@@ -802,7 +800,7 @@ export class UploadModalComponent {
       actions: [
         {
           text: "Cancel",
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          class: "btn btn-light btn-lg sbh-14 d-color me-2",
           onClick: () => { }
         }, {
           text: "Delete",
@@ -844,7 +842,7 @@ export class UploadModalComponent {
     this.editMode = true;
     let docs = [...result['docs']]
     this.files = [...result['docs']];
-    this.supportingFiles = result['supportingDocs'];
+    this.supportingFiles = result?.['supportingDocs'] ?? [];
     if (this.editMode && !this.isSidePaneEditMode && this.isNewRecord) { //logic for editing files in new record
       this.files = [...this.copiedFiles]
     }

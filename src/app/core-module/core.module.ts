@@ -11,7 +11,6 @@ import { LeadDetailComponent } from './lead-detail/lead-detail.component';
 import { DeliveryStatusComponent } from './lead-detail/delivery-status/delivery-status.component';
 import { DeliveryCardsComponent } from './lead-detail/delivery-status/delivery-cards/delivery-cards.component';
 import { LineItemDetailComponent } from './line-item-detail/line-item-detail.component';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { GoalDetailComponent } from './goal-detail/goal-detail.component';
 import { GoalDeliveryStatusComponent } from './goal-detail/goal-delivery-status/goal-delivery-status.component';
 import { OverallComponent } from './lead-summary/revenue/overall/overall.component';
@@ -48,8 +47,7 @@ import { AdDeliveryStatusComponent } from './ad-detail/ad-delivery-status/ad-del
     CommonModule,
     CoreRoutingModule,
     SharedModuleModule,
-    ReactiveFormsModule,
-    TooltipModule.forRoot()
+    ReactiveFormsModule
   ]
 })
 export class CoreModule { }
