@@ -224,6 +224,7 @@ export class UtilsService {
         tooltip = 'Lead';
         break;
       case 'lineItem': 
+      case 'lineitem':
         url = url.replace('{page}', 'lineItemDetail');
         icon = 'icon2-line-item';
         tooltip = 'Line Item';
@@ -787,8 +788,8 @@ export class UtilsService {
   
   getUrlBasedOnContentType(type) {
     switch(type) {
-      case 'Lead': return this.config.lead.replace(this.config.baseUrl,'');
-      case 'Campaign': return this.config.campaign.replace(this.config.baseUrl,'');
+      case 'Lead':case 'lead': return this.config.lead.replace(this.config.baseUrl,'');
+      case 'Campaign': case 'campaign': return this.config.campaign.replace(this.config.baseUrl,'');
       case 'lineitem': case 'lineItem': case 'Line item': return this.config.lineItem.replace(this.config.baseUrl,'');
       case 'Proposal': return this.config.proposal.replace(this.config.baseUrl,'');
       case 'Proposal line item': return this.config.proposalLineItem.replace(this.config.baseUrl,'');

@@ -1,6 +1,6 @@
 @import 'voiro-color';
 
-.rate-card-tree {
+:host ::ng-deep .rate-card-tree {
     .node-content-wrapper, .tree-children {
         position: relative;
     }

@@ -28,13 +28,16 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
     private cdr: ChangeDetectorRef,
     private injector: Injector) {
     super(injector);
-    this._bsDatePicker.dateInputFormat = 'DD MMM \'YY';
-    this._bsDatePicker.isAnimated = true;
-    this._bsDatePicker.adaptivePosition = false;
-    this._bsDatePicker.showWeekNumbers = false;
-    this._bsDatePicker.minMode = 'day';
-    this._bsDatePicker.containerClass = 'theme-default single-date-picker-text';
-    this._bsDatePicker.customTodayClass = 'custom-today-class';
+    this.bsConfig = Object.assign({}, {
+      containerClass: 'theme-default date-range-picker-text',
+      rangeInputFormat: 'DD MMM \'YY',
+      isAnimated: true,
+      rangeSeparator: ' - ',
+      adaptivePosition: true,
+      showWeekNumbers: false,
+      showPreviousMonth: false,
+      customTodayClass: 'custom-today-class',
+    });
   }
   ngAfterViewInit() {
     this.getHeight();
@@ -78,10 +81,12 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
           this.minDate = new Date();
           break;
         default:
-          this.form.controls[this.fields.metaData['minDate']].valueChanges.subscribe(result => {
-            this.minDate = new Date(result);
-            this.minDate.setHours(0, 0, 0, 0);
-          });
+          if (this.form.controls[this.fields.metaData['minDate']]) {
+            this.form.controls[this.fields.metaData['minDate']].valueChanges.subscribe(result => {
+              this.minDate = new Date(result);
+              this.minDate.setHours(0, 0, 0, 0);
+            });
+          }
           break;
       }
       if (this.minDate) {
@@ -144,13 +149,14 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
     }
   }
 
-
   closeable(event) {
     this.datepickerOpen = false;
     if (!event) {
+      Utility.addRemoveEventListener(true);
       this.datepickerOpen = true;
       this.isOpened.next(this.datepickerOpen);
     } else {
+      Utility.addRemoveEventListener();
       this.form.controls[this.fields.key].markAsTouched();
     }
     this.dataShare.toggleIsDirectiveClose(event);
