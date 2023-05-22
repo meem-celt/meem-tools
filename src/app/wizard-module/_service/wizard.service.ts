@@ -313,7 +313,7 @@ export class WizardService {
             processedFields.push(fields.find(el => el.key === element));
           }
         });
-        let processedValue = this.fieldCS.toValues(fields, formGroup.getRawValue());
+        let processedValue = this.fieldCS.toValues(processedFields, formGroup.getRawValue());
         processedValue = this.fieldCS.setCustomFieldsData(processedValue, fields);
         return processedValue;
     }
