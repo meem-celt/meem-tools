@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Component, ViewChild, ElementRef, ChangeDetectorRef, OnInit } from '@angular/core';
 import { IChartistAnimationOptions, IChartistData, ILineChartOptions, FixedScaleAxis } from 'chartist';
 import { ChartEvent, ChartType } from 'ng-chartist';
 import { ApiService } from '../../../_services/api.service';
@@ -17,7 +17,8 @@ import { Router } from '@angular/router';
   styleUrls: ['./notch.component.scss'],
   animations: [topHalfLoadingAnimation]
 })
-export class NotchComponent {
+export class NotchComponent implements OnInit {
+  hideNotch = false;
   isTooltip:Boolean = false;
   resultData: Notch;
   type: ChartType = 'Line';
@@ -100,14 +101,24 @@ export class NotchComponent {
     private preference: PrefrencesService,
     private router: Router,
     private utils: UtilsService,
-    private cdr: ChangeDetectorRef) {
-      this.resultData = new Notch();
+    private cdr: ChangeDetectorRef) { }
 
-      this.screenWidth = window.screen.width;
-      this.preference.getPreferences().subscribe(result => {
-        this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
-        this.getData();
-    });
+  ngOnInit(): void {
+    this.service.getConfiguration('type=Dashboard').subscribe({ next: result => {
+      let notch = result.find(dash => dash.name == 'notch');
+      this.hideNotch = !!notch?.config?.hide;
+
+      if (!this.hideNotch) {
+        this.resultData = new Notch();
+        this.screenWidth = window.screen.width;
+        this.preference.getPreferences().subscribe(result => {
+          this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+          this.getData();
+        });
+      }
+    }, error: error => {
+      this.hideNotch = true;
+    }});
   }
 
   events: ChartEvent = {
