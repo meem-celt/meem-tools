@@ -305,6 +305,14 @@ export class WizardService {
 
     async formGroupProcessed(data: any, formName: string) {
         let { formGroup, fields } = await this.getFormGroup(data, formName);
+        let processedFields = [];
+        Object.keys(data).forEach(element => {
+          let fieldConfig = fields.find(field => field.key == element);
+          let disabled = formGroup.controls[element].disabled || fieldConfig.disabled || fieldConfig.metaData?.['disableByDefault'];
+          if ((disabled || formGroup.controls[element].touched) && formGroup.controls[element].dirty) {
+            processedFields.push(fields.find(el => el.key === element));
+          }
+        });
         let processedValue = this.fieldCS.toValues(fields, formGroup.getRawValue());
         processedValue = this.fieldCS.setCustomFieldsData(processedValue, fields);
         return processedValue;
