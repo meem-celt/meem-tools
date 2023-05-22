@@ -278,7 +278,7 @@ export class WizardService {
         }
     }
 
-    async formGroupValidation(data: any, formName: string) {
+    async getFormGroup(data: any, formName: string) {
         this.utilService.removeCustomFieldsData(data);
         let formGroupConfig: any;
         await lastValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
@@ -295,7 +295,19 @@ export class WizardService {
         fields = this.fieldCS.populateValuesToFormFields(fields, data);
         let formGroup: UntypedFormGroup = this.fieldCS.toFormGroup(fields);
         this.fieldCS.setValueToFormControl(formGroup, fields, data);
+        return { formGroup, fields };
+    }
+
+    async formGroupValidation(data: any, formName: string) {
+        let { formGroup, fields } = await this.getFormGroup(data, formName);
         return formGroup.valid;
+    }
+
+    async formGroupProcessed(data: any, formName: string) {
+        let { formGroup, fields } = await this.getFormGroup(data, formName);
+        let processedValue = this.fieldCS.toValues(fields, formGroup.getRawValue());
+        processedValue = this.fieldCS.setCustomFieldsData(processedValue, fields);
+        return processedValue;
     }
 
     async targetingValidation(data: any, preset: string) {

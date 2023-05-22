@@ -477,10 +477,16 @@ export class WizardComponent implements OnInit {
     }
   }
 
-  checkForMetaDataPopulate(change, wizard, wizardProcessed, lookUpKey, isMetaPopulate?) {
+  async checkForMetaDataPopulate(change, wizard, wizardProcessed, lookUpKey, isMetaPopulate?) {
     wizard = { ...wizard, ...change };
-    wizardProcessed = { ...wizardProcessed, ...change };
     sessionStorage.setItem("wizard", JSON.stringify(wizard));
+    let processedChange = {};
+    for (let i = 0; i < this.wizardTabs.length; i++) {
+      if (this.wizardTabs[i].controlType != 'targetingComponent') {
+        Object.assign(processedChange, (await this.wizardService.formGroupProcessed(change, this.getDynamicFormName(i))) ?? {});
+      }
+    }
+    wizardProcessed = { ...wizardProcessed, ...processedChange };
     sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
     if (isMetaPopulate) {
       if(change[lookUpKey]) {

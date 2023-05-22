@@ -243,7 +243,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       this.mixpanelWidgetEvent('Metadata');
     }, error: error => {
       if (this.metaDataConfig.isDetailPage) {
-        if ([500, 404].includes(error.status)) {
+        if (error.status == 500) {
           this.router.navigateByUrl('systems/internalServerError');
         } else {
           this.router.navigateByUrl('systems/permissionDenied');
