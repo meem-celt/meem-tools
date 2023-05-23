@@ -1823,8 +1823,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.dataShare.showDownloadPopup({
         title: title,
         url: 'core/report/',
-        data: dt_report_params,
-        noFormat: true
+        data: dt_report_params
       });
     } else if (!this.isMetrics) {
       let downloadUrl = this.downloadUrl ?? this.tableApiURL;
@@ -1835,8 +1834,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.dataShare.showDownloadPopup({
           title: title,
           url: downloadUrl,
-          data: params,
-          noFormat: true
+          data: params
         });
       } else {
         let datatableURLFilters = '';
@@ -1872,8 +1870,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.dataShare.showDownloadPopup({
         title: title,
         url: 'core/programmatic_delivery_data/metrics/?partner__is_active=true',
-        data: downloadParams,
-        noFormat: true
+        data: downloadParams
       });
     }
   }
