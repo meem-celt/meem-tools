@@ -176,6 +176,12 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
         deleteIndexes.push(index);
       }
     });
+    if (deleteIndexes.length) {
+      for (let i = deleteIndexes.length - 1; i >= 0; i--) {
+        const index = formArray.value.findIndex(el => el.id === deleteIndexes[i]);
+        formArray.removeAt(index);
+      }      
+    }
     deleteIndexes.reverse().forEach(index => {
       formArray.removeAt(index);
     })
@@ -188,8 +194,8 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       id = this.currentParentRelatedDataId;
     }
     if (id.length) {
-      for (let i= id.length-1; i>=0; i--) {
-        const index = formArray.value.findIndex(el => el.id === i);
+      for (let i = id.length - 1; i >= 0; i--) {
+        const index = formArray.value.findIndex(el => el.id === id[i]);
         formArray.removeAt(index);
       }      
     }
