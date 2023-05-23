@@ -182,9 +182,6 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
         formArray.removeAt(index);
       }      
     }
-    deleteIndexes.reverse().forEach(index => {
-      formArray.removeAt(index);
-    })
     let id = [];
     let parentData = sessionStorage.getItem('wizard') ? JSON.parse(sessionStorage.getItem('wizard')) : null;
     if (parentData?.['lineitems']) {
