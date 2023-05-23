@@ -168,6 +168,9 @@ export class WizardService {
                 let apiArray: Observable<any>[] = [];
                 reformedData.forEach((rowData: any, index: number) => {
                     const keyForPatchReq = metaDataURL?.['keyForPatchReq'] && rowData?.[metaDataURL.keyForPatchReq] ? rowData[metaDataURL.keyForPatchReq] : (rowData?.id ?? '');
+                    if (metaDataURL?.paramMappingForResponse) {
+                        rowData = { ...rowData, ...Utility.renameKeyWithNewName(metaDataURL.paramMappingForResponse, rowData) };
+                    }
                     if (metaDataURL?.addResponseKey) {
                         if (Array.isArray(responseFromApi)) {
                             if (metaDataURL?.includeKeysFromResponse) {

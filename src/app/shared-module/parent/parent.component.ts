@@ -25,6 +25,7 @@ export class ParentComponent {
   changeListenerSubscriber: Subscription;
   valueChangeCount = 0; // Do not remove. Used in eval_code.
   Utility = Utility;
+  initialFieldValue;
   
   constructor(private injectorObj: Injector) {
     this.dataShareService = this.injectorObj.get(DataShareService);
