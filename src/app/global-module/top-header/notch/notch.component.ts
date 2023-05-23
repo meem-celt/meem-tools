@@ -18,7 +18,7 @@ import { Router } from '@angular/router';
   animations: [topHalfLoadingAnimation]
 })
 export class NotchComponent implements OnInit {
-  hideNotch = false;
+  hideNotch = true;
   isTooltip:Boolean = false;
   resultData: Notch;
   type: ChartType = 'Line';
