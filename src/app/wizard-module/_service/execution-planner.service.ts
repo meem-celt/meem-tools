@@ -63,7 +63,7 @@ export class ExecutionPlannerService {
     const lookUpKeys = meta?.lookUpKeys ?? {};
     if (Object.keys(lookUpKeys).length > 0) {
       let lookUpKeysChangeListeners = this.simpleBulkService.setChangeListener(lookUpKeys, parentFormGroup);
-      combineLatest(lookUpKeysChangeListeners).pipe(pairwise(), debounceTime(1000)).subscribe(([previousValue, currentValue]) => {
+      combineLatest(lookUpKeysChangeListeners).pipe(pairwise(), debounceTime(100)).subscribe(([previousValue, currentValue]) => {
         if (Object.keys(currentValue).length === lookUpKeys.length) {
           if (((type === 'recommendationData' && parentFormGroup.touched && parentFormGroup.valid
             && !Object.values(currentValue).some(el => !el)
@@ -73,7 +73,7 @@ export class ExecutionPlannerService {
             this.dataShare.setLoaderState({ loading: true });
             const api = meta?.apiType === 'get' ? this.api.getBaseURL(meta.url + this.api.toQueryParams(params)) : this.api.postBaseURL(meta.url, this.api.toQueryParams(params));
             lastValueFrom(api).then(result => {
-              if (result?.meta_data && Object.keys(result.meta_data).length > 0 && Array.isArray(result?.data)) {
+              if (result?.meta_data && Array.isArray(result?.data)) {
                 if (Array.isArray(meta?.updateDataKeys)) {
                   meta.updateDataKeys.forEach(el => {
                     if (parentFormGroup?.controls?.[el] && (result.meta_data?.[el] || !isNaN(result.meta_data[el]))) {

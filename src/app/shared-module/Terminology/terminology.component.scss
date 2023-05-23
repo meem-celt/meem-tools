@@ -7,7 +7,7 @@
     right: 0;
 }
 .terminology {
-    right: 0;
+    right: (var(--right));
     width: 382px;
     height: 400px;
     top: 36px;
