@@ -168,26 +168,17 @@ export class WizardService {
                 let apiArray: Observable<any>[] = [];
                 reformedData.forEach((rowData: any, index: number) => {
                     const keyForPatchReq = metaDataURL?.['keyForPatchReq'] && rowData?.[metaDataURL.keyForPatchReq] ? rowData[metaDataURL.keyForPatchReq] : (rowData?.id ?? '');
-                    if (metaDataURL?.paramMappingForResponse) {
-                        rowData = { ...rowData, ...Utility.renameKeyWithNewName(metaDataURL.paramMappingForResponse, rowData) };
-                    }
                     if (metaDataURL?.addResponseKey) {
                         if (Array.isArray(responseFromApi)) {
                             if (metaDataURL?.includeKeysFromResponse) {
-                                rowData = Utility.includeKeysFromJSON(rowData, metaDataURL.includeKeysFromResponse);
+                                rowData = Utility.includeKeysFromJSON(responseFromApi[index], metaDataURL.includeKeysFromResponse);
+                            }
+                            if (metaDataURL?.paramMappingForResponse) {
+                                rowData = { ...rowData, ...Utility.renameKeyWithNewName(metaDataURL.paramMappingForResponse, rowData) };
                             }
                         } else {
                             rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
                         }
-                    }
-                    if (metaDataURL?.sessionStorageKey) {
-                        const sessionStorageRes = JSON.parse(sessionStorage.getItem(metaDataURL.sessionStorageKey));
-                        sessionStorageRes ? rowData = { ...rowData, ...{ [metaDataURL.sessionStorageKey]: sessionStorageRes } } : '';
-                    }
-                    if (keyForPatchReq) {
-                        apiArray.push(this.service.patchBaseURL(createEditUrl, keyForPatchReq, rowData).pipe(catchError(err => { err?.error ? err.error['apiStatus'] = err.status : ''; return of(err?.error); })));
-                    } else {
-                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; return of(error?.error); })));
                     }
                 });
                 api = forkJoin(apiArray);
