@@ -184,6 +184,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   }
 
   onOpenCalendar(container) {
+    this.listenToFieldChanges();
     const store = container._store.source as BehaviorSubject<BsDatePickerStoreData>;
     store.subscribe((data) => {
       const date = new Date(data.view.date.getFullYear(), data.view.date.getMonth(), 1) as Date;
