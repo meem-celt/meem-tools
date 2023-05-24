@@ -5,7 +5,7 @@ import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { addDays, toDate, format, subDays, startOfWeek } from 'date-fns/esm';
 import { ParentComponent } from '../../parent/parent.component';
-import { BehaviorSubject, combineLatest, debounceTime, startWith } from 'rxjs';
+import { BehaviorSubject, combineLatest, debounceTime, startWith, Subscription } from 'rxjs';
 
 interface BsDatePickerStoreView {
   date: Date,
@@ -49,6 +49,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   payload: any = {};
   showEventLegend: boolean = false;
   showLegends: boolean = false;
+  eventAndSupplySubscription: Subscription;
 
   constructor(private dataShare: DataShareService,
     private cdr: ChangeDetectorRef,
@@ -468,7 +469,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
               }
             }
           );
-          this.service.getBaseURL(el.url + this.service.toQueryParams(this.payload)).subscribe((data: any) => {
+         this.eventAndSupplySubscription = this.service.getBaseURL(el.url + this.service.toQueryParams(this.payload)).subscribe((data: any) => {
             eval(this.fields.metaData?.["dateCustomClassReset"]);
             this.dateCustomClasses = this.dateCustomClasses.concat(eval(el.eval));
             this.cdr.detectChanges();
@@ -480,6 +481,9 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   ngOnDestroy() {
     if (this.changeListenerSubscriber) {
       this.changeListenerSubscriber.unsubscribe();
+    }
+    if (this.eventAndSupplySubscription) {
+      this.eventAndSupplySubscription.unsubscribe();
     }
   }
 }
