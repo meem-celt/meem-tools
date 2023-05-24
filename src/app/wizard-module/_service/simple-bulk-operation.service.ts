@@ -38,6 +38,18 @@ export class SimpleBulkOperationService {
       if (formArray) {
         formArray.clear();
       }
+      let id = [];
+      let parentData = sessionStorage.getItem('wizard') ? JSON.parse(sessionStorage.getItem('wizard')) : null;
+      if (parentData?.['data']) {
+        id = parentData['data'].map(el => el.id);
+        sessionStorage.removeItem('wizard');
+      }
+      if (id.length) {
+        for (let i = id.length - 1; i >= 0; i--) {
+          const index = formArray.value.findIndex(el => el.id === id[i]);
+          formArray.removeAt(index);
+        }
+      }
     }
   }
 
@@ -50,7 +62,7 @@ export class SimpleBulkOperationService {
   addFgToFormArray(value, extraMeta) {
     if (extraMeta?.secondFormGroup && extraMeta?.arrayField && extraMeta?.arrayFormField) {
       const formArray = (extraMeta.secondFormGroup.controls[extraMeta.arrayField] as FormArray);
-      let fields = [...(extraMeta.arrayFormField)];
+      let fields = JSON.parse(JSON.stringify((extraMeta.arrayFormField)));
       this.fieldCS.populateValuesToFormFields(fields, value);
       let fg: FormGroup = this.fieldCS.toFormGroup(fields);
       this.fieldCS.setValueToFormControl(fg, fields, value);
