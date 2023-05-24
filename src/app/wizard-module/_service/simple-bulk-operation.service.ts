@@ -38,17 +38,9 @@ export class SimpleBulkOperationService {
       if (formArray) {
         formArray.clear();
       }
-      let id = [];
       let parentData = sessionStorage.getItem('wizard') ? JSON.parse(sessionStorage.getItem('wizard')) : null;
       if (parentData?.['data']) {
-        id = parentData['data'].map(el => el.id);
         sessionStorage.removeItem('wizard');
-      }
-      if (id.length) {
-        for (let i = id.length - 1; i >= 0; i--) {
-          const index = formArray.value.findIndex(el => el.id === id[i]);
-          formArray.removeAt(index);
-        }
       }
     }
   }
