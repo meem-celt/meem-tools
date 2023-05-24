@@ -141,10 +141,12 @@ export class BulkService {
         submitFormData = this.changeParamForSubmit(this.config, submitFormData)
         if (metaDataURL) {
             if ("parseURL" in metaDataURL && "url" in metaDataURL && metaDataURL["parseURL"] && previousResponse) {
+                if (previousResponse.hasOwnProperty('error') && previousResponse?.error) {
+                    return { 'status': false, 'result': previousResponse, type: 'Create', id: '', 'errorMessage': previousResponse?.error.toString() ?? '' };
+                }
                 if (previousResponse['id']) {
                     url = eval(metaDataURL["url"]);
                 }
-                return { 'status': false, 'result': previousResponse, type: 'Create', id: '', 'errorMessage': previousResponse.error.toString() ?? '' };
             } else {
                 url = metaDataURL["url"];
             }

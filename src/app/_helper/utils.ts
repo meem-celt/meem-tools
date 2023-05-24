@@ -429,11 +429,27 @@ export class Utility {
     return false;
   }
 
+  static preventDefault(e) {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  static addRemoveEventListener(isListenerToBeAdded: boolean = false) {
+    if (isListenerToBeAdded) {
+      window.addEventListener('wheel', this.preventDefault, { passive: false });
+      window.addEventListener('mousewheel', this.preventDefault, { passive: false });
+    } else {
+      window.removeEventListener('wheel', this.preventDefault);
+      window.removeEventListener('mousewheel', this.preventDefault);
+    }
+  }
+
   static includeKeysFromJSON(data, includeKeysFromJSON) {
-     return Object.entries(data).filter(entry => (includeKeysFromJSON).includes(entry[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+    return Object.entries(data).filter(entry => (includeKeysFromJSON).includes(entry[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
   }
 
   static excludeKeysFromJSON(data, excludeKeysFromJSON) {
-      return Object.entries(data).filter(entry => !(excludeKeysFromJSON).includes(entry[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+    return Object.entries(data).filter(entry => !(excludeKeysFromJSON).includes(entry[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
   }
+  
 }
