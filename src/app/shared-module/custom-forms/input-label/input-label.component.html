@@ -8,7 +8,7 @@
             class="label-tooltip" placement="{{ fields?.metaData?.placement ?? 'right' }}">
             <div class="icon3-info-3 fs-12 ms-1"></div>
         </a>
-        <span *ngIf="fields?.metaData?.terminologyData?.['accordions']?.length" class="ms-4">
+        <span *ngIf="fields?.metaData?.terminologyData?.['accordions']?.length" class="ms-1">
             <terminology [data]="fields.metaData.terminologyData" ></terminology>
         </span>
         <div *ngIf="fields.label && fields?.metaData?.labelIcon" class="iconClass row ps-3 align-items-center">

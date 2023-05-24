@@ -55,7 +55,7 @@ export class ExecutionPlannerService {
 
   setValueToParentFormControl(form, control, value, isEventEmitter, isRecommendationAPIEnable) {
     if(!form?.controls?.[control]?.value || ((form?.controls?.[control]?.value?.id !== value)
-     && (!isNaN(form.controls[control].value) && form.controls[control].value !== value))) {
+     || (!isNaN(form.controls[control].value) && form.controls[control].value !== value))) {
       form.controls[control].setValue(value, { emitEvent: isEventEmitter });
     }
     isRecommendationAPIEnable ? form.controls[control].enable() : form.controls[control].disable();
