@@ -1,5 +1,6 @@
-<app-skelton-loader mClass="quick-graph-details mb-0" *ngIf="resultData.new_campaigns.value===''" height="64px" backgroundColor="#11131e" backgroundAnimationColor="#383B52"></app-skelton-loader>
-<div class="quick-graph-details d-flex justify-content-between" *ngIf="resultData.new_campaigns.value!==''">
+<ng-container *ngIf="!hideNotch">
+<app-skelton-loader mClass="quick-graph-details mb-0" *ngIf="resultData?.new_campaigns?.value === ''" height="64px" backgroundColor="#11131e" backgroundAnimationColor="#383B52"></app-skelton-loader>
+<div class="quick-graph-details d-flex justify-content-between" *ngIf="resultData?.new_campaigns?.value !== ''">
   <div class="d-flex flex-column justify-content-between me-3" [ngClass]="clickAbiltyOnCampaign() ? 'cursor' : ''"
     (click)="clickAbiltyOnCampaign() ? getDynamicTab(resultData.new_campaigns.objectStatusKey) : ''">
     <div class="t-12 w-color" *ngIf="resultData.new_campaigns">{{ resultData.new_campaigns.value }}</div>
@@ -85,3 +86,4 @@
     <div class="cg-color sbh-10 text-uppercase">Revenue</div>
   </div>
 </div>
+</ng-container>
