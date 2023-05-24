@@ -125,12 +125,13 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       'arrayField' : this.arrayField,
       'arrayFormField' : this.arrayFormField
     }
-    this.parentFormGroup.valueChanges.pipe(debounceTime(1000)).subscribe(() => {
-      const value = Object.assign({}, this.parentFormGroup.getRawValue());
-      const lookUpKey = this.tabConfig.meta?.summaryWidget?.["lookUpKey"] ?? '';
-      lookUpKey && value?.[lookUpKey]?.['id'] ? this.data = value : '';
-      this.cdr.detectChanges();
-    });
+    const lookUpKey = this.tabConfig.meta?.summaryWidget?.["lookUpKey"] ?? '';
+    if(this.parentFormGroup?.controls?.[lookUpKey]) {
+      this.parentFormGroup?.controls?.[lookUpKey].valueChanges.subscribe(res => {
+        this.data = res?.['id'] ? res : {};
+        this.cdr.detectChanges();
+      });
+    }
     this.executionPlannerService.executionPlannerLogic(this.tabConfig, this.parentFormGroup, extraMeta);
   }
 
@@ -192,7 +193,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
 
   outputFormGroup(formGroup) {
     this.secondFormGroup = formGroup;
-    this.secondFormGroup.valueChanges.pipe(debounceTime(1000)).subscribe(event => {
+    this.secondFormGroup.valueChanges.pipe(debounceTime(500)).subscribe(event => {
       this.processDataForSummaryWidget(event[this.arrayField]);
     });
     this.outputFormListener.emit(formGroup);
@@ -217,7 +218,9 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     this.fieldCS.populateValuesToFormFields(fields, value);
     let fg: FormGroup = this.fieldCS.toFormGroup(fields);
     this.fieldCS.setValueToFormControl(fg, fields, value);
-    formArray.push(fg);
+    if(Array.isArray(formArray)) {
+      formArray.push(fg);
+    }
   }
 
   setArrayFormGroup() {
