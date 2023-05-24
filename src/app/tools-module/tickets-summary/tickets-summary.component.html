@@ -1,4 +1,4 @@
-<gridster *ngIf="grid?.length && !expandTableView" [options]="options" class="top-half">
+<gridster *ngIf="dashboard?.length && !expandTableView" [options]="options" class="top-half">
     <gridster-item *ngFor="let item of grid; let i = index" [item]="item">
         <div class="gridster-item-content">
             <dashboard-common-widget [config]="serializedData[i]" [noGlobalFilter]="true"></dashboard-common-widget>
