@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Injectable } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
-import { combineLatest, pairwise, debounceTime, lastValueFrom, Subscription } from 'rxjs';
+import { combineLatest, pairwise, debounceTime, lastValueFrom, Subscription, of } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { SimpleBulkOperationService } from './simple-bulk-operation.service';
@@ -54,7 +54,10 @@ export class ExecutionPlannerService {
   }
 
   setValueToParentFormControl(form, control, value, isEventEmitter, isRecommendationAPIEnable) {
-    form.controls[control].setValue(value, { emitEvent: isEventEmitter });
+    if(!form?.controls?.[control]?.value || ((form?.controls?.[control]?.value?.id !== value)
+     && (!isNaN(form.controls[control].value) && form.controls[control].value !== value))) {
+      form.controls[control].setValue(value, { emitEvent: isEventEmitter });
+    }
     isRecommendationAPIEnable ? form.controls[control].enable() : form.controls[control].disable();
     this.isRecommendationAPIEnable = isRecommendationAPIEnable;
   }
