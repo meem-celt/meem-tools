@@ -218,9 +218,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     this.fieldCS.populateValuesToFormFields(fields, value);
     let fg: FormGroup = this.fieldCS.toFormGroup(fields);
     this.fieldCS.setValueToFormControl(fg, fields, value);
-    if(Array.isArray(formArray)) {
-      formArray.push(fg);
-    }
+    formArray.push(fg);
   }
 
   setArrayFormGroup() {
