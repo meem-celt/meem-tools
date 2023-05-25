@@ -24,7 +24,7 @@ export class ChannelsCardComponent implements OnInit {
     private dataShare: DataShareService,
     private service: ApiService) {
     this.objectStates = {
-      'newlyAddedKey': { 'key': 'newly_added', 'count': '' },
+      'newlyAddedKey': { 'key': 'new_added', 'count': '' },
       'activeChannelKey': { 'key': 'active', 'count': '' },
     };
   }
@@ -36,11 +36,9 @@ export class ChannelsCardComponent implements OnInit {
       this.data.result.forEach((element: any) => {
         element['background_color'] = this.dataShare.getRandomColor();
       });
-      let subscriptions: Observable<any>[] = [];
       Object.keys(this.objectStates).forEach(obj => {
-        subscriptions.push(this.service.getObjectStateCount(this.link, this.objectStates[obj]['key']).pipe(tap(res => this.objectStates[obj]['count'] = res)));
+        this.objectStates[obj]['count'] = this.data[this.objectStates[obj]["key"]];
       });
-      forkJoin(subscriptions).subscribe(res => this.cdr.detectChanges());
     }
   }
 
