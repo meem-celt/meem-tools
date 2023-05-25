@@ -206,7 +206,6 @@ export class WizardService {
                 api = this.service.patchBaseURL(createEditUrl, this.responseFromApi, newSubmitFormData);
             }
         }
-        console.log(api)
         return await lastValueFrom(api).then(result => {
             if (Array.isArray(result) && formType === 'wizard' && deepCloneWizardProcessedSession) {
                 deepCloneWizardProcessedSession[keyFrom].forEach((rowData, index) => {
