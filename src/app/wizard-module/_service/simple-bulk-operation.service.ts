@@ -58,7 +58,9 @@ export class SimpleBulkOperationService {
       this.fieldCS.populateValuesToFormFields(fields, value);
       let fg: FormGroup = this.fieldCS.toFormGroup(fields);
       this.fieldCS.setValueToFormControl(fg, fields, value);
-      formArray.push(fg);
+      if(formArray) {
+        formArray.push(fg);
+      }
     }
   }
 }
