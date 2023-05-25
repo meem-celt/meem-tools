@@ -4,7 +4,6 @@ import { NgxFileDropEntry, FileSystemFileEntry } from 'ngx-file-drop';
 import { ImageCroppedEvent, base64ToFile } from 'ngx-image-cropper';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 import { ApiService } from 'src/app/_services/api.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -15,7 +14,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 })
 export class ChangeImageModalComponent implements OnInit {
   @ViewChild('changeImageModal', { static: true }) changeImageModal;
-  @Output() public imageChanged = new EventEmitter<Boolean>();
+  @Output() imageChanged = new EventEmitter<boolean>();
   modalRef: BsModalRef;
   fileDropped: boolean = false;
   newImage: any;
@@ -27,7 +26,6 @@ export class ChangeImageModalComponent implements OnInit {
   resultArrived: boolean = true;
 
   constructor(
-    private dataShare: DataShareService,
     private utilService: UtilsService,
     private apiService: ApiService,
     private modalService: BsModalService,
