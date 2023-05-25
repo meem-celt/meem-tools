@@ -18,7 +18,7 @@ export class FlipkartService {
       "CPM": (val['original_value'] / val['originalRate']) * unitCostDivider,
       "CPC": val['original_value'] / val['originalRate'],
       "vCPM": (val['original_value'] / val['originalRate'])  * unitCostDivider,
-      "CPT": 100,
+      "CPT": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
       "CPTS": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
       "CPD": 100,
       "SOV%": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
@@ -56,12 +56,10 @@ export class FlipkartService {
     const startDate = changedValue?.[0] || (data?.startDate? new Date(data.startDate): null);
     const endDate = changedValue?.[1] || (data?.endDate? new Date(data.endDate): null);
 
-    let lineItemName = (category? category + '_': '') + (brand? brand + '_': '') 
-              + (startDate? format(startDate, 'MMMd') + '_': '') + (endDate? format(endDate, 'MMMd') : '');
-   
-    lineItemName = lineItemName.endsWith('_')? lineItemName.slice(0, -1): lineItemName;
+    let lineItemName = (category? category + '_': '') + (brand? brand + '_': '') + (startDate? format(startDate, 'MMMd') + '_': '') + (endDate? format(endDate, 'MMMd') : '');
+    lineItemName = lineItemName.endsWith('_') ? lineItemName.slice(0, -1) : lineItemName;
     form.get('name')?.setValue(lineItemName);
-    sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, {'name': lineItemName})));
-    sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, {'name': lineItemName})));
+    sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data ?? {}, {'name': lineItemName})));
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData ?? {}, {'name': lineItemName})));
   }
 }
