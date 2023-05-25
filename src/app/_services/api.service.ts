@@ -595,7 +595,7 @@ export class ApiService {
   }
 
   getProgrammaticPartners(): Observable<any> {
-    return this.http.get<any>(this.config.adservers + '/programmatic_template_partner/?fields=id,name', { headers: this.headers });
+    return this.http.get<any>(this.config.adservers + '/programmatic_template_partner/?fields=id,name&noPagination=true', { headers: this.headers });
   }
 
   getProgrammaticDeliveryDataMetrics(params, filters = {}): Observable<any> {
