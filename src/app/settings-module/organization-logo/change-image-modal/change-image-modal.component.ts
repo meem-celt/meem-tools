@@ -25,6 +25,7 @@ export class ChangeImageModalComponent implements OnInit {
 
   @Output() public imageChanged = new EventEmitter<Boolean>();
   @ViewChild('changeImageModal', { static: true }) changeImageModal;
+  resultArrived: boolean = true;
 
   constructor(
     private dataShare: DataShareService,
@@ -89,6 +90,7 @@ export class ChangeImageModalComponent implements OnInit {
   }
 
   uploadImage() {
+    this.resultArrived = false;
     let form;
     if (this.isDefaultImage) {
       form = { 'logo': null };
@@ -101,6 +103,7 @@ export class ChangeImageModalComponent implements OnInit {
     }
     this.apiService.uploadOrgLogo(form).subscribe(result => {
       if (result) {
+        this.resultArrived = true;
         let msg = this.isDefaultImage ? 'Organization logo has been reset to default successfully!' : 'Organization logo has been changed successfully!';
         this.closeModal();
         this.imageChanged.emit(true);
