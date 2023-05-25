@@ -14,6 +14,8 @@ import { UtilsService } from 'src/app/_services/utils.service';
   styleUrls: ['./change-image-modal.component.scss']
 })
 export class ChangeImageModalComponent implements OnInit {
+  @ViewChild('changeImageModal', { static: true }) changeImageModal;
+  @Output() public imageChanged = new EventEmitter<Boolean>();
   modalRef: BsModalRef;
   fileDropped: boolean = false;
   newImage: any;
@@ -22,9 +24,6 @@ export class ChangeImageModalComponent implements OnInit {
   isDefaultImage: Boolean = false;
   formValid: Boolean = false;
   maxUploadSize: number;
-
-  @Output() public imageChanged = new EventEmitter<Boolean>();
-  @ViewChild('changeImageModal', { static: true }) changeImageModal;
   resultArrived: boolean = true;
 
   constructor(
