@@ -101,16 +101,17 @@ export class ChangeImageModalComponent implements OnInit {
         form.append('logo', logo, 'New-logo.png');
       }
     }
-    this.apiService.uploadOrgLogo(form).subscribe(result => {
+    this.apiService.uploadOrgLogo(form).subscribe({ next: result => {
+      this.resultArrived = true;
       if (result) {
-        this.resultArrived = true;
         let msg = this.isDefaultImage ? 'Organization logo has been reset to default successfully!' : 'Organization logo has been changed successfully!';
         this.closeModal();
         this.imageChanged.emit(true);
-        this.dataShare.toggleNewOrgLogo(true);
         this.isDefaultImage = false;
         this.utilService.setToast(msg);
       }
-    })
+    }, error: error => {
+      this.resultArrived = true;
+    }});
   }
 }

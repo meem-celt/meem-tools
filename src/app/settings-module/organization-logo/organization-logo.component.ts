@@ -1,6 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { ChangeImageModalComponent } from './change-image-modal/change-image-modal.component';
-import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { StartupService } from 'src/app/_services/startUp.service';
 
 @Component({
   selector: 'app-organization-logo',
@@ -9,21 +10,18 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class OrganizationLogoComponent implements OnInit {
   @ViewChild('changeImageModal', {static: false}) changeImageModal: ChangeImageModalComponent;
-  logo: any;
+  logo: string;
 
-  constructor(private apiService: ApiService) { }
+  constructor(private startUpService: StartupService, private dataShare: DataShareService) { }
 
   ngOnInit(): void {
-    this.getUserDetails();
+    this.logo = this.startUpService.startupData?.client_logo ?? './assets/images/voiro_logo.svg';
   }
 
   getUserDetails() {
-    this.apiService.getUserProfileDetails().subscribe((data: any) => {
-      this.logo = data?.logo ? data.logo : './assets/images/voiro_logo.svg';
-    })
-  }
-
-  openChangeModal() {
-    this.changeImageModal.openModal();
+    this.startUpService.load().then(() => {
+      this.logo = this.startUpService.startupData?.client_logo ?? './assets/images/voiro_logo.svg';
+      this.dataShare.toggleNewOrgLogo(true);
+    });
   }
 }
