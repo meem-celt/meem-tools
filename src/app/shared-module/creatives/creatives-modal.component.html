@@ -1,6 +1,6 @@
 <div class="creatives-modal bw-color" [ngClass]="isDatatable ? 'datatable-height' : 'modal-shadow modal-height'">
     <ng-container *ngIf="modalLoaded; else notLoaded">
-        <ng-container *ngIf="!isDatatable || files?.length > 0; else empty">
+        <ng-container *ngIf="!isDatatable || files?.length; else empty">
             <div *ngIf="!isDatatable" class="header">
                 <h4 class="sbh-14 d-color pull-left mb-0">Creatives</h4>
                 <span type="button" class="close ms-auto" aria-label="Close" (click)="closeModal()">
