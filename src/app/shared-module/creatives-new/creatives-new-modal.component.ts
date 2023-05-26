@@ -71,7 +71,7 @@ export class CreativesNewModalComponent {
       actions: [
         {
           text: 'Cancel',
-          class: 'btn btn-light btn-lg sbh-14 d-color mr-2',
+          class: 'btn btn-light btn-lg sbh-14 d-color me-2',
           onClick: () => {
             this.dataShare.closeDialogBox();
           }
@@ -251,7 +251,7 @@ export class CreativesNewModalComponent {
       actions: [
         {
           text: 'Cancel',
-          class: 'btn btn-light btn-lg sbh-14 d-color mr-2',
+          class: 'btn btn-light btn-lg sbh-14 d-color me-2',
           onClick: () => {
             this.dataShare.closeDialogBox();
           }
@@ -410,7 +410,7 @@ export class CreativesNewModalComponent {
       actions: [
         {
           text: 'Cancel',
-          class: 'btn btn-light btn-lg sbh-14 d-color mr-2',
+          class: 'btn btn-light btn-lg sbh-14 d-color me-2',
           onClick: () => {
             this.dataShare.closeDialogBox();
           }

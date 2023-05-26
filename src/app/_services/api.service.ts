@@ -595,7 +595,7 @@ export class ApiService {
   }
 
   getProgrammaticPartners(): Observable<any> {
-    return this.http.get<any>(this.config.adservers + '/programmatic_template_partner/?fields=id,name', { headers: this.headers });
+    return this.http.get<any>(this.config.adservers + '/programmatic_template_partner/?fields=id,name&noPagination=true', { headers: this.headers });
   }
 
   getProgrammaticDeliveryDataMetrics(params, filters = {}): Observable<any> {
@@ -970,7 +970,7 @@ export class ApiService {
   datatableToggleAPI(url: string, params: any) {
     return this.http.patch<any>(this.config.gethost() + url, params, { headers: this.headers });
   }
-  
+
   getNewsFeeds(clientName: string){
     return this.http.get<any>(this.config.newsFeed + clientName);
   }
@@ -1023,7 +1023,7 @@ export class ApiService {
     return this.http.post<any>(this.config.pushNotification +  'preference/create_or_update/', data, { headers: this.headers });
   }
 
-  getBase(url): Observable<any> {
+  getBase(url: string): Observable<any> {
     return this.http.get<any>(url, { headers: this.headers });
   }
 

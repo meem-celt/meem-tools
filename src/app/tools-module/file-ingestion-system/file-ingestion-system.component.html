@@ -31,7 +31,7 @@
                                 </div>
                             </div>
                             <span *ngIf="!file['isImport']" (click)="handleFileRemoved(i)" class="remove-oval">---</span>
-                            <!-- <span *ngIf="i === activeFileIndex" class="icon2-chevron-right t-10 align-self-center ml-2 active-icon"></span> -->
+                            <!-- <span *ngIf="i === activeFileIndex" class="icon2-chevron-right t-10 align-self-center ms-2 active-icon"></span> -->
                         </div>
                     </ng-container>
                 </div>
@@ -41,7 +41,7 @@
                     <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
                         <div class="row mt-4 mb-4 cursor upload-file justify-content-center align-items-center" (click)="openFileSelector()">
                             <span class="ic-48 icon3-upload d-block"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>
-                            <div class="ml-3 mt-2 t-12 d-color">
+                            <div class="ms-3 mt-2 t-12 d-color">
                               <span class="pb-color"><a>Upload files </a></span>or just drag and drop.
                               <br>
                           </div>

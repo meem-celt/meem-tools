@@ -7,7 +7,6 @@ import { Router } from '@angular/router';
 import { Subject, Subscription, lastValueFrom } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
 import { ParentComponent } from '../../parent/parent.component';
-
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
   templateUrl: './multi-select-typehead-drop-down.component.html',
@@ -333,15 +332,45 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
 
   setValueIfFieldHasLookUp() {
     if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
-      if(this.fields.metaData['lookUp'].hasOwnProperty('noLookUpOnEdit') && this.fields.metaData['lookUp']['noLookUpOnEdit'] && this.form['isEditForm']){
+      if (this.fields.metaData['lookUp'].hasOwnProperty('noLookUpOnEdit') && this.fields.metaData['lookUp']['noLookUpOnEdit'] && this.form['isEditForm']){
         return;
       }
-      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
+      let firstChange = true;
+      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe(value => {
+        if (firstChange && this.form['isEditForm']) {
+          firstChange = false;
+          return;
+        }
         if (value) {
+          if (Array.isArray(value)) {
+            this.setDefaultOptions(value);
+          }
           this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
         }
       });
     }
+  }
+
+  setDefaultOptions(value: any) {
+    if (this.fields.metaData['lookUp']['appendID'] && this.fields.metaData['lookUp']['populateKey']) {
+      const ids: string = value.map((el: any) => el.id).join(',');
+      let url = this.fields.metaData['lookUp']['url'] + [this.fields.metaData['lookUp']['appendID']] + '=' + ids;
+      this.setParamsWithGetData({ [this.fields.metaData['lookUp']['appendID']]: ids });
+      if (ids) {
+        this.apiService.getBaseURL(url).subscribe((result: any) => {
+          if (result?.results) {
+            result = result.results;
+          }
+          this.valueDropDown = [];
+          result.forEach((val: any) => {
+            if (val[this.fields.metaData['lookUp']['populateKey']]) {
+              this.valueDropDown = this.valueDropDown.concat(val);
+            }
+          });
+          this.updateValue(this.valueDropDown);
+        });
+      }
+    };
   }
 
   setValuesForLookUp(value, lookUp) {

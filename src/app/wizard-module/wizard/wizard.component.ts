@@ -72,7 +72,7 @@ export class WizardComponent implements OnInit {
   activeSummaryTab = 0;
   errorSummary: any;
   currentTabFormGroup: UntypedFormGroup;
-  tabChangeClicked: boolean = false;
+  tabChangeClicked = false;
   // Mixpanel
   activityStartTime = 0;
   errorResponseAfterSubmit:any;
@@ -170,9 +170,9 @@ export class WizardComponent implements OnInit {
       let urls: any[];
       if (this.tabConfig?.url) {
         if (this.tabConfig['meta'] && this.tabConfig['meta']['customGetURL']) {
-          urls = [{ url: this.tabConfig['meta']['customGetURL'], params: '$id/?depth=1' }];
+          urls = [{ url: this.tabConfig['meta']['customGetURL'], params: '$id/?depth=1&show_all_fields=true' }];
         } else {
-          urls = [{ url: this.tabConfig.url, params: '/$id/?depth=1' }];
+          urls = [{ url: this.tabConfig.url, params: '/$id/?depth=1&show_all_fields=true' }];
         }
       } else {
         urls = this.tabConfig?.meta?.api_urls;
@@ -253,7 +253,7 @@ export class WizardComponent implements OnInit {
       actions: [
         {
           text: "Cancel",
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          class: "btn btn-light btn-lg sbh-14 d-color me-2",
           onClick: () => { }
         }, {
           text: "Discard",
@@ -395,6 +395,7 @@ export class WizardComponent implements OnInit {
           this.cdr.detectChanges();
         });
       }
+      this.tabChangeClicked = false;
     });
   }
 
@@ -476,9 +477,10 @@ export class WizardComponent implements OnInit {
     }
   }
 
-  checkForMetaDataPopulate(change, wizard, wizardProcessed, lookUpKey, isMetaPopulate?) {
+  async checkForMetaDataPopulate(change, wizard, wizardProcessed, lookUpKey, isMetaPopulate?) {
+    let processedChange = (await this.wizardService.formGroupProcessed(change, this.getDynamicFormName(0))) ?? {};
     wizard = { ...wizard, ...change };
-    wizardProcessed = { ...wizardProcessed, ...change };
+    wizardProcessed = { ...wizardProcessed, ...processedChange };
     sessionStorage.setItem("wizard", JSON.stringify(wizard));
     sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
     if (isMetaPopulate) {

@@ -53,8 +53,6 @@ export class TicketDetailComponent extends DetailPageComponent implements OnInit
     this.ticketDetails = result;
     this.dataShare.setPermission(this.ticketDetails.current_user_permission);
     this.loaded = true;
-    // BE issue - ask to redo to avoid this
-    this.ticketDetails.content_type.model === 'lineitem' ? this.ticketDetails.content_type.model = 'lineItem' : '';
     let url = this.utilService.getUrlBasedOnContentType(result.content_type.model) + result.object_id     
     let params = this.getParams(this.ticketDetails['content_type']['model']);
     this.service.getBaseURL(`${url}/?fields=${params}`).subscribe(entityResult => {

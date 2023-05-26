@@ -103,7 +103,7 @@ export class BulkService {
             const api_urls = this.config['api_urls'];
             const apiURLSequence = [... new Set(api_urls.map(el => el.orderingSequence))];
 
-            await (apiURLSequence.reduce(async (urlFn, urlCount, index) => {
+            await (apiURLSequence.reduce(async (urlFn, urlCount: number, index) => {
                 await urlFn;
                 if (urlCount > 1) {
                     let apiOrderingSeqArr = api_urls.filter(el => el && el.orderingSequence && el.orderingSequence === index + 1);
@@ -141,10 +141,12 @@ export class BulkService {
         submitFormData = this.changeParamForSubmit(this.config, submitFormData)
         if (metaDataURL) {
             if ("parseURL" in metaDataURL && "url" in metaDataURL && metaDataURL["parseURL"] && previousResponse) {
+                if (previousResponse.hasOwnProperty('error') && previousResponse?.error) {
+                    return { 'status': false, 'result': previousResponse, type: 'Create', id: '', 'errorMessage': previousResponse?.error.toString() ?? '' };
+                }
                 if (previousResponse['id']) {
                     url = eval(metaDataURL["url"]);
                 }
-                return { 'status': false, 'result': previousResponse, type: 'Create', id: '', 'errorMessage': previousResponse.error.toString() ?? '' };
             } else {
                 url = metaDataURL["url"];
             }
@@ -166,7 +168,7 @@ export class BulkService {
                 }, error => {
                     if (typeof error.error === 'object' && Object.keys(error.error).length > 0) {
                         this.updateGoalData(error.error,submitFormData.name, true); 
-                    } 
+                    }
                     return { 'status': false, 'result': error, type: 'Create', id: '', 'errorMessage': error.error ? error.error.toString() : '' };
                 });
             } else {
@@ -264,9 +266,9 @@ export class BulkService {
         statusObject["text"] = currentIndex.toString() + "/" + total.toString();
         statusObject["completed"] = currentIndex;
         if (result && "status" in result && result["status"]) {
-            statusObject["icon"] = "<span class='icon2-ready' style='font-size: 14px;><span class='path1'></span><span class='path2'></span></span><span class='ml-2 d-color t-10'>Completed</span>";
+            statusObject["icon"] = "<span class='icon2-ready' style='font-size: 14px;><span class='path1'></span><span class='path2'></span></span><span class='ms-2 d-color t-10'>Completed</span>";
         } else {
-            statusObject["icon"] = "<span class='icon2-failed' style='font-size: 14px;'><span class='path1'></span><span class='path2'></span><span class='path3'></span></span><span class='ml-2 d-color t-10'>Failed</span>";
+            statusObject["icon"] = "<span class='icon2-failed' style='font-size: 14px;'><span class='path1'></span><span class='path2'></span><span class='path3'></span></span><span class='ms-2 d-color t-10'>Failed</span>";
             this.goalsCompleted = false;
         }
         singleData = Object.assign(singleData, statusObject);

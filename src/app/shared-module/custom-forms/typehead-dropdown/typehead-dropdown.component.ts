@@ -292,8 +292,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       let param = {};
       if (lookUp['param']) {
         param[lookUp['param']] = value.id;
-        if(this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value['name']==='Campaign ad target'){          
-          this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value['name']='goals';
+        if (this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']]?.value['name'] === 'Campaign ad target') {
+          this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value['name'] = 'goals';
         }
         if (this.fields.metaData['lookUp']['lookUpKeyValue'] && this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value &&
           this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value['name'] === this.fields.metaData['lookUp']['lookUpKeyValue']) {
@@ -469,11 +469,20 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id")) {
         let url = this.fields.url.split('?fields')[0] + 'count/?fields' + this.fields.url.split('?fields')[1] + 'id='.concat(this.form.controls[this.fields.key].value['id']);
         this.service.getBaseURL(url).subscribe(result => {
+          // This condition is used for the metric in goals creation
           if (result === 0) {
             this.setValue(null, true);
           }
         }, error => {
-          this.setValue(null, true);
+          if (error.status == 404) {
+            let url = this.fields.url.split('?fields')[0] + '/?fields' + this.fields.url.split('?fields')[1] + 'id='.concat(this.form.controls[this.fields.key].value['id']);
+            this.service.getBaseURL(url).subscribe(result => {
+              // Dont add error condition
+              if (result && result.hasOwnProperty('results') && result.results.length == 0) {
+                this.setValue(null, true);
+              }
+            }); 
+          }
         });
       }
 
@@ -848,7 +857,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         actions: [
           {
             text: "Cancel",
-            class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+            class: "btn btn-light btn-lg sbh-14 d-color me-2",
             onClick: () => {
               this.form.controls[this.fields.key].markAsTouched();
               return;

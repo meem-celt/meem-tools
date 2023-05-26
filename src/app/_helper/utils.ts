@@ -56,7 +56,7 @@ export class Utility {
   }
 
   static calculateMetadataTableWidth(count) {
-    let width = 'pl-0 ';
+    let width = 'ps-0 ';
     if (count >= 12 && count <= 14) {
       document.documentElement.style.setProperty('--cards-columns-count', '5');
       width += 'col-8';
@@ -435,5 +435,20 @@ export class Utility {
 
   static dateFormat(data) {
     return new Date(data.getTime() - data.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+  }
+  
+  static preventDefault(e) {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  static addRemoveEventListener(isListenerToBeAdded: boolean = false) {
+    if (isListenerToBeAdded) {
+      window.addEventListener('wheel', this.preventDefault, { passive: false });
+      window.addEventListener('mousewheel', this.preventDefault, { passive: false });
+    } else {
+      window.removeEventListener('wheel', this.preventDefault);
+      window.removeEventListener('mousewheel', this.preventDefault);
+    }
   }
 }

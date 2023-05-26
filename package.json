@@ -1,6 +1,6 @@
 {
   "name": "voiro-frontend",
-  "version": "0.60.4",
+  "version": "0.61.16",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -30,7 +30,7 @@
     "@fullcalendar/interaction": "^6.0.2",
     "@swimlane/ngx-datatable": "^20.1.0",
     "angular-gridster2": "^15.0.0",
-    "bootstrap": "^4.5.0",
+    "bootstrap": "^5.2.3",
     "chartist": "^0.11.4",
     "date-fns": "^2.29.3",
     "echarts": "^5.4.0",

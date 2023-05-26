@@ -1,7 +1,7 @@
 <div class="wizard-modal bw-color">
     <ng-container *ngIf="activeTab && loaded; else notLoaded">
         <div class="header" [ngClass]="wizardTabs.length == 1 ? 'pb-2': ''">
-            <div class="row m-0 d-flex align-items-center">
+            <div class="m-0 d-flex align-items-center">
                 <div class="col-11 p-0 h-24 d-flex">
                     <span>{{ duplicateData ? 'Duplicate' : !tabConfig?.meta?.buttonText ? (id ? 'Update' : 'Create') : '' }} {{ wizardTitle | clientNameConvention | async }}</span>
                     <span class="t-12 fw-100 mx-3 mt-0 p-2 font-italic note rounded ts6" *ngIf="errorMessage">
@@ -12,16 +12,16 @@
                     <span class="icon2-cross cg-color ic-12 cursor" (click)="closeModal()"></span>
                 </div>
             </div>
-            <div *ngIf="caption" class="row m-0 mt-1">
+            <div *ngIf="caption" class="d-flex m-0 mt-1">
                 <span class="{{ captionIcon }} ic-5 cg-color"></span>
-                <span class="sbh-12 cg-color ml-1">{{ caption }}</span>
+                <span class="sbh-12 cg-color ms-1">{{ caption }}</span>
             </div>
             <wizard-tabs *ngIf="wizardTabs.length > 1" [wizardTabs]="wizardTabs" [activeTabIndex]="activeTabIndex" [validations]="validations"
                 (changeTab)="handleTabChanged($event)"></wizard-tabs>
         </div>
         <div class="modal-body">
             <div class="row h-100 m-0">
-                <div [ngClass]="showSummary ? 'col-9 p-0 pr-2' : 'col-12 p-0'" class="h-100">
+                <div [ngClass]="showSummary ? 'col-9 p-0 pe-2' : 'col-12 p-0'" class="h-100">
                     <div *ngIf="activeTab" class="rounded bw-color h-100 d-flex flex-column wizard-form-pane">
                         <div class="header sbh-14 d-color row m-0 px-4" *ngIf="!activeTab?.meta?.disableHeader">
                             {{ activeTab?.displayName ? activeTab.displayName : activeTab?.name }}
@@ -46,37 +46,37 @@
                                 (isFormValid)="setValidation($event)" [submit]="submit" [loaderPosition]="loaderPosition"
                                 (valueUpdated)="changeTab()" [submitWithoutErrorField]="submitWithoutErrorField" [errorResponseAfterSubmit]="errorResponseAfterSubmit"></wizard-simple-bulk-operation>
                         </div>
-                        <div class="footer row m-0">
+                        <div class="footer m-0">
                             <button *ngIf="activeTabIndex != 0" (click)="handleTabChanged(activeTabIndex - 1)" class="btn wizard-btn prev-btn">
-                                <span class="mr-1 icon2-chevron-left ic-10"></span>
+                                <span class="me-1 icon2-chevron-left ic-10"></span>
                                 Previous
                             </button>
-                            <div class="ml-auto d-flex">
-                                <button *ngIf="activeTabIndex != (wizardTabs.length - 1)" (click)="handleTabChanged(activeTabIndex + 1)" class="btn wizard-btn">
+                            <div class="ms-auto float-end d-flex">
+                                <button *ngIf="activeTabIndex != (wizardTabs.length - 1)" (click)="handleTabChanged(activeTabIndex + 1)" class="btn wizard-btn me-3">
                                     Next
-                                    <span class="ml-1 icon2-chevron-right ic-10"></span>
+                                    <span class="ms-1 icon2-chevron-right ic-10"></span>
                                 </button>
                                 <button *ngIf="!showSummary && tabConfig?.meta?.submitWithoutCloseButtonText" [disabled]="isConfigDisabled || disableButton" (click)="buttonAction='submitWithoutClose';disableButton=true;handleTabChanged(wizardTabs.length)" 
-                                    class="btn wizard-btn ml-3 ms-3">{{ tabConfig?.meta?.submitWithoutCloseButtonText ?? (id ? 'Update' : 'Create') }}</button>
+                                    class="btn wizard-btn ms-3 ms-3">{{ tabConfig?.meta?.submitWithoutCloseButtonText ?? (id ? 'Update' : 'Create') }}</button>
                                 <button *ngIf="!showSummary" [disabled]="isConfigDisabled || disableButton" (click)="buttonAction='';disableButton=true;handleTabChanged(wizardTabs.length)" 
-                                    class="btn wizard-btn ml-3 ms-3">{{ duplicateData ? 'Duplicate' : tabConfig?.meta?.buttonText ?? (id ? 'Update' : 'Create') }}</button>
+                                    class="btn wizard-btn ms-3 ms-3">{{ duplicateData ? 'Duplicate' : tabConfig?.meta?.buttonText ?? (id ? 'Update' : 'Create') }}</button>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div *ngIf="showSummary" class="col-3 p-0 pl-2 h-100">
+                <div *ngIf="showSummary" class="col-3 p-0 ps-2 h-100">
                     <div class="rounded h-100 wizard-summary-pane d-flex flex-column">
                         <div class="header sbh-14 w-color m-0 px-4">
                             Summary
                         </div>
                         <div class="overflow-y-auto" [style.height]="'calc(100% - 112px)'">
                             <div class="mx-4 mb-2">
-                                <div class="row m-0 pt-3">
+                                <div class=" m-0 pt-3">
                                     <div class="col p-0 d-flex">
-                                        <span class="ic-20 cg-color mr-1" [ngClass]="summaryIcon">
+                                        <span class="ic-20 cg-color me-1" [ngClass]="summaryIcon">
                                             <span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span>
                                         </span>
-                                        <span class="t-16 w-color ml-1 flex-grow-1" [appEllipses]="header">{{ header }}</span>
+                                        <span class="t-16 w-color ms-1 flex-grow-1" [appEllipses]="header">{{ header }}</span>
                                     </div>
                                 </div>
                                 <div *ngIf="metaData?.server?.name" class="d-flex justify-content-start align-items-center my-3">
@@ -95,7 +95,7 @@
                         </div>
                         <div class="footer d-flex text-nowrap w-100 flex-row-reverse justify-content-between">
                             <button [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true;buttonAction=''; handleTabChanged(wizardTabs.length)" class="btn btn-primary">{{ duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create') }}</button>
-                            <button [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true;buttonAction='createAnother';createAnother = true; handleTabChanged(wizardTabs.length)" class="btn link-btn pl-0">Save & Create New</button>
+                            <button [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true;buttonAction='createAnother';createAnother = true; handleTabChanged(wizardTabs.length)" class="btn link-btn ps-0">Save & Create New</button>
                         </div>
                     </div>
                 </div>

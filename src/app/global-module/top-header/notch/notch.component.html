@@ -1,11 +1,12 @@
-<app-skelton-loader mClass="quick-graph-details mb-0" *ngIf="resultData.new_campaigns.value===''" height="64px" backgroundColor="#11131e" backgroundAnimationColor="#383B52"></app-skelton-loader>
-<div class="quick-graph-details d-flex justify-content-between" *ngIf="resultData.new_campaigns.value!==''">
-  <div class="d-flex flex-column justify-content-between mr-3" [ngClass]="clickAbiltyOnCampaign() ? 'cursor' : ''"
+<ng-container *ngIf="!hideNotch">
+<app-skelton-loader mClass="quick-graph-details mb-0" *ngIf="resultData?.new_campaigns?.value === ''" height="64px" backgroundColor="#11131e" backgroundAnimationColor="#383B52"></app-skelton-loader>
+<div class="quick-graph-details d-flex justify-content-between" *ngIf="resultData?.new_campaigns?.value !== ''">
+  <div class="d-flex flex-column justify-content-between me-3" [ngClass]="clickAbiltyOnCampaign() ? 'cursor' : ''"
     (click)="clickAbiltyOnCampaign() ? getDynamicTab(resultData.new_campaigns.objectStatusKey) : ''">
     <div class="t-12 w-color" *ngIf="resultData.new_campaigns">{{ resultData.new_campaigns.value }}</div>
     <div class="cg-color sbh-10 text-uppercase d-inline-flex text-nowrap"  *ngIf="resultData.new_campaigns">new campaign{{ resultData.new_campaigns.value !== 1 ? 's':''}}</div>
   </div>
-  <div class="d-flex flex-column justify-content-between mr-3">
+  <div class="d-flex flex-column justify-content-between me-3">
     <div class="progress_chart_wrapper">
       <div *ngIf="barData.target != barData.booked" class="target" [style.width.%]="barData.target"
         style="z-index: 11;" #target></div>
@@ -35,16 +36,16 @@
       </div>
     </div>
   </div>
-  <div class="d-flex flex-column justify-content-between details-wrapper mr-3 " (mouseenter)="setLoader()"
+  <div class="d-flex flex-column justify-content-between details-wrapper me-3 " (mouseenter)="setLoader()"
     (mouseleave)="isTooltip = false; loaded = false">
     <div class="point-graphs inv_graph d-flex justify-content-between" style="pointer-events: none;">
-      <span class="sbh-10 mr-3 ts8 w-21" style="align-self:flex-end; color: #37defc;">INV</span>
+      <span class="sbh-10 me-3 ts8 w-21" style="align-self:flex-end; color: #37defc;">INV</span>
       <div class="sbh-10 inv_graph">
         <x-chartist [type]="type" [data]="inventoryGraph" [options]="options" [events]="events"></x-chartist>
       </div>
     </div>
     <div class="point-graphs imp_graph d-flex justify-content-between">
-      <span class="sbh-10 mr-3 ts8 w-21" style="align-self:flex-end; color: #ff9800;">IMP</span>
+      <span class="sbh-10 me-3 ts8 w-21" style="align-self:flex-end; color: #ff9800;">IMP</span>
       <div class="sbh-10 imp_graph">
         <x-chartist [type]="type" [data]="impGraph" [options]="options" [events]="events"></x-chartist>
       </div>
@@ -74,7 +75,7 @@
       </div>
     </div>
   </div>
-  <div class="d-flex flex-column justify-content-between mr-3">
+  <div class="d-flex flex-column justify-content-between me-3">
     <div class="t-12 w-color">{{ resultData.fill_rate * 100 | number : '1.2-2' }} %</div>
     <div class="cg-color sbh-10 text-uppercase text-nowrap">Fill Rate</div>
   </div>
@@ -85,3 +86,4 @@
     <div class="cg-color sbh-10 text-uppercase">Revenue</div>
   </div>
 </div>
+</ng-container>

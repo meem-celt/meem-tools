@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { addHours, format, isToday, startOfTomorrow, toDate, lastDayOfWeek} from 'date-fns/esm';
-import { isTomorrow } from 'date-fns/esm';
+import { addHours, format, isToday, startOfTomorrow, toDate, lastDayOfWeek, isTomorrow } from 'date-fns/esm';
 import { lastValueFrom } from 'rxjs';
 import { Utility } from '../_helper/utils';
 import { ApiService } from './api.service';
@@ -316,11 +315,11 @@ export class NotificationService {
   setPauseNotificationHTML(value) {
     let html = '';
     if (value) {
-      html = `<div class="d-flex flex-row pl-2 py-2 bmc-color" style="min-height: 60px;">
+      html = `<div class="d-flex flex-row ps-2 py-2 bmc-color" style="min-height: 60px;">
                   <span class="icon3-snooze ic-24 cg-color mt-1">
                   <span class="path1"></span><span class="path2"></span>
                   </span>
-                  <div class="d-flex flex-column ml-2">
+                  <div class="d-flex flex-column ms-2">
                   <div class="sbh-12 fw-400 pww-color">DND Mode</div>
                   <div class="sbh-10 fw-400 pww-color text-wrap">Notifications paused until ${value.map(el => ' ' + el.dateTimeText + ' (' + el.type + ')').join(',')} </div></div>
               </div>`;
