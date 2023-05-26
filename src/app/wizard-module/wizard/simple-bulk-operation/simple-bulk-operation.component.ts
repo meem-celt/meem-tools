@@ -179,17 +179,25 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
         deleteIndexes.push(index);
       }
     });
-     deleteIndexes.reverse().forEach(index => {
-      formArray.removeAt(index);
-    })
-
-    this.currentParentRelatedDataId.reverse().forEach(id => {
-      const index = formArray.value.findIndex(el => el.id === id);
-      if (index >=0) {
+    if (deleteIndexes.length) {
+      for (let i = deleteIndexes.length - 1; i >= 0; i--) {
+        formArray.removeAt(deleteIndexes[i]);
+      }      
+    }
+    let id = [];
+    let parentData = sessionStorage.getItem('wizard') ? JSON.parse(sessionStorage.getItem('wizard')) : null;
+    if (parentData?.['lineitems']) {
+      id = parentData['lineitems'].map(el => el.id);
+      sessionStorage.removeItem('wizard');
+    } else {
+      id = this.currentParentRelatedDataId;
+    }
+    if (id.length) {
+      for (let i = id.length - 1; i >= 0; i--) {
+        const index = formArray.value.findIndex(el => el.id === id[i]);
         formArray.removeAt(index);
-      }
-    });
-   
+      }      
+    }
   }
 
   outputFormGroup(formGroup) {
@@ -215,7 +223,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
 
   addFgToFormArray(value) {
     const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-    let fields = [...this.arrayFormField];
+    let fields = JSON.parse(JSON.stringify(this.arrayFormField));
     this.fieldCS.populateValuesToFormFields(fields, value);
     let fg: FormGroup = this.fieldCS.toFormGroup(fields);
     this.fieldCS.setValueToFormControl(fg, fields, value);
