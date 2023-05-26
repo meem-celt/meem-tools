@@ -687,6 +687,18 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                   "partner__name",
                   "partner_id"
                 ],
+                "dimension_filters": [
+                  {
+                    "filters": [
+                      {
+                        "field": "partner__is_active",
+                        "value": true,
+                        "operator_string": "=",
+                        "include": true
+                      }
+                    ]
+                  }
+                ],
                 "metrics": [
                   {
                     "name": "revenue",
@@ -712,6 +724,18 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                 "dimensions": [
                   "partner__name",
                   "partner_id"
+                ],
+                "dimension_filters": [
+                  {
+                    "filters": [
+                      {
+                        "field": "partner__is_active",
+                        "value": true,
+                        "operator_string": "=",
+                        "include": true
+                      }
+                    ]
+                  }
                 ],
                 "metrics": [
                   {

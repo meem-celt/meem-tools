@@ -574,6 +574,18 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
                   "partner__name",
                   "partner_id"
                 ],
+                "dimension_filters": [
+                  {
+                    "filters": [
+                      {
+                        "field": "partner__is_active",
+                        "value": true,
+                        "operator_string": "=",
+                        "include": true
+                      }
+                    ]
+                  }
+                ],
                 "metrics": [
                   {
                     "name": "revenue",
@@ -599,6 +611,18 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
                 "dimensions": [
                   "partner__name",
                   "partner_id"
+                ],
+                "dimension_filters": [
+                  {
+                    "filters": [
+                      {
+                        "field": "partner__is_active",
+                        "value": true,
+                        "operator_string": "=",
+                        "include": true
+                      }
+                    ]
+                  }
                 ],
                 "metrics": [
                   {
