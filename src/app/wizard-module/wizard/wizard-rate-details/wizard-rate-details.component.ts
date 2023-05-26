@@ -275,21 +275,19 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   setBillableMetric() {
-    if(this.formConfig?.fields && Array.isArray(this.formConfig.fields)) {
-      const billableMetricField = this.formConfig.fields.filter(el => el.key === 'billable_metric');
-      if(this.selectedRateCard?.['path'] && billableMetricField?.[0]?.metaData && !this.form['isEditForm']) {
-        const value = billableMetricField[0].metaData['subLookUp']['value'];
-        const url = billableMetricField[0].metaData['subLookUp']['fieldUrl'];
-        const index = this.selectedRateCard['path'].findIndex(el => el.name === value || el.name.includes(value));
-        if(index > -1 && url) {
-          this.service.getBaseURL(url).subscribe(result => {
-            if (result?.results?.[0]) {
-              this.form.get('billable_metric').setValue(result.results[0]);
-            }
-          });
-        }
-      }
+    if (this.form.get('billable_metric') && this.selectedRateCard.hasOwnProperty("billableMetric") && this.selectedRateCard["billableMetric"] == "") {
+      this.setBillableMetricValue(null);
+    } else if (this.form.get('billable_metric') && this.selectedRateCard.hasOwnProperty("billableMetric") && this.selectedRateCard["billableMetric"]) {
+      this.setBillableMetricValue({"id" : this.selectedRateCard['billableMetric'], "name": this.selectedRateCard["billableMetricName"] });
+    } else {
+      this.setBillableMetricValue(null);
     }
+  }
+
+  setBillableMetricValue(value) {
+    this.form.get('billable_metric').setValue(value);
+    this.form.get('billable_metric').markAsDirty();
+    this.form.get('billable_metric').markAsTouched();
   }
 
   ngOnDestroy() {
