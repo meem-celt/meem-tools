@@ -14,7 +14,7 @@
             (outputData)="getBaseData($event)"></app-meta-data-grid>
           <div class="row mx-0">
             <div class="col p-0 mx-0 mb-0 mt-3 performance d-flex flex-wrap rounded w-100 overflow-hidden" [style.height.px]="'157'">
-              <button [disabled]="true" class="px-3 text-center rounded performance-button m-auto h-25">
+              <button [disabled]="true" class="px-3 text-center rounded performance-button m-auto h-25" *appPageComponentAction="'performanceRecordAgency'">
                 <span class="icon2-performance m-auto l-color"></span>
                 <span class="sbh-14 ps-2 text-white m-auto"> Performance Record</span>
               </button>
