@@ -136,6 +136,9 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
   }
 
   onValueChange(event) {
+    if (this.datepickerOpen) {
+      this.form.controls[this.fields.key].markAsTouched();
+    }
     if (event !== this.form.controls[this.fields.key].value) {
       let value = null
       if (event && !isNaN(event.getTime())) {
