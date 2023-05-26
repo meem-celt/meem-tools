@@ -673,11 +673,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                     "formula": "(raw_revenue__sum * 1000) /impressions__sum",
                     "returnType": "float"
                   }
-                ],
-                "dimension_filters": [
-                  {
-                    "filters": []
-                  }
                 ]
               }
             },
