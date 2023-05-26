@@ -28,6 +28,7 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
     private cdr: ChangeDetectorRef,
     private injector: Injector) {
     super(injector);
+    this._bsDatePicker.minMode = 'day';
     this.bsConfig = Object.assign({}, {
       containerClass: 'theme-default date-range-picker-text',
       rangeInputFormat: 'DD MMM \'YY',
