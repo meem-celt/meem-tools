@@ -62,7 +62,7 @@ export class HeaderComponent implements OnInit {
 
   getUserDetails() {
     this.name = this.userService.userProfileDetails?.first_name + ' ' + this.userService.userProfileDetails?.last_name;
-    this.logo = this.startUpService.startupData?.logo;
+    this.logo = this.startUpService.startupData?.client_logo;
     this.displayPicture = this.userService.userProfileDetails?.display_picture;
     if (!this.displayPicture) {
       this.ovalBgColor = this.dataShare.getRandomColor();
