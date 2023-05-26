@@ -216,4 +216,5 @@ export class ParentComponent {
     }
   }
 
+  isLegendVisible = () => this.fields?.metaData?.['showLegends'];
 }
