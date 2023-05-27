@@ -77,10 +77,10 @@ export class ExecutionPlannerService {
             const api = meta?.apiType === 'get' ? this.api.getBaseURL(meta.url + this.api.toQueryParams(params)) : this.api.postBaseURL(meta.url, this.api.toQueryParams(params));
             lastValueFrom(api).then(result => {
               if (result?.meta_data && Array.isArray(result?.data)) {
-                if (Array.isArray(meta?.updateDataKeys)) {
+                if (Array.isArray(meta?.updateDataKeys) && Array.isArray(meta?.['enableKeysOnUpdate'])) {
                   meta.updateDataKeys.forEach(el => {
                     if (parentFormGroup?.controls?.[el] && (result.meta_data?.[el] || !isNaN(result.meta_data[el]))) {
-                      const isRecommendationAPIEnable = (!isNaN(result.meta_data[el]) && result.meta_data[el] <= 0) ? true : false;
+                      const isRecommendationAPIEnable = (!isNaN(result.meta_data[el]) && result.meta_data[el] <= 0) || meta['enableKeysOnUpdate'].includes(el) ? true : false;
                       this.setValueToParentFormControl(parentFormGroup, el, result.meta_data[el], false, isRecommendationAPIEnable);
                     } else {
                       this.setValueToParentFormControl(parentFormGroup, el, '', false, true);
