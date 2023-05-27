@@ -53,12 +53,12 @@ export class ExecutionPlannerService {
     }
   }
 
-  setValueToParentFormControl(form, control, value, isEventEmitter, isRecommendationAPIEnable) {
+  setValueToParentFormControl(form, control, value, isEventEmitter, isRecommendationAPIEnable, meta?) {
     if(!form?.controls?.[control]?.value || ((form?.controls?.[control]?.value?.id !== value)
      || (!isNaN(form.controls[control].value) && form.controls[control].value !== value))) {
       form.controls[control].setValue(value, { emitEvent: isEventEmitter });
     }
-    isRecommendationAPIEnable ? form.controls[control].enable() : form.controls[control].disable();
+    isRecommendationAPIEnable || (meta && meta['enableKeysOnUpdate'].includes(control)) ? form.controls[control].enable() : form.controls[control].disable();
     this.isRecommendationAPIEnable = isRecommendationAPIEnable;
   }
 
@@ -80,8 +80,8 @@ export class ExecutionPlannerService {
                 if (Array.isArray(meta?.updateDataKeys) && Array.isArray(meta?.['enableKeysOnUpdate'])) {
                   meta.updateDataKeys.forEach(el => {
                     if (parentFormGroup?.controls?.[el] && (result.meta_data?.[el] || !isNaN(result.meta_data[el]))) {
-                      const isRecommendationAPIEnable = (!isNaN(result.meta_data[el]) && result.meta_data[el] <= 0) || meta['enableKeysOnUpdate'].includes(el) ? true : false;
-                      this.setValueToParentFormControl(parentFormGroup, el, result.meta_data[el], false, isRecommendationAPIEnable);
+                      const isRecommendationAPIEnable = (!isNaN(result.meta_data[el]) && result.meta_data[el] <= 0) ? true : false;
+                      this.setValueToParentFormControl(parentFormGroup, el, result.meta_data[el], false, isRecommendationAPIEnable, meta);
                     } else {
                       this.setValueToParentFormControl(parentFormGroup, el, '', false, true);
                     }
