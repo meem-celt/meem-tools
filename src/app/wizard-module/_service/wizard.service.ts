@@ -308,8 +308,8 @@ export class WizardService {
         let processedFields = [];
         Object.keys(data).forEach(element => {
           let fieldConfig = fields.find(field => field.key == element);
-          let disabled = formGroup.controls[element].disabled || fieldConfig.disabled || fieldConfig.metaData?.['disableByDefault'];
-          if ((disabled || formGroup.controls[element].touched) && formGroup.controls[element].dirty) {
+          let disabled = formGroup?.controls?.[element]?.disabled || fieldConfig?.disabled || fieldConfig?.metaData?.['disableByDefault'];
+          if ((disabled || formGroup?.controls?.[element]?.touched) && formGroup?.controls?.[element]?.dirty) {
             processedFields.push(fields.find(el => el.key === element));
           }
         });

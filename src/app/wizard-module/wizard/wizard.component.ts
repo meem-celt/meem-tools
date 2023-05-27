@@ -280,7 +280,6 @@ export class WizardComponent implements OnInit {
       this.cdr.detectChanges();
       return;
     }
-    this.tabChangeClicked = false;
     if (!this.validations[this.activeTabIndex] && this.changeTabIndex > this.activeTabIndex) {
       return;
     }
