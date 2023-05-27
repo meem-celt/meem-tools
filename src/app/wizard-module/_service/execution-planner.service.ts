@@ -83,7 +83,8 @@ export class ExecutionPlannerService {
                       const isRecommendationAPIEnable = (!isNaN(result.meta_data[el]) && result.meta_data[el] <= 0) ? true : false;
                       this.setValueToParentFormControl(parentFormGroup, el, result.meta_data[el], false, isRecommendationAPIEnable, meta);
                     } else {
-                      this.setValueToParentFormControl(parentFormGroup, el, '', false, true);
+                      const value = (meta['enableKeysOnUpdate'].includes(el) && parentFormGroup?.controls?.[el]?.value) ? parentFormGroup.controls[el].value : '';
+                      this.setValueToParentFormControl(parentFormGroup, el, value, false, true);
                     }
                   });
                 }
