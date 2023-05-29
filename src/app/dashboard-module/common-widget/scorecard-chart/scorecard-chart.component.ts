@@ -21,28 +21,31 @@ export class ScorecardChartComponent implements OnChanges {
   noShortForm = false;
   color = '#d8d8d8';
 
-  constructor(private preference: PrefrencesService) { }
-
-  ngOnInit(): void {
+  constructor(private preference: PrefrencesService) {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
       this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
     });
-    
-    this.isPercentage = this.config?.isPercentage;
-    this.subText = this.config?.bottomInfo?.text;
-    this.hideFooter = this.config?.hideFooter;
-    this.color = this.config?.color ?? '#d8d8d8';
-    this.noShortForm = this.config?.noShortForm;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.data?.currentValue) {
+      if (changes.data.firstChange) {
+        this.setInitialValues();
+      }
       this.getData();
     }
     if (changes.bottomData?.currentValue) {
       this.getBottomData();
     }
+  }
+
+  setInitialValues() {
+    this.isPercentage = this.config?.isPercentage;
+    this.subText = this.config?.bottomInfo?.text;
+    this.hideFooter = this.config?.hideFooter;
+    this.color = this.config?.color ?? '#d8d8d8';
+    this.noShortForm = this.config?.noShortForm;
   }
 
   getData() {
