@@ -1,13 +1,17 @@
 <label *ngIf="fields.label" [id]="fields.key + 'label'" [ngClass]="[horizontalOrientation ? 'my-0' : 'me-3', fields.controlType == 'multiInputFields' ? 'sbh-12' : '']"
-    [class]="'text-uppercase ts6 d-flex align-items-center justify-content-between' + (darkTheme ? ' dark' : '')">
+    [class]="'d-flex align-items-center justify-content-between' + (darkTheme ? ' dark' : '')">
     <div class="d-flex align-items-center">
         <div *ngIf="fields?.metaData?.prefixIcon" class="fs-12 me-1" [ngClass]="fields.metaData.prefixIcon"></div>
-        {{ ((fields.label | clientNameConvention | async) ?? fields.label) + (horizontalOrientation && !fields.metaData?.isExcludeDash ? ' - ' : '') }}
+        <span class="text-uppercase ts6">{{ ((fields.label | clientNameConvention | async) ?? fields.label) +
+            (horizontalOrientation && !fields.metaData?.isExcludeDash ? ' - ' : '') }}</span>
         <span *ngIf="fields.required && !fields?.metaData?.hideRequired" class="px-1 danger-color">*</span>
         <a *ngIf="tooltipText" [tooltip]="tooltipText | clientNameConvention | async" container="body" 
-            class="label-tooltip" placement="right">
+            class="label-tooltip" placement="{{ fields?.metaData?.placement ?? 'right' }}">
             <div class="icon3-info-3 fs-12 ms-1"></div>
         </a>
+        <span *ngIf="fields?.metaData?.terminologyData?.['accordions']?.length" class="ms-1 bc-color terminology">
+            <terminology [data]="fields.metaData.terminologyData"></terminology>
+        </span>
         <div *ngIf="fields.label && fields?.metaData?.labelIcon" class="iconClass row ps-3 align-items-center">
             <span  class="ms-1 col pt-1 icon-bg" [style.background-color]="fields.disabled && fields.metaData.labelIcon?.[0]?.bgColor ? fields.metaData.labelIcon[0].bgColor : fields.metaData.labelIcon?.[1]?.bgColor ? fields.metaData.labelIcon[1].bgColor : ''">
                 <div class="ic-12" style="font-weight: 700" [ngClass]="fields.disabled ? fields.metaData.labelIcon[0].icon : fields.metaData.labelIcon[1].icon" 
@@ -15,5 +19,5 @@
             </span>
         </div>
     </div>
-    <span *ngIf="fields?.metaData?.secondLabel">{{ fields.metaData.secondLabel | clientNameConvention | async }}</span>
+    <span *ngIf="fields?.metaData?.secondLabel" class="text-uppercase ts6">{{ fields.metaData.secondLabel | clientNameConvention | async }}</span>
 </label>

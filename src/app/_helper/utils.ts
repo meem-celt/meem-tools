@@ -451,4 +451,13 @@ export class Utility {
       window.removeEventListener('mousewheel', this.preventDefault);
     }
   }
+
+  static includeKeysFromJSON(data, includeKeysFromJSON) {
+    return Object.entries(data).filter(entry => (includeKeysFromJSON).includes(entry[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+  }
+
+  static excludeKeysFromJSON(data, excludeKeysFromJSON) {
+    return Object.entries(data).filter(entry => !(excludeKeysFromJSON).includes(entry[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+  }
+  
 }

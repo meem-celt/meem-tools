@@ -10,7 +10,8 @@ import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'wizard-simple-bulk-operation',
-  templateUrl: './simple-bulk-operation.component.html'
+  templateUrl: './simple-bulk-operation.component.html',
+  providers : [ExecutionPlannerService]
 })
 export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   @Output() valueUpdated = new EventEmitter<boolean>();
@@ -127,12 +128,13 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       'arrayField' : this.arrayField,
       'arrayFormField' : this.arrayFormField
     }
-    this.parentFormGroup.valueChanges.pipe(debounceTime(1000)).subscribe(() => {
-      const value = Object.assign({}, this.parentFormGroup.getRawValue());
-      const lookUpKey = this.tabConfig.meta?.summaryWidget?.["lookUpKey"] ?? '';
-      lookUpKey && value?.[lookUpKey]?.['id'] ? this.data = value : '';
-      this.cdr.detectChanges();
-    });
+    const lookUpKey = this.tabConfig.meta?.summaryWidget?.["lookUpKey"] ?? '';
+    if(this.parentFormGroup?.controls?.[lookUpKey]) {
+      this.parentFormGroup?.controls?.[lookUpKey].valueChanges.subscribe(res => {
+        this.data = res?.['id'] ? res : {};
+        this.cdr.detectChanges();
+      });
+    }
     this.executionPlannerService.executionPlannerLogic(this.tabConfig, this.parentFormGroup, extraMeta);
   }
 
@@ -227,7 +229,9 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     this.fieldCS.populateValuesToFormFields(fields, value);
     let fg: FormGroup = this.fieldCS.toFormGroup(fields);
     this.fieldCS.setValueToFormControl(fg, fields, value);
-    formArray.push(fg);
+    if(formArray) {
+      formArray.push(fg);
+    }
   }
 
   setArrayFormGroup() {
