@@ -103,10 +103,12 @@ export class DownloadJSONComponent implements OnInit {
   download(value: any, noFormat = false) {
     if (noFormat || this.downloadForm?.valid) {
       let url = this.url;
-      if (!this.data) {
-        url = url.replace('{format}', value.format);
-      }
       if (!noFormat) {
+        if (this.data) {
+          Object.assign(url == 'core/report/' ? this.data : this.data.report_parameters, { download_format: value.format });
+        } else {
+          url = url.replace('{format}', value.format);
+        }
         this.closeAndDestroy();
       }
       this.dataShare.showDownloadPopup(null);

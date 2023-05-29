@@ -259,8 +259,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     let downloadData = {
       title: this.config?.title ?? 'chart',
       url: url,
-      data: params,
-      noFormat: true
+      data: params
     };
     this.dataShare.showDownloadPopup(downloadData);
   }
