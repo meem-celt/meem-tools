@@ -4,7 +4,6 @@ import { NgxFileDropEntry, FileSystemFileEntry } from 'ngx-file-drop';
 import { ImageCroppedEvent, base64ToFile } from 'ngx-image-cropper';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 import { ApiService } from 'src/app/_services/api.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -14,6 +13,8 @@ import { UtilsService } from 'src/app/_services/utils.service';
   styleUrls: ['./change-image-modal.component.scss']
 })
 export class ChangeImageModalComponent implements OnInit {
+  @ViewChild('changeImageModal', { static: true }) changeImageModal;
+  @Output() imageChanged = new EventEmitter<boolean>();
   modalRef: BsModalRef;
   fileDropped: boolean = false;
   newImage: any;
@@ -22,12 +23,9 @@ export class ChangeImageModalComponent implements OnInit {
   isDefaultImage: Boolean = false;
   formValid: Boolean = false;
   maxUploadSize: number;
-
-  @Output() public imageChanged = new EventEmitter<Boolean>();
-  @ViewChild('changeImageModal', { static: true }) changeImageModal;
+  resultArrived: boolean = true;
 
   constructor(
-    private dataShare: DataShareService,
     private utilService: UtilsService,
     private apiService: ApiService,
     private modalService: BsModalService,
@@ -89,6 +87,7 @@ export class ChangeImageModalComponent implements OnInit {
   }
 
   uploadImage() {
+    this.resultArrived = false;
     let form;
     if (this.isDefaultImage) {
       form = { 'logo': null };
@@ -99,15 +98,17 @@ export class ChangeImageModalComponent implements OnInit {
         form.append('logo', logo, 'New-logo.png');
       }
     }
-    this.apiService.uploadOrgLogo(form).subscribe(result => {
+    this.apiService.uploadOrgLogo(form).subscribe({ next: result => {
+      this.resultArrived = true;
       if (result) {
         let msg = this.isDefaultImage ? 'Organization logo has been reset to default successfully!' : 'Organization logo has been changed successfully!';
         this.closeModal();
         this.imageChanged.emit(true);
-        this.dataShare.toggleNewOrgLogo(true);
         this.isDefaultImage = false;
         this.utilService.setToast(msg);
       }
-    })
+    }, error: error => {
+      this.resultArrived = true;
+    }});
   }
 }
