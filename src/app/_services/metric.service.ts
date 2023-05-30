@@ -18,7 +18,7 @@ export class MetricService {
         });
     }
 
-    setParams(config: any, filters: any, isSearch = false): any {
+    setParams(config: any, filters: any, overrideDimensionSearch = false): any {
         config.params = this.getDynamicConfig(config.params, this.getKeyFromFilter(filters));
         let params: any;
         let dimensionFilters = [];
@@ -142,13 +142,13 @@ export class MetricService {
                 let overallDimensionFilters = [];
                 filters.search.searchFields.forEach((field: string) => {
                     let filter = [{
-                        'field': isSearch ? `entity__extra_data__${field.toLocaleLowerCase()}_name` : field,
+                        'field': field,
                         'include': true,
                         'operator_string': 'icontains',
                         'value': filters.search.value
                     }];
                     filter = this.getDimensionFilterAnnotate(param.report_parameters?.annotate ?? [], JSON.parse(JSON.stringify(filter)));
-                    if (filter && filter.length > 0 && (param.report_parameters?.dimensions?.includes(filter[0].field) || isSearch)) {
+                    if (filter && filter.length > 0 && (param.report_parameters?.dimensions?.includes(filter[0].field) || overrideDimensionSearch)) {
                         let eachDimensionFilters = [...rowDimensionFilters];
                         eachDimensionFilters.push(filter[0]);
                         overallDimensionFilters.push({
