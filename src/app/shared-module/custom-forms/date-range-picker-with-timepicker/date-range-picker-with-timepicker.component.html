@@ -7,7 +7,7 @@
         <input *ngIf="preselect && preselect[0]" [id]="fields.key" type="text" class="form-control" 
             [value]="formattedValue" appFieldFocus autocomplete="off" (click)="showDialog();"  [ngClass]="{'error': form.get(fields.key).touched && form.get(fields.key)?.errors }">
         <div class="input-group-append input-group-btn" [ngClass]="{'error-button':form.get(fields.key).touched && form.get(fields.key)?.errors }">
-            <button type="button" class="btn btn-default" (click)="showDialog();">
+            <button type="button" class="btn btn-default h-100" (click)="showDialog();">
                 <span class="icon2-calendar icon-size-16 d-color"></span>
             </button>
         </div>
@@ -16,7 +16,7 @@
         <input type="text" class="form-control" [value]="disabledValue" [id]="fields.key"
             [placeholder]="fields.placeHolder" disabled>
         <div class="input-group-btn d-flex align-items-center">
-            <button type="button" class="btn btn-default" (click)="showDialog()">
+            <button type="button" class="btn btn-default h-100" (click)="showDialog()">
                 <span class="icon2-calendar icon-size-16 d-color"></span>
             </button>
         </div>
