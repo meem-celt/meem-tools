@@ -120,8 +120,8 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
         value: this.limit,
         offset: this.offset
       };
-    }
-    this.params = this.metricService.setParams(this.config, filter);
+    };
+    this.params = this.metricService.setParams(this.config, filter, true);
     this.resultArrived = false;
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
