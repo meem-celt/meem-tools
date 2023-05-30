@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { Router, NavigationEnd, NavigationStart, ActivatedRoute, ResolveStart } from '@angular/router';
 import { lastValueFrom } from 'rxjs';
-import { NgxHotjarService } from 'ngx-hotjar';
 import { Userpilot } from 'userpilot';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { SearchComponent } from '../search/search.component';
@@ -38,7 +37,6 @@ export class AnalyticsComponent implements OnInit {
   topHalfBoundHeight: number;
 
   constructor(
-    private hjService: NgxHotjarService,
     private mixpanelService: MixpanelService,
     private router: Router,
     private route: ActivatedRoute,
@@ -141,7 +139,6 @@ export class AnalyticsComponent implements OnInit {
             this.preferences.getPreferences().subscribe(preferences => {
               if (preferences) {
                 this.userPilot(preferences, this.userDetails);
-                this.loadHotjar(preferences, this.userDetails);
               }
             });
             this.callFCMService();
@@ -259,24 +256,6 @@ export class AnalyticsComponent implements OnInit {
       if (userPiloKey && this.userPilotEnabled) {
         Userpilot.initialize(userPiloKey);
         Userpilot.identify(users.id, { name: users.first_name, email: users.email, created_at: users.last_login });
-      }
-    }
-  }
-    
-  loadHotjar(preferences, user) {
-    if (preferences) {
-      const hotjarId = preferences[preferences.findIndex(x => x['name'] === 'hotjarId')]['value'];
-      const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === 'hotjarEnabled')]['value'];
-      const hotjarSV = preferences[preferences.findIndex(x => x['name'] === 'hotjarSV')]['value'];
-      if (hotjarId && hotjarEnabled && hotjarSV) {
-        this.hjService.hj(hotjarId, hotjarSV);
-      }
-      const userId = user?.id || null;
-      const clientDomain = this.currentDomain;
-      if(userId && clientDomain){
-        this.hjService.hj('identify', userId, {
-          'environment': clientDomain,
-      });
       }
     }
   }
