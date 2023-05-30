@@ -9,7 +9,7 @@
       (keypress)="$event.preventDefault();" [ngClass]="{'error border-end-0': (form.get(fields.key).touched || form.get(fields.key).dirty) && form.get(fields.key).errors}" >
     <div class="input-group-append input-group-btn"
       [ngClass]="{'error-button': (form.get(fields.key).touched || form.get(fields.key).dirty) && form.get(fields.key).errors}">
-      <button type="button" class="btn btn-default">
+      <button type="button" class="btn btn-default h-100">
         <span class="icon2-calendar icon-size-16 d-color"></span>
       </button>
     </div>
