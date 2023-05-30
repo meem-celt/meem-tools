@@ -3,6 +3,7 @@ import { format } from 'date-fns/esm';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MetricService } from 'src/app/_services/metric.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
 
@@ -23,6 +24,7 @@ export class LineBarChartComponent implements OnChanges {
   timeDimension: string;
   currencyFormat: string;
   decimalsFormat: number;
+  numberFormat: string;
   firstLoad = true;
   smooth = false;
   stacked = false;
@@ -85,7 +87,7 @@ export class LineBarChartComponent implements OnChanges {
             value = this.data.find(el => el[this.timeDimension] == items[0].name);
           }
           let tooltipValue = value?.[this.dimensionGraph ? this.chartMetrics[0]['key'] : metrics[j]['key']];
-          tooltip += '<div class="sub-text w-color text-uppercase">' + (value ? this.metricService.formatValue(this.maxValue, tooltipValue, false, this.currencyFormat, this.decimalsFormat, metrics[j]['isPercentage'], this.formatValues) : 0) + ' ' + (metrics[j]['isPercentage'] ? '%' : (this.formatValues ? this.maxValue.symbol : '')) + '</div>';
+          tooltip += '<div class="sub-text w-color text-uppercase">' + (value ? this.utils.getcommaSeparatedNumber(tooltipValue, this.numberFormat) : 0) + ' ' + (metrics[j]['isPercentage'] ? '%' : (this.formatValues ? this.maxValue.symbol : '')) + '</div>';
         }
         tooltip += '</div></div>';
         return tooltip;
@@ -196,10 +198,11 @@ export class LineBarChartComponent implements OnChanges {
   };
 
   constructor(private preference: PrefrencesService, private dataShare: DataShareService, 
-    private metricService: MetricService) {
+    private metricService: MetricService, private utils: UtilsService) {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
       this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
+      this.numberFormat = result.filter(el => el['name'] == 'number_locale')[0]['value'];
     });
   }
 

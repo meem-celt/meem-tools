@@ -4,7 +4,6 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MetricService } from 'src/app/_services/metric.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { NumberFormat } from 'src/app/_utility/NumberFormat';
 
 @Component({
   selector: 'dashboard-donut-pie-chart',
@@ -22,7 +21,6 @@ export class DonutPieChartComponent implements OnChanges {
   showTotal = false;
   total = 0;
   formattedTotal = '';
-  maxValue: any;
   values = [];
   colors: string[] = [];
   chartOption: EChartsOption = {
@@ -32,7 +30,7 @@ export class DonutPieChartComponent implements OnChanges {
       borderWidth: 0,
       formatter: (item: any) => {
         let tooltip = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ms-3">';
-        tooltip += this.metricService.formatValue(this.maxValue, item.value, true, this.currencyFormat, this.decimalsFormat) + '</span></div><div class="d-flex align-items-center"><div>';
+        tooltip += (item.value ? this.utils.getcommaSeparatedNumber(item.value, this.numberFormat) : 0) + '</span></div><div class="d-flex align-items-center"><div>';
         tooltip += '<span class="oval me-2" style="background-color: ' + item.color + ';"></span></div>';
         tooltip += '<div class="sub-text l-color text-uppercase">' + item.name + '</div></div></div>';
         return tooltip;
@@ -168,7 +166,7 @@ export class DonutPieChartComponent implements OnChanges {
 
       if (dimension) {
         this.data.forEach(row => {
-          this.pushChartData(dimension['name'], row[metric[0]]);
+          this.pushChartData(row[dimension], row[metric[0]]);
         });
       } else {
         Object.entries(this.data).forEach(([key, metric]) => {
@@ -183,10 +181,9 @@ export class DonutPieChartComponent implements OnChanges {
       this.empty.emit(true);
       return;
     }
-    this.maxValue = NumberFormat.nFormatter(this.total, this.decimalsFormat, this.currencyFormat);
-    this.formattedTotal = this.metricService.formatValue(this.maxValue, this.total, true, this.currencyFormat, this.decimalsFormat);
+    this.formattedTotal = this.metricService.formatValue(null, this.total, false, this.currencyFormat, this.decimalsFormat);
     this.values.forEach(value => {
-      value['formattedValue'] = this.metricService.formatValue(this.maxValue, value.value, true, this.currencyFormat, this.decimalsFormat) + ' ' + this.metricService.percentage(this.showPercentage, this.total, value.value);
+      value['formattedValue'] = this.metricService.formatValue(null, value.value, false, this.currencyFormat, this.decimalsFormat) + ' ' + this.metricService.percentage(this.showPercentage, this.total, value.value);
       value['tooltipValue'] = value.value ? this.utils.getcommaSeparatedNumber(value.value, this.numberFormat) : '';
     });
     this.chartOption.series[0].color = [...this.colors];

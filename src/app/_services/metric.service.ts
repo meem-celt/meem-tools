@@ -238,7 +238,12 @@ export class MetricService {
             returnValue = value.toFixed(2);
         } else {
             if (formatValues) {
-                returnValue = NumberFormat.nFormatter(value, decimalsFormat, currencyFormat, maxValue.si)
+                if (maxValue?.si) {
+                    returnValue = NumberFormat.nFormatter(value, decimalsFormat, currencyFormat, maxValue.si);
+                } else {
+                    returnValue = NumberFormat.nFormatter(value, decimalsFormat, currencyFormat);
+                    return currencyPrefix + returnValue.value + ' ' + returnValue.symbol;
+                }
             } else {
                 returnValue = value.toFixed(decimalsFormat);
             }
