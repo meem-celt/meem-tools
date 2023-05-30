@@ -28,7 +28,7 @@ export class ChartCellComponent implements OnInit {
       this.dateFormat = this.config.meta.dateFormat;
     }
     if (this.config?.meta?.currencyFormat) {
-      this.dateFormat = this.config.meta.currencyFormat;
+      this.currencyFormat = this.config.meta.currencyFormat;
     }
     if (this.config.columnType == 'progressBar') {
       this.progressBarPercentage = this.getProgressBarPercentage();
