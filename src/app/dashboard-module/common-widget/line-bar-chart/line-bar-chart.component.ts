@@ -87,7 +87,7 @@ export class LineBarChartComponent implements OnChanges {
             value = this.data.find(el => el[this.timeDimension] == items[0].name);
           }
           let tooltipValue = value?.[this.dimensionGraph ? this.chartMetrics[0]['key'] : metrics[j]['key']];
-          tooltip += '<div class="sub-text w-color text-uppercase">' + (value ? this.utils.getcommaSeparatedNumber(tooltipValue, this.numberFormat) : 0) + ' ' + (metrics[j]['isPercentage'] ? '%' : (this.formatValues ? this.maxValue.symbol : '')) + '</div>';
+          tooltip += '<div class="sub-text w-color text-uppercase">' + (value ? this.utils.getcommaSeparatedNumber(tooltipValue, this.numberFormat) : 0) + (metrics[j]['isPercentage'] ? ' %' : '') + '</div>';
         }
         tooltip += '</div></div>';
         return tooltip;
