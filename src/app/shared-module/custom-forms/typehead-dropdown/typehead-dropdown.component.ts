@@ -806,7 +806,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         }
       }
       this.options = this.options.concat(result['results']);
-      if (this.fields.metaData['ClientNameConventionPipeUsed']) {
+      if (this.fields?.metaData?.['ClientNameConventionPipeUsed']) {
         eval(this.fields.metaData?.["eval_code"])
       }
       if (this.fields['metaData']['showAll']) {
