@@ -52,7 +52,6 @@ export class TicketsSummaryComponent implements OnInit {
       rows: 1
     }
   ];
-  config = [];
 
   constructor(
     private dataShare: DataShareService,
@@ -79,6 +78,7 @@ export class TicketsSummaryComponent implements OnInit {
         this.globalFilter = {...formatData};
       }
     });
+    this.getDashboardConfig();
     this.dataShare.setStickyHeaderTitle({ 'page': 'tickets', 'title': 'Tickets' });
     this.dataShare.setPermission('admin');
     this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: 'Tickets', url: this.router.url });
