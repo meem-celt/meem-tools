@@ -140,14 +140,14 @@ export class DonutPieChartComponent implements OnChanges {
     this.total = 0;
     this.colors = [];
     if (this.config?.dimensions && Object.keys(this.config.dimensions).length) {
-      Object.entries(this.config.dimensions).forEach(([key, dimension]) => {
+      Object.entries(this.config.dimensions).forEach(([key, dimension], index) => {
         let value = Array.isArray(this.data) ? this.data.find((row: any) => row[dimension['key']] == key)[dimension['metric']] : 0;
-        this.pushChartData(dimension['name'] ?? key, value, dimension['color']);
+        this.pushChartData(dimension['name'] ?? key, value, dimension['color'] ?? this.config?.colors?.[index]);
       });
     } else if (this.config?.metrics && Object.keys(this.config.metrics).length) {
       let data = Array.isArray(this.data) ? this.data[0] : this.data;
-      Object.entries(this.config.metrics).forEach(([key, metric]) => {
-        this.pushChartData(metric['name'] ?? key, data[key], metric['color']);
+      Object.entries(this.config.metrics).forEach(([key, metric], index) => {
+        this.pushChartData(metric['name'] ?? key, data[key], metric['color'] ?? this.config?.colors?.[index]);
       });
       if (this.config?.showTotal && this.config.showTotal !== true) {
         this.total = data[this.config.showTotal];
@@ -168,12 +168,12 @@ export class DonutPieChartComponent implements OnChanges {
       }
 
       if (dimension) {
-        this.data.forEach(row => {
-          this.pushChartData(row[dimension], row[metric[0]]);
+        this.data.forEach((row, index) => {
+          this.pushChartData(row[dimension], row[metric[0]], this.config?.colors?.[index]);
         });
       } else {
-        Object.entries(this.data).forEach(([key, metric]) => {
-          this.pushChartData(key, metric);
+        Object.entries(this.data).forEach(([key, metric], index) => {
+          this.pushChartData(key, metric, this.config?.colors?.[index]);
         });
         if (this.config?.showTotal && this.config.showTotal !== true) {
           this.total = data[this.config.showTotal];
