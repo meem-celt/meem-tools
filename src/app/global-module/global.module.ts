@@ -44,7 +44,6 @@ import { ModalModule } from 'ngx-bootstrap/modal';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { ImageCropperModule } from 'ngx-image-cropper';
-import { NgxHotjarModule } from 'ngx-hotjar';
 import { ChartistModule } from 'ng-chartist';
 
 @NgModule({
@@ -83,7 +82,6 @@ import { ChartistModule } from 'ng-chartist';
     BsDropdownModule.forRoot(),
     NgxFileDropModule,
     ImageCropperModule,
-    NgxHotjarModule,
     ChartistModule
   ],
   exports: [

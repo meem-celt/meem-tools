@@ -4,7 +4,7 @@ table {
     table-layout: fixed;
 }
 
-th:last-child{
+th:last-child, td:last-child{
  border-right: none !important ;
 }
 

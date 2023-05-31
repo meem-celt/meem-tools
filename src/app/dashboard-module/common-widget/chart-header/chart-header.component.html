@@ -19,8 +19,8 @@
         </div>
         <div *ngIf="['Line', 'Bar', 'Combine', 'Table', 'MultiTable'].includes(chartType)" class="d-flex">
             <ng-container *ngIf="(resultArrived && !resultEmpty) || searchValue">
-                <span *ngIf="['Table', 'MultiTable'].includes(chartType)" class="d-inline-flex ms-3 me-2" 
-                    (clickOutside)="searchInput = !!searchValue?.length">
+                <span *ngIf="['Table', 'MultiTable'].includes(chartType) && config?.isSearchable !== false"
+                    class="d-inline-flex ms-3 me-2" (clickOutside)="searchInput = !!searchValue?.length">
                     <span class="icon2-search ic-16 ps-0 cursor" (click)="searchInput = !searchInput"
                         [ngClass]="searchInput ? 'w-color' : 'l-color'"></span>
                     <span *ngIf="searchInput" class="ps-1 position-relative">
