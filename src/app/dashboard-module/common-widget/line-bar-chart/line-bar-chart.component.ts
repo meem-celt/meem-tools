@@ -1,8 +1,9 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
-import { format } from 'date-fns/esm';
+import { addDays, format, isSameDay, isSameMonth, isSameYear } from 'date-fns/esm';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MetricService } from 'src/app/_services/metric.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
 
@@ -23,6 +24,7 @@ export class LineBarChartComponent implements OnChanges {
   timeDimension: string;
   currencyFormat: string;
   decimalsFormat: number;
+  numberFormat: string;
   firstLoad = true;
   smooth = false;
   stacked = false;
@@ -84,8 +86,11 @@ export class LineBarChartComponent implements OnChanges {
           } else {
             value = this.data.find(el => el[this.timeDimension] == items[0].name);
           }
-          let tooltipValue = value?.[this.dimensionGraph ? this.chartMetrics[0]['key'] : metrics[j]['key']];
-          tooltip += '<div class="sub-text w-color text-uppercase">' + (value ? this.metricService.formatValue(this.maxValue, tooltipValue, false, this.currencyFormat, this.decimalsFormat, metrics[j]['isPercentage'], this.formatValues) : 0) + ' ' + (metrics[j]['isPercentage'] ? '%' : (this.formatValues ? this.maxValue.symbol : '')) + '</div>';
+          let tooltipValue = value?.[this.dimensionGraph ? this.chartMetrics[0]['key'] : metrics[j]['key']] ?? 0;
+          tooltipValue = Number(tooltipValue.toFixed(this.decimalsFormat));
+          tooltipValue = this.utils.getcommaSeparatedNumber(tooltipValue, this.numberFormat);
+          tooltipValue = this.utils.appendDecimals(tooltipValue, this.decimalsFormat);
+          tooltip += '<div class="sub-text w-color text-uppercase">' + tooltipValue + (metrics[j]['isPercentage'] ? ' %' : '') + '</div>';
         }
         tooltip += '</div></div>';
         return tooltip;
@@ -196,10 +201,11 @@ export class LineBarChartComponent implements OnChanges {
   };
 
   constructor(private preference: PrefrencesService, private dataShare: DataShareService, 
-    private metricService: MetricService) {
+    private metricService: MetricService, private utils: UtilsService) {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
       this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
+      this.numberFormat = result.filter(el => el['name'] == 'number_locale')[0]['value'];
     });
   }
 
@@ -381,6 +387,22 @@ export class LineBarChartComponent implements OnChanges {
       this.totalLength = this.sortedData.length;
       this.setLimit();
       this.showNavigation = this.totalLength > this.limit;
+      if (this.showNavigation && !(this.dimensions && !this.dimensionGraph)) {
+        let yesterday = addDays(new Date(), -1);
+        let index = this.sortedData.findIndex(date => {
+          if (this.timeDimension == 'year') {
+            return isSameYear(new Date(date), yesterday)
+          } else if (this.timeDimension == 'monthly') {
+            return isSameMonth(new Date(date), yesterday)
+          } else {
+            return isSameDay(new Date(date), yesterday)
+          }
+        });
+        if (index != -1) {
+          this.startIndex = index - this.limit + 1;
+          this.startIndex = this.startIndex < 0 ? 0 : this.startIndex;
+        }
+      }
       this.firstLoad = false;
     }
     let allArray = [];
@@ -406,6 +428,9 @@ export class LineBarChartComponent implements OnChanges {
     this.chartOption.xAxis.data = [];
     this.chartOption.series = [];
     this.endIndex = this.totalLength > (this.startIndex + this.limit) ? (this.startIndex + this.limit) : this.totalLength;
+    if (this.showNavigation && this.endIndex - this.startIndex != this.limit) {
+      this.startIndex = this.endIndex - this.limit + 1;
+    }
     if (this.dimensions && !this.dimensionGraph) {
       for (let i = this.startIndex; i < this.endIndex; i++) {
         this.chartOption.xAxis.data.push(this.sortedData[i]);

@@ -7,7 +7,7 @@
             <span class="spinner-border text-primary align-middle"></span>
         </div>
     </div>
-    <div class="border-end loadingAnim" style="width: 200px;" *ngIf="tabsLoaded">
+    <div class="border-end loadingAnim px-0" style="width: 200px;" *ngIf="tabsLoaded">
         <div class="px-3 py-4 sbh-12 mg-color border-bottom">{{ title }}</div>
         <div class="overflow-y-auto" style="height: calc(100% - 58px)">
             <div *ngFor="let tab of tabs;let index = index" (click)="onTabSelect(index)" class="cursor p-3"

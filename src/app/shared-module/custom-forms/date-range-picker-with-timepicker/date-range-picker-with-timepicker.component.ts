@@ -187,7 +187,7 @@ export class DateRangePickerWithTimepickerComponent extends ParentComponent impl
 
   showDialog() {
     this.modalRef = this.modalService.show(this.dateRangeDialog, { id: 22, class: 'modal-date-picker modal-dialog-centered modal-md',  backdrop: false, keyboard: false });
-    document.getElementsByClassName('modal-date-picker')[0].parentElement.style.zIndex = '1053';
+    document.getElementsByClassName('modal-date-picker')[0].parentElement.style.zIndex = '1055';
   }
 
   getHeight() {
