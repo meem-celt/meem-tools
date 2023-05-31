@@ -33,6 +33,7 @@ export class ChannelsComponent implements OnInit {
 
   ngOnInit(): void {
     this.dataShare.setPermission('admin');
+    this.utilsService.setClientNameConventionForSentence(this.title).then((value: string) => this.title = value);
     this.dataShare.setStickyHeaderTitle({ 'page': 'allChannel', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({type: 'Channels', label: this.title, url: this.router.url });
     this.getAdvertiser();
