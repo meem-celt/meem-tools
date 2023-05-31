@@ -1,6 +1,6 @@
 {
   "name": "voiro-frontend",
-  "version": "0.61.7",
+  "version": "0.61.19",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -41,7 +41,6 @@
     "ngx-doc-viewer": "^14.0.0",
     "ngx-echarts": "^15.0.0",
     "ngx-file-drop": "^14.0.2",
-    "ngx-hotjar": "^11.0.0",
     "ngx-image-cropper": "^6.3.1",
     "rxjs": "^7.6.0",
     "tslib": "^2.3.0",

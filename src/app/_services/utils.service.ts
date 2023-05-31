@@ -224,6 +224,7 @@ export class UtilsService {
         tooltip = 'Lead';
         break;
       case 'lineItem': 
+      case 'lineitem':
         url = url.replace('{page}', 'lineItemDetail');
         icon = 'icon2-line-item';
         tooltip = 'Line Item';
@@ -721,8 +722,18 @@ export class UtilsService {
     return {'name': name, 'type' : type, 'previousValue' : value};
   }
 
-  getcommaSeparatedNumber(value, locale, options?): any {
+  getcommaSeparatedNumber(value: number, locale: string, options?: any) {
     return value.toLocaleString(locale, options);
+  }
+
+  appendDecimals(value: string, locale: number) {
+    if (value == '0') {
+      return value;
+    }
+    
+    let decimalSplit = value.split('.');
+    let decimalCount = decimalSplit?.[1]?.length ?? 0;
+    return value + (decimalCount == 0 ? '.' : '') + '0'.repeat(locale - decimalCount);
   }
 
   getValueFromInfiniteDepth(key: string, obj: any): any {

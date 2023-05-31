@@ -170,9 +170,9 @@ export class WizardComponent implements OnInit {
       let urls: any[];
       if (this.tabConfig?.url) {
         if (this.tabConfig['meta'] && this.tabConfig['meta']['customGetURL']) {
-          urls = [{ url: this.tabConfig['meta']['customGetURL'], params: '$id/?depth=1' }];
+          urls = [{ url: this.tabConfig['meta']['customGetURL'], params: '$id/?depth=1&show_all_fields=true' }];
         } else {
-          urls = [{ url: this.tabConfig.url, params: '/$id/?depth=1' }];
+          urls = [{ url: this.tabConfig.url, params: '/$id/?depth=1&show_all_fields=true' }];
         }
       } else {
         urls = this.tabConfig?.meta?.api_urls;
@@ -280,7 +280,6 @@ export class WizardComponent implements OnInit {
       this.cdr.detectChanges();
       return;
     }
-    this.tabChangeClicked = false;
     if (!this.validations[this.activeTabIndex] && this.changeTabIndex > this.activeTabIndex) {
       return;
     }
@@ -477,9 +476,10 @@ export class WizardComponent implements OnInit {
     }
   }
 
-  checkForMetaDataPopulate(change, wizard, wizardProcessed, lookUpKey, isMetaPopulate?) {
+  async checkForMetaDataPopulate(change, wizard, wizardProcessed, lookUpKey, isMetaPopulate?) {
+    let processedChange = (await this.wizardService.formGroupProcessed(change, this.getDynamicFormName(0))) ?? {};
     wizard = { ...wizard, ...change };
-    wizardProcessed = { ...wizardProcessed, ...change };
+    wizardProcessed = { ...wizardProcessed, ...processedChange };
     sessionStorage.setItem("wizard", JSON.stringify(wizard));
     sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
     if (isMetaPopulate) {

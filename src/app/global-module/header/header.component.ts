@@ -62,7 +62,7 @@ export class HeaderComponent implements OnInit {
 
   getUserDetails() {
     this.name = this.userService.userProfileDetails?.first_name + ' ' + this.userService.userProfileDetails?.last_name;
-    this.logo = this.startUpService.startupData?.logo;
+    this.logo = this.startUpService.startupData?.client_logo;
     this.displayPicture = this.userService.userProfileDetails?.display_picture;
     if (!this.displayPicture) {
       this.ovalBgColor = this.dataShare.getRandomColor();
@@ -86,7 +86,10 @@ export class HeaderComponent implements OnInit {
   getDashboardConfig() {
     this.apiService.getConfiguration('type=Dashboard').subscribe(result => {
       if (result?.length) {
-        this.dashboardConfig = result.map(el => { return { ...el.config, name: el.name, url: '/dashboard/' + el.name }});
+        this.dashboardConfig = result.map(el => {
+          let name = el.name.replaceAll('-', ' ');
+          return { ...el.config, name, url: '/dashboard/' + name };
+        });
         this.dashboardConfig = this.dashboardConfig.filter(el => !el.hideFromDropdown);
         this.dashboardConfig.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
       } else {

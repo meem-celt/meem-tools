@@ -9,7 +9,7 @@
       [disabled]="fields.disabled" (keypress)="$event.preventDefault()"/>
     <div class="input-group-btn d-flex align-items-center h-100"
       [ngClass]="{'error-button': form.get(fields.key).touched && form.get(fields.key)?.errors, 'input-focus-blue' : datepickerOpen, 'dark' : darkTheme, 'horizontal' : horizontalOrientation }">
-      <button type="button" class="btn btn-default" (click)="singleDatePicker.click()">
+      <button type="button" class="btn btn-default h-100" (click)="singleDatePicker.click()">
         <span class="icon2-calendar icon-size-16" [ngClass]="darkTheme ? 'sg-color' : 'd-color'"></span>
       </button>
     </div>

@@ -187,7 +187,7 @@ export class DateRangePickerWithTimepickerComponent extends ParentComponent impl
 
   showDialog() {
     this.modalRef = this.modalService.show(this.dateRangeDialog, { id: 22, class: 'modal-date-picker modal-dialog-centered modal-md',  backdrop: false, keyboard: false });
-    document.getElementsByClassName('modal-date-picker')[0].parentElement.style.zIndex = '1053';
+    document.getElementsByClassName('modal-date-picker')[0].parentElement.style.zIndex = '1055';
   }
 
   getHeight() {
@@ -257,7 +257,7 @@ export class DateRangePickerWithTimepickerComponent extends ParentComponent impl
           if (val) {
             const lookUpId = this.form.controls[meta['lookUpKey']].value.id || this.form.controls[meta['lookUpKey']].value;
             this.service.getBaseURL(meta['lookUpUrl'] + lookUpId).subscribe(res => {
-              if (res && res.results && meta['range_keys'] && meta['range_keys']['start_date'] && meta['range_keys']['end_date']) {                
+              if (res?.results?.length && meta['range_keys'] && meta['range_keys']['start_date'] && meta['range_keys']['end_date']) {                
                 let startDate = res.results[0][meta['range_keys']['start_date']];
                 let endDate = res.results[0][meta['range_keys']['end_date']];
 
