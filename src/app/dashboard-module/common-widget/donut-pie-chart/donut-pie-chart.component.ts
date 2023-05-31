@@ -29,8 +29,11 @@ export class DonutPieChartComponent implements OnChanges {
       backgroundColor: '#11131e',
       borderWidth: 0,
       formatter: (item: any) => {
+        let tooltipValue: any = item.value ? Number(item.value.toFixed(this.decimalsFormat)) : 0;
+        tooltipValue = this.utils.getcommaSeparatedNumber(tooltipValue, this.numberFormat);
+        tooltipValue = this.utils.appendDecimals(tooltipValue, this.decimalsFormat);
         let tooltip = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ms-3">';
-        tooltip += (item.value ? this.utils.getcommaSeparatedNumber(item.value, this.numberFormat) : 0) + '</span></div><div class="d-flex align-items-center"><div>';
+        tooltip += tooltipValue + '</span></div><div class="d-flex align-items-center"><div>';
         tooltip += '<span class="oval me-2" style="background-color: ' + item.color + ';"></span></div>';
         tooltip += '<div class="sub-text l-color text-uppercase">' + item.name + '</div></div></div>';
         return tooltip;
@@ -184,7 +187,10 @@ export class DonutPieChartComponent implements OnChanges {
     this.formattedTotal = this.metricService.formatValue(null, this.total, false, this.currencyFormat, this.decimalsFormat);
     this.values.forEach(value => {
       value['formattedValue'] = this.metricService.formatValue(null, value.value, false, this.currencyFormat, this.decimalsFormat) + ' ' + this.metricService.percentage(this.showPercentage, this.total, value.value);
-      value['tooltipValue'] = value.value ? this.utils.getcommaSeparatedNumber(value.value, this.numberFormat) : '';
+      value['tooltipValue'] = value.value ? this.utils.getcommaSeparatedNumber(Number(value.value.toFixed(this.decimalsFormat)), this.numberFormat) : '';
+      if (value['tooltipValue']) {
+        value['tooltipValue'] = this.utils.appendDecimals(value['tooltipValue'], this.decimalsFormat);
+      }
     });
     this.chartOption.series[0].color = [...this.colors];
     if (this.type == 'Donut' && this.showTotal) {

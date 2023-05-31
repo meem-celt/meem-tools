@@ -10,6 +10,7 @@ export class FormatNumberCommasPipe implements PipeTransform {
   currencyPrefix: string;
   currencyLocale: string;
   numberLocale: string;
+  decimalsFormat: number;
 
   constructor(
     private util: UtilsService,
@@ -19,53 +20,38 @@ export class FormatNumberCommasPipe implements PipeTransform {
         const currency_index = result.findIndex(x => x['name'] ==="currency");
         const currency_locale_index = result.findIndex(x => x['name'] ==="currency_locale");
         const number_locale_index = result.findIndex(x => x['name'] ==="number_locale");
-        if(result[currency_index] && result[currency_locale_index] && result[number_locale_index]) {
-            this.currencyPrefix = result[currency_index]['value'];
-            this.currencyLocale = result[currency_locale_index]['value'];
-            this.numberLocale = result[number_locale_index]['value'];
+        const decimals_locale_index = result.findIndex(x => x['name'] ==="decimals_locale");
+        if (result[currency_index] && result[currency_locale_index] && result[number_locale_index]) {
+          this.currencyPrefix = result[currency_index]['value'];
+          this.currencyLocale = result[currency_locale_index]['value'];
+          this.numberLocale = result[number_locale_index]['value'];
+          this.decimalsFormat = result[decimals_locale_index]['value'];
         }
       });
     }
 
   transform(value: any, options?: any): any {
-    value = value? parseFloat(value.toString().replace(',', '')) : 0;
+    value = value ? parseFloat(value.toString().replace(',', '')) : 0;
     if (isNaN(value)) {
       value = 0;
     }
-    const type  = options?.type;
-    let formattedValue = value;
-    let currencySymbol = '';
+    value = Number(value.toFixed(this.decimalsFormat));
+    const type = options?.type;
+    options.currency = options?.currency ?? this.currencyPrefix;
+    let numberLocale = (type === 'currency' && options.currency == 'INR') ? 'en-IN' : this.numberLocale;
+    let formattedValue = this.util.getcommaSeparatedNumber(value, numberLocale, options);
+    formattedValue = this.util.appendDecimals(formattedValue, this.decimalsFormat);
+
     switch(type) {
       case 'currency':
-        options.currency = options?.currency || this.currencyPrefix;
-        currencySymbol = getCurrencySymbol(options.currency,'narrow');
-
-        if(options.currency == "INR") {
-          formattedValue = this.util.getcommaSeparatedNumber(value, 'en-IN', options);
-        } else {
-          formattedValue = this.util.getcommaSeparatedNumber(value, this.numberLocale, options);
-        }
-
+        let currencySymbol = getCurrencySymbol(options.currency, 'narrow');
         formattedValue = currencySymbol + ' ' + formattedValue;
         break;
-      
       case 'percentage':
-        formattedValue += '%';
+        formattedValue = value + '%';
         break;
-
-      case 'number':
-        formattedValue = this.util.getcommaSeparatedNumber(value, this.numberLocale, options);
-        break;
-      
-      case 'revenue':
-        formattedValue = this.util.getcommaSeparatedNumber(value, this.currencyLocale, options);
-        break;
-
-      default:
-        formattedValue = this.util.getcommaSeparatedNumber(value, this.numberLocale, options);
     }
 
     return formattedValue
   }
-
 }
