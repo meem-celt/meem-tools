@@ -58,7 +58,7 @@ export class TicketsSummaryComponent implements OnInit {
     private router: Router,
     private breadcrumbService: BreadcrumbService,
     private service: ApiService, 
-    private cdr: ChangeDetectorRef,) { }
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(result => {
@@ -116,5 +116,4 @@ export class TicketsSummaryComponent implements OnInit {
       this.router.navigateByUrl('systems/pageNotFound', { replaceUrl: true });
     }});
   }
-
 }
