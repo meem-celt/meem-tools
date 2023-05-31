@@ -7,6 +7,7 @@ import { debounceTime, startWith } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UserService } from 'src/app/_services/user.service';
 import { BaseInputField } from '../custom-forms/base-input.field';
 
 @Component({
@@ -25,11 +26,13 @@ export class ParentComponent {
   changeListenerSubscriber: Subscription;
   valueChangeCount = 0; // Do not remove. Used in eval_code.
   Utility = Utility;
+  userService: UserService;
   
-  constructor(private injectorObj: Injector) {
+  constructor(private injectorObj: Injector,) {
     this.dataShareService = this.injectorObj.get(DataShareService);
     this.apiService = this.injectorObj.get(ApiService);
     this.routeService = this.injectorObj.get(Router);
+    this.userService = this.injectorObj.get(UserService);
   }
 
   getAppendedData(results, appendingData) {
@@ -210,4 +213,13 @@ export class ParentComponent {
     }
   }
 
+  setDefaultLoggedInUser() {
+    if (this.fields && this.fields.metaData && this.fields.metaData['setDefaultLoggedInUser']) {
+      this.apiService.getBaseURL(eval(this.fields.metaData?.["url"])).subscribe(salesPerson => {
+        if (salesPerson.results.length) {
+          this.form.controls[this.fields.key].setValue(salesPerson.results?.[0]);
+        }
+      });
+    }
+  }
 }
