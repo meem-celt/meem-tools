@@ -15,13 +15,16 @@ export class TerminologyComponent implements OnChanges {
   accordionArray: any;
   accordionArrayBackup: any;
 
-  constructor() { }
+  constructor() {
+    document.documentElement.style.setProperty('--right', `0px`);
+  }
 
   ngOnChanges(change: SimpleChanges) {
     if(change.data.currentValue) {
       this.heading = change.data.currentValue['heading'] || "Understanding Terminology";
       this.accordionArray = change.data.currentValue['accordions'];
       this.accordionArrayBackup = [...this.accordionArray];
+      this.data.alignment === 'right' ? document.documentElement.style.removeProperty('--right') : '';
     }
   }
   

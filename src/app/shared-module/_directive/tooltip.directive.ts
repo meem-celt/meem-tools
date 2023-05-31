@@ -53,10 +53,7 @@ export class TooltipDirective implements OnChanges {
     create() {
         window.addEventListener('scroll', this.scrollEvent, true);
         this.tooltipElement = this.renderer.createElement('span');
-        this.renderer.appendChild(
-            this.tooltipElement,
-            this.renderer.createText(this.tooltip) // textNode
-        );
+        this.renderer.setProperty(this.tooltipElement, 'innerHTML', this.tooltip);
         this.renderer.appendChild(document.body, this.tooltipElement);
         this.renderer.addClass(this.tooltipElement, 'ng-tooltip');
     }
