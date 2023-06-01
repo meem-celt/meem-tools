@@ -6,6 +6,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { addDays, toDate, format, subDays, startOfWeek } from 'date-fns/esm';
 import { ParentComponent } from '../../parent/parent.component';
 import { BehaviorSubject, combineLatest, debounceTime, startWith, Subscription } from 'rxjs';
+import { FormatNumberCommasPipe } from 'src/app/_pipes/formatNumberCommas/format-number-commas.pipe';
 
 interface BsDatePickerStoreView {
   date: Date,
@@ -55,7 +56,8 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     private cdr: ChangeDetectorRef,
     private service: ApiService,
     private injector: Injector,
-    private renderer2: Renderer2) {
+    private renderer2: Renderer2,
+    private formatNumberCommasPipe: FormatNumberCommasPipe) {
       super(injector);
       this.bsConfig = Object.assign({}, {
         containerClass: 'theme-default date-range-picker-text',
@@ -167,6 +169,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     if (this.fields["metaData"]["showPreviousMonth"]) {
       this.bsConfig.showPreviousMonth = true;
     }
+    this.bsConfig.dateTooltipTexts = this.selectedDates;
     if (this.fields.metaData.defaultValue) {
       if (this.fields.metaData.defaultValue === 'Today') {
         this.preselect = [new Date(), new Date()];
@@ -469,11 +472,19 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
               }
             }
           );
-         this.eventAndSupplySubscription = this.service.getBaseURL(el.url + this.service.toQueryParams(this.payload)).subscribe((data: any) => {
-            eval(this.fields.metaData?.["dateCustomClassReset"]);
-            this.dateCustomClasses = this.dateCustomClasses.concat(eval(el.eval));
-            this.cdr.detectChanges();
-          });
+          if(this.datepickerOpen) {
+            this.eventAndSupplySubscription = this.service.getBaseURL(el.url + this.service.toQueryParams(this.payload)).subscribe((data: any) => {
+              if (Array.isArray(data?.result) && data.result.length > 0 && data.result[0].hasOwnProperty('date')) {
+                this.selectedDates = data.result.map(el => el = { 'date': new Date(el.date), 'tooltipText': 'Availability | ' + this.formatNumberCommasPipe.transform(el.available.toFixed(0)) });
+                this.bsConfig = Object.assign({}, { dateTooltipTexts: this.selectedDates });
+                this.datepicker?.setConfig();
+                this.cdr.detectChanges();
+              }
+              eval(this.fields.metaData?.["dateCustomClassReset"]);
+              this.dateCustomClasses = this.dateCustomClasses.concat(eval(el.eval));
+              this.cdr.detectChanges();
+            });
+          }
         });
     })
   }

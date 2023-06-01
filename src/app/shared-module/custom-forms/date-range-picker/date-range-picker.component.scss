@@ -131,3 +131,13 @@ input[disabled] {
 ::ng-deep .bs-datepicker-body table.days span {
     margin-top: 2px;
 }
+
+::ng-deep .bs-tooltip-top {
+    max-width: max-content !important;
+    position: absolute ;
+    width: max-content ;
+}
+::ng-deep .bs-tooltip-top .tooltip-arrow::before {
+     left: 50% !important;
+     top: 37px !important;
+}
