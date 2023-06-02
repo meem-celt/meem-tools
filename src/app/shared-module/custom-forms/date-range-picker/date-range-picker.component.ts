@@ -202,7 +202,43 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     this.getValueByShareService();
   }
 
+  onClick(event) {
+    if (event.target.tagName === 'SPAN') {
+      console.log(event)
+      event.target.setAttribute('title', 'Disabled because it\'s a holiday');
+      let tooltip = this.renderer.createElement('div');
+      this.renderer.appendChild(
+        tooltip,
+        this.renderer.createText('Availability | 1,231,231')
+      );
+  
+      tooltip.setAttribute('container', 'body');
+      this.renderer.setStyle(tooltip, 'position', 'absolute');
+      this.renderer.setStyle(tooltip, 'width', 'max-content');
+
+        // Subtracting 50px to center the tooltip.
+      this.renderer.setStyle(tooltip, 'left', '-60px');
+      this.renderer.setStyle(tooltip, 'bottom', '40px');
+      this.renderer.setStyle(tooltip, 'border-radius', '6px');
+      this.renderer.setStyle(tooltip, 'font-size', '14px');
+      this.renderer.setStyle(tooltip, 'min-height', '38px');
+      this.renderer.addClass(tooltip, 'tooltip');
+      this.renderer.addClass(tooltip, 'ng-tooltip-show');
+      this.renderer.addClass(tooltip, 'ng-tooltip');
+      this.renderer.addClass(tooltip, 'ng-tooltip-top');
+      this.renderer.addClass(tooltip, 'text-nowrap');
+      this.renderer.appendChild(event.target, tooltip);
+    }
+  }
+
   onOpenCalendar(container) {
+    const elements = document.body.querySelectorAll('.bs-datepicker-body table tbody');
+    elements.forEach(el => {
+      if (null !== el) {
+        el.addEventListener('mouseover', this.onClick.bind(this));
+      }
+    });
+
     this.listenToFieldChanges();
     const store = container._store.source as BehaviorSubject<BsDatePickerStoreData>;
     store.subscribe((data) => {
@@ -454,7 +490,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     }
   }
 
-  listenToFieldChanges() {
+    listenToFieldChanges() {
     this.fields?.metaData?.["fieldChangeListener"]?.forEach((el,index) => {
       if(index === 0) {
       let lookUpKeysChangeListener = {};
