@@ -491,28 +491,28 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
       this.changeListenerSubscriber = combineLatest(lookUpKeysChangeListener)
         .pipe(debounceTime(500))
         .subscribe(change => {
-          this.payload = change;
-          if (!this.lastKnownViewDate) {
-            let date = new Date();
-            this.lastKnownViewDate = new Date(date.getFullYear(), date.getMonth(), 1);
-          }
-          let firstDate = format(new Date(this.lastKnownViewDate), 'yyyy-MM-dd');
-          let lastDate = format(new Date(this.lastKnownViewDate.getFullYear(), this.lastKnownViewDate.getMonth() + 2, 0), 'yyyy-MM-dd');
-          let additionalKey = eval(this.fields?.metaData?.['additionalKeys']?.["valueGetter"]);
-          this.payload = {
-            ...this.payload,
-            dateRange: `${firstDate},${lastDate}`,
-            [this.fields?.metaData?.['additionalKeys']?.["key"]]: additionalKey
-          };
-          Object.entries(this.payload).forEach(
-            ([key, value]: any) => {
-              this.payload = {
-                ...this.payload,
-                [key]: typeof value == 'object' ? value?.name : value,
-              }
-            }
-          );
           if (this.datepickerOpen) {
+            this.payload = change;
+            if (!this.lastKnownViewDate) {
+              let date = new Date();
+              this.lastKnownViewDate = new Date(date.getFullYear(), date.getMonth(), 1);
+            }
+            let firstDate = format(new Date(this.lastKnownViewDate), 'yyyy-MM-dd');
+            let lastDate = format(new Date(this.lastKnownViewDate.getFullYear(), this.lastKnownViewDate.getMonth() + 2, 0), 'yyyy-MM-dd');
+            let additionalKey = eval(this.fields?.metaData?.['additionalKeys']?.["valueGetter"]);
+            this.payload = {
+              ...this.payload,
+              dateRange: `${firstDate},${lastDate}`,
+              [this.fields?.metaData?.['additionalKeys']?.["key"]]: additionalKey
+            };
+            Object.entries(this.payload).forEach(
+              ([key, value]: any) => {
+                this.payload = {
+                  ...this.payload,
+                  [key]: typeof value == 'object' ? value?.name : value,
+                }
+              }
+            );
             this.eventAndSupplySubscription = this.service.getBaseURL(el.url + this.service.toQueryParams(this.payload)).subscribe((data: any) => {
               eval(this.fields.metaData?.["dateCustomClassReset"]);
               this.dateCustomClasses = this.dateCustomClasses.concat(eval(el.eval));
@@ -528,6 +528,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
             });
           } else {
             this.dateCustomClasses = [];
+            this.cdr.detectChanges();
           }
         });
     });
