@@ -516,6 +516,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
             this.eventAndSupplySubscription = this.service.getBaseURL(el.url + this.service.toQueryParams(this.payload)).subscribe((data: any) => {
               eval(this.fields.metaData?.["dateCustomClassReset"]);
               this.dateCustomClasses = this.dateCustomClasses.concat(eval(el.eval));
+              console.log(this.dateCustomClasses)
               this.cdr.detectChanges();
               if (el?.enableTooltip) {
                 const elements = document.body.querySelectorAll('.bs-datepicker-body table tbody');
@@ -526,6 +527,8 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
                 });
               }
             });
+          } else {
+            this.dateCustomClasses = [];
           }
         });
     });
