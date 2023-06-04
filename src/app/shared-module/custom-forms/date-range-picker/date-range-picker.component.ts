@@ -74,19 +74,6 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   }
 
   closeable(event) {
-
-    // if(!event) {
-    //   const el = document.body.querySelector('.bs-media-container ');
-    //   if(el?.childNodes) {
-    //     el.childNodes.forEach(node => {
-    //       const row = node.childNodes[0]['children'][1].childNodes[0].childNodes[1].childNodes
-    //       row.forEach(days => {
-    //         const day = days.children;
-
-    //       })
-    //     })
-    //   }
-    // }
     if (!event && this.showLegends) {
       this.renderLegends();
     }
@@ -201,22 +188,30 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     }
     this.getValueByShareService();
   }
+ 
+  onMouseLeave(event) {
+    if (event.target.tagName === 'SPAN' && event.srcElement.classList.contains('availableDates')) {
+      event.srcElement.childNodes.forEach(el => {
+        if (el?.['classList']) {
+          event.srcElement.removeChild(el)
+        }
+      });
+    }
+  }
 
-  onClick(event) {
-    if (event.target.tagName === 'SPAN') {
-      console.log(event)
-      event.target.setAttribute('title', 'Disabled because it\'s a holiday');
+  onMouseOver(event) {
+    if (event.target.tagName === 'SPAN' && event.srcElement.classList.contains('availableDates')) {
       let tooltip = this.renderer.createElement('div');
       this.renderer.appendChild(
         tooltip,
-        this.renderer.createText('Availability | 1,231,231')
+        this.renderer.createText('Availability | ' + event.srcElement.classList[0])
       );
-  
+
       tooltip.setAttribute('container', 'body');
       this.renderer.setStyle(tooltip, 'position', 'absolute');
       this.renderer.setStyle(tooltip, 'width', 'max-content');
 
-        // Subtracting 50px to center the tooltip.
+      // Subtracting 50px to center the tooltip.
       this.renderer.setStyle(tooltip, 'left', '-60px');
       this.renderer.setStyle(tooltip, 'bottom', '40px');
       this.renderer.setStyle(tooltip, 'border-radius', '6px');
@@ -228,17 +223,11 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
       this.renderer.addClass(tooltip, 'ng-tooltip-top');
       this.renderer.addClass(tooltip, 'text-nowrap');
       this.renderer.appendChild(event.target, tooltip);
+      event.srcElement.addEventListener('mouseleave', this.onMouseLeave.bind(this));
     }
   }
 
   onOpenCalendar(container) {
-    const elements = document.body.querySelectorAll('.bs-datepicker-body table tbody');
-    elements.forEach(el => {
-      if (null !== el) {
-        el.addEventListener('mouseover', this.onClick.bind(this));
-      }
-    });
-
     this.listenToFieldChanges();
     const store = container._store.source as BehaviorSubject<BsDatePickerStoreData>;
     store.subscribe((data) => {
@@ -490,9 +479,8 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     }
   }
 
-    listenToFieldChanges() {
-    this.fields?.metaData?.["fieldChangeListener"]?.forEach((el,index) => {
-      if(index === 0) {
+  listenToFieldChanges() {
+    this.fields?.metaData?.["fieldChangeListener"]?.forEach((el, index) => {
       let lookUpKeysChangeListener = {};
       el.listener.forEach((field: string) => {
         if (field && this.form?.controls?.[field]) {
@@ -524,75 +512,15 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
               }
             }
           );
-          if(this.datepickerOpen) {
+          if (this.datepickerOpen) {
             this.eventAndSupplySubscription = this.service.getBaseURL(el.url + this.service.toQueryParams(this.payload)).subscribe((data: any) => {
-              if (Array.isArray(data?.result) && data.result.length > 0 && data.result[0].hasOwnProperty('date')) {
-                this.selectedDates = data.result.map(el => el = { 'date': new Date(el.date), 'tooltipText': 'Availability | ' + this.formatNumberCommasPipe.transform(el.available.toFixed(0)) });
-                // this.bsConfig = Object.assign({}, { dateTooltipTexts: this.selectedDates });
-                // this.datepicker?.setConfig();
-                // this.cdr.detectChanges();
-                setTimeout(() => {
-                  const tooltips = document.body.querySelectorAll('.availableDates');
-                  tooltips.forEach(ref => {
-                    ref.addEventListener('mouseleave', () => {
-                      ref.childNodes.forEach(el => {
-                        if(el?.['classList']) {
-                          ref.removeChild(el)
-                        }
-                      })
-                    });
-                    ref.addEventListener('mouseenter', () => {
-                      let isTooltip = false;
-                      ref.childNodes.forEach(el => {
-                        if(el?.['classList']) {
-                          isTooltip = true;
-                          return;
-                        }
-                      });
-                      if(!isTooltip) {
-                        console.log(ref.clientWidth,ref.getBoundingClientRect())
-                        console.log(ref)
-                        
-                        let tooltip = this.renderer.createElement('div');
-                        
-                        this.renderer.appendChild(
-                          tooltip,
-                          this.renderer.createText('Availability | 1,231,231')
-                        );
-                    
-                        tooltip.setAttribute('container', 'body');
-                        this.renderer.setStyle(tooltip, 'position', 'absolute');
-                        this.renderer.setStyle(tooltip, 'width', 'max-content');
-    
-                          // Subtracting 50px to center the tooltip.
-                        this.renderer.setStyle(tooltip, 'left', '-60px');
-                        this.renderer.setStyle(tooltip, 'bottom', '40px');
-                        this.renderer.setStyle(tooltip, 'border-radius', '6px');
-                        this.renderer.setStyle(tooltip, 'font-size', '14px');
-                        this.renderer.setStyle(tooltip, 'min-height', '38px');
-                        this.renderer.addClass(tooltip, 'tooltip');
-                        this.renderer.addClass(tooltip, 'ng-tooltip-show');
-                        this.renderer.addClass(tooltip, 'ng-tooltip');
-                        this.renderer.addClass(tooltip, 'ng-tooltip-top');
-                        this.renderer.addClass(tooltip, 'text-nowrap');
-                        this.renderer.appendChild(ref, tooltip);
-                      
-                      }
-                    });
-                    this.cdr.detectChanges();
-                  })
-                }, 1000);
-              }
               eval(this.fields.metaData?.["dateCustomClassReset"]);
-              if(this.dateCustomClasses.length === 0) {
-                this.dateCustomClasses = this.dateCustomClasses.concat(eval(el.eval));
-                this.cdr.detectChanges();
-              }
+              this.dateCustomClasses = this.dateCustomClasses.concat(eval(el.eval));
+              this.cdr.detectChanges();
             });
           }
         });
-      }
-    })
+    });
   }
 
   ngOnDestroy() {
