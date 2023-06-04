@@ -188,7 +188,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     }
     this.getValueByShareService();
   }
- 
+
   onMouseLeave(event) {
     if (event.target.tagName === 'SPAN' && event.srcElement.classList.contains('availableDates')) {
       event.srcElement.childNodes.forEach(el => {
@@ -205,12 +205,11 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
       event.srcElement.childNodes.forEach(el => { if (el?.['classList']) { isTooltip = true; } });
       if (!isTooltip) {
         let tooltip = this.renderer.createElement('div');
-        let number = event.srcElement.classList[0] === 'eventDates' ? event.srcElement.classList[2] : event.srcElement.classList[0];
+        let tooltipText = 'Availability | ' + Array.from(event.srcElement.classList).filter((el:any) => !isNaN(Number(el.replace(/,/g, ""))))[0];
         this.renderer.appendChild(
           tooltip,
-          this.renderer.createText('Availability | ' + number)
+          this.renderer.createText(tooltipText)
         );
-        let tooltipText = 'Availability | ' + number;
         const tooltipLength = Utility.getTextWidth(tooltipText, '14px');
         const relativePos = Utility.getRelativePositionWRTParent(document.getElementsByClassName('bs-datepicker-container')[0], event.srcElement);
         const tooltipPos = this.getTooltipPos(relativePos, tooltipLength);
@@ -520,9 +519,9 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
               this.cdr.detectChanges();
               if (el?.enableTooltip) {
                 const elements = document.body.querySelectorAll('.bs-datepicker-body table tbody');
-                elements.forEach(el => {
-                  if (null !== el) {
-                    el.addEventListener('mouseover', this.onMouseOver.bind(this));
+                elements.forEach(element => {
+                  if (null !== element) {
+                    element.addEventListener('mouseover', this.onMouseOver.bind(this));
                   }
                 });
               }
@@ -534,7 +533,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
 
   getTooltipPos(relativePos, tooltipLength) {
     const left = (-((tooltipLength / 2)) + 20);
-    return relativePos.left < -left ? 'left' : relativePos.right > left ? 'right': 'top';    
+    return relativePos.left < -left ? 'left' : relativePos.right > left ? 'right' : 'top';
   }
 
   setTooltipStyling(tooltipRef, tooltipPos, tooltipLength) {
