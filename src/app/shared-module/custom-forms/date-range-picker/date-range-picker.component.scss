@@ -132,12 +132,26 @@ input[disabled] {
     margin-top: 2px;
 }
 
-// ::ng-deep .bs-tooltip-top {
-//     max-width: max-content !important;
-//     position: absolute ;
-//     width: max-content ;
-// }
-// ::ng-deep .bs-tooltip-top .tooltip-arrow::before {
-//      left: 50% !important;
-//      top: 37px !important;
-// }
+.date-range-tooltip {
+    position: 'absolute';
+    width: 'max-content';
+    border-radius: '6px';
+    font-size: '14px';
+    min-height: 32px !important;
+    max-height: 32px !important;
+}
+
+.date-range-tooltip-top {
+    bottom: 40px !important;
+}
+
+.date-range-tooltip-left {
+    bottom: 0px !important;
+    top: 1px !important;
+    left: 40px !important;
+}
+
+.date-range-tooltip-right {
+    bottom: 0px !important;
+    top: 1px !important;
+}

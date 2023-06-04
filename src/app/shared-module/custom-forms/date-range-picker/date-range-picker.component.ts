@@ -201,29 +201,30 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
 
   onMouseOver(event) {
     if (event.target.tagName === 'SPAN' && event.srcElement.classList.contains('availableDates')) {
-      let tooltip = this.renderer.createElement('div');
-      this.renderer.appendChild(
-        tooltip,
-        this.renderer.createText('Availability | ' + event.srcElement.classList[0])
-      );
-
-      tooltip.setAttribute('container', 'body');
-      this.renderer.setStyle(tooltip, 'position', 'absolute');
-      this.renderer.setStyle(tooltip, 'width', 'max-content');
-
-      // Subtracting 50px to center the tooltip.
-      this.renderer.setStyle(tooltip, 'left', '-60px');
-      this.renderer.setStyle(tooltip, 'bottom', '40px');
-      this.renderer.setStyle(tooltip, 'border-radius', '6px');
-      this.renderer.setStyle(tooltip, 'font-size', '14px');
-      this.renderer.setStyle(tooltip, 'min-height', '38px');
-      this.renderer.addClass(tooltip, 'tooltip');
-      this.renderer.addClass(tooltip, 'ng-tooltip-show');
-      this.renderer.addClass(tooltip, 'ng-tooltip');
-      this.renderer.addClass(tooltip, 'ng-tooltip-top');
-      this.renderer.addClass(tooltip, 'text-nowrap');
-      this.renderer.appendChild(event.target, tooltip);
-      event.srcElement.addEventListener('mouseleave', this.onMouseLeave.bind(this));
+      let isTooltip = false;
+      event.srcElement.childNodes.forEach(el => { if (el?.['classList']) { isTooltip = true; } });
+      if (!isTooltip) {
+        let tooltip = this.renderer.createElement('div');
+        let number = event.srcElement.classList[0] === 'eventDates' ? event.srcElement.classList[2] : event.srcElement.classList[0];
+        this.renderer.appendChild(
+          tooltip,
+          this.renderer.createText('Availability | ' + number)
+        );
+        let tooltipText = 'Availability | ' + number;
+        const tooltipLength = Utility.getTextWidth(tooltipText, '14px');
+        const relativePos = Utility.getRelativePositionWRTParent(document.getElementsByClassName('bs-datepicker-container')[0], event.srcElement);
+        const tooltipPos = this.getTooltipPos(relativePos, tooltipLength);
+        this.setTooltipStyling(tooltip, tooltipPos, tooltipLength);
+        this.renderer.addClass(tooltip, 'tooltip');
+        this.renderer.addClass(tooltip, 'ng-tooltip-show');
+        this.renderer.addClass(tooltip, 'ng-tooltip');
+        this.renderer.addClass(tooltip, 'text-nowrap');
+        this.renderer.addClass(tooltip, 'date-range-tooltip');
+        this.renderer.addClass(tooltip, 'ng-tooltip-' + tooltipPos);
+        this.renderer.addClass(tooltip, 'date-range-tooltip-' + tooltipPos);
+        this.renderer.appendChild(event.target, tooltip);
+        event.srcElement.addEventListener('mouseleave', this.onMouseLeave.bind(this));
+      }
     }
   }
 
@@ -517,10 +518,34 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
               eval(this.fields.metaData?.["dateCustomClassReset"]);
               this.dateCustomClasses = this.dateCustomClasses.concat(eval(el.eval));
               this.cdr.detectChanges();
+              if (el?.enableTooltip) {
+                const elements = document.body.querySelectorAll('.bs-datepicker-body table tbody');
+                elements.forEach(el => {
+                  if (null !== el) {
+                    el.addEventListener('mouseover', this.onMouseOver.bind(this));
+                  }
+                });
+              }
             });
           }
         });
     });
+  }
+
+  getTooltipPos(relativePos, tooltipLength) {
+    const left = (-((tooltipLength / 2)) + 20);
+    return relativePos.left < -left ? 'left' : relativePos.right > left ? 'right': 'top';    
+  }
+
+  setTooltipStyling(tooltipRef, tooltipPos, tooltipLength) {
+    switch (tooltipPos) {
+      case ('top'):
+        this.renderer.setStyle(tooltipRef, 'left', (-((tooltipLength / 2)) + 20) + 'px');
+        break;
+      case ('right'):
+        this.renderer.setStyle(tooltipRef, 'left', -(tooltipLength + 5) + 'px');
+        break;
+    }
   }
 
   ngOnDestroy() {

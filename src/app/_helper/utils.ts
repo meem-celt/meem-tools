@@ -459,5 +459,25 @@ export class Utility {
   static excludeKeysFromJSON(data, excludeKeysFromJSON) {
     return Object.entries(data).filter(entry => !(excludeKeysFromJSON).includes(entry[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
   }
+
+  static getTextWidth(text, fontSize) {
+      let element = document.createElement('canvas');
+      let context = element.getContext('2d');
+      context.font = `${fontSize} sans-serif`;
+      return context.measureText(text).width;
+  }
+
+  static getRelativePositionWRTParent(parentRef, childRef) {
+    let relativePos = {};
+    if(parentRef && childRef) {
+      const parentPos = parentRef.getBoundingClientRect();
+      const childPos  = childRef.getBoundingClientRect();
+      relativePos['top']    = childPos.top - parentPos.top,
+      relativePos['right']  = childPos.right - parentPos.right,
+      relativePos['bottom'] = childPos.bottom - parentPos.bottom,
+      relativePos['left']   = childPos.left - parentPos.left;
+    }
+    return relativePos;
+  }
   
 }
