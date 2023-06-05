@@ -82,6 +82,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
       this.datepickerOpen = true;
       this.isOpened.next(this.datepickerOpen);
     } else {
+      this.dateCustomClasses = [];
       this.form.controls[this.fields.key].markAsTouched();
     }
     this.dataShare.toggleIsDirectiveClose(event);
