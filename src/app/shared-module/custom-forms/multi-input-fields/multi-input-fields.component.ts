@@ -38,6 +38,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   url: string;
   maxLimit: number;
   isVertical: boolean;
+  isDuplicate: boolean;
 
   constructor(private fieldCS: FieldControlService, private api: ApiService,
     private cdr: ChangeDetectorRef, private utilService: UtilsService,
@@ -72,6 +73,9 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     }
     if (this.fields?.metaData?.isVertical) {
       this.isVertical = this.fields.metaData.isVertical;
+    }
+    if (this.fields?.metaData?.isDuplicate) {
+      this.isDuplicate = this.fields.metaData.isDuplicate;
     }
     this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
