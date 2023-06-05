@@ -7,7 +7,6 @@ import { addDays, toDate, format, subDays, startOfWeek } from 'date-fns/esm';
 import { ParentComponent } from '../../parent/parent.component';
 import { BehaviorSubject, combineLatest, debounceTime, startWith, Subscription } from 'rxjs';
 import { FormatNumberCommasPipe } from 'src/app/_pipes/formatNumberCommas/format-number-commas.pipe';
-import { id } from '@swimlane/ngx-datatable';
 
 interface BsDatePickerStoreView {
   date: Date,
