@@ -33,11 +33,16 @@
         </div>
         <div class="dropdown-scroller">
             <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller" (scroll)="scroll()">
-                <div class="dropdown-options cursor w-100" *ngFor="let opt of options" (click)="setValueFromDropdown(opt)"
-                    [ngClass]="isSelect(opt) ?  'pb-color' : 'dark-gray' ">
+                <div class="dropdown-options cursor w-100 text-nowrap" *ngFor="let opt of options;let i = index" (click)="setValueFromDropdown(opt)"
+                    [ngClass]="[isSelect(opt) ?  'pb-color' : 'dark-gray', (currentMetaData?.['checkForCustomIcon']) ? 'd-flex flex-row' : '']">
                     {{ checkForCustomNameField ? (opt[fields.metaData['customNameField']].charAt(0).toUpperCase() +
                     opt[fields.metaData['customNameField']].slice(1) | clientNameConvention : true | async) :
                     (opt.name.charAt(0).toUpperCase() + opt.name.slice(1) | clientNameConvention : true | async) }}
+                    <div *ngIf="currentMetaData?.['checkForCustomIcon']?.['icon'] && currentMetaData?.['checkForCustomIcon']?.['key']
+                    && opt?.[currentMetaData['checkForCustomIcon']['key']]">
+                        <div [innerHTML]="currentMetaData['checkForCustomIcon']['icon'] | iconHtml : (currentMetaData?.['checkForCustomIcon']?.['iconClass'] ?? 'ic-16 d-color ms-2')"
+                            class="pt-1"></div>
+                    </div>
                 </div>
             </div>
             <div class="spinner text-center" *ngIf="!fetchDropdOwnData">
