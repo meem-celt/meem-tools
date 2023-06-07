@@ -39,7 +39,9 @@ export class FormatNumberCommasPipe implements PipeTransform {
     const type = options?.type;
     let numberLocale = (type === 'currency' && options?.currency === 'INR') ? 'en-IN' : this.numberLocale;
     let formattedValue = this.util.getcommaSeparatedNumber(value, numberLocale, options);
-    formattedValue = this.util.appendDecimals(formattedValue, this.decimalsFormat);
+    if (!options?.noDecimals) {
+      formattedValue = this.util.appendDecimals(formattedValue, this.decimalsFormat);
+    }
 
     switch(type) {
       case 'currency':
