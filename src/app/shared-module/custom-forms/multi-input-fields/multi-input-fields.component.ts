@@ -135,7 +135,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     }
   }
 
-  duplicateItem(form, i) {
+  duplicateItem(form) {
     let fields = Object.entries(form.value).map((e) => ({ key: e[0], value: e[1] }));
     var formNew = JSON.parse(JSON.stringify(this.formFields));
     for (let i = 0; i < fields.length; i++) {
