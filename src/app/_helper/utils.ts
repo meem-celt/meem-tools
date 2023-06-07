@@ -1,3 +1,4 @@
+import { add, endOfYear, toDate } from 'date-fns';
 import { endOfMonth, format, lastDayOfWeek, startOfMonth, startOfTomorrow } from 'date-fns/esm';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -375,6 +376,11 @@ export class Utility {
       case ('currentMonth'):
         date = [format(startOfMonth(new Date()), 'yyyy-MM-dd'), format(endOfMonth(new Date()), 'yyyy-MM-dd')];
         return date;
+      
+      case('currentYear'):
+        date = [format(new Date(), 'yyyy-MM-dd'), format(toDate(add(new Date(), { days: 365 })), 'yyyy-MM-dd')];
+        return date;
+        
     }
     return date;
   }
