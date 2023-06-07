@@ -141,6 +141,11 @@ input[disabled] {
     max-height: 32px !important;
 }
 
+::ng-deep .bs-datepicker-body table {
+    border-collapse: unset !important;
+    border-spacing: revert-layer !important;
+}
+
 .date-range-tooltip-top {
     bottom: 40px !important;
 }
