@@ -140,7 +140,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     var formNew = JSON.parse(JSON.stringify(this.formFields));
     for (let i = 0; i < fields.length; i++) {
       this.formFields.forEach((el) => {
-        if (fields[i].key == el.key && el.controlType !== "statusIcon" && el.key !== 'id') {
+        if (fields[i].key == el.key && el.key !== 'id' && !this.fields?.metaData?.excludeKeys.includes(el.key)) {
           formNew[i].value = fields[i].value;
         }
       })
