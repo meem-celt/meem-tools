@@ -1,13 +1,13 @@
 <div class="container-fluid col mx-0 p-0">
     <div class="top-half w-100">
         <div class="d-flex mx-0 lead-row col-12 p-0" [hidden]="hide">
-            <app-info style="margin-right: 8px;" [pageName]="page"
+            <app-info class="me-4" [pageName]="page"
                 [ngClass]="expandRevenue ? 'd-none' : 'd-block pe-0'"></app-info>
-            <div style='width: 110%; height: 100%; background-color: #2E3146; border-radius: 5px;'>
+            <div class="lead-revenue-card">
                 <dashboard-common-widget [config]="newSerializedData[0]"
                     [noGlobalFilter]="true"></dashboard-common-widget>
             </div>
-            <app-today style="margin-left: 8px;"></app-today>
+            <app-today class="ms-4"></app-today>
         </div>
     </div>
     <div class="bottom-half mx-0 col-12 p-0 mt-5" id="tabs">
