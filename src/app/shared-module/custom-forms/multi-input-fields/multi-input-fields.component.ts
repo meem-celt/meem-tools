@@ -135,6 +135,20 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     }
   }
 
+  duplicateItem(form, i) {
+    let fields = Object.entries(form.value).map((e) => ({ key: e[0], value: e[1] }));
+    var formNew = JSON.parse(JSON.stringify(this.formFields));
+    for (let i = 0; i < fields.length; i++) {
+      this.formFields.forEach((el) => {
+        if (fields[i].key == el.key && el.controlType !== "statusIcon" && el.key !== 'id') {
+          formNew[i].value = fields[i].value;
+        }
+      })
+    }
+    this.array.push(this.fieldCS.toFormGroup(Object.values(formNew)));
+    this.cdr.detectChanges();
+  }
+
   getAttributesDetails(url: any) {
     if(url){
       this.api.getBaseURL(url).subscribe(result => {
