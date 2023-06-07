@@ -1,12 +1,16 @@
 <div class="container-fluid col mx-0 p-0">
     <div class="top-half w-100">
         <div class="d-flex mx-0 lead-row col-12 p-0" [hidden]="hide">
-            <app-info style="margin-right: 16px;" [pageName]="page" [ngClass]="expandRevenue ? 'd-none' : 'd-block pe-0'"></app-info>
-            <app-revenue style="margin-right: 16px;" (expandGraph)="expandRevenue = $event" [ngClass]="expandRevenue ? 'expand' : 'col-6 px-0'"></app-revenue>
-            <app-today></app-today>
+            <app-info style="margin-right: 8px;" [pageName]="page"
+                [ngClass]="expandRevenue ? 'd-none' : 'd-block pe-0'"></app-info>
+            <div style='width: 110%; height: 100%; background-color: #2E3146; border-radius: 5px;'>
+                <dashboard-common-widget [config]="newSerializedData[0]"
+                    [noGlobalFilter]="true"></dashboard-common-widget>
+            </div>
+            <app-today style="margin-left: 8px;"></app-today>
         </div>
     </div>
-    <div class="bottom-half mx-0 col-12 p-0 mt-4" id="tabs">
+    <div class="bottom-half mx-0 col-12 p-0 mt-5" id="tabs">
         <app-tabs [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
     </div>
 </div>

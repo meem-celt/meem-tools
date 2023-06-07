@@ -18,6 +18,8 @@ export class LeadSummaryComponent implements OnInit {
   hide = false;
   page: string;
   title = "Lead List & Summary";
+  expanded = false;
+  newSerializedData: any[] = [];
   
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
@@ -47,7 +49,23 @@ export class LeadSummaryComponent implements OnInit {
     }, complete: () => {
       this.dataShare.setStickyHeaderTitle({ 'page': 'leadSummary', 'title': this.title });
       this.breadcrumbService.addBreadcrumb({ type: 'Lead Summary', label: this.title, url: this.router.url });
+      this.getDashboard();
       this.cdr.detectChanges();
     }});
+  }
+
+  getDashboard() {
+    this.service.getConfiguration('type=Card&name__in=' + 'Revenue Summary-Lead Pane').subscribe({
+      next: cards => {
+        if (cards.length) {
+          this.newSerializedData = [cards[0].config];
+          this.cdr.detectChanges();
+        } else {
+          this.router.navigateByUrl('systems/pageNotFound', { replaceUrl: true });
+        }
+      }, error: error => {
+        this.router.navigateByUrl('systems/pageNotFound', { replaceUrl: true });
+      }
+    });
   }
 }

@@ -21,6 +21,7 @@ import { ProposalDetailComponent } from './proposal-detail/proposal-detail.compo
 import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/proposal-line-item-detail.component';
 import { AdDetailComponent } from './ad-detail/ad-detail.component';
 import { AdDeliveryStatusComponent } from './ad-detail/ad-delivery-status/ad-delivery-status.component';
+import { DashboardModule } from '../dashboard-module/dashboard.module';
 
 @NgModule({
   declarations: [
@@ -47,7 +48,8 @@ import { AdDeliveryStatusComponent } from './ad-detail/ad-delivery-status/ad-del
     CommonModule,
     CoreRoutingModule,
     SharedModuleModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    DashboardModule
   ]
 })
 export class CoreModule { }
