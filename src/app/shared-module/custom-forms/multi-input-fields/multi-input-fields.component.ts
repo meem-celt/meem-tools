@@ -135,9 +135,9 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     }
   }
 
-  duplicateItem(form) {
+  duplicateItem(form: UntypedFormGroup, index: number) {
     let fields = Object.entries(form.value).map((e) => ({ key: e[0], value: e[1] }));
-    var formNew = JSON.parse(JSON.stringify(this.formFields));
+    let formNew = JSON.parse(JSON.stringify(this.formFields));
     for (let i = 0; i < fields.length; i++) {
       this.formFields.forEach((el) => {
         if (fields[i].key == el.key && el.key !== 'id' && !this.fields?.metaData?.excludeKeys.includes(el.key)) {
@@ -145,7 +145,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         }
       })
     }
-    this.array.push(this.fieldCS.toFormGroup(Object.values(formNew)));
+    this.array.insert(index + 1, this.fieldCS.toFormGroup(Object.values(formNew)));
     this.cdr.detectChanges();
   }
 
