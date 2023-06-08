@@ -51,6 +51,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
         this.setDefaultCurrentUser();
       }
     }, 250);
+    this.setDefaultValue();
     if (this.fields.metaData?.selectAll) {
       this.selectAll = true;
       this.isCheckedAll = true;
