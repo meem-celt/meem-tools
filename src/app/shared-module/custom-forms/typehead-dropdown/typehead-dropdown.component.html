@@ -39,8 +39,8 @@
                     opt[fields.metaData['customNameField']].slice(1) | clientNameConvention : true | async) :
                     (opt.name.charAt(0).toUpperCase() + opt.name.slice(1) | clientNameConvention : true | async) }}
                     <div *ngIf="currentMetaData?.['checkForCustomIcon']?.['icon'] && currentMetaData?.['checkForCustomIcon']?.['key']
-                    && opt?.[currentMetaData['checkForCustomIcon']['key']]">
-                        <div [innerHTML]="currentMetaData['checkForCustomIcon']['icon'] | iconHtml : (currentMetaData?.['checkForCustomIcon']?.['iconClass'] ?? 'ic-16 d-color ms-2')"
+                    && opt[currentMetaData['checkForCustomIcon']['key']] === currentMetaData['checkForCustomIcon']['value']">    
+                    <div [innerHTML]="currentMetaData['checkForCustomIcon']['icon'] | iconHtml : (currentMetaData?.['checkForCustomIcon']?.['iconClass'] ?? 'ic-16 d-color ms-2')"
                             class="pt-1"></div>
                     </div>
                 </div>
