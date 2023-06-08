@@ -1,4 +1,4 @@
-import { add, endOfYear, toDate } from 'date-fns';
+import { add, toDate } from 'date-fns/esm';
 import { endOfMonth, format, lastDayOfWeek, startOfMonth, startOfTomorrow } from 'date-fns/esm';
 import { UtilsService } from 'src/app/_services/utils.service';
 
