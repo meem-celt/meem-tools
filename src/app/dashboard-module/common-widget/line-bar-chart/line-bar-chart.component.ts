@@ -349,11 +349,13 @@ export class LineBarChartComponent implements OnChanges {
               name: key,
               color: color
             });
-          } else {
+          } else if (!['monthly', 'year', 'day'].includes(key)) {
             this.dimensions = { key: key };
           }
         });
-        this.metricsEvent.emit(this.chartMetrics);
+        if (!this.dimensionGraph) {
+          this.metricsEvent.emit(this.chartMetrics);
+        }
       }
       if (!this.timeDimension) {
         if (Object.keys(this.data[0]).includes('monthly')) {
@@ -393,7 +395,7 @@ export class LineBarChartComponent implements OnChanges {
     if (this.dimensionGraph) {
       let dimensionGraphData = [];
       if (typeof this.dimensionGraph == 'string') {
-        dimensionGraphData = this.subFilter?.[this.dimensionGraph];
+        dimensionGraphData = this.subFilter?.[this.dimensionGraph]?.map((row: any) => row.name) ?? [];
       } else {
         dimensionGraphData = [...new Set(this.data.map(row => row[this.dimensions['key']]))];
       }
@@ -402,8 +404,8 @@ export class LineBarChartComponent implements OnChanges {
         let color = this.config?.colors?.[index] ?? this.dataShare.getRandomColor(colors);
         colors.push(color);
         return {
-          key: value.name,
-          name: value.name,
+          key: value,
+          name: value,
           order: 1,
           chart: this.type,
           color
@@ -442,9 +444,7 @@ export class LineBarChartComponent implements OnChanges {
         this.chartOption.xAxis.data.push(Utility.toISOLocal(time).split('T')[0]);
       }
     }
-    let arrayToLoop = this.dimensionGraph ? this.chartDimensions.filter(dimension => {
-      return typeof this.dimensionGraph != 'string' || this.subFilter?.[this.dimensionGraph].map((value: any) => value.name).includes(dimension.key);
-    }) : this.chartMetrics;
+    let arrayToLoop = this.dimensionGraph ? this.chartDimensions : this.chartMetrics;
     arrayToLoop.forEach((element: any, index: number) => {
       let series = Object.assign({}, ((this.type === 'Line' || element.chart === 'Line') ? this.lineSeries : this.barSeries));
       Object.assign(series, {
