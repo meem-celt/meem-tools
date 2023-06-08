@@ -612,10 +612,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           if (this.tableApiURL && Object.keys(this.extraMetaFilters).length > 0) {
             this.tableApiURL = this.tableApiURL + '&' + this.service.toQueryParams(this.extraMetaFilters);
           }
-          this.getWidth();
-          this.toggleMinHeight();
           this.lastColumn = this.columns[this.columns.length - 1];
           this.loaded = true;
+          this.getWidth();
+          this.toggleMinHeight();
 
           if (this.externalDatatableFilterParams && Object.keys(this.externalDatatableFilterParams).length > 0) {
             this.fetch(0);
