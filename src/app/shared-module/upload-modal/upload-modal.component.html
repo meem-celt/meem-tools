@@ -29,9 +29,9 @@
                         </app-upload-component>
                     </div>
                     <!-- Form Column -->
-                    <div *ngIf="files.length > 0 && overallForm.length > 0 && !this.hide" class="col-7">
+                    <div *ngIf="files.length > 0 && overallForm.length > 0 && !this.hide" class="col-7 px-0">
                         <app-pane-tabs [activeTabIndex]="currentTab" [tabs]="tabs" [small]="true" (changeTab)="currentTab = $event;"></app-pane-tabs>
-                        <div *ngIf="currentTab === 0" class="form-wrapper">
+                        <div *ngIf="currentTab === 0" class="form-wrapper px-4">
                             <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="overallForm.controls[activeFormIndex]">
                             </app-input-fields>
                         </div>
