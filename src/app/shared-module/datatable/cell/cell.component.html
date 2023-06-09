@@ -99,7 +99,7 @@
             <span class="meta-column-text" *ngIf="icon.text && !icon.type">
                 {{ icon.text | timeFormat | date: "hh:mm aa"}},
                 {{ icon.text | timeFormat | date: "dd MMM '''yy"}}</span>
-            <span class="meta-column-text" *ngIf="icon.text && icon.type && icon.type === 'button' ? !endAction : ''">
+            <span class="meta-column-text" *ngIf="icon.text && icon.type && icon?.active && icon.type === 'button' ? !endAction : ''">
                 <button (click)="actionEmitter($event, icon.action)"
                     class="hover-button px-3 py-1 ms-3 rounded sbh-14 title-case">{{icon.text}}</button>
             </span>
