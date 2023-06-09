@@ -161,6 +161,8 @@ export class AnalyticsComponent implements OnInit {
         if (!(event['url'].includes('dashboard') || event['url'].includes('systems') || event['url'].includes('settings'))) {
           this.topHalf();
         }
+        const tooltips = document.querySelectorAll('.ng-tooltip');
+        tooltips.forEach(tooltip => tooltip.remove());
       }
     });
 
