@@ -60,11 +60,7 @@ export class LeadSummaryComponent implements OnInit {
         if (cards.length) {
           this.newSerializedData = [cards[0].config];
           this.cdr.detectChanges();
-        } else {
-          this.router.navigateByUrl('systems/pageNotFound', { replaceUrl: true });
         }
-      }, error: error => {
-        this.router.navigateByUrl('systems/pageNotFound', { replaceUrl: true });
       }
     });
   }

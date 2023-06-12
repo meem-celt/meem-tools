@@ -3,7 +3,7 @@
         <div class="d-flex mx-0 lead-row col-12 p-0" [hidden]="hide">
             <app-info class="me-4" [pageName]="page"
                 [ngClass]="expandRevenue ? 'd-none' : 'd-block pe-0'"></app-info>
-            <div class="lead-revenue-card">
+            <div *ngIf="newSerializedData.length" class="lead-revenue-card">
                 <dashboard-common-widget [config]="newSerializedData[0]"
                     [noGlobalFilter]="true"></dashboard-common-widget>
             </div>

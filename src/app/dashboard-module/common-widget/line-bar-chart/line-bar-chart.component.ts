@@ -352,7 +352,7 @@ export class LineBarChartComponent implements OnChanges {
   }
 
   getData() {
-    if (this.firstLoad) {
+    if (this.firstLoad || this.config?.refreshChart) {
       if (!(this.config?.metrics && Object.keys(this.config.metrics).length)) {
         let colors = [];
         Object.entries(this.data[0]).forEach(([key, value]) => {
