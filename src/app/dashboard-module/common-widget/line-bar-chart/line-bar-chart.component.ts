@@ -312,8 +312,8 @@ export class LineBarChartComponent implements OnChanges {
     this.chartOption.xAxis.axisLabel['overflow'] = 'break';
     if (this.config?.metrics && Object.keys(this.config.metrics).length) {
       let colors = [];
-      Object.entries(this.config.metrics).forEach(([key, value]) => {
-        let color = value['color'] ?? this.dataShare.getRandomColor(colors);
+      Object.entries(this.config.metrics).forEach(([key, value], index: number) => {
+        let color = value['color'] ?? this.config?.colors?.[index] ?? this.dataShare.getRandomColor(colors);
         colors.push(color);
         this.chartMetrics.push({ 
           key: key,
@@ -334,29 +334,14 @@ export class LineBarChartComponent implements OnChanges {
       let key = Object.keys(this.config.dimensions)[0];
       this.dimensions = { key };
     }
-    if (this.dimensionGraph) {
-      let colors = [];
-      Object.entries(this.config.dimensions[this.dimensions['key']]).forEach(([key, value]) => {
-        let color = value['color'] ?? this.dataShare.getRandomColor(colors);
-        colors.push(color);
-        this.chartDimensions.push({ 
-          key: key,
-          name: value['name'],
-          chart: value['chart'] ?? this.type,
-          order: value['order'] ?? 1,
-          color: color
-        });
-      });
-      this.metricsEvent.emit(this.chartDimensions);
-    }
   }
 
   getData() {
     if (this.firstLoad || this.config?.refreshChart) {
       if (!(this.config?.metrics && Object.keys(this.config.metrics).length)) {
         let colors = [];
-        Object.entries(this.data[0]).forEach(([key, value]) => {
-          let color = this.dataShare.getRandomColor(colors);
+        Object.entries(this.data[0]).forEach(([key, value], index: number) => {
+          let color = this.config?.colors?.[index] ?? this.dataShare.getRandomColor(colors);
           colors.push(color);
           if (typeof value == 'number') {
             this.chartMetrics.push({ 
@@ -364,11 +349,13 @@ export class LineBarChartComponent implements OnChanges {
               name: key,
               color: color
             });
-          } else {
+          } else if (!['monthly', 'year', 'day'].includes(key)) {
             this.dimensions = { key: key };
           }
         });
-        this.metricsEvent.emit(this.chartMetrics);
+        if (!this.dimensionGraph) {
+          this.metricsEvent.emit(this.chartMetrics);
+        }
       }
       if (!this.timeDimension) {
         if (Object.keys(this.data[0]).includes('monthly')) {
@@ -405,6 +392,27 @@ export class LineBarChartComponent implements OnChanges {
       }
       this.firstLoad = false;
     }
+    if (this.dimensionGraph) {
+      let dimensionGraphData = [];
+      if (typeof this.dimensionGraph == 'string') {
+        dimensionGraphData = this.subFilter?.[this.dimensionGraph]?.map((row: any) => row.name) ?? [];
+      } else {
+        dimensionGraphData = [...new Set(this.data.map(row => row[this.dimensions['key']]))];
+      }
+      let colors = [];
+      this.chartDimensions = dimensionGraphData.map((value: any, index: number) => {
+        let color = this.config?.colors?.[index] ?? this.dataShare.getRandomColor(colors);
+        colors.push(color);
+        return {
+          key: value,
+          name: value,
+          order: 1,
+          chart: this.type,
+          color
+        };
+      });
+      this.metricsEvent.emit(this.chartDimensions);
+    }
     let allArray = [];
     this.data.forEach((row: any) => {
       this.chartMetrics.forEach((element: any) => {
@@ -419,11 +427,6 @@ export class LineBarChartComponent implements OnChanges {
   setChartData(initialLoad?: boolean) {
     if (!initialLoad && this.horizontal) {
       this.invertAxis();
-    }
-    if (this.dimensionGraph) {
-      this.metricsEvent.emit(this.chartDimensions.filter(dimension => {
-        return typeof this.dimensionGraph != 'string' || this.subFilter?.[this.dimensionGraph].map((value: any) => value.name).includes(dimension.key);
-      }));
     }
     this.chartOption.xAxis.data = [];
     this.chartOption.series = [];
@@ -441,9 +444,7 @@ export class LineBarChartComponent implements OnChanges {
         this.chartOption.xAxis.data.push(Utility.toISOLocal(time).split('T')[0]);
       }
     }
-    let arrayToLoop = this.dimensionGraph ? this.chartDimensions.filter(dimension => {
-      return typeof this.dimensionGraph != 'string' || this.subFilter?.[this.dimensionGraph].map((value: any) => value.name).includes(dimension.key);
-    }) : this.chartMetrics;
+    let arrayToLoop = this.dimensionGraph ? this.chartDimensions : this.chartMetrics;
     arrayToLoop.forEach((element: any, index: number) => {
       let series = Object.assign({}, ((this.type === 'Line' || element.chart === 'Line') ? this.lineSeries : this.barSeries));
       Object.assign(series, {
