@@ -111,6 +111,7 @@ input:not(:placeholder-shown) {
 .typehead-dropdown-scroller {
   max-height: 200px;
   overflow-y: auto;
+  display: grid;
 }
 
 .warning-border {
