@@ -8,9 +8,9 @@ import { getCurrencySymbol } from '@angular/common';
 })
 export class FormatNumberCommasPipe implements PipeTransform {
   currencyPrefix: string;
-  currencyLocale: string;
   numberLocale: string;
   decimalsFormat: number;
+  indianFormatCurrencies = ['INR', 'PKR', 'BDT', 'LKR', 'NPR', 'MMK', 'BTN'];
 
   constructor(
     private util: UtilsService,
@@ -18,12 +18,10 @@ export class FormatNumberCommasPipe implements PipeTransform {
     ) {
       this.preferences.getPreferences().subscribe(result => {
         const currency_index = result.findIndex(x => x['name'] ==="currency");
-        const currency_locale_index = result.findIndex(x => x['name'] ==="currency_locale");
         const number_locale_index = result.findIndex(x => x['name'] ==="number_locale");
         const decimals_locale_index = result.findIndex(x => x['name'] ==="decimals_locale");
-        if (result[currency_index] && result[currency_locale_index] && result[number_locale_index]) {
+        if (result[currency_index] && result[number_locale_index] && result[decimals_locale_index]) {
           this.currencyPrefix = result[currency_index]['value'];
-          this.currencyLocale = result[currency_locale_index]['value'];
           this.numberLocale = result[number_locale_index]['value'];
           this.decimalsFormat = result[decimals_locale_index]['value'];
         }
@@ -37,15 +35,19 @@ export class FormatNumberCommasPipe implements PipeTransform {
     }
     value = Number(value.toFixed(this.decimalsFormat));
     const type = options?.type;
-    let numberLocale = (type === 'currency' && options?.currency === 'INR') ? 'en-IN' : this.numberLocale;
-    let formattedValue = this.util.getcommaSeparatedNumber(value, numberLocale, options);
+    let numberFormat = this.numberLocale;
+    if (type === 'currency') {
+      options.currency = options?.currency ? options.currency : this.currencyPrefix;
+      numberFormat = this.indianFormatCurrencies.includes(options.currency) ? 'en-IN' : 'en-US'
+    }
+    let formattedValue = this.util.getcommaSeparatedNumber(value, numberFormat, options);
     if (!options?.noDecimals) {
       formattedValue = this.util.appendDecimals(formattedValue, this.decimalsFormat);
     }
 
     switch(type) {
       case 'currency':
-        let currencySymbol = getCurrencySymbol(options?.currency ?? this.currencyPrefix, 'narrow');
+        let currencySymbol = getCurrencySymbol(options.currency, 'narrow');
         formattedValue = currencySymbol + ' ' + formattedValue;
         break;
       case 'percentage':
