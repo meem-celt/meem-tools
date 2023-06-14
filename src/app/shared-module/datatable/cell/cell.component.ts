@@ -98,6 +98,9 @@ export class CellComponent implements OnChanges {
       let textArr = this.cellValue.toString();
       this.cellValue = textArr.charAt(0).toUpperCase() + textArr.slice(1);
     }
+    if(this.cellColumn.columnType === 'meta' && Array.isArray(this.cellColumn?.meta?.displayIcons) && Array.isArray(this.cellValue)) {
+      this.cellValue = this.cellValue.filter(meta => (this.cellColumn.meta.displayIcons).includes(meta.icon));
+    }
     if (!this.cellValue && this.cellValue !== 0) {
       if (['revenueTrend', 'percentage'].includes(this.cellColumn.columnType)) {
         this.cellValue = 0;

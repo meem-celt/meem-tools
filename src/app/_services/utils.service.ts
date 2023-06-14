@@ -947,9 +947,13 @@ export class UtilsService {
       const endDateParam = currentConfigMeta['setParamsByDateString']['endDateParam'];
       let finalParams = {};
       let dateFormatData = Utility.setDateFormatBasedOnString(key);
-      if(Array.isArray(dateFormatData) && dateFormatData.length === 2  && (startDateParam || endDateParam)) {
-        startDateParam ? finalParams[startDateParam] = dateFormatData[0] : '';
-        endDateParam ? finalParams[endDateParam] = dateFormatData[1] : '';
+      if(Array.isArray(dateFormatData) && dateFormatData.length === 2) {
+        if((startDateParam || endDateParam)) {
+          startDateParam ? finalParams[startDateParam] = dateFormatData[0] : '';
+          endDateParam ? finalParams[endDateParam] = dateFormatData[1] : ''; 
+        } else {
+          finalParams[currentConfigMeta['setParamsByDateString']['param']] = dateFormatData.join(',');
+        }
       } else if(dateFormatData && currentConfigMeta?.['setParamsByDateString']?.['param']){
         finalParams[currentConfigMeta['setParamsByDateString']['param']] = dateFormatData;
       }
