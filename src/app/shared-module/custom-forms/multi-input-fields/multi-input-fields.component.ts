@@ -192,7 +192,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     if (this.meta?.delete && index < this.array.value.length && this.array.value[index][deleteKey]) {
       if (this.meta?.delete?.checkIfDeleteValid?.keyMapping && Array.isArray(this.meta.delete.checkIfDeleteValid.keyMapping)) {
         const keyMappingArr = this.meta.delete.checkIfDeleteValid.keyMapping;
-        const isDeleteAllowed = keyMappingArr.some(obj => this.array.value[index].hasOwnProperty(obj.key) && (this.array.value[index][obj.key]).toString() === (obj.value).toString());
+        const isDeleteAllowed = keyMappingArr.some(obj => this.array.value[index].hasOwnProperty(obj.key) && this.array.value[index]?.[obj.key] && ((this.array.value[index]?.[obj.key]).toString() === (obj.value).toString()));
         if (isDeleteAllowed) {
           this.meta.delete.checkIfDeleteValid?.snackBarMessage ? this.utilService.setToast(this.meta.delete.checkIfDeleteValid.snackBarMessage) : '';
           return;
