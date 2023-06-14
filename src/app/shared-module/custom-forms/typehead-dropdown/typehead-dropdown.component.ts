@@ -355,7 +355,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.setUrlByOtherField(lookUp, value.id);
       }
     } else if (value && this.fields?.metaData?.lookUp?.dateRangeLookUp) {
-      if (this.fields?.metaData?.lookUp?.['setValueForToday'] || this.fields?.metaData?.lookUp?.['setValueForPastDate'] || this.fields?.metaData?.lookUp?.['setValueForFuture']) {
+      if ((this.fields?.metaData?.lookUp?.['setValueForToday'] || this.fields?.metaData?.lookUp?.['setValueForPastDate'] || this.fields?.metaData?.lookUp?.['setValueForFuture'])
+        && !this.form['isEditForm']) {
         if (this.fields?.metaData?.lookUp?.['setValueForToday'] && isToday(value[0])) {
           if ((!this.form.controls[this.fields.key].value || this.form.controls[this.fields.key].value.name !== this.fields.metaData.lookUp.setValueForToday.value.name)) {
             this.setValue(this.fields.metaData.lookUp.setValueForToday.value, true);
