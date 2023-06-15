@@ -45,9 +45,12 @@ export class SimpleDropdownComponent implements AfterViewInit {
   }
 
   findValue(val) {
-    if (val) {
+    if (val || typeof(val) === 'boolean') {
       if (this.fields.metaData['useID']) {
         let option = this.options[this.options.findIndex(el => el['id'] == val)];
+        this.showValue = option['name'];
+      } else if(this.fields.metaData.hasOwnProperty('useCustomValue')) {
+        let option = this.options[this.options.findIndex(el => el['customValue'] == val)];
         this.showValue = option['name'];
       } else {
         this.showValue = val;
@@ -60,6 +63,8 @@ export class SimpleDropdownComponent implements AfterViewInit {
   setValue(opt, isUnMark?) {
     if (this.fields.metaData['useID']) {
       this.form.controls[this.fields.key].setValue(opt.id);
+    } else if(this.fields.metaData.hasOwnProperty('useCustomValue') && opt.hasOwnProperty('customValue')) {
+      this.form.controls[this.fields.key].setValue(opt['customValue']);
     } else {
       if (opt.name === 'IS NOT') {
         opt.name = "IS_NOT";
@@ -77,7 +82,7 @@ export class SimpleDropdownComponent implements AfterViewInit {
   }
 
   isSelect(opt) {
-    if (opt && opt.name === this.form.controls[this.fields.key].value) {
+    if ((opt || typeof(opt) === 'boolean') && (opt.name === this.form.controls[this.fields.key].value || ( this.fields.metaData.hasOwnProperty('useCustomValue') && opt['customValue'] === this.form.controls[this.fields.key].value))) {
       return true;
     }
     return false;
