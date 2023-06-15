@@ -113,7 +113,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   customColumns = [];
   customPageHeader: string = '';
   columnSelectionAble: boolean = false;
-  uiElement: string;
   searchValue: string = '';
   searchFields: string = '';
   dTMeta: DTMeta[];
@@ -592,9 +591,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.downloadAble = result.download;
           this.filterAble = result.filters;
           this.columnSelectionAble = result.columnSelection;
-          if (result.ui_element) {
-            this.uiElement = result.ui_element.name;
-          }
           this.columns.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
           // Logic to make sure meta column is always the last column
           let meta_column = this.columns.find(column => column.columnType === 'meta');
