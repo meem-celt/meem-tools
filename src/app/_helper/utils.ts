@@ -429,6 +429,14 @@ export class Utility {
     return false;
   }
 
+  static isValidDate(date) {
+    return !isNaN(Date.parse(date));
+  }
+
+  static dateFormat(data) {
+    return new Date(data.getTime() - data.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+  }
+  
   static preventDefault(e) {
     e.preventDefault();
     e.stopPropagation();
@@ -443,4 +451,13 @@ export class Utility {
       window.removeEventListener('mousewheel', this.preventDefault);
     }
   }
+
+  static includeKeysFromJSON(data, includeKeysFromJSON) {
+    return Object.entries(data).filter(entry => (includeKeysFromJSON).includes(entry[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+  }
+
+  static excludeKeysFromJSON(data, excludeKeysFromJSON) {
+    return Object.entries(data).filter(entry => !(excludeKeysFromJSON).includes(entry[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+  }
+  
 }

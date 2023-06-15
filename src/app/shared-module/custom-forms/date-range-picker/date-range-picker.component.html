@@ -5,12 +5,13 @@
             [ngClass]="{'input-focus-blue':datepickerOpen, 'dark' : darkTheme, 'horizontal p-0': horizontalOrientation,'error': form.get(fields.key)?.touched && form.get(fields.key)?.errors}"
             [placeholder]="fields.placeHolder" type="text" [id]="fields.key" bsDaterangepicker [(bsValue)]="preselect"
             value="{{ getDateValue() | dateRangeFormat }}" [bsConfig]="bsConfig" (keypress)="$event.preventDefault()"
-            (onHidden)="closeable(true)" (onShown)="closeable(false)" (bsValueChange)="onValueChange($event)"
-            #dp="bsDaterangepicker" #datePickerRange appFieldFocus autocomplete="off"
+            (onHidden)="closeable(true)" (onShown)="closeable(false); onOpenCalendar($event)" (bsValueChange)="onValueChange($event)"
+            #dp="bsDaterangepicker" [dateCustomClasses]="dateCustomClasses"  #datePickerRange appFieldFocus autocomplete="off"
             [readonly]="horizontalOrientation" [placement]="placement" />
         <div [ngClass]="{'input-focus-blue' : datepickerOpen, 'dark' : darkTheme, 'horizontal' : horizontalOrientation, 'error-button': form.get(fields.key)?.touched && form.get(fields.key)?.errors }"
             class="input-group-btn d-flex align-items-center h-100">
-            <button type="button" class="btn btn-default" (click)="datePickerRange.click();" >
+            <button type="button" class="btn btn-default" [ngClass]="horizontalOrientation ? '' : 'h-100'"
+                (click)="datePickerRange.click();">
                 <span class="icon2-calendar icon-size-16" [ngClass]="darkTheme ? 'sg-color' : 'd-color'"></span>
             </button>
         </div>
@@ -19,7 +20,7 @@
         <input type="text" class="form-control" [value]="disabledValue" [id]="fields.key"
             [placeholder]="fields.placeHolder" disabled>
         <div class="input-group-btn d-flex align-items-center">
-            <button class="btn btn-default">
+            <button class="btn btn-default h-100">
                 <span class="icon2-calendar icon-size-16 d-color"></span>
             </button>
         </div>

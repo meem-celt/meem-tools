@@ -85,6 +85,7 @@ export class DashboardComponent implements OnInit {
       let name = params['id'];
 
       if (name) {
+        name = name.replaceAll('-', ' ');
         this.globalFilter = null;
         this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': name });
         this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: name, url: this.router.url });

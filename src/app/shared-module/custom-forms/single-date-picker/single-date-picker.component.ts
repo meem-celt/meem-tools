@@ -28,6 +28,7 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
     private cdr: ChangeDetectorRef,
     private injector: Injector) {
     super(injector);
+    this._bsDatePicker.minMode = 'day';
     this.bsConfig = Object.assign({}, {
       containerClass: 'theme-default date-range-picker-text',
       rangeInputFormat: 'DD MMM \'YY',
@@ -135,6 +136,9 @@ export class SingleDatePickerComponent extends ParentComponent implements AfterV
   }
 
   onValueChange(event) {
+    if (this.datepickerOpen) {
+      this.form.controls[this.fields.key].markAsTouched();
+    }
     if (event !== this.form.controls[this.fields.key].value) {
       let value = null
       if (event && !isNaN(event.getTime())) {

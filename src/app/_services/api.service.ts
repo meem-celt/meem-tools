@@ -591,15 +591,15 @@ export class ApiService {
   }
 
   getProgrammaticPartners(): Observable<any> {
-    return this.http.get<any>(this.config.adservers + '/programmatic_template_partner/?fields=id,name&noPagination=true', { headers: this.headers });
+    return this.http.get<any>(this.config.adservers + '/programmatic_template_partner/?fields=id,name&noPagination=true&is_active=true&', { headers: this.headers });
   }
 
   getProgrammaticDeliveryDataMetrics(params, filters = {}): Observable<any> {
     return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/' + '?partner__is_active=true&' + this.toQueryParams(filters), params, { headers: this.headers });
   }
 
-  getProgrammaticDeliveryDataMetricsForDataTable(params, offset, filters, limit): Observable<any> {
-    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?partner__is_active=true&partner__is_active=true&formatCurrency=false&' + 'length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters), params, { headers: this.headers });
+  getProgrammaticDeliveryDataMetricsForDataTable(params: any): Observable<any> {
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?partner__is_active=true&formatCurrency=false', params, { headers: this.headers });
   }
 
   getLIneItemsByLeadId(id, fields) {

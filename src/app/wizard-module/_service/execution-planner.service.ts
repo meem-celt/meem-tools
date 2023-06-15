@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core';
+import { ChangeDetectorRef, Injectable } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
-import { combineLatest, pairwise, debounceTime, lastValueFrom, Subscription } from 'rxjs';
+import { combineLatest, pairwise, debounceTime, lastValueFrom, Subscription, of } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { SimpleBulkOperationService } from './simple-bulk-operation.service';
@@ -15,7 +15,8 @@ export class ExecutionPlannerService {
   meta = {};
   constructor(private api: ApiService,
     private dataShare: DataShareService,
-    private simpleBulkService: SimpleBulkOperationService) {
+    private simpleBulkService: SimpleBulkOperationService,
+    private cdr: ChangeDetectorRef) {
       this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
         if (result === true && this.meta?.['getExecutionDataOnRemove']) {
           const lookUpKey = this.meta['getExecutionDataOnRemove']?.["key"] ?? '';
@@ -47,13 +48,17 @@ export class ExecutionPlannerService {
       }
       if (Array.isArray(overALlErrors?.[0]?.['over_all_errors'])) {
         formArray['customWarning'] = overALlErrors[0]['over_all_errors'];
+        this.cdr.detectChanges();
       }
     }
   }
 
-  setValueToParentFormControl(form, control, value, isEventEmitter, isRecommendationAPIEnable) {
-    form.controls[control].setValue(value, { emitEvent: isEventEmitter });
-    isRecommendationAPIEnable ? form.controls[control].enable() : form.controls[control].disable();
+  setValueToParentFormControl(form, control, value, isEventEmitter, isRecommendationAPIEnable, meta?) {
+    if(!form?.controls?.[control]?.value || ((form?.controls?.[control]?.value?.id !== value)
+     || (!isNaN(form.controls[control].value) && form.controls[control].value !== value))) {
+      form.controls[control].setValue(value, { emitEvent: isEventEmitter });
+    }
+    isRecommendationAPIEnable || (meta && meta['enableKeysOnUpdate'].includes(control)) ? form.controls[control].enable() : form.controls[control].disable();
     this.isRecommendationAPIEnable = isRecommendationAPIEnable;
   }
 
@@ -64,7 +69,7 @@ export class ExecutionPlannerService {
       combineLatest(lookUpKeysChangeListeners).pipe(pairwise(), debounceTime(1000)).subscribe(([previousValue, currentValue]) => {
         if (Object.keys(currentValue).length === lookUpKeys.length) {
           if (((type === 'recommendationData' && parentFormGroup.touched && parentFormGroup.valid
-            && Object.entries(previousValue).toString() !== Object.entries(currentValue).toString()
+            && !Object.values(currentValue).some(el => !el)
             && this.isRecommendationAPIEnable) || type === 'executionPlannerData')
             && meta?.url) {
             let params = this.simpleBulkService.setParams(parentFormGroup, meta);
@@ -72,13 +77,14 @@ export class ExecutionPlannerService {
             const api = meta?.apiType === 'get' ? this.api.getBaseURL(meta.url + this.api.toQueryParams(params)) : this.api.postBaseURL(meta.url, this.api.toQueryParams(params));
             lastValueFrom(api).then(result => {
               if (result?.meta_data && Array.isArray(result?.data)) {
-                if (Array.isArray(meta?.updateDataKeys)) {
+                if (Array.isArray(meta?.updateDataKeys) && Array.isArray(meta?.['enableKeysOnUpdate'])) {
                   meta.updateDataKeys.forEach(el => {
                     if (parentFormGroup?.controls?.[el] && (result.meta_data?.[el] || !isNaN(result.meta_data[el]))) {
                       const isRecommendationAPIEnable = (!isNaN(result.meta_data[el]) && result.meta_data[el] <= 0) ? true : false;
-                      this.setValueToParentFormControl(parentFormGroup, el, result.meta_data[el], false, isRecommendationAPIEnable);
+                      this.setValueToParentFormControl(parentFormGroup, el, result.meta_data[el], false, isRecommendationAPIEnable, meta);
                     } else {
-                      this.setValueToParentFormControl(parentFormGroup, el, '', false, true);
+                      const value = (meta['enableKeysOnUpdate'].includes(el) && parentFormGroup?.controls?.[el]?.value) ? parentFormGroup.controls[el].value : '';
+                      this.setValueToParentFormControl(parentFormGroup, el, value, false, true);
                     }
                   });
                 }

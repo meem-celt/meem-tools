@@ -458,7 +458,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     this.data.forEach(lineItem => {
       let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
       lineItem?.[key].forEach(goal => {
-        Object.keys(goal).forEach((k) => !goal[k] && delete goal[k]);
+        Object.keys(goal).forEach((k) => (!goal[k] && goal[k] !== false && goal[k] !== 0) && delete goal[k]);
       })
     })
     Object.assign(data, { 'lineItems': this.data });
