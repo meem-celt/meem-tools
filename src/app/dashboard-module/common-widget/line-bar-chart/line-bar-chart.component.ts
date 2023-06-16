@@ -341,9 +341,9 @@ export class LineBarChartComponent implements OnChanges {
       if (!(this.config?.metrics && Object.keys(this.config.metrics).length)) {
         let colors = [];
         Object.entries(this.data[0]).forEach(([key, value], index: number) => {
-          let color = this.config?.colors?.[index] ?? this.dataShare.getRandomColor(colors);
-          colors.push(color);
           if (typeof value == 'number') {
+            let color = this.config?.colors?.[this.chartMetrics?.length] ?? this.dataShare.getRandomColor(colors);
+            colors.push(color);
             this.chartMetrics.push({ 
               key: key,
               name: key,
