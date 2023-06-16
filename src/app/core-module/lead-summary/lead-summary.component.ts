@@ -55,7 +55,7 @@ export class LeadSummaryComponent implements OnInit {
   }
 
   getDashboard() {
-    this.service.getConfiguration('type=Card&name__in=' + 'Revenue Summary-Lead Pane').subscribe({
+    this.service.getConfiguration('type=Card&name__in=' + 'Revenue Summary - Lead Summary').subscribe({
       next: cards => {
         if (cards.length) {
           this.newSerializedData = [cards[0].config];
