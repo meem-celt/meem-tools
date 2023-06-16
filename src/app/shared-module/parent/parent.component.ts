@@ -26,6 +26,7 @@ export class ParentComponent {
   valueChangeCount = 0; // Do not remove. Used in eval_code.
   Utility = Utility;
   initialFieldValue;
+  currentMetaData = {};
   
   constructor(private injectorObj: Injector) {
     this.dataShareService = this.injectorObj.get(DataShareService);

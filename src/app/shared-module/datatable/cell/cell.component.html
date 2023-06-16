@@ -95,7 +95,7 @@
         [ngClass]="endAction ? 'end-date' : ''" class="t-12 w-100">{{ cellValue }}</span>
     <span *ngIf="cellColumn.columnType==='meta' && utility.isArray(cellValue)" [ngClass]="endAction ? 'end-date' : ''" class="w-100">
         <div class="meta-column-icons" *ngFor="let icon of cellValue">
-            <span [ngClass]="icon.active ? 'd-color' : 'l-color'" class="meta-column-icon {{icon.icon}}"></span>
+            <span [ngClass]="icon.active ? 'd-color' : (cellColumn?.meta?.hiddenOnInActive) ? 'd-none' : 'l-color'" class="meta-column-icon {{icon.icon}}"></span>
             <span class="meta-column-text" *ngIf="icon.text && !icon.type">
                 {{ icon.text | timeFormat | date: "hh:mm aa"}},
                 {{ icon.text | timeFormat | date: "dd MMM '''yy"}}</span>

@@ -6,6 +6,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { addDays, toDate, format, subDays, startOfWeek } from 'date-fns/esm';
 import { ParentComponent } from '../../parent/parent.component';
 import { BehaviorSubject, combineLatest, debounceTime, startWith, Subscription } from 'rxjs';
+import { FormatNumberCommasPipe } from 'src/app/_pipes/formatNumberCommas/format-number-commas.pipe';
 
 interface BsDatePickerStoreView {
   date: Date,
@@ -55,7 +56,9 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     private cdr: ChangeDetectorRef,
     private service: ApiService,
     private injector: Injector,
-    private renderer2: Renderer2) {
+    private renderer2: Renderer2,
+    private formatNumberCommasPipe: FormatNumberCommasPipe,
+    private renderer: Renderer2) {
       super(injector);
       this.bsConfig = Object.assign({}, {
         containerClass: 'theme-default date-range-picker-text',
@@ -78,6 +81,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
       this.datepickerOpen = true;
       this.isOpened.next(this.datepickerOpen);
     } else {
+      this.dateCustomClasses = [];
       this.form.controls[this.fields.key].markAsTouched();
     }
     this.dataShare.toggleIsDirectiveClose(event);
@@ -167,6 +171,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     if (this.fields["metaData"]["showPreviousMonth"]) {
       this.bsConfig.showPreviousMonth = true;
     }
+    this.bsConfig.dateTooltipTexts = this.selectedDates;
     if (this.fields.metaData.defaultValue) {
       if (this.fields.metaData.defaultValue === 'Today') {
         this.preselect = [new Date(), new Date()];
@@ -182,6 +187,44 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
       }
     }
     this.getValueByShareService();
+  }
+
+  onMouseLeave(event) {
+    if (event.target.tagName === 'SPAN' && event.srcElement.classList.contains('availableDates')) {
+      event.srcElement.childNodes.forEach(el => {
+        if (el?.['classList']) {
+          event.srcElement.removeChild(el)
+        }
+      });
+    }
+  }
+
+  onMouseOver(event) {
+    if (event.target.tagName === 'SPAN' && event.srcElement.classList.contains('availableDates')) {
+      let isTooltip = false;
+      event.srcElement.childNodes.forEach(el => { if (el?.['classList']) { isTooltip = true; } });
+      if (!isTooltip) {
+        let tooltip = this.renderer.createElement('div');
+        let tooltipText = 'Availability | ' + Array.from(event.srcElement.classList).filter((el:any) => !isNaN(Number(el.replace(/,/g, ""))))[0];
+        this.renderer.appendChild(
+          tooltip,
+          this.renderer.createText(tooltipText)
+        );
+        const tooltipLength = Utility.getTextWidth(tooltipText, '14px');
+        const relativePos = Utility.getRelativePositionWRTParent(document.getElementsByClassName('bs-datepicker-container')[0], event.srcElement);
+        const tooltipPos = this.getTooltipPos(relativePos, tooltipLength);
+        this.setTooltipStyling(tooltip, tooltipPos, tooltipLength);
+        this.renderer.addClass(tooltip, 'tooltip');
+        this.renderer.addClass(tooltip, 'ng-tooltip-show');
+        this.renderer.addClass(tooltip, 'ng-tooltip');
+        this.renderer.addClass(tooltip, 'text-nowrap');
+        this.renderer.addClass(tooltip, 'date-range-tooltip');
+        this.renderer.addClass(tooltip, 'ng-tooltip-' + tooltipPos);
+        this.renderer.addClass(tooltip, 'date-range-tooltip-' + tooltipPos);
+        this.renderer.appendChild(event.target, tooltip);
+        event.srcElement.addEventListener('mouseleave', this.onMouseLeave.bind(this));
+      }
+    }
   }
 
   onOpenCalendar(container) {
@@ -448,34 +491,63 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
       this.changeListenerSubscriber = combineLatest(lookUpKeysChangeListener)
         .pipe(debounceTime(500))
         .subscribe(change => {
-          this.payload = change;
-          if (!this.lastKnownViewDate) {
-            let date = new Date();
-            this.lastKnownViewDate = new Date(date.getFullYear(), date.getMonth(), 1);
-          }
-          let firstDate = format(new Date(this.lastKnownViewDate), 'yyyy-MM-dd');
-          let lastDate = format(new Date(this.lastKnownViewDate.getFullYear(), this.lastKnownViewDate.getMonth() + 2, 0), 'yyyy-MM-dd');
-          let additionalKey = eval(this.fields?.metaData?.['additionalKeys']?.["valueGetter"]);
-          this.payload = {
-            ...this.payload,
-            dateRange: `${firstDate},${lastDate}`,
-            [this.fields?.metaData?.['additionalKeys']?.["key"]]: additionalKey
-          };
-          Object.entries(this.payload).forEach(
-            ([key, value]: any) => {
-              this.payload = {
-                ...this.payload,
-                [key]: typeof value == 'object' ? value?.name : value,
-              }
+          if (this.datepickerOpen) {
+            this.payload = change;
+            if (!this.lastKnownViewDate) {
+              let date = new Date();
+              this.lastKnownViewDate = new Date(date.getFullYear(), date.getMonth(), 1);
             }
-          );
-         this.eventAndSupplySubscription = this.service.getBaseURL(el.url + this.service.toQueryParams(this.payload)).subscribe((data: any) => {
-            eval(this.fields.metaData?.["dateCustomClassReset"]);
-            this.dateCustomClasses = this.dateCustomClasses.concat(eval(el.eval));
+            let firstDate = format(new Date(this.lastKnownViewDate), 'yyyy-MM-dd');
+            let lastDate = format(new Date(this.lastKnownViewDate.getFullYear(), this.lastKnownViewDate.getMonth() + 2, 0), 'yyyy-MM-dd');
+            let additionalKey = eval(this.fields?.metaData?.['additionalKeys']?.["valueGetter"]);
+            this.payload = {
+              ...this.payload,
+              dateRange: `${firstDate},${lastDate}`,
+              [this.fields?.metaData?.['additionalKeys']?.["key"]]: additionalKey
+            };
+            Object.entries(this.payload).forEach(
+              ([key, value]: any) => {
+                this.payload = {
+                  ...this.payload,
+                  [key]: typeof value == 'object' ? value?.name : value,
+                }
+              }
+            );
+            this.eventAndSupplySubscription = this.service.getBaseURL(el.url + this.service.toQueryParams(this.payload)).subscribe((data: any) => {
+              eval(this.fields.metaData?.["dateCustomClassReset"]);
+              this.dateCustomClasses = this.dateCustomClasses.concat(eval(el.eval));
+              this.cdr.detectChanges();
+              if (el?.enableTooltip) {
+                const elements = document.body.querySelectorAll('.bs-datepicker-body table tbody');
+                elements.forEach(element => {
+                  if (null !== element) {
+                    element.addEventListener('mouseover', this.onMouseOver.bind(this));
+                  }
+                });
+              }
+            });
+          } else {
+            this.dateCustomClasses = [];
             this.cdr.detectChanges();
-          });
+          }
         });
-    })
+    });
+  }
+
+  getTooltipPos(relativePos, tooltipLength) {
+    const left = (-((tooltipLength / 2)) + 20);
+    return relativePos.left < -left ? 'left' : relativePos.right > left ? 'right' : 'top';
+  }
+
+  setTooltipStyling(tooltipRef, tooltipPos, tooltipLength) {
+    switch (tooltipPos) {
+      case ('top'):
+        this.renderer.setStyle(tooltipRef, 'left', (-((tooltipLength / 2)) + 20) + 'px');
+        break;
+      case ('right'):
+        this.renderer.setStyle(tooltipRef, 'left', -(tooltipLength + 5) + 'px');
+        break;
+    }
   }
 
   ngOnDestroy() {

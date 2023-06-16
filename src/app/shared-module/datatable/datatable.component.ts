@@ -910,7 +910,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         }
       } else {
         this.isMetrics = false;
-        this.dataAPI = this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit)
+        let urlWithoutInitialFilter;
+        if (this.dataTableMeta?.['resetURLOnFilters']?.['url'] && Object.keys(this.filters).length > 0
+          && Array.isArray(this.dataTableMeta['resetURLOnFilters']?.['filterKeys']) && this.dataTableMeta['resetURLOnFilters']['filterKeys'].some(el => this.filters.hasOwnProperty(el))) {
+          const meta = this.dataTableMeta?.['resetURLOnFilters']
+          urlWithoutInitialFilter = meta['url'] + (meta['urlIdKey'] ? meta['urlIdKey'] + '=' + this.urlId + '&' : '');
+        }
+        const finalURL = urlWithoutInitialFilter ?? this.tableApiURL;
+        this.dataAPI = this.service.getDataTableRows(finalURL + fields, offset, this.filters, this.limit)
           .subscribe((result) => {
             this.count = result['recordsTotal'];
             this.rows = [...result['results']];

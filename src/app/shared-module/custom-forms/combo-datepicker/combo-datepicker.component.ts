@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { toDate, startOfWeek, startOfMonth, sub, endOfMonth } from 'date-fns/esm';
+import { toDate, startOfWeek, startOfMonth, sub, add, endOfMonth } from 'date-fns/esm';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -48,6 +48,9 @@ export class ComboDatepickerComponent implements OnInit {
   }
 
   ngAfterViewInit() {
+    if(this.fields?.metaData?.['datepickerOptions']) {
+      this.datepickerOptions = this.fields.metaData['datepickerOptions'];
+    }
     this.dataShare.getDropDownStateForFilter().subscribe(res => {
       if (res) {
         this.showDropDown = false;
@@ -123,6 +126,12 @@ export class ComboDatepickerComponent implements OnInit {
         this.formValue = new Date(this.date_value.getTime() - this.date_value.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
         this.hideDatepicker = true;
         break;
+      case 'tomorrow':
+        this.daterange = false;
+        this.date_value = toDate(add(this.date_value, { days: 1 }));
+        this.formValue = new Date(this.date_value.getTime() - this.date_value.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+        this.hideDatepicker = true;
+        break;  
       case 'yesterday':
         this.daterange = false;
         this.date_value = toDate(sub(this.date_value, { days: 1 }));
