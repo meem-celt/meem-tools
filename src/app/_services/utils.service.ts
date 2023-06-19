@@ -722,8 +722,18 @@ export class UtilsService {
     return {'name': name, 'type' : type, 'previousValue' : value};
   }
 
-  getcommaSeparatedNumber(value, locale, options?): any {
+  getcommaSeparatedNumber(value: number, locale: string, options?: any) {
     return value.toLocaleString(locale, options);
+  }
+
+  appendDecimals(value: string, locale: number) {
+    if (value == '0') {
+      return value;
+    }
+    
+    let decimalSplit = value.split('.');
+    let decimalCount = decimalSplit?.[1]?.length ?? 0;
+    return value + (decimalCount == 0 ? '.' : '') + '0'.repeat(locale - decimalCount);
   }
 
   getValueFromInfiniteDepth(key: string, obj: any): any {
@@ -937,9 +947,13 @@ export class UtilsService {
       const endDateParam = currentConfigMeta['setParamsByDateString']['endDateParam'];
       let finalParams = {};
       let dateFormatData = Utility.setDateFormatBasedOnString(key);
-      if(Array.isArray(dateFormatData) && dateFormatData.length === 2  && (startDateParam || endDateParam)) {
-        startDateParam ? finalParams[startDateParam] = dateFormatData[0] : '';
-        endDateParam ? finalParams[endDateParam] = dateFormatData[1] : '';
+      if(Array.isArray(dateFormatData) && dateFormatData.length === 2) {
+        if((startDateParam || endDateParam)) {
+          startDateParam ? finalParams[startDateParam] = dateFormatData[0] : '';
+          endDateParam ? finalParams[endDateParam] = dateFormatData[1] : ''; 
+        } else {
+          finalParams[currentConfigMeta['setParamsByDateString']['param']] = dateFormatData.join(',');
+        }
       } else if(dateFormatData && currentConfigMeta?.['setParamsByDateString']?.['param']){
         finalParams[currentConfigMeta['setParamsByDateString']['param']] = dateFormatData;
       }

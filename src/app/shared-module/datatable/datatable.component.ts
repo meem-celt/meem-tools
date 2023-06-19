@@ -612,10 +612,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           if (this.tableApiURL && Object.keys(this.extraMetaFilters).length > 0) {
             this.tableApiURL = this.tableApiURL + '&' + this.service.toQueryParams(this.extraMetaFilters);
           }
-          this.getWidth();
-          this.toggleMinHeight();
           this.lastColumn = this.columns[this.columns.length - 1];
           this.loaded = true;
+          this.getWidth();
+          this.toggleMinHeight();
 
           if (this.externalDatatableFilterParams && Object.keys(this.externalDatatableFilterParams).length > 0) {
             this.fetch(0);
@@ -910,7 +910,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         }
       } else {
         this.isMetrics = false;
-        this.dataAPI = this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit)
+        let urlWithoutInitialFilter;
+        if (this.dataTableMeta?.['resetURLOnFilters']?.['url'] && Object.keys(this.filters).length > 0
+          && Array.isArray(this.dataTableMeta['resetURLOnFilters']?.['filterKeys']) && this.dataTableMeta['resetURLOnFilters']['filterKeys'].some(el => this.filters.hasOwnProperty(el))) {
+          const meta = this.dataTableMeta?.['resetURLOnFilters']
+          urlWithoutInitialFilter = meta['url'] + (meta['urlIdKey'] ? meta['urlIdKey'] + '=' + this.urlId + '&' : '');
+        }
+        const finalURL = urlWithoutInitialFilter ?? this.tableApiURL;
+        this.dataAPI = this.service.getDataTableRows(finalURL + fields, offset, this.filters, this.limit)
           .subscribe((result) => {
             this.count = result['recordsTotal'];
             this.rows = [...result['results']];

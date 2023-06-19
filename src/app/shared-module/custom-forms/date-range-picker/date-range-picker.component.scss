@@ -1,5 +1,8 @@
 @import "voiro-color";
 
+$eventDatesColor: #e5d9fd;
+$availableDatesColor: #19d27e;
+
 .input-group-btn {
     &:not(.dark) {
         border-top-right-radius: 6px;
@@ -82,6 +85,7 @@
     color: $dark-gray;
     padding-left: 1em;
     line-height: 4em;
+    transform: translateY(8px);
     content: "Select Date Range";
 }
 
@@ -114,4 +118,45 @@
 input:disabled,
 input[disabled] {
     cursor: not-allowed !important;
+}
+
+::ng-deep .event-bg-color {
+    background-color: $eventDatesColor;
+}
+
+::ng-deep .available-border-color{
+    border: 1px solid $availableDatesColor;
+}
+
+::ng-deep .bs-datepicker-body table.days span {
+    margin-top: 2px;
+}
+
+.date-range-tooltip {
+    position: 'absolute';
+    width: 'max-content';
+    border-radius: '6px';
+    font-size: '14px';
+    min-height: 32px !important;
+    max-height: 32px !important;
+}
+
+::ng-deep .bs-datepicker-body table {
+    border-collapse: unset !important;
+    border-spacing: revert-layer !important;
+}
+
+.date-range-tooltip-top {
+    bottom: 40px !important;
+}
+
+.date-range-tooltip-left {
+    bottom: 0px !important;
+    top: 1px !important;
+    left: 40px !important;
+}
+
+.date-range-tooltip-right {
+    bottom: 0px !important;
+    top: 1px !important;
 }

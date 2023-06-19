@@ -462,6 +462,10 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
         url += this.urlId;
       }
 
+      if (element?.meta?.['setParamsByDateString']) {
+        url = this.utilService.setUrlByDateParams(element.meta, url);
+      }
+
       if (element?.metaFilters?.type && element['metaFilters']['type'].includes('isGenericComponent')
         && element['metaFilters']['isGenericDocument']) {
         url = url.slice(0, url.length - this.urlId.length);

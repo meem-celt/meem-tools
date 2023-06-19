@@ -30,10 +30,14 @@
     <div class="mx-4 mb-3">
       <app-meta-data-grid [entityId]="id" [componentName]="'GoalPaneSummary'" (outputData)="getBaseData($event)"></app-meta-data-grid>
     </div>
-    <ng-container *ngIf="isTargeting">
-      <app-pane-tabs [tabs]="['Targeting']" [count]="[targetingCount]" [small]="true"></app-pane-tabs>
-      <app-targeting-summary *ngIf="goal" [summaryData]="targetingData" [preset]="'targeting_goal_' + adServer"
-        (targetingCount)="targetingCount = $event; allLoaded[1] = true; cdr.detectChanges()"></app-targeting-summary>
+    <ng-container>
+      <app-pane-tabs [tabs]="tabs" [count]="[targetingCount ,(creativeData?.details) ? creativeData.details.length : 0]" (changeTab)="subTab = $event" [small]="true"></app-pane-tabs>
+      <div class="ms-1" style="padding: 4px 0;">
+        <app-targeting-summary *ngIf="subTab === 0" [summaryData]="targetingData" [preset]="'targeting_goal_' + adServer"
+          (targetingCount)="targetingCount = $event; allLoaded[1] = true; cdr.detectChanges()"></app-targeting-summary>
+        <app-targeting-summary *ngIf="subTab === 1" [summaryData]="creativeData" [mappings]="mappings">
+        </app-targeting-summary>
+      </div>
     </ng-container>
     <footer class="px-4">
       <a>

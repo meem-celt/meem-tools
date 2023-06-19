@@ -1,3 +1,4 @@
+import { add, toDate } from 'date-fns/esm';
 import { endOfMonth, format, lastDayOfWeek, startOfMonth, startOfTomorrow } from 'date-fns/esm';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -375,6 +376,11 @@ export class Utility {
       case ('currentMonth'):
         date = [format(startOfMonth(new Date()), 'yyyy-MM-dd'), format(endOfMonth(new Date()), 'yyyy-MM-dd')];
         return date;
+      
+      case('currentYear'):
+        date = [format(new Date(), 'yyyy-MM-dd'), format(toDate(add(new Date(), { days: 365 })), 'yyyy-MM-dd')];
+        return date;
+        
     }
     return date;
   }
@@ -429,6 +435,14 @@ export class Utility {
     return false;
   }
 
+  static isValidDate(date) {
+    return !isNaN(Date.parse(date));
+  }
+
+  static dateFormat(data) {
+    return new Date(data.getTime() - data.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+  }
+  
   static preventDefault(e) {
     e.preventDefault();
     e.stopPropagation();
@@ -443,4 +457,33 @@ export class Utility {
       window.removeEventListener('mousewheel', this.preventDefault);
     }
   }
+
+  static includeKeysFromJSON(data, includeKeysFromJSON) {
+    return Object.entries(data).filter(entry => (includeKeysFromJSON).includes(entry[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+  }
+
+  static excludeKeysFromJSON(data, excludeKeysFromJSON) {
+    return Object.entries(data).filter(entry => !(excludeKeysFromJSON).includes(entry[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+  }
+
+  static getTextWidth(text, fontSize) {
+      let element = document.createElement('canvas');
+      let context = element.getContext('2d');
+      context.font = `${fontSize} sans-serif`;
+      return context.measureText(text).width;
+  }
+
+  static getRelativePositionWRTParent(parentRef, childRef) {
+    let relativePos = {};
+    if(parentRef && childRef) {
+      const parentPos = parentRef.getBoundingClientRect();
+      const childPos  = childRef.getBoundingClientRect();
+      relativePos['top']    = childPos.top - parentPos.top,
+      relativePos['right']  = childPos.right - parentPos.right,
+      relativePos['bottom'] = childPos.bottom - parentPos.bottom,
+      relativePos['left']   = childPos.left - parentPos.left;
+    }
+    return relativePos;
+  }
+  
 }

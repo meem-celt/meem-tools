@@ -8,8 +8,7 @@ import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'dashboard-common-widget',
-  templateUrl: './common-widget.component.html',
-  styleUrls: ['./common-widget.component.scss']
+  templateUrl: './common-widget.component.html'
 })
 export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();
@@ -120,8 +119,8 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
         value: this.limit,
         offset: this.offset
       };
-    }
-    this.params = this.metricService.setParams(this.config, filter);
+    };
+    this.params = this.metricService.setParams(this.config, filter, true);
     this.resultArrived = false;
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();

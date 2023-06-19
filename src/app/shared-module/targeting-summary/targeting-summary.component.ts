@@ -55,6 +55,9 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           }
         });
         this.getSummaryPaneData(this.summaryData !== undefined ? this.summaryData : {});
+      } else {
+        this.table = [];
+        this.targetingCount.emit(this.table.length);
       }
       this.loaded = true;
     });
