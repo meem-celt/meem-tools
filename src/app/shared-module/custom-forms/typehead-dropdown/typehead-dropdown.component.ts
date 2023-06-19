@@ -808,7 +808,26 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       }
       this.options = this.options.concat(result['results']);
       if (this.fields?.metaData?.['ClientNameConventionPipeUsed']) {
-        eval(this.fields.metaData?.["eval_code"])
+        this.options = this.options.map((option) => {
+          let obj = {
+              ...option,
+              id: option.id,
+              name: ''
+          };
+          this.utilService.setClientNameConventionForSentence(option.name, true).then((value) => obj.name = value);
+          return obj;
+      });
+      setTimeout(() => {
+          this.options.sort(function(a, b) {
+              if (a.name < b.name) {
+                  return -1;
+              }
+              if (a.name > b.name) {
+                  return 1;
+              }
+              return 0;
+          });
+      }, 0);
       }
       if (this.fields['metaData']['showAll']) {
         let firstOption = { id: 0, name: 'All' };
