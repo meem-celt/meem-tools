@@ -314,6 +314,9 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
         if (activeTab?.meta?.customConfigTypes.includes(this.leadType) && activeTab?.meta?.tabsAdditionalCheck) {
           this.getUpdatedTabConfigAfterChecks(activeTab['meta']['tabsAdditionalCheck']);
         }
+        if (this.isAdOpsUser && activeTab?.meta?.tabsAdditionalCheck) {
+          this.getUpdatedTabConfigAfterChecks(activeTab['meta']['tabsAdditionalCheck']);
+        }
         break;
     }
 
@@ -380,12 +383,16 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
         if (Array.isArray(result) && result.length > 0 && result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
           this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
         }
+        let customConfigTypes = (Array.isArray(result) && result.length > 0 && result[0]['meta'] && result[0]['meta']['customConfigTypes']) ? result[0]['meta']['customConfigTypes'] : [];
         if (this.leadType) {
-          let customConfigTypes = (Array.isArray(result) && result.length > 0 && result[0]['meta'] && result[0]['meta']['customConfigTypes']) ? result[0]['meta']['customConfigTypes'] : [];
           if (customConfigTypes.includes(this.leadType)) {
             this.getData(result[0]['meta']['customTabConfigName']);
             return;
           }
+        }
+        if (customConfigTypes.includes("isAdOpsUser") && this.isAdOpsUser) {
+          this.getData(result[0]['meta']['adOpsUserTabConfigName']);
+          return;
         }
         this.rowCount = {};
         this.dynamicTabData = [];
