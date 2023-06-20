@@ -99,6 +99,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
     this.setDefaultValueSelf();
     this.sharedValueByShareService();
     this.getValueByShareService();
+    this.disableFieldIfValueExist();
     this.cdr.detectChanges();
   }
 
@@ -403,6 +404,13 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
     }
   }
 
+  disableFieldIfValueExist() {
+    if (this.fields.metaData && this.fields.metaData['disableIfValueExist'] && this.form.controls[this.fields.key].value) {
+      this.form.controls[this.fields.key].disable();
+      this.cdr.detectChanges();
+    }
+  }
+  
   ngOnDestroy(): void {
     if (this.changeListenerSubscriber) {
       this.changeListenerSubscriber.unsubscribe();

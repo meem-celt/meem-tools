@@ -5,6 +5,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { WizardService } from 'src/app/wizard-module/_service/wizard.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { DatatableState } from '../../datatable/datatable-state';
 
 @Component({
   selector: 'app-datatable-generic-form',
@@ -32,6 +33,7 @@ export class DatatableGenericFormComponent implements OnChanges {
   title: string;
   activityStartTime: number;
   reloadSubscription: Subscription
+  emptyState: string;
 
   constructor(private service: ApiService,
     private route: ActivatedRoute,
@@ -95,7 +97,18 @@ export class DatatableGenericFormComponent implements OnChanges {
       tab && tab?.formGroup ? formApiArray.push(this.service.getFormGroupConfiguration(tab?.formGroup)) : true;
     });
     forkJoin([forkJoin(apiArray), forkJoin(formApiArray)]).subscribe(results => {
-      let formattedResults = results[0].map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result);
+      let formattedResults: any = results[0].map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result);
+      if(config?.meta?.additionKeys.length){
+        if(formattedResults?.[1]?.[config?.meta?.resultKey]?.length){
+          config?.meta?.additionKeys.forEach((obj) => {
+            formattedResults[1][config?.meta?.resultKey].forEach((item, index) => {
+              formattedResults[1][config?.meta?.resultKey][index][Object.entries(obj)[0][0]] = Object.entries(obj)[0][1]
+            })
+          })
+        } else {
+          this.emptyState =  DatatableState.getEmptyState(config?.meta?.emptyStateText, false, false, true);
+        }
+      }
       this.values = Object.assign({}, ...formattedResults);
       loadForm ? this.getFormConfiguration(results[1]) : this.loaded = true;
       this.cdr.detectChanges()

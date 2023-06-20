@@ -57,6 +57,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() rowIndicator: boolean;
   @Input() programatic: boolean = false;
   @Input() expand: boolean = false;
+  @Input() isAdOpsUser: boolean = true;
   isReset = false;
   isUpdate = 0;
   isAction = true;
