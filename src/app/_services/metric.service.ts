@@ -40,7 +40,7 @@ export class MetricService {
                 if (exists > -1) {
                     dimensionFilters.splice(exists, 1);
                 }
-                let ignoreFilters = ['dimensionType', 'CustomRange', 'YearRange', 'MonthRange', 'DayRange', 'search', 'pagination', 'view_by', 'download'];
+                let ignoreFilters = ['dimensionType', 'CustomRange', 'YearRange', 'MonthRange', 'DayRange', 'search', 'pagination', 'view_by', 'download', 'sort'];
                 if (config?.ignoreGlobalFilters?.length) {
                     ignoreFilters = [...ignoreFilters, ...config.ignoreGlobalFilters];
                 }
@@ -177,6 +177,19 @@ export class MetricService {
             });
         } else {
             returnParams = {...params[0]};
+        }
+
+        if (filters?.sort) {
+            let ordering = [];
+            filters.sort.forEach((sort: Sorting) => {
+                ordering.push({
+                    field_name: sort.orderingKey,
+                    sort_order: sort.order == '-' ? 'descending' : 'ascending'
+                });
+            })
+            Object.assign(url == 'core/report/' ? returnParams : returnParams.report_parameters, {
+                'order_by': ordering
+            });
         }
 
         if (filters?.download) {
@@ -316,49 +329,41 @@ export class MetricService {
         }
     }
 
-    getSortingParams(sortingFilter: Sorting[], reports) {
-        let ordering = [];
-        let existing_orderBy = reports.order_by;
-        const allowed_sorting_keys = reports.dimensions.concat(reports.metrics.map(el => el.name));
-        sortingFilter.forEach(sort => {
-            if (allowed_sorting_keys.includes(sort.orderingKey)) {
-                ordering.push({
-                    field_name : sort.orderingKey,
-                    sort_order : sort.order == '-' ? 'descending' : 'ascending'
-    
-                })
-            }
-        })
-        return ordering.length > 0 ? ordering : existing_orderBy && Array.isArray(existing_orderBy) && existing_orderBy.length > 0 ? existing_orderBy : [];
-    }
-
-    getViewByReportingParameters(report_parameters, viewBy) {
-        if (report_parameters && report_parameters.hasOwnProperty(viewBy) && typeof report_parameters[viewBy] == "object") {
+    getViewByReportingParameters(report_parameters: any, viewBy: string) {
+        if (viewBy && report_parameters && report_parameters.hasOwnProperty(viewBy) && typeof report_parameters[viewBy] == "object") {
             return JSON.parse(JSON.stringify(report_parameters[viewBy]));
-        } else if (report_parameters && report_parameters.hasOwnProperty('reports')) {
-            return JSON.parse(JSON.stringify(report_parameters));
-        } else {
-            return null;
         }
+
+        return JSON.parse(JSON.stringify(report_parameters));
     }
 
     setDatatableParams(config: any, globalFilter: any, subFilter: any, passed_dimesions = [], sortingFilter, offset, limit, download = false) {
-        let reports = [];
-        const supported_metrics = this.getSupportedMetrics(passed_dimesions);
-        const dynamicConfig = this.getDynamicConfig(JSON.parse(JSON.stringify(config)), passed_dimesions);
-        dynamicConfig.reports.forEach( report => {
-            const dimensions = this.getAllowedDimensions(report.report_parameters, passed_dimesions);
-            const metrics = this.getAllowedMetrics(report.report_parameters, supported_metrics);
-            if ((dimensions && dimensions.length > 0) || (metrics && metrics.length > 0)) {
-                let t = Object.assign({}, report);
-                t.report_parameters.dimensions = dimensions;
-                t.report_parameters.metrics = metrics;
-                Object.assign(t.report_parameters, { "order_by": this.getSortingParams(sortingFilter, report.report_parameters) });
-                reports.push(t);
-            }
-        });
+        let updatedConfig: any;
+        if (config?.allowedCheck && (!config?.url || config.url == '/core/reports/')) {
+            let reports = [];
+            const supported_metrics = this.getSupportedMetrics(passed_dimesions);
+            const dynamicConfig = this.getDynamicConfig(JSON.parse(JSON.stringify(config)), passed_dimesions);
+            dynamicConfig.reports.forEach( report => {
+                const dimensions = this.getAllowedDimensions(report.report_parameters, passed_dimesions);
+                const metrics = this.getAllowedMetrics(report.report_parameters, supported_metrics);
+                if ((dimensions && dimensions.length > 0) || (metrics && metrics.length > 0)) {
+                    let t = Object.assign({}, report);
+                    t.report_parameters.dimensions = dimensions;
+                    t.report_parameters.metrics = metrics;
+                    // order_by in each individual report parameters will give wrong result
+                    // Object.assign(t.report_parameters, { "order_by": this.getSortingParams(sortingFilter, report.report_parameters) });
+                    reports.push(t);
+                }
+            });
+            updatedConfig = Object.assign(config, {"reports": reports});
+        } else {
+            updatedConfig = config;
+        }
         let filters = {};
         Object.assign(filters, globalFilter, subFilter);
+        if (sortingFilter?.length) {
+            Object.assign(filters, { 'sort': sortingFilter });
+        }
         if (download) {
             Object.assign(filters, {"download": true});
         } else {
@@ -367,7 +372,6 @@ export class MetricService {
                 offset: offset
             }});
         }
-        const updated_config = Object.assign(config, {"reports": reports});
-        return this.setParams({ "params": updated_config }, filters);
+        return this.setParams(updatedConfig, filters);
     }
 }
