@@ -726,7 +726,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     }
   }
 
-
   ngOnDestroy(): void {
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
