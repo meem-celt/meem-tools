@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { Subject, Subscription, lastValueFrom } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
 import { ParentComponent } from '../../parent/parent.component';
+import { Validators } from '@angular/forms';
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
   templateUrl: './multi-select-typehead-drop-down.component.html',
@@ -95,6 +96,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     this.setSearchFilterByLocalStorageKey();
     this.setSearchFilterByKey();
     this.checkIfAppendId();
+    this.toggleMandatoryBasedOnFieldData();
     // remove multiple objects with same ids
     if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.length > 0) {
       const filteredArr = this.form.controls[this.fields.key].value.reduce((acc, current) => {
@@ -721,6 +723,31 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     let obj = document.getElementById('multi-select-typehead-scroll');
     if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && Math.round(obj.scrollTop) !== 0) {
       this.getData();
+    }
+  }
+
+  toggleMandatoryBasedOnFieldData() {
+    if (this.fields.metaData && this.fields.metaData['toggleMandatoryBasedOnFieldData']) {
+      const lookUpKey = this.fields.metaData['toggleMandatoryBasedOnFieldData']['lookUpKey'];
+      if (this.form && this.form.controls && this.form.controls[lookUpKey]) {
+        this.form.controls[lookUpKey].valueChanges.subscribe(change => {
+          let check: boolean;
+          if (this.fields.metaData['toggleMandatoryBasedOnFieldData']?.['inequalityValue']) {
+            check = change?.name != this.fields.metaData['toggleMandatoryBasedOnFieldData']['value']
+          } else {
+            check = change?.name == this.fields.metaData['toggleMandatoryBasedOnFieldData']['value']
+          }
+          if (check) {
+            this.fields['required'] = true;
+            this.form.controls[this.fields.key].addValidators([Validators.required]);
+            this.form.controls[this.fields.key].updateValueAndValidity();
+          } else {
+            this.fields['required'] = false;
+            this.form.controls[this.fields.key].removeValidators([Validators.required]);
+            this.form.controls[this.fields.key].updateValueAndValidity();
+          }
+        })
+      }
     }
   }
 
