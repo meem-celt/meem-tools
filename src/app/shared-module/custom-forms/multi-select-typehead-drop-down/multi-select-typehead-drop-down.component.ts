@@ -726,30 +726,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     }
   }
 
-  toggleMandatoryBasedOnFieldData() {
-    if (this.fields.metaData && this.fields.metaData['toggleMandatoryBasedOnFieldData']) {
-      const lookUpKey = this.fields.metaData['toggleMandatoryBasedOnFieldData']['lookUpKey'];
-      if (this.form && this.form.controls && this.form.controls[lookUpKey]) {
-        this.form.controls[lookUpKey].valueChanges.subscribe(change => {
-          let check: boolean;
-          if (this.fields.metaData['toggleMandatoryBasedOnFieldData']?.['inequalityValue']) {
-            check = change?.name != this.fields.metaData['toggleMandatoryBasedOnFieldData']['value']
-          } else {
-            check = change?.name == this.fields.metaData['toggleMandatoryBasedOnFieldData']['value']
-          }
-          if (check) {
-            this.fields['required'] = true;
-            this.form.controls[this.fields.key].addValidators([Validators.required]);
-            this.form.controls[this.fields.key].updateValueAndValidity();
-          } else {
-            this.fields['required'] = false;
-            this.form.controls[this.fields.key].removeValidators([Validators.required]);
-            this.form.controls[this.fields.key].updateValueAndValidity();
-          }
-        })
-      }
-    }
-  }
 
   ngOnDestroy(): void {
     if (this.dataSubscription) {
