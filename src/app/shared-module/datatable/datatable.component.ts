@@ -840,7 +840,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         const params = this.metricService.setDatatableParams(
           config, this.globalFilter, this.filters, this.dynamicDimensions.concat(nonDynamicDimensionKey), this.sortingFilter,
           this.offset, this.limit);
-        this.getDataForTableUsingPost(params, updateAllCount)
         api = this.service.postBaseURL('core/report/', params);
       } else if (this.dTMeta?.['isPostApi']) {
         let submissionParams = this.getSubmissionParams();
@@ -900,20 +899,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     this.cdr.detectChanges();
   }
 
-  getDataForTableUsingPost(submissionParams, updateAllCount) {
-    this.dataAPI = this.service.postBaseURL('core/report/', submissionParams).subscribe((result) => {
-      this.count = result['recordsTotal'];
-      this.rows = [...result['results']];
-      this.loadingIndicator = false;
-      this.initialLoad = false;
-      this.outputRowCount(updateAllCount);
-      this.toggleMinHeight();
-      this.endTime = new Date().getTime();
-      this.mixPanelDataTableUpdatedEvent();
-      this.cdr.detectChanges();
-    });
-  }
-
   outputRowCount(updateAllCount: boolean) {
     if (updateAllCount) {
       this.rowCount.emit(null);
@@ -950,28 +935,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   updateSortingFilter() {
-    let data: Array<String> = Array<String>(); // varaible initialized to form the query value for order params
-    if (this.dTMeta && this.dTMeta['isPostApi']) {
-      let submissionParams = this.getSubmissionParams();
+    if (this.tableApiURL) {
       this.isMetrics = true;
-
-      if (this.externalParams) {
-        this.externalParams['report_parameters']['order_by'] = [{ "field_name": this.sortingFilter[0].orderingKey, "sort_order": this.sortingFilter[0].order === '-' ? 'descending' : 'ascending' }]
-        this.dataAPI = this.service.postBaseURL(this.tableApiURL, this.externalParams)
-          .subscribe((result) => {
-            this.count = result.results.length;
-            this.datas = [...result['results']];
-            this.rows = this.datas.slice(0, this.limit);
-            this.loadingIndicator = false;
-            this.initialLoad = false;
-            this.toggleMinHeight();
-            this.checkCreateFromDataTable();
-            this.endTime = new Date().getTime();
-            this.mixPanelDataTableUpdatedEvent();
-          });
-      } else if (this.dTMeta['isReportMetricAPI']) {
+      if (this.currentTab?.meta?.isMetricAPI) {
         this.fetch(this.offset);
-      } else {
+      } else if (this.dTMeta?.['isPostApi']) {
+        let submissionParams = this.getSubmissionParams();
         if (submissionParams.hasOwnProperty('reports')) {
           this.loadingIndicator = false;
           this.initialLoad = false;
@@ -987,14 +956,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             this.outputRowCount(false);
             this.toggleMinHeight();
           });
+      } else {
+        let data: string[] = [];
+        this.isMetrics = false;
+        this.sortingFilter.forEach(function (key) {
+          data.unshift(key.order + '' + key.orderingKey);
+        });
+        this.filters['ordering'] = data.join(',');
+        this.fetch(this.offset);
       }
-    } else {
-      this.isMetrics = false;
-      this.sortingFilter.forEach(function (key) {
-        data.unshift(key.order + '' + key.orderingKey);
-      });
-      this.filters['ordering'] = data.join(',');
-      this.fetch(this.offset);
     }
   }
 
