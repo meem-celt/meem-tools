@@ -57,7 +57,6 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() rowIndicator: boolean;
   @Input() programatic: boolean = false;
   @Input() expand: boolean = false;
-  @Input() isAdOpsUser: boolean = true;
   isReset = false;
   isUpdate = 0;
   isAction = true;
@@ -314,7 +313,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
         if (activeTab?.meta?.customConfigTypes.includes(this.leadType) && activeTab?.meta?.tabsAdditionalCheck) {
           this.getUpdatedTabConfigAfterChecks(activeTab['meta']['tabsAdditionalCheck']);
         }
-        if (this.isAdOpsUser && activeTab?.meta?.tabsAdditionalCheck) {
+        if (activeTab?.meta?.tabsAdditionalCheck) {
           this.getUpdatedTabConfigAfterChecks(activeTab['meta']['tabsAdditionalCheck']);
         }
         break;
@@ -390,7 +389,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
             return;
           }
         }
-        if (customConfigTypes.includes("isAdOpsUser") && this.isAdOpsUser) {
+        if (customConfigTypes.includes("isAdOpsUser")) {
           this.getData(result[0]['meta']['adOpsUserTabConfigName']);
           return;
         }
