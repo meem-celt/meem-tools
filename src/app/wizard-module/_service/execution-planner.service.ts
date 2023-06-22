@@ -121,7 +121,7 @@ export class ExecutionPlannerService {
    
   setValueToField(parentFormGroup, field, value) {
     parentFormGroup.controls[field].setValue(value);
-    parentFormGroup.controls[field].disable({ emitEvent: false });
+    parentFormGroup.controls[field].disable();
   }
 
   autoPopulateBasedOnRevenueType(parentFormGroup, currentValue, meta) {
