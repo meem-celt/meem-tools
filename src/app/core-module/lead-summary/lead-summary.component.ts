@@ -1,5 +1,6 @@
-import { Component, ChangeDetectorRef, OnInit } from '@angular/core';
+import { Component, ChangeDetectorRef, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { CompactType, GridType, GridsterComponent, GridsterConfig, GridsterItem } from 'angular-gridster2';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -14,12 +15,24 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
   }
 })
 export class LeadSummaryComponent implements OnInit {
-  expandRevenue = false;
-  hide = false;
+  @ViewChild(GridsterComponent) gridster: GridsterComponent;
   page: string;
-  title = "Lead List & Summary";
+  title = 'Lead List & Summary';
+  serializedData = [];
+  newSerializedData = [];
   expanded = false;
-  newSerializedData: any[] = [];
+  hide = false;
+  loaded = false;
+  dashboard: Array<GridsterItem>;
+  options: GridsterConfig = {
+    maxCols: 8,
+    minCols: 8,
+    gridType: GridType.VerticalFixed,
+    compactType: CompactType.CompactUpAndLeft,
+    fixedRowHeight: 150,
+    setGridSize: true,
+    margin: 20
+  };
   
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
@@ -27,13 +40,10 @@ export class LeadSummaryComponent implements OnInit {
     private router: Router,
     private service: ApiService) { }
 
-  ngOnInit(): void { 
-    this.setTitle();
+  ngOnInit(): void {
     this.page = DatatableConfig.LEAD_SUMMARY;
-  }
-
-  toggleView(event) {
-    this.hide = event;
+    this.setTitle();
+    this.getDashboard('LeadSummary');
   }
 
   setTitle() {
@@ -49,19 +59,68 @@ export class LeadSummaryComponent implements OnInit {
     }, complete: () => {
       this.dataShare.setStickyHeaderTitle({ 'page': 'leadSummary', 'title': this.title });
       this.breadcrumbService.addBreadcrumb({ type: 'Lead Summary', label: this.title, url: this.router.url });
-      this.getDashboard();
       this.cdr.detectChanges();
     }});
   }
 
-  getDashboard() {
-    this.service.getConfiguration('type=Card&name__in=' + 'Revenue Summary - Lead Summary').subscribe({
-      next: cards => {
-        if (cards.length) {
-          this.newSerializedData = [cards[0].config];
+  getDashboard(name: string) {
+    this.service.getConfiguration('type=Dashboard').subscribe({ next: result => {
+      let dashboard = result.find(dash => dash.name == name);
+      if (dashboard?.config?.cards) {
+        this.service.getConfiguration('type=Card&name__in=' + dashboard.config.cards.map((cardThrough: any) => cardThrough?.card ?? '').join(',')).subscribe(cards => {
+          cards = cards.map(card => {
+            return { ...card.config, ...dashboard.config.cards.find((cardThrough: any) => cardThrough?.card == card.name) };
+          });
+          this.serializedData = [...cards];
+          this.newSerializedData = [...cards];
+          this.dashboard = this.serializedData.map(card => {
+            return {
+              x: card.x_axis,
+              y: card.y_axis,
+              cols: card.width ?? 1,
+              rows: card.height ?? 1
+            };
+          });
           this.cdr.detectChanges();
-        }
+        });
+      } else {
+        this.loaded = true;
+        this.cdr.detectChanges();
       }
-    });
+    }, error: error => {
+      this.loaded = true;
+      this.cdr.detectChanges();
+    }});
+  }
+
+  handleExpandDashboardGraph(index: number) {
+    if (this.expanded) {
+      this.newSerializedData = [...this.serializedData];
+      this.dashboard = this.serializedData.map(card => {
+        return {
+          x: card.x_axis,
+          y: card.y_axis,
+          cols: card.width ?? 1,
+          rows: card.height ?? 1
+        };
+      });
+    } else {
+      this.newSerializedData = [{...this.serializedData[index], expanded: true}];
+      this.dashboard = [{
+        x: 0,
+        y: 0,
+        cols: 8,
+        rows: 2
+      }];
+    }
+
+    setTimeout(() => {
+      this.gridster.updateGrid();
+    }, 2000);
+
+    this.expanded = !this.expanded;
+    setTimeout(() => {
+      window.scroll({ top: 0, left: 0, behavior: 'smooth' });
+    }, 50);
   }
 }
