@@ -9,7 +9,6 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 @Component({
   selector: 'app-lead-summary',
   templateUrl: './lead-summary.component.html',
-  styleUrls: ['./lead-summary.component.scss'],
   host: {
     class: 'd-flex container-fluid'
   }
