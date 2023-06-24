@@ -1,0 +1,52 @@
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { UntypedFormGroup } from '@angular/forms';
+import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+
+@Component({
+  selector: 'app-custom-form-button',
+  templateUrl: './custom-form-button.component.html',
+  styleUrls: ['./custom-form-button.component.scss']
+})
+export class CustomFormButtonComponent implements OnInit {
+  @Input() form: UntypedFormGroup;
+  @Input() id: any;
+  @Input() data: any;
+  @Input() fields: any;
+  @Output() reload = new EventEmitter<boolean>();
+  permission: string;
+
+  constructor(private api: ApiService,
+    private cdr: ChangeDetectorRef,
+    private dataShare: DataShareService) { }
+
+  ngOnInit(): void {
+    this.dataShare.getPermission().subscribe(permission => {
+      permission ? this.permission = permission : '';
+    })
+  }
+
+  action() {
+    let ignoreKeys = ['entityType']; // move to config
+    if (this.form.touched && !this.form.pristine && this.form.valid) {
+      this.dataShare.setLoaderState({ loading: true });
+      this.api.patchBaseURL('core/dealadtarget/', this.id, this.data).subscribe((res) => {
+        this.dataShare.setLoaderState({ loading: false });
+        if (res) {
+          let setValueKeys = Object.keys(this.data).filter((item: string) => !ignoreKeys.includes(item));
+          this.form.reset();
+          setValueKeys.forEach((key: string) => this.form.patchValue({ [key]: res?.[key] }))
+          if (this.fields?.["metaData"]?.["customValues"]) {
+            Object.entries(this.fields?.["metaData"]?.["customValues"]).forEach((field: any) => this.form.patchValue({ [field[0]]: [field[1]] }))
+          }
+        }
+      }, (err: any) => {
+        this.dataShare.setLoaderState({ loading: false });
+      })
+    }
+
+  }
+
+  
+
+}

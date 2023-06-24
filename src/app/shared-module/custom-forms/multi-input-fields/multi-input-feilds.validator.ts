@@ -20,7 +20,7 @@ export class MultiInputFormValidator {
         return customError ? true : false;
     }
 
-    static getDuplicateElements(values) {
+    static getDuplicateElements(values, withKeys?: string) {
         var arr = [];
         return values.reduce(function (output, current) {
             if (current && current.url) {
@@ -29,19 +29,48 @@ export class MultiInputFormValidator {
                 } else {
                     arr.push(current);
                 }
-
+            } else if (withKeys && current && current?.[withKeys]) {
+                if (arr.findIndex(el => el?.[withKeys] === current[withKeys]) > -1) {
+                    output.push(current);
+                } else {
+                    arr.push(current);
+                }
             }
-            return output;
+            return output
         }, []);
     }
 
     static validatorToCheckDuplicateValues(formGroup, controls) {
         let customError;
+        let formIndices = [];
         if (formGroup[0].meta['checkIfDuplicateValues']) {
             if (this.getDuplicateElements(controls.value).length > 0) {
                 customError = true;
                 controls.setErrors({ 'customError': formGroup[0].meta['checkIfDuplicateValues']?.customError });
                 controls['customError'] = formGroup[0].meta['checkIfDuplicateValues']?.customError;
+            }
+        } else if (formGroup[0].meta['checkIfDuplicateValuesInFormArray']) {
+            //movde the key(external_campaign_ids) to config ------>>><<<<<><<><><!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+            const duplicateItem = this.getDuplicateElements(controls.value,'external_campaign_ids' );
+            if (duplicateItem.length > 0) {
+
+                // logic for fecthing formControls with err
+                formIndices =  controls.value.reduce((indices, currentObj, index) => {
+                    if (currentObj.external_campaign_ids === duplicateItem[0].external_campaign_ids) {
+                      indices.push(index);
+                    }
+                    return indices;
+                  }, []);
+                // end of index logic (can be moved to a separate func)
+                if(formIndices.length){
+                    formIndices.forEach((index: number)=> {
+                        customError = true;
+                        controls?.controls[index]?.controls?.external_campaign_ids.setErrors({ 'customError': formGroup[0].meta['checkIfDuplicateValuesInFormArray']?.customError });
+                        controls.controls[index].controls.external_campaign_ids['customError'] = formGroup[0].meta['checkIfDuplicateValuesInFormArray']?.customError;
+                    })
+                }
+                
+             
             }
         }
         return customError ? true : false;
@@ -69,6 +98,8 @@ export class MultiInputFormValidator {
                     }
                 }
                 return null;
+            } else if(formGroup?.[0]?.meta?.['checkIfDuplicateValuesInFormArray']){
+                this.validatorToCheckDuplicateValues(formGroup, controls)
             }
         };
     }
