@@ -80,6 +80,7 @@ export class LeadSummaryComponent implements OnInit {
               rows: card.height ?? 1
             };
           });
+          this.loaded = true;
           this.cdr.detectChanges();
         });
       } else {
