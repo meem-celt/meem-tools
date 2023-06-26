@@ -11,7 +11,7 @@
             </gridster-item>
         </gridster>
     </div>
-    <div [ngClass]="hide ? 'top_bottom_half' : 'bottom-half'" class="m-0 col-12 p-0" id="tabs">
+    <div [ngClass]="hide ? 'top_bottom_half' : 'bottom-half'" class="mx-0 col-12 p-0 mt-2 bottom-half" id="tabs">
         <app-tabs [pageName]="page" (expandTable)="hide = $event"></app-tabs>
     </div>
 </div>
