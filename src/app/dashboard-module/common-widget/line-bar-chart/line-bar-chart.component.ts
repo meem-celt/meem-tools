@@ -354,6 +354,9 @@ export class LineBarChartComponent implements OnChanges {
           }
         });
         if (!this.dimensionGraph) {
+          if (this.trailing && this.config?.trailBar) {
+            this.chartMetrics.sort((x, y) => { return x.key == this.config.trailBar ? -1 : y.key == this.config.trailBar ? 1 : 0; });
+          }
           this.metricsEvent.emit(this.chartMetrics);
         }
       }

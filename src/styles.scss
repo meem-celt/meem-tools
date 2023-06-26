@@ -958,7 +958,6 @@ td > .btn-default {
 }
 
 gridster-item {
-    background-color: $dashboard-widget-bg;
     border-radius: 6px;
 	overflow: hidden;
 
@@ -968,6 +967,10 @@ gridster-item {
 
 	&.light {
 		background-color: $valhalla;
+	}
+
+	&:not(.light) {
+		background-color: $dashboard-widget-bg;
 	}
 }
 
