@@ -75,12 +75,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
       this.config.width = 1;
     }
     this.expanded = !!this.config.expanded;
-    if (this.expanded) {
-      this.height = (this.optionsExpanded * this.optionsHeight) + 60;
-    } else {
-      this.height = (this.config.height * this.optionsHeight) + ((this.config.height - 1) * 20);
-    }
-    console.log(this.expanded, this.height, this.config.height, this.optionsHeight);
+    this.height = ((this.expanded ? this.optionsExpanded : this.config.height) * this.optionsHeight) + ((this.config.height - 1) * 20);
     this.chartType = this.config?.chart_type ?? 'Line';
     this.formName = this.config?.sub_filter;
     this.limit = this.config?.limit ?? 20;
