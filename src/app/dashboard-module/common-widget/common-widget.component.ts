@@ -17,6 +17,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() globalFilterChanged: number;
   @Input() noGlobalFilter: boolean;
   @Input() optionsHeight = 196;
+  @Input() optionsExpanded = 4;
   expanded = false;
   initialLoad = false;
   resultArrived = false;
@@ -64,7 +65,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setInitialData() {
-    if (this.config?.chart_type === 'ListPie') {
+    if (['ListPie', 'Info', 'Today'].includes(this.config?.chart_type)) {
       this.customChart = true;
     }
     if (!this.config.height) {
@@ -75,10 +76,11 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     }
     this.expanded = !!this.config.expanded;
     if (this.expanded) {
-      this.height = (4 * this.optionsHeight) + 60;
+      this.height = (this.optionsExpanded * this.optionsHeight) + 60;
     } else {
       this.height = (this.config.height * this.optionsHeight) + ((this.config.height - 1) * 20);
     }
+    console.log(this.expanded, this.height, this.config.height, this.optionsHeight);
     this.chartType = this.config?.chart_type ?? 'Line';
     this.formName = this.config?.sub_filter;
     this.limit = this.config?.limit ?? 20;

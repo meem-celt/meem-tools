@@ -2,40 +2,34 @@ import { Component, Input, OnInit, ChangeDetectorRef } from '@angular/core';
 import { catchError, forkJoin, Observable, of } from 'rxjs';
 import { format } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
-import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-info',
   templateUrl: './info.component.html',
-  styleUrls: ['./info.component.scss'],
-  animations: [topHalfLoadingAnimation]
+  styleUrls: ['./info.component.scss']
 })
 export class InfoComponent implements OnInit {
-  @Input() pageName;
+  @Input() pageName: string;
+  @Input() height: number;
   tabConfig = 'InfoWidget';
   loaded = false;
   widgets = [[],[],[]];
   today: string;
   objectData: [];
+  widgetHeight: number;
 
-  // Mixpanel
-  startTime: number;
-  endTime: number;
-
-  constructor(private service: ApiService, private mixpanelService: MixpanelService,
+  constructor(private service: ApiService,
     private utils: UtilsService, private dataShare: DataShareService, private cdr: ChangeDetectorRef) { }
-     
 
   ngOnInit(): void {
     this.today = format(new Date(), 'yyyy-MM-dd');
+    this.widgetHeight = (this.height - 30) / 3;
     this.getData();
   }
 
   getData() {
-    this.startTime = new Date().getTime();
     this.service.getTabConfiguration(this.tabConfig).subscribe((result) => {
       let widget: Array<any> = result[0].tab;
       let subscriptionArray: Array<Observable<any>> = [];
@@ -55,8 +49,6 @@ export class InfoComponent implements OnInit {
         });
         this.loaded = true;
         this.cdr.detectChanges();
-        this.endTime = new Date().getTime();
-        this.mixpanelWidgetEvent();
       });
     });
   }
@@ -88,12 +80,6 @@ export class InfoComponent implements OnInit {
     }
   }
 
-  get widgetsData() {
-    if (this.loaded) {
-      return this.widgets;
-    }
-  }
-
   getCustomCss(data, element) {
     switch (element) {
       case 'div':
@@ -121,10 +107,5 @@ export class InfoComponent implements OnInit {
 
   getCapitalize(str) {
     return this.utils.getStrWithoutUnderscores(str);
-  }
-
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated('Campaigns, Leads, Goals', false, this.startTime, this.endTime);
   }
 }

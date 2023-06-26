@@ -1,12 +1,17 @@
 <div class="container-fluid col mx-0 p-0">
-    <div class="top-half w-100">
-        <div class="d-flex mx-0 lead-row col-12 p-0" [hidden]="hide">
-            <app-info style="margin-right: 16px;" [pageName]="page" [ngClass]="expandRevenue ? 'd-none' : 'd-block pe-0'"></app-info>
-            <app-revenue style="margin-right: 16px;" (expandGraph)="expandRevenue = $event" [ngClass]="expandRevenue ? 'expand' : 'col-6 px-0'"></app-revenue>
-            <app-today></app-today>
-        </div>
+    <div [ngClass]="hide ? '' : 'top-half'" class="top-half" style="width: calc(100% + 40px);" [hidden]="hide">
+        <app-skelton-loader *ngIf="!loaded" [height]="320" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
+        <gridster *ngIf="loaded && dashboard?.length" [options]="options" class="px-0">
+            <gridster-item *ngFor="let item of dashboard; let i = index" [item]="item" class="light"
+                [ngClass]="newSerializedData[i]?.transparent ? 'btr-color' : ''">
+                <div class="gridster-item-content">
+                    <dashboard-common-widget (expandEmit)="handleExpandDashboardGraph(i)" [config]="newSerializedData[i]"
+                        [noGlobalFilter]="true" [optionsHeight]="options.fixedRowHeight" [optionsExpanded]="2"></dashboard-common-widget>
+                </div>
+            </gridster-item>
+        </gridster>
     </div>
-    <div class="bottom-half mx-0 col-12 p-0 mt-4" id="tabs">
-        <app-tabs [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
+    <div [ngClass]="hide ? 'top_bottom_half' : 'bottom-half'" class="m-0 col-12 p-0" id="tabs">
+        <app-tabs [pageName]="page" (expandTable)="hide = $event"></app-tabs>
     </div>
 </div>
