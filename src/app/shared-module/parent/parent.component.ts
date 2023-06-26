@@ -28,6 +28,7 @@ export class ParentComponent {
   Utility = Utility;
   userService: UserService;
   initialFieldValue;
+  currentMetaData = {};
   
   constructor(private injectorObj: Injector,) {
     this.dataShareService = this.injectorObj.get(DataShareService);

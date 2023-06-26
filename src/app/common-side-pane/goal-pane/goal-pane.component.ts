@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
+import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -20,11 +21,25 @@ export class GoalPaneComponent implements OnInit {
   allLoaded = [false, false];
   permission: string;
   isTargeting: boolean;
+  tabs = ['Targeting'];
+  creativeData = { 'details' : [] };
+  subTab = 0;
+  mappings = {    
+    'Creative': 'extra_data__creative_link',
+    'Landing Page': 'extra_data__landing_page_link'
+  };
 
-  constructor(private utilService: UtilsService, private router: Router, public cdr: ChangeDetectorRef) { }
+  constructor(private utilService: UtilsService, 
+    private router: Router, 
+    public cdr: ChangeDetectorRef,
+    private api: ApiService) { }
 
   ngOnInit(): void {
     this.id = this.data.id;
+    if (this.utilService.isPageComponentActions('CreativesGoalPane')) {
+      this.tabs.push('Creatives');
+      this.getCreativesData(this.id);
+    }
   }
 
   async getBaseData(result: any) {
@@ -59,5 +74,14 @@ export class GoalPaneComponent implements OnInit {
     if (doRedirection) {
       this.router.navigate(['/core/goalDetail/', this.id]);
     }
+  }
+
+  getCreativesData(id: number) {
+    this.api.getBaseURL(`creatives/creative/?depth=2&noPagination=true&ordering=id&creatives_based_on_goal_id=` + id).subscribe(res => {
+      if (res) {
+        this.creativeData = { 'details': [ ...res ] }
+      }
+      this.cdr.detectChanges();
+    });
   }
 }
