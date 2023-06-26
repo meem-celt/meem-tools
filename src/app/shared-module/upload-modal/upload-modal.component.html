@@ -51,7 +51,7 @@
         <div class="modal-footer d-flex justify-content-end">
             <div>
                 <button (click)="closeModalWithoutReload()" class="btn cancel-btn sbh-14">Cancel</button>
-                <button *ngIf="!editMode" (click)="submitForm()" class="btn btn-primary save-btn ms-2 sbh-14">Upload</button>
+                <button *ngIf="!editMode" (click)="submitForm(true)" class="btn btn-primary save-btn ms-2 sbh-14">Upload</button>
                 <button *ngIf="editMode"  (click)="editForm()" class="btn btn-primary save-btn ms-2 sbh-14">Update</button>
             </div>
         </div>
