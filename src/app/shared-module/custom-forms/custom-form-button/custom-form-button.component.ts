@@ -17,7 +17,6 @@ export class CustomFormButtonComponent implements OnInit {
   permission: string;
 
   constructor(private api: ApiService,
-    private cdr: ChangeDetectorRef,
     private dataShare: DataShareService) { }
 
   ngOnInit(): void {
@@ -27,10 +26,11 @@ export class CustomFormButtonComponent implements OnInit {
   }
 
   action() {
-    let ignoreKeys = ['entityType']; // move to config
+    let ignoreKeys = this.fields?.["metaData"]?.["ignoreKeys"];
+    let url = this.fields?.["metaData"]?.["url"];
     if (this.form.touched && !this.form.pristine && this.form.valid) {
       this.dataShare.setLoaderState({ loading: true });
-      this.api.patchBaseURL('core/dealadtarget/', this.id, this.data).subscribe((res) => {
+      this.api.patchBaseURL(url, this.id, this.data).subscribe((res) => {
         this.dataShare.setLoaderState({ loading: false });
         if (res) {
           let setValueKeys = Object.keys(this.data).filter((item: string) => !ignoreKeys.includes(item));
@@ -44,7 +44,6 @@ export class CustomFormButtonComponent implements OnInit {
         this.dataShare.setLoaderState({ loading: false });
       })
     }
-
   }
 
   

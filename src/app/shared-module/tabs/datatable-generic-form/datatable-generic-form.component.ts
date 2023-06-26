@@ -34,6 +34,7 @@ export class DatatableGenericFormComponent implements OnChanges {
   activityStartTime: number;
   reloadSubscription: Subscription
   emptyState: string;
+  isActionShown: boolean;
 
   constructor(private service: ApiService,
     private route: ActivatedRoute,
@@ -86,6 +87,7 @@ export class DatatableGenericFormComponent implements OnChanges {
     this.values = loadForm ? this.values : {};
     this.title = config.title;
     this.elementTabMeta = config?.meta;
+    this.isActionShown = config?.meta?.hideActionButton;
     this.tabs = config.tab.sort((a, b) => a.orderingNumber - b.orderingNumber);
     let apiArray: Observable<any>[] = [];
     let formApiArray: Array<Observable<any>> = [];
@@ -99,10 +101,10 @@ export class DatatableGenericFormComponent implements OnChanges {
     forkJoin([forkJoin(apiArray), forkJoin(formApiArray)]).subscribe(results => {
       let formattedResults: any = results[0].map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result);
       if(config?.meta?.additionKeys.length){
-        if(formattedResults?.[1]?.[config?.meta?.resultKey]?.length){
+        if(formattedResults?.[0]?.[config?.meta?.resultKey]?.length){
           config?.meta?.additionKeys.forEach((obj) => {
-            formattedResults[1][config?.meta?.resultKey].forEach((item, index) => {
-              formattedResults[1][config?.meta?.resultKey][index][Object.entries(obj)[0][0]] = Object.entries(obj)[0][1]
+            formattedResults[0][config?.meta?.resultKey].forEach((item, index) => {
+              formattedResults[0][config?.meta?.resultKey][index][Object.entries(obj)[0][0]] = Object.entries(obj)[0][1]
             })
           })
         } else {

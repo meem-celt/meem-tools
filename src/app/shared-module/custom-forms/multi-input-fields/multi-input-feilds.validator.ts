@@ -50,27 +50,23 @@ export class MultiInputFormValidator {
                 controls['customError'] = formGroup[0].meta['checkIfDuplicateValues']?.customError;
             }
         } else if (formGroup[0].meta['checkIfDuplicateValuesInFormArray']) {
-            //movde the key(external_campaign_ids) to config ------>>><<<<<><<><><!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-            const duplicateItem = this.getDuplicateElements(controls.value,'external_campaign_ids' );
+            let key = formGroup[0].meta['key'];
+            const duplicateItem = this.getDuplicateElements(controls.value, key);
             if (duplicateItem.length > 0) {
-
-                // logic for fecthing formControls with err
-                formIndices =  controls.value.reduce((indices, currentObj, index) => {
-                    if (currentObj.external_campaign_ids === duplicateItem[0].external_campaign_ids) {
-                      indices.push(index);
+                formIndices = controls.value.reduce((indices, currentObj, index) => {
+                    if (currentObj?.[key] === duplicateItem[0]?.[key]) {
+                        indices.push(index);
                     }
                     return indices;
-                  }, []);
-                // end of index logic (can be moved to a separate func)
-                if(formIndices.length){
-                    formIndices.forEach((index: number)=> {
+                }, []);
+                if (formIndices.length) {
+                    formIndices.forEach((index: number) => {
+                        const errorText = formGroup[0].meta['checkIfDuplicateValuesInFormArray']?.customError;
                         customError = true;
-                        controls?.controls[index]?.controls?.external_campaign_ids.setErrors({ 'customError': formGroup[0].meta['checkIfDuplicateValuesInFormArray']?.customError });
-                        controls.controls[index].controls.external_campaign_ids['customError'] = formGroup[0].meta['checkIfDuplicateValuesInFormArray']?.customError;
+                        controls?.controls[index]?.controls?.[key].setErrors({ 'customError': errorText });
+                        controls.controls[index].controls[key]['customError'] = errorText;
                     })
                 }
-                
-             
             }
         }
         return customError ? true : false;

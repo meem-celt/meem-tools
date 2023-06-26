@@ -223,10 +223,4 @@ export class ParentComponent {
 
   isLegendVisible = () => this.fields?.metaData?.['showLegends'];
 
-  disableFieldIfValueExist() {
-    if (this.fields.metaData && this.fields.metaData['disableIfValueExist'] && this.form.controls[this.fields.key].value) {
-      this.form.controls[this.fields.key].disable();
-      this.fields.disabled = true;
-    }
-  }
 }
