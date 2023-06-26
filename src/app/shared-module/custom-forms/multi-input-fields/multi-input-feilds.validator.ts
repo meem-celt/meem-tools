@@ -36,7 +36,7 @@ export class MultiInputFormValidator {
                     arr.push(current);
                 }
             }
-            return output
+            return output;
         }, []);
     }
 

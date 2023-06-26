@@ -5,8 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-custom-form-button',
-  templateUrl: './custom-form-button.component.html',
-  styleUrls: ['./custom-form-button.component.scss']
+  templateUrl: './custom-form-button.component.html'
 })
 export class CustomFormButtonComponent implements OnInit {
   @Input() form: UntypedFormGroup;
