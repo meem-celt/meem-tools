@@ -1,13 +1,16 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
+import { takeUntil } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-custom-form-button',
   templateUrl: './custom-form-button.component.html'
 })
-export class CustomFormButtonComponent implements OnInit {
+export class CustomFormButtonComponent implements OnInit, OnDestroy {
+  private stopper: EventEmitter<void> = new EventEmitter<void>();
   @Input() form: UntypedFormGroup;
   @Input() id: any;
   @Input() data: any;
@@ -15,8 +18,7 @@ export class CustomFormButtonComponent implements OnInit {
   @Output() reload = new EventEmitter<boolean>();
   permission: string;
 
-  constructor(private api: ApiService,
-    private dataShare: DataShareService) { }
+  constructor(private api: ApiService, private utilsService: UtilsService, private dataShare: DataShareService) { }
 
   ngOnInit(): void {
     this.dataShare.getPermission().subscribe(permission => {
@@ -29,7 +31,7 @@ export class CustomFormButtonComponent implements OnInit {
     let url = this.fields?.["metaData"]?.["url"];
     if (this.form.touched && !this.form.pristine && this.form.valid) {
       this.dataShare.setLoaderState({ loading: true });
-      this.api.patchBaseURL(url, this.id, this.data).subscribe((res) => {
+      this.api.patchBaseURL(url, this.id, this.data).pipe(takeUntil(this.stopper)).subscribe({ next: res => {
         this.dataShare.setLoaderState({ loading: false });
         if (res) {
           let setValueKeys = Object.keys(this.data).filter((item: string) => !ignoreKeys.includes(item));
@@ -38,13 +40,18 @@ export class CustomFormButtonComponent implements OnInit {
           if (this.fields?.["metaData"]?.["customValues"]) {
             Object.entries(this.fields?.["metaData"]?.["customValues"]).forEach((field: any) => this.form.patchValue({ [field[0]]: [field[1]] }))
           }
+        this.utilsService.setToasterHTML('success', this.fields?.["metaData"]?.success, 'close');
         }
-      }, (err: any) => {
+      }, error: (err: any) => {
         this.dataShare.setLoaderState({ loading: false });
-      })
+        this.utilsService.setToasterHTML('warning', this.fields?.["metaData"]?.error);
+      }})
     }
   }
 
-  
+  ngOnDestroy() {
+    this.stopper.next();
+    this.stopper.complete();
+  }
 
 }
