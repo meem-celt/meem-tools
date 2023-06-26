@@ -99,7 +99,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   getConfig() {
-    this.service.getComponentConfig(this.componentName).subscribe(configs => {
+    this.service.getConfiguration('type=ComponentConfig&name=' + this.componentName).subscribe(configs => {
       this.configs.emit(configs.length > 0 && configs[0]?.config ? configs[0].config : '');
       if (configs.length > 0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')) {
         this.config = configs[0].config;
