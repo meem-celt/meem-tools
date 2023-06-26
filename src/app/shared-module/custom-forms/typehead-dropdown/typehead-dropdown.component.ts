@@ -207,6 +207,11 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         if (this.form.controls[this.fields.key].value && Number.isInteger(Number(this.form.controls[this.fields.key].value))) {
           this.setIDName({ "id": this.form.controls[this.fields.key].value });
         } 
+        if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("name")
+          && !this.form.controls[this.fields.key].value.hasOwnProperty("id")
+          && this.fields.metaData?.isPlainValue) {
+          this.setValue({ 'name': this.form.controls[this.fields.key].value['name'], "id": this.form.controls[this.fields.key].value['name'] });
+        }
         if (this.form.controls[this.fields.key].value && typeof this.form.controls[this.fields.key].value === "string") {
           if (this.fields.url.includes('constants')) {
             this.setIDName({ 'name': this.form.controls[this.fields.key].value, "id": this.form.controls[this.fields.key].value });
