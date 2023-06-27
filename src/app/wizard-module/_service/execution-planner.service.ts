@@ -126,7 +126,8 @@ export class ExecutionPlannerService {
 
   autoPopulateBasedOnRevenueType(parentFormGroup, currentValue, meta) {
     if (parentFormGroup && currentValue?.['entity_identifier']?.["meta_data"]?.["revenue_type"]) {
-      const revenue_type = currentValue['entity_identifier']["meta_data"]["revenue_type"];
+      let revenue_type = currentValue['entity_identifier']["meta_data"]["revenue_type"];
+      revenue_type = !currentValue['entity_identifier']?.["is_fixed_lineitem"] ? 'FIXED' : revenue_type;
       if (meta[revenue_type]) {
         Object.keys(meta[revenue_type]).forEach((field,index) => {
           if (parentFormGroup?.controls?.[field]) {
