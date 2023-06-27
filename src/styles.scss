@@ -959,7 +959,7 @@ td > .btn-default {
 
 gridster-item {
     border-radius: 6px;
-	overflow: hidden;
+	overflow: visible !important;
 
     .grid-stack-item-content {
         position: unset;
