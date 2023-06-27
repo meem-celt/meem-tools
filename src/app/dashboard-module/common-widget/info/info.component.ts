@@ -11,7 +11,6 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./info.component.scss']
 })
 export class InfoComponent implements OnInit {
-  @Input() pageName: string;
   @Input() height: number;
   tabConfig = 'InfoWidget';
   loaded = false;
@@ -55,7 +54,7 @@ export class InfoComponent implements OnInit {
 
   getDynamicTab(objectState) {
     let element = objectState.toLowerCase();
-    this.service.getTabConfiguration(this.pageName).subscribe((result) => {
+    this.service.getTabConfiguration('leadSummary').subscribe((result) => {
       let tab = result[0].tab.find(obj => obj.name === objectState);
       if (tab && tab.displayName) {
         this.dataShare.setTabReload(tab.displayName);
