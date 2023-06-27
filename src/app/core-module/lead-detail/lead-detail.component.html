@@ -19,7 +19,7 @@
 
   <div class="d-flex px-0 w-100 bottom-half">
     <div id="tabs" class="mt-3 px-0" *ngIf="data" [ngClass]="summaryHidden ? 'col-12': 'col-9'">
-      <app-tabs [pageName]="page" [leadType]="data['leadType'] ? data['leadType']['name'] : ''" 
+      <app-tabs [pageName]="page" [leadType]="data['leadType'] ? data['leadType']['name'] : ''" [externalData]="data"
         (expandTable)="toggleView($event)" (isSummaryPaneHidden)="summaryHidden = $event"></app-tabs>
     </div>
     <div class="col-3 mx-0 mt-3 ps-3 pe-0 scrollClass rounded" *ngIf="!summaryHidden && data">

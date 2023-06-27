@@ -376,6 +376,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
 
   getData(page_name) {
     if (page_name) {
+      console.log(page_name)
       this.service.getTabConfiguration(page_name).subscribe((result: any) => {
         this.isShowAble = result?.[0]?.isShowAble;
         this.tabs.emit(result);
@@ -389,8 +390,9 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
             return;
           }
         }
-        if (customConfigTypes.includes("isAdOpsUser")) {
-          this.getData(result[0]['meta']['adOpsUserTabConfigName']);
+        console.log(this.externalData, this.data)
+        if (this.externalData?.[result?.[0]?.['meta']?.['adOpsUserTabConfig']?.["key"]] && customConfigTypes.includes("isAdOpsUser")) {
+          this.getData(result[0]['meta']['adOpsUserTabConfig']["name"]);
           return;
         }
         this.rowCount = {};
