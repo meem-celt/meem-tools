@@ -10,7 +10,7 @@
         <hr>
         <div class="d-flex justify-content-end">
             <!-- <button type="button" [disabled]="!reportFilterForm.valid" class="btn btn-link btn-lg">Save as template</button> -->
-            <button [disabled]="clicked" type="button" class="btn btn-primary btn-block btn-md" (click)="onSubmit(); clicked=true">Generate Report</button>
+            <button [disabled]="clicked" type="button" class="btn btn-primary btn-block btn-md" (click)="clicked=true; onSubmit();">Generate Report</button>
         </div>
     </footer>
 </form>
