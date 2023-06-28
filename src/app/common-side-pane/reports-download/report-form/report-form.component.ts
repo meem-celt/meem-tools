@@ -28,6 +28,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
   formMeta = null;
   page: string = 'globalReportPane';
   sumbitted = false;
+  clicked:boolean = false;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
