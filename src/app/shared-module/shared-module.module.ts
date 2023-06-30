@@ -174,7 +174,7 @@ import { SimpleDatatableComponent } from './simple-datatable/simple-datatable.co
 import { StatusIconComponent } from './custom-forms/status-icon/status-icon.component';
 import { NgxEchartsModule } from 'ngx-echarts';
 import { InformationComponent } from './datatable/cell/information/information.component';
-import { CustomFormButtonComponent } from './custom-forms/custom-form-button/custom-form-button.component';
+import { CustomFormButtonComponent } from './custom-forms/multi-input-fields/custom-form-button/custom-form-button.component';
 
 @NgModule({
   declarations: [

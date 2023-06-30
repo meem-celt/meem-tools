@@ -311,10 +311,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
         break;
       case 'datatableGenericFormComponent':
         if (activeTab?.meta?.customConfigTypes.includes(this.leadType) && activeTab?.meta?.tabsAdditionalCheck) {
-          this.getUpdatedTabConfigAfterChecks(activeTab['meta']['tabsAdditionalCheck']);
-        }
-        if (activeTab?.meta?.tabsAdditionalCheck) {
-          this.getUpdatedTabConfigAfterChecks(activeTab['meta']['tabsAdditionalCheck']);
+          this.getUpdatedTabConfigAfterChecks(activeTab['meta']['tabsAdditionalCheck'], true);
         }
         break;
     }
@@ -341,28 +338,21 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     }
   }
 
-  filterTabs(data, option) {
-    return data.filter(item => item.name !== option.name);
-  }
-
-  checkIfHidden() {
-    if (this.adServer) {
-      if (this.adServer === 'Invidi') return false;
-    }
-    return true;
-  }
-
-  getNewTabConfigsBasedOnCount(url, name) {
+  getNewTabConfigsBasedOnCount(url: string, name: string, form: boolean) {
     this.service.getTabCount(url).subscribe(result => {
       if (result > 0) {
         this.initialLoaded = false;
-        this.formGroup = name;
+        if (form) {
+          this.formGroup = name;
+        } else {
+          this.getData(name);
+        }
         this.cdr.detectChanges();
       }
     })
   }
 
-  getUpdatedTabConfigAfterChecks(url_checks) {
+  getUpdatedTabConfigAfterChecks(url_checks: any[], form = false) {
     url_checks.forEach(el => {
       let url = '';
       if (el['appendUserId']) {
@@ -370,29 +360,15 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
       } else {
         url = DatatableUrlReform.urlReform(el.url + this.urlId);
       }
-      this.getNewTabConfigsBasedOnCount(url, el.tabConfigName)
+      this.getNewTabConfigsBasedOnCount(url, el.tabConfigName, form)
     })
   }
 
-  getData(page_name) {
+  getData(page_name: string) {
     if (page_name) {
       this.service.getTabConfiguration(page_name).subscribe((result: any) => {
         this.isShowAble = result?.[0]?.isShowAble;
         this.tabs.emit(result);
-        if (Array.isArray(result) && result.length > 0 && result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
-          this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
-        }
-        let customConfigTypes = (Array.isArray(result) && result.length > 0 && result[0]['meta'] && result[0]['meta']['customConfigTypes']) ? result[0]['meta']['customConfigTypes'] : [];
-        if (this.leadType) {
-          if (customConfigTypes.includes(this.leadType)) {
-            this.getData(result[0]['meta']['customTabConfigName']);
-            return;
-          }
-        }
-        if (this.externalData?.[result?.[0]?.['meta']?.['adOpsUserTabConfig']?.["key"]] && customConfigTypes.includes("isAdOpsUser")) {
-          this.getData(result[0]['meta']['adOpsUserTabConfig']["name"]);
-          return;
-        }
         this.rowCount = {};
         this.dynamicTabData = [];
         this.result = result;

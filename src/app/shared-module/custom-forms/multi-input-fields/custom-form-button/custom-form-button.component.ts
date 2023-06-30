@@ -27,8 +27,8 @@ export class CustomFormButtonComponent implements OnInit, OnDestroy {
   }
 
   action() {
-    let ignoreKeys = this.fields?.["metaData"]?.["ignoreKeys"];
-    let url = this.fields?.["metaData"]?.["url"];
+    let ignoreKeys = this.fields?.['metaData']?.['ignoreKeys'];
+    let url = this.fields?.['metaData']?.['url'];
     if (this.form.touched && !this.form.pristine && this.form.valid) {
       this.dataShare.setLoaderState({ loading: true });
       this.api.patchBaseURL(url, this.id, this.data).pipe(takeUntil(this.stopper)).subscribe({ next: res => {
@@ -37,14 +37,14 @@ export class CustomFormButtonComponent implements OnInit, OnDestroy {
           let setValueKeys = Object.keys(this.data).filter((item: string) => !ignoreKeys.includes(item));
           this.form.reset();
           setValueKeys.forEach((key: string) => this.form.patchValue({ [key]: res?.[key] }))
-          if (this.fields?.["metaData"]?.["customValues"]) {
-            Object.entries(this.fields?.["metaData"]?.["customValues"]).forEach((field: any) => this.form.patchValue({ [field[0]]: [field[1]] }))
+          if (this.fields?.['metaData']?.['customValues']) {
+            Object.entries(this.fields?.['metaData']?.['customValues']).forEach((field: any) => this.form.patchValue({ [field[0]]: [field[1]] }))
           }
-        this.utilsService.setToasterHTML('success', this.fields?.["metaData"]?.success, 'close');
+        this.utilsService.setToasterHTML('success', this.fields?.['metaData']?.success, 'close');
         }
       }, error: (err: any) => {
         this.dataShare.setLoaderState({ loading: false });
-        this.utilsService.setToasterHTML('warning', this.fields?.["metaData"]?.error);
+        this.utilsService.setToasterHTML('warning', this.fields?.['metaData']?.error);
       }})
     }
   }
