@@ -836,11 +836,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         config.url = this.dataTableConfig.dataURL ?? '';
         config.params = this.metricService.getViewByReportingParameters(config.params, this.globalFilter?.view_by?.label);
         const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
-        Object.assign(this.filters, { 'search': { 'value': this.searchValue, 'searchFields': this.searchFields.replaceAll('$', '').split(',') } });
+        if (this.searchValue) {
+          Object.assign(this.filters, { 'search': { 'value': this.searchValue, 'searchFields': this.searchFields.replaceAll('$', '').split(',') } });
+        }
         const params = this.metricService.setDatatableParams(
           config, this.globalFilter, this.filters, this.dynamicDimensions.concat(nonDynamicDimensionKey), this.sortingFilter,
           this.offset, this.limit);
-        api = this.service.postBaseURL('core/report/', params);
+        api = this.service.postBaseURL(this.dataTableConfig.dataURL ?? 'core/report/', params);
       } else if (this.dTMeta?.['isPostApi']) {
         let submissionParams = this.getSubmissionParams();
         if (submissionParams.hasOwnProperty('reports')) {
