@@ -31,21 +31,29 @@ export class CustomFormButtonComponent implements OnInit, OnDestroy {
     let url = this.fields?.["metaData"]?.["url"];
     if (this.form.touched && !this.form.pristine && this.form.valid) {
       this.dataShare.setLoaderState({ loading: true });
-      this.api.patchBaseURL(url, this.id, this.data).pipe(takeUntil(this.stopper)).subscribe({ next: res => {
-        this.dataShare.setLoaderState({ loading: false });
-        if (res) {
-          let setValueKeys = Object.keys(this.data).filter((item: string) => !ignoreKeys.includes(item));
-          this.form.reset();
-          setValueKeys.forEach((key: string) => this.form.patchValue({ [key]: res?.[key] }))
-          if (this.fields?.["metaData"]?.["customValues"]) {
-            Object.entries(this.fields?.["metaData"]?.["customValues"]).forEach((field: any) => this.form.patchValue({ [field[0]]: [field[1]] }))
+      this.api.patchBaseURL(url, this.id, this.data).pipe(takeUntil(this.stopper)).subscribe({
+        next: res => {
+          this.dataShare.setLoaderState({ loading: false });
+          if (res) {
+            let setValueKeys = Object.keys(this.data).filter((item: string) => !ignoreKeys.includes(item));
+            this.form.reset();
+            setValueKeys.forEach((key: string) => this.form.patchValue({ [key]: res?.[key] }))
+            if (this.fields?.["metaData"]?.["customValues"]) {
+              Object.entries(this.fields?.["metaData"]?.["customValues"]).forEach((field: any) => this.form.patchValue({ [field[0]]: [field[1]] }))
+            }
+            this.utilsService.setToasterHTML('success', this.fields?.["metaData"]?.success, 'close');
           }
-        this.utilsService.setToasterHTML('success', this.fields?.["metaData"]?.success, 'close');
+        }, error: (err: any) => {
+          this.dataShare.setLoaderState({ loading: false });
+          this.utilsService.setToasterHTML('warning', this.fields?.["metaData"]?.error);
+          if (+err.status == 400 && Object.keys(err?.error || {}).length) {
+            let fields = Object.entries(err?.error || {});
+            fields.forEach((field: any) => {
+              this.form.controls?.[field[0]]?.setErrors({ 'customError': [field[1]] });
+            })
+          }
         }
-      }, error: (err: any) => {
-        this.dataShare.setLoaderState({ loading: false });
-        this.utilsService.setToasterHTML('warning', this.fields?.["metaData"]?.error);
-      }})
+      })
     }
   }
 

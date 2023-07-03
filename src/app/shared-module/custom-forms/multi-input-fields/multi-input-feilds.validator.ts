@@ -49,25 +49,6 @@ export class MultiInputFormValidator {
                 controls.setErrors({ 'customError': formGroup[0].meta['checkIfDuplicateValues']?.customError });
                 controls['customError'] = formGroup[0].meta['checkIfDuplicateValues']?.customError;
             }
-        } else if (formGroup[0].meta['checkIfDuplicateValuesInFormArray']) {
-            let key = formGroup[0].meta['key'];
-            const duplicateItem = this.getDuplicateElements(controls.value, key);
-            if (duplicateItem.length > 0) {
-                formIndices = controls.value.reduce((indices, currentObj, index) => {
-                    if (currentObj?.[key] === duplicateItem[0]?.[key]) {
-                        indices.push(index);
-                    }
-                    return indices;
-                }, []);
-                if (formIndices.length) {
-                    formIndices.forEach((index: number) => {
-                        const errorText = formGroup[0].meta['checkIfDuplicateValuesInFormArray']?.customError;
-                        customError = true;
-                        controls?.controls[index]?.controls?.[key].setErrors({ 'customError': errorText });
-                        controls.controls[index].controls[key]['customError'] = errorText;
-                    })
-                }
-            }
         }
         return customError ? true : false;
     }
