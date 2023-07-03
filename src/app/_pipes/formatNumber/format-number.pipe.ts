@@ -56,7 +56,7 @@ export class FormatNumberPipe implements PipeTransform {
   }
 
 
-  transform(number: number, locale: string, options: any): any {
+  transform(number: number | string, locale: string, options: any): any {
     var suffix = '';
     var suffixForm = ('suffixForm' in options)?options['suffixForm']:'short';
     var suffixSelected = false;
@@ -66,12 +66,13 @@ export class FormatNumberPipe implements PipeTransform {
     }
     if((number.toString()).includes(',')) {
       // check if number includes comma and remove it
-      number = Number((number.toString()).replace(/,/g, ''));
+      number = number.toString().replace(/,/g, '');
     }
+    number = Number(number);
     if('style' in options && options['style'] == 'currency' && (!('currency' in options) || !options['currency'])){
       options['currency'] = this.currency;
     }
-    if (typeof(number) == "string" && isNaN(number)) {
+    if (isNaN(number)) {
       number = 0;
     }
     if ('suffix' in options && options['suffix']) {
