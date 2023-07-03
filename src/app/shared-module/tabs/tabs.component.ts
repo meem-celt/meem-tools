@@ -674,7 +674,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     }
     let api: Observable<any>;
     if (element?.meta?.isMetricAPI) {
-      let config = JSON.parse(JSON.stringify(element?.meta?.params ?? {}));
+      let config = JSON.parse(JSON.stringify(element.meta ?? {}));
       config.url = element.countEndPoint ?? '';
       config.params = this.metricService.getViewByReportingParameters(config.params, this.viewBy);
       let params = this.metricService.setParams(config, { 'pagination': {
