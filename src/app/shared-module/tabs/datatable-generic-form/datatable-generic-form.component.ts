@@ -100,7 +100,7 @@ export class DatatableGenericFormComponent implements OnChanges {
     });
     forkJoin([forkJoin(apiArray), forkJoin(formApiArray)]).subscribe(results => {
       let formattedResults: any = results[0].map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result);
-      if(config?.meta?.additionKeys.length){
+      if(config?.meta?.additionKeys?.length){
         if(formattedResults?.[0]?.[config?.meta?.resultKey]?.length){
           config?.meta?.additionKeys.forEach((obj) => {
             formattedResults[0][config?.meta?.resultKey].forEach((item, index) => {
