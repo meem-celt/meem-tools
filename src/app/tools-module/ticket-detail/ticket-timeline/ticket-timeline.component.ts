@@ -15,7 +15,6 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
   @Input() showHeader = true;
   @Input() id: number;
   timeline: any;
-  component = 'TicketTimelineComponent';
   loaded: boolean = false;
   exceptions = new Array();
   keyReplace = new Array();
@@ -25,14 +24,8 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
   startTime: number;
   endTime: number;
 
-  constructor(private service: ApiService, private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef,private dataShare: DataShareService) { 
-    this.service.getComponentConfig(this.component).subscribe(component => {
-      if (component?.[0]?.config) {
-        this.exceptions = component[0].config.hasOwnProperty('exceptions') ? component[0].config['exceptions'] : [];
-        this.keyReplace = component[0].config.hasOwnProperty('keyReplace') ? component[0].config['keyReplace'] : [];
-      }
-    });
-  }
+  constructor(private service: ApiService, private mixpanelService: MixpanelService, private dataShare: DataShareService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.id?.currentValue) {
@@ -41,6 +34,13 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
+    this.service.getConfiguration('type=ComponentConfig&name=TicketTimelineComponent').subscribe(component => {
+      if (component?.[0]?.config) {
+        this.exceptions = component[0].config.hasOwnProperty('exceptions') ? component[0].config['exceptions'] : [];
+        this.keyReplace = component[0].config.hasOwnProperty('keyReplace') ? component[0].config['keyReplace'] : [];
+      }
+    });
+
     this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
       if (result === true) {
         this.getTicketTimeline();

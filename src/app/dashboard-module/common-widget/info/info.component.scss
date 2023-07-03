@@ -14,15 +14,15 @@
     .info {
         color: $info_color !important;
     }
+    
     .vertical-line-end {
         border-right: 1px solid $midnight-express;
     }
+
     span {
         letter-spacing: 0.67px;
         display: block;
         text-transform: uppercase;
-        // overflow: hidden;
-        // text-overflow: ellipsis;
         white-space: nowrap;
     }
 }
@@ -42,4 +42,4 @@
 
 hr {
     opacity: 1 !important;
-   }
+}
