@@ -40,7 +40,7 @@ export class MetricService {
                 if (exists > -1) {
                     dimensionFilters.splice(exists, 1);
                 }
-                let ignoreFilters = ['dimensionType', 'CustomRange', 'YearRange', 'MonthRange', 'DayRange', 'search', 'pagination', 'view_by', 'download'];
+                let ignoreFilters = ['dimensionType', 'CustomRange', 'YearRange', 'MonthRange', 'DayRange', 'search', 'pagination', 'view_by', 'download', 'filterBy'];
                 if (config?.ignoreGlobalFilters?.length) {
                     ignoreFilters = [...ignoreFilters, ...config.ignoreGlobalFilters];
                 }
@@ -85,9 +85,11 @@ export class MetricService {
                                 });
                             }
                         } else if (['dimension', 'metric', 'dimensionFilter'].includes(key)) {
-                            params.forEach((param: any) => {
-                                param.report_template.template_name += ' - ' + filter;
-                            });
+                            if (filter != "null") {
+                                params.forEach((param: any) => {
+                                    param.report_template.template_name += ' - ' + filter;
+                                });
+                            }
                         } else if (key == 'timeDimension') {
                             params.forEach((param: any) => {
                                 Object.assign(param.report_parameters, {
