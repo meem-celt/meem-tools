@@ -19,8 +19,8 @@
                 [ngClass]="isDynamicTabExpanded ? 'icon2-dropdown-up' : 'icon2-dropdown'"></span>
         </a>
         <ul class="dropdown-menu" role="menu" *dropdownMenu>
-            <ng-container *ngFor="let option of filterTabs(dynamicTabData, selectedTabOption)">
-                <li role="menuitem" (click)="loadTab(option, true, true)">
+            <ng-container *ngFor="let option of dynamicTabData">
+                <li *ngIf="option.name != selectedTabOption.name" role="menuitem" (click)="loadTab(option, true, true)">
                     <a class="dropdown-item t-12 py-2">{{ (option.displayName ? option.displayName : option.name) | clientNameConvention | async }} {{ getRowCount(option.name,
                         option.countEndPoint) }}</a>
                 </li>

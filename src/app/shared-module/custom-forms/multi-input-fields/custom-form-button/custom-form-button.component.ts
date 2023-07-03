@@ -27,8 +27,8 @@ export class CustomFormButtonComponent implements OnInit, OnDestroy {
   }
 
   action() {
-    let ignoreKeys = this.fields?.["metaData"]?.["ignoreKeys"];
-    let url = this.fields?.["metaData"]?.["url"];
+    let ignoreKeys = this.fields?.['metaData']?.['ignoreKeys'];
+    let url = this.fields?.['metaData']?.['url'];
     if (this.form.touched && !this.form.pristine && this.form.valid) {
       this.dataShare.setLoaderState({ loading: true });
       this.api.patchBaseURL(url, this.id, this.data).pipe(takeUntil(this.stopper)).subscribe({
