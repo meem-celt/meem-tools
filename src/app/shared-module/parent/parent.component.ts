@@ -219,6 +219,9 @@ export class ParentComponent {
       this.changeListenerSubscriber = combineLatest(lookUpKeysChangeListener)
         .pipe(debounceTime(500))
         .subscribe(change => {
+          let form = this.form;
+          let fields = this.fields;
+          let Utility = this.Utility;
           eval(eval_code);
         });
     }
