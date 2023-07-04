@@ -134,33 +134,33 @@ export class MetricService {
             });
         }
         params.forEach((param: any) => {
-            let rowDimensionFilters = this.getDimensionFilterAnnotate(param.report_parameters?.annotate ?? [], JSON.parse(JSON.stringify(dimensionFilters)));
-            if (param.report_parameters.dimension_filters?.length) {
-                rowDimensionFilters = [...rowDimensionFilters, ...param.report_parameters.dimension_filters[0]['filters']];
-            }
-            if (filters?.search) {
-                let overallDimensionFilters = [];
-                filters.search.searchFields.forEach((field: string) => {
-                    let filter = [{
-                        'field': field,
-                        'include': true,
-                        'operator_string': 'icontains',
-                        'value': filters.search.value
-                    }];
-                    filter = this.getDimensionFilterAnnotate(param.report_parameters?.annotate ?? [], JSON.parse(JSON.stringify(filter)));
-                    if (filter && filter.length > 0 && (param.report_parameters?.dimensions?.includes(filter[0].field) || overrideDimensionSearch)) {
-                        let eachDimensionFilters = [...rowDimensionFilters];
-                        eachDimensionFilters.push(filter[0]);
-                        overallDimensionFilters.push({
-                            filters: [...eachDimensionFilters]
-                        });
-                    }
-                });
+            let overallDimensionFilters = [];
+            (param.report_parameters.dimension_filters ?? [null]).forEach((singleFilter: any) => {
+                let rowDimensionFilters = this.getDimensionFilterAnnotate(param.report_parameters?.annotate ?? [], JSON.parse(JSON.stringify(dimensionFilters)));
+                if (singleFilter) {
+                    rowDimensionFilters = [...rowDimensionFilters, ...param.report_parameters.dimension_filters[0]['filters']];
+                }
+                if (filters?.search) {
+                    filters.search.searchFields.forEach((field: string) => {
+                        let filter = [{
+                            'field': field,
+                            'include': true,
+                            'operator_string': 'icontains',
+                            'value': filters.search.value
+                        }];
+                        filter = this.getDimensionFilterAnnotate(param.report_parameters?.annotate ?? [], JSON.parse(JSON.stringify(filter)));
+                        if (filter?.length && (param.report_parameters?.dimensions?.includes(filter[0].field) || overrideDimensionSearch)) {
+                            let eachDimensionFilters = [...rowDimensionFilters];
+                            eachDimensionFilters.push(filter[0]);
+                            overallDimensionFilters.push({ filters: [...eachDimensionFilters] });
+                        }
+                    });
+                } else if (rowDimensionFilters.length) {
+                    overallDimensionFilters.push({ filters: [...rowDimensionFilters] });
+                }
+            });
+            if (overallDimensionFilters.length) {
                 param.report_parameters.dimension_filters = [...overallDimensionFilters];
-            } else if (rowDimensionFilters.length) {
-                param.report_parameters.dimension_filters = [{
-                    filters: [...rowDimensionFilters]
-                }];
             }
         });
 
