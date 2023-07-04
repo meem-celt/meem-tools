@@ -350,8 +350,6 @@ export class MetricService {
                     let t = Object.assign({}, report);
                     t.report_parameters.dimensions = dimensions;
                     t.report_parameters.metrics = metrics;
-                    // order_by in each individual report parameters will give wrong result
-                    // Object.assign(t.report_parameters, { "order_by": this.getSortingParams(sortingFilter, report.report_parameters) });
                     reports.push(t);
                 }
             });
