@@ -361,7 +361,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           });
         }
         // set url for brand in lead create/edit
-        this.setUrlByOtherField(lookUp, value.id);
+        this.setUrlByOtherField(lookUp, value.id, value);
       }
     } else if (value && this.fields?.metaData?.lookUp?.dateRangeLookUp) {
       if (this.fields?.metaData?.lookUp?.['setValueForToday'] || this.fields?.metaData?.lookUp?.['setValueForPastDate'] || this.fields?.metaData?.lookUp?.['setValueForFuture']) {
@@ -390,11 +390,11 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       }
       this.setValue('');
       this.form.controls[this.fields.key].enable();
-      this.setUrlByOtherField(lookUp, '');
+      this.setUrlByOtherField(lookUp, '', value);
     }
   }
 
-  setUrlByOtherField(lookUp, id) {
+  setUrlByOtherField(lookUp: any, id: string, value?: any) {
     if (lookUp['setUrl']) {
       let url = this.fields.metaData['lookUp']['fieldUrl'];
       if (lookUp['setUrlByName']) {
@@ -512,6 +512,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           }
         });
       }
+    } else if (lookUp?.withoutUrl && value?.[lookUp?.setKey]) {
+      this.setValue(value[lookUp.setKey], false);
     }
   }
 
