@@ -1,5 +1,5 @@
 import { Component, Injector, Input } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
+import { UntypedFormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { format, isSameDay } from 'date-fns/esm';
 import { Subscription, combineLatest } from 'rxjs';
@@ -8,6 +8,7 @@ import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UserService } from 'src/app/_services/user.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 import { BaseInputField } from '../custom-forms/base-input.field';
 
 @Component({
@@ -29,12 +30,14 @@ export class ParentComponent {
   userService: UserService;
   initialFieldValue;
   currentMetaData = {};
+  utilityService: UtilsService;
   
   constructor(private injectorObj: Injector,) {
     this.dataShareService = this.injectorObj.get(DataShareService);
     this.apiService = this.injectorObj.get(ApiService);
     this.routeService = this.injectorObj.get(Router);
     this.userService = this.injectorObj.get(UserService);
+    this.utilityService = this.injectorObj.get(UtilsService);
   }
 
   getAppendedData(results, appendingData) {
@@ -238,4 +241,25 @@ export class ParentComponent {
   }
   
   isLegendVisible = () => this.fields?.metaData?.['showLegends'];
+
+  toggleMandatoryBasedOnFieldData() {
+    if (this.fields?.metaData?.['toggleMandatoryBasedOnFieldData']) {
+      const lookUpKey = this.fields.metaData['toggleMandatoryBasedOnFieldData']['lookUpKey'];
+      if (this.form?.controls?.[lookUpKey]) {
+        this.form.controls[lookUpKey].valueChanges.subscribe(change => {
+          let check: boolean;
+          if (this.fields.metaData['toggleMandatoryBasedOnFieldData']?.['inequalityValue']) {
+            check = change?.name != this.fields.metaData['toggleMandatoryBasedOnFieldData']['value'];
+          } else {
+            check = change?.name == this.fields.metaData['toggleMandatoryBasedOnFieldData']['value'];
+          }
+          if (check) {
+            this.utilityService.toggleValidators(this.form, this.fields, [Validators.required], "add");
+          } else {
+            this.utilityService.toggleValidators(this.form, this.fields, [Validators.required], "remove");
+          }
+        })
+      }
+    }
+  }
 }
