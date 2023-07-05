@@ -20,17 +20,11 @@ export class MultiInputFormValidator {
         return customError ? true : false;
     }
 
-    static getDuplicateElements(values, withKeys?: string) {
+    static getDuplicateElements(values) {
         var arr = [];
         return values.reduce(function (output, current) {
             if (current && current.url) {
                 if (arr.findIndex(el => JSON.stringify(el) === JSON.stringify(current)) > -1) {
-                    output.push(current);
-                } else {
-                    arr.push(current);
-                }
-            } else if (withKeys && current && current?.[withKeys]) {
-                if (arr.findIndex(el => el?.[withKeys] === current[withKeys]) > -1) {
                     output.push(current);
                 } else {
                     arr.push(current);
@@ -42,7 +36,6 @@ export class MultiInputFormValidator {
 
     static validatorToCheckDuplicateValues(formGroup, controls) {
         let customError;
-        let formIndices = [];
         if (formGroup[0].meta['checkIfDuplicateValues']) {
             if (this.getDuplicateElements(controls.value).length > 0) {
                 customError = true;
@@ -75,8 +68,6 @@ export class MultiInputFormValidator {
                     }
                 }
                 return null;
-            } else if(formGroup?.[0]?.meta?.['checkIfDuplicateValuesInFormArray']){
-                this.validatorToCheckDuplicateValues(formGroup, controls)
             }
         };
     }
