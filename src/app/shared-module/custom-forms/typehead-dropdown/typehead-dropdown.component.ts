@@ -746,7 +746,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     }
   }
 
-  
   handler(event: PointerEvent): void {
     if (this.show) {
       if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
