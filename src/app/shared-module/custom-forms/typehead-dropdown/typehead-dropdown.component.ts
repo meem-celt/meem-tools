@@ -787,7 +787,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (field_url) {
         this.fields.disabled = false;
         url = url + field_url;
-        url += (url.includes('/?') ? '&' : '/?') + 'fields=id,name&';
+        url += (url.includes('/?') ? '&' : '/?') + 'fields=id,name&ordering=name&';
       }
       else {
         this.fields.disabled = true;
@@ -817,7 +817,28 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         }
       }
       this.options = this.options.concat(result['results']);
-      
+      if (this.fields?.metaData?.['ClientNameConventionPipeUsed']) {
+        this.options = this.options.map((option) => {
+          let obj = {
+              ...option,
+              id: option.id,
+              name: ''
+          };
+          this.utilService.setClientNameConventionForSentence(option.name, true).then((value) => obj.name = value);
+          return obj;
+      });
+      setTimeout(() => {
+          this.options.sort(function(a, b) {
+              if (a.name < b.name) {
+                  return -1;
+              }
+              if (a.name > b.name) {
+                  return 1;
+              }
+              return 0;
+          });
+      }, 0);
+      }
       if (this.fields['metaData']['showAll']) {
         let firstOption = { id: 0, name: 'All' };
         this.options.splice(0, 0, firstOption);
