@@ -24,7 +24,7 @@ export class JwtInterceptor implements HttpInterceptor {
         }
 
         return next.handle(request).pipe(catchError(error => {
-            if (error.status === 401 && !request.url.includes('token') && !request.url.includes('users/me')
+            if ([401, 403].includes(error.status) && !request.url.includes('token') && !request.url.includes('users/me')
                 && !this.router.url.includes('/login')) {
                 return this.handle401Error(request, next);
             }
