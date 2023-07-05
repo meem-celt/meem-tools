@@ -38,8 +38,9 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
   scrollLoader = false;;
   startHistory = 0;
   params = {
-    'start': 0
-  }
+    'start': 0,
+    'ordering': '-endDate'
+  };
   locale = 'en-US';
   decimalPlaces = 2;
 
