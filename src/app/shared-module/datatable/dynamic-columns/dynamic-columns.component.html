@@ -14,7 +14,7 @@
             <div class="checkbox-list">
                 <div *ngFor="let cols of dynamicColumns;let i=index" class="custom-control custom-checkbox">
                     <input type="checkbox" class="form-check-input" [id]="cols.id" [checked]="cols.isChecked"  (click)="columnSelectionChange($event, i)">
-                    <label class="custom-control-label checkbox-text" [for]="cols.id"> {{ cols.displayName }}</label>
+                    <label class="custom-control-label checkbox-text my-0" [for]="cols.id"> {{ cols.displayName }}</label>
                 </div>
             </div>
         <div class="dropdown-divider"></div>

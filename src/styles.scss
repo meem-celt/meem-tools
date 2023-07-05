@@ -958,13 +958,20 @@ td > .btn-default {
 }
 
 gridster-item {
-    background-color: $dashboard-widget-bg !important;
     border-radius: 6px;
-	overflow: hidden;
+	overflow: visible !important;
 
     .grid-stack-item-content {
         position: unset;
     }
+
+	&.light {
+		background-color: $valhalla;
+	}
+
+	&:not(.light) {
+		background-color: $dashboard-widget-bg;
+	}
 }
 
 input::-ms-reveal,
