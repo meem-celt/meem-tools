@@ -76,8 +76,7 @@ export class AppConfig {
     public readonly pageComponentActions = this.gethost() + 'cosmetix/pageComponentActions/?noPagination=true';
     public readonly pagePermission = this.gethost() + 'cosmetix/pageAccessibilityPermissions/?noPagination=true';
     public readonly genericAttachments = this.gethost() + 'core/genericAttachments/';
-    public readonly addbuttonconfig = this.gethost() + 'cosmetix/addButtonConfigs/?noPagination=true&identifier__name=';
-    public readonly componentConfig = this.gethost() + 'cosmetix/componentConfig/?noPagination=true&component_name=';
+    public readonly addbuttonconfig = this.gethost() + 'cosmetix/addButtonConfigs/?noPagination=true&ordering=name&identifier__name=';
     public readonly weekDays = this.gethost() + 'targeting/weekDaysDFP/?noPagination=true&fields=id,name&'
     public readonly clientNameConventions = this.gethost() + 'cosmetix/clientNameConventions/?noPagination=true';
     public readonly proposal = this.gethost() + 'core/proposal/';
