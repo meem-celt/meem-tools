@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { InitialAPIService } from './_services/initialAPI.service';
-import packageJson from '../../package.json';
 
 @Component({
   selector: 'app-root',
@@ -11,7 +10,7 @@ import packageJson from '../../package.json';
 export class AppComponent  {
   loaded = false;
   isSystemsPage: boolean;
-  version = packageJson.version;
+  version = '{{version}}';
 
   constructor(private router: Router, private initialAPI: InitialAPIService, private cdr: ChangeDetectorRef) {
     this.router.events.forEach((event: any) => {

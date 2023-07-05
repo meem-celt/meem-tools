@@ -324,11 +324,11 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
           } else {
             this.maxDate = undefined;
           }
-          if (this.fields.metaData.setDynamicMinMaxValidation?.minField && res.data[this.fields.metaData.setDynamicMinMaxValidation.minField]) {
+          if (this.fields.metaData.setDynamicMinMaxValidation?.minField && res?.data?.[this.fields.metaData.setDynamicMinMaxValidation.minField]) {
             let minDate = new Date(res.data[this.fields.metaData.setDynamicMinMaxValidation.minField]);
             this.minDate = this.defaultMinDate ? new Date(Math.max(...[this.defaultMinDate.getTime(), minDate.getTime()])) : minDate;
           }
-          if (this.fields.metaData.setDynamicMinMaxValidation?.maxField && res.data[this.fields.metaData.setDynamicMinMaxValidation.maxField]) {
+          if (this.fields.metaData.setDynamicMinMaxValidation?.maxField && res?.data?.[this.fields.metaData.setDynamicMinMaxValidation.maxField]) {
             let maxDate = new Date(res.data[this.fields.metaData.setDynamicMinMaxValidation.maxField]);
             this.maxDate = this.defaultMaxDate ? new Date(Math.min(...[this.defaultMaxDate.getTime(), maxDate.getTime()])) : maxDate;
           }

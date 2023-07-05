@@ -333,6 +333,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             const dataKey = lookUp.hasOwnProperty('dataKey') ? lookUp['dataKey'] : this.fields.key;
             if (data?.results?.[0]?.[dataKey]?.['id']) {
               this.form.controls[this.fields.key].setValue(data.results[0][dataKey]);
+            } else if(lookUp.hasOwnProperty('subDataKey') && data?.results?.[0]?.[dataKey]?.[lookUp['subDataKey']]) {
+              this.form.controls[this.fields.key].setValue(data.results[0][dataKey][lookUp['subDataKey']]);
             } else {
               this.form.controls[this.fields.key].setValue(null);
             }
@@ -1013,7 +1015,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (Number.isInteger(Number(this.form.controls[this.fields.key].value))) {
         value = this.form.controls[this.fields.key].value;
       } else {
-        value = this.form.controls[this.fields.key].value['id'];
+        value = this.form.controls[this.fields.key].value?.['id'] ?? this.form.controls[this.fields.key].value?.['name'] ?? this.form.controls[this.fields.key].value;
       }
 
       sessionStorage.setItem(this.fields.metaData.setSessionValue, value);
