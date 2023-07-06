@@ -282,7 +282,7 @@ export class CellComponent implements OnChanges {
 
   getTextColorBasedOnValue(meta) {
     if(meta?.logic && meta.logic === 'checkIfNegative') {
-      return Number.isInteger(this.cellValue) && (Number(this.cellValue) < 0) && meta.color ? meta.color : '';
+      return !isNaN(Number(this.cellValue)) && (Number(this.cellValue) < 0) && meta.color ? meta.color : '';
     }
   }
 
