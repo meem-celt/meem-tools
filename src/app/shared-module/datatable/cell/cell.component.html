@@ -11,7 +11,8 @@
         <span (click)="openInNewTab(cellValue)" class="icon3-redirect ic-12 pb-color cursor"></span>
     </div>
     <span *ngIf="cellColumn.columnType==='percentage'" [ngClass]="endAction ? 'end-date' : ''" class="w-100">
-        <span tooltip="{{ cellValue | formatNumberCommas : {'type':'percentage'} }}" placement="top" container="body">{{
+        <span tooltip="{{ cellValue | formatNumberCommas : {'type':'percentage'} }}" placement="top" container="body"
+        [ngStyle]="cellColumn?.meta?.setTextColorBasedOnValue && {'color': textColor}">{{
             cellValue ? cellValue.toFixed(2) : 0 }} %</span>
     </span>
     <span *ngIf="cellColumn.columnType==='number'" [ngClass]="endAction ? 'end-date' : ''" class="w-100">
@@ -19,14 +20,16 @@
             cellValue | numberFormat }}</span>
     </span>
     <span *ngIf="cellColumn.columnType==='rawNumber'" [ngClass]="[endAction ? 'end-date' : '', (cellColumn?.meta?.innerCSS) ?? '' ]">
-        <span tooltip="{{ cellValue | formatNumberCommas : {'type':'number'} }}" placement="top" container="body">
+        <span tooltip="{{ cellValue | formatNumberCommas : {'type':'number'} }}" placement="top" container="body"
+        [ngStyle]="cellColumn?.meta?.setTextColorBasedOnValue && {'color': textColor}">
             {{ cellValue | formatNumberCommas : {'type':'number'} }}</span>
     </span>
     <span *ngIf="cellColumn.columnType==='array'" [ngClass]="endAction ? 'end-date' : ''" [appEllipses]="cellValue"
         [isArray]="true" class="w-100">{{ cellValue }}</span>
     <span *ngIf="cellColumn.columnType==='currency'" class="d-flex align-items-center">
         <span tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency} }}"
-            placement="top" container="body" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatNumber:
+            placement="top" container="body" [ngClass]="endAction ? 'end-date' : ''"
+            [ngStyle]="cellColumn?.meta?.setTextColorBasedOnValue && {'color': textColor}">{{ cellValue | formatNumber:
             "":{'style':
             'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits':
             (maximumFractionDigits
