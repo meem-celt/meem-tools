@@ -20,7 +20,7 @@ export class LineBarChartComponent implements OnChanges {
   @Input() globalFilter: any;
   @Input() subFilter: any;
   @Input() download: number;
-  @Input() mini: boolean;
+  @Input() mini = false;
   timeDimension: string;
   currencyFormat: string;
   decimalsFormat: number;
@@ -230,14 +230,18 @@ export class LineBarChartComponent implements OnChanges {
     this.dimensionGraph = this.config?.['dimensionGraph'];
     this.formatValues = !this.config?.['unFormatValues'];
     this.hideAxis = !!this.config?.['hideAxis'];
-    this.chartOption.yAxis['show'] = !this.hideAxis;
+    this.chartOption.yAxis['show'] = !this.hideAxis && !this.mini;
+    this.chartOption.xAxis['show'] = !this.mini;
+    if (this.mini) {
+      delete this.chartOption.tooltip;
+    }
     this.sizeClass = 'w' + this.config.width + 'h' + this.config.height;
     this.lineSeries = {
       type: 'line',
       smooth: this.smooth,
-      showSymbol: false,
+      showSymbol: this.mini,
       symbol: 'circle',
-      symbolSize: 10
+      symbolSize: this.mini ? 2 : 10
     };
     this.barSeries = {
       type: 'bar',
@@ -254,53 +258,66 @@ export class LineBarChartComponent implements OnChanges {
         }
       };
     }
-    if (this.config.height == 1 && this.config.width == 2) {
+    if (this.mini) {
       Object.assign(this.chartOption, {
         grid: {
-          left: (this.hideAxis ? (this.type == 'Line' ? 40 : 25) : 45),
-          top: 15,
-          right: (this.type == 'Line' ? 40 : 25),
-          bottom: 25
-        }
-      });
-    } else if (this.config.height == 2 && this.config.width == 1) {
-      Object.assign(this.chartOption, {
-        grid: {
-          left: (this.horizontal ? 125 : (this.hideAxis ? (this.type == 'Line' ? 45 : 30) : 50)),
-          top: 25,
-          right: (this.type == 'Line' ? 45 : 30),
-          bottom: 35
+          left: 0,
+          top: 0,
+          right: 0,
+          bottom: 0
         }
       });
     } else {
-      Object.assign(this.chartOption, {
-        grid: {
-          left: (this.hideAxis ? 40 : 65),
-          top: 30,
-          right: 40,
-          bottom: 45
-        }
-      });
+      if (this.config.height == 1 && this.config.width == 2) {
+        Object.assign(this.chartOption, {
+          grid: {
+            left: (this.hideAxis ? (this.type == 'Line' ? 40 : 25) : 45),
+            top: 15,
+            right: (this.type == 'Line' ? 40 : 25),
+            bottom: 25
+          }
+        });
+      } else if (this.config.height == 2 && this.config.width == 1) {
+        Object.assign(this.chartOption, {
+          grid: {
+            left: (this.horizontal ? 125 : (this.hideAxis ? (this.type == 'Line' ? 45 : 30) : 50)),
+            top: 25,
+            right: (this.type == 'Line' ? 45 : 30),
+            bottom: 35
+          }
+        });
+      } else {
+        Object.assign(this.chartOption, {
+          grid: {
+            left: (this.hideAxis ? 40 : 65),
+            top: 30,
+            right: 40,
+            bottom: 45
+          }
+        });
+      }
     }
-    if (this.type == 'Line') {
-      Object.assign(this.chartOption.tooltip, {
-        axisPointer: {
-          lineStyle: {
-            color: '#228CFF',
-            type: 'solid'
+    if (this.chartOption?.tooltip) {
+      if (this.type == 'Line') {
+        Object.assign(this.chartOption.tooltip, {
+          axisPointer: {
+            lineStyle: {
+              color: '#228CFF',
+              type: 'solid'
+            }
           }
-        }
-      });
-    } else {
-      Object.assign(this.chartOption.tooltip, {
-        axisPointer: {
-          type: 'shadow',
-          shadowStyle: {
-            color: '#228CFF',
-            opacity: 0.25
+        });
+      } else {
+        Object.assign(this.chartOption.tooltip, {
+          axisPointer: {
+            type: 'shadow',
+            shadowStyle: {
+              color: '#228CFF',
+              opacity: 0.25
+            }
           }
-        }
-      });
+        });
+      }
     }
     this.timeDimension = this.subFilter?.timeDimension?.label.toLowerCase();
     this.chartOption.xAxis.axisLabel['width'] = 115;
