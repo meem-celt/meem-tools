@@ -17,6 +17,7 @@ export class CustomFormButtonComponent implements OnInit, OnDestroy {
   @Input() fields: any;
   @Output() reload = new EventEmitter<boolean>();
   permission: string;
+  isUpdating: boolean = false;
 
   constructor(private api: ApiService, private utilsService: UtilsService, private dataShare: DataShareService) { }
 
@@ -29,11 +30,11 @@ export class CustomFormButtonComponent implements OnInit, OnDestroy {
   action() {
     let ignoreKeys = this.fields?.['metaData']?.['ignoreKeys'];
     let url = this.fields?.['metaData']?.['url'];
-    if (this.form.touched && !this.form.pristine && this.form.valid) {
-      this.dataShare.setLoaderState({ loading: true });
+    if (this.form.valid) {
+      this.isUpdating = true;
       this.api.patchBaseURL(url, this.id, this.data).pipe(takeUntil(this.stopper)).subscribe({
         next: res => {
-          this.dataShare.setLoaderState({ loading: false });
+          this.isUpdating = false;
           if (res) {
             let setValueKeys = Object.keys(this.data).filter((item: string) => !ignoreKeys.includes(item));
             this.form.reset();
@@ -44,7 +45,7 @@ export class CustomFormButtonComponent implements OnInit, OnDestroy {
             this.utilsService.setToasterHTML('success', this.fields?.["metaData"]?.success, 'close');
           }
         }, error: (err: any) => {
-          this.dataShare.setLoaderState({ loading: false });
+          this.isUpdating = false;
           this.utilsService.setToasterHTML('warning', this.fields?.["metaData"]?.error);
           if (+err.status == 400 && Object.keys(err?.error || {}).length) {
             let fields = Object.entries(err?.error || {});
