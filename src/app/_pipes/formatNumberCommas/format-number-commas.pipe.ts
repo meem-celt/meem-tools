@@ -35,7 +35,7 @@ export class FormatNumberCommasPipe implements PipeTransform {
     }
     value = Number(value.toFixed(this.decimalsFormat));
     const type = options?.type;
-    let numberFormat = this.numberLocale;
+    let numberFormat = options.numberLocale ?? this.numberLocale;
     if (type === 'currency') {
       options.currency = options?.currency ? options.currency : this.currencyPrefix;
       numberFormat = this.indianFormatCurrencies.includes(options.currency) ? 'en-IN' : 'en-US'
