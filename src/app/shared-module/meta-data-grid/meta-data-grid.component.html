@@ -47,8 +47,7 @@
         </div>
         <div *ngIf="data.pipe === 'formatNumber'" tooltip="{{ data.value | formatNumberCommas : {'type':'number'} }}"
           container="body" class="t-12 width-fit-content" [ngClass]="divItemClass">{{ data.value | formatNumber:
-          "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': data.config &&
-          data.config.maximumFractionDigits ? data.config.maximumFractionDigits : 2 } }}</div>
+          data?.config?.locale ?? "" : { 'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': data?.config?.maximumFractionDigits ?? 2 } }}</div>
         <div *ngIf="data.pipe === 'approvers' && !metaDataConfig.isDetailPage" class="t-12 width-fit-content"
           [ngClass]="divItemClass" [appEllipses]="data.value" [isArray]="true">{{ data.value }}</div>
         <div *ngIf="data.pipe === 'approvers' && metaDataConfig.isDetailPage" class="t-12 width-fit-content"
