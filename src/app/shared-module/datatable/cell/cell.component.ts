@@ -39,6 +39,7 @@ export class CellComponent implements OnChanges {
   tooltip: string;
   currentPermission: string;
   utility = Utility;
+  textColor: string;
 
   constructor(
     private preferences: PrefrencesService,
@@ -101,6 +102,10 @@ export class CellComponent implements OnChanges {
     if(this.cellColumn.columnType === 'meta' && Array.isArray(this.cellColumn?.meta?.displayIcons) && Array.isArray(this.cellValue)) {
       this.cellValue = this.cellValue.filter(meta => (this.cellColumn.meta.displayIcons).includes(meta.icon));
     }
+    if(this.cellColumn?.meta?.setTextColorBasedOnValue) {
+        this.textColor = this.getTextColorBasedOnValue(this.cellColumn.meta.setTextColorBasedOnValue);
+    }
+    
     if (!this.cellValue && this.cellValue !== 0) {
       if (['revenueTrend', 'percentage'].includes(this.cellColumn.columnType)) {
         this.cellValue = 0;
@@ -273,6 +278,12 @@ export class CellComponent implements OnChanges {
       }
     }
     return tooltip;
+  }
+
+  getTextColorBasedOnValue(meta) {
+    if(meta?.logic && meta.logic === 'checkIfNegative') {
+      return !isNaN(Number(this.cellValue)) && (Number(this.cellValue) < 0) && meta.color ? meta.color : '';
+    }
   }
 
   openInNewTab(link: string) {
