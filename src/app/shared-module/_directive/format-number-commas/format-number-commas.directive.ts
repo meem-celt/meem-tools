@@ -38,7 +38,7 @@ export class FormatNumberCommasDirective implements OnChanges {
 
   setCommaInNumber(value): string {
     if (['number', 'revenue'].includes(this.commaConfig?.type) && !this.commaConfig?.disableCommaSeparation) {
-      return this.formatNumberCommasPipe.transform(this.getCommaRemovedNumber(value), { 'type': this.commaConfig?.type, noDecimals: this.commaConfig?.type === 'number', 'numberLocale' : this.commaConfig?.numberLocale ?? '' });
+      return this.formatNumberCommasPipe.transform(this.getCommaRemovedNumber(value), { 'type': this.commaConfig?.type, noDecimals: this.commaConfig?.type === 'number' });
     }
     return value;
   }
