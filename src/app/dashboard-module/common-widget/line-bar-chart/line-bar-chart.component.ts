@@ -522,6 +522,9 @@ export class LineBarChartComponent implements OnChanges {
                   symbolOffset: [-17.5, 0],
                   itemStyle: {
                     color: this.chartMetrics[j]['color']
+                  },
+                  emphasis: {
+                    disabled: true
                   }
                 };
                 let lineMarkPoint = {
@@ -531,6 +534,9 @@ export class LineBarChartComponent implements OnChanges {
                   symbolSize: [30, 2],
                   itemStyle: {
                     color: this.chartMetrics[j]['color']
+                  },
+                  emphasis: {
+                    disabled: true
                   }
                 };
                 series.markPoint.data.push(triangleMarkPoint);

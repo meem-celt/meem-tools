@@ -988,8 +988,9 @@ export class UtilsService {
       const controls = formArray.controls?.[index]?.['controls'] ?? '';
       if (controls) {
         formArray.controls[index]['customError'] = [];
-        if (response.hasOwnProperty("id")) {
-          controls['id'].setValue(response['id']);
+        const identifier = meta?.['updateFieldIdentifier'] ?? 'id';
+        if (response.hasOwnProperty(identifier)) {
+          controls[identifier].setValue(response[identifier]);
           if (meta?.['updateFieldsAfterSubmit'] && Array.isArray(meta['updateFieldsAfterSubmit'])) {
             meta['updateFieldsAfterSubmit'].forEach(el => {
               controls[el] ? controls[el].setValue(response[el]) : '';
