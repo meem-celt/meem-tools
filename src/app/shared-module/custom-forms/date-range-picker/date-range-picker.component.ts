@@ -73,9 +73,6 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   }
 
   closeable(event) {
-    if (!event && this.showLegends) {
-      this.renderLegends();
-    }
     this.datepickerOpen = false;
     if (!event) {
       this.datepickerOpen = true;
@@ -84,7 +81,14 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
       this.dateCustomClasses = [];
       this.form.controls[this.fields.key].markAsTouched();
     }
-    this.dataShare.toggleIsDirectiveClose(event);
+
+    if (!this.showLegends) {
+      this.dataShare.toggleIsDirectiveClose(event);
+    }
+
+    if (!event && this.showLegends) {
+      this.renderLegends();
+    }  
   }
 
   renderLegends() {
