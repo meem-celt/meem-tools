@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Injectable } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
 import { combineLatest, pairwise, debounceTime, lastValueFrom, Subscription, of } from 'rxjs';
+import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { SimpleBulkOperationService } from './simple-bulk-operation.service';
@@ -93,6 +94,9 @@ export class ExecutionPlannerService {
                 this.simpleBulkService.removeNonAssociatedData(extraMeta);
                 this.simpleBulkService.addValues(result.data, extraMeta);
                 this.setWarningsInSecondForm(extraMeta, overALlErrors);
+                if(type !== 'recommendationData' && Object.keys(result.meta_data).length === 0 && meta?.['autoPopulateBasedOnRevenueType']) {
+                  this.autoPopulateBasedOnRevenueType(parentFormGroup, currentValue, meta['autoPopulateBasedOnRevenueType']);
+                }
               }
               this.dataShare.setLoaderState({ loading: false });
             }).catch(error => {
@@ -112,6 +116,30 @@ export class ExecutionPlannerService {
       let key = reloadMetaConfig?.['key'];
       parentFormGroup.controls[key].setValue('', { emitEvent: false });
       parentFormGroup.controls[key].setValue(data[key]);
+    }
+  }
+   
+  setValueToField(parentFormGroup, field, value) {
+    parentFormGroup.controls[field].setValue(value);
+    parentFormGroup.controls[field].disable();
+  }
+
+  autoPopulateBasedOnRevenueType(parentFormGroup, currentValue, meta) {
+    if (parentFormGroup && currentValue?.['entity_identifier']?.["meta_data"]?.["revenue_type"]) {
+      let revenue_type = currentValue['entity_identifier']["meta_data"]["revenue_type"];
+      revenue_type = currentValue['entity_identifier']?.["is_fixed_lineitem"] ? 'FIXED' : revenue_type;
+      if (meta[revenue_type]) {
+        Object.keys(meta[revenue_type]).forEach((field,index) => {
+          if (parentFormGroup?.controls?.[field]) {
+            const type = meta[revenue_type][field].type;
+            const value = meta[revenue_type][field].value;
+            this.setValueToField(parentFormGroup, field, type === 'byValue' ? value : type === 'byEval' ? Utility.byString(currentValue, value) : '');
+          } 
+          if(index === Object.keys(meta[revenue_type]).length - 1) {
+            parentFormGroup.markAsTouched();
+          }
+        });
+      }
     }
   }
 }

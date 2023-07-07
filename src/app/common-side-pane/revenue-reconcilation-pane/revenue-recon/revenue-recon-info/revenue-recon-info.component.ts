@@ -1,19 +1,15 @@
 import { Component, OnInit, Input, SimpleChanges, OnChanges, HostListener, ChangeDetectorRef } from '@angular/core';
 import { Subject } from 'rxjs';
-import { ApiService } from 'src/app/_services/api.service';
 import { debounceTime } from 'rxjs/operators';
+import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { Router } from '@angular/router';
-import {  bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
-import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 
 @Component({
   selector: 'app-revenue-recon-info',
   templateUrl: './revenue-recon-info.component.html',
-  styleUrls: ['./revenue-recon-info.component.scss'],
-  animations: [bottomHalfLoadingAnimation]
+  styleUrls: ['./revenue-recon-info.component.scss']
 })
 export class RevenueReconInfoComponent implements OnInit, OnChanges {
   @Input() pageId: number;
@@ -38,8 +34,9 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
   scrollLoader = false;;
   startHistory = 0;
   params = {
-    'start': 0
-  }
+    'start': 0,
+    'ordering': '-endDate'
+  };
   locale = 'en-US';
   decimalPlaces = 2;
 
