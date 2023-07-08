@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { lastValueFrom, Observable } from 'rxjs';
-import { ClientNameConventionService } from './clientNameConvention.service';
+import { combineLatest, debounceTime, lastValueFrom, Observable, skip, startWith, Subscription, take } from 'rxjs';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
 import { PageComponentActionsService } from './pageConfig.service';
@@ -19,7 +18,7 @@ import { BaseInputField } from '../shared-module/custom-forms/base-input.field';
   providedIn: 'root'
 })
 export class UtilsService {
-  constructor(private clientNameService: ClientNameConventionService,
+  constructor(
     private service: ApiService,
     private router: Router,
     private dataShare: DataShareService,
@@ -32,9 +31,9 @@ export class UtilsService {
 
   checkForClientNameConvention() {
     let clientNameConvention = [];
-    this.clientNameService.getClientNameConventions().subscribe(result => {
-      if (result && Array.isArray(result)) {
-        clientNameConvention = result;
+    this.service.getConfiguration('type=ClientNameConvention').subscribe(result => {
+      if (result?.[0]?.config && Array.isArray(result[0].config)) {
+        clientNameConvention = result[0].config;
       }
     });
     return clientNameConvention;
@@ -42,9 +41,10 @@ export class UtilsService {
 
   setClientNameConvention(name: string) {
     let conventionName = name;
-    this.clientNameService.getClientNameConventions().subscribe(clientNameConventions => {
+    this.service.getConfiguration('type=ClientNameConvention').subscribe(result => {
+      let clientNameConventions = result?.[0]?.config;
       if (clientNameConventions && Array.isArray(clientNameConventions)) {
-        const index = clientNameConventions.findIndex(el => el.identifiers.toLowerCase() === name.toLowerCase());
+        const index = clientNameConventions.findIndex(el => el.identifier.toLowerCase() === name.toLowerCase());
         if (index >= 0) {
           conventionName = clientNameConventions[index]['value'].toString();
         }
@@ -215,6 +215,8 @@ export class UtilsService {
       case 'campaignadtarget': 
       case 'goal': 
         url = url.replace('{page}', 'goalDetail');
+        icon = 'icon2-goals';
+        tooltip = 'Goal';
         break;
       case 'lead': 
         url = url.replace('{page}', 'leadDetail');
@@ -222,15 +224,20 @@ export class UtilsService {
         tooltip = 'Lead';
         break;
       case 'lineItem': 
+      case 'lineitem':
         url = url.replace('{page}', 'lineItemDetail');
         icon = 'icon2-line-item';
         tooltip = 'Line Item';
         break;
       case 'proposal': 
         url = url.replace('{page}', 'proposalDetail');
+        icon = "icon3-proposal";
+        tooltip = "Proposal";
         break;
       case 'proposalLineItem': 
         url = url.replace('{page}', 'proposalLineItemDetail');
+        icon = "icon3-proposal-line-item";
+        tooltip = "Proposal Line Item";
         break;
       case 'advertiser': 
         url = url.replace('{page}', 'advertiser');
@@ -239,9 +246,13 @@ export class UtilsService {
         break;
       case 'brand': 
         url = url.replace('{page}', 'brand');
+        icon = 'icon2-brand';
+        tooltip = 'Brand';
         break;
       case 'agency': 
         url = url.replace('{page}', 'agency');
+        icon = 'icon2-agency';
+        tooltip = 'Agency';
         break;
       default:
         break;
@@ -315,11 +326,12 @@ export class UtilsService {
 
   async setClientNameConventionForSentence(name: string, exactMatch = false) {
     if (name) {
-      await lastValueFrom(this.clientNameService.getClientNameConventions()).then(clientNameConvention => {
+      await lastValueFrom(this.service.getConfiguration('type=ClientNameConvention')).then(result => {
+        let clientNameConvention = result?.[0]?.config;
         if (clientNameConvention && Array.isArray(clientNameConvention)) {
           for (let i = 0; i < clientNameConvention.length; i++) {
             let el = clientNameConvention[i];
-            let exact = el.identifiers;
+            let exact = el.identifier;
             if (exactMatch) {
               if (name == exact) {
                 name = el.value;
@@ -661,7 +673,7 @@ export class UtilsService {
         spinner = `<span class="icon2-ready" style="font-size: 14px;}"><span class="path1"></span><span class="path2"></span></span>`;
         break;
       case ('generating'):
-        spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
+        spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only"></span></div>';
         break;
       case ('warning'):
         spinner = '<div class="icon3-info sbh-20 text-primary" role="status"></div>';
@@ -677,7 +689,7 @@ export class UtilsService {
       });
       snackbarText = `<div class="mx-0>${innerText}</div>`
     }
-    this.setToast('', { html: spinner + `<span class="ml-2 d-color sbh-14">${snackbarText} &nbsp;&nbsp;</span>` }, closeButtonText);
+    this.setToast('', { html: spinner + `<span class="ms-2 d-color sbh-14">${snackbarText} &nbsp;&nbsp;</span>` }, closeButtonText);
   }
 
   isFileExtensionMatching(filename, extensions) {
@@ -710,8 +722,18 @@ export class UtilsService {
     return {'name': name, 'type' : type, 'previousValue' : value};
   }
 
-  getcommaSeparatedNumber(value, locale, options?): any {
+  getcommaSeparatedNumber(value: number, locale: string, options?: any) {
     return value.toLocaleString(locale, options);
+  }
+
+  appendDecimals(value: string, locale: number) {
+    if (value == '0') {
+      return value;
+    }
+    
+    let decimalSplit = value.split('.');
+    let decimalCount = decimalSplit?.[1]?.length ?? 0;
+    return value + (decimalCount == 0 ? '.' : '') + '0'.repeat(locale - decimalCount);
   }
 
   getValueFromInfiniteDepth(key: string, obj: any): any {
@@ -752,7 +774,7 @@ export class UtilsService {
             {
               isHidden : metaInfo['isDiscardButtonDisable'] ? metaInfo['isDiscardButtonDisable'] : false,
               text: metaInfo['discardText'] ? metaInfo['discardText'] : "No",
-              class: metaInfo['discardClass'] ? metaInfo['discardClass'] : "btn btn-light btn-lg sbh-14 d-color mr-2",
+              class: metaInfo['discardClass'] ? metaInfo['discardClass'] : "btn btn-light btn-lg sbh-14 d-color me-2",
               onClick: () => {
                 observer.next(false);
               }
@@ -776,12 +798,12 @@ export class UtilsService {
   
   getUrlBasedOnContentType(type) {
     switch(type) {
-      case 'Lead' : return this.config.lead.replace(this.config.baseUrl,'');
-      case 'Campaign' : return this.config.campaign.replace(this.config.baseUrl,'');
-      case 'Line item' : return this.config.lineItem.replace(this.config.baseUrl,'');
-      case 'Proposal' : return this.config.proposal.replace(this.config.baseUrl,'');
-      case 'Proposal line item' : return this.config.proposalLineItem.replace(this.config.baseUrl,'');
-      case 'Campaign ad target': return this.config.goal.replace(this.config.baseUrl,'');
+      case 'Lead':case 'lead': return this.config.lead.replace(this.config.baseUrl,'');
+      case 'Campaign': case 'campaign': return this.config.campaign.replace(this.config.baseUrl,'');
+      case 'lineitem': case 'lineItem': case 'Line item': return this.config.lineItem.replace(this.config.baseUrl,'');
+      case 'Proposal': return this.config.proposal.replace(this.config.baseUrl,'');
+      case 'Proposal line item': return this.config.proposalLineItem.replace(this.config.baseUrl,'');
+      case 'campaignadtarget': case 'Campaign ad target': return this.config.goal.replace(this.config.baseUrl,'');
       case 'Advertiser': return this.config.advertiser.replace(this.config.baseUrl,'');
       case 'Brand': return this.config.brand.replace(this.config.baseUrl,'');
       case 'Agency': return this.config.agency.replace(this.config.baseUrl,'');
@@ -925,9 +947,13 @@ export class UtilsService {
       const endDateParam = currentConfigMeta['setParamsByDateString']['endDateParam'];
       let finalParams = {};
       let dateFormatData = Utility.setDateFormatBasedOnString(key);
-      if(Array.isArray(dateFormatData) && dateFormatData.length === 2  && (startDateParam || endDateParam)) {
-        startDateParam ? finalParams[startDateParam] = dateFormatData[0] : '';
-        endDateParam ? finalParams[endDateParam] = dateFormatData[1] : '';
+      if(Array.isArray(dateFormatData) && dateFormatData.length === 2) {
+        if((startDateParam || endDateParam)) {
+          startDateParam ? finalParams[startDateParam] = dateFormatData[0] : '';
+          endDateParam ? finalParams[endDateParam] = dateFormatData[1] : ''; 
+        } else {
+          finalParams[currentConfigMeta['setParamsByDateString']['param']] = dateFormatData.join(',');
+        }
       } else if(dateFormatData && currentConfigMeta?.['setParamsByDateString']?.['param']){
         finalParams[currentConfigMeta['setParamsByDateString']['param']] = dateFormatData;
       }
@@ -949,13 +975,22 @@ export class UtilsService {
     });
   }
 
-  setErrorsForMultiInputFields(errorArr, formArray, meta) {
+  setErrForControl(control , errorArr) {
+    control.setErrors({ 'customError': errorArr });
+    control['customError'] = errorArr;
+    control.markAsDirty();
+    control.markAsTouched();
+  }
+
+  setErrorsForArr(errorArr, formArray, meta) {
     errorArr.forEach((response, index) => {
+      let fieldErrorListener: Observable<any>[] = [];
       const controls = formArray.controls?.[index]?.['controls'] ?? '';
       if (controls) {
         formArray.controls[index]['customError'] = [];
-        if (response.hasOwnProperty("id")) {
-          controls['id'].setValue(response['id']);
+        const identifier = meta?.['updateFieldIdentifier'] ?? 'id';
+        if (response.hasOwnProperty(identifier)) {
+          controls[identifier].setValue(response[identifier]);
           if (meta?.['updateFieldsAfterSubmit'] && Array.isArray(meta['updateFieldsAfterSubmit'])) {
             meta['updateFieldsAfterSubmit'].forEach(el => {
               controls[el] ? controls[el].setValue(response[el]) : '';
@@ -964,17 +999,70 @@ export class UtilsService {
         } else {
           Object.keys(response).map(errorField => {
             if (controls[errorField]) {
-              controls[errorField].setErrors({ 'customError': response[errorField] });
-              controls[errorField]['customError'] = response[errorField];
-              controls[errorField].markAsDirty();
-              controls[errorField].markAsTouched();
+              this.setErrForControl(controls[errorField], response[errorField]);
+              fieldErrorListener.push(controls[errorField].valueChanges.pipe(startWith(controls[errorField].value)));
             } else {
-               errorField !== 'apiStatus' ? formArray.controls[index]['customError'].push(response[errorField]) : '';
+              errorField !== 'apiStatus' ? (Array.isArray(response[errorField]) ? formArray.controls[index]['customError'] = response[errorField] : formArray.controls[index]['customError'].push(response[errorField])) : '';
+              if(formArray.controls[index]['customError'].length > 0) {
+                formArray.controls[index].setErrors(formArray.controls[index]['customError'][0]);
+                formArray.controls[index].valueChanges.subscribe(el => {
+                  formArray.controls[index].setErrors(null);
+                  formArray.controls[index]['customError'] = '';
+                });
+              }
             }
           });
         }
       }
+      if(fieldErrorListener.length > 0) {
+        let subscription:Subscription = combineLatest(fieldErrorListener).pipe(skip(1), take(1), debounceTime(1000)).subscribe(res => {
+          Object.keys(controls).forEach(el => {
+            if (controls[el].status === 'INVALID') {
+              controls[el].setErrors(null)
+              controls[el]['customError'] = '';
+              if (subscription) { subscription.unsubscribe() };
+            }
+          });
+        });
+      }
     });
+  }
+
+  setErrorsForMultiInputFields(errorArr, formArray, parentFormGroup, meta) {
+    let isError = false;
+    if(Array.isArray(errorArr)) {
+      this.setErrorsForArr(errorArr, formArray, meta);
+      isError = true;
+    } else {
+      Object.keys(errorArr).forEach(el => {
+        if (Array.isArray(errorArr[el])) {
+          this.setErrorsForArr(errorArr[el], formArray, meta);
+          isError = true;
+        } else if (typeof (errorArr[el]) === 'object') {
+          Object.keys(errorArr[el]).forEach(errorField => {
+            const control = parentFormGroup.controls[errorField];
+            if (control && errorArr?.[el]?.[errorField]) {
+              this.setErrForControl(control, errorArr[el][errorField]);
+            } else {
+              if(errorField === 'over_all_errors') {
+                formArray.setErrors(errorArr[el][errorField])
+                formArray['customErrors'] = errorArr[el][errorField];
+                isError = true;
+              }
+            }
+          });
+        }
+      });
+    }
+    if (isError && formArray) {
+      formArray.valueChanges.subscribe(el => {
+        if (formArray['customErrors']) {
+          formArray.setErrors(null);
+          formArray['customErrors'] = '';
+          formArray['customWarning'] = '';
+        }
+      });
+    }
   }
 
   async checkIfActionAllowed(meta: any, rowData: any) {
@@ -995,7 +1083,7 @@ export class UtilsService {
             url = meta.url + this.service.toQueryParams(params);
           }
           let result = await lastValueFrom(this.service.getBaseURL(url));
-          isActionAllowed = result?.[meta?.lookUpKey] ?? false;
+          isActionAllowed = (result?.results && Array.isArray(result.results) && result.results?.[0]?.[meta?.lookUpKey]) ? true : result?.[meta?.lookUpKey] ?? false;
         }
         break;
       case ('eval'):

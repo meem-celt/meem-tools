@@ -3,20 +3,20 @@
         <div *ngIf="isNotificationCenter" class="d-flex flex-column flex-grow-1">
             <div class="sbh-16 d-color">{{ (tab?.displayName ? tab.displayName : '') | clientNameConvention | async }} Notifications</div>
             <div class="d-flex justify-content-start mt-1">
-                <div class="sg-color pt-1 sbh-12 fw-400 pt-0 mr-2 text-nowrap">Show all unread</div>
-                <datatable-toggle class="mr-4" [cellValue]="isShowUnread"
+                <div class="sg-color pt-1 sbh-12 fw-400 pt-0 me-2 text-nowrap">Show all unread</div>
+                <datatable-toggle class="me-4" [cellValue]="isShowUnread"
                     (valueChanged)="isShowUnread=$event;filterDataBySearchText()" [buttonCSS]="toggleButtonCSS">
                 </datatable-toggle>
             </div>
         </div>
         <div class="d-flex m-0 p-0 align-items-center flex-grow-1" *ngIf="!isNotificationCenter">
             <div class="search p-2 rounded-top-left rounded-bottom-left">
-                <span class="icon icon2-search pl-0 sg-color ic-16"></span>
+                <span class="icon icon2-search ps-0 sg-color ic-16"></span>
             </div>
             <input class="material-text-field rounded-top-right rounded-bottom-right" type="text"
                 placeholder="{{ placeholder | clientNameConvention | async }}" (keyup)="onKeyUp($event)" [(ngModel)]="searchText">
         </div>
-        <div class="ml-4 pl-1 pb-color sbh-12 cursor" (click)="markAsRead('all')"
+        <div class="ms-4 ps-1 pb-color sbh-12 cursor" (click)="markAsRead('all')"
             [ngClass]="notificationsData.length === 0 ? 'op5 cursor-disabled' : 'op1'">Mark all as read</div>
     </div>
 </div>
@@ -40,21 +40,21 @@
         class="px-0" (scroll)="scroll()"
         [ngClass]="isNotificationCenter ? 'horizontal-notifications-scroll' : 'notifications-scroll'">
         <div *ngFor="let notification of notificationsData;let i=index">
-            <div class="d-flex align-items-center sbh-10 light-gray mb-1 ts6 text-uppercase pl-4"
+            <div class="d-flex align-items-center sbh-10 light-gray mb-1 ts6 text-uppercase ps-4"
                 *ngIf="getLatestNotificationIndex(notification,i)">
                 <span *ngIf="getLatestNotificationIndex(notification,i)">Today</span>
-                <hr class="ml-3 col-10">
+                <hr class="ms-3 col-10">
             </div>
-            <div class="d-flex align-items-center sbh-10 light-gray mb-1 ts6 text-uppercase pl-4"
+            <div class="d-flex align-items-center sbh-10 light-gray mb-1 ts6 text-uppercase ps-4"
                 *ngIf="getOlderNotificationIndex(notification,i)">
                 <span>Older</span>
-                <hr class="ml-3 col-10 op5">
+                <hr class="ms-3 col-10 op5">
             </div>
             <div class="p-4 notification" (mouseenter)="showActionButton[i] = true;;isCloseDropdown=false"
                 (mouseleave)="showActionButton[i] = false;isCloseDropdown=true"
                 [ngClass]=" i%2 === 0 ? '' : 'bgw-color'">
                 <div class="d-flex p-0 align-items-center">
-                    <div class="col-1 p-0" style="max-width:45px">
+                    <div class="position-relative col-1 p-0" style="max-width:45px">
                         <span
                             class="oval rounded-circle sbh-16 text-uppercase pww-color d-flex align-items-center justify-content-center ts6"
                             [style.background-color]="(notification?.push_notification?.created_by_user || notification?.push_notification?.is_bulk) && notification?.background_color ? notification.background_color : ''"
@@ -74,7 +74,7 @@
                                 [innerHTML]="notification.push_notification.content_type.model | iconHtml : 'ic-16 w-color'"></span>
                         </span>
                     </div>
-                    <div class="col-8 mr-0 p-0 mt-2 ml-3">
+                    <div class="col-8 me-0 p-0 mt-2 ms-3">
                         <a class="d-flex flex-column cursor" [routerLink]="navigateToDetailPage(notification)"
                             (click)="$event.preventDefault();setMarkAsReadOnNav(notification)">
                             <div class="sbh-14 fw-400 d-color text-wrap">{{
@@ -103,7 +103,7 @@
                             <app-common-dropdown [dropDownItems]="actionDropDownItems" [icon]="'triple-dot'"
                                 [iconClass]="'ic-24 d-color cursor'" [dropDownPlacement]="'left'"
                                 [styleCSS]="actionDropDownStyleCSS" (dropdownSelect)="onDropdownSelect($event)"
-                                [isCloseDropdown]="isCloseDropdown" class="ml-3">
+                                [isCloseDropdown]="isCloseDropdown" class="ms-3">
                             </app-common-dropdown>
                         </div>
                         <div *ngIf="!showActionButton[i]" class="d-flex flex-column align-items-end">

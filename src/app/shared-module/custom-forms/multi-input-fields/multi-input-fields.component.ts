@@ -5,6 +5,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MultiInputFormValidator } from './multi-input-feilds.validator';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-multi-input-fields',
@@ -28,7 +29,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   readOnlyFormLoaded: boolean = false;
   readOnly: boolean = false;
   meta: any;
-  noLabel: boolean = false;
   lookUp: any ={id:''}; 
   currentURL: string;
   style: any;
@@ -38,12 +38,18 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   url: string;
   maxLimit: number;
   isVertical: boolean;
+  isDuplicate: boolean;
 
   constructor(private fieldCS: FieldControlService, private api: ApiService,
     private cdr: ChangeDetectorRef, private utilService: UtilsService,
     private dataShare: DataShareService, private fb: UntypedFormBuilder) { }
 
   ngAfterViewInit() {
+    this.meta = this.fields?.metaData;
+    this.title = this.meta?.title ?? '';
+    this.editButton = this.meta?.editTitle ?? '';
+    this.style = this.meta?.style;
+    this.url = this.fields.url;
     this.getFormGroup();
     this.dataShare.getReadOnlyMultiInput().subscribe((result: any) => {
       this.checkUrl = result.url !== this.currentURL; 
@@ -68,6 +74,9 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     if (this.fields?.metaData?.isVertical) {
       this.isVertical = this.fields.metaData.isVertical;
     }
+    if (this.fields?.metaData?.isDuplicate) {
+      this.isDuplicate = this.fields.metaData.isDuplicate;
+    }
     this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
     })
@@ -78,17 +87,9 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     let formName  = this.formName + '_' + dynamicFieldPrefix + this.fields.key;
     this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
       if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
-        this.meta = result['results'][0].meta;
-        this.title = result['results'][0].title ?? '';
-        this.editButton = this.meta?.['editTitle'] ? this.meta['editTitle'] : '';
-        this.style = this.meta?.style;
-        this.url = result['results'][0].url;
         this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result['results'][0]['fields']);
         this.form.setControl(this.fields.key, new UntypedFormArray([]));
         this.array = this.form.get(this.fields.key) as UntypedFormArray;
-        if (this.meta && this.meta.noLabel) {
-          this.noLabel = this.meta.noLabel;
-        }
         const multiInputFormFields = JSON.parse(sessionStorage.getItem('multiInputFormFields')) ?? {}; 
         multiInputFormFields[this.fields.key] = this.formFields;
         sessionStorage.setItem('multiInputFormFields', JSON.stringify(multiInputFormFields));
@@ -134,6 +135,17 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     }
   }
 
+  duplicateItem(form: UntypedFormGroup, index: number) {
+    let formNew = JSON.parse(JSON.stringify(this.formFields));
+    this.formFields.forEach((el) => {
+      if (el.key !== 'id' && !this.fields?.metaData?.excludeKeys.includes(el.key)) {
+        formNew.find((field) => field.key == el.key).value = form.value[el.key];
+      }
+    })
+    this.array.insert(index + 1, this.fieldCS.toFormGroup(Object.values(formNew)));
+    this.cdr.detectChanges();
+  }
+
   getAttributesDetails(url: any) {
     if(url){
       this.api.getBaseURL(url).subscribe(result => {
@@ -176,7 +188,19 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   deleteItem(index: number) {
-    if (this.meta?.delete && index < this.array.value.length &&  this.array.value[index].id) {
+    const deleteKey = this.meta?.delete?.deleteKey ?? "id";
+    if (this.meta?.delete && index < this.array.value.length && this.array.value[index][deleteKey]) {
+      if (this.meta?.delete?.checkIfDeleteValid?.keyMapping && Array.isArray(this.meta.delete.checkIfDeleteValid.keyMapping)) {
+        const keyMappingArr = this.meta.delete.checkIfDeleteValid.keyMapping;
+        const isDeleteAllowed = keyMappingArr.some(obj => obj?.key && obj?.value && this.array.value[index].hasOwnProperty(obj.key) && this.array.value[index]?.[obj.key] && ((this.array.value[index]?.[obj.key]).toString() === (obj.value).toString()));
+        if (isDeleteAllowed) {
+          this.meta.delete.checkIfDeleteValid?.snackBarMessage ? this.utilService.setToast(this.meta.delete.checkIfDeleteValid.snackBarMessage) : '';
+          return;
+        }
+      }
+      const requestType = this.meta?.delete?.requestType ?? 'deleteBaseUrl';
+      const url = this.meta?.delete?.url ?? this.url;
+      let params = this.array.value[index].id;
       this.dataShare.showDialogBox({
         icon: "icon2-warning",
         title:  "Delete" + (this.title ? (' ' + this.title) : ''),
@@ -185,13 +209,16 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         actions: [
           {
             text: "Cancel",
-            class: "btn btn-light btn-lg sbh-14 d-color mr-2"
+            class: "btn btn-light btn-lg sbh-14 d-color me-2"
           }, {
             text:  "Delete",
             class: "btn btn-danger sbh-14 btn-lg",
             onClick: () => {
               this.dataShare.setLoaderState({ loading: true });
-              this.api.deleteBaseUrl(this.url, this.array.value[index].id).subscribe({
+              if(this.meta.delete?.paramMapping) {
+                  params = Utility.renameKeyWithNewName(this.meta.delete.paramMapping, this.array.value[index]);
+              }
+              this.api[requestType](url, params).subscribe({
                 next: () => {
                   this.array.removeAt(index);
                   this.dataShare.setLoaderState({ loading: false });

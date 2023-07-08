@@ -5,11 +5,13 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { ExecutionPlannerService } from '../../_service/execution-planner.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'wizard-simple-bulk-operation',
-  templateUrl: './simple-bulk-operation.component.html'
+  templateUrl: './simple-bulk-operation.component.html',
+  providers : [ExecutionPlannerService]
 })
 export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   @Output() valueUpdated = new EventEmitter<boolean>();
@@ -26,6 +28,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   @Input() externalData: any;
   @Input() errorResponseAfterSubmit: any
   formName: string;
+  primaryFormName: string;
   formConfiguration: any;
   changeListnerSubscriberForText: Subscription;
   parentFormGroup: FormGroup;
@@ -35,16 +38,21 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   metaDataConfig: any = {};
   currentParentRelatedDataId = [];
   updatedSubmit: number;
+  arrayField: string;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
     private dataShare: DataShareService,
     private cdr: ChangeDetectorRef,
-    private utilService: UtilsService) { }
+    private utilService: UtilsService,
+    private executionPlannerService: ExecutionPlannerService) { }
 
   ngAfterViewInit(): void {
+    this.primaryFormName = this.tabConfig?.formGroup;
+    this.formName = this.tabConfig?.meta?.secondayForm?.formName;
+    this.metaDataConfig = this.tabConfig?.meta?.metaDataConfig;
+    this.arrayField = this.tabConfig.meta?.arrayFieldName;
     this.setArrayFormGroup();
-    this.formName = this.tabConfig?.formGroup;
     this.cdr.detectChanges();
   }
 
@@ -54,7 +62,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     }
     if (changes?.errorResponseAfterSubmit?.currentValue) {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-      this.utilService.setErrorsForMultiInputFields(this.errorResponseAfterSubmit, formArray, this.tabConfig.meta);
+      this.utilService.setErrorsForMultiInputFields(this.errorResponseAfterSubmit, formArray, this.parentFormGroup, this.tabConfig.meta);
     }
     if (changes?.submit?.currentValue) {
       if (this.parentFormGroup && (this.parentFormGroup.valid || this.parentFormGroup.disabled)) {
@@ -69,9 +77,20 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
       if (formArray) {
         formArray?.controls ? formArray.clear() : '';
-        if (Object.keys(this.externalData).length > 0) {
-          this.addFgToFormArray(this.externalData);
+        let formData = [];
+        if (this.externalData) {
+          formData = Array.isArray(this.externalData[this.arrayField]) ? this.externalData[this.arrayField] : [this.externalData];
         }
+        if (Object.keys(formData).length > 0) {
+          if (this.externalData.hasOwnProperty(this.arrayField) && Array.isArray(this.externalData[this.arrayField])) {
+            this.externalData[this.arrayField].forEach(el => {
+              this.addFgToFormArray(el);
+            })
+          } else {
+            this.addFgToFormArray(this.externalData);
+          }
+        }
+        this.executionPlannerService.resetPrimaryDataOnReload(this.parentFormGroup, this.externalData, this.tabConfig.meta);
       }
     } else {
       setTimeout(() => {
@@ -82,21 +101,41 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
 
   outputFormGroupParent(event: FormGroup) {
     this.parentFormGroup = event;
+    if (this.tabConfig.meta?.logic) {
+      this[this.tabConfig.meta.logic]();
+    }
+  }
+
+  mediaPlanLogic() {
     const lookUpKeys = this.tabConfig.meta?.parentForm?.lookUpKeys;
     let lookUpkeysChangeListner = {};
     lookUpKeys.forEach((field: string) => {
-      if (field && event?.controls?.[field]) {
-        lookUpkeysChangeListner[field] = event.controls[field].valueChanges;
+      if (field && this.parentFormGroup?.controls?.[field]) {
+        lookUpkeysChangeListner[field] = this.parentFormGroup.controls[field].valueChanges;
       }
     });
-    this.changeListnerSubscriberForText = combineLatest(lookUpkeysChangeListner)
-      .pipe(debounceTime(500))
-      .subscribe(change => {
-        this.dataShare.setLoaderState({ loading: true });
-        this.removeNonAssociatedData();
-        this.getSecondaryData(change);
-        this.getPrimaryData(change);
+    this.changeListnerSubscriberForText = combineLatest(lookUpkeysChangeListner).pipe(debounceTime(500)).subscribe(change => {
+      this.dataShare.setLoaderState({ loading: true });
+      this.removeNonAssociatedData();
+      this.getSecondaryData(change);
+      this.getPrimaryData(change);
+    });
+  }
+
+  executionPlannerLogic() {
+    const extraMeta = {
+      'secondFormGroup' : this.secondFormGroup,
+      'arrayField' : this.arrayField,
+      'arrayFormField' : this.arrayFormField
+    }
+    const lookUpKey = this.tabConfig.meta?.summaryWidget?.["lookUpKey"] ?? '';
+    if(this.parentFormGroup?.controls?.[lookUpKey]) {
+      this.parentFormGroup?.controls?.[lookUpKey].valueChanges.subscribe(res => {
+        this.data = res?.['id'] ? res : {};
+        this.cdr.detectChanges();
       });
+    }
+    this.executionPlannerService.executionPlannerLogic(this.tabConfig, this.parentFormGroup, extraMeta);
   }
 
   getPrimaryData(params) {
@@ -142,17 +181,25 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
         deleteIndexes.push(index);
       }
     });
-     deleteIndexes.reverse().forEach(index => {
-      formArray.removeAt(index);
-    })
-
-    this.currentParentRelatedDataId.reverse().forEach(id => {
-      const index = formArray.value.findIndex(el => el.id === id);
-      if (index >=0) {
+    if (deleteIndexes.length) {
+      for (let i = deleteIndexes.length - 1; i >= 0; i--) {
+        formArray.removeAt(deleteIndexes[i]);
+      }      
+    }
+    let id = [];
+    let parentData = sessionStorage.getItem('wizard') ? JSON.parse(sessionStorage.getItem('wizard')) : null;
+    if (parentData?.['lineitems']) {
+      id = parentData['lineitems'].map(el => el.id);
+      sessionStorage.removeItem('wizard');
+    } else {
+      id = this.currentParentRelatedDataId;
+    }
+    if (id.length) {
+      for (let i = id.length - 1; i >= 0; i--) {
+        const index = formArray.value.findIndex(el => el.id === id[i]);
         formArray.removeAt(index);
-      }
-    });
-   
+      }      
+    }
   }
 
   outputFormGroup(formGroup) {
@@ -178,19 +225,20 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
 
   addFgToFormArray(value) {
     const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-    let fields = [...this.arrayFormField];
+    let fields = JSON.parse(JSON.stringify(this.arrayFormField));
     this.fieldCS.populateValuesToFormFields(fields, value);
     let fg: FormGroup = this.fieldCS.toFormGroup(fields);
     this.fieldCS.setValueToFormControl(fg, fields, value);
-    formArray.push(fg);
+    if(formArray) {
+      formArray.push(fg);
+    }
   }
 
   setArrayFormGroup() {
-    const formName = this.tabConfig.meta?.secondayForm?.formName;
+    const formName = this.formName + '_' + this.arrayField;
     this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
       if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
         this.arrayFormField = this.fieldCS.toExistingFormFieldObjects(this.arrayFormField, result['results'][0]['fields']);
-        this.metaDataConfig = result['results'][0]?.meta?.metaDataConfig ?? this.metaDataConfig;
       }
     });
   }
@@ -202,17 +250,28 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     }
   }
 
-  saveProcessedData(event: any) {
-    if (event) {
-      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event, this.formConfiguration.fields);
-      sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
-    }
+  savePrimaryProcessedData(event: any) {
+    this.saveDataInSessionStorage(event);
     setTimeout(() => {
-      this.valueUpdated.emit(true);
+      const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+      if(formArray.value.length > 0) {
+        this.valueUpdated.emit(true);
+      }
     }, 200);
   }
 
-  get arrayField() {
-    return this.tabConfig.meta?.arrayFieldName;
+  saveProcessedData(event: any) {
+    if (event) {
+      this.saveDataInSessionStorage(event);
+    }
+  }
+
+  saveDataInSessionStorage(event) {
+    let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event, this.formConfiguration.fields);
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
+  }
+
+  ngOnDestroy() {
+    this.data = {};
   }
 }

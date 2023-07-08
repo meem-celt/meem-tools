@@ -1,6 +1,6 @@
 import { Component, Input, ChangeDetectorRef, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { debounceTime, Subject, Subscription } from 'rxjs';
+import { debounceTime, lastValueFrom, Subject, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { UserService } from 'src/app/_services/user.service';
 
@@ -51,6 +51,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
         this.setDefaultCurrentUser();
       }
     }, 250);
+    this.setDefaultValue();
     if (this.fields.metaData?.selectAll) {
       this.selectAll = true;
       this.isCheckedAll = true;
@@ -106,6 +107,17 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
       this.loader = false;
       this.cdr.detectChanges();
     });
+  }
+
+  setDefaultValue() {
+    const meta = this.fields.metaData['defaultValue'];
+    if (!this.form['isEditForm'] && meta && typeof meta == 'string') {
+      const url = `${this.fields.url}&name__in=${meta}&`;
+      lastValueFrom(this.api.getBaseURL(url)).then(result => {
+        this.selectedOptions = [...result.results];
+        this.applyChanges();
+      });
+    }
   }
 
   search(text: string) {
@@ -176,11 +188,11 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     const values = Array.isArray(changedValues) ? changedValues.map(changedValue => changedValue[el.valueKey]).join() : changedValues;
     Object.assign(this.params, { [el.mapKey]: values });
     this.options = [];
-    this.start = 0;
-    this.setAll();
+    this.start = 0;    
     this.getData();
     this.applyChanges();
   }
+  
 
   setDynamicFilters() {
     let dynamicFiltersMeta = this.fields?.metaData?.['setDynamicFilters'];

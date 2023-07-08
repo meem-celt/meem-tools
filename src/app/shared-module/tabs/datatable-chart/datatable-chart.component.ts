@@ -51,7 +51,7 @@ export class DatatableChartComponent implements OnInit {
       actions: [
         {
           text: 'Cancel',
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          class: "btn btn-light btn-lg sbh-14 d-color me-2",
           onClick: () => { }
         }, {
           text: 'Yes',
@@ -70,7 +70,7 @@ export class DatatableChartComponent implements OnInit {
     this.apiService.cancelSimulationForecast(this.pageId).subscribe({ next: res => {
       if (res) {
         this.setLoader();
-        this.router.navigate(['/simulation']);
+        this.router.navigate(['/tools/simulationSummary']);
       }
     }, error: err => {
       this.setLoader();

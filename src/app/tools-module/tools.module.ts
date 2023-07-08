@@ -14,6 +14,12 @@ import { RevenueDrillDownComponent } from './revenue-drill-down/revenue-drill-do
 import { RevenueFiltersComponent } from './revenue-drill-down/revenue-filters/revenue-filters.component';
 import { SelectOrgComponent } from './revenue-drill-down/revenue-filters/select-org/select-org.component';
 import { RevenueReconciledComponent } from './revenue-drill-down/revenue-reconciled/revenue-reconciled.component';
+import { SimulationComponent } from './simulation/simulation.component';
+import { CreateSimulationComponent } from './simulation/create-simulation/create-simulation.component';
+import { BasicSimulationComponent } from './simulation/create-simulation/basic-simulation/basic-simulation.component';
+import { SimulationDetailsComponent } from './simulation/simulation-details/simulation-details.component';
+import { SimulationTargetingComponent } from './simulation/create-simulation/simulation-targeting/simulation-targeting.component';
+import { SimulationTargetingFormComponent } from './simulation/create-simulation/simulation-targeting-form/simulation-targeting-form.component';
 import { FileIngestionSystemComponent } from './file-ingestion-system/file-ingestion-system.component';
 import { FileHistoryComponent } from './file-ingestion-system/file-history/file-history.component';
 import { HistoryComponent } from './file-ingestion-system/file-history/history/history.component';
@@ -25,7 +31,6 @@ import { PropertyComponent } from './supply-demand-management/day-detail/propert
 import { CalenderComponent } from './supply-demand-management/calender/calender.component';
 import { ToolsRoutingModule } from './tools-routing.module';
 import { DashboardModule } from '../dashboard-module/dashboard.module';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { NgxFileDropModule } from 'ngx-file-drop';
 
@@ -38,6 +43,12 @@ import { NgxFileDropModule } from 'ngx-file-drop';
     NotificationDetailsComponent,
     CreativesRepositoryComponent,
     CreativeDetailComponent,
+    SimulationComponent,
+    CreateSimulationComponent,
+    BasicSimulationComponent,
+    SimulationDetailsComponent,
+    SimulationTargetingComponent,
+    SimulationTargetingFormComponent,
     RevenueReconComponent,
     RevenueDrillDownComponent,
     RevenueFiltersComponent,
@@ -60,7 +71,6 @@ import { NgxFileDropModule } from 'ngx-file-drop';
     SharedModuleModule,
     ToolsRoutingModule,
     DashboardModule,
-    TooltipModule.forRoot(),
     FullCalendarModule,
     NgxFileDropModule
   ],

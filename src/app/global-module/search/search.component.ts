@@ -67,9 +67,8 @@ export class SearchComponent implements AfterViewInit {
 			this.advanceSearchFetch = false;
 			this.basicSearchFetch = false;
 			clearTimeout(this.timeout);
-			var $this = this;
-			this.timeout = setTimeout(function () {
-				$this.toggleView();
+			this.timeout = setTimeout(() => {
+				this.toggleView();
 			}, 500);
 		}
 	}

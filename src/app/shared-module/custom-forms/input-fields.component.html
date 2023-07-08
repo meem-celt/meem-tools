@@ -1,7 +1,7 @@
-<div *ngIf="fields && !isRemoved" [ngClass]="horizontalOrientation ? 'flex-row ml-1 mr-3 align-items-center' : ('w-100 form-group flex-column mt-1 ' + (column ? 'mb-0' : 'mb-3') + ' align-items-start')"
+<div *ngIf="fields && !isRemoved" [ngClass]="horizontalOrientation ? 'flex-row ms-1 me-3 align-items-center' : ('w-100 form-group flex-column mt-1 ' + (column ? 'mb-0' : 'mb-3') + ' align-items-start')"
     [formGroup]="form" [hidden]="isHidden" class="d-flex">
-    <app-input-label *ngIf="!['toggle', 'uploadButton', 'imageUpload'].includes(fields.controlType)" [fields]="fields" 
-        [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"
+    <app-input-label *ngIf="!['toggle', 'uploadButton', 'imageUpload'].includes(fields.controlType) && !hideLabel" 
+        [fields]="fields" [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"
         [ngClass]="horizontalOrientation ? '' : 'w-100'"></app-input-label>
     <div [ngSwitch]="fields.controlType" [ngClass]="horizontalOrientation ? '' : 'w-100'">
         <app-text-box *ngSwitchCase="'textbox'" [fields]="fields" [form]="form"></app-text-box>
@@ -50,5 +50,5 @@
         <app-error-state [fields]="fields" [form]="form" [rowForm]="rowForm"></app-error-state>
         <app-create-button-form-field [fields]="fields" [form]="form"></app-create-button-form-field>
     </div>
-    <div *ngIf="horizontalOrientation && darkTheme" class="bsg-color vertical-line" [ngClass]="hideVerticalBar ? 'op0' : 'ml-3'"></div>
+    <div *ngIf="horizontalOrientation && darkTheme" class="bsg-color vertical-line" [ngClass]="hideVerticalBar ? 'op0' : 'ms-3'"></div>
 </div>

@@ -1,5 +1,6 @@
 import { Component, Injector, Input } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
+import { Router } from '@angular/router';
 import { format, isSameDay } from 'date-fns/esm';
 import { Subscription, combineLatest } from 'rxjs';
 import { debounceTime, startWith } from 'rxjs/operators';
@@ -20,13 +21,17 @@ export class ParentComponent {
   params = {};
   dataShareService;
   apiService;
+  routeService;
   changeListenerSubscriber: Subscription;
   valueChangeCount = 0; // Do not remove. Used in eval_code.
   Utility = Utility;
+  initialFieldValue;
+  currentMetaData = {};
   
   constructor(private injectorObj: Injector) {
     this.dataShareService = this.injectorObj.get(DataShareService);
     this.apiService = this.injectorObj.get(ApiService);
+    this.routeService = this.injectorObj.get(Router);
   }
 
   getAppendedData(results, appendingData) {
@@ -114,9 +119,15 @@ export class ParentComponent {
 
   setParamsByMeta(metaData, res) {
     const meta = metaData?.[res.key] ?? {};
-    if (meta?.['mapKey'] && meta['valueKey'] && res.data.hasOwnProperty(meta['valueKey'])) {
-      this.setParamsWithGetData({ [meta.mapKey]: res.data[meta['valueKey']] });
-      this.resetValueBasedOnCount();
+    if (meta?.['mapKey'] && meta['valueKey']) {
+      if (res?.data?.hasOwnProperty(meta['valueKey'])) {
+        this.setParamsWithGetData({ [meta.mapKey]: res.data[meta['valueKey']] });
+      }
+      if (meta['valueType'] === 'date' && Utility.isValidDate(res.data)) {
+        let date = Utility.dateFormat(res.data);
+        date = date.includes(',') ? date.concat(',' + date) : date;
+        this.setParamsWithGetData({ [meta.mapKey]: date + ',' + date });
+      }
     }
   }
 
@@ -148,6 +159,9 @@ export class ParentComponent {
         if (res && this.fields?.metaData?.hasOwnProperty('setDynamicFiltersBySharingData')) {
           this.setParamsByMeta(this.fields.metaData['setDynamicFiltersBySharingData'], res);
         }
+        if (res && this.fields?.metaData?.hasOwnProperty('evalBySharingData') && this.fields.metaData['evalBySharingData']?.['eval']) {
+          eval(this.fields.metaData['evalBySharingData']['eval']);
+        }
       });
     }
   }
@@ -167,10 +181,13 @@ export class ParentComponent {
       Object.keys(dynamicFiltersMeta).forEach(el => {
         const meta = dynamicFiltersMeta[el];
         if (meta?.mapKey && meta?.valueKey && this.form?.controls?.[el]) {
+          if(this.form?.controls?.[el]?.value) {
+            this.setParamsByMeta(this.fields.metaData['setDynamicFilters'], { 'key': el, 'data': this.form?.controls?.[el].value });
+          }
           this.form.controls[el].valueChanges.subscribe(value => {
             if (value) {
               this.setParamsByMeta(this.fields.metaData['setDynamicFilters'], { 'key': el, 'data': value });
-              if (this.form.controls[el].touched) {
+              if (this.form.controls[el]?.touched && this.form.controls[el]?.value) {
                 this.form.controls[this.fields.key].setValue(null);
               }
             }
@@ -204,4 +221,5 @@ export class ParentComponent {
     }
   }
 
+  isLegendVisible = () => this.fields?.metaData?.['showLegends'];
 }

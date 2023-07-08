@@ -38,7 +38,7 @@
     min-width: 210px;
 }
 
-.top-quick-links ul {
+:host ::ng-deep .top-quick-links ul {
     list-style: none;
 
     li {

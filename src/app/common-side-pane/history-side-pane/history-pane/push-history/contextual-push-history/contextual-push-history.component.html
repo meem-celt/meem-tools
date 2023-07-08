@@ -1,6 +1,6 @@
 <ng-container *ngIf="contextualHistoryData && loaded">
   <app-pane-tabs *ngIf="disablePane" [tabs]="['Push History']" (changeTab)="tab = $event + 1"></app-pane-tabs>
-  <div class="ml-4" *ngIf="tab === 1">
+  <div class="ms-4" *ngIf="tab === 1">
     <app-contextual-level-push-history [id]="historyData.id" [name]="historyData.name" [type]="historyData.type" [data]="historyData.data?historyData.data:historyData"
       (switchToDebulgLogEvent)="switchToDebulgLogEvent.emit($event)"></app-contextual-level-push-history>
   </div>

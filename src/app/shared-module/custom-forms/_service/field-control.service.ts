@@ -39,15 +39,13 @@ import { YearPickerField } from '../year-picker/year-picker.field';
 import { YearRangePickerField } from '../year-range-picker/year-range-picker.field';
 import { FinancialYearPickerField } from '../financial-year-picker/financial-year-picker.field';
 import { MultiInputFieldsField } from '../multi-input-fields/multi-input-fields.field';
-import { addDays, format, lastDayOfMonth, parse } from 'date-fns/esm';
+import { addDays, format, lastDayOfMonth, parse, isSameDay, isValid } from 'date-fns/esm';
 import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox.field';
 import { ApiService } from 'src/app/_services/api.service';
 import { TextboxEditorField } from '../text-box-editor/text-box-editor.field';
 import { Utility } from 'src/app/_helper/utils';
 import { lastValueFrom } from 'rxjs';
-import { isSameDay } from 'date-fns/esm';
 import { MultiDatepickerField } from '../multi-datepicker/multi-datepicker.field';
-import { isValid } from 'date-fns';
 import { StatusIcon } from '../status-icon/status-icon.field';
 
 @Injectable()
@@ -304,7 +302,7 @@ export class FieldControlService {
           field['value'] = values[field['key']];
         }
       } else {
-        let split_field = field.metaData['customFieldDict'] ? field.metaData['customFieldDict'].concat('__' + field['key']) : field['key'];
+        let split_field = field.metaData?.['customFieldDict'] ? field.metaData['customFieldDict'].concat('__' + field['key']) : field['key'];
         split_field = split_field.split('__');
         // Max depth is 1
         if (values.hasOwnProperty(split_field[0]) && values[split_field[0]] && values[split_field[0]].hasOwnProperty(split_field[1])) {

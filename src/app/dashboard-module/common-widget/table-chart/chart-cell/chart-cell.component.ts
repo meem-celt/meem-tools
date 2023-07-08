@@ -16,15 +16,19 @@ export class ChartCellComponent implements OnInit {
   dateFormat = "dd MMM '''yy";
   progressBarPercentage: number;
 
-  constructor(private preference: PrefrencesService) { }
-
-  ngOnInit(): void {
+  constructor(private preference: PrefrencesService) {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
       this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
     });
+  }
+
+  ngOnInit(): void {
     if (this.config?.meta?.dateFormat) {
       this.dateFormat = this.config.meta.dateFormat;
+    }
+    if (this.config?.meta?.currencyFormat) {
+      this.currencyFormat = this.config.meta.currencyFormat;
     }
     if (this.config.columnType == 'progressBar') {
       this.progressBarPercentage = this.getProgressBarPercentage();
@@ -59,10 +63,8 @@ export class ChartCellComponent implements OnInit {
           return this.row[keys[i]];
         }
       }
-
-      return '';
-    } else {
-      return '';
     }
+
+    return '';
   }
 }

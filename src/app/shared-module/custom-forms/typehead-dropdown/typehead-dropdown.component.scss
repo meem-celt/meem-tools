@@ -46,6 +46,7 @@
   letter-spacing: normal;
   color: $dark-gray;
   line-height: 1.5rem;
+  min-width: max-content;
   &:hover {
     color: $option-white !important;
     background-color: $primary-blue;
@@ -90,9 +91,12 @@ label {
   .input-group-text {
     background-color: transparent;
     border: solid 1px $slate-gray;
-    border-right: unset;
+    border-right: none;
+    height: 2.3rem;
     border-bottom-left-radius: 6px;
     border-top-left-radius: 6px;
+    border-bottom-right-radius: 0px !important;
+    border-top-right-radius: 0px !important;
   }
 }
 
@@ -107,6 +111,7 @@ input:not(:placeholder-shown) {
 .typehead-dropdown-scroller {
   max-height: 200px;
   overflow-y: auto;
+  display: grid;
 }
 
 .warning-border {

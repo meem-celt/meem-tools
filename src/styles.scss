@@ -3,6 +3,8 @@
 @import 'icomoon-3';
 @import 'voiro';
 @import 'bootstrap-overide';
+@import 'roboto';
+@import 'montserrat';
 
 // Variables
 $body_bg-color:radial-gradient(circle closet-side 100% 100%, #181a27, #2b2e43);
@@ -12,7 +14,7 @@ $danger_color:#ff5252;
 $warning_color:#ffba00;
 $info_color:#37defc;
 $progress_bar:#37defc;
-
+$enable-negative-margins: true !important;
 //screen-ratio for non responsive 
 $screen_width: 1366px;
 $screen_height: 768px;
@@ -59,9 +61,7 @@ html, body {
 }
 
 a {
-	&:hover {
-		text-decoration: none;
-	}
+	text-decoration: none !important;
 }
 
 body.fade-out {
@@ -187,14 +187,14 @@ i.live_badge {
 	}
 }
 
-.custom-control-input { 
+.custom-control-input {
 	outline: 0;
-    visibility: hidden;
-    width: 15px;
-    margin: 0;
-    display: block;
-    float: left;
-    font-size: inherit;
+	box-sizing: border-box;
+	margin: 1;
+	display: block;
+	float: left;
+	font-size: inherit;
+	margin-left: 10px;
 }
 
 .custom-control-label::before {
@@ -242,7 +242,9 @@ i.live_badge {
 		opacity: 0.4;
 	}
 }
-
+.btn{
+	border: none;
+}
 .btn-secondary {
 	background: none !important;
 	background-color: none !important;
@@ -365,6 +367,9 @@ i.icon.booked,
 i.icon.negotiation {
 	position: relative;
 	top: -2px;
+}
+hr {
+	opacity: 0.1;
 }
 
 //CSS for Datepicker Chevrons
@@ -494,6 +499,38 @@ i.icon.negotiation {
 	border: 1.2px solid #228cff;
 	background-color: #228cff;
 	border-radius: 2px;
+}
+
+.form-check-input {
+	width: 12px !important;
+	height: 12px !important;
+	flex-shrink: 0 !important;
+	margin-top: 2px !important;
+}
+
+.form-check-input:focus {
+	box-shadow: none !important;
+}
+
+.form-check-input:focus:not(:checked) {
+	box-shadow: none !important;
+	border-color: rgba(0, 0, 0, .25);
+}
+
+.btn-link {
+	text-decoration: none !important;
+
+	&:hover {
+		text-decoration: underline !important;
+	}
+}
+
+.btn-block {
+	width: 100%;
+}
+
+.badge-pill {
+	border-radius: 10rem;
 }
 
 .b-none {
@@ -686,6 +723,7 @@ app-tabs {
 
 .dropdown:hover {
 	cursor: pointer;
+	border-radius: 0px;
 }
 
 ul.dropdown-menu {
@@ -717,6 +755,11 @@ ul.dropdown-menu {
 			color: red;
 		}
 	}
+}
+
+.dropdown-menu-right{
+	right: 0;
+	left: auto;
 }
 
 /* Dropzone for changing image */
@@ -915,17 +958,99 @@ td > .btn-default {
 }
 
 gridster-item {
-    background-color: $dashboard-widget-bg !important;
     border-radius: 6px;
-	overflow: hidden;
+	overflow: visible !important;
 
     .grid-stack-item-content {
         position: unset;
     }
+
+	&.light {
+		background-color: $valhalla;
+	}
+
+	&:not(.light) {
+		background-color: $dashboard-widget-bg;
+	}
 }
 
-input::-ms-reveal, input::-ms-clear {
-    display: none;
+input::-ms-reveal,
+input::-ms-clear {
+	display: none;
+}
+
+.in-page-link-training {
+	color: $green-training-module !important;
+	cursor: pointer;
+}
+
+.content-block {
+	padding-right: 80px;
+	padding-bottom: 40px;
+	padding-left: 80px;
+	border-bottom: 1px solid #ecebeb;
+}
+
+.white-background-training {
+	background-color: $white-color;
+	border: 1px solid #ddd;
+}
+
+
+.w-video {
+	iframe, object, embed {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+	}
+}
+
+.paragraph {
+	padding-right: 0px;
+	padding-left: 0px;
+	font-family: Montserrat, sans-serif;
+}
+
+.heading {
+	font-weight: bold;
+	padding-right: 0px;
+	padding-left: 0px;
+	font-family: Montserrat, sans-serif;
+	font-size: 18px;
+	margin: 0;
+	line-height: 44px;
+}
+
+.list-item-decimal {
+	list-style-type: decimal;
+	font-family: Montserrat, sans-serif;
+}
+
+.list-item-circle {
+	list-style-type: circle;
+	font-family: Montserrat, sans-serif;
+}
+
+.list-item-square {
+	list-style-type: square;
+	font-family: Montserrat, sans-serif;
+}
+
+.list-item-none {
+	list-style-type: none;
+}
+
+.section-4 {
+	padding-right: 80px;
+	padding-bottom: 40px;
+	padding-left: 80px;
+	border: 0.5px solid #ecebeb;
+}
+
+label {
+	margin-bottom: 0.5rem
 }
 
 .note:not(.dark) {

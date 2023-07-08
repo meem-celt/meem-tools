@@ -72,9 +72,11 @@ export class WizardComponent implements OnInit {
   activeSummaryTab = 0;
   errorSummary: any;
   currentTabFormGroup: UntypedFormGroup;
+  tabChangeClicked = false;
   // Mixpanel
   activityStartTime = 0;
   errorResponseAfterSubmit:any;
+  buttonAction = '';
 
   constructor(
     private modalService: BsModalService,
@@ -168,9 +170,9 @@ export class WizardComponent implements OnInit {
       let urls: any[];
       if (this.tabConfig?.url) {
         if (this.tabConfig['meta'] && this.tabConfig['meta']['customGetURL']) {
-          urls = [{ url: this.tabConfig['meta']['customGetURL'], params: '$id/?depth=1' }];
+          urls = [{ url: this.tabConfig['meta']['customGetURL'], params: '$id/?depth=1&show_all_fields=true' }];
         } else {
-          urls = [{ url: this.tabConfig.url, params: '/$id/?depth=1' }];
+          urls = [{ url: this.tabConfig.url, params: '/$id/?depth=1&show_all_fields=true' }];
         }
       } else {
         urls = this.tabConfig?.meta?.api_urls;
@@ -229,6 +231,7 @@ export class WizardComponent implements OnInit {
   }
 
   handleTabChanged(index: number) {
+    this.tabChangeClicked = true;
     setTimeout(() => { 
       this.disableButton = false;
       this.cdr.detectChanges();
@@ -250,7 +253,7 @@ export class WizardComponent implements OnInit {
       actions: [
         {
           text: "Cancel",
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          class: "btn btn-light btn-lg sbh-14 d-color me-2",
           onClick: () => { }
         }, {
           text: "Discard",
@@ -272,9 +275,17 @@ export class WizardComponent implements OnInit {
   }
 
   changeTab() {
+    if (!this.tabChangeClicked) {
+      this.setSummaryData();
+      this.cdr.detectChanges();
+      return;
+    }
+    if (!this.validations[this.activeTabIndex] && this.changeTabIndex > this.activeTabIndex) {
+      return;
+    }
     if (this.changeTabIndex == this.wizardTabs.length) {
       const invalidTab = this.validations.indexOf(false);
-      if(invalidTab > -1) {
+      if (invalidTab > -1) {
         this.activeTabIndex = invalidTab;
         this.activeTab = this.wizardTabs[this.activeTabIndex];
       } else {
@@ -311,7 +322,7 @@ export class WizardComponent implements OnInit {
   saveWizardItem() {
     this.isProcessing = true;
     this.dataShare.setLoaderState({ loading: true });
-    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.createAnother, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(async result => {
+    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.buttonAction, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(async result => {
       this.errorFields = [];
       this.errorCount = 0;
       Object.keys(this.errorFieldSubscriptions).forEach(errorField => {
@@ -320,13 +331,15 @@ export class WizardComponent implements OnInit {
       });
       this.errorSummary = {};
       if (result === true) {
+        this.externalData = JSON.parse(sessionStorage.getItem('wizard'));
         this.setTargetSummaryData(0);
         this.createAnother = false;
+        this.dataShare.setLoaderState({ loading: false });
         this.dataShare.setRateCardJourney({});
         this.cdr.detectChanges();
       } else {
-        if(Array.isArray((result))) {
-          result.forEach(element => { this.removeNonFieldErrors(element) });
+        if(Array.isArray((result)) || result?.['apiStatus']) {
+          Array.isArray((result)) ? result.forEach(element => { this.removeNonFieldErrors(element) }) : '';
           this.errorResponseAfterSubmit = result;
         } else if(typeof(result) === 'object') {
           result?.['non_field_errors'] ? this.removeNonFieldErrors(result) : ''
@@ -381,6 +394,7 @@ export class WizardComponent implements OnInit {
           this.cdr.detectChanges();
         });
       }
+      this.tabChangeClicked = false;
     });
   }
 
@@ -462,9 +476,10 @@ export class WizardComponent implements OnInit {
     }
   }
 
-  checkForMetaDataPopulate(change, wizard, wizardProcessed, lookUpKey, isMetaPopulate?) {
+  async checkForMetaDataPopulate(change, wizard, wizardProcessed, lookUpKey, isMetaPopulate?) {
+    let processedChange = (await this.wizardService.formGroupProcessed(change, this.getDynamicFormName(0))) ?? {};
     wizard = { ...wizard, ...change };
-    wizardProcessed = { ...wizardProcessed, ...change };
+    wizardProcessed = { ...wizardProcessed, ...processedChange };
     sessionStorage.setItem("wizard", JSON.stringify(wizard));
     sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
     if (isMetaPopulate) {

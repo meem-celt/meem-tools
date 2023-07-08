@@ -1,5 +1,5 @@
 <div [formGroup]="form" class="btn-group dashboard-dropdown" dropdown>
-    <button [id]="fields.key" dropdownToggle type="button" class="btn t-12 sg-color p-0 ml-1 text-nowrap" 
+    <button [id]="fields.key" dropdownToggle type="button" class="btn t-12 sg-color p-0 ms-1 text-nowrap" 
         (clickOutside)="isExpanded = false" (click)="isExpanded = !isExpanded" attr.aria-controls="{{fields.key}}">
         {{ displayText }} <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
     </button>
@@ -8,22 +8,22 @@
         <div [formGroup]="form" class="dropdown form-group" (click)="$event.stopPropagation()">
             <div class="input-group inside mb-1">
                 <div class="input-group-prepend">
-                    <span class="input-group-text">
+                    <span class="input-group-text h-100">
                         <i class="ic-12 cg-color ic-12 icon2-search"></i>
                     </span>
                 </div>
-                <input class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder"
+                <input class="form-control t-10 ps-0" type="text" [placeholder]="fields.placeHolder"
                     (input)="search($event.target.value)" appFieldFocus>
             </div>
             <div *ngIf="options.length > 0" (scroll)="onScroll($event)" class="overflow-auto" style="height: 150px;">
                 <div *ngIf="selectAll" [ngClass]="(!searchText || 'all'.includes(searchText.toLowerCase())) ? 'd-flex' : 'd-none'" 
                     class="custom-control custom-checkbox dropdown-options my-2 d-flex" (click)="preventDeselect($event)" (change)="setAll()">
-                    <input type="checkbox" class="custom-control-input" [id]="'selectAll' + fields.key" [checked]="isCheckedAll">
+                    <input type="checkbox" class="form-check-input me-2 mb-2" [id]="'selectAll' + fields.key" [checked]="isCheckedAll">
                     <label class="custom-control-label t-12 d-color" [for]="'selectAll' + fields.key">All</label>
                 </div>
                 <div *ngFor="let opt of options" class="custom-control custom-checkbox dropdown-options my-2 d-flex" (change)="setValue(opt, $event)">
                     <ng-container *ngIf="opt !== -1">
-                        <input type="checkbox" class="custom-control-input" [id]="opt[pkKey] + fields.key" [checked]="isChecked(opt[pkKey])">
+                        <input type="checkbox" class="form-check-input me-2 mb-2" [id]="opt[pkKey] + fields.key" [checked]="isChecked(opt[pkKey])">
                         <label class="custom-control-label t-12 d-color" [for]="opt[pkKey] + fields.key">{{opt.name}}</label>
                     </ng-container>
                 </div>

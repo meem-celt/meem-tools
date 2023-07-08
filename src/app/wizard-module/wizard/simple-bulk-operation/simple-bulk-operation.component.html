@@ -1,14 +1,15 @@
-<div class="d-flex justify-content-between col-12 px-4">
-    <app-common-form class="col-3 pl-0" [formName]="'mediaPlanLeadSelector'" [submit]="updatedSubmit"
-        [externalData]="externalData" (outputFormGroup)="outputFormGroupParent($event)"></app-common-form>
-    <div class="col-9 pr-0">
-        <app-meta-data-grid *ngIf="formName && (metaDataConfig | json) != '{}'" [metaDataConfig]="metaDataConfig"
-            [data]="data" [componentName]="formName"></app-meta-data-grid>
+<div class="d-flex justify-content-between col-12 px-4 pt-4" *ngIf="primaryFormName">
+    <div [ngClass]="!metaDataConfig || metaDataConfig?.templateColumns == 8 ? 'col-3' : 'col-4'" class="pe-3">
+        <app-common-form [formName]="primaryFormName" [submit]="updatedSubmit" [externalData]="externalData" 
+            (outputFormGroup)="outputFormGroupParent($event)" [column]="true" (processedValues)="savePrimaryProcessedData($event)"
+            (values)="submitForm($event)"></app-common-form>
+    </div>
+    <div *ngIf="formName && metaDataConfig" [ngClass]="metaDataConfig?.templateColumns == 8 ? 'col-9' : 'col-8'">
+        <app-meta-data-grid [metaDataConfig]="metaDataConfig" [data]="data" [componentName]="formName"></app-meta-data-grid>
     </div>
 </div>
-<div [ngClass]="(parentFormGroup?.valid || parentFormGroup?.disabled) ? 'd-flex' : 'd-none'" class="col-12 my-3 px-4" style="height: calc(100vh - 350px);">
-    <app-common-form [formName]="formName"
-        [id]="id" [submit]="updatedSubmit" (processedValues)="saveProcessedData($event)"
+<div [ngClass]="(parentFormGroup?.valid || parentFormGroup?.disabled) ? 'd-flex' : 'd-none'" class="col-12 mt-3 px-4">
+    <app-common-form [formName]="formName" [id]="id" [submit]="updatedSubmit" (processedValues)="saveProcessedData($event)"
         (values)="submitForm($event)" (isFormValid)="isFormValid.emit($event)" [reset]="reset"
         [sessionStorageDelete]="true" [loaderPosition]="loaderPosition"
         (outputFormGroup)="outputFormGroup($event)" (formConfig)="formConfiguration = $event" 

@@ -1,6 +1,5 @@
 import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, OnDestroy } from '@angular/core';
-import { addYears, toDate } from 'date-fns';
-import { differenceInMonths } from 'date-fns/esm';
+import { addYears, toDate, differenceInMonths } from 'date-fns/esm';
 import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { MetricService } from 'src/app/_services/metric.service';
@@ -9,8 +8,7 @@ import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'dashboard-common-widget',
-  templateUrl: './common-widget.component.html',
-  styleUrls: ['./common-widget.component.scss']
+  templateUrl: './common-widget.component.html'
 })
 export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();
@@ -22,6 +20,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() optionsHeight = 196;
   @Input() mini = false;
   @Input() clickability = false;
+  @Input() optionsExpanded = 4;
   expanded = false;
   initialLoad = false;
   resultArrived = false;
@@ -51,13 +50,15 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     private dataShare: DataShareService) { }
 
   ngOnInit(): void {
-    this.setInitialData();
     if (this.noGlobalFilter && (!this.config?.sub_filter || this.formLoaded)) {
       this.getData();
     }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (!this.initialLoad) {
+      this.setInitialData();
+    }
     if (changes.globalFilter?.currentValue && (!this.config?.sub_filter || this.formLoaded)) {
       this.scrollApi = false;
       this.offset = 0;
@@ -67,10 +68,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setInitialData() {
-    if (!this.config.chart_type) {
-      this.config.chart_type = 'Line';
-    }
-    if (this.config?.chart_type === 'ListPie') {
+    if (['ListPie', 'Info', 'Today'].includes(this.config?.chart_type)) {
       this.customChart = true;
     }
     if (!this.config.height) {
@@ -80,12 +78,8 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
       this.config.width = 1;
     }
     this.expanded = !!this.config.expanded;
-    if (this.expanded) {
-      this.height = (4 * this.optionsHeight) + 60;
-    } else {
-      this.height = (this.config.height * this.optionsHeight) + ((this.config.height - 1) * 20);
-    }
-    this.chartType = this.config.chart_type;
+    this.height = ((this.expanded ? this.optionsExpanded : this.config.height) * this.optionsHeight) + ((this.config.height - 1) * 20);
+    this.chartType = this.config?.chart_type ?? 'Line';
     this.formName = this.config?.sub_filter;
     this.limit = this.config?.limit ?? 20;
   }
@@ -125,8 +119,8 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
         value: this.limit,
         offset: this.offset
       };
-    }
-    this.params = this.metricService.setParams(this.config, filter);
+    };
+    this.params = this.metricService.setParams(this.config, filter, true);
     this.resultArrived = false;
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
@@ -265,8 +259,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     let downloadData = {
       title: this.config?.title ?? 'chart',
       url: url,
-      data: params,
-      noFormat: true
+      data: params
     };
     this.dataShare.showDownloadPopup(downloadData);
   }

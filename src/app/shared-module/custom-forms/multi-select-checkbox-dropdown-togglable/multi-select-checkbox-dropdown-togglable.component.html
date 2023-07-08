@@ -16,10 +16,10 @@
             <input type="text" class="form-control" [value]="getValue()" [id]="fields.key"
                 [placeholder]="fields.placeHolder" disabled>
         </div>
-        <div class="col-12 dropdown-content" *ngIf="show">
+        <div class="col-12 p-3 dropdown-content" *ngIf="show">
             <div class="input-group inside h32" *ngIf="!disableSearch">
                 <div class="input-group-prepend h-100">
-                    <span class="input-group-text" id="basic-addon1" style="border-right: none;">
+                    <span class="input-group-text h-100" id="basic-addon1" style="border-end: none;">
                         <i class="icon icon2-search"></i>
                     </span>
                 </div>
@@ -34,7 +34,7 @@
                     *ngIf="fetchDropdOwnData">
                     <div class="custom-control custom-checkbox my-2 d-flex"
                         *ngFor="let option of options; let i = index;">
-                        <input class="custom-control-input" type="checkbox" id="item{{option.id}}{{fields.key}}" (change)="updateSelection($event, option.id)" [checked]="checkIfAlreadySelected(option.id)">
+                        <input class="form-check-input mx-2 mb-2" type="checkbox" id="item{{option.id}}{{fields.key}}" (change)="updateSelection($event, option.id)" [checked]="checkIfAlreadySelected(option.id)">
                         <label class="align-items-center d-flex custom-control-label t-12 d-color cursor"
                             for="item{{option.id}}{{fields.key}}">
                             {{option.name}}

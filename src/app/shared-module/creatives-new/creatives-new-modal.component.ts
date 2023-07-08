@@ -52,7 +52,7 @@ export class CreativesNewModalComponent {
       let apiArray: Array<Observable<any>> = [];
       apiArray.push(this.service.getBaseURL('adservers/vmax_creative/?depth=1&oms_ad=' + this.adData.id));
       apiArray.push(this.service.getBaseURL('adservers/vmaxAdDimension/?depth=1&fields=file_type&ad_type=' + this.adData.type.id + (this.adData?.ad_template ? ('&ad_template=' + this.adData.ad_template.id) : '')));
-      apiArray.push(this.service.getComponentConfig('VMaxCreative'));
+      apiArray.push(this.service.getConfiguration('type=ComponentConfig&name=VMaxCreative'));
       forkJoin(apiArray).subscribe(result => {
         this.apiResponse = result;
         this.setInitialData();
@@ -71,7 +71,7 @@ export class CreativesNewModalComponent {
       actions: [
         {
           text: 'Cancel',
-          class: 'btn btn-light btn-lg sbh-14 d-color mr-2',
+          class: 'btn btn-light btn-lg sbh-14 d-color me-2',
           onClick: () => {
             this.dataShare.closeDialogBox();
           }
@@ -251,7 +251,7 @@ export class CreativesNewModalComponent {
       actions: [
         {
           text: 'Cancel',
-          class: 'btn btn-light btn-lg sbh-14 d-color mr-2',
+          class: 'btn btn-light btn-lg sbh-14 d-color me-2',
           onClick: () => {
             this.dataShare.closeDialogBox();
           }
@@ -410,7 +410,7 @@ export class CreativesNewModalComponent {
       actions: [
         {
           text: 'Cancel',
-          class: 'btn btn-light btn-lg sbh-14 d-color mr-2',
+          class: 'btn btn-light btn-lg sbh-14 d-color me-2',
           onClick: () => {
             this.dataShare.closeDialogBox();
           }

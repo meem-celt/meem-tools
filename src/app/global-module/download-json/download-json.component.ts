@@ -103,13 +103,16 @@ export class DownloadJSONComponent implements OnInit {
   download(value: any, noFormat = false) {
     if (noFormat || this.downloadForm?.valid) {
       let url = this.url;
-      if (!this.data) {
-        url = url.replace('{format}', value.format);
-      }
       if (!noFormat) {
+        if (this.data) {
+          Object.assign(url == 'core/report/' ? this.data : this.data.report_parameters, { download_format: value.format });
+        } else {
+          url = url.replace('{format}', value.format);
+        }
         this.closeAndDestroy();
       }
-      this.utilService.setToast('', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp; </span><span class="t-14 l-color">' + this.title + '</span>' });
+      this.dataShare.showDownloadPopup(null);
+      this.utilService.setToast('', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only"></span></div><span class="ms-2 d-color sbh-14">The report is being generated &nbsp;&nbsp; </span><span class="t-14 l-color">' + this.title + '</span>' });
       this.dataSubcription = this.apiService.datatableDownload(url, this.data).subscribe({ next: result => {
         this.downloadFile(result, `${value.file_name}.${value.format}`);
         this.mixPanelDataTableDownloadEvent(true);

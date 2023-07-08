@@ -3,9 +3,9 @@
 </app-skelton-loader>
 <div class="d-flex align-items-center text-nowrap pb-4 loadingAnim" *ngIf="loaded">
     <div class="t-14 ship-clove-color" *ngIf="advertiser">{{ advertiser }}</div>
-    <div class="t-14 ship-clove-color pl-1" *ngIf="brand"> - {{ brand }}</div>
+    <div class="t-14 ship-clove-color ps-1" *ngIf="brand"> - {{ brand }}</div>
     <div class="d-flex align-items-center" *ngIf="options">
-        <div class="py-1 px-2 ml-2 entity-options m-1 align-items-center"
+        <div class="py-1 px-2 ms-2 entity-options m-1 align-items-center"
         *ngFor="let option of options | slice:0:3">{{ option.name }}</div>
     </div>
     <div class="position-relative d-inline-block" *ngIf="options && options.length - 3 > 0">

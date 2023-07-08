@@ -18,7 +18,7 @@ export class MetricService {
         });
     }
 
-    setParams(config: any, filters: any): any {
+    setParams(config: any, filters: any, overrideDimensionSearch = false): any {
         config.params = this.getDynamicConfig(config.params, this.getKeyFromFilter(filters));
         let params: any;
         let dimensionFilters = [];
@@ -40,7 +40,7 @@ export class MetricService {
                 if (exists > -1) {
                     dimensionFilters.splice(exists, 1);
                 }
-                let ignoreFilters = ['dimensionType', 'CustomRange', 'YearRange', 'MonthRange', 'DayRange', 'search', 'pagination', 'view_by', 'download'];
+                let ignoreFilters = ['dimensionType', 'CustomRange', 'YearRange', 'MonthRange', 'DayRange', 'search', 'pagination', 'view_by', 'download', 'filterBy'];
                 if (config?.ignoreGlobalFilters?.length) {
                     ignoreFilters = [...ignoreFilters, ...config.ignoreGlobalFilters];
                 }
@@ -85,17 +85,18 @@ export class MetricService {
                                 });
                             }
                         } else if (['dimension', 'metric', 'dimensionFilter'].includes(key)) {
-                            params.forEach((param: any) => {
-                                param.report_template.template_name += ' - ' + filter;
-                            });
+                            if (filter != "null") {
+                                params.forEach((param: any) => {
+                                    param.report_template.template_name += ' - ' + filter;
+                                });
+                            }
                         } else if (key == 'timeDimension') {
-                            let timeDimension = filter.toLowerCase();
                             params.forEach((param: any) => {
                                 Object.assign(param.report_parameters, {
-                                    'time_dimension': timeDimension,
+                                    'time_dimension': filter,
                                     'order_by': [
                                         {
-                                            'field_name': timeDimension
+                                            'field_name': filter
                                         }
                                     ]
                                 });
@@ -149,7 +150,7 @@ export class MetricService {
                         'value': filters.search.value
                     }];
                     filter = this.getDimensionFilterAnnotate(param.report_parameters?.annotate ?? [], JSON.parse(JSON.stringify(filter)));
-                    if (filter && filter.length > 0 && param.report_parameters.dimensions.includes(filter[0].field)) {
+                    if (filter && filter.length > 0 && (param.report_parameters?.dimensions?.includes(filter[0].field) || overrideDimensionSearch)) {
                         let eachDimensionFilters = [...rowDimensionFilters];
                         eachDimensionFilters.push(filter[0]);
                         overallDimensionFilters.push({
@@ -182,6 +183,7 @@ export class MetricService {
 
         if (filters?.download) {
             Object.assign(url == 'core/report/' ? returnParams : returnParams.report_parameters, {
+                'meta_in_response': true,
                 'download': true
             });
         } else if (filters?.pagination) {
@@ -238,7 +240,12 @@ export class MetricService {
             returnValue = value.toFixed(2);
         } else {
             if (formatValues) {
-                returnValue = NumberFormat.nFormatter(value, decimalsFormat, currencyFormat, maxValue.si)
+                if (maxValue?.si) {
+                    returnValue = NumberFormat.nFormatter(value, decimalsFormat, currencyFormat, maxValue.si);
+                } else {
+                    returnValue = NumberFormat.nFormatter(value, decimalsFormat, currencyFormat);
+                    return currencyPrefix + returnValue.value + ' ' + returnValue.symbol;
+                }
             } else {
                 returnValue = value.toFixed(decimalsFormat);
             }
