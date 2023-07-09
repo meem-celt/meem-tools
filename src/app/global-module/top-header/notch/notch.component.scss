@@ -1,6 +1,6 @@
 @import 'voiro-color';
 
-:host ::ng-deep .quick-graph-details {
+:host ::ng-deep .quick-graph-details-loader {
     min-width: 652px;
     width: 100%;
     height: 64px;
@@ -8,8 +8,14 @@
     background-color: $navbar_bg;
 }
 
-:host ::ng-deep .gridSize {
-    width: 652px;
+.quick-graph-details {
+    height: 64px;
+    border-radius: 0 0 8px 8px;
+    background-color: $navbar_bg;
+}
+
+.gridSize {
+    width: 100%;
 }
 
 gridster-item {

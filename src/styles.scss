@@ -1091,5 +1091,9 @@ input[type="number"]::-webkit-outer-spin-button {
 	
 	&:hover {
 		transform: scale(1.05);
+		
+		> div {
+			color: #FFF !important;
+		}
 	}
 }

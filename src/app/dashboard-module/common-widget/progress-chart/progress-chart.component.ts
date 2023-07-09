@@ -48,7 +48,7 @@ export class ProgressChartComponent implements OnChanges {
     } else if (this.config?.metrics && Object.keys(this.config.metrics).length) {
       let data = Array.isArray(this.data) ? this.data[0] : this.data;
       Object.entries(this.config.metrics).forEach(([key, metric]) => {
-        this.pushChartData(metric['name'] ?? key, data?.[key], metric['color'], metric['bar']);
+        this.pushChartData(metric['name'] ?? key, data?.[key], metric['color'], metric['bar'], metric['shortForm']);
       });
     } else {
       let dimension = '';
@@ -86,13 +86,16 @@ export class ProgressChartComponent implements OnChanges {
       value['width'] = value.value ? ((value.value / maxValue) * 100) : 0;
       value['formattedValue'] = this.metricService.formatValue(maxValueFormat, value.value, true, this.currencyFormat, this.decimalsFormat, false, true, currencyPrefix);
       value['tooltipValue'] = value.value ? this.utils.getcommaSeparatedNumber(value.value, this.numberFormat) : '';
+      if (this.mini && !value?.shortForm) {
+        value.shortForm = value.name.charAt(0);
+      }
     });
   }
 
-  pushChartData(name: string, value: any, color?: string, bar = false) {
+  pushChartData(name: string, value: any, color?: string, bar = false, shortForm?: string) {
     value = value ?? 0;
     color = color ?? this.dataShare.getRandomColor(this.colors);
     this.colors.push(color);
-    this.values.push({ name, value, color, bar });
+    this.values.push({ name, value, color, bar, shortForm });
   }
 }
