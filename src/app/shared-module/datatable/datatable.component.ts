@@ -1322,12 +1322,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   get emptyMessage() {
     if (this.loadingIndicator && this.loaded) {
-      return DatatableState.getLoadingState(this.footerTitle, Object.keys(this.filters).length ? 'Fetching' : 'Finding', this.dataTableHeightClass);
+      return DatatableState.getLoadingState(this.utilService.setClientNameConvention(this.footerTitle), Object.keys(this.filters).length ? 'Fetching' : 'Finding', this.dataTableHeightClass);
     } else if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       if (Object.keys(this.filters).length === 0) {
-        return DatatableState.getEmptyState(this.footerTitle, this.isCreateFromDatatable, this.isTabInSidePane);
+        return DatatableState.getEmptyState(this.utilService.setClientNameConvention(this.footerTitle), this.isCreateFromDatatable, this.isTabInSidePane);
       } else if (this.filters['partner__name']) {
-        return DatatableState.getEmptyState(this.footerTitle, false, this.isTabInSidePane);
+        return DatatableState.getEmptyState(this.utilService.setClientNameConvention(this.footerTitle), false, this.isTabInSidePane);
       } else {
         return DatatableState.getEmptyStateSearch();
       }

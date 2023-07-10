@@ -24,7 +24,7 @@ export class ToolsComponent implements OnInit {
   getButtonConfig(identifier: string, variable: string) {
     this.pageConfig.getButtonConfig(identifier).subscribe(result => {
       if (result?.length) {
-        this[variable] = result.reverse();
+        this[variable] = result;
       } else {
         this[variable] = [];
       }
