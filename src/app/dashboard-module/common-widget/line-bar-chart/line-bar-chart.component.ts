@@ -337,13 +337,13 @@ export class LineBarChartComponent implements OnChanges {
   }
 
   getData() {
-    if (this.firstLoad) {
+    if (this.firstLoad || this.config?.refreshChart) {
       if (!(this.config?.metrics && Object.keys(this.config.metrics).length)) {
         let colors = [];
         Object.entries(this.data[0]).forEach(([key, value], index: number) => {
-          let color = this.config?.colors?.[index] ?? this.dataShare.getRandomColor(colors);
-          colors.push(color);
           if (typeof value == 'number') {
+            let color = this.config?.colors?.[this.chartMetrics?.length] ?? this.dataShare.getRandomColor(colors);
+            colors.push(color);
             this.chartMetrics.push({ 
               key: key,
               name: key,
@@ -354,6 +354,9 @@ export class LineBarChartComponent implements OnChanges {
           }
         });
         if (!this.dimensionGraph) {
+          if (this.trailing && this.config?.trailBar) {
+            this.chartMetrics.sort((x, y) => { return x.key == this.config.trailBar ? -1 : y.key == this.config.trailBar ? 1 : 0; });
+          }
           this.metricsEvent.emit(this.chartMetrics);
         }
       }
@@ -519,6 +522,9 @@ export class LineBarChartComponent implements OnChanges {
                   symbolOffset: [-17.5, 0],
                   itemStyle: {
                     color: this.chartMetrics[j]['color']
+                  },
+                  emphasis: {
+                    disabled: true
                   }
                 };
                 let lineMarkPoint = {
@@ -528,6 +534,9 @@ export class LineBarChartComponent implements OnChanges {
                   symbolSize: [30, 2],
                   itemStyle: {
                     color: this.chartMetrics[j]['color']
+                  },
+                  emphasis: {
+                    disabled: true
                   }
                 };
                 series.markPoint.data.push(triangleMarkPoint);
