@@ -57,7 +57,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.setDefaultValueSelf();
     this.setSearchFilterByKey();
     this.setValueByKey();
-    this.checkIfDisabled();
     this.setValueOnRouteMatch();
     this.setValueIfFieldHasLookUp();
     this.setValueByUrlParams();
@@ -234,16 +233,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       }
     }
     this.cdr.detectChanges();
-  }
-
-  checkIfDisabled() {
-    this.form.controls[this.fields.key].statusChanges.subscribe(res => {
-      if (res === 'DISABLED') {
-        this.fields.disabled = true;
-      } else {
-        this.fields.disabled = false;
-      }
-    });
   }
 
   // Show an error if the pre-populated value has been changed by the user.
