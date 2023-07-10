@@ -163,7 +163,7 @@
                             [hoverIcons]="hoverIcons" [hoverIcon]="row.hoverIcon"
                             [cellValue]="value" (endActionEmitter)="endAction($event, row)" [endKey]="lastColumn.name"
                             [pageComponentActions]="pageComponentActions" [endCellColumn]="lastColumn.columnType"
-                            [cellColumn]="column" [viewBy]="viewBy"></app-cell>
+                            [cellColumn]="column" [viewBy]="globalFilter?.view_by?.label"></app-cell>
                     </ng-template>
                     <!-- end of row cell call back -->
                 </ngx-datatable-column>

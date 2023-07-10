@@ -17,26 +17,28 @@ import { UserService } from 'src/app/_services/user.service';
 export class SupplyCenterComponent implements OnInit, OnDestroy {
   pageName = "supplyCenter";
   globalFilterSubscription: Subscription;
-  globalFilter: any = {};
+  globalFilter: any;
 
   constructor(
     private router: Router,
     private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
-    private userService: UserService) { }
+    private userService: UserService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.dataShare.setPermission(this.userService.userProfileDetails?.is_superuser ? 'admin' : 'edit');
     this.dataShare.setStickyHeaderTitle({ 'page': 'Supply Center', 'title': "Supply Center" });
     this.breadcrumbService.addBreadcrumb({type: 'Supply Center', label: "Supply Center", url: this.router.url });
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(filters => {
-      if (filters && Object.keys(filters).length) {
+      if (filters && Object.keys(filters).length && filters?.['view_by']) {
         Object.keys(filters).forEach(key => {
           if (filters[key] === undefined || filters[key] === null) {
             delete filters[key];
           }
         });
         this.globalFilter = Object.assign({}, filters);
+        this.cdr.detectChanges();
       }
     });
   }

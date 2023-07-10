@@ -24,7 +24,6 @@ import { UserService } from 'src/app/_services/user.service';
 import { MetricService } from 'src/app/_services/metric.service';
 import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { AppConfig } from './../../app.config';
 
 @Component({
   selector: 'app-datatable',
@@ -63,7 +62,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() isTabInSidePane: Boolean;
   @Input() innerView = false;
   @Input() globalFilter: any;
-  @Input() viewBy: string;
   columns: Array<any> = new Array<any>();
   backUpColumnsConfig: Array<any> = new Array<any>();
   dynamicColumns: Array<any> = new Array<any>();
@@ -228,6 +226,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   ngOnChanges(changes: SimpleChanges) {
+    if (changes.limit && changes.limit.currentValue) {
+      this.limit = changes.limit.currentValue
+    } else {
+      if (!this.limit) {
+        this.limit = this.expand ? 20 : 10;
+      }
+    }
     if (changes?.globalFilter?.currentValue && !changes.globalFilter.firstChange) {
       this.datas = [];
       this.searchValue = '';
@@ -271,14 +276,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (changes.minHeight && changes.minHeight.currentValue) {
       this.minHeight = changes.minHeight.currentValue;
       this.toggleMinHeight();
-    }
-
-    if (changes.limit && changes.limit.currentValue) {
-      this.limit = changes.limit.currentValue
-    } else {
-      if (!this.limit) {
-        this.limit = this.expand ? 20 : 10;
-      }
     }
     if (changes.externalData && changes.externalData.currentValue) {
       this.externalData = changes.externalData.currentValue;
@@ -862,7 +859,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         api = this.service.getDataTableRows(finalURL + fields, offset, this.filters, this.limit);
       }
 
-      this.dataAPI = api.subscribe((result) => {
+      this.dataAPI = api.subscribe(result => {
         this.count = result['recordsTotal'];
         this.rows = result?.['results'] ? [...result['results']] : [];
         this.loadingIndicator = false;

@@ -98,7 +98,6 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   loadFromSubscription: string;
   title: string;
   entityTabDataOnNavigation;
-  viewBy: string;
   reportParams = {
     'date_range': {
       'start_date': '',
@@ -175,7 +174,6 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
     });
-    this.viewBy = this.globalFilter?.view_by?.label;
     this.getData(this.pageName);
   }
 
@@ -189,7 +187,6 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes?.globalFilter && (!changes.globalFilter.firstChange && !Utility.deepEqual(changes.globalFilter.previousValue, changes.globalFilter.currentValue))) {
-      this.viewBy = this.globalFilter?.view_by?.label;
       this.getTabCount();
     }
     if (changes.pageName?.currentValue && !changes.pageName.firstChange) {
@@ -676,7 +673,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     if (element?.meta?.isMetricAPI) {
       let config = JSON.parse(JSON.stringify(element.meta ?? {}));
       config.url = element.countEndPoint ?? '';
-      config.params = this.metricService.getViewByReportingParameters(config.params, this.viewBy);
+      config.params = this.metricService.getViewByReportingParameters(config.params, this.globalFilter?.view_by?.label);
       let params = this.metricService.setParams(config, { 'pagination': {
         value: 0,
         offset: 0
