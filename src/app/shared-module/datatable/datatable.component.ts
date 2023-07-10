@@ -1766,7 +1766,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       Object.assign(this.filters, { 'search': { 'value': this.searchValue, 'searchFields': this.searchFields.replaceAll('$', '').split(',') } });
       const params = this.metricService.setDatatableParams(
         config, this.globalFilter, this.filters, this.dynamicDimensions.concat(nonDynamicDimensionKey), this.sortingFilter,
-        this.offset, this.limit);
+        this.offset, this.limit, true);
 
       this.dataShare.showDownloadPopup({
         title: title,
