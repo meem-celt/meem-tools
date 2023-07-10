@@ -512,8 +512,12 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           }
         });
       }
-    } else if (lookUp?.withoutUrl && value?.[lookUp?.setKey]) {
-      this.setValue(value[lookUp.setKey], false);
+    } else if (lookUp?.withoutUrl) {
+      if (value?.[lookUp?.setKey]) {
+        this.setValue(value[lookUp.setKey], false);
+      } else {
+        this.setValue(null, false);
+      }
     }
   }
 
