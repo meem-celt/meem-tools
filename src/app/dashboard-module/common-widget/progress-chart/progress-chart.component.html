@@ -21,7 +21,7 @@
       <div *ngFor="let value of values; let i = index" class="d-flex flex-row">
         <span [style.color]="value.color" tooltip="{{ value.name }}" class="t-10"
           [placement]="i == 0 ? 'right' : (i == values.length - 1 ? 'left' : 'top')">
-          {{ value.shortForm }}: 
+          {{ value.shortForm }}:&nbsp;
         </span>
         <span [style.color]="value.color" tooltip="{{ value.tooltipValue }}" class="t-10"
           [placement]="i == 0 ? 'right' : (i == values.length - 1 ? 'left' : 'top')">

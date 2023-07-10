@@ -43,12 +43,12 @@ export class ProgressChartComponent implements OnChanges {
     if (this.config?.dimensions && Object.keys(this.config.dimensions).length) {
       Object.entries(this.config.dimensions).forEach(([key, dimension]) => {
         let value = Array.isArray(this.data) ? (this.data.find((row: any) => row[dimension['key']] == key)?.[dimension['metric']] ?? 0) : 0;
-        this.pushChartData(dimension['name'] ?? key, value, dimension['color'], dimension['bar']);
+        this.pushChartData(dimension['name'] ?? key, value, dimension['color'], dimension['bar'], dimension['order']);
       });
     } else if (this.config?.metrics && Object.keys(this.config.metrics).length) {
       let data = Array.isArray(this.data) ? this.data[0] : this.data;
       Object.entries(this.config.metrics).forEach(([key, metric]) => {
-        this.pushChartData(metric['name'] ?? key, data?.[key], metric['color'], metric['bar'], metric['shortForm']);
+        this.pushChartData(metric['name'] ?? key, data?.[key], metric['color'], metric['bar'], metric['order'], metric['shortForm']);
       });
     } else {
       let dimension = '';
@@ -75,6 +75,7 @@ export class ProgressChartComponent implements OnChanges {
         });
       }
     }
+    this.values.sort((a, b) => a.order - b.order);
     let barIndex = this.values.findIndex(value => value.bar);
     if (barIndex != -1) {
       let bar = this.values.splice(barIndex, 1);
@@ -92,10 +93,10 @@ export class ProgressChartComponent implements OnChanges {
     });
   }
 
-  pushChartData(name: string, value: any, color?: string, bar = false, shortForm?: string) {
+  pushChartData(name: string, value: any, color?: string, bar = false, order = 0, shortForm?: string) {
     value = value ?? 0;
     color = color ?? this.dataShare.getRandomColor(this.colors);
     this.colors.push(color);
-    this.values.push({ name, value, color, bar, shortForm });
+    this.values.push({ name, value, color, bar, order, shortForm });
   }
 }

@@ -14,6 +14,7 @@ import { ChartCellComponent } from './common-widget/table-chart/chart-cell/chart
 import { TableChartComponent } from './common-widget/table-chart/table-chart.component';
 import { ListPieChartComponent } from './common-widget/list-pie-chart/list-pie-chart.component';
 import { DashboardDropdownComponent } from './common-widget/list-pie-chart/dashboard-dropdown/dashboard-dropdown.component';
+import { NotchHoverChartComponent } from './common-widget/notch-hover-chart/notch-hover-chart.component';
 import { InfoComponent } from './common-widget/info/info.component';
 import { TodayComponent } from './common-widget/today/today.component';
 import { DashboardRoutingModule } from './dashboard-routing.module';
@@ -37,7 +38,8 @@ import { NgxEchartsModule } from 'ngx-echarts';
     ListPieChartComponent,
     DashboardDropdownComponent,
     InfoComponent,
-    TodayComponent
+    TodayComponent,
+    NotchHoverChartComponent
   ],
   imports: [
     SharedModuleModule,

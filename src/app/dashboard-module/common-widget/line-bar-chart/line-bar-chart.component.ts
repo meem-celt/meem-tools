@@ -247,7 +247,7 @@ export class LineBarChartComponent implements OnChanges {
       smooth: this.smooth,
       showSymbol: this.mini,
       symbol: 'circle',
-      symbolSize: this.mini ? 2 : 10
+      symbolSize: this.mini ? 2.5 : 10
     };
     this.barSeries = {
       type: 'bar',
@@ -358,6 +358,9 @@ export class LineBarChartComponent implements OnChanges {
     if (this.firstLoad || this.config?.refreshChart) {
       if (!(this.config?.metrics && Object.keys(this.config.metrics).length)) {
         let colors = [];
+        if (!this.data?.length) {
+          return;
+        }
         Object.entries(this.data[0]).forEach(([key, value], index: number) => {
           if (typeof value == 'number') {
             let color = this.config?.colors?.[this.chartMetrics?.length] ?? this.dataShare.getRandomColor(colors);
@@ -480,7 +483,7 @@ export class LineBarChartComponent implements OnChanges {
             },
             lineStyle: {
               color: element['color'],
-              width: 1
+              width: 0.5
             }
           });
         } else {
