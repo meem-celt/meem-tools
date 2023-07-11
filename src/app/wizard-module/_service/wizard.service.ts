@@ -242,7 +242,6 @@ export class WizardService {
             title = duplicateData ? 'duplicated' : (id ? 'updated' : 'created');
             successMessage = metaDataURL.successMessage.replace('created', title);
             errorMessage = isPartialUpdate && metaDataURL?.partialUpdateMessage ? metaDataURL.partialUpdateMessage : metaDataURL.errorMessage.replace('created', title);
-            console.log(errorMessage)
             this.utilService.setToast(!isError ? successMessage : errorMessage, !isError ? 'success' : 'error');
         }
         if (!this.wizardData?.meta?.api_urls?.length || this.apiCount === this.wizardData.meta.api_urls.length) {
