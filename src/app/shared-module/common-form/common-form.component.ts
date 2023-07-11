@@ -580,7 +580,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
           if (this.formValueSubscription) {
             this.formValueSubscription.unsubscribe();
           }
-          this.formValueSubscription = this.form.valueChanges.pipe(debounceTime(this.firstLoadOnSubmitChange ? 0 : 1000)).subscribe(() => {
+          this.formValueSubscription = this.form.valueChanges.subscribe(() => {
             let processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue(), this.form['isEditForm']);
             processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.fields);
             let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
