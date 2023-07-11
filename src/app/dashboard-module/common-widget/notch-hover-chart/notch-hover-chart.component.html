@@ -12,7 +12,7 @@
         <div class="graph-tooltip position-fixed"></div>
         <div class="header-notch-hover-graph d-flex flex-column px-3 pt-1 mt-2 rounded position-fixed">
             <div class="py-2 d-flex justify-content-between">
-                <div *ngFor="let metric of chartMetrics; let i = index" class="d-flex flex-column">
+                <div *ngFor="let metric of chartMetrics; let i = index" class="d-flex flex-column align-items-center">
                     <span class="sbh-14 w-color op8" [tooltip]="metric.total ? (metric.total | formatNumberCommas : { 'type': 'number' }) : ''">
                         {{ metric.total | numberFormat: 0 : 'en-US' }}
                     </span>

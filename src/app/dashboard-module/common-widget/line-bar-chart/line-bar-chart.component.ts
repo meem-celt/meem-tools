@@ -67,8 +67,8 @@ export class LineBarChartComponent implements OnChanges {
           }
         }
         let tooltip = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ms-3 mb-1">';
-        tooltip += title + '</span></div><div class="d-flex flex-row align-items-center pt-1">';
-        tooltip += '<div class="d-flex flex-column align-items-start pe-3">';
+        tooltip += title + '</span></div><div class="d-flex flex-row align-items-stretch pt-1">';
+        tooltip += '<div class="d-flex flex-column align-items-start pe-3 justify-content-around">';
         let metrics = [...(this.dimensionGraph ? this.chartDimensions.filter(dimension => {
           return typeof this.dimensionGraph != 'string' || this.subFilter?.[this.dimensionGraph].map((value: any) => value.name).includes(dimension.key);
         }) : this.chartMetrics)];
@@ -77,7 +77,7 @@ export class LineBarChartComponent implements OnChanges {
           tooltip += '<span class="circtangle me-2" style="background-color: ' + metrics[i].color + ';">';
           tooltip += '</span></div><div class="sub-text l-color text-uppercase">' + (metrics[i]?.name ?? metrics[i]?.key) + '</div></div>';
         }
-        tooltip += '</div><div class="d-flex flex-column align-items-end">';
+        tooltip += '</div><div class="d-flex flex-column align-items-end justify-content-around">';
         for (let j = 0; j < metrics.length; j++) {
           let value: any;
           if (this.dimensions && !this.dimensionGraph) {
