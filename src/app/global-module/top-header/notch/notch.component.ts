@@ -7,7 +7,6 @@ import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { addDays, eachDayOfInterval } from 'date-fns/esm';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
 
@@ -92,12 +91,7 @@ export class NotchComponent implements OnInit {
   @ViewChild('targetArrow') targetArrow: ElementRef;
   @ViewChild('bookedArrow') bookedArrow: ElementRef;
 
-  // Mixpanel
-  startTime: number;
-  endTime: number;
-
   constructor(private service: ApiService,
-    private mixpanelService: MixpanelService,
     private preference: PrefrencesService,
     private router: Router,
     private utils: UtilsService,
@@ -163,7 +157,6 @@ export class NotchComponent implements OnInit {
   }
 
   getData() {
-    this.startTime = new Date().getTime();
     this.service.getNotchData().subscribe({ next: result => {
       Object.keys(result).forEach((obj)=>{
         if(obj==='new_campaigns'){  
@@ -231,8 +224,6 @@ export class NotchComponent implements OnInit {
         low: 0
       }
       this.cdr.detectChanges();
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent();
     }, error: error => {
       if (!this.ran) {
         this.ran = true;
@@ -264,11 +255,6 @@ export class NotchComponent implements OnInit {
         this.targetArrow.nativeElement.setAttribute('style', 'right:' + (bookedRight - 1) + 'px');
       }
     }
-  }
-
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated('Sticky Header Widget', false, this.startTime, this.endTime);
   }
   
   clickAbiltyOnCampaign() {
