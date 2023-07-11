@@ -740,13 +740,23 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     } 
   }
 
-  @HostListener('document:mousedown', ['$event'])
-  onGlobalClick(event): void {
-    if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
-      this.show ? this.form.controls[this.fields.key].markAsTouched() : '';
-      this.show = false;
-    } else if (!this.show) {
-      this.fetchDropdOwnData = false;
+  addListener() {
+    if (this.show) {
+      document.addEventListener('click', this.handler.bind(this));
+    } else {
+      document.removeEventListener('click', this.handler.bind(this));
+    }
+  }
+
+  handler(event: PointerEvent): void {
+    if (this.show) {
+      if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
+        this.show ? this.form.controls[this.fields.key].markAsTouched() : '';
+        this.show = false;
+      } else if (!this.show) {
+        this.fetchDropdOwnData = false;
+      }
+      this.cdr.detectChanges();
     }
   }
 
