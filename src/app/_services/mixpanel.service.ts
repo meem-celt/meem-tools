@@ -51,10 +51,6 @@ export class MixpanelService {
     };
     this.track('PageLoaded', obj);
   }
-  
-  detailPageLoad(name: string, data: any) {
-    this.track(name, data);
-  }
 
   /********** LOGIN EVENTS **********/
   loggedIn() {
