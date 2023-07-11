@@ -123,15 +123,6 @@ export class MixpanelService {
     this.track('DataTableActions', obj);
   }
 
-  /***************** DASHBOARD EVENT **************/
-  customDashboard(dashboardName: string, cardName: string) {
-    let obj = {
-      'DashboardName': dashboardName,
-      'CardName': cardName
-    };
-    this.track('CustomDashboard', obj);
-  }
-
   /***************** REPORT EVENTS **************/
   reportGenerated(format: string, name: string, type: string) {
     let obj = {
