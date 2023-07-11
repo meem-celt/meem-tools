@@ -42,7 +42,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Input() submitOnChange: boolean;
   @Input() sessionStorageDelete = false;
   @Input() column = false;
-  firstLoadOnSubmitChange = true;
   acceptExternalData: boolean;
   fieldsData: any;
   subTitle: any;
