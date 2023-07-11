@@ -8,7 +8,9 @@
     <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" [attr.aria-labelledby]="fields.key">
         <ng-container *ngFor="let option of options">
             <li role="menuitem"><a class="dropdown-item t-12 py-2" (click)="handleOptionChange(option)"
-                [ngClass]="(selectedOption && selectedOption[labelField] == option[labelField]) ? 'active' : ''">{{ option[labelField] }}</a></li>
+                [ngClass]="(selectedOption && selectedOption[labelField] == option[labelField]) ? 'active' : ''">
+                {{ option[labelField] | clientNameConvention | async }}
+            </a></li>
         </ng-container>
     </ul>
 </div>

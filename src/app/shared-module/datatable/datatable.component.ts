@@ -113,7 +113,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   customColumns = [];
   customPageHeader: string = '';
   columnSelectionAble: boolean = false;
-  uiElement: string;
   searchValue: string = '';
   searchFields: string = '';
   dTMeta: DTMeta[];
@@ -125,11 +124,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   middleBtnClick: boolean = false;
   ctrlBtnHeld: boolean = false;
 
-  //DT dropDownActions
-  dropDown: boolean = false;
-  dropDownOptions = [];
-  show: boolean = false;
-  selectedOption: any;
   // temp1: any;
   private subject: Subject<any> = new Subject();
 
@@ -206,7 +200,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       }
     });
     this.getButtonConfigForDatatable();
-    this.getDataTableDropDown();
     this.loadingIndicator = true;
     this.pageComponent();
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(filters => {
@@ -311,7 +304,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   setExternalData() {
     this.selected = [];
-    this.selectedOption = undefined;
     this.fetch(this.offset);
   }
 
@@ -324,30 +316,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
-  dropDownOptionChange(option) {
-    this.selectedOption = (this.selectedOption && this.selectedOption == option.label) ? undefined : option.label;
-    if (this.selectedOption) {
-      let data = { rowData: this.selected, selectedOption: option.value };
-      this.dropDownActionEmitter.emit(data);
-    }
-  }
-
   @HostListener('window:resize', ['$event'])
   onResize(event) {
     if (this.table) {
       this.table.recalculate();
       this.table.recalculateColumns();
     }
-  }
-
-  getDataTableDropDown() {
-    let fields = "id,name,display_name,value,label,orderingNumber";
-    this.service.getDropdownOptions(fields, 'dataTables__id=' + this.dataTableId).subscribe((result) => {
-      if (result.length > 0) {
-        this.dropDown = true;
-        this.dropDownOptions = result;
-      }
-    });
   }
 
   resetTable() {
@@ -592,9 +566,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.downloadAble = result.download;
           this.filterAble = result.filters;
           this.columnSelectionAble = result.columnSelection;
-          if (result.ui_element) {
-            this.uiElement = result.ui_element.name;
-          }
           this.columns.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
           // Logic to make sure meta column is always the last column
           let meta_column = this.columns.find(column => column.columnType === 'meta');
@@ -910,7 +881,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         }
       } else {
         this.isMetrics = false;
-        this.dataAPI = this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit)
+        let urlWithoutInitialFilter;
+        if (this.dataTableMeta?.['resetURLOnFilters']?.['url'] && Object.keys(this.filters).length > 0
+          && Array.isArray(this.dataTableMeta['resetURLOnFilters']?.['filterKeys']) && this.dataTableMeta['resetURLOnFilters']['filterKeys'].some(el => this.filters.hasOwnProperty(el))) {
+          const meta = this.dataTableMeta?.['resetURLOnFilters']
+          urlWithoutInitialFilter = meta['url'] + (meta['urlIdKey'] ? meta['urlIdKey'] + '=' + this.urlId + '&' : '');
+        }
+        const finalURL = urlWithoutInitialFilter ?? this.tableApiURL;
+        this.dataAPI = this.service.getDataTableRows(finalURL + fields, offset, this.filters, this.limit)
           .subscribe((result) => {
             this.count = result['recordsTotal'];
             this.rows = [...result['results']];

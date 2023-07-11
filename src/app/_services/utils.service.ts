@@ -947,9 +947,13 @@ export class UtilsService {
       const endDateParam = currentConfigMeta['setParamsByDateString']['endDateParam'];
       let finalParams = {};
       let dateFormatData = Utility.setDateFormatBasedOnString(key);
-      if(Array.isArray(dateFormatData) && dateFormatData.length === 2  && (startDateParam || endDateParam)) {
-        startDateParam ? finalParams[startDateParam] = dateFormatData[0] : '';
-        endDateParam ? finalParams[endDateParam] = dateFormatData[1] : '';
+      if(Array.isArray(dateFormatData) && dateFormatData.length === 2) {
+        if((startDateParam || endDateParam)) {
+          startDateParam ? finalParams[startDateParam] = dateFormatData[0] : '';
+          endDateParam ? finalParams[endDateParam] = dateFormatData[1] : ''; 
+        } else {
+          finalParams[currentConfigMeta['setParamsByDateString']['param']] = dateFormatData.join(',');
+        }
       } else if(dateFormatData && currentConfigMeta?.['setParamsByDateString']?.['param']){
         finalParams[currentConfigMeta['setParamsByDateString']['param']] = dateFormatData;
       }
@@ -984,8 +988,9 @@ export class UtilsService {
       const controls = formArray.controls?.[index]?.['controls'] ?? '';
       if (controls) {
         formArray.controls[index]['customError'] = [];
-        if (response.hasOwnProperty("id")) {
-          controls['id'].setValue(response['id']);
+        const identifier = meta?.['updateFieldIdentifier'] ?? 'id';
+        if (response.hasOwnProperty(identifier)) {
+          controls[identifier].setValue(response[identifier]);
           if (meta?.['updateFieldsAfterSubmit'] && Array.isArray(meta['updateFieldsAfterSubmit'])) {
             meta['updateFieldsAfterSubmit'].forEach(el => {
               controls[el] ? controls[el].setValue(response[el]) : '';
