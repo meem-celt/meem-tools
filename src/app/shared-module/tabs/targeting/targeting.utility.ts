@@ -457,6 +457,12 @@ export class TargetingUtlity {
                                     }
                                 });
                             }
+                            let field = allFormConfigurations[preset.code][0]['fields'].find(item => item.key === key);
+                            if (field['metaData'] && field['metaData']['replaceKeyWith']) {
+                                submissionData['targetingJSON'][preset.code][field['metaData']['replaceKeyWith']] = values;
+                            } else {
+                                submissionData['targetingJSON'][preset.code][key] = values;
+                            }
                         } else {
                             if (currentForm.value[key] && preset.form__name != 'contentTargeting') {
                                 if (preset.meta && preset.meta['custom_parameter_targeting']) {
