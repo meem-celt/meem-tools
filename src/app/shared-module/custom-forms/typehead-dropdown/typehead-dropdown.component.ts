@@ -105,6 +105,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.showValue = this.getValue();
         this.cdr.detectChanges();
       });
+      setTimeout(() => {
+        this.showValue = this.getValue();
+        this.cdr.detectChanges();
+      }, 500);
 
     // Add the All option if selected in metadata
     if (this.fields['metaData']['showAll']) {
