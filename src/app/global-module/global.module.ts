@@ -37,6 +37,7 @@ import { DataShareService } from '../_services/dataShare.service';
 import { UserService } from '../_services/user.service';
 import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 
+import { DashboardModule } from '../dashboard-module/dashboard.module';
 import { CommonSidePaneModule } from 'src/app/common-side-pane/common-side-pane.module';
 import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
@@ -44,7 +45,6 @@ import { ModalModule } from 'ngx-bootstrap/modal';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { ImageCropperModule } from 'ngx-image-cropper';
-import { ChartistModule } from 'ng-chartist';
 
 @NgModule({
   declarations: [
@@ -82,7 +82,7 @@ import { ChartistModule } from 'ng-chartist';
     BsDropdownModule.forRoot(),
     NgxFileDropModule,
     ImageCropperModule,
-    ChartistModule
+    DashboardModule
   ],
   exports: [
     AnalyticsComponent,

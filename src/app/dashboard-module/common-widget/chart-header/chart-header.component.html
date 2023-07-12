@@ -1,4 +1,4 @@
-<div *ngIf="!config.hideHeader" class="options-row m-0 d-flex justify-content-between">
+<div *ngIf="!config.hideHeader" class="options-row m-0 justify-content-between" [ngClass]="mini ? 'd-none' : 'd-flex'">
     <div *ngIf="!(searchInput && config.width == 1 && !expanded)" class="d-flex align-items-center pw-color">
         <span class="sbh-14">{{ (config.title ?? '') | clientNameConvention | async }}</span>
         <span *ngIf="config?.tooltip" class="icon3-info-2 ic-16 ps-1" container="body" [tooltip]="config.tooltip"></span>
