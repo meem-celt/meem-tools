@@ -1,4 +1,4 @@
-<div class="d-flex flex-column justify-content-around h-100 mr-3 pt-2" (mouseenter)="isTooltip = true"
+<div class="d-flex flex-column justify-content-around h-100 mr-3 pt-2" (mouseenter)="isTooltip = (data?.length && true)"
     (mouseleave)="isTooltip = false">
     <div *ngFor="let metric of chartMetrics; let i = index" class="d-flex justify-content-around" style="pointer-events: none;">
         <span class="sbh-10 mr-3 ts8 w-21 align-self-end text-uppercase" [style]="'color: ' + metric.color">
