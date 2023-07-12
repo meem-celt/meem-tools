@@ -2,7 +2,6 @@ import { Component, Input, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, 
 import { Subscription } from 'rxjs';
 import { formatDistanceToNowStrict } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -20,11 +19,7 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
   keyReplace = new Array();
   reloadSubscription: Subscription;
 
-  // Mixpanel
-  startTime: number;
-  endTime: number;
-
-  constructor(private service: ApiService, private mixpanelService: MixpanelService, private dataShare: DataShareService,
+  constructor(private service: ApiService, private dataShare: DataShareService,
     private cdr: ChangeDetectorRef) { }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -49,7 +44,6 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
   }
 
   getTicketTimeline() {
-    this.startTime = new Date().getTime();
     this.service.getTicketTimeline(this.id).subscribe(result => {
       let morphTimeline = [];
       result.results.forEach((item: any) => {
@@ -81,8 +75,6 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
       })
       this.timeline = this.formatTimeline(morphTimeline);
       this.loaded = true;
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent();
       this.cdr.detectChanges();
     })
   }
@@ -144,10 +136,5 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
       }
     })
     return timeline;
-  }
-
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated('Ticket Timeline', false, this.startTime, this.endTime);
   }
 }

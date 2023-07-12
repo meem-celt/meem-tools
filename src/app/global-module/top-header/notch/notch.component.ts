@@ -24,7 +24,7 @@ export class NotchComponent implements OnInit {
   getDashboardConfig() {
     this.service.getConfiguration('type=Dashboard').subscribe((result) => {
       let dashboard = result.find(dash => dash.name == 'Notch');
-      // this.hideNotch = dashboard?.config?.hide;
+      this.hideNotch = dashboard?.config?.hide;
       if (dashboard?.config?.cards?.length && !this.hideNotch) {
         this.width = (105 * dashboard.config.cards.reduce((acc: number, card: any) => { return acc + (card?.width ?? 1) }, 0)) - 10;
         this.service.getConfiguration('type=Card&name__in=' + dashboard.config.cards.map((cardThrough: any) => cardThrough?.card ?? '').join(',')).subscribe(cards => {
