@@ -78,9 +78,6 @@ export class WizardService {
     }
 
     changeParamForSubmit(formData: any, wizardData: any, id: string, duplicateData: boolean) {
-        if (id && !duplicateData) {
-            formData = { id: parseInt(id, 0), ...formData };
-        }
         if (wizardData?.meta?.changeParamForSubmit) {
             wizardData['meta']['changeParamForSubmit'].forEach((el: any) => {
                 if (el['matches']) {
@@ -156,6 +153,13 @@ export class WizardService {
         }
         if (getKeyFromResponse) {
             createEditUrl = eval(metaDataURL['url']);
+        }
+        if (!newSubmitFormData || (typeof newSubmitFormData == 'object' && !Array.isArray(newSubmitFormData) && !Object.keys(newSubmitFormData).length)) {
+            if (metaDataURL?.setResponseKey && metaDataURL?.setKeyFromResponse && id) {
+                this.responseFromApi = id;
+            }
+            this.toNavigate(isError, metaDataURL, id, duplicateData, true);
+            return true;
         }
         let api: Observable<any>;
         if (metaDataURL['isArray']) {
