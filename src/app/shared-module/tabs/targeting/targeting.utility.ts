@@ -606,9 +606,19 @@ export class TargetingUtlity {
                         if (formValues && Array.isArray(formValues)) {
                             formValues.forEach(value => {
                                 if (!Object.values(value).includes('') && Object.keys(value).some(key => value[key] !== undefined)) {
-                                    if (value['access'] && value['access'].hasOwnProperty('id')) {
-                                        value['access'] = value['access']['name'];
-                                    }
+                                    Object.keys(value).forEach(eachKey => {
+                                        if (eachKey == 'access') {
+                                            if (value[eachKey] && value[eachKey].hasOwnProperty('id')) {
+                                                value[eachKey] = value[eachKey]['name'];
+                                            }
+                                        } else if (!formWizard && typeof value[eachKey] == 'object') {
+                                            if (Array.isArray(value[eachKey])) {
+                                                value[eachKey] = value[eachKey].map((el: any) => el.id);
+                                            } else {
+                                                value[eachKey] = value[eachKey]?.id ?? value[eachKey];
+                                            }
+                                        }
+                                    });
                                     valueArr.push(value);
                                 }
                             });
