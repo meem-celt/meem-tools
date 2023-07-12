@@ -1,8 +1,7 @@
-import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { Router } from '@angular/router';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -19,16 +18,11 @@ export class GoalDeliveryStatusComponent implements OnInit {
   expandDeliveryStatus = false;
   width = "60%";
   loaded = false;
-  
-  // Mixpanel
-  startTime: number;
-  endTime: number;
 
-  constructor(private service: ApiService, private router: Router, private mixpanelService: MixpanelService, 
-    public utils: UtilsService, private cdr: ChangeDetectorRef) { }
+  constructor(private service: ApiService, private router: Router, 
+    public utils: UtilsService) { }
 
   ngOnInit() {
-    this.startTime = new Date().getTime();
     const goalId = this.router.url.split('goalDetail/')[1];
     this.service.getGoalStateDataById(goalId)
       .subscribe((result: any) => {
@@ -46,8 +40,6 @@ export class GoalDeliveryStatusComponent implements OnInit {
         else if (result.state.includes("on_track")) {
           this.deliveryData['on_track'] = "#979797";
         }
-        this.endTime = new Date().getTime();
-        this.mixpanelWidgetEvent();
       });
   }
 
@@ -62,20 +54,11 @@ export class GoalDeliveryStatusComponent implements OnInit {
   }
 
   expandView() {
-    this.startTime = new Date().getTime();
     this.expandDeliveryStatus = !this.expandDeliveryStatus;
     this.expandEvent.emit(this.expandDeliveryStatus);
-    this.endTime = new Date().getTime();
-    this.mixpanelWidgetEvent();
   }
 
   getPercentage(bookedRevenue, deliveredRevenue) {
     return Math.round((bookedRevenue / deliveredRevenue) * 100).toString().concat("%");
-  }
-
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated('Goal Delivery Status', this.expandDeliveryStatus, this.startTime, this.endTime);
-    this.cdr.detectChanges();
   }
 }

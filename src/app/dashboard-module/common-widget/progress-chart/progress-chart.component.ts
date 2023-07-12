@@ -13,6 +13,7 @@ import { NumberFormat } from 'src/app/_utility/NumberFormat';
 export class ProgressChartComponent implements OnChanges {
   @Input() config: any;
   @Input() data: any[];
+  @Input() mini: boolean;
   currency: string;
   currencyFormat: string;
   decimalsFormat: number;
@@ -42,11 +43,12 @@ export class ProgressChartComponent implements OnChanges {
     if (this.config?.dimensions && Object.keys(this.config.dimensions).length) {
       Object.entries(this.config.dimensions).forEach(([key, dimension]) => {
         let value = Array.isArray(this.data) ? (this.data.find((row: any) => row[dimension['key']] == key)?.[dimension['metric']] ?? 0) : 0;
-        this.pushChartData(dimension['name'] ?? key, value, dimension['color'], dimension['bar']);
+        this.pushChartData(dimension['name'] ?? key, value, dimension['color'], dimension['bar'], dimension['order']);
       });
     } else if (this.config?.metrics && Object.keys(this.config.metrics).length) {
+      let data = Array.isArray(this.data) ? this.data[0] : this.data;
       Object.entries(this.config.metrics).forEach(([key, metric]) => {
-        this.pushChartData(metric['name'] ?? key, this.data[key], metric['color'], metric['bar']);
+        this.pushChartData(metric['name'] ?? key, data?.[key], metric['color'], metric['bar'], metric['order'], metric['shortForm']);
       });
     } else {
       let dimension = '';
@@ -73,6 +75,7 @@ export class ProgressChartComponent implements OnChanges {
         });
       }
     }
+    this.values.sort((a, b) => a.order - b.order);
     let barIndex = this.values.findIndex(value => value.bar);
     if (barIndex != -1) {
       let bar = this.values.splice(barIndex, 1);
@@ -84,13 +87,16 @@ export class ProgressChartComponent implements OnChanges {
       value['width'] = value.value ? ((value.value / maxValue) * 100) : 0;
       value['formattedValue'] = this.metricService.formatValue(maxValueFormat, value.value, true, this.currencyFormat, this.decimalsFormat, false, true, currencyPrefix);
       value['tooltipValue'] = value.value ? this.utils.getcommaSeparatedNumber(value.value, this.numberFormat) : '';
+      if (this.mini && !value?.shortForm) {
+        value.shortForm = value.name.charAt(0);
+      }
     });
   }
 
-  pushChartData(name: string, value: any, color?: string, bar = false) {
+  pushChartData(name: string, value: any, color?: string, bar = false, order = 0, shortForm?: string) {
     value = value ?? 0;
     color = color ?? this.dataShare.getRandomColor(this.colors);
     this.colors.push(color);
-    this.values.push({ name, value, color, bar });
+    this.values.push({ name, value, color, bar, order, shortForm });
   }
 }
