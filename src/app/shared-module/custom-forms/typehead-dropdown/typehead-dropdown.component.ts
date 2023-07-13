@@ -100,15 +100,11 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           this.setValueOnChange();
         } else {
           this.valueDropDown = {};
-          this.initial_state = true;;
+          this.initial_state = true;
+          this.showValue = this.getValue();
         }
-        this.showValue = this.getValue();
         this.cdr.detectChanges();
       });
-      setTimeout(() => {
-        this.showValue = this.getValue();
-        this.cdr.detectChanges();
-      }, 500);
 
     // Add the All option if selected in metadata
     if (this.fields['metaData']['showAll']) {
@@ -233,6 +229,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.initial_state = false;
       }
     }
+    this.showValue = this.getValue();
     this.cdr.detectChanges();
   }
 
