@@ -355,12 +355,12 @@ export class LineBarChartComponent implements OnChanges {
   }
 
   getData() {
+    if (!this.data?.length) {
+      return;
+    }
     if (this.firstLoad || this.config?.refreshChart) {
       if (!(this.config?.metrics && Object.keys(this.config.metrics).length)) {
         let colors = [];
-        if (!this.data?.length) {
-          return;
-        }
         Object.entries(this.data[0]).forEach(([key, value], index: number) => {
           if (typeof value == 'number') {
             let color = this.config?.colors?.[this.chartMetrics?.length] ?? this.dataShare.getRandomColor(colors);
