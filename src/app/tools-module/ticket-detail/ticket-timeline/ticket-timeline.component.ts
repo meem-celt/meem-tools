@@ -2,7 +2,6 @@ import { Component, Input, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, 
 import { Subscription } from 'rxjs';
 import { formatDistanceToNowStrict } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -15,24 +14,13 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
   @Input() showHeader = true;
   @Input() id: number;
   timeline: any;
-  component = 'TicketTimelineComponent';
   loaded: boolean = false;
   exceptions = new Array();
   keyReplace = new Array();
   reloadSubscription: Subscription;
 
-  // Mixpanel
-  startTime: number;
-  endTime: number;
-
-  constructor(private service: ApiService, private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef,private dataShare: DataShareService) { 
-    this.service.getComponentConfig(this.component).subscribe(component => {
-      if (component?.[0]?.config) {
-        this.exceptions = component[0].config.hasOwnProperty('exceptions') ? component[0].config['exceptions'] : [];
-        this.keyReplace = component[0].config.hasOwnProperty('keyReplace') ? component[0].config['keyReplace'] : [];
-      }
-    });
-  }
+  constructor(private service: ApiService, private dataShare: DataShareService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.id?.currentValue) {
@@ -41,6 +29,13 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
+    this.service.getConfiguration('type=ComponentConfig&name=TicketTimelineComponent').subscribe(component => {
+      if (component?.[0]?.config) {
+        this.exceptions = component[0].config.hasOwnProperty('exceptions') ? component[0].config['exceptions'] : [];
+        this.keyReplace = component[0].config.hasOwnProperty('keyReplace') ? component[0].config['keyReplace'] : [];
+      }
+    });
+
     this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
       if (result === true) {
         this.getTicketTimeline();
@@ -49,7 +44,6 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
   }
 
   getTicketTimeline() {
-    this.startTime = new Date().getTime();
     this.service.getTicketTimeline(this.id).subscribe(result => {
       let morphTimeline = [];
       result.results.forEach((item: any) => {
@@ -81,8 +75,6 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
       })
       this.timeline = this.formatTimeline(morphTimeline);
       this.loaded = true;
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent();
       this.cdr.detectChanges();
     })
   }
@@ -144,10 +136,5 @@ export class TicketTimelineComponent implements OnInit, OnChanges {
       }
     })
     return timeline;
-  }
-
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated('Ticket Timeline', false, this.startTime, this.endTime);
   }
 }

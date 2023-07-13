@@ -1,3 +1,4 @@
+import { toDate, add, format } from 'date-fns/esm';
 import { DateRange } from '../_utility/DateRange';
 export class DatatableUrlReform {
     static urlReform(url) {
@@ -13,6 +14,8 @@ export class DatatableUrlReform {
             url = url.slice(0, index) + dateRange + url.slice(url.indexOf('&'));
         } else if (url.includes('today')) {
             url = url.replaceAll('{today}', dateString);
+        } else if (url.includes('year')) {
+            url = url.replaceAll('{year}', (format(new Date(), 'yyyy-MM-dd') + ',' + format(toDate(add(new Date(), { days: 365 })), 'yyyy-MM-dd')));
         }
         return url;
     }

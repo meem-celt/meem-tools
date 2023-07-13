@@ -23,6 +23,7 @@ export class ChartHeaderComponent implements OnInit, OnDestroy {
     @Input() resultArrived = false;
     @Input() resultEmpty = false;
     @Input() expanded = false;
+    @Input() mini: boolean;
     initialLoad = false;
     formLoaded = false;
     legend: string;
@@ -39,13 +40,13 @@ export class ChartHeaderComponent implements OnInit, OnDestroy {
             this.searchValue = searchTextValue;
             this.searchEmit.emit(searchTextValue);
         });
+        this.formBottom = this.config?.formBottom;
         if (this.config?.chartSwitch) {
             this.chartSwitch = this.config.chartSwitch.map((chartType: string) => { return { type: chartType, icon: this.getIcon(chartType) }; });
         }
         if (['Bar', 'Line', 'Combine'].includes(this.chartType)) {
-            this.legend = this.config.height == 1 ? 'top' : 'bottom';
+            this.legend = this.config.height == 1 || this.formBottom ? 'top' : 'bottom';
         }
-        this.formBottom = this.config?.formBottom;
     }
 
     getIcon(chartType: string) {
@@ -73,6 +74,8 @@ export class ChartHeaderComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
-        this.searchSubscription.unsubscribe();
+        if (this.searchSubscription) {
+            this.searchSubscription.unsubscribe();
+        }
     }
 }

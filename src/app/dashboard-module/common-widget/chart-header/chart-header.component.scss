@@ -1,7 +1,7 @@
 @import 'voiro-color';
 
 .options-row {
-    height: 50px;
+    min-height: 50px;
     border-bottom: 1px solid $dashboard-row-border;
     padding: 0 16px;
 }
@@ -17,7 +17,7 @@
 
 .note-message {
     border-bottom: 1px solid $dashboard-row-border;
-    height: 50px;
+    min-height: 50px;
 }
 
 .date-toggler {
@@ -42,24 +42,6 @@
             border-radius: 13px;
             background-color: $toggler-active-bg;
             opacity: 1;
-        }
-    }
-}
-
-.table-tabs {
-    border-radius: 13px;
-    background-color: $toggler-bg;
-
-    .option {
-        cursor: pointer;
-        color: $light-gray;
-        text-align: center;
-
-        &.active {
-            cursor: default;
-            color: white;
-            border-radius: 13px;
-            background-color: $toggler-active-bg;
         }
     }
 }

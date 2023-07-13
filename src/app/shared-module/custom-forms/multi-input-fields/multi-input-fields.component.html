@@ -5,12 +5,19 @@
                 <app-input-fields *ngFor="let field of formFields" [hideLabel]="meta?.tableFormat && i != 0"
                     [ngClass]="(isVertical ? ((a.get(field.key)?.touched || a.get(field.key)?.dirty) && a.get(field.key)?.invalid ? 'mb-3' : '') : (!field?.metaData?.isHidden) ? 'me-2' : '') + ' ' + (field?.metaData?.extraCSS ?? '')" 
                     [ngStyle]="field?.metaData?.style" [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
+                <div *ngIf="isDuplicate" class="d-flex mt-4 ms-3 pt-3 pb-1 cursor">
+                    <span class="justify-content-center align-items-center pt-1 icon2-duplicate" [tooltip]="'Duplicate'" placement="top" (click)="duplicateItem(a,i);"></span>
+                </div>
                 <div class="hover-options-text ms-3 justify-content-center remove-button pe-2 pb-1"
                     [ngClass]="[meta?.isRemoveButtonHidden || (meta?.hideRemoveButtonBasedOnKey && !a?.value?.[meta.hideRemoveButtonBasedOnKey]) ? 'd-none' : (isVertical ? 'd-flex' : 'd-flex cursor'), (meta?.tableFormat && i !== 0) ? 'mt-3' : 'mt-4 pt-3']"
                     (click)="!isVertical && deleteItem(i)">
                     <span [ngClass]="isVertical ? 'btn btn-secondary btn-failed align-items-center mb-2' : 'icon2-cross ic-12 cg-color mt-1'"
                         (click)="isVertical && deleteItem(i)">{{ isVertical ? ' - Remove' : '' }}</span>
                 </div>
+                <div *ngIf="fields?.metaData?.isUpdateButton" class="ms-3 justify-content-center mt-4">
+                    <app-custom-form-button [form]="a" [id]="a.controls?.id?.value" [data]="a.getRawValue()" [fields]="fields"></app-custom-form-button>
+                </div>
+                
                 <div *ngIf="isVertical" class="bsb-color me-3 mb-2 horizontal-line"></div>
             </div>
         </div>

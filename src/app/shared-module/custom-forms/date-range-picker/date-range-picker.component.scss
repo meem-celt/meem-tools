@@ -131,3 +131,32 @@ input[disabled] {
 ::ng-deep .bs-datepicker-body table.days span {
     margin-top: 2px;
 }
+
+.date-range-tooltip {
+    position: 'absolute';
+    width: 'max-content';
+    border-radius: '6px';
+    font-size: '14px';
+    min-height: 32px !important;
+    max-height: 32px !important;
+}
+
+::ng-deep .bs-datepicker-body table {
+    border-collapse: unset !important;
+    border-spacing: revert-layer !important;
+}
+
+.date-range-tooltip-top {
+    bottom: 40px !important;
+}
+
+.date-range-tooltip-left {
+    bottom: 0px !important;
+    top: 1px !important;
+    left: 40px !important;
+}
+
+.date-range-tooltip-right {
+    bottom: 0px !important;
+    top: 1px !important;
+}

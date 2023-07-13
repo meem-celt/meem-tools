@@ -38,6 +38,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   url: string;
   maxLimit: number;
   isVertical: boolean;
+  isDuplicate: boolean;
 
   constructor(private fieldCS: FieldControlService, private api: ApiService,
     private cdr: ChangeDetectorRef, private utilService: UtilsService,
@@ -72,6 +73,9 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     }
     if (this.fields?.metaData?.isVertical) {
       this.isVertical = this.fields.metaData.isVertical;
+    }
+    if (this.fields?.metaData?.isDuplicate) {
+      this.isDuplicate = this.fields.metaData.isDuplicate;
     }
     this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
@@ -131,6 +135,17 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     }
   }
 
+  duplicateItem(form: UntypedFormGroup, index: number) {
+    let formNew = JSON.parse(JSON.stringify(this.formFields));
+    this.formFields.forEach((el) => {
+      if (el.key !== 'id' && !this.fields?.metaData?.excludeKeys.includes(el.key)) {
+        formNew.find((field) => field.key == el.key).value = form.value[el.key];
+      }
+    })
+    this.array.insert(index + 1, this.fieldCS.toFormGroup(Object.values(formNew)));
+    this.cdr.detectChanges();
+  }
+
   getAttributesDetails(url: any) {
     if(url){
       this.api.getBaseURL(url).subscribe(result => {
@@ -174,7 +189,15 @@ export class MultiInputFieldsComponent implements AfterViewInit {
 
   deleteItem(index: number) {
     const deleteKey = this.meta?.delete?.deleteKey ?? "id";
-    if (this.meta?.delete && index < this.array.value.length &&  this.array.value[index][deleteKey]) {
+    if (this.meta?.delete && index < this.array.value.length && this.array.value[index][deleteKey]) {
+      if (this.meta?.delete?.checkIfDeleteValid?.keyMapping && Array.isArray(this.meta.delete.checkIfDeleteValid.keyMapping)) {
+        const keyMappingArr = this.meta.delete.checkIfDeleteValid.keyMapping;
+        const isDeleteAllowed = keyMappingArr.some(obj => obj?.key && obj?.value && this.array.value[index].hasOwnProperty(obj.key) && this.array.value[index]?.[obj.key] && ((this.array.value[index]?.[obj.key]).toString() === (obj.value).toString()));
+        if (isDeleteAllowed) {
+          this.meta.delete.checkIfDeleteValid?.snackBarMessage ? this.utilService.setToast(this.meta.delete.checkIfDeleteValid.snackBarMessage) : '';
+          return;
+        }
+      }
       const requestType = this.meta?.delete?.requestType ?? 'deleteBaseUrl';
       const url = this.meta?.delete?.url ?? this.url;
       let params = this.array.value[index].id;

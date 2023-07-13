@@ -277,4 +277,8 @@ export class FilterComponent implements OnChanges {
       }
     });
   }
+
+  typeof(value) {
+    return typeof value;
+  }
 }

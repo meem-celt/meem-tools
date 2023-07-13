@@ -38,7 +38,7 @@
         </div>
         <span *ngIf="editMode" (click)="deleteFileInEditMode(file['id'] ? file['id'] : -1,file['unique_id'])" class="remove-oval">---</span>
         <span *ngIf="!editMode" (click)="removeFile(i)" class="remove-oval">---</span>
-        <span *ngIf="i === activeIndex" class="icon2-chevron-right t-10 align-self-center ms-2 active-icon"></span>
+        <span *ngIf="i === activeIndex" class="icon2-chevron-right position-relative t-10 align-self-center ms-2 active-icon"></span>
     </div>
 </div>
 

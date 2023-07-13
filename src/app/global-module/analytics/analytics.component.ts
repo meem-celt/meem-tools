@@ -161,6 +161,8 @@ export class AnalyticsComponent implements OnInit {
         if (!(event['url'].includes('dashboard') || event['url'].includes('systems') || event['url'].includes('settings'))) {
           this.topHalf();
         }
+        const tooltips = document.querySelectorAll('.ng-tooltip');
+        tooltips.forEach(tooltip => tooltip.remove());
       }
     });
 
@@ -187,7 +189,6 @@ export class AnalyticsComponent implements OnInit {
           'Name': result['data']['name'],
           'LoadTime': this.timeSpentOnPageStart1 - this.timeSpentOnPageEnd,
         };
-        this.mixpanelService.detailPageLoad('DetailPageLoad', obj);
       }
     });
     setTimeout(() => {

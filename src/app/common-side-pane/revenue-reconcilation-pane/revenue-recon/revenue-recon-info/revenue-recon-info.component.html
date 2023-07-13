@@ -2,7 +2,7 @@
   <div class="spinner-border text-primary " role="status" style="width: 2rem; height: 2rem;z-index: 10000;">
   </div>
 </div>
-<div @bottom-half *ngIf="goalDetailDataFetch">
+<div *ngIf="goalDetailDataFetch">
   <div class="d-flex justify-content-between m-4 align-items-center loadingAnim" style="min-height: 30px;">
     <div class="t-14 d-color">Goals ({{ getFilterCount(deliveryData | filter:searchText) }})</div>
     <div class="col text-end" *ngIf="deliveryData.length > 0">

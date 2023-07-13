@@ -1,0 +1,27 @@
+<div class="d-flex flex-column justify-content-around h-100 mr-3 pt-2" (mouseenter)="isTooltip = (data?.length && true)"
+    (mouseleave)="isTooltip = false">
+    <div *ngFor="let metric of chartMetrics; let i = index" class="d-flex justify-content-around" style="pointer-events: none;">
+        <span class="sbh-10 mr-3 ts8 w-21 align-self-end text-uppercase" [style]="'color: ' + metric.color">
+            {{ metric.shortForm }}
+        </span>
+        <div *ngIf="configs[i]" style="width: 45px">
+            <dashboard-line-bar-chart [config]="configs[i]" [data]="data" type="Line" [mini]="true"></dashboard-line-bar-chart>
+        </div>
+    </div>
+    <div *ngIf="isTooltip" class="position-absolute" style="top: 50px;">
+        <div class="graph-tooltip position-fixed"></div>
+        <div class="header-notch-hover-graph d-flex flex-column px-3 pt-1 mt-2 rounded position-fixed">
+            <div class="py-2 d-flex justify-content-between">
+                <div *ngFor="let metric of chartMetrics; let i = index" class="d-flex flex-column align-items-center">
+                    <span class="sbh-14 w-color op8" [tooltip]="metric.total ? (metric.total | formatNumberCommas : { 'type': 'number' }) : ''">
+                        {{ metric.total | numberFormat: 0 : 'en-US' }}
+                    </span>
+                    <span class="t-10 text-uppercase font-weight-bold" [style]="'letter-spacing: 0.67px; color: ' + metric.color">
+                        {{ metric.name }}
+                    </span>
+                </div>
+            </div>
+            <dashboard-line-bar-chart style="height: 250px;" [config]="config" [data]="data" type="Line"></dashboard-line-bar-chart>
+        </div>
+    </div>
+</div>

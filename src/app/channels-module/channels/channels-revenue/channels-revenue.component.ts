@@ -3,7 +3,6 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { report_parameters, filters, channels_revnue_parameters } from '../sales-metric.model';
 import { format, startOfMonth, startOfYear, toDate, sub } from 'date-fns/esm';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { lastValueFrom } from 'rxjs';
 
 @Component({
@@ -36,12 +35,8 @@ export class ChannelsRevenueComponent {
   channelRevenueData = { "overall": 0, "current_month": 0, "current_year": 0 };
   revenueDataLoaded = false;
 
-  // Mixpanel
-  startTime: number;
-  endTime: number;
-
   constructor(private service: ApiService, private dataShare: DataShareService, 
-    private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef) { }
+    private cdr: ChangeDetectorRef) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.id && changes.id.currentValue !== undefined) {
@@ -99,7 +94,6 @@ export class ChannelsRevenueComponent {
   }
 
   getRevenueData(revenueParams, key) {
-    this.startTime = new Date().getTime();
     let parameters = { "report_parameters": revenueParams };
     this.service.postSalesMonthlyMetric(parameters).subscribe({ next: res => {
       this.revenueDataLoaded = true;
@@ -107,14 +101,7 @@ export class ChannelsRevenueComponent {
         this.channelRevenueData[key] = res[0].delivered_revenue__sum;
       }
       this.count++;
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent();
       this.cdr.detectChanges();
     }, error: err => {this.count++; this.revenueDataLoaded = false;  return;}});
   }
-
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent() {
-   this.mixpanelService.widgetUpdated('Revenue Summary', this.expand, this.startTime, this.endTime);
- }
 }
