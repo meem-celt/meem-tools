@@ -29,6 +29,9 @@ export class MonthPickerComponent implements AfterViewInit {
   }
 
   ngOnInit() {
+    if (this.fields?.["metaData"]?.["adaptivePosition"]) {
+      this.bsConfig.adaptivePosition = true;
+    }
     this._bsDatePicker.containerClass = 'theme-default month-picker-text';
     if(this.fields.metaData && this.fields.metaData.hasOwnProperty('dateFormat')){
       this._bsDatePicker.dateInputFormat = this.fields.metaData['dateFormat'];
