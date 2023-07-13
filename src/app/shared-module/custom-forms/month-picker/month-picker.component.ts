@@ -1,4 +1,4 @@
-import { Component, Input, AfterViewInit, SimpleChanges, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, Input, AfterViewInit, SimpleChanges, ChangeDetectorRef, ViewChild, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDatepickerViewMode, BsDatepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -10,7 +10,7 @@ import { startOfMonth } from 'date-fns/esm';
   templateUrl: './month-picker.component.html',
   styleUrls: ['./month-picker.component.scss']
 })
-export class MonthPickerComponent implements AfterViewInit {
+export class MonthPickerComponent implements OnInit, AfterViewInit {
   @Input() darkTheme: boolean;
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
@@ -29,9 +29,6 @@ export class MonthPickerComponent implements AfterViewInit {
   }
 
   ngOnInit() {
-    if (this.fields?.["metaData"]?.["adaptivePosition"]) {
-      this.bsConfig.adaptivePosition = true;
-    }
     this._bsDatePicker.containerClass = 'theme-default month-picker-text';
     if(this.fields.metaData && this.fields.metaData.hasOwnProperty('dateFormat')){
       this._bsDatePicker.dateInputFormat = this.fields.metaData['dateFormat'];
@@ -43,6 +40,9 @@ export class MonthPickerComponent implements AfterViewInit {
     this._bsDatePicker.showWeekNumbers = false;
     this._bsDatePicker.minMode = this.minMode;
     this._bsDatePicker.monthLabel = 'MMM';
+    if (this.fields?.["metaData"]?.["adaptivePosition"]) {
+      this._bsDatePicker.adaptivePosition = true;
+    }
   }
 
   ngAfterViewInit() {
