@@ -17,7 +17,7 @@ export interface Client {
     enable_voiro_login: boolean;
     enable_google_sso: boolean;
     enable_onelogin_sso: boolean;
-    enable_azure_sso: boolean;
+    enable_azure_login: boolean;
     one_login_auth_code_url: string;
     azure_login_url: string;
     mobile_app_enabled: boolean;
