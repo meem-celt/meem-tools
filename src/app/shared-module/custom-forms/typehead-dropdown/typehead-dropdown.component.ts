@@ -363,7 +363,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.setUrlByOtherField(lookUp, value.id);
       }
     } else if (value && this.fields?.metaData?.lookUp?.dateRangeLookUp) {
-      if (this.fields?.metaData?.lookUp?.['setValueForToday'] || this.fields?.metaData?.lookUp?.['setValueForPastDate'] || this.fields?.metaData?.lookUp?.['setValueForFuture']) {
+      if ((this.fields?.metaData?.lookUp?.['setValueForToday'] || this.fields?.metaData?.lookUp?.['setValueForPastDate'] || this.fields?.metaData?.lookUp?.['setValueForFuture'])
+        && !this.form['isEditForm']) {
         if (this.fields?.metaData?.lookUp?.['setValueForToday'] && isToday(value[0])) {
           if ((!this.form.controls[this.fields.key].value || this.form.controls[this.fields.key].value.name !== this.fields.metaData.lookUp.setValueForToday.value.name)) {
             this.setValue(this.fields.metaData.lookUp.setValueForToday.value, true);
@@ -740,13 +741,23 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     } 
   }
 
-  @HostListener('document:mousedown', ['$event'])
-  onGlobalClick(event): void {
-    if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
-      this.show ? this.form.controls[this.fields.key].markAsTouched() : '';
-      this.show = false;
-    } else if (!this.show) {
-      this.fetchDropdOwnData = false;
+  addListener() {
+    if (this.show) {
+      document.addEventListener('click', this.handler.bind(this));
+    } else {
+      document.removeEventListener('click', this.handler.bind(this));
+    }
+  }
+
+  handler(event: PointerEvent): void {
+    if (this.show) {
+      if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
+        this.show ? this.form.controls[this.fields.key].markAsTouched() : '';
+        this.show = false;
+      } else if (!this.show) {
+        this.fetchDropdOwnData = false;
+      }
+      this.cdr.detectChanges();
     }
   }
 

@@ -249,6 +249,10 @@
     background-color: $dashboard-progress-widget-border !important;
 }
 
+.hover-white-color:hover, .hw-color:hover {
+    color: $gainsboro !important;
+}
+
 .submit-button, .sb-button {
     background-color: #1e90ff;
     border-color: #1e90ff;

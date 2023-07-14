@@ -3,7 +3,6 @@ import { catchError, forkJoin, Observable, of } from 'rxjs';
 import { format } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -18,12 +17,8 @@ export class TodayComponent implements OnInit {
   today: string;
   widgets = [];
 
-  // Mixpanel
-  startTime: number;
-  endTime: number;
-
   constructor(private service: ApiService, private utils: UtilsService,
-    private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef) { }
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.today = format(new Date(), 'yyyy-MM-dd');
@@ -31,7 +26,6 @@ export class TodayComponent implements OnInit {
   }
 
   getTodayData() {
-    this.startTime = new Date().getTime();
     this.service.getTabConfiguration(this.tabConfig).subscribe((result) => {
       let widget: Array<any> = result[0].tab;
       let subscriptionArray: Array<Observable<any>> = [];
@@ -51,8 +45,6 @@ export class TodayComponent implements OnInit {
         });
         this.loaded = true;
         this.cdr.detectChanges();
-        this.endTime = new Date().getTime();
-        this.mixpanelWidgetEvent();
       });
     });
   }
@@ -71,10 +63,5 @@ export class TodayComponent implements OnInit {
 
   getCapitalize(str) {
     return this.utils.getStrWithoutUnderscores(str);
-  }
-
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated('Today', false, this.startTime, this.endTime);
   }
 }

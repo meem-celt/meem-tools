@@ -23,6 +23,7 @@ export class ChartHeaderComponent implements OnInit, OnDestroy {
     @Input() resultArrived = false;
     @Input() resultEmpty = false;
     @Input() expanded = false;
+    @Input() mini: boolean;
     initialLoad = false;
     formLoaded = false;
     legend: string;
@@ -73,6 +74,8 @@ export class ChartHeaderComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
-        this.searchSubscription.unsubscribe();
+        if (this.searchSubscription) {
+            this.searchSubscription.unsubscribe();
+        }
     }
 }

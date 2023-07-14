@@ -123,7 +123,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         }
         processedValue = this.fieldCS.toValues(processedFields, this.form.getRawValue(), this.form['isEditForm']);
         processedValue = this.fieldCS.setCustomFieldsData(processedValue, processedFields);
-        let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
+        let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue(), this.form['isEditForm']);
         value = this.fieldCS.setCustomFieldsData(value, this.fields);
         this.values.emit(value);
         this.processedValues.emit(processedValue);
@@ -582,7 +582,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
           this.formValueSubscription = this.form.valueChanges.pipe(debounceTime(1000)).subscribe(() => {
             let processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue(), this.form['isEditForm']);
             processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.fields);
-            let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
+            let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue(), this.form['isEditForm']);
             value = this.fieldCS.setCustomFieldsData(value, this.fields);
             this.values.emit(value);
             this.processedValues.emit(processedValue);
