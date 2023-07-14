@@ -44,6 +44,7 @@ export class LoginComponent implements OnInit {
   googleSSOEnabled: boolean;
   oneloginSSOEnabled: boolean;
   enableVoiroLogin: boolean;
+  azureSSOEnabled: boolean;
 
   constructor(private authService: AuthenticationService,
     public router: Router,
@@ -330,6 +331,7 @@ export class LoginComponent implements OnInit {
     this.googleSSOEnabled = this.client ? this.client['enable_google_sso'] : false;
     this.oneloginSSOEnabled = this.client ? this.client['enable_onelogin_sso'] : false;
     this.enableVoiroLogin = this.client ? this.client['enable_voiro_login'] : false;
+    this.azureSSOEnabled = this.client ? this.client['enable_azure_sso'] : false;
   }
 
   loginWithSSO(provider: string) {
@@ -342,6 +344,9 @@ export class LoginComponent implements OnInit {
         break;
       case 'onelogin':
         window.location.replace(this.client.one_login_auth_code_url); 
+        break;
+      case 'azure':
+        window.location.replace(this.client.azure_login_url); 
         break;
     }
   }
