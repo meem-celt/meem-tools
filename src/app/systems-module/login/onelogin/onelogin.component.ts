@@ -28,7 +28,7 @@ export class OneloginComponent {
           'code': getParams['code']
         };
         const starttime = new Date().getTime();
-        lastValueFrom(this.http.post<any>(this.config.oneloginSSOLoginStep2, params)).then(user => {
+        lastValueFrom(this.http.post<any>(this.config.voiro_sso_auth_login_step2, params)).then(user => {
           this.authService.assignUser(starttime, user)
           this.authService.setUserAfterLogin();
         }).catch(error => {
