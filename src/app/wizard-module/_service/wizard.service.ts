@@ -78,9 +78,6 @@ export class WizardService {
     }
 
     changeParamForSubmit(formData: any, wizardData: any, id: string, duplicateData: boolean) {
-        if (id && !duplicateData) {
-            formData = { id: parseInt(id, 0), ...formData };
-        }
         if (wizardData?.meta?.changeParamForSubmit) {
             wizardData['meta']['changeParamForSubmit'].forEach((el: any) => {
                 if (el['matches']) {
@@ -157,6 +154,13 @@ export class WizardService {
         if (getKeyFromResponse) {
             createEditUrl = eval(metaDataURL['url']);
         }
+        if (!newSubmitFormData || (typeof newSubmitFormData == 'object' && !Array.isArray(newSubmitFormData) && !Object.keys(newSubmitFormData).length)) {
+            if (metaDataURL?.setResponseKey && metaDataURL?.setKeyFromResponse && id) {
+                this.responseFromApi = id;
+            }
+            this.toNavigate(isError, metaDataURL, id, duplicateData, true);
+            return true;
+        }
         let api: Observable<any>;
         if (metaDataURL['isArray']) {
             let reformedData = [];
@@ -218,7 +222,8 @@ export class WizardService {
                 this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')), formType);
             }
             isError = (Array.isArray(result) && result.some(el => el.hasOwnProperty('apiStatus')) || result.hasOwnProperty('apiStatus')) ? true : false;
-            this.toNavigate(isError, metaDataURL, id, duplicateData);
+            const isPartialSaved = metaDataURL?.['partialUpdateMessage'] && isError && (Array.isArray(result)) && (result.filter(el =>el['apiStatus'])).length < result.length ? true : false;
+            this.toNavigate(isError, metaDataURL, id, duplicateData, false, isPartialSaved);
             const response = isError ? result : true;
             if (response == true) {
                 sessionStorage.setItem('wizard', JSON.stringify(wizardSession));
@@ -235,12 +240,12 @@ export class WizardService {
         });
     }
 
-    toNavigate(isError: boolean, metaDataURL: any, id: string, duplicateData: boolean, skip = false) {
+    toNavigate(isError: boolean, metaDataURL: any, id: string, duplicateData: boolean, skip = false, isPartialUpdate = false) {
         if (metaDataURL?.successMessage && metaDataURL?.errorMessage && isError !== null && !skip) {
             let successMessage: string, errorMessage: string, title: string;
             title = duplicateData ? 'duplicated' : (id ? 'updated' : 'created');
             successMessage = metaDataURL.successMessage.replace('created', title);
-            errorMessage = metaDataURL.errorMessage.replace('created', title);
+            errorMessage = isPartialUpdate && metaDataURL?.partialUpdateMessage ? metaDataURL.partialUpdateMessage : metaDataURL.errorMessage.replace('created', title);
             this.utilService.setToast(!isError ? successMessage : errorMessage, !isError ? 'success' : 'error');
         }
         if (!this.wizardData?.meta?.api_urls?.length || this.apiCount === this.wizardData.meta.api_urls.length) {

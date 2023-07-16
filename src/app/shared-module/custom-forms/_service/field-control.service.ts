@@ -568,7 +568,7 @@ export class FieldControlService {
     return formFields;
   }
 
-  toValuesExceptional(formFields: BaseInputField<any>[], formValue: any) {
+  toValuesExceptional(formFields: BaseInputField<any>[], formValue: any, isEdit = false) {
     let values = {};
     formFields.forEach((field) => {
       switch (field['controlType']) {
@@ -663,7 +663,7 @@ export class FieldControlService {
           }
           break;
         case (InputFieldConfig.typeheadDropdown):
-          let initial_value = this.initialDefaultValueStartDateToday(field, formValue, true);
+          let initial_value = this.initialDefaultValueStartDateToday(field, formValue, true, isEdit);
           if (field['metaData']['forAPI']) {
             values[field['metaData']['forAPI']] = formValue[field['key']]['id'];
           } else if(initial_value) {
@@ -712,9 +712,10 @@ export class FieldControlService {
     return values;
   }
 
-  initialDefaultValueStartDateToday(field, formValue, processed = false) {
+  initialDefaultValueStartDateToday(field: BaseInputField<any>, formValue: any, processed: boolean, isEdit: boolean) {
     if (!formValue.hasOwnProperty(field['key']) || (formValue.hasOwnProperty(field['key']) && !formValue[field['key']])) {
-      if (field?.metaData?.lookUp && field.metaData?.lookUp.hasOwnProperty('setValueForToday') && field.metaData?.lookUp.setValueForToday.hasOwnProperty('value')) {
+      if (field?.metaData?.lookUp && field.metaData?.lookUp.hasOwnProperty('setValueForToday') && field.metaData?.lookUp.setValueForToday.hasOwnProperty('value')
+        && !isEdit) {
         if (field.metaData?.lookUp?.lookUpKey && field.metaData?.lookUp?.startDate && field.metaData.lookUp?.dateRangeLookUp) {
           let val = formValue[field.metaData.lookUp.lookUpKey];
           if (val && val.length > 1 && val[0] && isSameDay(new Date(), new Date(val[0]))) {
@@ -738,7 +739,7 @@ export class FieldControlService {
     formFields.forEach((field) => {
       switch (field['controlType']) {
         case (InputFieldConfig.typeheadDropdown):
-          let initial_value = this.initialDefaultValueStartDateToday(field, formValue);
+          let initial_value = this.initialDefaultValueStartDateToday(field, formValue, false, isEdit);
             if (field['metaData'].hasOwnProperty('customFieldForPost') && formValue[field['key']] && formValue[field['key']].hasOwnProperty(field['metaData']['customFieldForPost'])) {
               values[field['key']] = formValue[field['key']][field['metaData']['customFieldForPost']]
             } else if (formValue[field['key']] && formValue[field['key']].hasOwnProperty("id")) {

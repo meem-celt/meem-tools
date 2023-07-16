@@ -189,7 +189,6 @@ export class AnalyticsComponent implements OnInit {
           'Name': result['data']['name'],
           'LoadTime': this.timeSpentOnPageStart1 - this.timeSpentOnPageEnd,
         };
-        this.mixpanelService.detailPageLoad('DetailPageLoad', obj);
       }
     });
     setTimeout(() => {

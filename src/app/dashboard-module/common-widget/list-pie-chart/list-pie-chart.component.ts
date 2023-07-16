@@ -3,7 +3,6 @@ import { lastValueFrom } from 'rxjs';
 import { format, formatDistance, addDays, subDays, isSameDay, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, isPast, differenceInDays, differenceInSeconds } from 'date-fns/esm';
 import { EChartsOption } from 'echarts';
 import { ApiService } from 'src/app/_services/api.service';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UserService } from 'src/app/_services/user.service';
 import { environment } from 'src/environments/environment';
 
@@ -126,11 +125,7 @@ export class ListPieChartComponent implements OnInit {
   next: any;
   fetchNext = false;
 
-  // Mixpanel
-  startTime: number;
-  endTime: number;
-
-  constructor(private service: ApiService, private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef,
+  constructor(private service: ApiService, private cdr: ChangeDetectorRef,
     private userService: UserService) { }
 
   ngOnInit(): void {
@@ -167,7 +162,6 @@ export class ListPieChartComponent implements OnInit {
   }
 
   async getData() {
-    this.startTime = new Date().getTime();
     this.resultArrived = false;
     this.disabled = true;
 
@@ -411,8 +405,6 @@ export class ListPieChartComponent implements OnInit {
     if (!this.initialLoad) {
       this.initialLoad = true;
     }
-    this.endTime = new Date().getTime();
-    this.mixpanelWidgetEvent();
     this.cdr.detectChanges();
   }
 
@@ -727,10 +719,5 @@ export class ListPieChartComponent implements OnInit {
 
     this.PieGraph = false;
     this.getData();
-  }
-
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated(this.title, false, this.startTime, this.endTime);
   }
 }

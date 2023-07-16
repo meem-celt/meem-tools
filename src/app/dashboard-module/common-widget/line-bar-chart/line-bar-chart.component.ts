@@ -21,6 +21,7 @@ export class LineBarChartComponent implements OnChanges {
   @Input() globalFilter: any;
   @Input() subFilter: any;
   @Input() download: number;
+  @Input() mini = false;
   timeDimension: string;
   currencyFormat: string;
   decimalsFormat: number;
@@ -66,8 +67,8 @@ export class LineBarChartComponent implements OnChanges {
           }
         }
         let tooltip = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ms-3 mb-1">';
-        tooltip += title + '</span></div><div class="d-flex flex-row align-items-center pt-1">';
-        tooltip += '<div class="d-flex flex-column align-items-start pe-3">';
+        tooltip += title + '</span></div><div class="d-flex flex-row align-items-stretch pt-1">';
+        tooltip += '<div class="d-flex flex-column align-items-start pe-3 justify-content-around">';
         let metrics = [...(this.dimensionGraph ? this.chartDimensions.filter(dimension => {
           return typeof this.dimensionGraph != 'string' || this.subFilter?.[this.dimensionGraph].map((value: any) => value.name).includes(dimension.key);
         }) : this.chartMetrics)];
@@ -76,7 +77,7 @@ export class LineBarChartComponent implements OnChanges {
           tooltip += '<span class="circtangle me-2" style="background-color: ' + metrics[i].color + ';">';
           tooltip += '</span></div><div class="sub-text l-color text-uppercase">' + (metrics[i]?.name ?? metrics[i]?.key) + '</div></div>';
         }
-        tooltip += '</div><div class="d-flex flex-column align-items-end">';
+        tooltip += '</div><div class="d-flex flex-column align-items-end justify-content-around">';
         for (let j = 0; j < metrics.length; j++) {
           let value: any;
           if (this.dimensions && !this.dimensionGraph) {
@@ -235,14 +236,18 @@ export class LineBarChartComponent implements OnChanges {
     this.dimensionGraph = this.config?.['dimensionGraph'];
     this.formatValues = !this.config?.['unFormatValues'];
     this.hideAxis = !!this.config?.['hideAxis'];
-    this.chartOption.yAxis['show'] = !this.hideAxis;
+    this.chartOption.yAxis['show'] = !this.hideAxis && !this.mini;
+    this.chartOption.xAxis['show'] = !this.mini;
+    if (this.mini) {
+      delete this.chartOption.tooltip;
+    }
     this.sizeClass = 'w' + this.config.width + 'h' + this.config.height;
     this.lineSeries = {
       type: 'line',
       smooth: this.smooth,
-      showSymbol: false,
+      showSymbol: this.mini,
       symbol: 'circle',
-      symbolSize: 10
+      symbolSize: this.mini ? 2.5 : 10
     };
     this.barSeries = {
       type: 'bar',
@@ -259,53 +264,66 @@ export class LineBarChartComponent implements OnChanges {
         }
       };
     }
-    if (this.config.height == 1 && this.config.width == 2) {
+    if (this.mini) {
       Object.assign(this.chartOption, {
         grid: {
-          left: (this.hideAxis ? (this.type == 'Line' ? 40 : 25) : 45),
-          top: 15,
-          right: (this.type == 'Line' ? 40 : 25),
-          bottom: 25
-        }
-      });
-    } else if (this.config.height == 2 && this.config.width == 1) {
-      Object.assign(this.chartOption, {
-        grid: {
-          left: (this.horizontal ? 125 : (this.hideAxis ? (this.type == 'Line' ? 45 : 30) : 50)),
-          top: 25,
-          right: (this.type == 'Line' ? 45 : 30),
-          bottom: 35
+          left: 0,
+          top: 0,
+          right: 0,
+          bottom: 0
         }
       });
     } else {
-      Object.assign(this.chartOption, {
-        grid: {
-          left: (this.hideAxis ? 40 : 65),
-          top: 30,
-          right: 40,
-          bottom: 45
-        }
-      });
+      if (this.config.height == 1 && this.config.width == 2) {
+        Object.assign(this.chartOption, {
+          grid: {
+            left: (this.hideAxis ? (this.type == 'Line' ? 40 : 25) : 45),
+            top: 15,
+            right: (this.type == 'Line' ? 40 : 25),
+            bottom: 25
+          }
+        });
+      } else if (this.config.height == 2 && this.config.width == 1) {
+        Object.assign(this.chartOption, {
+          grid: {
+            left: (this.horizontal ? 125 : (this.hideAxis ? (this.type == 'Line' ? 45 : 30) : 50)),
+            top: 25,
+            right: (this.type == 'Line' ? 45 : 30),
+            bottom: 35
+          }
+        });
+      } else {
+        Object.assign(this.chartOption, {
+          grid: {
+            left: (this.hideAxis ? 40 : 65),
+            top: 30,
+            right: 40,
+            bottom: 45
+          }
+        });
+      }
     }
-    if (this.type == 'Line') {
-      Object.assign(this.chartOption.tooltip, {
-        axisPointer: {
-          lineStyle: {
-            color: '#228CFF',
-            type: 'solid'
+    if (this.chartOption?.tooltip) {
+      if (this.type == 'Line') {
+        Object.assign(this.chartOption.tooltip, {
+          axisPointer: {
+            lineStyle: {
+              color: '#228CFF',
+              type: 'solid'
+            }
           }
-        }
-      });
-    } else {
-      Object.assign(this.chartOption.tooltip, {
-        axisPointer: {
-          type: 'shadow',
-          shadowStyle: {
-            color: '#228CFF',
-            opacity: 0.25
+        });
+      } else {
+        Object.assign(this.chartOption.tooltip, {
+          axisPointer: {
+            type: 'shadow',
+            shadowStyle: {
+              color: '#228CFF',
+              opacity: 0.25
+            }
           }
-        }
-      });
+        });
+      }
     }
     this.timeDimension = this.subFilter?.timeDimension?.value;
     this.chartOption.xAxis.axisLabel['width'] = 115;
@@ -337,6 +355,9 @@ export class LineBarChartComponent implements OnChanges {
   }
 
   getData() {
+    if (!this.data?.length) {
+      return;
+    }
     if (this.firstLoad || this.config?.refreshChart) {
       if (!(this.config?.metrics && Object.keys(this.config.metrics).length)) {
         let colors = [];
@@ -455,17 +476,29 @@ export class LineBarChartComponent implements OnChanges {
         data: []
       });
       if (series.type == 'line') {
-        Object.assign(series, {
-          itemStyle: {
-            color: element['color'],
-            borderColor: 'white',
-            borderWidth: 4
-          },
-          lineStyle: {
-            color: element['color'],
-            width: 4
-          }
-        });
+        if (this.mini) {
+          Object.assign(series, {
+            itemStyle: {
+              color: element['color']
+            },
+            lineStyle: {
+              color: element['color'],
+              width: 0.5
+            }
+          });
+        } else {
+          Object.assign(series, {
+            itemStyle: {
+              color: element['color'],
+              borderColor: 'white',
+              borderWidth: 4
+            },
+            lineStyle: {
+              color: element['color'],
+              width: 4
+            }
+          });
+        }
       } else {
         Object.assign(series, {
           itemStyle: {

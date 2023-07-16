@@ -6,7 +6,6 @@ import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-revenue-drill-down',
@@ -90,13 +89,9 @@ export class RevenueDrillDownComponent implements OnInit {
     }
   ]
 
-  // Mixpanel
-  startTime: number;
-  endTime: number;
-
   constructor(private preferences: PrefrencesService, private service: ApiService, 
     private dataShare: DataShareService, private router: Router, 
-    private breadcrumbService: BreadcrumbService, private mixpanelService: MixpanelService) {
+    private breadcrumbService: BreadcrumbService) {
       this.preferences.getPreferences().subscribe(result => {
         const currency_index = result.findIndex(x => x['name'] ==="currency");
         if(result[currency_index]) {
@@ -153,7 +148,6 @@ export class RevenueDrillDownComponent implements OnInit {
   }
 
   getRevenueSummaryData(params) {
-    this.startTime = new Date().getTime();
     this.pipelineData = '';
     this.summaryData = {};
 
@@ -167,8 +161,6 @@ export class RevenueDrillDownComponent implements OnInit {
       this.service.getdrillDownTotal(this.service.toQueryParams(params)).subscribe(res => {
         this.summaryData = res;
         this.pipelineData = (res.total_delivered_revenue).toString();
-        this.endTime = new Date().getTime();
-        this.mixpanelWidgetEvent();
       });
     } else {
       this.useCurrencyFormat = false;
@@ -247,10 +239,5 @@ export class RevenueDrillDownComponent implements OnInit {
   toggleView(event: boolean) {
     this.expandTableView = event;
     this.dataShare.togglDataTableExpanded(event);
-  }
-
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated('Revenue Drilldown', false, this.startTime, this.endTime);
   }
 }

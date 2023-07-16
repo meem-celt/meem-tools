@@ -1,7 +1,6 @@
 @import 'voiro-color';
 
 .progress_chart_wrapper {
-    height: 20px;
     display: block;
     position: relative;
     background-color: $valhalla;
@@ -17,7 +16,6 @@
         position: absolute;
         height: 100%;
         border-radius: 1px;
-        width: 3px;
     }
 
     .arrow, .alternate-arrow {
@@ -29,12 +27,12 @@
     }
 
     .arrow {
-        bottom: -5px;
+        top: -5px;
+        transform: rotate(180deg);
     }
 
     .alternate-arrow {
-        top: -5px;
-        transform: rotate(180deg);
+        bottom: -5px;
     }
 }
 
