@@ -183,15 +183,36 @@ export class MetricService {
 
         if (filters?.sort) {
             let ordering = [];
-            filters.sort.forEach((sort: Sorting) => {
-                ordering.push({
-                    field_name: sort.orderingKey,
-                    sort_order: sort.order == '-' ? 'descending' : 'ascending'
+            if (url == 'core/report/') {
+                if (returnParams?.metrics?.length) {
+                    ordering = [...JSON.parse(JSON.stringify(returnParams.metrics))];
+                }
+                filters.sort.forEach((sort: Sorting) => {
+                    let index = ordering.findIndex(field => field.name == sort.orderingKey);
+                    if (index > -1) {
+                        ordering[index]['order_by'] = sort.order == '-' ? 'descending' : 'ascending';
+                    } else {
+                        ordering.push({
+                            name: sort.orderingKey,
+                            df_formula: sort.orderingKey,
+                            order_by: sort.order == '-' ? 'descending' : 'ascending'
+                        });
+                    }
                 });
-            })
-            Object.assign(url == 'core/report/' ? returnParams : returnParams.report_parameters, {
-                'order_by': ordering
-            });
+                Object.assign(returnParams, {
+                    metrics: ordering
+                });
+            } else {
+                filters.sort.forEach((sort: Sorting) => {
+                    ordering.push({
+                        field_name: sort.orderingKey,
+                        sort_order: sort.order == '-' ? 'descending' : 'ascending'
+                    });
+                });
+                Object.assign(returnParams.report_parameters, {
+                    order_by: ordering
+                });
+            }
         }
 
         if (filters?.download) {
