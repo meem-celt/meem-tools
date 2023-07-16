@@ -124,13 +124,6 @@ export class MetricService {
                                 'value': filter == 'null' ? true : filter
                             });
                         }
-            
-                        // if (config?.replaceCalculatedMetrics && key == config.replaceCalculatedMetrics.key) {
-                        //   params.report_parameters['calculated_metrics'] = Object.assign({}, this.calculatedMetrics);
-                        //   Object.keys(params.report_parameters['calculated_metrics']).forEach(metric => {
-                        //     params.report_parameters['calculated_metrics'][metric] = params.report_parameters['calculated_metrics'][metric].replace('{0}', subFilter[key][config.replaceCalculatedMetrics.field]);
-                        //   });
-                        // }
                     }
                 }
             });
