@@ -132,7 +132,7 @@ export class AnalyticsComponent implements OnInit {
               this.cacheResetCheck();
             }, 3600000);
           } else {
-            this.clearCosmetixCache();
+            this.clearCosmetixCache('cosmetix');
           }
           if (this.initialLoad) {
             this.initialLoad = false;
@@ -268,18 +268,44 @@ export class AnalyticsComponent implements OnInit {
   }
   
   cacheResetCheck() {
-    lastValueFrom(this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true&fields=time')).then(result => {
-      if (!(result?.[0]?.time && localStorage.getItem('configUpdated') && parseInt(localStorage.getItem('configUpdated')) === new Date(result[0]['time']).getTime())) { 
-        this.clearCosmetixCache();
-        localStorage.setItem('configUpdated', (result?.[0]?.time ? new Date(result[0]['time']) : new Date()).getTime().toString());
-      }
+    lastValueFrom(this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true&fields=time,last_update_at_model_time_json')).then(result => {
+      // this.clearAllCosmetix(result);
+      this.clearModelWiseCosmetix(result);
     }).catch(error => {
-      this.clearCosmetixCache();
+      this.clearCosmetixCache('cosmetix');
     });
   }
 
-  clearCosmetixCache() {
-    Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
+  clearAllCosmetix(result) {
+    if (!(result?.[0]?.time && localStorage.getItem('configUpdated') && parseInt(localStorage.getItem('configUpdated')) === new Date(result[0]['time']).getTime())) { 
+      this.clearCosmetixCache('cosmetix');
+      localStorage.setItem('configUpdated', (result?.[0]?.time ? new Date(result[0]['time']) : new Date()).getTime().toString());
+    }
+  }
+
+  clearModelWiseCosmetix(lastUpdateModelWiseAPIResponse) {
+    const last_update_at_model_time_json = lastUpdateModelWiseAPIResponse?.[0]?.last_update_at_model_time_json;
+    let changedData = false;
+    if (last_update_at_model_time_json && localStorage.getItem('configUpdatedModelWise')) {
+      const lastUpdateModelWiseLocalStorage = JSON.parse(localStorage.getItem('configUpdatedModelWise'));
+      Object.keys(last_update_at_model_time_json).forEach(cosmetixModel => {
+        if ((new Date(lastUpdateModelWiseLocalStorage[cosmetixModel]).getTime() !== new Date(last_update_at_model_time_json[cosmetixModel]).getTime())
+            || !lastUpdateModelWiseLocalStorage.hasOwnProperty(cosmetixModel)) {
+          changedData = true;
+          this.clearCosmetixCache('cosmetix/' + cosmetixModel.toString());
+          lastUpdateModelWiseLocalStorage[cosmetixModel] = new Date(last_update_at_model_time_json[cosmetixModel]);
+        }
+      })
+      if (changedData) {
+        localStorage.setItem('configUpdatedModelWise', JSON.stringify(lastUpdateModelWiseLocalStorage));
+      }
+    } else {
+      localStorage.setItem('configUpdatedModelWise', JSON.stringify(last_update_at_model_time_json))
+    }
+  }
+
+  clearCosmetixCache(keyToDelete) {
+    Object.keys(localStorage).filter(key => key.includes(keyToDelete)).forEach(key => {
       localStorage.removeItem(key);
     });
   }
