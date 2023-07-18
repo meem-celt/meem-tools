@@ -180,6 +180,11 @@ export class MetricService {
                 if (returnParams?.metrics?.length) {
                     ordering = [...JSON.parse(JSON.stringify(returnParams.metrics))];
                 }
+                ordering.forEach((order: any) => {
+                    if (order?.order_by) {
+                        delete order.order_by;
+                    }
+                });
                 filters.sort.forEach((sort: Sorting) => {
                     let index = ordering.findIndex(field => field.name == sort.orderingKey);
                     if (index > -1) {
