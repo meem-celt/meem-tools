@@ -359,11 +359,10 @@ export class MetricService {
     }
 
     setDatatableParams(config: any, globalFilter: any, subFilter: any, passed_dimesions = [], sortingFilter, offset, limit, download = false) {
-        let updatedConfig: any;
-        if (config?.allowedCheck && (!config?.url || config.url == '/core/reports/')) {
+        if (config?.allowedCheck && (!config?.url || config.url == 'core/report/')) {
             let reports = [];
             const supported_metrics = this.getSupportedMetrics(passed_dimesions);
-            const dynamicConfig = this.getDynamicConfig(JSON.parse(JSON.stringify(config)), passed_dimesions);
+            const dynamicConfig = this.getDynamicConfig(JSON.parse(JSON.stringify(config.params)), passed_dimesions);
             dynamicConfig.reports.forEach( report => {
                 const dimensions = this.getAllowedDimensions(report.report_parameters, passed_dimesions);
                 const metrics = this.getAllowedMetrics(report.report_parameters, supported_metrics);
@@ -374,9 +373,7 @@ export class MetricService {
                     reports.push(t);
                 }
             });
-            updatedConfig = Object.assign(config, {"reports": reports});
-        } else {
-            updatedConfig = config;
+            Object.assign(config.params, {"reports": reports});
         }
         let filters = {};
         Object.assign(filters, globalFilter, subFilter);
@@ -391,6 +388,6 @@ export class MetricService {
                 offset: offset
             }});
         }
-        return this.setParams(updatedConfig, filters);
+        return this.setParams(config, filters);
     }
 }
