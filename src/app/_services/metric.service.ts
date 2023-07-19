@@ -18,7 +18,7 @@ export class MetricService {
         });
     }
 
-    setParams(config: any, filters: any, overrideDimensionSearch = false): any {
+    setParams(config: any, filters: any): any {
         config.params = this.getDynamicConfig(config.params, this.getKeyFromFilter(filters));
         let params: any;
         let dimensionFilters = [];
@@ -144,7 +144,7 @@ export class MetricService {
                             'value': filters.search.value
                         }];
                         filter = this.getDimensionFilterAnnotate(param.report_parameters?.annotate ?? [], JSON.parse(JSON.stringify(filter)));
-                        if (filter?.length && (param.report_parameters?.dimensions?.includes(filter[0].field) || overrideDimensionSearch)) {
+                        if (filter?.length && (!config?.allowedCheck || param.report_parameters?.dimensions?.includes(filter[0].field))) {
                             let eachDimensionFilters = [...rowDimensionFilters];
                             eachDimensionFilters.push(filter[0]);
                             overallDimensionFilters.push({ filters: [...eachDimensionFilters] });
