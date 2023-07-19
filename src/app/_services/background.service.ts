@@ -3,12 +3,13 @@ import { PrefrencesService } from "./preferences.service";
 import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { AppConfig } from "../app.config";
+import { HttpClientService } from "./http-client.service";
 
 @Injectable()
 export class BackGroundService {
 
     constructor(private preferences: PrefrencesService,
-        private http: HttpClient,
+        private cacheHttp: HttpClientService,
         private config: AppConfig) {}
 
     loadCosmetixBackGround() {
@@ -27,7 +28,7 @@ export class BackGroundService {
     loadGroupofAPI(APIs) {
         APIs.forEach(api => {
             let observableArray: Array<Observable<any>> = [];
-            observableArray.push(this.http.get(this.config.baseUrl + api));
+            observableArray.push(this.cacheHttp.get({ url: this.config.baseUrl + api }));
             lastValueFrom(forkJoin(observableArray));
         });
     }
