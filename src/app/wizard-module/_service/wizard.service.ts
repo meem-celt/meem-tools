@@ -155,8 +155,8 @@ export class WizardService {
             createEditUrl = eval(metaDataURL['url']);
         }
         if (!newSubmitFormData || (typeof newSubmitFormData == 'object' && !Array.isArray(newSubmitFormData) && !Object.keys(newSubmitFormData).length)) {
-            if (metaDataURL?.setResponseKey && metaDataURL?.setKeyFromResponse && id) {
-                this.responseFromApi = id;
+            if (metaDataURL?.setResponseKey && metaDataURL?.setKeyFromResponse) {
+                this.responseFromApi = wizardSession[metaDataURL.setResponseKey];
             }
             this.toNavigate(isError, metaDataURL, id, duplicateData, true);
             return true;
