@@ -426,7 +426,7 @@ export class UploadModalComponent {
 
     if (this.isNewRecord) { //Submit logic for new records
       if (uploadAfterCreation) {
-        this.files = [...this.copiedFiles];
+        this.files = [...this.copiedFiles, ...this.files];
       } else {
         this.dataShare.setUploadDocsInfo({ type: 'getDocsInfo', value: this.overallForm.value });
         this.closeModalForUpload();
