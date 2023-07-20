@@ -401,7 +401,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   getWidth() {
     const datatableWidth = document.getElementsByClassName("phoenix-datatable");
-    if (datatableWidth.length && this.columns.length) {
+    if (datatableWidth.length > 0 && this.columns.length > 0) {
       if (!this.datatableWidth || this.datatableWidth != datatableWidth[0].clientWidth) {
         this.datatableWidth = datatableWidth[0].clientWidth;
         setTimeout(() => {
