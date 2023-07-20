@@ -1,7 +1,8 @@
 import { ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
-import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'cell-information',
@@ -11,37 +12,40 @@ import { ApiService } from 'src/app/_services/api.service';
   }
 })
 export class InformationComponent implements OnChanges {
-  @Input() config;
-  @Input() data;
-  responseData;
-  informationConfig;
+  @Input() config: any;
+  @Input() data: any;
+  responseData: string;
+  informationConfig: any;
 
-  constructor(private api: ApiService,
-    private cdr: ChangeDetectorRef) {
-  }
+  constructor(private api: ApiService, private utilsService: UtilsService,
+    private cdr: ChangeDetectorRef) { }
   
   ngOnChanges(changes: SimpleChanges) {
     if (changes.data?.currentValue) {
       this.responseData = null;
     }
     if (changes.config?.currentValue) {
-      if(this.config && this.config?.meta && this.config.meta?.information) {
-        this.informationConfig = this.config.meta?.information;
-      } else {
-        this.informationConfig = null;
-      }
-      this.cdr.detectChanges();
+      this.informationConfig = this.config.meta?.information;
     }
   }
 
-
   getData() {
-    if (!this.responseData) {
-      let params = Object.assign(this.informationConfig?.defaultParams ?? {}, Utility.renameKeyWithNewName(this.informationConfig?.mappingKey, this.data));
-      lastValueFrom(this.api.getBaseURL(this.informationConfig.url + this.api.toQueryParams(params) )).then(result => {
-          eval(this.informationConfig?.eval)
+    if (this.informationConfig?.key && !this.responseData) {
+      if (this.informationConfig?.url) {
+        let params = Object.assign(this.informationConfig?.defaultParams ?? {}, Utility.renameKeyWithNewName(this.informationConfig?.mappingKey, this.data));
+        lastValueFrom(this.api.getBaseURL(this.informationConfig.url + this.api.toQueryParams(params))).then(result => {
+          if (result?.results) {
+            result = result.results;
+          }
+          if (Array.isArray(result)) {
+            result = result[0];
+          }
+          this.utilsService.getValueFromInfiniteDepth(this.informationConfig.key, result);
           this.cdr.detectChanges();
-      });
+        });
+      } else {
+        this.utilsService.getValueFromInfiniteDepth(this.informationConfig.key, this.data);
+      }
     }
   }
 }
