@@ -401,7 +401,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   getWidth() {
     const datatableWidth = document.getElementsByClassName("phoenix-datatable");
-    if (datatableWidth.length > 0 && this.columns.length > 0) {
+    if (datatableWidth.length && this.columns.length) {
       if (!this.datatableWidth || this.datatableWidth != datatableWidth[0].clientWidth) {
         this.datatableWidth = datatableWidth[0].clientWidth;
         setTimeout(() => {
@@ -1738,7 +1738,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   getValidColumns() {
-    if (this.currentTab?.meta?.isMetricAPI) {
+    if (this.currentTab?.meta?.isMetricAPI && this.currentTab?.meta?.allowedCheck) {
       const nonDynamicDimensionKey = this.backUpColumnsConfig.filter(col => col.isDimension && !col.meta?.showInDynamicDimension).map(el => el.dataKey);
       const allowed_keys = this.dynamicDimensions.concat(this.metricService.getSupportedMetrics(this.dynamicDimensions));
       return [...this.backUpColumnsConfig].filter(el => allowed_keys.concat(nonDynamicDimensionKey).includes(el.dataKey));
