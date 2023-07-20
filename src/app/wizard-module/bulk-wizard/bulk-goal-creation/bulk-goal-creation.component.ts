@@ -427,7 +427,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       this.dataShare.setLoaderState({ loading: false });
     } else {
       if (data && data.hasOwnProperty('lead') && data['lead'].hasOwnProperty('id')) {
-        const params = { 'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'], 'noPagination': true };
+        const params = { 'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'], 'noPagination': true, ...(this.tabConfig?.meta?.params) };
         this.api.getLineItemCore(this.api.toQueryParams(params)).subscribe(result => {
           if (result) {
             this.data = JSON.parse(JSON.stringify(result));
