@@ -60,7 +60,7 @@ export class AuthenticationService {
             this.dataShare.setLoaderState({ loading: false });
             setTimeout(() => {
                 this.bgService.loadCosmetixBackGround();
-            }, 10000);
+            }, 500);
         });
     }
 }
