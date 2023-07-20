@@ -1,7 +1,7 @@
 <div class="container-fluid ps-0 pe-0">
     <div class="row col mx-0 p-0">
         <div class="top-half w-100 px-4">
-            <gridster *ngIf="dashboard?.length" [options]="options">
+            <gridster *ngIf="globalFilter && dashboard?.length" [options]="options">
                 <gridster-item *ngFor="let item of dashboard; let i = index" [item]="item">
                     <div class="gridster-item-content">
                         <dashboard-common-widget [config]="serializedData[i]" [globalFilter]="globalFilter" 
@@ -11,7 +11,7 @@
             </gridster>
         </div>
         <div class="bottom-half mx-0 px-5 w-100" id="tabs">
-            <app-tabs *ngIf="globalFilter" pageName="revenueRecon" [externalParams]="globalFilter"></app-tabs>
+            <app-tabs *ngIf="globalFilter" pageName="revenueRecon" [globalFilter]="globalFilter"></app-tabs>
         </div>
     </div>
 </div>

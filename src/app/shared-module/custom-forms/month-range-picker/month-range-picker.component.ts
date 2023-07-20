@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { BsDaterangepickerDirective, BsDatepickerConfig, BsDatepickerViewMode } from 'ngx-bootstrap/datepicker';
 import { addDays, endOfMonth, startOfMonth } from 'date-fns/esm';
@@ -11,7 +11,7 @@ import { addMonths } from 'date-fns/esm';
   templateUrl: './month-range-picker.component.html',
   styleUrls: ['./month-range-picker.component.scss']
 })
-export class MonthRangePickerComponent implements AfterViewInit {
+export class MonthRangePickerComponent implements OnInit, AfterViewInit {
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
   @Input() preselect: any;
@@ -52,6 +52,11 @@ export class MonthRangePickerComponent implements AfterViewInit {
     this.dataShare.toggleIsDirectiveClose(event);
   }
 
+  ngOnInit() {
+    if (this.fields?.["metaData"]?.["adaptivePosition"]) {
+      this.bsConfig.adaptivePosition = true;
+    }
+  }
 
   ngAfterViewInit() {
     this.fields["queryOperator"] = "__range";
