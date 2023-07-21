@@ -892,7 +892,9 @@ export class FieldControlService {
                     newObj[key] = format(newObj[key], 'yyyy-MM-dd');
                   } else if(typeof(newObj[key]) === 'string' && newObj[key]?.includes(',') && isValid(new Date(newObj[key].split(',')[0]))) {
                     newObj ={...newObj, ...this.toValues(fieldConfig, {[key] : newObj[key]})};
-                  }
+                  } else if(Array.isArray(newObj[key]) && newObj?.[key]?.[0] && isValid(new Date(newObj[key][0]))) {
+                    newObj ={...newObj, ...this.toValues(fieldConfig, {[key] : newObj[key]})};
+                  }   
                 }
                 if(multiInputFormFields && multiInputFormFields.hasOwnProperty(field['key']) && multiInputFormFields?.[(field['key'])]) {
                   newObj = this.setCustomFieldsData(newObj, multiInputFormFields[(field['key'])]);
