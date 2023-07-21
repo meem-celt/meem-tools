@@ -285,9 +285,11 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   setBillableMetricValue(value) {
-    this.form.get('billable_metric').setValue(value);
-    this.form.get('billable_metric').markAsDirty();
-    this.form.get('billable_metric').markAsTouched();
+    if(this.form?.controls?.['billable_metric']) {
+      this.form.get('billable_metric').setValue(value);
+      this.form.get('billable_metric').markAsDirty();
+      this.form.get('billable_metric').markAsTouched();
+    }
   }
 
   ngOnDestroy() {
