@@ -2,7 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectorRef } fro
 import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { debounceTime } from 'rxjs/operators';
+import { debounceTime, startWith } from 'rxjs/operators';
 import { Subscription, combineLatest, Observable } from 'rxjs';
 import { VoiroUtility } from 'src/app/_utility/voiro.utility';
 import { FlipkartService } from 'src/app/_services/flipkart.service';
@@ -170,7 +170,7 @@ export class WizardRateDetailsComponent implements OnInit {
       if(meta.rateCalculationFields?.length) {
         let lookUpkeysChangeListener: Observable<any>[] = [];
         meta.rateCalculationFields.forEach((field: string) => {
-          field && this.form?.controls?.[field] ? lookUpkeysChangeListener.push(this.form.get(field).valueChanges.pipe()) : '';
+          field && this.form?.controls?.[field] ? lookUpkeysChangeListener.push(this.form.get(field).valueChanges.pipe(startWith(''))) : '';
         });
         this.discountSubscription = combineLatest(lookUpkeysChangeListener).pipe(debounceTime(500)).subscribe(change => {
           this.flipkartService.setQuantityandValueForFlipkart(this.form, this.selectedRateCard);
@@ -287,9 +287,9 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   setBillableMetricValue(value) {
-      this.form.get('billable_metric').setValue(value);
-      this.form.get('billable_metric').markAsDirty();
-      this.form.get('billable_metric').markAsTouched();
+    this.form.get('billable_metric').setValue(value);
+    this.form.get('billable_metric').markAsDirty();
+    this.form.get('billable_metric').markAsTouched();
   }
 
   ngOnDestroy() {
