@@ -6,14 +6,6 @@
     top: 12px;
 }
 
-.sorting-controls {
-    margin-left: 2px;
-	width: 15px;
-	height: 100%;
-	margin-left: 2px;
-	display: inline-block;
-}
-
 .sorting {
 	position: absolute;
 	opacity: 0.3;
@@ -28,6 +20,22 @@
 
 .datatable-header-cell-wrapper {
     cursor: inherit !important;
+
+	.sorting-controls {
+		margin-left: 2px;
+		width: 15px;
+		height: 100%;
+		margin-left: 2px;
+		display: none;
+	}
+
+	&:hover .sorting-controls {
+		margin-left: 2px;
+		width: 15px;
+		height: 100%;
+		margin-left: 2px;
+		display: inline-block;
+	}
 }
 
 .table-sort-asc, .table-sort-desc {
