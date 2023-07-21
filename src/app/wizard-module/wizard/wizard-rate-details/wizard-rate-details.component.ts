@@ -275,21 +275,21 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   setBillableMetric() {
-    if (this.form.get('billable_metric') && this.selectedRateCard.hasOwnProperty("billableMetric") && this.selectedRateCard["billableMetric"] == "") {
-      this.setBillableMetricValue(null);
-    } else if (this.form.get('billable_metric') && this.selectedRateCard.hasOwnProperty("billableMetric") && this.selectedRateCard["billableMetric"]) {
-      this.setBillableMetricValue({"id" : this.selectedRateCard['billableMetric'], "name": this.selectedRateCard["billableMetricName"] });
-    } else {
-      this.setBillableMetricValue(null);
+    if(this.form?.get('billable_metric')) {
+      if (this.selectedRateCard.hasOwnProperty("billableMetric") && this.selectedRateCard["billableMetric"] == "") {
+        this.setBillableMetricValue(null);
+      } else if (this.form.get('billable_metric') && this.selectedRateCard.hasOwnProperty("billableMetric") && this.selectedRateCard["billableMetric"]) {
+        this.setBillableMetricValue({"id" : this.selectedRateCard['billableMetric'], "name": this.selectedRateCard["billableMetricName"] });
+      } else {
+        this.setBillableMetricValue(null);
+      }
     }
   }
 
   setBillableMetricValue(value) {
-    if(this.form?.controls?.['billable_metric']) {
       this.form.get('billable_metric').setValue(value);
       this.form.get('billable_metric').markAsDirty();
       this.form.get('billable_metric').markAsTouched();
-    }
   }
 
   ngOnDestroy() {
