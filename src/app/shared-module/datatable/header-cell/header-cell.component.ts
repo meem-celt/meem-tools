@@ -19,7 +19,6 @@ export class HeaderCellComponent implements AfterViewInit {
   @Input() isExpand:boolean;
   expand = false;
   isExpandableCheck = false;
-  over = false;
 
   ngAfterViewInit() {
     this.reCalculateEndExpand();
@@ -40,10 +39,6 @@ export class HeaderCellComponent implements AfterViewInit {
     if (this.columnKey === this.endKey && this.headerColumn.columnType === this.endColumnType) {
       this.isExpandableCheck = true;
     }
-  }
-
-  onOver(event) {
-    this.over = event;
   }
 
   sort(columnName, ordering) {

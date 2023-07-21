@@ -1,11 +1,10 @@
 <div *ngIf="headerColumn.columnType!=='invisibleColumn'">
     <span class="datatable-header-cell-wrapper">
-        <div class="datatable-header-cell-label d-flex ts6 {{ isRightAliged }}" [ngClass]="draggable? 'draggable': ''"
-            scope="col" (mouseover)="onOver(true)" (mouseout)="onOver(false)">
+        <div class="datatable-header-cell-label d-flex ts6 {{ isRightAliged }}" [ngClass]="draggable? 'draggable': ''" scope="col">
             <span class="overflow-hidden" style="cursor: pointer" *ngIf="headerColumn.columnType != 'empty'">
                 {{ (headerColumn.displayName ?? headerColumn.name) | clientNameConvention | async }}</span>
             <div class="sorting-controls" [style.width]="isExpandableCheck ? '40px' : '15px'"
-                *ngIf="headerColumn.isSortable && over">
+                *ngIf="headerColumn.isSortable">
                 <span class="align-items-end">
                     <a (click)="sort(headerColumn.orderingField, '')" href="Javascript:;" class="table-sort-asc sorting"></a>
                     <a (click)="sort(headerColumn.orderingField, '-')" href="Javascript:;" class="table-sort-desc sorting"></a>
