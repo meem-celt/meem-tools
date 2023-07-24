@@ -62,11 +62,11 @@
                 <div class="mt-5"></div>
             </ng-container>
 
-            <button *ngIf="googleSSOEnabled" class="btn btn-primary btn-block" (click)="loginWithSSO('google')">Sign in with Google</button>
+            <button *ngIf="googleSSOEnabled" class="btn btn-primary btn-block my-2" (click)="loginWithSSO('google')">Sign in with Google</button>
 
-            <button *ngIf="oneloginSSOEnabled" class="btn btn-primary btn-block" (click)="loginWithSSO('onelogin')">Sign in with OneLogin</button>
+            <button *ngIf="oneloginSSOEnabled" class="btn btn-primary btn-block my-2" (click)="loginWithSSO('onelogin')">Sign in with OneLogin</button>
             
-            <button *ngIf="azureSSOEnabled" class="btn btn-primary btn-block" (click)="loginWithSSO('azure')">Sign in with Azure</button>
+            <button *ngIf="azureSSOEnabled" class="btn btn-primary btn-block my-2" (click)="loginWithSSO('azure')">Sign in with Azure</button>
 
             <div *ngIf="errorMessage && !successMessage" class="mt-2 alert alert-danger text-center">
                 {{ errorMessage }}
