@@ -1093,4 +1093,16 @@ export class UtilsService {
 
     return isActionAllowed;
   }
+
+  getParamsFromFragment(url) {
+    let returnParams = {};
+    const params: [] = url.split("#")[1].split("&");
+    params.forEach((param: string) => {
+      const split_param = param.split("=");
+      if (split_param.length) {
+        returnParams[split_param[0]] = split_param[1];
+      }
+    })
+    return returnParams;
+  }
 }
