@@ -344,8 +344,11 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     if (this.fields.metaData?.setDefaultRange) {
       let defaultmonthRange = [];
       let yesterday = addDays(new Date(), -1);
+      let lastday = addDays(new Date(), 0);
       if (this.fields.metaData.defaultValue === 'last year') {
         defaultmonthRange = [new Date(yesterday.getFullYear() - 1, yesterday.getMonth() + 1, 1), yesterday];
+      } else if (this.fields.metaData.defaultValue === 'fullMonth') {
+        defaultmonthRange = [new Date(lastday.getFullYear(), lastday.getMonth()), new Date(lastday.getFullYear(), lastday.getMonth() + 1, 0)];
       } else {
         defaultmonthRange = [new Date(yesterday.getFullYear(), yesterday.getMonth(), 1), yesterday];
       }
