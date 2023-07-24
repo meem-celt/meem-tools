@@ -24,7 +24,7 @@ export class ChannelsCardComponent implements OnInit {
     private dataShare: DataShareService,
     private service: ApiService) {
     this.objectStates = {
-      'newlyAddedKey': { 'key': 'new_added', 'count': '' },
+      'newlyAddedKey': { 'key': 'newly_added', 'count': '' },
       'activeChannelKey': { 'key': 'active', 'count': '' },
     };
   }
