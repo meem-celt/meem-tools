@@ -81,6 +81,7 @@ export class WizardRateDetailsComponent implements OnInit {
         sessionStorage.setItem('wizard', JSON.stringify(wizard));
         this.selectedRateCard = result;
         this.setFormValues();
+        this.setLineItemRangeData();
         let type = '';
         
         if (result['rateCardType']) {
@@ -227,15 +228,6 @@ export class WizardRateDetailsComponent implements OnInit {
       if (this.form.controls['platform_type']) {
         this.form.get('platform_type').setValue(this.selectedRateCard['platform_type'] ? this.selectedRateCard['platform_type'] : null);
       }
-      if (this.formConfig?.meta?.enableFlipkartLogics && this.selectedRateCard?.journey?.id) {
-        this.apiService.getRateCardProperty(this.selectedRateCard?.journey?.id).subscribe(res=> {
-          if (res?.results?.[0]) {
-            this.form.get('lineItemDateRange').setValue([new Date(res.results[0].startDate), new Date(res.results[0].endDate)]);
-            this.form.controls['lineItemDateRange'].markAsDirty();
-            this.cdr.detectChanges();
-          }
-        })
-      }
       if (!this.exchangeRate) {
         this.addActualRateExchangeInformation(this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : ''));
       } else {
@@ -243,6 +235,18 @@ export class WizardRateDetailsComponent implements OnInit {
       }
       this.setBillableMetric();
       this.cdr.detectChanges();
+    }
+  }
+
+  setLineItemRangeData() {
+    if (this.formConfig?.meta?.enableFlipkartLogics && this.selectedRateCard?.journey?.id) {
+      this.apiService.getRateCardProperty(this.selectedRateCard?.journey?.id).subscribe(res=> {
+        if (res?.results?.[0]) {
+          this.form.get('lineItemDateRange').setValue([new Date(res.results[0].startDate), new Date(res.results[0].endDate)]);
+          this.form.controls['lineItemDateRange'].markAsDirty();
+          this.cdr.detectChanges();
+        }
+      });
     }
   }
 
