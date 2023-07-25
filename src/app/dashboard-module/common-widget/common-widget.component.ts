@@ -19,7 +19,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() noGlobalFilter: boolean;
   @Input() optionsHeight = 196;
   @Input() mini = false;
-  @Input() clickability = false;
+  @Input() clickability = true;
   @Input() optionsExpanded = 4;
   expanded = false;
   initialLoad = false;

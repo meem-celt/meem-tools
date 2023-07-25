@@ -1,4 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -26,7 +27,8 @@ export class ScorecardChartComponent implements OnChanges {
   noShortForm = false;
   color = '#d8d8d8';
 
-  constructor(private preference: PrefrencesService, private service: ApiService, private utilService: UtilsService) {
+  constructor(private preference: PrefrencesService, private service: ApiService, private utilService: UtilsService,
+    private router: Router) {
     this.preference.getPreferences().subscribe(result => {
       this.currency = result.filter(el => el['name'] == 'currency')[0]['value'];
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
@@ -87,12 +89,21 @@ export class ScorecardChartComponent implements OnChanges {
   }
 
   setClickability() {
-    if (this.clickability && this.config?.clickability) {
-      this.service.getWidgetTabConfigurations(this.config.clickability).subscribe(config => {
-        if (config?.results?.length) {
-          this.utilService.addEntityTab(config.results[0]);
-        }
-      });
+    let clickability = this.config?.clickability;
+    let clickabilityType = this.config?.clickabilityType ?? 'tab';
+
+    if (this.clickability && clickability) {
+      if (clickabilityType == 'url') {
+        this.router.navigateByUrl(clickability);
+      } else if (clickabilityType == 'link') {
+        window.open(clickability, '_blank');
+      } else {
+        this.service.getWidgetTabConfigurations(clickability).subscribe(config => {
+          if (config?.results?.length) {
+            this.utilService.addEntityTab(config.results[0]);
+          }
+        });
+      }
     }
   }
 }
