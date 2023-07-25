@@ -45,6 +45,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   searchFields: string[];
   customChart = false;
   limit: number;
+  scale = '1';
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private metricService: MetricService,
     private dataShare: DataShareService) { }
@@ -82,6 +83,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     this.chartType = this.config?.chart_type ?? 'Line';
     this.formName = this.config?.sub_filter;
     this.limit = this.config?.limit ?? 20;
+    this.scale = (this.optionsHeight / 196).toFixed(2);
   }
 
   applyFilter(event: any) {
