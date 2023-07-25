@@ -40,11 +40,11 @@ export class InformationComponent implements OnChanges {
           if (Array.isArray(result)) {
             result = result[0];
           }
-          this.utilsService.getValueFromInfiniteDepth(this.informationConfig.key, result);
+          this.responseData = this.utilsService.getValueFromInfiniteDepth(this.informationConfig.key, result);
           this.cdr.detectChanges();
         });
       } else {
-        this.utilsService.getValueFromInfiniteDepth(this.informationConfig.key, this.data);
+        this.responseData = this.utilsService.getValueFromInfiniteDepth(this.informationConfig.key, this.data);
       }
     }
   }
