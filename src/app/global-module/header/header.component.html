@@ -118,11 +118,9 @@
                   <span (click)="openChangeModal()" class="icon3-edit ic-12 pencil-icon"></span>
                 </span>
                 <span class="username ">{{ name }}</span>
-                <!-- <span class="identifier">OPS Manager</span> -->
               </div>
               <div class="logout-container">
-                <button class="btn logout-btn" (click)="logout()">Logout</button>
-                <!-- <button type="button" class="btn reset-btn">Reset password</button> -->
+                <button class="btn logout-btn" (click)="authenticationService.logout()">Logout</button>
               </div>
             </ul>
           </li>

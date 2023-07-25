@@ -1,11 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor } from '@angular/common/http';
-import { Observable, BehaviorSubject, throwError } from 'rxjs';
+import { Observable, BehaviorSubject, throwError, of } from 'rxjs';
 import { filter, take, switchMap, catchError, finalize } from 'rxjs/operators';
 import { AuthenticationService } from 'src/app/_services/authentication.service';
-import { UserService } from 'src/app/_services/user.service';
-import { UtilsService } from '../_services/utils.service';
 import { environment } from 'src/environments/environment';
 
 @Injectable()
@@ -13,23 +11,22 @@ export class JwtInterceptor implements HttpInterceptor {
     private refreshTokenInProgress = false;
     private refreshTokenSubject: BehaviorSubject<any> = new BehaviorSubject<any>(null);
 
-    constructor(private authenticationService: AuthenticationService, private router: Router,
-        private userService: UserService, private utilService: UtilsService) { }
+    constructor(private authenticationService: AuthenticationService, private router: Router) { }
 
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
         const currentUserValue = localStorage.getItem('currentUser');
+        const noAuthUrls = ['/o/token/', '/core/base/', '/auth/login/', '/accounts/generate_token/']
 
-        if (currentUserValue && JSON.parse(currentUserValue)) {
+        if (currentUserValue && JSON.parse(currentUserValue)?.access_token) {
             request = this.addAuthenticationToken(request);
+        } else if (noAuthUrls.findIndex(url => request.url.includes(url)) == -1) {
+            return throwError(() => of({}));
         }
 
         return next.handle(request).pipe(catchError(error => {
-            if ([401, 403].includes(error.status) && !request.url.includes('token') && !request.url.includes('users/me')
-                && !this.router.url.includes('/login')) {
+            if ((error.status === 401 && !request.url.includes('token') && !request.url.includes('users/me')
+                && !this.router.url.includes('/login')) || error.status === 403) {
                 return this.handle401Error(request, next);
-            }
-            if (error.status === 403) {
-                this.utilService.setToast('You don\'t have access to perform this action.');
             }
             return throwError(() => error);
         }));
@@ -71,12 +68,7 @@ export class JwtInterceptor implements HttpInterceptor {
                         return next.handle(this.addAuthenticationToken(request));
                     }),
                     catchError((e) => {
-                        localStorage.clear();
-                        sessionStorage.clear();
-                        this.userService.userProfileDetails = null;
-                        if (!this.router.url.includes('/login')) {
-                            this.router.navigateByUrl('systems/login');
-                        }
+                        this.authenticationService.logout();
                         return throwError(() => e);
                     }),
                     finalize(() => {
@@ -94,16 +86,11 @@ export class JwtInterceptor implements HttpInterceptor {
                 filter(token => token != null),
                 take(1),
                 switchMap(jwt => {
-                    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-                    if (currentUser.access_token) {
+                    const currentUser = localStorage.getItem('currentUser');
+                    if (currentUser && JSON.parse(currentUser)?.access_token) {
                         return next.handle(this.addAuthenticationToken(request));
                     } else {
-                        localStorage.clear();
-                        sessionStorage.clear();
-                        this.userService.userProfileDetails = null;
-                        if (!this.router.url.includes('/login')) {
-                            this.router.navigateByUrl('systems/login');
-                        }
+                        this.authenticationService.logout();
                     }
                 }));
         }

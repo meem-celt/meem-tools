@@ -7,10 +7,10 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 export class FormatTimePipe implements PipeTransform {
   timeZone = 'UTC';
   constructor( private preferences: PrefrencesService) {
-    this.preferences.getPreferences().subscribe(result => {
+    this.preferences.getPreferences().subscribe({ next: result => {
       const index = result.findIndex(x => x['name'] === "display_time_zone");
       this.timeZone = index > -1 && result[index] && result[index]['value'] ? result[index]['value'] : 'UTC';
-    });
+    }, error: error => {}});
   }
   transform(value: any, ...args: unknown[]): Date {
     if(value) {

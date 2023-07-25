@@ -31,11 +31,11 @@ export class UtilsService {
 
   checkForClientNameConvention() {
     let clientNameConvention = [];
-    this.service.getConfiguration('type=ClientNameConvention').subscribe(result => {
+    this.service.getConfiguration('type=ClientNameConvention').subscribe({ next: result => {
       if (result?.[0]?.config && Array.isArray(result[0].config)) {
         clientNameConvention = result[0].config;
       }
-    });
+    }, error: error => {}});
     return clientNameConvention;
   }
 

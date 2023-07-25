@@ -1,19 +1,16 @@
 import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { Router, NavigationEnd, NavigationStart, ActivatedRoute, ResolveStart } from '@angular/router';
-import { lastValueFrom } from 'rxjs';
 import { Userpilot } from 'userpilot';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { SearchComponent } from '../search/search.component';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { MessagingService } from 'src/app/_services/messaging.service';
-import { UserService } from 'src/app/_services/user.service';
+import { AuthenticationService } from 'src/app/_services/authentication.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
-import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-analytics',
@@ -41,14 +38,13 @@ export class AnalyticsComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private dataShare: DataShareService,
-    private service: ApiService,
     private preferences: PrefrencesService,
     private breadcrumbService: BreadcrumbService,
     private errorsHandling : ErrorHandlingService,
     private modalService: BsModalService,
     private cdr: ChangeDetectorRef,
-    private messagingService: MessagingService, 
-    private userService: UserService
+    private messagingService: MessagingService,
+    private authenticationService: AuthenticationService
   ) {
     this.mixpanelService.initializeMixPanel();
     if (!this.router.url.includes('systems')) {
@@ -56,16 +52,6 @@ export class AnalyticsComponent implements OnInit {
     }
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
-        this.userDetails = { ...this.userService.userProfileDetails };
-        if (event['url'] === '/') {
-          if (!localStorage.getItem('currentUser') || !this.userDetails?.landing_page) {
-            localStorage.clear();
-            sessionStorage.clear();
-            this.router.navigateByUrl('/systems/login');
-          } else {
-            this.router.navigateByUrl(this.userDetails.landing_page);
-          }
-        }
         this.timeSpentOnPageEnd = new Date().getTime();
         if (!this.mixpanelService.superProperties) {
           if (this.userDetails) {
@@ -115,25 +101,10 @@ export class AnalyticsComponent implements OnInit {
           this.isSystemsPage = true;
           this.pageLoadedEvent('Login');
           this.initialLoad = true;
-          if (localStorage.getItem('currentUser') && this.userDetails?.landing_page) {
-            this.router.navigateByUrl(this.userDetails.landing_page);
-            this.isSystemsPage = false;
-          }
         } else if (event['url'].includes('systems') || event['urlAfterRedirects'].includes('systems')) {
           this.isSystemsPage = true;
         } else {
           this.isSystemsPage = false;
-          if (environment.cache) {
-            if (this.cacheResetInterval) {
-              clearInterval(this.cacheResetInterval);
-            }
-            this.cacheResetCheck();
-            this.cacheResetInterval = setInterval(() => {
-              this.cacheResetCheck();
-            }, 3600000);
-          } else {
-            this.clearCosmetixCache();
-          }
           if (this.initialLoad) {
             this.initialLoad = false;
             this.preferences.getPreferences().subscribe(preferences => {
@@ -265,23 +236,6 @@ export class AnalyticsComponent implements OnInit {
     if (user?.id && this.currentDomain) {
       user.id = this.currentDomain + '_' + user.id;
     }
-  }
-  
-  cacheResetCheck() {
-    lastValueFrom(this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true&fields=time')).then(result => {
-      if (!(result?.[0]?.time && localStorage.getItem('configUpdated') && parseInt(localStorage.getItem('configUpdated')) === new Date(result[0]['time']).getTime())) { 
-        this.clearCosmetixCache();
-        localStorage.setItem('configUpdated', (result?.[0]?.time ? new Date(result[0]['time']) : new Date()).getTime().toString());
-      }
-    }).catch(error => {
-      this.clearCosmetixCache();
-    });
-  }
-
-  clearCosmetixCache() {
-    Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
-      localStorage.removeItem(key);
-    });
   }
 
   openTabUsingQueryParams() {
