@@ -37,7 +37,7 @@ export class InfoComponent implements OnInit {
           if (tab.countEndPoint.includes('dateRange')) {
             tab.countEndPoint = tab.countEndPoint.replaceAll('{dateRange}', this.today);
           }
-          subscriptionArray.push(this.service.getWidgetCount(tab.countEndPoint).pipe(catchError(error => of(0))));
+          subscriptionArray.push(this.service.getBaseURL(tab.countEndPoint).pipe(catchError(error => of(0))));
         }
       });
       forkJoin(subscriptionArray).subscribe(count => {
@@ -52,20 +52,9 @@ export class InfoComponent implements OnInit {
     });
   }
 
-  getDynamicTab(objectState) {
+  getDynamicTab(objectState: string) {
     let element = objectState.toLowerCase();
-    this.service.getTabConfiguration('leadSummary').subscribe((result) => {
-      let tab = result[0].tab.find(obj => obj.name === objectState);
-      if (tab && tab.displayName) {
-        this.dataShare.setTabReload(tab.displayName);
-      } else {
-        this.service.getWidgetTabConfigurations(element).subscribe(config => {
-          if (config.results.length > 0) {
-            this.utils.addEntityTab(config.results[0]);
-          }
-        });
-      }
-    })
+    this.dataShare.setTabReload(element);
   }
 
   sortArrayAsc(widgetData) {

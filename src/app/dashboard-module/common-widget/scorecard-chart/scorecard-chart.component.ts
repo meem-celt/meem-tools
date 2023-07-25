@@ -1,8 +1,7 @@
 import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
-import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'dashboard-scorecard-chart',
@@ -27,8 +26,7 @@ export class ScorecardChartComponent implements OnChanges {
   noShortForm = false;
   color = '#d8d8d8';
 
-  constructor(private preference: PrefrencesService, private service: ApiService, private utilService: UtilsService,
-    private router: Router) {
+  constructor(private preference: PrefrencesService, private router: Router, private dataShare: DataShareService) {
     this.preference.getPreferences().subscribe(result => {
       this.currency = result.filter(el => el['name'] == 'currency')[0]['value'];
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
@@ -98,11 +96,7 @@ export class ScorecardChartComponent implements OnChanges {
       } else if (clickabilityType == 'link') {
         window.open(clickability, '_blank');
       } else {
-        this.service.getWidgetTabConfigurations(clickability).subscribe(config => {
-          if (config?.results?.length) {
-            this.utilService.addEntityTab(config.results[0]);
-          }
-        });
+        this.dataShare.setTabReload(clickability);
       }
     }
   }
