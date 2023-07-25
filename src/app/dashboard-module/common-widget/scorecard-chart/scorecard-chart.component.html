@@ -11,7 +11,7 @@
     <div *ngIf="mini" class="cg-color sbh-10 text-uppercase">
         {{ config.title }}
     </div>
-    <div class="footer-row m-0 l-color t-12 p-3 w-100 bdf-color" *ngIf="!hideFooter && !mini">
+    <div class="rounded-bottom m-0 l-color t-12 p-3 w-100 bdf-color" *ngIf="!hideFooter && !mini">
         <span [ngClass]="showSubValue ? '' : 'op0'">
             <ng-container *ngIf="subText">
                 <span [ngClass]="subText?.class ? subText.class : 'w-color'">
