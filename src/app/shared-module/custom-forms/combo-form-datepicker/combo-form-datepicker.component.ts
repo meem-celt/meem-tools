@@ -42,7 +42,12 @@ export class ComboFormDatepickerComponent implements AfterViewInit {
         this.date_range_value = [new Date(value[0]), new Date(value[1])];
         this.cdr.detectChanges();
       }
+    }    
+
+    if (this.fields?.metaData?.['defaultOption']) {
+      this.onChange(this.fields.metaData['defaultOption']);
     }
+
     this.form.controls[this.fields.key].valueChanges.subscribe(value => {
       if (this.datepickerOption.value == 'today' && !isSameDay(new Date(value), new Date())) {
         this.datepickerOption = this.datepickerOptions[this.datepickerOptions.findIndex(el => el.value == 'custom')];

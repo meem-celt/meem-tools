@@ -945,12 +945,12 @@ td > .btn-default {
 }
 
 .ngx-datatable.bootstrap .datatable-header .datatable-header-cell {
-	padding: .75rem;
+	padding: .75rem 0 .75rem .75rem;
 	border-bottom: 1px solid #d1d4d7;
 }
 
 .ngx-datatable.bootstrap .datatable-body .datatable-body-row .datatable-body-cell {
-	padding: .75rem;
+	padding: .75rem 0 .75rem .75rem;
 }
 
 .gridSize {
@@ -1085,137 +1085,15 @@ input[type="number"]::-webkit-outer-spin-button {
   background-color: rgba(34, 140, 255, 0.1);
 }
 
-.quick-graph-details {
-    min-width: 652px;
-    width: 100%;
-    min-height: 64px;
-    border-radius: 0 0 8px 8px;
-    background-color: #11131e;
-    padding: 16px 16px 15px;
-    transition: all 0.2s ease-in-out;
-    margin-left: auto;
-    margin-right: auto;
-    max-height: 64px;
-
-	.point-graphs {
-		max-width: 80px;
-		width: 100%;
-		padding-right: 15px;
-
-		.inv_graph {
-			color: $info_color;
-			
-			.ct-series-a .ct-bar,
-			.ct-series-a .ct-line,
-			.ct-series-a .ct-point,
-			.ct-series-a .ct-slice-donut {
-				stroke: #37defc !important;
-			}
-
-			.ct-series-a .ct-area,
-			.ct-series-a .ct-slice-donut-solid,
-			.ct-series-a .ct-slice-pie {
-				fill: #37defc !important;
-			}
-		}
-
-		.imp_graph {
-			color: $warning_color;
-			
-			.ct-series-a .ct-bar,
-			.ct-series-a .ct-line,
-			.ct-series-a .ct-point,
-			.ct-series-a .ct-slice-donut {
-				stroke: #ffba00 !important;
-			}
-
-			.ct-series-a .ct-area,
-			.ct-series-a .ct-slice-donut-solid,
-			.ct-series-a .ct-slice-pie {
-				fill: #ffba00 !important;
-			}
-		}
-
-		.inv_graph,
-		.imp_graph {
-			.ct-chart.inv,
-			.ct-chart.imp {
-				height: 11px;
-			}
-		}
-
-		.ct-point {
-			stroke-width: 2px;
-			stroke-linecap: round;
-		}
-
-		.ct-line {
-			stroke-width: 0.5px;
-		}
-	}
-}
-
-.header-tooltip {
-	.tooltip-inner {
-		box-shadow: 0 2px 20px 6px rgba(0, 0, 0, 0);
-		background-color: #1f2131;
-	}
-	.tooltip-arrow::before {
-		border-bottom-color: #1f2131;
-	}
-}
-
-.header-notch-hover-graph {
-	min-width:  400px;
-    .ct-grid {
-		opacity: 0.1;
-		stroke-width: 1px;
-		stroke: #efeff4;
-		stroke-dasharray: 3px;
-	}
+.clickability {
+	cursor: pointer;
+	transform-origin: 0% 100%;
 	
-	.ct-label.ct-horizontal.ct-end {
-		transform: translate(-50%,0);
-		display: block;
-		text-align: center;
-	}
-
-	.ct-label.ct-vertical.ct-start {
-		position: relative;
-		top: 5px;
-	}
-
-    .ct-label {
-		font-size: 10px;
-		font-weight: normal;
-		font-stretch: normal;
-		font-style: normal;
-		line-height: normal;
-		letter-spacing: normal;
-        color: #6c7499;
-	}
-	
-	.ct-series-a {
-		.ct-line {
-			stroke: $info_color;
-			stroke-width: 1px;
-		}
-		.ct-point {
-			stroke: $info_color;
-			stroke-width: 4px;
-			stroke-linecap: round;
-		}
-	}
-
-	.ct-series-b {
-		.ct-line {
-			stroke: $orange;
-			stroke-width: 1px;
-		}
-		.ct-point {
-			stroke: $orange;
-			stroke-width: 4px;
-			stroke-linecap: round;
+	&:hover {
+		transform: scale(1.05);
+		
+		> div {
+			color: #FFF !important;
 		}
 	}
 }

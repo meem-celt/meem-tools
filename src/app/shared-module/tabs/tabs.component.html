@@ -19,8 +19,8 @@
                 [ngClass]="isDynamicTabExpanded ? 'icon2-dropdown-up' : 'icon2-dropdown'"></span>
         </a>
         <ul class="dropdown-menu" role="menu" *dropdownMenu>
-            <ng-container *ngFor="let option of filterTabs(dynamicTabData, selectedTabOption)">
-                <li role="menuitem" (click)="loadTab(option, true, true)">
+            <ng-container *ngFor="let option of dynamicTabData">
+                <li *ngIf="option.name != selectedTabOption.name" role="menuitem" (click)="loadTab(option, true, true)">
                     <a class="dropdown-item t-12 py-2">{{ (option.displayName ? option.displayName : option.name) | clientNameConvention | async }} {{ getRowCount(option.name,
                         option.countEndPoint) }}</a>
                 </li>
@@ -36,10 +36,10 @@
     <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" [tableUniqueId]="tableUniqueId"
         [customConfig]="customConfig" [footerTitle]="activeConfig && activeConfig['dt_name']"
         [datatableFilterParams]="datatableFilterParams" [minHeight]="minHeight" [limit]="limit" (searchText)="searchText.emit($event)"
-        [darkBackground]="darkBackground" [externalParams]="currentReportParams" [externalData]="externalData" [downloadUrl]="downloadUrl" (outputData)="outputData.emit($event);" 
+        [darkBackground]="darkBackground" [externalData]="externalData" [downloadUrl]="downloadUrl" (outputData)="outputData.emit($event);" 
         (dropDownActionEmitter)="dropDownActionEmitter.emit($event)" (rowCount)="updateCount($event)" (expandTable)="toggleView($event)" 
         (enableSearch)="enableSearch=$event" (filterParams)="filterParams.emit($event)" (selectedRows)="selectedRows.emit($event)"
-        [currentTab]="currentTab" [simulationData]="simulationData" [isTabInSidePane]="isTabInSidePane" 
+        [currentTab]="currentTab" [simulationData]="simulationData" [isTabInSidePane]="isTabInSidePane" [globalFilter]="globalFilter"
         [defaultSelectAll]="defaultSelectAll" [rowIndicator]="rowIndicator" [expand]="expand"> 
     </app-datatable>
     <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData" 

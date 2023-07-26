@@ -203,7 +203,7 @@ export class UtilsService {
   }
 
   getDetailPageUrl(type: string, id: string, base_url = true, slash = false) {
-    let url = slash ? '/{prefix}/{page}/' : '{prefix}/{page}/';
+    let url = (slash ? '/' : '') + '{prefix}/{page}/';
     url = url.replace('{prefix}', (['advertiser', 'brand', 'agency'].includes(type) ? 'channels' : 'core'));
     let icon = '';
     let tooltip = '';
@@ -1107,5 +1107,17 @@ export class UtilsService {
         break;
     }
     form.controls[field.key].updateValueAndValidity();
+  }
+  
+  getParamsFromFragment(url) {
+    let returnParams = {};
+    const params: [] = url.split("#")[1].split("&");
+    params.forEach((param: string) => {
+      const split_param = param.split("=");
+      if (split_param.length) {
+        returnParams[split_param[0]] = split_param[1];
+      }
+    })
+    return returnParams;
   }
 }

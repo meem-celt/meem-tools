@@ -32,6 +32,7 @@ export class RevenueReconComponent implements OnInit, OnDestroy {
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(filters => {
       const params = Object.assign({}, filters);
       if (params['month']) {
+        params['time'] = { label: 'Month' };
         params['MonthRange'] = format(startOfMonth(new Date(params['month'])), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date(params['month'])), 'yyyy-MM-dd');
         delete params['month'];
         Object.entries(params).forEach(([key, value]: any) => {

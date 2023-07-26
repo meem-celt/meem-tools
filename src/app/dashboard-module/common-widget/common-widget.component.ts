@@ -12,11 +12,14 @@ import { Utility } from 'src/app/_helper/utils';
 })
 export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();
+  @Output() loaded: EventEmitter<boolean> = new EventEmitter();
   @Input() config: any;
   @Input() globalFilter: any;
   @Input() globalFilterChanged: number;
   @Input() noGlobalFilter: boolean;
   @Input() optionsHeight = 196;
+  @Input() mini = false;
+  @Input() clickability = false;
   @Input() optionsExpanded = 4;
   expanded = false;
   initialLoad = false;
@@ -117,7 +120,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
         offset: this.offset
       };
     };
-    this.params = this.metricService.setParams(this.config, filter, true);
+    this.params = this.metricService.setParams(this.config, filter);
     this.resultArrived = false;
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
@@ -151,7 +154,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   getBottomData() {
-    if (!(this.chartType === 'Scorecard' && this.config?.bottomInfo)) {
+    if (!(this.chartType === 'Scorecard' && this.config?.bottomInfo) || this.mini) {
       return;
     }
     let start_date: Date;
@@ -207,6 +210,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges, OnDestroy {
     this.resultArrived = true;
     this.resultEmpty = empty;
     this.initialLoad = true;
+    this.loaded.emit(true);
     this.cdr.detectChanges();
   }
 

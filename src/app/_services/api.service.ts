@@ -4,7 +4,6 @@ import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
 import { AppConfig } from '../app.config';
 
 import { LoginModel } from '../_models/login';
-import { Notch } from '../global-module/top-header/notch/notch';
 import { GoalStateObject } from '../core-module/lead-detail/delivery-status/delivery-status'
 import { LineItemTargetingObject } from '../_models/lineItemDetail';
 import { DataTableConfirgurations } from '../_models/datatable.model';
@@ -93,10 +92,6 @@ export class ApiService {
 
   getFormConfig(formName: string) {
     return this.cacheHttp.get({ url: this.config.formConfiguration + formName + '/?depth=2', headers: this.headers });
-  }
-
-  getNotchData(): Observable<Notch> {
-    return this.http.get<Notch>(this.config.notchData, { headers: this.headers });
   }
 
   getLeadCaptionData(id): Observable<any> {
@@ -388,7 +383,7 @@ export class ApiService {
   }
 
   getUserProfileDetails(): Observable<any> {
-    return this.http.get<any>(this.config.users + 'me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation,first_name,last_name,is_superuser,landing_page,display_picture', { headers: this.headers });
+    return this.http.get<any>(this.config.users + 'me/?depth=2&fields=id,username,email,date_joined,last_login,user_team__name,user_type__name,designation,first_name,last_name,is_superuser,landing_page,display_picture', { headers: this.headers });
   }
 
   getUserTeamDetails(id): Observable<any> {

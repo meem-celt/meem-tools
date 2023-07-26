@@ -1,8 +1,7 @@
 import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef, OnInit, Output, EventEmitter, HostBinding } from '@angular/core';
-import { forkJoin, lastValueFrom, map, Observable, Subscription } from 'rxjs';
+import { forkJoin, map, Observable, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { Utility } from 'src/app/_helper/utils';
@@ -39,8 +38,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   data_dict: any[] = [];
   count = 0;
   metaCountDisplay = 6;
-  startTime: number;
-  endTime: number;
   gridContainerClass: string = 'light mt-3';
   divItemClass: string = 'd-color';
   maxMetaCount: number = 6;
@@ -58,7 +55,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     private cdr: ChangeDetectorRef,
     private service: ApiService,
     private utilService: UtilsService,
-    private mixpanelService: MixpanelService,
     private dataShare: DataShareService
   ) { }
 
@@ -218,7 +214,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   getMetaData() {
-    this.startTime = new Date().getTime();
     let api: Observable<any>;
     if (Array.isArray(this.config.url)) {
       let apiArray: Array<Observable<any>> = [];
@@ -239,8 +234,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       this.outputData.emit(this.data);
       [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat({ ...this.config }, this.data);
       this.setData();
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent('Metadata');
     }, error: error => {
       if (this.metaDataConfig.isDetailPage) {
         if (error.status == 500) {
@@ -291,10 +284,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
 
   checkIfImage(filename) {
     return Utility.checkIfImage(filename);
-  }
-
-  mixpanelWidgetEvent(title) {
-    this.mixpanelService.widgetUpdated(title, this.metaDataConfig.mixPanelExpanded, this.startTime, this.endTime);
   }
 
   ngOnDestroy() {
