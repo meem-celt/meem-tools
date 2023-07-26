@@ -531,8 +531,8 @@ export class CreativesModalComponent {
       data = this.utilService.setSubmitData(this.savedFiles.filter(el => !el['isImport'])[index], event);
       Object.assign(this.savedFiles.filter(el => !el['isImport'])[index], data);
     } else {
-      let id = this.filteredFiles[index]?.id;
-      let exist = this.savedFiles.findIndex(el => el.id == id);
+      let id = this.filteredFiles[index]?.id ?? this.filteredFiles[index]?.importId;
+      let exist = this.savedFiles.findIndex(el => ((el?.id ?? el.importId) == id));
       if (exist != -1) { 
         data = this.utilService.setSubmitData(this.savedFiles[exist], event);
         Object.assign(this.savedFiles[exist], data);
