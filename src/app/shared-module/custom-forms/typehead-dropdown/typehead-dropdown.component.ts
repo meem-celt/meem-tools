@@ -233,7 +233,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.initial_state = false;
       }
     }
-    this.showValue = this.getValue();
     this.cdr.detectChanges();
   }
 
