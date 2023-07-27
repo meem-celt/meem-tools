@@ -63,4 +63,63 @@ export class SimpleBulkOperationService {
       }
     }
   }
+
+  isdateRange(form1_date_range, form2_date_range) {
+    const [range1Start, range1End] = form1_date_range.split(',').map(date => new Date(date));
+    const [range2Start, range2End] = form2_date_range.split(',').map(date => new Date(date));
+    return (range1Start <= range2End && range2Start <= range1End) ? true : false;
+  }
+
+  checkForValidation(values, metaData) {
+    metaData["checkForValidation"] = {
+      "type" : "uniqueCheck",
+      "key" : "revenue_type",
+      "value" : ["CPD","CPM"],
+      "duplicateCheckKeys": [
+        "event",
+        "page",
+        "property",
+        "revenue_type"
+      ],
+      "checkForDuplicateDates" : true,
+      "checkForUniqueValidation" : true
+    }
+    if (Array.isArray(values) && values.length > 0 && metaData?.["checkForValidation"]) {
+      const meta = metaData["checkForValidation"];
+      if(meta?.['checkForUniqueValidation']) {
+        let inValidIndexArr = [];
+        let finalResponse = values.reduce((responseArr, curr, index, values) => {
+          let currentRow = curr;
+          let isRowInValid = false;
+          if(meta?.key && meta.value && curr.hasOwnProperty(meta?.key) && curr?.[meta.key]?.['name'] && meta.value.includes(curr[meta.key]['name']) ) {
+            if (!inValidIndexArr.includes(index)) {
+              const duplicateCheckKeys = meta?.duplicateCheckKeys ?? [];
+              values.forEach((value, arrInd) => {
+                console.log(duplicateCheckKeys.some(el => curr?.[el]?.['name'] === value?.[el]?.['name']), index, arrInd)
+                if (index !== arrInd && !inValidIndexArr.includes(arrInd)) {
+                  const isInValid = !duplicateCheckKeys.some(el => curr?.[el]?.['name'] !== value?.[el]?.['name']) && this.isdateRange(curr.date_range, value.date_range);
+                  if (isInValid) {
+                    isRowInValid = true;
+                    !inValidIndexArr.includes(index) ? inValidIndexArr.push(index) : '';
+                    !inValidIndexArr.includes(arrInd) ? inValidIndexArr.push(arrInd) : '';
+                  }
+                }
+              });
+            } else {
+              isRowInValid = true;
+            }
+          }
+          if (isRowInValid) {
+            currentRow = { "over_all_errors": ["A brand can only book 1 slot for a given date and property"] };
+          }
+          responseArr.push(currentRow);
+          return responseArr;
+        }, []);
+
+      console.log(inValidIndexArr)
+      console.log(finalResponse)
+      }
+
+    }
+  }
 }
