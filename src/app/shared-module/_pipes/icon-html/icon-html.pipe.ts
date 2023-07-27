@@ -197,7 +197,7 @@ export class IconHtmlPipe implements PipeTransform {
         
         case 'warning':
         case 'Warning':
-            html = `<span class="ms-1 ic-18 icon3-warning error-icon">
+            html = `<span class="icon3-warning error-icon" ${value} ${customClasses ? customClasses : ''}>
                       <span class="path1"></span><span class="path2"></span><span class="path3"></span>
                     </span>`
             break;   
