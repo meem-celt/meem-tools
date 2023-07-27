@@ -70,6 +70,12 @@ export class SimpleBulkOperationService {
     return (range1Start <= range2End && range2Start <= range1End) ? true : false;
   }
 
+  checkForMatching(arr, curr, prev) {
+    let isValid = false;
+    arr.forEach(el => isValid = curr?.[el]?.['name'] === prev?.[el]?.['name'] ? true : false);
+    return isValid;
+  }
+
   checkForValidation(values, metaData) {
     metaData["checkForValidation"] = {
       "type" : "uniqueCheck",
@@ -95,9 +101,9 @@ export class SimpleBulkOperationService {
             if (!inValidIndexArr.includes(index)) {
               const duplicateCheckKeys = meta?.duplicateCheckKeys ?? [];
               values.forEach((value, arrInd) => {
-                console.log(duplicateCheckKeys.some(el => curr?.[el]?.['name'] === value?.[el]?.['name']), index, arrInd)
                 if (index !== arrInd && !inValidIndexArr.includes(arrInd)) {
-                  const isInValid = !duplicateCheckKeys.some(el => curr?.[el]?.['name'] !== value?.[el]?.['name']) && this.isdateRange(curr.date_range, value.date_range);
+                  console.log(this.checkForMatching(duplicateCheckKeys, curr, value) , this.isdateRange(curr.date_range, value.date_range))
+                  const isInValid = this.checkForMatching(duplicateCheckKeys, curr, value) && this.isdateRange(curr.date_range, value.date_range);
                   if (isInValid) {
                     isRowInValid = true;
                     !inValidIndexArr.includes(index) ? inValidIndexArr.push(index) : '';
