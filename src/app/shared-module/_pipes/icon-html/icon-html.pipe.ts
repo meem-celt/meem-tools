@@ -193,7 +193,14 @@ export class IconHtmlPipe implements PipeTransform {
                     style="min-height:10px;color: #707493">
                     <div class="spinner-border" style="width: 1rem; height: 1rem;" role="status"></div>
                   </div>`
-          break; 
+          break;
+        
+        case 'warning':
+        case 'Warning':
+            html = `<span class="ms-1 ic-18 icon3-warning error-icon">
+                      <span class="path1"></span><span class="path2"></span><span class="path3"></span>
+                    </span>`
+            break;   
       default:
         html = `
             <span class="${value} ${customClasses ? customClasses : ''} d-flex">
