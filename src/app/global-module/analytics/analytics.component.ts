@@ -269,18 +269,10 @@ export class AnalyticsComponent implements OnInit {
   
   cacheResetCheck() {
     lastValueFrom(this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true&fields=time,last_update_at_model_time_json')).then(result => {
-      // this.clearAllCosmetix(result);
       this.clearModelWiseCosmetix(result);
     }).catch(error => {
       this.clearCosmetixCache('cosmetix');
     });
-  }
-
-  clearAllCosmetix(result) {
-    if (!(result?.[0]?.time && localStorage.getItem('configUpdated') && parseInt(localStorage.getItem('configUpdated')) === new Date(result[0]['time']).getTime())) { 
-      this.clearCosmetixCache('cosmetix');
-      localStorage.setItem('configUpdated', (result?.[0]?.time ? new Date(result[0]['time']) : new Date()).getTime().toString());
-    }
   }
 
   clearModelWiseCosmetix(lastUpdateModelWiseAPIResponse) {
