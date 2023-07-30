@@ -1005,9 +1005,17 @@ export class UtilsService {
               errorField !== 'apiStatus' ? (Array.isArray(response[errorField]) ? formArray.controls[index]['customError'] = response[errorField] : formArray.controls[index]['customError'].push(response[errorField])) : '';
               if(formArray.controls[index]['customError'].length > 0) {
                 formArray.controls[index].setErrors(formArray.controls[index]['customError'][0]);
-                formArray.controls[index].valueChanges.subscribe(el => {
+                formArray.controls[index].valueChanges.pipe(debounceTime(500)).subscribe(el => {
                   formArray.controls[index].setErrors(null);
                   formArray.controls[index]['customError'] = '';
+                  if (meta?.['checkForValidation']?.['checkForUniqueValidation']?.['error']) {
+                    const error = meta.checkForValidation.checkForUniqueValidation.error;
+                    const indexesArr = formArray.controls.map((el, index) => (el?.['customError'] && el['customError'].includes(error)) ? index : '').filter(el => el);
+                    if (indexesArr.length === 1) {
+                      formArray.controls[indexesArr[0]].setErrors(null);
+                      formArray.controls[indexesArr[0]]['customError'] = '';
+                    }
+                  }
                 });
               }
             }
