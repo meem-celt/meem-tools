@@ -11,24 +11,24 @@ import { SimpleBulkOperationService } from './simple-bulk-operation.service';
 })
 export class ExecutionPlannerService {
   isRecommendationAPIEnable = false;
-  reloadSubscription : Subscription;
-  parentFormGroup : FormGroup;
+  reloadSubscription: Subscription;
+  parentFormGroup: FormGroup;
   meta = {};
   constructor(private api: ApiService,
     private dataShare: DataShareService,
     private simpleBulkService: SimpleBulkOperationService,
     private cdr: ChangeDetectorRef) {
-      this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
-        if (result === true && this.meta?.['getExecutionDataOnRemove']) {
-          const lookUpKey = this.meta['getExecutionDataOnRemove']?.["key"] ?? '';
-          if(lookUpKey && this.parentFormGroup?.controls?.[lookUpKey]?.value) {
-            const value = this.parentFormGroup.controls[lookUpKey].value;
-            this.setValueToParentFormControl(this.parentFormGroup, lookUpKey, value -1, true, true);
-            this.parentFormGroup.markAllAsTouched();
-          }
+    this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+      if (result === true && this.meta?.['getExecutionDataOnRemove']) {
+        const lookUpKey = this.meta['getExecutionDataOnRemove']?.["key"] ?? '';
+        if (lookUpKey && this.parentFormGroup?.controls?.[lookUpKey]?.value) {
+          const value = this.parentFormGroup.controls[lookUpKey].value;
+          this.setValueToParentFormControl(this.parentFormGroup, lookUpKey, value - 1, true, true);
+          this.parentFormGroup.markAllAsTouched();
         }
-      });
-    }
+      }
+    });
+  }
 
   executionPlannerLogic(tabConfig, parentFormGroup, extraMeta) {
     this.meta = tabConfig.meta ?? {};
@@ -55,8 +55,8 @@ export class ExecutionPlannerService {
   }
 
   setValueToParentFormControl(form, control, value, isEventEmitter, isRecommendationAPIEnable, meta?) {
-    if(!form?.controls?.[control]?.value || ((form?.controls?.[control]?.value?.id !== value)
-     || (!isNaN(form.controls[control].value) && form.controls[control].value !== value))) {
+    if (!form?.controls?.[control]?.value || ((form?.controls?.[control]?.value?.id !== value)
+      || (!isNaN(form.controls[control].value) && form.controls[control].value !== value))) {
       form.controls[control].setValue(value, { emitEvent: isEventEmitter });
     }
     isRecommendationAPIEnable || (meta && meta['enableKeysOnUpdate'].includes(control)) ? form.controls[control].enable() : form.controls[control].disable();
@@ -94,7 +94,7 @@ export class ExecutionPlannerService {
                 this.simpleBulkService.removeNonAssociatedData(extraMeta);
                 this.simpleBulkService.addValues(result.data, extraMeta);
                 this.setWarningsInSecondForm(extraMeta, overALlErrors);
-                if(type !== 'recommendationData' && Object.keys(result.meta_data).length === 0 && meta?.['autoPopulateBasedOnRevenueType']) {
+                if (type !== 'recommendationData' && Object.keys(result.meta_data).length === 0 && meta?.['autoPopulateBasedOnRevenueType']) {
                   this.autoPopulateBasedOnRevenueType(parentFormGroup, currentValue, meta['autoPopulateBasedOnRevenueType']);
                 }
               }
@@ -118,7 +118,7 @@ export class ExecutionPlannerService {
       parentFormGroup.controls[key].setValue(data[key]);
     }
   }
-   
+
   setValueToField(parentFormGroup, field, value) {
     parentFormGroup.controls[field].setValue(value);
     parentFormGroup.controls[field].disable();
@@ -129,13 +129,13 @@ export class ExecutionPlannerService {
       let revenue_type = currentValue['entity_identifier']["meta_data"]["revenue_type"];
       revenue_type = currentValue['entity_identifier']?.["is_fixed_lineitem"] ? 'FIXED' : revenue_type;
       if (meta[revenue_type]) {
-        Object.keys(meta[revenue_type]).forEach((field,index) => {
+        Object.keys(meta[revenue_type]).forEach((field, index) => {
           if (parentFormGroup?.controls?.[field]) {
             const type = meta[revenue_type][field].type;
             const value = meta[revenue_type][field].value;
             this.setValueToField(parentFormGroup, field, type === 'byValue' ? value : type === 'byEval' ? Utility.byString(currentValue, value) : '');
-          } 
-          if(index === Object.keys(meta[revenue_type]).length - 1) {
+          }
+          if (index === Object.keys(meta[revenue_type]).length - 1) {
             parentFormGroup.markAsTouched();
           }
         });
