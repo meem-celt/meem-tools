@@ -257,9 +257,8 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     setTimeout(() => {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
       if (formArray.value.length > 0) {
-        const response = this.simpleBulkService.checkForValidation(formArray.value, this.tabConfig.meta);
-        this.utilService.setErrorsForMultiInputFields(response, formArray, this.parentFormGroup, this.tabConfig.meta);
-        // this.valueUpdated.emit(true);
+        const validationPayloadArr = this.simpleBulkService.checkForValidation(formArray.value, this.tabConfig.meta);
+        (validationPayloadArr?.isPayloadHasError && validationPayloadArr?.finalPayload) ? this.utilService.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, this.parentFormGroup, this.tabConfig.meta) : this.valueUpdated.emit(true);
       }
     }, 200);
   }

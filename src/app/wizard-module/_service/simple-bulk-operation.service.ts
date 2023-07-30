@@ -113,6 +113,6 @@ export class SimpleBulkOperationService {
         }, []);
       }
     }
-    return [isPayloadHasError, finalPayload];
+    return {isPayloadHasError : isPayloadHasError, finalPayload : finalPayload};
   }
 }
