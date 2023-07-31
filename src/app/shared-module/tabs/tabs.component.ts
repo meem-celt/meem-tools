@@ -126,22 +126,21 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     });
 
     this.tabReloadSubscription = this.dataShare.getTabReload().subscribe(result => {
+      let name = result?.['displayName'] ?? result?.['name'] ?? result;
       if (result) {
-        if (result['fromQuery']) {
-          this.loadFromSubscription = result['dtTabName'];
-          return;
-        }
         const tabAlreadyExistIndex = this.result?.[0]?.tab?.findIndex((el: any) => { 
-          return el.displayName === (result?.['displayName'] ?? result) || el.name === (result?.['name'] ?? result)
+          return el.displayName === name || el.name === name
         }) ?? -1;
         if (tabAlreadyExistIndex > -1 && this.result?.[0]?.tab?.[tabAlreadyExistIndex]?.displayName) {
+          if (result['fromQuery'] && !this.data.length) {
+            this.loadFromSubscription = result['name'];
+            return;
+          }
           this.loadTabFromSubscription(this.result[0].tab[tabAlreadyExistIndex].displayName);
           return;
         }
-        if (typeof result != 'string') {
-          return;
-        }
-        this.service.getWidgetTabConfigurations(result).subscribe(config => {
+        this.service.getWidgetTabConfigurations(name).subscribe(config => {
+          console.log(config);
           if (config.results.length > 0) {
             let newTab = config.results[0];
             this.removeEntityTab();
