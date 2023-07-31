@@ -9,7 +9,7 @@
         <app-status-icon [status]="leadDetails?.lead_media_plan_status"
           [statusConfig]="{'iconKey' : 'icon', 'toolTipKey' : 'reasons'}"></app-status-icon>
         <app-status-icon class="ms-2" [status]="leadDetails?.lead_demand_status"
-          [statusConfig]="{'iconKey' : 'icon', 'toolTipKey' : 'reasons'}" *ngIf="leadDetails?.lead_demand_status?.icon">
+          [statusConfig]="{'iconKey' : 'icon', 'toolTipKey' : 'reasons', 'toolTipPlacement' : 'left'}" *ngIf="leadDetails?.lead_demand_status?.icon">
         </app-status-icon>
       </div>
     </div>

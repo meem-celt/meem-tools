@@ -8,7 +8,7 @@
                         <app-status-icon [status]="lineItem.media_plan_status"
                             [statusConfig]="{'iconKey' : 'icon', 'toolTipKey' : 'reasons'}"></app-status-icon>
                         <app-status-icon class="ms-2" [status]="lineItem.demand_status"
-                            [statusConfig]="{'iconKey' : 'icon', 'toolTipKey' : 'reasons'}"
+                            [statusConfig]="{'iconKey' : 'icon', 'toolTipKey' : 'reasons', 'toolTipPlacement' : 'left'}"
                             *ngIf="lineItem?.demand_status?.icon"></app-status-icon>
                     </div>
                 </div>

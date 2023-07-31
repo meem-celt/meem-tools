@@ -1,5 +1,5 @@
 <div *ngIf="iconKey && status?.[iconKey]" class="d-flex justify-content-center align-items-center"
     [style]="fields ? 'height: 73px; width: 25px;' : ''">
     <span [class]="fields ? 'pt-3 pb-2' : ''" [innerHTML]="status[iconKey] | iconHtml : 'ic-12 d-color pe-2'" tooltip="{{ status[toolTipKey] ?? ''}}"
-        container="body" [placement]="fields?.metaData.toolTipPlacement ?? 'bottom'"></span>
+        container="body" [placement]="fields?.metaData.toolTipPlacement || statusConfig?.['toolTipPlacement'] ?? 'bottom'"></span>
 </div>
