@@ -336,7 +336,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         return;
       }
       let firstChange = true;
-      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe(value => {
+      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.pipe(debounceTime(1000)).subscribe(value => {
         if (firstChange && this.form['isEditForm']) {
           firstChange = false;
           return;
