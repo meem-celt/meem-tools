@@ -172,7 +172,11 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
           });
         }
       }
-      this.formName ? this.getFormConfigurations(this.formName) : true;
+      if (this.formName) {
+        setTimeout(() => {
+          this.getFormConfigurations(this.formName)
+        }, 250);
+      }
     }
     if (changes.fields?.currentValue) {
       this.form = this.fieldCS.toFormGroup(changes.fields.currentValue);
