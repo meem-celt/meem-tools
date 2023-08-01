@@ -59,6 +59,7 @@ export class FilePreviewComponent {
   ngOnChanges(changes) {
     if (changes && changes.docs && changes.docs.currentValue) {
       this.docs = [...changes.docs.currentValue];
+      console.log(this.docs)
       this.roLocked = this.docs?.[this.currentDoc]?.['is_ro_number_locked'];
       this.getTabs();
       if (changes.docFormGroup && changes.docFormGroup.currentValue) {
