@@ -993,9 +993,7 @@ export class UtilsService {
           controls[identifier].setValue(response[identifier]);
           if (meta?.['updateFieldsAfterSubmit'] && Array.isArray(meta['updateFieldsAfterSubmit'])) {
             meta['updateFieldsAfterSubmit'].forEach(el => {
-              setTimeout(() => {
                 controls[el] ? controls[el].setValue(response[el]) : '';
-              }, 500);
             });
           }
         } else {
