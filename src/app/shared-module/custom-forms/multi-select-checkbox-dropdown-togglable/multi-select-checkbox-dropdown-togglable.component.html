@@ -30,7 +30,7 @@
                 <div class="spinner text-center" *ngIf="!fetchDropdOwnData">
                     <span class="spinner-border text-primary align-middle"></span>
                 </div>
-                <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller" (scroll)="scroll()"
+                <div id="multi-select-checkbox-dropdown-scroller" class="multi-select-checkbox-dropdown-scroller" (scroll)="scroll()"
                     *ngIf="fetchDropdOwnData">
                     <div class="custom-control custom-checkbox my-2 d-flex"
                         *ngFor="let option of options; let i = index;">
