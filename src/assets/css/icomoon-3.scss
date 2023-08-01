@@ -185,12 +185,10 @@
 }
 .icon3-proposal .path1:before {
   content: "\e709";
-  color: rgb(137, 144, 173);
 }
 .icon3-proposal .path2:before {
   content: "\e70a";
-  margin-left: -1em;
-  color: rgb(137, 144, 173);
+  margin-left: -1em;  
 }
 .icon3-proposal .path3:before {
   content: "\e70b";
@@ -203,18 +201,15 @@
   color: rgb(255, 255, 255);
 }
 .icon3-proposal-line-item .path1:before {
-  content: "\e704";
-  color: rgb(137, 144, 173);
+  content: "\e704";  
 }
 .icon3-proposal-line-item .path2:before {
   content: "\e705";
-  margin-left: -1em;
-  color: rgb(137, 144, 173);
+  margin-left: -1em;  
 }
 .icon3-proposal-line-item .path3:before {
   content: "\e706";
-  margin-left: -1em;
-  color: rgb(137, 144, 173);
+  margin-left: -1em;  
 }
 .icon3-proposal-line-item .path4:before {
   content: "\e707";
@@ -244,7 +239,6 @@
 }
 .icon3-ticket-light:before {
   content: "\e694";
-  color: #6c7499;
 }
 .icon3-comment:before {
   content: "\e693";
