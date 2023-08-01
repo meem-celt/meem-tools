@@ -203,7 +203,7 @@ export class IconHtmlPipe implements PipeTransform {
             break;  
         case 'warning':
         case 'Warning':
-              html = `<span class="icon2-warning wn-color-dark ic-16 ${customClasses ? customClasses : ''} "}></span>`
+              html = `<span class="icon3-warning-circle" style="font-size: 14px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>`
               break;    
       default:
         html = `
