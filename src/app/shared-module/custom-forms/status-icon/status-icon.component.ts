@@ -24,18 +24,27 @@ export class StatusIconComponent {
       this.setConfigs(this.statusConfig);
     }
     if (this.form?.controls?.[this.fields.key]?.value) {
-      this.status = this.form.controls[this.fields.key].value;
+      this.getPriorityData();
     }
     if (this.form?.controls?.[this.fields.key]) {
       this.form.controls[this.fields.key].valueChanges.subscribe(value => {
         if (value) {
-          this.status = value;
+          this.getPriorityData();
           this.cdr.detectChanges();
         }
       });
     }
   }
 
+  getPriorityData() {
+    const meta = this.fields?.metaData?.['checkForPriorityStatus'] ?? {};
+    if (meta?.['subKey'] && meta['primaryKey'] && this.form.controls?.[meta['primaryKey']]?.value && this.form.controls?.[meta['primaryKey']].value[meta['subKey']]) {
+      this.status = this.form.controls?.[meta['primaryKey']].value;
+    } else {
+      this.status = this.form.controls[this.fields.key].value;
+    }
+  }
+  
   setConfigs(config: any) {
     this.iconKey = config?.['iconKey'] ?? this.iconKey;
     this.toolTipKey = config?.['toolTipKey'] ?? this.toolTipKey;
