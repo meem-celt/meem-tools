@@ -258,6 +258,16 @@ export class CellComponent implements OnChanges {
   }
 
   checkForPriorityStatusIcon(lookUpColumn) {
+    /**
+      meta = {
+        "checkForPriorityStatus":{
+         "columnKey":"xyz",
+         "subKey":"icon"
+        }
+      }
+      This function looks if column key (xyz in this case) has value and return true.
+      If true, value of key (xyz) will be final value of column
+    */
     const meta = lookUpColumn?.['checkForPriorityStatus'] ?? {};
     let isPriorityStatus = false;
     if (meta?.['columnKey'] && meta?.['subKey'] && this.contentTypeValue.hasOwnProperty(meta['columnKey']) && this.contentTypeValue?.[meta['columnKey']]?.[meta['subKey']]) {

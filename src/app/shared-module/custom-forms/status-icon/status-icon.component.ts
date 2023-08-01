@@ -38,6 +38,16 @@ export class StatusIconComponent {
   }
 
   getPriorityData() {
+    /**
+      meta = {
+        "checkForPriorityStatus": {
+           "primaryKey": "xyz",
+           "subKey": "icon"
+        }
+      }
+      This function looks if form has control (xyz in this case) and has value.
+      If true, value of control (xyz) will be final status.
+    */
     const meta = this.fields?.metaData?.['checkForPriorityStatus'] ?? {};
     if (meta?.['subKey'] && meta['primaryKey'] && this.form.controls?.[meta['primaryKey']]?.value && this.form.controls?.[meta['primaryKey']].value[meta['subKey']]) {
       this.status = this.form.controls?.[meta['primaryKey']].value;
