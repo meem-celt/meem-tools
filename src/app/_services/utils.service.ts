@@ -992,9 +992,11 @@ export class UtilsService {
         if (response.hasOwnProperty(identifier)) {
           controls[identifier].setValue(response[identifier]);
           if (meta?.['updateFieldsAfterSubmit'] && Array.isArray(meta['updateFieldsAfterSubmit'])) {
-            meta['updateFieldsAfterSubmit'].forEach(el => {
+            setTimeout(() => {
+              meta['updateFieldsAfterSubmit'].forEach(el => {
                 controls[el] ? controls[el].setValue(response[el]) : '';
-            });
+              });
+            }, 500);
           }
         } else {
           Object.keys(response).map(errorField => {
