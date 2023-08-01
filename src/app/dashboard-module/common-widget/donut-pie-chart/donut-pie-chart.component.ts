@@ -30,8 +30,7 @@ export class DonutPieChartComponent implements OnChanges {
       borderWidth: 0,
       formatter: (item: any) => {
         let tooltipValue: any = item.value ? Number(item.value.toFixed(this.decimalsFormat)) : 0;
-        tooltipValue = this.utils.getcommaSeparatedNumber(tooltipValue, this.numberFormat);
-        tooltipValue = this.utils.appendDecimals(tooltipValue, this.decimalsFormat);
+        tooltipValue = this.utils.getcommaSeparatedNumber(tooltipValue, this.numberFormat, { maximumFractionDigits: this.decimalsFormat });
         let tooltip = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ms-3">';
         tooltip += tooltipValue + '</span></div><div class="d-flex align-items-center"><div>';
         tooltip += '<span class="oval me-2" style="background-color: ' + item.color + ';"></span></div>';
@@ -187,10 +186,7 @@ export class DonutPieChartComponent implements OnChanges {
     this.formattedTotal = this.metricService.formatValue(null, this.total, false, this.currencyFormat, this.decimalsFormat);
     this.values.forEach(value => {
       value['formattedValue'] = this.metricService.formatValue(null, value.value, false, this.currencyFormat, this.decimalsFormat) + ' ' + this.metricService.percentage(this.showPercentage, this.total, value.value);
-      value['tooltipValue'] = value.value ? this.utils.getcommaSeparatedNumber(Number(value.value.toFixed(this.decimalsFormat)), this.numberFormat) : '';
-      if (value['tooltipValue']) {
-        value['tooltipValue'] = this.utils.appendDecimals(value['tooltipValue'], this.decimalsFormat);
-      }
+      value['tooltipValue'] = value.value ? this.utils.getcommaSeparatedNumber(Number(value.value.toFixed(this.decimalsFormat)), this.numberFormat, { maximumFractionDigits: this.decimalsFormat }) : '';
     });
     this.chartOption.series[0].color = [...this.colors];
     if (this.type == 'Donut' && this.showTotal) {

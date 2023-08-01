@@ -716,17 +716,18 @@ export class UtilsService {
   }
 
   getcommaSeparatedNumber(value: number, locale: string, options?: any) {
-    return value.toLocaleString(locale, options);
-  }
+    let maximumFractionDigits = options['maximumFractionDigits'];
+    let regex = new RegExp('\\D' + '0'.repeat(Number(maximumFractionDigits)) + '$');
+    let formattedValue = value.toLocaleString(locale, options);
+    formattedValue = formattedValue.replace(regex, '');
 
-  appendDecimals(value: string, locale: number) {
-    if (value == '0') {
-      return value;
-    }
-    
-    let decimalSplit = value.split('.');
+    let decimalSplit = formattedValue.split('.');
     let decimalCount = decimalSplit?.[1]?.length ?? 0;
-    return value + (decimalCount == 0 ? '.' : '') + '0'.repeat(locale - decimalCount);
+
+    if (decimalCount) {
+      formattedValue = formattedValue + (decimalCount == 0 ? '.' : '') + '0'.repeat(maximumFractionDigits - decimalCount);
+    }
+    return formattedValue;
   }
 
   getValueFromInfiniteDepth(key: string, obj: any): any {
