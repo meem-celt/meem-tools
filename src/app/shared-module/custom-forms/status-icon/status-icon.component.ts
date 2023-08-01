@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, Input } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
+import { debounceTime } from 'rxjs';
 
 @Component({
   selector: 'app-status-icon',
@@ -27,7 +28,7 @@ export class StatusIconComponent {
       this.getPriorityData();
     }
     if (this.form?.controls?.[this.fields.key]) {
-      this.form.controls[this.fields.key].valueChanges.subscribe(value => {
+      this.form.controls[this.fields.key].valueChanges.pipe(debounceTime(500)).subscribe(value => {
         if (value) {
           this.getPriorityData();
           this.cdr.detectChanges();
