@@ -12,7 +12,8 @@
           *ngIf="leadDetails?.lead_demand_status?.icon">
         </app-status-icon>
         <app-status-icon [status]="leadDetails?.lead_media_plan_status"
-          [statusConfig]="{'iconKey' : 'icon', 'toolTipKey' : 'reasons'}"></app-status-icon>
+          [statusConfig]="{'iconKey' : 'icon', 'toolTipKey' : 'reasons'}" *ngIf="!leadDetails?.lead_demand_status?.icon">
+        </app-status-icon>
       </div>
     </div>
     <app-meta-data-grid [entityId]="id" [componentName]="'LeadPaneSummary'" (outputData)="getBaseData($event)" (configs)="getConfigs($event)"></app-meta-data-grid>

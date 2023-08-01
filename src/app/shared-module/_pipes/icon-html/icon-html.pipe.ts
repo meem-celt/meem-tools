@@ -195,12 +195,16 @@ export class IconHtmlPipe implements PipeTransform {
                   </div>`
           break;
         
-        case 'warning':
-        case 'Warning':
+        case 'error':
+        case 'Error':
             html = `<span class="icon3-warning error-icon ic-16 ${customClasses ? customClasses : ''} "}>
                       <span class="path1"></span><span class="path2"></span><span class="path3"></span>
                     </span>`
-            break;   
+            break;  
+        case 'warning':
+        case 'Warning':
+              html = `<span class="icon2-warning wn-color-dark ic-16 ${customClasses ? customClasses : ''} "}></span>`
+              break;    
       default:
         html = `
             <span class="${value} ${customClasses ? customClasses : ''} d-flex">

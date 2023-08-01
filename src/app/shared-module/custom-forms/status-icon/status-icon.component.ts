@@ -12,6 +12,7 @@ export class StatusIconComponent {
   @Input() status: any;
   iconKey: string;
   toolTipKey: string;
+  iconCSS: string;
 
   constructor(private cdr: ChangeDetectorRef) { }
 
@@ -38,5 +39,6 @@ export class StatusIconComponent {
   setConfigs(config: any) {
     this.iconKey = config?.['iconKey'] ?? this.iconKey;
     this.toolTipKey = config?.['toolTipKey'] ?? this.toolTipKey;
+    this.iconCSS =  config?.['iconCSS'] ?? this.iconCSS;
   }
 }
