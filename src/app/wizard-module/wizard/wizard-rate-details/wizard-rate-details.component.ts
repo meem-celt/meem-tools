@@ -228,6 +228,9 @@ export class WizardRateDetailsComponent implements OnInit {
       if (this.form.controls['platform_type']) {
         this.form.get('platform_type').setValue(this.selectedRateCard['platform_type'] ? this.selectedRateCard['platform_type'] : null);
       }
+      if (this.form.controls['rate_card_property']) {
+        this.form.get('rate_card_property').setValue(this.selectedRateCard['rate_card_property'] ? this.selectedRateCard['rate_card_property'] : null);
+      }
       if (!this.exchangeRate) {
         this.addActualRateExchangeInformation(this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : ''));
       } else {
