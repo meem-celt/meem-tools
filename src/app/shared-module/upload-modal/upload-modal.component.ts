@@ -399,7 +399,7 @@ export class UploadModalComponent {
   }
 
   submitForm(uploadAfterCreation?: boolean) {
-    if (!uploadAfterCreation || this.checkForErrors()) {
+    if ((!uploadAfterCreation && this.checkForErrors()) && this.checkForErrors()) {
       return;
     }
     this.dataShare.setLoaderState({ loading: true });
