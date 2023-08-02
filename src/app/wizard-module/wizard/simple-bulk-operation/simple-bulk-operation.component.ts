@@ -253,6 +253,23 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   }
 
   savePrimaryProcessedData(event: any) {
+    this.tabConfig.meta["checkForValidation"] = {
+      "checkForUniqueValidation": {
+        "key": "revenue_type",
+        "value": [
+          "CPD",
+          "CPM"
+        ],
+        "duplicateCheckKeys": [
+          "event",
+          "page",
+          "property",
+          "revenue_type"
+        ],
+        "checkForDuplicateDates": true,
+        "error": "A brand can only book 1 slot for a given date and property"
+      }
+    }
     this.saveDataInSessionStorage(event);
     setTimeout(() => {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
