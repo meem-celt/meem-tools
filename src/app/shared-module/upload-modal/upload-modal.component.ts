@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
-import { UntypedFormArray, UntypedFormGroup } from '@angular/forms';
+import { FormArray, FormGroup, UntypedFormArray, UntypedFormGroup } from '@angular/forms';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -399,6 +399,20 @@ export class UploadModalComponent {
   }
 
   submitForm(uploadAfterCreation?: boolean) {
+    if (!this.overallForm.valid) {
+      const formArray = (this.overallForm as FormArray);
+      for(let i=0; i < formArray.length; i++) {
+        if (!formArray.controls[i].valid) {
+          this.activeFormIndex = i;
+          const fg = (formArray.controls[i] as FormGroup);
+          Object.keys(fg.controls).forEach(el => {
+            fg.controls[el].markAsTouched();
+          });
+          break;
+        }
+      }
+      return;
+    }
     if (!uploadAfterCreation && this.checkForErrors()) {
       return;
     }
