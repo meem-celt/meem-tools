@@ -399,21 +399,7 @@ export class UploadModalComponent {
   }
 
   submitForm(uploadAfterCreation?: boolean) {
-    if (!this.overallForm.valid) {
-      const formArray = (this.overallForm as FormArray);
-      for(let i=0; i < formArray.length; i++) {
-        if (!formArray.controls[i].valid) {
-          this.activeFormIndex = i;
-          const fg = (formArray.controls[i] as FormGroup);
-          Object.keys(fg.controls).forEach(el => {
-            fg.controls[el].markAsTouched();
-          });
-          break;
-        }
-      }
-      return;
-    }
-    if (!uploadAfterCreation && this.checkForErrors()) {
+    if (!uploadAfterCreation || this.checkForErrors()) {
       return;
     }
     this.dataShare.setLoaderState({ loading: true });
