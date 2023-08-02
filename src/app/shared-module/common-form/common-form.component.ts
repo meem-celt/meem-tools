@@ -203,16 +203,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       el.scrollIntoView({behavior: "smooth", block:"end"});
     }
   }
-  
-  setFormToEditMode() {
-    if (this.form) {
-      this.form['isEditForm'] = true;
-    } else {
-      setTimeout(() => {
-        this.setFormToEditMode();
-      }, 300);
-    }
-  }
 
   getFormConfigurations(formName: string, parentKey?: string): void {
     setTimeout(() => {
