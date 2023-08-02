@@ -2,7 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectorRef } fro
 import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { debounceTime } from 'rxjs/operators';
+import { debounceTime, startWith } from 'rxjs/operators';
 import { Subscription, combineLatest, Observable } from 'rxjs';
 import { VoiroUtility } from 'src/app/_utility/voiro.utility';
 import { FlipkartService } from 'src/app/_services/flipkart.service';
@@ -81,6 +81,7 @@ export class WizardRateDetailsComponent implements OnInit {
         sessionStorage.setItem('wizard', JSON.stringify(wizard));
         this.selectedRateCard = result;
         this.setFormValues();
+        this.setLineItemRangeData();
         let type = '';
         
         if (result['rateCardType']) {
@@ -170,7 +171,7 @@ export class WizardRateDetailsComponent implements OnInit {
       if(meta.rateCalculationFields?.length) {
         let lookUpkeysChangeListener: Observable<any>[] = [];
         meta.rateCalculationFields.forEach((field: string) => {
-          field && this.form?.controls?.[field] ? lookUpkeysChangeListener.push(this.form.get(field).valueChanges.pipe()) : '';
+          field && this.form?.controls?.[field] ? lookUpkeysChangeListener.push(this.form.get(field).valueChanges.pipe(startWith(''))) : '';
         });
         this.discountSubscription = combineLatest(lookUpkeysChangeListener).pipe(debounceTime(500)).subscribe(change => {
           this.flipkartService.setQuantityandValueForFlipkart(this.form, this.selectedRateCard);
@@ -227,15 +228,6 @@ export class WizardRateDetailsComponent implements OnInit {
       if (this.form.controls['platform_type']) {
         this.form.get('platform_type').setValue(this.selectedRateCard['platform_type'] ? this.selectedRateCard['platform_type'] : null);
       }
-      if (this.formConfig?.meta?.enableFlipkartLogics && this.selectedRateCard?.journey?.id) {
-        this.apiService.getRateCardProperty(this.selectedRateCard?.journey?.id).subscribe(res=> {
-          if (res?.results?.[0]) {
-            this.form.get('lineItemDateRange').setValue([new Date(res.results[0].startDate), new Date(res.results[0].endDate)]);
-            this.form.controls['lineItemDateRange'].markAsDirty();
-            this.cdr.detectChanges();
-          }
-        })
-      }
       if (!this.exchangeRate) {
         this.addActualRateExchangeInformation(this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : ''));
       } else {
@@ -243,6 +235,18 @@ export class WizardRateDetailsComponent implements OnInit {
       }
       this.setBillableMetric();
       this.cdr.detectChanges();
+    }
+  }
+
+  setLineItemRangeData() {
+    if (this.formConfig?.meta?.enableFlipkartLogics && this.selectedRateCard?.journey?.id) {
+      this.apiService.getRateCardProperty(this.selectedRateCard?.journey?.id).subscribe(res=> {
+        if (res?.results?.[0]) {
+          this.form.get('lineItemDateRange').setValue([new Date(res.results[0].startDate), new Date(res.results[0].endDate)]);
+          this.form.controls['lineItemDateRange'].markAsDirty();
+          this.cdr.detectChanges();
+        }
+      });
     }
   }
 
@@ -275,12 +279,14 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   setBillableMetric() {
-    if (this.form.get('billable_metric') && this.selectedRateCard.hasOwnProperty("billableMetric") && this.selectedRateCard["billableMetric"] == "") {
-      this.setBillableMetricValue(null);
-    } else if (this.form.get('billable_metric') && this.selectedRateCard.hasOwnProperty("billableMetric") && this.selectedRateCard["billableMetric"]) {
-      this.setBillableMetricValue({"id" : this.selectedRateCard['billableMetric'], "name": this.selectedRateCard["billableMetricName"] });
-    } else {
-      this.setBillableMetricValue(null);
+    if(this.form?.get('billable_metric')) {
+      if (this.selectedRateCard.hasOwnProperty("billableMetric") && this.selectedRateCard["billableMetric"] == "") {
+        this.setBillableMetricValue(null);
+      } else if (this.form.get('billable_metric') && this.selectedRateCard.hasOwnProperty("billableMetric") && this.selectedRateCard["billableMetric"]) {
+        this.setBillableMetricValue({"id" : this.selectedRateCard['billableMetric'], "name": this.selectedRateCard["billableMetricName"] });
+      } else {
+        this.setBillableMetricValue(null);
+      }
     }
   }
 

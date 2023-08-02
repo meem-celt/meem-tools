@@ -29,11 +29,14 @@ export class FormatNumberCommasPipe implements PipeTransform {
     }
 
   transform(value: any, options?: any): any {
+    if (!options) {
+      options = {};
+    }
+    options.maximumFractionDigits = this.decimalsFormat;
     value = value ? parseFloat(value.toString().replace(',', '')) : 0;
     if (isNaN(value)) {
       value = 0;
     }
-    value = Number(value.toFixed(this.decimalsFormat));
     const type = options?.type;
     let numberFormat = options.numberLocale ?? this.numberLocale;
     if (type === 'currency') {
@@ -41,9 +44,6 @@ export class FormatNumberCommasPipe implements PipeTransform {
       numberFormat = this.indianFormatCurrencies.includes(options.currency) ? 'en-IN' : 'en-US'
     }
     let formattedValue = this.util.getcommaSeparatedNumber(value, numberFormat, options);
-    if (!options?.noDecimals) {
-      formattedValue = this.util.appendDecimals(formattedValue, this.decimalsFormat);
-    }
 
     switch(type) {
       case 'currency':

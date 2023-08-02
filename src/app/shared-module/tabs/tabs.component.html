@@ -36,10 +36,10 @@
     <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" [tableUniqueId]="tableUniqueId"
         [customConfig]="customConfig" [footerTitle]="activeConfig && activeConfig['dt_name']"
         [datatableFilterParams]="datatableFilterParams" [minHeight]="minHeight" [limit]="limit" (searchText)="searchText.emit($event)"
-        [darkBackground]="darkBackground" [externalParams]="currentReportParams" [externalData]="externalData" [downloadUrl]="downloadUrl" (outputData)="outputData.emit($event);" 
+        [darkBackground]="darkBackground" [externalData]="externalData" [downloadUrl]="downloadUrl" (outputData)="outputData.emit($event);" 
         (dropDownActionEmitter)="dropDownActionEmitter.emit($event)" (rowCount)="updateCount($event)" (expandTable)="toggleView($event)" 
         (enableSearch)="enableSearch=$event" (filterParams)="filterParams.emit($event)" (selectedRows)="selectedRows.emit($event)"
-        [currentTab]="currentTab" [simulationData]="simulationData" [isTabInSidePane]="isTabInSidePane" 
+        [currentTab]="currentTab" [simulationData]="simulationData" [isTabInSidePane]="isTabInSidePane" [globalFilter]="globalFilter"
         [defaultSelectAll]="defaultSelectAll" [rowIndicator]="rowIndicator" [expand]="expand"> 
     </app-datatable>
     <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData" 

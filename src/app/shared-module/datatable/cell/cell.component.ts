@@ -133,7 +133,7 @@ export class CellComponent implements OnChanges {
       this.grantPermission = (permission == 'edit' || permission == 'admin') ? true : false;
       this.currentPermission = permission;
     });
-    this.maximumFractionDigits = this.cellColumn.meta?.maximumFractionDigits ? Number(this.cellColumn.meta.maximumFractionDigits) : 0;
+    this.maximumFractionDigits = this.cellColumn.meta?.maximumFractionDigits;
   }
 
   getArrayCellValue(value: any[] | string) {

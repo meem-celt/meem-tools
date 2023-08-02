@@ -290,7 +290,7 @@ export class FormPaneComponent implements OnInit, OnDestroy {
     if (!this.validations.includes(false)) {
       if (this.isTab) {
         this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
-        this.wizardService.submitWizard(this.tabConfig, this.id, this.isDuplicate, this.activityStartTime, this.title, !this.isSavePressed, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.closePane.emit(false); this.ngOnDestroy(); } }, !!this.index, this.formDataProcessed, 'sidePane').then(result => {
+        this.wizardService.submitWizard(this.tabConfig, this.id, this.isDuplicate, this.activityStartTime, this.title, !this.isSavePressed, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.closePane.emit(false); this.ngOnDestroy(); } }, !!this.index, this.formData, this.formDataProcessed, 'sidePane').then(result => {
           this.cdr.detectChanges();
         });
         return;
