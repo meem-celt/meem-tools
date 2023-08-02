@@ -222,9 +222,12 @@ export class WizardService {
         }
         return await lastValueFrom(api).then(result => {
             if (Array.isArray(result) && formType === 'wizard' && deepCloneWizardProcessedSession) {
+                const updateKeysDataFromResponse = metaDataURL?.['updateKeysDataFromResponse'] ?? ["id"];
                 deepCloneWizardProcessedSession[keyFrom].forEach((rowData, index) => {
-                    wizardSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
-                    wizardProcessedSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
+                    updateKeysDataFromResponse.forEach(key => {
+                        wizardSession[keyFrom][index] = Object.assign(rowData, { [key]: result[index][key] });
+                        wizardProcessedSession[keyFrom][index] = Object.assign(rowData, { [key]: result[index][key] });
+                    });
                 });
             }
             this.setKeysBasedOnAPIResponse(result, metaDataURL);
