@@ -86,7 +86,7 @@ export class ProgressChartComponent implements OnChanges {
     this.values.forEach((value: any) => {
       value['width'] = value.value ? ((value.value / maxValue) * 100) : 0;
       value['formattedValue'] = this.metricService.formatValue(maxValueFormat, value.value, true, this.currencyFormat, this.decimalsFormat, false, true, currencyPrefix);
-      value['tooltipValue'] = value.value ? this.utils.getcommaSeparatedNumber(value.value, this.numberFormat) : '';
+      value['tooltipValue'] = value.value ? this.utils.getcommaSeparatedNumber(value.value, this.numberFormat, { maximumFractionDigits: this.decimalsFormat }) : '';
       if (this.mini && !value?.shortForm) {
         value.shortForm = value.name.charAt(0);
       }

@@ -31,7 +31,7 @@ export class WizardService {
         private fieldCS: FieldControlService, private router: Router) { }
 
     async submitWizard(wizardData: any, id: string, duplicateData: boolean, activityStartTime: number, wizardTitle: string, 
-        createAnother: boolean|string, createAnotherFunction: any, hasUpload = false, processedData?: any, formType = 'wizard') {
+        createAnother: boolean|string, createAnotherFunction: any, hasUpload = false, data?: any, processedData?: any, formType = 'wizard') {
         this.wizardTitle = wizardTitle;
         this.activityStartTime = activityStartTime;
         this.wizardData = wizardData;
@@ -43,7 +43,13 @@ export class WizardService {
         this.responseFromApi = null;
         this.navigationId = null;
         this.hasUpload = hasUpload;
+        let overallFormData: any;
         let submitFormData: any;
+        if (data) {
+            overallFormData = { ...data };
+        } else {
+            overallFormData = JSON.parse(sessionStorage.getItem('wizard'));
+        }
         if (processedData) {
             submitFormData = { ...processedData };
         } else {
@@ -63,7 +69,7 @@ export class WizardService {
             this.apiCount += 1;
             let success: boolean;
             let apiUrl = api_urls.find(el => el?.hasOwnProperty('orderingSequence') && el.orderingSequence === i + 1);
-            await this.createEditWizardData(apiUrl, submitFormData, id, duplicateData, formType).then(result => {
+            await this.createEditWizardData(apiUrl, overallFormData, submitFormData, id, duplicateData, formType).then(result => {
                 success = result;
             });
             if (success !== true) {
@@ -114,7 +120,7 @@ export class WizardService {
         return formData;
     }
 
-    async createEditWizardData(metaDataURL: any, submitFormData: any, id: string, duplicateData: boolean, formType: string): Promise<any> {
+    async createEditWizardData(metaDataURL: any, overallFormData: any, submitFormData: any, id: string, duplicateData: boolean, formType: string): Promise<any> {
         let wizardSession = JSON.parse(sessionStorage.getItem('wizard'));
         let wizardProcessedSession = JSON.parse(sessionStorage.getItem('wizardProcessed'));
         let deepCloneWizardProcessedSession = JSON.parse(JSON.stringify(wizardProcessedSession));
@@ -156,7 +162,11 @@ export class WizardService {
         }
         if (!newSubmitFormData || (typeof newSubmitFormData == 'object' && !Array.isArray(newSubmitFormData) && !Object.keys(newSubmitFormData).length)) {
             if (metaDataURL?.setResponseKey && metaDataURL?.setKeyFromResponse) {
-                this.responseFromApi = wizardSession[metaDataURL.setResponseKey];
+                if (overallFormData) {
+                    this.responseFromApi = overallFormData[metaDataURL.setResponseKey];
+                } else {
+                    this.responseFromApi = wizardSession[metaDataURL.setResponseKey];
+                }
             }
             this.toNavigate(isError, metaDataURL, id, duplicateData, true);
             return true;

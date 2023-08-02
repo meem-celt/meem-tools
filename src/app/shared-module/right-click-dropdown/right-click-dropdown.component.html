@@ -1,4 +1,4 @@
-<div *ngIf="options?.length" class="position-fixed custom-z-index" [ngStyle]="{'left.px': left, 'top.px': top}" 
+<div *ngIf="displayOptions?.length" class="position-fixed custom-z-index" [ngStyle]="{'left.px': left, 'top.px': top}" 
     (clickOutside)="closeDropdown()">
     <span class="dropdown-menu" [ngClass]="showDropdown ? 'd-block' : 'd-none'">
         <span *ngFor="let option of displayOptions">

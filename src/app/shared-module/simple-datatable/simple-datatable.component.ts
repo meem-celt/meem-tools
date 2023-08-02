@@ -1,7 +1,6 @@
-import { ChangeDetectorRef, Component, Input } from '@angular/core';
-import { Subscription, lastValueFrom } from 'rxjs';
+import { ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { lastValueFrom } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MetricService } from 'src/app/_services/metric.service';
 
 @Component({
@@ -9,31 +8,31 @@ import { MetricService } from 'src/app/_services/metric.service';
   templateUrl: './simple-datatable.component.html',
   styleUrls: ['./simple-datatable.component.scss']
 })
-export class SimpleDatatableComponent {
-  @Input() name;
+export class SimpleDatatableComponent implements OnChanges {
+  @Input() name: string;
+  @Input() globalFilter: any;
   config: any;
   evalResponse: string;
-  data;
-  globalFilterSubscription: Subscription;
-  globalFilter: any;
+  data: any;
   loaded = false;
   summaryAPI: any;
   columns = [];
   viewBy: string;
   overAllConfig: any;
 
-  constructor(private dataShare: DataShareService,
+  constructor(
     private api: ApiService,
     private metricService: MetricService,
     private cdr: ChangeDetectorRef) { }
 
-  ngOnInit() {
-    this.getSummaryTableConfig();
-    this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(filters => {
-      this.globalFilter = filters;
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes?.globalFilter?.currentValue) {
+      if (changes.globalFilter.firstChange) {
+        this.getSummaryTableConfig();
+      }
       this.getData();
       this.cdr.detectChanges();
-    });
+    }
   }
 
   getSummaryTableConfig() {

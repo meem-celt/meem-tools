@@ -13,6 +13,7 @@ import { filter, map } from 'rxjs/operators';
 import { lastValueFrom, Observable } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
 import { UserService } from 'src/app/_services/user.service';
+import { MetricService } from 'src/app/_services/metric.service';
 
 @Component({
   selector: 'app-tabs',
@@ -45,7 +46,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() public externalData;
   @Input() entityTabType: string;
   @Input() downloadUrl: string;
-  @Input() externalParams: any;
+  @Input() globalFilter: any;
   @Input() isTabInSidePane: Boolean;
   @Input() public loopValue = [];
   @Input() public filters: any;
@@ -106,7 +107,6 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     'metrics': [],
     'dimension_filters': []
   };
-  currentReportParams: any;
 
   constructor(private service: ApiService,
     private dataShare: DataShareService,
@@ -116,7 +116,8 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     private cdr: ChangeDetectorRef,
     private utilService: UtilsService,
     private userService: UserService,
-    private mixpanelService: MixpanelService) {
+    private mixpanelService: MixpanelService,
+    private metricService: MetricService) {
     this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
       if (result === true) {
         this.getTabCount();
@@ -185,32 +186,8 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes?.externalParams && (changes.externalParams.firstChange || !Utility.deepEqual(changes.externalParams.previousValue, changes.externalParams.currentValue))) {
-      let dimension_filter = {
-        'filters': []
-      };
-      this.reportParams.dimension_filters = [];
-      Object.entries(changes.externalParams.currentValue).forEach(([key, value]: any) => {
-        if (key == 'MonthRange') {
-          this.reportParams.date_range.start_date = value.split(',')[0];
-          this.reportParams.date_range.end_date = value.split(',')[1];
-        } else if (value?.length || (!Array.isArray(value) && value)) {
-          if (Array.isArray(value)) {
-            value = value.map(value => value?.id ? value.id : value);
-          }
-          dimension_filter.filters.push({
-            'field': key,
-            'include': true,
-            'operator_string': Array.isArray(value) ? 'in' : '=',
-            'value': value
-          });
-        }
-      });
-      this.reportParams.dimension_filters.push(dimension_filter);
-      if (!changes.externalParams.firstChange) {
-        this.currentReportParams = { report_parameters: { ...this.combineParameters(this.currentTab.meta.params) } };
-        this.getTabCount();
-      }
+    if (changes?.globalFilter && (!changes.globalFilter.firstChange && !Utility.deepEqual(changes.globalFilter.previousValue, changes.globalFilter.currentValue))) {
+      this.getTabCount();
     }
     if (changes.pageName?.currentValue && !changes.pageName.firstChange) {
       this.getData(changes.pageName.currentValue);
@@ -270,9 +247,6 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     this.activeControlType = activeTab.controlType;
     this.formGroup = activeTab.formGroup;
     this.changeActiveTab.emit(activeTab);
-    if (this.externalParams) {
-      this.currentReportParams = { report_parameters: { ...this.combineParameters(this.currentTab.meta.params) } };
-    }
     switch (activeTab.controlType) {
       case 'datatable':
         if (activeTab['metaFilters']?.['type'] && activeTab['metaFilters']['type'].includes('programmatic')) {
@@ -462,7 +436,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
       }
       if (element['metaFilters']) {
         if (element['metaFilters']['useCustomDataConfig']) {
-          this.getCountForMetricsTabs(element, totalTabs, index, url);
+          this.getCountForMetricsTabs(element, url);
           return;
         }
         if (!this.teamId) {
@@ -480,7 +454,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
           return el[0] + '=' + el[1];;
         }).join('&');
       }
-      this.getTotalCount(element, url, totalTabs, index);
+      this.getTotalCount(element, url);
     }
     this.cdr.detectChanges();
   }
@@ -499,7 +473,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     }
   }
 
-  getCountForMetricsTabs(element, totalTabs, index, url: string) {
+  getCountForMetricsTabs(element: any, url: string) {
     let submissionParams = {};
     let filters = {};
 
@@ -673,22 +647,29 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     }
   }
 
-  getTotalCount(element, url, totalTabs, index) {
+  getTotalCount(element: any, url: string) {
     this.rowCount[element.name] = 0;
     if (element.meta && element.meta.type === "widget_tab" && element.meta.appendDate) {
       url = url + format(new Date(), 'yyyy-MM-dd');
     }
     let api: Observable<any>;
-    if (this.externalParams) {
-      api = this.service.postBaseURL(url, { report_parameters: { ...this.combineParameters(element.meta.params) } });
+    if (element?.meta?.isMetricAPI) {
+      let config = JSON.parse(JSON.stringify(element.meta ?? {}));
+      config.url = element.countEndPoint ?? '';
+      config.params = this.metricService.getViewByReportingParameters(config.params, this.globalFilter?.view_by?.label);
+      let params = this.metricService.setParams(config, { 'pagination': {
+        value: 0,
+        offset: 0
+      }, ...this.globalFilter });
+      api = this.service.postBaseURL(url, params);
     } else if (!this.programatic) {
       api = this.service.getTabCount(url);
     }
     api.subscribe(result => {
-      this.rowCount[element.name] = this.externalParams ? result.results.length : (typeof result == 'object' ? parseInt(result.recordsTotal) : parseInt(result));
+      this.rowCount[element.name] = typeof result == 'object' ? parseInt(result.recordsTotal) : parseInt(result);
       this.getRowCount(element.name, element.countEndPoint);
       this.cdr.detectChanges();
-    })
+    });
   }
 
   combineParameters(tabParams: any) {
