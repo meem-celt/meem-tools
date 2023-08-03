@@ -140,12 +140,12 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
           return;
         }
         this.service.getWidgetTabConfigurations(name).subscribe(config => {
-          console.log(config);
           if (config.results.length > 0) {
             let newTab = config.results[0];
             this.removeEntityTab();
             this.showEntityTab = true;
             this.entityTabData = newTab;
+            this.entityTabData.controlType = 'datatable';
             this.appendEntityTab();
             this.loadTab(newTab, false, true);
             this.cdr.detectChanges();

@@ -716,6 +716,9 @@ export class UtilsService {
   }
 
   getcommaSeparatedNumber(value: number, locale: string, options?: any) {
+    if (value == null) {
+      value = 0;
+    }
     let maximumFractionDigits = options['maximumFractionDigits'];
     let regex = new RegExp('\\D' + '0'.repeat(Number(maximumFractionDigits)) + '$');
     let formattedValue = value.toLocaleString(locale, options);
