@@ -64,11 +64,14 @@ export class DiscountCalculatorComponent implements AfterContentInit {
     let value = multiplier * this.form.getRawValue()[this.fields.metaData.parentField];
 
     this.form.controls[this.fields.key].setValue(value.toFixed(2));
+    this.form.controls[this.fields.key].markAsTouched();
+    this.form.controls[this.fields.key].markAsDirty();
   }
-
+  
   onInput(event) {
     this.form.controls[this.fields.key].setValue(event.target.value);
     this.form.controls[this.fields.key].markAsTouched();
+    this.form.controls[this.fields.key].markAsDirty();
     this.calculateDiscount();
   }
 
