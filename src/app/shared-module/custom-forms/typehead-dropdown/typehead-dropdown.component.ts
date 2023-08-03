@@ -179,7 +179,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (this.fields?.metaData?.externalUrl && !this.form['isEditForm']) {
       lastValueFrom(this.service.getBaseURL(this.fields.metaData.externalUrl.replace('$urlId', this.urlId))).then(result => {
         let id = this.utilService.getValueFromInfiniteDepth(this.fields.metaData.key, result);
-        (id && !this.form.controls[this.fields.key]?.value) ? this.form.controls[this.fields.key].setValue({ id: result[this.fields.metaData.key] }) : true;
+        (id && !this.form.controls[this.fields.key]?.value) ? this.form.controls[this.fields.key].setValue({ id: result[this.fields.metaData.key] ?? id }) : true;
         this.form.controls[this.fields.key].markAsDirty();
       });
     }
@@ -911,6 +911,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     } else if (this.dynamicValueChanger || (JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
       || (JSON.stringify(value) !== JSON.stringify(this.form.controls[this.fields.key].value))) {
       this.valueDropDown = value;
+      this.showValue = this.getValue();
       this.form.controls[this.fields.key].setValue(value);
     }
     if (!dynamic) {
