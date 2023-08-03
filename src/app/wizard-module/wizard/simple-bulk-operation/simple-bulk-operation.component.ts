@@ -47,7 +47,17 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     private cdr: ChangeDetectorRef,
     private utilService: UtilsService,
     private executionPlannerService: ExecutionPlannerService,
-    private simpleBulkService: SimpleBulkOperationService) { }
+    private simpleBulkService: SimpleBulkOperationService) {
+    this.dataShare.getCheckForDuplicateValues().pipe(debounceTime(500)).subscribe(res => {
+      if (res && this.secondFormGroup) {
+        const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+        if (formArray.value.length > 0 && this.parentFormGroup && this.tabConfig?.meta) {
+          const validationPayloadArr = this.simpleBulkService.checkForValidation(formArray.value, this.tabConfig.meta);
+          validationPayloadArr ? this.utilService.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, this.parentFormGroup, this.tabConfig.meta) : '';
+        }
+      }
+    });
+  }
 
   ngAfterViewInit(): void {
     this.primaryFormName = this.tabConfig?.formGroup;
@@ -253,23 +263,6 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   }
 
   savePrimaryProcessedData(event: any) {
-    this.tabConfig.meta["checkForValidation"] = {
-      "checkForUniqueValidation": {
-        "key": "revenue_type",
-        "value": [
-          "CPD",
-          "CPM"
-        ],
-        "duplicateCheckKeys": [
-          "event",
-          "page",
-          "property",
-          "revenue_type"
-        ],
-        "checkForDuplicateDates": true,
-        "error": "A brand can only book 1 slot for a given date and property"
-      }
-    }
     this.saveDataInSessionStorage(event);
     setTimeout(() => {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);

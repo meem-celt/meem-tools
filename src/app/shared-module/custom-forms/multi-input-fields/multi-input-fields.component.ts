@@ -187,6 +187,13 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     }
   }
 
+  checkForDuplicate(index) {
+    if (this.fields?.metaData?.['checkForDuplicate']?.['duplicateError'] &&
+      this.array?.controls?.[index]?.['customError'] && (this.array.controls[index]['customError'].includes(this.fields.metaData['checkForDuplicate']['duplicateError']))) {
+      this.dataShare.toggleCheckForDuplicateValues(true);
+    }
+  }
+
   deleteItem(index: number) {
     const deleteKey = this.meta?.delete?.deleteKey ?? "id";
     if (this.meta?.delete && index < this.array.value.length && this.array.value[index][deleteKey]) {
@@ -220,6 +227,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
               }
               this.api[requestType](url, params).subscribe({
                 next: () => {
+                  this.checkForDuplicate(index);
                   this.array.removeAt(index);
                   this.dataShare.setLoaderState({ loading: false });
                   this.utilService.setToast((this.title ? (this.title + ' ') : '') + "Deleted successfully");
@@ -236,6 +244,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         ]
       });
     } else {
+      this.checkForDuplicate(index);
       this.array.removeAt(index);
     }
     this.array.markAsTouched();
