@@ -1,6 +1,6 @@
 import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
-import { combineLatest, debounceTime, lastValueFrom, Subscription, pairwise } from 'rxjs';
+import { combineLatest, debounceTime, lastValueFrom, Subscription, pairwise, distinctUntilChanged, startWith } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
@@ -114,7 +114,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
         lookUpkeysChangeListner[field] = this.parentFormGroup.controls[field].valueChanges;
       }
     });
-    this.changeListnerSubscriberForText = combineLatest(lookUpkeysChangeListner).pipe(pairwise(), debounceTime(500)).subscribe(([prevChange, change]) => {
+    this.changeListnerSubscriberForText = combineLatest(lookUpkeysChangeListner).pipe(startWith(''), pairwise(), debounceTime(500)).subscribe(([prevChange, change]) => {
       this.dataShare.setLoaderState({ loading: true });
       this.removeNonAssociatedData();
       this.getSecondaryData(change);
