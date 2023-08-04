@@ -286,10 +286,11 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
     }
   }
 
-  @HostListener('scroll') scroll() {
-    let obj = document.getElementById('typehead-dropdown-scroller');
-    let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
-    if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight)) {
+  scroll(event: any) {
+    let element = event.target;
+    let atBottom = (Math.round(element.scrollHeight - element.scrollTop) / element.clientHeight) * 100 > 99;
+
+    if (atBottom) {
       this.getData();
     }
   }

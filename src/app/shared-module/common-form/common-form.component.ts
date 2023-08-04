@@ -114,7 +114,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         if (this.id && !this.duplicateData) {
           Object.keys(this.form.getRawValue()).forEach(element => {
             let fieldConfig = this.fields.find(field => field.key == element);
-            let disabled = this.form.controls[element].disabled || fieldConfig.disabled || fieldConfig.metaData?.['disableByDefault'];
+            let disabled = this.form.controls[element].disabled || fieldConfig.disabled || fieldConfig.metaData?.['disableByDefault'] || fieldConfig.metaData?.['isHidden'] || fieldConfig.metaData?.['hidden'];
             if ((disabled || this.form.controls[element].touched) && this.form.controls[element].dirty) {
               processedFields.push(this.fields.find(el => el.key === element));
             }
@@ -173,7 +173,11 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
           });
         }
       }
-      this.formName ? this.getFormConfigurations(this.formName) : true;
+      if (this.formName) {
+        setTimeout(() => {
+          this.getFormConfigurations(this.formName)
+        }, 250);
+      }
     }
     if (changes.fields?.currentValue) {
       this.form = this.fieldCS.toFormGroup(changes.fields.currentValue);
@@ -206,17 +210,15 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   }
 
   getFormConfigurations(formName: string, parentKey?: string): void {
-    setTimeout(() => {
-      this.formAPI = this.api.getFormGroupConfiguration(formName).subscribe((result) => {
-        this.formConfigurationsLoaded = true;
-        if (!result.results || result.results.length == 0) {
-          this.formLoaded.emit(true);
-        }
-        this.loadForm(result.results, (parentKey ? parentKey : formName));
-        this.setFormOrderingState(result.results, parentKey);
-        this.cdr.detectChanges();
-      });
-    }, 250);
+    this.formAPI = this.api.getFormGroupConfiguration(formName).subscribe((result) => {
+      this.formConfigurationsLoaded = true;
+      if (!result.results || result.results.length == 0) {
+        this.formLoaded.emit(true);
+      }
+      this.loadForm(result.results, (parentKey ? parentKey : formName));
+      this.setFormOrderingState(result.results, parentKey);
+      this.cdr.detectChanges();
+    });
   }
 
   loadForm(formData: any, formName: string) { 
