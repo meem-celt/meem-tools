@@ -221,12 +221,24 @@ export class WizardRateDetailsComponent implements OnInit {
   setFormValues() {
     if (this.selectedRateCard && Object.entries(this.selectedRateCard).length > 0 && this.form) {
       this.form.get('rate_card_name').setValue(this.selectedRateCard['journey'] && this.selectedRateCard['journey']['name'] ? this.selectedRateCard['journey']['name'] : '');
-      this.form.get('rateCard').setValue(this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : ''));
+      let newId = this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : '');
+      if (this.form.get('rateCard').value !== newId) {
+        this.form.get('rateCard').markAsDirty();
+      }
+      this.form.get('rateCard').setValue(newId);
       if (this.selectedRateCard['rateCard'] && (this.selectedRateCard['rateCard']['value'] || this.selectedRateCard['rateCard']['value'] === 0)) {
-        this.form.get('originalRate').setValue(this.exchangeRate ? (this.setOriginalRateValue() * this.exchangeRate) : this.setOriginalRateValue());
+        let newRate = this.exchangeRate ? (this.setOriginalRateValue() * this.exchangeRate) : this.setOriginalRateValue();
+        if (this.form.get('originalRate').value !== newRate) {
+          this.form.get('originalRate').markAsDirty();
+        }
+        this.form.get('originalRate').setValue(newRate);
       }
       if (this.form.controls['platform_type']) {
-        this.form.get('platform_type').setValue(this.selectedRateCard['platform_type'] ? this.selectedRateCard['platform_type'] : null);
+        let newPlatform = this.selectedRateCard['platform_type'] ?? null;
+        if (this.form.get('platform_type').value !== newPlatform) {
+          this.form.get('platform_type').markAsDirty();
+        }
+        this.form.get('platform_type').setValue(newPlatform);
       }
       if (this.form.controls['rate_card_property']) {
         this.form.get('rate_card_property').setValue(this.selectedRateCard['rate_card_property'] ? this.selectedRateCard['rate_card_property'] : null);
