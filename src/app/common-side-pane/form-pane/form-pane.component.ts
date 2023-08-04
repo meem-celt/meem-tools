@@ -212,9 +212,13 @@ export class FormPaneComponent implements OnInit, OnDestroy {
           this.onSubmit();
         }
       } else {
-        this.activeTabIndex = this.switchIndex;
-        this.activeTab = this.tabs[this.activeTabIndex];
+        this.activeTab = null;
         this.cdr.detectChanges();
+        setTimeout(() => {
+          this.activeTabIndex = this.switchIndex;
+          this.activeTab = this.tabs[this.activeTabIndex];
+          this.cdr.detectChanges();
+        }, 500);
       }
     } else if (this.switchIndex != -1) {
       this.formData = this.utilService.setSubmitData(this.formData, data, this.fieldConfiguration);
