@@ -220,36 +220,34 @@ export class WizardRateDetailsComponent implements OnInit {
 
   setFormValues() {
     if (this.selectedRateCard && Object.entries(this.selectedRateCard).length > 0 && this.form) {
-      this.form.get('rate_card_name').setValue(this.selectedRateCard['journey'] && this.selectedRateCard['journey']['name'] ? this.selectedRateCard['journey']['name'] : '');
-      let newId = this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : '');
-      if (this.form.get('rateCard').value !== newId) {
-        this.form.get('rateCard').markAsDirty();
-      }
-      this.form.get('rateCard').setValue(newId);
+      this.setValue('rate_card_name', this.selectedRateCard?.['journey']?.['name'] ?? '');
+      this.setValue('rateCard', this.selectedRateCard?.rateCard?.id ?? (this.selectedRateCardId ?? ''));
       if (this.selectedRateCard['rateCard'] && (this.selectedRateCard['rateCard']['value'] || this.selectedRateCard['rateCard']['value'] === 0)) {
-        let newRate = this.exchangeRate ? (this.setOriginalRateValue() * this.exchangeRate) : this.setOriginalRateValue();
-        if (this.form.get('originalRate').value !== newRate) {
-          this.form.get('originalRate').markAsDirty();
-        }
-        this.form.get('originalRate').setValue(newRate);
+        this.setValue('originalRate', this.exchangeRate ? (this.setOriginalRateValue() * this.exchangeRate) : this.setOriginalRateValue());
       }
       if (this.form.controls['platform_type']) {
-        let newPlatform = this.selectedRateCard['platform_type'] ?? null;
-        if (this.form.get('platform_type').value !== newPlatform) {
-          this.form.get('platform_type').markAsDirty();
-        }
-        this.form.get('platform_type').setValue(newPlatform);
+        this.setValue('platform_type', this.selectedRateCard['platform_type'] ?? null);
       }
       if (this.form.controls['rate_card_property']) {
-        this.form.get('rate_card_property').setValue(this.selectedRateCard['rate_card_property'] ? this.selectedRateCard['rate_card_property'] : null);
+        this.setValue('rate_card_property', this.selectedRateCard['rate_card_property'] ?? null);
+      }
+      if (this.form.controls['billable_metric']) {
+        this.setValue('billable_metric', this.selectedRateCard['billable_metric'] ? { 'id' : this.selectedRateCard['billableMetric'], 'name': this.selectedRateCard['billableMetricName'] } : null);
       }
       if (!this.exchangeRate) {
         this.addActualRateExchangeInformation(this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : ''));
       } else {
         this.exchangeRate = null;
       }
-      this.setBillableMetric();
       this.cdr.detectChanges();
+    }
+  }
+
+  setValue(key: string, value: any) {
+    if ((typeof value == 'object' && !Utility.deepEqual(this.form.get(key).value, value)) 
+      || (typeof value != 'object' && this.form.get(key).value !== value)) {
+      this.form.get(key).setValue(value);
+      this.form.get(key).markAsDirty();
     }
   }
 
@@ -291,24 +289,6 @@ export class WizardRateDetailsComponent implements OnInit {
     if (formConfig?.meta?.decimalPlaces) {
       this.decimalPlaces = formConfig.meta['decimalPlaces'];
     }
-  }
-
-  setBillableMetric() {
-    if(this.form?.get('billable_metric')) {
-      if (this.selectedRateCard.hasOwnProperty("billableMetric") && this.selectedRateCard["billableMetric"] == "") {
-        this.setBillableMetricValue(null);
-      } else if (this.form.get('billable_metric') && this.selectedRateCard.hasOwnProperty("billableMetric") && this.selectedRateCard["billableMetric"]) {
-        this.setBillableMetricValue({"id" : this.selectedRateCard['billableMetric'], "name": this.selectedRateCard["billableMetricName"] });
-      } else {
-        this.setBillableMetricValue(null);
-      }
-    }
-  }
-
-  setBillableMetricValue(value) {
-    this.form.get('billable_metric').setValue(value);
-    this.form.get('billable_metric').markAsDirty();
-    this.form.get('billable_metric').markAsTouched();
   }
 
   ngOnDestroy() {
