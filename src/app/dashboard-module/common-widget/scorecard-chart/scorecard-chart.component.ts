@@ -2,6 +2,7 @@ import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'dashboard-scorecard-chart',
@@ -94,7 +95,13 @@ export class ScorecardChartComponent implements OnChanges {
       if (clickabilityType == 'url') {
         this.router.navigateByUrl(clickability);
       } else if (clickabilityType == 'link') {
-        window.open(clickability, '_blank');
+        let url = window.location.href.split("?")[0];
+        if (window.location.host.includes('localhost') || window.location.host.includes('127.0.0.1')) {
+          url = '/' + clickability;
+        } else {
+          url = window.location.protocol + "//" + window.location.host + '/' + environment.base_url + clickability; 
+        }
+        window.open(url, '_blank');
       } else {
         this.dataShare.setTabReload(clickability);
       }
