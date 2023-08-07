@@ -103,7 +103,7 @@ export class MetricService {
                             });
                         } else if (Array.isArray(filters[key])) {
                             let values = [];
-                            filters[key].forEach((value: any) => {                                
+                            filters[key].forEach((value: any) => {
                                 if (!isNaN(value.id)) {
                                     values.push(value.id);
                                 } else if (value.hasOwnProperty("name") && value.name) {
