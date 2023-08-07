@@ -12,7 +12,7 @@ import { Utility } from 'src/app/_helper/utils';
   templateUrl: './multi-input-fields.component.html'
 })
 export class MultiInputFieldsComponent implements AfterViewInit {
-  @Output() public addOrRemoveForm =  new EventEmitter<boolean>();
+  @Output() public multiInputFieldAction =  new EventEmitter<{}>();
   @Input() form: UntypedFormGroup;
   @Input() fields: any;
   @Input() formName: string;
@@ -226,7 +226,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
                   this.dataShare.setLoaderState({ loading: false });
                   this.utilService.setToast((this.title ? (this.title + ' ') : '') + "Deleted successfully");
                   this.dataShare.setPageReload(true);
-                  this.addOrRemoveForm.emit(true);
+                  this.multiInputFieldAction.emit({ action: 'Delete' });
                   this.cdr.detectChanges();
                 },
                 error: () => {
@@ -240,7 +240,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       });
     } else {
       this.array.removeAt(index);
-      this.addOrRemoveForm.emit(true);
+      this.multiInputFieldAction.emit({ action: 'Delete' });
     }
     this.array.markAsTouched();
     this.array.markAsDirty();

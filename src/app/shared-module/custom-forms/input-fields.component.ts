@@ -9,7 +9,7 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class InputFieldsComponent implements OnInit {
   @Output() valueChanges = new EventEmitter();
-  @Output() onMultiInputFieldChanges = new EventEmitter<boolean>();
+  @Output() onMultiInputFieldChanges = new EventEmitter<{}>();
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
   @Input() formName: string;
@@ -27,9 +27,6 @@ export class InputFieldsComponent implements OnInit {
   isRemoved = false;
 
   constructor(private api: ApiService) { }
-  getsad(ss) {
-    console.log("Asdas")
-  }
   ngOnInit(): void {
     if (this.fields.metaData) {
       if (this.fields.controlType == 'multiSelectDropDown' && this.fields.metaData['localStorageKey'] 
