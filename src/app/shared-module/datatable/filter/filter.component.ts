@@ -16,6 +16,7 @@ export class FilterComponent implements OnChanges {
   @Input() filters;
   @Input() tableId;
   @Input() uiElement;
+  @Input() isMetrics;
   @ViewChild('dataTableFilterDropDownDiv') dataTableFilterDropDownDiv: ElementRef;
   @ViewChild('subMenuFilter') subMenuFilter: ElementRef;
   @ViewChild('iconTarget') iconTarget;
@@ -100,7 +101,7 @@ export class FilterComponent implements OnChanges {
 
   getKey(datatable_filter, i) {
     let key = datatable_filter['field_config']['key'];
-    if (this.key_mapping && this.key_mapping[i] && this.key_mapping[i]["queryOperator"]) {
+    if (this.key_mapping && this.key_mapping[i] && this.key_mapping[i]["queryOperator"] && !this.isMetrics) {
       key = key + this.key_mapping[i]["queryOperator"];
     }
     return key;

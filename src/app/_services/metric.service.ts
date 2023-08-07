@@ -46,7 +46,7 @@ export class MetricService {
                 }
                 if (!key.includes('compare') && ((filters[key] && !Array.isArray(filters[key])) 
                     || (Array.isArray(filters[key]) && filters[key].length))) {
-                    let filter = filters[key].hasOwnProperty('id') ? filters[key]['id'] : (filters[key].hasOwnProperty('value') ? filters[key]['value'] : filters[key]['label']);
+                    let filter = filters[key].hasOwnProperty('id') ? filters[key]['id'] : (filters[key].hasOwnProperty('value') ? filters[key]['value'] : (filters[key].hasOwnProperty('label') ? filters[key]['label'] : (typeof filters[key] == 'string' ? filters[key] : null)));
                     if (!ignoreFilters.includes(key) && (filter || Array.isArray(filters[key]))) {
                         if (key == 'time') {
                             let value = '';
@@ -103,11 +103,13 @@ export class MetricService {
                             });
                         } else if (Array.isArray(filters[key])) {
                             let values = [];
-                            filters[key].forEach((value: any) => {
+                            filters[key].forEach((value: any) => {                                
                                 if (!isNaN(value.id)) {
                                     values.push(value.id);
                                 } else if (value.hasOwnProperty("name") && value.name) {
                                     values.push(value.name);
+                                } else {
+                                    values.push(value);
                                 }
                             });
                             dimensionFilters.push({
