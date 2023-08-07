@@ -1,4 +1,4 @@
-import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, AfterViewInit, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
 import { UntypedFormGroup, UntypedFormArray, UntypedFormBuilder } from '@angular/forms'
 import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -12,6 +12,7 @@ import { Utility } from 'src/app/_helper/utils';
   templateUrl: './multi-input-fields.component.html'
 })
 export class MultiInputFieldsComponent implements AfterViewInit {
+  @Output() public addOrRemoveForm =  new EventEmitter<boolean>();
   @Input() form: UntypedFormGroup;
   @Input() fields: any;
   @Input() formName: string;
@@ -187,13 +188,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     }
   }
 
-  checkForDuplicate(index) {
-    if (this.fields?.metaData?.['checkForDuplicate']?.['duplicateError'] &&
-      this.array?.controls?.[index]?.['customError'] && (this.array.controls[index]['customError'].includes(this.fields.metaData['checkForDuplicate']['duplicateError']))) {
-      this.dataShare.toggleCheckForDuplicateValues(true);
-    }
-  }
-
+  
   deleteItem(index: number) {
     const deleteKey = this.meta?.delete?.deleteKey ?? "id";
     if (this.meta?.delete && index < this.array.value.length && this.array.value[index][deleteKey]) {
@@ -227,11 +222,11 @@ export class MultiInputFieldsComponent implements AfterViewInit {
               }
               this.api[requestType](url, params).subscribe({
                 next: () => {
-                  this.checkForDuplicate(index);
                   this.array.removeAt(index);
                   this.dataShare.setLoaderState({ loading: false });
                   this.utilService.setToast((this.title ? (this.title + ' ') : '') + "Deleted successfully");
                   this.dataShare.setPageReload(true);
+                  this.addOrRemoveForm.emit(true);
                   this.cdr.detectChanges();
                 },
                 error: () => {
@@ -244,8 +239,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         ]
       });
     } else {
-      this.checkForDuplicate(index);
       this.array.removeAt(index);
+      this.addOrRemoveForm.emit(true);
     }
     this.array.markAsTouched();
     this.array.markAsDirty();

@@ -54,7 +54,6 @@ export class DataShareService {
     private dialogForm = new BehaviorSubject<{}>({});;
     private popUpInfo = new BehaviorSubject<{}>({});
     private isSetSessionValue =  new BehaviorSubject<boolean>(false);
-    private isCheckForDuplicateValues =  new BehaviorSubject<boolean>(false);
 
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
@@ -515,11 +514,4 @@ export class DataShareService {
         return this.isSetSessionValue.asObservable();
     }
 
-    toggleCheckForDuplicateValues(state) {
-        this.isCheckForDuplicateValues.next(state);
-    }
-
-    getCheckForDuplicateValues() {
-        return this.isCheckForDuplicateValues.asObservable();
-    }
 }

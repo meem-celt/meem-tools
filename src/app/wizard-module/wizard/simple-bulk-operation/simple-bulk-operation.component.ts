@@ -47,17 +47,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     private cdr: ChangeDetectorRef,
     private utilService: UtilsService,
     private executionPlannerService: ExecutionPlannerService,
-    private simpleBulkService: SimpleBulkOperationService) {
-    this.dataShare.getCheckForDuplicateValues().pipe(debounceTime(500)).subscribe(res => {
-      if (res && this.secondFormGroup) {
-        const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-        if (formArray.value.length > 0 && this.parentFormGroup && this.tabConfig?.meta) {
-          const validationPayloadArr = this.simpleBulkService.checkForValidation(formArray.value, this.tabConfig.meta);
-          validationPayloadArr ? this.utilService.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, this.parentFormGroup, this.tabConfig.meta) : '';
-        }
-      }
-    });
-  }
+    private simpleBulkService: SimpleBulkOperationService) {}
 
   ngAfterViewInit(): void {
     this.primaryFormName = this.tabConfig?.formGroup;
@@ -282,6 +272,17 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   saveDataInSessionStorage(event) {
     let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event, this.formConfiguration.fields);
     sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
+  }
+
+
+  checkForValidationErrors(event) {
+    if (event) {
+      const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+      if (formArray.value.length > 0 && this.parentFormGroup && this.tabConfig?.meta) {
+        const validationPayloadArr = this.simpleBulkService.checkForValidation(formArray.value, this.tabConfig.meta);
+        validationPayloadArr ? this.utilService.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, this.parentFormGroup, this.tabConfig.meta) : '';
+      }
+    }
   }
 
   ngOnDestroy() {
