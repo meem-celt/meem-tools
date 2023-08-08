@@ -379,6 +379,9 @@ export class UploadModalComponent {
   }
 
   checkForErrors() {
+    if (!this.overallForm.controls.length) {
+      return true;
+    }
     this.overallForm.controls[this.activeFileIndex].markAllAsTouched();
     if (!this.overallForm.valid) {
       const index = this.overallForm.controls.findIndex(controls => controls.invalid);
@@ -399,7 +402,7 @@ export class UploadModalComponent {
   }
 
   submitForm(uploadAfterCreation?: boolean) {
-    if (!uploadAfterCreation && this.checkForErrors()) {
+    if ((!uploadAfterCreation && this.checkForErrors()) || this.checkForErrors()) {
       return;
     }
     this.dataShare.setLoaderState({ loading: true });

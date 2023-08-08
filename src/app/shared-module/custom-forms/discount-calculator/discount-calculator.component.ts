@@ -14,44 +14,38 @@ export class DiscountCalculatorComponent implements AfterContentInit {
   disabled: boolean = false;
 
   ngAfterContentInit() {
-    if (this.fields.metaData && this.fields.metaData.disableByDefault) {
-      const formArrayName = this.fields.key;
-      this.form.controls[formArrayName].disable();
-    }
-    if (this.fields.metaData && this.fields.metaData['discountMode']) {
+    if (this.fields.metaData && (this.fields.metaData.disableByDefault || this.fields.metaData['discountMode'])) {
       this.form.controls[this.fields.key].disable();
     }
+
     setTimeout(() => {
       if (this.fields.metaData && this.fields.metaData.parentField) {
         let parentField = this.fields.metaData.parentField;
-        if (this.form.getRawValue()[parentField] && this.form.controls[this.fields.key].value) {
+        if (this.form.getRawValue()[parentField] && (this.form.controls[this.fields.key].value || this.form.controls[this.fields.key].value === 0)) {
           this.discount = ((this.form.getRawValue()[parentField] - this.form.controls[this.fields.key].value) / (this.form.getRawValue()[parentField])) * 100;
           this.tooltipDiscount = this.discount;
           this.discount = Number(this.discount.toFixed(2));
         }
+        this.form.controls[parentField].valueChanges.subscribe((value) => {
+          this.calculateDiscount(value);
+        });
       }
-      this.calculateDiscount();
       this.setDisableBasedOnOtherFields();
     }, 200);
   }
 
-  calculateDiscount() {
-    if (this.fields.metaData && this.fields.metaData.parentField) {
-      let parentField = this.fields.metaData.parentField;
-      this.form.valueChanges.subscribe((value) => {
-        if (this.form.getRawValue()[parentField]) {
-          if (!this.fields.metaData['discountMode']) {
-            this.tooltipDiscount = Number((((this.form.getRawValue()[parentField] - this.form.controls[this.fields.key].value) / (this.form.getRawValue()[parentField])) * 100));
-            this.discount = Number(this.tooltipDiscount.toFixed(2));
-          } else {
-            let multiplier = (100 - this.discount);
-            multiplier = multiplier / 100;
-        
-            let value = multiplier * this.form.getRawValue()[this.fields.metaData.parentField];
-            this.form.controls[this.fields.key].setValue(value.toFixed(2), {emitEvent: false});
-          }
-        }
-      })
+  calculateDiscount(value) {
+    if (value) {
+      if (!this.fields.metaData['discountMode']) {
+        this.tooltipDiscount = Number((((value - this.form.controls[this.fields.key].value) / (value)) * 100));
+        this.discount = Number(this.tooltipDiscount.toFixed(2));
+      } else {
+        let multiplier = (100 - this.discount);
+        multiplier = multiplier / 100;
+
+        let newValue = multiplier * value;
+        this.form.controls[this.fields.key].setValue(Number(newValue.toFixed(2)), { emitEvent: false });
+      }
     }
   }
 
@@ -63,13 +57,16 @@ export class DiscountCalculatorComponent implements AfterContentInit {
 
     let value = multiplier * this.form.getRawValue()[this.fields.metaData.parentField];
 
-    this.form.controls[this.fields.key].setValue(value.toFixed(2));
+    this.form.controls[this.fields.key].setValue(Number(value.toFixed(2)));
+    this.form.controls[this.fields.key].markAsTouched();
+    this.form.controls[this.fields.key].markAsDirty();
   }
-
+  
   onInput(event) {
     this.form.controls[this.fields.key].setValue(event.target.value);
     this.form.controls[this.fields.key].markAsTouched();
-    this.calculateDiscount();
+    this.form.controls[this.fields.key].markAsDirty();
+    this.calculateDiscount(this.form.controls[this.fields.metaData.parentField].value);
   }
 
   setDisableBasedOnOtherFields() {
