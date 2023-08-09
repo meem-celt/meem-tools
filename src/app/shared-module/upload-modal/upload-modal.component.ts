@@ -379,6 +379,9 @@ export class UploadModalComponent {
   }
 
   checkForErrors() {
+    if (!this.overallForm.controls.length) {
+      return true;
+    }
     this.overallForm.controls[this.activeFileIndex].markAllAsTouched();
     if (!this.overallForm.valid) {
       const index = this.overallForm.controls.findIndex(controls => controls.invalid);
