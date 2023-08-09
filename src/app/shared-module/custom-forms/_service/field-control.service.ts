@@ -891,9 +891,9 @@ export class FieldControlService {
                   } else if(typeof(newObj[key]) === 'object' && !isNaN(Date.parse(newObj[key]))) {
                     newObj[key] = format(newObj[key], 'yyyy-MM-dd');
                   } else if((typeof(newObj[key]) === 'string' && newObj[key]?.includes(',') && isValid(new Date(newObj[key].split(',')[0])))
-                  || (Array.isArray(newObj[key]) && newObj[key].length === 2 && isValid(new Date(newObj[key]?.[0])) && isValid(new Date(newObj[key]?.[1])))) {
+                  || (Array.isArray(newObj[key]) && newObj[key].length === 2 && newObj[key].every(el => isValid(new Date(el))) )) {
                     newObj ={...newObj, ...this.toValues(fieldConfig, {[key] : newObj[key]})};
-                    Array.isArray(newObj[key]) ? delete newObj[key] : ''
+                    fieldConfig?.[0]?.['metaData']?.['range_keys'] && Array.isArray(newObj[key]) ? delete newObj[key] : ''
                   }
                 }
                 if(multiInputFormFields && multiInputFormFields.hasOwnProperty(field['key']) && multiInputFormFields?.[(field['key'])]) {
