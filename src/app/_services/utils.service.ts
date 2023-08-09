@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { combineLatest, debounceTime, lastValueFrom, Observable, skip, startWith, Subscription, take } from 'rxjs';
+import { combineLatest, debounceTime, distinctUntilChanged, lastValueFrom, Observable, skip, startWith, Subscription, take } from 'rxjs';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
 import { PageComponentActionsService } from './pageConfig.service';
@@ -13,6 +13,7 @@ import { Utility } from '../_helper/utils';
 import { environment } from 'src/environments/environment';
 import { differenceInMinutes } from 'date-fns/esm';
 import { BaseInputField } from '../shared-module/custom-forms/base-input.field';
+import { SimpleBulkOperationService } from '../wizard-module/_service/simple-bulk-operation.service';
 
 @Injectable({
   providedIn: 'root'
@@ -26,7 +27,8 @@ export class UtilsService {
     private errorsHandling: ErrorHandlingService,
     private config: AppConfig,
     private preferences: PrefrencesService,
-    private formatTimePipe: FormatTimePipe
+    private formatTimePipe: FormatTimePipe,
+    private simpleBulkService: SimpleBulkOperationService
   ) { }
 
   checkForClientNameConvention() {
@@ -986,7 +988,7 @@ export class UtilsService {
     control.markAsTouched();
   }
 
-  setErrorsForArr(errorArr, formArray, meta) {
+  setErrorsForArr(errorArr, formArray, meta, parentFormGroup) {
     errorArr.forEach((response, index) => {
       let fieldErrorListener: Observable<any>[] = [];
       const controls = formArray.controls?.[index]?.['controls'] ?? '';
@@ -1011,9 +1013,23 @@ export class UtilsService {
               errorField !== 'apiStatus' ? (Array.isArray(response[errorField]) ? formArray.controls[index]['customError'] = response[errorField] : formArray.controls[index]['customError'].push(response[errorField])) : '';
               if(formArray.controls[index]['customError'].length > 0) {
                 formArray.controls[index].setErrors(formArray.controls[index]['customError'][0]);
-                formArray.controls[index].valueChanges.subscribe(el => {
+                let subscription: Subscription = formArray.controls[index].valueChanges.pipe(debounceTime(500), distinctUntilChanged()).subscribe(el => {
+                  const customErrArr = formArray.controls?.[index]?.['customError'] ?? [];
                   formArray.controls[index].setErrors(null);
                   formArray.controls[index]['customError'] = '';
+                  if (meta?.['checkForValidation']?.['checkForUniqueValidation']?.['error']
+                    && Array.isArray(customErrArr)
+                    && customErrArr.includes(meta['checkForValidation']['checkForUniqueValidation']['error'])) {
+                    const validationPayloadArr = this.simpleBulkService.checkForValidation(formArray.value, meta);
+                    validationPayloadArr ? this.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, parentFormGroup, meta) : '';
+                    if (!validationPayloadArr?.finalPayload?.[index].hasOwnProperty('over_all_errors') && subscription) {
+                      subscription.unsubscribe();
+                    }
+                  } else {
+                    if (subscription) {
+                      subscription.unsubscribe();
+                    }
+                  }
                 });
               }
             }
@@ -1037,12 +1053,12 @@ export class UtilsService {
   setErrorsForMultiInputFields(errorArr, formArray, parentFormGroup, meta) {
     let isError = false;
     if(Array.isArray(errorArr)) {
-      this.setErrorsForArr(errorArr, formArray, meta);
+      this.setErrorsForArr(errorArr, formArray, meta, parentFormGroup);
       isError = true;
     } else {
       Object.keys(errorArr).forEach(el => {
         if (Array.isArray(errorArr[el])) {
-          this.setErrorsForArr(errorArr[el], formArray, meta);
+          this.setErrorsForArr(errorArr[el], formArray, meta, parentFormGroup);
           isError = true;
         } else if (typeof (errorArr[el]) === 'object') {
           Object.keys(errorArr[el]).forEach(errorField => {
