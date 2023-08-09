@@ -137,13 +137,17 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   duplicateItem(form: UntypedFormGroup, index: number) {
+    this.dataShare.setLoaderState({ loading: true, loaderPosition: 50 });
     let formNew = JSON.parse(JSON.stringify(this.formFields));
-    this.formFields.forEach((el) => {
-      if (el.key !== 'id' && !this.fields?.metaData?.excludeKeys.includes(el.key)) {
-        formNew.find((field) => field.key == el.key).value = form.value[el.key];
+    for (let i=0; i < formNew.length; i++) {
+      if (formNew[i].key !== 'id' && !this.fields?.metaData?.excludeKeys.includes(formNew[i].key)) {
+        formNew[i].value = form.value[formNew[i].key];
       }
-    })
+    }
     this.array.insert(index + 1, this.fieldCS.toFormGroup(Object.values(formNew)));
+    setTimeout(() => {
+      this.dataShare.setLoaderState({ loading: false });
+    }, 50);
     this.cdr.detectChanges();
   }
 
