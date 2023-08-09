@@ -911,6 +911,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     } else if (this.dynamicValueChanger || (JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
       || (JSON.stringify(value) !== JSON.stringify(this.form.controls[this.fields.key].value))) {
       this.valueDropDown = value;
+      this.showValue = this.getValue();
       this.form.controls[this.fields.key].setValue(value);
     }
     if (!dynamic) {

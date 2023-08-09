@@ -157,7 +157,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
 
   onScroll(event: any) {
     let element = event.target;
-    let atBottom = Math.round(element.scrollHeight - element.scrollTop) === element.clientHeight;
+    let atBottom = (Math.round(element.scrollHeight - element.scrollTop) / element.clientHeight) * 100 > 99;
 
     if (atBottom && this.start > -1) {
       this.getData();

@@ -33,9 +33,9 @@ export class FormatNumberCommasPipe implements PipeTransform {
       options = {};
     }
     options.maximumFractionDigits = this.decimalsFormat;
-    value = value ? parseFloat(value.toString().replace(',', '')) : 0;
+    value = value ? parseFloat(value.toString().replace(',', '')) : null;
     if (isNaN(value)) {
-      value = 0;
+      value = null;
     }
     const type = options?.type;
     let numberFormat = options.numberLocale ?? this.numberLocale;
