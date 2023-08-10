@@ -63,4 +63,56 @@ export class SimpleBulkOperationService {
       }
     }
   }
+
+  isdateRange(form1_date_range, form2_date_range) {
+    let isdateRange = false;
+    if (form1_date_range && form2_date_range) {
+      const [range1Start, range1End] = form1_date_range.split(',').map(date => new Date(date));
+      const [range2Start, range2End] = form2_date_range.split(',').map(date => new Date(date));
+      isdateRange = (range1Start <= range2End && range2Start <= range1End) ? true : false;
+    }
+    return isdateRange;
+  }
+
+  checkForMatching(arr, curr, prev) {
+    return arr.some(el => (curr?.[el]?.['name'] && prev?.[el]?.['name'] && curr[el]['name'] !== prev[el]['name']) || !curr?.[el]?.['name'] || !prev?.[el]?.['name']) ? false : true;
+  }
+
+  checkForValidation(values, metaData) {
+    let finalPayload = values; let isPayloadHasError = false;
+    const validationMeta = metaData?.["checkForValidation"] ?? {};
+    if (Array.isArray(values) && values.length > 0 && Object.keys(validationMeta).length > 0) {
+      if (validationMeta?.['checkForUniqueValidation']) {
+        const meta = validationMeta["checkForUniqueValidation"];
+        let inValidIndexArr = [];
+        finalPayload = values.reduce((responseArr, curr, index, values) => {
+          let currentRow = curr; let isRowInValid = false;
+          if (meta?.key && meta.value && curr.hasOwnProperty(meta?.key) && curr?.[meta.key]?.['name'] && meta.value.includes(curr[meta.key]['name'])) {
+            if (!inValidIndexArr.includes(index)) {
+              const duplicateCheckKeys = meta?.duplicateCheckKeys ?? [];
+              values.forEach((value, arrInd) => {
+                if (index !== arrInd && !inValidIndexArr.includes(arrInd)) {
+                  const isInValid = this.checkForMatching(duplicateCheckKeys, curr, value) && this.isdateRange(curr.date_range, value.date_range);
+                  if (isInValid) {
+                    isRowInValid = true;
+                    !inValidIndexArr.includes(index) ? inValidIndexArr.push(index) : '';
+                    !inValidIndexArr.includes(arrInd) ? inValidIndexArr.push(arrInd) : '';
+                  }
+                }
+              });
+            } else {
+              isRowInValid = true;
+            }
+          }
+          if (isRowInValid && meta?.error) {
+            isPayloadHasError = true;
+            currentRow = { "over_all_errors": [meta.error] };
+          }
+          responseArr.push(currentRow);
+          return responseArr;
+        }, []);
+      }
+    }
+    return {isPayloadHasError : isPayloadHasError, finalPayload : finalPayload};
+  }
 }
