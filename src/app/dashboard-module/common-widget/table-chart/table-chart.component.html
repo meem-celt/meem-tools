@@ -6,7 +6,7 @@
             </span>
         </div>
     </div>
-    <div class="d-flex flex-column overflow-y-auto" [style.height.px]="height" (scroll)="scroll($event)">
+    <div class="d-flex flex-column overflow-y-auto rounded-bottom" [style.height.px]="height" (scroll)="scroll($event)">
         <div *ngFor="let row of data" class="table-row d-flex align-items-center cursor" 
             (contextmenu)="onContextMenu($event, row)" (click)="rowAction && rowActionEvent(row)">
             <div *ngFor="let column of orderedColumns" [style.width.%]="100 / columnsLength">
