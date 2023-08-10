@@ -117,10 +117,13 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       }
     });
     this.changeListnerSubscriberForText = combineLatest(lookUpkeysChangeListner).pipe(startWith(''), pairwise(), debounceTime(500)).subscribe(([prevChange, change]) => {
-      this.dataShare.setLoaderState({ loading: true });
-      this.removeNonAssociatedData();
-      this.getSecondaryData(change);
-      this.getPrimaryData(change);
+      if ((!prevChange && change) || (Object.keys(prevChange).every(el => (prevChange[el].hasOwnProperty('id') && change[el].hasOwnProperty('id') && prevChange[el]['id'] !== change[el]['id'])
+        || (Number.isInteger(prevChange[el]) && change[el].hasOwnProperty('id') && prevChange[el] !== change[el]['id'])))) {
+        this.dataShare.setLoaderState({ loading: true });
+        this.removeNonAssociatedData();
+        this.getSecondaryData(change);
+        this.getPrimaryData(change);
+      }
     });
   }
 
