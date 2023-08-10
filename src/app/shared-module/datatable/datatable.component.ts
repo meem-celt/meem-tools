@@ -631,6 +631,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                     "name": "raw_ecpm",
                     "formula": "(raw_revenue__sum * 1000) /impressions__sum",
                     "returnType": "float"
+                  },
+                  {
+                    "name": "fill_rate",
+                    "formula": "(impressions__sum * 100) / inventory__sum",
+                    "returnType": "float"
                   }
                 ]
               }
@@ -745,16 +750,21 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             },
             "dimensions": ["partner__name"],
             "order_by": [{ "field_name": "day" }],
-            "metrics": ["impressions", "raw_revenue", "translated_revenue"],
+            "metrics": ["impressions", "inventory", "raw_revenue", "translated_revenue"],
             "calculated_metrics": [
               {
-                "name": "ecpm",
+                "name": "translated_ecpm",
                 "formula": "(translated_revenue__sum * 1000) / impressions__sum",
                 "returnType": "float"
               },
               {
-                "name": "ecpm_in_dollars",
+                "name": "raw_ecpm",
                 "formula": "(raw_revenue__sum * 1000) / impressions__sum",
+                "returnType": "float"
+              },
+              {
+                "name": "fill_rate",
+                "formula": "(impressions__sum * 100) / inventory__sum",
                 "returnType": "float"
               }
             ],
