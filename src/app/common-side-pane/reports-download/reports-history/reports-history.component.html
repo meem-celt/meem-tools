@@ -45,7 +45,7 @@
                     <span class="t-10 d-color mt-2" style="opacity: 0.5;">
                         <span *ngIf="history.report_meta.id" class="text-uppercase sbh-10">{{ history.report_meta.type }}</span>
                         <span *ngIf="history.report_meta.id" class="text-uppercase"> | {{ history.report_meta.id }} |</span>
-                        <span *ngIf="history.report_meta.name" class="text-uppercase"> {{ history.report_meta.name }}</span>
+                        <span *ngIf="history.report_meta.name" class="text-uppercase w-50 d-inline-block" appEllipses> {{ history.report_meta.name }}</span>
                     </span>
                     <span class="t-10 d-color mt-2" style="opacity: 0.5;">
                         <span *ngIf="history.start_date && history.end_date"> Date Range | </span>
