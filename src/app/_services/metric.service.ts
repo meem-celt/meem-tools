@@ -85,7 +85,7 @@ export class MetricService {
                                 });
                             }
                         } else if (['dimension', 'metric', 'dimensionFilter'].includes(key)) {
-                            if (filter != "null") {
+                            if (filter != 'null') {
                                 params.forEach((param: any) => {
                                     param.report_template.template_name += ' - ' + filter;
                                 });
@@ -96,7 +96,7 @@ export class MetricService {
                                     'time_dimension': filter,
                                     'order_by': [
                                         {
-                                            'field_name': filter
+                                            'field_name': param?.date_proration ? 'date' : filter
                                         }
                                     ]
                                 });
