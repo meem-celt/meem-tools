@@ -96,7 +96,7 @@ export class MetricService {
                                     'time_dimension': filter,
                                     'order_by': [
                                         {
-                                            'field_name': param?.date_proration ? 'date' : filter
+                                            'field_name': param.report_parameters?.date_proration ? 'date' : filter
                                         }
                                     ]
                                 });
