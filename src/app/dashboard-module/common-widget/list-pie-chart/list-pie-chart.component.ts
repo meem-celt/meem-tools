@@ -225,10 +225,10 @@ export class ListPieChartComponent implements OnInit {
           break;
         case 'upcoming':
           date1 = addDays(date, 2);
-          date2 = endOfDay(addDays(date, 6));
+          date2 = endOfDay(addDays(date, 13));
           break;
         case 'past':
-          date1 = subDays(date, 7);
+          date1 = subDays(date, 14);
           date2 = endOfDay(subDays(date, 1));
           break;
       }
