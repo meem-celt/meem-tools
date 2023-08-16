@@ -855,13 +855,7 @@ export class FieldControlService {
             let save = true;
 
             (form.controls[field['key']] as FormArray).controls.forEach((control: FormGroup) => {
-              console.log(control.valid , control.dirty , control.touched, control)
-              Object.keys(control.controls).forEach(key => {
-                if(control.controls[key].dirty) {
-                  console.log("flag", key)
-                }
-              })
-              if (control.valid && control.touched && control.dirty) {
+              if (control.touched && control.dirty) {
                 const rawValue = control.getRawValue();
                 localFormValue.push(rawValue);
                 if (Object.keys(rawValue).length == 0 ) {
