@@ -512,6 +512,10 @@ export class UtilsService {
           if (['array', 'approvers'].includes(configs.dataDict[key]?.pipe)) {
             metaValue = metaValue.join(", ");
           }
+          if (configs.dataDict?.[key]?.['secondaryKey'] && (metaValue || (typeof (metaValue) === 'number' && !isNaN(metaValue)))) {
+            const secondaryKeyValue = this.getValueFromInfiniteDepth(configs.dataDict[key].secondaryKey, data);
+            metaValue = metaValue + (secondaryKeyValue ? (' / ' + secondaryKeyValue) : (configs.dataDict?.[key]?.['notAvailableText'] ? ' / ' + configs.dataDict[key]['notAvailableText'] : ''));
+          }
         }
         let config = configs.dataDict[key];
         if (config?.iconsReform) {
@@ -595,7 +599,7 @@ export class UtilsService {
     }
     return value;
   }
-  
+
   addEntityTab(entityDetails) {
     if (entityDetails.hasOwnProperty('meta') && entityDetails['meta'].hasOwnProperty('show_datatable')
       && entityDetails['meta']['show_datatable']) {

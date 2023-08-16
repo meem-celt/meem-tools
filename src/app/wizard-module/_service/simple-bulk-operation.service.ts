@@ -1,15 +1,17 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
 import { startWith } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SimpleBulkOperationService {
 
-  constructor(private fieldCS: FieldControlService) { }
+  constructor(private fieldCS: FieldControlService,
+    private injector: Injector) { }
 
   setChangeListener(lookUpKeys, formGroup) {
     let lookUpKeysChangeListeners = {};
@@ -112,7 +114,17 @@ export class SimpleBulkOperationService {
           return responseArr;
         }, []);
       }
+      if (validationMeta?.['checkForOverallSum']) {
+        const meta = validationMeta["checkForOverallSum"];
+        const sumOfArr = values.reduce((total, curr) => total + (!isNaN(curr?.[meta.key]) ? Number(curr[meta.key]) : 0), 0);
+        const utilService = this.injector.get(UtilsService);
+        const overAllSum = meta?.lookUpKeyForOverAllSum && (meta.lookUpKeyForOverAllSum).includes('__') ? utilService.getValueFromInfiniteDepth(meta.lookUpKeyForOverAllSum, values[0]) : 0;
+        if (sumOfArr > overAllSum) {
+          isPayloadHasError = true;
+          finalPayload = { [meta.lookUpKeyForOverAllSum]: { 'over_all_errors': [meta.error] } };
+        }
+      }
     }
-    return {isPayloadHasError : isPayloadHasError, finalPayload : finalPayload};
+    return { isPayloadHasError: isPayloadHasError, finalPayload: finalPayload };
   }
 }
