@@ -123,7 +123,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         } else {
           processedFields = [...this.fields];
         }
-        processedValue = this.fieldCS.toValues(processedFields, this.form.getRawValue(), this.form['isEditForm']);
+        processedValue = this.fieldCS.toValues(processedFields, this.form.getRawValue(), this.form['isEditForm'], this.form);
         processedValue = this.fieldCS.setCustomFieldsData(processedValue, processedFields);
         let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue(), this.form['isEditForm']);
         value = this.fieldCS.setCustomFieldsData(value, this.fields);

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { UntypedFormControl, UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
+import { UntypedFormControl, UntypedFormGroup, UntypedFormBuilder, Validators, FormGroup, FormArray } from '@angular/forms';
 import { BaseInputField } from '../base-input.field';
 import { TypeheadDropdownField } from '../typehead-dropdown/typehead-dropdown.field';
 import { MultiSelectCheckboxDropdownField } from '../multi-select-checkbox-dropdown/multi-select-checkbox-dropdown.field';
@@ -734,7 +734,7 @@ export class FieldControlService {
     }
   }
 
-  toValues(formFields: BaseInputField<any>[], formValue: any, isEdit = false) {
+  toValues(formFields: BaseInputField<any>[], formValue: any, isEdit = false, form: FormGroup = null) {
     let values = {};
     formFields.forEach((field) => {
       switch (field['controlType']) {
@@ -851,33 +851,34 @@ export class FieldControlService {
           break;
         case (InputFieldConfig.multiInputFields):
           if (formValue[field['key']] !== undefined && Array.isArray(formValue[field['key']])) {
-            let save = false;
-            let allValues = formValue[field['key']].map((el: any) => {
-              let row = false;
-              for (let i = 0; i < Object.keys(el).length; i++) {
-                if (el[Object.keys(el)[i]]) {
-                  row = true;
-                  break;
+            let localFormValue = form ? [] : formValue;
+            let save = true;
+
+            (form.controls[field['key']] as FormArray).controls.forEach((control: FormGroup) => {
+              console.log(control.valid , control.dirty , control.touched, control)
+              Object.keys(control.controls).forEach(key => {
+                if(control.controls[key].dirty) {
+                  console.log("flag", key)
+                }
+              })
+              if (control.valid && control.touched && control.dirty) {
+                const rawValue = control.getRawValue();
+                localFormValue.push(rawValue);
+                if (Object.keys(rawValue).length == 0 ) {
+                  save = false;
                 }
               }
-              return row;
             });
-            for (let i = 0; i < allValues.length; i++) {
-              if (allValues[i]) {
-                save = true;
-                break;
-              }
-            }
             if (save) {
               if (Array.isArray(field?.metaData?.['checkForMandatoryFields'])) {
                 const meta = field?.metaData?.['checkForMandatoryFields'];
-                formValue[field['key']] = formValue[field['key']].filter(row => {
+                localFormValue[field['key']] = localFormValue[field['key']].filter(row => {
                   let isValid = true;
                   meta.some(key => { if (row?.[key] === undefined || row?.[key] === null) { isValid = false; return; } });
                   return isValid ? row : '';
                 });
               }
-              formValue[field['key']] = formValue[field['key']].map((el: any) => {
+              localFormValue = localFormValue.map((el: any) => {
                 let newObj = Object.assign({}, el);
                 const multiInputFormFields = JSON.parse(sessionStorage.getItem('multiInputFormFields'));
                 for (let key in newObj) {
@@ -899,7 +900,7 @@ export class FieldControlService {
                 }
                 return newObj;
               });
-              values[field['key']] = formValue[field['key']];
+              values[field['key']] = localFormValue;
             }
           }
           values[field['key']] = values[field['key']] ? values[field['key']] : [];

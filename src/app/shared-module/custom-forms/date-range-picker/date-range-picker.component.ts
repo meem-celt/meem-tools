@@ -387,6 +387,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   onValueChange(event) {
     if (this.datepickerOpen) {
       this.form.controls[this.fields.key].markAsTouched();
+      this.form.controls[this.fields.key].markAsDirty();
     }
     let value = null
     if (event && Array.isArray(event)) {
@@ -395,7 +396,6 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     } else {
       this.form.controls[this.fields.key].setValue(null);
     }
-    this.form.controls[this.fields.key].markAsDirty();
     this.cdr.detectChanges();
   }
 
