@@ -1,6 +1,6 @@
 import { Injectable, Injector } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
-import { startWith } from 'rxjs';
+import { combineLatest, debounceTime, distinctUntilChanged, Observable, skip, startWith, Subscription, take } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -11,7 +11,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 export class SimpleBulkOperationService {
 
   constructor(private fieldCS: FieldControlService,
-    private injector: Injector) { }
+    private utilService: UtilsService) { }
 
   setChangeListener(lookUpKeys, formGroup) {
     let lookUpKeysChangeListeners = {};
@@ -117,8 +117,7 @@ export class SimpleBulkOperationService {
       if (validationMeta?.['checkForOverallSum']) {
         const meta = validationMeta["checkForOverallSum"];
         const sumOfArr = values.reduce((total, curr) => total + (!isNaN(curr?.[meta.key]) ? Number(curr[meta.key]) : 0), 0);
-        const utilService = this.injector.get(UtilsService);
-        const overAllSum = meta?.lookUpKeyForOverAllSum && (meta.lookUpKeyForOverAllSum).includes('__') ? utilService.getValueFromInfiniteDepth(meta.lookUpKeyForOverAllSum, values[0]) : 0;
+        const overAllSum = meta?.lookUpKeyForOverAllSum && (meta.lookUpKeyForOverAllSum).includes('__') ? this.utilService.getValueFromInfiniteDepth(meta.lookUpKeyForOverAllSum, values[0]) : 0;
         if (sumOfArr > overAllSum) {
           isPayloadHasError = true;
           finalPayload = { [meta.lookUpKeyForOverAllSum]: { 'over_all_errors': [meta.error] } };
@@ -127,4 +126,112 @@ export class SimpleBulkOperationService {
     }
     return { isPayloadHasError: isPayloadHasError, finalPayload: finalPayload };
   }
+
+  setErrForControl(control , errorArr) {
+    control.setErrors({ 'customError': errorArr });
+    control['customError'] = errorArr;
+    control.markAsDirty();
+    control.markAsTouched();
+  }
+
+  setErrorsForArr(errorArr, formArray, meta, parentFormGroup) {
+    errorArr.forEach((response, index) => {
+      let fieldErrorListener: Observable<any>[] = [];
+      const controls = formArray.controls?.[index]?.['controls'] ?? '';
+      if (controls) {
+        formArray.controls[index]['customError'] = [];
+        const identifier = meta?.['updateFieldIdentifier'] ?? 'id';
+        if (response.hasOwnProperty(identifier)) {
+          controls[identifier].setValue(response[identifier]);
+          if (meta?.['updateFieldsAfterSubmit'] && Array.isArray(meta['updateFieldsAfterSubmit'])) {
+            setTimeout(() => {
+              meta['updateFieldsAfterSubmit'].forEach(el => {
+                controls[el] ? controls[el].setValue(response[el]) : '';
+              });
+            }, 500);
+          }
+        } else {
+          Object.keys(response).map(errorField => {
+            if (controls[errorField]) {
+              this.setErrForControl(controls[errorField], response[errorField]);
+              fieldErrorListener.push(controls[errorField].valueChanges.pipe(startWith(controls[errorField].value)));
+            } else {
+              errorField !== 'apiStatus' ? (Array.isArray(response[errorField]) ? formArray.controls[index]['customError'] = response[errorField] : formArray.controls[index]['customError'].push(response[errorField])) : '';
+              if(formArray.controls[index]['customError'].length > 0) {
+                formArray.controls[index].setErrors(formArray.controls[index]['customError'][0]);
+                let subscription: Subscription = formArray.controls[index].valueChanges.pipe(debounceTime(500), distinctUntilChanged()).subscribe(el => {
+                  const customErrArr = formArray.controls?.[index]?.['customError'] ?? [];
+                  formArray.controls[index].setErrors(null);
+                  formArray.controls[index]['customError'] = '';
+                  if (meta?.['checkForValidation']?.['checkForUniqueValidation']?.['error']
+                    && Array.isArray(customErrArr)
+                    && customErrArr.includes(meta['checkForValidation']['checkForUniqueValidation']['error'])) {
+                    const validationPayloadArr = this.checkForValidation(formArray.value, meta);
+                    validationPayloadArr ? this.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, parentFormGroup, meta) : '';
+                    if (!validationPayloadArr?.finalPayload?.[index].hasOwnProperty('over_all_errors') && subscription) {
+                      subscription.unsubscribe();
+                    }
+                  } else {
+                    if (subscription) {
+                      subscription.unsubscribe();
+                    }
+                  }
+                });
+              }
+            }
+          });
+        }
+      }
+      if(fieldErrorListener.length > 0) {
+        let subscription:Subscription = combineLatest(fieldErrorListener).pipe(skip(1), take(1), debounceTime(1000)).subscribe(res => {
+          Object.keys(controls).forEach(el => {
+            if (controls[el].status === 'INVALID') {
+              controls[el].setErrors(null)
+              controls[el]['customError'] = '';
+              if (subscription) { subscription.unsubscribe() };
+            }
+          });
+        });
+      }
+    });
+  }
+
+
+  setErrorsForMultiInputFields(errorArr, formArray, parentFormGroup, meta) {
+    let isError = false;
+    if(Array.isArray(errorArr)) {
+      this.setErrorsForArr(errorArr, formArray, meta, parentFormGroup);
+      isError = true;
+    } else {
+      Object.keys(errorArr).forEach(el => {
+        if (Array.isArray(errorArr[el])) {
+          this.setErrorsForArr(errorArr[el], formArray, meta, parentFormGroup);
+          isError = true;
+        } else if (typeof (errorArr[el]) === 'object') {
+          Object.keys(errorArr[el]).forEach(errorField => {
+            const control = parentFormGroup.controls[errorField];
+            if (control && errorArr?.[el]?.[errorField]) {
+              this.setErrForControl(control, errorArr[el][errorField]);
+            } else {
+              if(errorField === 'over_all_errors') {
+                formArray.setErrors(errorArr[el][errorField])
+                formArray['customErrors'] = errorArr[el][errorField];
+                isError = true;
+              }
+            }
+          });
+        }
+      });
+    }
+    if (isError && formArray) {
+      formArray.valueChanges.subscribe(el => {
+        if (formArray['customErrors']) {
+          formArray.setErrors(null);
+          formArray['customErrors'] = '';
+          formArray['customWarning'] = '';
+        }
+      });
+    }
+  }
+
 }
