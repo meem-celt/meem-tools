@@ -51,7 +51,7 @@
           container="body" class="t-12 width-fit-content" [ngClass]="divItemClass">{{ data.value | formatNumberCommas : {'type':'number'} }}</div>
         <div *ngIf="data.pipe === 'approvers' && !metaDataConfig.isDetailPage" class="t-12 width-fit-content"
           [ngClass]="divItemClass" [appEllipses]="data.value" [isArray]="true">{{ data.value }}</div>
-          <div *ngIf="data.pipe === 'approvers' && metaDataConfig.isDetailPage" class="t-12 width-fit-content"
+        <div *ngIf="data.pipe === 'approvers' && metaDataConfig.isDetailPage" class="t-12 width-fit-content"
           [ngClass]="divItemClass"><a class="cursor" (click)="toggleApprovalPane()">
           <span [appEllipses]="data.value" [isArray]="true">{{ data.value }}</span></a></div>
         <div *ngIf="data.pipe === 'icons'" class="d-flex flex-row mb-1 t-12" [ngClass]="divItemClass">
