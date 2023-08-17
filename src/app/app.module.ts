@@ -21,6 +21,7 @@ import { AppComponent } from './app.component';
 import { GlobalModule } from './global-module/global.module';
 import { WizardModule } from './wizard-module/wizard-module.module';
 import { environment } from 'src/environments/environment';
+import { BackGroundService } from './_services/background.service';
 
 export function startupServiceFactory(startupService: StartupService): Function {
   return () => startupService.load();
@@ -49,7 +50,8 @@ declare var firebaseConfig:any;
     InitialAPIService,
     StartupService,
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
-    { provide: APP_INITIALIZER, useFactory: startupServiceFactory, deps: [StartupService], multi: true }
+    { provide: APP_INITIALIZER, useFactory: startupServiceFactory, deps: [StartupService], multi: true },
+    BackGroundService
   ],
   bootstrap: [
     AppComponent
