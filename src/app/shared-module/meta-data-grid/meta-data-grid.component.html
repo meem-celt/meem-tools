@@ -49,7 +49,7 @@
           data?.config?.locale ?? "" : { 'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': data?.config?.maximumFractionDigits } }}</div>
         <div *ngIf="data.pipe === 'formatNumberWithoutFormat'" tooltip="{{ data.value | formatNumberCommas : {'type':'number'} }}"
           container="body" class="t-12 width-fit-content" [ngClass]="divItemClass">{{ data.value | formatNumberCommas : {'type':'number'} }}</div>
-          <div *ngIf="data.pipe === 'approvers' && !metaDataConfig.isDetailPage" class="t-12 width-fit-content"
+        <div *ngIf="data.pipe === 'approvers' && !metaDataConfig.isDetailPage" class="t-12 width-fit-content"
           [ngClass]="divItemClass" [appEllipses]="data.value" [isArray]="true">{{ data.value }}</div>
           <div *ngIf="data.pipe === 'approvers' && metaDataConfig.isDetailPage" class="t-12 width-fit-content"
           [ngClass]="divItemClass"><a class="cursor" (click)="toggleApprovalPane()">
