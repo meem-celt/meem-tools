@@ -57,6 +57,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.setDefaultValueSelf();
     this.setSearchFilterByKey();
     this.setValueByKey();
+    this.checkIfDisabled();
     this.setValueOnRouteMatch();
     this.setValueIfFieldHasLookUp();
     this.setValueByUrlParams();
@@ -237,6 +238,16 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     }
     this.showValue = this.getValue();
     this.cdr.detectChanges();
+  }
+
+  checkIfDisabled() {
+    this.form.controls[this.fields.key].statusChanges.subscribe(res => {
+      if (res === 'DISABLED') {
+        this.fields.disabled = true;
+      } else {
+        this.fields.disabled = false;
+      }
+    });
   }
 
   // Show an error if the pre-populated value has been changed by the user.
@@ -494,7 +505,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             if(this.fields.metaData['lookUp']?.['checkForSingleValue'] && result.results.length === 1) {
               this.setValue(result.results[0], false);
               return;
-            }
+            } 
             const currentValue = this.form?.controls && this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id") ? this.form.controls[this.fields.key].value : '';
             if(currentValue) {
               const value = result.results.filter(el => el.id === currentValue.id);
@@ -625,7 +636,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             if (selectedValue) {
               if (!this.form['isEditForm']) {
                 if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
-                  this.setValue(null, true);
+                this.setValue(null, true);
                 }
               }
               if (!prevValue && typeof selectedValue === 'object') {
@@ -753,7 +764,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       this.cdr.detectChanges();
     }
   }
-  
+
   getValue() {
     if (this.valueDropDown && this.fields.custome_display_key && this.valueDropDown.hasOwnProperty(this.fields.custome_display_key) && this.valueDropDown[this.fields.custome_display_key]) {
       return this.valueDropDown[this.fields.custome_display_key].charAt(0).toUpperCase() + this.valueDropDown[this.fields.custome_display_key].slice(1);
@@ -818,7 +829,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         }
       }
       this.options = this.options.concat(result['results']);
-
+    
       if (this.fields['metaData']['showAll']) {
         let firstOption = { id: 0, name: 'All' };
         this.options.splice(0, 0, firstOption);
