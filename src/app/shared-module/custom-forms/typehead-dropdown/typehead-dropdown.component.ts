@@ -505,7 +505,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             if(this.fields.metaData['lookUp']?.['checkForSingleValue'] && result.results.length === 1) {
               this.setValue(result.results[0], false);
               return;
-            } 
+            }
             const currentValue = this.form?.controls && this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id") ? this.form.controls[this.fields.key].value : '';
             if(currentValue) {
               const value = result.results.filter(el => el.id === currentValue.id);
@@ -516,7 +516,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           }
         });
       }
-    } 
+    }
   }
 
   setDefaultValue() {
@@ -636,7 +636,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             if (selectedValue) {
               if (!this.form['isEditForm']) {
                 if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
-                this.setValue(null, true);
+                  this.setValue(null, true);
                 }
               }
               if (!prevValue && typeof selectedValue === 'object') {
@@ -645,7 +645,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               if (prevValue && (typeof prevValue === 'object' && prevValue.id !== selectedValue.id) 
                 || (typeof prevValue === 'number' && prevValue !== selectedValue.id && prevValue !== 1)
                 || (Array.isArray(selectedValue) && !selectedValue.length)) {
-                  this.setValue(null, true);
+                this.setValue(null, true);
               }
               if ((prevValue === 1) || (prevValue && selectedValue && ((prevValue.hasOwnProperty('id')
                 && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue['id']) 
@@ -829,7 +829,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         }
       }
       this.options = this.options.concat(result['results']);
-    
+      
       if (this.fields['metaData']['showAll']) {
         let firstOption = { id: 0, name: 'All' };
         this.options.splice(0, 0, firstOption);
