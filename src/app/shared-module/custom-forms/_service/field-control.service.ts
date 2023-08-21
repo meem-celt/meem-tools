@@ -853,10 +853,11 @@ export class FieldControlService {
           if (formValue[field['key']] !== undefined && Array.isArray(formValue[field['key']])) {
             let localFormValue = form ? [] : formValue;
             let save = true;
-
+            const meta = field?.metaData?.['checkForMandatoryFields'];
             (form.controls[field['key']] as FormArray).controls.forEach((control: FormGroup) => {
-              if (control.touched && control.dirty) {
-                const rawValue = control.getRawValue();
+              const rawValue = control.getRawValue();
+              if (control.touched && control.dirty &&
+                meta.some(key => (rawValue?.[key] === undefined || rawValue?.[key] === null))) {
                 localFormValue.push(rawValue);
                 if (Object.keys(rawValue).length == 0 ) {
                   save = false;
@@ -864,14 +865,6 @@ export class FieldControlService {
               }
             });
             if (save) {
-              if (Array.isArray(field?.metaData?.['checkForMandatoryFields'])) {
-                const meta = field?.metaData?.['checkForMandatoryFields'];
-                localFormValue[field['key']] = localFormValue[field['key']].filter(row => {
-                  let isValid = true;
-                  meta.some(key => { if (row?.[key] === undefined || row?.[key] === null) { isValid = false; return; } });
-                  return isValid ? row : '';
-                });
-              }
               localFormValue = localFormValue.map((el: any) => {
                 let newObj = Object.assign({}, el);
                 const multiInputFormFields = JSON.parse(sessionStorage.getItem('multiInputFormFields'));
