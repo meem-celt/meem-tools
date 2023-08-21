@@ -118,7 +118,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       for (let i = 0; i < this.fields.value.length; i++) {
         this.addItem();
       }
-      // this.form.setControl(this.fields.key, this.setExistingValues(this.fields.value));
     } else {
       if (this.fields?.metaData?.startEmpty) {
         this.cdr.detectChanges();
