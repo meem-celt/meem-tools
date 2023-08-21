@@ -859,7 +859,7 @@ export class FieldControlService {
               if (control.touched && control.dirty &&
                 meta.some(key => (rawValue?.[key] === undefined || rawValue?.[key] === null))) {
                 localFormValue.push(rawValue);
-                if (Object.keys(rawValue).length == 0 ) {
+                if (save && Object.keys(rawValue).length == 0) {
                   save = false;
                 }
               }
