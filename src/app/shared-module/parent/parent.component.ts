@@ -7,6 +7,7 @@ import { debounceTime, startWith } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 import { BaseInputField } from '../custom-forms/base-input.field';
 
 @Component({
@@ -27,11 +28,13 @@ export class ParentComponent {
   Utility = Utility;
   initialFieldValue;
   currentMetaData = {};
+  utilityService: UtilsService;
   
   constructor(private injectorObj: Injector) {
     this.dataShareService = this.injectorObj.get(DataShareService);
     this.apiService = this.injectorObj.get(ApiService);
     this.routeService = this.injectorObj.get(Router);
+    this.utilityService = this.injectorObj.get(UtilsService);
   }
 
   getAppendedData(results, appendingData) {
@@ -161,7 +164,7 @@ export class ParentComponent {
         }
         if (res && this.fields?.metaData?.hasOwnProperty('evalBySharingData') && this.fields.metaData['evalBySharingData']?.['eval']) {
           eval(this.fields.metaData['evalBySharingData']['eval']);
-        }
+          }
       });
     }
   }
@@ -216,10 +219,15 @@ export class ParentComponent {
       this.changeListenerSubscriber = combineLatest(lookUpKeysChangeListener)
         .pipe(debounceTime(500))
         .subscribe(change => {
-          eval(eval_code);
+          let form = this.form;
+          let fields = this.fields;
+          let Utility = this.Utility;
+          let api = this.apiService;
+          let dataShare = this.dataShareService;       
+          eval(eval_code);  
         });
     }
   }
-
+  
   isLegendVisible = () => this.fields?.metaData?.['showLegends'];
 }

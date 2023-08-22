@@ -64,7 +64,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     }
     if (changes?.errorResponseAfterSubmit?.currentValue) {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-      this.utilService.setErrorsForMultiInputFields(this.errorResponseAfterSubmit, formArray, this.parentFormGroup, this.tabConfig.meta);
+      this.simpleBulkService.setErrorsForMultiInputFields(this.errorResponseAfterSubmit, formArray, this.parentFormGroup, this.tabConfig.meta);
     }
     if (changes?.submit?.currentValue) {
       if (this.parentFormGroup && (this.parentFormGroup.valid || this.parentFormGroup.disabled)) {
@@ -261,7 +261,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
       if (formArray.value.length > 0) {
         const validationPayloadArr = this.simpleBulkService.checkForValidation(formArray.value, this.tabConfig.meta);
-        (validationPayloadArr?.isPayloadHasError && validationPayloadArr?.finalPayload) ? this.utilService.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, this.parentFormGroup, this.tabConfig.meta) : this.valueUpdated.emit(true);
+        (validationPayloadArr?.isPayloadHasError && validationPayloadArr?.finalPayload) ? this.simpleBulkService.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, this.parentFormGroup, this.tabConfig.meta) : this.valueUpdated.emit(true);
       }
     }, 200);
   }
@@ -283,7 +283,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
       if (formArray.value.length > 0 && this.parentFormGroup && this.tabConfig?.meta) {
         const validationPayloadArr = this.simpleBulkService.checkForValidation(formArray.value, this.tabConfig.meta);
-        validationPayloadArr ? this.utilService.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, this.parentFormGroup, this.tabConfig.meta) : '';
+        validationPayloadArr ? this.simpleBulkService.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, this.parentFormGroup, this.tabConfig.meta) : '';
       }
     }
   }

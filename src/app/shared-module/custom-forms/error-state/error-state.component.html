@@ -1,5 +1,5 @@
 <ng-container *ngIf="fieldControl.touched || fieldControl.dirty || fieldControl['warning']">
-    <div *ngIf="fieldControl.invalid" [id]="fields.key + '_field'" class="text-danger t-12">
+    <div *ngIf="fieldControl.invalid || (fieldControl.disabled && fieldControl.errors)" [id]="fields.key + '_field'" class="text-danger t-12">
         <span *ngIf="fieldControl.errors?.minlength">
             {{ fields.errorLabel }} must be at least {{ fields.minLength }} characters long.
         </span>
