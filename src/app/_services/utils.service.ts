@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { combineLatest, debounceTime, distinctUntilChanged, lastValueFrom, Observable, skip, startWith, Subscription, take } from 'rxjs';
+import { lastValueFrom, Observable } from 'rxjs';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
 import { PageComponentActionsService } from './pageConfig.service';
@@ -13,7 +13,6 @@ import { Utility } from '../_helper/utils';
 import { environment } from 'src/environments/environment';
 import { differenceInMinutes } from 'date-fns/esm';
 import { BaseInputField } from '../shared-module/custom-forms/base-input.field';
-import { SimpleBulkOperationService } from '../wizard-module/_service/simple-bulk-operation.service';
 
 @Injectable({
   providedIn: 'root'
@@ -27,8 +26,7 @@ export class UtilsService {
     private errorsHandling: ErrorHandlingService,
     private config: AppConfig,
     private preferences: PrefrencesService,
-    private formatTimePipe: FormatTimePipe,
-    private simpleBulkService: SimpleBulkOperationService
+    private formatTimePipe: FormatTimePipe
   ) { }
 
   checkForClientNameConvention() {
@@ -512,6 +510,10 @@ export class UtilsService {
           if (['array', 'approvers'].includes(configs.dataDict[key]?.pipe)) {
             metaValue = metaValue.join(", ");
           }
+          if (configs.dataDict?.[key]?.['secondaryKey'] && (metaValue || (typeof (metaValue) === 'number' && !isNaN(metaValue)))) {
+            const secondaryKeyValue = this.getValueFromInfiniteDepth(configs.dataDict[key].secondaryKey, data);
+            metaValue = metaValue + (secondaryKeyValue ? (' / ' + secondaryKeyValue) : (configs.dataDict?.[key]?.['notAvailableText'] ? ' / ' + configs.dataDict[key]['notAvailableText'] : ''));
+          }
         }
         let config = configs.dataDict[key];
         if (config?.iconsReform) {
@@ -595,7 +597,7 @@ export class UtilsService {
     }
     return value;
   }
-  
+
   addEntityTab(entityDetails) {
     if (entityDetails.hasOwnProperty('meta') && entityDetails['meta'].hasOwnProperty('show_datatable')
       && entityDetails['meta']['show_datatable']) {
@@ -980,113 +982,7 @@ export class UtilsService {
       }
     });
   }
-
-  setErrForControl(control , errorArr) {
-    control.setErrors({ 'customError': errorArr });
-    control['customError'] = errorArr;
-    control.markAsDirty();
-    control.markAsTouched();
-  }
-
-  setErrorsForArr(errorArr, formArray, meta, parentFormGroup) {
-    errorArr.forEach((response, index) => {
-      let fieldErrorListener: Observable<any>[] = [];
-      const controls = formArray.controls?.[index]?.['controls'] ?? '';
-      if (controls) {
-        formArray.controls[index]['customError'] = [];
-        const identifier = meta?.['updateFieldIdentifier'] ?? 'id';
-        if (response.hasOwnProperty(identifier)) {
-          controls[identifier].setValue(response[identifier]);
-          if (meta?.['updateFieldsAfterSubmit'] && Array.isArray(meta['updateFieldsAfterSubmit'])) {
-            setTimeout(() => {
-              meta['updateFieldsAfterSubmit'].forEach(el => {
-                controls[el] ? controls[el].setValue(response[el]) : '';
-              });
-            }, 500);
-          }
-        } else {
-          Object.keys(response).map(errorField => {
-            if (controls[errorField]) {
-              this.setErrForControl(controls[errorField], response[errorField]);
-              fieldErrorListener.push(controls[errorField].valueChanges.pipe(startWith(controls[errorField].value)));
-            } else {
-              errorField !== 'apiStatus' ? (Array.isArray(response[errorField]) ? formArray.controls[index]['customError'] = response[errorField] : formArray.controls[index]['customError'].push(response[errorField])) : '';
-              if(formArray.controls[index]['customError'].length > 0) {
-                formArray.controls[index].setErrors(formArray.controls[index]['customError'][0]);
-                let subscription: Subscription = formArray.controls[index].valueChanges.pipe(debounceTime(500), distinctUntilChanged()).subscribe(el => {
-                  const customErrArr = formArray.controls?.[index]?.['customError'] ?? [];
-                  formArray.controls[index].setErrors(null);
-                  formArray.controls[index]['customError'] = '';
-                  if (meta?.['checkForValidation']?.['checkForUniqueValidation']?.['error']
-                    && Array.isArray(customErrArr)
-                    && customErrArr.includes(meta['checkForValidation']['checkForUniqueValidation']['error'])) {
-                    const validationPayloadArr = this.simpleBulkService.checkForValidation(formArray.value, meta);
-                    validationPayloadArr ? this.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, parentFormGroup, meta) : '';
-                    if (!validationPayloadArr?.finalPayload?.[index].hasOwnProperty('over_all_errors') && subscription) {
-                      subscription.unsubscribe();
-                    }
-                  } else {
-                    if (subscription) {
-                      subscription.unsubscribe();
-                    }
-                  }
-                });
-              }
-            }
-          });
-        }
-      }
-      if(fieldErrorListener.length > 0) {
-        let subscription:Subscription = combineLatest(fieldErrorListener).pipe(skip(1), take(1), debounceTime(1000)).subscribe(res => {
-          Object.keys(controls).forEach(el => {
-            if (controls[el].status === 'INVALID') {
-              controls[el].setErrors(null)
-              controls[el]['customError'] = '';
-              if (subscription) { subscription.unsubscribe() };
-            }
-          });
-        });
-      }
-    });
-  }
-
-  setErrorsForMultiInputFields(errorArr, formArray, parentFormGroup, meta) {
-    let isError = false;
-    if(Array.isArray(errorArr)) {
-      this.setErrorsForArr(errorArr, formArray, meta, parentFormGroup);
-      isError = true;
-    } else {
-      Object.keys(errorArr).forEach(el => {
-        if (Array.isArray(errorArr[el])) {
-          this.setErrorsForArr(errorArr[el], formArray, meta, parentFormGroup);
-          isError = true;
-        } else if (typeof (errorArr[el]) === 'object') {
-          Object.keys(errorArr[el]).forEach(errorField => {
-            const control = parentFormGroup.controls[errorField];
-            if (control && errorArr?.[el]?.[errorField]) {
-              this.setErrForControl(control, errorArr[el][errorField]);
-            } else {
-              if(errorField === 'over_all_errors') {
-                formArray.setErrors(errorArr[el][errorField])
-                formArray['customErrors'] = errorArr[el][errorField];
-                isError = true;
-              }
-            }
-          });
-        }
-      });
-    }
-    if (isError && formArray) {
-      formArray.valueChanges.subscribe(el => {
-        if (formArray['customErrors']) {
-          formArray.setErrors(null);
-          formArray['customErrors'] = '';
-          formArray['customWarning'] = '';
-        }
-      });
-    }
-  }
-
+  
   async checkIfActionAllowed(meta: any, rowData: any) {
     let isActionAllowed = false;
 
