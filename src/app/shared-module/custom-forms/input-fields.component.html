@@ -46,7 +46,7 @@
         <app-multi-datepicker *ngSwitchCase="'multiDatepicker'" [fields]="fields" [form]="form"></app-multi-datepicker>
         <app-status-icon *ngSwitchCase="'statusIcon'" [fields]="fields" [form]="form"></app-status-icon>
     </div>
-    <div *ngIf="!horizontalOrientation && (((form.controls?.[fields.key]?.touched || form.controls?.[fields.key]?.dirty) && form.controls?.[fields.key]?.invalid) || form.controls?.[fields.key]?.warning || fields?.metaData?.createRightPane)" class="d-flex flex-column justify-content-between w-100 mt-2">
+    <div *ngIf="!horizontalOrientation && (((form.controls?.[fields.key]?.touched || form.controls?.[fields.key]?.dirty) && form.controls?.[fields.key]?.invalid) || form.controls?.[fields.key]?.warning || form.controls?.[fields.key]?.customError || fields?.metaData?.createRightPane)" class="d-flex flex-column justify-content-between w-100 mt-2">
         <app-error-state [fields]="fields" [form]="form" [rowForm]="rowForm"></app-error-state>
         <app-create-button-form-field [fields]="fields" [form]="form"></app-create-button-form-field>
     </div>
