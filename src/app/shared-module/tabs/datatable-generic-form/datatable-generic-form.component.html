@@ -38,6 +38,7 @@
                 [externalData]="values" [formName]="tabs[activeIndex]?.formGroup">
             </app-common-form>
             <ptp-links *ngSwitchCase="'ptp-links'"></ptp-links>
+            <div *ngSwitchDefault></div>
         </div>
         <div *ngIf="!isActionShown" class="d-flex justify-content-end p-3 border-top footer">
             <button class="btn btn-link btn-md pe-3" (click)="resetForm()">Cancel</button>
