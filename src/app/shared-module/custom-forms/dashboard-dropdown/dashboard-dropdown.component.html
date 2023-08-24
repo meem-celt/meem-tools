@@ -3,7 +3,7 @@
         (clickOutside)="isExpanded = false" (click)="isExpanded = !isExpanded" attr.aria-controls="{{fields.key}}"
         style="z-index: 0">
         <span *ngIf="icon" [ngClass]="icon" class="icon toggle-icon me-1"></span>
-        {{ selectedOption && selectedOption[labelField] ? selectedOption[labelField] : '' }} 
+        {{ selectedOption && selectedOption[labelField] ? selectedOption[labelField] : '' | clientNameConvention | async }} 
         <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
     </button>
     <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" [attr.aria-labelledby]="fields.key">
