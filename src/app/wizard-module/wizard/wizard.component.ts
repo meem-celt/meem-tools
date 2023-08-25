@@ -183,7 +183,14 @@ export class WizardComponent implements OnInit {
       forkJoin(apiArray).subscribe(results => {
         let formattedResults = Object.assign({}, ...results.map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result));
         if (this.duplicateData && formattedResults?.name) {
-          formattedResults['name'] = 'copy_'.concat(formattedResults['name']);
+          if (this.tabConfig?.meta?.isFlipkartConfig) {
+            let name = formattedResults['name'].split("_");
+            if (name.length > 1) {
+              formattedResults['name'] = name.slice(1).join("_");
+            }
+          } else {
+            formattedResults['name'] = 'copy_'.concat(formattedResults['name']);
+          }
         }
         this.updateData(formattedResults);
       });
