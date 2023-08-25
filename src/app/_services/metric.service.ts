@@ -193,7 +193,8 @@ export class MetricService {
                         ordering.push({
                             name: sort.orderingKey,
                             df_formula: sort.orderingKey,
-                            order_by: sort.order == '-' ? 'descending' : 'ascending'
+                            order_by: sort.order == '-' ? 'descending' : 'ascending',
+                            non_metric_field: true
                         });
                     }
                 });

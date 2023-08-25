@@ -109,6 +109,7 @@ export class DateRangePickerWithTimepickerComponent extends ParentComponent impl
     this.setMinMaxByLookUpUrl();
     this.setByDefaultValue();
     this.checkIfTimeSelectedAlreadyPast();
+    this.getValueByShareService();
     this.cdr.detectChanges();
   }
 
