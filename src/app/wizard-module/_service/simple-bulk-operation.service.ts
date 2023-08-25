@@ -136,6 +136,7 @@ export class SimpleBulkOperationService {
 
   setErrorsForArr(errorArr, formArray, meta, parentFormGroup) {
     errorArr.forEach((response, index) => {
+      index = response?.index ?? index;
       let fieldErrorListener: Observable<any>[] = [];
       const controls = formArray.controls?.[index]?.['controls'] ?? '';
       if (controls) {

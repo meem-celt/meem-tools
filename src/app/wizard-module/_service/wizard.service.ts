@@ -199,9 +199,15 @@ export class WizardService {
                         sessionStorageRes ? rowData = { ...rowData, ...{ [metaDataURL.sessionStorageKey]: sessionStorageRes } } : '';
                     }
                     if (keyForPatchReq) {
-                        apiArray.push(this.service.patchBaseURL(createEditUrl, keyForPatchReq, rowData).pipe(catchError(err => { err?.error ? err.error['apiStatus'] = err.status : ''; return of(err?.error); })));
-                    } else {
-                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; return of(error?.error); })));
+                        apiArray.push(this.service.patchBaseURL(createEditUrl, keyForPatchReq, rowData).pipe(
+                            catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; rowData?.index ? error["index"] = rowData.index : '';  return of(error?.error); }),
+                            map((res: any) => { return Object.assign(res, {"index": rowData?.index}) })
+                            ));
+                        } else {
+                            apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(
+                            catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; rowData?.index ? error["index"] = rowData.index : '';  return of(error?.error); }),
+                            map((res: any) => { return Object.assign(res, {"index": rowData?.index}) })
+                        ));
                     }
                 });
                 api = forkJoin(apiArray);
@@ -224,10 +230,12 @@ export class WizardService {
             if (Array.isArray(result) && formType === 'wizard' && deepCloneWizardProcessedSession) {
                 const updateKeysDataFromResponse = metaDataURL?.['updateKeysDataFromResponse'] ?? ["id"];
                 deepCloneWizardProcessedSession[keyFrom].forEach((rowData, index) => {
-                    updateKeysDataFromResponse.forEach(key => {
-                        wizardSession[keyFrom][index] = Object.assign(rowData, { [key]: result[index][key] });
-                        wizardProcessedSession[keyFrom][index] = Object.assign(rowData, { [key]: result[index][key] });
-                    });
+                    if (rowData?.index == index || !rowData?.index) {
+                        updateKeysDataFromResponse.forEach(key => {
+                            wizardSession[keyFrom][index] = Object.assign(rowData, { [key]: result[index][key] });
+                            wizardProcessedSession[keyFrom][index] = Object.assign(rowData, { [key]: result[index][key] });
+                        });
+                    }
                 });
             }
             this.setKeysBasedOnAPIResponse(result, metaDataURL);
