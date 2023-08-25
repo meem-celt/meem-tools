@@ -90,12 +90,12 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     //switch tab in side-pane
     setTimeout(() => {
       this.setDefaultValueSelf();
+      this.setValueIfFieldHasLookUp();
     }, 500);    
 
     this.overrideWidth();
     this.setValueFromUrl();
     this.overrideLeftColWidth();
-    this.setValueIfFieldHasLookUp();
     this.setSearchFilterByLocalStorageKey();
     this.setSearchFilterByKey();
     this.checkIfAppendId();
