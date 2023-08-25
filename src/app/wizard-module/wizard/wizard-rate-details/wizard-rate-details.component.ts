@@ -43,7 +43,6 @@ export class WizardRateDetailsComponent implements OnInit {
   newFormName: string;
   discount: number;
   treeLoaded = false;
-  rateCardTreeDisabled: boolean = false;
   setFields: any[] = [];
   exchangeRate: number;
   fieldConfiguration: BaseInputField<any>[];
@@ -154,7 +153,6 @@ export class WizardRateDetailsComponent implements OnInit {
     }
     if(this.formConfig?.meta?.enableFlipkartLogics) {
       const meta = this.formConfig.meta;
-      this.rateCardTreeDisabled = this.flipkartService.isRateCardTreeDisabled(this.externalData)
 
       if(meta.lineItemNameFields?.length) {
         meta.lineItemNameFields?.forEach(control => {

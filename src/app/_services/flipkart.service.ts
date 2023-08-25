@@ -39,14 +39,6 @@ export class FlipkartService {
     form.get('value').markAsDirty();
   }
 
-  isRateCardTreeDisabled(externalData: any): boolean {
-    let rateCardTreeDisabled = false;
-    if(externalData?.ticket_status == "Completed" || externalData?.disable_fields_on_successful_neo_push) {
-      rateCardTreeDisabled = true;
-    }
-    return rateCardTreeDisabled
-  }
-
   setLineItemName(form: any, externalData: any, changedValue?: any) {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
     let processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
