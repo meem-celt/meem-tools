@@ -372,14 +372,14 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         }
       }
     } else {
-      if (!this.fields.metaData['disableByDefault']) {
-        this.fields.disabled = false;
-      } else {
+      if (this.fields.metaData['disableByDefault']) {
         this.fields.disabled = true;
         this.form.controls[this.fields.key].disable();
+      } else {
+        this.fields.disabled = false;
+        this.form.controls[this.fields.key].enable();
       }
       this.setValue('');
-      this.form.controls[this.fields.key].enable();
       this.setUrlByOtherField(lookUp, '', value);
     }
   }
