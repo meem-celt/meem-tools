@@ -44,6 +44,17 @@ export class CustomFormButtonComponent implements OnInit, OnDestroy {
     return processedValue?.[arrayField] && Array.isArray(processedValue[arrayField]) ? processedValue[arrayField][0] : {};
   }
 
+  setToaster(type) {
+    let message = (type === 'success' && this.buttonMetaData?.['success']) ? this.buttonMetaData?.['success'] : this.buttonMetaData?.['error'];
+    if (type === 'success' && this.buttonMetaData?.['createSuccessText'] && this.buttonMetaData?.['updateSuccessText']) {
+      message = !this.id ? this.buttonMetaData['createSuccessText'] : this.buttonMetaData?.['updateSuccessText'];
+    }
+    if (type === 'error' && this.buttonMetaData?.['createFailText'] && this.buttonMetaData?.['updateFailText']) {
+      message = !this.id ? this.buttonMetaData['createFailText'] : this.buttonMetaData?.['updateFailText'];
+    }
+    type === 'success' ? this.utilsService.setToasterHTML('success', message, 'close') : this.utilsService.setToasterHTML('warning', message);
+  }
+
   action() {
     if (this.buttonMetaData?.['checkForValidation']) {
       const validationPayloadArr = this.simpleBulkService.checkForValidation(this.formArray.value, this.buttonMetaData);
@@ -69,12 +80,12 @@ export class CustomFormButtonComponent implements OnInit, OnDestroy {
             if (this.buttonMetaData?.["customValues"]) {
               Object.entries(this.buttonMetaData?.["customValues"]).forEach((field: any) => this.form.patchValue({ [field[0]]: [field[1]] }))
             }
-            this.utilsService.setToasterHTML('success', this.buttonMetaData?.['success'], 'close');
+            this.setToaster('success');
           }
         }, error: (err: any) => {
           this.isUpdating = false;
           this.dataShare.setLoaderState({ loading: false });
-          this.utilsService.setToasterHTML('warning', this.buttonMetaData?.['error']);
+          this.setToaster('error');
           if (+err.status == 400 && Object.keys(err?.error || {}).length) {
             if (this.buttonMetaData?.['setErrorsForMultiInputFields']) {
               err.error['index'] = this.currentIndex;
