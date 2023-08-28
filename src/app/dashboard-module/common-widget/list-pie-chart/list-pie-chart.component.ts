@@ -143,10 +143,10 @@ export class ListPieChartComponent implements OnInit {
     } else {
       this.PieGraph = false;
       this.dropdownOptions1 = [
-        { label: 'Today', value: 'today' },
+        { label: 'Upcoming', value: 'upcoming' },
         { label: 'Tomorrow', value: 'tomorrow' },
-        { label: 'Past', value: 'past' },
-        { label: 'Upcoming', value: 'upcoming' }
+        { label: 'Today', value: 'today' },
+        { label: 'Past', value: 'past' }
       ];
     }
     this.selectedOption1 = this.dropdownOptions1[0];
