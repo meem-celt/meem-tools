@@ -29,21 +29,21 @@ export class FormatNumberCommasPipe implements PipeTransform {
     }
 
   transform(value: any, options?: any): any {
-    value = value ? parseFloat(value.toString().replace(',', '')) : 0;
-    if (isNaN(value)) {
-      value = 0;
+    if (!options) {
+      options = {};
     }
-    value = Number(value.toFixed(this.decimalsFormat));
     const type = options?.type;
-    let numberFormat = this.numberLocale;
+    options.maximumFractionDigits = type === 'percentage' ? 2 : this.decimalsFormat;
+    value = value ? parseFloat(value.toString().replace(',', '')) : null;
+    if (isNaN(value)) {
+      value = null;
+    }
+    let numberFormat = options.numberLocale ?? this.numberLocale;
     if (type === 'currency') {
       options.currency = options?.currency ? options.currency : this.currencyPrefix;
       numberFormat = this.indianFormatCurrencies.includes(options.currency) ? 'en-IN' : 'en-US'
     }
     let formattedValue = this.util.getcommaSeparatedNumber(value, numberFormat, options);
-    if (!options?.noDecimals) {
-      formattedValue = this.util.appendDecimals(formattedValue, this.decimalsFormat);
-    }
 
     switch(type) {
       case 'currency':
@@ -51,7 +51,7 @@ export class FormatNumberCommasPipe implements PipeTransform {
         formattedValue = currencySymbol + ' ' + formattedValue;
         break;
       case 'percentage':
-        formattedValue = value + '%';
+        formattedValue = formattedValue + '%';
         break;
     }
 

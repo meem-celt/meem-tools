@@ -167,7 +167,7 @@ export class ParentComponent {
         }
         if (res && this.fields?.metaData?.hasOwnProperty('evalBySharingData') && this.fields.metaData['evalBySharingData']?.['eval']) {
           eval(this.fields.metaData['evalBySharingData']['eval']);
-        }
+          }
       });
     }
   }
@@ -225,6 +225,8 @@ export class ParentComponent {
           let form = this.form;
           let fields = this.fields;
           let Utility = this.Utility;
+          let api = this.apiService;
+          let dataShare = this.dataShareService;   
           eval(eval_code);
         });
     }

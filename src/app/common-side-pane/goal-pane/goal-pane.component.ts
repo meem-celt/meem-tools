@@ -26,7 +26,8 @@ export class GoalPaneComponent implements OnInit {
   subTab = 0;
   mappings = {    
     'Creative': 'extra_data__creative_link',
-    'Landing Page': 'extra_data__landing_page_link'
+    'Landing Page': 'extra_data__landing_page_link',
+    'Style List' : 'extra_data__style_list'
   };
 
   constructor(private utilService: UtilsService, 

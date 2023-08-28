@@ -212,9 +212,13 @@ export class FormPaneComponent implements OnInit, OnDestroy {
           this.onSubmit();
         }
       } else {
-        this.activeTabIndex = this.switchIndex;
-        this.activeTab = this.tabs[this.activeTabIndex];
+        this.activeTab = null;
         this.cdr.detectChanges();
+        setTimeout(() => {
+          this.activeTabIndex = this.switchIndex;
+          this.activeTab = this.tabs[this.activeTabIndex];
+          this.cdr.detectChanges();
+        }, 500);
       }
     } else if (this.switchIndex != -1) {
       this.formData = this.utilService.setSubmitData(this.formData, data, this.fieldConfiguration);
@@ -290,7 +294,7 @@ export class FormPaneComponent implements OnInit, OnDestroy {
     if (!this.validations.includes(false)) {
       if (this.isTab) {
         this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
-        this.wizardService.submitWizard(this.tabConfig, this.id, this.isDuplicate, this.activityStartTime, this.title, !this.isSavePressed, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.closePane.emit(false); this.ngOnDestroy(); } }, !!this.index, this.formDataProcessed, 'sidePane').then(result => {
+        this.wizardService.submitWizard(this.tabConfig, this.id, this.isDuplicate, this.activityStartTime, this.title, !this.isSavePressed, { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.closePane.emit(false); this.ngOnDestroy(); } }, !!this.index, this.formData, this.formDataProcessed, 'sidePane').then(result => {
           this.cdr.detectChanges();
         });
         return;

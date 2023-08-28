@@ -513,4 +513,5 @@ export class DataShareService {
     getSessionValue() {
         return this.isSetSessionValue.asObservable();
     }
+
 }

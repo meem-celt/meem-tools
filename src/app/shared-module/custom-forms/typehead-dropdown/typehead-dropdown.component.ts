@@ -179,7 +179,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (this.fields?.metaData?.externalUrl && !this.form['isEditForm']) {
       lastValueFrom(this.service.getBaseURL(this.fields.metaData.externalUrl.replace('$urlId', this.urlId))).then(result => {
         let id = this.utilService.getValueFromInfiniteDepth(this.fields.metaData.key, result);
-        (id && !this.form.controls[this.fields.key]?.value) ? this.form.controls[this.fields.key].setValue({ id: result[this.fields.metaData.key] }) : true;
+        (id && !this.form.controls[this.fields.key]?.value) ? this.form.controls[this.fields.key].setValue({ id: result[this.fields.metaData.key] ?? id }) : true;
         this.form.controls[this.fields.key].markAsDirty();
       });
     }
@@ -212,6 +212,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           && this.fields.metaData?.isPlainValue) {
           this.setValue({ 'name': this.form.controls[this.fields.key].value['name'], "id": this.form.controls[this.fields.key].value['name'] });
         }
+        if (Number.isInteger(Number(this.form.controls[this.fields.key]?.value?.["id"])) && this.fields.metaData?.['customNameField'] && this.form.controls[this.fields.key]?.value?.[this.fields.metaData['customNameField']]) {
+          this.valueDropDown = this.form.controls[this.fields.key].value;
+        }
         if (this.form.controls[this.fields.key].value && typeof this.form.controls[this.fields.key].value === "string") {
           if (this.fields.url.includes('constants')) {
             this.setIDName({ 'name': this.form.controls[this.fields.key].value, "id": this.form.controls[this.fields.key].value });
@@ -233,6 +236,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.initial_state = false;
       }
     }
+    this.showValue = this.getValue();
     this.cdr.detectChanges();
   }
 
@@ -550,7 +554,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
   setDefaultValueSelf() {
     if (this.fields.metaData && this.fields.metaData['initialDefaultValueSelf'] && this.fields.metaData['initialDefaultValueSelfURL']
-      && !this.form['isEditForm']) {
+      && !this.form['isEditForm'] && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
+        this.form.controls[this.fields.key].value === "")) {
       let fields = "id,name";
       fields = this.fields.metaData["extraParams"] ? fields + ',' + this.fields.metaData["extraParams"].join() : fields;
       this.service.getBaseURL("core/users/me/?fields=" + fields).subscribe(result => {
@@ -928,6 +933,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     } else if (this.dynamicValueChanger || (JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
       || (JSON.stringify(value) !== JSON.stringify(this.form.controls[this.fields.key].value))) {
       this.valueDropDown = value;
+      this.showValue = this.getValue();
       this.form.controls[this.fields.key].setValue(value);
       this.form.controls[this.fields.key].markAsTouched();
       this.form.controls[this.fields.key].markAsDirty();

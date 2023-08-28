@@ -59,7 +59,7 @@
                                 {{docs[currentDoc]['title'] ? docs[currentDoc]['title'] : '-'}}</div>
                             <div *ngIf="!docs[currentDoc]['title']" style="max-width: 250px" appEllipses
                                 class="sbh-14 d-color">
-                                {{docs[currentDoc]['name'] ? docs[currentDoc]['name'] : '-'}}</div>
+                                {{docs[currentDoc]['name'] ? docs[currentDoc]['name'] : docs[currentDoc]['documentName'] ? docs[currentDoc]['documentName'] : '-'}}</div>
                             <span type="button" class="close ms-auto" aria-label="Download" (click)="downloadZip()"
                                 [style.visibility]="docFormGroup && docFormGroup == 'uploadROLeadForm' ? 'visible' : 'hidden'">
                                 <span class="ic-14 cg-color icon2-download" tooltip="Download document as zip" placement="bottom"
@@ -70,7 +70,7 @@
                             </span>
                         </div>
                         <div class="row m-0">
-                            <span class="sbh-10 l-color text-uppercase">{{title}} | {{docs[currentDoc]['id']}}</span>
+                            <span class="sbh-10 l-color ps-0 text-uppercase">{{title}} | {{docs[currentDoc]['id']}}</span>
                         </div>
                     </div>
                     <div class="mx-4">

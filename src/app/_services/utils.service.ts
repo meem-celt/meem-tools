@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { combineLatest, debounceTime, lastValueFrom, Observable, skip, startWith, Subscription, take } from 'rxjs';
+import { lastValueFrom, Observable } from 'rxjs';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
 import { PageComponentActionsService } from './pageConfig.service';
@@ -511,6 +511,10 @@ export class UtilsService {
           if (['array', 'approvers'].includes(configs.dataDict[key]?.pipe)) {
             metaValue = metaValue.join(", ");
           }
+          if (configs.dataDict?.[key]?.['secondaryKey'] && (metaValue || (typeof (metaValue) === 'number' && !isNaN(metaValue)))) {
+            const secondaryKeyValue = this.getValueFromInfiniteDepth(configs.dataDict[key].secondaryKey, data);
+            metaValue = metaValue + (secondaryKeyValue ? (' / ' + secondaryKeyValue) : (configs.dataDict?.[key]?.['notAvailableText'] ? ' / ' + configs.dataDict[key]['notAvailableText'] : ''));
+          }
         }
         let config = configs.dataDict[key];
         if (config?.iconsReform) {
@@ -594,7 +598,7 @@ export class UtilsService {
     }
     return value;
   }
-  
+
   addEntityTab(entityDetails) {
     if (entityDetails.hasOwnProperty('meta') && entityDetails['meta'].hasOwnProperty('show_datatable')
       && entityDetails['meta']['show_datatable']) {
@@ -724,17 +728,21 @@ export class UtilsService {
   }
 
   getcommaSeparatedNumber(value: number, locale: string, options?: any) {
-    return value.toLocaleString(locale, options);
-  }
-
-  appendDecimals(value: string, locale: number) {
-    if (value == '0') {
-      return value;
+    if (value == null) {
+      value = 0;
     }
-    
-    let decimalSplit = value.split('.');
+    let maximumFractionDigits = options['maximumFractionDigits'];
+    let regex = new RegExp('\\D' + '0'.repeat(Number(maximumFractionDigits)) + '$');
+    let formattedValue = value.toLocaleString(locale, options);
+    formattedValue = formattedValue.replace(regex, '');
+
+    let decimalSplit = formattedValue.split('.');
     let decimalCount = decimalSplit?.[1]?.length ?? 0;
-    return value + (decimalCount == 0 ? '.' : '') + '0'.repeat(locale - decimalCount);
+
+    if (decimalCount) {
+      formattedValue = formattedValue + (decimalCount == 0 ? '.' : '') + '0'.repeat(maximumFractionDigits - decimalCount);
+    }
+    return formattedValue;
   }
 
   getValueFromInfiniteDepth(key: string, obj: any): any {
@@ -975,97 +983,7 @@ export class UtilsService {
       }
     });
   }
-
-  setErrForControl(control , errorArr) {
-    control.setErrors({ 'customError': errorArr });
-    control['customError'] = errorArr;
-    control.markAsDirty();
-    control.markAsTouched();
-  }
-
-  setErrorsForArr(errorArr, formArray, meta) {
-    errorArr.forEach((response, index) => {
-      let fieldErrorListener: Observable<any>[] = [];
-      const controls = formArray.controls?.[index]?.['controls'] ?? '';
-      if (controls) {
-        formArray.controls[index]['customError'] = [];
-        const identifier = meta?.['updateFieldIdentifier'] ?? 'id';
-        if (response.hasOwnProperty(identifier)) {
-          controls[identifier].setValue(response[identifier]);
-          if (meta?.['updateFieldsAfterSubmit'] && Array.isArray(meta['updateFieldsAfterSubmit'])) {
-            meta['updateFieldsAfterSubmit'].forEach(el => {
-              controls[el] ? controls[el].setValue(response[el]) : '';
-            });
-          }
-        } else {
-          Object.keys(response).map(errorField => {
-            if (controls[errorField]) {
-              this.setErrForControl(controls[errorField], response[errorField]);
-              fieldErrorListener.push(controls[errorField].valueChanges.pipe(startWith(controls[errorField].value)));
-            } else {
-              errorField !== 'apiStatus' ? (Array.isArray(response[errorField]) ? formArray.controls[index]['customError'] = response[errorField] : formArray.controls[index]['customError'].push(response[errorField])) : '';
-              if(formArray.controls[index]['customError'].length > 0) {
-                formArray.controls[index].setErrors(formArray.controls[index]['customError'][0]);
-                formArray.controls[index].valueChanges.subscribe(el => {
-                  formArray.controls[index].setErrors(null);
-                  formArray.controls[index]['customError'] = '';
-                });
-              }
-            }
-          });
-        }
-      }
-      if(fieldErrorListener.length > 0) {
-        let subscription:Subscription = combineLatest(fieldErrorListener).pipe(skip(1), take(1), debounceTime(1000)).subscribe(res => {
-          Object.keys(controls).forEach(el => {
-            if (controls[el].status === 'INVALID') {
-              controls[el].setErrors(null)
-              controls[el]['customError'] = '';
-              if (subscription) { subscription.unsubscribe() };
-            }
-          });
-        });
-      }
-    });
-  }
-
-  setErrorsForMultiInputFields(errorArr, formArray, parentFormGroup, meta) {
-    let isError = false;
-    if(Array.isArray(errorArr)) {
-      this.setErrorsForArr(errorArr, formArray, meta);
-      isError = true;
-    } else {
-      Object.keys(errorArr).forEach(el => {
-        if (Array.isArray(errorArr[el])) {
-          this.setErrorsForArr(errorArr[el], formArray, meta);
-          isError = true;
-        } else if (typeof (errorArr[el]) === 'object') {
-          Object.keys(errorArr[el]).forEach(errorField => {
-            const control = parentFormGroup.controls[errorField];
-            if (control && errorArr?.[el]?.[errorField]) {
-              this.setErrForControl(control, errorArr[el][errorField]);
-            } else {
-              if(errorField === 'over_all_errors') {
-                formArray.setErrors(errorArr[el][errorField])
-                formArray['customErrors'] = errorArr[el][errorField];
-                isError = true;
-              }
-            }
-          });
-        }
-      });
-    }
-    if (isError && formArray) {
-      formArray.valueChanges.subscribe(el => {
-        if (formArray['customErrors']) {
-          formArray.setErrors(null);
-          formArray['customErrors'] = '';
-          formArray['customWarning'] = '';
-        }
-      });
-    }
-  }
-
+  
   async checkIfActionAllowed(meta: any, rowData: any) {
     let isActionAllowed = false;
 
