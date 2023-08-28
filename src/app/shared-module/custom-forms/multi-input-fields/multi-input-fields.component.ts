@@ -66,7 +66,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         }
       }
     });
-    this.fields.metaData.isUpdateButton = true;
     if (this.fields?.metaData?.buttonText) {
       this.buttonText = this.fields.metaData.buttonText;
     }

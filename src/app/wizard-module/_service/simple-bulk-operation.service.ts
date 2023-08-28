@@ -9,9 +9,13 @@ import { UtilsService } from 'src/app/_services/utils.service';
   providedIn: 'root'
 })
 export class SimpleBulkOperationService {
-
+  parentFormGroup;
   constructor(private fieldCS: FieldControlService,
     private utilService: UtilsService) { }
+
+  setFormGroupData(event) {
+    this.parentFormGroup = event;
+  }  
 
   setChangeListener(lookUpKeys, formGroup) {
     let lookUpKeysChangeListeners = {};
@@ -127,6 +131,15 @@ export class SimpleBulkOperationService {
     return { isPayloadHasError: isPayloadHasError, finalPayload: finalPayload };
   }
 
+  removeNonFieldErrors(element) {
+    if (element?.['non_field_errors']) {
+      element['non_field_errors'] = element['non_field_errors'].filter((el: any) => typeof el == 'object');
+      element = Object.assign(element, ...element['non_field_errors']);
+      delete element['non_field_errors'];
+    }
+    return element;
+  }
+
   setErrForControl(control , errorArr) {
     control.setErrors({ 'customError': errorArr });
     control['customError'] = errorArr;
@@ -136,6 +149,7 @@ export class SimpleBulkOperationService {
 
   setErrorsForArr(errorArr, formArray, meta, parentFormGroup) {
     errorArr.forEach((response, index) => {
+      index = response?.index ?? index;
       let fieldErrorListener: Observable<any>[] = [];
       const controls = formArray.controls?.[index]?.['controls'] ?? '';
       if (controls) {
@@ -151,12 +165,13 @@ export class SimpleBulkOperationService {
             }, 500);
           }
         } else {
+          response = response.hasOwnProperty('non_field_errors') ? this.removeNonFieldErrors(response) : response;
           Object.keys(response).map(errorField => {
             if (controls[errorField]) {
               this.setErrForControl(controls[errorField], response[errorField]);
               fieldErrorListener.push(controls[errorField].valueChanges.pipe(startWith(controls[errorField].value)));
             } else {
-              errorField !== 'apiStatus' ? (Array.isArray(response[errorField]) ? formArray.controls[index]['customError'] = response[errorField] : formArray.controls[index]['customError'].push(response[errorField])) : '';
+              errorField !== 'apiStatus' && errorField !== 'index' ? (Array.isArray(response[errorField]) ? formArray.controls[index]['customError'] = response[errorField] : formArray.controls[index]['customError'].push(response[errorField])) : '';
               if(formArray.controls[index]['customError'].length > 0) {
                 formArray.controls[index].setErrors(formArray.controls[index]['customError'][0]);
                 let subscription: Subscription = formArray.controls[index].valueChanges.pipe(debounceTime(500), distinctUntilChanged()).subscribe(el => {
@@ -167,7 +182,7 @@ export class SimpleBulkOperationService {
                     && Array.isArray(customErrArr)
                     && customErrArr.includes(meta['checkForValidation']['checkForUniqueValidation']['error'])) {
                     const validationPayloadArr = this.checkForValidation(formArray.value, meta);
-                    validationPayloadArr ? this.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, parentFormGroup, meta) : '';
+                    validationPayloadArr ? this.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, meta, parentFormGroup) : '';
                     if (!validationPayloadArr?.finalPayload?.[index].hasOwnProperty('over_all_errors') && subscription) {
                       subscription.unsubscribe();
                     }
@@ -197,7 +212,8 @@ export class SimpleBulkOperationService {
   }
 
 
-  setErrorsForMultiInputFields(errorArr, formArray, parentFormGroup, meta) {
+  setErrorsForMultiInputFields(errorArr, formArray, meta, parentFormGroup?) {
+    parentFormGroup = parentFormGroup ?? this.parentFormGroup;
     let isError = false;
     if(Array.isArray(errorArr)) {
       this.setErrorsForArr(errorArr, formArray, meta, parentFormGroup);

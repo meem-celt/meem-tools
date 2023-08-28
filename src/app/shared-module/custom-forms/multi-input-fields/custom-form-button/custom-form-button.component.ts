@@ -1,9 +1,11 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { takeUntil } from 'rxjs';
+import { SimpleBulkOperationService } from 'src/app/wizard-module/_service/simple-bulk-operation.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { FieldControlService } from '../../_service/field-control.service';
 
 @Component({
   selector: 'app-custom-form-button',
@@ -15,40 +17,55 @@ export class CustomFormButtonComponent implements OnInit, OnDestroy {
   @Input() id: any;
   @Input() data: any;
   @Input() fields: any;
+  @Input() formArray: any;
+  @Input() currentIndex: number;
   @Output() reload = new EventEmitter<boolean>();
   permission: string;
   isUpdating: boolean = false;
   buttonMetaData = {};
 
-  constructor(private api: ApiService, private utilsService: UtilsService, private dataShare: DataShareService) { }
+  constructor(private api: ApiService, private utilsService: UtilsService, private dataShare: DataShareService,
+    private simpleBulkService: SimpleBulkOperationService, private fieldCS: FieldControlService) { }
 
   ngOnInit(): void {
     this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
     });
-    this.fields.metaData['updateButtonMeta'] = {
-      url : 'core/lineItem/',
-      success : 'Line item updated',
-      error : 'Line item fail'
-    }
     this.buttonMetaData = this.fields.metaData?.['updateButtonMeta'] ?? this.fields.metaData;
-    console.log(this.data)
-    console.log(this.fields.metaData)
+  }
+
+  getProcessedData(arrayField) {
+    let processedValue = this.fieldCS.toValues([this.fields], { [arrayField]: [this.form.getRawValue()] }, this.form['isEditForm']);
+    processedValue = this.fieldCS.setCustomFieldsData(processedValue, [this.fields]);
+    if (this.buttonMetaData?.['sessionStorageKey'] && processedValue?.[arrayField] && Array.isArray(processedValue[arrayField])) {
+      const sessionStorageRes = JSON.parse(sessionStorage.getItem(this.buttonMetaData['sessionStorageKey']));
+      sessionStorageRes ? processedValue[arrayField][0] = { ...processedValue[arrayField][0], ...{ [this.buttonMetaData['sessionStorageKey']]: sessionStorageRes } } : '';
+    }
+    return processedValue?.[arrayField] && Array.isArray(processedValue[arrayField]) ? processedValue[arrayField][0] : {};
   }
 
   action() {
-    let ignoreKeys = this.buttonMetaData?.['ignoreKeys'];
+    if (this.buttonMetaData?.['checkForValidation']) {
+      const validationPayloadArr = this.simpleBulkService.checkForValidation(this.formArray.value, this.buttonMetaData);
+      if (validationPayloadArr?.isPayloadHasError) {
+        this.simpleBulkService.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, this.formArray, this.buttonMetaData);
+        return;
+      }
+    }
     let url = this.buttonMetaData?.['url'];
-    const requestType = this.id ? this.api.patchBaseURL(url, this.id, this.data) : this.api.postBaseURL(url, this.data);
-    if (this.form.valid) {
+    const finalPayload = this.buttonMetaData?.['arrayField'] ? this.getProcessedData(this.buttonMetaData['arrayField']) : this.data;
+    const requestType = this.id ? this.api.patchBaseURL(url, this.id, finalPayload) : this.api.postBaseURL(url, finalPayload);
+    if (this.form.valid && url) {
       this.isUpdating = true;
-      this.api.patchBaseURL(url, this.id, this.data).pipe(takeUntil(this.stopper)).subscribe({
+      this.buttonMetaData?.['setLoader'] ? this.dataShare.setLoaderState({ loading: true, loaderPosition: 50 }) : '';
+      requestType.pipe(takeUntil(this.stopper)).subscribe({
         next: res => {
           this.isUpdating = false;
+          this.dataShare.setLoaderState({ loading: false });
           if (res) {
-            let setValueKeys = Object.keys(this.data).filter((item: string) => !ignoreKeys.includes(item));
-            this.form.reset();
-            setValueKeys.forEach((key: string) => this.form.patchValue({ [key]: res?.[key] }))
+            let setValueKeys = this.buttonMetaData?.['ignoreKeys'] ? Object.keys(this.data).filter((item: string) => !this.buttonMetaData['ignoreKeys'].includes(item)) : this.buttonMetaData?.['updateFieldsAfterSubmit'] ? Object.keys(this.data).filter((item: string) => this.buttonMetaData['updateFieldsAfterSubmit'].includes(item)) : [];
+            this.buttonMetaData?.['ignoreKeys'] ? this.form.reset() : '';
+            setValueKeys.forEach((key: string) => this.form.patchValue({ [key]: res?.[key] }));
             if (this.buttonMetaData?.["customValues"]) {
               Object.entries(this.buttonMetaData?.["customValues"]).forEach((field: any) => this.form.patchValue({ [field[0]]: [field[1]] }))
             }
@@ -56,12 +73,18 @@ export class CustomFormButtonComponent implements OnInit, OnDestroy {
           }
         }, error: (err: any) => {
           this.isUpdating = false;
+          this.dataShare.setLoaderState({ loading: false });
           this.utilsService.setToasterHTML('warning', this.buttonMetaData?.['error']);
           if (+err.status == 400 && Object.keys(err?.error || {}).length) {
-            let fields = Object.entries(err?.error || {});
-            fields.forEach((field: any) => {
-              this.form.controls?.[field[0]]?.setErrors({ 'customError': [field[1]] });
-            })
+            if (this.buttonMetaData?.['setErrorsForMultiInputFields']) {
+              err.error['index'] = this.currentIndex;
+              this.simpleBulkService.setErrorsForMultiInputFields([err.error], this.formArray, this.buttonMetaData);
+            } else {
+              let fields = Object.entries(err?.error || {});
+              fields.forEach((field: any) => {
+                this.form.controls?.[field[0]]?.setErrors({ 'customError': [field[1]] });
+              });
+            }
           }
         }
       });
