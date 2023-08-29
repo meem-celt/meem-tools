@@ -1338,8 +1338,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (this.footerTitle == "Commitment") {
       detailPageUrl = detailPageUrl.replace('advertiserId', this.currentTab.id);
     }
-    if (rightClickConfig?.id_selector?.[event.option.name] && rowData[rightClickConfig.id_selector[event.option.name]]) {
-      id = rowData[rightClickConfig.id_selector[event.option.name]];
+    if (rightClickConfig?.id_selector?.[event.option.name]) {
+      const row_id = this.utilService.getValueFromInfiniteDepth(rightClickConfig.id_selector[event.option.name], rowData)
+      id = row_id ?? id;
+    }
+    if (rightClickConfig?.detailPageUrl?.[event.option.name]) {
+      detailPageUrl = rightClickConfig?.detailPageUrl?.[event.option.name]
     }
     this.dataShare.setRightClickEntityDetails({
       url: url, id: id, data: rowData
