@@ -166,16 +166,17 @@ export class CellComponent implements OnChanges {
       let values =[];
       if (popUpMeta.values) {
         for (let i = 0; i < popUpMeta.values.length; i++) {
-          values[i] = currentRowData[popUpMeta.values[i]];
+          values[i] = this.util.getValueFromInfiniteDepth(popUpMeta.values[i], currentRowData)
         }
       }
+      const currencyShortFormValue = popUpMeta && popUpMeta.hasOwnProperty('currencyShortForm') ? this.util.getValueFromInfiniteDepth(popUpMeta['currencyShortForm'], currentRowData) : currentRowData.currency.shortForm; 
       this.popUpData = {
         isShowPopUp: isShowPopUp,
         theme: popUpMeta.theme,
         popUpHeading: currentRowData[popUpMeta.title],
         columnHeading: popUpMeta.headings,
         values: values,
-        currency: currentRowData.currency.shortForm,
+        currency: currencyShortFormValue,
         datatable: true
       };
       this.dataShare.setPopUpInfo({

@@ -815,8 +815,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.tableApiURL = DatatableUrlReform.urlReform(this.dataURL) + this.service.toQueryParams(this.externalDatatableFilterParams);
       }
       // If fields do not need to be passed to the table API URL, set detachFields true in Datatable Meta Config. 
-      let fields = ((this.externalDatatableFilterParams && Object.keys(this.externalDatatableFilterParams).length > 0) ? this.externalDatatableFilterParams : (this.dTMeta && this.dTMeta['type'] && this.dTMeta['type'].includes('detachFields'))) ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join("__")).join();
-      fields = this.hiddenFields ? fields + ',' + this.hiddenFields : fields;
+      let fields = {};
+      if (this.externalDatatableFilterParams && Object.keys(this.externalDatatableFilterParams).length > 0) {
+         Object.assign(fields, this.externalDatatableFilterParams);
+      } 
+      if (!(this.dTMeta && this.dTMeta['type'] && this.dTMeta['type'].includes('detachFields'))) {
+        Object.assign(fields, {'fields': this.columns.map(el => el.dataKey.split('.').join("__")).join() })        
+      }
+      if (this.hiddenFields) {
+        fields.hasOwnProperty('fields') ? fields["fields"] += "," + this.hiddenFields : Object.assign(fields, {'fields': this.hiddenFields });
+      }
       this.isMetrics = true;
       let api: Observable<any>;
       if (this.currentTab?.meta?.isMetricAPI) {
@@ -850,7 +858,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           urlWithoutInitialFilter = meta['url'] + (meta['urlIdKey'] ? meta['urlIdKey'] + '=' + this.urlId + '&' : '');
         }
         const finalURL = urlWithoutInitialFilter ?? this.tableApiURL;
-        api = this.service.getDataTableRows(finalURL + fields, offset, this.filters, this.limit);
+        api = this.service.getDataTableRows(finalURL + "&" + this.service.toQueryParams(fields), offset, this.filters, this.limit);
       }
 
       this.dataAPI = api.subscribe(result => {
