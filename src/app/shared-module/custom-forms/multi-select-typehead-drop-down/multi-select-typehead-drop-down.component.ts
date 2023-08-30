@@ -157,6 +157,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   }
 
   setDefaultValueSelf() {
+    console.log(this.fields.metaData, this.fields.metaData['initialDefaultValueSelfURL'], this.fields.metaData['initialDefaultValueSelf'], this.form['isEditForm'], this.form.controls[this.fields.key].value)
     if (this.fields.metaData && this.fields.metaData['initialDefaultValueSelf'] && this.fields.metaData['initialDefaultValueSelfURL']
       && !this.form['isEditForm'] && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
         this.form.controls[this.fields.key].value === "")) {
@@ -171,9 +172,9 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         if (result && result.hasOwnProperty('id') && result.hasOwnProperty('name')) {
           const url = this.fields.metaData['initialDefaultValueSelfURL'];
           this.service.getBaseURL(url + result['id']).subscribe(data => {
-            if (data && data.results.length > 0 && data.results[0]) {
-              this.valueDropDown = [''];
-              this.setValue(data.results[0]);
+            if (data && data.results.length > 0) {
+              this.valueDropDown = [];
+              this.setValue(data.results);
               if (this.fields.metaData['disable']) {
                 this.form.controls[this.fields.key].disable();
               }
