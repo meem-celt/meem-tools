@@ -157,7 +157,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   }
 
   setDefaultValueSelf() {
-    console.log(this.fields.metaData, this.fields.metaData['initialDefaultValueSelfURL'], this.fields.metaData['initialDefaultValueSelf'], this.form['isEditForm'], this.form.controls[this.fields.key].value)
     if (this.fields.metaData && this.fields.metaData['initialDefaultValueSelf'] && this.fields.metaData['initialDefaultValueSelfURL']
       && !this.form['isEditForm'] && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
         this.form.controls[this.fields.key].value === "")) {
