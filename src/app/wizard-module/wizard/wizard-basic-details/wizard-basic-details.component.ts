@@ -51,13 +51,13 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
 
       if(meta.lineItemNameFields?.length) {
         meta.lineItemNameFields?.forEach(control => {
-          form.get(control).valueChanges.subscribe(res => {
-            setTimeout(() => {
+          if (form.get(control)) {
+            form.get(control).valueChanges.subscribe(res => {
               if(form.get(control).dirty) {
                 this.flipkartService.setLineItemName(form, this.externalData);
               }
-            },);
-          })
+            });
+          }
         })
       }
     }

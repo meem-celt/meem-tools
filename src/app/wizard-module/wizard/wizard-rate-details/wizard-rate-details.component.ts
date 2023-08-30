@@ -128,17 +128,7 @@ export class WizardRateDetailsComponent implements OnInit {
           }
         });
         this.exchangeRate = result['exchangeRate'];
-        this.setFields = [...this.formConfig.fields];
       }
-    }, error: error => {
-      this.formConfig.fields.forEach((field: any) => {
-        if (field.key === 'originalRate') {
-          if (!field['metaData']) {
-            field['meta'] = {};
-          }
-          field['metaData']['labelTooltip'] = null;
-        }
-      });
     }});
   }
 
@@ -243,7 +233,7 @@ export class WizardRateDetailsComponent implements OnInit {
 
   setValue(key: string, value: any) {
     if ((typeof value == 'object' && !Utility.deepEqual(this.form.get(key).value, value)) 
-      || (typeof value != 'object' && this.form.get(key).value !== value)) {
+    || (typeof value != 'object' && this.form.get(key).value !== value)) {
       this.form.get(key).setValue(value);
       this.form.get(key).markAsDirty();
     }
