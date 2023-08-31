@@ -7,6 +7,7 @@ import { addDays, toDate, format, subDays, startOfWeek } from 'date-fns/esm';
 import { ParentComponent } from '../../parent/parent.component';
 import { BehaviorSubject, combineLatest, debounceTime, startWith, Subscription } from 'rxjs';
 import { FormatNumberCommasPipe } from 'src/app/_pipes/formatNumberCommas/format-number-commas.pipe';
+import { isSameDay } from 'date-fns/esm';
 
 interface BsDatePickerStoreView {
   date: Date,
@@ -385,8 +386,17 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   }
 
   onValueChange(event) {
+    let valueChanged = true;
     if (this.datepickerOpen) {
       this.form.controls[this.fields.key].markAsTouched();
+    }
+    let existingDate = this.form.controls[this.fields.key].value;
+    if (existingDate && event) {
+      existingDate = existingDate.split(",");
+      if(existingDate[0] && existingDate[1] && new Date(existingDate[0]) && new Date(existingDate[1]) 
+            && isSameDay(event[0], new Date(existingDate[0])) && isSameDay(event[1], new Date(existingDate[1]))) {
+        valueChanged = false;
+      }
     }
     let value = null
     if (event && Array.isArray(event)) {
@@ -395,7 +405,9 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     } else {
       this.form.controls[this.fields.key].setValue(null);
     }
-    this.form.controls[this.fields.key].markAsDirty();
+    if(valueChanged) {
+      this.form.controls[this.fields.key].markAsDirty();
+    }
     this.cdr.detectChanges();
   }
 
