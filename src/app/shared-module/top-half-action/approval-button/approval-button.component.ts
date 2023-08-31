@@ -250,6 +250,7 @@ export class ApprovalButtonComponent implements OnInit {
         this.setSubmitForApprovalToaster('success');
         // this.autoCreateTicket();
         this.mixpanelWidgetEvent('approval', 'Submitted to OMS', true, ['NA']);
+        window.location.reload();
       }, error: err => {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
