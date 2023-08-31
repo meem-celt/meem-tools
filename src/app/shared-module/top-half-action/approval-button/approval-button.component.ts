@@ -215,9 +215,7 @@ export class ApprovalButtonComponent implements OnInit {
           this.setSubmitForApprovalToaster('success');
           this.mixpanelWidgetEvent('approval', 'Submitted', true, ['NA']);
           // this.autoCreateTicket();
-          if (this.buttonText == 'Submit For Approval') {
-            this.dataShare.setPageReload(true);
-          }
+          this.dataShare.setPageReload(true);
         }
       }, error: err => {
         this.isSubmit = false;
@@ -250,7 +248,6 @@ export class ApprovalButtonComponent implements OnInit {
         this.setSubmitForApprovalToaster('success');
         // this.autoCreateTicket();
         this.mixpanelWidgetEvent('approval', 'Submitted to OMS', true, ['NA']);
-        window.location.reload();
       }, error: err => {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
