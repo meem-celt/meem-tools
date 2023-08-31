@@ -1438,6 +1438,18 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.showHistoryPane("commentsPane", commentEvent, this.getAddButtonId(detailPageUrl, addButtonId), id);
         break;
 
+      case "ticketComments":
+        const commentEventTicket = event;
+        const rightConfigOption = event?.option; //in the rightclick-config the content_type_id should be edited as per client
+        const ticket_id = parseInt(rowData[rightConfigOption.meta.customId]);
+        commentEventTicket.data.id = ticket_id
+        if(rightConfigOption?.meta?.content_type) {
+          commentEventTicket.data.content_type_name=rightConfigOption.meta.content_type?.name;
+          commentEventTicket.data.content_type_id=rightConfigOption.meta.content_type?.id;
+        }
+        this.showHistoryPane("commentsPane", commentEventTicket, '/tools/ticketDetail', ticket_id);
+      break;
+
       case "reconcileRevenue":
         const reconId = rowData[rightClickConfig?.reconIdField] || id;
         const page = rightClickConfig?.reconPage || detailPageUrl.replace('core/', '').split('/')[0];
