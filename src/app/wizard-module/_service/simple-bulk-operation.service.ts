@@ -136,6 +136,7 @@ export class SimpleBulkOperationService {
 
   setErrorsForArr(errorArr, formArray, meta, parentFormGroup) {
     errorArr.forEach((response, index) => {
+      index = response?.index ?? index;
       let fieldErrorListener: Observable<any>[] = [];
       const controls = formArray.controls?.[index]?.['controls'] ?? '';
       if (controls) {
@@ -156,7 +157,7 @@ export class SimpleBulkOperationService {
               this.setErrForControl(controls[errorField], response[errorField]);
               fieldErrorListener.push(controls[errorField].valueChanges.pipe(startWith(controls[errorField].value)));
             } else {
-              errorField !== 'apiStatus' ? (Array.isArray(response[errorField]) ? formArray.controls[index]['customError'] = response[errorField] : formArray.controls[index]['customError'].push(response[errorField])) : '';
+              errorField !== 'apiStatus' && errorField !== 'index' ? (Array.isArray(response[errorField]) ? formArray.controls[index]['customError'] = response[errorField] : formArray.controls[index]['customError'].push(response[errorField])) : '';
               if(formArray.controls[index]['customError'].length > 0) {
                 formArray.controls[index].setErrors(formArray.controls[index]['customError'][0]);
                 let subscription: Subscription = formArray.controls[index].valueChanges.pipe(debounceTime(500), distinctUntilChanged()).subscribe(el => {
