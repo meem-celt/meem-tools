@@ -32,8 +32,6 @@
             [ngClass]="cellColumn?.meta?.setTextColorBasedOnValue?.extraCSS && textColor ? cellColumn.meta.setTextColorBasedOnValue.extraCSS : ''">{{ cellValue | formatNumber:
             "":{'style':
             'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': maximumFractionDigits} }}</span>
-        <span *ngIf="cellColumn?.meta?.['isShowPopUp']" class="icon3-info-3 fs-16 ms-1 cursor"
-            (mouseenter)="setPopupData($event,true);" (mouseleave)="setPopupData($event,false);"></span>
     </span>
     <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormat'" tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency, 'maximumFractionDigits': 
         maximumFractionDigits} }}" placement="top" container="body"
@@ -264,4 +262,6 @@
         </ng-container>
     </div>
     <cell-information [config]="cellColumn" [data]="data"></cell-information>
+    <span *ngIf="cellColumn?.meta?.['isShowPopUp']" class="icon3-info-3 fs-16 ms-1 cursor"
+            (mouseenter)="setPopupData($event,true);" (mouseleave)="setPopupData($event,false);"></span>
 </div>

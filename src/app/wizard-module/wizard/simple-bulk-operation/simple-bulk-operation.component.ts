@@ -268,6 +268,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
 
   saveProcessedData(event: any) {
     if (event) {
+      this.isFormValid.emit(this.secondFormGroup.valid);
       this.saveDataInSessionStorage(event);
     }
   }
