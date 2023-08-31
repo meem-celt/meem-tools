@@ -854,11 +854,11 @@ export class FieldControlService {
             let localFormValue = form ? [] : formValue;
             let save = true;
             const meta = field?.metaData?.['checkForMandatoryFields'] ?? [];
-            (form.controls[field['key']] as FormArray).controls.forEach((control: FormGroup) => {
+            (form.controls[field['key']] as FormArray).controls.forEach((control: FormGroup, index: number) => {
               const rawValue = control.getRawValue();
               if (control.touched && control.dirty &&
                 !meta.some(key => (rawValue?.[key] === undefined || rawValue?.[key] === null))) {
-                localFormValue.push(rawValue);
+                localFormValue.push(Object.assign(rawValue, {'index': index}));
                 if (save && Object.keys(rawValue).length == 0) {
                   save = false;
                 }
