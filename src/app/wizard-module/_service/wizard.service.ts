@@ -123,7 +123,6 @@ export class WizardService {
     async createEditWizardData(metaDataURL: any, overallFormData: any, submitFormData: any, id: string, duplicateData: boolean, formType: string): Promise<any> {
         let wizardSession = JSON.parse(sessionStorage.getItem('wizard'));
         let wizardProcessedSession = JSON.parse(sessionStorage.getItem('wizardProcessed'));
-        let deepCloneWizardProcessedSession = JSON.parse(JSON.stringify(wizardProcessedSession));
         let isError = false;
         let createEditUrl = metaDataURL['url'];
         let newSubmitFormData: any;        
@@ -199,10 +198,16 @@ export class WizardService {
                         sessionStorageRes ? rowData = { ...rowData, ...{ [metaDataURL.sessionStorageKey]: sessionStorageRes } } : '';
                     }
                     if (keyForPatchReq) {
-                        apiArray.push(this.service.patchBaseURL(createEditUrl, keyForPatchReq, rowData).pipe(catchError(err => { err?.error ? err.error['apiStatus'] = err.status : ''; return of(err?.error); })));
-                    } else {
-                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; return of(error?.error); })));
-                    }
+                            apiArray.push(this.service.patchBaseURL(createEditUrl, keyForPatchReq, rowData).pipe(
+                                catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; rowData?.index ? error["index"] = rowData.index : '';  return of(error?.error); }),
+                                map((res: any) => { return Object.assign(res, {"index": rowData?.index}) })
+                            ));
+                        } else {
+                            apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(
+                                catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; rowData?.index ? error["index"] = rowData.index : '';  return of(error?.error); }),
+                                map((res: any) => { return Object.assign(res, {"index": rowData?.index}) })
+                            )); 
+                        }
                 });
                 api = forkJoin(apiArray);
             } else {
@@ -221,12 +226,13 @@ export class WizardService {
             }
         }
         return await lastValueFrom(api).then(result => {
-            if (Array.isArray(result) && formType === 'wizard' && deepCloneWizardProcessedSession) {
+            if (Array.isArray(result) && formType === 'wizard') {
                 const updateKeysDataFromResponse = metaDataURL?.['updateKeysDataFromResponse'] ?? ["id"];
-                deepCloneWizardProcessedSession[keyFrom].forEach((rowData, index) => {
+                result.forEach((resultData, index) => {
+                    const updatedIndex = resultData?.index ?? index;
                     updateKeysDataFromResponse.forEach(key => {
-                        wizardSession[keyFrom][index] = Object.assign(rowData, { [key]: result[index][key] });
-                        wizardProcessedSession[keyFrom][index] = Object.assign(rowData, { [key]: result[index][key] });
+                        wizardSession[keyFrom][updatedIndex][key] = resultData[key];
+                        wizardProcessedSession[keyFrom][index][key] = resultData[key];
                     });
                 });
             }
