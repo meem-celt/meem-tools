@@ -122,6 +122,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   dataTableConfig: any;
   middleBtnClick: boolean = false;
   ctrlBtnHeld: boolean = false;
+  isBulkCreateUpdateEntity : boolean = false;
 
   // temp1: any;
   private subject: Subject<any> = new Subject();
@@ -525,6 +526,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.rowAction = result.rowAction;
           this.dataTableMeta = result.meta;
           this.terminologyData = this.dataTableConfig.terminologyMeta || {};
+          this.isBulkCreateUpdateEntity = true;
 
           this.searchFields = '';
           this.columns.filter(column => column.isSearchable).forEach(column => {
