@@ -45,6 +45,8 @@ export class DiscountCalculatorComponent implements AfterContentInit {
 
         let newValue = multiplier * value;
         this.form.controls[this.fields.key].setValue(Number(newValue.toFixed(2)), { emitEvent: false });
+        this.form.controls[this.fields.key].markAsTouched();
+        this.form.controls[this.fields.key].markAsDirty();
       }
     }
   }
