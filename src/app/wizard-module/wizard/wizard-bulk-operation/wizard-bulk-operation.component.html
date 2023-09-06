@@ -1,1 +1,27 @@
-<p>wizard-bulk-operation works!</p>
+<div class="d-flex justify-content-between col-12 px-4 pt-4" *ngIf="primaryFormName">
+    <div [ngClass]="!metaDataConfig || metaDataConfig?.templateColumns == 8 ? 'col-3' : 'col-4'" class="pe-3">
+        <app-common-form [formName]="primaryFormName" [submit]="updatedSubmit" [externalData]="externalData" 
+             [column]="true"></app-common-form>
+    </div>
+    <!-- <div [ngClass]="!metaDataConfig || metaDataConfig?.templateColumns == 8 ? 'col-3' : 'col-4'" class="pe-3">
+        <app-common-form [formName]="primaryFormName" [submit]="updatedSubmit" [externalData]="externalData" 
+            (outputFormGroup)="outputFormGroupParent($event)" [column]="true" (processedValues)="savePrimaryProcessedData($event)"
+            (values)="submitForm($event)"></app-common-form>
+    </div> -->
+    <!-- <div *ngIf="formName && metaDataConfig" [ngClass]="metaDataConfig?.templateColumns == 8 ? 'col-9' : 'col-8'">
+        <app-meta-data-grid [metaDataConfig]="metaDataConfig" [data]="data" [componentName]="formName"></app-meta-data-grid>
+    </div> -->
+</div>
+<div >
+
+</div>
+<!-- <div [ngClass]="(parentFormGroup?.valid || parentFormGroup?.disabled) ? 'd-flex' : 'd-none'" class="col-12 mt-3 px-4">
+    <app-common-form [formName]="formName" [id]="id" [submit]="updatedSubmit" (processedValues)="saveProcessedData($event)"
+        (values)="submitForm($event)" (isFormValid)="isFormValid.emit($event)" [reset]="reset"
+        [sessionStorageDelete]="true" [loaderPosition]="loaderPosition"
+        (outputFormGroup)="outputFormGroup($event)" (formConfig)="formConfiguration = $event" 
+        [submitWithoutErrorField]="submitWithoutErrorField" (onMultiInputFieldActions)="checkForValidationErrors($event)"></app-common-form>
+</div> -->
+<div class="h-100">
+    <app-pane-tabs class="mt-2" [tabs]="tabs" [count]="tabsCount" (changeTab)="getCurrentTab($event)" [position]="'vertical'" ></app-pane-tabs>
+</div>

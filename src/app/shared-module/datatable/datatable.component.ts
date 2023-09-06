@@ -526,7 +526,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.rowAction = result.rowAction;
           this.dataTableMeta = result.meta;
           this.terminologyData = this.dataTableConfig.terminologyMeta || {};
-          this.isBulkCreateUpdateEntity = true;
+          this.isBulkCreateUpdateEntity = result.meta?.isBulkCreateUpdateEntity;
 
           this.searchFields = '';
           this.columns.filter(column => column.isSearchable).forEach(column => {
