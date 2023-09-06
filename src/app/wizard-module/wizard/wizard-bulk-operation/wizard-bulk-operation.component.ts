@@ -35,15 +35,16 @@ export class WizardBulkOperationComponent {
   secondFormGroup: FormGroup;
   arrayFormField = [];
   data = {};
-  metaDataConfig: any = {};
   currentParentRelatedDataId = [];
   updatedSubmit: number;
   arrayField: string;
 
-  secondaryElementTabConfig;
+  secondaryElementTabName;
   tabs = [];
   tabsCount: number;
   currentSecondaryFormName: string;
+  metaDataConfig: any = {};
+  metaDataConfigData: any = {}; 
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
@@ -53,13 +54,10 @@ export class WizardBulkOperationComponent {
 
 
   ngAfterViewInit(): void {
-    const x = {
-      'secondaryElementTabConfig': 'executionPlannerWithMultipleTabs',
-    }
-    this.tabConfig.meta = { ...this.tabConfig.meta, ...x };
     this.primaryFormName = this.tabConfig?.formGroup;
-    this.secondaryElementTabConfig = this.tabConfig?.meta?.secondaryElementTabConfig;
-    if (this.secondaryElementTabConfig) {
+    this.secondaryElementTabName = this.tabConfig?.meta?.secondaryElementTabName;
+    this.metaDataConfig = this.tabConfig?.meta?.metaDataConfig ?? {};
+    if (this.secondaryElementTabName) {
       this.getTabConfigurations();
     }
   }
@@ -73,7 +71,7 @@ export class WizardBulkOperationComponent {
   }
 
   getTabConfigurations() {
-    const uiElement__name = this.secondaryElementTabConfig;
+    const uiElement__name = this.secondaryElementTabName;
     this.api.getTabConfiguration(uiElement__name).subscribe((result: any) => {
       this.tabs = result?.[0]?.tab ?? [];
       this.tabsCount = this.tabs.length;
