@@ -5,7 +5,16 @@
         [innerHTML]="leadDetails.leadType.displayName | typeIcon" tooltip="{{leadDetails.leadType.displayName}}" container="body"></div>
       <div *ngIf="leadDetails && leadDetails.leadStatusWidget" class="ms-3 mt-3 w-30 pt-1" [innerHTML]="leadDetails.leadStatusWidget | statusHTML"></div>
       <div *ngIf="leadDetails && leadDetails.lead_media_plan_status" class="ms-3 mt-3 w-30 pt-1" [innerHTML]="leadDetails.lead_media_plan_status | statusHTML"></div>
-      <app-status-icon  *ngIf="leadDetails?.lead_media_plan_status" class="mt-3 pt-1" [status]="leadDetails.lead_media_plan_status" [statusConfig]="{'iconKey' : 'icon', 'toolTipKey' : 'reasons'}"></app-status-icon>
+      <div class="d-flex flex-row ms-0 mt-3 pt-1"
+        *ngIf="leadDetails?.lead_media_plan_status || leadDetails?.lead_demand_status">
+        <app-status-icon [status]="leadDetails?.lead_demand_status"
+          [statusConfig]="{'iconKey' : 'icon', 'toolTipKey' : 'reasons', 'toolTipPlacement' : 'left'}"
+          *ngIf="leadDetails?.lead_demand_status?.icon">
+        </app-status-icon>
+        <app-status-icon [status]="leadDetails?.lead_media_plan_status"
+          [statusConfig]="{'iconKey' : 'icon', 'toolTipKey' : 'reasons'}" *ngIf="!leadDetails?.lead_demand_status?.icon">
+        </app-status-icon>
+      </div>
     </div>
     <app-meta-data-grid [entityId]="id" [componentName]="'LeadPaneSummary'" (outputData)="getBaseData($event)" (configs)="getConfigs($event)"></app-meta-data-grid>
   </div>

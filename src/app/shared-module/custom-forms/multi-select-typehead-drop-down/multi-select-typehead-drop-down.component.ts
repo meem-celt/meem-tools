@@ -86,12 +86,16 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     setTimeout(() => {
       this.calculateTagsShowAble();
     }, 2500);
+    
+    //switch tab in side-pane
+    setTimeout(() => {
+      this.setDefaultValueSelf();
+      this.setValueIfFieldHasLookUp();
+    }, 500);    
 
     this.overrideWidth();
     this.setValueFromUrl();
-    this.setDefaultValueSelf();
     this.overrideLeftColWidth();
-    this.setValueIfFieldHasLookUp();
     this.setSearchFilterByLocalStorageKey();
     this.setSearchFilterByKey();
     this.checkIfAppendId();
@@ -154,7 +158,8 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
 
   setDefaultValueSelf() {
     if (this.fields.metaData && this.fields.metaData['initialDefaultValueSelf'] && this.fields.metaData['initialDefaultValueSelfURL']
-      && !this.form['isEditForm']) {
+      && !this.form['isEditForm'] && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
+        this.form.controls[this.fields.key].value === "")) {
       let fields = "id,name";
       fields = this.fields.metaData["extraParams"] ? fields + ',' + this.fields.metaData["extraParams"].join() : fields;
       this.service.getBaseURL("core/users/me/?fields=" + fields).subscribe(result => {

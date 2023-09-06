@@ -631,6 +631,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                     "name": "raw_ecpm",
                     "formula": "(raw_revenue__sum * 1000) /impressions__sum",
                     "returnType": "float"
+                  },
+                  {
+                    "name": "fill_rate",
+                    "formula": "(impressions__sum * 100) / inventory__sum",
+                    "returnType": "float"
                   }
                 ]
               }
@@ -745,16 +750,21 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             },
             "dimensions": ["partner__name"],
             "order_by": [{ "field_name": "day" }],
-            "metrics": ["impressions", "raw_revenue", "translated_revenue"],
+            "metrics": ["impressions", "inventory", "raw_revenue", "translated_revenue"],
             "calculated_metrics": [
               {
-                "name": "ecpm",
+                "name": "translated_ecpm",
                 "formula": "(translated_revenue__sum * 1000) / impressions__sum",
                 "returnType": "float"
               },
               {
-                "name": "ecpm_in_dollars",
+                "name": "raw_ecpm",
                 "formula": "(raw_revenue__sum * 1000) / impressions__sum",
+                "returnType": "float"
+              },
+              {
+                "name": "fill_rate",
+                "formula": "(impressions__sum * 100) / inventory__sum",
                 "returnType": "float"
               }
             ],
@@ -805,8 +815,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.tableApiURL = DatatableUrlReform.urlReform(this.dataURL) + this.service.toQueryParams(this.externalDatatableFilterParams);
       }
       // If fields do not need to be passed to the table API URL, set detachFields true in Datatable Meta Config. 
-      let fields = ((this.externalDatatableFilterParams && Object.keys(this.externalDatatableFilterParams).length > 0) ? this.externalDatatableFilterParams : (this.dTMeta && this.dTMeta['type'] && this.dTMeta['type'].includes('detachFields'))) ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join("__")).join();
-      fields = this.hiddenFields ? fields + ',' + this.hiddenFields : fields;
+      let fields = {};
+      if (this.externalDatatableFilterParams && Object.keys(this.externalDatatableFilterParams).length > 0) {
+         Object.assign(fields, this.externalDatatableFilterParams);
+      } 
+      if (!(this.dTMeta && this.dTMeta['type'] && this.dTMeta['type'].includes('detachFields'))) {
+        Object.assign(fields, {'fields': this.columns.map(el => el.dataKey.split('.').join("__")).join() })        
+      }
+      if (this.hiddenFields) {
+        fields.hasOwnProperty('fields') ? fields["fields"] += "," + this.hiddenFields : Object.assign(fields, {'fields': this.hiddenFields });
+      }
       this.isMetrics = true;
       let api: Observable<any>;
       if (this.currentTab?.meta?.isMetricAPI) {
@@ -840,7 +858,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           urlWithoutInitialFilter = meta['url'] + (meta['urlIdKey'] ? meta['urlIdKey'] + '=' + this.urlId + '&' : '');
         }
         const finalURL = urlWithoutInitialFilter ?? this.tableApiURL;
-        api = this.service.getDataTableRows(finalURL + fields, offset, this.filters, this.limit);
+        api = this.service.getDataTableRows(finalURL + "&" + this.service.toQueryParams(fields), offset, this.filters, this.limit);
       }
 
       this.dataAPI = api.subscribe(result => {
@@ -1320,8 +1338,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (this.footerTitle == "Commitment") {
       detailPageUrl = detailPageUrl.replace('advertiserId', this.currentTab.id);
     }
-    if (rightClickConfig?.id_selector?.[event.option.name] && rowData[rightClickConfig.id_selector[event.option.name]]) {
-      id = rowData[rightClickConfig.id_selector[event.option.name]];
+    if (rightClickConfig?.id_selector?.[event.option.name]) {
+      const row_id = this.utilService.getValueFromInfiniteDepth(rightClickConfig.id_selector[event.option.name], rowData)
+      id = row_id ?? id;
+    }
+    if (rightClickConfig?.detailPageUrl?.[event.option.name]) {
+      detailPageUrl = rightClickConfig?.detailPageUrl?.[event.option.name]
     }
     this.dataShare.setRightClickEntityDetails({
       url: url, id: id, data: rowData
@@ -1415,6 +1437,18 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         }
         this.showHistoryPane("commentsPane", commentEvent, this.getAddButtonId(detailPageUrl, addButtonId), id);
         break;
+
+      case "ticketComments":
+        const commentEventTicket = event;
+        const rightConfigOption = event?.option; //in the rightclick-config the content_type_id should be edited as per client
+        const ticket_id = parseInt(rowData[rightConfigOption.meta.customId]);
+        commentEventTicket.data.id = ticket_id
+        if(rightConfigOption?.meta?.content_type) {
+          commentEventTicket.data.content_type_name=rightConfigOption.meta.content_type?.name;
+          commentEventTicket.data.content_type_id=rightConfigOption.meta.content_type?.id;
+        }
+        this.showHistoryPane("commentsPane", commentEventTicket, '/tools/ticketDetail', ticket_id);
+      break;
 
       case "reconcileRevenue":
         const reconId = rowData[rightClickConfig?.reconIdField] || id;

@@ -166,16 +166,17 @@ export class CellComponent implements OnChanges {
       let values =[];
       if (popUpMeta.values) {
         for (let i = 0; i < popUpMeta.values.length; i++) {
-          values[i] = currentRowData[popUpMeta.values[i]];
+          values[i] = this.util.getValueFromInfiniteDepth(popUpMeta.values[i], currentRowData)
         }
       }
+      const currencyShortFormValue = popUpMeta && popUpMeta.hasOwnProperty('currencyShortForm') ? this.util.getValueFromInfiniteDepth(popUpMeta['currencyShortForm'], currentRowData) : currentRowData.currency.shortForm; 
       this.popUpData = {
         isShowPopUp: isShowPopUp,
         theme: popUpMeta.theme,
         popUpHeading: currentRowData[popUpMeta.title],
         columnHeading: popUpMeta.headings,
         values: values,
-        currency: currentRowData.currency.shortForm,
+        currency: currencyShortFormValue,
         datatable: true
       };
       this.dataShare.setPopUpInfo({
@@ -257,6 +258,26 @@ export class CellComponent implements OnChanges {
     }
   }
 
+  checkForPriorityStatusIcon(lookUpColumn) {
+    /**
+      meta = {
+        "checkForPriorityStatus":{
+         "columnKey":"xyz",
+         "subKey":"icon"
+        }
+      }
+      This function looks if column key (xyz in this case) has value and return true.
+      If true, value of key (xyz) will be final value of column
+    */
+    const meta = lookUpColumn?.['checkForPriorityStatus'] ?? {};
+    let isPriorityStatus = false;
+    if (meta?.['columnKey'] && meta?.['subKey'] && this.contentTypeValue.hasOwnProperty(meta['columnKey']) && this.contentTypeValue?.[meta['columnKey']]?.[meta['subKey']]) {
+      this.cellValue = this.contentTypeValue[meta['columnKey']];
+      isPriorityStatus = true;
+    }
+    return isPriorityStatus;
+  }
+
   checkForTooltip(cellColumn: any) {
     let tooltip = '';
     if (this.contentTypeValue && cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && cellColumn.value['lookUpColumn']['columnType'] === 'toolTip'
@@ -264,7 +285,7 @@ export class CellComponent implements OnChanges {
       const lookUpColumn = cellColumn.value['lookUpColumn'];
       if (this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']] && typeof (cellColumn.value['lookUpColumn']['columnKey']) === 'string') {
         if (lookUpColumn?.['subKey'] && this.contentTypeValue[lookUpColumn['columnKey']].hasOwnProperty(lookUpColumn['subKey'])) {
-          tooltip = this.contentTypeValue[lookUpColumn['columnKey']][lookUpColumn['subKey']];
+          tooltip = this.checkForPriorityStatusIcon(lookUpColumn) ? this.contentTypeValue[lookUpColumn['checkForPriorityStatus']['columnKey']][lookUpColumn['subKey']] : this.contentTypeValue[lookUpColumn['columnKey']][lookUpColumn['subKey']];
         } else {
           tooltip = this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']];
         }

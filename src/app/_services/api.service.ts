@@ -335,7 +335,11 @@ export class ApiService {
   }
 
   getBaseURL(url): Observable<any> {
-    return this.http.get<any>(this.config.baseUrl + url, { headers: this.headers });
+    if (url.includes('cosmetix') && !url.includes('configUpdated')) {
+      return this.cacheHttp.get<any>({ url: this.config.baseUrl + url });
+    } else {
+      return this.http.get<any>(this.config.baseUrl + url, { headers: this.headers });
+    }
   }
 
   postSearchHistory(data): Observable<any> {
