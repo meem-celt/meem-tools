@@ -10,7 +10,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { filter, map } from 'rxjs/operators';
-import { lastValueFrom, Observable } from 'rxjs';
+import { lastValueFrom, Observable, Subscription } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
 import { UserService } from 'src/app/_services/user.service';
 import { MetricService } from 'src/app/_services/metric.service';
@@ -75,8 +75,9 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   externalDatatableFilterParams;
   permission: string;
   documentsGenericMeta;
-  tabReloadSubscription;
-  reloadSubscription;
+  tabReloadSubscription: Subscription;
+  reloadSubscription: Subscription;
+  routeSubscription: Subscription;
   enableSearch: boolean = false;
   /* For Dynamic Tab */
   dynamicTabData = [];
@@ -93,7 +94,6 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   entityTabData: any;
   isEntityTabExpanded = false;
   showEntityTab = false;
-  entityTabSubscription;
   currentTab: any;
   loadFromSubscription: string;
   title: string;
@@ -126,32 +126,31 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     });
 
     this.tabReloadSubscription = this.dataShare.getTabReload().subscribe(result => {
+      let name = result?.['displayName'] ?? result?.['name'] ?? result;
       if (result) {
-        if (result['fromQuery']) {
-          this.loadFromSubscription = result['dtTabName'];
-        } else {
-          this.loadTabFromSubscription(result);
-        }
-      }
-    });
-    this.entityTabSubscription = this.dataShare.getEntityTab().subscribe(tab => {
-      if (tab) {
-        const tabAlreadyExistIndex = this.result?.[0]?.tab ? this.result[0].tab.findIndex(el => el.displayName === tab['displayName']) : -1;
+        const tabAlreadyExistIndex = this.result?.[0]?.tab?.findIndex((el: any) => { 
+          return el.displayName === name || el.name === name
+        }) ?? -1;
         if (tabAlreadyExistIndex > -1 && this.result?.[0]?.tab?.[tabAlreadyExistIndex]?.displayName) {
+          if (result['fromQuery'] && !this.data.length) {
+            this.loadFromSubscription = result['name'];
+            return;
+          }
           this.loadTabFromSubscription(this.result[0].tab[tabAlreadyExistIndex].displayName);
           return;
         }
-        this.removeEntityTab();
-        this.showEntityTab = true;
-        this.entityTabData = tab;
-        this.appendEntityTab();
-        this.loadTab(tab, false, true);
-        this.cdr.detectChanges();
-      }
-    });
-    this.dataShare.getToggleWidgets().subscribe(result => {
-      if (result) {
-        this.removeEntityTab();
+        this.service.getWidgetTabConfigurations(name).subscribe(config => {
+          if (config.results.length > 0) {
+            let newTab = config.results[0];
+            this.removeEntityTab();
+            this.showEntityTab = true;
+            this.entityTabData = newTab;
+            this.entityTabData.controlType = 'datatable';
+            this.appendEntityTab();
+            this.loadTab(newTab, false, true);
+            this.cdr.detectChanges();
+          }
+        });
       }
     });
 
@@ -161,11 +160,8 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
       }
     }
 
-    router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
-    ).subscribe((event: NavigationEnd) => {
+    this.routeSubscription = router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
       this.currentTab = undefined;
-      this.dataShare.setEntityTab(this.currentTab);
     });
   }
 
@@ -774,8 +770,8 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
           this.selectedTabOption = this.dynamicTabData[0];
         }
       }
-      this.getTabCount();
       if (this.data && this.data[0] && !this.entityTabload) {
+        this.getTabCount();
         if (this.loadFromSubscription) {
           let tab = this.data.find(item => item.displayName ? item.displayName === this.loadFromSubscription : item.name === this.loadFromSubscription);
           if (tab) {
@@ -886,9 +882,15 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     }
   }
 
-  ngOnDestroy() {
-    this.tabReloadSubscription.unsubscribe();
-    this.reloadSubscription.unsubscribe();
-    this.entityTabSubscription.unsubscribe();
+  ngOnDestroy(): void {
+    if (this.tabReloadSubscription) {
+      this.tabReloadSubscription.unsubscribe();
+    }
+    if (this.reloadSubscription) {
+      this.reloadSubscription.unsubscribe();
+    }
+    if (this.routeSubscription) {
+      this.routeSubscription.unsubscribe();
+    }
   }
 }
