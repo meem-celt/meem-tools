@@ -311,17 +311,16 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             if (this.fields.metaData['lookUp']['populateKey']) {
               if (data && data.results && data.results[0] && data.results[0][this.fields.metaData['lookUp']['populateKey']]) {
                 if (data.results[0][this.fields.metaData['lookUp']['populateKey']].hasOwnProperty('id')){
-                  this.form.controls[this.fields.key].setValue(data.results[0][this.fields.metaData['lookUp']['populateKey']]);
+                  this.setValue(data.results[0][this.fields.metaData['lookUp']['populateKey']]);
                 }                  
               }
             } else {
               if (data && data.results && data.results[0] && data.results[0][this.fields.key]) {
                 if (data.results[0][this.fields.key].hasOwnProperty('id')) {
-                  this.form.controls[this.fields.key].setValue(data.results[0][this.fields.key]);
+                  this.setValue(data.results[0][this.fields.key])
                 }
               } else if (data && data.results && data.results[0] && lookUp['responseKeyField']) {
-                let keys = lookUp['responseKeyField'].split('__');
-                this.form.controls[this.fields.key].setValue(data.results[0][keys[0]][keys[1]]);
+                this.setValue(this.utilsService.getValueFromInfiniteDepth(lookUp['responseKeyField'], data.results[0]));
               }
             }
             if (lookUp['disabled']) {
@@ -336,11 +335,11 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           this.service.getBaseURL(lookUp['url'].toString().concat(this.service.toQueryParams(param))).subscribe(data => {
             const dataKey = lookUp.hasOwnProperty('dataKey') ? lookUp['dataKey'] : this.fields.key;
             if (data?.results?.[0]?.[dataKey]?.['id']) {
-              this.form.controls[this.fields.key].setValue(data.results[0][dataKey]);
+              this.setValue(data.results[0][dataKey]);
             } else if(lookUp.hasOwnProperty('subDataKey') && data?.results?.[0]?.[dataKey]?.[lookUp['subDataKey']]) {
-              this.form.controls[this.fields.key].setValue(data.results[0][dataKey][lookUp['subDataKey']]);
+              this.setValue(data.results[0][dataKey][lookUp['subDataKey']])
             } else {
-              this.form.controls[this.fields.key].setValue(null);
+              this.setValue(null)
             }
             if (lookUp['disabled']) {
               this.fields.disabled = true;
@@ -890,16 +889,12 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             text:  this.fields?.metaData?.popupBtn,
             class: "btn btn-primary sbh-14 btn-lg",
             onClick: () => {
-              this.form.controls[this.fields.key].markAsTouched();
-              this.form.controls[this.fields.key].markAsDirty();
               this.setValue(value, false);
             }
           }
         ]
       });
     } else {
-      this.form.controls[this.fields.key].markAsTouched();
-      this.form.controls[this.fields.key].markAsDirty();
       this.setValue(value, false);
     }
   }
@@ -910,6 +905,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       !this.fields.metaData?.customNameField && value?.id === this.valueDropDown?.id) && !this.dynamicValueChanger) {
       this.valueDropDown = '';
       this.form.controls[this.fields.key].setValue(null);
+      this.form.controls[this.fields.key].markAsDirty();
+      this.form.controls[this.fields.key].markAsTouched();
       if (this.fields.required) {
         this.form.controls[this.fields.key].setErrors({ 'required': true });
       }
@@ -918,6 +915,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       this.valueDropDown = value;
       this.showValue = this.getValue();
       this.form.controls[this.fields.key].setValue(value);
+      this.form.controls[this.fields.key].markAsDirty();
+      this.form.controls[this.fields.key].markAsTouched();
     }
     if (!dynamic) {
       this.show = false;
