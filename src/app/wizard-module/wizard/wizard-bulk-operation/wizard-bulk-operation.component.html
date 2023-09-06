@@ -23,5 +23,11 @@
         [submitWithoutErrorField]="submitWithoutErrorField" (onMultiInputFieldActions)="checkForValidationErrors($event)"></app-common-form>
 </div> -->
 <div class="h-100">
-    <app-pane-tabs class="mt-2" [tabs]="tabs" [count]="tabsCount" (changeTab)="getCurrentTab($event)" [position]="'vertical'" ></app-pane-tabs>
+    <app-pane-tabs class="mt-2" [tabs]="tabs" [count]="tabsCount" (changeTab)="getCurrentTab($event)"
+        [position]="'vertical'"></app-pane-tabs>
+    <div class="col-12 mt-3 px-4">
+        <app-common-form [formName]="currentSecondaryFormName" [id]="id" [submit]="updatedSubmit"
+            (isFormValid)="isFormValid.emit($event)" [reset]="reset" [sessionStorageDelete]="true"
+            [loaderPosition]="loaderPosition"></app-common-form>
+    </div>
 </div>

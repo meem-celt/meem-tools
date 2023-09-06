@@ -42,37 +42,48 @@ export class WizardBulkOperationComponent {
 
   secondaryElementTabConfig;
   tabs = [];
-  tabsCount:number;
-
+  tabsCount: number;
+  currentSecondaryFormName: string;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
     private dataShare: DataShareService,
     private cdr: ChangeDetectorRef) {
-    }
+  }
 
 
   ngAfterViewInit(): void {
     const x = {
-       'secondaryElementTabConfig' : 'executionPlannerWithMultipleTabs',
+      'secondaryElementTabConfig': 'executionPlannerWithMultipleTabs',
     }
-    this.tabConfig.meta = {...this.tabConfig.meta , ...x};
+    this.tabConfig.meta = { ...this.tabConfig.meta, ...x };
     this.primaryFormName = this.tabConfig?.formGroup;
     this.secondaryElementTabConfig = this.tabConfig?.meta?.secondaryElementTabConfig;
-    if(this.secondaryElementTabConfig) {
+    if (this.secondaryElementTabConfig) {
       this.getTabConfigurations();
     }
+  }
+
+  setArrayFormGroup(formName) {
+    this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
+      if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
+        //  this.arrayFormField = this.fieldCS.toExistingFormFieldObjects(this.arrayFormField, result['results'][0]['fields']);
+      }
+    });
   }
 
   getTabConfigurations() {
     const uiElement__name = this.secondaryElementTabConfig;
     this.api.getTabConfiguration(uiElement__name).subscribe((result: any) => {
-       this.tabs = result?.[0]?.tab ?? [];
-       this.tabsCount = this.tabs.length;
+      this.tabs = result?.[0]?.tab ?? [];
+      this.tabsCount = this.tabs.length;
+      this.getCurrentTab(0);
     });
   }
 
   getCurrentTab(event) {
     const currentTab = this.tabs[event];
+    this.currentSecondaryFormName = currentTab.formGroup;
+    this.setArrayFormGroup(currentTab.formGroup);
   }
 }
