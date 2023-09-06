@@ -220,7 +220,7 @@ export class WizardRateDetailsComponent implements OnInit {
         this.setValue('rate_card_property', this.selectedRateCard['rate_card_property'] ?? null);
       }
       if (this.form.controls['billable_metric']) {
-        this.setValue('billable_metric', this.selectedRateCard['billable_metric'] ? { 'id' : this.selectedRateCard['billableMetric'], 'name': this.selectedRateCard['billableMetricName'] } : null);
+        this.setValue('billable_metric', this.selectedRateCard['billableMetric'] != '' ? { 'id' : this.selectedRateCard['billableMetric'], 'name': this.selectedRateCard['billableMetricName'] } : null);
       }
       if (!this.exchangeRate) {
         this.addActualRateExchangeInformation(this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : ''));
