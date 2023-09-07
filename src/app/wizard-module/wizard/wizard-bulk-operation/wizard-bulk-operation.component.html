@@ -11,6 +11,11 @@
 <div class="h-100">
     <app-pane-tabs class="mt-2" [tabs]="tabs" [count]="tabsCount" (changeTab)="getCurrentTab($event)"
         [position]="'vertical'"></app-pane-tabs>
+    <div *ngIf="currentTab?.meta?.bulkApplyForm?.formName" class="col-12 mt-3 px-4 overflow-x-auto">
+        <app-common-form [formName]="currentTab.meta.bulkApplyForm.formName" [submit]="updatedSubmit" [externalData]="externalData"
+            [column]="true"></app-common-form>
+        <button class="btn btn-primary ms-3 ms-3">{{currentTab?.meta?.bulkApplyForm?.buttonText ?? 'Apply'}}</button>
+    </div>
     <div class="col-12 mt-3 px-4 overflow-x-auto" *ngIf="currentSecondaryFormName"
         [style.height]="tabsCount > 1 ? 'calc(100% - 230px)' : 'calc(100%)'">
         <app-common-form [formName]="currentSecondaryFormName" [id]="id" [submit]="updatedSubmit"
