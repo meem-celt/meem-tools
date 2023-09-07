@@ -48,6 +48,9 @@ export class WizardBulkOperationComponent {
   arrayFormField = [];
   overallTabFormData = [];
   currentTab;
+  bulkFormConfiguration: FormGroup;
+  bulkFormExternalData = {};
+  updateBulkSubmit: number;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
@@ -88,6 +91,7 @@ export class WizardBulkOperationComponent {
     this.currentTab = this.tabs[event];
     this.currentSecondaryFormName = this.currentTab.formGroup;
     this.updatedSubmit = 0;
+    this.updateBulkSubmit = 0;
     this.wizardBulkService.setArrayFormGroup(this.currentSecondaryFormName, this.arrayField, this.arrayFormField);
     setTimeout(() => {
       this.setFormLogic();
@@ -115,15 +119,21 @@ export class WizardBulkOperationComponent {
     }
   }
 
-  submitForm(event: any) {
+  submitForm(event: any, isBulkForm = false) {
     if (event) {
+      if (isBulkForm) {
+        console.log(event)
+      }
       let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizard")), event, this.formConfiguration.fields);
       sessionStorage.setItem("wizard", JSON.stringify(data));
     }
   }
 
-  saveProcessedData(event: any) {
+  saveProcessedData(event: any, isBulkForm = false) {
     if (event) {
+      if (isBulkForm) {
+        console.log(event)
+      }
       // this.isFormValid.emit(this.secondFormGroup.valid);
       this.saveDataInSessionStorage(event);
     }
