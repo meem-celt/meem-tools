@@ -238,7 +238,6 @@ export class WizardComponent implements OnInit {
   }
 
   handleTabChanged(index: number) {
-    console.log("handle tab changed", index);
     this.tabChangeClicked = true;
     setTimeout(() => { 
       this.disableButton = false;
@@ -276,7 +275,6 @@ export class WizardComponent implements OnInit {
   }
 
   setValidation(status: boolean) {
-    console.log(status)
     if (this.validations[this.activeTabIndex] !== status) {
       this.validations[this.activeTabIndex] = status;
     }
@@ -286,15 +284,12 @@ export class WizardComponent implements OnInit {
   changeTab() {
     if (!this.tabChangeClicked) {
       this.setSummaryData();
-      this.cdr.detectChanges();
-      console.log("tab change clicked", this.tabChangeClicked);
+      this.cdr.detectChanges();    
       return;
     }
     if (!this.validations[this.activeTabIndex] && this.changeTabIndex > this.activeTabIndex) {
-      console.log("validations", this.validations, this.activeTabIndex);
       return;
     }
-    console.log(this.tabChangeClicked, this.validations, this.activeTabIndex, this.changeTabIndex, this.activeTabIndex, this.wizardTabs.length);
     if (this.changeTabIndex == this.wizardTabs.length) {
       const invalidTab = this.validations.indexOf(false);
       if (invalidTab > -1) {
