@@ -50,12 +50,16 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
       let form = event;
       const meta = this.formConfiguration.meta
 
-      if (meta.lineItemNameFields?.length) {
-        let listener: Observable<any>[] = [];
-        meta.lineItemNameFields.forEach(el => form.get(el) && listener.push(form.get(el).valueChanges.pipe(startWith(null))));
-        combineLatest(listener).pipe(debounceTime(200), skip(2)).subscribe(result => {
-          this.flipkartService.setLineItemName(form, this.externalData);
-        });
+        if(meta.lineItemNameFields?.length) {
+          meta.lineItemNameFields?.forEach(control => {
+            if (form.get(control)) {
+              form.get(control).valueChanges.subscribe(res => {
+                if(form.get(control).dirty) {
+                  this.flipkartService.setLineItemName(form, this.externalData);
+                }
+              });
+            }
+          })
       }
     }
   }

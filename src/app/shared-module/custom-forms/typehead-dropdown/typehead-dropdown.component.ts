@@ -341,15 +341,17 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           this.service.getBaseURL(lookUp['url'].toString().concat(this.service.toQueryParams(param))).subscribe(data => {
             const dataKey = lookUp.hasOwnProperty('dataKey') ? lookUp['dataKey'] : this.fields.key;
             if (data?.results?.[0]?.[dataKey]?.['id']) {
-              this.form.controls[this.fields.key].setValue(data.results[0][dataKey]);
-              this.form.controls[this.fields.key].markAsTouched();
-              this.form.controls[this.fields.key].markAsDirty();
+              if (!Utility.deepEqual(data.results[0][dataKey], this.form.controls[this.fields.key].value)) {
+                this.setValue(data.results[0][dataKey]);
+                this.form.controls[this.fields.key].markAsTouched();
+                this.form.controls[this.fields.key].markAsDirty();
+              }
             } else if(lookUp.hasOwnProperty('subDataKey') && data?.results?.[0]?.[dataKey]?.[lookUp['subDataKey']]) {
-              this.form.controls[this.fields.key].setValue(data.results[0][dataKey][lookUp['subDataKey']]);
+              this.setValue(data.results[0][dataKey][lookUp['subDataKey']]);
               this.form.controls[this.fields.key].markAsTouched();
               this.form.controls[this.fields.key].markAsDirty();
             } else {
-              this.form.controls[this.fields.key].setValue(null);
+              this.setValue(null);
               this.form.controls[this.fields.key].markAsTouched();
               this.form.controls[this.fields.key].markAsDirty();
             }
