@@ -1,10 +1,11 @@
 <div class="d-flex justify-content-between col-12 px-4 pt-4" *ngIf="primaryFormName">
     <div class="pe-3 {{metaDataConfig.primaryFormCol ?? 'col-4'}}">
-        <app-common-form [formName]="primaryFormName" [submit]="updatedSubmit" [externalData]="externalData" 
-             [column]="true"></app-common-form>
+        <app-common-form [formName]="primaryFormName" [submit]="updatedSubmit" [externalData]="externalData"
+            (outputFormGroup)="outputFormGroupParent($event)" [column]="true"></app-common-form>
     </div>
     <div *ngIf="secondaryElementTabName && metaDataConfig" class="{{metaDataConfig.gridCol ?? 'col-8'}}">
-        <app-meta-data-grid [metaDataConfig]="metaDataConfig" [data]="metaDataConfigData" [componentName]="secondaryElementTabName"></app-meta-data-grid>
+        <app-meta-data-grid [metaDataConfig]="metaDataConfig" [data]="metaDataConfigData"
+            [componentName]="secondaryElementTabName"></app-meta-data-grid>
     </div>
     <!-- <div [ngClass]="!metaDataConfig || metaDataConfig?.templateColumns == 8 ? 'col-3' : 'col-4'" class="pe-3">
         <app-common-form [formName]="primaryFormName" [submit]="updatedSubmit" [externalData]="externalData" 
@@ -15,7 +16,7 @@
         <app-meta-data-grid [metaDataConfig]="metaDataConfig" [data]="data" [componentName]="formName"></app-meta-data-grid>
     </div> -->
 </div>
-<div >
+<div>
 
 </div>
 <!-- <div [ngClass]="(parentFormGroup?.valid || parentFormGroup?.disabled) ? 'd-flex' : 'd-none'" class="col-12 mt-3 px-4">
@@ -31,6 +32,6 @@
     <div class="col-12 mt-3 px-4" *ngIf="currentSecondaryFormName">
         <app-common-form [formName]="currentSecondaryFormName" [id]="id" [submit]="updatedSubmit"
             (isFormValid)="isFormValid.emit($event)" [reset]="reset" [sessionStorageDelete]="true"
-            [loaderPosition]="loaderPosition" (outputFormGroup)="outputFormGroup($event)" ></app-common-form>
+            [loaderPosition]="loaderPosition" (outputFormGroup)="outputFormGroup($event)"></app-common-form>
     </div>
 </div>
