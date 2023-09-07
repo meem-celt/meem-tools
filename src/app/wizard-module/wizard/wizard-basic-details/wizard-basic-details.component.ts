@@ -2,7 +2,7 @@ import { Component, OnInit, OnChanges, Input, EventEmitter, Output, SimpleChange
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 import { FlipkartService } from 'src/app/_services/flipkart.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { combineLatest, debounceTime, skip, startWith } from 'rxjs';
+import { Observable, combineLatest, debounceTime, skip, startWith } from 'rxjs';
 
 @Component({
   selector: 'wizard-basic-details',
@@ -46,12 +46,13 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
 
   outputFormGroup(event) {
     this.outputFormListener.emit(event)
-    if(this.formConfiguration?.meta?.enableFlipkartLogics) {
+    if (this.formConfiguration?.meta?.enableFlipkartLogics) {
       let form = event;
       const meta = this.formConfiguration.meta
 
-      if(meta.lineItemNameFields?.length) {
-        const listener = meta.lineItemNameFields.map(el => form.get(el).valueChanges.pipe(startWith(null)));
+      if (meta.lineItemNameFields?.length) {
+        let listener: Observable<any>[] = [];
+        meta.lineItemNameFields.forEach(el => form.get(el) && listener.push(form.get(el).valueChanges.pipe(startWith(null))));
         combineLatest(listener).pipe(debounceTime(200), skip(2)).subscribe(result => {
           this.flipkartService.setLineItemName(form, this.externalData);
         });
