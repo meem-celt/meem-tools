@@ -47,6 +47,7 @@ export class WizardBulkOperationComponent {
   arrayField: string;
   arrayFormField = [];
   overallTabFormData = [];
+  currentTab;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
@@ -83,8 +84,8 @@ export class WizardBulkOperationComponent {
   }
 
   getCurrentTab(event) {
-    const currentTab = this.tabs[event];
-    this.currentSecondaryFormName = currentTab.formGroup;
+    this.currentTab = this.tabs[event];
+    this.currentSecondaryFormName = this.currentTab.formGroup;
     this.wizardBulkService.setArrayFormGroup(this.currentSecondaryFormName, this.arrayField, this.arrayFormField);
     setTimeout(() => {
       this.setFormLogic();
