@@ -53,7 +53,7 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
         meta.lineItemNameFields?.forEach(control => {
           if (form.get(control)) {
             form.get(control).valueChanges.subscribe(res => {
-              if(form.get(control).dirty) {
+              if(form.get(control).value) {
                 this.flipkartService.setLineItemName(form, this.externalData);
               }
             });
