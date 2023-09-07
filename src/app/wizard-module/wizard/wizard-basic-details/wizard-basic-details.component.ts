@@ -2,6 +2,7 @@ import { Component, OnInit, OnChanges, Input, EventEmitter, Output, SimpleChange
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
 import { FlipkartService } from 'src/app/_services/flipkart.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { combineLatest, debounceTime, skip, startWith } from 'rxjs';
 
 @Component({
   selector: 'wizard-basic-details',
@@ -50,15 +51,10 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
       const meta = this.formConfiguration.meta
 
       if(meta.lineItemNameFields?.length) {
-        meta.lineItemNameFields?.forEach(control => {
-          if (form.get(control)) {
-            form.get(control).valueChanges.subscribe(res => {
-              if(form.get(control).value) {
-                this.flipkartService.setLineItemName(form, this.externalData);
-              }
-            });
-          }
-        })
+        const listener = meta.lineItemNameFields.map(el => form.get(el).valueChanges.pipe(startWith(null)));
+        combineLatest(listener).pipe(debounceTime(200), skip(2)).subscribe(result => {
+          this.flipkartService.setLineItemName(form, this.externalData);
+        });
       }
     }
   }
