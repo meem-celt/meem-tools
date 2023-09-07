@@ -31,15 +31,16 @@
         [position]="'vertical'"></app-pane-tabs>
     <div class="col-12 mt-3 px-4 overflow-x-auto" *ngIf="currentSecondaryFormName"
         [style.height]="tabsCount > 1 ? 'calc(100% - 230px)' : 'calc(100%)'">
-        <app-common-form [formName]="currentSecondaryFormName" [id]="id" [submit]="updatedSubmit"
-            (isFormValid)="isFormValid.emit($event)" [reset]="reset" [sessionStorageDelete]="true"
-            [loaderPosition]="loaderPosition" (outputFormGroup)="outputFormGroup($event)"></app-common-form>
+        <app-common-form [formName]="currentSecondaryFormName" [id]="id" [submit]="updatedSubmit" (processedValues)="saveProcessedData($event)"
+            (values)="submitForm($event)" (isFormValid)="isFormValid.emit($event)" [reset]="reset"
+            [sessionStorageDelete]="true" [loaderPosition]="loaderPosition" 
+            (outputFormGroup)="outputFormGroup($event)" (formConfig)="formConfiguration = $event" ></app-common-form>
     </div>
     <div class="footer m-0">
         <div class="ms-auto float-end d-flex">
-            <button *ngIf="currentTab?.meta?.submitWithoutCloseButtonText" class="btn wizard-btn ms-3 ms-3">{{
+            <button *ngIf="currentTab?.meta?.submitWithoutCloseButtonText" class="btn wizard-btn ms-3 ms-3" (click)="updatedSubmit = updatedSubmit + 1">{{
                 currentTab?.meta?.submitWithoutCloseButtonText }}</button>
-            <button *ngIf="currentTab?.meta?.buttonText" class="btn btn-primary ms-3 ms-3">{{
+            <button *ngIf="currentTab?.meta?.buttonText" class="btn btn-primary ms-3 ms-3" (click)="updatedSubmit = updatedSubmit + 1">{{
                 currentTab?.meta?.buttonText }}</button>
         </div>
     </div>

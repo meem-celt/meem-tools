@@ -54,7 +54,8 @@ export class WizardBulkOperationComponent {
     private dataShare: DataShareService,
     private cdr: ChangeDetectorRef,
     private simpleBulkService: SimpleBulkOperationService,
-    private wizardBulkService: WizardBulkOperationService) {
+    private wizardBulkService: WizardBulkOperationService,
+    private utilService: UtilsService) {
   }
 
 
@@ -86,6 +87,7 @@ export class WizardBulkOperationComponent {
   getCurrentTab(event) {
     this.currentTab = this.tabs[event];
     this.currentSecondaryFormName = this.currentTab.formGroup;
+    this.updatedSubmit = 0;
     this.wizardBulkService.setArrayFormGroup(this.currentSecondaryFormName, this.arrayField, this.arrayFormField);
     setTimeout(() => {
       this.setFormLogic();
@@ -112,4 +114,24 @@ export class WizardBulkOperationComponent {
       this.wizardBulkService.executionPlannerLogicForUDGoals(this.tabConfig, this.parentFormGroup, extraMeta);
     }
   }
+
+  submitForm(event: any) {
+    if (event) {
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizard")), event, this.formConfiguration.fields);
+      sessionStorage.setItem("wizard", JSON.stringify(data));
+    }
+  }
+
+  saveProcessedData(event: any) {
+    if (event) {
+      // this.isFormValid.emit(this.secondFormGroup.valid);
+      this.saveDataInSessionStorage(event);
+    }
+  }
+
+  saveDataInSessionStorage(event) {
+    let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event, this.formConfiguration.fields);
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
+  }
+
 }
