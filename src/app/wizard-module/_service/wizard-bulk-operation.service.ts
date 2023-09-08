@@ -24,6 +24,9 @@ export class WizardBulkOperationService {
   executionPlannerLogicForUDGoals(tabConfig, parentFormGroup, extraMeta) {
     this.meta = tabConfig.meta ?? {};
     this.parentFormGroup = parentFormGroup;
+    if (tabConfig.meta?.getExecutionPlannerUDGoalsRecommendationAPI) {
+      this.fetchOrSetExecutionPlannerDataForUDGoals(tabConfig.meta.getExecutionPlannerUDGoalsRecommendationAPI, 'recommendationData', parentFormGroup, extraMeta)
+    }
     let results = { "meta_data": {}, "data": [] };
     if (extraMeta.formName === 'executionPlannerWithExistingUDGoals') {
       results = { "meta_data": {}, "data": [{ "object_name": "VID_3900_3Buddy Fashion_WOMEN'S ETHNIC_WOMEN'S_WP_GOLD_BAU_CPM", "date": "2023-08-24", "startDate": "2023-08-24", "endDate": "2023-08-24", "startTime": "00:00:00", "endTime": "23:59:00", "planned_imps": 16, "object_identifier": "", "can_be_deleted": true, "roRevenueValue": 3.2, "total_supply": 539756, "revenueType": "CPM", "metric": null, "rate": 200.0, "page": "WOMEN'S", "property": "WP_GOLD", "event": "BAU", "bu": "WOMEN'S ETHNIC", "available_supply": 534825 }, { "object_name": "VID_3900_3Buddy Fashion_WOMEN'S ETHNIC_WOMEN'S_WP_GOLD_BAU_CPM", "date": "2023-08-24", "startDate": "2023-08-24", "endDate": "2023-08-24", "startTime": "00:00:00", "endTime": "23:59:00", "planned_imps": 16, "object_identifier": "", "can_be_deleted": true, "roRevenueValue": 3.2, "total_supply": 539756, "revenueType": "CPM", "metric": null, "rate": 200.0, "page": "WOMEN'S", "property": "WP_GOLD", "event": "BAU", "bu": "WOMEN'S ETHNIC", "available_supply": 534825 }, { "object_name": "VID_3900_3Buddy Fashion_WOMEN'S ETHNIC_WOMEN'S_WP_GOLD_BAU_CPM", "date": "2023-08-24", "startDate": "2023-08-24", "endDate": "2023-08-24", "startTime": "00:00:00", "endTime": "23:59:00", "planned_imps": 16, "object_identifier": "", "can_be_deleted": true, "roRevenueValue": 3.2, "total_supply": 539756, "revenueType": "CPM", "metric": null, "rate": 200.0, "page": "WOMEN'S", "property": "WP_GOLD", "event": "BAU", "bu": "WOMEN'S ETHNIC", "available_supply": 534825 }, { "object_name": "VID_3900_3Buddy Fashion_WOMEN'S ETHNIC_WOMEN'S_WP_GOLD_BAU_CPM", "date": "2023-08-24", "startDate": "2023-08-24", "endDate": "2023-08-24", "startTime": "00:00:00", "endTime": "23:59:00", "planned_imps": 16, "object_identifier": "", "can_be_deleted": true, "roRevenueValue": 3.2, "total_supply": 539756, "revenueType": "CPM", "metric": null, "rate": 200.0, "page": "WOMEN'S", "property": "WP_GOLD", "event": "BAU", "bu": "WOMEN'S ETHNIC", "available_supply": 534825 }, { "object_name": "VID_3900_3Buddy Fashion_WOMEN'S ETHNIC_WOMEN'S_WP_GOLD_BAU_CPM", "date": "2023-08-24", "startDate": "2023-08-24", "endDate": "2023-08-24", "startTime": "00:00:00", "endTime": "23:59:00", "planned_imps": 16, "object_identifier": "", "can_be_deleted": true, "roRevenueValue": 3.2, "total_supply": 539756, "revenueType": "CPM", "metric": null, "rate": 200.0, "page": "WOMEN'S", "property": "WP_GOLD", "event": "BAU", "bu": "WOMEN'S ETHNIC", "available_supply": 534825 }, { "object_name": "VID_3900_3Buddy Fashion_WOMEN'S ETHNIC_WOMEN'S_WP_GOLD_BAU_CPM", "date": "2023-08-24", "startDate": "2023-08-24", "endDate": "2023-08-24", "startTime": "00:00:00", "endTime": "23:59:00", "planned_imps": 16, "object_identifier": "", "can_be_deleted": true, "roRevenueValue": 3.2, "total_supply": 539756, "revenueType": "CPM", "metric": null, "rate": 200.0, "page": "WOMEN'S", "property": "WP_GOLD", "event": "BAU", "bu": "WOMEN'S ETHNIC", "available_supply": 534825 }] };
@@ -36,11 +39,9 @@ export class WizardBulkOperationService {
     }
     this.simpleBulkService.removeNonAssociatedData(extraMeta);
     this.simpleBulkService.addValues(results.data, extraMeta);
-    // if (tabConfig.meta?.getExecutionPlannerRecommendationAPI) {
-    //   //this.fetchOrSetExecutionPlannerData(tabConfig.meta.getExecutionPlannerRecommendationAPI, 'recommendationData', parentFormGroup, extraMeta)
-    // }
-    // if (tabConfig.meta?.getExecutionPlannerData) {
-    //   //this.fetchOrSetExecutionPlannerData(tabConfig.meta.getExecutionPlannerData, 'executionPlannerData', parentFormGroup, extraMeta)
-    // }
+  }
+
+  fetchOrSetExecutionPlannerDataForUDGoals(meta, type, parentFormGroup, extraMeta) {
+
   }
 }
