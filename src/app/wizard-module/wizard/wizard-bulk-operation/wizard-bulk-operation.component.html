@@ -23,7 +23,7 @@
         </div>
     </div>
     <div class="col-12 mt-3 px-4 overflow-x-auto" *ngIf="currentSecondaryFormName"
-        [style.height]="tabsCount > 1 ? 'calc(100% - 230px)' : 'calc(100%)'">
+        [style.height]="tabsCount > 1 && !currentTab?.meta?.bulkApplyForm?.formName ? 'calc(100% - 230px)' : tabsCount > 1 && currentTab?.meta?.bulkApplyForm?.formName ? 'calc(100% - 450px)' : 'calc(100%)'">
         <app-common-form [formName]="currentSecondaryFormName" [id]="id" [submit]="updatedSubmit"
             (processedValues)="saveProcessedData($event)" (values)="submitForm($event)"
             (isFormValid)="isFormValid.emit($event)" [reset]="reset" [sessionStorageDelete]="true"
