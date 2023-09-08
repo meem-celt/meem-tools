@@ -804,18 +804,18 @@ export class UtilsService {
     return SubscribeObservable;
   }
   
-  getUrlBasedOnContentType(type) {
+  getUrlBasedOnContentType(type: string) {
     switch(type) {
-      case 'Lead':case 'lead': return this.config.lead.replace(this.config.baseUrl,'');
+      case 'Lead': case 'lead': return this.config.lead.replace(this.config.baseUrl,'');
       case 'Campaign': case 'campaign': return this.config.campaign.replace(this.config.baseUrl,'');
       case 'lineitem': case 'lineItem': case 'Line item': return this.config.lineItem.replace(this.config.baseUrl,'');
       case 'Proposal': return this.config.proposal.replace(this.config.baseUrl,'');
       case 'Proposal line item': return this.config.proposalLineItem.replace(this.config.baseUrl,'');
       case 'campaignadtarget': case 'Campaign ad target': return this.config.goal.replace(this.config.baseUrl,'');
-      case 'Advertiser': return this.config.advertiser.replace(this.config.baseUrl,'');
-      case 'Brand': return this.config.brand.replace(this.config.baseUrl,'');
-      case 'Agency': return this.config.agency.replace(this.config.baseUrl,'');
-      case 'Ticket': return this.config.ticket.replace(this.config.baseUrl,'');
+      case 'Advertiser': case 'advertiser': return this.config.advertiser.replace(this.config.baseUrl,'');
+      case 'Brand': case 'brand': return this.config.brand.replace(this.config.baseUrl,'');
+      case 'Agency': case 'agency': return this.config.agency.replace(this.config.baseUrl,'');
+      case 'Ticket': case 'ticket': return this.config.ticket.replace(this.config.baseUrl,'');
       case 'default': '';
     }
   }
