@@ -134,13 +134,19 @@ export class WizardBulkOperationComponent {
     }
   }
 
+  savePrimaryProcessedData(event) {
+    this.saveDataInSessionStorage(event);
+    this.valueUpdated.emit(true);
+  }
+
   saveProcessedData(event: any, isBulkForm = false) {
     if (event) {
       if (isBulkForm) {
         console.log(event)
       }
-      // this.isFormValid.emit(this.secondFormGroup.valid);
       this.saveDataInSessionStorage(event);
+      this.isFormValid.emit(this.secondFormGroup.valid);
+      this.valueUpdated.emit(true);
     }
   }
 
