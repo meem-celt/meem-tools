@@ -55,10 +55,9 @@ export class WizardBulkOperationComponent {
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
     private dataShare: DataShareService,
-    private cdr: ChangeDetectorRef,
-    private simpleBulkService: SimpleBulkOperationService,
     private wizardBulkService: WizardBulkOperationService,
-    private utilService: UtilsService) {
+    private utilService: UtilsService,
+    private cdr: ChangeDetectorRef) {
   }
 
 
@@ -95,7 +94,7 @@ export class WizardBulkOperationComponent {
     this.wizardBulkService.setArrayFormGroup(this.currentSecondaryFormName, this.arrayField, this.arrayFormField);
     setTimeout(() => {
       this.setFormLogic();
-    }, 500);
+    }, 1000);
   }
 
   getTabConfigurations() {
@@ -113,9 +112,15 @@ export class WizardBulkOperationComponent {
         'secondFormGroup': this.secondFormGroup,
         'arrayField': this.arrayField,
         'arrayFormField': this.arrayFormField,
-        'formName': this.currentSecondaryFormName
+        'formName': this.currentSecondaryFormName,
+        'metaDataConfigData' : this.metaDataConfigData
       }
-      this.wizardBulkService.executionPlannerLogicForUDGoals(this.tabConfig, this.parentFormGroup, extraMeta);
+      this.wizardBulkService.executionPlannerLogicForUDGoals(this.currentTab, this.parentFormGroup, extraMeta, this.metaDataConfigData);
+      setTimeout(() => {
+        console.log(extraMeta)
+        this.metaDataConfigData = extraMeta.metaDataConfigData;
+        this.cdr.detectChanges();
+      }, 3000);
     }
   }
 
