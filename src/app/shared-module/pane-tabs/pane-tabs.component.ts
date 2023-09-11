@@ -1,4 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ElementRef, ViewChild } from '@angular/core';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-pane-tabs',
@@ -22,7 +24,8 @@ export class PaneTabsComponent implements OnChanges {
   leftScrollEnds = true;
   rightScrollEnds = false;
 
-  constructor() { }
+  constructor(private utilService: UtilsService,
+    private dataShare: DataShareService) { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes?.reset) {
@@ -31,11 +34,15 @@ export class PaneTabsComponent implements OnChanges {
   }
 
   change(tab: number) {
-    if (this.submitForm) {
-      this.changeTab.emit(tab);
+    if (this.tabs?.[tab]?.meta?.['isShowDialogBeforeSwitch']) {
+      this.showModalBeforeSwitchingTabs(this.tabs[0].meta['isShowDialogBeforeSwitch'], tab);
     } else {
-      this.activeTabIndex = tab;
-      this.changeTab.emit(tab);
+      if (this.submitForm) {
+        this.changeTab.emit(tab);
+      } else {
+        this.activeTabIndex = tab;
+        this.changeTab.emit(tab);
+      }
     }
   }
 
@@ -63,4 +70,13 @@ export class PaneTabsComponent implements OnChanges {
     }
   }
 
+  async showModalBeforeSwitchingTabs(dialogMeta, tab) {
+    this.utilService.showDialogBox(dialogMeta).subscribe((res: any) => {
+      if (res) {
+        this.dataShare.closeDialogBox();
+        this.activeTabIndex = tab;
+        this.changeTab.emit(tab);
+      }
+    });
+  }
 }
