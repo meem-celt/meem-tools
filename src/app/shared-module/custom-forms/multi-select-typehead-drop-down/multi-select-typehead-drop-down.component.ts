@@ -99,6 +99,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     this.setSearchFilterByLocalStorageKey();
     this.setSearchFilterByKey();
     this.checkIfAppendId();
+    this.setDynamicFilters();
     // remove multiple objects with same ids
     if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.length > 0) {
       const filteredArr = this.form.controls[this.fields.key].value.reduce((acc, current) => {
