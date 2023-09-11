@@ -201,12 +201,12 @@ export class Utility {
     return properties.reduce((prev, curr) => prev && prev[curr], obj)
   }
 
-  static renameKeyWithNewName(keysConfig, data) {
+  static renameKeyWithNewName(keysConfig, data, isSkipSplitArr = []) {
     let newData = {};
     if (keysConfig && Object.keys(keysConfig).length > 0) {
       Object.keys(keysConfig).forEach(key => {
         let newSingleData = this.byString(data, key.replace('__', '.'));
-        if (keysConfig[key].includes('__')) {
+        if (keysConfig[key].includes('__') && !isSkipSplitArr.includes(keysConfig[key])) {
           let keys = keysConfig[key].split('__');
           if (!newData?.[keys[0]]) {
             newData[keys[0]] = {};
