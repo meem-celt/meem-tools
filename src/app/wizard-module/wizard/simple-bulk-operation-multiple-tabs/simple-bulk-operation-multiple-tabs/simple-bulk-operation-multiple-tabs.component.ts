@@ -52,6 +52,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
   updateBulkSubmit: number;
   bulkForm:FormGroup;
   initialLoad = false;
+  activeTabIndex = 0;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
@@ -86,7 +87,9 @@ export class SimpleBulkOperationMultipleTabsComponent {
         const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
         if (formArray.value.length === 0) {
           const tabIndex = this.tabs.findIndex(el => el.name === this.currentTab.meta.switchTabOnInitialLoad.tabName);
+          this.activeTabIndex = tabIndex;
           this.getCurrentTab(tabIndex);
+          this.cdr.detectChanges();
         }
       }
     }, 2000);
