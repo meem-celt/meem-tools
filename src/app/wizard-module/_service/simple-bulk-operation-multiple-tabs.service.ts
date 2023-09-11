@@ -9,7 +9,7 @@ import { SimpleBulkOperationService } from './simple-bulk-operation.service';
 @Injectable({
   providedIn: 'root'
 })
-export class WizardBulkOperationService {
+export class SimpleBulkOperationServiceMultipleTabs {
   parentFormGroup: FormGroup;
   meta = {};
   subscription: Subscription;

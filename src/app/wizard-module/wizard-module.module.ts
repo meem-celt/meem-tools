@@ -30,7 +30,7 @@ import { OverallLoaderComponent } from './bulk-wizard/datatable-summary/overall-
 
 import { WizardService } from './_service/wizard.service';
 import { BulkWizardService } from './_service/bulk-wizard.service';
-import { WizardBulkOperationComponent } from './wizard/wizard-bulk-operation/wizard-bulk-operation.component';
+import { SimpleBulkOperationMultipleTabsComponent } from './wizard/simple-bulk-operation-multiple-tabs/simple-bulk-operation-multiple-tabs/simple-bulk-operation-multiple-tabs.component';
 
 @NgModule({
   declarations: [
@@ -53,7 +53,7 @@ import { WizardBulkOperationComponent } from './wizard/wizard-bulk-operation/wiz
     SummaryComponent,
     OverallLoaderComponent,
     SimpleBulkOperationComponent,
-    WizardBulkOperationComponent
+    SimpleBulkOperationMultipleTabsComponent
   ],
   imports: [
     CommonModule,

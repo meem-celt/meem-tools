@@ -1,20 +1,20 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, Output } from '@angular/core';
-import { FormArray, FormGroup } from '@angular/forms';
+import { ChangeDetectorRef, Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
+import { FormGroup, FormArray } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { SimpleBulkOperationServiceMultipleTabs } from 'src/app/wizard-module/_service/simple-bulk-operation-multiple-tabs.service';
+import { SimpleBulkOperationService } from 'src/app/wizard-module/_service/simple-bulk-operation.service';
+
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { ExecutionPlannerService } from '../../_service/execution-planner.service';
-import { SimpleBulkOperationService } from '../../_service/simple-bulk-operation.service';
-import { WizardBulkOperationService } from '../../_service/wizard-bulk-operation.service';
 
 @Component({
-  selector: 'wizard-bulk-operation',
-  templateUrl: './wizard-bulk-operation.component.html',
-  styleUrls: ['./wizard-bulk-operation.component.scss']
+  selector: 'wizard-simple-bulk-operation-multiple-tabs',
+  templateUrl: './simple-bulk-operation-multiple-tabs.component.html',
+  styleUrls: ['./simple-bulk-operation-multiple-tabs.component.scss']
 })
-export class WizardBulkOperationComponent {
+export class SimpleBulkOperationMultipleTabsComponent {
   @Output() valueUpdated = new EventEmitter<boolean>();
   @Output() isFormValid = new EventEmitter<boolean>();
   @Output() outputFormListener = new EventEmitter<boolean>();
@@ -56,11 +56,19 @@ export class WizardBulkOperationComponent {
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
     private dataShare: DataShareService,
-    private wizardBulkService: WizardBulkOperationService,
+    private wizardBulkService: SimpleBulkOperationServiceMultipleTabs,
     private utilService: UtilsService,
+    private simpleBulkService: SimpleBulkOperationService,
     private cdr: ChangeDetectorRef) {
   }
 
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes?.errorResponseAfterSubmit?.currentValue) {
+      const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+      this.simpleBulkService.setErrorsForMultiInputFields(this.errorResponseAfterSubmit, formArray, this.parentFormGroup, this.tabConfig.meta);
+    }
+  }
 
   ngAfterViewInit(): void {
     this.primaryFormName = this.tabConfig?.formGroup;
