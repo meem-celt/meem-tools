@@ -9,7 +9,7 @@
             [componentName]="secondaryElementTabName"></app-meta-data-grid>
     </div>
 </div>
-<div class="h-100">
+<div>
     <app-pane-tabs class="mt-2" [tabs]="tabs" [count]="tabsCount" (changeTab)="getCurrentTab($event)"
         [position]="'vertical'" [activeTabIndex]="activeTabIndex"></app-pane-tabs>
     <div *ngIf="currentTab?.meta?.bulkApplyForm?.formName" class="col-12 mt-3 px-4">
@@ -24,15 +24,14 @@
                 'Submit'}}</button>
         </div>
     </div>
-    <div class="col-12 mt-3 px-4 overflow-x-auto" *ngIf="currentSecondaryFormName"
-        [style.height]="tabsCount > 1 && !currentTab?.meta?.bulkApplyForm?.formName ? 'calc(100% - 230px)' : tabsCount > 1 && currentTab?.meta?.bulkApplyForm?.formName ? 'calc(100% - 450px)' : 'calc(100%)'">
+    <div class="col-12 mt-3 px-4" *ngIf="currentSecondaryFormName">
         <app-common-form [formName]="currentSecondaryFormName" [id]="id" [submit]="updatedSubmit"
             (processedValues)="saveProcessedData($event)" (values)="submitForm($event)"
             (isFormValid)="isFormValid.emit($event)" [reset]="reset" [sessionStorageDelete]="true"
             [loaderPosition]="loaderPosition" (outputFormGroup)="outputFormGroup($event)"
             (formConfig)="formConfiguration = $event"></app-common-form>
     </div>
-    <div class="footer m-0">
+    <div class="footer m-0 w-100">
         <div class="ms-auto float-end d-flex">
             <button *ngIf="currentTab?.meta?.submitWithoutCloseButtonText" class="btn wizard-btn ms-3 ms-3"
                 (click)="updatedSubmit = updatedSubmit + 1">{{
