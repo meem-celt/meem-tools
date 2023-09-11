@@ -31,7 +31,6 @@ export class SimpleBulkOperationMultipleTabsComponent {
   formName: string;
   primaryFormName: string;
   formConfiguration: any;
-  changeListnerSubscriberForText: Subscription;
   parentFormGroup: FormGroup;
   secondFormGroup: FormGroup;
   data = {};
@@ -165,13 +164,12 @@ export class SimpleBulkOperationMultipleTabsComponent {
 
   savePrimaryProcessedData(event) {
     this.saveDataInSessionStorage(event);
-    this.valueUpdated.emit(true);
   }
 
   saveProcessedData(event: any, isBulkForm = false) {
     if (event) {
-      this.saveDataInSessionStorage(event);
       this.isFormValid.emit(this.secondFormGroup.valid);
+      this.saveDataInSessionStorage(event);
       this.valueUpdated.emit(true);
     }
   }
