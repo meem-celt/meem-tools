@@ -120,7 +120,7 @@
                 </ngx-datatable-column>
                 <!-- Checkbox End -->
 
-                <ngx-datatable-column *ngFor="let column of columns;" name="{{column.name}}" prop="{{column.dataKey}}"
+                <ngx-datatable-column *ngFor="let column of columns;" name="{{column.name}}" prop="{{column.override_data_key ?? column.dataKey}}"
                     [minWidth]="column.width" [maxWidth]="column.width" [sortable]="column.isSortable"
                     [resizeable]="false" [headerClass]="column.width ? '' : 'p-0'"
                     [cellClass]="column.width ? '' : 'cursor p-0' ">
