@@ -14,7 +14,8 @@
     <div *ngIf="currentTab?.meta?.bulkApplyForm?.formName" class="col-12 mt-3 px-4">
         <app-common-form [formName]="currentTab.meta.bulkApplyForm.formName" [submit]="updateBulkSubmit"
             (processedValues)="saveProcessedData($event, true)" (values)="submitForm($event, true)"
-            [externalData]="bulkFormExternalData" [column]="true" (formConfig)="bulkFormConfiguration = $event">
+            [externalData]="bulkFormExternalData" [column]="true" (formConfig)="bulkFormConfiguration = $event"
+            (outputFormGroup)="outputFormGroupBulkFormGroup($event)">
         </app-common-form>
         <div class="text-center" *ngIf="bulkFormConfiguration">
             <button class="btn btn-primary m-3"

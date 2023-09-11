@@ -48,9 +48,10 @@ export class WizardBulkOperationComponent {
   arrayFormField = [];
   overallTabFormData = [];
   currentTab;
-  bulkFormConfiguration: FormGroup;
+  bulkFormConfiguration: any;
   bulkFormExternalData = {};
   updateBulkSubmit: number;
+  bulkForm:FormGroup
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
@@ -75,6 +76,10 @@ export class WizardBulkOperationComponent {
     if (this.tabConfig.meta?.logic) {
       this[this.tabConfig.meta.logic]();
     }
+  }
+
+  outputFormGroupBulkFormGroup(event) {
+     this.bulkForm = event;
   }
 
   outputFormGroupParent(event) {
@@ -120,9 +125,22 @@ export class WizardBulkOperationComponent {
 
   updateSecondaryFormUsingBulkForm(event) {
     const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-    if (formArray) {
-      formArray.controls.forEach(el => {
-
+    const data = Object.fromEntries(Object.entries(event).filter(([_, v]) => v !== null && v !== undefined));
+    if (formArray && formArray.controls.length) {
+      this.dataShare.setLoaderState({ loading: true });
+      formArray.controls.forEach((control, index) => {
+        if (control['controls']) {
+          Object.keys(control['controls']).forEach(subControl => {
+            console.log(subControl)
+            if (subControl && data.hasOwnProperty(subControl) && (this.bulkForm.controls[subControl].touched && this.bulkForm.controls[subControl].dirty)) {
+              control['controls'][subControl].setValue(data[subControl]);
+            }
+          });
+        }
+        if (index === formArray.controls.length - 1) {
+          this.dataShare.setLoaderState({ loading: false });
+          this.bulkForm.markAsUntouched();
+        }
       });
     }
   }
