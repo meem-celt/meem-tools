@@ -6,6 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MultiInputFormValidator } from './multi-input-feilds.validator';
 import { Utility } from 'src/app/_helper/utils';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-multi-input-fields',
@@ -40,6 +41,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   maxLimit: number;
   isVertical: boolean;
   isDuplicate: boolean;
+  firstLoadValueSet: Subscription;
 
   constructor(private fieldCS: FieldControlService, private api: ApiService,
     private cdr: ChangeDetectorRef, private utilService: UtilsService,
@@ -81,6 +83,23 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
     })
+    this.firstLoadValueSet = this.form.controls[this.fields.key].valueChanges.subscribe(result => {
+      if (result && this.formFields.length == 0) {
+        this.setValueOnFirstLoad(result);
+      }
+    });
+  }
+
+  setValueOnFirstLoad(result) {
+    if (this.formFields.length > 0) {
+      this.form.setControl(this.fields.key, this.setExistingValues(this.fields.value));
+      this.cdr.detectChanges();
+      this.firstLoadValueSet.unsubscribe();
+    } else {
+      setTimeout(() => {
+        this.setValueOnFirstLoad(result);
+      }, 50);
+    }
   }
 
   getFormGroup() {
