@@ -112,22 +112,25 @@ export class WizardBulkOperationComponent {
         'secondFormGroup': this.secondFormGroup,
         'arrayField': this.arrayField,
         'arrayFormField': this.arrayFormField,
-        'formName': this.currentSecondaryFormName,
-        'metaDataConfigData' : this.metaDataConfigData
+        'formName': this.currentSecondaryFormName
       }
       this.wizardBulkService.executionPlannerLogicForUDGoals(this.currentTab, this.parentFormGroup, extraMeta, this.metaDataConfigData);
-      setTimeout(() => {
-        console.log(extraMeta)
-        this.metaDataConfigData = extraMeta.metaDataConfigData;
-        this.cdr.detectChanges();
-      }, 3000);
+    }
+  }
+
+  updateSecondaryFormUsingBulkForm(event) {
+    const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+    if (formArray) {
+      formArray.controls.forEach(el => {
+
+      });
     }
   }
 
   submitForm(event: any, isBulkForm = false) {
     if (event) {
       if (isBulkForm) {
-        console.log(event)
+         this.updateSecondaryFormUsingBulkForm(event);
       }
       let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizard")), event, this.formConfiguration.fields);
       sessionStorage.setItem("wizard", JSON.stringify(data));
@@ -141,9 +144,6 @@ export class WizardBulkOperationComponent {
 
   saveProcessedData(event: any, isBulkForm = false) {
     if (event) {
-      if (isBulkForm) {
-        console.log(event)
-      }
       this.saveDataInSessionStorage(event);
       this.isFormValid.emit(this.secondFormGroup.valid);
       this.valueUpdated.emit(true);
