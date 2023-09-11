@@ -47,18 +47,7 @@ export class SimpleBulkOperationServiceMultipleTabs {
         if (Object.keys(currentValue).length === lookUpKeys.length) {
           if (parentFormGroup.valid && !Object.values(currentValue).some(el => !el) && meta?.url) {
             let params = {}
-            if(meta.url.includes('goalOptions__name')) {
-              if(currentValue['lineItem'] && Array.isArray(currentValue?.['lineItem'])) {
-                if(currentValue?.['lineItem']?.[0].hasOwnProperty('id')) {
-                  let x = currentValue['lineItem'].map(el => el.id);
-                  params['lineItem__in'] = x;
-                } else {
-                  params['lineItem__in'] = currentValue?.['lineItem'];
-                }
-              }
-            } else {
-              params = this.simpleBulkService.setParams(parentFormGroup, meta);
-            }
+            params = this.simpleBulkService.setParams(parentFormGroup, meta);
             this.dataShare.setLoaderState({ loading: true });
             const api = meta?.apiType === 'get' ? this.api.getBaseURL(meta.url + this.api.toQueryParams(params)) : this.api.postBaseURL(meta.url, this.api.toQueryParams(params));
             lastValueFrom(api).then(result => {
@@ -83,10 +72,6 @@ export class SimpleBulkOperationServiceMultipleTabs {
           }
         }
       });
-    }
-    setTimeout(() => {
-      parentFormGroup.controls['lineItem'].updateValueAndValidity({ onlySelf: false, emitEvent: true });
-    }, 1200);
-    
+    }    
   }
 }
