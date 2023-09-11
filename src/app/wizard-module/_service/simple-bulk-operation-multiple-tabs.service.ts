@@ -19,13 +19,15 @@ export class SimpleBulkOperationServiceMultipleTabs {
     private simpleBulkService: SimpleBulkOperationService, 
     private dataShare: DataShareService) { }
 
-  setArrayFormGroup(name, arrayField, arrayFormField) {
+  async setArrayFormGroup(name, arrayField) {
     const formName = name + '_' + arrayField;
-    this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
+    let arrayFormField = [];
+    await lastValueFrom(this.api.getFormGroupConfiguration(formName)).then((result: any) => {
       if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
         arrayFormField = this.fieldCS.toExistingFormFieldObjects(arrayFormField, result['results'][0]['fields']);
       }
     });
+    return arrayFormField;
   }
 
   executionPlannerLogicForUDGoals(tabConfig, parentFormGroup, extraMeta, metaDataConfigData?) {
@@ -72,9 +74,6 @@ export class SimpleBulkOperationServiceMultipleTabs {
               }
               if(result.results) {
                 finalResult = result.results;
-              }
-              if(result.meta_data) {
-                extraMeta.metaDataConfigData = result.meta_data;
               }
               this.simpleBulkService.removeNonAssociatedData(extraMeta);
               this.simpleBulkService.addValues(finalResult, extraMeta);

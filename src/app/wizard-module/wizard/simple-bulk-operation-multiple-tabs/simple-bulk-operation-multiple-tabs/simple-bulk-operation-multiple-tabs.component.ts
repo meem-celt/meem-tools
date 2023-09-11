@@ -50,7 +50,8 @@ export class SimpleBulkOperationMultipleTabsComponent {
   bulkFormConfiguration: any;
   bulkFormExternalData = {};
   updateBulkSubmit: number;
-  bulkForm:FormGroup
+  bulkForm:FormGroup;
+  initialLoad = false;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
@@ -79,6 +80,18 @@ export class SimpleBulkOperationMultipleTabsComponent {
     }
   }
 
+  checkForSwitchTabsOnInitialLoad() {
+    setTimeout(() => {
+      if (this.currentTab?.meta?.switchTabOnInitialLoad?.tabName && this.secondFormGroup) {
+        const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+        if (formArray.value.length === 0) {
+          const tabIndex = this.tabs.findIndex(el => el.name === this.currentTab.meta.switchTabOnInitialLoad.tabName);
+          this.getCurrentTab(tabIndex);
+        }
+      }
+    }, 2000);
+  }
+
   setFormLogic() {
     if (this.tabConfig.meta?.logic) {
       this[this.tabConfig.meta.logic]();
@@ -96,6 +109,11 @@ export class SimpleBulkOperationMultipleTabsComponent {
   outputFormGroup(formGroup) {
     this.secondFormGroup = formGroup;
     this.outputFormListener.emit(formGroup);
+    if (!this.initialLoad) {
+      this.setFormLogic();
+      this.initialLoad = true;
+      this.checkForSwitchTabsOnInitialLoad();
+    }
   }
 
   getCurrentTab(event) {
@@ -103,10 +121,13 @@ export class SimpleBulkOperationMultipleTabsComponent {
     this.currentSecondaryFormName = this.currentTab.formGroup;
     this.updatedSubmit = 0;
     this.updateBulkSubmit = 0;
-    this.wizardBulkService.setArrayFormGroup(this.currentSecondaryFormName, this.arrayField, this.arrayFormField);
-    setTimeout(() => {
-      this.setFormLogic();
-    }, 1000);
+    const getFormArrFields = async() => await this.wizardBulkService.setArrayFormGroup(this.currentSecondaryFormName, this.arrayField);
+    getFormArrFields().then(formFields => {
+      this.arrayFormField = formFields;
+      if (this.initialLoad) {
+        this.setFormLogic();
+      }
+    });
   }
 
   getTabConfigurations() {
