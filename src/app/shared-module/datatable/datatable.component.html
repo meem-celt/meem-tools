@@ -121,7 +121,7 @@
                 <!-- Checkbox End -->
 
                 <ngx-datatable-column *ngFor="let column of columns;" name="{{column.name}}" 
-                    prop="{{column.columnType != 'array' ? (column.override_data_key ?? column.dataKey) : column.dataKey}}"
+                    prop="{{(column.columnType == 'rawText' && column.meta?.override !== false) ? (column.override_data_key ?? column.dataKey) : column.dataKey}}"
                     [minWidth]="column.width" [maxWidth]="column.width" [sortable]="column.isSortable"
                     [resizeable]="false" [headerClass]="column.width ? '' : 'p-0'"
                     [cellClass]="column.width ? '' : 'cursor p-0' ">
