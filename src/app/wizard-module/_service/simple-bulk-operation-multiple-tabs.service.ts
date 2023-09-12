@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Injectable } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { FormArray, FormGroup } from '@angular/forms';
 import { combineLatest, pairwise, debounceTime, lastValueFrom, forkJoin, Observable, catchError, Subscription } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -57,8 +57,9 @@ export class SimpleBulkOperationServiceMultipleTabs {
             const api = meta?.apiType === 'get' ? this.api.getBaseURL(meta.url + this.api.toQueryParams(params)) : this.api.postBaseURL(meta.url, this.api.toQueryParams(params));
             lastValueFrom(api).then(result => {
               let finalResult = [];
+              let overALlErrors = {}
               if(result.data) {
-                let overALlErrors = result.data.filter(el => el.hasOwnProperty('over_all_errors'));
+                overALlErrors = result.data.filter(el => el.hasOwnProperty('over_all_errors'));
                 finalResult = result.data.filter(el => !el.hasOwnProperty('over_all_errors'));
               }
               if(result.results) {
@@ -66,6 +67,7 @@ export class SimpleBulkOperationServiceMultipleTabs {
               }
               this.simpleBulkService.removeNonAssociatedData(extraMeta);
               this.simpleBulkService.addValues(finalResult, extraMeta);
+              this.setWarningsInSecondForm(extraMeta, overALlErrors);
               this.dataShare.setLoaderState({ loading: false });
             }, err => {
               this.simpleBulkService.removeNonAssociatedData(extraMeta);
@@ -75,5 +77,17 @@ export class SimpleBulkOperationServiceMultipleTabs {
         }
       });
     }    
+  }
+
+  setWarningsInSecondForm(extraMeta, overALlErrors) {
+    if (extraMeta?.secondFormGroup && extraMeta?.arrayField) {
+      const formArray = (extraMeta.secondFormGroup.controls[extraMeta.arrayField] as FormArray);
+      if (formArray?.['customWarning']) {
+        formArray['customWarning'] = [];
+      }
+      if (Array.isArray(overALlErrors?.[0]?.['over_all_errors'])) {
+        formArray['customWarning'] = overALlErrors[0]['over_all_errors'];
+      }
+    }
   }
 }
