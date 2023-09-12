@@ -124,12 +124,14 @@ export class SimpleBulkOperationMultipleTabsComponent {
     this.currentSecondaryFormName = this.currentTab.formGroup;
     this.updatedSubmit = 0;
     this.updateBulkSubmit = 0;
-    const getFormArrFields = async() => await this.wizardBulkService.setArrayFormGroup(this.currentSecondaryFormName, this.arrayField);
+    const getFormArrFields = async () => await this.wizardBulkService.setArrayFormGroup(this.currentSecondaryFormName, this.arrayField);
     getFormArrFields().then(formFields => {
       this.arrayFormField = formFields;
-      if (this.initialLoad) {
-        this.setFormLogic();
-      }
+      setTimeout(() => {
+        if (this.initialLoad) {
+          this.setFormLogic();
+        }
+      }, 2000);
     });
   }
 
