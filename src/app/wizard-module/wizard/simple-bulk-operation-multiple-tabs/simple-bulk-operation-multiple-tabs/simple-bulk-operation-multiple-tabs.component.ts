@@ -116,22 +116,24 @@ export class SimpleBulkOperationMultipleTabsComponent {
       this.setFormLogic();
       this.initialLoad = true;
       this.checkForSwitchTabsOnInitialLoad();
+    } else {
+      if (this.initialLoad) {
+        this.setFormLogic();
+      }
     }
   }
 
   getCurrentTab(event) {
     this.currentTab = this.tabs[event];
-    this.currentSecondaryFormName = this.currentTab.formGroup;
-    this.updatedSubmit = 0;
-    this.updateBulkSubmit = 0;
-    const getFormArrFields = async () => await this.wizardBulkService.setArrayFormGroup(this.currentSecondaryFormName, this.arrayField);
+    const getFormArrFields = async () => await this.wizardBulkService.setArrayFormGroup(this.tabs[event].formGroup, this.arrayField);
     getFormArrFields().then(formFields => {
-      this.arrayFormField = formFields;
-      setTimeout(() => {
-        if (this.initialLoad) {
-          this.setFormLogic();
-        }
-      }, 2000);
+      if(formFields.length > 0) {
+        this.arrayFormField = formFields;
+        this.currentTab = this.tabs[event];
+        this.currentSecondaryFormName = this.currentTab.formGroup;
+        this.updatedSubmit = 0;
+        this.updateBulkSubmit = 0;
+      }
     });
   }
 
@@ -164,7 +166,6 @@ export class SimpleBulkOperationMultipleTabsComponent {
       formArray.controls.forEach((control, index) => {
         if (control['controls']) {
           Object.keys(control['controls']).forEach(subControl => {
-            console.log(subControl)
             if (subControl && data.hasOwnProperty(subControl) && (this.bulkForm.controls[subControl].touched && this.bulkForm.controls[subControl].dirty)) {
               control['controls'][subControl].setValue(data[subControl]);
             }
@@ -193,7 +194,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
   }
 
   saveProcessedData(event: any, isBulkForm = false) {
-    if (event) {
+    if (event && !isBulkForm) {
       this.isFormValid.emit(this.secondFormGroup.valid);
       this.saveDataInSessionStorage(event);
       this.valueUpdated.emit(true);

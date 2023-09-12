@@ -25,6 +25,7 @@ export class SimpleBulkOperationServiceMultipleTabs {
     await lastValueFrom(this.api.getFormGroupConfiguration(formName)).then((result: any) => {
       if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
         arrayFormField = this.fieldCS.toExistingFormFieldObjects(arrayFormField, result['results'][0]['fields']);
+        return arrayFormField;
       }
     });
     return arrayFormField;
