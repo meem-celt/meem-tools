@@ -9,6 +9,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 })
 export class PaneTabsComponent implements OnChanges {
   @Output() changeTab = new EventEmitter<number>();
+  @Output() checkForChangeTab = new EventEmitter<number>();
   @Input() tabs: Array<any>;
   @Input() count: Array<number>;
   @Input() isValid: Array<boolean>;
@@ -35,7 +36,7 @@ export class PaneTabsComponent implements OnChanges {
 
   change(tab: number) {
     if (this.tabs?.[tab]?.meta?.['isShowDialogBeforeSwitch']) {
-      this.showModalBeforeSwitchingTabs(this.tabs[0].meta['isShowDialogBeforeSwitch'], tab);
+      this.checkForChangeTab.emit(tab);
     } else {
       if (this.submitForm) {
         this.changeTab.emit(tab);
@@ -70,13 +71,4 @@ export class PaneTabsComponent implements OnChanges {
     }
   }
 
-  async showModalBeforeSwitchingTabs(dialogMeta, tab) {
-    this.utilService.showDialogBox(dialogMeta).subscribe((res: any) => {
-      if (res) {
-        this.dataShare.closeDialogBox();
-        this.activeTabIndex = tab;
-        this.changeTab.emit(tab);
-      }
-    });
-  }
 }

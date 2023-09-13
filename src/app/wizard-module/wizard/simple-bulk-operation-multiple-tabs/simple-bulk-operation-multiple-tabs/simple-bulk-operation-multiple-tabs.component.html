@@ -11,7 +11,7 @@
 </div>
 <div>
     <app-pane-tabs class="mt-2" [tabs]="tabs" [count]="tabsCount" (changeTab)="getCurrentTab($event)"
-        [position]="'vertical'" [activeTabIndex]="activeTabIndex"></app-pane-tabs>
+        [position]="'vertical'" [activeTabIndex]="activeTabIndex" (checkForChangeTab)="showModalBeforeSwitchingTabs($event)"></app-pane-tabs>
     <div *ngIf="currentTab?.meta?.bulkApplyForm?.formName" class="col-12 mt-3 px-4">
         <app-common-form [formName]="currentTab.meta.bulkApplyForm.formName" [submit]="updateBulkSubmit"
             (processedValues)="saveProcessedData($event, true)" (values)="submitForm($event, true)"

@@ -185,6 +185,19 @@ export class SimpleBulkOperationMultipleTabsComponent {
     }
   }
 
+  showModalBeforeSwitchingTabs(event) {
+    const dialogMeta = this.tabs?.[0]?.meta?.['isShowDialogBeforeSwitch'] ?? '';
+    if(dialogMeta && this.secondFormGroup?.touched && this.secondFormGroup?.dirty) {
+      this.utilService.showDialogBox(dialogMeta).subscribe((res: any) => {
+        if (res) {
+          this.dataShare.closeDialogBox();
+          this.activeTabIndex = event;
+          this.getCurrentTab(event);
+        }
+      });
+    }
+  }
+
   submitForm(event: any, isBulkForm = false) {
     if (event) {
       if (isBulkForm) {
