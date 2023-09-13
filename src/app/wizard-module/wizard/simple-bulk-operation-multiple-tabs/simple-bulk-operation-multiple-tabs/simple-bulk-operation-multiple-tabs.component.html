@@ -34,10 +34,10 @@
     <div class="footer m-0 w-100">
         <div class="ms-auto float-end d-flex">
             <button *ngIf="currentTab?.meta?.submitWithoutCloseButtonText" class="btn wizard-btn ms-3 ms-3"
-                (click)="updatedSubmit = updatedSubmit + 1">{{
+                (click)="updatedSubmit = updatedSubmit + 1; buttonAction.emit('submitWithoutClose')">{{
                 currentTab?.meta?.submitWithoutCloseButtonText }}</button>
             <button *ngIf="currentTab?.meta?.buttonText" class="btn btn-primary ms-3 ms-3"
-                (click)="updatedSubmit = updatedSubmit + 1">{{
+                (click)="updatedSubmit = updatedSubmit + 1; buttonAction.emit('')">{{
                 currentTab?.meta?.buttonText }}</button>
         </div>
     </div>

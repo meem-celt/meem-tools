@@ -16,6 +16,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
   @Output() valueUpdated = new EventEmitter<boolean>();
   @Output() isFormValid = new EventEmitter<boolean>();
   @Output() outputFormListener = new EventEmitter<boolean>();
+  @Output() buttonAction = new EventEmitter<string>();
   @Input() id: number;
   @Input() submit: number;
   @Input() submitWithoutErrorField: number;
