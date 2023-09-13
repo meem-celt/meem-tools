@@ -487,5 +487,9 @@ export class Utility {
     }
     return relativePos;
   }
+
+  static checkIfMandatoryKeysHasData(meta, rawValue) {
+    return !meta.some(key => (rawValue?.[key] === undefined || rawValue?.[key] === null));
+  }
   
 }

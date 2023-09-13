@@ -25,9 +25,11 @@ export class InputLabelComponent implements AfterViewInit {
 
   setLabel() {
     if (this.fields.label) {
-      this.appendText();
-      this.changeLabelBasedOnLeadCurrency();
-      this.tooltipText = this.getTooltipText();
+      this.form.get(this.fields.key).valueChanges.subscribe(result => {
+        this.appendText();
+        this.changeLabelBasedOnLeadCurrency();
+        this.tooltipText = this.getTooltipText();
+      });
     }
   }
 
