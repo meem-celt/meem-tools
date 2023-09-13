@@ -138,7 +138,13 @@ export class FormPaneComponent implements OnInit, OnDestroy {
         apiArray.push(this.api.getBaseURL((ele.url + ele.params).replace('$id', this.id)).pipe(catchError(() => of({}))));
       });
       forkJoin(apiArray).subscribe(results => {
-        let formattedResults = Object.assign({}, ...results.map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result));
+        let formattedResults = Object.assign({}, ...results.map((result, index) => {
+          let returnValue = result?.results ?? result;
+          if (urls[index]['key']) {
+            returnValue = { [urls[index]['key']]: returnValue };
+          }
+          return returnValue;
+        }));
         if (this.isDuplicate && formattedResults?.name) {
           formattedResults['name'] = 'copy_'.concat(formattedResults['name']);
         }
