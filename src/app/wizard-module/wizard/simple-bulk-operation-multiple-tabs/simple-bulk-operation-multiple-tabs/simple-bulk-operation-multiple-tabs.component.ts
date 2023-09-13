@@ -161,13 +161,20 @@ export class SimpleBulkOperationMultipleTabsComponent {
   updateSecondaryFormUsingBulkForm(event) {
     const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
     const data = Object.fromEntries(Object.entries(event).filter(([_, v]) => v !== null && v !== undefined));
+    const bulkApplyMeta = this.currentTab?.meta?.bulkApplyForm ?? {};
     if (formArray && formArray.controls.length) {
       this.dataShare.setLoaderState({ loading: true });
       formArray.controls.forEach((control, index) => {
         if (control['controls']) {
           Object.keys(control['controls']).forEach(subControl => {
-            if (subControl && data.hasOwnProperty(subControl) && (this.bulkForm.controls[subControl].touched && this.bulkForm.controls[subControl].dirty)) {
-              control['controls'][subControl].setValue(data[subControl]);
+            const mappingControl = bulkApplyMeta?.['paramMapping']?.[subControl] ? bulkApplyMeta['paramMapping'][subControl] :  subControl; 
+            if (subControl && data.hasOwnProperty(mappingControl) && (this.bulkForm.controls[mappingControl].touched && this.bulkForm.controls[mappingControl].dirty)) {
+              control['controls'][subControl].setValue(data[mappingControl]);
+            }
+            if (data['startDate'] && data['endDate'] && subControl === 'date') {
+              let startDateTime: any = data['startDate'];
+              let endDateTime: any = data['endDate']
+              if (startDateTime && endDateTime) { control['controls']['date'].setValue([new Date(new Date(startDateTime).setHours(0, 0, 0)), new Date(new Date(endDateTime).setHours(23, 59, 59))]); }
             }
           });
         }
