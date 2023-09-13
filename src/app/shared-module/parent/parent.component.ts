@@ -209,7 +209,7 @@ export class ParentComponent {
   }
 
   processValueUsingValueListener() {
-    if (this.fields.metaData?.processValueUsingValuelistner && (!this.fields.metaData?.noEdit || this.form['isEditForm'])) {
+    if (this.fields.metaData?.processValueUsingValuelistner && (!this.fields.metaData?.noEdit || !this.form['isEditForm'])) {
       const lookUpKeys = this.fields.metaData?.processValueUsingValuelistner?.lookUpKeys;
       const eval_code = this.fields.metaData?.processValueUsingValuelistner?.eval;
       let lookUpKeysChangeListener = {};
