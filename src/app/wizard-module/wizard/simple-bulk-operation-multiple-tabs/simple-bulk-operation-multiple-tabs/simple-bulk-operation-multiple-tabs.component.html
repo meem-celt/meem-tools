@@ -28,7 +28,7 @@
         <app-common-form [formName]="currentSecondaryFormName" [id]="id" [submit]="updatedSubmit"
             (processedValues)="saveProcessedData($event)" (values)="submitForm($event)"
             (isFormValid)="isFormValid.emit($event)" [reset]="reset" [sessionStorageDelete]="true"
-            [loaderPosition]="loaderPosition" (outputFormGroup)="outputFormGroup($event)"
+            [loaderPosition]="loaderPosition" (outputFormGroup)="outputFormGroupSecondary($event)"
             (formConfig)="formConfiguration = $event"></app-common-form>
     </div>
     <div class="footer m-0 w-100">

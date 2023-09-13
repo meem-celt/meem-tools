@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
 import { combineLatest, pairwise, debounceTime, lastValueFrom, forkJoin, Observable, catchError, Subscription } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
@@ -38,14 +38,14 @@ export class SimpleBulkOperationServiceMultipleTabs {
     this.meta = tabConfig.meta ?? {};
     this.parentFormGroup = parentFormGroup;
     if (tabConfig.meta?.getExecutionPlannerUDGoalsRecommendationAPI) {
-      this.fetchOrSetExecutionPlannerDataForUDGoals(tabConfig.meta.getExecutionPlannerUDGoalsRecommendationAPI, 'recommendationData', parentFormGroup, extraMeta);
+      this.fetchOrSetDataBasedOnListenerValue(tabConfig.meta.getExecutionPlannerUDGoalsRecommendationAPI, 'recommendationData', parentFormGroup, extraMeta);
       if(tabConfig?.meta?.['updateFormOnTabSwitch']?.key && parentFormGroup.controls?.[tabConfig.meta['updateFormOnTabSwitch'].key]) {
         parentFormGroup.controls[tabConfig.meta['updateFormOnTabSwitch'].key].updateValueAndValidity({ onlySelf: false, emitEvent: true });
       }
     }
   }
 
-  fetchOrSetExecutionPlannerDataForUDGoals(meta, type, parentFormGroup, extraMeta) {
+  fetchOrSetDataBasedOnListenerValue(meta, type, parentFormGroup, extraMeta) {
     const lookUpKeys = meta?.lookUpKeys ?? {};
     if (Object.keys(lookUpKeys).length > 0) {
       let lookUpKeysChangeListeners = this.simpleBulkService.setChangeListener(lookUpKeys, parentFormGroup);

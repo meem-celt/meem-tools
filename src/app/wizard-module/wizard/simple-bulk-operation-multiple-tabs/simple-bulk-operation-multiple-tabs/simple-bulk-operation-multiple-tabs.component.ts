@@ -1,10 +1,8 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
 import { FormGroup, FormArray } from '@angular/forms';
-import { Subscription } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { SimpleBulkOperationServiceMultipleTabs } from 'src/app/wizard-module/_service/simple-bulk-operation-multiple-tabs.service';
 import { SimpleBulkOperationService } from 'src/app/wizard-module/_service/simple-bulk-operation.service';
-
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -109,7 +107,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
     this.parentFormGroup = event;
   }
 
-  outputFormGroup(formGroup) {
+  outputFormGroupSecondary(formGroup) {
     this.secondFormGroup = formGroup;
     this.outputFormListener.emit(formGroup);
     if (!this.initialLoad) {

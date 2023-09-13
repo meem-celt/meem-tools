@@ -1,5 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
-import { id } from '@swimlane/ngx-datatable';
+import { Component, Input, OnInit, SimpleChanges } from '@angular/core';
 import { Utility } from 'src/app/_helper/utils';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 
@@ -7,27 +6,25 @@ import { FormUtilService } from 'src/app/_services/form-util.service';
   selector: 'bulk-create-update-entity',
   templateUrl: './bulk-create-update-entity.component.html'
 })
-export class BulkCreateUpdateEntityComponent implements OnChanges {
+export class BulkCreateUpdateEntityComponent implements OnInit {
   @Input() selectedRows: any;
   @Input() metaConfig: any;
   buttonText: string;
+  Utility = Utility;
 
   constructor(private formUtilService: FormUtilService) {
 
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes?.metaConfig?.currentValue) {
-      this.buttonText = this.metaConfig.buttonText ?? '';
-    }
+  ngOnInit() {
+    this.buttonText = this.metaConfig.buttonText ?? 'Submit';
   }
 
   getExternalData() {
     let externalData = this.selectedRows[0];
-    if (this.metaConfig?.primaryField && externalData.hasOwnProperty(this.metaConfig.primaryField)) {
-      externalData[this.metaConfig.primaryField] = this.selectedRows.map(el => el[this.metaConfig.primaryField]);
-    }
-    externalData = Utility.renameKeyWithNewName(this.metaConfig.keyMapping, externalData);
+    let Utility = this.Utility;
+    const metaConfig = this.metaConfig;
+    metaConfig?.['getExternalData']?.eval ? eval(metaConfig['getExternalData'].eval) : '';
     return externalData;
   }
 
