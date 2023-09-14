@@ -1,0 +1,67 @@
+<div class="info-widget d-flex align-items-between flex-column justify-content-start p-2"
+    [style.border]="getStateBorder(data)">
+
+    <ng-template [ngIf]="context === 'campaign'">
+        <span class="pw-color sbh-14" *ngIf="!goalPushComponent"
+            tooltip="{{ data.progress | formatNumberCommas : {'type':'percentage'} }}" placement="top" container="body">
+            {{ (data.delivered_revenue/data.booked_revenue)*100 | number: '1.2-2'}} %
+        </span>
+        <span *ngIf="data.name"
+            [ngClass]="goalPushComponent ? 'sbh-12 white-color mt-1 fw-400 mb-2' : 't-10 cg-color overflow-hidden mt-1'"
+            appEllipses>{{ data.name }}</span>
+        <span *ngIf="data.id"
+            [ngClass]="goalPushComponent ? 'sbh-12 white-color mt-1 fw-400 mb-2' : 't-10 cg-color overflow-hidden mt-1'"
+            appEllipses>{{ data.id }}</span>
+    </ng-template>
+
+    <ng-template [ngIf]="context === 'proposal'">
+        <span *ngIf="data.name" class="pw-color sbh-14" appEllipses>{{ data.name }}</span>
+        <span *ngIf="!goalPushComponent" class="t-10 cg-color overflow-hidden mt-1">{{ data.id }}</span>
+    </ng-template>
+
+    <div *ngIf="goalPushComponent && data.status === 'IN PROGRESS'">
+        <div *ngTemplateOutlet="goalQueue"></div>
+    </div>
+
+    <div *ngIf="goalPushComponent && data.status === 'NOT PUSHED'">
+        <div *ngTemplateOutlet="goalNotPushed"></div>
+    </div>
+
+    <div *ngIf="goalPushComponent && data.status === 'FAILED'">
+        <div *ngTemplateOutlet="goalError"></div>
+    </div>
+
+    <div *ngIf="goalPushComponent && data.status === 'SUCCESS'">
+        <div *ngTemplateOutlet="goalSuccess"></div>
+    </div>
+</div>
+
+<ng-template #goalNotPushed>
+    <span class="d-flex flex-row justify-content-start align-items-center mb-n3">
+        <span class="icon3-pending-in-queue ic-12"></span>
+        <span class="t-12 mx-1 gnc-color">Not Pushed</span>
+    </span>
+</ng-template>
+
+<ng-template #goalQueue>
+    <span class="d-flex flex-row justify-content-start align-items-center mb-n3">
+        <span class="icon3-pending-in-queue ic-12"></span>
+        <span class="t-12 mx-1 gnc-color">Queued For Push</span>
+    </span>
+</ng-template>
+
+<ng-template #goalError>
+    <span class="d-flex flex-row mt-1 justify-content-start cursor" (click)="openErrorState();$event.stopPropagation()">
+        <span class="icon2-failed" style="font-size: 12px;"><span class="path1"></span><span class="path2"></span><span
+                class="path3"></span></span>
+        <span class="t-12 danger-color mx-2">Error!</span>
+    </span>
+</ng-template>
+
+<ng-template #goalSuccess>
+    <div class="progress-bar mb-1 bpw-color" [style.width]="'110px'">
+        <div class="goal-progress" [style.width]="'100%'">
+        </div>
+    </div>
+    <span class="t-10 pw-color float-left mt-1">100% Completed</span>
+</ng-template>

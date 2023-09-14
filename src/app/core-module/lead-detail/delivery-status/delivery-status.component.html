@@ -31,7 +31,7 @@
 
   <div class="divider-line"></div>
 
-  <app-delivery-cards [context]="context" [deliveryData]="context === 'campaign' ? deliveryData['goals'] : (goalPushComponent ? deliveryData['proposal_lineItems'] : deliveryData['results'])" [goalPushComponent]="goalPushComponent"
+  <app-delivery-cards [context]="context" [deliveryData]="context === 'campaign' ? deliveryData['data'] : (goalPushComponent ? deliveryData['proposal_lineItems'] : deliveryData['data'])" [goalPushComponent]="goalPushComponent"
     class="p-3 d-flex flex-row"></app-delivery-cards>
 
   <div class="divider-line"></div>
@@ -39,14 +39,16 @@
   <div class="d-flex justify-content-between align-items-center p-3 float-right loadingAnim"
     [style.width]="expandDeliveryStatus ? '50%' : '100%'">
     <ng-container *ngIf="!goalPushComponent && isCampaign">
-      <div class="p-delivered text-nowrap sbh-10 pe-2" tooltip="{{ nonFormattedDeliveryData['total_delivered'] | formatNumberCommas : {'type':'currency'} }}" placement="top" container="body">
-        D: {{ deliveryData['total_delivered'] }}
+      <div class="p-delivered text-nowrap sbh-10 pe-2" tooltip="{{ deliveryData['total_delivered'] | formatNumberCommas : {'type':'currency'} }}" placement="top" container="body">
+        D: {{ deliveryData["total_delivered"] | formatNumber:
+          config?.locale ?? "" : { 'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': config?.maximumFractionDigits ?? 2 } }}
       </div>
       <div class="progress-bar">
-        <div class="progress" [style.width.%]="deliveryData['progress'] ? deliveryData['progress'] : 0"></div>
+        <div class="progress" [style.width.%]="(deliveryData['total_delivered']/deliveryData['total_booked'])*100"></div>
       </div>
-      <div class="p-booked text-nowrap sbh-10 ps-2" tooltip="{{ nonFormattedDeliveryData['total_booked'] | formatNumberCommas : {'type':'currency'} }}" placement="top" container="body">
-        B: {{ deliveryData['total_booked'] }}
+      <div class="p-booked text-nowrap sbh-10 ps-2" tooltip="{{ deliveryData['total_booked'] | formatNumberCommas : {'type':'currency'} }}" placement="top" container="body">
+        B: {{ deliveryData["total_booked"] | formatNumber:
+          config?.locale ?? "" : { 'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': config?.maximumFractionDigits ?? 2 } }}
       </div>
     </ng-container>
   </div>

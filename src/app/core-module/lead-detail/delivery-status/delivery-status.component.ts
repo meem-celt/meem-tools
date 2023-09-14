@@ -7,6 +7,8 @@ import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Utility } from 'src/app/_helper/utils';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
 	selector: 'delivery-status',
@@ -35,10 +37,17 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	routeMatch;
 	pushInitial = true;
 	trackedData = [];
+	config: any;
 
 	constructor(private service: ApiService, private dataShare: DataShareService, private cdr: ChangeDetectorRef,
 		private router: Router, private errorsHandling: ErrorHandlingService, public utils: UtilsService,
-		private notificationShare: NotificationShare, private mixpanelService: MixpanelService) { }
+		private notificationShare: NotificationShare, private mixpanelService: MixpanelService,
+		private preferences: PrefrencesService) {
+			this.preferences.getPreferences().subscribe(result => {
+				const index = result.findIndex(x => x['name'] === "campaign_summary_pane_config");
+				this.config = index > -1 && result[index] && result[index]['value'] ? result[index]['value'] : null;
+			  });
+		}
 
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes.id && changes.id.currentValue !== undefined) {
@@ -56,6 +65,9 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				this.componentStatus = 'Goal Delivery Status';
 				this.isCampaign = true;
 				this.context = 'campaign';
+			}
+			if (this.config) {
+				this.config = this.config[this.context];
 			}
 			if (this.routeMatch && this.context) {
 				this.id = changes.id.currentValue;
@@ -116,40 +128,24 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	}
 
 	getData(id) {
-		const queryString = '&'.concat(this.param, '=', id.toString());
+		let params = {};
+		let url = "core/goal/";
+		params[this.param] = id;
+		params["fields"] = this.config?.fields ?? "id,name,states_dict,booked_revenue,delivered_revenue";
 		if (this.context === 'proposal') {
-			let params = {
-				proposal: this.id,
-				depth: 1
-			}
-			this.service.getProposalLineItem('', params).subscribe((result: any) => {
-				this.deliveryData = result;
-				this.loaded = true;
-			})
-		} else {
-			this.service.getGoalDeliveryData(queryString)
-				.subscribe((result: any) => {
-					if (result && result.hasOwnProperty('goals') && result.goals.length > 0) {
-						result.goals.map(obj => {
-							Object.keys(obj).forEach((key, value) => {
-								if (key == 'state' && this.stateData.hasOwnProperty(obj[key])) {
-									this.stateData[obj[key]] += 1;
-								}
-							})
-						});
-					}
-					if(result.goals && Array.isArray(result.goals)) {
-						this.nonFormattedDeliveryData['total_delivered'] = 0;
-						this.nonFormattedDeliveryData['total_booked'] = 0;
-						result.goals.forEach(goal => {
-							this.nonFormattedDeliveryData['total_delivered'] += goal.deliveredRevenue;
-							this.nonFormattedDeliveryData['total_booked'] += goal.bookedRevenue							
-						});
-					}
-					this.deliveryData = result;
-					this.loaded = true;
-				});
+			url = "core/proposal_lineitem/";
+		} else if (this.context === 'campaign') {
+			url = "core/goal/";
 		}
+		lastValueFrom(this.service.getBaseURL(url.toString() + "?" + this.service.toQueryParams(params))).then(result => {
+			console.log(result)
+			if (result?.results.length > 0) {
+				this.deliveryData["data"] = result.results;
+				this.deliveryData["total_booked"] = this.deliveryData["data"].map(el => el.booked_revenue).reduce((partialSum, a) => partialSum + a, 0);
+				this.deliveryData["total_delivered"] = this.deliveryData["data"].map(el => el.delivered_revenue).reduce((partialSum, a) => partialSum + a, 0);
+				this.loaded = true;
+			}
+		});
 	}
 
 	getStateColor(object: any) {

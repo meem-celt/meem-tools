@@ -357,6 +357,27 @@ export class Utility {
     }
   }
 
+  static getValueFromInfiniteDepth(key: string, obj: any): any {
+    let value = '';
+    if (obj && Object.keys(obj).length) {
+      let keyArray = key.split('__');
+      if (keyArray) {
+        keyArray.forEach(key => {
+          if (obj[key] || obj[key] === 0) {
+            value = obj[key];
+            obj = value;
+          } else {
+            obj = {};
+          }
+        });
+      }
+    }
+    if (!Array.isArray(value) && typeof value == 'object') {
+      value = '';
+    }
+    return value;
+  }
+
   static setDateFormatBasedOnString(dateString) {
     let date;
     switch (dateString) {
