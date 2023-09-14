@@ -205,12 +205,14 @@ export class SimpleBulkOperationMultipleTabsComponent {
                 currentControl.setValue(data[mappingControl]);
               }
               currentControl.markAsTouched();
+              currentControl.markAsDirty();
             }
           });
         }
         if (index === formArray.controls.length - 1) {
           this.dataShare.setLoaderState({ loading: false });
           this.bulkForm.markAsUntouched();
+          this.cdr.detectChanges();
         }
       });
     }
