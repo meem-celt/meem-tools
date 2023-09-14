@@ -183,8 +183,8 @@ export class WizardService {
                     const keyForPatchReq = metaDataURL?.['keyForPatchReq'] && rowData?.[metaDataURL.keyForPatchReq] ? rowData[metaDataURL.keyForPatchReq] : (rowData?.id ?? '');
                     if (metaDataURL?.addResponseKey) {
                         if (Array.isArray(responseFromApi)) {
-                            if(metaDataURL?.includeResponseAsKey) {
-                                rowData = { ...rowData, ...{ [metaDataURL.includeResponseAsKey]: responseFromApi[index] } };
+                            if(metaDataURL.addResponseKey !== true) {
+                                rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi[index] } };
                             }
                             if (metaDataURL?.includeKeysFromResponse) {
                                 rowData = Utility.includeKeysFromJSON(responseFromApi[index], metaDataURL.includeKeysFromResponse);
