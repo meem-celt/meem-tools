@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
-import { FormGroup, FormArray } from '@angular/forms';
+import { FormGroup, FormArray, FormControl } from '@angular/forms';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { SimpleBulkOperationServiceMultipleTabs } from 'src/app/wizard-module/_service/simple-bulk-operation-multiple-tabs.service';
 import { SimpleBulkOperationService } from 'src/app/wizard-module/_service/simple-bulk-operation.service';
@@ -195,14 +195,16 @@ export class SimpleBulkOperationMultipleTabsComponent {
       formArray.controls.forEach((control, index) => {
         if (control['controls']) {
           Object.keys(control['controls']).forEach(subControl => {
+            bulkApplyMeta['paramMapping'] = {...bulkApplyMeta?.['paramMapping'], ... {'date' : 'date_range'}}
             const mappingControl = bulkApplyMeta?.['paramMapping']?.[subControl] ? bulkApplyMeta['paramMapping'][subControl] : subControl;
-            if (subControl && data.hasOwnProperty(mappingControl) && (this.bulkForm.controls[mappingControl].touched && this.bulkForm.controls[mappingControl].dirty)) {
-              control['controls'][subControl].setValue(data[mappingControl]);
-            }
-            if (data['startDate'] && data['endDate'] && subControl === 'date') {
-              let startDateTime: any = data['startDate'];
-              let endDateTime: any = data['endDate']
-              if (startDateTime && endDateTime) { control['controls']['date'].setValue([new Date(new Date(startDateTime).setHours(0, 0, 0)), new Date(new Date(endDateTime).setHours(23, 59, 59))]); }
+            if (subControl && mappingControl && (this.bulkForm?.controls?.[mappingControl]?.touched || this.bulkForm?.controls?.[mappingControl]?.dirty)) {
+              let currentControl: FormControl = control['controls'][subControl];
+              if (bulkApplyMeta?.['setValueUSingEval'].hasOwnProperty(mappingControl)) {
+                eval(bulkApplyMeta['setValueUSingEval'][mappingControl]);
+              } else if (data.hasOwnProperty(mappingControl)) {
+                currentControl.setValue(data[mappingControl]);
+              }
+              currentControl.markAsTouched();
             }
           });
         }
