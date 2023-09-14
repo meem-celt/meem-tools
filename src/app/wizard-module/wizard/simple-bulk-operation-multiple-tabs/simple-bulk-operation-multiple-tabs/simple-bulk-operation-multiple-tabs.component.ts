@@ -99,7 +99,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
       this.activeTabIndex = tabIndex;
       this.getCurrentTab(tabIndex);
     } else {
-      isUpdateCurrentTab ? this.wizardBulkService.updateFormOnTabSwitch(this.tabConfig, this.parentFormGroup) : '';
+      isUpdateCurrentTab ? this.wizardBulkService.updateFormOnTabSwitch(this.currentTab, this.parentFormGroup) : '';
     }
   }
 
