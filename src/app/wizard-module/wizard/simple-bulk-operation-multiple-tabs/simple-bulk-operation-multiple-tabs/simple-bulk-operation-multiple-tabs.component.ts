@@ -49,7 +49,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
   bulkFormConfiguration: any;
   bulkFormExternalData = {};
   updateBulkSubmit: number;
-  bulkForm:FormGroup;
+  bulkForm: FormGroup;
   initialLoad = false;
   activeTabIndex = 0;
   externalDataPrimaryForm;
@@ -67,7 +67,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes?.externalData?.currentValue) {
       if (!changes.externalData.firstChange) {
-         this.loadExternalData();
+        this.loadExternalData();
       } else {
         this.externalDataPrimaryForm = changes.externalData.currentValue;
       }
@@ -92,13 +92,20 @@ export class SimpleBulkOperationMultipleTabsComponent {
     this.resetPrimaryDataOnReload();
   }
 
+  changeTabOnReset(tabName) {
+    const tabIndex = this.tabs.findIndex(el => el.name === tabName);
+    this.simpleBulkService.removeNonAssociatedData({ 'secondFormGroup': this.secondFormGroup, 'arrayField': this.arrayField, });
+    this.activeTabIndex = tabIndex;
+    this.getCurrentTab(tabIndex);
+  }
+
   resetPrimaryDataOnReload() {
-    const reloadMetaConfig = this.currentTab?.meta['resetPrimaryDataOnReload'] ?? {};
-    if (reloadMetaConfig?.['resetTabOnLoad']) {
-      const index = this.tabs.findIndex(el => el.name === reloadMetaConfig?.['tabName']);
-      this.activeTabIndex = index;
-      this.getCurrentTab(index);
-    }
+    setTimeout(() => {
+      const reloadMetaConfig = this.currentTab?.meta['resetPrimaryDataOnReload'] ?? {};
+      if (reloadMetaConfig?.['resetTabOnLoad']) {
+       this.changeTabOnReset(reloadMetaConfig?.['tabName']);
+      }
+    }, 2000);
   }
 
   checkForSwitchTabsOnInitialLoad() {
@@ -106,13 +113,10 @@ export class SimpleBulkOperationMultipleTabsComponent {
       if (this.currentTab?.meta?.switchTabOnInitialLoad?.tabName && this.secondFormGroup) {
         const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
         if (formArray.value.length === 0) {
-          const tabIndex = this.tabs.findIndex(el => el.name === this.currentTab.meta.switchTabOnInitialLoad.tabName);
-          this.activeTabIndex = tabIndex;
-          this.getCurrentTab(tabIndex);
-          this.cdr.detectChanges();
+          this.changeTabOnReset(this.currentTab.meta.switchTabOnInitialLoad.tabName);
         }
       }
-    }, 2000);
+    }, 4000);
   }
 
   setFormLogic() {
@@ -122,7 +126,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
   }
 
   outputFormGroupBulkFormGroup(event) {
-     this.bulkForm = event;
+    this.bulkForm = event;
   }
 
   outputFormGroupParent(event) {
@@ -147,12 +151,12 @@ export class SimpleBulkOperationMultipleTabsComponent {
     this.currentTab = this.tabs[event];
     const getFormArrFields = async () => await this.wizardBulkService.setArrayFormGroup(this.tabs[event].formGroup, this.arrayField);
     getFormArrFields().then(formFields => {
-      if(formFields.length > 0) {
+      if (formFields.length > 0) {
         this.arrayFormField = formFields;
-        this.currentTab = this.tabs[event];
         this.currentSecondaryFormName = this.currentTab.formGroup;
         this.updatedSubmit = 0;
         this.updateBulkSubmit = 0;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -187,7 +191,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
       formArray.controls.forEach((control, index) => {
         if (control['controls']) {
           Object.keys(control['controls']).forEach(subControl => {
-            const mappingControl = bulkApplyMeta?.['paramMapping']?.[subControl] ? bulkApplyMeta['paramMapping'][subControl] :  subControl; 
+            const mappingControl = bulkApplyMeta?.['paramMapping']?.[subControl] ? bulkApplyMeta['paramMapping'][subControl] : subControl;
             if (subControl && data.hasOwnProperty(mappingControl) && (this.bulkForm.controls[mappingControl].touched && this.bulkForm.controls[mappingControl].dirty)) {
               control['controls'][subControl].setValue(data[mappingControl]);
             }
@@ -208,7 +212,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
 
   showModalBeforeSwitchingTabs(event) {
     const dialogMeta = this.tabs?.[0]?.meta?.['isShowDialogBeforeSwitch'] ?? '';
-    if(dialogMeta && this.secondFormGroup?.touched && this.secondFormGroup?.dirty) {
+    if (dialogMeta && this.secondFormGroup?.touched && this.secondFormGroup?.dirty) {
       this.utilService.showDialogBox(dialogMeta).subscribe((res: any) => {
         if (res) {
           this.dataShare.closeDialogBox();
@@ -222,7 +226,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
   submitForm(event: any, isBulkForm = false) {
     if (event) {
       if (isBulkForm) {
-         this.updateSecondaryFormUsingBulkForm(event);
+        this.updateSecondaryFormUsingBulkForm(event);
       }
       let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizard")), event, this.formConfiguration.fields);
       sessionStorage.setItem("wizard", JSON.stringify(data));

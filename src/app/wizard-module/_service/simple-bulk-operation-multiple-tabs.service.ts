@@ -63,8 +63,8 @@ export class SimpleBulkOperationServiceMultipleTabs {
                 overALlErrors = result.data.filter(el => el.hasOwnProperty('over_all_errors'));
                 finalResult = result.data.filter(el => !el.hasOwnProperty('over_all_errors'));
               }
-              if(result.results) {
-                finalResult = result.results;
+              if(Array.isArray(result)) {
+                finalResult = result;
               }
               this.simpleBulkService.removeNonAssociatedData(extraMeta);
               this.simpleBulkService.addValues(finalResult, extraMeta);
