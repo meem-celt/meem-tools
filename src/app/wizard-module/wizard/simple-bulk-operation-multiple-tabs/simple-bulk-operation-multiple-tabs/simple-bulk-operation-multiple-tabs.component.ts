@@ -92,18 +92,22 @@ export class SimpleBulkOperationMultipleTabsComponent {
     this.resetPrimaryDataOnReload();
   }
 
-  changeTabOnReset(tabName) {
+  changeTabOnReset(tabName, isUpdateCurrentTab = false) {
     const tabIndex = this.tabs.findIndex(el => el.name === tabName);
-    this.simpleBulkService.removeNonAssociatedData({ 'secondFormGroup': this.secondFormGroup, 'arrayField': this.arrayField, });
-    this.activeTabIndex = tabIndex;
-    this.getCurrentTab(tabIndex);
+    if(this.activeTabIndex !== tabIndex) {
+      this.simpleBulkService.removeNonAssociatedData({ 'secondFormGroup': this.secondFormGroup, 'arrayField': this.arrayField, });
+      this.activeTabIndex = tabIndex;
+      this.getCurrentTab(tabIndex);
+    } else {
+      isUpdateCurrentTab ? this.wizardBulkService.updateFormOnTabSwitch(this.tabConfig, this.parentFormGroup) : '';
+    }
   }
 
   resetPrimaryDataOnReload() {
     setTimeout(() => {
       const reloadMetaConfig = this.currentTab?.meta['resetPrimaryDataOnReload'] ?? {};
       if (reloadMetaConfig?.['resetTabOnLoad']) {
-       this.changeTabOnReset(reloadMetaConfig?.['tabName']);
+       this.changeTabOnReset(reloadMetaConfig?.['tabName'], true);
       }
     }, 2000);
   }

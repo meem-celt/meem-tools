@@ -31,6 +31,12 @@ export class SimpleBulkOperationServiceMultipleTabs {
     return arrayFormField;
   }
 
+  updateFormOnTabSwitch(tabConfig, parentFormGroup) {
+    if(tabConfig?.meta?.['updateFormOnTabSwitch']?.key && parentFormGroup.controls?.[tabConfig.meta['updateFormOnTabSwitch'].key]) {
+      parentFormGroup.controls[tabConfig.meta['updateFormOnTabSwitch'].key].updateValueAndValidity({ onlySelf: false, emitEvent: true });
+    }
+  }
+
   executionPlannerLogicForUDGoals(tabConfig, parentFormGroup, extraMeta, metaDataConfigData?) {
     if(this.subscription) {
       this.subscription.unsubscribe();
@@ -39,9 +45,7 @@ export class SimpleBulkOperationServiceMultipleTabs {
     this.parentFormGroup = parentFormGroup;
     if (tabConfig.meta?.getExecutionPlannerUDGoalsRecommendationAPI) {
       this.fetchOrSetDataBasedOnListenerValue(tabConfig.meta.getExecutionPlannerUDGoalsRecommendationAPI, 'recommendationData', parentFormGroup, extraMeta);
-      if(tabConfig?.meta?.['updateFormOnTabSwitch']?.key && parentFormGroup.controls?.[tabConfig.meta['updateFormOnTabSwitch'].key]) {
-        parentFormGroup.controls[tabConfig.meta['updateFormOnTabSwitch'].key].updateValueAndValidity({ onlySelf: false, emitEvent: true });
-      }
+      this.updateFormOnTabSwitch(tabConfig, parentFormGroup);
     }
   }
 
