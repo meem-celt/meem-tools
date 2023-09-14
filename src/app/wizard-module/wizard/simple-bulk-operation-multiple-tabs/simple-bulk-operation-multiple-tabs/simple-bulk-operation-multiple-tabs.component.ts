@@ -52,6 +52,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
   bulkForm:FormGroup;
   initialLoad = false;
   activeTabIndex = 0;
+  externalDataPrimaryForm;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
@@ -64,6 +65,13 @@ export class SimpleBulkOperationMultipleTabsComponent {
 
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes?.externalData?.currentValue) {
+      if (!changes.externalData.firstChange) {
+         this.loadExternalData();
+      } else {
+        this.externalDataPrimaryForm = changes.externalData.currentValue;
+      }
+    }
     if (changes?.errorResponseAfterSubmit?.currentValue) {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
       this.simpleBulkService.setErrorsForMultiInputFields(this.errorResponseAfterSubmit, formArray, this.parentFormGroup, this.tabConfig.meta);
@@ -77,6 +85,19 @@ export class SimpleBulkOperationMultipleTabsComponent {
     this.arrayField = this.tabConfig.meta?.arrayFieldName;
     if (this.secondaryElementTabName) {
       this.getTabConfigurations();
+    }
+  }
+
+  loadExternalData() {
+    this.resetPrimaryDataOnReload();
+  }
+
+  resetPrimaryDataOnReload() {
+    const reloadMetaConfig = this.currentTab?.meta['resetPrimaryDataOnReload'] ?? {};
+    if (reloadMetaConfig?.['resetTabOnLoad']) {
+      const index = this.tabs.findIndex(el => el.name === reloadMetaConfig?.['tabName']);
+      this.activeTabIndex = index;
+      this.getCurrentTab(index);
     }
   }
 

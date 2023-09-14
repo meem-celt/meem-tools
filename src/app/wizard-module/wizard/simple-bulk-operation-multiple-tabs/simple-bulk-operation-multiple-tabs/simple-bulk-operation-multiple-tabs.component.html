@@ -1,6 +1,6 @@
 <div class="d-flex justify-content-between col-12 px-4 pt-4" *ngIf="primaryFormName">
     <div class="pe-3 {{metaDataConfig.primaryFormCol ?? 'col-4'}}">
-        <app-common-form [formName]="primaryFormName" [submit]="updatedSubmit" [externalData]="externalData"
+        <app-common-form [formName]="primaryFormName" [submit]="updatedSubmit" [externalData]="externalDataPrimaryForm"
             (outputFormGroup)="outputFormGroupParent($event)" [column]="true"
             (processedValues)="savePrimaryProcessedData($event)" (values)="submitForm($event)"></app-common-form>
     </div>
