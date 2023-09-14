@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
 import { FormGroup, FormArray, FormControl } from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { debounceTime, Subscription } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { SimpleBulkOperationServiceMultipleTabs } from 'src/app/wizard-module/_service/simple-bulk-operation-multiple-tabs.service';
 import { SimpleBulkOperationService } from 'src/app/wizard-module/_service/simple-bulk-operation.service';
@@ -55,6 +55,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
   activeTabIndex = 0;
   externalDataPrimaryForm;
   isChangeTabOnResetSubscription: Subscription;
+  metaDataConfigDataSubscription: Subscription;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
@@ -65,6 +66,9 @@ export class SimpleBulkOperationMultipleTabsComponent {
     private cdr: ChangeDetectorRef) {
     this.isChangeTabOnResetSubscription = this.wizardBulkService.getChangeTabOnReset().subscribe(res => {
       res ? this.checkForSwitchTabsOnInitialLoad() : false;
+    });
+    this.metaDataConfigDataSubscription = this.wizardBulkService.getMetaDataConfigData().subscribe(res => {
+      this.metaDataConfigData = res;
     });
   }
 
@@ -144,6 +148,9 @@ export class SimpleBulkOperationMultipleTabsComponent {
 
   outputFormGroupSecondary(formGroup) {
     this.secondFormGroup = formGroup;
+    this.secondFormGroup.valueChanges.pipe(debounceTime(500)).subscribe(event => {
+      this.processDataForSummaryWidget(formGroup[this.arrayField]);
+    });
     this.outputFormListener.emit(formGroup);
     this.setFormLogic();
   }
@@ -179,7 +186,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
         'arrayFormField': this.arrayFormField,
         'formName': this.currentSecondaryFormName
       }
-      this.wizardBulkService.executionPlannerLogicForUDGoals(this.currentTab, this.parentFormGroup, extraMeta, this.metaDataConfigData);
+      this.wizardBulkService.executionPlannerLogicForUDGoals(this.currentTab, this.parentFormGroup, extraMeta);
     }
   }
 
@@ -255,6 +262,13 @@ export class SimpleBulkOperationMultipleTabsComponent {
   saveDataInSessionStorage(event) {
     let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event, this.formConfiguration.fields);
     sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
+  }
+
+  processDataForSummaryWidget(event) {
+    const config = this.currentTab.meta?.summaryWidget?.calculated_metrics;
+    // eval(config);
+    // this.metaDataConfigData = { ...this.metaDataConfigData };
+    this.cdr.detectChanges();
   }
 
   ngOnDestroy() {

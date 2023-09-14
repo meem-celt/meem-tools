@@ -13,8 +13,8 @@ export class SimpleBulkOperationServiceMultipleTabs {
   parentFormGroup: FormGroup;
   meta = {};
   subscription: Subscription;
-  metaDataConfigData = {};
   changeTabOnReset: EventEmitter<boolean> = new EventEmitter();
+  metaDataConfigData: EventEmitter<{}> = new EventEmitter();
   constructor(private api: ApiService, 
     private fieldCS: FieldControlService, 
     private simpleBulkService: SimpleBulkOperationService, 
@@ -38,7 +38,11 @@ export class SimpleBulkOperationServiceMultipleTabs {
     }
   }
 
-  executionPlannerLogicForUDGoals(tabConfig, parentFormGroup, extraMeta, metaDataConfigData?) {
+  getMetaData() {
+
+  }
+
+  executionPlannerLogicForUDGoals(tabConfig, parentFormGroup, extraMeta) {
     if(this.subscription) {
       this.subscription.unsubscribe();
     }
@@ -60,6 +64,7 @@ export class SimpleBulkOperationServiceMultipleTabs {
             let params = {};
             params = this.simpleBulkService.setParams(parentFormGroup, meta);
             this.dataShare.setLoaderState({ loading: true });
+            this.getMetaData();
             const api = meta?.apiType === 'get' ? this.api.getBaseURL(meta.url + this.api.toQueryParams(params)) : this.api.postBaseURL(meta.url, this.api.toQueryParams(params));
             lastValueFrom(api).then(result => {
               let finalResult = [];
@@ -102,6 +107,10 @@ export class SimpleBulkOperationServiceMultipleTabs {
 
   getChangeTabOnReset() {
     return this.changeTabOnReset;
+  }
+
+  getMetaDataConfigData() {
+    return this.metaDataConfigData;
   }
   
 }
