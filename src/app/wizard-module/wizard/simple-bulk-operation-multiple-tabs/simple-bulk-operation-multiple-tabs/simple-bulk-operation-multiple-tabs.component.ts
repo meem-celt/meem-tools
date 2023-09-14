@@ -92,12 +92,16 @@ export class SimpleBulkOperationMultipleTabsComponent {
     this.resetPrimaryDataOnReload();
   }
 
+  switchTabs(tab: number) {
+    this.activeTabIndex = tab;
+    this.getCurrentTab(tab);
+  }
+
   changeTabOnReset(tabName, isUpdateCurrentTab = false) {
     const tabIndex = this.tabs.findIndex(el => el.name === tabName);
     if(this.activeTabIndex !== tabIndex) {
       this.simpleBulkService.removeNonAssociatedData({ 'secondFormGroup': this.secondFormGroup, 'arrayField': this.arrayField, });
-      this.activeTabIndex = tabIndex;
-      this.getCurrentTab(tabIndex);
+      this.switchTabs(tabIndex);
     } else {
       isUpdateCurrentTab ? this.wizardBulkService.updateFormOnTabSwitch(this.currentTab, this.parentFormGroup) : '';
     }
@@ -220,14 +224,17 @@ export class SimpleBulkOperationMultipleTabsComponent {
 
   showModalBeforeSwitchingTabs(event) {
     const dialogMeta = this.tabs?.[0]?.meta?.['isShowDialogBeforeSwitch'] ?? '';
-    if (dialogMeta && this.secondFormGroup?.touched && this.secondFormGroup?.dirty) {
-      this.utilService.showDialogBox(dialogMeta).subscribe((res: any) => {
-        if (res) {
-          this.dataShare.closeDialogBox();
-          this.activeTabIndex = event;
-          this.getCurrentTab(event);
-        }
-      });
+    if (dialogMeta) {
+      if (this.secondFormGroup?.touched && this.secondFormGroup?.dirty) {
+        this.utilService.showDialogBox(dialogMeta).subscribe((res: any) => {
+          if (res) {
+            this.dataShare.closeDialogBox();
+            this.switchTabs(event);
+          }
+        });
+      } else {
+        this.switchTabs(event);
+      }
     }
   }
 
