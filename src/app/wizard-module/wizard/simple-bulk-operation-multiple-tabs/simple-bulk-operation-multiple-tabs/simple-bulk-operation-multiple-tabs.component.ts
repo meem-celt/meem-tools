@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
 import { FormGroup, FormArray, FormControl } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { SimpleBulkOperationServiceMultipleTabs } from 'src/app/wizard-module/_service/simple-bulk-operation-multiple-tabs.service';
 import { SimpleBulkOperationService } from 'src/app/wizard-module/_service/simple-bulk-operation.service';
@@ -53,6 +54,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
   initialLoad = false;
   activeTabIndex = 0;
   externalDataPrimaryForm;
+  isChangeTabOnResetSubscription: Subscription;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
@@ -61,6 +63,9 @@ export class SimpleBulkOperationMultipleTabsComponent {
     private utilService: UtilsService,
     private simpleBulkService: SimpleBulkOperationService,
     private cdr: ChangeDetectorRef) {
+    this.isChangeTabOnResetSubscription = this.wizardBulkService.getChangeTabOnReset().subscribe(res => {
+      res ? this.checkForSwitchTabsOnInitialLoad() : false;
+    });
   }
 
 
@@ -99,7 +104,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
 
   changeTabOnReset(tabName, isUpdateCurrentTab = false) {
     const tabIndex = this.tabs.findIndex(el => el.name === tabName);
-    if(this.activeTabIndex !== tabIndex) {
+    if (this.activeTabIndex !== tabIndex) {
       this.simpleBulkService.removeNonAssociatedData({ 'secondFormGroup': this.secondFormGroup, 'arrayField': this.arrayField, });
       this.switchTabs(tabIndex);
     } else {
@@ -111,20 +116,16 @@ export class SimpleBulkOperationMultipleTabsComponent {
     setTimeout(() => {
       const reloadMetaConfig = this.currentTab?.meta['resetPrimaryDataOnReload'] ?? {};
       if (reloadMetaConfig?.['resetTabOnLoad']) {
-       this.changeTabOnReset(reloadMetaConfig?.['tabName'], true);
+        this.changeTabOnReset(reloadMetaConfig?.['tabName'], true);
       }
     }, 2000);
   }
 
   checkForSwitchTabsOnInitialLoad() {
-    setTimeout(() => {
-      if (this.currentTab?.meta?.switchTabOnInitialLoad?.tabName && this.secondFormGroup) {
-        const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-        if (formArray.value.length === 0) {
-          this.changeTabOnReset(this.currentTab.meta.switchTabOnInitialLoad.tabName);
-        }
-      }
-    }, 4000);
+    if (this.currentTab?.meta?.switchTabOnInitialLoad?.tabName && this.secondFormGroup && !this.initialLoad) {
+      this.initialLoad = true;
+      this.changeTabOnReset(this.currentTab.meta.switchTabOnInitialLoad.tabName);
+    }
   }
 
   setFormLogic() {
@@ -144,15 +145,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
   outputFormGroupSecondary(formGroup) {
     this.secondFormGroup = formGroup;
     this.outputFormListener.emit(formGroup);
-    if (!this.initialLoad) {
-      this.setFormLogic();
-      this.initialLoad = true;
-      this.checkForSwitchTabsOnInitialLoad();
-    } else {
-      if (this.initialLoad) {
-        this.setFormLogic();
-      }
-    }
+    this.setFormLogic();
   }
 
   getCurrentTab(event) {
@@ -199,7 +192,6 @@ export class SimpleBulkOperationMultipleTabsComponent {
       formArray.controls.forEach((control, index) => {
         if (control['controls']) {
           Object.keys(control['controls']).forEach(subControl => {
-            bulkApplyMeta['paramMapping'] = {...bulkApplyMeta?.['paramMapping'], ... {'date' : 'date_range'}}
             const mappingControl = bulkApplyMeta?.['paramMapping']?.[subControl] ? bulkApplyMeta['paramMapping'][subControl] : subControl;
             if (subControl && mappingControl && (this.bulkForm?.controls?.[mappingControl]?.touched || this.bulkForm?.controls?.[mappingControl]?.dirty)) {
               let currentControl: FormControl = control['controls'][subControl];
@@ -263,6 +255,10 @@ export class SimpleBulkOperationMultipleTabsComponent {
   saveDataInSessionStorage(event) {
     let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event, this.formConfiguration.fields);
     sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
+  }
+
+  ngOnDestroy() {
+    this.isChangeTabOnResetSubscription.unsubscribe();
   }
 
 }

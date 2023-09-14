@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { EventEmitter, Injectable } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
 import { combineLatest, pairwise, debounceTime, lastValueFrom, forkJoin, Observable, catchError, Subscription } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
@@ -14,6 +14,7 @@ export class SimpleBulkOperationServiceMultipleTabs {
   meta = {};
   subscription: Subscription;
   metaDataConfigData = {};
+  changeTabOnReset: EventEmitter<boolean> = new EventEmitter();
   constructor(private api: ApiService, 
     private fieldCS: FieldControlService, 
     private simpleBulkService: SimpleBulkOperationService, 
@@ -70,6 +71,9 @@ export class SimpleBulkOperationServiceMultipleTabs {
               if(Array.isArray(result)) {
                 finalResult = result;
               }
+              if (this.meta?.['switchTabOnInitialLoad'] && Object.keys(finalResult).length === 0) {
+                this.changeTabOnReset.emit(true);
+              }
               this.simpleBulkService.removeNonAssociatedData(extraMeta);
               this.simpleBulkService.addValues(finalResult, extraMeta);
               this.setWarningsInSecondForm(extraMeta, overALlErrors);
@@ -95,4 +99,9 @@ export class SimpleBulkOperationServiceMultipleTabs {
       }
     }
   }
+
+  getChangeTabOnReset() {
+    return this.changeTabOnReset;
+  }
+  
 }
