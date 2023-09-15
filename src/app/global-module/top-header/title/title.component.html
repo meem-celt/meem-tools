@@ -70,7 +70,7 @@
             </div>
         </div>
 
-        <app-object-status *ngIf="appObjectState" [widgetStatus]="widgetStatus"></app-object-status>
+        <app-object-status class="d-flex" [widgetStatus]="widgetStatus" [states_dict]="pageDetails?.data?.states_dict"></app-object-status>
     </div>
 </ng-template>
 
