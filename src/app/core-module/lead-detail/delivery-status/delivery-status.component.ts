@@ -138,11 +138,14 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			url = "core/goal/";
 		}
 		lastValueFrom(this.service.getBaseURL(url.toString() + "?" + this.service.toQueryParams(params))).then(result => {
+			this.loaded = true;
 			if (result?.results.length > 0) {
 				this.deliveryData["data"] = result.results;
 				this.deliveryData["total_booked"] = this.deliveryData["data"].map(el => el.booked_revenue).reduce((partialSum, a) => partialSum + a, 0);
 				this.deliveryData["total_delivered"] = this.deliveryData["data"].map(el => el.delivered_revenue).reduce((partialSum, a) => partialSum + a, 0);
-				this.loaded = true;
+			} else {
+				this.deliveryData["total_booked"] = 0;
+				this.deliveryData["total_delivered"] = 0;
 			}
 		});
 	}

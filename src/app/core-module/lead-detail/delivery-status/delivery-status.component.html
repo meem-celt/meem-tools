@@ -44,7 +44,7 @@
           config?.locale ?? "" : { 'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': config?.maximumFractionDigits ?? 2 } }}
       </div>
       <div class="progress-bar">
-        <div class="progress" [style.width.%]="(deliveryData['total_delivered']/deliveryData['total_booked'])*100"></div>
+        <div class="progress" [style.width.%]="deliveryData['total_booked'] ? (deliveryData['total_delivered']/deliveryData['total_booked'])*100 : 0"></div>
       </div>
       <div class="p-booked text-nowrap sbh-10 ps-2" tooltip="{{ deliveryData['total_booked'] | formatNumberCommas : {'type':'currency'} }}" placement="top" container="body">
         B: {{ deliveryData["total_booked"] | formatNumber:
