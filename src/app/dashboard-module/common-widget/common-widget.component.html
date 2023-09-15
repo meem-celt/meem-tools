@@ -1,115 +1,41 @@
 <div [style.height.px]="height" class="d-flex flex-column">
-    <app-skelton-loader *ngIf="!initialLoad" [height]="height" backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
-    <div *ngIf="chartType != 'custom' && cardData.title" class="row options-row m-0 d-flex justify-content-between">
-        <div *ngIf="!(searchInput && cardData.card_type_name == 'A2V' && !expanded)" class="d-flex align-items-center pw-color">
-            <span class="sbh-14">{{ cardData.title }}</span>
-            <span *ngIf="cardData.chart_meta?.headerTooltip" class="icon3-info-2 ic-16 pl-1" [tooltip]="cardData.chart_meta.headerTooltip"></span>
-        </div>
-        <div *ngIf="globalFilter && formName && !formBottom" class="d-flex align-items-center flex-grow-1">
-            <app-common-form [formName]="formName" (values)="applyFilter($event)" [showLoader]="false"
-                [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
-        </div>
-        <div *ngIf="tabs?.length" class="d-flex align-items-center flex-grow-1 p-2">
-            <div class="table-tabs mx-1 py-1">
-                <a *ngFor="let tab of tabs; let i = index" [ngClass]="i == tabIndex ? 'active' : ''" 
-                    class="option py-1 px-2 m-1" (click)="tabIndex = i">
-                    <span class="t-12 px-1">{{ tab.displayName }}</span>
-                </a>
+    <app-skelton-loader *ngIf="!initialLoad" [height]="height" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
+    <div class="flex-column h-100" [ngClass]="initialLoad ? 'd-flex' : 'd-none'">
+        <dashboard-chart-header *ngIf="!customChart" [config]="config" [tabs]="tabs" [chartType]="chartType" [globalFilter]="globalFilter" 
+            [chartMetrics]="chartMetrics" [resultArrived]="resultArrived" [resultEmpty]="resultEmpty" [formName]="formName"
+            (expandEmit)="expandEmit.emit(true)" (filterEmit)="applyFilter($event)" (searchEmit)="search($event)"
+            (switchChartEmit)="switchChart($event)" (tabIndexEmit)="tabIndex = $event" [expanded]="expanded"
+            (downloadEmit)="downloadFile()" [mini]="mini"></dashboard-chart-header>
+        <div *ngIf="!customChart && (!resultArrived || (resultArrived && resultEmpty))" 
+            class="flex-grow-1 justify-content-center align-items-center">
+            <app-common-loader *ngIf="!resultArrived"></app-common-loader>
+            <div *ngIf="resultArrived && resultEmpty" [style]="'transform: scale(' + scale + ');'"
+                class="container h-100 text-center d-flex align-items-center justify-content-center flex-column">
+                <img src="assets/images/DashboardEmptyState.svg" alt="Dashboard Empty" class="mb-3"/>
+                <br />
+                <span class="t-10 cg-color">Unfortunately, there is no data available to be shown in this section.</span>
             </div>
         </div>
-        <div class="d-flex align-items-center">
-            <div *ngIf="chartMetrics.length > 0 && legend === 'top'" class="p-2 mx-2 series-indicators d-flex background-midnight-express-color justify-content-end">
-                <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
-                    <span class="circtangle mr-1" [style]="'background-color: ' + colors[i] + ';'"></span>
-                    <span class="t-10 cg-color">{{ metric.name }}</span>
-                </div>
+        <ng-container *ngIf="(resultArrived || scrollApi) && !resultEmpty">
+            <div [ngSwitch]="true" class="flex-grow-1 flex-shrink-1">
+                <dashboard-line-bar-chart *ngSwitchCase="['Line', 'Bar', 'Combine'].includes(chartType)" [config]="config" 
+                    [type]="chartType" [expanded]="expanded" [data]="data" [globalFilter]="globalFilter" [subFilter]="subFilter"
+                    [mini]="mini" (metricsEvent)="chartMetrics = $event"></dashboard-line-bar-chart>
+                <dashboard-donut-pie-chart *ngSwitchCase="['Donut', 'Pie'].includes(chartType)" [config]="config" 
+                    [type]="chartType" [data]="data" (empty)="resultsArrived(true)"></dashboard-donut-pie-chart>
+                <dashboard-progress-chart *ngSwitchCase="chartType == 'Progress'" [config]="config" [data]="data"
+                    [mini]="mini"></dashboard-progress-chart>
+                <dashboard-table-chart *ngSwitchCase="chartType == 'Table'" [config]="config" [expanded]="expanded" 
+                    [data]="data" [subFilter]="subFilter" (scrollEmit)="scroll()"
+                    (searchFieldsEmit)="searchFields = $event" [globalFilter]="globalFilter"></dashboard-table-chart>
+                <dashboard-scorecard-chart *ngSwitchCase="chartType == 'Scorecard'" [config]="config" [data]="data" 
+                    [bottomData]="bottomData" [mini]="mini" [clickability]="clickability"></dashboard-scorecard-chart>
+                <dashboard-list-pie-chart *ngSwitchCase="chartType == 'ListPie'" [config]="config"></dashboard-list-pie-chart>
+                <dashboard-notch-hover-chart *ngSwitchCase="chartType == 'NotchHover'" [config]="config" 
+                    [data]="data"></dashboard-notch-hover-chart>
+                <app-info *ngSwitchCase="chartType == 'Info'" [height]="height"></app-info>
+                <app-today *ngSwitchCase="chartType == 'Today'"></app-today>
             </div>
-            <div *ngIf="['Line', 'Bar', 'Combine', 'Table', 'MultiTable'].includes(chartType) && resultArrived && !resultEmpty" class="d-flex">
-                <span *ngIf="['Table', 'MultiTable'].includes(chartType) && searchable" class="d-inline-flex ml-3 mr-2" 
-                    (clickOutside)="searchInput = (searchValue.length !== 0)">
-                    <span class="icon2-search ic-16 pl-0 cursor" (click)="searchInput = !searchInput"
-                        [ngClass]="searchInput ? 'w-color' : 'l-color'"></span>
-                    <span *ngIf="searchInput" class="pl-1 position-relative">
-                        <span *ngIf="searchValue.length > 0" class="icon2-cross ic-10 l-color search-cross cursor position-absolute" 
-                            (click)="searchValue = ''; onSearchValueChanges('')"></span>
-                        <input class="material-text-field w-color t-14" type="text" placeholder="Search"
-                            (ngModelChange)="onSearchValueChanges($event)" [(ngModel)]="searchValue" appPrefixFocus />
-                    </span>
-                </span>
-                <span *ngIf="downloadable" class="icon2-download ic-16 l-color ml-3 mr-2 cursor" (click)="download = download + 1"></span>
-                <div *ngIf="chartSwitch?.length" class="date-toggler row ml-3 mr-2">
-                    <a *ngFor="let chart of chartSwitch; let i = index" [ngClass]="activeChart == i ? 'active' : ''" class="option t-10 op5" 
-                        (click)="activeChart != i && switchChart(i)">
-                        <span [ngClass]="chart.icon" class="ic-12"></span>
-                    </a>
-                </div>
-                <span class="ic-16 l-color ml-3 mr-2 cursor" [ngClass]="expanded ? 'icon2-collapse' : 'icon2-expand'" (click)="expand()"></span>
-            </div>
-        </div>
-    </div>
-    <div *ngIf="globalFilter && formName && formBottom" class="row options-row m-0 pl-2 d-flex align-items-center">
-        <div class="pl-1">
-            <app-common-form [formName]="formName" (values)="applyFilter($event)" [showLoader]="false"
-                [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
-        </div>
-    </div>
-    <div *ngIf="cardData?.chart_meta?.message" class="row m-0 py-1 d-flex note-message">
-        <span class="t-12 mx-3 my-2 px-4 py-2 font-italic note dark rounded ts6">{{ cardData.chart_meta.message }}</span>
-    </div>
-    <div *ngIf="chartMetrics.length > 0 && legend === 'bottom'" class="p-2 mx-3 mt-3 series-indicators d-flex background-midnight-express-color">
-        <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
-            <span class="circtangle mr-1" [style]="'background-color: ' + colors[i] + ';'"></span>
-            <span class="t-10 cg-color">{{ metric.name }}</span>
-        </div>
-    </div>
-    <div *ngIf="!resultArrived || (resultArrived && resultEmpty)" class="flex-grow-1 justify-content-center align-items-center">
-        <dashboard-loader *ngIf="!resultArrived"></dashboard-loader>
-        <dashboard-empty *ngIf="resultArrived && resultEmpty"></dashboard-empty>
-    </div>
-    <div [ngSwitch]="chartType" [ngClass]="initialLoad && resultArrived && !resultEmpty ? 'd-block' : 'd-none'"
-        class="flex-grow-1 flex-shrink-1">
-        <dashboard-scorecard-chart *ngSwitchCase="'Scorecard'" [cardData]="cardData" 
-            (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
-            (emptyEvent)="emitFunction('resultEmpty', $event)" [params]="params" [paramsChanged]="paramsChanged" 
-            [filtersMixpanel]="filtersMixpanel"></dashboard-scorecard-chart>
-        <dashboard-line-bar-chart *ngSwitchCase="'Line'" [cardData]="cardData" [subFilter]="subFilter"
-            (loadedEvent)="emitFunction('initialLoad', $event)" [download]="download" (downloadable)="emitFunction('downloadable', $event)"
-            (resultsArrivedEvent)="emitFunction('resultArrived', $event)" (emptyEvent)="emitFunction('resultEmpty', $event)" 
-            [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params"
-            [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel"></dashboard-line-bar-chart>
-        <dashboard-line-bar-chart *ngSwitchCase="'Bar'" [cardData]="cardData" [subFilter]="subFilter"
-            (loadedEvent)="emitFunction('initialLoad', $event)" [download]="download" (downloadable)="emitFunction('downloadable', $event)"
-            (resultsArrivedEvent)="emitFunction('resultArrived', $event)" (emptyEvent)="emitFunction('resultEmpty', $event)" 
-            [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params"
-            [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel"></dashboard-line-bar-chart>
-        <dashboard-line-bar-chart *ngSwitchCase="'Combine'" [cardData]="cardData" [subFilter]="subFilter"
-            (loadedEvent)="emitFunction('initialLoad', $event)" [download]="download" (downloadable)="emitFunction('downloadable', $event)"
-            (resultsArrivedEvent)="emitFunction('resultArrived', $event)" (emptyEvent)="emitFunction('resultEmpty', $event)" 
-            [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params"
-            [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel"></dashboard-line-bar-chart>
-        <dashboard-donut-pie-chart *ngSwitchCase="'Donut'" [cardData]="cardData" 
-            (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
-            (emptyEvent)="emitFunction('resultEmpty', $event)" [type]="chartType" [params]="params" 
-            [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel"></dashboard-donut-pie-chart>
-        <dashboard-donut-pie-chart *ngSwitchCase="'Pie'" [cardData]="cardData" 
-            (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
-            (emptyEvent)="emitFunction('resultEmpty', $event)" [type]="chartType" [params]="params" 
-            [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel"></dashboard-donut-pie-chart>
-        <dashboard-table-chart *ngSwitchCase="'Table'" [cardData]="cardData" (downloadable)="emitFunction('downloadable', $event)"
-            (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
-            (emptyEvent)="emitFunction('resultEmpty', $event)" [expanded]="expanded" [params]="params" [download]="download"
-            [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel" [searchValue]="searchValue" [subFilter]="subFilter"
-            [recheck]="recheck" (searchable)="emitFunction('searchable', $event)"></dashboard-table-chart>
-        <dashboard-progress-chart *ngSwitchCase="'Progress'" [cardData]="cardData" 
-            (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
-            (emptyEvent)="emitFunction('resultEmpty', $event)" [params]="params" [paramsChanged]="paramsChanged" 
-            [filtersMixpanel]="filtersMixpanel"></dashboard-progress-chart>
-        <dashboard-multi-table-chart *ngSwitchCase="'MultiTable'" [cardData]="cardData"  [expanded]="expanded"
-            (loadedEvent)="emitFunction('initialLoad', $event); emitFunction('resultArrived', $event)" [download]="download"
-            [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel" [searchValue]="searchValue" [params]="params"
-            (outputTabs)="tabIndex = 0; tabs = $event" [tabIndex]="tabIndex" (searchable)="emitFunction('searchable', $event)"
-            (downloadable)="emitFunction('downloadable', $event)" [recheck]="recheck"></dashboard-multi-table-chart>
-        <dashboard-custom-chart *ngSwitchCase="'Custom'" [cardData]="cardData" 
-            (expandEmit)="expand()"></dashboard-custom-chart>
+        </ng-container>
     </div>
 </div>

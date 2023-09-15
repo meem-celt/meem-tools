@@ -1,16 +1,17 @@
-import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { BsDaterangepickerDirective, BsDatepickerConfig, BsDatepickerViewMode } from 'ngx-bootstrap/datepicker';
 import { addDays, endOfMonth, startOfMonth } from 'date-fns/esm';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
+import { addMonths } from 'date-fns/esm';
 
 @Component({
   selector: 'app-month-range-picker',
   templateUrl: './month-range-picker.component.html',
   styleUrls: ['./month-range-picker.component.scss']
 })
-export class MonthRangePickerComponent implements AfterViewInit {
+export class MonthRangePickerComponent implements OnInit, AfterViewInit {
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
   @Input() preselect: any;
@@ -51,6 +52,11 @@ export class MonthRangePickerComponent implements AfterViewInit {
     this.dataShare.toggleIsDirectiveClose(event);
   }
 
+  ngOnInit() {
+    if (this.fields?.["metaData"]?.["adaptivePosition"]) {
+      this.bsConfig.adaptivePosition = true;
+    }
+  }
 
   ngAfterViewInit() {
     this.fields["queryOperator"] = "__range";
@@ -61,6 +67,7 @@ export class MonthRangePickerComponent implements AfterViewInit {
         const startMonth = `${new Date(val.split(',')[0]).toLocaleString('default', { month: 'short' })} '${new Date(val.split(',')[0]).getUTCFullYear() % 100}`;
         const endMonth = `${new Date(val.split(',')[1]).toLocaleString('default', { month: 'short' })} '${new Date(val.split(',')[1]).getUTCFullYear() % 100}`;
         this.datePickerRangeRef.nativeElement.value = `${startMonth} - ${endMonth}`;;
+        val && val?.split(',')?.[0] && val?.split(',')?.[1] ? this.preselect = [new Date(val.split(',')[0]), new Date(val.split(',')[1])] : '';
       }
     });
     this.dataShare.getToggleCloseDatePicker().subscribe(event => {
@@ -77,11 +84,14 @@ export class MonthRangePickerComponent implements AfterViewInit {
       this.setDisabledValue();
     }
     if (this.fields.metaData) {
-      if (this.fields.metaData.defaultValue) {
+      if (this.fields.metaData.hasOwnProperty('defaultValue') && !this.form['isEditForm']) {
         let defaultmonthRange = [];
         let yesterday = addDays(new Date(), -1);
         if (this.fields.metaData.defaultValue === 'last year') {
           defaultmonthRange = [new Date(yesterday.getFullYear() - 1, yesterday.getMonth() + 1, 1), yesterday];
+        } else if (typeof this.fields.metaData.defaultValue == 'number') {
+          let previousMonth = addMonths(yesterday, (-1 * this.fields.metaData.defaultValue));
+          defaultmonthRange = [new Date(previousMonth.getFullYear(), previousMonth.getMonth(), 1), yesterday];
         } else {
           defaultmonthRange = [new Date(yesterday.getFullYear(), yesterday.getMonth(), 1), yesterday];
         }
@@ -130,6 +140,7 @@ export class MonthRangePickerComponent implements AfterViewInit {
       value = new Date(event[0].getTime() - event[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(endOfMonth(event[1]).getTime() - endOfMonth(event[1]).getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
     }
     this.form.controls[this.fields.key].setValue(value);
+    this.form.controls[this.fields.key].markAsDirty();
   }
 
   setDisabledValue() {

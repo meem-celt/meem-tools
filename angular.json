@@ -35,12 +35,13 @@
             },
             "styles": [
               "./node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "./node_modules/ngx-bootstrap/datepicker/bs-datepicker.css",
-              "node_modules/chartist/dist/chartist.css",
-              "node_modules/@circlon/angular-tree-component/css/angular-tree-component.css",
+              "./node_modules/ngx-bootstrap/datepicker/bs-datepicker.css",              
+              "./node_modules/@circlon/angular-tree-component/css/angular-tree-component.css",
               "src/styles.scss"
             ],
-            "scripts": [],
+            "scripts": [
+              "./node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
+            ],
             "baseHref": "/phoenix/",
             "optimization": true,
             "outputHashing": "all",
@@ -123,10 +124,12 @@
             "styles": [
               "./node_modules/bootstrap/dist/css/bootstrap.min.css",
               "./node_modules/ngx-bootstrap/datepicker/bs-datepicker.css",
-              "node_modules/chartist/dist/chartist.css",
+              "./node_modules/@circlon/angular-tree-component/css/angular-tree-component.css",
               "src/styles.scss"
             ],
-            "scripts": []
+            "scripts": [
+              "./node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
+            ]
           }
         },
         "deploy": {

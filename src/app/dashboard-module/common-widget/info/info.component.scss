@@ -1,0 +1,45 @@
+@import 'voiro-color';
+
+.card {
+    background-color: $valhalla;
+    
+    .danger {
+        color: $danger_color !important;
+    }
+
+    .warning {
+        color: $warning_color !important;
+    }
+
+    .info {
+        color: $info_color !important;
+    }
+    
+    .vertical-line-end {
+        border-right: 1px solid $midnight-express;
+    }
+
+    span {
+        letter-spacing: 0.67px;
+        display: block;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+}
+
+.icon {
+    color: #676976
+}
+
+.bgcolor:hover span{
+    color: white !important;
+    transform: scale(1.05);
+}
+
+.cursor:hover span {
+    transform: scale(1.05);
+}
+
+hr {
+    opacity: 1 !important;
+}

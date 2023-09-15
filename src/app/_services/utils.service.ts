@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { lastValueFrom, Observable } from 'rxjs';
-import { ClientNameConventionService } from './clientNameConvention.service';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
 import { PageComponentActionsService } from './pageConfig.service';
@@ -13,12 +12,13 @@ import { AppConfig } from '../app.config';
 import { Utility } from '../_helper/utils';
 import { environment } from 'src/environments/environment';
 import { differenceInMinutes } from 'date-fns/esm';
+import { BaseInputField } from '../shared-module/custom-forms/base-input.field';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UtilsService {
-  constructor(private clientNameService: ClientNameConventionService,
+  constructor(
     private service: ApiService,
     private router: Router,
     private dataShare: DataShareService,
@@ -31,9 +31,9 @@ export class UtilsService {
 
   checkForClientNameConvention() {
     let clientNameConvention = [];
-    this.clientNameService.getClientNameConventions().subscribe(result => {
-      if (result && Array.isArray(result)) {
-        clientNameConvention = result;
+    this.service.getConfiguration('type=ClientNameConvention').subscribe(result => {
+      if (result?.[0]?.config && Array.isArray(result[0].config)) {
+        clientNameConvention = result[0].config;
       }
     });
     return clientNameConvention;
@@ -41,9 +41,10 @@ export class UtilsService {
 
   setClientNameConvention(name: string) {
     let conventionName = name;
-    this.clientNameService.getClientNameConventions().subscribe(clientNameConventions => {
+    this.service.getConfiguration('type=ClientNameConvention').subscribe(result => {
+      let clientNameConventions = result?.[0]?.config;
       if (clientNameConventions && Array.isArray(clientNameConventions)) {
-        const index = clientNameConventions.findIndex(el => el.identifiers.toLowerCase() === name.toLowerCase());
+        const index = clientNameConventions.findIndex(el => el.identifier.toLowerCase() === name.toLowerCase());
         if (index >= 0) {
           conventionName = clientNameConventions[index]['value'].toString();
         }
@@ -170,6 +171,18 @@ export class UtilsService {
         this.errorsHandling.add(data);
       }
     }
+    if (res.hasOwnProperty('non_field_warnings')) {
+      if (res['non_field_warnings'].length > 0) {
+        let data = {
+          "name": title?title:'Warnings',
+          "errorsCount": res['non_field_warnings'].length,
+          "lastModified": new Date(),
+          "errorDetails": res.non_field_warnings,
+          "errorType": 'warnings'
+        }
+        this.errorsHandling.add(data);
+      }
+    }
     if (res.hasOwnProperty('field_errors')) {
       if (res['field_errors'].length > 0) {
         let data = {
@@ -189,7 +202,7 @@ export class UtilsService {
   }
 
   getDetailPageUrl(type: string, id: string, base_url = true, slash = false) {
-    let url = slash ? '/{prefix}/{page}/' : '{prefix}/{page}/';
+    let url = (slash ? '/' : '') + '{prefix}/{page}/';
     url = url.replace('{prefix}', (['advertiser', 'brand', 'agency'].includes(type) ? 'channels' : 'core'));
     let icon = '';
     let tooltip = '';
@@ -202,6 +215,8 @@ export class UtilsService {
       case 'campaignadtarget': 
       case 'goal': 
         url = url.replace('{page}', 'goalDetail');
+        icon = 'icon2-goals';
+        tooltip = 'Goal';
         break;
       case 'lead': 
         url = url.replace('{page}', 'leadDetail');
@@ -209,15 +224,20 @@ export class UtilsService {
         tooltip = 'Lead';
         break;
       case 'lineItem': 
+      case 'lineitem':
         url = url.replace('{page}', 'lineItemDetail');
         icon = 'icon2-line-item';
         tooltip = 'Line Item';
         break;
       case 'proposal': 
         url = url.replace('{page}', 'proposalDetail');
+        icon = "icon3-proposal";
+        tooltip = "Proposal";
         break;
       case 'proposalLineItem': 
         url = url.replace('{page}', 'proposalLineItemDetail');
+        icon = "icon3-proposal-line-item";
+        tooltip = "Proposal Line Item";
         break;
       case 'advertiser': 
         url = url.replace('{page}', 'advertiser');
@@ -226,9 +246,13 @@ export class UtilsService {
         break;
       case 'brand': 
         url = url.replace('{page}', 'brand');
+        icon = 'icon2-brand';
+        tooltip = 'Brand';
         break;
       case 'agency': 
         url = url.replace('{page}', 'agency');
+        icon = 'icon2-agency';
+        tooltip = 'Agency';
         break;
       default:
         break;
@@ -302,11 +326,12 @@ export class UtilsService {
 
   async setClientNameConventionForSentence(name: string, exactMatch = false) {
     if (name) {
-      await lastValueFrom(this.clientNameService.getClientNameConventions()).then(clientNameConvention => {
+      await lastValueFrom(this.service.getConfiguration('type=ClientNameConvention')).then(result => {
+        let clientNameConvention = result?.[0]?.config;
         if (clientNameConvention && Array.isArray(clientNameConvention)) {
           for (let i = 0; i < clientNameConvention.length; i++) {
             let el = clientNameConvention[i];
-            let exact = el.identifiers;
+            let exact = el.identifier;
             if (exactMatch) {
               if (name == exact) {
                 name = el.value;
@@ -485,6 +510,10 @@ export class UtilsService {
           if (['array', 'approvers'].includes(configs.dataDict[key]?.pipe)) {
             metaValue = metaValue.join(", ");
           }
+          if (configs.dataDict?.[key]?.['secondaryKey'] && (metaValue || (typeof (metaValue) === 'number' && !isNaN(metaValue)))) {
+            const secondaryKeyValue = this.getValueFromInfiniteDepth(configs.dataDict[key].secondaryKey, data);
+            metaValue = metaValue + (secondaryKeyValue ? (' / ' + secondaryKeyValue) : (configs.dataDict?.[key]?.['notAvailableText'] ? ' / ' + configs.dataDict[key]['notAvailableText'] : ''));
+          }
         }
         let config = configs.dataDict[key];
         if (config?.iconsReform) {
@@ -568,13 +597,6 @@ export class UtilsService {
     }
     return value;
   }
-  
-  addEntityTab(entityDetails) {
-    if (entityDetails.hasOwnProperty('meta') && entityDetails['meta'].hasOwnProperty('show_datatable')
-      && entityDetails['meta']['show_datatable']) {
-      this.dataShare.setEntityTab(entityDetails);
-    }
-  }
 
   getStrWithoutUnderscores(key: string) {
     return key.toUpperCase().split('_').join(' ');
@@ -641,14 +663,14 @@ export class UtilsService {
     return obj;
   }
   
-  setToasterHTML(status: string, text: string, closeButtonText? :string) {
+  setToasterHTML(status: string, text: string, closeButtonText? :string , multipleErrors?) {
     let spinner = '';
     switch (status) {
       case ('success'):
         spinner = `<span class="icon2-ready" style="font-size: 14px;}"><span class="path1"></span><span class="path2"></span></span>`;
         break;
       case ('generating'):
-        spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
+        spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only"></span></div>';
         break;
       case ('warning'):
         spinner = '<div class="icon3-info sbh-20 text-primary" role="status"></div>';
@@ -656,7 +678,15 @@ export class UtilsService {
       default:
         break;
     }
-    this.setToast('', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` }, closeButtonText);
+    let snackbarText = !multipleErrors ? text : '';
+    if(multipleErrors && Array.isArray(multipleErrors)) {
+      let innerText = ''
+      multipleErrors.forEach(error => {
+        innerText += `<div class="mt-1">${error}&nbsp;&nbsp;</div>`
+      });
+      snackbarText = `<div class="mx-0>${innerText}</div>`
+    }
+    this.setToast('', { html: spinner + `<span class="ms-2 d-color sbh-14">${snackbarText} &nbsp;&nbsp;</span>` }, closeButtonText);
   }
 
   isFileExtensionMatching(filename, extensions) {
@@ -689,8 +719,22 @@ export class UtilsService {
     return {'name': name, 'type' : type, 'previousValue' : value};
   }
 
-  getcommaSeparatedNumber(value, locale, options?): any {
-    return value.toLocaleString(locale, options);
+  getcommaSeparatedNumber(value: number, locale: string, options?: any) {
+    if (value == null) {
+      value = 0;
+    }
+    let maximumFractionDigits = options['maximumFractionDigits'];
+    let regex = new RegExp('\\D' + '0'.repeat(Number(maximumFractionDigits)) + '$');
+    let formattedValue = value.toLocaleString(locale, options);
+    formattedValue = formattedValue.replace(regex, '');
+
+    let decimalSplit = formattedValue.split('.');
+    let decimalCount = decimalSplit?.[1]?.length ?? 0;
+
+    if (decimalCount) {
+      formattedValue = formattedValue + (decimalCount == 0 ? '.' : '') + '0'.repeat(maximumFractionDigits - decimalCount);
+    }
+    return formattedValue;
   }
 
   getValueFromInfiniteDepth(key: string, obj: any): any {
@@ -731,7 +775,7 @@ export class UtilsService {
             {
               isHidden : metaInfo['isDiscardButtonDisable'] ? metaInfo['isDiscardButtonDisable'] : false,
               text: metaInfo['discardText'] ? metaInfo['discardText'] : "No",
-              class: metaInfo['discardClass'] ? metaInfo['discardClass'] : "btn btn-light btn-lg sbh-14 d-color mr-2",
+              class: metaInfo['discardClass'] ? metaInfo['discardClass'] : "btn btn-light btn-lg sbh-14 d-color me-2",
               onClick: () => {
                 observer.next(false);
               }
@@ -755,12 +799,12 @@ export class UtilsService {
   
   getUrlBasedOnContentType(type) {
     switch(type) {
-      case 'Lead' : return this.config.lead.replace(this.config.baseUrl,'');
-      case 'Campaign' : return this.config.campaign.replace(this.config.baseUrl,'');
-      case 'Line item' : return this.config.lineItem.replace(this.config.baseUrl,'');
-      case 'Proposal' : return this.config.proposal.replace(this.config.baseUrl,'');
-      case 'Proposal line item' : return this.config.proposalLineItem.replace(this.config.baseUrl,'');
-      case 'Campaign ad target': return this.config.goal.replace(this.config.baseUrl,'');
+      case 'Lead':case 'lead': return this.config.lead.replace(this.config.baseUrl,'');
+      case 'Campaign': case 'campaign': return this.config.campaign.replace(this.config.baseUrl,'');
+      case 'lineitem': case 'lineItem': case 'Line item': return this.config.lineItem.replace(this.config.baseUrl,'');
+      case 'Proposal': return this.config.proposal.replace(this.config.baseUrl,'');
+      case 'Proposal line item': return this.config.proposalLineItem.replace(this.config.baseUrl,'');
+      case 'campaignadtarget': case 'Campaign ad target': return this.config.goal.replace(this.config.baseUrl,'');
       case 'Advertiser': return this.config.advertiser.replace(this.config.baseUrl,'');
       case 'Brand': return this.config.brand.replace(this.config.baseUrl,'');
       case 'Agency': return this.config.agency.replace(this.config.baseUrl,'');
@@ -771,8 +815,8 @@ export class UtilsService {
 
   isObjectEmpty(obj: any): boolean {
     let isEmpty = true;
-    for(let key in obj) {
-      if(obj[key]) {
+    for (let key in obj) {
+      if (obj[key]) {
         isEmpty = false;
         break;
       }
@@ -811,26 +855,34 @@ export class UtilsService {
     return noTargetingServers;
   }
   
-  setSubmitData(existingData: any, updateData: any) {
-    let returnData: any;
-    let customFieldsData: any;
-    let extraFieldsData: any;
+  setSubmitData(existingData: any, updateData: any, fields?: BaseInputField<any>[]) {
+    let customFieldKeys = [];
+    let returnData = {};
+    let customFieldsData = {};
+    if (fields && Array.isArray(fields)) {
+      fields.forEach(el => {
+        if (el.metaData?.['isCustomField']) {
+          let key = el.metaData?.['customFieldDict'] ?? 'customFields';
+          if (!customFieldKeys.includes(key)) {
+            customFieldKeys.push(key);
+          }
+        }
+      });
+    } else {
+      customFieldKeys.push('customFields');
+    }
     if (!existingData) {
       existingData = {};
     }
-    if (existingData['customFields'] && updateData['customFields']) {
-      customFieldsData = { ...existingData["customFields"], ...updateData["customFields"] };
-    }
-    if (existingData['extra_data'] && updateData['extra_data']) {
-      extraFieldsData = { ...existingData["extra_data"], ...updateData["extra_data"] };
-    }
+    customFieldKeys.forEach(customFieldKey => {
+      if (existingData[customFieldKey] && updateData[customFieldKey]) {
+        customFieldsData[customFieldKey] = { ...existingData[customFieldKey], ...updateData[customFieldKey] };
+      }
+    });
     returnData = { ...existingData, ...updateData };
-    if (customFieldsData) {
-      returnData['customFields'] = customFieldsData;
-    }
-    if (extraFieldsData) {
-      returnData['extra_data'] = extraFieldsData;
-    }
+    Object.keys(customFieldsData).forEach(customFieldKey => {
+      returnData[customFieldKey] = customFieldsData[customFieldKey];
+    });
     return returnData;
   }
 
@@ -896,14 +948,72 @@ export class UtilsService {
       const endDateParam = currentConfigMeta['setParamsByDateString']['endDateParam'];
       let finalParams = {};
       let dateFormatData = Utility.setDateFormatBasedOnString(key);
-      if(Array.isArray(dateFormatData) && dateFormatData.length === 2  && (startDateParam || endDateParam)) {
-        startDateParam ? finalParams[startDateParam] = dateFormatData[0] : '';
-        endDateParam ? finalParams[endDateParam] = dateFormatData[1] : '';
+      if(Array.isArray(dateFormatData) && dateFormatData.length === 2) {
+        if((startDateParam || endDateParam)) {
+          startDateParam ? finalParams[startDateParam] = dateFormatData[0] : '';
+          endDateParam ? finalParams[endDateParam] = dateFormatData[1] : ''; 
+        } else {
+          finalParams[currentConfigMeta['setParamsByDateString']['param']] = dateFormatData.join(',');
+        }
       } else if(dateFormatData && currentConfigMeta?.['setParamsByDateString']?.['param']){
         finalParams[currentConfigMeta['setParamsByDateString']['param']] = dateFormatData;
       }
       url = url ? url + (url.slice(-1) !== '?' ? '&' : '') + this.service.toQueryParams(finalParams) + '&' : '';
     }
     return url;
+  }
+
+  removeCustomFieldsData(data, fields?) {
+    let customFieldKeys = ['customFields'];
+    if (fields && Array.isArray(fields) && fields.some(el => el?.metaData && el['metaData'].hasOwnProperty('customFieldDict'))) {
+      fields && fields.forEach(el => el.metaData?.['isCustomField'] && el.metaData?.['customFieldDict'] && !customFieldKeys.includes(el.metaData?.['customFieldDict']) ? customFieldKeys.push(el.metaData['customFieldDict']) : '');
+    }
+    customFieldKeys.forEach(customFieldKey => {
+      if (data.hasOwnProperty(customFieldKey)) {
+        Object.assign(data, data[customFieldKey]);
+        delete data[customFieldKey];
+      }
+    });
+  }
+  
+  async checkIfActionAllowed(meta: any, rowData: any) {
+    let isActionAllowed = false;
+
+    switch (meta.type) {
+      case ('api'):
+        let url = meta?.url;
+        if (meta?.url) {
+          if (meta?.checkForParams) {
+            let params = {};
+            Object.keys(meta?.checkForParams).forEach(el => {
+              Object.assign(params, { [meta.checkForParams[el]]: rowData[el] });
+            });
+            if (this.isObjectEmpty(params)) {
+              return false;
+            }
+            url = meta.url + this.service.toQueryParams(params);
+          }
+          let result = await lastValueFrom(this.service.getBaseURL(url));
+          isActionAllowed = (result?.results && Array.isArray(result.results) && result.results?.[0]?.[meta?.lookUpKey]) ? true : result?.[meta?.lookUpKey] ?? false;
+        }
+        break;
+      case ('eval'):
+        eval(meta.eval);
+        break;
+    }
+
+    return isActionAllowed;
+  }
+
+  getParamsFromFragment(url) {
+    let returnParams = {};
+    const params: [] = url.split("#")[1].split("&");
+    params.forEach((param: string) => {
+      const split_param = param.split("=");
+      if (split_param.length) {
+        returnParams[split_param[0]] = split_param[1];
+      }
+    })
+    return returnParams;
   }
 }

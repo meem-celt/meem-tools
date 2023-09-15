@@ -1,43 +1,48 @@
-<div class="d-flex flex-row"
-    [ngClass]="endAction ? 'show-hide-hover' : ''" class="text-12 d-color wrap-extra-text {{ isRightAliged }}">
+<div class="d-flex flex-row {{ isRightAliged }}"
+    [ngClass]="[endAction ? 'show-hide-hover' : '',(cellColumn?.meta?.extraCSS) ? cellColumn.meta.extraCSS : 'text-12 d-color wrap-extra-text ']">
     <span *ngIf="cellColumn.columnType==='empty'" [ngClass]="endAction ? 'end-date' : ''"></span>
     <span *ngIf="cellColumn.columnType==='rawText'" [ngClass]="endAction ? 'end-date' : ''" 
         [appEllipses]="cellValue" class="w-100">{{ cellValue }}</span>
+    <span *ngIf="cellColumn.columnType==='rawFullText'" [ngClass]="endAction ? 'end-date' : ''" 
+        class="w-100 show-all-text">{{ cellValue }}</span>
     <div *ngIf="cellColumn.columnType === 'urlLink'" [ngClass]="endAction ? 'end-date' : ''" class="d-flex flex-row">
         <span (click)="openInNewTab(cellValue)" [appEllipses]="cellValue" [hideTooltip]="true" style="max-width: 200px"
-            class="t-12 cursor pb-color mr-2">{{ cellValue }}</span>
+            class="t-12 cursor pb-color me-2">{{ cellValue }}</span>
         <span (click)="openInNewTab(cellValue)" class="icon3-redirect ic-12 pb-color cursor"></span>
     </div>
-    <span *ngIf="cellColumn.columnType==='percentage'"
-        tooltip="{{ cellValue | formatNumberCommas : {'type':'percentage'} }}" placement="top" container="body"
-        [ngClass]="endAction ? 'end-date' : ''">{{ cellValue ? cellValue.toFixed(2) : 0 }} %</span>
-    <span *ngIf="cellColumn.columnType==='number'" tooltip="{{ cellValue | formatNumberCommas : {'type':'number'} }}"
-        placement="top" container="body" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat
-        }}</span>
+    <span *ngIf="cellColumn.columnType==='percentage'" [ngClass]="[endAction ? 'end-date' : '', (cellColumn?.meta?.innerCSS) ?? 'w-100' ]">
+        <span tooltip="{{ cellValue | formatNumberCommas : {'type':'percentage'} }}" placement="top" container="body"
+        [ngClass]="cellColumn?.meta?.setTextColorBasedOnValue?.extraCSS && textColor ? cellColumn.meta.setTextColorBasedOnValue.extraCSS : ''">{{
+            cellValue ? cellValue.toFixed(2) : 0 }} %</span>
+    </span>
+    <span *ngIf="cellColumn.columnType==='number'" [ngClass]="endAction ? 'end-date' : ''" class="w-100">
+        <span tooltip="{{ cellValue | formatNumberCommas : {'type':'number'} }}" placement="top" container="body">{{
+            cellValue | numberFormat }}</span>
+    </span>
+    <span *ngIf="cellColumn.columnType==='rawNumber'" [ngClass]="[endAction ? 'end-date' : '', (cellColumn?.meta?.innerCSS) ?? '' ]">
+        <span tooltip="{{ cellValue | formatNumberCommas : {'type':'number'} }}" placement="top" container="body"
+        [ngClass]="cellColumn?.meta?.setTextColorBasedOnValue?.extraCSS && textColor ? cellColumn.meta.setTextColorBasedOnValue.extraCSS : ''">
+            {{ cellValue | formatNumberCommas : {'type':'number'} }}</span>
+    </span>
     <span *ngIf="cellColumn.columnType==='array'" [ngClass]="endAction ? 'end-date' : ''" [appEllipses]="cellValue"
         [isArray]="true" class="w-100">{{ cellValue }}</span>
     <span *ngIf="cellColumn.columnType==='currency'" class="d-flex align-items-center">
         <span tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency} }}"
-            placement="top" container="body" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatNumber:
+            placement="top" container="body" [ngClass]="endAction ? 'end-date' : ''"
+            [ngClass]="cellColumn?.meta?.setTextColorBasedOnValue?.extraCSS && textColor ? cellColumn.meta.setTextColorBasedOnValue.extraCSS : ''">{{ cellValue | formatNumber:
             "":{'style':
-            'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits':
-            (maximumFractionDigits
-            ? maximumFractionDigits : 0)} }}</span>
-        <span *ngIf="cellColumn?.meta?.['isShowPopUp']" class="icon3-info-3 fs-16 ml-1 cursor"
-            (mouseenter)="setPopupData($event,true);" (mouseleave)="setPopupData($event,false);"></span>
+            'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': maximumFractionDigits} }}</span>
     </span>
-    <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormat'" tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency, 'maximumFractionDigits': (cellValue &&
-    cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}" placement="top" container="body"
+    <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormat'" tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency, 'maximumFractionDigits': 
+        maximumFractionDigits} }}" placement="top" container="body"
         [ngClass]="endAction ? 'end-date' : ''">{{
         cellValue | formatNumber: "":{'style':'currency', 'currency': currency,
-        'maximumFractionDigits': (cellValue &&
-        cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}</span>
-    <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormatInUSD'" tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency, 'maximumFractionDigits': (cellValue &&
-        cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}" placement="top" container="body"
+        'maximumFractionDigits': maximumFractionDigits} }}</span>
+    <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormatInUSD'" tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency, 'maximumFractionDigits': 
+        maximumFractionDigits} }}" placement="top" container="body"
         [ngClass]="endAction ? 'end-date' : ''">{{
         cellValue | formatNumber: "":{'style':'currency', 'currency': currency,
-        'maximumFractionDigits': (cellValue &&
-        cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}</span>
+        'maximumFractionDigits': maximumFractionDigits} }}</span>
     <span *ngIf="cellColumn.columnType==='currencyInUSD'"
         tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': 'USD'} }}" placement="top"
         container="body" [ngClass]="endAction ? 'end-date' : ''">
@@ -78,22 +83,22 @@
     <span *ngIf="cellColumn.columnType==='icon'" [ngClass]="endAction ? 'end-date' : ''"
         [innerHTML]="cellValue | typeIcon" tooltip="{{cellValue  ? (cellValue| titlecase) : 'Direct'}}" placement="top"
         container="body"></span>
-    <span *ngIf="cellColumn.columnType==='status'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status"
+    <span *ngIf="cellColumn.columnType==='status'" [ngClass]="endAction ? 'end-date' : ''" class="w-100"
         [innerHTML]="cellValue | statusHTML"></span>
     <span *ngIf="cellColumn.columnType==='boolean'"
-        [ngClass]="{'end-date' : endAction, 'l-color': isBoolean === false}" class="cell-status">{{
+        [ngClass]="{'end-date' : endAction, 'l-color': isBoolean === false}" class="w-100">{{
         isBoolean ? cellColumn.value.success : cellColumn.value.failure | titlecase }}</span>
     <span *ngIf="cellColumn.columnType==='revenueStatus'" [style.color]="getStyleColor(cellValue)"
-        [ngClass]="endAction ? 'end-date' : ''" class="t-12 cell-status">{{ cellValue }}</span>
-    <span *ngIf="cellColumn.columnType==='meta'" [ngClass]="endAction ? 'end-date' : ''" class="cell-status">
+        [ngClass]="endAction ? 'end-date' : ''" class="t-12 w-100">{{ cellValue }}</span>
+    <span *ngIf="cellColumn.columnType==='meta' && utility.isArray(cellValue)" [ngClass]="endAction ? 'end-date' : ''" class="w-100">
         <div class="meta-column-icons" *ngFor="let icon of cellValue">
-            <span [ngClass]="icon.active ? 'd-color' : 'l-color'" class="meta-column-icon {{icon.icon}}"></span>
+            <span [ngClass]="icon.active ? 'd-color' : (cellColumn?.meta?.hiddenOnInActive) ? 'd-none' : 'l-color'" class="meta-column-icon {{icon.icon}}"></span>
             <span class="meta-column-text" *ngIf="icon.text && !icon.type">
                 {{ icon.text | timeFormat | date: "hh:mm aa"}},
                 {{ icon.text | timeFormat | date: "dd MMM '''yy"}}</span>
             <span class="meta-column-text" *ngIf="icon.text && icon.type && icon.type === 'button' ? !endAction : ''">
                 <button (click)="actionEmitter($event, icon.action)"
-                    class="hover-button px-3 py-1 ml-3 rounded sbh-14 title-case">{{icon.text}}</button>
+                    class="hover-button px-3 py-1 ms-3 rounded sbh-14 title-case">{{icon.text}}</button>
             </span>
         </div>
     </span>
@@ -105,7 +110,7 @@
                 [ngClass]="cellValue === 'SUCCESS' ? 'success-color' : 'danger-color'">{{
                 cellValue }}</span>
             <span class="sbh-10 fw-400 pb-color cursor" 
-                *ngIf="cellValue === 'FAILED' && changedData[this.rowIndex]?.['entity_log_data']?.['response_data']"
+                *ngIf="cellValue === 'FAILED' && data?.['entity_log_data']?.['response_data']"
                 (click)="goToDebugLog()">Error: 404</span>
         </div>
     </span>
@@ -114,18 +119,17 @@
         [ngClass]="endAction ? 'end-date' : ''">
         <div class="d-flex flex-column" *ngFor="let columnValue of cellColumn.value['lookUpColumn']['columnValues']">
             <div class="d-flex flex-row justify-content-evenly" *ngIf="contentTypeValue[columnValue.key]">
-                <span class="sbh-12 mr-2 fw-400 manatee-color"
-                    [ngStyle]="cellColumn.value['lookUpColumn']['appendTextStyles']"
+                <span class="sbh-12 me-2 fw-400 manatee-color" [ngStyle]="cellColumn.value['lookUpColumn']['appendTextStyles']"                
                     *ngIf="columnValue && columnValue.appendText">
                     {{ columnValue.appendText }}
                 </span>
-                <span container="body" [appEllipses]="contentTypeValue[columnValue.key]"
-                    class="sbh-12 fw-400 " [ngStyle]="cellColumn.value['lookUpColumn']['valueStyles']"
-                    *ngIf="columnValue && columnValue.type ==='rawText'" style="max-width: 125px;">
+                <span container="body" [appEllipses]="contentTypeValue[columnValue.key]"  [placement]="'left'" class="sbh-12 fw-400"
+                    [ngStyle]="cellColumn.value['lookUpColumn']['valueStyles']" *ngIf="columnValue && columnValue.type ==='rawText'"
+                    style="max-width: 125px;">
                     {{ contentTypeValue[columnValue.key] }}
                 </span>
                 <span class="sbh-10 fw-400 manatee-color" *ngIf="columnValue && columnValue.type ==='date'">
-                    {{ contentTypeValue[columnValue.key] | timeFormat | date: "dd MMM '''yy hh:mm:aa" }}</span>
+                    {{ columnValue?.convertTimeZone ? contentTypeValue[columnValue.key] : (contentTypeValue[columnValue.key] | timeFormat | date: "dd MMM '''yy hh:mm:aa")}}</span>
             </div>
         </div>
     </span>
@@ -156,7 +160,7 @@
 
     <span *ngIf="cellColumn.columnType==='multiValues' && cellColumn?.meta?.logo && contentTypeValue">
         <ng-container *ngFor="let columnValue of cellColumn.value['lookUpColumn']['columnValues']">
-            <div class="mr-2" *ngIf="columnValue.logo">
+            <div class="me-2" *ngIf="columnValue.logo">
                 <span
                     class="oval rounded-circle sbh-10 text-uppercase pww-color d-flex align-items-center justify-content-center"
                     [style.background-color]="contentTypeValue[columnValue.logo]">
@@ -168,9 +172,9 @@
 
     <span *ngIf="cellColumn.columnType==='multiValues' && contentTypeValue" [ngClass]="endAction ? 'end-date' : ''">
         <div class="d-flex flex-column" *ngFor="let columnValue of cellColumn.value['lookUpColumn']['columnValues']">
-            <div class="d-flex flex-row justify-content-evenly" *ngIf="contentTypeValue[columnValue.key]">
+            <div class="d-flex flex-row" *ngIf="contentTypeValue[columnValue.key]">
                 <span *ngIf="columnValue && columnValue.mainIcon"
-                    [innerHTML]="contentTypeValue[columnValue.mainIcon] | iconHtml : 'ic-12 d-color pr-2'"
+                    [innerHTML]="contentTypeValue[columnValue.mainIcon] | iconHtml : 'ic-12 d-color pe-2'"
                     [ngClass]="columnValue?.class ? columnValue.class :''">
                 </span>
                 <span *ngIf="columnValue && columnValue.type ==='rawText' && !columnValue.tooltipKey" container="body"
@@ -184,7 +188,7 @@
                     {{ contentTypeValue[columnValue.key] }}
                 </span>
                 <span *ngIf="columnValue && columnValue.icon"
-                    [innerHTML]="columnValue.icon | iconHtml : 'ic-12 w-color pr-2'">
+                    [innerHTML]="columnValue.icon | iconHtml : 'ic-12 w-color pe-2'">
                 </span>
                 <span *ngIf="columnValue && columnValue.type ==='subText'" container="body" [appEllipses]="contentTypeValue[columnValue.key]"
                     class="sbh-10 fw-400 manatee-color" [ngStyle]="{'max-width.px': cellColumn.width - 50}">
@@ -202,8 +206,8 @@
             *ngIf="cellColumn && cellColumn.value && cellColumn.value['lookUpColumn']">
             <div *ngFor="let columnValue of cellColumn.value['lookUpColumn']['columnValues']">
                 <span *ngIf="columnValue && columnValue.type === 'icon'" [ngClass]="endAction ? 'end-date' : ''"
-                    class="cell-status"
-                    [innerHTML]="contentTypeValue[columnValue.key] | iconHtml : 'ic-20 d-color mr-1'"></span>
+                    class="w-100"
+                    [innerHTML]="contentTypeValue[columnValue.key] | iconHtml : 'ic-20 d-color me-1'"></span>
                 <div class="d-flex flex-column mx-3" [ngClass]="" *ngIf="columnValue && columnValue.type ==='rawText'">
                     <span class="sbh-12 fw-400 d-color manatee-color" [appEllipses]="contentTypeValue[columnValue.key] ? contentTypeValue[columnValue.key] : '-'" style="max-width: 100px;">
                         {{ contentTypeValue[columnValue.key] ? contentTypeValue[columnValue.key] : "-" }}</span>
@@ -224,27 +228,30 @@
                 contentTypeValue[cellColumn.value['showValueColumn']['columnKey']] ? (cellValue | formatNumber:
                 "":{'style':
                 'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits':
-                (maximumFractionDigits
-                ? maximumFractionDigits : 0)} ) : '-' }}</span>
+                maximumFractionDigits} ) : '-' }}</span>
             <span *ngIf="cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && 
-            cellColumn.value['lookUpColumn']['columnType'] === 'rawText'">&nbsp;({{
-                contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']].toFixed(2) }}%)</span>
+            cellColumn.value['lookUpColumn']['columnType'] === 'rawText'">&nbsp;({{ contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']] ? 
+                contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']].toFixed(2) : 0 }}%)</span>
         </div>
     </span>
     <span *ngIf="cellColumn.columnType === 'statusWithIcon' && contentTypeValue"
-        [ngClass]="endAction ? 'end-date' : ''">
-        <div class="d-flex flex-row align-items-center mt-1 mx-1">
-            <span [ngClass]="endAction ? 'end-date' : ''" [innerHTML]="cellValue | iconHtml : 'ic-14 d-color'"
+        [ngClass]="[endAction ? 'end-date' : '', (cellColumn?.meta?.innerCSS) ?? '' ]" class="w-100">
+        <div class="mt-1 mx-1">
+            <span [ngClass]="endAction ? 'end-date' : ''"
+                [innerHTML]="(cellColumn?.meta?.lookUpKey && cellValue[cellColumn.meta.lookUpKey] ? cellValue[cellColumn.meta.lookUpKey] : cellValue) | iconHtml : 'ic-14 d-color'"
+                placement="top" container="body" [tooltip]="cellColumn?.meta?.disableStatus ? tooltip : ''"
                 *ngIf="cellValue"></span>
-            <span class="ml-1" placement="top" container="body" [tooltip]="tooltip">
-                {{ cellValue ? (cellValue.toLowerCase() | titlecase) : '-' }}</span>
+                <span class="ms-1" placement="top" container="body" [tooltip]="tooltip" *ngIf="!cellColumn?.meta?.disableStatus">
+                    {{ (cellColumn?.meta?.lookUpKey && cellValue[cellColumn.meta.lookUpKey] ?
+                    (cellValue[cellColumn.meta.lookUpKey]).toLowerCase() : cellValue ? (cellValue.toString().toLowerCase() | titlecase) : '-')
+                    }}</span>
         </div>
     </span>
     <span *ngIf="cellColumn.columnType==='datatableToggle'" [ngClass]="endAction ? 'end-date' : ''">
         <datatable-toggle [cellValue]="cellValue" [currentPermission]="currentPermission" (valueChanged)="handleToggleEvent()"></datatable-toggle>
     </span>
     <app-multi-step-progressbar *ngIf="cellColumn.columnType==='multi-step-progressbar'"
-        [ngClass]="endAction ? 'end-date' : ''" class="cell-status" [cellValue]="cellValue">
+        [ngClass]="endAction ? 'end-date' : ''" class="w-100" [cellValue]="cellValue">
     </app-multi-step-progressbar>
     <div class="end-action-buttons" *ngIf="endAction">
         <ng-container *ngFor="let icon of hoverIcons">
@@ -254,4 +261,7 @@
                 placement="top" container="body"><span [ngClass]="icon.icon"></span></a>
         </ng-container>
     </div>
+    <cell-information [config]="cellColumn" [data]="data"></cell-information>
+    <span *ngIf="cellColumn?.meta?.['isShowPopUp']" class="icon3-info-3 fs-16 ms-1 cursor"
+            (mouseenter)="setPopupData($event,true);" (mouseleave)="setPopupData($event,false);"></span>
 </div>

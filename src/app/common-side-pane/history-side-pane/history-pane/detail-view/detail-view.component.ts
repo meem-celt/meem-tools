@@ -7,7 +7,8 @@ import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-detail-view',
-  templateUrl: './detail-view.component.html'
+  templateUrl: './detail-view.component.html',
+  styleUrls: ['./detail-view.component.scss']
 })
 export class DetailViewComponent {
   @Input() id: number;
@@ -95,72 +96,81 @@ export class DetailViewComponent {
     }
   }
 
-  getData(url: string) {
-    this.service.getBaseURL(url).subscribe({ next: result => {
-      this.data = result.changelog;
-      this.historyLog = [];
-      this.data.map((item: any) => {
-        if (Object.keys(item['fields']).length == 0) {
-          let data = { ...item };
-          if (item && item['history_reason']) {
-            data['customClass'] = item['history_reason'] == "Approved" ? 'success-row' : (item['history_reason'] == "Submit for approvals" ? 'pending-row' : (item['history_reason'] == "Rejected" ? 'rejected-row' : ''))
+getData(url: string) {
+    this.service.getBaseURL(url).subscribe({
+      next: result => {
+        this.data = result?.slice(0, -1);
+        this.historyLog = [];
+        this.data.map((item: any) => {
+          if (Object.keys(item['diff']).length == 0) {
+            let data = { ...item };
+            if (item && item['change_reason']) {
+              data['customClass'] = item['change_reason'] == "Approved" ? 'success-row' : (item['change_reason'] == "Submit for approvals" ? 'pending-row' : (item['change_reason'] == "Rejected" ? 'rejected-row' : ''))
+            }
+            this.historyLog.push(data);
           }
-          this.historyLog.push(data);
+          Object.entries(item['diff']).forEach(([key, value]) => {
+            if (value != null) {
+              let data: any, val: any = value;
+              if (key === 'group') {
+                if (isNaN(val) && this.checkForDate(val) === 'date') {
+                  value = new DatePipe('en-US').transform(val, 'medium');
+                }
+                data = { fields__group: value, ...item };
+              } else {
+                data = {
+                  fields__field: value?.['field'],
+                  fields__content_name: value?.['content_name'] ? value?.['content_name'] : '-',
+                  fields__content_id: value?.['content_id'] ? value?.['content_id'] : '',
+                  fields__old__name: value['old'] ? (value['old']['name'] ? value['old']['name'] : (value['old'].length > 0 ? this.getConcatenatedValues(value['old']) : '-')) : '',
+                  fields__new__name: value['new'] ? (value['new']['name'] ? value['new']['name'] : (value['new'].length > 0 ? this.getConcatenatedValues(value['new']) : '-')) : '',
+                  history_user: item?.username?.name,
+                  history_user_id: item?.user?.id,
+                  history_date: this.metaData?.["convertTimeZone"] ?  new Date(item?.modified_date).toLocaleString('en-US', {timeZone: this.metaData?.["timeZone"]}) : item?.modified_date,
+                  history_id: item.id,
+                  history_reason: item?.change_reason,
+                };
+                if (data['history_reason'] && data['history_reason'] == "Uploaded") {
+                  data['fields__field'] = data['fields__content_name'];
+                  delete data['fields__new__name'];
+                  delete data['fields__old__name'];
+                }
+
+                if (isNaN(data['fields__old__name']) && this.checkForDate(data['fields__old__name']) === 'date') {
+                  data['fields__old__name'] = new DatePipe('en-US').transform(data['fields__old__name'], 'medium');
+                }
+
+                if (isNaN(data['fields__new__name']) && this.checkForDate(data['fields__new__name']) === 'date') {
+                  data['fields__new__name'] = new DatePipe('en-US').transform(data['fields__new__name'], 'medium');
+                }
+              }
+              // success-row  rejected-row  pending-row
+              if (item && item['change_reason']) {
+                data['customClass'] = item['change_reason'] == "Approved" ? 'success-row' : (item['change_reason'] == "Submit for approvals" ? 'pending-row' : (item['change_reason'] == "Rejected" ? 'rejected-row' : ''))
+              }
+              this.historyLog.push(data);
+            }
+          })
+        });
+        if (!this.searchInput && !this.filter && this.historyLog.length > 0) {
+          let createdData = { ...this.historyLog[this.historyLog.length - 1] };
+          createdData['history_reason'] = createdData['fields__field'] = "Created";
+          delete createdData['fields__old__name'];
+          delete createdData['fields__new__name'];
+          this.historyLog.push(createdData);
         }
-        Object.entries(item['fields']).forEach(([key,value]) => {
-        let data: any,val:any=value;
-        if(key==='group'){
-          if(isNaN(val) && this.checkForDate(val)==='date'){
-            value = new DatePipe('en-US').transform(val, 'medium');
-          }
-          data = {fields__group:value,...item};
+        if (!this.filter) {
+          this.originalList = this.historyLog;
         } else {
-          data = {
-            fields__field: value['field'], fields__content_name: value['content_name'] ? value['content_name'] : '-', fields__content_id: value['content_id'] ? value['content_id'] : '',
-            fields__old__name: value['old'] ? (value['old']['name'] ? value['old']['name'] : (value['old'].length > 0 ? this.getConcatenatedValues(value['old']) : '-')) : '',
-            fields__new__name: value['new'] ? (value['new']['name'] ? value['new']['name'] : (value['new'].length > 0 ? this.getConcatenatedValues(value['new']) : '-')) : '',
-            ...item
-          };
-
-          if(data['history_reason'] && data['history_reason']=="Uploaded"){
-            data['fields__field'] = data['fields__content_name'];
-            delete data['fields__new__name'];
-            delete data['fields__old__name'];
-          }
-
-          if (isNaN(data['fields__old__name']) && this.checkForDate(data['fields__old__name']) === 'date') {
-            data['fields__old__name'] = new DatePipe('en-US').transform(data['fields__old__name'], 'medium');
-          }
-
-          if(isNaN(data['fields__new__name']) && this.checkForDate(data['fields__new__name']) === 'date'){
-            data['fields__new__name'] = new DatePipe('en-US').transform(data['fields__new__name'], 'medium');
-          }
+          this.filteredData = this.historyLog;
         }
-        // success-row  rejected-row  pending-row
-        if (item && item['history_reason']) {
-          data['customClass'] = item['history_reason'] == "Approved" ? 'success-row' : (item['history_reason'] == "Submit for approvals" ? 'pending-row' : (item['history_reason'] == "Rejected" ? 'rejected-row' : ''))
-        }
-        this.historyLog.push(data);
-        })
-      });
-      if (!this.searchInput && !this.filter && this.historyLog.length > 0) {
-        let createdData = { ...this.historyLog[this.historyLog.length - 1] };
-        createdData['history_reason'] = createdData['fields__field'] = "Created";
-        delete createdData['fields__old__name'];
-        delete createdData['fields__new__name'];
-        this.historyLog.push(createdData);
+        this.loaded = true;
+        this.cdr.detectChanges();
+      }, error: error => {
+        this.loaded = true;
+        this.cdr.detectChanges();
       }
-      if(!this.filter){
-        this.originalList = this.historyLog;
-      } else{
-        this.filteredData = this.historyLog;
-      }
-      this.loaded = true;
-      this.cdr.detectChanges();
-    }, error: error => {
-      this.loaded = true;
-      this.cdr.detectChanges();
-    }});
+    });
   }
 
   filterSearchTextData($event) {
@@ -247,6 +257,7 @@ export class DetailViewComponent {
             tab.meta['parentAssociations'].forEach(parent => {
               let entity = parent['entity'];
               if (entity["parent"] == this.detailsData['type']) {
+                //url is getting appended here and the config in cosmetix 
                 tab.countEndPoint = entity["globalUrl"].replace("$id", this.detailsData['id']);
                 let dropDown = { label: tab.displayName, name: tab.name, url: tab.countEndPoint, tab: tab };
                 this.dropdownOptions.push(dropDown);

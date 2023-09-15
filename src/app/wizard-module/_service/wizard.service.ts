@@ -4,10 +4,11 @@ import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { lastValueFrom, forkJoin, Observable, map } from 'rxjs';
+import { lastValueFrom, forkJoin, Observable, map, catchError, of, tap } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { UntypedFormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input.field';
+import { Utility } from 'src/app/_helper/utils';
 
 @Injectable()
 export class WizardService {
@@ -17,7 +18,7 @@ export class WizardService {
     navigationId: any;
     wizardTitle: string;
     wizardRedirectionURL: string;
-    createAnother: boolean;
+    createAnother: boolean|string;
     edit: boolean;
     duplicateData: boolean;
     wizardData: any
@@ -30,7 +31,7 @@ export class WizardService {
         private fieldCS: FieldControlService, private router: Router) { }
 
     async submitWizard(wizardData: any, id: string, duplicateData: boolean, activityStartTime: number, wizardTitle: string, 
-        createAnother: boolean, createAnotherFunction: any, hasUpload = false, processedData?: any, formType = 'wizard') {
+        createAnother: boolean|string, createAnotherFunction: any, hasUpload = false, data?: any, processedData?: any, formType = 'wizard') {
         this.wizardTitle = wizardTitle;
         this.activityStartTime = activityStartTime;
         this.wizardData = wizardData;
@@ -42,18 +43,25 @@ export class WizardService {
         this.responseFromApi = null;
         this.navigationId = null;
         this.hasUpload = hasUpload;
+        let overallFormData: any;
         let submitFormData: any;
+        if (data) {
+            overallFormData = { ...data };
+        } else {
+            overallFormData = JSON.parse(sessionStorage.getItem('wizard'));
+        }
         if (processedData) {
             submitFormData = { ...processedData };
         } else {
             submitFormData = JSON.parse(sessionStorage.getItem('wizardProcessed'));
             this.dataShare.setLoaderState({ loading: true });
         }
-        this.changeParamForSubmit(submitFormData, wizardData, id, duplicateData);
+        submitFormData = this.changeParamForSubmit(submitFormData, wizardData, id, duplicateData);
         let api_urls: any[];
         this.apiCount = 0;
         if (wizardData?.meta?.api_urls) {
-            api_urls = wizardData.meta.api_urls;
+            const apiUrlsMeta = wizardData?.meta?.api_urls;
+            api_urls = Array.isArray(apiUrlsMeta) ? apiUrlsMeta : (typeof (createAnother) === 'string' && apiUrlsMeta?.[createAnother]) ? apiUrlsMeta[createAnother]  : (apiUrlsMeta?.['submit']) ?? [];
         } else {
             api_urls = [{ url: wizardData.url, setNavigation: true, setNavigationKey: 'id', orderingSequence: 1 }];
         }
@@ -61,14 +69,14 @@ export class WizardService {
             this.apiCount += 1;
             let success: boolean;
             let apiUrl = api_urls.find(el => el?.hasOwnProperty('orderingSequence') && el.orderingSequence === i + 1);
-            await this.createEditWizardData(apiUrl, submitFormData, id, duplicateData, formType).then(result => {
+            await this.createEditWizardData(apiUrl, overallFormData, submitFormData, id, duplicateData, formType).then(result => {
                 success = result;
             });
             if (success !== true) {
                 if (this.apiCount > 1) {
                     return true;
                 } else {
-                    return success['status'] == 500 ? {} : success['error'];
+                    return success['status'] == 500 ? {} : success;
                 }
             }
         }
@@ -76,9 +84,6 @@ export class WizardService {
     }
 
     changeParamForSubmit(formData: any, wizardData: any, id: string, duplicateData: boolean) {
-        if (id && !duplicateData) {
-            formData = { id: parseInt(id, 0), ...formData };
-        }
         if (wizardData?.meta?.changeParamForSubmit) {
             wizardData['meta']['changeParamForSubmit'].forEach((el: any) => {
                 if (el['matches']) {
@@ -112,12 +117,16 @@ export class WizardService {
                 delete formData[key];
             });
         }
+        return formData;
     }
 
-    async createEditWizardData(metaDataURL: any, submitFormData: any, id: string, duplicateData: boolean, formType: string): Promise<any> {
+    async createEditWizardData(metaDataURL: any, overallFormData: any, submitFormData: any, id: string, duplicateData: boolean, formType: string): Promise<any> {
+        let wizardSession = JSON.parse(sessionStorage.getItem('wizard'));
+        let wizardProcessedSession = JSON.parse(sessionStorage.getItem('wizardProcessed'));
         let isError = false;
         let createEditUrl = metaDataURL['url'];
-        let newSubmitFormData: any;
+        let newSubmitFormData: any;        
+        let keyFrom;
         if (metaDataURL['checkToBypassAPI']) {
             const data = JSON.parse(sessionStorage.getItem("wizard"));
             let searchKey = metaDataURL['checkToBypassAPI']['key'];
@@ -136,10 +145,10 @@ export class WizardService {
         let isTargetingComponent = metaDataURL['isTargetingComponent'];
         const responseFromApi = this.responseFromApi;
         if (excludingKeysFromJSON && Array.isArray(excludingKeysFromJSON)) {
-            newSubmitFormData = Object.entries(submitFormData).filter(entery => !excludingKeysFromJSON.includes(entery[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+            newSubmitFormData = Utility.excludeKeysFromJSON(submitFormData, excludingKeysFromJSON);
         }
         if (includingKeysFromJSON && Array.isArray(includingKeysFromJSON)) {
-            newSubmitFormData = Object.entries(submitFormData).filter(entery => includingKeysFromJSON.includes(entery[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+            newSubmitFormData = Utility.includeKeysFromJSON(submitFormData, includingKeysFromJSON);
             if (isTargetingComponent) {
                 newSubmitFormData = newSubmitFormData['targetingJSON'];
             }
@@ -150,23 +159,55 @@ export class WizardService {
         if (getKeyFromResponse) {
             createEditUrl = eval(metaDataURL['url']);
         }
+        if (!newSubmitFormData || (typeof newSubmitFormData == 'object' && !Array.isArray(newSubmitFormData) && !Object.keys(newSubmitFormData).length)) {
+            if (metaDataURL?.setResponseKey && metaDataURL?.setKeyFromResponse) {
+                if (overallFormData) {
+                    this.responseFromApi = overallFormData[metaDataURL.setResponseKey];
+                } else {
+                    this.responseFromApi = wizardSession[metaDataURL.setResponseKey];
+                }
+            }
+            this.toNavigate(isError, metaDataURL, id, duplicateData, true);
+            return true;
+        }
         let api: Observable<any>;
         if (metaDataURL['isArray']) {
             let reformedData = [];
             Object.keys(newSubmitFormData).forEach(el => {
+                keyFrom = el;
                 reformedData.push(...newSubmitFormData[el]);
             });
             if (reformedData?.length) {
                 let apiArray: Observable<any>[] = [];
-                reformedData.forEach((rowData: any) => {
+                reformedData.forEach((rowData: any, index: number) => {
+                    const keyForPatchReq = metaDataURL?.['keyForPatchReq'] && rowData?.[metaDataURL.keyForPatchReq] ? rowData[metaDataURL.keyForPatchReq] : (rowData?.id ?? '');
                     if (metaDataURL?.addResponseKey) {
-                        rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
+                        if (Array.isArray(responseFromApi)) {
+                            if (metaDataURL?.includeKeysFromResponse) {
+                                rowData = Utility.includeKeysFromJSON(responseFromApi[index], metaDataURL.includeKeysFromResponse);
+                            }
+                            if (metaDataURL?.paramMappingForResponse) {
+                                rowData = { ...rowData, ...Utility.renameKeyWithNewName(metaDataURL.paramMappingForResponse, rowData) };
+                            }
+                        } else {
+                            rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
+                        }
                     }
-                    if (rowData?.id) {
-                        apiArray.push(this.service.patchBaseURL(createEditUrl, rowData.id, rowData));
-                    } else {
-                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData));
+                    if (metaDataURL?.sessionStorageKey) {
+                        const sessionStorageRes = JSON.parse(sessionStorage.getItem(metaDataURL.sessionStorageKey));
+                        sessionStorageRes ? rowData = { ...rowData, ...{ [metaDataURL.sessionStorageKey]: sessionStorageRes } } : '';
                     }
+                    if (keyForPatchReq) {
+                            apiArray.push(this.service.patchBaseURL(createEditUrl, keyForPatchReq, rowData).pipe(
+                                catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; rowData?.index ? error["index"] = rowData.index : '';  return of(error?.error); }),
+                                map((res: any) => { return Object.assign(res, {"index": rowData?.index}) })
+                            ));
+                        } else {
+                            apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(
+                                catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; rowData?.index ? error["index"] = rowData.index : '';  return of(error?.error); }),
+                                map((res: any) => { return Object.assign(res, {"index": rowData?.index}) })
+                            )); 
+                        }
                 });
                 api = forkJoin(apiArray);
             } else {
@@ -185,28 +226,45 @@ export class WizardService {
             }
         }
         return await lastValueFrom(api).then(result => {
+            if (Array.isArray(result) && formType === 'wizard') {
+                const updateKeysDataFromResponse = metaDataURL?.['updateKeysDataFromResponse'] ?? ["id"];
+                result.forEach((resultData, index) => {
+                    const updatedIndex = resultData?.index ?? index;
+                    updateKeysDataFromResponse.forEach(key => {
+                        wizardSession[keyFrom][updatedIndex][key] = resultData[key];
+                        wizardProcessedSession[keyFrom][index][key] = resultData[key];
+                    });
+                });
+            }
             this.setKeysBasedOnAPIResponse(result, metaDataURL);
             if (this.apiCount == 1) {
                 this.mixpanelWidgetEvent(true, 'NA', result.id, (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')), formType);
             }
-            this.toNavigate(isError, metaDataURL, id, duplicateData);
-            return true;
+            isError = (Array.isArray(result) && result.some(el => el.hasOwnProperty('apiStatus')) || result.hasOwnProperty('apiStatus')) ? true : false;
+            const isPartialSaved = metaDataURL?.['partialUpdateMessage'] && isError && (Array.isArray(result)) && (result.filter(el =>el['apiStatus'])).length < result.length ? true : false;
+            this.toNavigate(isError, metaDataURL, id, duplicateData, false, isPartialSaved);
+            const response = isError ? result : true;
+            if (response == true) {
+                sessionStorage.setItem('wizard', JSON.stringify(wizardSession));
+                sessionStorage.setItem('wizardProcessed', JSON.stringify(wizardProcessedSession));
+            }
+            return response;
         }, (error) => {
             isError = true;
             if (this.apiCount == 1) {
                 this.mixpanelWidgetEvent(false, error.toString(), id ? id.toString() : '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')), formType);
             }
             this.toNavigate(isError, metaDataURL, id, duplicateData);
-            return error;
+            return error?.error ?? error;
         });
     }
 
-    toNavigate(isError: boolean, metaDataURL: any, id: string, duplicateData: boolean, skip = false) {
+    toNavigate(isError: boolean, metaDataURL: any, id: string, duplicateData: boolean, skip = false, isPartialUpdate = false) {
         if (metaDataURL?.successMessage && metaDataURL?.errorMessage && isError !== null && !skip) {
             let successMessage: string, errorMessage: string, title: string;
             title = duplicateData ? 'duplicated' : (id ? 'updated' : 'created');
             successMessage = metaDataURL.successMessage.replace('created', title);
-            errorMessage = metaDataURL.errorMessage.replace('created', title);
+            errorMessage = isPartialUpdate && metaDataURL?.partialUpdateMessage ? metaDataURL.partialUpdateMessage : metaDataURL.errorMessage.replace('created', title);
             this.utilService.setToast(!isError ? successMessage : errorMessage, !isError ? 'success' : 'error');
         }
         if (!this.wizardData?.meta?.api_urls?.length || this.apiCount === this.wizardData.meta.api_urls.length) {
@@ -221,8 +279,10 @@ export class WizardService {
     }
 
     redirectToNewlyCreated() {
-        if (this.createAnother) {
+        if ((typeof(this.createAnother) == "boolean" && this.createAnother)|| (typeof(this.createAnother) == "string" && this.createAnother == 'createAnother')) {
             this.createAnotherFunction.function();
+        } else if (this.createAnother == 'submitWithoutClose') {
+            // do nothing post saving - this enbales continuing editing
         } else {
             let activeUrl = this.utilService.getRoute();
             if (!this.wizardRedirectionURL || (this.wizardData.meta && this.wizardData.meta.nonRedirectionRoutes 
@@ -253,20 +313,14 @@ export class WizardService {
         }
     }
 
-    async formGroupValidation(data: any, formName: string) {
-        if (data.hasOwnProperty('customFields')) {
-            Object.assign(data, data['customFields']);
-            delete data['customFields'];
-        }
-        if (data.hasOwnProperty('extra_data')) {
-            Object.assign(data, data['extra_data']);
-            delete data['extra_data'];
-        }
+    async getFormGroup(data: any, formName: string) {
+        this.utilService.removeCustomFieldsData(data);
         let formGroupConfig: any;
         await lastValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
             formGroupConfig = result;
         });
         if (formGroupConfig && Array.isArray(formGroupConfig.results) && formGroupConfig.results.length > 0) {
+            this.utilService.removeCustomFieldsData(data, formGroupConfig.results[0].fields);
             const extraFields = await this.fieldCS.getDynamicField(formGroupConfig.results[0].fields, this.service, data);
             if (extraFields && extraFields.length > 0) {
                 formGroupConfig.results[0].fields.push(...extraFields);
@@ -276,7 +330,27 @@ export class WizardService {
         fields = this.fieldCS.populateValuesToFormFields(fields, data);
         let formGroup: UntypedFormGroup = this.fieldCS.toFormGroup(fields);
         this.fieldCS.setValueToFormControl(formGroup, fields, data);
+        return { formGroup, fields };
+    }
+
+    async formGroupValidation(data: any, formName: string) {
+        let { formGroup, fields } = await this.getFormGroup(data, formName);
         return formGroup.valid;
+    }
+
+    async formGroupProcessed(data: any, formName: string) {
+        let { formGroup, fields } = await this.getFormGroup(data, formName);
+        let processedFields = [];
+        Object.keys(data).forEach(element => {
+          let fieldConfig = fields.find(field => field.key == element);
+          let disabled = formGroup?.controls?.[element]?.disabled || fieldConfig?.disabled || fieldConfig?.metaData?.['disableByDefault'];
+          if ((disabled || formGroup?.controls?.[element]?.touched) && formGroup?.controls?.[element]?.dirty) {
+            processedFields.push(fields.find(el => el.key === element));
+          }
+        });
+        let processedValue = this.fieldCS.toValues(processedFields, formGroup.getRawValue());
+        processedValue = this.fieldCS.setCustomFieldsData(processedValue, fields);
+        return processedValue;
     }
 
     async targetingValidation(data: any, preset: string) {
@@ -362,19 +436,13 @@ export class WizardService {
 
     async checkFormGroup(errorFields: string[], formName: string): Promise<string | false> {
         let data = JSON.parse(sessionStorage.getItem('wizard'));
-        if (data.hasOwnProperty('customFields')) {
-            Object.assign(data, data['customFields']);
-            delete data['customFields'];
-        }
-        if (data.hasOwnProperty('extra_data')) {
-            Object.assign(data, data['extra_data']);
-            delete data['extra_data'];
-        }
+        this.utilService.removeCustomFieldsData(data);
         let formGroupConfig: any;
         await lastValueFrom(this.service.getFormGroupConfiguration(formName)).then(result => {
             formGroupConfig = result;
         });
         if (formGroupConfig && Array.isArray(formGroupConfig.results) && formGroupConfig.results.length > 0) {
+            this.utilService.removeCustomFieldsData(data, formGroupConfig.results[0].meta);
             const extraFields = await this.fieldCS.getDynamicField(formGroupConfig.results[0].fields, this.service, data);
             if (extraFields && extraFields.length > 0) {
                 formGroupConfig.results[0].fields.push(...extraFields);

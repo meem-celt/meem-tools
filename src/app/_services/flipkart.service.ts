@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { differenceInDays, format } from 'date-fns';
+import { differenceInDays, format } from 'date-fns/esm';
 
 @Injectable({
   providedIn: 'root'
@@ -18,7 +18,7 @@ export class FlipkartService {
       "CPM": (val['original_value'] / val['originalRate']) * unitCostDivider,
       "CPC": val['original_value'] / val['originalRate'],
       "vCPM": (val['original_value'] / val['originalRate'])  * unitCostDivider,
-      "CPT": 100,
+      "CPT": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
       "CPTS": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
       "CPD": 100,
       "SOV%": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
@@ -39,14 +39,6 @@ export class FlipkartService {
     form.get('value').markAsDirty();
   }
 
-  isRateCardTreeDisabled(externalData: any): boolean {
-    let rateCardTreeDisabled = false;
-    if(externalData?.ticket_status == "Completed" || externalData?.disable_fields_on_successful_neo_push) {
-      rateCardTreeDisabled = true;
-    }
-    return rateCardTreeDisabled
-  }
-
   setLineItemName(form: any, externalData: any, changedValue?: any) {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
     let processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
@@ -56,12 +48,10 @@ export class FlipkartService {
     const startDate = changedValue?.[0] || (data?.startDate? new Date(data.startDate): null);
     const endDate = changedValue?.[1] || (data?.endDate? new Date(data.endDate): null);
 
-    let lineItemName = (category? category + '_': '') + (brand? brand + '_': '') 
-              + (startDate? format(startDate, 'MMMd') + '_': '') + (endDate? format(endDate, 'MMMd') : '');
-   
-    lineItemName = lineItemName.endsWith('_')? lineItemName.slice(0, -1): lineItemName;
+    let lineItemName = (category? category + '_': '') + (brand? brand + '_': '') + (startDate? format(startDate, 'MMMd') + '_': '') + (endDate? format(endDate, 'MMMd') : '');
+    lineItemName = lineItemName.endsWith('_') ? lineItemName.slice(0, -1) : lineItemName;
     form.get('name')?.setValue(lineItemName);
-    sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, {'name': lineItemName})));
-    sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, {'name': lineItemName})));
+    sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data ?? {}, {'name': lineItemName})));
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData ?? {}, {'name': lineItemName})));
   }
 }

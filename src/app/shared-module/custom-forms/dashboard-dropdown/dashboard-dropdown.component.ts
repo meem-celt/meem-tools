@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -8,10 +8,8 @@ import { ApiService } from 'src/app/_services/api.service';
   styleUrls: ['./dashboard-dropdown.component.scss']
 })
 export class DashboardDropdownComponent implements OnInit {
-  @ViewChild('dropdownList') dropdownList: ElementRef;
   @Input() form: UntypedFormGroup;
   @Input() fields: any;
-  @Input() globalFilter = false;
   isExpanded = false;
   options = [];
   selectedOption = {};
@@ -62,19 +60,5 @@ export class DashboardDropdownComponent implements OnInit {
     this.isExpanded = false;
     this.selectedOption = option;
     this.form.controls[this.fields.key].setValue(option);
-  }
-
-  onDropDownClick(event: any) {
-    this.isExpanded = !this.isExpanded;
-    if (this.globalFilter) {
-      let top: string, left: string, insetString: string;
-      top = (event.clientY + 10) + 'px';
-      left = 'calc(10rem + ' + (event.clientX - 139) + 'px)';
-      insetString =`inset: ${top} auto auto ${left}`;
-      setTimeout(() => {
-        this.dropdownList.nativeElement.style = insetString;
-        this.cdr.detectChanges();   
-      }, 50);
-    }
   }
 }

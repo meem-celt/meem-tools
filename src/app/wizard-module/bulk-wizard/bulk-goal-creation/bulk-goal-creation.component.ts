@@ -131,9 +131,10 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       params['fields'] = Object.keys(this.mappingConfigForLineItemMetaGoalTemplate).join(',');
       params['depth'] = 1;
       params['get_raw_processed'] = true;
+      params['noPagination'] = true;
       this.api.getLineItemCore(this.api.toQueryParams(params)).subscribe(result => {
-        if (result && result.results) {
-          this.allLineItemMeta = result.results;
+        if (result) {
+          this.allLineItemMeta = result;
         }
       });
     } else {
@@ -426,7 +427,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       this.dataShare.setLoaderState({ loading: false });
     } else {
       if (data && data.hasOwnProperty('lead') && data['lead'].hasOwnProperty('id')) {
-        const params = { 'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'], 'noPagination': true };
+        const params = { 'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'], 'noPagination': true, ...(this.tabConfig?.meta?.params) };
         this.api.getLineItemCore(this.api.toQueryParams(params)).subscribe(result => {
           if (result) {
             this.data = JSON.parse(JSON.stringify(result));
@@ -457,7 +458,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     this.data.forEach(lineItem => {
       let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
       lineItem?.[key].forEach(goal => {
-        Object.keys(goal).forEach((k) => !goal[k] && delete goal[k]);
+        Object.keys(goal).forEach((k) => (!goal[k] && goal[k] !== false && goal[k] !== 0) && delete goal[k]);
       })
     })
     Object.assign(data, { 'lineItems': this.data });
@@ -489,7 +490,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     } else {
       this.tabNotmoved.emit(1);
       this.isValid.emit(true);
-      this.utilService.setToast('', { html: '<span class="icon2-failed" style="font-size: 14px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span><span class="ml-2 d-color op5">Form is incomplete</span>' });
+      this.utilService.setToast('', { html: '<span class="icon2-failed" style="font-size: 14px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span><span class="ms-2 d-color op5">Form is incomplete</span>' });
     }
   }
 

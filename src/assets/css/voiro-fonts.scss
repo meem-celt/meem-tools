@@ -131,7 +131,11 @@
 .ghost-white-color, .gw-color {
     color: $ghost-white !important;
 }
- 
+
+.blue-charcoal-color, .bc-color {
+    color: $blue-charcoal !important;
+}
+
 // background-color
 .background-dark-gray, .bd-color {
     background-color: $dark-gray;
@@ -243,6 +247,10 @@
 
 .background-dashboard-progress-widget-border-color, .bdpwb-color {
     background-color: $dashboard-progress-widget-border !important;
+}
+
+.hover-white-color:hover, .hw-color:hover {
+    color: $gainsboro !important;
 }
 
 .submit-button, .sb-button {
@@ -522,4 +530,12 @@
 
 .fw-700 {
     font-weight: 700 !important;
+}
+
+.font-color-training-green, .fc-green{
+    color: $green-training-module !important;
+}
+
+.font-san-sreif, .fss{
+    font-family: Montserrat, sans-serif !important; 
 }

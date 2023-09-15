@@ -1,5 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { PrefrencesService } from '../../_services/preferences.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Pipe({
   name: 'formatNumber'
@@ -43,34 +44,41 @@ export class FormatNumberPipe implements PipeTransform {
   }
   currency="";
   locale="";
+  decimalsFormat: number;
 
-  constructor(private preferences: PrefrencesService) {
+  constructor(private preferences: PrefrencesService, private utilService: UtilsService) {
       this.preferences.getPreferences().subscribe(result => {
         let currency_index = result.findIndex(x => x['name'] ==="currency");
         let locale_index = result.findIndex(x => x['name'] ==="currency_locale");
+        let decimals_locale_index = result.findIndex(x => x['name'] ==="decimals_locale");
         if(result[currency_index] && result[locale_index]){
           this.currency = result[currency_index]['value'];
           this.locale = result[locale_index]['value'];
+          this.decimalsFormat = result[decimals_locale_index]['value'];
         }
       });
   }
 
 
-  transform(number: number, locale: string, options: any): any {
+  transform(number: number | string, locale: string, options: any): any {
     var suffix = '';
     var suffixForm = ('suffixForm' in options)?options['suffixForm']:'short';
     var suffixSelected = false;
-    var decimalRegex = /\D00$/;  // regex to find if number includes decimal places as '00'
+    options.maximumFractionDigits = options?.maximumFractionDigits ?? this.decimalsFormat;
     if(!locale){
       locale = this.locale;
     }
     if((number.toString()).includes(',')) {
       // check if number includes comma and remove it
-      number = Number((number.toString()).replace(/,/g, ''));
+      number = number.toString().replace(/,/g, '');
     }
+    number = Number(number);
     if('style' in options && options['style'] == 'currency' && (!('currency' in options) || !options['currency'])){
       options['currency'] = this.currency;
-    } 
+    }
+    if (isNaN(number)) {
+      number = 0;
+    }
     if ('suffix' in options && options['suffix']) {
         var absNumber = Math.abs(number)
         if (!(locale in this.locales)) {
@@ -102,10 +110,6 @@ export class FormatNumberPipe implements PipeTransform {
         }
     }
     options['currencyDisplay'] = 'code';
-    if(options?.maximumFractionDigits) {
-      decimalRegex = new RegExp('\\D' + ('0').repeat(Number(options['maximumFractionDigits'])) + '$');
-    }
-    return (new Intl.NumberFormat(locale, options).format(number)).replace(decimalRegex, '') + " " + suffix;
+    return this.utilService.getcommaSeparatedNumber(number, locale, options) + ' ' + suffix;
   }
-
 }

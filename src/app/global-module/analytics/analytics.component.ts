@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { Router, NavigationEnd, NavigationStart, ActivatedRoute, ResolveStart } from '@angular/router';
 import { lastValueFrom } from 'rxjs';
-import { NgxHotjarService } from 'ngx-hotjar';
 import { Userpilot } from 'userpilot';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { SearchComponent } from '../search/search.component';
@@ -12,9 +11,9 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { MessagingService } from 'src/app/_services/messaging.service';
+import { UserService } from 'src/app/_services/user.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { environment } from 'src/environments/environment';
-import { UserService } from 'src/app/_services/user.service';
 
 @Component({
   selector: 'app-analytics',
@@ -38,7 +37,6 @@ export class AnalyticsComponent implements OnInit {
   topHalfBoundHeight: number;
 
   constructor(
-    private hjService: NgxHotjarService,
     private mixpanelService: MixpanelService,
     private router: Router,
     private route: ActivatedRoute,
@@ -53,27 +51,24 @@ export class AnalyticsComponent implements OnInit {
     private userService: UserService
   ) {
     this.mixpanelService.initializeMixPanel();
-    this.userDetails = { ...this.userService.userProfileDetails };
     if (!this.router.url.includes('systems')) {
       this.isSystemsPage = false;
     }
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
-        if (!this.userService?.userProfileDetails && localStorage.getItem('userProfileDetails')) {
-          this.userService.userProfileDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
-        }
+        this.userDetails = { ...this.userService.userProfileDetails };
         if (event['url'] === '/') {
-          if (!localStorage.getItem('currentUser') || !this.userService.userProfileDetails?.starting_page) {
+          if (!localStorage.getItem('currentUser') || !this.userDetails?.landing_page) {
             localStorage.clear();
             sessionStorage.clear();
             this.router.navigateByUrl('/systems/login');
           } else {
-            this.router.navigateByUrl(this.userService.userProfileDetails.starting_page);
+            this.router.navigateByUrl(this.userDetails.landing_page);
           }
         }
         this.timeSpentOnPageEnd = new Date().getTime();
         if (!this.mixpanelService.superProperties) {
-          if (this.userService.userProfileDetails) {
+          if (this.userDetails) {
             this.mixpanelService.addSuperProperties();
           }
           this.getSessionData();
@@ -86,16 +81,12 @@ export class AnalyticsComponent implements OnInit {
         }
       }
       if (event instanceof ResolveStart) {
-        if (event.url != event.urlAfterRedirects) {
-          if (['/systems/pageNotFound', '/systems/permissionDenied'].includes(event.urlAfterRedirects)) {
-            localStorage.setItem('previousUrl', event.url);
-          } else {
-            localStorage.removeItem('previousUrl');
-          }
+        if (!event.url.includes('systems')) {
+          localStorage.setItem('previousUrl', event.url);
         }
         let route = event.url;
         let routeRedirect = event.urlAfterRedirects;
-        if (route.includes('ticket') || route.includes('revenueDrilldown') || route.includes('revenueRecon')) {
+        if (route.includes('ticket') || route.includes('revenueDrilldown') || route.includes('revenueRecon') || route.includes('sdm')) {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
         } else if (route.includes('dashboard')) {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
@@ -121,16 +112,15 @@ export class AnalyticsComponent implements OnInit {
         this.timeSpentOnPageStart1 = new Date().getTime();
 
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
+          this.isSystemsPage = true;
           this.pageLoadedEvent('Login');
           this.initialLoad = true;
-          lastValueFrom(this.service.getBaseURL('core/users/me/?fields=id,username')).then(result => {
-            this.router.navigateByUrl('core');
-          });
+          if (localStorage.getItem('currentUser') && this.userDetails?.landing_page) {
+            this.router.navigateByUrl(this.userDetails.landing_page);
+            this.isSystemsPage = false;
+          }
         } else if (event['url'].includes('systems') || event['urlAfterRedirects'].includes('systems')) {
           this.isSystemsPage = true;
-          if (!this.initialLoad) {
-            this.userService.load().subscribe();
-          }
         } else {
           this.isSystemsPage = false;
           if (environment.cache) {
@@ -142,19 +132,17 @@ export class AnalyticsComponent implements OnInit {
               this.cacheResetCheck();
             }, 3600000);
           } else {
-            this.clearCosmetixCache();
+            this.clearCosmetixCache('cosmetix');
           }
           if (this.initialLoad) {
             this.initialLoad = false;
             this.preferences.getPreferences().subscribe(preferences => {
               if (preferences) {
                 this.userPilot(preferences, this.userDetails);
-                this.loadHotjar(preferences, this.userDetails);
               }
             });
             this.callFCMService();
           } else {
-            this.userService.load().subscribe();
             if (this.userPilotEnabled) {
               Userpilot.reload();
             }
@@ -173,6 +161,8 @@ export class AnalyticsComponent implements OnInit {
         if (!(event['url'].includes('dashboard') || event['url'].includes('systems') || event['url'].includes('settings'))) {
           this.topHalf();
         }
+        const tooltips = document.querySelectorAll('.ng-tooltip');
+        tooltips.forEach(tooltip => tooltip.remove());
       }
     });
 
@@ -184,7 +174,6 @@ export class AnalyticsComponent implements OnInit {
     
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
       let url = this.router.url;
-      let title = url;
       if (result['data'] && (url.includes('leadDetail') || url.includes('lineItemDetail') || url.includes('goalDetail'))) {
         let name = '';
         if (url.includes('leadDetail')) {
@@ -200,7 +189,6 @@ export class AnalyticsComponent implements OnInit {
           'Name': result['data']['name'],
           'LoadTime': this.timeSpentOnPageStart1 - this.timeSpentOnPageEnd,
         };
-        this.mixpanelService.detailPageLoad('DetailPageLoad', obj);
       }
     });
     setTimeout(() => {
@@ -272,24 +260,6 @@ export class AnalyticsComponent implements OnInit {
       }
     }
   }
-    
-  loadHotjar(preferences, user) {
-    if (preferences) {
-      const hotjarId = preferences[preferences.findIndex(x => x['name'] === 'hotjarId')]['value'];
-      const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === 'hotjarEnabled')]['value'];
-      const hotjarSV = preferences[preferences.findIndex(x => x['name'] === 'hotjarSV')]['value'];
-      if (hotjarId && hotjarEnabled && hotjarSV) {
-        this.hjService.hj(hotjarId, hotjarSV);
-      }
-      const userId = user?.id || null;
-      const clientDomain = this.currentDomain;
-      if(userId && clientDomain){
-        this.hjService.hj('identify', userId, {
-          'environment': clientDomain,
-      });
-      }
-    }
-  }
 
   setUserIdWithDomain(user) {
     if (user?.id && this.currentDomain) {
@@ -298,21 +268,38 @@ export class AnalyticsComponent implements OnInit {
   }
   
   cacheResetCheck() {
-    lastValueFrom(this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true&fields=time')).then(result => {
-      if (!(result?.[0]?.time && localStorage.getItem('configUpdated') && parseInt(localStorage.getItem('configUpdated')) === new Date(result[0]['time']).getTime())) { 
-        this.clearCosmetixCache();
-        localStorage.setItem('configUpdated', (result?.[0]?.time ? new Date(result[0]['time']) : new Date()).getTime().toString());
-      }
+    lastValueFrom(this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true&fields=time,last_update_at_model_time_json')).then(result => {
+      this.clearModelWiseCosmetix(result);
     }).catch(error => {
-      this.clearCosmetixCache();
+      this.clearCosmetixCache('cosmetix');
     });
   }
 
-  clearCosmetixCache() {
-    Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
+  clearModelWiseCosmetix(lastUpdateModelWiseAPIResponse) {
+    const last_update_at_model_time_json = lastUpdateModelWiseAPIResponse?.[0]?.last_update_at_model_time_json;
+    let changedData = false;
+    if (last_update_at_model_time_json && localStorage.getItem('configUpdatedModelWise')) {
+      const lastUpdateModelWiseLocalStorage = JSON.parse(localStorage.getItem('configUpdatedModelWise'));
+      Object.keys(last_update_at_model_time_json).forEach(cosmetixModel => {
+        if ((new Date(lastUpdateModelWiseLocalStorage[cosmetixModel]).getTime() !== new Date(last_update_at_model_time_json[cosmetixModel]).getTime())
+            || !lastUpdateModelWiseLocalStorage.hasOwnProperty(cosmetixModel)) {
+          changedData = true;
+          this.clearCosmetixCache('cosmetix/' + cosmetixModel.toString());
+          lastUpdateModelWiseLocalStorage[cosmetixModel] = new Date(last_update_at_model_time_json[cosmetixModel]);
+        }
+      })
+      if (changedData) {
+        localStorage.setItem('configUpdatedModelWise', JSON.stringify(lastUpdateModelWiseLocalStorage));
+      }
+    } else {
+      localStorage.setItem('configUpdatedModelWise', JSON.stringify(last_update_at_model_time_json))
+    }
+  }
+
+  clearCosmetixCache(keyToDelete) {
+    Object.keys(localStorage).filter(key => key.includes(keyToDelete)).forEach(key => {
       localStorage.removeItem(key);
     });
-    // location.reload();
   }
 
   openTabUsingQueryParams() {
@@ -336,7 +323,7 @@ export class AnalyticsComponent implements OnInit {
       }
       // open datatable tab
       if (params['dtTabName']) {
-        this.dataShare.setTabReload({ dtTabName: params['dtTabName'], fromQuery: true });
+        this.dataShare.setTabReload({ name: params['dtTabName'], fromQuery: true });
       }
       // set side nav active
       if (params['navTabName']) {

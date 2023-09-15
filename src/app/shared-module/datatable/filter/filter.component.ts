@@ -153,8 +153,8 @@ export class FilterComponent implements OnChanges {
         this.filters[key] = value.map(el => el);
         this.overallFilters[key] = value.map(el => el);        
       } else {
-        this.filters[key] = value.map(el => el["id"]);
-        this.overallFilters[key] = value.map(el => el["id"]);
+        this.filters[key] = value.map(el => el?.["id"] ?? el["name"]);
+        this.overallFilters[key] = value.map(el => el?.["id"] ?? el["name"]);
       }
       this.filterList[datatable_filter.name] = value.map(el => el.name);
     } else {
@@ -276,5 +276,9 @@ export class FilterComponent implements OnChanges {
         this.filters[filter] = this.overallFilters[filter];
       }
     });
+  }
+
+  typeof(value) {
+    return typeof value;
   }
 }

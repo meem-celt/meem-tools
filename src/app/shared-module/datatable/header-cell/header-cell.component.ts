@@ -19,7 +19,6 @@ export class HeaderCellComponent implements AfterViewInit {
   @Input() isExpand:boolean;
   expand = false;
   isExpandableCheck = false;
-  over = false;
 
   ngAfterViewInit() {
     this.reCalculateEndExpand();
@@ -42,10 +41,6 @@ export class HeaderCellComponent implements AfterViewInit {
     }
   }
 
-  onOver(event) {
-    this.over = event;
-  }
-
   sort(columnName, ordering) {
     let data = new Sorting();
     data.orderingKey = columnName;
@@ -58,7 +53,7 @@ export class HeaderCellComponent implements AfterViewInit {
   }
 
   get isRightAliged() {
-    return this.headerColumn.isRightAliged ? 'text-right' : '';
+    return this.headerColumn.isRightAliged ? 'text-end' : '';
   }
 }
 

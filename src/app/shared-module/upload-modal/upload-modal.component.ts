@@ -7,7 +7,7 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { LEAD_UPLOAD_RO } from 'src/app/_config/uploadConstants.config';
+import { LEAD_UPLOAD_RO, LEAD_UPLOAD_RO_PANE } from 'src/app/_config/uploadConstants.config';
 @Component({
   selector: 'app-upload-modal',
   templateUrl: './upload-modal.component.html',
@@ -262,17 +262,15 @@ export class UploadModalComponent {
     if (this.overallForm.value.length > 0) {
       this.uploadOverallFormLength = this.overallForm.value.length;
       this.overallForm.value.forEach((doc, index) => {
-        if (this.formGroupName == LEAD_UPLOAD_RO) {
+        if (this.formGroupName == LEAD_UPLOAD_RO_PANE || this.formGroupName == LEAD_UPLOAD_RO) {
           form = new FormData();
           let tempForm = new FormData();
-          const values = this.fieldCS.toValues(this.formFields, doc);
+          const values = this.fieldCS.toValues(this.formFields, doc, true);
           tempForm = this.fieldCS.toFormDataFromJSON(values);
           const updatedForm = [...tempForm['entries']()];
-          updatedForm.forEach(data => {
-            values['is_ro_number_locked'] && data[0] == 'roNumber' ? '' : form.append([data[0]],data[1]);
-          });
+          updatedForm.forEach(data => { form.append([data[0]],data[1]); });
           let ind = this.files.findIndex(ele => ele.id == this.documentIds[index]);
-          if (this.files[ind].lineItems.length > 0) {
+          if (this.files[ind]?.lineItems?.length) {
             let ids = [];
             this.files[ind].lineItems.forEach(ele => ids.push(ele.id));
             form.append('lineItems', JSON.stringify(ids));
@@ -329,7 +327,7 @@ export class UploadModalComponent {
           this.service.updateLeadDocuments(this.url, this.documentIds[index], form).subscribe({ next: result => {
             if (result) {
               // Has supporting files.
-              if (this.supportingFiles.length > 0) {
+              if (this.supportingFiles?.length) {
                 let supportingSuccess = 0;
                 this.supportingFiles.forEach(file => {
                   // upload new supporting files only
@@ -381,6 +379,9 @@ export class UploadModalComponent {
   }
 
   checkForErrors() {
+    if (!this.overallForm.controls.length) {
+      return true;
+    }
     this.overallForm.controls[this.activeFileIndex].markAllAsTouched();
     if (!this.overallForm.valid) {
       const index = this.overallForm.controls.findIndex(controls => controls.invalid);
@@ -401,7 +402,7 @@ export class UploadModalComponent {
   }
 
   submitForm(uploadAfterCreation?: boolean) {
-    if (!uploadAfterCreation && this.checkForErrors()) {
+    if ((!uploadAfterCreation && this.checkForErrors()) || this.checkForErrors()) {
       return;
     }
     this.dataShare.setLoaderState({ loading: true });
@@ -428,7 +429,7 @@ export class UploadModalComponent {
 
     if (this.isNewRecord) { //Submit logic for new records
       if (uploadAfterCreation) {
-        this.files = [...this.copiedFiles];
+        this.files = [...this.copiedFiles, ...this.files];
       } else {
         this.dataShare.setUploadDocsInfo({ type: 'getDocsInfo', value: this.overallForm.value });
         this.closeModalForUpload();
@@ -443,8 +444,7 @@ export class UploadModalComponent {
         this.dataShare.setUploadDocsInfo({ type: 'getDocsInfo', value: this.overallForm.value });
       }
       this.overallForm.value.forEach((doc, index) => {
-
-        if (doc['roNumber'] || this.formGroupName == LEAD_UPLOAD_RO) {
+        if (this.formGroupName == LEAD_UPLOAD_RO_PANE || this.formGroupName == LEAD_UPLOAD_RO) {
           form = new FormData();
           const values = this.fieldCS.toValues(this.formFields, doc)
           form = this.fieldCS.toFormDataFromJSON(values);
@@ -802,7 +802,7 @@ export class UploadModalComponent {
       actions: [
         {
           text: "Cancel",
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          class: "btn btn-light btn-lg sbh-14 d-color me-2",
           onClick: () => { }
         }, {
           text: "Delete",
@@ -844,7 +844,7 @@ export class UploadModalComponent {
     this.editMode = true;
     let docs = [...result['docs']]
     this.files = [...result['docs']];
-    this.supportingFiles = result['supportingDocs'];
+    this.supportingFiles = result?.['supportingDocs'] ?? [];
     if (this.editMode && !this.isSidePaneEditMode && this.isNewRecord) { //logic for editing files in new record
       this.files = [...this.copiedFiles]
     }

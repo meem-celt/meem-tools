@@ -1,0 +1,61 @@
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { catchError, forkJoin, Observable, of } from 'rxjs';
+import { format } from 'date-fns/esm';
+import { ApiService } from 'src/app/_services/api.service';
+import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+
+@Component({
+  selector: 'app-today',
+  templateUrl: './today.component.html',
+  styleUrls: ['./today.component.scss'],
+  animations: [topHalfLoadingAnimation]
+})
+export class TodayComponent implements OnInit {
+  tabConfig = 'TodayWidget';
+  loaded = false;
+  today: string;
+  widgets = [];
+
+  constructor(private service: ApiService, private utils: UtilsService, private dataShare: DataShareService,
+    private cdr: ChangeDetectorRef) { }
+
+  ngOnInit(): void {
+    this.today = format(new Date(), 'yyyy-MM-dd');
+    this.getTodayData();
+  }
+
+  getTodayData() {
+    this.service.getTabConfiguration(this.tabConfig).subscribe((result) => {
+      let widget: Array<any> = result[0].tab;
+      let subscriptionArray: Array<Observable<any>> = [];
+      widget.forEach((today: any) => {
+        if (today.countEndPoint.includes('dateRange')) {
+          today.countEndPoint = today.countEndPoint.replaceAll('{dateRange}', this.today);
+        }
+        subscriptionArray.push(this.service.getBaseURL(today.countEndPoint).pipe(catchError(error => of(0))));
+      });
+      forkJoin(subscriptionArray).subscribe(count => {
+        widget.forEach((today: any, index: number) => {
+          let info = {};
+          info['key'] = today.name;
+          info['name'] = today.displayName;
+          info['count'] = count[index];
+          this.widgets.push(info);
+        });
+        this.loaded = true;
+        this.cdr.detectChanges();
+      });
+    });
+  }
+
+  getDynamicTab(objectState: string) {
+    let element = objectState.toLowerCase();
+    this.dataShare.setTabReload(element);
+  }
+
+  getCapitalize(str) {
+    return this.utils.getStrWithoutUnderscores(str);
+  }
+}

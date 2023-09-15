@@ -1,8 +1,8 @@
-import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
-import { UntypedFormGroup, Validators } from '@angular/forms';
+import { AfterViewInit, ChangeDetectorRef, Component, Injector, Input, OnDestroy } from '@angular/core';
+import { Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subscription, combineLatest, Observable } from 'rxjs';
-import { debounceTime } from 'rxjs/operators';
+import { debounceTime, startWith } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -14,27 +14,27 @@ import { ParentComponent } from '../../parent/parent.component';
   templateUrl: './text-box.component.html',
   styleUrls: ['./text-box.component.scss']
 })
-export class TextBoxComponent extends ParentComponent implements AfterViewInit {
-  @Input() fields: any;
-  @Input() form: UntypedFormGroup;
+export class TextBoxComponent extends ParentComponent implements AfterViewInit, OnDestroy {
   params = {};
   urlId: any;
   activeUrl: any;
   changeListnerSubscriberForText: Subscription;
   decimalPlaces = 2;
   numberPattern = "/\d+/g";
-  disabled = false;
+  validators = Validators;
+  Utility = Utility;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService,
     private dataShare: DataShareService,
-    private route: Router, private utilsService: UtilsService) {
-    super();
+    private route: Router, private utilsService: UtilsService,
+    private injector: Injector) {
+    super(injector);
   }
 
   ngAfterViewInit() {
     [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.route.url.split("?")[0]);
     if (this.fields.metaData?.disableByDefault || this.fields.disabled) {
-      this.disabled = true;
+      this.form.controls[this.fields.key].disable();
     }
     if (this.fields.metaData.defaultValue) {
       this.form.controls[this.fields.key].setValue(this.fields.metaData.defaultValue);
@@ -57,8 +57,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
           this.decimalPlaces = this.fields.metaData.decimalPlaces;
         }
         //checking if value has decimal value or not
-        const value = this.form.controls[this.fields.key].value % 1 === 0 ? this.form.controls[this.fields.key].value : (this.form.controls[this.fields.key].value).toFixed(this.decimalPlaces);
-        this.form.controls[this.fields.key].setValue(value);
+        this.form.controls[this.fields.key].value % 1 !== 0 ? this.form.controls[this.fields.key].setValue((this.form.controls[this.fields.key].value).toFixed(this.decimalPlaces)) : '';
       }
     }
 
@@ -74,6 +73,9 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
         this.checkIfAlreadyExist(res);
         this.checkToSumUpValuesInOtherField(res);
         this.checkForParentAndSetErrors(res);
+        if(this.fields?.metaData?.['type'] === 'number' && (res).toString().includes(',') ) {
+          this.form.controls[this.fields.key].setValue(res.replaceAll(',', '') )
+        }  
       } else {
         this.form.controls[this.fields.key].setValue(null, { emitEvent: false });
         if (!this.form.controls[this.fields.key].invalid) {
@@ -87,13 +89,16 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
     } else if (this.form && this.form['isDuplicateEntity']) {
       this.checkIfAlreadyExist(this.fields.value);
     }
+    this.processValueUsingValueListener();
     this.setValueOnRouteMatch();
     this.setValueBasedOnKeysValue();
     this.checkIfAlreadyExistWithinParentEntiy();
     this.setDisableBasedOnOtherFields(this.fields, this.form);
-    this.cdr.detectChanges();
     this.disableOnUpdate();
     this.setDefaultValueSelf();
+    this.sharedValueByShareService();
+    this.getValueByShareService();
+    this.cdr.detectChanges();
   }
 
   disableOnUpdate() {
@@ -396,8 +401,14 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
       }
     }
   }
-   
-  ngOnDestroy() {
+
+  ngOnDestroy(): void {
+    if (this.changeListenerSubscriber) {
+      this.changeListenerSubscriber.unsubscribe();
+    }
+    if (this.changeListnerSubscriberForText) {
+      this.changeListnerSubscriberForText.unsubscribe();
+    }
     this.fields.disabled = false;
   }
 } 

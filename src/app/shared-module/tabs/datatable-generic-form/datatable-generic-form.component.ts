@@ -5,6 +5,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { WizardService } from 'src/app/wizard-module/_service/wizard.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { DatatableState } from '../../datatable/datatable-state';
 
 @Component({
   selector: 'app-datatable-generic-form',
@@ -32,6 +33,8 @@ export class DatatableGenericFormComponent implements OnChanges {
   title: string;
   activityStartTime: number;
   reloadSubscription: Subscription
+  emptyState: string;
+  isActionShown: boolean;
 
   constructor(private service: ApiService,
     private route: ActivatedRoute,
@@ -72,11 +75,9 @@ export class DatatableGenericFormComponent implements OnChanges {
   onTabSelect(index: number) {
     if (index !== this.activeIndex) {
       this.index = index;
-      this.loaded = this.tabs[index]?.formGroup ? false : true;
       this.submit++;
       this.tabSelect = true;
       if (!this.tabs[this.activeIndex]?.formGroup) {
-        this.loaded = true;
         this.activeIndex = index;
       }
     }
@@ -86,6 +87,7 @@ export class DatatableGenericFormComponent implements OnChanges {
     this.values = loadForm ? this.values : {};
     this.title = config.title;
     this.elementTabMeta = config?.meta;
+    this.isActionShown = config?.meta?.hideActionButton;
     this.tabs = config.tab.sort((a, b) => a.orderingNumber - b.orderingNumber);
     let apiArray: Observable<any>[] = [];
     let formApiArray: Array<Observable<any>> = [];
@@ -97,7 +99,18 @@ export class DatatableGenericFormComponent implements OnChanges {
       tab && tab?.formGroup ? formApiArray.push(this.service.getFormGroupConfiguration(tab?.formGroup)) : true;
     });
     forkJoin([forkJoin(apiArray), forkJoin(formApiArray)]).subscribe(results => {
-      let formattedResults = results[0].map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result);
+      let formattedResults: any = results[0].map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result);
+      if(config?.meta?.additionKeys?.length){
+        if(formattedResults?.[0]?.[config?.meta?.resultKey]?.length){
+          config?.meta?.additionKeys.forEach((obj) => {
+            formattedResults[0][config?.meta?.resultKey].forEach((item, index) => {
+              formattedResults[0][config?.meta?.resultKey][index][Object.entries(obj)[0][0]] = Object.entries(obj)[0][1]
+            })
+          })
+        } else {
+          this.emptyState =  DatatableState.getEmptyState(config?.meta?.emptyStateText, false, false, true);
+        }
+      }
       this.values = Object.assign({}, ...formattedResults);
       loadForm ? this.getFormConfiguration(results[1]) : this.loaded = true;
       this.cdr.detectChanges()
@@ -129,13 +142,16 @@ export class DatatableGenericFormComponent implements OnChanges {
 
   updateValues(event: any) {
     !event || Object.keys(event).length == 0 ? this.allFormConfigurations[this.tabs[this.activeIndex].formGroup][0].fields.forEach((field: any) => delete this.values[field.key]) : true;
-    this.values = this.utilService.setSubmitData(this.values, event);
+    this.values = this.utilService.setSubmitData(this.values, event, this.allFormConfigurations[this.tabs[this.activeIndex].formGroup][0].fields);
     this.activeTabStatus[this.activeIndex] = this.isFormEmpty(this.allFormConfigurations[this.tabs[this.activeIndex].formGroup][0].fields);
   }
 
   storeValues(event: any) {
-    this.activeIndex = this.index;
-    this.processedValues = this.utilService.setSubmitData(this.processedValues, event);
+    this.activeIndex = null;
+    setTimeout(() => {
+      this.activeIndex = this.index;
+    }, 50);
+    this.processedValues = this.utilService.setSubmitData(this.processedValues, event, this.allFormConfigurations[this.tabs[this.index].formGroup][0].fields);
     !this.tabSelect ? this.onSubmit() : true;
     this.cdr.detectChanges();
   }
@@ -143,7 +159,7 @@ export class DatatableGenericFormComponent implements OnChanges {
   onSubmit() {
     this.tabSelect = true;
     this.loaded = false;
-    this.wizardService.submitWizard({ meta: this.elementTabMeta }, this.pageId, false, this.activityStartTime, 'Lead', false, { ngOnDestroy: () => { } }, false, this.processedValues, 'datatableForm').then(result => {
+    this.wizardService.submitWizard({ meta: this.elementTabMeta }, this.pageId, false, this.activityStartTime, 'Lead', false, { ngOnDestroy: () => { } }, false, this.values, this.processedValues, 'datatableForm').then(result => {
       result ? this.getFormValues(this.configs, false) : this.loaded = true;
       this.activityStartTime = undefined;
       this.processedValues = {};

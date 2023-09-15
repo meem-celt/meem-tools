@@ -1,18 +1,19 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { CompactType, GridsterConfig, GridsterItem, GridType } from 'angular-gridster2';
 import { endOfMonth, format, startOfMonth } from 'date-fns/esm';
-import { filter, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'revenue-recon',
-  templateUrl: './revenue-recon.component.html'
+  templateUrl: './revenue-recon.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RevenueReconComponent implements OnInit, OnDestroy {
   globalFilterSubscription: Subscription;
   globalFilter: any;
-  globalFilterChanged = 0;
   serializedData = [];
   dashboard: Array<GridsterItem>;
   options: GridsterConfig = {
@@ -24,12 +25,14 @@ export class RevenueReconComponent implements OnInit, OnDestroy {
     margin: 20
   };
 
-  constructor(private dataShare: DataShareService, private service: ApiService, private cdr: ChangeDetectorRef) { }
+  constructor(private dataShare: DataShareService, private service: ApiService, private cdr: ChangeDetectorRef,
+    private router: Router) { }
 
   ngOnInit(): void {
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(filters => {
       const params = Object.assign({}, filters);
       if (params['month']) {
+        params['time'] = { label: 'Month' };
         params['MonthRange'] = format(startOfMonth(new Date(params['month'])), 'yyyy-MM-dd') + ',' + format(endOfMonth(new Date(params['month'])), 'yyyy-MM-dd');
         delete params['month'];
         Object.entries(params).forEach(([key, value]: any) => {
@@ -37,8 +40,8 @@ export class RevenueReconComponent implements OnInit, OnDestroy {
             delete params[key];
           }
         });
-        this.globalFilter = params;
-        this.globalFilterChanged++;
+        this.globalFilter = Object.assign({}, params);
+        this.cdr.detectChanges();
       }
     });
     this.getDashboardConfig();
@@ -46,20 +49,30 @@ export class RevenueReconComponent implements OnInit, OnDestroy {
   }
 
   getDashboardConfig() {
-    this.service.getBaseURL('cosmetix/dashboard/?fields=id,display_name,cards&noPagination=true&name=RevenueRecon').subscribe((result: any) => {
-      if (result?.length) {
-        this.serializedData = result[0]['cards'];
-        this.dashboard = this.serializedData.map(card => {
-          return {
-            x: card.x_axis / 3,
-            y: card.y_axis / 2,
-            cols: card.width / 3,
-            rows: card.height / 2
-          };
+    this.service.getConfiguration('type=Dashboard').subscribe({ next: result => {
+      let dashboard = result.find(dash => dash.name == 'RevenueRecon');
+      if (dashboard?.config?.cards) {
+        this.service.getConfiguration('type=Card&name__in=' + dashboard.config.cards.map((cardThrough: any) => cardThrough?.card ?? '').join(',')).subscribe(cards => {
+          cards = cards.map(card => {
+            return { ...card.config, ...dashboard.config.cards.find((cardThrough: any) => cardThrough?.card == card.name) };
+          });
+          this.serializedData = [...cards];
+          this.dashboard = this.serializedData.map(card => {
+            return {
+              x: card.x_axis,
+              y: card.y_axis,
+              cols: card.width ?? 1,
+              rows: card.height ?? 1
+            };
+          });
+          this.cdr.detectChanges();
         });
-        this.cdr.detectChanges();
+      } else {
+        this.router.navigateByUrl('systems/pageNotFound', { replaceUrl: true });
       }
-    });
+    }, error: error => {
+      this.router.navigateByUrl('systems/pageNotFound', { replaceUrl: true });
+    }});
   }
 
   ngOnDestroy(): void {

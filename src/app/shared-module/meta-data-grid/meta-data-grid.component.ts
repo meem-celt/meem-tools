@@ -1,8 +1,7 @@
 import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef, OnInit, Output, EventEmitter, HostBinding } from '@angular/core';
-import { forkJoin, lastValueFrom, map, Observable, Subscription } from 'rxjs';
+import { forkJoin, map, Observable, Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { Utility } from 'src/app/_helper/utils';
@@ -39,8 +38,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   data_dict: any[] = [];
   count = 0;
   metaCountDisplay = 6;
-  startTime: number;
-  endTime: number;
   gridContainerClass: string = 'light mt-3';
   divItemClass: string = 'd-color';
   maxMetaCount: number = 6;
@@ -58,7 +55,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     private cdr: ChangeDetectorRef,
     private service: ApiService,
     private utilService: UtilsService,
-    private mixpanelService: MixpanelService,
     private dataShare: DataShareService
   ) { }
 
@@ -78,7 +74,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if(changes.config && changes.config.currentValue !== undefined) {
+    if (changes.config && changes.config.currentValue !== undefined) {
       this.config = changes.config.currentValue;
       this.config?.['metaDataConfig'] ? this.metaDataConfig = this.config['metaDataConfig'] : '';
     }
@@ -99,7 +95,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   getConfig() {
-    this.service.getComponentConfig(this.componentName).subscribe(configs => {
+    this.service.getConfiguration('type=ComponentConfig&name=' + this.componentName).subscribe(configs => {
       this.configs.emit(configs.length > 0 && configs[0]?.config ? configs[0].config : '');
       if (configs.length > 0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')) {
         this.config = configs[0].config;
@@ -167,7 +163,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
             actions: [
               {
                 text: "Cancel",
-                class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+                class: "btn btn-light btn-lg sbh-14 d-color me-2",
                 onClick: () => {
                   this.dataShare.closeDialogBox();
                 }
@@ -218,7 +214,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   getMetaData() {
-    this.startTime = new Date().getTime();
     let api: Observable<any>;
     if (Array.isArray(this.config.url)) {
       let apiArray: Array<Observable<any>> = [];
@@ -239,11 +234,13 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       this.outputData.emit(this.data);
       [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat({ ...this.config }, this.data);
       this.setData();
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent('Metadata');
     }, error: error => {
       if (this.metaDataConfig.isDetailPage) {
-        this.router.navigateByUrl('systems/permissionDenied');
+        if (error.status == 500) {
+          this.router.navigateByUrl('systems/internalServerError');
+        } else {
+          this.router.navigateByUrl('systems/permissionDenied');
+        }
       }
     }});
   }
@@ -271,7 +268,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       this.metaDataConfig.templateColumns = this.metaDataConfig.templateColumns || 2;
       this.gridContainerClass = this.metaDataConfig.mode + ' mt-3';
       this.divItemClass = (this.metaDataConfig.mode == 'light' ? 'd-color' : 'w-color');
-      this.maxMetaCount = 6;
+      this.maxMetaCount = this.metaDataConfig.maxMetaCount ?? 6;
       this.itemsInOneFlow = this.metaDataConfig.templateColumns;
       this.renderBy = 'columns';
     }
@@ -287,10 +284,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
 
   checkIfImage(filename) {
     return Utility.checkIfImage(filename);
-  }
-
-  mixpanelWidgetEvent(title) {
-    this.mixpanelService.widgetUpdated(title, this.metaDataConfig.mixPanelExpanded, this.startTime, this.endTime);
   }
 
   ngOnDestroy() {

@@ -215,9 +215,7 @@ export class ApprovalButtonComponent implements OnInit {
           this.setSubmitForApprovalToaster('success');
           this.mixpanelWidgetEvent('approval', 'Submitted', true, ['NA']);
           // this.autoCreateTicket();
-          if (this.buttonText == 'Submit For Approval') {
-            this.dataShare.setPageReload(true);
-          }
+          this.dataShare.setPageReload(true);
         }
       }, error: err => {
         this.isSubmit = false;
@@ -294,7 +292,7 @@ export class ApprovalButtonComponent implements OnInit {
       actions: [
         {
           text: 'Cancel',
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          class: "btn btn-light btn-lg sbh-14 d-color me-2",
           onClick: () => { }
         }, {
           text: this.submitText,

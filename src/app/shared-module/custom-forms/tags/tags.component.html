@@ -1,8 +1,8 @@
 <div [formGroup]="form" class="mb-5">
     <div>
-        <span class="tag badge badge-pill badge-primary mt-2 ml-2 mb-2 mr-0" *ngFor="let val of badges">
+        <span class="tag badge badge-pill badge-primary mt-2 ms-2 mb-2 me-0" *ngFor="let val of badges">
             <span class="text">{{ val.name }}</span>
-            <a (click)="$event.stopPropagation();$event.preventDefault();delete(val.id);" class="ml-2 table-delete-btn"><span
+            <a (click)="$event.stopPropagation();$event.preventDefault();delete(val.id);" class="ms-2 table-delete-btn"><span
                 class="icon2-cross text"></span></a>
         </span>
     </div>
@@ -11,8 +11,8 @@
         <div class="col-12 dropdown-content" *ngIf="show">
             <div class="input-group add-on">
                 <input class="form-control" type="text" [placeholder]="fields.placeHolder" (input)="search($event.target.value)"/>
-                <div class="input-group-btn">
-                    <button class="btn btn-default">
+                <div class="input-group-btn h-100">
+                    <button class="btn btn-default h-100">
                         <i class="icon ic-12 icon2-search"></i>
                     </button>
                 </div>

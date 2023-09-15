@@ -1,0 +1,13 @@
+@import 'voiro-color';
+
+.success-row {
+    border: 1px solid $live-green !important;
+}
+
+.rejected-row {
+    border: 1px solid $danger_color !important;
+}
+
+.pending-row {
+    border: 1px solid $primary-blue !important;
+}

@@ -19,20 +19,20 @@
                         </div>
                     </div>
                     <!-- Screenshot file preview -->
-                    <div *ngIf="docs[currentDoc]['title']"
-                        class="viewer-wrapper d-flex justify-content-center align-items-center" style="height: 96%">
+                    <div *ngIf="docs[currentDoc]['title']" class="viewer-wrapper d-flex justify-content-center align-items-center"
+                        style="height: 96%">
                         <div>
                             <img class="image" [src]="docs[currentDoc]['screenshot']"
                                 *ngIf="docs[currentDoc]['screenshot']" />
                         </div>
                     </div>
                     <div class="row m-0">
-                        <div class="col-12 d-flex text-right align-items-center justify-content-center">
+                        <div class="col-12 d-flex text-end align-items-center justify-content-center">
                             <span *ngIf="docs[currentDoc]['title']" style="max-width: 200px" appEllipses
-                                class="sbh-10 d-color pr-1">{{docs[currentDoc]['title'] ?
+                                class="sbh-10 d-color pe-1">{{docs[currentDoc]['title'] ?
                                 docs[currentDoc]['title'] : '-'}}</span>
                             <span *ngIf="!docs[currentDoc]['title']" style="max-width: 200px" appEllipses
-                                class="sbh-10 d-color pr-1">{{docs[currentDoc]['name'] ? docs[currentDoc]['name']
+                                class="sbh-10 d-color pe-1">{{docs[currentDoc]['name'] ? docs[currentDoc]['name']
                                 : '-'}}</span>
                             <span *ngIf="docs && docs[currentDoc] && docs[currentDoc]['document']" 
                                 class="d-flex align-items-center">
@@ -43,34 +43,34 @@
                                 &bull;
                                 <a *ngIf="!checkIfImage(docs[currentDoc]['documentName'])"
                                     [href]="docs[currentDoc]['document']" [download]="docs[currentDoc]['documentName']"
-                                    class="link-btn sbh-10 pl-1">Download</a>
+                                    class="link-btn sbh-10 ps-1">Download</a>
                                 <a *ngIf="checkIfImage(docs[currentDoc]['documentName'])"
                                     (click)="viewFullSize(docs[currentDoc]['document'])"
-                                    class="link-btn sbh-10 pl-1">Download</a>
+                                    class="link-btn sbh-10 ps-1">Download</a>
                             </span>
                         </div>
                     </div>
                 </div>
                 <div class="col-4 p-0 d-flex flex-column">
                     <div class="header align-items-center px-4 pt-4">
-                        <div class="row m-0">
+                        <div class="d-flex m-0">
                             <div *ngIf="docs[currentDoc]['title']" style="max-width: 250px" appEllipses
                                 class="sbh-14 d-color">
                                 {{docs[currentDoc]['title'] ? docs[currentDoc]['title'] : '-'}}</div>
                             <div *ngIf="!docs[currentDoc]['title']" style="max-width: 250px" appEllipses
                                 class="sbh-14 d-color">
-                                {{docs[currentDoc]['name'] ? docs[currentDoc]['name'] : '-'}}</div>
-                            <button type="button" class="close ml-auto" aria-label="Download" (click)="downloadZip()"
+                                {{docs[currentDoc]['name'] ? docs[currentDoc]['name'] : docs[currentDoc]['documentName'] ? docs[currentDoc]['documentName'] : '-'}}</div>
+                            <span type="button" class="close ms-auto" aria-label="Download" (click)="downloadZip()"
                                 [style.visibility]="docFormGroup && docFormGroup == 'uploadROLeadForm' ? 'visible' : 'hidden'">
                                 <span class="ic-14 cg-color icon2-download" tooltip="Download document as zip" placement="bottom"
                                     container="body"></span>
-                            </button>
-                            <button type="button" class="close ml-3" aria-label="Close" (click)="closeModal()">
+                        </span>
+                            <span type="button" class="close ms-3" aria-label="Close" (click)="closeModal()">
                                 <span class="ic-12 cg-color icon2-cross"></span>
-                            </button>
+                            </span>
                         </div>
                         <div class="row m-0">
-                            <span class="sbh-10 l-color text-uppercase">{{title}} | {{docs[currentDoc]['id']}}</span>
+                            <span class="sbh-10 l-color ps-0 text-uppercase">{{title}} | {{docs[currentDoc]['id']}}</span>
                         </div>
                     </div>
                     <div class="mx-4">
@@ -83,15 +83,15 @@
                             <div class="col-12 d-flex justify-content-between px-0" *ngIf="permission=='edit' || permission=='admin'">
                                 <a class="cg-color t-12 cursor hover-action" (click)="replaceFile.click()"
                                     [style.visibility]="docFormGroup && docFormGroup.includes('Lead') ? 'visible' : 'hidden'">
-                                    <span class="ic-12 icon3-swap cg-color mr-1"></span>
+                                    <span class="ic-12 icon3-swap cg-color me-1"></span>
                                     Replace Document
                                 </a>
                                 <input #replaceFile type="file" style="display:none"
                                     (change)="handleFileReplace(replaceFile)">
                                 <a (click)="openEditModal()" class="cg-color t-12 cursor "><span
-                                    class="icon3-edit ic-12 cg-color mr-1"></span>Edit</a>
+                                    class="icon3-edit ic-12 cg-color me-1"></span>Edit</a>
                                 <a (click)="openDeleteModal()" class="cg-color t-12 cursor hover-action"><span
-                                    class="icon2-delete ic-12 cg-color mr-1"></span>Delete</a>
+                                    class="icon2-delete ic-12 cg-color me-1"></span>Delete</a>
                             </div>
                         </div>
                         <app-meta-data-grid (configs)="updatePrototype($event)"
@@ -101,7 +101,7 @@
                     <div class="d-flex flex-column flex-grow-1" *ngIf="docFormGroup.includes('uploadROLeadForm')">
                         <app-pane-tabs [tabs]="['Line Items', 'Supporting Documents']" 
                             [count]="count" [small]="true" (changeTab)="currentTab = $event"></app-pane-tabs>
-                        <div *ngIf="currentTab === 0" class="details-wrapper">
+                        <div *ngIf="currentTab === 0" class="details-wrapper px-4">
                             <ng-container *ngIf="docs[currentDoc]['lineItems']?.length">
                                 <div *ngFor="let lineItem of docs[currentDoc]['lineItems']"
                                     class="row m-0 mb-2 details-inner-wrapper p-2 rounded">
@@ -116,7 +116,7 @@
                             <div *ngIf="!docs[currentDoc]['lineItems']?.length" class="text-center t-12 text-uppercase blue-haze-color my-4">
                                 No Line Items Associated</div>
                         </div>
-                        <div *ngIf="currentTab === 1" class="details-wrapper">
+                        <div *ngIf="currentTab === 1" class="details-wrapper px-4">
                             <ng-container *ngIf="filteredSupportingDocs.length">
                                 <div *ngFor="let doc of filteredSupportingDocs"
                                     class="row m-0 mb-2 details-inner-wrapper rounded details-h-60 p-0">
@@ -149,8 +149,8 @@
                     </div>
                     <ng-container *ngIf="docFormGroup && docFormGroup=='uploadROLeadForm'">
                         <div *appPageComponentAction="'generateRoReport'" class="footer mt-auto py-3 px-4">
-                            <button class="btn btn-primary w-100" (click)="roLocked ? generateReport() : confirmGenerate()">
-                                {{ (roLocked ? 'Download ' : 'Generate ') + clientDocName }} Report</button>
+                            <button class="btn btn-primary w-100" (click)="generateReport()">
+                                {{ 'Generate ' + clientDocName }} Report</button>
                         </div>
                     </ng-container>
                 </div>

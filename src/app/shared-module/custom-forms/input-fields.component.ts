@@ -9,6 +9,7 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class InputFieldsComponent implements OnInit {
   @Output() valueChanges = new EventEmitter();
+  @Output() onMultiInputFieldChanges = new EventEmitter<{}>();
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
   @Input() formName: string;
@@ -20,13 +21,12 @@ export class InputFieldsComponent implements OnInit {
   @Input() reset: boolean;
   @Input() column = false;
   @Input() hideVerticalBar: boolean;
-  @Input() globalFilter = false;
+  @Input() hideLabel = false;
   preselect: any;
   isHidden = false;
   isRemoved = false;
 
   constructor(private api: ApiService) { }
-
   ngOnInit(): void {
     if (this.fields.metaData) {
       if (this.fields.controlType == 'multiSelectDropDown' && this.fields.metaData['localStorageKey'] 

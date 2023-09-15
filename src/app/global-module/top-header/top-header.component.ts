@@ -1,6 +1,7 @@
 import { Component, OnInit, HostListener, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Title } from '@angular/platform-browser';
+import { Subscription } from 'rxjs';
 import { format } from 'date-fns/esm';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -18,11 +19,11 @@ export class TopHeaderComponent implements OnInit {
   sticky = false;
   dateString = format(new Date(), "dd MMM '\''") + format(new Date(), "yy");
   reportRead = true;
-  titleSubscription: any;
+  titleSubscription: Subscription;
   permission: string;
   notificationRead = true;
   isPauseNotification = false;
-  pauseNotificationValue;
+  pauseNotificationValue: string;
   notificationCount = 0;
 
   constructor(private dataShare: DataShareService,
@@ -44,7 +45,7 @@ export class TopHeaderComponent implements OnInit {
     });
     this.titleSubscription = this.dataShare.getStickyHeaderTitle().subscribe(result => {
       if (result['title']) {
-        this.titleService.setTitle(result['title']);
+        this.titleService.setTitle(this.utilService.setClientNameConvention(result['title']));
       }
       if (result['data'] && result['data'].name) {
         this.titleService.setTitle(result['data'].name);
@@ -79,7 +80,7 @@ export class TopHeaderComponent implements OnInit {
             'readStatus': 'unread'
           }
           this.api.getNotification('notificationData/count/?'.concat(this.api.toQueryParams(data))).subscribe(result => {
-            if (result > 0) {
+            if (result) {
               this.reportsNotification(data);
             }
           });
@@ -114,9 +115,9 @@ export class TopHeaderComponent implements OnInit {
       this.api.getReportsJob(data['report_id'], report).subscribe(result => {
         let html: string;
         if (result['author'].toLowerCase() == 'you') {
-          html = '<span class="icon2-download w-color rounded-circle background-live-green p-2 mr-3"></span><span class="ml-2 d-color sbh-14">Report ready for download</span><span class="t-14 l-color ml-3">' + result['alias'] + '</span>';
+          html = '<span class="icon2-download w-color rounded-circle background-live-green p-2 me-3"></span><span class="ms-2 d-color sbh-14">Report ready for download</span><span class="t-14 l-color ms-3">' + result['alias'] + '</span>';
         } else {
-          html = '<span class="icon2-download w-color rounded-circle background-live-green p-2 mr-3"></span><span class="ml-2 d-color sbh-14">' + result['author'] + 'has shared a report with you.</span><span class="t-14 l-color ml-3"></span>';
+          html = '<span class="icon2-download w-color rounded-circle background-live-green p-2 me-3"></span><span class="ms-2 d-color sbh-14">' + result['author'] + 'has shared a report with you.</span><span class="t-14 l-color ms-3"></span>';
         }
         let extraOptions = {
           html: html,

@@ -35,6 +35,18 @@
     }
 }
 
+.input-group-prepend {
+    .input-group-text {
+        border: 1px solid #838baa;
+        border-right: none;
+        background-color: transparent;
+        border-top-left-radius: 6px;
+        border-bottom-left-radius: 6px;
+        border-bottom-right-radius: 0px !important;
+        border-top-right-radius: 0px !important;
+        height: 2.3rem;
+    }
+  }
 .input-group {
     border: 1px solid $slate-gray;
     box-sizing: border-box;
@@ -71,8 +83,7 @@
     border-right-color: transparent;
 }
 
-
-.custom-control-input:checked~.custom-control-label {
+.form-check-input:checked~.custom-control-label {
     &::before {
         width: 15px;
         height: 15px;
@@ -81,4 +92,26 @@
         top: 4px;
         left: -20px;
     }
+}
+
+.custom-scroller {
+  /* width */
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  /* Track */
+  &::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+
+  /* Handle */
+  &::-webkit-scrollbar-thumb {
+    background: #888;
+  }
+
+  /* Handle on hover */
+  &::-webkit-scrollbar-thumb:hover {
+    background: #555;
+  }
 }

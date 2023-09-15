@@ -1,0 +1,19 @@
+@import 'voiro-color';
+
+table {
+    table-layout: fixed;
+}
+
+th:last-child, td:last-child{
+ border-right: none !important ;
+}
+
+.header {
+    color: $shadow-blue-color;
+    height: 44px;
+    vertical-align: top;
+}
+
+.seperator {
+    border-color: #3A405E !important;
+}

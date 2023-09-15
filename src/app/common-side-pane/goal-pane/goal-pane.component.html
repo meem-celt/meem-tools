@@ -15,13 +15,13 @@
 
   <div [style.height]="'calc(100% - 140px)'"
     class="overflow-y-auto">
-    <div class="d-flex justify-content-start align-items-center my-3 ml-4" *ngIf="goal">
+    <div class="d-flex justify-content-start align-items-center my-3 ms-4" *ngIf="goal">
       <div class="server-tag sbh-10 d-color bpw-color px-2 py-1" *ngIf="goal.server && goal.server.name"> {{
         goal.server.name }} </div>
       <div *ngIf="goal && goal.object_state">
         <div class="d-flex" *ngFor="let state of goal.object_state">
-          <i class="live_badge ml-3 " *ngIf="getTitleState(state)" [ngClass]="{'bgDanger' : state.name==='Paused'}"></i>
-          <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'danger' : state.name==='Paused'}"
+          <i class="live_badge ms-3 " *ngIf="getTitleState(state)" [ngClass]="{'bgDanger' : state.name==='Paused'}"></i>
+          <div class="px-1 live t-12 fw-bold" [ngClass]="{'danger' : state.name==='Paused'}"
             *ngIf="getTitleState(state)">{{getCapitalized(state.name)}}</div>
         </div>
       </div>
@@ -30,14 +30,18 @@
     <div class="mx-4 mb-3">
       <app-meta-data-grid [entityId]="id" [componentName]="'GoalPaneSummary'" (outputData)="getBaseData($event)"></app-meta-data-grid>
     </div>
-    <ng-container *ngIf="isTargeting">
-      <app-pane-tabs [tabs]="['Targeting']" [count]="[targetingCount]" [small]="true"></app-pane-tabs>
-      <app-targeting-summary *ngIf="goal" [summaryData]="targetingData" [preset]="'targeting_goal_' + adServer"
-        (targetingCount)="targetingCount = $event; allLoaded[1] = true; cdr.detectChanges()"></app-targeting-summary>
+    <ng-container>
+      <app-pane-tabs [tabs]="tabs" [count]="[targetingCount ,(creativeData?.details) ? creativeData.details.length : 0]" (changeTab)="subTab = $event" [small]="true"></app-pane-tabs>
+      <div class="ms-1" style="padding: 4px 0;">
+        <app-targeting-summary *ngIf="subTab === 0" [summaryData]="targetingData" [preset]="'targeting_goal_' + adServer"
+          (targetingCount)="targetingCount = $event; allLoaded[1] = true; cdr.detectChanges()"></app-targeting-summary>
+        <app-targeting-summary *ngIf="subTab === 1" [summaryData]="creativeData" [mappings]="mappings">
+        </app-targeting-summary>
+      </div>
     </ng-container>
     <footer class="px-4">
       <a>
-        <button type="button" class="btn btn-link btn-block btn-md" (click)="closeNav(true);">
+        <button type="button" class="btn btn-link btn-block btn-md hover-state" (click)="closeNav(true);">
           View in Detail
         </button>
       </a>

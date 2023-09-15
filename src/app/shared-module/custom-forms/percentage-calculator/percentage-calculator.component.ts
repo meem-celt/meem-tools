@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, Input, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { toDate } from 'date-fns/esm';
-import { lastValueFrom, startWith } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -13,12 +13,10 @@ import { ApiService } from 'src/app/_services/api.service';
 export class PercentageCalculatorComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
-
   fixedValue: number;
   defaultValue = 0;
   parentField: string;
-  lineItemQuantity: string = 'lineItem_quantity';
-  fixedField: string;
+  lineItemQuantity = 'lineItem_quantity';
 
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
@@ -30,7 +28,7 @@ export class PercentageCalculatorComponent implements AfterViewInit {
       if (this.fields.metaData.lineItemQuantity) {
         this.lineItemQuantity = this.fields.metaData.lineItemQuantity;
       }
-      if (this.fields.metaData.defaultValue) {
+      if (this.fields.metaData.defaultValue && !this.form.controls[this.fields.key]?.value) {
         let url = this.fields.metaData.defaultValue.url;
         if (this.fields.metaData.defaultValue.monthParam) {
           let month = Utility.toISOLocal(toDate(new Date())).split('T')[0];
@@ -45,22 +43,31 @@ export class PercentageCalculatorComponent implements AfterViewInit {
           this.calculatePercentage();
           this.setFixedValue();
         });
+      } else if (this.form.controls[this.fields.key]?.value && this.form.controls[this.parentField]?.value) {
+        this.calculatePercentage();
+        this.setFixedValue();
       }
     }
     this.cdr.detectChanges();
   }
 
-
   setFixedValue() {
-    if (this.form.controls[this.fields.key] && this.form.get(this.lineItemQuantity) && this.form.controls[this.lineItemQuantity].value) {
-      this.fixedValue = this.form.controls[this.lineItemQuantity].value;
-    } else {
-      this.form.controls[this.fields.key].setValue(this.defaultValue);
-      this.fixedValue = this.form.controls[this.parentField].value;
+    if (this.form.controls[this.fields.key]?.value && this.form.controls[this.parentField]?.value) {
+      this.fixedValue = Number(((this.form.controls[this.parentField].value * this.form.controls[this.fields.key].value) / 100).toFixed(0));
       if (this.form.get(this.lineItemQuantity)) {
         this.form.controls[this.lineItemQuantity].setValue(this.fixedValue);
       }
-      this.handlePercentageChange(this.defaultValue);
+    } else {
+      if (this.form.controls[this.fields.key] && this.form.get(this.lineItemQuantity) && this.form.controls[this.lineItemQuantity].value) {
+        this.fixedValue = this.form.controls[this.lineItemQuantity].value;
+      } else {
+        this.form.controls[this.fields.key].setValue(this.defaultValue);
+        this.fixedValue = this.form.controls[this.parentField].value;
+        if (this.form.get(this.lineItemQuantity)) {
+          this.form.controls[this.lineItemQuantity].setValue(this.fixedValue);
+        }
+        this.handlePercentageChange(this.defaultValue);
+      }
     }
   }
 
@@ -73,7 +80,7 @@ export class PercentageCalculatorComponent implements AfterViewInit {
     });
   }
 
-  handlePercentageChange(value) {
+  handlePercentageChange(value: string | number) {
     let percentValue = Number(value);
     if (percentValue) {
       let value = (this.fixedValue / percentValue) * 100;
@@ -81,7 +88,8 @@ export class PercentageCalculatorComponent implements AfterViewInit {
     } else {
       this.form.controls[this.fields.metaData.parentField].setValue(this.fixedValue, { emitEvent: false });
     }
-
+    this.form.controls[this.fields.metaData.parentField].markAsTouched();
+    this.form.controls[this.fields.metaData.parentField].markAsDirty();
     if (percentValue <= 0 || percentValue > 100) {
       this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.label.toUpperCase() + ' must be greater than 0 and less than or equal to 100' });
     } else {

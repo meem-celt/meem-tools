@@ -1,4 +1,6 @@
+import { add, toDate } from 'date-fns/esm';
 import { endOfMonth, format, lastDayOfWeek, startOfMonth, startOfTomorrow } from 'date-fns/esm';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 export class Utility {
   static validURL(str) {
@@ -55,7 +57,7 @@ export class Utility {
   }
 
   static calculateMetadataTableWidth(count) {
-    let width = 'pl-0 ';
+    let width = 'ps-0 ';
     if (count >= 12 && count <= 14) {
       document.documentElement.style.setProperty('--cards-columns-count', '5');
       width += 'col-8';
@@ -183,6 +185,17 @@ export class Utility {
     return /^\d+$/.test(value);
   }
 
+  static isObjectEmpty(obj: any, ignoreKeys=[]): boolean {
+    let isEmpty = true;
+    for(let key in obj) {
+      if(obj[key] && !ignoreKeys.includes(key)) {
+        isEmpty = false;
+        break;
+      }
+    }
+    return isEmpty;
+  }
+
   static resolve(path, obj = self, separator = '.') {
     const properties = Array.isArray(path) ? path : path.split(separator)
     return properties.reduce((prev, curr) => prev && prev[curr], obj)
@@ -192,10 +205,22 @@ export class Utility {
     let newData = {};
     if (keysConfig && Object.keys(keysConfig).length > 0) {
       Object.keys(keysConfig).forEach(key => {
-        if (key.includes("__")) {
-          newData[keysConfig[key]] = this.byString(data, key.replace('__', '.'));
-        } else if (data && data.hasOwnProperty(key) && keysConfig[key]) {
-          newData[keysConfig[key]] = data[key];
+        let newSingleData = this.byString(data, key.replace('__', '.'));
+        if (keysConfig[key].includes('__')) {
+          let keys = keysConfig[key].split('__');
+          if (!newData?.[keys[0]]) {
+            newData[keys[0]] = {};
+          }
+          if (keys.length == 2) {
+            newData[keys[0]][keys[1]] = newSingleData;
+          } else {
+            if (!newData[keys[0]]?.[keys[1]]) {
+              newData[keys[0]][keys[1]] = {};
+            }
+            newData[keys[0]][keys[1]][keys[2]] = newSingleData;
+          }
+        } else {
+          newData[keysConfig[key]] = newSingleData;
         }
       });
     }
@@ -215,6 +240,21 @@ export class Utility {
       }
     }
     return o;
+  }
+
+  static flattenArrayToDictUsingKeyValueInEachDict(data, key) {
+    let resultData = {};
+    data.forEach(el => {
+      if (el.hasOwnProperty(key)) {
+        const keyName = el[key];
+        Object.keys(el).forEach(k => {
+          if (k !== key) {
+            resultData[keyName + "_" + k] = el[k];
+          }
+        });
+      }
+    });
+    return resultData;
   }
 
   static getLeadFromMetaFieldForCurrencyExchange(fields, form) {
@@ -336,6 +376,11 @@ export class Utility {
       case ('currentMonth'):
         date = [format(startOfMonth(new Date()), 'yyyy-MM-dd'), format(endOfMonth(new Date()), 'yyyy-MM-dd')];
         return date;
+      
+      case('currentYear'):
+        date = [format(new Date(), 'yyyy-MM-dd'), format(toDate(add(new Date(), { days: 365 })), 'yyyy-MM-dd')];
+        return date;
+        
     }
     return date;
   }
@@ -354,4 +399,95 @@ export class Utility {
       return `${name}_${count}`;
     }
   }
+
+  static downloadFile(url) {
+    let a = document.createElement("a");
+    document.body.appendChild(a);
+    a.href = url;
+    a.target = '_blank';
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  static downloadFileFromAPI(response, value) {
+    var newBlob = new Blob([response]);
+    // For other browsers: 
+    // Create a link pointing to the ObjectURL containing the blob.
+    const downloadData = window.URL.createObjectURL(newBlob);
+
+    var link = document.createElement('a');
+    link.href = downloadData;
+    link.download = `${value.file_name}.${value.format}`;
+    // this is necessary as link.click() does not work on the latest firefox
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+
+    setTimeout(function () {
+      // For Firefox it is necessary to delay revoking the ObjectURL
+      window.URL.revokeObjectURL(response);
+      link.remove();
+    }, 100);
+  }
+
+  static isArray(value) {
+    if (Array.isArray(value)) {
+      return true;
+    }
+    return false;
+  }
+
+  static isValidDate(date) {
+    return !isNaN(Date.parse(date));
+  }
+
+  static dateFormat(data) {
+    return new Date(data.getTime() - data.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+  }
+  
+  static preventDefault(e) {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  static addRemoveEventListener(isListenerToBeAdded: boolean = false) {
+    if (isListenerToBeAdded) {
+      window.addEventListener('wheel', this.preventDefault, { passive: false });
+      window.addEventListener('mousewheel', this.preventDefault, { passive: false });
+    } else {
+      window.removeEventListener('wheel', this.preventDefault);
+      window.removeEventListener('mousewheel', this.preventDefault);
+    }
+  }
+
+  static includeKeysFromJSON(data, includeKeysFromJSON) {
+    return Object.entries(data).filter(entry => (includeKeysFromJSON).includes(entry[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+  }
+
+  static excludeKeysFromJSON(data, excludeKeysFromJSON) {
+    return Object.entries(data).filter(entry => !(excludeKeysFromJSON).includes(entry[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+  }
+
+  static getTextWidth(text, fontSize) {
+      let element = document.createElement('canvas');
+      let context = element.getContext('2d');
+      context.font = `${fontSize} sans-serif`;
+      return context.measureText(text).width;
+  }
+
+  static getRelativePositionWRTParent(parentRef, childRef) {
+    let relativePos = {};
+    if(parentRef && childRef) {
+      const parentPos = parentRef.getBoundingClientRect();
+      const childPos  = childRef.getBoundingClientRect();
+      relativePos['top']    = childPos.top - parentPos.top,
+      relativePos['right']  = childPos.right - parentPos.right,
+      relativePos['bottom'] = childPos.bottom - parentPos.bottom,
+      relativePos['left']   = childPos.left - parentPos.left;
+    }
+    return relativePos;
+  }
+
+  static checkIfMandatoryKeysHasData(meta, rawValue) {
+    return !meta.some(key => (rawValue?.[key] === undefined || rawValue?.[key] === null));
+  }
+  
 }

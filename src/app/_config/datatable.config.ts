@@ -11,6 +11,7 @@ export namespace DatatableConfig {
     export const UNARCHIVE: string = 'unarchive';
     export const DELETE: string = 'delete';
     export const DUPLICATE: string = 'duplicate';
+    export const EDIT: string = 'edit';
     export const COMMENT: string = 'comment';
     export const LINK: String = 'link';
     export const HREF: String = 'href';
@@ -50,4 +51,6 @@ export namespace DatatableConfig {
     export const NEWSFEEDPANE = 'NewsFeedPane';
     export const CREATIVESNEW = 'creativesNewModal';
     export const NOTIFICATIONSPANE = 'notificationsPane';
+    export const SIMPLEBULKWIZARD = 'simpleBulkWizard';
+    export const PREFILLSIDEPANE = 'preFillSidePane';
 }

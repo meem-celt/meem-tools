@@ -32,12 +32,12 @@ export class MixpanelService {
     this.userDetails = { ...this.userService.userProfileDetails };
     this.superProperties = {
       UserId: this.currentDomain ? this.currentDomain + '_' + this.userDetails['id'] : this.userDetails['id'],
-      RegistrationDate: this.userDetails['date_joined'],
       Environment: window.location['hostname'],
       UserName: this.userDetails['username'],
       UserTeam: this.userDetails['user_team'] ? this.userDetails['user_team']['name'] : '',
       UserType: this.userDetails['user_type'] ? this.userDetails['user_type']['name'] : '',
-      Designation: this.userDetails['designation']
+      Designation: this.userDetails['designation'],
+      $distinct_id: this.userDetails?.['email'] ?? ''
     };
   }
 
@@ -51,10 +51,6 @@ export class MixpanelService {
     };
     this.track('PageLoaded', obj);
   }
-  
-  detailPageLoad(name: string, data: any) {
-    this.track(name, data);
-  }
 
   /********** LOGIN EVENTS **********/
   loggedIn() {
@@ -67,7 +63,7 @@ export class MixpanelService {
   }
 
   loginError(errorDetails: string) {
-    mixpanel.track('LoginError', {
+    this.track('LoginError', {
       'ErrorType': errorDetails,
       'Attempt': ++this.attemptsTaken
     });
@@ -80,6 +76,10 @@ export class MixpanelService {
   }
 
   /********** DATATABLE EVENTS **********/
+  setFirstTab(name: string) {
+    this.tabName = name;
+  }
+
   tabClicked(name: string, expanded: boolean) {
     this.tabName = name;
     this.tabExpand = expanded;
@@ -121,30 +121,6 @@ export class MixpanelService {
       'Success': success
     };
     this.track('DataTableActions', obj);
-  }
-
-  /***************** DASHBOARD EVENT **************/
-  customDashboard(dashboardName: string, cardName: string) {
-    let obj = {
-      'DashboardName': dashboardName,
-      'CardName': cardName
-    };
-    this.track('CustomDashboard', obj);
-  }
-
-  /***************** WIDGET EVENTS **************/
-  widgetUpdated(name: string, expanded: boolean, startTime: number, endTime: number, globalFilter?: any[]) {
-    let obj = {
-      'PageName': this.currentPage,
-      'WidgetName': name,
-      'Expanded': expanded,
-      'LoadTime': endTime - startTime
-    };
-    if (globalFilter) {
-      globalFilter = globalFilter.map(filter => JSON.stringify(filter).replace(/"/g, "'"));
-      Object.assign(obj, { 'GlobalFilter': JSON.stringify(globalFilter).replace(/"{/g, "{").replace(/}"/g, "}") });
-    }
-    this.track('WidgetUpdated', obj);
   }
 
   /***************** REPORT EVENTS **************/
@@ -337,7 +313,8 @@ export class MixpanelService {
 
   /***************** MIXPANEL TRACK **************/
   track(name: string, obj: {}) {
-    if (this.mixpanelEnabled) {
+    if (this.mixpanelEnabled && (!this.userDetails?.['user_team']?.['name'] || !this.userDetails?.['email'] 
+      || (this.userDetails['user_team']['name'].toLowerCase() != 'voiro' && !this.userDetails['email'].includes('voiro')))) {
       mixpanel.track(name, { ...this.superProperties, ...obj });
     }
   }

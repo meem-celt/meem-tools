@@ -1,13 +1,12 @@
 import { Component, Input, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
+import { Router } from '@angular/router';
+import { lastValueFrom } from 'rxjs';
+import { format } from 'date-fns/esm';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
-import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { Router } from '@angular/router';
-import format from 'date-fns/format';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-file-preview',
@@ -46,7 +45,6 @@ export class FilePreviewComponent {
     private modalService: BsModalService,
     private service: ApiService,
     private utilService: UtilsService,
-    private clientNameConventionService: ClientNameConventionService,
     private router: Router,
     private mixpanelService: MixpanelService
   ) {
@@ -73,7 +71,6 @@ export class FilePreviewComponent {
   async openModal() {
     this.clientDocName = await this.utilService.setClientNameConvention("RO");
     this.modalRef = this.modalService.show(this.filePreviewModal, { id: 1, class: 'modal-dialog-centered file-preview-modal', keyboard: false, ignoreBackdropClick: true  });
-    this.currentTab = 0;
   }
 
   openEditModal() {
@@ -87,7 +84,6 @@ export class FilePreviewComponent {
         'isOpened': true, 
         'formGroupName': this.docFormGroup, 
         'docs': [...this.docs], 
-        'supportingDocs': [...this.supportingDocs],
         'currentDoc': this.currentDoc, 
         'isGenericComponent': this.isGenericComponent, 
         'isScreenShotComponent': this.isScreenShotComponent,
@@ -154,7 +150,7 @@ export class FilePreviewComponent {
         actions: [
           {
             text: "Cancel",
-            class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+            class: "btn btn-light btn-lg sbh-14 d-color me-2",
             onClick: () => {}
           }, {
             text: "Delete",
@@ -198,11 +194,12 @@ export class FilePreviewComponent {
     switch (form) {
       case 'uploadROLeadForm':
         this.title = this.clientDocName + ' Document';
-        this.clientNameConventionService.getClientNameConventions().subscribe(result => {
-          if (result && Array.isArray(result)) {
-            const index = result.findIndex(el => el.identifiers.toLowerCase() === this.title.toLowerCase());
+        this.service.getConfiguration('type=ClientNameConvention').subscribe(result => {
+          let clientNameConventions = result?.[0]?.config;
+          if (clientNameConventions && Array.isArray(clientNameConventions)) {
+            const index = clientNameConventions.findIndex(el => el.identifier.toLowerCase() === this.title.toLowerCase());
             if (index >= 0) {
-              this.title = result[index]['value'].toString();
+              this.title = clientNameConventions[index]['value'].toString();
             }
           }
         });
@@ -249,7 +246,6 @@ export class FilePreviewComponent {
         }
         break;
     }
-    this.getTabs();
   }
 
   closeDeleteModal() {
@@ -348,7 +344,7 @@ export class FilePreviewComponent {
   updateDoc(data: any, lock = false) {
     let lineItemsIds = [];
     this.docs?.[this.currentDoc]?.lineItems ? (this.docs[this.currentDoc].lineItems.forEach(ele => lineItemsIds.push(ele.id))) : '';
-    let docData = lock ? { is_ro_number_locked: data, lineItems : JSON.stringify(lineItemsIds) } : data;
+    let docData = lock ? { lineItems : JSON.stringify(lineItemsIds) } : data;
     if(this.service?.[this.replaceApi]) {
       this.service[this.replaceApi](this.docs[this.currentDoc]['id'], docData).subscribe(() => {
         !lock ? this.utilService.setToast(this.clientDocName +' Document replaced successfully' , 'success') : this.docReload.emit(true);

@@ -6,10 +6,16 @@ import { SharedModuleModule } from '../shared-module/shared-module.module';
 
 /* Components */
 import { LoginComponent } from './login/login.component';
+import { GoogleSsoComponent } from './login/google-sso/google-sso.component';
+import { OneloginComponent } from './login/onelogin/onelogin.component';
+import { AzureComponent } from './login/azure/azure.component';
 
 @NgModule({
   declarations: [
-    LoginComponent
+    LoginComponent,
+    GoogleSsoComponent,
+    OneloginComponent,
+    AzureComponent
   ],
   imports: [
     CommonModule,

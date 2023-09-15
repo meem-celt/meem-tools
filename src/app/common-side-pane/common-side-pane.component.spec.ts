@@ -17,7 +17,6 @@ import { FormUtilService } from '../_services/form-util.service';
 import { PageComponentActionsService } from '../_services/pageConfig.service';
 import { HttpClientService } from '../_services/http-client.service';
 import { CacheService } from '../_services/cache.service';
-import { ClientNameConventionService } from '../_services/clientNameConvention.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { StartupService } from '../_services/startUp.service';
 import { UserService } from '../_services/user.service';
@@ -51,7 +50,6 @@ describe('CommonSidePaneComponent', () => {
                 CacheService,
                 AppConfig,
                 BsModalService,
-                ClientNameConventionService,
                 PrefrencesService,
                 StartupService,
                 UserService,

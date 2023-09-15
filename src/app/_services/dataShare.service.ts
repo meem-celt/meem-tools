@@ -35,8 +35,6 @@ export class DataShareService {
     private downloadPopup = new BehaviorSubject<{}>(null);
     private checkApprovalStatus = new BehaviorSubject<boolean>(false);
     private isDocumentUploaded = new BehaviorSubject<number>(0);
-    private entityTab = new BehaviorSubject<{}>(null);
-    private entityTabReload = new BehaviorSubject<{}>(null);
     private loader = new BehaviorSubject<{}>({ loading: false });
     private bulkUploadValidationReady = new Subject<boolean>();
     private snackbar = new BehaviorSubject<any>(null);
@@ -53,6 +51,7 @@ export class DataShareService {
     private notificationAction =  new BehaviorSubject<{}>({});
     private dialogForm = new BehaviorSubject<{}>({});;
     private popUpInfo = new BehaviorSubject<{}>({});
+    private isSetSessionValue =  new BehaviorSubject<boolean>(false);
 
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
@@ -373,21 +372,6 @@ export class DataShareService {
     setApprovalRequiredStatus(state) {
         this.checkApprovalStatus.next(state);
     }
-    setEntityTab(state) {
-        this.entityTab.next(state);
-    }
-
-    getEntityTab() {
-        return this.entityTab.asObservable();
-    }
-
-    toggleWidgets(state) {
-        this.entityTabReload.next(state);
-    }
-
-    getToggleWidgets() {
-        return this.entityTabReload.asObservable();
-    }
 
     setLoaderState(state) {
         this.loader.next(state);
@@ -504,4 +488,13 @@ export class DataShareService {
     getDialogForm() {
         return this.dialogForm.asObservable();
     }
+
+    toggleSessionValue(state) {
+        this.isSetSessionValue.next(state);
+    }
+
+    getSessionValue() {
+        return this.isSetSessionValue.asObservable();
+    }
+
 }

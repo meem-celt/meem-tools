@@ -14,14 +14,14 @@ export class CellComponent implements OnChanges {
   @Output() endActionEmitter = new EventEmitter<{}>();
   @Output() dropDownActionEmitter = new EventEmitter<{}>();
   @Input() cellValue: any;
-  @Input() rowIndex: number;
   @Input() endKey: number;
   @Input() endCellColumn: string;
   @Input() cellColumn: any;
   @Input() hoverIcons: any;
   @Input() hoverIcon: any;
-  @Input() changedData: any;
   @Input() pageComponentActions = [];
+  @Input() viewBy: string;
+  @Input() data: any;
   endAction: boolean;
   reference_period: string;
   contentTypeValue: any;
@@ -38,6 +38,8 @@ export class CellComponent implements OnChanges {
   isBoolean: boolean;
   tooltip: string;
   currentPermission: string;
+  utility = Utility;
+  textColor: string;
 
   constructor(
     private preferences: PrefrencesService,
@@ -52,6 +54,11 @@ export class CellComponent implements OnChanges {
       this.setStyles();
       this.reCalculateEndAction();
     }
+    if (changes?.viewBy?.currentValue) {
+      if (this.cellColumn?.displayName && this.cellColumn?.meta?.['setColumnTypeByView']?.hasOwnProperty(this.viewBy)) {
+        this.cellColumn.columnType = this.cellColumn.meta['setColumnTypeByView'][this.viewBy];
+      }
+    }
   }
 
   setValues() {
@@ -60,21 +67,21 @@ export class CellComponent implements OnChanges {
     }
     if (['rawTextMultivalues', 'multiValues'].includes(this.cellColumn.columnType) && this.cellColumn.value?.['lookUpColumn']) {
       this.cellColumn?.meta?.dropDown ? this.selectedOption = this.cellValue : '';
-      this.contentTypeValue = this.changedData[this.rowIndex];
+      this.contentTypeValue = this.data;
     }
     if (this.cellColumn?.meta?.currencyLookup) {
-      this.currency = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.currencyLookup, this.changedData[this.rowIndex]);
+      this.currency = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.currencyLookup, this.data);
     }
     if (this.cellColumn?.columnType === 'rateByQuantity') {
       if (this.cellColumn?.meta?.quantityLookup) {
-        this.quantity = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.quantityLookup, this.changedData[this.rowIndex]);
+        this.quantity = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.quantityLookup, this.data);
       }
       if (this.cellColumn?.meta?.rateLookup) {
-        this.rate = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.rateLookup, this.changedData[this.rowIndex]);
+        this.rate = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.rateLookup, this.data);
       }
     }
     if (['contentType', 'revenueInPercentage', 'currencyWithDependentField', 'statusWithIcon'].includes(this.cellColumn.columnType)) {
-      this.contentTypeValue = this.changedData[this.rowIndex];
+      this.contentTypeValue = this.data;
     }
     if (this.cellColumn.columnType === 'array' && this.cellValue?.length) {
       this.cellValue = this.getArrayCellValue(this.cellValue);
@@ -82,8 +89,8 @@ export class CellComponent implements OnChanges {
     if (this.cellColumn.value !== null && this.cellColumn.value && typeof (this.cellColumn.value) === 'string') {
       this.cellColumn.value = JSON.parse(this.cellColumn.value);
     }
-    if (this.hoverIcons.length > 0) {
-      this.contentTypeValue = this.changedData[this.rowIndex];
+    if (this.hoverIcons?.length > 0) {
+      this.contentTypeValue = this.data;
     }
     if (this.cellColumn.columnType === 'boolean') {
       this.isBoolean = this.cellValue instanceof Array ? Boolean(this.cellValue.length) : Boolean(this.cellValue);
@@ -92,6 +99,13 @@ export class CellComponent implements OnChanges {
       let textArr = this.cellValue.toString();
       this.cellValue = textArr.charAt(0).toUpperCase() + textArr.slice(1);
     }
+    if(this.cellColumn.columnType === 'meta' && Array.isArray(this.cellColumn?.meta?.displayIcons) && Array.isArray(this.cellValue)) {
+      this.cellValue = this.cellValue.filter(meta => (this.cellColumn.meta.displayIcons).includes(meta.icon));
+    }
+    if(this.cellColumn?.meta?.setTextColorBasedOnValue) {
+        this.textColor = this.getTextColorBasedOnValue(this.cellColumn.meta.setTextColorBasedOnValue);
+    }
+    
     if (!this.cellValue && this.cellValue !== 0) {
       if (['revenueTrend', 'percentage'].includes(this.cellColumn.columnType)) {
         this.cellValue = 0;
@@ -119,7 +133,7 @@ export class CellComponent implements OnChanges {
       this.grantPermission = (permission == 'edit' || permission == 'admin') ? true : false;
       this.currentPermission = permission;
     });
-    this.maximumFractionDigits = this.cellColumn.meta?.maximumFractionDigits ? Number(this.cellColumn.meta.maximumFractionDigits) : 0;
+    this.maximumFractionDigits = this.cellColumn.meta?.maximumFractionDigits;
   }
 
   getArrayCellValue(value: any[] | string) {
@@ -139,7 +153,7 @@ export class CellComponent implements OnChanges {
 
   dropDownOptionChange(option: any) {
     this.selectedOption = option.value;
-    let currentRowData = this.changedData[this.rowIndex];
+    let currentRowData = this.data;
     let data = { rowData: [currentRowData], selectedOption: this.selectedOption };
     this.dropDownActionEmitter.emit(data);
   }
@@ -148,20 +162,21 @@ export class CellComponent implements OnChanges {
     event.stopPropagation();
     if (this.cellColumn.meta && this.cellColumn.meta['isShowPopUp']) {
       let popUpMeta = this.cellColumn.meta['isShowPopUp'];
-      let currentRowData = this.changedData[this.rowIndex];
+      let currentRowData = this.data;
       let values =[];
       if (popUpMeta.values) {
         for (let i = 0; i < popUpMeta.values.length; i++) {
-          values[i] = currentRowData[popUpMeta.values[i]];
+          values[i] = this.util.getValueFromInfiniteDepth(popUpMeta.values[i], currentRowData)
         }
       }
+      const currencyShortFormValue = popUpMeta && popUpMeta.hasOwnProperty('currencyShortForm') ? this.util.getValueFromInfiniteDepth(popUpMeta['currencyShortForm'], currentRowData) : currentRowData.currency.shortForm; 
       this.popUpData = {
         isShowPopUp: isShowPopUp,
         theme: popUpMeta.theme,
         popUpHeading: currentRowData[popUpMeta.title],
         columnHeading: popUpMeta.headings,
         values: values,
-        currency: currentRowData.currency.shortForm,
+        currency: currencyShortFormValue,
         datatable: true
       };
       this.dataShare.setPopUpInfo({
@@ -173,7 +188,7 @@ export class CellComponent implements OnChanges {
 
   reCalculateEndAction() {
     this.endAction = false;
-    if (this.cellColumn.name === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons.length !== 0) {
+    if (this.cellColumn.name === this.endKey && this.endCellColumn === this.cellColumn.columnType && Array.isArray(this.hoverIcons) && this.hoverIcons?.length !== 0) {
       if (Object.keys(this.hoverIcons[0]).length > 0) {
         //check if hoverIcons array contains only metadata
         if (Object.keys(this.hoverIcons[0]).length === 1 && Object.keys(this.hoverIcons[0]).includes('metaData')) {
@@ -195,7 +210,7 @@ export class CellComponent implements OnChanges {
 
   actionEmitter(event: any, type: string, formName?: any) {
     event.stopPropagation();
-    this.endActionEmitter.emit({ 'type': type, 'id': this.rowIndex, 'formName': formName });
+    this.endActionEmitter.emit({ 'type': type, 'formName': formName });
   }
 
   getStyleColor(data: string) {
@@ -220,21 +235,18 @@ export class CellComponent implements OnChanges {
   }
 
   goToDebugLog() {
-    if (this.changedData) {
-      let data = this.changedData[this.rowIndex];
-      this.dataShare.toggleDebugLog({ 'isOpened': true, 'data': data });
-    }
+    this.dataShare.toggleDebugLog({ 'isOpened': true, 'data': this.data });
   }
 
   handleToggleEvent() {
     const toggleConfig = this.cellColumn?.meta?.toggleConfig;
 
     if (toggleConfig) {
-      const url = toggleConfig.url + this.changedData[this.rowIndex]['id'] + '/';
-      const params = { [toggleConfig.field]: !this.changedData[this.rowIndex][toggleConfig.field] };
+      const url = toggleConfig.url + this.data['id'] + '/';
+      const params = { [toggleConfig.field]: !this.data[toggleConfig.field] };
 
       this.service.datatableToggleAPI(url, params).subscribe(result => {
-        this.changedData[this.rowIndex][toggleConfig.field] = result?.[toggleConfig.field];
+        this.data[toggleConfig.field] = result?.[toggleConfig.field];
         const nameField = toggleConfig.successMsg.match(/{{(.*)}}/).pop(); //Getting name field from successMsg
 
         if (result?.[toggleConfig.field]) {
@@ -246,12 +258,37 @@ export class CellComponent implements OnChanges {
     }
   }
 
+  checkForPriorityStatusIcon(lookUpColumn) {
+    /**
+      meta = {
+        "checkForPriorityStatus":{
+         "columnKey":"xyz",
+         "subKey":"icon"
+        }
+      }
+      This function looks if column key (xyz in this case) has value and return true.
+      If true, value of key (xyz) will be final value of column
+    */
+    const meta = lookUpColumn?.['checkForPriorityStatus'] ?? {};
+    let isPriorityStatus = false;
+    if (meta?.['columnKey'] && meta?.['subKey'] && this.contentTypeValue.hasOwnProperty(meta['columnKey']) && this.contentTypeValue?.[meta['columnKey']]?.[meta['subKey']]) {
+      this.cellValue = this.contentTypeValue[meta['columnKey']];
+      isPriorityStatus = true;
+    }
+    return isPriorityStatus;
+  }
+
   checkForTooltip(cellColumn: any) {
     let tooltip = '';
     if (this.contentTypeValue && cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && cellColumn.value['lookUpColumn']['columnType'] === 'toolTip'
       && cellColumn.value['lookUpColumn']['columnKey']) {
+      const lookUpColumn = cellColumn.value['lookUpColumn'];
       if (this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']] && typeof (cellColumn.value['lookUpColumn']['columnKey']) === 'string') {
-        tooltip = this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']];
+        if (lookUpColumn?.['subKey'] && this.contentTypeValue[lookUpColumn['columnKey']].hasOwnProperty(lookUpColumn['subKey'])) {
+          tooltip = this.checkForPriorityStatusIcon(lookUpColumn) ? this.contentTypeValue[lookUpColumn['checkForPriorityStatus']['columnKey']][lookUpColumn['subKey']] : this.contentTypeValue[lookUpColumn['columnKey']][lookUpColumn['subKey']];
+        } else {
+          tooltip = this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']];
+        }
       } else if (Array.isArray(cellColumn.value['lookUpColumn']['columnKey'])) {
         cellColumn.value['lookUpColumn']['columnKey'].some(tooltipKey => {
           if (this.contentTypeValue[tooltipKey]) {
@@ -262,6 +299,12 @@ export class CellComponent implements OnChanges {
       }
     }
     return tooltip;
+  }
+
+  getTextColorBasedOnValue(meta) {
+    if(meta?.logic && meta.logic === 'checkIfNegative') {
+      return !isNaN(Number(this.cellValue)) && (Number(this.cellValue) < 0) && meta.color ? meta.color : '';
+    }
   }
 
   openInNewTab(link: string) {

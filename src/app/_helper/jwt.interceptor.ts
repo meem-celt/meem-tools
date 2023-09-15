@@ -1,17 +1,20 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
 import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor } from '@angular/common/http';
 import { Observable, BehaviorSubject, throwError } from 'rxjs';
-import { AuthenticationService } from '../_services/authentication.service';
 import { filter, take, switchMap, catchError, finalize } from 'rxjs/operators';
+import { AuthenticationService } from 'src/app/_services/authentication.service';
+import { UserService } from 'src/app/_services/user.service';
+import { UtilsService } from '../_services/utils.service';
 import { environment } from 'src/environments/environment';
-import { Router } from '@angular/router';
 
 @Injectable()
 export class JwtInterceptor implements HttpInterceptor {
     private refreshTokenInProgress = false;
     private refreshTokenSubject: BehaviorSubject<any> = new BehaviorSubject<any>(null);
 
-    constructor(private authenticationService: AuthenticationService, private router: Router) { }
+    constructor(private authenticationService: AuthenticationService, private router: Router,
+        private userService: UserService, private utilService: UtilsService) { }
 
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
         const currentUserValue = localStorage.getItem('currentUser');
@@ -21,8 +24,12 @@ export class JwtInterceptor implements HttpInterceptor {
         }
 
         return next.handle(request).pipe(catchError(error => {
-            if ((error.status === 401 && !request.url.includes('token')) || error.status === 403) {
+            if ([401, 403].includes(error.status) && !request.url.includes('token') && !request.url.includes('users/me')
+                && !this.router.url.includes('/login')) {
                 return this.handle401Error(request, next);
+            }
+            if (error.status === 403) {
+                this.utilService.setToast('You don\'t have access to perform this action.');
             }
             return throwError(() => error);
         }));
@@ -51,7 +58,7 @@ export class JwtInterceptor implements HttpInterceptor {
         return data;
     }
 
-    private handle401Error(request: HttpRequest<any>, next: HttpHandler) {
+    handle401Error(request: HttpRequest<any>, next: HttpHandler) {
         if (!this.refreshTokenInProgress) {
             this.refreshTokenInProgress = true;
             this.refreshTokenSubject.next(null);
@@ -66,6 +73,7 @@ export class JwtInterceptor implements HttpInterceptor {
                     catchError((e) => {
                         localStorage.clear();
                         sessionStorage.clear();
+                        this.userService.userProfileDetails = null;
                         if (!this.router.url.includes('/login')) {
                             this.router.navigateByUrl('systems/login');
                         }
@@ -92,6 +100,10 @@ export class JwtInterceptor implements HttpInterceptor {
                     } else {
                         localStorage.clear();
                         sessionStorage.clear();
+                        this.userService.userProfileDetails = null;
+                        if (!this.router.url.includes('/login')) {
+                            this.router.navigateByUrl('systems/login');
+                        }
                     }
                 }));
         }

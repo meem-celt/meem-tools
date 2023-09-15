@@ -3,10 +3,10 @@
         <input type="text" id="hour" name="lname"
             oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" autocomplete="off"
             maxlength="2" style="height: 25px;" (input)="setHourOnkeyPressed($event.target.value)" [value]='hours'
-            [disabled]="disable" class="pl-1 t-14" [ngClass]="{'disable': disable === true }"  (keyup) = "setHourOnUpDownkeyPressed(hours,$event)">
+            [disabled]="disable" class="ps-1 t-14" [ngClass]="{'disable': disable === true }"  (keyup) = "setHourOnUpDownkeyPressed(hours,$event)">
         <span>:</span>
         <input type="text" id="minutes" name="lname" autocomplete="off" maxlength="2" style="height: 25px;"
-            [value]='minutes' [disabled]="disable" class="pl-1 t-14" [ngClass]="{'disable': disable === true }"
+            [value]='minutes' [disabled]="disable" class="ps-1 t-14" [ngClass]="{'disable': disable === true }"
             (click)="showMinDropdown = !showMinDropdown" clickOutside (clickOutside)="showMinDropdown = false" readonly>
         <div class="col-9 dropdown-contents" *ngIf="showMinDropdown && !disable">
             <div class="dropdown-options t-12 d-color" *ngFor="let opt of minuteOptions" (click)="setMinValue(opt)"

@@ -55,6 +55,9 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           }
         });
         this.getSummaryPaneData(this.summaryData !== undefined ? this.summaryData : {});
+      } else {
+        this.table = [];
+        this.targetingCount.emit(this.table.length);
       }
       this.loaded = true;
     });
@@ -190,6 +193,41 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           `;
     }
     return ipRulesTableHTML;
+  }
+
+  getUserAgentTable(userAgentDetails: any) {
+    // Creates a display format for the user agent
+    if (!userAgentDetails.length) {
+      return '';
+    }
+    let userAgentTableHTML = "";
+    let userAgentAllowed = [];
+    let userAgentDenied = [];
+    userAgentDetails.forEach((element: any) => {
+      let browsers = element.browsers.map((browser: any) => browser.name).join(', ');
+      let operatingSystems = element.operatingSystems.map((operatingSystem: any) => operatingSystem.name).join(', ');
+      let text = browsers + ' in ' + operatingSystems;
+      if (element.access === 'Allow') {
+        userAgentAllowed.push(text);
+      } else {
+        userAgentDenied.push(text);
+      }
+    });
+    userAgentTableHTML += `
+      <div class="d-flex flex-column my-3 mx-2">`;
+    userAgentTableHTML += `
+        <div class="m-0 d-flex flex-row">
+          <div class="sbh-10 ts6 l-color text-uppercase targeting-sub-title">ALLOW</div>
+          <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${userAgentAllowed.join(', ')} </div>
+        </div>`;
+    userAgentTableHTML += `
+        <div class="m-0 d-flex flex-row">
+          <div class="sbh-10 ts6 l-color text-uppercase targeting-sub-title">DENY</div>
+          <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${userAgentDenied.join(', ')} </div>
+        </div>`;
+    userAgentTableHTML += `
+      <div>`;
+    return userAgentTableHTML;
   }
 
   getCustomParameterTableData(presetDetails: any) {
@@ -789,6 +827,15 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         if (ipRules) {
           this.table.push({
             'table': ipRules,
+            'code': key,
+            'displayName': this.displayNameMap[key]
+          });
+        }
+      } else if (key === 'userAgentRules') {
+        let userAgent = this.getUserAgentTable(targetingDetails[key]);
+        if (userAgent) {
+          this.table.push({
+            'table': userAgent,
             'code': key,
             'displayName': this.displayNameMap[key]
           });
