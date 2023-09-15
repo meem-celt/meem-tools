@@ -99,7 +99,13 @@ export class DatatableGenericFormComponent implements OnChanges {
       tab && tab?.formGroup ? formApiArray.push(this.service.getFormGroupConfiguration(tab?.formGroup)) : true;
     });
     forkJoin([forkJoin(apiArray), forkJoin(formApiArray)]).subscribe(results => {
-      let formattedResults: any = results[0].map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result);
+      let formattedResults: any = results[0].map((result, index) => {
+        let returnValue = result?.results ?? result;
+        if (urls[index]['key']) {
+          returnValue = { [urls[index]['key']]: returnValue };
+        }
+        return returnValue;
+      });
       if(config?.meta?.additionKeys?.length){
         if(formattedResults?.[0]?.[config?.meta?.resultKey]?.length){
           config?.meta?.additionKeys.forEach((obj) => {
