@@ -615,8 +615,12 @@ export class ApiService {
     return this.cacheHttp.get<any>({ url: this.config.widgetTabConfig + '?name=' + name , headers: this.headers });
   }
 
-  getWidgetCount(url) {
-    return this.http.get<any>(this.config.gethost() + url  , { headers: this.headers });
+  getObjectStateCount(url,key) {
+    return this.http.get<any>(this.config.gethost() + 'core/' + url + '/count/?object_state__key=' + key , { headers: this.headers });
+  }
+
+  getCountOnDateRange(url,key) {
+    return this.http.get<any>(this.config.gethost() + 'core/' + url + '/count/?created_date__date=' + key , { headers: this.headers });
   }
 
   getGlobalPushHistory(fields) {

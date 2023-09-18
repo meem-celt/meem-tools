@@ -7,7 +7,7 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { LEAD_UPLOAD_RO } from 'src/app/_config/uploadConstants.config';
+import { LEAD_UPLOAD_RO, LEAD_UPLOAD_RO_PANE } from 'src/app/_config/uploadConstants.config';
 @Component({
   selector: 'app-upload-modal',
   templateUrl: './upload-modal.component.html',
@@ -262,7 +262,7 @@ export class UploadModalComponent {
     if (this.overallForm.value.length > 0) {
       this.uploadOverallFormLength = this.overallForm.value.length;
       this.overallForm.value.forEach((doc, index) => {
-        if (this.formGroupName == LEAD_UPLOAD_RO) {
+        if (this.formGroupName == LEAD_UPLOAD_RO_PANE || this.formGroupName == LEAD_UPLOAD_RO) {
           form = new FormData();
           let tempForm = new FormData();
           const values = this.fieldCS.toValues(this.formFields, doc, true);
@@ -444,8 +444,7 @@ export class UploadModalComponent {
         this.dataShare.setUploadDocsInfo({ type: 'getDocsInfo', value: this.overallForm.value });
       }
       this.overallForm.value.forEach((doc, index) => {
-
-        if (doc['roNumber'] || this.formGroupName == LEAD_UPLOAD_RO) {
+        if (this.formGroupName == LEAD_UPLOAD_RO_PANE || this.formGroupName == LEAD_UPLOAD_RO) {
           form = new FormData();
           const values = this.fieldCS.toValues(this.formFields, doc)
           form = this.fieldCS.toFormDataFromJSON(values);

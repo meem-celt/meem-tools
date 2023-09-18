@@ -9,7 +9,7 @@
         <div *ngIf="!customChart && (!resultArrived || (resultArrived && resultEmpty))" 
             class="flex-grow-1 justify-content-center align-items-center">
             <app-common-loader *ngIf="!resultArrived"></app-common-loader>
-            <div *ngIf="resultArrived && resultEmpty" 
+            <div *ngIf="resultArrived && resultEmpty" [style]="'transform: scale(' + scale + ');'"
                 class="container h-100 text-center d-flex align-items-center justify-content-center flex-column">
                 <img src="assets/images/DashboardEmptyState.svg" alt="Dashboard Empty" class="mb-3"/>
                 <br />

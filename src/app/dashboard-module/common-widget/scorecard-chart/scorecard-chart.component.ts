@@ -1,7 +1,8 @@
 import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
+import { Router } from '@angular/router';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { UtilsService } from 'src/app/_services/utils.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'dashboard-scorecard-chart',
@@ -26,7 +27,7 @@ export class ScorecardChartComponent implements OnChanges {
   noShortForm = false;
   color = '#d8d8d8';
 
-  constructor(private preference: PrefrencesService, private service: ApiService, private utilService: UtilsService) {
+  constructor(private preference: PrefrencesService, private router: Router, private dataShare: DataShareService) {
     this.preference.getPreferences().subscribe(result => {
       this.currency = result.filter(el => el['name'] == 'currency')[0]['value'];
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
@@ -55,19 +56,17 @@ export class ScorecardChartComponent implements OnChanges {
   }
 
   getData() {
+    if (Array.isArray(this.data)) {
+      this.data = this.data[0];
+    }
     this.showSubValue = false;
     let metricKey: string;
     if (this.config?.metrics && Object.keys(this.config.metrics).length) {
       metricKey = Object.keys(this.config.metrics)[0];
     } else {
-      metricKey = Object.keys(this.data[0])[0];
+      metricKey = Object.keys(this.data)[0];
     }
-
-    if (Array.isArray(this.data)) {
-      this.mainValue = this.data[0][metricKey] ?? 0;
-    } else {
-      this.mainValue = this.data[metricKey] ?? 0;
-    }
+    this.mainValue = this.data[metricKey] ?? 0;
   }
 
   getBottomData() {
@@ -87,12 +86,23 @@ export class ScorecardChartComponent implements OnChanges {
   }
 
   setClickability() {
-    if (this.clickability && this.config?.clickability) {
-      this.service.getWidgetTabConfigurations(this.config.clickability).subscribe(config => {
-        if (config?.results?.length) {
-          this.utilService.addEntityTab(config.results[0]);
+    let clickability = this.config?.clickability;
+    let clickabilityType = this.config?.clickabilityType ?? 'tab';
+
+    if (this.clickability && clickability) {
+      if (clickabilityType == 'url') {
+        this.router.navigateByUrl(clickability);
+      } else if (clickabilityType == 'link') {
+        let url = window.location.href.split("?")[0];
+        if (window.location.host.includes('localhost') || window.location.host.includes('127.0.0.1')) {
+          url = '/' + clickability;
+        } else {
+          url = window.location.protocol + "//" + window.location.host + '/' + environment.base_url + clickability; 
         }
-      });
+        window.open(url, '_blank');
+      } else {
+        this.dataShare.setTabReload(clickability);
+      }
     }
   }
 }
