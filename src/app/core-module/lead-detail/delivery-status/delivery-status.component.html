@@ -6,9 +6,9 @@
     <div class="d-flex align-items-center">
       <div class="d-flex mx-3 states-header me-3 py-2  ps-4" *ngIf="!goalPushComponent && isCampaign">
         <div class="d-flex align-items-center t-10 header me-3 ts6"
-          *ngFor="let data of stateData | keyvalue : originalOrder">
-          <div class="bullet-icon" [style.background-color]="getStateColor(data)"></div>
-          <span class="ms-2">{{utils.getStrWithoutUnderscores(data.key)}} ({{data.value}})</span>
+          *ngFor="let status of stateData"> 
+          <div class="bullet-icon" [style.background-color]="status.status_color"></div>
+          <span class="ms-2">{{ status.status_text }}</span>
         </div>
       </div>
       <div class="d-flex mx-3 flex-row align-items-center" *ngIf="goalPushComponent">

@@ -146,16 +146,8 @@ export class ApiService {
     return this.http.get<any>(this.config.goalDetailSummary + '?campaign_ad_target_id=' + id, { headers: this.headers });
   }
 
-  getGoalSummaryPane(queryString): Observable<GoalStateObject> {
-    return this.http.get<GoalStateObject>(this.config.goalSummaryPane + queryString, { headers: this.headers });
-  }
-
   getGoal(url = '', params = {}): Observable<GoalStateObject> {
     return this.http.get<GoalStateObject>(this.config.goalDetail + url + '/?'.concat(this.toQueryParams(params)), { headers: this.headers });
-  }
-
-  getCampaignSummary(params = {}): Observable<any> {
-    return this.http.get<any>(this.config.campaign + 'getCampaignState/?' + this.toQueryParams(params), { headers: this.headers });
   }
 
   getCampaign(url = '', params = {}): Observable<any> {

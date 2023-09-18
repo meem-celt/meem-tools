@@ -1,11 +1,9 @@
 import { Component, Input, SimpleChanges, OnInit, OnChanges, ChangeDetectorRef } from '@angular/core';
-import { Subject, Subscription } from 'rxjs';
+import { Subject, Subscription, lastValueFrom } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-campaign-summary-pane',
@@ -16,7 +14,7 @@ import { Utility } from 'src/app/_helper/utils';
 export class CampaignSummaryPaneComponent implements OnInit, OnChanges {
   @Input() id: number;
   @Input() param: string;
-  data: any;
+  data: any = [];
   count = 0;
   filters = {};
   searchText = '';
@@ -24,18 +22,11 @@ export class CampaignSummaryPaneComponent implements OnInit, OnChanges {
   subject: Subject<string> = new Subject();
   loaded = false;
   reloadSubscription: Subscription;
-  config: any;
 
   constructor(
-    private preferences: PrefrencesService,
     private service: ApiService,
     private cdr: ChangeDetectorRef,
-    private dataShare: DataShareService) {
-      this.preferences.getPreferences().subscribe(result => {
-        const index = result.findIndex(x => x['name'] === "campaign_summary_pane_config");
-        this.config = index > -1 && result[index] && result[index]['value'] ? result[index]['value'] : null;
-      });
-    }
+    private dataShare: DataShareService) {}
   
   ngOnInit(): void {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
@@ -57,18 +48,13 @@ export class CampaignSummaryPaneComponent implements OnInit, OnChanges {
   }
 
   getData(id: number) {
-    if (!this.config) {
-      return;
-    }
     this.filters[this.param] = id;
-    this.filters['fields'] = this.config['fields'];
-    this.filters["states_dict__parent_object_state__in"] = Object.keys(this.config['objects_states']);
-    this.data = [];
+    this.filters['fields'] = "id,name,states_dict";
+    this.filters["states_dict__parent_object_state__in"] = "";
+    this.filters["noPagination"] = true;
     this.count = 0;
-    let url = '';
-    this.service.getCampaign(url, this.filters).subscribe(result => {
-      this.data = result.results;
-      this.data.forEach(el => { el["color"] = this.config['objects_states'][Utility.getValueFromInfiniteDepth("states_dict__parent_object_state", el)]});
+    lastValueFrom(this.service.getBaseURL('core/campaign/?' + this.service.toQueryParams(this.filters))).then(result => {
+      this.data = result;
       this.loaded = true;
       this.count = this.data.length;
       this.cdr.detectChanges();
@@ -80,8 +66,7 @@ export class CampaignSummaryPaneComponent implements OnInit, OnChanges {
   }
 
   getFilterCount(filterData: Array<any>) {
-    const length = filterData[0] !== -1 ? filterData.length : 0;
-    return length;
+    return filterData[0] !== -1 ? filterData.length : 0;
   }
 
   ngOnDestroy(): void {
