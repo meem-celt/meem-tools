@@ -16,18 +16,4 @@ export class TilesComponent {
   openErrorState() {
     this.errorsHandling.open();
   }
-
-  getStateBorder(object: any) {
-    if (object.state === 'at_risk') {
-      return 'solid 1px #ff5252';
-    }
-
-    if (object.state === 'on_track') {
-      return 'solid 1px #1f2232';
-    }
-
-    if (object.state === 'over_performing') {
-      return 'solid 1px #ffd740';
-    }
-  }
 }

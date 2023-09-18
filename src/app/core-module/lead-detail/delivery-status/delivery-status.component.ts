@@ -7,7 +7,6 @@ import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Utility } from 'src/app/_helper/utils';
-import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { lastValueFrom } from 'rxjs';
 
 @Component({
@@ -28,7 +27,6 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	stateData = [];
 	originalOrder = (): number => { return 0; }
 	expandDeliveryStatus = false;
-	width = "60%";
 	componentStatus;
 	isCampaign: boolean = false;
 	goalPushComponent = false;
@@ -37,17 +35,10 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	routeMatch;
 	pushInitial = true;
 	trackedData = [];
-	config: any;
 
 	constructor(private service: ApiService, private dataShare: DataShareService, private cdr: ChangeDetectorRef,
 		private router: Router, private errorsHandling: ErrorHandlingService, public utils: UtilsService,
-		private notificationShare: NotificationShare, private mixpanelService: MixpanelService,
-		private preferences: PrefrencesService) {
-			this.preferences.getPreferences().subscribe(result => {
-				const index = result.findIndex(x => x['name'] === "campaign_summary_pane_config");
-				this.config = index > -1 && result[index] && result[index]['value'] ? result[index]['value'] : null;
-			  });
-		}
+		private notificationShare: NotificationShare, private mixpanelService: MixpanelService) {}
 
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes.id && changes.id.currentValue !== undefined) {
@@ -65,9 +56,6 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				this.componentStatus = 'Goal Delivery Status';
 				this.isCampaign = true;
 				this.context = 'campaign';
-			}
-			if (this.config) {
-				this.config = this.config[this.context];
 			}
 			if (this.routeMatch && this.context) {
 				this.id = changes.id.currentValue;
@@ -131,7 +119,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		let params = {};
 		let url = "core/goal/";
 		params[this.param] = id;
-		params["fields"] = this.config?.fields ?? "id,name,states_dict,booked_revenue,delivered_revenue";
+		params["fields"] = "id,name,states_dict,booked_revenue,delivered_revenue";
 		if (this.context === 'proposal') {
 			url = "core/proposal_lineitem/";
 		} else if (this.context === 'campaign') {
@@ -141,7 +129,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			this.loaded = true;
 			if (result?.results.length > 0) {
 				this.deliveryData["data"] = result.results;
-				this.stateData = [...new Map(result.results.map(item => [item['states_dict']["status_text"], item['states_dict']])).values()];
+				this.stateData = [...new Map(result.results.map(item => item['states_dict'].hasOwnProperty('object_state') && [item['states_dict']["status_text"], item['states_dict']])).values()];
 				this.deliveryData["total_booked"] = this.deliveryData["data"].map(el => el.booked_revenue).reduce((partialSum, a) => partialSum + a, 0);
 				this.deliveryData["total_delivered"] = this.deliveryData["data"].map(el => el.delivered_revenue).reduce((partialSum, a) => partialSum + a, 0);
 			} else {
@@ -149,18 +137,6 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				this.deliveryData["total_delivered"] = 0;
 			}
 		});
-	}
-
-	getStateColor(object: any) {
-		if (object.key == 'At Risk') {
-			return '#ff5252';
-		}
-		if (object.key == 'On Track') {
-			return '#979797';
-		}
-		if (object.key == 'Over Performing') {
-			return '#ffd740';
-		}
 	}
 
 	expandView() {

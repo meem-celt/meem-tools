@@ -4,7 +4,7 @@
   <div class="col d-flex align-items-center justify-content-between p-3">
     <span class="t-14 w-color text-capitalize text-nowrap">{{componentStatus}}</span>
     <div class="d-flex align-items-center">
-      <div class="d-flex mx-3 states-header me-3 py-2  ps-4" *ngIf="!goalPushComponent && isCampaign">
+      <div class="d-flex mx-3 states-header me-3 py-2  ps-4" *ngIf="!goalPushComponent && isCampaign && stateData.length > 0">
         <div class="d-flex align-items-center t-10 header me-3 ts6"
           *ngFor="let status of stateData"> 
           <div class="bullet-icon" [style.background-color]="status.status_color"></div>
@@ -40,15 +40,13 @@
     [style.width]="expandDeliveryStatus ? '50%' : '100%'">
     <ng-container *ngIf="!goalPushComponent && isCampaign">
       <div class="p-delivered text-nowrap sbh-10 pe-2" tooltip="{{ deliveryData['total_delivered'] | formatNumberCommas : {'type':'currency'} }}" placement="top" container="body">
-        D: {{ deliveryData["total_delivered"] | formatNumber:
-          config?.locale ?? "" : { 'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': config?.maximumFractionDigits ?? 2 } }}
+        D: {{ deliveryData["total_delivered"] | formatNumberCommas : {'type':'currency'} }}
       </div>
       <div class="progress-bar">
         <div class="progress" [style.width.%]="deliveryData['total_booked'] ? (deliveryData['total_delivered']/deliveryData['total_booked'])*100 : 0"></div>
       </div>
       <div class="p-booked text-nowrap sbh-10 ps-2" tooltip="{{ deliveryData['total_booked'] | formatNumberCommas : {'type':'currency'} }}" placement="top" container="body">
-        B: {{ deliveryData["total_booked"] | formatNumber:
-          config?.locale ?? "" : { 'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': config?.maximumFractionDigits ?? 2 } }}
+        B: {{ deliveryData["total_booked"] | formatNumberCommas : {'type':'currency'} }}
       </div>
     </ng-container>
   </div>

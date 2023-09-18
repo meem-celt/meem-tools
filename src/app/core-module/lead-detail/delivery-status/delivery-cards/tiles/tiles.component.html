@@ -1,5 +1,5 @@
 <div class="info-widget d-flex align-items-between flex-column justify-content-start p-2"
-    [style.border]="getStateBorder(data)">
+    [style.border]="data?.states_dict?.status_color">
 
     <ng-template [ngIf]="context === 'campaign'">
         <span class="pw-color sbh-14" *ngIf="!goalPushComponent"
