@@ -266,8 +266,9 @@ export class SimpleBulkOperationMultipleTabsComponent {
 
   processDataForSummaryWidget(event) {
     const config = this.currentTab.meta?.summaryWidget?.calculated_metrics;
-    // eval(config);
-    // this.metaDataConfigData = { ...this.metaDataConfigData };
+    let form_data = this.secondFormGroup ? this.secondFormGroup.getRawValue()[this.arrayField] : [];
+    eval(config);
+    this.metaDataConfigData = { ...this.metaDataConfigData };
     this.cdr.detectChanges();
   }
 
