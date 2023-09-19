@@ -25,10 +25,18 @@
         </div>
     </div>
     <div class="col-12 mt-3 px-4" *ngIf="currentSecondaryFormName">
+        <div class="d-flex m-0 mt-1 mb-2 align-items-center" *ngIf="currentTab?.meta?.secondaryFormDesc && formConfiguration">
+            <span class="sbh-16 d-color">{{ currentTab?.meta?.secondaryFormDesc?.heading ?? '' }}</span>
+            <a *ngIf="currentTab?.meta?.secondaryFormDesc?.tooltipText"
+                [tooltip]="currentTab.meta.secondaryFormDesc.tooltipText | clientNameConvention | async" container="body"
+                class="label-tooltip" placement="right">
+                <div class="icon3-info-3 fs-12 ms-1"></div>
+            </a>
+        </div>
         <app-common-form [formName]="currentSecondaryFormName" [id]="id" [submit]="updatedSubmit"
             (processedValues)="saveProcessedData($event)" (values)="submitForm($event)"
-            (isFormValid)="isFormValid.emit($event)" [reset]="reset" [sessionStorageDelete]="true"
-            [loaderPosition]="0" [showLoader]="false" (outputFormGroup)="outputFormGroupSecondary($event)"
+            (isFormValid)="isFormValid.emit($event)" [reset]="reset" [sessionStorageDelete]="true" [loaderPosition]="0"
+            [showLoader]="false" (outputFormGroup)="outputFormGroupSecondary($event)"
             (formConfig)="formConfiguration = $event"></app-common-form>
     </div>
     <div class="footer m-0 w-100">
