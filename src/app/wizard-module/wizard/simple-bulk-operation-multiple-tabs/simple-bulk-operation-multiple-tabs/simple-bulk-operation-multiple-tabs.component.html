@@ -2,7 +2,7 @@
     <div class="pe-3 {{metaDataConfig.primaryFormCol ?? 'col-4'}}">
         <app-common-form [formName]="primaryFormName" [submit]="updatedSubmit" [externalData]="externalDataPrimaryForm"
             (outputFormGroup)="outputFormGroupParent($event)" [column]="true"
-            (processedValues)="savePrimaryProcessedData($event)" (values)="submitForm($event)"></app-common-form>
+            (processedValues)="savePrimaryProcessedData($event)" (values)="submitForm($event)" [showLoader]="false"></app-common-form>
     </div>
     <div *ngIf="secondaryElementTabName && metaDataConfig" class="{{metaDataConfig.gridCol ?? 'col-8'}}">
         <app-meta-data-grid [metaDataConfig]="metaDataConfig" [data]="metaDataConfigData"
@@ -16,7 +16,7 @@
         <app-common-form [formName]="currentTab.meta.bulkApplyForm.formName" [submit]="updateBulkSubmit"
             (processedValues)="saveProcessedData($event, true)" (values)="submitForm($event, true)"
             [externalData]="bulkFormExternalData" [horizontalOrientationWithScroll]="true" (formConfig)="bulkFormConfiguration = $event"
-            (outputFormGroup)="outputFormGroupBulkFormGroup($event)">
+            (outputFormGroup)="outputFormGroupBulkFormGroup($event)" [showLoader]="false">
         </app-common-form>
         <div class="text-center" *ngIf="bulkFormConfiguration">
             <button class="btn btn-primary m-3"
@@ -28,7 +28,7 @@
         <app-common-form [formName]="currentSecondaryFormName" [id]="id" [submit]="updatedSubmit"
             (processedValues)="saveProcessedData($event)" (values)="submitForm($event)"
             (isFormValid)="isFormValid.emit($event)" [reset]="reset" [sessionStorageDelete]="true"
-            [loaderPosition]="loaderPosition" (outputFormGroup)="outputFormGroupSecondary($event)"
+            [loaderPosition]="0" [showLoader]="false" (outputFormGroup)="outputFormGroupSecondary($event)"
             (formConfig)="formConfiguration = $event"></app-common-form>
     </div>
     <div class="footer m-0 w-100">
