@@ -4,6 +4,7 @@ import { combineLatest, pairwise, debounceTime, lastValueFrom, forkJoin, Observa
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { MetricService } from 'src/app/_services/metric.service';
 import { SimpleBulkOperationService } from './simple-bulk-operation.service';
 
 @Injectable({
@@ -15,10 +16,11 @@ export class SimpleBulkOperationServiceMultipleTabs {
   subscription: Subscription;
   changeTabOnReset: EventEmitter<boolean> = new EventEmitter();
   metaDataConfigData: EventEmitter<{}> = new EventEmitter();
-  constructor(private api: ApiService, 
-    private fieldCS: FieldControlService, 
-    private simpleBulkService: SimpleBulkOperationService, 
-    private dataShare: DataShareService) { }
+  constructor(private api: ApiService,
+    private fieldCS: FieldControlService,
+    private simpleBulkService: SimpleBulkOperationService,
+    private dataShare: DataShareService,
+    private metricService: MetricService) { }
 
   async setArrayFormGroup(name, arrayField) {
     const formName = name + '_' + arrayField;
@@ -33,17 +35,32 @@ export class SimpleBulkOperationServiceMultipleTabs {
   }
 
   updateFormOnTabSwitch(tabConfig, parentFormGroup) {
-    if(tabConfig?.meta?.['updateFormOnTabSwitch']?.key && parentFormGroup.controls?.[tabConfig.meta['updateFormOnTabSwitch'].key]) {
+    if (tabConfig?.meta?.['updateFormOnTabSwitch']?.key && parentFormGroup.controls?.[tabConfig.meta['updateFormOnTabSwitch'].key]) {
       parentFormGroup.controls[tabConfig.meta['updateFormOnTabSwitch'].key].updateValueAndValidity({ onlySelf: false, emitEvent: true });
     }
   }
 
-  getMetaData() {
-
+  getSummaryWidgetData(meta) {
+    const summaryWidgetMeta = meta.summaryWidget ?? {};
+    if(summaryWidgetMeta.url) {
+      let formData = this.parentFormGroup.getRawValue() ?? {};
+      let overAllParams = {};
+      if (summaryWidgetMeta?.isReportApi?.reportParams) {
+        formData = summaryWidgetMeta?.isReportApi.setReportDataByEval ? eval(summaryWidgetMeta.isReportApi.setReportDataByEval) : formData; 
+        overAllParams = this.metricService.setParams(summaryWidgetMeta.isReportApi.reportParams, formData);
+      }
+      this.api.postBaseURL(summaryWidgetMeta.url, overAllParams).subscribe({
+        next: result => {
+          this.metaDataConfigData.emit(result);
+        }, error: error => {
+          this.metaDataConfigData.emit({});
+        }
+      });
+    }
   }
 
   executionPlannerLogicForUDGoals(tabConfig, parentFormGroup, extraMeta) {
-    if(this.subscription) {
+    if (this.subscription) {
       this.subscription.unsubscribe();
     }
     this.meta = tabConfig.meta ?? {};
@@ -58,22 +75,22 @@ export class SimpleBulkOperationServiceMultipleTabs {
     const lookUpKeys = meta?.lookUpKeys ?? {};
     if (Object.keys(lookUpKeys).length > 0) {
       let lookUpKeysChangeListeners = this.simpleBulkService.setChangeListener(lookUpKeys, parentFormGroup);
-      this.subscription = combineLatest(lookUpKeysChangeListeners).pipe(pairwise(), debounceTime(1000)).subscribe(([previousValue, currentValue] : any) => {
+      this.subscription = combineLatest(lookUpKeysChangeListeners).pipe(pairwise(), debounceTime(1000)).subscribe(([previousValue, currentValue]: any) => {
         if (Object.keys(currentValue).length === lookUpKeys.length) {
           if (parentFormGroup.valid && !Object.values(currentValue).some(el => !el) && meta?.url) {
             let params = {};
             params = this.simpleBulkService.setParams(parentFormGroup, meta);
             this.dataShare.setLoaderState({ loading: true });
-            this.getMetaData();
+            this.getSummaryWidgetData(meta);
             const api = meta?.apiType === 'get' ? this.api.getBaseURL(meta.url + this.api.toQueryParams(params)) : this.api.postBaseURL(meta.url, this.api.toQueryParams(params));
             lastValueFrom(api).then(result => {
               let finalResult = [];
               let overALlErrors = {}
-              if(result.data) {
+              if (result.data) {
                 overALlErrors = result.data.filter(el => el.hasOwnProperty('over_all_errors'));
                 finalResult = result.data.filter(el => !el.hasOwnProperty('over_all_errors'));
               }
-              if(Array.isArray(result)) {
+              if (Array.isArray(result)) {
                 finalResult = result;
               }
               if (this.meta?.['switchTabOnInitialLoad'] && Object.keys(finalResult).length === 0) {
@@ -90,7 +107,7 @@ export class SimpleBulkOperationServiceMultipleTabs {
           }
         }
       });
-    }    
+    }
   }
 
   setWarningsInSecondForm(extraMeta, overALlErrors) {
@@ -112,5 +129,5 @@ export class SimpleBulkOperationServiceMultipleTabs {
   getMetaDataConfigData() {
     return this.metaDataConfigData;
   }
-  
+
 }
