@@ -14,6 +14,7 @@ export class SimpleBulkOperationServiceMultipleTabs {
   parentFormGroup: FormGroup;
   meta = {};
   subscription: Subscription;
+  currentTabConfig;
   changeTabOnReset: EventEmitter<boolean> = new EventEmitter();
   metaDataConfigData: EventEmitter<{}> = new EventEmitter();
   constructor(private api: ApiService,
@@ -65,6 +66,7 @@ export class SimpleBulkOperationServiceMultipleTabs {
     }
     this.meta = tabConfig.meta ?? {};
     this.parentFormGroup = parentFormGroup;
+    this.currentTabConfig = tabConfig;
     if (tabConfig.meta?.getExecutionPlannerUDGoalsRecommendationAPI) {
       this.fetchOrSetDataBasedOnListenerValue(tabConfig.meta.getExecutionPlannerUDGoalsRecommendationAPI, 'recommendationData', parentFormGroup, extraMeta);
       this.updateFormOnTabSwitch(tabConfig, parentFormGroup);
@@ -81,7 +83,7 @@ export class SimpleBulkOperationServiceMultipleTabs {
             let params = {};
             params = this.simpleBulkService.setParams(parentFormGroup, meta);
             this.dataShare.setLoaderState({ loading: true });
-            this.getSummaryWidgetData(meta);
+            this.getSummaryWidgetData(this.currentTabConfig.meta);
             const api = meta?.apiType === 'get' ? this.api.getBaseURL(meta.url + this.api.toQueryParams(params)) : this.api.postBaseURL(meta.url, this.api.toQueryParams(params));
             lastValueFrom(api).then(result => {
               let finalResult = [];
