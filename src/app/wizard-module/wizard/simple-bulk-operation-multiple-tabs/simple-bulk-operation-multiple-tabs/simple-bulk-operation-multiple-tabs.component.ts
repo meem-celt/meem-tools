@@ -160,6 +160,9 @@ export class SimpleBulkOperationMultipleTabsComponent {
     const getFormArrFields = async () => await this.wizardBulkService.setArrayFormGroup(this.tabs[event].formGroup, this.arrayField);
     getFormArrFields().then(formFields => {
       if (formFields.length > 0) {
+        if(this.secondFormGroup && this.arrayField) {
+          this.simpleBulkService.removeNonAssociatedData({ 'secondFormGroup': this.secondFormGroup, 'arrayField': this.arrayField, });
+        }
         this.arrayFormField = formFields;
         this.currentSecondaryFormName = this.currentTab.formGroup;
         this.updatedSubmit = 0;
@@ -238,7 +241,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
   }
 
   submitForm(event: any, isBulkForm = false) {
-    if (event) {
+    if (event && this.formConfiguration) {
       if (isBulkForm) {
         this.updateSecondaryFormUsingBulkForm(event);
       }
@@ -260,8 +263,10 @@ export class SimpleBulkOperationMultipleTabsComponent {
   }
 
   saveDataInSessionStorage(event) {
-    let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event, this.formConfiguration.fields);
-    sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
+    if(event && this.formConfiguration) {
+      let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event, this.formConfiguration.fields);
+      sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
+    }
   }
 
   processDataForSummaryWidget(event) {
