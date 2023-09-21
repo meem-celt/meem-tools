@@ -3,6 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { Router } from '@angular/router';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-goal-delivery-status',
@@ -12,8 +13,8 @@ import { UtilsService } from 'src/app/_services/utils.service';
 })
 export class GoalDeliveryStatusComponent implements OnInit {
   @Output() public expandEvent = new EventEmitter<Boolean>();
-  deliveryData = {};
-  stateData = { "on_track": '#979797', "over_performing": '#ffd740', "at_risk": '#ff5252' };
+  deliveryData: any;
+  stateData: any[] = [];
   originalOrder = (): number => {return 0;}
   expandDeliveryStatus = false;
   width = "60%";
@@ -24,41 +25,20 @@ export class GoalDeliveryStatusComponent implements OnInit {
 
   ngOnInit() {
     const goalId = this.router.url.split('goalDetail/')[1];
-    this.service.getGoalStateDataById(goalId)
-      .subscribe((result: any) => {
-        this.loaded = true;
-        this.deliveryData['name'] = result.name;
-        this.deliveryData['progress'] = result.progress;
-        this.deliveryData['bookedRevenue'] = result.bookedRevenue;
-        this.deliveryData['deliveredRevenue'] = result.deliveredRevenue;
-        if (result.state.includes("at_risk")) {
-          this.deliveryData['at_risk'] = "#ff5252";
-        }
-        else if (result.state.includes("over_performing")) {
-          this.deliveryData['over_performing'] = "#ff5252";
-        }
-        else if (result.state.includes("on_track")) {
-          this.deliveryData['on_track'] = "#979797";
-        }
-      });
-  }
-
-  getStateBorder() {
-    if (Object.keys(this.deliveryData).includes('at_risk')) {
-      return '1px solid #ff5252';
-    }  else if (Object.keys(this.deliveryData).includes('on_track')) {
-      return '1px solid #1f2232'
-    } else if (Object.keys(this.deliveryData).includes('over_performing')) {
-      return '1px solid #ffd740'
-    }
+    const params = {'fields': 'id,name,bookedRevenue,deliveredRevenue,states_dict'}
+    lastValueFrom(this.service.getBaseURL('core/goal/' + goalId.toString() + '/?' + this.service.toQueryParams(params))).then((result: any) => {
+      this.deliveryData = result;
+      this.deliveryData['progress'] = 0;
+      if (this.deliveryData['deliveredRevenue']) {
+        this.deliveryData['progress'] = (this.deliveryData['bookedRevenue']/this.deliveryData['deliveredRevenue']) * 100;
+      }
+      this.stateData.push(this.deliveryData?.states_dict);
+      this.loaded = true;
+    })
   }
 
   expandView() {
     this.expandDeliveryStatus = !this.expandDeliveryStatus;
     this.expandEvent.emit(this.expandDeliveryStatus);
-  }
-
-  getPercentage(bookedRevenue, deliveredRevenue) {
-    return Math.round((bookedRevenue / deliveredRevenue) * 100).toString().concat("%");
   }
 }

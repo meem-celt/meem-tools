@@ -25,6 +25,4 @@
   </span>
 </div>
 
-<span class="t-12 w-color ms-2">
-  {{ states_dict?.status_text }}
-</span>
+<app-voiro-object-status *ngIf="states_dict" [states_dict]="states_dict" [darkMode]="true"></app-voiro-object-status>

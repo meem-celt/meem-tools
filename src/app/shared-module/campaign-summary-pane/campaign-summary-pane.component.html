@@ -37,8 +37,8 @@
         </div>
         <div class="col-6 justify-content-end d-flex align-items-center">
             <div class="state-pill py-1 px-2 sbh-10 d-color d-flex flex-wrap justify-content-center align-items-center"
-              [style.background]="item?.status_color" [style.color]="item?.status_font_color" *ngIf="item?.states_dict?.status_text">
-              {{ item?.states_dict?.status_text }}
+              [style.background]="item?.status_color" [style.color]="item?.status_font_color" *ngIf="item?.states_dict?.object_state_display_text">
+              {{ item?.states_dict?.object_state_display_text }}
             </div>
         </div>
       </div>

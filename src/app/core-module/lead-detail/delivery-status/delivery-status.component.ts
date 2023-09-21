@@ -129,7 +129,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			this.loaded = true;
 			if (result?.results.length > 0) {
 				this.deliveryData["data"] = result.results;
-				this.stateData = [...new Map(result.results.map(item => item['states_dict'].hasOwnProperty('object_state') && [item['states_dict']["status_text"], item['states_dict']])).values()];
+				this.stateData = [...new Map(result.results.map(item => item['states_dict'].hasOwnProperty('object_state') && [item['states_dict']["object_state_display_text"], item['states_dict']])).values()];
 				this.deliveryData["total_booked"] = this.deliveryData["data"].map(el => el.booked_revenue).reduce((partialSum, a) => partialSum + a, 0);
 				this.deliveryData["total_delivered"] = this.deliveryData["data"].map(el => el.delivered_revenue).reduce((partialSum, a) => partialSum + a, 0);
 			} else {

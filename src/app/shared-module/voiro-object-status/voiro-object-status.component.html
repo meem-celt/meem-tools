@@ -1,0 +1,17 @@
+<div class="d-flex align-items-center ms-1">
+    <i class="icon">
+        <span [ngClass]="states_dict?.status_icon" class="icon-status fs-16">
+            <span class="path1"></span>
+            <span class="path2"></span>
+            <span class="path3"></span>
+            <span class="path3"></span>
+            <span class="path4"></span>
+            <span class="path5"></span>
+            <span class="path6"></span>
+        </span>
+    </i>
+    <div class="d-flex flex-column ms-2">
+        <span class="t-12" [ngClass]="darkMode ? 'w-color' : 'd-color'" *ngIf="states_dict?.object_state_display_text"> {{ states_dict?.object_state_display_text }} </span>
+        <span class="t-10" [ngClass]="darkMode ? 'w-color' : 'd-color'" *ngIf="states_dict?.object_state_display_sub_text"> {{ states_dict?.object_state_display_sub_text }} </span>
+    </div>
+</div>
