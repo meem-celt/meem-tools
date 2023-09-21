@@ -21,7 +21,7 @@
   </div>
   <div class="pt-2 px-2 pb-0 overflow-y-auto" style="height: calc(100% - 56px);">
     <div *ngIf="data.length >= 0 && getFilterCount(data | filter:searchText) > 0">
-      <div class="search-result-card d-flex mx-0 mt-0 mb-2 p-2 rounded cursor" *ngFor="let item of data | filter:searchText" [style.border-color]="item?.status_color"
+      <div class="search-result-card d-flex mx-0 mt-0 mb-2 p-2 rounded cursor" style="border: 1px solid;" *ngFor="let item of data | filter:searchText" [style.border-color]="item?.status_color"
         [routerLink]="['/core/campaignDetail/', item.id]">
         <div class="col-6">
           <div class="row">

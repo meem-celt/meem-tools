@@ -14,7 +14,7 @@
   </div>
   <div class="divider-line"></div>
   <div class="info-widget mx-4 mt-2 mb-2 d-flex align-items-center justify-content-center flex-column loadingAnim"
-    style="border:1px solid" [style.border]="deliveryData?.states_dict?.status_color">
+    style="border:1px solid" [style.border-color]="deliveryData?.states_dict?.status_color">
     <div class="sbh-40 text-white" tooltip="{{ deliveryData['progress'] | formatNumberCommas : {'type':'percentage'} }}" placement="top" container="body">
     {{deliveryData['progress'] | number:'1.2-2'}}%
   </div>
