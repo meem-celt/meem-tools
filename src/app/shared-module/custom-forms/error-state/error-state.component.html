@@ -16,7 +16,8 @@
             <span *ngIf="!fields?.metaData?.patternCustomError">Please enter a valid {{ fields.errorLabel }}.</span>
             <span *ngIf="fields?.metaData?.patternCustomError">{{ fields.errorLabel }}.</span>
         </span>
-        <span *ngIf="fieldControl.errors?.customError">
+        <span *ngIf="fieldControl.errors?.customError" [ngClass]="fields.metaData?.errorRoute ? 'cursor': ''"
+            (click)="route()">
             {{ fieldControl.errors.customError }}
         </span>
         <span *ngIf="fieldControl.errors?.email">
