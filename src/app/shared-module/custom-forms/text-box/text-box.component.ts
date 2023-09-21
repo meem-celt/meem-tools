@@ -253,23 +253,27 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
       }
 
       if (this.form.controls[this.fields.key].valid) {
+        let error = this.fields.metaData.error;
         this.form.setErrors({ 'incorrect': true });
         this.service.getBaseURL(url).subscribe({next: result => {
-            if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
-              this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
-              this.form.controls[this.fields.key].markAsDirty();
-              this.setUniqueName();
-            } else {
-              this.enableFormOnNameMatch();
+          if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
+            if (this.fields.metaData?.extraError && this.fields.metaData?.extraErrorKey) {
+              error += this.fields.metaData.extraError + result.results[0][this.fields.metaData.extraErrorKey];
             }
-            this.cdr.detectChanges();
-          }, error: error => {
-            if(error?.error) {
-              this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
-              this.form.controls[this.fields.key].markAsDirty();
-              this.setUniqueName();
-            }
-          }});
+            this.form.controls[this.fields.key].setErrors({ 'customError': error });
+            this.form.controls[this.fields.key].markAsDirty();
+            this.setUniqueName();
+          } else {
+            this.enableFormOnNameMatch();
+          }
+          this.cdr.detectChanges();
+        }, error: error => {
+          if(error?.error) {
+            this.form.controls[this.fields.key].setErrors({ 'customError': error });
+            this.form.controls[this.fields.key].markAsDirty();
+            this.setUniqueName();
+          }
+        }});
       }
     }
   }
