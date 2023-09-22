@@ -207,7 +207,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
               let currentControl: FormControl = control['controls'][subControl];
               if (bulkApplyMeta?.['setValueUSingEval'].hasOwnProperty(mappingControl)) {
                 eval(bulkApplyMeta['setValueUSingEval'][mappingControl]);
-              } else if (data.hasOwnProperty(mappingControl)) {
+              } else if (data.hasOwnProperty(mappingControl) && data[mappingControl]) {
                 currentControl.setValue(data[mappingControl]);
               }
               currentControl.markAsTouched();
@@ -227,7 +227,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
   showModalBeforeSwitchingTabs(event) {
     const dialogMeta = this.tabs?.[0]?.meta?.['isShowDialogBeforeSwitch'] ?? '';
     if (dialogMeta) {
-      if (this.secondFormGroup?.touched && this.secondFormGroup?.dirty) {
+      if (this.secondFormGroup?.touched && this.secondFormGroup?.dirty && this.secondFormGroup?.value?.[this.arrayField].length !== 0) {
         this.utilService.showDialogBox(dialogMeta).subscribe((res: any) => {
           if (res) {
             this.dataShare.closeDialogBox();
