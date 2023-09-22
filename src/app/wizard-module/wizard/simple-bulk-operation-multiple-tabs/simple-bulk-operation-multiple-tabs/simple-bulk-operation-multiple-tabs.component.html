@@ -19,6 +19,7 @@
             (outputFormGroup)="outputFormGroupBulkFormGroup($event)" [showLoader]="false">
         </app-common-form>
         <div class="text-center" *ngIf="bulkFormConfiguration">
+            <button class="btn btn-link btn-sm align-items-center" (click)="resetBulkForm()">Reset</button>
             <button class="btn btn-primary m-3"
                 (click)="updateBulkSubmit = updateBulkSubmit + 1">{{currentTab?.meta?.bulkApplyForm?.buttonText ??
                 'Submit'}}</button>

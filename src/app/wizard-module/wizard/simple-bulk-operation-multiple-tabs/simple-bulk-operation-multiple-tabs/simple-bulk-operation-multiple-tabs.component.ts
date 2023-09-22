@@ -277,6 +277,12 @@ export class SimpleBulkOperationMultipleTabsComponent {
     this.cdr.detectChanges();
   }
 
+  resetBulkForm() { 
+    if(this.bulkForm) {
+      this.bulkForm.reset();
+    }
+  }
+
   ngOnDestroy() {
     this.isChangeTabOnResetSubscription.unsubscribe();
   }
