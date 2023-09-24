@@ -1,6 +1,7 @@
 import { add, toDate } from 'date-fns/esm';
 import { endOfMonth, format, lastDayOfWeek, startOfMonth, startOfTomorrow } from 'date-fns/esm';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { min, max } from 'date-fns/esm';
 
 export class Utility {
   static validURL(str) {
@@ -490,4 +491,12 @@ export class Utility {
     return !meta.some(key => (rawValue?.[key] === undefined || rawValue?.[key] === null));
   }
   
+  static getMinOrMaxDate(data, key, type) {
+    let date;
+    if (Array.isArray(data) && data.length > 0) {
+      date = type === 'min' ? min(data.map(el => new Date(el[key]))) : max(data.map(el => new Date(el[key])));
+      date = new Date(date.getTime() - date.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+    }
+    return date;
+  }
 }

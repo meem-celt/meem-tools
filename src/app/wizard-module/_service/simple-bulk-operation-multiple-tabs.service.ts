@@ -6,6 +6,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MetricService } from 'src/app/_services/metric.service';
 import { SimpleBulkOperationService } from './simple-bulk-operation.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Injectable({
   providedIn: 'root'
@@ -43,12 +44,24 @@ export class SimpleBulkOperationServiceMultipleTabs {
 
   getSummaryWidgetData(meta) {
     const summaryWidgetMeta = meta.summaryWidget ?? {};
-    if(summaryWidgetMeta.url) {
+    if (summaryWidgetMeta.url) {
       let formData = this.parentFormGroup.getRawValue() ?? {};
       let overAllParams = {};
       if (summaryWidgetMeta?.isReportApi?.reportParams) {
-        formData = summaryWidgetMeta?.isReportApi.setReportDataByEval ? eval(summaryWidgetMeta.isReportApi.setReportDataByEval) : formData; 
+        if (meta?.getExecutionPlannerUDGoalsRecommendationAPI && formData?.lineItem && Array.isArray(formData.lineItem)) {
+          formData['startDate'] = Utility.getMinOrMaxDate(formData.lineItem, 'startDate', 'min');
+          let overAllGoals = [];
+          formData.lineItem.map(({ goals }) => overAllGoals = [...overAllGoals, ...goals]).flat();
+          formData['endDate'] = overAllGoals.length > 0 ? Utility.getMinOrMaxDate(overAllGoals, 'endDate', 'max') : Utility.getMinOrMaxDate(formData.lineItem, 'endDate', 'max');
+        }
+        formData = summaryWidgetMeta?.isReportApi.setReportDataByEval ? eval(summaryWidgetMeta.isReportApi.setReportDataByEval) : formData;
         overAllParams = this.metricService.setParams(summaryWidgetMeta.isReportApi.reportParams, formData);
+        overAllParams['reports'].forEach(report => {
+          if (Array.isArray(report?.report_parameters?.dimension_filters?.[0]?.filters) && Array.isArray(report?.report_parameters?.includeFilters)) {
+            let finalFilters = report.report_parameters.dimension_filters[0].filters.filter(el => report.report_parameters.includeFilters.includes(el.field));
+            report.report_parameters.dimension_filters[0].filters = finalFilters;
+          }
+        });
       }
       this.api.postBaseURL(summaryWidgetMeta.url, overAllParams).subscribe({
         next: result => {
