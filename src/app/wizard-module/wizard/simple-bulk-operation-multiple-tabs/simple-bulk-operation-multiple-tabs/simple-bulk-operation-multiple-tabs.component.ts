@@ -160,7 +160,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
     const getFormArrFields = async () => await this.wizardBulkService.setArrayFormGroup(this.tabs[event].formGroup, this.arrayField);
     getFormArrFields().then(formFields => {
       if (formFields.length > 0) {
-        if(this.secondFormGroup && this.arrayField) {
+        if (this.secondFormGroup && this.arrayField) {
           this.simpleBulkService.removeNonAssociatedData({ 'secondFormGroup': this.secondFormGroup, 'arrayField': this.arrayField, });
         }
         this.arrayFormField = formFields;
@@ -263,7 +263,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
   }
 
   saveDataInSessionStorage(event) {
-    if(event && this.formConfiguration) {
+    if (event && this.formConfiguration) {
       let data = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem("wizardProcessed")), event, this.formConfiguration.fields);
       sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
     }
@@ -272,14 +272,15 @@ export class SimpleBulkOperationMultipleTabsComponent {
   processDataForSummaryWidget(event) {
     const config = this.currentTab.meta?.summaryWidget?.calculated_metrics;
     const secondFormGroup = this.secondFormGroup;
-    const form_data = secondFormGroup ? this.secondFormGroup.getRawValue()[this.arrayField] : []; 
+    const form_data = secondFormGroup ? this.secondFormGroup.getRawValue()[this.arrayField] : [];
+    let metaDataConfigData = this.metaDataConfigData;
     eval(config);
-    this.metaDataConfigData = { ...this.metaDataConfigData };
+    this.metaDataConfigData = { ...metaDataConfigData };
     this.cdr.detectChanges();
   }
 
-  resetBulkForm() { 
-    if(this.bulkForm) {
+  resetBulkForm() {
+    if (this.bulkForm) {
       this.bulkForm.reset();
     }
   }
