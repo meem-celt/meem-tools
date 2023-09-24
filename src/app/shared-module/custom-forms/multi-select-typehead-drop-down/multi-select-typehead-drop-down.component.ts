@@ -171,9 +171,13 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         if (result && result.hasOwnProperty('id') && result.hasOwnProperty('name')) {
           const url = this.fields.metaData['initialDefaultValueSelfURL'];
           this.service.getBaseURL(url + result['id']).subscribe(data => {
-            if (data && data.results.length > 0) {
+            let value = data?.results;
+            if (value?.length) {
+              if (this.fields.metaData['selfKey']) {
+                value = value.map((el: any) => el[this.fields.metaData['selfKey']]);
+              }
               this.valueDropDown = [];
-              this.updateValue(data.results);
+              this.updateValue(value);
               if (this.fields.metaData['disable']) {
                 this.form.controls[this.fields.key].disable();
               }
