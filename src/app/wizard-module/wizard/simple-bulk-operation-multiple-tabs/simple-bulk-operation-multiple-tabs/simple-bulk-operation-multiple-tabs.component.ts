@@ -149,7 +149,7 @@ export class SimpleBulkOperationMultipleTabsComponent {
   outputFormGroupSecondary(formGroup) {
     this.secondFormGroup = formGroup;
     this.secondFormGroup.valueChanges.pipe(debounceTime(500)).subscribe(event => {
-      this.processDataForSummaryWidget(formGroup[this.arrayField]);
+      this.processDataForSummaryWidget(event[this.arrayField]);
     });
     this.outputFormListener.emit(formGroup);
     this.setFormLogic();
@@ -271,7 +271,8 @@ export class SimpleBulkOperationMultipleTabsComponent {
 
   processDataForSummaryWidget(event) {
     const config = this.currentTab.meta?.summaryWidget?.calculated_metrics;
-    let form_data = this.secondFormGroup ? this.secondFormGroup.getRawValue()[this.arrayField] : [];
+    const secondFormGroup = this.secondFormGroup;
+    const form_data = secondFormGroup ? this.secondFormGroup.getRawValue()[this.arrayField] : []; 
     eval(config);
     this.metaDataConfigData = { ...this.metaDataConfigData };
     this.cdr.detectChanges();
@@ -284,6 +285,8 @@ export class SimpleBulkOperationMultipleTabsComponent {
   }
 
   ngOnDestroy() {
+    this.externalData = {};
+    this.metaDataConfigData = {};
     this.isChangeTabOnResetSubscription.unsubscribe();
   }
 

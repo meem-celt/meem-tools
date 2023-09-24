@@ -21,7 +21,8 @@ export class BulkCreateUpdateEntityComponent implements OnInit {
   }
 
   getExternalData() {
-    let externalData = this.selectedRows[0];
+    let externalData = {};
+    externalData = {...this.selectedRows[0]};
     let Utility = this.Utility;
     const metaConfig = this.metaConfig;
     metaConfig?.['getExternalData']?.eval ? eval(metaConfig['getExternalData'].eval) : '';
