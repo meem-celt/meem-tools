@@ -20,7 +20,7 @@
                 <div *ngIf="!editMode && file['size']" class="cg-color t-10">{{ file.size | fileSize }}</div>
                 <div *ngIf="editMode && file['size']" class="cg-color t-10">{{ (file.documentSize || file.size) | fileSize }}</div>
                 <div *ngIf="file['documentName']" class="cg-color t-10">{{ file['documentName'].split('.')[1].toUpperCase() }} file</div>
-                <div class="row m-0 d-flex justify-content-between">
+                <div class="m-0 d-flex justify-content-between">
                     <div *ngIf="editMode && form && form['controls'][i]" class="mt-2 align-items-start t-10 cg-color">
                         <span *ngIf="form['controls'][i]['valid']"><span class="ic-10 icon2-check me-1 badge-complete"></span>Complete</span>
                         <span *ngIf="!form['controls'][i]['valid']"><span class="ic-10 icon2-fail me-1 badge-incomplete"></span>Details Incomplete</span>
