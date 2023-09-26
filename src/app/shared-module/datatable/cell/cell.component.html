@@ -10,7 +10,7 @@
             class="t-12 cursor pb-color me-2">{{ cellValue }}</span>
         <span (click)="openInNewTab(cellValue)" class="icon3-redirect ic-12 pb-color cursor"></span>
     </div>
-    <span *ngIf="cellColumn.columnType==='percentage'" [ngClass]="[endAction ? 'end-date' : '', (cellColumn?.meta?.innerCSS) ?? 'w-100' ]">
+    <span *ngIf="cellColumn.columnType==='percentage'" [ngClass]="endAction ? 'end-date' : ''" class="w-100">
         <span tooltip="{{ cellValue | formatNumberCommas : {'type':'percentage'} }}" placement="top" container="body"
         [ngClass]="cellColumn?.meta?.setTextColorBasedOnValue?.extraCSS && textColor ? cellColumn.meta.setTextColorBasedOnValue.extraCSS : ''">{{
             cellValue ? cellValue.toFixed(2) : 0 }} %</span>
