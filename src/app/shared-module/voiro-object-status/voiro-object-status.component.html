@@ -11,7 +11,7 @@
         </span>
     </i>
     <div class="d-flex flex-column ms-2">
-        <span class="t-12" [ngClass]="darkMode ? 'w-color' : 'd-color'" *ngIf="states_dict?.object_state_display_text"> {{ states_dict?.object_state_display_text }} </span>
-        <span class="t-10" [ngClass]="darkMode ? 'w-color' : 'd-color'" *ngIf="states_dict?.object_state_display_sub_text"> {{ states_dict?.object_state_display_sub_text }} </span>
+        <span class="t-12" [ngClass]="darkMode ? 'w-color' : 'd-color'" *ngIf="states_dict?.workflow_state"> {{ states_dict?.workflow_state }} </span>
+        <span class="t-10" [ngClass]="darkMode ? 'w-color' : 'd-color'" *ngIf="states_dict?.workflow_state_display_sub_text"> {{ states_dict?.workflow_state_display_sub_text }} </span>
     </div>
 </div>
