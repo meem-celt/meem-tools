@@ -45,7 +45,7 @@ export class EllipsesDirective implements AfterViewInit, OnChanges {
     if (window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('max-width')?.includes('px')) {
       this.parentWidth = parseInt(window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('max-width').replace('px', ''));
     } else {
-      if (!this.parentWidth || this.parentWidth != this.cell.nativeElement.offsetWidth) {
+      if ((!this.parentWidth && this.parentWidth !=0) || this.parentWidth != this.cell.nativeElement.offsetWidth) {
         this.parentWidth = this.cell.nativeElement.offsetWidth;
         setTimeout(() => {
           this.calculate();
@@ -99,11 +99,11 @@ export class EllipsesDirective implements AfterViewInit, OnChanges {
   @HostListener('mouseenter') onMouseEnter() {
     if (!this.tooltip && this.showTooltip && !this.hideTooltip) { this.show(); }
   }
-
+  
   @HostListener('mouseleave') onMouseLeave() {
     if (this.tooltip) { this.hide(); }
   }
-
+  
   @HostListener('click') onClick() {
     if (this.tooltip) { this.hide(); }
   }
