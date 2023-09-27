@@ -230,7 +230,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.outputFormGroupEmitter();
       this.getEditData(fields['fields'].map((el: any) => el.key), formName, fields['fields']);
-      this.fieldsConfiguration.emit(this.fields);
     });
     if (formData && formData[0] && formData[0]['meta']) {
       if (formData[0]['meta']['hasUploadComponent']) {
@@ -263,6 +262,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       }
     }
     this.fields = this.fieldCS.toFormFieldObjects(this.fields);
+    this.fieldsConfiguration.emit(this.fields);
     if (data && typeof data === 'object' && Object.keys(data).length > 0) {
       let combineData = {};
       this.utilService.removeCustomFieldsData(data, this.fields);
@@ -356,6 +356,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         this.form['isEditForm'] = true;
       }
     } else {
+      this.fieldsConfiguration.emit(this.fields);
       this.formLoad(formName, fields, true);
     }
   }

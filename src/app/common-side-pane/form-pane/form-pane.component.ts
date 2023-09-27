@@ -263,6 +263,7 @@ export class FormPaneComponent implements OnInit, OnDestroy {
       this.mixpanelWidgetEvent(false, 'SidePaneClosed', this.id ? this.id.toString() : '');
       this.closePane.emit(false);
       this.dataShare.setUploadModalReset(true);
+      this.reset();
       return;
     }
 
@@ -282,6 +283,7 @@ export class FormPaneComponent implements OnInit, OnDestroy {
             this.mixpanelWidgetEvent(false, 'SidePaneClosed', this.id ? this.id.toString() : '');
             this.closePane.emit(true);
             this.dataShare.setUploadModalReset(true);
+            this.reset();
           }
         }
       ]
@@ -289,13 +291,13 @@ export class FormPaneComponent implements OnInit, OnDestroy {
   }
 
   reset() {
+    this.formDataProcessed = {};
+    sessionStorage.removeItem('paneProcessed');
     this.resetVal++;
     this.dataShare.setDocumentUploadIndex(0);
   }
 
   createAnotherFunction() {
-    this.formDataProcessed = {};
-    sessionStorage.removeItem('paneProcessed');
     this.reset();
     this.updateData({});
     this.activityStartTime = new Date().getTime();
