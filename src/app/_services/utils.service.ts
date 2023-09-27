@@ -823,6 +823,17 @@ export class UtilsService {
     }
     return isEmpty;
   }
+
+  mergeArray(array1: any[], array2: any[]) {
+    array2.forEach(el2 => {
+      let index = array1.findIndex(el1 => el1.id == el2.id);
+      if (index > -1) {
+        array1[index] = el2;
+      } else {
+        array1.push(el2);
+      }
+    });
+  }
   
   isFileAllowed(fileName: string, allowedFiles: Array<string>) {
     let isFileAllowed = false;
@@ -879,6 +890,15 @@ export class UtilsService {
         customFieldsData[customFieldKey] = { ...existingData[customFieldKey], ...updateData[customFieldKey] };
       }
     });
+    let multiInput = fields.find(field => field.controlType == 'multiInputFields');
+    if (multiInput && updateData?.[multiInput.key] && existingData?.[multiInput.key]) {
+      existingData[multiInput.key].forEach((el1: any) => {
+        let exist = updateData[multiInput.key].find((el2: any) => el1.id == el2.id);
+        if (!exist) {
+          updateData[multiInput.key].push(el1);
+        }
+      });
+    }
     returnData = { ...existingData, ...updateData };
     Object.keys(customFieldsData).forEach(customFieldKey => {
       returnData[customFieldKey] = customFieldsData[customFieldKey];

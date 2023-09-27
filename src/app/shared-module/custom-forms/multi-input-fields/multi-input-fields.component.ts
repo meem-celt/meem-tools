@@ -7,6 +7,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { MultiInputFormValidator } from './multi-input-feilds.validator';
 import { Utility } from 'src/app/_helper/utils';
 import { Subscription } from 'rxjs';
+import { v4 as uuidv4 } from 'uuid';
 
 @Component({
   selector: 'app-multi-input-fields',
@@ -17,6 +18,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   @Input() form: UntypedFormGroup;
   @Input() fields: any;
   @Input() formName: string;
+  @Input() formType: string;
   checkUrl: boolean = true;
   formFields = [];
   array: UntypedFormArray;
@@ -141,13 +143,17 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       if (this.fields?.metaData?.startEmpty) {
         this.cdr.detectChanges();
       } else {
-        this.addItem();
+        this.addItem(true);
       }
     }
   }
 
   addItem(scroll = false) {
-    this.array.push(this.fieldCS.toFormGroup(this.formFields));
+    let formNew = JSON.parse(JSON.stringify(this.formFields));
+    if (scroll) {
+      formNew.find((el: any) => el.key == 'id').value = uuidv4();
+    }
+    this.array.push(this.fieldCS.toFormGroup(Object.values(formNew)));
     this.cdr.detectChanges();
     if (scroll) {
       document.getElementById(this.fields.key + '#' + (this.array.length - 1)).scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -158,8 +164,12 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 50 });
     let formNew = JSON.parse(JSON.stringify(this.formFields));
     for (let i=0; i < formNew.length; i++) {
-      if (formNew[i].key !== 'id' && !this.fields?.metaData?.excludeKeys.includes(formNew[i].key)) {
-        formNew[i].value = form.value[formNew[i].key];
+      if (!this.fields?.metaData?.excludeKeys.includes(formNew[i].key)) {
+        if (formNew[i].key == 'id') {
+          formNew[i].value = uuidv4();
+        } else {
+          formNew[i].value = form.value[formNew[i].key];
+        }
       }
     }
     this.array.insert(index + 1, this.fieldCS.toFormGroup(Object.values(formNew)));

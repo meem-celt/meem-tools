@@ -156,6 +156,7 @@ export class FormPaneComponent implements OnInit, OnDestroy {
   }
 
   async updateData(result: any) {
+    sessionStorage.setItem('pane', JSON.stringify(result));
     this.formData = result;
     if (this.tabConfig?.meta?.validations && (!this.id || this.isDuplicate)) {
       this.validations = this.tabConfig.meta.validations;
@@ -210,7 +211,9 @@ export class FormPaneComponent implements OnInit, OnDestroy {
 
   save(data: any, processed = false) {
     if (processed) {
-      this.formDataProcessed = this.utilService.setSubmitData(this.formDataProcessed, data, this.fieldConfiguration);
+      let finalData = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('paneProcessed')), data, this.fieldConfiguration);
+      sessionStorage.setItem('paneProcessed', JSON.stringify(finalData));
+      this.formDataProcessed = finalData;
       if (this.switchIndex == -1) {
         if (this.validations.includes(false)) {
           this.changeTab(this.validations.findIndex(el => !el));
@@ -227,7 +230,9 @@ export class FormPaneComponent implements OnInit, OnDestroy {
         }, 500);
       }
     } else if (this.switchIndex != -1) {
-      this.formData = this.utilService.setSubmitData(this.formData, data, this.fieldConfiguration);
+      let finalData = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('pane')), data, this.fieldConfiguration);
+      sessionStorage.setItem('pane', JSON.stringify(finalData));
+      this.formData = finalData;
     }    
   }
   
@@ -290,8 +295,8 @@ export class FormPaneComponent implements OnInit, OnDestroy {
 
   createAnotherFunction() {
     this.formDataProcessed = {};
-    this.formData = {};
-    this.resetVal++;
+    sessionStorage.removeItem('paneProcessed');
+    this.reset();
     this.updateData({});
     this.activityStartTime = new Date().getTime();
   }
