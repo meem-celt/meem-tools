@@ -866,7 +866,7 @@ export class FieldControlService {
               }
             });
             if (save) {
-              values[field['key']] = formValue[field['key']].map((el: any) => {
+              localFormValue = localFormValue.map((el: any) => {
                 let newObj = Object.assign({}, el);
                 const multiInputFormFields = JSON.parse(sessionStorage.getItem('multiInputFormFields'));
                 for (let key in newObj) {
@@ -893,7 +893,7 @@ export class FieldControlService {
                 }
                 return newObj;
               });
-              values[field['key']] = formValue;
+              values[field['key']] = localFormValue;
             }
           }
           values[field['key']] = values[field['key']] ? values[field['key']] : [];
