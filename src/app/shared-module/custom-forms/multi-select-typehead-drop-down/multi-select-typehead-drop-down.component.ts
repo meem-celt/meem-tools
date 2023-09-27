@@ -92,7 +92,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       this.setDefaultValueSelf();
       this.setValueIfFieldHasLookUp();
     }, 500);
-    this.setParamsForLookUpAppendId();
 
     this.overrideWidth();
     this.setValueFromUrl();
@@ -361,20 +360,10 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     }
   }
 
-  setParamsForLookUpAppendId() {
-    this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.pipe(debounceTime(1000)).subscribe(value => {
-      if (this.fields.metaData['lookUp']['appendID'] && this.fields.metaData['lookUp']['populateKey'] && value && Array.isArray(value)) {
-        const ids: string = value.map((el: any) => el.id).join(',');
-        this.setParamsWithGetData({ [this.fields.metaData['lookUp']['appendID']]: ids });
-      }
-    });
-  }
-
   setDefaultOptions(value: any) {
     if (this.fields.metaData['lookUp']['appendID'] && this.fields.metaData['lookUp']['populateKey']) {
       const ids: string = value.map((el: any) => el.id).join(',');
       let url = this.fields.metaData['lookUp']['url'] + [this.fields.metaData['lookUp']['appendID']] + '=' + ids;
-      this.setParamsWithGetData({ [this.fields.metaData['lookUp']['appendID']]: ids });
       if (ids) {
         this.apiService.getBaseURL(url).subscribe((result: any) => {
           if (result?.results) {
