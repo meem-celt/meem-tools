@@ -72,6 +72,7 @@ export class FormPaneComponent implements OnInit, OnDestroy {
     private wizardService: WizardService) { }
 
   ngOnInit() {
+    sessionStorage.removeItem('paneProcessed');
     this.uploadSubscription = this.dataShare.getDocumentUploadIndex().subscribe(index => {
       this.index = index;
     });
@@ -441,6 +442,8 @@ export class FormPaneComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.formDataProcessed = {};
+    sessionStorage.removeItem('paneProcessed');
     if (this.uploadSubscription) {
       this.uploadSubscription.unsubscribe();
     }

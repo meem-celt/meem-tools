@@ -150,12 +150,12 @@ export class MultiInputFieldsComponent implements AfterViewInit {
 
   addItem(scroll = false) {
     let formNew = JSON.parse(JSON.stringify(this.formFields));
-    if (scroll) {
+    if (scroll && formNew) {
       formNew.find((el: any) => el.key == 'id').value = uuidv4();
     }
     this.array.push(this.fieldCS.toFormGroup(Object.values(formNew)));
     this.cdr.detectChanges();
-    if (scroll) {
+    if (scroll && document.getElementById(this.fields.key + '#' + (this.array.length - 1))) {
       document.getElementById(this.fields.key + '#' + (this.array.length - 1)).scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
   }
