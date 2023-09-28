@@ -150,7 +150,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
 
   addItem(scroll = false) {
     let formNew = JSON.parse(JSON.stringify(this.formFields));
-    if (scroll && formNew) {
+    if (scroll && formNew && formNew.find((el: any) => el.key == 'id')) {
       formNew.find((el: any) => el.key == 'id').value = uuidv4();
     }
     this.array.push(this.fieldCS.toFormGroup(Object.values(formNew)));
