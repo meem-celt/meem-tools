@@ -254,11 +254,10 @@ export class MultiInputFieldsComponent implements AfterViewInit {
               }
               this.api[requestType](url, params).subscribe({
                 next: () => {
-                  this.array.removeAt(index);
+                  this.delete(index);
                   this.dataShare.setLoaderState({ loading: false });
                   this.utilService.setToast((this.title ? (this.title + ' ') : '') + "Deleted successfully");
                   this.dataShare.setPageReload(true);
-                  this.multiInputFieldAction.emit({ action: 'Delete' });
                   this.cdr.detectChanges();
                 },
                 error: () => {
@@ -271,11 +270,26 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         ]
       });
     } else {
-      this.array.removeAt(index);
-      this.multiInputFieldAction.emit({ action: 'Delete' });
+      this.delete(index);
     }
     this.array.markAsTouched();
     this.array.markAsDirty();
     this.cdr.detectChanges();
+  }
+
+  delete(index: number) {
+    let id = this.array.controls[index].value?.id;
+    let sessionData = JSON.parse(JSON.stringify(sessionStorage.getItem('paneProcessed')));
+
+    if (id & sessionData?.[this.fields.key]) {
+      let index = sessionData[this.fields.key].findIndex((el: any) => el.id == id);
+
+      if (index > -1) {
+        sessionData[this.fields.key].splice(index, 1);
+      }
+    }
+
+    this.array.removeAt(index);
+    this.multiInputFieldAction.emit({ action: 'Delete' });
   }
 }
