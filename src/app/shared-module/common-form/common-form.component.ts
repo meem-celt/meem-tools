@@ -96,7 +96,9 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
                   filteredObjectsInFormArray.forEach(index => {
                     if (form?.['controls']?.[index]?.controls) {
                       Object.keys(form['controls'][index].controls).forEach(el => {
-                        form['controls'][index].controls[el].markAsTouched();
+                        if(form['controls'][index].controls?.[el]?.['status'] === 'INVALID') {
+                          form['controls'][index].controls[el].markAsTouched();
+                        }
                       });
                     }
                   });

@@ -209,9 +209,9 @@ export class SimpleBulkOperationMultipleTabsComponent {
                 eval(bulkApplyMeta['setValueUSingEval'][mappingControl]);
               } else if (data.hasOwnProperty(mappingControl) && data[mappingControl]) {
                 currentControl.setValue(data[mappingControl]);
+                currentControl.markAsTouched();
+                currentControl.markAsDirty();
               }
-              currentControl.markAsTouched();
-              currentControl.markAsDirty();
             }
           });
         }

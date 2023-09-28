@@ -1,5 +1,5 @@
 import { Component, Injector, Input } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
+import { UntypedFormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { format, isSameDay } from 'date-fns/esm';
 import { Subscription, combineLatest } from 'rxjs';
@@ -29,6 +29,7 @@ export class ParentComponent {
   initialFieldValue;
   currentMetaData = {};
   utilityService: UtilsService;
+  Validators = Validators;
   
   constructor(private injectorObj: Injector) {
     this.dataShareService = this.injectorObj.get(DataShareService);
@@ -225,6 +226,7 @@ export class ParentComponent {
           let Utility = this.Utility;
           let api = this.apiService;
           let dataShare = this.dataShareService;       
+          let Validators = this.Validators;
           eval(eval_code);  
         });
     }

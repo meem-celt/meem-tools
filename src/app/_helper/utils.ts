@@ -495,7 +495,7 @@ export class Utility {
     let date;
     if (Array.isArray(data) && data.length > 0) {
       date = type === 'min' ? min(data.map(el => new Date(el[key]))) : max(data.map(el => new Date(el[key])));
-      date = new Date(date.getTime() - date.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+      date = new Date(date) && date !== 'Invalid Date' ? new Date(date.getTime() - date.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] : '';
     }
     return date;
   }
