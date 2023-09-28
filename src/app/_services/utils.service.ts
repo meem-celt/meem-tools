@@ -823,17 +823,6 @@ export class UtilsService {
     }
     return isEmpty;
   }
-
-  mergeArray(array1: any[], array2: any[]) {
-    array2.forEach(el2 => {
-      let index = array1.findIndex(el1 => el1.id == el2.id);
-      if (index > -1) {
-        array1[index] = el2;
-      } else {
-        array1.push(el2);
-      }
-    });
-  }
   
   isFileAllowed(fileName: string, allowedFiles: Array<string>) {
     let isFileAllowed = false;
