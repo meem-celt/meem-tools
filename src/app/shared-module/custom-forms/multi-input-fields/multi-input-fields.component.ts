@@ -219,11 +219,10 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.cdr.detectChanges();
     }
   }
-
   
   deleteItem(index: number) {
-    const deleteKey = this.meta?.delete?.deleteKey ?? "id";
-    if (this.meta?.delete && index < this.array.value.length && this.array.value[index][deleteKey]) {
+    const deleteKey = this.meta?.delete?.deleteKey ?? 'id';
+    if (this.meta?.delete && index < this.array.value.length && this.array.value[index][deleteKey] && !isNaN(this.array.value[index][deleteKey])) {
       if (this.meta?.delete?.checkIfDeleteValid?.keyMapping && Array.isArray(this.meta.delete.checkIfDeleteValid.keyMapping)) {
         const keyMappingArr = this.meta.delete.checkIfDeleteValid.keyMapping;
         const isDeleteAllowed = keyMappingArr.some(obj => obj?.key && obj?.value && this.array.value[index].hasOwnProperty(obj.key) && this.array.value[index]?.[obj.key] && ((this.array.value[index]?.[obj.key]).toString() === (obj.value).toString()));
@@ -278,7 +277,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   delete(index: number) {
-    let id = this.array.controls[index].value?.id;
+    const deleteKey = this.meta?.delete?.deleteKey ?? 'id';
+    let id = this.array.controls[index].value?.[deleteKey];
     let sessionData = JSON.parse(JSON.stringify(sessionStorage.getItem('paneProcessed')));
 
     if (id & sessionData?.[this.fields.key]) {
