@@ -279,13 +279,25 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   delete(index: number) {
     const deleteKey = this.meta?.delete?.deleteKey ?? 'id';
     let id = this.array.controls[index].value?.[deleteKey];
-    let sessionData = JSON.parse(JSON.stringify(sessionStorage.getItem('paneProcessed')));
+    let paneData = JSON.parse(sessionStorage.getItem('pane'));
+    let paneProcessedData = JSON.parse(sessionStorage.getItem('paneProcessed'));
 
-    if (id & sessionData?.[this.fields.key]) {
-      let index = sessionData[this.fields.key].findIndex((el: any) => el.id == id);
-
-      if (index > -1) {
-        sessionData[this.fields.key].splice(index, 1);
+    if (id) {
+      if (paneData?.[this.fields.key]) {
+        let index = paneData[this.fields.key].findIndex((el: any) => el.id == id);
+  
+        if (index > -1) {
+          paneData[this.fields.key].splice(index, 1);
+          sessionStorage.setItem('pane', JSON.stringify(paneData))
+        }
+      }
+      if (paneProcessedData?.[this.fields.key]) {
+        let index = paneProcessedData[this.fields.key].findIndex((el: any) => el.id == id);
+  
+        if (index > -1) {
+          paneProcessedData[this.fields.key].splice(index, 1);
+          sessionStorage.setItem('paneProcessed', JSON.stringify(paneProcessedData))
+        }
       }
     }
 
