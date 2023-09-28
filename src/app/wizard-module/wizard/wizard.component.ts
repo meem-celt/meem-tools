@@ -344,6 +344,7 @@ export class WizardComponent implements OnInit {
       this.errorSummary = {};
       if (result === true) {
         this.externalData = JSON.parse(sessionStorage.getItem('wizard'));
+        sessionStorage.removeItem('wizardProcessed');
         this.setTargetSummaryData(0);
         this.createAnother = false;
         this.dataShare.setLoaderState({ loading: false });

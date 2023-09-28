@@ -7,6 +7,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { MultiInputFormValidator } from './multi-input-feilds.validator';
 import { Utility } from 'src/app/_helper/utils';
 import { Subscription } from 'rxjs';
+import { v4 as uuidv4 } from 'uuid';
 
 @Component({
   selector: 'app-multi-input-fields',
@@ -17,6 +18,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   @Input() form: UntypedFormGroup;
   @Input() fields: any;
   @Input() formName: string;
+  @Input() formType: string;
   checkUrl: boolean = true;
   formFields = [];
   array: UntypedFormArray;
@@ -141,15 +143,19 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       if (this.fields?.metaData?.startEmpty) {
         this.cdr.detectChanges();
       } else {
-        this.addItem();
+        this.addItem(true);
       }
     }
   }
 
   addItem(scroll = false) {
-    this.array.push(this.fieldCS.toFormGroup(this.formFields));
+    let formNew = JSON.parse(JSON.stringify(this.formFields));
+    if (scroll && formNew && formNew.find((el: any) => el.key == 'id')) {
+      formNew.find((el: any) => el.key == 'id').value = uuidv4();
+    }
+    this.array.push(this.fieldCS.toFormGroup(Object.values(formNew)));
     this.cdr.detectChanges();
-    if (scroll) {
+    if (scroll && document.getElementById(this.fields.key + '#' + (this.array.length - 1))) {
       document.getElementById(this.fields.key + '#' + (this.array.length - 1)).scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
   }
@@ -158,8 +164,12 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 50 });
     let formNew = JSON.parse(JSON.stringify(this.formFields));
     for (let i=0; i < formNew.length; i++) {
-      if (formNew[i].key !== 'id' && !this.fields?.metaData?.excludeKeys.includes(formNew[i].key)) {
-        formNew[i].value = form.value[formNew[i].key];
+      if (!this.fields?.metaData?.excludeKeys.includes(formNew[i].key)) {
+        if (formNew[i].key == 'id') {
+          formNew[i].value = uuidv4();
+        } else {
+          formNew[i].value = form.value[formNew[i].key];
+        }
       }
     }
     this.array.insert(index + 1, this.fieldCS.toFormGroup(Object.values(formNew)));
@@ -209,11 +219,10 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.cdr.detectChanges();
     }
   }
-
   
   deleteItem(index: number) {
-    const deleteKey = this.meta?.delete?.deleteKey ?? "id";
-    if (this.meta?.delete && index < this.array.value.length && this.array.value[index][deleteKey]) {
+    const deleteKey = this.meta?.delete?.deleteKey ?? 'id';
+    if (this.meta?.delete && index < this.array.value.length && this.array.value[index][deleteKey] && !isNaN(this.array.value[index][deleteKey])) {
       if (this.meta?.delete?.checkIfDeleteValid?.keyMapping && Array.isArray(this.meta.delete.checkIfDeleteValid.keyMapping)) {
         const keyMappingArr = this.meta.delete.checkIfDeleteValid.keyMapping;
         const isDeleteAllowed = keyMappingArr.some(obj => obj?.key && obj?.value && this.array.value[index].hasOwnProperty(obj.key) && this.array.value[index]?.[obj.key] && ((this.array.value[index]?.[obj.key]).toString() === (obj.value).toString()));
@@ -244,11 +253,10 @@ export class MultiInputFieldsComponent implements AfterViewInit {
               }
               this.api[requestType](url, params).subscribe({
                 next: () => {
-                  this.array.removeAt(index);
+                  this.delete(index);
                   this.dataShare.setLoaderState({ loading: false });
                   this.utilService.setToast((this.title ? (this.title + ' ') : '') + "Deleted successfully");
                   this.dataShare.setPageReload(true);
-                  this.multiInputFieldAction.emit({ action: 'Delete' });
                   this.cdr.detectChanges();
                 },
                 error: () => {
@@ -261,11 +269,39 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         ]
       });
     } else {
-      this.array.removeAt(index);
-      this.multiInputFieldAction.emit({ action: 'Delete' });
+      this.delete(index);
     }
     this.array.markAsTouched();
     this.array.markAsDirty();
     this.cdr.detectChanges();
+  }
+
+  delete(index: number) {
+    const deleteKey = this.meta?.delete?.deleteKey ?? 'id';
+    let id = this.array.controls[index].value?.[deleteKey];
+    let data = JSON.parse(sessionStorage.getItem(this.formType));
+    let processedData = JSON.parse(sessionStorage.getItem(this.formType + 'Processed'));
+
+    if (id) {
+      if (data?.[this.fields.key]) {
+        let index = data[this.fields.key].findIndex((el: any) => el.id == id);
+  
+        if (index > -1) {
+          data[this.fields.key].splice(index, 1);
+          sessionStorage.setItem(this.formType, JSON.stringify(data))
+        }
+      }
+      if (processedData?.[this.fields.key]) {
+        let index = processedData[this.fields.key].findIndex((el: any) => el.id == id);
+  
+        if (index > -1) {
+          processedData[this.fields.key].splice(index, 1);
+          sessionStorage.setItem(this.formType + 'Processed', JSON.stringify(processedData))
+        }
+      }
+    }
+
+    this.array.removeAt(index);
+    this.multiInputFieldAction.emit({ action: 'Delete' });
   }
 }

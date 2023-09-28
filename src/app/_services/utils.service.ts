@@ -879,6 +879,15 @@ export class UtilsService {
         customFieldsData[customFieldKey] = { ...existingData[customFieldKey], ...updateData[customFieldKey] };
       }
     });
+    let multiInput = fields.find(field => field.controlType == 'multiInputFields');
+    if (multiInput && updateData?.[multiInput.key] && existingData?.[multiInput.key]) {
+      existingData[multiInput.key].forEach((el1: any) => {
+        let exist = updateData[multiInput.key].find((el2: any) => el1.id == el2.id);
+        if (!exist) {
+          updateData[multiInput.key].push(el1);
+        }
+      });
+    }
     returnData = { ...existingData, ...updateData };
     Object.keys(customFieldsData).forEach(customFieldKey => {
       returnData[customFieldKey] = customFieldsData[customFieldKey];
