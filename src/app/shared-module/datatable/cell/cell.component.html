@@ -1,13 +1,13 @@
 <div class="d-flex flex-row {{ isRightAliged }}"
     [ngClass]="[endAction ? 'show-hide-hover' : '',(cellColumn?.meta?.extraCSS) ? cellColumn.meta.extraCSS : 'text-12 d-color wrap-extra-text ']">
     <span *ngIf="cellColumn.columnType==='empty'" [ngClass]="endAction ? 'end-date' : ''"></span>
-    <span *ngIf="cellColumn.columnType==='rawText'" [ngClass]="endAction ? 'end-date' : ''" 
-        [appEllipses]="cellValue" class="w-100">{{ cellValue }}</span>
+    <span *ngIf="cellColumn.columnType==='rawText'" [ngClass]="endAction ? 'end-date' : ''" [tooltip]="cellValue"
+         class="w-100 text-truncate">{{ cellValue }}</span>
     <span *ngIf="cellColumn.columnType==='rawFullText'" [ngClass]="endAction ? 'end-date' : ''" 
         class="w-100 show-all-text">{{ cellValue }}</span>
     <div *ngIf="cellColumn.columnType === 'urlLink'" [ngClass]="endAction ? 'end-date' : ''" class="d-flex flex-row">
-        <span (click)="openInNewTab(cellValue)" [appEllipses]="cellValue" [hideTooltip]="true" style="max-width: 200px"
-            class="t-12 cursor pb-color me-2">{{ cellValue }}</span>
+        <span (click)="openInNewTab(cellValue)" [tooltip]="cellValue" [hideTooltip]="true" style="max-width: 200px"
+            class="t-12 cursor pb-color me-2 text-truncate">{{ cellValue }}</span>
         <span (click)="openInNewTab(cellValue)" class="icon3-redirect ic-12 pb-color cursor"></span>
     </div>
     <span *ngIf="cellColumn.columnType==='percentage'" [ngClass]="[endAction ? 'end-date' : '', (cellColumn?.meta?.innerCSS) ?? 'w-100' ]">

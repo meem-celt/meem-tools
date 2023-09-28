@@ -65,11 +65,11 @@
                         <p class="m-0 px-2 flex-column" *ngIf="data.id">{{ data.id}} </p>
                         <p class="m-0 px-2 flex-column" *ngIf="!data.id"> - </p>
                     </td>
-                    <td class="col-4 t-12 px-0 d-color mt-2 flex-column d-flex" appEllipses>
+                    <td class="col-4 t-12 px-0 d-color mt-2 flex-column d-flex text-truncate" [tooltip]="data.action_summary">
                         <p class="m-0 p-0 flex-column" *ngIf="data.action_summary">{{ data.action_summary}} </p>
                         <p class="m-0 p-0 flex-column" *ngIf="!data.action_summary"> - </p>
                     </td>
-                    <td class="col-3 t-12 px-0 d-color mt-2 flex-column d-flex" appEllipses>
+                    <td class="col-3 t-12 px-0 d-color mt-2 flex-column d-flex text-truncate" [tooltip]="data.assignees_names">
                         <p class="m-0 p-0 flex-column" *ngIf="data.assignees_names">{{ data.assignees_names}} </p>
                         <p class="m-0 p-0 flex-column" *ngIf="!data.assignees_names"> - </p>
                     </td>
