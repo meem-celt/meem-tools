@@ -442,8 +442,7 @@ export class FormPaneComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.formDataProcessed = {};
-    sessionStorage.removeItem('paneProcessed');
+    this.reset();
     if (this.uploadSubscription) {
       this.uploadSubscription.unsubscribe();
     }

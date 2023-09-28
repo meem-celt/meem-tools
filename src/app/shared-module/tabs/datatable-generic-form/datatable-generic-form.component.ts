@@ -36,7 +36,6 @@ export class DatatableGenericFormComponent implements OnChanges {
   reloadSubscription: Subscription
   emptyState: string;
   isActionShown: boolean;
-  fieldConfiguration: BaseInputField<any>[];
 
   constructor(private service: ApiService,
     private route: ActivatedRoute,

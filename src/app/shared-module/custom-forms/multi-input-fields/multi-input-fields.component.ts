@@ -279,24 +279,24 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   delete(index: number) {
     const deleteKey = this.meta?.delete?.deleteKey ?? 'id';
     let id = this.array.controls[index].value?.[deleteKey];
-    let paneData = JSON.parse(sessionStorage.getItem('pane'));
-    let paneProcessedData = JSON.parse(sessionStorage.getItem('paneProcessed'));
+    let data = JSON.parse(sessionStorage.getItem(this.formType));
+    let processedData = JSON.parse(sessionStorage.getItem(this.formType + 'Processed'));
 
     if (id) {
-      if (paneData?.[this.fields.key]) {
-        let index = paneData[this.fields.key].findIndex((el: any) => el.id == id);
+      if (data?.[this.fields.key]) {
+        let index = data[this.fields.key].findIndex((el: any) => el.id == id);
   
         if (index > -1) {
-          paneData[this.fields.key].splice(index, 1);
-          sessionStorage.setItem('pane', JSON.stringify(paneData))
+          data[this.fields.key].splice(index, 1);
+          sessionStorage.setItem(this.formType, JSON.stringify(data))
         }
       }
-      if (paneProcessedData?.[this.fields.key]) {
-        let index = paneProcessedData[this.fields.key].findIndex((el: any) => el.id == id);
+      if (processedData?.[this.fields.key]) {
+        let index = processedData[this.fields.key].findIndex((el: any) => el.id == id);
   
         if (index > -1) {
-          paneProcessedData[this.fields.key].splice(index, 1);
-          sessionStorage.setItem('paneProcessed', JSON.stringify(paneProcessedData))
+          processedData[this.fields.key].splice(index, 1);
+          sessionStorage.setItem(this.formType + 'Processed', JSON.stringify(processedData))
         }
       }
     }
