@@ -11,13 +11,13 @@
           <span class="pw-color sbh-14" *ngIf="!goalPushComponent" tooltip="{{ data.progress | formatNumberCommas : {'type':'percentage'} }}" placement="top" container="body">
           {{ data.progress | number: '1.2-2'}} %
           </span>
-          <span *ngIf="data.name"
+          <span *ngIf="data.name" class="text-truncate"
             [ngClass]="goalPushComponent ? 'sbh-12 white-color mt-1 fw-400 mb-2' : 't-10 cg-color overflow-hidden mt-1'"
-            appEllipses>{{ data.name }}</span>
+            [tooltip]="data.name">{{ data.name }}</span>
         </ng-template>
 
         <ng-template [ngIf]="context === 'proposal'">
-          <span *ngIf="data.name" class="pw-color sbh-14" appEllipses>{{ data.name }}</span>
+          <span *ngIf="data.name" class="pw-color sbh-14 text-truncate" [tooltip]="data.name">{{ data.name }}</span>
           <span *ngIf="!goalPushComponent" class="t-10 cg-color overflow-hidden mt-1">{{ data.id }}</span>
         </ng-template>
 
@@ -47,13 +47,13 @@
           <span class="pw-color sbh-14" *ngIf="!goalPushComponent" tooltip="{{ data.progress | formatNumberCommas : {'type':'percentage'} }}" placement="top" container="body">
             {{ data.progress | number: '1.2-2'}} %
           </span>
-          <span *ngIf="data.name"
+          <span *ngIf="data.name" class="text-truncate"
             [ngClass]="goalPushComponent ? 'sbh-12 white-color mt-1 fw-400 mb-2' : 't-10 cg-color overflow-hidden mt-1'"
-            appEllipses>{{ data.name }}</span>
+            [tooltip]="data.name">{{ data.name }}</span>
         </ng-template>
 
         <ng-template [ngIf]="context === 'proposal'">
-          <span *ngIf="data.name" class="pw-color sbh-14" appEllipses>{{ data.name }}</span>
+          <span *ngIf="data.name" class="pw-color sbh-14 text-truncate" [tooltip]="data.name">{{ data.name }}</span>
           <span *ngIf="!goalPushComponent" class="t-10 cg-color overflow-hidden mt-1">{{ data.id }}</span>
         </ng-template>
 

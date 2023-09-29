@@ -24,8 +24,8 @@
         [ngClass]="cellColumn?.meta?.setTextColorBasedOnValue?.extraCSS && textColor ? cellColumn.meta.setTextColorBasedOnValue.extraCSS : ''">
             {{ cellValue | formatNumberCommas : {'type':'number'} }}</span>
     </span>
-    <span *ngIf="cellColumn.columnType==='array'" [ngClass]="endAction ? 'end-date' : ''" [appEllipses]="cellValue"
-        [isArray]="true" class="w-100">{{ cellValue }}</span>
+    <span *ngIf="cellColumn.columnType==='array'" [ngClass]="endAction ? 'end-date' : ''" [tooltip]="cellValue"
+        [isArray]="true" class="w-100 text-truncate">{{ cellValue }}</span>
     <span *ngIf="cellColumn.columnType==='currency'" class="d-flex align-items-center">
         <span tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency} }}"
             placement="top" container="body" [ngClass]="endAction ? 'end-date' : ''"
@@ -123,7 +123,7 @@
                     *ngIf="columnValue && columnValue.appendText">
                     {{ columnValue.appendText }}
                 </span>
-                <span container="body" [appEllipses]="contentTypeValue[columnValue.key]"  [placement]="'left'" class="sbh-12 fw-400"
+                <span container="body" [tooltip]="contentTypeValue[columnValue.key]"  [placement]="'left'" class="sbh-12 fw-400 text-truncate"
                     [ngStyle]="cellColumn.value['lookUpColumn']['valueStyles']" *ngIf="columnValue && columnValue.type ==='rawText'"
                     style="max-width: 125px;">
                     {{ contentTypeValue[columnValue.key] }}
@@ -178,20 +178,20 @@
                     [ngClass]="columnValue?.class ? columnValue.class :''">
                 </span>
                 <span *ngIf="columnValue && columnValue.type ==='rawText' && !columnValue.tooltipKey" container="body"
-                    class="sbh-12 fw-400 " [ngStyle]="{'max-width.px': cellColumn.width - 25}" [appEllipses]="contentTypeValue[columnValue.key]"
+                    class="sbh-12 fw-400 text-truncate" [ngStyle]="{'max-width.px': cellColumn.width - 25}" [tooltip]="contentTypeValue[columnValue.key]"
                     [ngClass]="columnValue?.class ? columnValue.class :''">
                     {{ contentTypeValue[columnValue.key] }}
                 </span>
-                <span *ngIf="columnValue && columnValue.type ==='rawText' && columnValue.tooltipKey" container="body"
-                    [ngStyle]="{'max-width.px': cellColumn.width - 25}" [appEllipses]="contentTypeValue[columnValue.key]"
+                <span *ngIf="columnValue && columnValue.type ==='rawText' && columnValue.tooltipKey" class="text-truncate" container="body"
+                    [ngStyle]="{'max-width.px': cellColumn.width - 25}" [tooltip]="contentTypeValue[columnValue.key]"
                     [ngClass]="columnValue?.class ? columnValue.class :''">
                     {{ contentTypeValue[columnValue.key] }}
                 </span>
                 <span *ngIf="columnValue && columnValue.icon"
                     [innerHTML]="columnValue.icon | iconHtml : 'ic-12 w-color pe-2'">
                 </span>
-                <span *ngIf="columnValue && columnValue.type ==='subText'" container="body" [appEllipses]="contentTypeValue[columnValue.key]"
-                    class="sbh-10 fw-400 manatee-color" [ngStyle]="{'max-width.px': cellColumn.width - 50}">
+                <span *ngIf="columnValue && columnValue.type ==='subText'" container="body" [tooltip]="contentTypeValue[columnValue.key]"
+                    class="sbh-10 fw-400 manatee-color text-truncate" [ngStyle]="{'max-width.px': cellColumn.width - 50}">
                     {{ contentTypeValue[columnValue.key] }}
                 </span>
                 <span class="sbh-10 fw-400 manatee-color" *ngIf="columnValue && columnValue.type ==='date'">
@@ -209,7 +209,7 @@
                     class="w-100"
                     [innerHTML]="contentTypeValue[columnValue.key] | iconHtml : 'ic-20 d-color me-1'"></span>
                 <div class="d-flex flex-column mx-3" [ngClass]="" *ngIf="columnValue && columnValue.type ==='rawText'">
-                    <span class="sbh-12 fw-400 d-color manatee-color" [appEllipses]="contentTypeValue[columnValue.key] ? contentTypeValue[columnValue.key] : '-'" style="max-width: 100px;">
+                    <span class="sbh-12 fw-400 d-color manatee-color text-truncate" [tooltip]="contentTypeValue[columnValue.key] ? contentTypeValue[columnValue.key] : '-'" style="max-width: 100px;">
                         {{ contentTypeValue[columnValue.key] ? contentTypeValue[columnValue.key] : "-" }}</span>
                     <span class="sbh-10 fw-400 manatee-color">{{ contentTypeValue[columnValue.secondKey] ?
                         contentTypeValue[columnValue.secondKey] : "-" }}</span>
