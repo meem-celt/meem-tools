@@ -11,7 +11,7 @@
 <div [ngClass]="(parentFormGroup?.valid || parentFormGroup?.disabled) ? 'd-flex' : 'd-none'" class="col-12 mt-3 px-4">
     <app-common-form [formName]="formName" [id]="id" [submit]="updatedSubmit" (processedValues)="saveProcessedData($event)"
         (values)="submitForm($event)" (isFormValid)="isFormValid.emit($event)" [reset]="reset"
-        [sessionStorageDelete]="true" [loaderPosition]="loaderPosition"
+        [formType]="'wizard'" [loaderPosition]="loaderPosition"
         (outputFormGroup)="outputFormGroup($event)" (formConfig)="formConfiguration = $event" 
         [submitWithoutErrorField]="submitWithoutErrorField" (onMultiInputFieldActions)="checkForValidationErrors($event)"></app-common-form>
 </div>
