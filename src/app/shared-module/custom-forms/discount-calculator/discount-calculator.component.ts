@@ -9,7 +9,7 @@ import { UntypedFormGroup } from '@angular/forms';
 export class DiscountCalculatorComponent implements AfterContentInit {
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
-  decimalPlaces = 0;
+  decimalPlaces = 2;
   discount = 0;
   tooltipDiscount = 0;
   disabled = false;
