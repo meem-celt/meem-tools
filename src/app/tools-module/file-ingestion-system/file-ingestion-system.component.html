@@ -5,7 +5,7 @@
     </div>
     <div class="d-flex" style="height: 486px;">
         <div class="w-50 p-4 border-right">
-            <button type="button" class="btn btn-outline-primary btn-md btn-block" (click)="downloadTemplate()">Download Template</button>
+            <button type="button" class="btn btn-outline-primary btn-md btn-block" *ngIf="metaConfig?.downloadTemplate" (click)="downloadTemplate()">Download Template</button>
             <div class="creatives-list mt-2">
                 <div *ngIf="files.length > 0">
                     <ng-container *ngFor="let file of filesArray; let i = index">
@@ -52,6 +52,10 @@
         </div>
         <div class="w-50" *ngIf="metaConfig.historyMeta">
             <app-file-history [fileData]="fileData" [meta]="metaConfig.historyMeta"></app-file-history>
+        </div>
+        <div class="w-50" *ngIf="metaConfig?.formName && filesArray.length > 0">
+            <app-common-form [formName]="metaConfig.formName" [submit]="updatedSubmit"
+                [column]="true" (processedValues)="saveProcessedData($event)" [showLoader]="true"></app-common-form>
         </div>
     </div>
     <div class="border-top">
