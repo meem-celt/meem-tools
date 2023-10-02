@@ -80,37 +80,48 @@ export class FileIngestionSystemComponent implements OnInit {
     }
   }
 
+  uploadFile(formData = {}) {
+    this.dataShare.setLoaderState({ loading: true });
+    const file = this.filesArray[0];
+    const fileUploadKey = this.metaConfig?.keys?.download ?? null;
+    const titleKey = this.metaConfig?.keys?.title ?? null;
+    const uploadAPI = this.metaConfig?.api ?? null;
+    this.totalFiles = 0;
+    this.filesArray = [];
+    let requestPayload = this.metaConfig.requestPayload ?? {};
+    requestPayload = formData ? {...requestPayload, ...formData} : {};
+    if (fileUploadKey && titleKey && uploadAPI) {
+      let form = new FormData();
+      let _file = new File([file], file.name);
+      form.append(fileUploadKey, _file, file.name);
+      form.append(titleKey, file.name);
+      if (requestPayload && Object.keys(requestPayload).length > 0) {
+        Object.keys(requestPayload).forEach(el => {
+          form.append(el, requestPayload[el]);
+        });
+      }
+      lastValueFrom(this.api.postFormDataBaseURL(uploadAPI, form)).then(result => {
+        this.utilService.setToast("Successfully Uploaded!");
+        this.closeModal();
+        this.dataShare.setLoaderState({ loading: false });
+      }, (error) => {
+        this.utilService.setErrors(error?.error);
+        this.utilService.setToast("Error while uploading!")
+        this.dataShare.setLoaderState({ loading: false });
+        this.closeModal();
+      });
+
+    } else {
+      this.utilService.setToast("Error while uploading!!!")
+      console.error("Config error please config admin")
+    }
+  }
+
   handleFileUpload() {
-    if(this.metaConfig.formName) {
+    if (this.metaConfig.formName) {
       this.updatedSubmit = true;
     } else {
-      this.dataShare.setLoaderState({ loading: true });
-      const file = this.filesArray[0];
-      const fileUploadKey = this.metaConfig?.keys?.download ?? null;
-      const titleKey = this.metaConfig?.keys?.title ?? null;
-      const uploadAPI = this.metaConfig?.api ?? null;
-      this.totalFiles = 0;
-      this.filesArray = [];
-      if (fileUploadKey && titleKey && uploadAPI) {
-        let form = new FormData();
-        let _file = new File([file], file.name);
-        form.append(fileUploadKey, _file, file.name);
-        form.append(titleKey, file.name);
-        lastValueFrom(this.api.postFormDataBaseURL(uploadAPI, form)).then(result => {
-          this.utilService.setToast("Successfully Uploaded!");
-          this.closeModal();
-          this.dataShare.setLoaderState({ loading: false });
-        }, (error) => {
-          this.utilService.setErrors(error?.error);
-          this.utilService.setToast("Error while uploading!")
-          this.dataShare.setLoaderState({ loading: false });
-          this.closeModal();
-        });
-  
-      } else {
-        this.utilService.setToast("Error while uploading!!!")
-        console.error("Config error please config admin")
-      }
+      this.uploadFile();
     }
   }
 
@@ -142,35 +153,7 @@ export class FileIngestionSystemComponent implements OnInit {
 
 
   saveProcessedData(event) {
-      console.log(event)
-      // this.dataShare.setLoaderState({ loading: true });
-      // const file = this.filesArray[0];
-      // const fileUploadKey = this.metaConfig?.keys?.download ?? null;
-      // const titleKey = this.metaConfig?.keys?.title ?? null;
-      // const uploadAPI = this.metaConfig?.api ?? null;
-      // this.totalFiles = 0;
-      // this.filesArray = [];
-      // if (fileUploadKey && titleKey && uploadAPI) {
-      //   let form = new FormData();
-      //   let _file = new File([file], file.name);
-      //   form.append(fileUploadKey, _file, file.name);
-      //   form.append(titleKey, file.name);
-      //   console.log(form)
-      //   // lastValueFrom(this.api.postFormDataBaseURL(uploadAPI, form)).then(result => {
-      //   //   this.utilService.setToast("Successfully Uploaded!");
-      //   //   this.closeModal();
-      //   //   this.dataShare.setLoaderState({ loading: false });
-      //   // }, (error) => {
-      //   //   this.utilService.setErrors(error?.error);
-      //   //   this.utilService.setToast("Error while uploading!")
-      //   //   this.dataShare.setLoaderState({ loading: false });
-      //   //   this.closeModal();
-      //   // });
-  
-      // } else {
-      //   this.utilService.setToast("Error while uploading!!!")
-      //   console.error("Config error please config admin")
-      // }
+    this.uploadFile(event);
   }
 
 }

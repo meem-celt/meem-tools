@@ -9,6 +9,10 @@
 
 @import "voiro-color";
 
+.upload-section {
+  border-right: 1px solid $pale-white-color;
+}
+
 .creatives-list {
     height: calc(100% - 170px);
     overflow-y: auto;
