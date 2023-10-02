@@ -4,6 +4,7 @@ import { format } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-today',
@@ -17,7 +18,7 @@ export class TodayComponent implements OnInit {
   today: string;
   widgets = [];
 
-  constructor(private service: ApiService, private utils: UtilsService,
+  constructor(private service: ApiService, private utils: UtilsService, private dataShare: DataShareService,
     private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
@@ -33,7 +34,7 @@ export class TodayComponent implements OnInit {
         if (today.countEndPoint.includes('dateRange')) {
           today.countEndPoint = today.countEndPoint.replaceAll('{dateRange}', this.today);
         }
-        subscriptionArray.push(this.service.getWidgetCount(today.countEndPoint).pipe(catchError(error => of(0))));
+        subscriptionArray.push(this.service.getBaseURL(today.countEndPoint).pipe(catchError(error => of(0))));
       });
       forkJoin(subscriptionArray).subscribe(count => {
         widget.forEach((today: any, index: number) => {
@@ -48,17 +49,10 @@ export class TodayComponent implements OnInit {
       });
     });
   }
-  
-  getDynamicTab(objectState) {
+
+  getDynamicTab(objectState: string) {
     let element = objectState.toLowerCase();
-    this.service.getWidgetTabConfigurations(element).subscribe(config => {
-      if (config.results.length > 0 && config.results[0].countEndPoint.includes('dateRange')) {
-        config.results[0].countEndPoint = config.results[0].countEndPoint.replace('{dateRange}', this.today);
-        this.utils.addEntityTab(config.results[0]);
-      } else if (config.results.length > 0 && config.results[0].countEndPoint.includes('object_state__key')) {
-        this.utils.addEntityTab(config.results[0]);
-      }
-    });
+    this.dataShare.setTabReload(element);
   }
 
   getCapitalize(str) {

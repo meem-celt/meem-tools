@@ -196,7 +196,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.setIDName({ "id": this.form.controls[this.fields.key].value["id"] });
       }
       this.valueDropDown = dropDown;      
-     this.checkForExistingData(this.valueDropDown);
+      this.checkForExistingData(this.valueDropDown);
       this.initial_state = false;
     } else {
       if (this.form.controls && this.form.controls[this.fields.key]) {
@@ -1096,19 +1096,30 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     }
   }
 
-  checkForExistingData(value) {
-    if (this.fields.metaData['checkIfValueSetExistInDropdown']) {
-      let meta = this.fields.metaData['checkIfValueSetExistInDropdown'];
-      if (value) {
-        if (meta['setWarning']) {
-          this.form.controls[this.fields.key]['warning'] = (value[meta['key']] && !meta['isCheckFalse']) || (!value[meta['key']] && meta['isCheckFalse']);
-        } else {
-          if ((value[meta['key']] && !meta['isCheckFalse']) || (!value[meta['key']] && meta['isCheckFalse'])) {
-            this.form.controls[this.fields.key].setErrors({ 'customError': meta['error'] });
+  checkForExistingData(value: any) {
+    let meta = this.fields.metaData['checkIfValueSetExistInDropdown'];
+    if (meta && value) {
+      let warning = false, error = false;
+      if (!Array.isArray(meta)) {
+        meta = [{ ...meta, customWarning: this.fields?.metaData?.customWarning }];
+      }
+      meta.forEach((check: any) => {
+        let condition = (value[check['key']] && !check['isCheckFalse']) || (!value[check['key']] && check['isCheckFalse']);
+        if (condition) {
+          if (check['setWarning']) {
+            this.form.controls[this.fields.key]['warning'] = check.customWarning;
+            warning = true;
           } else {
-            this.form.controls[this.fields.key].setErrors(null);
+            this.form.controls[this.fields.key].setErrors({ 'customError': check['error'] });
+            error = true;
           }
         }
+      });
+      if (!warning) {
+        this.form.controls[this.fields.key]['warning'] = null;
+      }
+      if (!error) {
+        this.form.controls[this.fields.key].setErrors(null);
       }
     }
   }

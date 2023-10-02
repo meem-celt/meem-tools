@@ -86,14 +86,17 @@ export class MonthRangePickerComponent implements OnInit, AfterViewInit {
     if (this.fields.metaData) {
       if (this.fields.metaData.hasOwnProperty('defaultValue') && !this.form['isEditForm']) {
         let defaultmonthRange = [];
-        let yesterday = addDays(new Date(), -1);
+        let date = addDays(new Date(), -1);
+        if (this.fields.metaData?.['takeTodayDefault']) {
+          date = new Date();
+        }
         if (this.fields.metaData.defaultValue === 'last year') {
-          defaultmonthRange = [new Date(yesterday.getFullYear() - 1, yesterday.getMonth() + 1, 1), yesterday];
+          defaultmonthRange = [new Date(date.getFullYear() - 1, date.getMonth() + 1, 1), date];
         } else if (typeof this.fields.metaData.defaultValue == 'number') {
-          let previousMonth = addMonths(yesterday, (-1 * this.fields.metaData.defaultValue));
-          defaultmonthRange = [new Date(previousMonth.getFullYear(), previousMonth.getMonth(), 1), yesterday];
+          let previousMonth = addMonths(date, (-1 * this.fields.metaData.defaultValue));
+          defaultmonthRange = [new Date(previousMonth.getFullYear(), previousMonth.getMonth(), 1), date];
         } else {
-          defaultmonthRange = [new Date(yesterday.getFullYear(), yesterday.getMonth(), 1), yesterday];
+          defaultmonthRange = [new Date(date.getFullYear(), date.getMonth(), 1), date];
         }
         const startMonth = `${new Date(defaultmonthRange[0]).toLocaleString('default', { month: 'short' })} '${new Date(defaultmonthRange[0]).getUTCFullYear() % 100}`;
         const endMonth = `${new Date(defaultmonthRange[1]).toLocaleString('default', { month: 'short' })} '${new Date(defaultmonthRange[1]).getUTCFullYear() % 100}`;
