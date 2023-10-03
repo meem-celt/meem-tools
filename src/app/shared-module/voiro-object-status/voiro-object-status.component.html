@@ -1,6 +1,6 @@
-<div class="d-flex align-items-center ms-1" *ngIf="states_dict">
-    <span *ngIf="states_dict?.icon_identifier" [innerHTML]=" states_dict.icon_identifier | iconHtml : 'ic-24 px-2'" [style.color]="getColor(states_dict?.icon_color)"></span>
-    <div class="d-flex flex-column ms-2">
+<div class="d-flex align-items-center" *ngIf="states_dict">
+    <span *ngIf="states_dict?.icon_identifier" [innerHTML]=" states_dict.icon_identifier | iconHtml : 'ic-24 me-1'" [style.color]="getColor(states_dict?.icon_color)"></span>
+    <div class="d-flex flex-column">
         <span class="t-12" [style.color]="getColor(states_dict?.icon_font_color)" *ngIf="states_dict?.display_name"> {{ states_dict?.display_name }} </span>
         <span class="t-10" [style.color]="getColor(states_dict?.icon_font_color)" *ngIf="states_dict?.sub_text_display_name"> {{ states_dict?.sub_text_display_name }} </span>
     </div>

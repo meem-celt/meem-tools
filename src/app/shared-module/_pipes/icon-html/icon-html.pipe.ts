@@ -93,6 +93,7 @@ export class IconHtmlPipe implements PipeTransform {
         break;
 
       case "Pending Approval":
+      case "not_sent_for_approval":
       html = `
           <span class="icon2-pending ${customClasses ? customClasses : ''}"></span>
           `
