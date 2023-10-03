@@ -40,8 +40,9 @@ export class FileIngestionSystemComponent implements OnInit {
   getConfig(name) {
     this.dataShare.setLoaderState({ loading: true });
     lastValueFrom(this.api.getConfiguration(this.api.toQueryParams({'name': name}))).then(result => {
-      if (result && Array.isArray(result) ) {
+      if (result && Array.isArray(result) && result[0]?.config ) {
         this.metaConfig = result[0]['config'];
+        this.acceptedFileFormats = result[0]['config']?.acceptedFileFormats ?? this.acceptedFileFormats;
         this.cdr.detectChanges();
         this.dataShare.setLoaderState({ loading: false });
       }
@@ -95,18 +96,24 @@ export class FileIngestionSystemComponent implements OnInit {
       let _file = new File([file], file.name);
       form.append(fileUploadKey, _file, file.name);
       form.append(titleKey, file.name);
+      console.log(requestPayload)
       if (requestPayload && Object.keys(requestPayload).length > 0) {
         Object.keys(requestPayload).forEach(el => {
-          form.append(el, JSON.stringify(requestPayload[el]));
+          if(this.metaConfig?.valueMapping.hasOwnProperty(el)) {
+            const value = this.metaConfig?.valueMapping[el]?.[requestPayload[el]] ?? ''; 
+            value ? form.append(el, JSON.stringify(value)) : '';
+          } else {
+            form.append(el, (requestPayload[el]));
+          }
         });
       }
       lastValueFrom(this.api.postFormDataBaseURL(uploadAPI, form)).then(result => {
-        this.utilService.setToast("Successfully Uploaded!");
+        this.utilService.setToast(this.metaConfig.successMessage ?? "Successfully Uploaded!");
         this.closeModal();
         this.dataShare.setLoaderState({ loading: false });
       }, (error) => {
         this.utilService.setErrors(error?.error);
-        this.utilService.setToast("Error while uploading!")
+        this.utilService.setToast(this.metaConfig.errorMessage ?? "Error while uploading!")
         this.dataShare.setLoaderState({ loading: false });
         this.closeModal();
       });
