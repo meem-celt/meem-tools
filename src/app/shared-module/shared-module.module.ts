@@ -175,6 +175,7 @@ import { StatusIconComponent } from './custom-forms/status-icon/status-icon.comp
 import { NgxEchartsModule } from 'ngx-echarts';
 import { InformationComponent } from './datatable/cell/information/information.component';
 import { CustomFormButtonComponent } from './custom-forms/multi-input-fields/custom-form-button/custom-form-button.component';
+import { BulkCreateUpdateEntityComponent } from './datatable/bulk-create-update-entity/bulk-create-update-entity.component';
 
 @NgModule({
   declarations: [
@@ -330,7 +331,8 @@ import { CustomFormButtonComponent } from './custom-forms/multi-input-fields/cus
     SimpleDatatableComponent,
     StatusIconComponent,
     InformationComponent,
-    CustomFormButtonComponent
+    CustomFormButtonComponent,
+    BulkCreateUpdateEntityComponent
   ],
   imports: [
     CommonModule,

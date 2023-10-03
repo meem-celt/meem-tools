@@ -99,6 +99,9 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     this.setSearchFilterByLocalStorageKey();
     this.setSearchFilterByKey();
     this.checkIfAppendId();
+    this.sharedValueByShareService();
+    this.getValueByShareService();
+    this.setDynamicFilters();
     // remove multiple objects with same ids
     if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.length > 0) {
       const filteredArr = this.form.controls[this.fields.key].value.reduce((acc, current) => {
@@ -221,11 +224,13 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     if (this.valueDropDown && Array.isArray(this.valueDropDown) && !this.valueDropDown.some(isNaN)) {
       if (this.valueDropDown.length > 0) {
         params = { "id__in": this.valueDropDown.join(",") };
+        params['length'] = this.valueDropDown.length;
       }
     } else if (this.valueDropDown && this.valueDropDown.length > 0 && !this.valueDropDown[0].hasOwnProperty('name')) {
       const ids = this.valueDropDown.map(el => el.id);
       if (ids.length > 0) {
         params = { "id__in": ids.join(",") };
+        params['length'] = ids.length;
       }
     }
     if (Object.keys(params).length > 0) {

@@ -1,4 +1,4 @@
-<div [ngClass]="{ 'd-none': loader, 'd-flex': !loader, 'flex-column w-100 align-items-center': !horizontalOrientation && !column, 'row col-12 pe-0 ps-3': column, 'flex-grow-1 flex-wrap': horizontalOrientation }" >
+<div [ngClass]="{ 'd-none': loader, 'd-flex': !loader, 'flex-column w-100 align-items-center': !horizontalOrientation && !column && !horizontalOrientationWithScroll, 'row col-12 pe-0 ps-3': column, 'flex-grow-1 flex-wrap': horizontalOrientation, 'max-content' : horizontalOrientationWithScroll}">
     <ng-container *ngFor="let field of fields; let i = index;trackBy: trackByFn;">
         <div *ngIf="subTitle?.hasOwnProperty(field.key)" class="d-flex flex-row align-items-center mb-3 w-100">
             <div class="text-uppercase ts6 sbh-12 d-color text-nowrap">{{ subTitle[field.key] }}</div>
@@ -6,8 +6,8 @@
         </div>
         <app-input-fields [formName]="formName" [uploadFormGroup]="uploadFormGroup" [fields]="field" [form]="form" 
             [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation" [ngClass]="getBsClasses(field, i)" 
-            [column]="column" [hideVerticalBar]="i === fields.length - 1" [formType]="formType"
-            (onMultiInputFieldChanges)="onMultiInputFieldActions.emit($event)"></app-input-fields>
+            [column]="column" [hideVerticalBar]="i === fields.length - 1" [formType]="formType" (onMultiInputFieldChanges)="onMultiInputFieldActions.emit($event)"
+            [ngStyle]="field?.metaData?.style"></app-input-fields>
     </ng-container>
     <div *ngIf="fields.length === 0 && formConfigurationsLoaded && !horizontalOrientation" 
         class="d-flex h-100 w-100 align-items-center justify-content-center sbh-12 l-color">

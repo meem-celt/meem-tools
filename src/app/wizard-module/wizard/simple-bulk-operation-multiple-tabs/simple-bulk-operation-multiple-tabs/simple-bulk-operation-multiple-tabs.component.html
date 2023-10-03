@@ -1,0 +1,53 @@
+<div class="d-flex justify-content-between col-12 px-4 pt-4" *ngIf="primaryFormName">
+    <div class="pe-3 {{metaDataConfig.primaryFormCol ?? 'col-4'}}">
+        <app-common-form [formName]="primaryFormName" [submit]="updatedSubmit" [externalData]="externalDataPrimaryForm"
+            (outputFormGroup)="outputFormGroupParent($event)" [column]="true"
+            (processedValues)="savePrimaryProcessedData($event)" (values)="submitForm($event)" [showLoader]="false"></app-common-form>
+    </div>
+    <div *ngIf="secondaryElementTabName && metaDataConfig" class="{{metaDataConfig.gridCol ?? 'col-8'}}">
+        <app-meta-data-grid [metaDataConfig]="metaDataConfig" [data]="metaDataConfigData"
+            [componentName]="secondaryElementTabName"></app-meta-data-grid>
+    </div>
+</div>
+<div>
+    <app-pane-tabs class="mt-2" [tabs]="tabs" [count]="tabsCount" (changeTab)="getCurrentTab($event)"
+        [position]="'vertical'" [activeTabIndex]="activeTabIndex" (checkForChangeTab)="showModalBeforeSwitchingTabs($event)"></app-pane-tabs>
+    <div *ngIf="currentTab?.meta?.bulkApplyForm?.formName" class="col-12 mt-3 px-4">
+        <app-common-form [formName]="currentTab.meta.bulkApplyForm.formName" [submit]="updateBulkSubmit"
+            (processedValues)="saveProcessedData($event, true)" (values)="submitForm($event, true)"
+            [externalData]="bulkFormExternalData" [horizontalOrientationWithScroll]="true" (formConfig)="bulkFormConfiguration = $event"
+            (outputFormGroup)="outputFormGroupBulkFormGroup($event)" [showLoader]="false">
+        </app-common-form>
+        <div class="text-center" *ngIf="bulkFormConfiguration">
+            <button class="btn btn-link btn-sm align-items-center" (click)="resetBulkForm()">Reset</button>
+            <button class="btn btn-primary m-3"
+                (click)="updateBulkSubmit = updateBulkSubmit + 1">{{currentTab?.meta?.bulkApplyForm?.buttonText ??
+                'Submit'}}</button>
+        </div>
+    </div>
+    <div class="col-12 mt-3 px-4" *ngIf="currentSecondaryFormName">
+        <div class="d-flex m-0 mt-1 mb-2 align-items-center" *ngIf="currentTab?.meta?.secondaryFormDesc && formConfiguration">
+            <span class="sbh-16 d-color">{{ currentTab?.meta?.secondaryFormDesc?.heading ?? '' }}</span>
+            <a *ngIf="currentTab?.meta?.secondaryFormDesc?.tooltipText"
+                [tooltip]="currentTab.meta.secondaryFormDesc.tooltipText | clientNameConvention | async" container="body"
+                class="label-tooltip" placement="right">
+                <div class="icon3-info-3 fs-12 ms-1"></div>
+            </a>
+        </div>
+        <app-common-form [formName]="currentSecondaryFormName" [id]="id" [submit]="updatedSubmit"
+            (processedValues)="saveProcessedData($event)" (values)="submitForm($event)"
+            (isFormValid)="isFormValid.emit($event)" [reset]="reset" [sessionStorageDelete]="true" [loaderPosition]="0"
+            [showLoader]="false" (outputFormGroup)="outputFormGroupSecondary($event)"
+            (formConfig)="formConfiguration = $event"></app-common-form>
+    </div>
+    <div class="footer m-0 w-100">
+        <div class="ms-auto float-end d-flex">
+            <button *ngIf="currentTab?.meta?.submitWithoutCloseButtonText" class="btn wizard-btn ms-3 ms-3"
+                (click)="updatedSubmit = updatedSubmit + 1; buttonAction.emit('submitWithoutClose')">{{
+                currentTab?.meta?.submitWithoutCloseButtonText }}</button>
+            <button *ngIf="currentTab?.meta?.buttonText" class="btn btn-primary ms-3 ms-3"
+                (click)="updatedSubmit = updatedSubmit + 1; buttonAction.emit('')">{{
+                currentTab?.meta?.buttonText }}</button>
+        </div>
+    </div>
+</div>

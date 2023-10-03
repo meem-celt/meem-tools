@@ -26,8 +26,9 @@
                         <div class="header sbh-14 d-color row m-0 px-4" *ngIf="!activeTab?.meta?.disableHeader">
                             {{ activeTab?.displayName ? activeTab.displayName : activeTab?.name }}
                         </div>
-                        <div [ngSwitch]="activeTab.controlType" class="overflow-x-auto" [style.height]="activeTab?.meta?.disableHeader ? 'calc(100% - 55px)' : 'calc(100% - 112px)'" 
-                            [ngClass]="{'overflow-y-hidden': activeTab.controlType == 'targetingComponent'}">
+                        <div #wizardRef [ngSwitch]="activeTab.controlType" class="overflow-x-auto" [style.height]="activeTab?.meta?.disableHeader ? 'calc(100% - 55px)' : 'calc(100% - 112px)'" 
+                            [ngClass]="{'overflow-y-hidden': activeTab.controlType == 'targetingComponent'}" (scroll)="onScroll($event)"
+                            [style.width.px]="checkForScroll()">
                             <wizard-basic-details *ngSwitchCase="'basicDetailsComponent'" [id]="id" [summary]="showSummary"
                                 [formName]="formGroup" [duplicateData]="duplicateData" [submit]="submit"
                                 [sessionStorageUpdate]="sessionStorageUpdate" [loaderPosition]="loaderPosition" 
@@ -45,8 +46,18 @@
                             <wizard-simple-bulk-operation *ngSwitchCase="'simpleBulkOperation'" [externalData]="externalData" [tabConfig]="activeTab"
                                 (isFormValid)="setValidation($event)" [submit]="submit" [loaderPosition]="loaderPosition"
                                 (valueUpdated)="changeTab()" [submitWithoutErrorField]="submitWithoutErrorField" [errorResponseAfterSubmit]="errorResponseAfterSubmit"></wizard-simple-bulk-operation>
+                            <wizard-simple-bulk-operation-multiple-tabs *ngSwitchCase="'bulkCreateUpdateOperation'" [externalData]="externalData" [tabConfig]="activeTab"
+                                (isFormValid)="setValidation($event)" [submit]="submit" [loaderPosition]="loaderPosition"
+                                (valueUpdated)="handleTabChanged(wizardTabs.length);changeTab();" [submitWithoutErrorField]="submitWithoutErrorField" [errorResponseAfterSubmit]="errorResponseAfterSubmit"
+                                (buttonAction)="buttonAction = $event"></wizard-simple-bulk-operation-multiple-tabs>    
                         </div>
-                        <div class="footer m-0">
+                        <div class="w-100">
+                            <span class="icon3-back d-color ic-20 cursor me-1 mt-1 position-absolute left-arrow"
+                                (click)="scrollTo('left')" [style.visibility]="!leftScrollEnds ? 'visible' : 'hidden'"></span>
+                            <span class="icon3-back d-color ic-20 cursor me-1 mt-1 position-absolute right-arrow"
+                                (click)="scrollTo('right')" [style.visibility]="!rightScrollEnds ? 'visible' : 'hidden'"></span>
+                        </div>
+                        <div class="footer m-0" [style.visibility]="!activeTab?.meta?.disableFooter ? 'visible' : 'hidden'">
                             <button *ngIf="activeTabIndex != 0" (click)="handleTabChanged(activeTabIndex - 1)" class="btn wizard-btn prev-btn">
                                 <span class="me-1 icon2-chevron-left ic-10"></span>
                                 Previous
