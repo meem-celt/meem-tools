@@ -97,7 +97,7 @@ export class FileIngestionSystemComponent implements OnInit {
       form.append(titleKey, file.name);
       if (requestPayload && Object.keys(requestPayload).length > 0) {
         Object.keys(requestPayload).forEach(el => {
-          form.append(el, requestPayload[el]);
+          form.append(el, JSON.stringify(requestPayload[el]));
         });
       }
       lastValueFrom(this.api.postFormDataBaseURL(uploadAPI, form)).then(result => {

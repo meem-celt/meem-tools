@@ -741,7 +741,11 @@ export class FieldControlService {
         case (InputFieldConfig.typeheadDropdown):
           let initial_value = this.initialDefaultValueStartDateToday(field, formValue, false, isEdit);
             if (field['metaData'].hasOwnProperty('customFieldForPost') && formValue[field['key']] && formValue[field['key']].hasOwnProperty(field['metaData']['customFieldForPost'])) {
-              values[field['key']] = formValue[field['key']][field['metaData']['customFieldForPost']]
+              if(field['metaData']['customFieldForPostByKey']) {
+                values[field['key']] = { [field['metaData']['customFieldForPostByKey']] : formValue[field['key']][field['metaData']['customFieldForPost']]};
+              } else {
+                values[field['key']] = formValue[field['key']][field['metaData']['customFieldForPost']]
+              }
             } else if (formValue[field['key']] && formValue[field['key']].hasOwnProperty("id")) {
               values[field['key']] = formValue[field['key']]['id'];
             } else if (formValue[field['key']] && (typeof formValue[field['key']] === 'string' || typeof formValue[field['key']] === 'number' )) {
