@@ -1023,6 +1023,7 @@ export class ApiService {
   }
 
   deleteBaseUrlWithParams(url, params) {
+    // Do not remove.API is called based on configs
     return this.http.delete(this.config.baseUrl + url + '/', { headers: this.headers, body : params });
   }
 }

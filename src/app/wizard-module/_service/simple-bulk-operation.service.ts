@@ -29,7 +29,7 @@ export class SimpleBulkOperationService {
       getParams[key] = this.fieldCS.getProcessedData(formGroup.getRawValue()[key]);
     });
     if (meta?.paramMapping) {
-      getParams = Utility.renameKeyWithNewName(meta.paramMapping, getParams);
+      getParams = Utility.renameKeyWithNewName(meta.paramMapping, getParams, meta['isSkipSplitForParamMapping'] ?? []);
     }
     return getParams;
   }
