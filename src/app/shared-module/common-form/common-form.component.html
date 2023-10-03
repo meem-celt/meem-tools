@@ -6,7 +6,8 @@
         </div>
         <app-input-fields [formName]="formName" [uploadFormGroup]="uploadFormGroup" [fields]="field" [form]="form" 
             [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation" [ngClass]="getBsClasses(field, i)" 
-            [column]="column" [hideVerticalBar]="i === fields.length - 1" [formType]="formType" (onMultiInputFieldChanges)="onMultiInputFieldActions.emit($event)"
+            [column]="column" [hideVerticalBar]="i === fields.length - 1" [formType]="formType"
+            (onMultiInputFieldChanges)="onMultiInputFieldActions.emit($event)"
             [ngStyle]="field?.metaData?.style"></app-input-fields>
     </ng-container>
     <div *ngIf="fields.length === 0 && formConfigurationsLoaded && !horizontalOrientation" 
