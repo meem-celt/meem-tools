@@ -995,7 +995,7 @@ export class UtilsService {
           if (meta?.checkForParams) {
             let params = {};
             Object.keys(meta?.checkForParams).forEach(el => {
-              Object.assign(params, { [meta.checkForParams[el]]: rowData[el] });
+              Object.assign(params, { [meta.checkForParams[el]]: this.getValueFromInfiniteDepth(el, rowData) });
             });
             if (this.isObjectEmpty(params)) {
               return false;
