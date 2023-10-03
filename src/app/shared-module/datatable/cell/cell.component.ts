@@ -106,7 +106,7 @@ export class CellComponent implements OnChanges {
         this.textColor = this.getTextColorBasedOnValue(this.cellColumn.meta.setTextColorBasedOnValue);
     }
     
-    if (!this.cellValue && this.cellValue !== 0) {
+    if (!this.cellValue && this.cellValue !== 0 && !['datetimeNoTimezone'].includes(this.cellColumn.columnType)) {
       if (['revenueTrend', 'percentage'].includes(this.cellColumn.columnType)) {
         this.cellValue = 0;
       } else {

@@ -143,10 +143,10 @@ export class ListPieChartComponent implements OnInit {
     } else {
       this.PieGraph = false;
       this.dropdownOptions1 = [
-        { label: 'Today', value: 'today' },
+        { label: 'Upcoming', value: 'upcoming' },
         { label: 'Tomorrow', value: 'tomorrow' },
-        { label: 'Past', value: 'past' },
-        { label: 'Upcoming', value: 'upcoming' }
+        { label: 'Today', value: 'today' },
+        { label: 'Past', value: 'past' }
       ];
     }
     this.selectedOption1 = this.dropdownOptions1[0];
@@ -225,10 +225,10 @@ export class ListPieChartComponent implements OnInit {
           break;
         case 'upcoming':
           date1 = addDays(date, 2);
-          date2 = endOfDay(addDays(date, 6));
+          date2 = endOfDay(addDays(date, 13));
           break;
         case 'past':
-          date1 = subDays(date, 7);
+          date1 = subDays(date, 14);
           date2 = endOfDay(subDays(date, 1));
           break;
       }

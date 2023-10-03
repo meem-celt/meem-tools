@@ -200,17 +200,20 @@ export class WizardService {
                         const sessionStorageRes = JSON.parse(sessionStorage.getItem(metaDataURL.sessionStorageKey));
                         sessionStorageRes ? rowData = { ...rowData, ...{ [metaDataURL.sessionStorageKey]: sessionStorageRes } } : '';
                     }
-                    if (keyForPatchReq) {
-                            apiArray.push(this.service.patchBaseURL(createEditUrl, keyForPatchReq, rowData).pipe(
-                                catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; rowData?.index ? error["index"] = rowData.index : '';  return of(error?.error); }),
-                                map((res: any) => { return Object.assign(res, {"index": rowData?.index}) })
-                            ));
-                        } else {
-                            apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(
-                                catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; rowData?.index ? error["index"] = rowData.index : '';  return of(error?.error); }),
-                                map((res: any) => { return Object.assign(res, {"index": rowData?.index}) })
-                            )); 
+                    if (keyForPatchReq && !isNaN(keyForPatchReq)) {
+                        apiArray.push(this.service.patchBaseURL(createEditUrl, keyForPatchReq, rowData).pipe(
+                            catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; rowData?.index ? error["index"] = rowData.index : '';  return of(error?.error); }),
+                            map((res: any) => { return Object.assign(res, {"index": rowData?.index}) })
+                        ));
+                    } else {
+                        if (rowData.hasOwnProperty(keyForPatchReq)) {
+                            delete rowData[keyForPatchReq];
                         }
+                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(
+                            catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; rowData?.index ? error["index"] = rowData.index : '';  return of(error?.error); }),
+                            map((res: any) => { return Object.assign(res, {"index": rowData?.index}) })
+                        )); 
+                    }
                 });
                 api = forkJoin(apiArray);
             } else {
