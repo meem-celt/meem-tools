@@ -36,7 +36,7 @@
         </div>
         <app-common-form [formName]="currentSecondaryFormName" [id]="id" [submit]="updatedSubmit"
             (processedValues)="saveProcessedData($event)" (values)="submitForm($event)"
-            (isFormValid)="isFormValid.emit($event)" [reset]="reset" [loaderPosition]="0"
+            (isFormValid)="isFormValid.emit($event)" [reset]="reset" [formType]="'wizard'" [loaderPosition]="0"
             [showLoader]="false" (outputFormGroup)="outputFormGroupSecondary($event)"
             (formConfig)="formConfiguration = $event"></app-common-form>
     </div>
