@@ -96,7 +96,6 @@ export class FileIngestionSystemComponent implements OnInit {
       let _file = new File([file], file.name);
       form.append(fileUploadKey, _file, file.name);
       form.append(titleKey, file.name);
-      console.log(requestPayload)
       if (requestPayload && Object.keys(requestPayload).length > 0) {
         Object.keys(requestPayload).forEach(el => {
           if(this.metaConfig?.valueMapping.hasOwnProperty(el)) {
