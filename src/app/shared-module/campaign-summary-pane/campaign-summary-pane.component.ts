@@ -49,8 +49,8 @@ export class CampaignSummaryPaneComponent implements OnInit, OnChanges {
 
   getData(id: number) {
     this.filters[this.param] = id;
-    this.filters['fields'] = "id,name,states_dict";
-    this.filters["states_dict__parent_object_state__in"] = "";
+    this.filters['fields'] = "id,name,icons";
+    // this.filters["states_dict__parent_object_state__in"] = "";
     this.filters["noPagination"] = true;
     this.count = 0;
     lastValueFrom(this.service.getBaseURL('core/campaign/?' + this.service.toQueryParams(this.filters))).then(result => {

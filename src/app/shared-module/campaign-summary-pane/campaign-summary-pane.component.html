@@ -21,7 +21,7 @@
   </div>
   <div class="pt-2 px-2 pb-0 overflow-y-auto" style="height: calc(100% - 56px);">
     <div *ngIf="data.length >= 0 && getFilterCount(data | filter:searchText) > 0">
-      <div class="search-result-card d-flex mx-0 mt-0 mb-2 p-2 rounded cursor" style="border: 1px solid;" *ngFor="let item of data | filter:searchText" [style.border-color]="item?.status_color"
+      <div class="search-result-card d-flex mx-0 mt-0 mb-2 p-2 rounded cursor" style="border: 1px solid;" *ngFor="let item of data | filter:searchText" [style.border-color]="item?.icons?.object_state?.icon_color"
         [routerLink]="['/core/campaignDetail/', item.id]">
         <div class="col-6">
           <div class="row">
@@ -37,8 +37,8 @@
         </div>
         <div class="col-6 justify-content-end d-flex align-items-center">
             <div class="state-pill py-1 px-2 sbh-10 d-color d-flex flex-wrap justify-content-center align-items-center"
-              [style.background]="item?.status_color" [style.color]="item?.status_font_color" *ngIf="item?.states_dict?.object_state_display_text">
-              {{ item?.states_dict?.object_state_display_text }}
+              [style.background]="item?.icons?.object_state?.icon_color" [style.color]="item?.icons?.object_state?.icon_font_color" *ngIf="item?.icons?.object_state?.display_name">
+              {{ item?.icons?.object_state?.display_name }}
             </div>
         </div>
       </div>

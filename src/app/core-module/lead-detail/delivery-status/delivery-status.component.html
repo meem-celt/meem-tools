@@ -7,8 +7,8 @@
       <div class="d-flex mx-3 states-header me-3 py-2  ps-4" *ngIf="!goalPushComponent && isCampaign && stateData.length > 0">
         <div class="d-flex align-items-center t-10 header me-3 ts6"
           *ngFor="let status of stateData"> 
-          <div class="bullet-icon" [style.background-color]="status.status_color"></div>
-          <span class="ms-2">{{ status.object_state_display_text }}</span>
+          <div class="bullet-icon" [style.background-color]="status.icon_font_color"></div>
+          <span class="ms-2">{{ status.display_name }}</span>
         </div>
       </div>
       <div class="d-flex mx-3 flex-row align-items-center" *ngIf="goalPushComponent">

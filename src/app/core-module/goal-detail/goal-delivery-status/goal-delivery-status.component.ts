@@ -25,14 +25,14 @@ export class GoalDeliveryStatusComponent implements OnInit {
 
   ngOnInit() {
     const goalId = this.router.url.split('goalDetail/')[1];
-    const params = {'fields': 'id,name,bookedRevenue,deliveredRevenue,states_dict'}
+    const params = {'fields': 'id,name,booked_revenue,delivered_revenue,icons'}
     lastValueFrom(this.service.getBaseURL('core/goal/' + goalId.toString() + '/?' + this.service.toQueryParams(params))).then((result: any) => {
       this.deliveryData = result;
       this.deliveryData['progress'] = 0;
       if (this.deliveryData['deliveredRevenue']) {
-        this.deliveryData['progress'] = (this.deliveryData['bookedRevenue']/this.deliveryData['deliveredRevenue']) * 100;
+        this.deliveryData['progress'] = (this.deliveryData['booked_revenue']/this.deliveryData['delivered_revenue']) * 100;
       }
-      this.stateData.push(this.deliveryData?.states_dict);
+      this.stateData.push(this.deliveryData?.icons?.object_state);
       this.loaded = true;
     })
   }

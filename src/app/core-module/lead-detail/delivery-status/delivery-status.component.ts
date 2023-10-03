@@ -119,7 +119,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		let params = {};
 		let url = "core/goal/";
 		params[this.param] = id;
-		params["fields"] = "id,name,states_dict,booked_revenue,delivered_revenue";
+		params["fields"] = "id,name,icons,booked_revenue,delivered_revenue";
 		if (this.context === 'proposal') {
 			url = "core/proposal_lineitem/";
 		} else if (this.context === 'campaign') {
@@ -129,7 +129,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			this.loaded = true;
 			if (result?.results.length > 0) {
 				this.deliveryData["data"] = result.results;
-				this.stateData = [...new Map(result.results.map(item => item['states_dict'].hasOwnProperty('object_state') && [item['states_dict']["object_state_display_text"], item['states_dict']])).values()];
+				this.stateData = [...new Map(result.results.map(item => item['icons'].hasOwnProperty('object_state') && [item['icons']['object_state']["display_name"], item['icons']['object_state']])).values()];
 				this.deliveryData["total_booked"] = this.deliveryData["data"].map(el => el.booked_revenue).reduce((partialSum, a) => partialSum + a, 0);
 				this.deliveryData["total_delivered"] = this.deliveryData["data"].map(el => el.delivered_revenue).reduce((partialSum, a) => partialSum + a, 0);
 			} else {
