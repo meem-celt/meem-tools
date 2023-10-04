@@ -37,7 +37,7 @@
         </div>
         <div class="col-6 justify-content-end d-flex align-items-center">
             <div class="state-pill py-1 px-2 sbh-10 d-color d-flex flex-wrap justify-content-center align-items-center"
-              [style.background]="item?.icons?.object_state?.icon_color" [style.color]="item?.icons?.object_state?.icon_font_color" *ngIf="item?.icons?.object_state?.display_name">
+              [style.background]="item?.icons?.object_state?.icon_color" [style.color]="item?.icons?.object_state?.icon_color ? '#FFF' : '#000'" *ngIf="item?.icons?.object_state?.display_name">
               {{ item?.icons?.object_state?.display_name }}
             </div>
         </div>
