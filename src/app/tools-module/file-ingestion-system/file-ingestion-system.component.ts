@@ -62,6 +62,7 @@ export class FileIngestionSystemComponent implements OnInit {
         return;
       }
       if (this.maxFiles && this.maxFiles < this.totalFiles) {
+        this.totalFiles--;
         this.utilService.setToast('Maximum number of files allowed is ' + this.maxFiles);
         return;
       }
