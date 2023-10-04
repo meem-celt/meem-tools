@@ -114,6 +114,11 @@ export class FileIngestionSystemComponent implements OnInit {
     }
   }
 
+  handleError(error) {
+    this.utilService.setErrors(error);
+    this.utilService.setToast(this.metaConfig.errorMessage ?? "Error while uploading!");
+  }
+
   uploadFile(formData = {}) {
     this.dataShare.setLoaderState({ loading: true });
     const file = this.filesArray[0];
@@ -140,12 +145,15 @@ export class FileIngestionSystemComponent implements OnInit {
         });
       }
       lastValueFrom(this.api.postFormDataBaseURL(uploadAPI, form)).then(result => {
-        this.utilService.setToast(this.metaConfig.successMessage ?? "Successfully Uploaded!");
+        if(result.hasOwnProperty('non_field_errors')) {
+          this.handleError(result);
+        } else {
+          this.utilService.setToast(this.metaConfig.successMessage ?? "Successfully Uploaded!");
+        }
         this.closeModal();
         this.dataShare.setLoaderState({ loading: false });
       }, (error) => {
-        this.utilService.setErrors(error?.error);
-        this.utilService.setToast(this.metaConfig.errorMessage ?? "Error while uploading!")
+        this.handleError(error?.error);
         this.dataShare.setLoaderState({ loading: false });
         this.closeModal();
       });
