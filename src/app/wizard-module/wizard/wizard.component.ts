@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ChangeDetectorRef, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectorRef, ElementRef, ChangeDetectionStrategy, ViewChild, HostListener } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -23,6 +23,7 @@ export class WizardComponent implements OnInit {
   @Input() isConfigDisabled: boolean;
   @Input() errorMessage: string;
   @Input() externalData: any;
+  @ViewChild('wizardRef', { read: ElementRef }) public wizardRef: ElementRef<any>;
   dataObj = {};
   caption = '';
   captionIcon: string;
@@ -77,7 +78,9 @@ export class WizardComponent implements OnInit {
   activityStartTime = 0;
   errorResponseAfterSubmit:any;
   buttonAction = '';
-
+  rightScrollEnds = true;
+  leftScrollEnds = true;
+  checkIfHorizontalScroll = false;
   constructor(
     private modalService: BsModalService,
     private service: ApiService,
@@ -238,7 +241,6 @@ export class WizardComponent implements OnInit {
   }
 
   handleTabChanged(index: number) {
-    console.log("handle tab changed", index);
     this.tabChangeClicked = true;
     setTimeout(() => { 
       this.disableButton = false;
@@ -276,7 +278,6 @@ export class WizardComponent implements OnInit {
   }
 
   setValidation(status: boolean) {
-    console.log(status)
     if (this.validations[this.activeTabIndex] !== status) {
       this.validations[this.activeTabIndex] = status;
     }
@@ -286,15 +287,12 @@ export class WizardComponent implements OnInit {
   changeTab() {
     if (!this.tabChangeClicked) {
       this.setSummaryData();
-      this.cdr.detectChanges();
-      console.log("tab change clicked", this.tabChangeClicked);
+      this.cdr.detectChanges();    
       return;
     }
     if (!this.validations[this.activeTabIndex] && this.changeTabIndex > this.activeTabIndex) {
-      console.log("validations", this.validations, this.activeTabIndex);
       return;
     }
-    console.log(this.tabChangeClicked, this.validations, this.activeTabIndex, this.changeTabIndex, this.activeTabIndex, this.wizardTabs.length);
     if (this.changeTabIndex == this.wizardTabs.length) {
       const invalidTab = this.validations.indexOf(false);
       if (invalidTab > -1) {
@@ -666,4 +664,52 @@ export class WizardComponent implements OnInit {
       this.modalSubscription.unsubscribe(); 
     }
   }
+
+  checkForScroll() {
+    if(!this.checkIfHorizontalScroll) {
+      this.rightScrollEnds = this.wizardRef && this.wizardRef.nativeElement.scrollWidth > this.wizardRef.nativeElement.offsetWidth ? false : true;
+      if(!this.rightScrollEnds) {
+        this.checkIfHorizontalScroll = true;
+      }
+    }
+  }
+
+  enableButtonsOnScrollRight() {
+    if ((this.wizardRef.nativeElement.offsetWidth + this.wizardRef.nativeElement.scrollLeft) >= (this.wizardRef.nativeElement.scrollWidth)) {
+      this.rightScrollEnds = true;
+    } else {
+      this.leftScrollEnds = false;
+    }
+  }
+
+  enableButtonsOnScrollLeft() {
+    if (this.wizardRef.nativeElement.scrollLeft <= 0) {
+      this.leftScrollEnds = true;
+    } else {
+      if ((this.wizardRef.nativeElement.offsetWidth + this.wizardRef.nativeElement.scrollLeft) < (this.wizardRef.nativeElement.scrollWidth)) {
+        this.rightScrollEnds = false;
+      }
+    }
+  }
+
+  scrollTo(position) {
+    switch (position) {
+      case ('right'):
+        this.wizardRef.nativeElement.scrollTo({ left: (this.wizardRef.nativeElement.scrollLeft + 1000), behavior: 'smooth' });
+        this.enableButtonsOnScrollRight();
+        break;
+      case ('left'):
+        this.wizardRef.nativeElement.scrollTo({ left: (this.wizardRef.nativeElement.scrollLeft - 1000), behavior: 'smooth' });
+        this.enableButtonsOnScrollLeft();
+        break;
+    }
+  }
+  
+  onScroll(event) {
+    if (this.wizardRef.nativeElement.scrollWidth > this.wizardRef.nativeElement.offsetWidth) {
+      this.enableButtonsOnScrollRight();
+      this.enableButtonsOnScrollLeft();
+    }
+  }
+
 }

@@ -163,6 +163,13 @@ export class FormUtilService {
                     initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
                 });
                 break;
+            case 'SIMPLEBULKWIZARD':
+            case 'bulkCreateFromDatatableWizard':    
+                this.modalService.show(WizardComponent, {
+                    id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+                    ignoreBackdropClick: true, keyboard: false, initialState: { ...extraOptions }
+                });
+                break;    
             default:
                 break;
         }
