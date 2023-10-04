@@ -41,6 +41,38 @@ export class FileIngestionSystemComponent implements OnInit {
     this.dataShare.setLoaderState({ loading: true });
     lastValueFrom(this.api.getConfiguration(this.api.toQueryParams({'name': name}))).then(result => {
       if (result && Array.isArray(result) && result[0]?.config ) {
+        /*
+        // config sample (metaConfig)
+          {
+            "acceptedFileFormats": ".csv",
+            "api": "oms/genericDataIngestion/",
+            "errorMessage": "There are issues in the file, please re-upload",
+            "formName": "Mark Goals As Smart Store Executed",
+            "keys": {
+              "download": "data_file",
+              "last_modified": "created_date",
+              "pk": "id",
+              "title": "file_name"
+            },
+            "requestPayload": {
+              "pk_fields": "name",
+              "update_executed_status": true
+            },
+            "successMessage": "The file is successfully processed and goals are marked as pushed on Voiro",
+            "templateDownloadURL": "oms/genericDataIngestion/",
+            "title": "Mark goals as smart store executed upload",
+            "valueMapping": {
+              "header_field_map": {
+                "PLA Bulk Export": {
+                  "Ad Name": "name"
+                },
+                "Search & Display": {
+                  "Title": "name"
+                }
+              }
+            }
+          }
+        */
         this.metaConfig = result[0]['config'];
         this.acceptedFileFormats = result[0]['config']?.acceptedFileFormats ?? this.acceptedFileFormats;
         this.cdr.detectChanges();
@@ -153,7 +185,7 @@ export class FileIngestionSystemComponent implements OnInit {
       downloadLink.click();
       this.utilService.setToast("Successfully Downloaded!");
     }, error: error=>{
-      this.utilService.setToast("Error while downlading template!");
+      this.utilService.setToast("Error while downloading template!");
     }})
    }
   }
