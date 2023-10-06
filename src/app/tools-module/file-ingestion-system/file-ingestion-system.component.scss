@@ -9,6 +9,17 @@
 
 @import "voiro-color";
 
+
+.header { 
+    padding: 24px 20px 16px 24px;
+}
+
+.main-section {
+    min-height: 430px;
+    max-height: 500px;
+    overflow-y: scroll;
+}
+
 .upload-section {
   border-right: 1px solid $pale-white-color;
 }

@@ -1,9 +1,9 @@
 <div class="h-100 w-100 bw-color rounded" style="height: 550px;" *ngIf="metaConfig">
-    <div class="d-flex align-items-center justify-content-between shb-20 p-4 border-bottom">
+    <div class="d-flex align-items-center justify-content-between shb-20 border-bottom header">
         <div class="d-color sbh-16">{{ metaConfig?.title ? metaConfig.title : '-' }}</div>
         <span class="icon2-cross cg-color ic-12 cursor" (click)="closeModal()"></span>
     </div>
-    <div class="d-flex" style="height: 486px;">
+    <div class="d-flex main-section">
         <div class="w-50 p-4 upload-section">
             <button type="button" class="btn btn-outline-primary btn-md btn-block" *ngIf="metaConfig?.downloadTemplate" (click)="downloadTemplate()">Download Template</button>
             <div class="creatives-list mt-2">
