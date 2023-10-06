@@ -48,15 +48,6 @@ export class ParentComponent {
   }
 
   setDisableBasedOnOtherFields(fields, form) {
-    if(this.fields.key === 'bu') {
-      this.fields.metaData["disableBasedOnOtherFieldValues"] = {
-          "lookUpKey" : "status",
-          "lookUpValue" : 7,
-          "disableOnUpdate" : true,
-          "disableReset" : true
-      }
-    }
-
     if (fields && fields.metaData && fields.metaData['disableBasedOnOtherFieldValues']) {
       let lookUpKey = fields.metaData['disableBasedOnOtherFieldValues']['lookUpKey'];
       let lookUpValue = fields.metaData['disableBasedOnOtherFieldValues']['lookUpValue'];
