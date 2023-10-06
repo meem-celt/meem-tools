@@ -48,6 +48,15 @@ export class ParentComponent {
   }
 
   setDisableBasedOnOtherFields(fields, form) {
+    if(this.fields.key === 'bu') {
+      this.fields.metaData["disableBasedOnOtherFieldValues"] = {
+          "lookUpKey" : "status",
+          "lookUpValue" : 7,
+          "disableOnUpdate" : true,
+          "disableReset" : true
+      }
+    }
+
     if (fields && fields.metaData && fields.metaData['disableBasedOnOtherFieldValues']) {
       let lookUpKey = fields.metaData['disableBasedOnOtherFieldValues']['lookUpKey'];
       let lookUpValue = fields.metaData['disableBasedOnOtherFieldValues']['lookUpValue'];
@@ -74,7 +83,7 @@ export class ParentComponent {
               form.controls[fields.key].setValue(Utility.addUniqueName(value, fields.metaData['disableBasedOnOtherFieldValues']['appendText']))
             }
             if (value === lookUpValue[index]) {
-              form.controls[fields.key].reset();
+              !fields.metaData['disableBasedOnOtherFieldValues']?.['disableReset'] ? form.controls[fields.key].reset(): '';
               if (fields.metaData['disableBasedOnOtherFieldValues']['value']) {
                 const value = fields.metaData['disableBasedOnOtherFieldValues']['value'];
                 form.controls[fields.key].setValue(value);
