@@ -33,7 +33,7 @@
                 </div>
             </div>
             <div [ngSwitch]="tabs[activeIndex]?.controlType" class="overflow-y-auto p-3"
-                [style.height]="isActionShown ? 'calc(100% - 40px)' : 'calc(100% - 58px)'">
+                [style.height]="isActionShown ? 'calc(100% - 40px)' : 'calc(100% - 114px)'">
                 <app-common-form *ngSwitchCase="'basicDetailsComponent'" [showLoader]="false" [reset]="reset" (formLoaded)="loaded = true;"
                     [submit]="submit" [id]="pageId" (processedValues)="storeValues($event)" (values)="updateValues($event)"
                     [formType]="'datatable'" [externalData]="values" [formName]="tabs[activeIndex]?.formGroup">
