@@ -107,7 +107,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
               const firstElementWithError = this.el.nativeElement.querySelector('#' + filteredObjects[0] + "_field");
               this.scrollTo(firstElementWithError);
               this.cdr.detectChanges();
-              console.log("Invalid Form", firstElementWithError);
               return;
             }
           }
