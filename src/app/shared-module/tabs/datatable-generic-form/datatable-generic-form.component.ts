@@ -156,7 +156,6 @@ export class DatatableGenericFormComponent implements OnChanges {
   }
 
   storeValues(event: any) {
-    console.log(this.activeIndex, this.tabs[this.activeIndex]);
     let finalData = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('datatableProcessed')), event, this.allFormConfigurations[this.tabs[this.activeIndex].formGroup][0].fields);
     this.activeIndex = null;
     setTimeout(() => {
