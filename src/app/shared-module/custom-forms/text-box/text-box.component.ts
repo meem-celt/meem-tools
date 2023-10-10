@@ -295,12 +295,10 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
                 }
               });
               sum = sum + Number(res);
-              this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].setValue(sum);
-              this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].markAsDirty();
+              this.setvalue(sum, this.fields.metaData['lookUp']['lookUpKey']);
             }
           } else {
-            this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].setValue(res);
-            this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].markAsDirty();
+            this.setvalue(res, this.fields.metaData['lookUp']['lookUpKey']);
           }
         }
       }
@@ -363,8 +361,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
                 if (this.fields.metaData['setValueBasedOnKeysValue']['setRoRevenueValue']) {
                   const value = await this.utilsService.getRORevenueValue(isChangeDataValid, lookUpKeys, this.form, this.fields);
                   if (value) {
-                    this.form.controls[this.fields.key].setValue(value);
-                    this.form.controls[this.fields.key].markAsDirty();
+                    this.setvalue(value);
                   }
                 }
                 if (this.form['isEditForm'] && isDisableAutopopulateOnEdit) {
@@ -385,8 +382,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
                             autoPopulateValue = data.results[0].name;
                           }
                         }
-                        this.form.controls[this.fields.key].setValue(autoPopulateValue);
-                        this.form.controls[this.fields.key].markAsDirty();
+                        this.setvalue(autoPopulateValue);
                         if (this.fields.metaData['setValueBasedOnKeysValue']['disable']) {
                           this.form.controls[this.fields.key].disable();
                         }
@@ -394,9 +390,15 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
                       }
                     });
                   } else {
-                    this.form.controls[this.fields.key].setValue(null);
-                    this.form.controls[this.fields.key].markAsDirty();
+                    this.setvalue(null);
                     this.form.controls[this.fields.key].disable();
+                  }
+                }
+                if (this.fields.metaData.setValueBasedOnKeysValue?.setName) {
+                  if (change?.[0]?.name) {
+                    this.setvalue(change[0].name);
+                  } else {
+                    this.setvalue(null);
                   }
                 }
               }
@@ -404,6 +406,11 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
         }
       }
     }
+  }
+
+  setvalue(value: string | number, key = this.fields.key) {
+    this.form.controls[key].setValue(value);
+    this.form.controls[key].markAsDirty();
   }
 
   ngOnDestroy(): void {
