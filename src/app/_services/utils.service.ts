@@ -558,9 +558,9 @@ export class UtilsService {
   async setInitialValueFromDropdown(fields,form) {
     let value;
     if(fields && fields.metaData && fields.metaData['setInitialValueFromDropdown']) {
-      let url = fields.url ? fields.url : '';
+      let url = fields.metaData['setInitialValueFromDropdown']?.url ?? fields.url;
       if(url && form && form.controls && !form.controls[fields.key].value) {
-        await lastValueFrom(this.service.getBaseURL(fields.url)).then(res => {
+        await lastValueFrom(this.service.getBaseURL(url)).then(res => {
           if (res && res.results && res.results.length > 0) {
             value = res.results[0];
             return value;
@@ -880,7 +880,7 @@ export class UtilsService {
         customFieldsData[customFieldKey] = { ...existingData[customFieldKey], ...updateData[customFieldKey] };
       }
     });
-    let multiInput = fields.find(field => field.controlType == 'multiInputFields');
+    let multiInput = fields?.find(field => field.controlType == 'multiInputFields');
     if (multiInput && updateData?.[multiInput.key] && existingData?.[multiInput.key]) {
       existingData[multiInput.key].forEach((el1: any) => {
         let exist = updateData[multiInput.key].find((el2: any) => el1.id == el2.id);
@@ -996,7 +996,7 @@ export class UtilsService {
           if (meta?.checkForParams) {
             let params = {};
             Object.keys(meta?.checkForParams).forEach(el => {
-              Object.assign(params, { [meta.checkForParams[el]]: rowData[el] });
+              Object.assign(params, { [meta.checkForParams[el]]: this.getValueFromInfiniteDepth(el, rowData) });
             });
             if (this.isObjectEmpty(params)) {
               return false;

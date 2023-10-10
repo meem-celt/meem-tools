@@ -23,12 +23,17 @@ export class InputLabelComponent implements AfterViewInit {
     this.cdr.detectChanges();
   }
 
+  setFieldLabelData() {
+    this.appendText();
+    this.changeLabelBasedOnLeadCurrency();
+    this.tooltipText = this.getTooltipText();
+  }
+
   setLabel() {
     if (this.fields.label) {
+      this.setFieldLabelData();
       this.form.get(this.fields.key).valueChanges.subscribe(result => {
-        this.appendText();
-        this.changeLabelBasedOnLeadCurrency();
-        this.tooltipText = this.getTooltipText();
+        this.setFieldLabelData();
       });
     }
   }
