@@ -3,7 +3,10 @@ import { Component, Input } from '@angular/core';
 @Component({
   selector: 'app-voiro-object-status',
   templateUrl: './voiro-object-status.component.html',
-  styleUrls: ['./voiro-object-status.component.scss']
+  styleUrls: ['./voiro-object-status.component.scss'],
+  host: {
+    class: 'w-100'
+  }
 })
 export class VoiroObjectStatusComponent {
   @Input() states_dict: any;
