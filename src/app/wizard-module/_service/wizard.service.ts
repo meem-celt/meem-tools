@@ -238,8 +238,10 @@ export class WizardService {
                 result.forEach((resultData, index) => {
                     const updatedIndex = resultData?.index ?? index;
                     updateKeysDataFromResponse.forEach(key => {
-                        wizardSession[keyFrom][updatedIndex][key] = resultData[key];
-                        wizardProcessedSession[keyFrom][index][key] = resultData[key];
+                        if(resultData?.[key]) {
+                            wizardSession[keyFrom][updatedIndex][key] = resultData[key];
+                            wizardProcessedSession[keyFrom][index][key] = resultData[key];
+                        }
                     });
                     responseUpdated = true;
                 });
