@@ -557,9 +557,9 @@ export class UtilsService {
   async setInitialValueFromDropdown(fields,form) {
     let value;
     if(fields && fields.metaData && fields.metaData['setInitialValueFromDropdown']) {
-      let url = fields.url ? fields.url : '';
+      let url = fields.metaData['setInitialValueFromDropdown']?.url ?? fields.url;
       if(url && form && form.controls && !form.controls[fields.key].value) {
-        await lastValueFrom(this.service.getBaseURL(fields.url)).then(res => {
+        await lastValueFrom(this.service.getBaseURL(url)).then(res => {
           if (res && res.results && res.results.length > 0) {
             value = res.results[0];
             return value;
@@ -797,18 +797,18 @@ export class UtilsService {
     return SubscribeObservable;
   }
   
-  getUrlBasedOnContentType(type) {
+  getUrlBasedOnContentType(type: string) {
     switch(type) {
-      case 'Lead':case 'lead': return this.config.lead.replace(this.config.baseUrl,'');
+      case 'Lead': case 'lead': return this.config.lead.replace(this.config.baseUrl,'');
       case 'Campaign': case 'campaign': return this.config.campaign.replace(this.config.baseUrl,'');
       case 'lineitem': case 'lineItem': case 'Line item': return this.config.lineItem.replace(this.config.baseUrl,'');
       case 'Proposal': return this.config.proposal.replace(this.config.baseUrl,'');
       case 'Proposal line item': return this.config.proposalLineItem.replace(this.config.baseUrl,'');
       case 'campaignadtarget': case 'Campaign ad target': return this.config.goal.replace(this.config.baseUrl,'');
-      case 'Advertiser': return this.config.advertiser.replace(this.config.baseUrl,'');
-      case 'Brand': return this.config.brand.replace(this.config.baseUrl,'');
-      case 'Agency': return this.config.agency.replace(this.config.baseUrl,'');
-      case 'Ticket': return this.config.ticket.replace(this.config.baseUrl,'');
+      case 'Advertiser': case 'advertiser': return this.config.advertiser.replace(this.config.baseUrl,'');
+      case 'Brand': case 'brand': return this.config.brand.replace(this.config.baseUrl,'');
+      case 'Agency': case 'agency': return this.config.agency.replace(this.config.baseUrl,'');
+      case 'Ticket': case 'ticket': return this.config.ticket.replace(this.config.baseUrl,'');
       case 'default': '';
     }
   }
@@ -879,6 +879,15 @@ export class UtilsService {
         customFieldsData[customFieldKey] = { ...existingData[customFieldKey], ...updateData[customFieldKey] };
       }
     });
+    let multiInput = fields?.find(field => field.controlType == 'multiInputFields');
+    if (multiInput && updateData?.[multiInput.key] && existingData?.[multiInput.key]) {
+      existingData[multiInput.key].forEach((el1: any) => {
+        let exist = updateData[multiInput.key].find((el2: any) => el1.id == el2.id);
+        if (!exist) {
+          updateData[multiInput.key].push(el1);
+        }
+      });
+    }
     returnData = { ...existingData, ...updateData };
     Object.keys(customFieldsData).forEach(customFieldKey => {
       returnData[customFieldKey] = customFieldsData[customFieldKey];
@@ -986,7 +995,7 @@ export class UtilsService {
           if (meta?.checkForParams) {
             let params = {};
             Object.keys(meta?.checkForParams).forEach(el => {
-              Object.assign(params, { [meta.checkForParams[el]]: rowData[el] });
+              Object.assign(params, { [meta.checkForParams[el]]: this.getValueFromInfiniteDepth(el, rowData) });
             });
             if (this.isObjectEmpty(params)) {
               return false;

@@ -91,7 +91,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     setTimeout(() => {
       this.setDefaultValueSelf();
       this.setValueIfFieldHasLookUp();
-    }, 500);    
+    }, 500);
 
     this.overrideWidth();
     this.setValueFromUrl();
@@ -99,6 +99,9 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     this.setSearchFilterByLocalStorageKey();
     this.setSearchFilterByKey();
     this.checkIfAppendId();
+    this.sharedValueByShareService();
+    this.getValueByShareService();
+    this.setDynamicFilters();
     // remove multiple objects with same ids
     if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.length > 0) {
       const filteredArr = this.form.controls[this.fields.key].value.reduce((acc, current) => {
@@ -171,9 +174,13 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         if (result && result.hasOwnProperty('id') && result.hasOwnProperty('name')) {
           const url = this.fields.metaData['initialDefaultValueSelfURL'];
           this.service.getBaseURL(url + result['id']).subscribe(data => {
-            if (data && data.results.length > 0) {
+            let value = data?.results;
+            if (value?.length) {
+              if (this.fields.metaData['selfKey']) {
+                value = value.map((el: any) => el[this.fields.metaData['selfKey']]);
+              }
               this.valueDropDown = [];
-              this.updateValue(data.results);
+              this.updateValue(value);
               if (this.fields.metaData['disable']) {
                 this.form.controls[this.fields.key].disable();
               }
@@ -217,11 +224,13 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     if (this.valueDropDown && Array.isArray(this.valueDropDown) && !this.valueDropDown.some(isNaN)) {
       if (this.valueDropDown.length > 0) {
         params = { "id__in": this.valueDropDown.join(",") };
+        params['length'] = this.valueDropDown.length;
       }
     } else if (this.valueDropDown && this.valueDropDown.length > 0 && !this.valueDropDown[0].hasOwnProperty('name')) {
       const ids = this.valueDropDown.map(el => el.id);
       if (ids.length > 0) {
         params = { "id__in": ids.join(",") };
+        params['length'] = ids.length;
       }
     }
     if (Object.keys(params).length > 0) {
@@ -360,7 +369,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     if (this.fields.metaData['lookUp']['appendID'] && this.fields.metaData['lookUp']['populateKey']) {
       const ids: string = value.map((el: any) => el.id).join(',');
       let url = this.fields.metaData['lookUp']['url'] + [this.fields.metaData['lookUp']['appendID']] + '=' + ids;
-      this.setParamsWithGetData({ [this.fields.metaData['lookUp']['appendID']]: ids });
       if (ids) {
         this.apiService.getBaseURL(url).subscribe((result: any) => {
           if (result?.results) {

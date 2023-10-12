@@ -1,52 +1,53 @@
 <app-skelton-loader *ngIf="!tabsLoaded" height="435" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
-<div id="line-item-targeting-wrapper" class="white-background row rounded m-0 position-relative" *ngIf="tabsLoaded" 
-(click)="setStartTime()">
-<ng-container *ngIf="!emptyState" >
-    <div *ngIf="!loaded" class="position-absolute w-100 h-100 p-0 d-flex align-items-center">
-        <div class="w-100 d-flex text-center align-items-center flex-column">
-            <span class="spinner-border text-primary align-middle"></span>
+<div *ngIf="tabsLoaded" id="line-item-targeting-wrapper" class="white-background row rounded m-0 position-relative" 
+    (click)="setStartTime()">
+    <ng-container *ngIf="!emptyState" >
+        <div *ngIf="!loaded" class="position-absolute w-100 h-100 p-0 d-flex align-items-center">
+            <div class="w-100 d-flex text-center align-items-center flex-column">
+                <span class="spinner-border text-primary align-middle"></span>
+            </div>
         </div>
-    </div>
-    <div class="border-end loadingAnim px-0" style="width: 200px;" *ngIf="tabsLoaded && tabs?.length > 1">
-        <div class="px-3 py-4 sbh-12 mg-color border-bottom">{{ title }}</div>
-        <div class="overflow-y-auto" style="height: calc(100% - 58px)">
-            <div *ngFor="let tab of tabs;let index = index" (click)="onTabSelect(index)" class="cursor p-3"
-                [ngClass]="index==activeIndex ? 'active' :''">
-                <div class="d-flex justify-content-between align-items-center">
-                    <span class="t-12 text-nowrap" [ngClass]="index==activeIndex ? 'd-color' : 'l-color'">
-                        {{ tab.displayName }}<i class="targeting_count_icon icon"
-                            *ngIf="activeTabStatus[index]"></i></span>
-                    <span [ngClass]="index==activeIndex ? 'd-block': 'd-none'"
-                        class="icon2-chevron-right ic-10 d-color"></span>
+        <div class="border-end loadingAnim px-0" style="width: 200px;" *ngIf="tabsLoaded && tabs?.length > 1">
+            <div class="px-3 py-4 sbh-12 mg-color border-bottom">{{ title }}</div>
+            <div class="overflow-y-auto" style="height: calc(100% - 58px)">
+                <div *ngFor="let tab of tabs;let index = index" (click)="onTabSelect(index)" class="cursor p-3"
+                    [ngClass]="index==activeIndex ? 'active' :''">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="t-12 text-nowrap" [ngClass]="index==activeIndex ? 'd-color' : 'l-color'">
+                            {{ tab.displayName }}<i class="targeting_count_icon icon"
+                                *ngIf="activeTabStatus[index]"></i></span>
+                        <span [ngClass]="index==activeIndex ? 'd-block': 'd-none'"
+                            class="icon2-chevron-right ic-10 d-color"></span>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-    <div class="p-0 h-100 loadingAnim" [ngStyle]="{'width': tabs?.length > 1 ? 'calc(100% - 200px)' : 'calc(100%)'}" [style.visibility]="loaded ? 'visible' : 'hidden'">
-        <div class="px-3 pt-3 pb-2">
-            <div class="t-14 d-color">
-                {{ tabs[activeIndex]?.displayName }}
+        <div class="p-0 h-100 loadingAnim" [ngStyle]="{'width': tabs?.length > 1 ? 'calc(100% - 200px)' : 'calc(100%)'}" [style.visibility]="loaded ? 'visible' : 'hidden'">
+            <div class="px-3 pt-3 pb-2">
+                <div class="t-14 d-color">
+                    {{ tabs[activeIndex]?.displayName }}
+                </div>
+                <div class="t-10 l-color pt-1">
+                    {{ tabs[activeIndex]?.meta?.description }}
+                </div>
             </div>
-            <div class="t-10 l-color pt-1">
-                {{ tabs[activeIndex]?.meta?.description }}
+            <div [ngSwitch]="tabs[activeIndex]?.controlType" class="overflow-y-auto p-3"
+                [style.height]="isActionShown ? 'calc(100% - 40px)' : 'calc(100% - 114px)'">
+                <app-common-form *ngSwitchCase="'basicDetailsComponent'" [showLoader]="false" [reset]="reset" (formLoaded)="loaded = true;"
+                    [submit]="submit" [id]="pageId" (processedValues)="storeValues($event)" (values)="updateValues($event)"
+                    [formType]="'datatable'" [externalData]="values" [formName]="tabs[activeIndex]?.formGroup">
+                </app-common-form>
+                <ptp-links *ngSwitchCase="'ptp-links'"></ptp-links>
+                <div *ngSwitchDefault></div>
+            </div>
+            <div *ngIf="!isActionShown" class="d-flex justify-content-end p-3 border-top footer">
+                <button class="btn btn-link btn-md pe-3" (click)="resetForm()">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-md me-3" (click)="tabSelect = false;submit=submit+1;"
+                    [disabled]="permission=='view'">Update
+                </button>
             </div>
         </div>
-        <div [ngSwitch]="tabs[activeIndex]?.controlType" class="form-elements p-3">
-            <app-common-form *ngSwitchCase="'basicDetailsComponent'" [showLoader]="false" [reset]="reset" (formLoaded)="loaded = true;"
-                [submit]="submit" [id]="pageId" (processedValues)="storeValues($event)" (values)="updateValues($event)"
-                [externalData]="values" [formName]="tabs[activeIndex]?.formGroup">
-            </app-common-form>
-            <ptp-links *ngSwitchCase="'ptp-links'"></ptp-links>
-            <div *ngSwitchDefault></div>
-        </div>
-        <div *ngIf="!isActionShown" class="d-flex justify-content-end p-3 border-top footer">
-            <button class="btn btn-link btn-md pe-3" (click)="resetForm()">Cancel</button>
-            <button type="submit" class="btn btn-primary btn-md me-3" (click)="tabSelect = false;submit=submit+1;"
-                [disabled]="permission=='view'">Update
-            </button>
-        </div>
-    </div>
-</ng-container>
-<div *ngIf="emptyState" [innerHTML]="emptyState" class="d-flex justify-content-center align-items-center"></div>
+    </ng-container>
+    <div *ngIf="emptyState" [innerHTML]="emptyState" class="d-flex justify-content-center align-items-center"></div>
 </div>

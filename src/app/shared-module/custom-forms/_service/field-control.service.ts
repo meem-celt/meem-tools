@@ -882,6 +882,10 @@ export class FieldControlService {
                   } else if((typeof(newObj[key]) === 'string' && newObj[key]?.includes(',') && isValid(new Date(newObj[key].split(',')[0])))
                   || (Array.isArray(newObj[key]) && newObj[key].length === 2 && newObj[key].every(el => isValid(new Date(el))) )) {
                     newObj ={...newObj, ...this.toValues(fieldConfig, {[key] : newObj[key]})};
+                  } else if (Array.isArray(newObj[key]) && newObj[key].length > 0) {
+                    if (newObj[key].length > 0 && newObj[key][0].hasOwnProperty('id')) {
+                      newObj[key] = newObj[key].filter(el => el.id).map(el => el.id);
+                    }
                   }
                 }
                 if(multiInputFormFields && multiInputFormFields.hasOwnProperty(field['key']) && multiInputFormFields?.[(field['key'])]) {

@@ -1,5 +1,5 @@
 import { Component, Injector, Input } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
+import { UntypedFormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { format, isSameDay } from 'date-fns/esm';
 import { Subscription, combineLatest } from 'rxjs';
@@ -29,6 +29,7 @@ export class ParentComponent {
   initialFieldValue;
   currentMetaData = {};
   utilityService: UtilsService;
+  Validators = Validators;
   
   constructor(private injectorObj: Injector) {
     this.dataShareService = this.injectorObj.get(DataShareService);
@@ -123,8 +124,9 @@ export class ParentComponent {
   setParamsByMeta(metaData, res) {
     const meta = metaData?.[res.key] ?? {};
     if (meta?.['mapKey'] && meta['valueKey']) {
-      if (res?.data?.hasOwnProperty(meta['valueKey'])) {
-        this.setParamsWithGetData({ [meta.mapKey]: res.data[meta['valueKey']] });
+      if (res?.data?.hasOwnProperty(meta['valueKey']) || Array.isArray(res.data)) {
+        const value = res?.data?.hasOwnProperty(meta['valueKey']) ? res.data[meta['valueKey']] : Array.isArray(res.data) ? res.data.map(el => el[meta['valueKey']]) : '';
+        this.setParamsWithGetData({ [meta.mapKey]: value });
       }
       if (meta['valueType'] === 'date' && Utility.isValidDate(res.data)) {
         let date = Utility.dateFormat(res.data);
@@ -224,6 +226,7 @@ export class ParentComponent {
           let Utility = this.Utility;
           let api = this.apiService;
           let dataShare = this.dataShareService;       
+          let Validators = this.Validators;
           eval(eval_code);  
         });
     }

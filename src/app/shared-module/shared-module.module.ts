@@ -176,6 +176,7 @@ import { NgxEchartsModule } from 'ngx-echarts';
 import { InformationComponent } from './datatable/cell/information/information.component';
 import { CustomFormButtonComponent } from './custom-forms/multi-input-fields/custom-form-button/custom-form-button.component';
 import { VoiroObjectStatusComponent } from './voiro-object-status/voiro-object-status.component';
+import { BulkCreateUpdateEntityComponent } from './datatable/bulk-create-update-entity/bulk-create-update-entity.component';
 
 @NgModule({
   declarations: [
@@ -332,7 +333,8 @@ import { VoiroObjectStatusComponent } from './voiro-object-status/voiro-object-s
     StatusIconComponent,
     InformationComponent,
     CustomFormButtonComponent,
-    VoiroObjectStatusComponent
+    VoiroObjectStatusComponent,
+    BulkCreateUpdateEntityComponent
   ],
   imports: [
     CommonModule,

@@ -225,6 +225,9 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   addValues(values) {
     for (let i = 0; i < values.length; i++) {
       this.addFgToFormArray(values[i]);
+      if(i === values.length - 1) {
+        this.cdr.detectChanges();
+      }
     }
   }
 

@@ -22,6 +22,7 @@ export class InputFieldsComponent implements OnInit {
   @Input() column = false;
   @Input() hideVerticalBar: boolean;
   @Input() hideLabel = false;
+  @Input() formType: string;
   preselect: any;
   isHidden = false;
   isRemoved = false;
