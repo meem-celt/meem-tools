@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
-import { combineLatest, debounceTime, distinctUntilChanged, Observable, skip, startWith, Subscription, take } from 'rxjs';
+import { combineLatest, debounceTime, distinctUntilChanged, forkJoin, lastValueFrom, Observable, skip, startWith, Subscription, take } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
+import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Injectable({
@@ -11,7 +12,8 @@ import { UtilsService } from 'src/app/_services/utils.service';
 export class SimpleBulkOperationService {
 
   constructor(private fieldCS: FieldControlService,
-    private utilService: UtilsService) { }
+    private utilService: UtilsService,
+    private api: ApiService) { }
 
   setChangeListener(lookUpKeys, formGroup) {
     let lookUpKeysChangeListeners = {};
@@ -233,6 +235,22 @@ export class SimpleBulkOperationService {
         }
       });
     }
+  }
+
+  async getTargetingData(data, targetingMeta) {
+    let apiArray: Observable<any>[] = [];
+    if (targetingMeta.url && targetingMeta.param_identifier) {
+      data.forEach(el => apiArray.push(this.api.getBaseURL(targetingMeta.url + el[targetingMeta.param_identifier])));
+      await lastValueFrom(forkJoin(apiArray)).then(async targetingData => {
+        if (targetingData && Array.isArray(targetingData)) {
+          targetingData = targetingData.map(el => el.results);
+          const finalTargetingData = targetingData.map(el => el?.[0]?.targeting_json ?? {});
+          data = data.map((el, index) => { el['targeting_id'] = targetingData?.[index]?.[0]?.['id'] ?? ''; el = finalTargetingData[index] ? { ...el, ...finalTargetingData[index] } : el; return el; });
+          return data;
+        }
+      });
+    }
+    return data;
   }
 
 }

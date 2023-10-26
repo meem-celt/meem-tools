@@ -33,8 +33,8 @@ export class GoalDetailComponent extends DetailPageComponent implements OnInit, 
     this.loaded = true;
     this.adServer = this.data?.server?.name;
     this.page = 'goalTargeting' + (this.adServer !== 'DFP' ? ('_' + this.adServer + 'Goals') : '');
-    this.targetingData = this.data['targetingJSON'];
     this.dataShare.setPermission(this.data.current_user_permission);
+    this.targetingData = this.utilsService.getTargetingData(this.adServer, this.id, this.data );
     setTimeout(() => {
       this.dataShare.setStickyHeaderTitle({ 
         'page': 'summary', 'icon': 'icon2-goals', 'data': this.data, 'id': this.id,'widgetStatus' : this.data.widget_data,

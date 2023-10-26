@@ -1025,4 +1025,28 @@ export class UtilsService {
     })
     return returnParams;
   }
+
+  async getVoiroTargetingServers() {
+    let noTargetingServers = ['Display'];
+    await lastValueFrom(this.preferences.getPreferences()).then(preferences => {
+      let index = preferences.findIndex(preference => preference['name'] == 'voiroTargetingServer');
+      if (index > -1) {
+        noTargetingServers = preferences[index]['value'].split(',');
+      }
+    })
+    return noTargetingServers;
+  }
+
+  async getTargetingData(adServer, id, data ) {
+    let targetingData = {};
+    let voiroTargetingServers = await this.getVoiroTargetingServers();
+    if (voiroTargetingServers.includes(adServer)) {
+      await lastValueFrom(this.service.getVoiroTargetingByAdServer(id)).then(res => {
+        targetingData = res?.results?.[0]?.targeting_json ?? {};
+      });
+    } else {
+      targetingData = data.targetingJSON;
+    }
+    return targetingData;
+  }
 }

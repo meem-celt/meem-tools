@@ -767,4 +767,8 @@ export class ApiService {
   getFileFromApi(url: string): Observable<HttpResponse<Blob>> {
     return this.http.get<Blob>(url, { observe: 'response', responseType: 'blob' as 'json'});
   }
+
+  getVoiroTargetingByAdServer(id) {
+    return this.http.get<any>(this.config.targetingApp + 'voiroTargeting/?goal_id=' + id, { headers: this.headers });
+  }
 }
