@@ -1027,7 +1027,7 @@ export class UtilsService {
   }
 
   async getVoiroTargetingServers() {
-    let noTargetingServers = ['Display'];
+    let noTargetingServers = [];
     await lastValueFrom(this.preferences.getPreferences()).then(preferences => {
       let index = preferences.findIndex(preference => preference['name'] == 'voiroTargetingServer');
       if (index > -1) {
