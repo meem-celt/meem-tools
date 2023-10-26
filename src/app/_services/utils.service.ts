@@ -1027,14 +1027,14 @@ export class UtilsService {
   }
 
   async getVoiroTargetingServers() {
-    let noTargetingServers = [];
+    let voiroTargetingServer = [];
     await lastValueFrom(this.preferences.getPreferences()).then(preferences => {
       let index = preferences.findIndex(preference => preference['name'] == 'voiroTargetingServer');
       if (index > -1) {
-        noTargetingServers = preferences[index]['value'].split(',');
+        voiroTargetingServer = preferences[index]['value'].split(',');
       }
     })
-    return noTargetingServers;
+    return voiroTargetingServer;
   }
 
   async getTargetingData(adServer, id, data ) {
