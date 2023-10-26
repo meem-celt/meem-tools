@@ -3,7 +3,9 @@
     <div class="d-flex" *ngIf="!isPackage && leadDetails">
       <div *ngIf="leadDetails && leadDetails.leadType && leadDetails.leadType.displayName" class="pt-1 pe-1 mt-3 typeIcon" placement="bottom"
         [innerHTML]="leadDetails.leadType.displayName | typeIcon" tooltip="{{leadDetails.leadType.displayName}}" container="body"></div>
-      <div *ngIf="leadDetails && leadDetails.leadStatusWidget" class="ms-3 mt-3 w-30 pt-1" [innerHTML]="leadDetails.leadStatusWidget | statusHTML"></div>
+      <!-- <div *ngIf="leadDetails && leadDetails.leadStatusWidget" class="ms-3 mt-3 w-30 pt-1" [innerHTML]="leadDetails.leadStatusWidget | statusHTML"></div> -->
+      <app-voiro-object-status class="d-flex ms-3 mt-3 w-30 pt-1" *ngIf="leadDetails?.icons?.workflow_state" [states_dict]="leadDetails?.icons?.workflow_state"></app-voiro-object-status>
+      <app-voiro-object-status class="d-flex ms-3 mt-3 w-30 pt-1" *ngIf="leadDetails?.icons?.object_state" [states_dict]="leadDetails?.icons?.object_state"></app-voiro-object-status>
       <div *ngIf="leadDetails && leadDetails.lead_media_plan_status" class="ms-3 mt-3 w-30 pt-1" [innerHTML]="leadDetails.lead_media_plan_status | statusHTML"></div>
       <div class="d-flex flex-row ms-0 mt-3 pt-1"
         *ngIf="leadDetails?.lead_media_plan_status || leadDetails?.lead_demand_status">
