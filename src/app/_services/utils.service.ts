@@ -1027,7 +1027,7 @@ export class UtilsService {
   }
 
   async getVoiroTargetingServers() {
-    let voiroTargetingServer = [];
+    let voiroTargetingServer = ['Search', 'Display', 'PLA'];
     await lastValueFrom(this.preferences.getPreferences()).then(preferences => {
       let index = preferences.findIndex(preference => preference['name'] == 'voiroTargetingServer');
       if (index > -1) {
@@ -1041,7 +1041,7 @@ export class UtilsService {
     let targetingData = {};
     let voiroTargetingServers = await this.getVoiroTargetingServers();
     if (voiroTargetingServers.includes(adServer)) {
-      await lastValueFrom(this.service.getVoiroTargetingByAdServer(id)).then(res => {
+      await lastValueFrom(this.service.getVoiroTargetingByAdServer(id)).then((res:any) => {
         targetingData = res?.results?.[0]?.targeting_json ?? {};
       });
     } else {
