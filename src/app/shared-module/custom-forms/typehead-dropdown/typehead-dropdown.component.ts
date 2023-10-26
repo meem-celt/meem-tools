@@ -717,12 +717,14 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               if (result && result.results.length > 0) {
                 const field = result.results[0][this.fields.key];
                 this.setValue(field, true);
+                this.form.controls[this.fields.key].markAsDirty();
                 this.disableOnUpdate();
               }
             });
           }
         } else {
           this.setValue(null, true);
+          this.form.controls[this.fields.key].markAsDirty();
         }
       });
     }
