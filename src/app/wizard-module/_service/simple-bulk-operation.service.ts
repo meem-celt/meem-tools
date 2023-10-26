@@ -239,7 +239,7 @@ export class SimpleBulkOperationService {
 
   async getTargetingData(data, targetingMeta) {
     let apiArray: Observable<any>[] = [];
-    if (targetingMeta.url && targetingMeta.param_identifier) {
+    if (targetingMeta.url && targetingMeta.param_identifier && data.length > 0) {
       data.forEach(el => apiArray.push(this.api.getBaseURL(targetingMeta.url + el[targetingMeta.param_identifier])));
       await lastValueFrom(forkJoin(apiArray)).then(async targetingData => {
         if (targetingData && Array.isArray(targetingData)) {
