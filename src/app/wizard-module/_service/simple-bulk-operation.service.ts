@@ -240,15 +240,18 @@ export class SimpleBulkOperationService {
   async getTargetingData(data, targetingMeta) {
     let apiArray: Observable<any>[] = [];
     if (targetingMeta.url && targetingMeta.param_identifier && data.length > 0) {
-      data.forEach(el => apiArray.push(this.api.getBaseURL(targetingMeta.url + el[targetingMeta.param_identifier])));
-      await lastValueFrom(forkJoin(apiArray)).then(async targetingData => {
-        if (targetingData && Array.isArray(targetingData)) {
-          targetingData = targetingData.map(el => el.results);
-          const finalTargetingData = targetingData.map(el => el?.[0]?.targeting_json ?? {});
-          data = data.map((el, index) => { el['targeting_id'] = targetingData?.[index]?.[0]?.['id'] ?? ''; el = finalTargetingData[index] ? { ...el, ...finalTargetingData[index] } : el; return el; });
-          return data;
-        }
-      });
+      const is_param_identifier = data.some(el => !el[targetingMeta.param_identifier]);
+      if(!is_param_identifier) {
+        data.forEach(el => apiArray.push(this.api.getBaseURL(targetingMeta.url + el[targetingMeta.param_identifier])));
+        await lastValueFrom(forkJoin(apiArray)).then(async targetingData => {
+          if (targetingData && Array.isArray(targetingData)) {
+            targetingData = targetingData.map(el => el.results);
+            const finalTargetingData = targetingData.map(el => el?.[0]?.targeting_json ?? {});
+            data = data.map((el, index) => { el['targeting_id'] = targetingData?.[index]?.[0]?.['id'] ?? ''; el = finalTargetingData[index] ? { ...el, ...finalTargetingData[index] } : el; return el; });
+            return data;
+          }
+        });
+      }
     }
     return data;
   }
