@@ -102,6 +102,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     this.sharedValueByShareService();
     this.getValueByShareService();
     this.setDynamicFilters();
+    this.processValueUsingValueListener();
     // remove multiple objects with same ids
     if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.length > 0) {
       const filteredArr = this.form.controls[this.fields.key].value.reduce((acc, current) => {
