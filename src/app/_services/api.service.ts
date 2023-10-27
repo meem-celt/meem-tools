@@ -769,6 +769,6 @@ export class ApiService {
   }
 
   getVoiroTargetingByAdServer(id) {
-    return this.http.get<any>(this.config.targetingApp + 'voiroTargeting/?goal_id=' + id, { headers: this.headers });
+    return this.http.get<any>(this.config.targetingApp + 'genericTargeting/?goal_id=' + id, { headers: this.headers });
   }
 }
