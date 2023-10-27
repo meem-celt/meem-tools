@@ -80,6 +80,12 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       }, 1500);
     });
 
+    this.form.controls[this.fields.key].statusChanges.subscribe((result) => {
+      if (!this.fields.disabled) {
+        this.isDisabled = result === 'DISABLED' ? true : false;
+      }
+    });
+
     this.getData();
 
     // Recall the tags
