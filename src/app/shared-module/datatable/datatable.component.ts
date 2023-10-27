@@ -146,6 +146,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   datatableWidth: number;
   dynamicDimensions = [];
   lastColumn: any;
+  sortedColumn: string;
+  sorting: string;
 
   // Mixpanel
   startTime: number;
@@ -500,12 +502,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.columns = result.columns;
           this.columns.forEach(column => {
             if (column?.meta?.hasOwnProperty('sortByDefault')) {
+              let columnKey = column?.orderingField ?? column.dataKey;
               this.sortingFilter = [
                 {
-                  orderingKey: column.dataKey,
+                  orderingKey: columnKey,
                   order: column.meta.sortByDefault
                 }
               ];
+              this.sortedColumn = columnKey;
+              this.sorting = column.meta.sortByDefault;
             }
           });
           this.backUpColumnsConfig = result.columns;
@@ -922,7 +927,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     this.fetch((this.page - 1) * this.limit, false, true);
   }
 
-  sortCallback(event): void {
+  sortCallback(event: any): void {
     this.sortingFilter = [];
     const i = this.sortingFilter.findIndex(_item => _item.orderingKey === event.dataKey);
     if (i > -1) {
@@ -934,6 +939,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     } else {
       this.sortingFilter.push(event);
     }
+    this.sortedColumn = event.orderingKey;
+    this.sorting = event.order;
     this.updateSortingFilter();
   }
 

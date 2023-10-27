@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, AfterViewInit, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, AfterViewInit } from '@angular/core';
 
 @Component({
   selector: 'app-header-cell',
@@ -16,18 +16,15 @@ export class HeaderCellComponent implements AfterViewInit {
   @Input() endColumnType: any;
   @Input() columnKey: any;
   @Input() draggable: boolean = false;
-  @Input() isExpand:boolean;
+  @Input() isExpand: boolean;
+  @Input() selected: string = null;
   expand = false;
   isExpandableCheck = false;
+  isRightAliged: string;
 
   ngAfterViewInit() {
     this.reCalculateEndExpand();
-  }
-
-  ngOnChanges(changes:SimpleChanges) {
-    if(changes && changes.isExpand) {
-       this.expand = changes.isExpand.currentValue;
-    }
+    this.isRightAliged = this.headerColumn.isRightAliged ? 'text-end' : '';
   }
 
   toggleTableView() {
@@ -41,19 +38,15 @@ export class HeaderCellComponent implements AfterViewInit {
     }
   }
 
-  sort(columnName, ordering) {
+  sort(ordering: string) {
     let data = new Sorting();
-    data.orderingKey = columnName;
+    data.orderingKey = this.headerColumn?.orderingField ?? this.headerColumn.dataKey;
     data.order = ordering;
     this.sorting.emit(data)
   }
 
   checkBox(event) {
     this.changeCheckBoxHeader.emit(event);
-  }
-
-  get isRightAliged() {
-    return this.headerColumn.isRightAliged ? 'text-end' : '';
   }
 }
 
