@@ -771,4 +771,9 @@ export class ApiService {
   getVoiroTargetingByAdServer(id) {
     return this.http.get<any>(this.config.targetingApp + 'genericTargeting/?goal_id=' + id, { headers: this.headers });
   }
+
+  deleteBaseUrlWithParams(url, params) {
+    // Do not remove.API is called based on configs
+    return this.http.delete(this.config.baseUrl + url + '/', { headers: this.headers, body : params });
+  }
 }
