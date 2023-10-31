@@ -80,6 +80,12 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       }, 1500);
     });
 
+    this.form.controls[this.fields.key].statusChanges.subscribe((result) => {
+      if (!this.fields.disabled) {
+        this.isDisabled = result === 'DISABLED' ? true : false;
+      }
+    });
+
     this.getData();
 
     // Recall the tags
@@ -102,6 +108,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     this.sharedValueByShareService();
     this.getValueByShareService();
     this.setDynamicFilters();
+    this.processValueUsingValueListener();
     // remove multiple objects with same ids
     if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.length > 0) {
       const filteredArr = this.form.controls[this.fields.key].value.reduce((acc, current) => {
