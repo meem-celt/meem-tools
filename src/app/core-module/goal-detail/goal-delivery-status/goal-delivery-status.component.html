@@ -7,7 +7,7 @@
         <div class="d-flex align-items-center t-10 header me-3 ts6"
           *ngFor="let status of stateData" [style.color]="status?.icon_font_color != '' ? status?.icon_font_color : '#D8D8D8'"> 
           <div class="bullet-icon" [style.background-color]="status?.icon_font_color != '' ? status?.icon_font_color : '#D8D8D8'"></div>
-          <span class="ms-2">{{ status.display_name }}</span>
+          <span class="ms-2">{{ status?.display_name }}</span>
         </div>
       </span>
     </span>
