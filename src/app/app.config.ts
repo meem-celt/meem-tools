@@ -96,4 +96,5 @@ export class AppConfig {
     public readonly googleSSOLoginStep1 = this.gethost() + 'accounts/get_google_oauth_link/'
     public readonly googleSSOLoginStep2 = this.gethost() + 'accounts/handle_oauth_auth_code_token_based/'
     public readonly voiro_sso_auth_login_step2 = this.gethost() + 'accounts/auth/'
+    public readonly targetingApp = this.gethost() + 'targeting/';
 }

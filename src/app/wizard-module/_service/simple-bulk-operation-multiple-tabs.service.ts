@@ -98,7 +98,7 @@ export class SimpleBulkOperationServiceMultipleTabs {
             this.dataShare.setLoaderState({ loading: true });
             this.getSummaryWidgetData(this.currentTabConfig.meta);
             const api = meta?.apiType === 'get' ? this.api.getBaseURL(meta.url + this.api.toQueryParams(params)) : this.api.postBaseURL(meta.url, this.api.toQueryParams(params));
-            lastValueFrom(api).then(result => {
+            lastValueFrom(api).then(async result => {
               let finalResult = [];
               let overALlErrors = {}
               if (result.data) {
@@ -107,6 +107,9 @@ export class SimpleBulkOperationServiceMultipleTabs {
               }
               if (Array.isArray(result)) {
                 finalResult = result;
+                if(this.meta?.['isTargetingData']) {
+                  finalResult = await this.simpleBulkService.getTargetingData(finalResult, this.meta['isTargetingData']);
+                }
               }
               if (this.meta?.['switchTabOnInitialLoad'] && Object.keys(finalResult).length === 0) {
                 this.changeTabOnReset.emit(true);
