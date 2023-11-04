@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef, Output, EventEmitter, OnDestroy, Injector } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild, ElementRef, HostListener, ChangeDetectorRef, Output, EventEmitter, OnDestroy, Injector } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { startWith, pairwise, debounceTime } from 'rxjs/operators';
@@ -7,6 +7,8 @@ import { Router } from '@angular/router';
 import { Subject, Subscription, lastValueFrom } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
 import { ParentComponent } from '../../parent/parent.component';
+import { UserService } from 'src/app/_services/user.service';
+
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
   templateUrl: './multi-select-typehead-drop-down.component.html',
@@ -45,7 +47,8 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     private cdr: ChangeDetectorRef,
     private route: Router,
     private utilsService: UtilsService,
-    private injector: Injector) {
+    private injector: Injector,
+    public userService: UserService) {
       super(injector);
   }
 
@@ -105,6 +108,8 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     this.setSearchFilterByLocalStorageKey();
     this.setSearchFilterByKey();
     this.checkIfAppendId();
+    this.toggleMandatoryBasedOnFieldData();
+    this.setDefaultLoggedInUser();
     this.sharedValueByShareService();
     this.getValueByShareService();
     this.setDynamicFilters();
@@ -741,6 +746,16 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     let obj = document.getElementById('multi-select-typehead-scroll');
     if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && Math.round(obj.scrollTop) !== 0) {
       this.getData();
+    }
+  }
+
+  setDefaultLoggedInUser() {
+    if (this.fields && this.fields.metaData && this.fields.metaData['setDefaultLoggedInOrgUser']) {
+      this.service.getBaseURL(eval(this.fields.metaData?.["url"])).subscribe(salesPerson => {
+        if (salesPerson.results.length) {
+          this.form.controls[this.fields.key].setValue([salesPerson.results?.[0]]);
+        }
+      });
     }
   }
 

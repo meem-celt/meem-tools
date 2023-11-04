@@ -408,16 +408,18 @@ export class Utility {
   }
 
   static addUniqueName(name: string, type: string) {
-    let count = 1;
+    let count = 0;
     let slicedChar: any = name;
     if (type == 'dateTimeStamp') {
       let todaysDate = new Date();
       let formattedDate = `${todaysDate.getDate()}${todaysDate.getMonth() + 1}${todaysDate.getFullYear()}${todaysDate.getSeconds()}`;
       return `${name}_${formattedDate}`;
-    } else  if(type == 'underscore_1'){
-      if (slicedChar.includes('_') && slicedChar.split('_') && parseInt(slicedChar.split('_')[slicedChar.split('_').length - 1])) {
-        count = slicedChar.split('_')[slicedChar.split('_').length - 1];
+    } else if (type == 'underscore_1') {
+      if (slicedChar.includes('_') && slicedChar.split('_') && !isNaN(slicedChar.split('_')[slicedChar.split('_').length - 1])) {
+        name = slicedChar.split('_')?.splice(0, slicedChar.split('_').length - 1)?.join(',');
+        count = slicedChar.split('_')?.slice(-1)?.join(',');
       }
+      count++;
       return `${name}_${count}`;
     }
   }

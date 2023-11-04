@@ -13,6 +13,7 @@ import { Utility } from '../_helper/utils';
 import { environment } from 'src/environments/environment';
 import { differenceInMinutes } from 'date-fns/esm';
 import { BaseInputField } from '../shared-module/custom-forms/base-input.field';
+import { FormGroup } from '@angular/forms';
 
 @Injectable({
   providedIn: 'root'
@@ -1014,6 +1015,20 @@ export class UtilsService {
     return isActionAllowed;
   }
 
+  toggleValidators(form: FormGroup, field: any, validator: any[], action: string) {
+    switch (action) {
+      case "add":
+        field['required'] = true;
+        form.controls[field.key].addValidators(validator);
+        break;
+      case "remove":
+        field['required'] = false;
+        form.controls[field.key].removeValidators(validator);
+        break;
+    }
+    form.controls[field.key].updateValueAndValidity();
+  }
+  
   getParamsFromFragment(url) {
     let returnParams = {};
     const params: [] = url.split("#")[1].split("&");
