@@ -13,7 +13,7 @@
 	display: block;
 	margin-bottom: 3px;
 
-	&:hover {
+	&:hover, &.selected {
 		opacity: 1;
 	}
 }
@@ -29,12 +29,10 @@
 		display: none;
 	}
 
-	&:hover .sorting-controls {
-		margin-left: 2px;
-		width: 15px;
-		height: 100%;
-		margin-left: 2px;
-		display: inline-block;
+	&:hover, &.selected {
+		.sorting-controls {
+			display: inline-block;
+		}
 	}
 }
 
