@@ -522,4 +522,9 @@ export class Utility {
     }
     return date;
   }
+
+  static protectedEval(evalCode) {
+    return eval(evalCode);
+  }
+  
 }

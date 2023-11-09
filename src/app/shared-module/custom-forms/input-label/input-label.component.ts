@@ -91,7 +91,7 @@ export class InputLabelComponent implements AfterViewInit {
   getTooltipText(value) { // Do not remove input param as used in eval function
     if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields.metaData.hasOwnProperty('labelTooltip')
       && Object.keys(this.data).length > 0 && Object.keys(this.data).every(key => this.data[key])) {
-      return eval(this.fields.metaData.labelTooltip);
+      Utility.protectedEval(this.fields.metaData.labelTooltip);
     } else if (this.fields.metaData?.['setToolTipByFieldValue']?.['eval']) {
       /*
       Add value of field as tooltip
@@ -99,7 +99,7 @@ export class InputLabelComponent implements AfterViewInit {
         "eval" : "value?.meta_data?.freeText ? 'Notes : ' + value.meta_data.freeText : ''"
       }
       */
-      return eval(this.fields.metaData['setToolTipByFieldValue']['eval']);
+      Utility.protectedEval(this.fields.metaData['setToolTipByFieldValue']['eval']);
     } else if (!this.fields.metaData.hasOwnProperty('appendText')) {
       return this.fields.metaData.labelTooltip;
     }
