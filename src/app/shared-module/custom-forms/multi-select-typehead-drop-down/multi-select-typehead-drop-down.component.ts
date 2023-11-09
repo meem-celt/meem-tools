@@ -750,7 +750,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   }
 
   setDefaultLoggedInUser() {
-    if (this.fields && this.fields.metaData && this.fields.metaData['setDefaultLoggedInOrgUser']) {
+    if (this.fields && this.fields.metaData && this.fields.metaData['setDefaultLoggedInOrgUser'] && !this.form['isEditForm']) {
       this.service.getBaseURL(eval(this.fields.metaData?.["url"])).subscribe(salesPerson => {
         if (salesPerson.results.length) {
           this.form.controls[this.fields.key].setValue([salesPerson.results?.[0]]);
