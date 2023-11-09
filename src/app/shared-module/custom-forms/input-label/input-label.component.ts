@@ -23,17 +23,17 @@ export class InputLabelComponent implements AfterViewInit {
     this.cdr.detectChanges();
   }
 
-  setFieldLabelData() {
+  setFieldLabelData(fieldValue?) {
     this.appendText();
     this.changeLabelBasedOnLeadCurrency();
-    this.tooltipText = this.getTooltipText();
+    this.tooltipText = this.getTooltipText(fieldValue);
   }
 
   setLabel() {
     if (this.fields.label) {
       this.setFieldLabelData();
       this.form.get(this.fields.key).valueChanges.subscribe(result => {
-        this.setFieldLabelData();
+        this.setFieldLabelData(result);
       });
     }
   }
@@ -88,11 +88,19 @@ export class InputLabelComponent implements AfterViewInit {
     }
   }
 
-  getTooltipText() {
-    if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields.metaData.hasOwnProperty('labelTooltip') 
+  getTooltipText(value) { // Do not remove input param as used in eval function
+    if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields.metaData.hasOwnProperty('labelTooltip')
       && Object.keys(this.data).length > 0 && Object.keys(this.data).every(key => this.data[key])) {
       return eval(this.fields.metaData.labelTooltip);
-    } else if(!this.fields.metaData.hasOwnProperty('appendText')) {
+    } else if (this.fields.metaData?.['setToolTipByFieldValue']?.['eval']) {
+      /*
+      Add value of field as tooltip
+      "setToolTipByFieldValue" : {
+        "eval" : "value?.meta_data?.freeText ? 'Notes : ' + value.meta_data.freeText : ''"
+      }
+      */
+      return eval(this.fields.metaData['setToolTipByFieldValue']['eval']);
+    } else if (!this.fields.metaData.hasOwnProperty('appendText')) {
       return this.fields.metaData.labelTooltip;
     }
     return null;
