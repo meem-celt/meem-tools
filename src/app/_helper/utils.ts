@@ -523,7 +523,7 @@ export class Utility {
     return date;
   }
 
-  static protectedEval(evalCode) {
+  static protectedEval(evalCode, value?) {
     return eval(evalCode);
   }
   
