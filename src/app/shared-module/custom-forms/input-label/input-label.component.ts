@@ -99,7 +99,7 @@ export class InputLabelComponent implements AfterViewInit {
         "eval" : "value?.meta_data?.freeText ? 'Notes : ' + value.meta_data.freeText : ''"
       }
       */
-      Utility.protectedEval(this.fields.metaData['setToolTipByFieldValue']['eval'], value);
+      return Utility.protectedEval(this.fields.metaData['setToolTipByFieldValue']['eval'], value);
     } else if (!this.fields.metaData.hasOwnProperty('appendText')) {
       return this.fields.metaData.labelTooltip;
     }
