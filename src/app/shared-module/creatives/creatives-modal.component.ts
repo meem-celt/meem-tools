@@ -53,6 +53,7 @@ export class CreativesModalComponent {
   uploading = false;
   params = {};
   next: string;
+  events = [];
 
   constructor(
     private service: ApiService,
@@ -88,6 +89,9 @@ export class CreativesModalComponent {
       } else {
         this.changeTab('Upload new');
       }
+    });
+    this.service.getBaseURL('creative/tracker_event/?noPagination=false').subscribe(result => {
+      this.events = result;
     });
   }
 
@@ -350,7 +354,7 @@ export class CreativesModalComponent {
       this.dataShare.setLoaderState({ loading: true });
     }
     this.activeFileIndex = -1;
-    let [submitObservable, errorFiles] = this.creativesService.submitCreatives(this.savedFiles.filter(el => !el['isImport'] || el['isSelected']), this.adserver, this.config, this.imported, this.urlId);
+    let [submitObservable, errorFiles] = this.creativesService.submitCreatives(this.savedFiles.filter(el => !el['isImport'] || el['isSelected']), this.adserver, this.config, this.imported, this.urlId, this.events);
     this.uploading = true;
     submitObservable.subscribe(result => {
       this.modalService.hide(12);
