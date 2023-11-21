@@ -950,7 +950,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       this.valueDropDown = value;
       this.showValue = this.getValue();
       this.form.controls[this.fields.key].setValue(value);
-      this.form.controls[this.fields.key].markAsTouched();
       this.form.controls[this.fields.key].markAsDirty();
     }
     if (!dynamic) {
