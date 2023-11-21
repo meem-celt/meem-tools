@@ -31,7 +31,8 @@ export class InputLabelComponent implements AfterViewInit {
 
   setLabel() {
     if (this.fields.label) {
-      this.setFieldLabelData();
+      const fieldValue = this.form.controls[this.fields.key].value ?? '';
+      this.setFieldLabelData(fieldValue);
       this.form.get(this.fields.key).valueChanges.subscribe(result => {
         this.setFieldLabelData(result);
       });
