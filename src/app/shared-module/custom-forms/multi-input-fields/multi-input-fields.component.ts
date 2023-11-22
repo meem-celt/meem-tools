@@ -1,5 +1,5 @@
 import { Component, Input, AfterViewInit, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
-import { UntypedFormGroup, UntypedFormArray, UntypedFormBuilder } from '@angular/forms'
+import { UntypedFormGroup, UntypedFormArray, UntypedFormBuilder, FormGroup } from '@angular/forms'
 import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -163,16 +163,19 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   duplicateItem(form: UntypedFormGroup, index: number) {
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 50 });
     let formNew = JSON.parse(JSON.stringify(this.formFields));
+    let duplicateForm = this.fieldCS.toFormGroup(Object.values(formNew)) as FormGroup;
     for (let i=0; i < formNew.length; i++) {
-      if (!this.fields?.metaData?.excludeKeys.includes(formNew[i].key)) {
+      if (!this.fields?.metaData?.excludeKeys.includes(formNew[i].key) && duplicateForm?.controls?.[formNew[i].key]) {
         if (formNew[i].key == 'id') {
-          formNew[i].value = uuidv4();
+          duplicateForm.controls[formNew[i].key].setValue(uuidv4());
+          duplicateForm.controls[formNew[i].key].markAsTouched({ onlySelf : true });
+          duplicateForm.controls[formNew[i].key].markAsDirty({ onlySelf : true });
         } else {
-          formNew[i].value = form.value[formNew[i].key];
+          duplicateForm.controls[formNew[i].key].setValue(form.value[formNew[i].key]);
         }
       }
     }
-    this.array.insert(index + 1, this.fieldCS.toFormGroup(Object.values(formNew)));
+    this.array.insert(index + 1, duplicateForm);
     setTimeout(() => {
       this.dataShare.setLoaderState({ loading: false });
     }, 50);
