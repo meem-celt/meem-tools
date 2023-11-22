@@ -204,9 +204,9 @@ export class CreativesService {
         return of(error);
     }
 
-    setApi(id: string, url: string, data: any, formData?: boolean) {
+    setApi(id: any, url: string, data: any, formData?: boolean) {
         let type = formData ? 'FormDataBaseURL' : 'BaseURL';
-        return id ? this.service['patch' + type](url, id, data) : this.service['post' + type](url, data);
+        return id && !isNaN(id) ? this.service['patch' + type](url, id, data) : this.service['post' + type](url, data);
     }
 
     setData(data: any, format: any, response?: any) {
