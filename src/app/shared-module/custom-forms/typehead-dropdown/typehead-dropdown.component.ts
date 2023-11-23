@@ -34,6 +34,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   dataSubscription: Subscription;
   showValue = '';
   checkForCustomNameField = false;
+  tooltipText: string;
   
   constructor(private service: ApiService,
     private route: Router,
@@ -103,6 +104,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           this.initial_state = true;;
         }
         this.showValue = this.getValue();
+        this.setTooltipText(result);
         this.cdr.detectChanges();
       });
       setTimeout(() => {
@@ -198,6 +200,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       this.valueDropDown = dropDown;      
       this.checkForExistingData(this.valueDropDown);
       this.initial_state = false;
+      this.setTooltipText(value);
     } else {
       if (this.form.controls && this.form.controls[this.fields.key]) {
         if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id")
@@ -1181,6 +1184,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         }
       });
     }
+  }
+
+  setTooltipText(value) {
+    this.tooltipText = this.fields?.metaData?.isFieldToolTip ? this.utilsService.getTooltipText(this.fields, value) : '';
   }
 
   ngOnDestroy() {

@@ -2,6 +2,7 @@ import { AfterViewInit, Component, Input, ChangeDetectorRef } from '@angular/cor
 import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { Utility } from 'src/app/_helper/utils';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-input-label',
@@ -16,17 +17,19 @@ export class InputLabelComponent implements AfterViewInit {
   data = {};
   tooltipText: string;
 
-  constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
+  constructor(private service: ApiService,
+    private cdr: ChangeDetectorRef,
+    private utilsService : UtilsService) { }
 
   ngAfterViewInit(): void {
     this.setLabel();
     this.cdr.detectChanges();
   }
 
-  setFieldLabelData(fieldValue?) {
+  setFieldLabelData(fieldValue) {
     this.appendText();
     this.changeLabelBasedOnLeadCurrency();
-    this.tooltipText = this.getTooltipText(fieldValue);
+    this.tooltipText = !this.fields.metaData?.isLabelTooltipHidden ? this.utilsService.getTooltipText(this.fields, fieldValue, this.data) : '';
   }
 
   setLabel() {
@@ -87,24 +90,6 @@ export class InputLabelComponent implements AfterViewInit {
         }
       });
     }
-  }
-
-  getTooltipText(value) { // Do not remove input param as used in eval function
-    if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields.metaData.hasOwnProperty('labelTooltip')
-      && Object.keys(this.data).length > 0 && Object.keys(this.data).every(key => this.data[key])) {
-      return eval(this.fields.metaData.labelTooltip);
-    } else if (this.fields.metaData?.['setToolTipByFieldValue']?.['eval']) {
-      /*
-      Add value of field as tooltip
-      "setToolTipByFieldValue" : {
-        "eval" : "value?.meta_data?.freeText ? 'Notes : ' + value.meta_data.freeText : ''"
-      }
-      */
-      return Utility.protectedEval(this.fields.metaData['setToolTipByFieldValue']['eval'], value);
-    } else if (!this.fields.metaData.hasOwnProperty('appendText')) {
-      return this.fields.metaData.labelTooltip;
-    }
-    return null;
   }
 
 }
