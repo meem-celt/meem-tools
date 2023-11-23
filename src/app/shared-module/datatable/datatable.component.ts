@@ -1391,7 +1391,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           'isOpened': true,
           'activeURL': this.router.url,
           'paneType': DatatableConfig.FORMPANE,
-          'data': { 'key': this.rowAction.key, 'externalData': resolvedData }
+          'data': { 'key': 'bulkReleaseMechanism', 'externalData': {} }
         });
         break;
 

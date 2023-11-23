@@ -131,6 +131,9 @@ export class ParentComponent {
         const value = res?.data?.hasOwnProperty(meta['valueKey']) ? res.data[meta['valueKey']] : Array.isArray(res.data) ? res.data.map(el => el[meta['valueKey']]) : '';
         this.setParamsWithGetData({ [meta.mapKey]: value });
       }
+      if (meta['valueType'] === 'date') {
+        this.setParamsWithGetData({ [meta.mapKey]: res.data });
+      }
       if (meta['valueType'] === 'date' && Utility.isValidDate(res.data)) {
         let date = Utility.dateFormat(res.data);
         date = date.includes(',') ? date.concat(',' + date) : date;
