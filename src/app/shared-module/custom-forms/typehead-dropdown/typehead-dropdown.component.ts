@@ -508,8 +508,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (this.fields?.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['setDataUsingUrl']) {
         this.service.getBaseURL(url).subscribe(result => {
           if (result?.results) {
-            if(this.fields.metaData['lookUp']?.['checkForSingleValue'] && result.results.length === 1) {
-              this.setValue(result.results[0], false);
+            if (this.fields.metaData['lookUp']?.['checkForSingleValue'] && result.results.length === 1) {
+              if (!this.form.controls[this.fields.key].value || this.form.controls[this.fields.key].value.id != result.results[0].id) {
+                this.setValue(result.results[0], false);
+              }
               return;
             }
             const currentValue = this.form?.controls && this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id") ? this.form.controls[this.fields.key].value : '';
