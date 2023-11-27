@@ -2,7 +2,7 @@ import { AfterViewInit, ChangeDetectorRef, Component, Injector, Input, OnDestroy
 import { Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subscription, combineLatest, Observable } from 'rxjs';
-import { debounceTime, startWith } from 'rxjs/operators';
+import { debounceTime, skip, startWith } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -352,7 +352,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
         });
         if (this.form && isListnerFormValid) {
           this.changeListnerSubscriberForText = combineLatest(lookUpkeysChangeListner)
-            .pipe(debounceTime(500))
+            .pipe(debounceTime(500), skip(this.form['isEditForm'] ? 1 : 0))
             .subscribe(async (change) => {
               if (change) {
                 let isChangeDataValid = true;
