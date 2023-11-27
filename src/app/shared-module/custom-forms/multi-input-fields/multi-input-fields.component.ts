@@ -228,7 +228,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     if (this.meta?.delete && index < this.array.value.length && this.array.value[index][deleteKey] && !isNaN(this.array.value[index][deleteKey])) {
       if (this.meta?.delete?.checkIfDeleteValid?.keyMapping && Array.isArray(this.meta.delete.checkIfDeleteValid.keyMapping)) {
         const keyMappingArr = this.meta.delete.checkIfDeleteValid.keyMapping;
-        const isDeleteAllowed = keyMappingArr.some(obj => obj?.key && obj.hasOwnProperty('value') && this.array.value[index].hasOwnProperty(obj.key) && this.array.value[index]?.[obj.key] && ((this.array.value[index]?.[obj.key]).toString() === (obj.value).toString()));
+        const isDeleteAllowed = keyMappingArr.some(obj => obj?.key && obj.hasOwnProperty('value') && this.array.value[index].hasOwnProperty(obj.key) && !Utility.checkIfNullOrUndefined(this.array.value[index]?.[obj.key]) && ((this.array.value[index]?.[obj.key]).toString() === (obj.value).toString()));
         if (isDeleteAllowed) {
           this.meta.delete.checkIfDeleteValid?.snackBarMessage ? this.utilService.setToast(this.meta.delete.checkIfDeleteValid.snackBarMessage) : '';
           return;
@@ -312,7 +312,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     let isEditable = true;
     if(this.meta?.checkIfEditableBasedOnFieldValue?.lookUpKey) {
       const key = this.meta.checkIfEditableBasedOnFieldValue.lookUpKey;
-      if(this.array?.value?.[index].hasOwnProperty(key) && this.array.value[index][key]) {
+      if (this.array?.value?.[index].hasOwnProperty(key) && !Utility.checkIfNullOrUndefined(this.array.value[index][key])) {
         isEditable = (this.array.value[index][key].toString() === (this.meta.checkIfEditableBasedOnFieldValue.value).toString()) ? false : true;
       }
     }

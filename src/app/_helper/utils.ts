@@ -522,4 +522,8 @@ export class Utility {
     }
     return date;
   }
+
+  static checkIfNullOrUndefined(value) {
+    return value === null || value === undefined;
+  }
 }
