@@ -44,6 +44,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   isVertical: boolean;
   isDuplicate: boolean;
   firstLoadValueSet: Subscription;
+  isEditable = [];
 
   constructor(private fieldCS: FieldControlService, private api: ApiService,
     private cdr: ChangeDetectorRef, private utilService: UtilsService,
@@ -84,10 +85,13 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     }
     this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
-    })
+    });
     this.firstLoadValueSet = this.form.controls[this.fields.key].valueChanges.subscribe(result => {
       if (result && this.formFields.length == 0) {
         this.setValueOnFirstLoad(result);
+      }
+      if (Array.isArray(result) && result.length > 0) {
+        this.checkIfFormEditable(result);
       }
     });
   }
@@ -180,6 +184,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       this.dataShare.setLoaderState({ loading: false });
     }, 50);
     this.cdr.detectChanges();
+    this.checkIfFormEditable();
   }
 
   getAttributesDetails(url: any) {
@@ -276,6 +281,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     }
     this.array.markAsTouched();
     this.array.markAsDirty();
+    this.checkIfFormEditable();
     this.cdr.detectChanges();
   }
 
@@ -308,7 +314,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     this.multiInputFieldAction.emit({ action: 'Delete' });
   }
 
-  checkIfFormEditable(index) {
+  checkIfEditableBasedOnValue(index) {
     let isEditable = true;
     if(this.meta?.checkIfEditableBasedOnFieldValue?.lookUpKey) {
       const key = this.meta.checkIfEditableBasedOnFieldValue.lookUpKey;
@@ -317,5 +323,14 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       }
     }
     return isEditable;
+  }
+
+  checkIfFormEditable(result?) {
+    console.log(result)
+    if(this.meta?.checkIfEditableBasedOnFieldValue) {
+      const arrValue = this.array.value;
+      this.isEditable = result.map((el,index) => this.checkIfEditableBasedOnValue(index));
+      console.log(this.isEditable)
+    }
   }
 }
