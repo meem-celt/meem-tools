@@ -91,6 +91,14 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.setValueOnFirstLoad(result);
       }
       if (Array.isArray(result) && result.length > 0 && result.length !== this.isFomEditableArr.length) {
+      /* 
+        Condition is to check if each row(form) of form array is editable or not based upon some field value.
+        This will be called on time of initialization, removal of form, addition of form or duplication of form.
+        
+        (result.length !== this.isFomEditableArr.length) -> This condition will make sure that the below function is 
+        called only once or twice (initialization, add, remove or duplicate) only and not on other changes done to form
+        array.
+      */
         this.checkIfFormEditable(result);
       }
     });
