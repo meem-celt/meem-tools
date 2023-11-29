@@ -16,7 +16,7 @@ export class StatusHTMLPipe implements PipeTransform {
     }
   transform(value: any): any {
     let html = '';
-    switch(value.type) {
+    switch(value.type || value.status_type) {
       case "progressBar":
         const rightValue = NumberFormat.nFormatter(value['right'], 2, this.currencyFormat);
         const leftValue = NumberFormat.nFormatter(value['left'], 2, this.currencyFormat);
@@ -35,10 +35,13 @@ export class StatusHTMLPipe implements PipeTransform {
         break;
       
       case "pipeline":
+        const icon = value?.status_icon ?? value?.icon;
+        const text = value?.status_text ?? value?.text;
+        const sub_text = value?.status_sub_text ?? value?.sub_text;
         html = `
             <div class="d-flex align-items-center" style="margin-left: 1px;">
                 <i class="icon">
-                  <span class="` + value['icon'] + ` icon-status" style="font-size: 16px;">
+                  <span class="` + icon + ` icon-status" style="font-size: 16px;">
                     <span class="path1"></span>
                     <span class="path2"></span>
                     <span class="path3"></span>
@@ -49,13 +52,16 @@ export class StatusHTMLPipe implements PipeTransform {
                   </span>
                 </i>
                 <div class="d-flex flex-column ms-2">
-                  <span class="t-12 d-color"> `+ value['text'] +` </span>
-                  <span class="t-10 l-color"> `+ this.checkUndefined(value['sub-text']) +` </span>
+                  <span class="t-12 d-color"> `+ text +` </span>
+                  <span class="t-10 l-color"> `+ this.checkUndefined(sub_text) +` </span>
                 </div>
             </div>
         `
         break;
-    }    
+      default:
+        html = ``;
+        break;
+    }
     return this.sanitized.bypassSecurityTrustHtml(html);
   }
 
