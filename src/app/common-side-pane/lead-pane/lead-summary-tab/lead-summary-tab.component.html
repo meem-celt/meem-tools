@@ -1,4 +1,4 @@
-<div [style.height]="'calc(100% - 175px)'" class="overflow-y-auto">
+<div [style.height]="'calc(100% - 175px)'" class="overflow-y-auto" (scroll)="scroll($event)">
   <div class="mx-4">
     <div class="d-flex" *ngIf="!isPackage && leadDetails">
       <div *ngIf="leadDetails && leadDetails.leadType && leadDetails.leadType.displayName" class="pt-1 pe-1 mt-3 typeIcon" placement="bottom"
@@ -23,6 +23,10 @@
   <app-pane-tabs [tabs]="['Line Items']" [count]="[lineItemCount]" [small]="true"></app-pane-tabs>
   <div class="mx-4">
     <app-line-items-list [leadId]="id" [lineItemData]="lineItemsData" [isPackage]="isPackage"></app-line-items-list>
+    <div *ngIf="paginationLoader" class="spinner text-center my-2">
+      <span class="spinner-border text-primary align-middle"></span>
+    </div>
+    <div *ngIf="lineItemsData.length != 0 && start === null" class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
   </div>
 </div>
 <footer class="px-4">
