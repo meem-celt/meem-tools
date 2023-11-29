@@ -44,6 +44,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   isVertical: boolean;
   isDuplicate: boolean;
   firstLoadValueSet: Subscription;
+  readOnlyMultipleInputSubscription: Subscription;
+  permissionSubscription: Subscription;
 
   constructor(private fieldCS: FieldControlService, private api: ApiService,
     private cdr: ChangeDetectorRef, private utilService: UtilsService,
@@ -56,7 +58,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     this.style = this.meta?.style;
     this.url = this.fields.url;
     this.getFormGroup();
-    this.dataShare.getReadOnlyMultiInput().subscribe((result: any) => {
+    this.readOnlyMultipleInputSubscription = this.dataShare.getReadOnlyMultiInput().subscribe((result: any) => {
       this.checkUrl = result.url !== this.currentURL; 
       if (result.hasOwnProperty('readOnly')) {
         this.readOnly = result?.readOnly;
@@ -82,7 +84,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     if (this.fields?.metaData?.isDuplicate) {
       this.isDuplicate = this.fields.metaData.isDuplicate;
     }
-    this.dataShare.getPermission().subscribe(permission => {
+    this.permissionSubscription = this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
     })
     this.firstLoadValueSet = this.form.controls[this.fields.key].valueChanges.subscribe(result => {
@@ -303,5 +305,17 @@ export class MultiInputFieldsComponent implements AfterViewInit {
 
     this.array.removeAt(index);
     this.multiInputFieldAction.emit({ action: 'Delete' });
+  }
+
+  ngOnDestroy(): void {
+    if (this.readOnlyMultipleInputSubscription) {
+      this.readOnlyMultipleInputSubscription.unsubscribe();
+    }
+    if (this.permissionSubscription) {
+      this.permissionSubscription.unsubscribe();
+    }
+    if (this.firstLoadValueSet) {
+      this.firstLoadValueSet.unsubscribe();
+    }
   }
 }
