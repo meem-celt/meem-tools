@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, HostListener } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { Subject } from 'rxjs';
@@ -178,10 +178,8 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     }
   }
 
-  // Lazyload Callback
-  @HostListener('scroll')
-  scroll() {
-    let obj = document.getElementById('horizontal-scroll');
+  scroll(event: any) {
+    let obj = event.target;
     if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight)) {
       this.offset += 10;
       this.getData();

@@ -39,7 +39,7 @@
     </div>
     <app-common-loader *ngIf="!resultArrived"></app-common-loader>
     <div class="loadingAnim" *ngIf="(config['view'] != 'both' || !PieGraph) && resultArrived">
-        <div #scroller class="scroller" *ngIf="data && data.length !== 0" (scroll)="scroll()">
+        <div #scroller class="scroller" *ngIf="data && data.length !== 0" (scroll)="scroll($event)">
             <div *ngFor="let item of data; let i = index"
                 [class]="'px-2 py-3 row m-0 cursor' + (i % 2 == 0 ? ' even-row' : '') + (config['highlighter'] ? ' ' + dynamicFunction(config['data']['highlighter']['function_class'], item, config['data']['highlighter']['dataKey']) : '')"
                 (click)="clickEvent(item['id'])">

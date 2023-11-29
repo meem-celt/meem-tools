@@ -741,9 +741,8 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     }
   }
 
-  @HostListener('scroll')
-  scroll() {
-    let obj = document.getElementById('multi-select-typehead-scroll');
+  scroll(event: any) {
+    let obj = event.target;
     if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && Math.round(obj.scrollTop) !== 0) {
       this.getData();
     }
