@@ -49,7 +49,6 @@ import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-gr
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { ClickOutsideDirective } from './_directive/click-outside.directive';
-import { EllipsesDirective } from './_directive/ellipses.directive';
 import { TooltipDirective } from './_directive/tooltip.directive';
 import { SetRelativeHeightDirective } from './_directive/set-relative-height.directive';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
@@ -202,7 +201,6 @@ import { CustomFormButtonComponent } from './custom-forms/multi-input-fields/cus
     TabsComponent,
     MultiSelectCheckboxComponent,
     ValueRangeComponent,
-    EllipsesDirective,
     TooltipDirective,
     SimpleDropdownComponent,
     BooleanCheckboxComponent,
@@ -360,7 +358,6 @@ import { CustomFormButtonComponent } from './custom-forms/multi-input-fields/cus
     FormatNumberPipe,
     FilterComponent,
     FormArrayComponent,
-    EllipsesDirective,
     TooltipDirective,
     MultiSelectCheckboxDropdownSmallComponent,
     BreadcrumbCollapseDirective,

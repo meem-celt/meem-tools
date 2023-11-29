@@ -25,7 +25,7 @@
         [routerLink]="['/core/campaignDetail/', item.id]">
         <div class="col-8">
           <div class="row">
-            <div class="col t-12 d-color ellipsis-wrap w-50" appEllipses>
+            <div class="col t-12 d-color ellipsis-wrap w-50 text-truncate" [tooltip]="item.name">
               {{ item.name }}
             </div>
           </div>

@@ -310,4 +310,19 @@ export class CellComponent implements OnChanges {
   openInNewTab(link: string) {
     window.open(link, '_blank');
   }
+
+  arrayTruncate(value: string) {
+    let textArray = value.split(',');
+    let returnText: string;
+    if (textArray.length > 2) {
+      returnText = `${textArray[0]} + ${textArray.length - 1} others`;
+    } else if (textArray.length === 2) {
+      returnText = `${textArray[0]} + 1 other`;
+    } else if (textArray.length === 1) {
+      returnText = `${textArray[0]}`;
+    } else if (textArray.length === 0) {
+      returnText = '-';
+    }
+    return returnText;
+  }
 }

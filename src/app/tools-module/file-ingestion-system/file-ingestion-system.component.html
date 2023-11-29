@@ -18,7 +18,7 @@
                                 </div>
                                 <div class="file-details-wrapper d-flex flex-column justify-content-between pb-1">
                                     <div class="d-flex flex-column justify-content-start">
-                                        <div style="max-width: 150px;" class="d-color t-14 mb-1" [appEllipses]="file['name']">
+                                        <div style="max-width: 150px;" class="d-color t-14 mb-1 text-truncate" [tooltip]="file['name']">
                                             {{ file['name'] }}
                                         </div>
                                         <div class="row m-0 sg-color t-10">

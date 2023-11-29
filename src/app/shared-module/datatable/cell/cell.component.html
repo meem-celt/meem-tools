@@ -6,7 +6,7 @@
     <span *ngIf="cellColumn.columnType==='rawFullText'" [ngClass]="endAction ? 'end-date' : ''" 
         class="w-100 show-all-text">{{ cellValue }}</span>
     <div *ngIf="cellColumn.columnType === 'urlLink'" [ngClass]="endAction ? 'end-date' : ''" class="d-flex flex-row">
-        <span (click)="openInNewTab(cellValue)" [tooltip]="cellValue" [hideTooltip]="true" style="max-width: 200px"
+        <span (click)="openInNewTab(cellValue)" [tooltip]="cellValue" style="max-width: 200px"
             class="t-12 cursor pb-color me-2 text-truncate">{{ cellValue }}</span>
         <span (click)="openInNewTab(cellValue)" class="icon3-redirect ic-12 pb-color cursor"></span>
     </div>
@@ -25,7 +25,7 @@
             {{ cellValue | formatNumberCommas : {'type':'number'} }}</span>
     </span>
     <span *ngIf="cellColumn.columnType==='array'" [ngClass]="endAction ? 'end-date' : ''" [tooltip]="cellValue"
-        [isArray]="true" class="w-100 text-truncate">{{ cellValue }}</span>
+        class="w-100 text-truncate">{{ arrayTruncate(cellValue) }}</span>
     <span *ngIf="cellColumn.columnType==='currency'" class="d-flex align-items-center">
         <span tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency} }}"
             placement="top" container="body" [ngClass]="endAction ? 'end-date' : ''"
