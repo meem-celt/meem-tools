@@ -47,7 +47,7 @@ export class LeadSummaryTabComponent {
     const params = { 'fields' : this.fields, 'lead': this.id, 'start': this.start };
     this.service.getLineItemCore(this.service.toQueryParams(params)).subscribe({ next: result => {
       this.lineItemCount = result.recordsTotal;
-      this.start = result.next ? this.start++ : null;
+      this.start = result.next ? (this.start + 10) : null;
       if (result.results.length) {
         result.results.forEach((lineItem: any) => {
           let data = {};
