@@ -18,7 +18,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
   @Output() public name = new EventEmitter<string>();
   @Input() parameters;
   @Input() id;
-  disabled: boolean = false;
+  disabled = false;
   reportTypeForm: UntypedFormGroup;
   dropdownField: BaseInputField<any>[];
   reportFilterForm: UntypedFormGroup;
@@ -28,6 +28,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
   formMeta = null;
   page: string = 'globalReportPane';
   sumbitted = false;
+  clicked = false;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
@@ -174,6 +175,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
     if (filteredObjects.length > 0) {
       const firstElementWithError = this.el.nativeElement.querySelector('#' + filteredObjects[0] + "_field");
       this.scrollTo(firstElementWithError);
+      this.clicked = false;
       return;
     }
     if (this.reportFilterForm.valid) {
@@ -238,9 +240,13 @@ export class ReportFormComponent implements OnInit, OnChanges {
           this.cdr.detectChanges();
         }, error: error => {
           this.sumbitted = false;
+          this.clicked = false;
+          this.cdr.detectChanges();
         }});
         this.mixPanelReportGeneratedEvent(params);
       }
+    } else {
+      this.clicked = false;
     }
   }
 
@@ -261,6 +267,8 @@ export class ReportFormComponent implements OnInit, OnChanges {
       },
       error: () => {
         this.sumbitted = false;
+        this.clicked = false;
+        this.cdr.detectChanges();
       }
     });
   }

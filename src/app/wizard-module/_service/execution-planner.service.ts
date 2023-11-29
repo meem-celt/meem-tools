@@ -76,7 +76,7 @@ export class ExecutionPlannerService {
             let params = this.simpleBulkService.setParams(parentFormGroup, meta);
             this.dataShare.setLoaderState({ loading: true });
             const api = meta?.apiType === 'get' ? this.api.getBaseURL(meta.url + this.api.toQueryParams(params)) : this.api.postBaseURL(meta.url, this.api.toQueryParams(params));
-            lastValueFrom(api).then(result => {
+            lastValueFrom(api).then(async result => {
               if (result?.meta_data && Array.isArray(result?.data)) {
                 if (Array.isArray(meta?.updateDataKeys) && Array.isArray(meta?.['enableKeysOnUpdate'])) {
                   meta.updateDataKeys.forEach(el => {
@@ -91,6 +91,9 @@ export class ExecutionPlannerService {
                 }
                 let overALlErrors = result.data.filter(el => el.hasOwnProperty('over_all_errors'));
                 result.data = result.data.filter(el => !el.hasOwnProperty('over_all_errors'));
+                if(this.meta?.['isTargetingData']) {
+                  result.data = await this.simpleBulkService.getTargetingData(result.data, this.meta['isTargetingData']);
+                }
                 this.simpleBulkService.removeNonAssociatedData(extraMeta);
                 this.simpleBulkService.addValues(result.data, extraMeta);
                 this.setWarningsInSecondForm(extraMeta, overALlErrors);

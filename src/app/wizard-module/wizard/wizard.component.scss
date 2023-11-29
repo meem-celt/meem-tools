@@ -86,3 +86,14 @@
         border-radius: 6px !important;
     }
 }
+
+.left-arrow {
+    bottom : 80px;
+    left: 36px;
+}
+
+.right-arrow {
+    bottom : 80px;
+    right: 36px;
+    transform: rotate(180deg);
+}

@@ -7,6 +7,7 @@ export class TooltipDirective implements OnChanges {
     @Input() tooltip: string;
     @Input() placement: string;
     tooltipElement: HTMLElement;
+    id: number;
 
     constructor(private cell: ElementRef, private renderer: Renderer2) { }
 
@@ -44,7 +45,7 @@ export class TooltipDirective implements OnChanges {
     hide() {
         this.renderer.removeClass(this.tooltipElement, 'ng-tooltip-show');
         if (document.body && this.tooltipElement) {
-            this.renderer.removeChild(document.body, this.tooltipElement);
+            this.renderer.removeChild(document.body, document.getElementById(this.id.toString()));
             this.tooltipElement = null;
         }
         window.removeEventListener('scroll', this.scrollEvent, true);
@@ -53,6 +54,8 @@ export class TooltipDirective implements OnChanges {
     create() {
         window.addEventListener('scroll', this.scrollEvent, true);
         this.tooltipElement = this.renderer.createElement('span');
+        this.id = new Date().getTime();
+        this.renderer.setProperty(this.tooltipElement, 'id', this.id);
         this.renderer.setProperty(this.tooltipElement, 'innerHTML', this.tooltip);
         this.renderer.appendChild(document.body, this.tooltipElement);
         this.renderer.addClass(this.tooltipElement, 'ng-tooltip');

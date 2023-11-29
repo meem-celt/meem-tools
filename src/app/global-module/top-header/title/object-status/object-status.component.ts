@@ -1,22 +1,11 @@
-import { Component, OnInit, Input, ChangeDetectorRef, SimpleChanges, OnChanges } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
+import { Component, Input } from '@angular/core';
 
 @Component({
   selector: 'app-object-status',
   templateUrl: './object-status.component.html',
   styleUrls: ['./object-status.component.scss']
 })
-export class ObjectStatusComponent implements OnInit {
+export class ObjectStatusComponent {
   @Input() widgetStatus: any;
-  data: any;
-
-  constructor() { }
-
-  ngOnInit() {
-    this.getStatus();
-  }
-
-  getStatus() {
-    this.data = this.widgetStatus;
-  }
+  @Input() states_dict: any;
 }

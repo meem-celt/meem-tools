@@ -6,10 +6,7 @@ import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'cell-information',
-  templateUrl: './information.component.html',
-  host: {
-    class: 'ms-2'
-  }
+  templateUrl: './information.component.html'
 })
 export class InformationComponent implements OnChanges {
   @Input() config: any;

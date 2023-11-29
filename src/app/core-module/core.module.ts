@@ -17,6 +17,7 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
 import { AdDetailComponent } from './ad-detail/ad-detail.component';
 import { AdDeliveryStatusComponent } from './ad-detail/ad-delivery-status/ad-delivery-status.component';
 import { DashboardModule } from '../dashboard-module/dashboard.module';
+import { TilesComponent } from './lead-detail/delivery-status/delivery-cards/tiles/tiles.component';
 
 @NgModule({
   declarations: [
@@ -32,7 +33,8 @@ import { DashboardModule } from '../dashboard-module/dashboard.module';
     ProposalDetailComponent,
     ProposalLineItemDetailComponent,
     AdDetailComponent,
-    AdDeliveryStatusComponent
+    AdDeliveryStatusComponent,
+    TilesComponent
   ],
   imports: [
     CommonModule,

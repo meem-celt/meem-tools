@@ -1,5 +1,5 @@
 import { Component, Injector, Input } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
+import { UntypedFormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { format, isSameDay } from 'date-fns/esm';
 import { Subscription, combineLatest } from 'rxjs';
@@ -7,6 +7,7 @@ import { debounceTime, startWith } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UserService } from 'src/app/_services/user.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { BaseInputField } from '../custom-forms/base-input.field';
 
@@ -26,14 +27,17 @@ export class ParentComponent {
   changeListenerSubscriber: Subscription;
   valueChangeCount = 0; // Do not remove. Used in eval_code.
   Utility = Utility;
+  userService: UserService;
   initialFieldValue;
   currentMetaData = {};
   utilityService: UtilsService;
+  Validators = Validators;
   
-  constructor(private injectorObj: Injector) {
+  constructor(private injectorObj: Injector,) {
     this.dataShareService = this.injectorObj.get(DataShareService);
     this.apiService = this.injectorObj.get(ApiService);
     this.routeService = this.injectorObj.get(Router);
+    this.userService = this.injectorObj.get(UserService);
     this.utilityService = this.injectorObj.get(UtilsService);
   }
 
@@ -123,8 +127,9 @@ export class ParentComponent {
   setParamsByMeta(metaData, res) {
     const meta = metaData?.[res.key] ?? {};
     if (meta?.['mapKey'] && meta['valueKey']) {
-      if (res?.data?.hasOwnProperty(meta['valueKey'])) {
-        this.setParamsWithGetData({ [meta.mapKey]: res.data[meta['valueKey']] });
+      if (res?.data?.hasOwnProperty(meta['valueKey']) || Array.isArray(res.data)) {
+        const value = res?.data?.hasOwnProperty(meta['valueKey']) ? res.data[meta['valueKey']] : Array.isArray(res.data) ? res.data.map(el => el[meta['valueKey']]) : '';
+        this.setParamsWithGetData({ [meta.mapKey]: value });
       }
       if (meta['valueType'] === 'date' && Utility.isValidDate(res.data)) {
         let date = Utility.dateFormat(res.data);
@@ -206,7 +211,7 @@ export class ParentComponent {
   }
 
   processValueUsingValueListener() {
-    if (this.fields.metaData?.processValueUsingValuelistner) {
+    if (this.fields.metaData?.processValueUsingValuelistner && (!this.fields.metaData?.noEdit || !this.form['isEditForm'])) {
       const lookUpKeys = this.fields.metaData?.processValueUsingValuelistner?.lookUpKeys;
       const eval_code = this.fields.metaData?.processValueUsingValuelistner?.eval;
       let lookUpKeysChangeListener = {};
@@ -224,10 +229,42 @@ export class ParentComponent {
           let Utility = this.Utility;
           let api = this.apiService;
           let dataShare = this.dataShareService;       
+          let Validators = this.Validators;
           eval(eval_code);  
         });
     }
   }
+
+  setDefaultLoggedInUser() {
+    if (this.fields && this.fields.metaData && this.fields.metaData['setDefaultLoggedInUser']) {
+      this.apiService.getBaseURL(eval(this.fields.metaData?.["url"])).subscribe(salesPerson => {
+        if (salesPerson.results.length) {
+          this.form.controls[this.fields.key].setValue(salesPerson.results?.[0]);
+        }
+      });
+    }
+  }
   
   isLegendVisible = () => this.fields?.metaData?.['showLegends'];
+
+  toggleMandatoryBasedOnFieldData() {
+    if (this.fields?.metaData?.['toggleMandatoryBasedOnFieldData']) {
+      const lookUpKey = this.fields.metaData['toggleMandatoryBasedOnFieldData']['lookUpKey'];
+      if (this.form?.controls?.[lookUpKey]) {
+        this.form.controls[lookUpKey].valueChanges.subscribe(change => {
+          let check: boolean;
+          if (this.fields.metaData['toggleMandatoryBasedOnFieldData']?.['inequalityValue']) {
+            check = change?.name != this.fields.metaData['toggleMandatoryBasedOnFieldData']['value'];
+          } else {
+            check = change?.name == this.fields.metaData['toggleMandatoryBasedOnFieldData']['value'];
+          }
+          if (check) {
+            this.utilityService.toggleValidators(this.form, this.fields, [Validators.required], "add");
+          } else {
+            this.utilityService.toggleValidators(this.form, this.fields, [Validators.required], "remove");
+          }
+        })
+      }
+    }
+  }
 }
