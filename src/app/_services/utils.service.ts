@@ -1064,4 +1064,23 @@ export class UtilsService {
     }
     return targetingData;
   }
+
+  getTooltipText(fields, value, data?) { // Do not remove input param as used in eval function
+    if (fields && fields.hasOwnProperty('metaData') && fields.metaData.hasOwnProperty('labelTooltip')
+      && Object.keys(data).length > 0 && Object.keys(data).every(key => data[key])) {
+      return eval(fields.metaData.labelTooltip);
+    } else if (fields.metaData?.['setToolTipByFieldValue']?.['eval']) {
+      /*
+      Add value of field as tooltip
+      "setToolTipByFieldValue" : {
+        "eval" : "value?.meta_data?.freeText ? 'Notes : ' + value.meta_data.freeText : ''"
+      }
+      */
+      return Utility.protectedEval(fields.metaData['setToolTipByFieldValue']['eval'], value);
+    } else if (!fields.metaData.hasOwnProperty('appendText')) {
+      return fields.metaData.labelTooltip;
+    }
+    return null;
+  }
+
 }
