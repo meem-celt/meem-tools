@@ -46,6 +46,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   firstLoadValueSet: Subscription;
   readOnlyMultipleInputSubscription: Subscription;
   permissionSubscription: Subscription;
+  isFomEditableArr = [];
 
   constructor(private fieldCS: FieldControlService, private api: ApiService,
     private cdr: ChangeDetectorRef, private utilService: UtilsService,
@@ -86,10 +87,21 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     }
     this.permissionSubscription = this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
-    })
+    });
     this.firstLoadValueSet = this.form.controls[this.fields.key].valueChanges.subscribe(result => {
       if (result && this.formFields.length == 0) {
         this.setValueOnFirstLoad(result);
+      }
+      if (Array.isArray(result) && result.length > 0 && result.length !== this.isFomEditableArr.length) {
+      /* 
+        Condition is to check if each row(form) of form array is editable or not based upon some field value.
+        This will be called on time of initialization, removal of form, addition of form or duplication of form.
+        
+        (result.length !== this.isFomEditableArr.length) -> This condition will make sure that the below function is 
+        called only once or twice (initialization, add, remove or duplicate) only and not on other changes done to form
+        array.
+      */
+        this.checkIfFormEditable(result);
       }
     });
   }
@@ -230,7 +242,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     if (this.meta?.delete && index < this.array.value.length && this.array.value[index][deleteKey] && !isNaN(this.array.value[index][deleteKey])) {
       if (this.meta?.delete?.checkIfDeleteValid?.keyMapping && Array.isArray(this.meta.delete.checkIfDeleteValid.keyMapping)) {
         const keyMappingArr = this.meta.delete.checkIfDeleteValid.keyMapping;
-        const isDeleteAllowed = keyMappingArr.some(obj => obj?.key && obj?.value && this.array.value[index].hasOwnProperty(obj.key) && this.array.value[index]?.[obj.key] && ((this.array.value[index]?.[obj.key]).toString() === (obj.value).toString()));
+        const isDeleteAllowed = keyMappingArr.some(obj => obj?.key && obj.hasOwnProperty('value') && this.array.value[index].hasOwnProperty(obj.key) && !Utility.checkIfNullOrUndefined(this.array.value[index]?.[obj.key]) && ((this.array.value[index]?.[obj.key]).toString() === (obj.value).toString()));
         if (isDeleteAllowed) {
           this.meta.delete.checkIfDeleteValid?.snackBarMessage ? this.utilService.setToast(this.meta.delete.checkIfDeleteValid.snackBarMessage) : '';
           return;
@@ -310,6 +322,30 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     this.multiInputFieldAction.emit({ action: 'Delete' });
   }
 
+  checkIfEditableBasedOnValue(index) {
+    let isEditable = true;
+      /*
+      check if form is editable based on fieldValue
+        "checkIfEditableBasedOnFieldValue": {
+          "lookUpKey": "is_editable",
+          "value": "false"
+        }
+      */
+    if(this.meta?.checkIfEditableBasedOnFieldValue?.lookUpKey) {
+      const key = this.meta.checkIfEditableBasedOnFieldValue.lookUpKey;
+      if (this.array?.value?.[index].hasOwnProperty(key) && !Utility.checkIfNullOrUndefined(this.array.value[index][key])) {
+        isEditable = (this.array.value[index][key].toString() === (this.meta.checkIfEditableBasedOnFieldValue.value).toString()) ? false : true;
+      }
+    }
+    return isEditable;
+  }
+
+  checkIfFormEditable(result) {
+    if(this.meta?.checkIfEditableBasedOnFieldValue) {
+      this.isFomEditableArr = result.map((el,index) => this.checkIfEditableBasedOnValue(index));
+    }
+  }
+      
   ngOnDestroy(): void {
     if (this.readOnlyMultipleInputSubscription) {
       this.readOnlyMultipleInputSubscription.unsubscribe();
