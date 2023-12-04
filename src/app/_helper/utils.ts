@@ -522,4 +522,13 @@ export class Utility {
     }
     return date;
   }
+
+  static protectedEval(evalCode, value?) {
+    return eval(evalCode);
+  }
+
+  static checkIfNullOrUndefined(value) {
+    return value === null || value === undefined;
+  }
+  
 }
