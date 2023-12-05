@@ -52,7 +52,8 @@ export class SimpleBulkOperationServiceMultipleTabs {
           formData['startDate'] = Utility.getMinOrMaxDate(formData.lineItem, 'startDate', 'min');
           let overAllGoals = [];
           formData.lineItem.map(({ goals }) => overAllGoals = [...overAllGoals, ...goals]).flat();
-          formData['endDate'] = overAllGoals.length > 0 ? Utility.getMinOrMaxDate(overAllGoals, 'endDate', 'max') : Utility.getMinOrMaxDate(formData.lineItem, 'endDate', 'max');
+          const finalData = overAllGoals.length > 0 ? [...overAllGoals, ...formData.lineItem] : formData.lineItem;
+          formData['endDate'] =  Utility.getMinOrMaxDate(finalData, 'endDate', 'max');
         }
         formData = summaryWidgetMeta?.isReportApi.setReportDataByEval ? eval(summaryWidgetMeta.isReportApi.setReportDataByEval) : formData;
         overAllParams = this.metricService.setParams(summaryWidgetMeta.isReportApi.reportParams, formData);
