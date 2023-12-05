@@ -1892,9 +1892,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   openBulkEditModal() {
-    if (this.dataTableMeta?.isBulkEditEntityMeta?.option) {
+    if (this.dataTableMeta?.bulkEditEntityMeta?.option) {
       this.handleRightClickSelection({
-        'option': this.dataTableMeta?.isBulkEditEntity?.option,
+        'option': this.dataTableMeta.bulkEditEntityMeta.option,
         'data': {}
       });
     }
