@@ -131,13 +131,11 @@ export class ParentComponent {
         const value = res?.data?.hasOwnProperty(meta['valueKey']) ? res.data[meta['valueKey']] : Array.isArray(res.data) ? res.data.map(el => el[meta['valueKey']]) : '';
         this.setParamsWithGetData({ [meta.mapKey]: value });
       }
-      if (meta['valueType'] === 'date') {
-        this.setParamsWithGetData({ [meta.mapKey]: res.data });
-      }
-      if (meta['valueType'] === 'date' && Utility.isValidDate(res.data)) {
-        let date = Utility.dateFormat(res.data);
-        date = date.includes(',') ? date.concat(',' + date) : date;
-        this.setParamsWithGetData({ [meta.mapKey]: date + ',' + date });
+      if (meta['valueType'] === 'date' && (Utility.isValidDate(res.data)) ||
+        (typeof (res.data) === 'string' && res.data?.includes(',') && Utility.isValidDate(new Date(res.data.split(',')[0])))) {
+        let date = typeof (res.data) === 'string' && res.data?.includes(',') ? res.data : Utility.dateFormat(res.data);
+        date = !date.includes(',') ? date.concat(',' + date) : date;
+        this.setParamsWithGetData({ [meta.mapKey]: date });
       }
     }
   }
