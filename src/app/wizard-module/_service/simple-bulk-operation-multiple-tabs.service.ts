@@ -66,7 +66,7 @@ export class SimpleBulkOperationServiceMultipleTabs {
       }
       this.api.postBaseURL(summaryWidgetMeta.url, overAllParams).subscribe({
         next: result => {
-          this.metaDataConfigData.emit(result);
+          this.metaDataConfigData.emit(Array.isArray(result) ? result[0] : result);
         }, error: error => {
           this.metaDataConfigData.emit({});
         }
