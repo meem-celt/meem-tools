@@ -21,10 +21,11 @@ export class ReportPaneComponent implements OnInit {
   contextName: string
   name: string
   id: number;
+  formName: string
 
   constructor(private router: Router, private api: ApiService, private dataShare: DataShareService) { }
 
-  ngOnInit() {
+  ngOnInit(): void {
     let activeUrl: any;
     [activeUrl, this.id] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
     activeUrl = activeUrl.split('/');
@@ -32,6 +33,9 @@ export class ReportPaneComponent implements OnInit {
       this.isContextualReportPage = true;
       this.page = activeUrl[activeUrl.length - 1];
       this.getData();
+      this.formName = this.page + 'ReportForm';
+    } else {
+      this.formName = 'globalReportForm';
     }
   }
 
