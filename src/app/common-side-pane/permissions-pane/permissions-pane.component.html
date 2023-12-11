@@ -2,8 +2,8 @@
     <div class="ms-3 d-flex justify-content-between align-items-start">
         <div class="d-flex flex-row align-items-center">
             <div class="row d-flex flex-column mx-2">
-                <div class="sbh-20 d-color text-nowrap" *ngIf="data.name"
-                    [ngStyle]="expandSidePane?{'width':'500px'}:{'width':'350px'}" appEllipses>
+                <div class="sbh-20 d-color text-nowrap text-truncate" *ngIf="data.name"
+                    [ngStyle]="expandSidePane?{'width':'500px'}:{'width':'350px'}" [tooltip]="data.name">
                     {{ data.name }}
                 </div>
                 <div class="sbh-10 d-color mt-2 op-5">

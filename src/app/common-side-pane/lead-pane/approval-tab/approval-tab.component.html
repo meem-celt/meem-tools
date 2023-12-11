@@ -14,7 +14,7 @@
         <div accordion-heading>
           <div class="d-flex align-items-center">
             <div class="d-flex align-items-center col-8 ps-0">
-              <div class="text-nowrap sbh-14 black-color fw-400" style="max-width: 150px;" appEllipses placement="left">
+              <div class="text-nowrap sbh-14 black-color fw-400 text-truncate" style="max-width: 150px;" [tooltip]="element.name" placement="left">
                 {{element.name }}</div>
               <div class="text-nowrap ps-3 sbh-12 sg-color fw-400 d-flex align-items-center">
                 <div *ngIf="element.isApproved" class="number-oval fs-16"><span

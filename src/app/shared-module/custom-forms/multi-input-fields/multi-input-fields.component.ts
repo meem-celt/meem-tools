@@ -44,6 +44,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   isVertical: boolean;
   isDuplicate: boolean;
   firstLoadValueSet: Subscription;
+  readOnlyMultipleInputSubscription: Subscription;
+  permissionSubscription: Subscription;
   isFomEditableArr = [];
 
   constructor(private fieldCS: FieldControlService, private api: ApiService,
@@ -57,7 +59,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     this.style = this.meta?.style;
     this.url = this.fields.url;
     this.getFormGroup();
-    this.dataShare.getReadOnlyMultiInput().subscribe((result: any) => {
+    this.readOnlyMultipleInputSubscription = this.dataShare.getReadOnlyMultiInput().subscribe((result: any) => {
       this.checkUrl = result.url !== this.currentURL; 
       if (result.hasOwnProperty('readOnly')) {
         this.readOnly = result?.readOnly;
@@ -83,7 +85,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     if (this.fields?.metaData?.isDuplicate) {
       this.isDuplicate = this.fields.metaData.isDuplicate;
     }
-    this.dataShare.getPermission().subscribe(permission => {
+    this.permissionSubscription = this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
     });
   }
@@ -345,6 +347,18 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   checkIfFormEditable(result) {
     if(this.meta?.checkIfEditableBasedOnFieldValue) {
       this.isFomEditableArr = result.map((el,index) => this.checkIfEditableBasedOnValue(index));
+    }
+  }
+      
+  ngOnDestroy(): void {
+    if (this.readOnlyMultipleInputSubscription) {
+      this.readOnlyMultipleInputSubscription.unsubscribe();
+    }
+    if (this.permissionSubscription) {
+      this.permissionSubscription.unsubscribe();
+    }
+    if (this.firstLoadValueSet) {
+      this.firstLoadValueSet.unsubscribe();
     }
   }
 }

@@ -1,4 +1,4 @@
-import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, OnDestroy, Injector } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, OnDestroy, Injector } from '@angular/core';
 import { debounceTime, distinctUntilChanged, startWith, pairwise } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -979,8 +979,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     }
   }
 
-  @HostListener('scroll') scroll() {
-    let obj = document.getElementById('typehead-dropdown-scroller');
+  scroll(event: any) {
+    let obj = event.target;
     let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
     if ((objScrollHeight / (obj.scrollHeight - obj.offsetHeight)) * 100 > 97) {
       this.getData();

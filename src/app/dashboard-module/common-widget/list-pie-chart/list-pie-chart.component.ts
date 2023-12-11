@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ElementRef, ViewChild, HostListener, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Input, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { format, formatDistance, addDays, subDays, isSameDay, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, isPast, differenceInDays, differenceInSeconds } from 'date-fns/esm';
 import { EChartsOption } from 'echarts';
@@ -500,8 +500,8 @@ export class ListPieChartComponent implements OnInit {
     window.open(window.location.protocol + "//" + window.location.host + "/" + environment.base_url + url);
   }
 
-  @HostListener('scroll') scroll() {
-    let obj = this.scroller.nativeElement;
+  scroll(event: any) {
+    let obj = event.target;
     let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
     if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight)) {
       this.fetchNextData();
