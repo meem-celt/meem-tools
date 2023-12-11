@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ParentComponent } from 'src/app/shared-module/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
-import { lastValueFrom, Subscription } from 'rxjs';
+import { fromEvent, lastValueFrom, Observable, Subscription } from 'rxjs';
 import { addDays, toDate, isFuture, isPast, isToday } from 'date-fns/esm';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -41,6 +41,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   subscription_4: Subscription;
   subscription_5: Subscription;
   subscription_6: Subscription;
+  mouseDownClickOutsideObservable: Observable<Event> = null;
+  clickOutsideSubscription: Subscription;
   
   constructor(private service: ApiService,
     private route: Router,
@@ -769,23 +771,19 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   addListener() {
-    if (this.show) {
-      document.addEventListener('click', this.handler.bind(this));
-    } else {
-      document.removeEventListener('click', this.handler.bind(this));
-    }
-  }
-
-  handler(event: PointerEvent): void {
-    if (this.show) {
-      if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
-        this.show ? this.form.controls[this.fields.key].markAsTouched() : '';
-        this.show = false;
-      } else if (!this.show) {
-        this.fetchDropdOwnData = false;
+    this.mouseDownClickOutsideObservable = fromEvent(document, 'mousedown');
+    this.clickOutsideSubscription = this.mouseDownClickOutsideObservable.subscribe(e => {
+      if (this.show) {
+        if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
+          this.show ? this.form.controls[this.fields.key].markAsTouched() : '';
+          this.show = false;
+          this.clickOutsideSubscription.unsubscribe();
+        } else if (!this.show) {
+          this.fetchDropdOwnData = false;
+        }
+        this.cdr.detectChanges();
       }
-      this.cdr.detectChanges();
-    }
+    });
   }
 
   getValue() {
@@ -1223,6 +1221,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     }
     if(this.subscription_6) {
       this.subscription_6.unsubscribe();
+    }
+    if(this.clickOutsideSubscription) {
+      this.clickOutsideSubscription.unsubscribe();
     }
   }
 }
