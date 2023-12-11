@@ -28,7 +28,7 @@
             (changeTab)="tab = $event; tab == 1 ? markReportsRead() : null"></app-pane-tabs>
 
         <div *ngIf="tab === 0" class="px-4" style="overflow-y: scroll; overflow-x: hidden; height: calc(100% - 180px);">
-            <app-report-form [page]="page" [id]="id" (submitted)="tab = 1"></app-report-form>
+            <app-report-form [formName]="formName" [page]="page" [id]="id" (submitted)="tab = 1"></app-report-form>
         </div>
 
         <div *ngIf="tab === 1">
