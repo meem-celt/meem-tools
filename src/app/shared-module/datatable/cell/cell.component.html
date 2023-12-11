@@ -262,6 +262,7 @@
         </ng-container>
     </div>
     <cell-information [config]="cellColumn" [data]="data"></cell-information>
+    <app-voiro-object-status *ngIf="cellColumn.columnType==='voiroObjectState'" [states_dict]="cellValue" [darkMode]="false"></app-voiro-object-status>
     <span *ngIf="cellColumn?.meta?.['isShowPopUp']" class="icon3-info-3 fs-16 ms-1 cursor"
             (mouseenter)="setPopupData($event,true);" (mouseleave)="setPopupData($event,false);"></span>
 </div>

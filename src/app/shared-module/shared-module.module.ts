@@ -175,6 +175,7 @@ import { StatusIconComponent } from './custom-forms/status-icon/status-icon.comp
 import { NgxEchartsModule } from 'ngx-echarts';
 import { InformationComponent } from './datatable/cell/information/information.component';
 import { CustomFormButtonComponent } from './custom-forms/multi-input-fields/custom-form-button/custom-form-button.component';
+import { VoiroObjectStatusComponent } from './voiro-object-status/voiro-object-status.component';
 import { BulkCreateUpdateEntityComponent } from './datatable/bulk-create-update-entity/bulk-create-update-entity.component';
 
 @NgModule({
@@ -332,6 +333,7 @@ import { BulkCreateUpdateEntityComponent } from './datatable/bulk-create-update-
     StatusIconComponent,
     InformationComponent,
     CustomFormButtonComponent,
+    VoiroObjectStatusComponent,
     BulkCreateUpdateEntityComponent
   ],
   imports: [
@@ -414,7 +416,8 @@ import { BulkCreateUpdateEntityComponent } from './datatable/bulk-create-update-
     LoaderComponent,
     PopupInfoComponent,
     SimpleDatatableComponent,
-    StatusIconComponent
+    StatusIconComponent,
+    VoiroObjectStatusComponent
   ],
   providers: [
     FormatNumberPipe,

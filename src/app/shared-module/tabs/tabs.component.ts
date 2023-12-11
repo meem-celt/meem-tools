@@ -126,31 +126,31 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
     });
 
     this.tabReloadSubscription = this.dataShare.getTabReload().subscribe(result => {
-      let name = result?.['displayName'] ?? result?.['name'] ?? result;
       if (result) {
-        const tabAlreadyExistIndex = this.result?.[0]?.tab?.findIndex((el: any) => { 
-          return el.displayName === name || el.name === name
-        }) ?? -1;
-        if (tabAlreadyExistIndex > -1 && this.result?.[0]?.tab?.[tabAlreadyExistIndex]?.displayName) {
-          if (result['fromQuery'] && !this.data.length) {
-            this.loadFromSubscription = result['name'];
+        let name = result?.['displayName'] ?? result?.['name'] ?? result;
+        if (this.result) {
+          const tabAlreadyExistIndex = this.result?.[0]?.tab?.findIndex((el: any) => { 
+            return el.displayName === name || el.name === name;
+          }) ?? -1;
+          if (tabAlreadyExistIndex > -1 && this.result?.[0]?.tab?.[tabAlreadyExistIndex]?.displayName) {
+            this.loadTabFromSubscription(this.result[0].tab[tabAlreadyExistIndex].displayName);
             return;
           }
-          this.loadTabFromSubscription(this.result[0].tab[tabAlreadyExistIndex].displayName);
-          return;
+          this.service.getWidgetTabConfigurations(name).subscribe(config => {
+            if (config.results.length > 0) {
+              let newTab = config.results[0];
+              this.removeEntityTab();
+              this.showEntityTab = true;
+              this.entityTabData = newTab;
+              this.entityTabData.controlType = 'datatable';
+              this.appendEntityTab();
+              this.loadTab(newTab, false, true);
+              this.cdr.detectChanges();
+            }
+          });
+        } else {
+          this.loadFromSubscription = name;
         }
-        this.service.getWidgetTabConfigurations(name).subscribe(config => {
-          if (config.results.length > 0) {
-            let newTab = config.results[0];
-            this.removeEntityTab();
-            this.showEntityTab = true;
-            this.entityTabData = newTab;
-            this.entityTabData.controlType = 'datatable';
-            this.appendEntityTab();
-            this.loadTab(newTab, false, true);
-            this.cdr.detectChanges();
-          }
-        });
       }
     });
 
@@ -773,7 +773,7 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
       if (this.data && this.data[0] && !this.entityTabload) {
         this.getTabCount();
         if (this.loadFromSubscription) {
-          let tab = this.data.find(item => item.displayName ? item.displayName === this.loadFromSubscription : item.name === this.loadFromSubscription);
+          let tab = this.data.find(item => (item?.displayName ?? item.name) === this.loadFromSubscription);
           if (tab) {
             this.loadTab(tab);
           } else {

@@ -13,6 +13,7 @@ import { Utility } from '../_helper/utils';
 import { environment } from 'src/environments/environment';
 import { differenceInMinutes } from 'date-fns/esm';
 import { BaseInputField } from '../shared-module/custom-forms/base-input.field';
+import { FormGroup } from '@angular/forms';
 
 @Injectable({
   providedIn: 'root'
@@ -1014,6 +1015,20 @@ export class UtilsService {
     return isActionAllowed;
   }
 
+  toggleValidators(form: FormGroup, field: any, validator: any[], action: string) {
+    switch (action) {
+      case "add":
+        field['required'] = true;
+        form.controls[field.key].addValidators(validator);
+        break;
+      case "remove":
+        field['required'] = false;
+        form.controls[field.key].removeValidators(validator);
+        break;
+    }
+    form.controls[field.key].updateValueAndValidity();
+  }
+  
   getParamsFromFragment(url) {
     let returnParams = {};
     const params: [] = url.split("#")[1].split("&");
@@ -1025,4 +1040,47 @@ export class UtilsService {
     })
     return returnParams;
   }
+
+  async getVoiroTargetingServers() {
+    let voiroTargetingServer = ['Search', 'Display', 'PLA'];
+    await lastValueFrom(this.preferences.getPreferences()).then(preferences => {
+      let index = preferences.findIndex(preference => preference['name'] == 'voiroTargetingServer');
+      if (index > -1) {
+        voiroTargetingServer = preferences[index]['value'].split(',');
+      }
+    })
+    return voiroTargetingServer;
+  }
+
+  async getTargetingData(adServer, id, data ) {
+    let targetingData = {};
+    let voiroTargetingServers = await this.getVoiroTargetingServers();
+    if (voiroTargetingServers.includes(adServer)) {
+      await lastValueFrom(this.service.getVoiroTargetingByAdServer(id)).then((res:any) => {
+        targetingData = res?.results?.[0]?.targeting_json ?? {};
+      });
+    } else {
+      targetingData = data.targetingJSON;
+    }
+    return targetingData;
+  }
+
+  getTooltipText(fields, value, data?) { // Do not remove input param as used in eval function
+    if (fields && fields.hasOwnProperty('metaData') && fields.metaData.hasOwnProperty('labelTooltip')
+      && Object.keys(data).length > 0 && Object.keys(data).every(key => data[key])) {
+      return eval(fields.metaData.labelTooltip);
+    } else if (fields.metaData?.['setToolTipByFieldValue']?.['eval']) {
+      /*
+      Add value of field as tooltip
+      "setToolTipByFieldValue" : {
+        "eval" : "value?.meta_data?.freeText ? 'Notes : ' + value.meta_data.freeText : ''"
+      }
+      */
+      return Utility.protectedEval(fields.metaData['setToolTipByFieldValue']['eval'], value);
+    } else if (!fields.metaData.hasOwnProperty('appendText')) {
+      return fields.metaData.labelTooltip;
+    }
+    return null;
+  }
+
 }

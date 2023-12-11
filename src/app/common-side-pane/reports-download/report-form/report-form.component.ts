@@ -103,6 +103,7 @@ export class ReportFormComponent {
       },
       error: () => {
         this.sumbitted = false;
+        this.cdr.detectChanges();
       }
     });
   }

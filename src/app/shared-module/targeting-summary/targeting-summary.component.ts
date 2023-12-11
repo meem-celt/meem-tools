@@ -869,11 +869,26 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
             "displayName": this.displayNameMap[key]
           });
         }      
-      } else if (key === "freeText") {
+      } else if (key === "freeText" || key === 'free_text_targeting') {
         if (targetingDetails[key]) {
           var temp = `
           <div class="d-flex my-3 mx-2">
             <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${targetingDetails[key]} </div>
+          </div>
+          `;
+          if (temp) {
+            this.table.push({
+              "table": temp,
+              "code": 'comments',
+              "displayName": this.displayNameMap[key]
+            });
+          }
+        }
+      } else if (key === 'gender_targeting') {
+        if (targetingDetails[key]) {
+          var temp = `
+          <div class="d-flex my-3 mx-2">
+            <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${targetingDetails[key].map(el => el.name).join(',')} </div>
           </div>
           `;
           if (temp) {

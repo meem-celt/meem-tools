@@ -884,7 +884,11 @@ export class FieldControlService {
                     newObj ={...newObj, ...this.toValues(fieldConfig, {[key] : newObj[key]})};
                   } else if (Array.isArray(newObj[key]) && newObj[key].length > 0) {
                     if (newObj[key].length > 0 && newObj[key][0].hasOwnProperty('id')) {
-                      newObj[key] = newObj[key].filter(el => el.id).map(el => el.id);
+                      if(fieldConfig?.[0]?.['metaData']?.['setAsJSONData']) {
+                        newObj[key] = newObj[key].filter(el => el.id).map(el => el = {'id' : el.id, 'name': el.name});
+                      } else {
+                        newObj[key] = newObj[key].filter(el => el.id).map(el => el.id);
+                      }
                     }
                   }
                 }

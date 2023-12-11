@@ -76,7 +76,8 @@ export class IconHtmlPipe implements PipeTransform {
       
       case "Queued":
       case "queued":
-      case "QUEUED":    
+      case "QUEUED": 
+      case "paused":   
         html = `
             <span class="icon3-pending-in-queue ${customClasses ? customClasses : ''}"></span>
             `
@@ -93,6 +94,7 @@ export class IconHtmlPipe implements PipeTransform {
         break;
 
       case "Pending Approval":
+      case "not_sent_for_approval":
       html = `
           <span class="icon2-pending ${customClasses ? customClasses : ''}"></span>
           `
@@ -105,6 +107,7 @@ export class IconHtmlPipe implements PipeTransform {
         break;
 
       case "Pending Push":
+      case "future_live_goals_created_and_not_pushed":
       html = `
           <span class="icon2-pending-pushed ${customClasses ? customClasses : ''}"></span>
           `
@@ -117,6 +120,7 @@ export class IconHtmlPipe implements PipeTransform {
         break;
 
       case "Pushed":
+      case "future_live_goals_created_and_pushed":
       html = `
           <span class="icon2-pushed ${customClasses ? customClasses : ''}"></span>
           `
@@ -130,7 +134,9 @@ export class IconHtmlPipe implements PipeTransform {
       case "SUCCESS":
       case "Inventory Available":
       case "Goal Available":
-      case "Valid":   
+      case "Valid":
+      case "on_track":
+      case "completed_and_completely_delivered":
         html = `
             <span class="icon2-ready" style="font-size: 14px; ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span></span>
             `
@@ -138,6 +144,10 @@ export class IconHtmlPipe implements PipeTransform {
         
       case "Inventory Not Available":
       case "Goal Not Available":
+      case "not_started_goals_not_created":
+      case "future_live_goals_not_created":
+      case "not_started_goals_created_and_pushed":
+      case "not_started_goals_created_and_not_pushed":
         html = `
         <span class="icon2-failed" style="font-size: 14px; ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
             `
@@ -203,6 +213,8 @@ export class IconHtmlPipe implements PipeTransform {
             break;  
         case 'warning':
         case 'Warning':
+        case 'under_delivering':
+        case 'over_performing':
               html = `<span class="icon3-warning-circle" style="font-size: 14px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>`
               break;    
       default:
