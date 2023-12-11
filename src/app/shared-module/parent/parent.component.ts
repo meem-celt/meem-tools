@@ -271,7 +271,6 @@ export class ParentComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    console.log("destory")
     if (this.changeListenerSubscriber) {
       this.changeListenerSubscriber.unsubscribe();
     }

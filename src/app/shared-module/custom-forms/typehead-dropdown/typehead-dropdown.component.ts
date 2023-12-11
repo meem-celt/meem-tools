@@ -35,6 +35,12 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   showValue = '';
   checkForCustomNameField = false;
   tooltipText: string;
+  subscription_1: Subscription;
+  subscription_2: Subscription;
+  subscription_3: Subscription;
+  subscription_4: Subscription;
+  subscription_5: Subscription;
+  subscription_6: Subscription;
   
   constructor(private service: ApiService,
     private route: Router,
@@ -92,7 +98,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         }
       }, 1000);
     }
-    this.form.controls[this.fields.key]
+    this.subscription_1 = this.form.controls[this.fields.key]
       .valueChanges
       .pipe(debounceTime(500), distinctUntilChanged())
       .subscribe(result => {
@@ -247,7 +253,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   showErrorIfInitialChanged() {
     if (this.fields.metaData && this.fields.metaData['showErrorIfInitialChanged']) {
       let initial_value = undefined;
-      this.form.controls[this.fields.key]
+      this.subscription_2 = this.form.controls[this.fields.key]
         .valueChanges
         .pipe(pairwise())
         .subscribe(([prev, next]) => {
@@ -281,7 +287,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value) {
         this.lookUpValueChanger(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value, true);
       }
-      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
+      this.subscription_3 = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
         value ? this.lookUpValueChanger(value) : this.lookUpValueChanger(null);
       });
     }
@@ -554,7 +560,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   setDisableUntilEntered() {
     if (this.fields.metaData['disableUntilEnteredField']) {
       this.fields.disabled = true;
-      this.form.controls[this.fields.metaData['disableUntilEnteredField']].valueChanges.subscribe(value => {
+      this.subscription_4 = this.form.controls[this.fields.metaData['disableUntilEnteredField']].valueChanges.subscribe(value => {
         if (value) {
           this.fields.disabled = false;
           if (!this.form.controls[this.fields.key].value) {
@@ -645,7 +651,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           this.setParamsWithGetData({ [this.fields.metaData['filterField']]: value.id });
         }
       }
-      this.form.controls[this.fields.metaData['filterByKey']].valueChanges
+      this.subscription_5 = this.form.controls[this.fields.metaData['filterByKey']].valueChanges
         .pipe(startWith(1), pairwise()).subscribe(
           ([prevValue, selectedValue]) => {
             if (selectedValue) {
@@ -713,7 +719,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   setValueByKey() {
     if (this.fields.metaData && this.fields.metaData['valueByKey'] && this.fields.metaData['valueFieldURL']
       && this.form.controls.hasOwnProperty(this.fields.metaData['valueByKey'])) {
-      this.form.controls[this.fields.metaData['valueByKey']].valueChanges.subscribe((value) => {
+        this.subscription_6 = this.form.controls[this.fields.metaData['valueByKey']].valueChanges.subscribe((value) => {
         if (value && value.hasOwnProperty("id")) {
           if ((this.fields.metaData.hasOwnProperty('allowValueChangeAfterValueSet') && this.fields.metaData['allowValueChangeAfterValueSet'])
             || (this.form.controls[this.fields.key].value === null || this.form.controls[this.fields.key].value === undefined)) {
@@ -1085,7 +1091,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       const parentKey = this.fields.metaData['addParamInUrlByKey']['parentKey'];
       if (lookUpKey && url && valueMappings) {
         if (this.form.controls[lookUpKey]) {
-          this.form.controls[lookUpKey].valueChanges.subscribe((value) => {
+          this.subscription_6 = this.form.controls[lookUpKey].valueChanges.subscribe((value) => {
             if (value && typeof (value) === 'string' && valueMappings) {
               this.fields.url = url + valueMappings[value] + '&';
               this.addDateRangeParamsInUrl();
@@ -1199,6 +1205,24 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     }
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
+    }
+    if(this.subscription_1) {
+      this.subscription_1.unsubscribe();
+    }
+    if(this.subscription_2) {
+      this.subscription_2.unsubscribe();
+    }
+    if(this.subscription_3) {
+      this.subscription_3.unsubscribe();
+    }
+    if(this.subscription_4) {
+      this.subscription_4.unsubscribe();
+    }
+    if(this.subscription_5) {
+      this.subscription_5.unsubscribe();
+    }
+    if(this.subscription_6) {
+      this.subscription_6.unsubscribe();
     }
   }
 }
