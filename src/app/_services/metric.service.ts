@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Sorting } from '../shared-module/datatable/header-cell/header-cell.component';
+import { Utility } from '../_helper/utils';
 import { PrefrencesService } from './preferences.service';
 
 @Injectable({
@@ -47,7 +48,7 @@ export class MetricService {
                 if (!key.includes('compare') && ((filters[key] && !Array.isArray(filters[key])) 
                     || (Array.isArray(filters[key]) && filters[key].length))) {
                     let filter = filters[key].hasOwnProperty('id') ? filters[key]['id'] : (filters[key].hasOwnProperty('value') ? filters[key]['value'] : filters[key]['label']);
-                    if (!ignoreFilters.includes(key) && (filter || Array.isArray(filters[key]))) {
+                    if (!ignoreFilters.includes(key) && (!Utility.checkIfNullOrUndefined(filter) || Array.isArray(filters[key]))) {
                         if (key == 'time') {
                             let value = '';
                             switch(filter) {
