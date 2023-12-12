@@ -226,7 +226,6 @@ export class ParentComponent implements OnDestroy {
       this.changeListenerSubscriber = combineLatest(lookUpKeysChangeListener)
         .pipe(debounceTime(500))
         .subscribe(change => {
-          this.dataShareService.setLoaderState({ loading: true, loaderPosition: 50 });
           let form = this.form;
           let fields = this.fields;
           let Utility = this.Utility;
