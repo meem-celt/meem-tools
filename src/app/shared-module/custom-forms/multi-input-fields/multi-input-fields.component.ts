@@ -6,7 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MultiInputFormValidator } from './multi-input-feilds.validator';
 import { Utility } from 'src/app/_helper/utils';
-import { Subscription } from 'rxjs';
+import { Subscription, lastValueFrom } from 'rxjs';
 import { v4 as uuidv4 } from 'uuid';
 
 @Component({
@@ -88,6 +88,9 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     this.permissionSubscription = this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
     });
+  }
+
+  valueSubscriptionOnFirstLoad() {
     this.firstLoadValueSet = this.form.controls[this.fields.key].valueChanges.subscribe(result => {
       if (result && this.formFields.length == 0) {
         this.setValueOnFirstLoad(result);
@@ -121,7 +124,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   getFormGroup() {
     const dynamicFieldPrefix = this.fields?.metaData?.['dynamicFieldPrefix'] ? this.fields?.metaData?.['dynamicFieldPrefix'] + '_' : '';
     let formName  = this.formName + '_' + dynamicFieldPrefix + this.fields.key;
-    this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
+    lastValueFrom(this.api.getFormGroupConfiguration(formName)).then((result: any) => {
       if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
         this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result['results'][0]['fields']);
         this.form.setControl(this.fields.key, new UntypedFormArray([]));
@@ -134,6 +137,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.formLoaded = this.externalCall ? false : true;
         this.checkExternalCall();
         this.setCustomData();
+        this.valueSubscriptionOnFirstLoad();
         this.cdr.detectChanges();
       }
     });

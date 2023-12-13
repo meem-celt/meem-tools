@@ -1,21 +1,24 @@
-import { AfterViewInit, Component, Input, ChangeDetectorRef } from '@angular/core';
+import { AfterViewInit, Component, Input, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { Utility } from 'src/app/_helper/utils';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Subscription, lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-input-label',
   templateUrl: './input-label.component.html',
   styleUrls: ['./input-label.component.scss']
 })
-export class InputLabelComponent implements AfterViewInit {
+export class InputLabelComponent implements AfterViewInit, OnDestroy {
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
   @Input() horizontalOrientation: boolean;
   @Input() darkTheme: boolean;
   data = {};
   tooltipText: string;
+  subscription_1: Subscription;
+
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -36,7 +39,7 @@ export class InputLabelComponent implements AfterViewInit {
     if (this.fields.label) {
       const fieldValue = this.form.controls[this.fields.key].value ?? '';
       this.setFieldLabelData(fieldValue);
-      this.form.get(this.fields.key).valueChanges.subscribe(result => {
+      this.subscription_1 = this.form.get(this.fields.key).valueChanges.subscribe(result => {
         this.setFieldLabelData(result);
       });
     }
@@ -71,7 +74,7 @@ export class InputLabelComponent implements AfterViewInit {
         case "baseURL":
           const url = eval(this.fields.metaData['appendText']['url']);
           const hasKeys = this.fields.metaData['appendText']['responseKeyCheck'];
-          this.service.getBaseURL(url).subscribe(result => {
+          lastValueFrom(this.service.getBaseURL(url)).then(result => {
             if (result && Object.keys(result).every(el => hasKeys.includes(el))) {
               this.data = result;
             }
@@ -89,6 +92,12 @@ export class InputLabelComponent implements AfterViewInit {
           this.fields.label += " (".concat(result['display_currency_exchange']['shortForm'].toString(), ")");
         }
       });
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.subscription_1) {
+      this.subscription_1.unsubscribe();
     }
   }
 

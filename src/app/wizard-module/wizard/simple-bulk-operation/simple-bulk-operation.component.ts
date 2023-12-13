@@ -32,6 +32,8 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   primaryFormName: string;
   formConfiguration: any;
   changeListnerSubscriberForText: Subscription;
+  summaryWidgetListener: Subscription;
+  parentFormListener: Subscription;
   parentFormGroup: FormGroup;
   secondFormGroup: FormGroup;
   arrayFormField = [];
@@ -135,7 +137,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     }
     const lookUpKey = this.tabConfig.meta?.summaryWidget?.["lookUpKey"] ?? '';
     if (this.parentFormGroup?.controls?.[lookUpKey]) {
-      this.parentFormGroup?.controls?.[lookUpKey].valueChanges.subscribe(res => {
+      this.parentFormListener = this.parentFormGroup?.controls?.[lookUpKey].valueChanges.subscribe(res => {
         this.data = res?.['id'] ? res : {};
         this.cdr.detectChanges();
       });
@@ -209,7 +211,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
 
   outputFormGroup(formGroup) {
     this.secondFormGroup = formGroup;
-    this.secondFormGroup.valueChanges.pipe(debounceTime(500)).subscribe(event => {
+    this.summaryWidgetListener = this.secondFormGroup.valueChanges.pipe(debounceTime(500)).subscribe(event => {
       this.processDataForSummaryWidget(event[this.arrayField]);
     });
     this.outputFormListener.emit(formGroup);
@@ -244,7 +246,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
 
   setArrayFormGroup() {
     const formName = this.formName + '_' + this.arrayField;
-    this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
+    lastValueFrom(this.api.getFormGroupConfiguration(formName)).then((result : any) => {
       if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
         this.arrayFormField = this.fieldCS.toExistingFormFieldObjects(this.arrayFormField, result['results'][0]['fields']);
       }
@@ -294,8 +296,14 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
 
   ngOnDestroy() {
     this.data = {};
-    if (this.changeListnerSubscriberForText) {
+    if(this.changeListnerSubscriberForText) {
       this.changeListnerSubscriberForText.unsubscribe();
+    }
+    if(this.summaryWidgetListener) {
+      this.summaryWidgetListener.unsubscribe();
+    }
+    if(this.parentFormListener) {
+      this.parentFormListener.unsubscribe();
     }
   }
 }
