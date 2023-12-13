@@ -382,6 +382,8 @@ export class WizardService {
             allFormConfig = result.filter(form => form?.meta?.showIsRequired);
         });
 
+        console.log(allFormConfig, preset, data.targetingJSON);
+
         return this.processEachTargetingForm(data, allFormConfig);
     }
 
@@ -411,6 +413,7 @@ export class WizardService {
         } else {
             validStatus = false;
         }
+        console.log(validStatus);
         return validStatus;
     }
 

@@ -3,6 +3,7 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BulkService } from '../_service/bulkprocess.service';
+import { WizardService } from '../_service/wizard.service';
 import { Router } from '@angular/router';
 import { MixpanelService } from "src/app/_services/mixpanel.service";
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -60,6 +61,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     private service: ApiService,
     private dataShare: DataShareService,
     private mixpanelService: MixpanelService,
+    private wizardService: WizardService,
     private utilService: UtilsService,
     private fieldCS: FieldControlService,
     private cdr: ChangeDetectorRef) {
@@ -289,7 +291,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
         const mataDataAPI = checkForLeadType['value'][leadType];
         this.activeWizardTab.meta = mataDataAPI ? this.activeWizardTab['meta'][mataDataAPI] : this.activeWizardTab['meta'][checkForLeadType['value']['default']];
       }
-      let bulkService = new BulkService(this.service, this.dataShare, this.mixpanelService, this.fieldCS);
+      let bulkService = new BulkService(this.service, this.dataShare, this.mixpanelService, this.wizardService, this.fieldCS);
       bulkService.mixpanelTitle = this.mixpanelTitle;
       bulkService.activityStartTime = this.activityStartTime;
       bulkService.processData(this.activeWizardTab.meta, data, rawData);

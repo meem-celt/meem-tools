@@ -9,8 +9,7 @@ import { BulkWizardValidationService } from '../../../_service/validation.servic
 
 @Component({
   selector: 'wizard-goal-listing',
-  templateUrl: './goal-listing.component.html',
-  styleUrls: ['./goal-listing.component.scss']
+  templateUrl: './goal-listing.component.html'
 })
 export class GoalListingComponent implements OnChanges {
   @Output() valueUpdate = new EventEmitter<boolean>();
@@ -26,7 +25,6 @@ export class GoalListingComponent implements OnChanges {
   @Input() validation: BulkWizardValidationService;
   @Input() leadType: any;
   @Input() resetGoal: number;
-  @Input() requiredForm: any;
   existing = true;
   submit = true;
   showListing = {};
@@ -285,8 +283,8 @@ export class GoalListingComponent implements OnChanges {
           let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(result), extraParams, goalMapData, goalTemplateData);
           processedData = this.fieldCS.getValidValue(await this.validation.formValidataion(processedData, true));
           let index = this.tabConfig?.meta?.requiredForms.findIndex(ele => ele.server == rawData?.server?.name);
-          let targetingValid = index > -1 && this.tabConfig?.meta?.requiredForms[index]?.forms.length > 0 ? this.validation.validateTargeting(this.requiredForm, rawData) : true;
-          rawData = await this.validation.formValidataion(rawData, false, overAllExtraFieldsValues, targetingValid);
+          rawData = await this.validation.formValidataion(rawData, false, overAllExtraFieldsValues);
+          console.log(Object.assign({}, rawData));
           this.addRawPushGoalData(adserver, rawData);
           this.addProcessGoal(adserver, processedData);
           this.goalSelected = {};
