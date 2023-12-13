@@ -892,7 +892,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
   search(search) {
     this.params['search'] = Utility.getUrlasciiEnoded(search);
-    if (this.fields.url) {
+    if (this.fields.url && this.show) {
       this.next = 0;
       this.getData();
     }
