@@ -40,7 +40,7 @@
                     </div> -->
                     <div class="file-details-wrapper d-flex flex-column justify-content-between pb-1">
                         <div class="d-flex flex-column justify-content-start">
-                            <div style="max-width: 150px;" class="d-color t-14 mb-1" [appEllipses]="file['name']">
+                            <div style="max-width: 150px;" class="d-color t-14 mb-1 text-truncate" [tooltip]="file['name']">
                                 {{ file['name'] }}
                             </div>
                             <div class="m-0 sg-color t-10">
@@ -48,7 +48,7 @@
                                     <div>{{ (file['fileFormat'] ? file['fileFormat'] + ' | ' : '') + (file['dimensions'] ? file['dimensions'] + ' | ' : '') + (file['size'] ? file['size'] : '') }}</div>
                                 </ng-container>
                                 <ng-container *ngIf="file['type']['key'] === 'videoVastURL' && file?.vast_uri">
-                                    <div style="max-width: 150px;" [appEllipses]="file.vast_uri">{{ file.vast_uri }}</div>
+                                    <div class="text-truncate" style="max-width: 150px;" [tooltip]="file.vast_uri">{{ file.vast_uri }}</div>
                                 </ng-container>
                             </div>
                         </div>

@@ -23,6 +23,9 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
   numberPattern = "/\d+/g";
   validators = Validators;
   Utility = Utility;
+  subscription_1: Subscription;
+  subscription_2: Subscription;
+  subscription_3: Subscription;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService,
     private dataShare: DataShareService,
@@ -68,7 +71,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
       }
     }, 0);
 
-    this.form.controls[this.fields.key].valueChanges.pipe(debounceTime(500)).subscribe(res => {
+    this.subscription_1 = this.form.controls[this.fields.key].valueChanges.pipe(debounceTime(500)).subscribe(res => {
       if (res || (typeof(res) === 'number' && !isNaN(res))) {
         this.checkIfAlreadyExist(res);
         this.checkToSumUpValuesInOtherField(res);
@@ -118,7 +121,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
   addFilterParams() {
     if (this.fields.metaData.hasOwnProperty("filtersParams")) {
       this.fields.metaData['filtersParams'].forEach(filters => {
-        this.form.controls[filters.dataKey].valueChanges.subscribe((value) => {
+        this.subscription_2 = this.form.controls[filters.dataKey].valueChanges.subscribe((value) => {
           if (value && value.hasOwnProperty("id")) {
             this.params[filters.filterKey] = value.id;
           } else if (typeof value === "string") {
@@ -134,7 +137,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
       if (this.fields.metaData['checkForExistingValueParent']) {
         if (!this.fields.metaData['parentInLocalStorage'] && this.form.controls[this.fields.metaData['checkForExistingValueParent']]) {
           const parentEntity = this.fields.metaData['checkForExistingValueParent'];
-          this.form.controls[parentEntity].valueChanges.pipe(debounceTime(100)).subscribe(res => {
+          this.subscription_3 = this.form.controls[parentEntity].valueChanges.pipe(debounceTime(100)).subscribe(res => {
             if (res && this.form.controls[this.fields.key].value) {
               if (this.form.controls[parentEntity].touched) {
                 this.checkForValueAndSetErrors(this.form.controls[this.fields.key].value);
@@ -421,5 +424,14 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
       this.changeListnerSubscriberForText.unsubscribe();
     }
     this.fields.disabled = false;
+    if(this.subscription_1) {
+      this.subscription_1.unsubscribe();
+    }
+    if(this.subscription_2) {
+      this.subscription_2.unsubscribe();
+    }
+    if(this.subscription_3) {
+      this.subscription_3.unsubscribe();
+    }
   }
 } 

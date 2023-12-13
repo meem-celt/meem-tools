@@ -1,4 +1,4 @@
-import { Component, HostListener, EventEmitter, Output, Input, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, EventEmitter, Output, Input, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Subject, timer, Observable } from 'rxjs';
 import { debounceTime, switchMap } from 'rxjs/operators';
 import { share, retry, takeUntil } from 'rxjs/operators';
@@ -44,9 +44,8 @@ export class ReportsHistoryComponent implements OnDestroy {
     
     }
 
-  @HostListener('scroll')
-  scroll() {
-    let obj = document.getElementById('report-history-scroll');
+  scroll(event: any) {
+    let obj = event.target;
     let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
     if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {
       this.params['start'] = this.startHistory;

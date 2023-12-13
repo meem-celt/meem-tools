@@ -11,7 +11,7 @@
             <div class="d-flex loadingAnim">
                 <div class="col-4 ps-3 cursor" [ngClass]="getCustomCss(data,'div')" *ngFor="let data of sortArrayAsc(widget)" (click)="getDynamicTab(data.key)">
                     <span class="t-18" [ngClass]="getCustomCss(data,'span1')"> {{ data.count }}</span>
-                    <span class="sbh-10 mt-1" [ngClass]="getCustomCss(data,'span2')" appEllipses>{{data.name}}
+                    <span class="sbh-10 mt-1 text-truncate" [ngClass]="getCustomCss(data,'span2')" [tooltip]="data.name">{{data.name}}
                         <i class="live_badge" *ngIf="data.name === 'LIVE'"></i>
                     </span>
                 </div>

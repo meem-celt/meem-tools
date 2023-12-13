@@ -15,8 +15,8 @@
                 <span *ngIf="!checkIfImage(file.documentName || file.name)" class="icon2-ro-doc file-icon"></span>
             </div>
             <div class="file-details-wrapper">
-                <div *ngIf="!file['title']" style="max-width: 135px;" class="d-color t-14 mb-2" appEllipses>{{ file['name'] ? file['name'] : file['documentName'] }}</div>
-                <div *ngIf="file['title']" style="max-width: 135px;" class="d-color t-14 mb-2" appEllipses>{{ file.title }}</div>
+                <div *ngIf="!file['title']" style="max-width: 135px;" class="d-color t-14 mb-2 text-truncate" [tooltip]="file['name'] ?? file['documentName']">{{ file['name'] ?? file['documentName'] }}</div>
+                <div *ngIf="file['title']" style="max-width: 135px;" class="d-color t-14 mb-2 text-truncate" [tooltip]="file.title">{{ file.title }}</div>
                 <div *ngIf="!editMode && file['size']" class="cg-color t-10">{{ file.size | fileSize }}</div>
                 <div *ngIf="editMode && file['size']" class="cg-color t-10">{{ (file.documentSize || file.size) | fileSize }}</div>
                 <div *ngIf="file['documentName']" class="cg-color t-10">{{ file['documentName'].split('.')[1].toUpperCase() }} file</div>
