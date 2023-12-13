@@ -282,7 +282,6 @@ export class GoalListingComponent implements OnChanges {
           let rawData = Object.assign({}, ad_server_defaults, result, extraParams, goalMapData, goalTemplateData);
           let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(result), extraParams, goalMapData, goalTemplateData);
           processedData = this.fieldCS.getValidValue(await this.validation.formValidataion(processedData, true));
-          let index = this.tabConfig?.meta?.requiredForms.findIndex(ele => ele.server == rawData?.server?.name);
           rawData = await this.validation.formValidataion(rawData, false, overAllExtraFieldsValues);
           console.log(Object.assign({}, rawData));
           this.addRawPushGoalData(adserver, rawData);
