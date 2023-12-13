@@ -223,12 +223,9 @@ export class ParentComponent implements OnDestroy {
             lookUpKeysChangeListener[field] = this.form.controls[field].valueChanges.pipe(startWith(tempValue));
           }
       });
-      const skipCount = this.form.get("id") && this.form.get("id").value && Number.isInteger(this.form.get("id").value) ? 1 : 0;
-      let first = true;
       this.changeListenerSubscriber = combineLatest(lookUpKeysChangeListener)
-      .pipe(debounceTime(first ? 0 :500))
-      .subscribe(change => {
-          this.dataShareService.setLoaderState({ loading: true, loaderPosition: 50 });
+        .pipe(debounceTime(500))
+        .subscribe(change => {
           let form = this.form;
           let fields = this.fields;
           let Utility = this.Utility;
@@ -236,10 +233,6 @@ export class ParentComponent implements OnDestroy {
           let dataShare = this.dataShareService;       
           let Validators = this.Validators;
           eval(eval_code);  
-          first = false;
-          setTimeout(() => {
-            this.dataShareService.setLoaderState({ loading: false });
-          }, 50);
         });
     }
   }
