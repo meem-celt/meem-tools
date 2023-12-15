@@ -91,10 +91,12 @@ export class ParentComponent implements OnDestroy {
                 form.controls[fields.key].disable();
                 form.controls[fields.key].markAsDirty();
                 isDisabled = true;
+                fields.disabled = true;
               }
             } else {
               if (!isDisabled || form.controls[fields.key].disabled) {
                 form.controls[fields.key].enable();
+                fields.disabled = false;
               }
             }
           });
