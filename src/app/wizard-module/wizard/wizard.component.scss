@@ -77,3 +77,23 @@
         min-width: 80px;
     }
 }
+
+.footer {
+    .btn-primary {
+        height: 32px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 6px !important;
+    }
+}
+
+.left-arrow {
+    bottom : 80px;
+    left: 36px;
+}
+
+.right-arrow {
+    bottom : 80px;
+    right: 36px;
+    transform: rotate(180deg);
+}

@@ -72,6 +72,7 @@ export class FormPaneComponent implements OnInit, OnDestroy {
     private wizardService: WizardService) { }
 
   ngOnInit() {
+    sessionStorage.removeItem('paneProcessed');
     this.uploadSubscription = this.dataShare.getDocumentUploadIndex().subscribe(index => {
       this.index = index;
     });
@@ -138,7 +139,13 @@ export class FormPaneComponent implements OnInit, OnDestroy {
         apiArray.push(this.api.getBaseURL((ele.url + ele.params).replace('$id', this.id)).pipe(catchError(() => of({}))));
       });
       forkJoin(apiArray).subscribe(results => {
-        let formattedResults = Object.assign({}, ...results.map((result, index) => result?.results ? { [urls[index]['key']]: result.results } : result));
+        let formattedResults = Object.assign({}, ...results.map((result, index) => {
+          let returnValue = result?.results ?? result;
+          if (urls[index]['key']) {
+            returnValue = { [urls[index]['key']]: returnValue };
+          }
+          return returnValue;
+        }));
         if (this.isDuplicate && formattedResults?.name) {
           formattedResults['name'] = 'copy_'.concat(formattedResults['name']);
         }
@@ -150,6 +157,7 @@ export class FormPaneComponent implements OnInit, OnDestroy {
   }
 
   async updateData(result: any) {
+    sessionStorage.setItem('pane', JSON.stringify(result));
     this.formData = result;
     if (this.tabConfig?.meta?.validations && (!this.id || this.isDuplicate)) {
       this.validations = this.tabConfig.meta.validations;
@@ -204,7 +212,9 @@ export class FormPaneComponent implements OnInit, OnDestroy {
 
   save(data: any, processed = false) {
     if (processed) {
-      this.formDataProcessed = this.utilService.setSubmitData(this.formDataProcessed, data, this.fieldConfiguration);
+      let finalData = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('paneProcessed')), data, this.fieldConfiguration);
+      sessionStorage.setItem('paneProcessed', JSON.stringify(finalData));
+      this.formDataProcessed = finalData;
       if (this.switchIndex == -1) {
         if (this.validations.includes(false)) {
           this.changeTab(this.validations.findIndex(el => !el));
@@ -221,7 +231,9 @@ export class FormPaneComponent implements OnInit, OnDestroy {
         }, 500);
       }
     } else if (this.switchIndex != -1) {
-      this.formData = this.utilService.setSubmitData(this.formData, data, this.fieldConfiguration);
+      let finalData = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('pane')), data, this.fieldConfiguration);
+      sessionStorage.setItem('pane', JSON.stringify(finalData));
+      this.formData = finalData;
     }    
   }
   
@@ -252,6 +264,7 @@ export class FormPaneComponent implements OnInit, OnDestroy {
       this.mixpanelWidgetEvent(false, 'SidePaneClosed', this.id ? this.id.toString() : '');
       this.closePane.emit(false);
       this.dataShare.setUploadModalReset(true);
+      this.reset();
       return;
     }
 
@@ -271,6 +284,7 @@ export class FormPaneComponent implements OnInit, OnDestroy {
             this.mixpanelWidgetEvent(false, 'SidePaneClosed', this.id ? this.id.toString() : '');
             this.closePane.emit(true);
             this.dataShare.setUploadModalReset(true);
+            this.reset();
           }
         }
       ]
@@ -278,14 +292,14 @@ export class FormPaneComponent implements OnInit, OnDestroy {
   }
 
   reset() {
+    this.formDataProcessed = {};
+    sessionStorage.removeItem('paneProcessed');
     this.resetVal++;
     this.dataShare.setDocumentUploadIndex(0);
   }
 
   createAnotherFunction() {
-    this.formDataProcessed = {};
-    this.formData = {};
-    this.resetVal++;
+    this.reset();
     this.updateData({});
     this.activityStartTime = new Date().getTime();
   }
@@ -428,6 +442,7 @@ export class FormPaneComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.reset();
     if (this.uploadSubscription) {
       this.uploadSubscription.unsubscribe();
     }

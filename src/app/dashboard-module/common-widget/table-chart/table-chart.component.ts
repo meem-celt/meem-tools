@@ -99,6 +99,9 @@ export class TableChartComponent implements OnChanges {
       }
     });
     this.searchFieldsEmit.emit(searchFields ? searchFields.slice(1).split(',') : []);
+    if (this.datatableConfig?.['rightClickDropdownOptions']?.length) {
+      this.rightClickData = { 'dropdownOptions': this.datatableConfig?.['rightClickDropdownOptions'] };
+    }
     this.getColumnsLength();
     this.cdr.detectChanges();
   }
@@ -163,10 +166,15 @@ export class TableChartComponent implements OnChanges {
 
   onContextMenu(event: any, row: any) {
     if (this.datatableConfig?.rightClickDropdownOptions?.length) {
+      let tableEvent = document.getElementById(this.datatableName.replaceAll(' ', '')).getBoundingClientRect();
+      let newEvent = {
+        x: (event.x - tableEvent.x),
+        y: (event.y - tableEvent.y + 50)
+      };
       event.preventDefault();
       const rightClickData = {
         'data': row,
-        'event': event,
+        'event': newEvent,
         'dropdownOptions': this.datatableConfig?.rightClickDropdownOptions,
       };
       this.rightClickData = rightClickData;

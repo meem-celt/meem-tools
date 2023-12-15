@@ -24,7 +24,7 @@
                         <span class="icon2-ro-doc file-icon"></span>
                     </div>
                     <div class="col-9 mt-2">
-                        <div class="text-nowrap sbh-10" appEllipses>{{ docs['name'] }}</div>
+                        <div class="text-nowrap sbh-10 text-truncate" [tooltip]="docs['name']">{{ docs['name'] }}</div>
                         <div class="t-10 mt-4">{{docs['created_date'] | date: "dd MMM '''yy" }}</div>
                     </div>
                 </div>

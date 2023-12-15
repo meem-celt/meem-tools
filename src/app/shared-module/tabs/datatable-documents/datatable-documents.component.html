@@ -66,12 +66,13 @@
                             </div>
                         </div>
                         <div class="row mt-2">
-                            <div appEllipses class="col-7 sbh-10 d-color text-nowrap">
+                            <div class="col-7 sbh-10 d-color text-nowrap text-truncate"
+                                [tooltip]="doc['name']">
                                 {{ doc['name'] }}
                             </div>
-                            <div class="col-5 text-end t-10 d-color"
+                            <div class="col-5 text-end t-10 d-color text-truncate"
                                 tooltip="{{ doc['roValue']  | formatNumberCommas : {'type':'currency', 'currency': ((currency?.shortForm) ? currency.shortForm : currency.name)} }}"
-                                placement="top" placement="top" appEllipses *ngIf="doc?.['roValue'] && currency?.name">
+                                placement="top" placement="top" *ngIf="doc?.['roValue'] && currency?.name">
                                 {{ doc['roValue'] | formatNumber:"":{'style':
                                 'currency','currency': ((currency?.shortForm) ? currency.shortForm : currency.name), 'suffix':true,'suffixForm':
                                 'short','maximumFractionDigits':2} }}
@@ -80,7 +81,8 @@
                         <div class="row mt-1">
                             <div class="col-12 t-10 l-color">
                                 {{ doc['roDate'] ? doc['roDate'] : doc['roStartDate'] | date: 'MMM d, y' }} |
-                                <span placement="top" appEllipses style="max-width: 150px;">{{ doc['roNumber'] }}</span>
+                                <span class="text-truncate" placement="top" style="max-width: 150px;"
+                                    [tooltip]="doc['roNumber']">{{ doc['roNumber'] }}</span>
                             </div>
                         </div>
                         <div class="row mt-3">
@@ -101,7 +103,8 @@
                         </div>
                         <div class="details-wrapper" *ngIf="doc['lineItems'] && doc['lineItems'].length > 0">
                             <div *ngFor="let lineItem of doc['lineItems']" class="row m-0 mt-2 details-inner-wrapper">
-                                <div appEllipses class="col-12 text-nowrap p-0 t-10 d-color">
+                                <div class="col-12 text-nowrap p-0 t-10 d-color text-truncate"
+                                    [tooltip]="lineItem['name']">
                                     {{lineItem['name']}}
                                 </div>
                                 <div class="col-12 p-0 t-10 l-color">
@@ -122,7 +125,7 @@
             <div *ngIf="group && groupByDataLoader" class="consumption-view d-flex flex-row mx-0">
                 <div class="col-3 p-0">
                     <div class="d-flex py-2 pe-4 ps-0" [ngClass]="searchInput ? 'justify-content-end':'justify-content-between'"
-                        style="border-end: 1px solid #e9e9eb; border-bottom: 1px solid #e9e9eb;">
+                        style="border-bottom: 1px solid #e9e9eb;">
                         <span *ngIf="!searchInput"
                             class="ps-4 sbh-12 d-flex justify-content-center align-items-center ts6 l-color text-uppercase">{{
                             group | clientNameConvention | async }}s</span>
@@ -214,7 +217,7 @@
                                 </ng-template>
                             </div>
                             <div class="col-8 mt-2">
-                                <div class="text-nowrap sbh-10" appEllipses>{{doc['name'] ? doc['name'] : '-'}}</div>
+                                <div class="text-nowrap sbh-10 text-truncate" [tooltip]="doc['name'] ?? '-'">{{doc['name'] ?? '-'}}</div>
                                 <div class="t-10 mt-4">{{doc['created_date'] | date: "dd MMM '''yy" }}</div>
                             </div>
                         </div>
@@ -238,7 +241,7 @@
                                 </ng-template>
                             </div>
                             <div class="col-8 mt-2">
-                                <div class="text-nowrap sbh-10" appEllipses>{{doc['name'] ? doc['name'] : '-'}}</div>
+                                <div class="text-nowrap sbh-10 text-truncate" [tooltip]="doc['name'] ?? '-'">{{doc['name'] ?? '-'}}</div>
                                 <div class="t-10 mt-4">{{doc['created_date'] | date: "dd MMM '''yy" }}</div>
                             </div>
                         </div>
@@ -259,7 +262,7 @@
                         <span class="icon2-ro-doc file-icon"></span>
                     </div>
                     <div class="col-8 mt-2">
-                        <div class="text-nowrap sbh-10" appEllipses>{{doc['name'] ? doc['name'] : '-'}}</div>
+                        <div class="text-nowrap sbh-10 text-truncate" [tooltip]="doc['name'] ?? '-'">{{doc['name'] ?? '-'}}</div>
                         <div class="t-10 mt-4">{{doc['created_date'] | date: "dd MMM '''yy" }}</div>
                     </div>
                 </div>
@@ -288,9 +291,9 @@
                 <div class="d-flex flex-column flex-grow-1 rounded list-details p-2">
                     <div class="row mb-auto">
                         <div class="col-7 sbh-10 d-color text-nowrap">
-                            <div appEllipses
+                            <div class="text-truncate" [tooltip]="doc?.[roDocsMeta[docsGroup]['documentName']] ?? 'd-inline-flex'"
                                 *ngIf="roDocsMeta?.[docsGroup]?.['documentName'] && doc?.[roDocsMeta?.[docsGroup]?.['documentName']]">
-                                {{ doc?.[roDocsMeta[docsGroup]['documentName']] ? doc[roDocsMeta[docsGroup]['documentName']] : 'd-inline-flex' }}</div>
+                                {{ doc?.[roDocsMeta[docsGroup]['documentName']] ?? 'd-inline-flex' }}</div>
                             <div class="t-10 l-color mt-1">
                                 <span *ngIf="roDocsMeta?.[docsGroup]?.['docId']">{{ doc?.[roDocsMeta?.[docsGroup]?.['docId']] ?
                                     doc[roDocsMeta[docsGroup]['docId']] : '-' }} | </span>
@@ -304,18 +307,18 @@
                     <div class="row mt-2 pt-1">
                         <div class="col-7 align pe-0">
                             <div *ngIf="roDocsMeta?.[docsGroup]?.['firstValue']?.['firstKey']">
-                                <span class="t-10 ts6 d-color text-uppercase"
+                                <span class="t-10 ts6 d-color text-uppercase text-truncate"
                                     tooltip="{{ doc[roDocsMeta?.[docsGroup]['firstValue']['firstKey']] | formatNumberCommas : {'type':'currency', 'currency': ((currency?.shortForm) ? currency.shortForm : currency.name)}  }} "
-                                    placement="top" appEllipses [hideTooltip]="true" style="max-width: 150px;">
+                                    placement="top" style="max-width: 150px;">
                                     {{ doc[roDocsMeta?.[docsGroup]['firstValue']['firstKey']] | formatNumber:"":{'style':
                                     'currency','currency': ((currency?.shortForm) ? currency.shortForm : currency.name), 'suffix':true,'suffixForm':
                                     'short','maximumFractionDigits':2} }}
                                 </span>
                                 <span *ngIf="roDocsMeta?.[docsGroup]?.['firstValue']?.['secondKey']">
                                     /
-                                    <span class="t-10 ts6 d-color text-uppercase"
+                                    <span class="t-10 ts6 d-color text-uppercase text-truncate"
                                         tooltip="{{ doc?.[roDocsMeta?.[docsGroup]['firstValue']['secondKey']] | formatNumberCommas : {'type':'currency', 'currency': ((currency?.shortForm) ? currency.shortForm : currency.name)}  }} "
-                                        placement="top" appEllipses [hideTooltip]="true" style="max-width: 70px;">
+                                        placement="top" style="max-width: 70px;">
                                         {{ doc?.[roDocsMeta?.[docsGroup]['firstValue']['secondKey']] | formatNumber:"":{'style':
                                         'currency','currency': ((currency?.shortForm) ? currency.shortForm : currency.name), 'suffix':true,'suffixForm':
                                         'short','maximumFractionDigits':2} }}
@@ -328,15 +331,15 @@
                         <div class="col-5 p-0 mt-n2" *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['key']">
                             <div *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['type'] === 'formatCurrency'"
                                 tooltip="{{ doc[roDocsMeta[docsGroup]['secondValue']['key']] | formatNumberCommas : {'type':'currency', 'currency': ((currency?.shortForm) ? currency.shortForm : currency.name)}  }} "
-                                placement="top" appEllipses [hideTooltip]="true" class="t-10 ts6 d-color text-uppercase">
+                                placement="top" class="t-10 ts6 d-color text-uppercase text-truncate">
                                 {{ doc?.[roDocsMeta[docsGroup]['secondValue']['key']] | formatNumber:"":{'style':
                                 'currency','currency': currency?.shortForm ? currency?.shortForm : ((currency?.shortForm) ? currency.shortForm : currency.name), 'suffix':true,'suffixForm':
                                 'short','maximumFractionDigits':2} }}
                             </div>
                             <div *ngIf="roDocsMeta?.[docsGroup]?.['secondValue']?.['type'] !== 'formatCurrency'"><span
-                                    class="t-10 ts6 d-color" appEllipses style="max-width: 100px;">{{ doc?.[roDocsMeta[docsGroup]['secondValue']['key']] ||
-                                    doc?.[roDocsMeta[docsGroup]['secondValue']['key']] >= 0 ?
-                                    doc[roDocsMeta[docsGroup]['secondValue']['key']] : '-' }}</span></div>
+                                    class="t-10 ts6 d-color text-truncate" style="max-width: 100px;"
+                                    [tooltip]="doc?.[roDocsMeta[docsGroup]['secondValue']['key']] ?? '-'">
+                                    {{ doc?.[roDocsMeta[docsGroup]['secondValue']['key']] ?? '-' }}</span></div>
                             <div class="sbh-10 ts6 l-color text-uppercase">{{ roDocsMeta[docsGroup]['secondValue']['label'] | clientNameConvention | async }}</div>
                         </div>
                     </div>

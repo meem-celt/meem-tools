@@ -122,6 +122,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   dataTableConfig: any;
   middleBtnClick: boolean = false;
   ctrlBtnHeld: boolean = false;
+  isBulkCreateUpdateEntity : boolean = false;
 
   // temp1: any;
   private subject: Subject<any> = new Subject();
@@ -145,6 +146,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   datatableWidth: number;
   dynamicDimensions = [];
   lastColumn: any;
+  sortedColumn: string;
+  sorting: string;
 
   // Mixpanel
   startTime: number;
@@ -499,12 +502,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.columns = result.columns;
           this.columns.forEach(column => {
             if (column?.meta?.hasOwnProperty('sortByDefault')) {
+              let columnKey = column?.orderingField ?? column.dataKey;
               this.sortingFilter = [
                 {
-                  orderingKey: column.dataKey,
+                  orderingKey: columnKey,
                   order: column.meta.sortByDefault
                 }
               ];
+              this.sortedColumn = columnKey;
+              this.sorting = column.meta.sortByDefault;
             }
           });
           this.backUpColumnsConfig = result.columns;
@@ -525,6 +531,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.rowAction = result.rowAction;
           this.dataTableMeta = result.meta;
           this.terminologyData = this.dataTableConfig.terminologyMeta || {};
+          this.isBulkCreateUpdateEntity = result.meta?.isBulkCreateUpdateEntity;
 
           this.searchFields = '';
           this.columns.filter(column => column.isSearchable).forEach(column => {
@@ -815,8 +822,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.tableApiURL = DatatableUrlReform.urlReform(this.dataURL) + this.service.toQueryParams(this.externalDatatableFilterParams);
       }
       // If fields do not need to be passed to the table API URL, set detachFields true in Datatable Meta Config. 
-      let fields = ((this.externalDatatableFilterParams && Object.keys(this.externalDatatableFilterParams).length > 0) ? this.externalDatatableFilterParams : (this.dTMeta && this.dTMeta['type'] && this.dTMeta['type'].includes('detachFields'))) ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join("__")).join();
-      fields = this.hiddenFields ? fields + ',' + this.hiddenFields : fields;
+      let fields = {};
+      if (this.externalDatatableFilterParams && Object.keys(this.externalDatatableFilterParams).length > 0) {
+         Object.assign(fields, this.externalDatatableFilterParams);
+      } 
+      if (!(this.dTMeta && this.dTMeta['type'] && this.dTMeta['type'].includes('detachFields'))) {
+        Object.assign(fields, {'fields': this.columns.map(el => el.dataKey.split('.').join("__")).join() })        
+      }
+      if (this.hiddenFields) {
+        fields.hasOwnProperty('fields') ? fields["fields"] += "," + this.hiddenFields : Object.assign(fields, {'fields': this.hiddenFields });
+      }
       this.isMetrics = true;
       let api: Observable<any>;
       if (this.currentTab?.meta?.isMetricAPI) {
@@ -850,7 +865,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           urlWithoutInitialFilter = meta['url'] + (meta['urlIdKey'] ? meta['urlIdKey'] + '=' + this.urlId + '&' : '');
         }
         const finalURL = urlWithoutInitialFilter ?? this.tableApiURL;
-        api = this.service.getDataTableRows(finalURL + fields, offset, this.filters, this.limit);
+        api = this.service.getDataTableRows(finalURL + "&" + this.service.toQueryParams(fields), offset, this.filters, this.limit);
       }
 
       this.dataAPI = api.subscribe(result => {
@@ -912,7 +927,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     this.fetch((this.page - 1) * this.limit, false, true);
   }
 
-  sortCallback(event): void {
+  sortCallback(event: any): void {
     this.sortingFilter = [];
     const i = this.sortingFilter.findIndex(_item => _item.orderingKey === event.dataKey);
     if (i > -1) {
@@ -924,6 +939,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     } else {
       this.sortingFilter.push(event);
     }
+    this.sortedColumn = event.orderingKey;
+    this.sorting = event.order;
     this.updateSortingFilter();
   }
 
@@ -1258,12 +1275,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   get emptyMessage() {
     if (this.loadingIndicator && this.loaded) {
-      return DatatableState.getLoadingState(this.footerTitle, Object.keys(this.filters).length ? 'Fetching' : 'Finding', this.dataTableHeightClass);
+      return DatatableState.getLoadingState(this.utilService.setClientNameConvention(this.footerTitle), Object.keys(this.filters).length ? 'Fetching' : 'Finding', this.dataTableHeightClass);
     } else if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       if (Object.keys(this.filters).length === 0) {
-        return DatatableState.getEmptyState(this.footerTitle, this.isCreateFromDatatable, this.isTabInSidePane);
+        return DatatableState.getEmptyState(this.utilService.setClientNameConvention(this.footerTitle), this.isCreateFromDatatable, this.isTabInSidePane);
       } else if (this.filters['partner__name']) {
-        return DatatableState.getEmptyState(this.footerTitle, false, this.isTabInSidePane);
+        return DatatableState.getEmptyState(this.utilService.setClientNameConvention(this.footerTitle), false, this.isTabInSidePane);
       } else {
         return DatatableState.getEmptyStateSearch();
       }
@@ -1330,8 +1347,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (this.footerTitle == "Commitment") {
       detailPageUrl = detailPageUrl.replace('advertiserId', this.currentTab.id);
     }
-    if (rightClickConfig?.id_selector?.[event.option.name] && rowData[rightClickConfig.id_selector[event.option.name]]) {
-      id = rowData[rightClickConfig.id_selector[event.option.name]];
+    if (rightClickConfig?.id_selector?.[event.option.name]) {
+      const row_id = this.utilService.getValueFromInfiniteDepth(rightClickConfig.id_selector[event.option.name], rowData)
+      id = row_id ?? id;
+    }
+    if (rightClickConfig?.detailPageUrl?.[event.option.name]) {
+      detailPageUrl = rightClickConfig?.detailPageUrl?.[event.option.name]
     }
     this.dataShare.setRightClickEntityDetails({
       url: url, id: id, data: rowData
@@ -1425,6 +1446,18 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         }
         this.showHistoryPane("commentsPane", commentEvent, this.getAddButtonId(detailPageUrl, addButtonId), id);
         break;
+
+      case "ticketComments":
+        const commentEventTicket = event;
+        const rightConfigOption = event?.option; //in the rightclick-config the content_type_id should be edited as per client
+        const ticket_id = parseInt(rowData[rightConfigOption.meta.customId]);
+        commentEventTicket.data.id = ticket_id
+        if(rightConfigOption?.meta?.content_type) {
+          commentEventTicket.data.content_type_name=rightConfigOption.meta.content_type?.name;
+          commentEventTicket.data.content_type_id=rightConfigOption.meta.content_type?.id;
+        }
+        this.showHistoryPane("commentsPane", commentEventTicket, '/tools/ticketDetail', ticket_id);
+      break;
 
       case "reconcileRevenue":
         const reconId = rowData[rightClickConfig?.reconIdField] || id;

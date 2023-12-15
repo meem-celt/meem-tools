@@ -106,7 +106,7 @@ export class CellComponent implements OnChanges {
         this.textColor = this.getTextColorBasedOnValue(this.cellColumn.meta.setTextColorBasedOnValue);
     }
     
-    if (!this.cellValue && this.cellValue !== 0) {
+    if (!this.cellValue && this.cellValue !== 0 && !['datetimeNoTimezone'].includes(this.cellColumn.columnType)) {
       if (['revenueTrend', 'percentage'].includes(this.cellColumn.columnType)) {
         this.cellValue = 0;
       } else {
@@ -166,16 +166,17 @@ export class CellComponent implements OnChanges {
       let values =[];
       if (popUpMeta.values) {
         for (let i = 0; i < popUpMeta.values.length; i++) {
-          values[i] = currentRowData[popUpMeta.values[i]];
+          values[i] = this.util.getValueFromInfiniteDepth(popUpMeta.values[i], currentRowData)
         }
       }
+      const currencyShortFormValue = popUpMeta && popUpMeta.hasOwnProperty('currencyShortForm') ? this.util.getValueFromInfiniteDepth(popUpMeta['currencyShortForm'], currentRowData) : currentRowData.currency.shortForm; 
       this.popUpData = {
         isShowPopUp: isShowPopUp,
         theme: popUpMeta.theme,
         popUpHeading: currentRowData[popUpMeta.title],
         columnHeading: popUpMeta.headings,
         values: values,
-        currency: currentRowData.currency.shortForm,
+        currency: currencyShortFormValue,
         datatable: true
       };
       this.dataShare.setPopUpInfo({
@@ -308,5 +309,20 @@ export class CellComponent implements OnChanges {
 
   openInNewTab(link: string) {
     window.open(link, '_blank');
+  }
+
+  arrayTruncate(value: string) {
+    let textArray = value.split(',');
+    let returnText: string;
+    if (textArray.length > 2) {
+      returnText = `${textArray[0]} + ${textArray.length - 1} others`;
+    } else if (textArray.length === 2) {
+      returnText = `${textArray[0]} + 1 other`;
+    } else if (textArray.length === 1) {
+      returnText = `${textArray[0]}`;
+    } else if (textArray.length === 0) {
+      returnText = '-';
+    }
+    return returnText;
   }
 }

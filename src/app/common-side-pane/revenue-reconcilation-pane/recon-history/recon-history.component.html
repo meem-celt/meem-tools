@@ -64,7 +64,7 @@
       <tr class="row ms-0 me-3  report cursor lead-history" *ngFor="let data of reconReportHistoryByLead ; let i = index"
         (click)="goalReconHistory(data.id,data.name)">
         <td class="col-2 t-12 px-2 d-color mt-3"> {{ data.id }} </td>
-        <td class="col-6 t-12 px-2 d-color mt-3" appEllipses> {{ data.name | titlecase }} </td>
+        <td class="col-6 t-12 px-2 d-color mt-3 text-truncate" [tooltip]="data.name"> {{ data.name | titlecase }} </td>
         <td class="col-4 t-12 px-2 d-color mt-3"> {{ data.history_time }} </td>
       </tr>
       <div *ngIf="reconReportHistoryByLead.length > 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>

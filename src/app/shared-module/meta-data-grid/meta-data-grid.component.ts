@@ -286,6 +286,21 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     return Utility.checkIfImage(filename);
   }
 
+  arrayTruncate(value: string) {
+    let textArray = value.split(',');
+    let returnText: string;
+    if (textArray.length > 2) {
+      returnText = `${textArray[0]} + ${textArray.length - 1} others`;
+    } else if (textArray.length === 2) {
+      returnText = `${textArray[0]} + 1 other`;
+    } else if (textArray.length === 1) {
+      returnText = `${textArray[0]}`;
+    } else if (textArray.length === 0) {
+      returnText = '-';
+    }
+    return returnText;
+  }
+
   ngOnDestroy() {
     if (this.metaReloadSubscription) {
       this.metaReloadSubscription.unsubscribe();

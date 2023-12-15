@@ -10,10 +10,10 @@
             </div>
         </div>
         <div class="d-flex m-0 p-0 align-items-center flex-grow-1" *ngIf="!isNotificationCenter">
-            <div class="search p-2 rounded-top-left rounded-bottom-left">
+            <div class="search p-2 rounded-left">
                 <span class="icon icon2-search ps-0 sg-color ic-16"></span>
             </div>
-            <input class="material-text-field rounded-top-right rounded-bottom-right" type="text"
+            <input class="material-text-field rounded-right" type="text"
                 placeholder="{{ placeholder | clientNameConvention | async }}" (keyup)="onKeyUp($event)" [(ngModel)]="searchText">
         </div>
         <div class="ms-4 ps-1 pb-color sbh-12 cursor" (click)="markAsRead('all')"
@@ -36,9 +36,8 @@
         </div>
     </div>
     <div *ngIf="notificationsData.length > 0 && getFilterCount(notificationsData) > 0"
-        id="{{ isNotificationCenter ? 'horizontal-notifications-scroll' : 'notifications-scroll' }}"
-        class="px-0" (scroll)="scroll()"
-        [ngClass]="isNotificationCenter ? 'horizontal-notifications-scroll' : 'notifications-scroll'">
+        class="px-0 overflow-y-scroll" (scroll)="scroll($event)" 
+        [style]="'height: ' + (isNotificationCenter ? 'calc(100% - 50px)' : 'calc(100vh - 175px)')">
         <div *ngFor="let notification of notificationsData;let i=index">
             <div class="d-flex align-items-center sbh-10 light-gray mb-1 ts6 text-uppercase ps-4"
                 *ngIf="getLatestNotificationIndex(notification,i)">
@@ -87,10 +86,8 @@
                                     (notification.push_notification.context_json.type | clientNameConvention | async) + 's' : ''}}</span>
                                 <span *ngIf="notification?.object_data?.id" class="mx-1">| {{notification.object_data.id
                                     }}</span>
-                                <span *ngIf="notification?.object_data?.name">| <span appEllipses
-                                        style="max-width: 200px;">{{
-                                        notification.object_data.name
-                                        }}</span>
+                                <span *ngIf="notification?.object_data?.name">| <span class="text-truncate"
+                                    style="max-width: 200px;" [tooltip]="notification.object_data.name">{{ notification.object_data.name }}</span>
                                 </span>
                             </div>
                         </a>

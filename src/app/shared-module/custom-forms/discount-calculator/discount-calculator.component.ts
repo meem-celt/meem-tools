@@ -9,13 +9,17 @@ import { UntypedFormGroup } from '@angular/forms';
 export class DiscountCalculatorComponent implements AfterContentInit {
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
+  decimalPlaces = 2;
   discount = 0;
   tooltipDiscount = 0;
-  disabled: boolean = false;
+  disabled = false;
 
   ngAfterContentInit() {
     if (this.fields.metaData && (this.fields.metaData.disableByDefault || this.fields.metaData['discountMode'])) {
       this.form.controls[this.fields.key].disable();
+      if (this.fields.metaData && this.fields.metaData.decimalPlaces) {
+        this.decimalPlaces = this.fields.metaData.decimalPlaces;
+      }
     }
 
     setTimeout(() => {
@@ -45,6 +49,8 @@ export class DiscountCalculatorComponent implements AfterContentInit {
 
         let newValue = multiplier * value;
         this.form.controls[this.fields.key].setValue(Number(newValue.toFixed(2)), { emitEvent: false });
+        this.form.controls[this.fields.key].markAsTouched();
+        this.form.controls[this.fields.key].markAsDirty();
       }
     }
   }
@@ -57,7 +63,7 @@ export class DiscountCalculatorComponent implements AfterContentInit {
 
     let value = multiplier * this.form.getRawValue()[this.fields.metaData.parentField];
 
-    this.form.controls[this.fields.key].setValue(Number(value.toFixed(2)));
+    this.form.controls[this.fields.key].setValue(Number(value.toFixed(this.decimalPlaces)));
     this.form.controls[this.fields.key].markAsTouched();
     this.form.controls[this.fields.key].markAsDirty();
   }
