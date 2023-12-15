@@ -61,20 +61,6 @@ export class DeliveryCardsComponent implements AfterViewInit {
     this.cdr.detectChanges();
   }
 
-  getStateBorder(object: any) {
-    if (object.state === 'at_risk') {
-      return 'solid 1px #ff5252';
-    }
-
-    if (object.state === 'on_track') {
-      return 'solid 1px #1f2232';
-    }
-
-    if (object.state === 'over_performing') {
-      return 'solid 1px #ffd740';
-    }
-  }
-
   scrollRight() {
     this.widgetsContent1.nativeElement.scrollTo({ left: (this.widgetsContent1.nativeElement.scrollLeft + 150), behavior: 'smooth' });
     this.widgetsContent2.nativeElement.scrollTo({ left: (this.widgetsContent2.nativeElement.scrollLeft + 150), behavior: 'smooth' });

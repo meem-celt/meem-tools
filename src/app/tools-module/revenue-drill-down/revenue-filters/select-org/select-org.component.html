@@ -32,7 +32,7 @@
                 <div class="spinner text-center" *ngIf="!fetchDropdOwnData">
                     <span class="spinner-border text-primary align-middle"></span>
                 </div>
-                <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller" (scroll)="scroll()" *ngIf="fetchDropdOwnData">
+                <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller" (scroll)="scroll($event)" *ngIf="fetchDropdOwnData">
                     <div class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)" [ngClass] = "isSelect(opt) ?  'pb-color' : 'dark-gray' ">
                     {{opt.salesPersonName}} - {{opt.salesPersonType}}</div>
                 </div>

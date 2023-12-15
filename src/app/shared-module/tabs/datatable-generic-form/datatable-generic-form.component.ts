@@ -119,6 +119,7 @@ export class DatatableGenericFormComponent implements OnChanges {
         }
       }
       this.values = Object.assign({}, ...formattedResults);
+      sessionStorage.setItem('datatable', JSON.stringify(this.values));
       loadForm ? this.getFormConfiguration(results[1]) : this.loaded = true;
       this.cdr.detectChanges()
     });
@@ -156,15 +157,15 @@ export class DatatableGenericFormComponent implements OnChanges {
   }
 
   storeValues(event: any) {
-    this.activeIndex = null;
-    setTimeout(() => {
-      this.activeIndex = this.index;
-    }, 50);
     let finalData = this.utilService.setSubmitData(JSON.parse(sessionStorage.getItem('datatableProcessed')), event, this.allFormConfigurations[this.tabs[this.activeIndex].formGroup][0].fields);
     sessionStorage.setItem('datatableProcessed', JSON.stringify(finalData));
     this.processedValues = finalData;
+    this.activeIndex = null;
+    setTimeout(() => {
+      this.activeIndex = this.index;
+      this.cdr.detectChanges();
+    }, 50);
     !this.tabSelect ? this.onSubmit() : true;
-    this.cdr.detectChanges();
   }
 
   onSubmit() {

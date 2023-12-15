@@ -52,6 +52,10 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   showEventLegend: boolean = false;
   showLegends: boolean = false;
   eventAndSupplySubscription: Subscription;
+  subscription_1: Subscription;
+  subscription_2: Subscription;
+  subscription_3: Subscription;
+  subscription_4: Subscription;
 
   constructor(private dataShare: DataShareService,
     private cdr: ChangeDetectorRef,
@@ -252,7 +256,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     } else {
       this.fields["queryOperator"] = "__range";
     }
-    this.form.controls[this.fields.key].valueChanges.subscribe(val => {
+    this.subscription_1 = this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (this.form['isEditForm'] && this.firstChange) {
         this.editValue = val;
         this.firstChange = false;
@@ -376,7 +380,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
   // Function to populate date range values from another field.
   setValueIfFieldHasLookUp() {
     if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
-      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
+      this.subscription_2 = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
         if (value) {
           let lookUp = this.fields.metaData['lookUp'];
           let params = `?fields=${lookUp['range_keys']['start_date']},${lookUp['range_keys']['end_date']}`;
@@ -444,7 +448,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     if (this.fields && this.fields.key && this.fields.metaData && this.fields.metaData['setDefaultData'] && this.form && this.form.controls[this.fields.key] && !this.form['isEditForm']) {
       let meta = this.fields.metaData['setDefaultData'];
       if (this.form.controls[meta['lookUpKey']]) {
-        this.form.controls[meta['lookUpKey']].valueChanges.subscribe(val => {
+        this.subscription_3 = this.form.controls[meta['lookUpKey']].valueChanges.subscribe(val => {
           if (val) {
             const lookUpId = this.form.controls[meta['lookUpKey']].value.id;
             this.service.getBaseURL(meta['lookUpUrl'] + lookUpId).subscribe(res => {
@@ -477,7 +481,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
       const meta = this.fields.metaData['checkIfTimeSelectedAlreadyPast'];
       const lookUpKey = this.fields.metaData['checkIfTimeSelectedAlreadyPast']['lookUpKey'];
       if (lookUpKey) {
-        this.form.controls[lookUpKey].valueChanges.subscribe((value) => {
+        this.subscription_4 = this.form.controls[lookUpKey].valueChanges.subscribe((value) => {
           const val = this.form.controls[this.fields.key].value;
           if (val) {
             const startDate = val.split(',')[0];
@@ -571,6 +575,18 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
     }
     if (this.eventAndSupplySubscription) {
       this.eventAndSupplySubscription.unsubscribe();
+    }
+    if(this.subscription_1) {
+      this.subscription_1.unsubscribe();
+    }
+    if(this.subscription_2) {
+      this.subscription_2.unsubscribe();
+    }
+    if(this.subscription_3) {
+      this.subscription_3.unsubscribe();
+    }
+    if(this.subscription_4) {
+      this.subscription_4.unsubscribe();
     }
   }
 }

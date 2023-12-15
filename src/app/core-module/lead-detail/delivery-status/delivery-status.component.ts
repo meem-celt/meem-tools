@@ -7,6 +7,7 @@ import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Utility } from 'src/app/_helper/utils';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
 	selector: 'delivery-status',
@@ -23,10 +24,9 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	initialCall: boolean = true;
 	deliveryData = {};
 	nonFormattedDeliveryData = {};
-	stateData = { "On Track": 0, "Over Performing": 0, "At Risk": 0 };
+	stateData = [];
 	originalOrder = (): number => { return 0; }
 	expandDeliveryStatus = false;
-	width = "60%";
 	componentStatus;
 	isCampaign: boolean = false;
 	goalPushComponent = false;
@@ -38,7 +38,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 
 	constructor(private service: ApiService, private dataShare: DataShareService, private cdr: ChangeDetectorRef,
 		private router: Router, private errorsHandling: ErrorHandlingService, public utils: UtilsService,
-		private notificationShare: NotificationShare, private mixpanelService: MixpanelService) { }
+		private notificationShare: NotificationShare, private mixpanelService: MixpanelService) {}
 
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes.id && changes.id.currentValue !== undefined) {
@@ -116,52 +116,27 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	}
 
 	getData(id) {
-		const queryString = '&'.concat(this.param, '=', id.toString());
+		let params = {};
+		let url = "core/goal/";
+		params[this.param] = id;
+		params["fields"] = "id,name,icons,booked_revenue,delivered_revenue";
 		if (this.context === 'proposal') {
-			let params = {
-				proposal: this.id,
-				depth: 1
+			url = "core/proposal_lineitem/";
+		} else if (this.context === 'campaign') {
+			url = "core/goal/";
+		}
+		lastValueFrom(this.service.getBaseURL(url.toString() + "?" + this.service.toQueryParams(params))).then(result => {
+			this.loaded = true;
+			if (result?.results.length > 0) {
+				this.deliveryData["data"] = result.results;
+				this.stateData = [...new Map(result.results.map(item => item['icons'].hasOwnProperty('object_state') && [item['icons']['object_state']["display_name"], item['icons']['object_state']])).values()];
+				this.deliveryData["total_booked"] = this.deliveryData["data"].map(el => el.booked_revenue).reduce((partialSum, a) => partialSum + a, 0);
+				this.deliveryData["total_delivered"] = this.deliveryData["data"].map(el => el.delivered_revenue).reduce((partialSum, a) => partialSum + a, 0);
+			} else {
+				this.deliveryData["total_booked"] = 0;
+				this.deliveryData["total_delivered"] = 0;
 			}
-			this.service.getProposalLineItem('', params).subscribe((result: any) => {
-				this.deliveryData = result;
-				this.loaded = true;
-			})
-		} else {
-			this.service.getGoalDeliveryData(queryString)
-				.subscribe((result: any) => {
-					if (result && result.hasOwnProperty('goals') && result.goals.length > 0) {
-						result.goals.map(obj => {
-							Object.keys(obj).forEach((key, value) => {
-								if (key == 'state' && this.stateData.hasOwnProperty(obj[key])) {
-									this.stateData[obj[key]] += 1;
-								}
-							})
-						});
-					}
-					if(result.goals && Array.isArray(result.goals)) {
-						this.nonFormattedDeliveryData['total_delivered'] = 0;
-						this.nonFormattedDeliveryData['total_booked'] = 0;
-						result.goals.forEach(goal => {
-							this.nonFormattedDeliveryData['total_delivered'] += goal.deliveredRevenue;
-							this.nonFormattedDeliveryData['total_booked'] += goal.bookedRevenue							
-						});
-					}
-					this.deliveryData = result;
-					this.loaded = true;
-				});
-		}
-	}
-
-	getStateColor(object: any) {
-		if (object.key == 'At Risk') {
-			return '#ff5252';
-		}
-		if (object.key == 'On Track') {
-			return '#979797';
-		}
-		if (object.key == 'Over Performing') {
-			return '#ffd740';
-		}
+		});
 	}
 
 	expandView() {

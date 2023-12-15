@@ -49,7 +49,6 @@ import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-gr
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { ClickOutsideDirective } from './_directive/click-outside.directive';
-import { EllipsesDirective } from './_directive/ellipses.directive';
 import { TooltipDirective } from './_directive/tooltip.directive';
 import { SetRelativeHeightDirective } from './_directive/set-relative-height.directive';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
@@ -175,6 +174,7 @@ import { StatusIconComponent } from './custom-forms/status-icon/status-icon.comp
 import { NgxEchartsModule } from 'ngx-echarts';
 import { InformationComponent } from './datatable/cell/information/information.component';
 import { CustomFormButtonComponent } from './custom-forms/multi-input-fields/custom-form-button/custom-form-button.component';
+import { VoiroObjectStatusComponent } from './voiro-object-status/voiro-object-status.component';
 import { BulkCreateUpdateEntityComponent } from './datatable/bulk-create-update-entity/bulk-create-update-entity.component';
 
 @NgModule({
@@ -203,7 +203,6 @@ import { BulkCreateUpdateEntityComponent } from './datatable/bulk-create-update-
     TabsComponent,
     MultiSelectCheckboxComponent,
     ValueRangeComponent,
-    EllipsesDirective,
     TooltipDirective,
     SimpleDropdownComponent,
     BooleanCheckboxComponent,
@@ -332,6 +331,7 @@ import { BulkCreateUpdateEntityComponent } from './datatable/bulk-create-update-
     StatusIconComponent,
     InformationComponent,
     CustomFormButtonComponent,
+    VoiroObjectStatusComponent,
     BulkCreateUpdateEntityComponent
   ],
   imports: [
@@ -362,7 +362,6 @@ import { BulkCreateUpdateEntityComponent } from './datatable/bulk-create-update-
     FormatNumberPipe,
     FilterComponent,
     FormArrayComponent,
-    EllipsesDirective,
     TooltipDirective,
     MultiSelectCheckboxDropdownSmallComponent,
     BreadcrumbCollapseDirective,
@@ -414,7 +413,8 @@ import { BulkCreateUpdateEntityComponent } from './datatable/bulk-create-update-
     LoaderComponent,
     PopupInfoComponent,
     SimpleDatatableComponent,
-    StatusIconComponent
+    StatusIconComponent,
+    VoiroObjectStatusComponent
   ],
   providers: [
     FormatNumberPipe,

@@ -8,7 +8,8 @@
             <span class="{{node.type.toLowerCase()}}" [ngClass]="node.type == 'Error' ? 'icon3-alert' : 'icon2-check'"></span>
             <div class="timeline-node-content">
                 <div class="row m-0 d-flex justify-content-between" [ngClass]="i == 0 ? 'pt-1' : ''">
-                    <div class="col-10 p-0 t-14 d-color" appEllipses>{{ node.leadText }} 
+                    <div class="col-10 p-0 t-14 d-color text-truncate"
+                        [tooltip]="node.leadText + ' ' + node.valueText">{{ node.leadText }} 
                         <span class="sbh-14">{{ node.valueText }}</span></div>
                     <div class="col-2 p-0 text-end t-10 l-color text-nowrap">{{ node.timestamp }}</div>
                 </div>

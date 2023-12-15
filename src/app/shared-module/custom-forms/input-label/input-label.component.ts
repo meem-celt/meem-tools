@@ -1,34 +1,46 @@
-import { AfterViewInit, Component, Input, ChangeDetectorRef } from '@angular/core';
+import { AfterViewInit, Component, Input, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { Utility } from 'src/app/_helper/utils';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { Subscription, lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-input-label',
   templateUrl: './input-label.component.html',
   styleUrls: ['./input-label.component.scss']
 })
-export class InputLabelComponent implements AfterViewInit {
+export class InputLabelComponent implements AfterViewInit, OnDestroy {
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
   @Input() horizontalOrientation: boolean;
   @Input() darkTheme: boolean;
   data = {};
   tooltipText: string;
+  subscription_1: Subscription;
 
-  constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
+
+  constructor(private service: ApiService,
+    private cdr: ChangeDetectorRef,
+    private utilsService : UtilsService) { }
 
   ngAfterViewInit(): void {
     this.setLabel();
     this.cdr.detectChanges();
   }
 
+  setFieldLabelData(fieldValue) {
+    this.appendText();
+    this.changeLabelBasedOnLeadCurrency();
+    this.tooltipText = !this.fields.metaData?.isLabelTooltipHidden ? this.utilsService.getTooltipText(this.fields, fieldValue, this.data) : '';
+  }
+
   setLabel() {
     if (this.fields.label) {
-      this.form.get(this.fields.key).valueChanges.subscribe(result => {
-        this.appendText();
-        this.changeLabelBasedOnLeadCurrency();
-        this.tooltipText = this.getTooltipText();
+      const fieldValue = this.form.controls[this.fields.key].value ?? '';
+      this.setFieldLabelData(fieldValue);
+      this.subscription_1 = this.form.get(this.fields.key).valueChanges.subscribe(result => {
+        this.setFieldLabelData(result);
       });
     }
   }
@@ -62,7 +74,7 @@ export class InputLabelComponent implements AfterViewInit {
         case "baseURL":
           const url = eval(this.fields.metaData['appendText']['url']);
           const hasKeys = this.fields.metaData['appendText']['responseKeyCheck'];
-          this.service.getBaseURL(url).subscribe(result => {
+          lastValueFrom(this.service.getBaseURL(url)).then(result => {
             if (result && Object.keys(result).every(el => hasKeys.includes(el))) {
               this.data = result;
             }
@@ -83,14 +95,10 @@ export class InputLabelComponent implements AfterViewInit {
     }
   }
 
-  getTooltipText() {
-    if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields.metaData.hasOwnProperty('labelTooltip') 
-      && Object.keys(this.data).length > 0 && Object.keys(this.data).every(key => this.data[key])) {
-      return eval(this.fields.metaData.labelTooltip);
-    } else if(!this.fields.metaData.hasOwnProperty('appendText')) {
-      return this.fields.metaData.labelTooltip;
+  ngOnDestroy(): void {
+    if (this.subscription_1) {
+      this.subscription_1.unsubscribe();
     }
-    return null;
   }
 
 }

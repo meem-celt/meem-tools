@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, ViewChild, ElementRef, HostListener, Renderer2, ChangeDetectorRef, Inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, AfterViewInit, ViewChild, ElementRef, Renderer2, ChangeDetectorRef, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { UntypedFormControl } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
@@ -388,9 +388,8 @@ export class SearchComponent implements AfterViewInit {
 		return false;
 	}
 
-	@HostListener('scroll')
-	scroller(id: string) {
-		let obj = document.getElementById(id);
+	scroll(event: any) {
+		let obj = event.target;
 		let objScrollHeight = Math.round(obj.scrollTop);
 		if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight) && this.nextUrl) {
 			if (this.toggle) {

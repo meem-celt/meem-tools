@@ -52,7 +52,8 @@ export class SimpleBulkOperationServiceMultipleTabs {
           formData['startDate'] = Utility.getMinOrMaxDate(formData.lineItem, 'startDate', 'min');
           let overAllGoals = [];
           formData.lineItem.map(({ goals }) => overAllGoals = [...overAllGoals, ...goals]).flat();
-          formData['endDate'] = overAllGoals.length > 0 ? Utility.getMinOrMaxDate(overAllGoals, 'endDate', 'max') : Utility.getMinOrMaxDate(formData.lineItem, 'endDate', 'max');
+          const finalData = overAllGoals.length > 0 ? [...overAllGoals, ...formData.lineItem] : formData.lineItem;
+          formData['endDate'] =  Utility.getMinOrMaxDate(finalData, 'endDate', 'max');
         }
         formData = summaryWidgetMeta?.isReportApi.setReportDataByEval ? eval(summaryWidgetMeta.isReportApi.setReportDataByEval) : formData;
         overAllParams = this.metricService.setParams(summaryWidgetMeta.isReportApi.reportParams, formData);
@@ -65,7 +66,7 @@ export class SimpleBulkOperationServiceMultipleTabs {
       }
       this.api.postBaseURL(summaryWidgetMeta.url, overAllParams).subscribe({
         next: result => {
-          this.metaDataConfigData.emit(result);
+          this.metaDataConfigData.emit(Array.isArray(result) ? result[0] : result);
         }, error: error => {
           this.metaDataConfigData.emit({});
         }
@@ -98,7 +99,7 @@ export class SimpleBulkOperationServiceMultipleTabs {
             this.dataShare.setLoaderState({ loading: true });
             this.getSummaryWidgetData(this.currentTabConfig.meta);
             const api = meta?.apiType === 'get' ? this.api.getBaseURL(meta.url + this.api.toQueryParams(params)) : this.api.postBaseURL(meta.url, this.api.toQueryParams(params));
-            lastValueFrom(api).then(result => {
+            lastValueFrom(api).then(async result => {
               let finalResult = [];
               let overALlErrors = {}
               if (result.data) {
@@ -107,6 +108,9 @@ export class SimpleBulkOperationServiceMultipleTabs {
               }
               if (Array.isArray(result)) {
                 finalResult = result;
+                if(this.meta?.['isTargetingData']) {
+                  finalResult = await this.simpleBulkService.getTargetingData(finalResult, this.meta['isTargetingData']);
+                }
               }
               if (this.meta?.['switchTabOnInitialLoad'] && Object.keys(finalResult).length === 0) {
                 this.changeTabOnReset.emit(true);
