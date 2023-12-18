@@ -24,8 +24,8 @@ export class CustomFormButtonComponent implements OnInit, OnChanges, OnDestroy {
   buttonMetaData = {};
   buttonText;
 
-  constructor(private api: ApiService, 
-    private utilsService: UtilsService, 
+  constructor(private api: ApiService,
+    private utilsService: UtilsService,
     private dataShare: DataShareService) { }
 
   ngOnInit(): void {
@@ -44,13 +44,13 @@ export class CustomFormButtonComponent implements OnInit, OnChanges, OnDestroy {
 
   setButtonText() {
     this.buttonText = this.buttonMetaData?.['buttonText'] ?? 'Update';
-    if(this.buttonMetaData?.['createButtonText']) {
+    if (this.buttonMetaData?.['createButtonText']) {
       this.buttonText = Number.isInteger(this.id) ? this.buttonMetaData?.['updateButtonText'] : this.buttonMetaData?.['createButtonText'];
     }
   }
 
   action() {
-    if(!this.buttonMetaData['url']) {
+    if (!this.buttonMetaData['url']) {
       this.submitFormIndex.emit(this.currentIndex);
     } else {
       let ignoreKeys = this.buttonMetaData?.['ignoreKeys'];
