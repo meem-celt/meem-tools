@@ -326,10 +326,10 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   createUpdateSingleForm(data) {
     const isSingleCreateUpdateMeta = this.tabConfig.meta['isSingleCreateUpdate'] ?? {};
     this.isSingleUpdate = false;
-    if (data[this.arrayField].length > 0) {
+    let finalPayload = data[this.arrayField].filter(el => el.index === this.isSingleUpdateIndex)[0];
+    if (finalPayload) {
       this.dataShare.setLoaderState({ loading: true, loaderPosition: 50 });
-      let finalPayload = data[this.arrayField].filter(el => el.index === this.isSingleUpdateIndex)[0];
-      if (isSingleCreateUpdateMeta?.['sessionStorageKey'] && finalPayload[0]) {
+      if (isSingleCreateUpdateMeta?.['sessionStorageKey']) {
         const sessionStorageRes = JSON.parse(sessionStorage.getItem(isSingleCreateUpdateMeta['sessionStorageKey']));
         sessionStorageRes ? finalPayload = { ...finalPayload, ...{ [isSingleCreateUpdateMeta['sessionStorageKey']]: sessionStorageRes } } : '';
       }
@@ -341,7 +341,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
           next: res => {
             this.setResponseAfterSubmit(res, isSingleCreateUpdateMeta, updateId, 'success');
           }, error: (err: any) => {
-            this.setResponseAfterSubmit(err.error, isSingleCreateUpdateMeta, updateId, '');
+            this.setResponseAfterSubmit(err.error, isSingleCreateUpdateMeta, updateId, 'error');
           }
         });
       }
