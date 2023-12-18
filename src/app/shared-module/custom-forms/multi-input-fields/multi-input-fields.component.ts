@@ -349,6 +349,10 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       this.isFomEditableArr = result.map((el,index) => this.checkIfEditableBasedOnValue(index));
     }
   }
+
+  submitFormIndex(index: number) {
+    this.multiInputFieldAction.emit({ action: 'Update', index : index});
+  }
       
   ngOnDestroy(): void {
     if (this.readOnlyMultipleInputSubscription) {

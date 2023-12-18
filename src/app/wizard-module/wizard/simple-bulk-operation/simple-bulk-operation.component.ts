@@ -42,6 +42,8 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   currentParentRelatedDataId = [];
   updatedSubmit: number;
   arrayField: string;
+  isSingleUpdate = false;
+  isSingleUpdateIndex = 0;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
@@ -276,6 +278,9 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     if (event) {
       this.isFormValid.emit(this.secondFormGroup.valid);
       this.saveDataInSessionStorage(event);
+      if(this.isSingleUpdate) {
+        this.getProcessedData(event);
+      }
     }
   }
 
@@ -291,7 +296,51 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       if (formArray.value.length > 0 && this.parentFormGroup && this.tabConfig?.meta) {
         const validationPayloadArr = this.simpleBulkService.checkForValidation(formArray.value, this.tabConfig.meta);
         validationPayloadArr ? this.simpleBulkService.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, this.tabConfig.meta, this.parentFormGroup) : '';
+        if(!validationPayloadArr?.isPayloadHasError &&  event.action === 'Update' && !this.isSingleUpdate) {
+          this.isSingleUpdate = true;
+          this.updatedSubmit = this.updatedSubmit + 1;
+          this.isSingleUpdateIndex = event.index;
+        }
       }
+    }
+  }
+
+  getProcessedData(data) {
+    this.tabConfig.meta['isSingleCreateUpdate'] = {
+      'sessionStorageKey' : 'lead',
+      'url' : 'core/lineItem/',
+      'createSuccessText' : '',
+      'createFailText' : '',
+      'updateSuccessText' : '',
+      'updateFailText' : ''
+    }
+    const isSingleCreateUpdateMeta = this.tabConfig.meta['isSingleCreateUpdate'] ?? {};
+    this.isSingleUpdate = false;
+    this.dataShare.setLoaderState({ loading: true, loaderPosition: 50 });
+    let finalPayload = data[this.arrayField].filter(el => el.index === this.isSingleUpdateIndex)[0];
+    if (isSingleCreateUpdateMeta?.['sessionStorageKey'] && finalPayload[0]) {
+      const sessionStorageRes = JSON.parse(sessionStorage.getItem(isSingleCreateUpdateMeta['sessionStorageKey']));
+      sessionStorageRes ? finalPayload = { ...finalPayload, ...{ [isSingleCreateUpdateMeta['sessionStorageKey']]: sessionStorageRes } } : '';
+    }
+    const url = isSingleCreateUpdateMeta.url;
+    const updateId = finalPayload['id'] ?? ''; 
+    const requestType = updateId ? this.api.patchBaseURL(url, updateId, finalPayload) : this.api.postBaseURL(url, finalPayload);
+    if (this.secondFormGroup.valid && url) {
+      requestType.subscribe({
+        next: res => {
+          res = {...res, ...{'index': this.isSingleUpdateIndex}};
+          const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+          this.simpleBulkService.setErrorsForMultiInputFields([res], formArray, this.tabConfig.meta, this.parentFormGroup);
+          this.simpleBulkService.setToasterForUpdate(isSingleCreateUpdateMeta, updateId, 'success');
+          this.dataShare.setLoaderState({ loading: false});
+        }, error: (err: any) => {
+          const error = {...err.error, ...{'index': this.isSingleUpdateIndex}};
+          const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+          this.simpleBulkService.setErrorsForMultiInputFields([error], formArray, this.tabConfig.meta, this.parentFormGroup);
+          this.simpleBulkService.setToasterForUpdate(isSingleCreateUpdateMeta, updateId, 'error');
+          this.dataShare.setLoaderState({ loading: false });
+        }
+      });
     }
   }
 

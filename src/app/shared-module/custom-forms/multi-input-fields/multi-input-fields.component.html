@@ -16,7 +16,8 @@
                         (click)="isVertical && deleteItem(i)">{{ isVertical ? ' - Remove' : '' }}</span>
                 </div>
                 <div *ngIf="fields?.metaData?.isUpdateButton" class="ms-3 justify-content-center mt-4">
-                    <app-custom-form-button [form]="a" [id]="a.controls?.id?.value" [data]="a.getRawValue()" [fields]="fields" [formArray]="array" [currentIndex]="i"></app-custom-form-button>
+                    <app-custom-form-button [form]="a" [id]="a.controls?.id?.value" [data]="a.getRawValue()" [fields]="fields" [formArray]="array" [currentIndex]="i"
+                     (submitFormIndex)="submitFormIndex($event)"></app-custom-form-button>
                 </div>
                 
                 <div *ngIf="isVertical" class="bsb-color me-3 mb-2 horizontal-line"></div>
