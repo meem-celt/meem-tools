@@ -274,10 +274,10 @@ export class SimpleBulkOperationService {
   setToasterForUpdate(meta, id, type) {
     let message = (type === 'success' && meta?.['success']) ? meta?.['success'] : meta?.['error'];
     if (type === 'success' && meta?.['createSuccessText'] && meta?.['updateSuccessText']) {
-      message = id ? meta['createSuccessText'] : meta?.['updateSuccessText'];
+      message = !id ? meta['createSuccessText'] : meta?.['updateSuccessText'];
     }
     if (type === 'error' && meta?.['createFailText'] && meta?.['updateFailText']) {
-      message = id ? meta['createFailText'] : meta?.['updateFailText'];
+      message = !id ? meta['createFailText'] : meta?.['updateFailText'];
     }
     type === 'success' ? this.utilService.setToasterHTML('success', message, 'close') : this.utilService.setToasterHTML('warning', message);
   }

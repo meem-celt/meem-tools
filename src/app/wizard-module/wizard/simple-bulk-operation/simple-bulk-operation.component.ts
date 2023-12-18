@@ -58,6 +58,14 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     this.formName = this.tabConfig?.meta?.secondayForm?.formName;
     this.metaDataConfig = this.tabConfig?.meta?.metaDataConfig;
     this.arrayField = this.tabConfig.meta?.arrayFieldName;
+    this.tabConfig.meta['isSingleCreateUpdate'] = {
+      'sessionStorageKey' : 'lead',
+      'url' : 'core/lineItem/',
+      'createSuccessText' : 'Line item has been created successfully',
+      'createFailText' : 'Line item creation has been failed',
+      'updateSuccessText' : 'Line item has been updated successfully',
+      'updateFailText' : 'Line Item Update has been failed'
+    }
     this.setArrayFormGroup();
     this.cdr.detectChanges();
   }
@@ -278,8 +286,8 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     if (event) {
       this.isFormValid.emit(this.secondFormGroup.valid);
       this.saveDataInSessionStorage(event);
-      if(this.isSingleUpdate) {
-        this.getProcessedData(event);
+      if(this.tabConfig?.meta?.['isSingleCreateUpdate'] && this.isSingleUpdate) {
+        this.createUpdateSingleForm(event);
       }
     }
   }
@@ -296,51 +304,47 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       if (formArray.value.length > 0 && this.parentFormGroup && this.tabConfig?.meta) {
         const validationPayloadArr = this.simpleBulkService.checkForValidation(formArray.value, this.tabConfig.meta);
         validationPayloadArr ? this.simpleBulkService.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, this.tabConfig.meta, this.parentFormGroup) : '';
-        if(!validationPayloadArr?.isPayloadHasError &&  event.action === 'Update' && !this.isSingleUpdate) {
+        if (this.tabConfig?.meta?.['isSingleCreateUpdate'] && !validationPayloadArr?.isPayloadHasError
+          && event.action === 'Update' && !this.isSingleUpdate) {
           this.isSingleUpdate = true;
-          this.updatedSubmit = this.updatedSubmit + 1;
+          this.updatedSubmit = Number.isInteger(this.updatedSubmit) ? this.updatedSubmit + 1 : 0;
           this.isSingleUpdateIndex = event.index;
         }
       }
     }
   }
 
-  getProcessedData(data) {
-    this.tabConfig.meta['isSingleCreateUpdate'] = {
-      'sessionStorageKey' : 'lead',
-      'url' : 'core/lineItem/',
-      'createSuccessText' : '',
-      'createFailText' : '',
-      'updateSuccessText' : '',
-      'updateFailText' : ''
-    }
+
+  setResponseAfterSubmit(data, isSingleCreateUpdateMeta, updateId, type) {
+    let finalRes = {...data, ...{'index': this.isSingleUpdateIndex}};
+    const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
+    this.simpleBulkService.setErrorsForMultiInputFields([finalRes], formArray, this.tabConfig.meta, this.parentFormGroup);
+    this.simpleBulkService.setToasterForUpdate(isSingleCreateUpdateMeta, updateId, type);
+    this.dataShare.setLoaderState({ loading: false});
+  }
+
+  createUpdateSingleForm(data) {
     const isSingleCreateUpdateMeta = this.tabConfig.meta['isSingleCreateUpdate'] ?? {};
     this.isSingleUpdate = false;
-    this.dataShare.setLoaderState({ loading: true, loaderPosition: 50 });
-    let finalPayload = data[this.arrayField].filter(el => el.index === this.isSingleUpdateIndex)[0];
-    if (isSingleCreateUpdateMeta?.['sessionStorageKey'] && finalPayload[0]) {
-      const sessionStorageRes = JSON.parse(sessionStorage.getItem(isSingleCreateUpdateMeta['sessionStorageKey']));
-      sessionStorageRes ? finalPayload = { ...finalPayload, ...{ [isSingleCreateUpdateMeta['sessionStorageKey']]: sessionStorageRes } } : '';
-    }
-    const url = isSingleCreateUpdateMeta.url;
-    const updateId = finalPayload['id'] ?? ''; 
-    const requestType = updateId ? this.api.patchBaseURL(url, updateId, finalPayload) : this.api.postBaseURL(url, finalPayload);
-    if (this.secondFormGroup.valid && url) {
-      requestType.subscribe({
-        next: res => {
-          res = {...res, ...{'index': this.isSingleUpdateIndex}};
-          const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-          this.simpleBulkService.setErrorsForMultiInputFields([res], formArray, this.tabConfig.meta, this.parentFormGroup);
-          this.simpleBulkService.setToasterForUpdate(isSingleCreateUpdateMeta, updateId, 'success');
-          this.dataShare.setLoaderState({ loading: false});
-        }, error: (err: any) => {
-          const error = {...err.error, ...{'index': this.isSingleUpdateIndex}};
-          const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-          this.simpleBulkService.setErrorsForMultiInputFields([error], formArray, this.tabConfig.meta, this.parentFormGroup);
-          this.simpleBulkService.setToasterForUpdate(isSingleCreateUpdateMeta, updateId, 'error');
-          this.dataShare.setLoaderState({ loading: false });
-        }
-      });
+    if (data[this.arrayField].length > 0) {
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: 50 });
+      let finalPayload = data[this.arrayField].filter(el => el.index === this.isSingleUpdateIndex)[0];
+      if (isSingleCreateUpdateMeta?.['sessionStorageKey'] && finalPayload[0]) {
+        const sessionStorageRes = JSON.parse(sessionStorage.getItem(isSingleCreateUpdateMeta['sessionStorageKey']));
+        sessionStorageRes ? finalPayload = { ...finalPayload, ...{ [isSingleCreateUpdateMeta['sessionStorageKey']]: sessionStorageRes } } : '';
+      }
+      const url = isSingleCreateUpdateMeta.url;
+      const updateId = Number.isInteger(finalPayload['id']) ? finalPayload['id'] : '';
+      const requestType = updateId ? this.api.patchBaseURL(url, updateId, finalPayload) : this.api.postBaseURL(url, finalPayload);
+      if (this.secondFormGroup.valid && url) {
+        requestType.subscribe({
+          next: res => {
+            this.setResponseAfterSubmit(res, isSingleCreateUpdateMeta, updateId, 'success');
+          }, error: (err: any) => {
+            this.setResponseAfterSubmit(err.error, isSingleCreateUpdateMeta, updateId, '');
+          }
+        });
+      }
     }
   }
 

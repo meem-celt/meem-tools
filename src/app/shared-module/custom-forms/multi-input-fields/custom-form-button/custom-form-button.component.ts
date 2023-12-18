@@ -1,11 +1,9 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { takeUntil } from 'rxjs';
-import { SimpleBulkOperationService } from 'src/app/wizard-module/_service/simple-bulk-operation.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { FieldControlService } from '../../_service/field-control.service';
 
 @Component({
   selector: 'app-custom-form-button',
@@ -37,11 +35,11 @@ export class CustomFormButtonComponent implements OnInit, OnDestroy {
   }
 
   action() {
-    if(this.buttonMetaData) {
+    if(!this.buttonMetaData['url']) {
       this.submitFormIndex.emit(this.currentIndex);
     } else {
-      let ignoreKeys = this.fields?.['metaData']?.['ignoreKeys'];
-      let url = this.fields?.['metaData']?.['url'];
+      let ignoreKeys = this.buttonMetaData?.['ignoreKeys'];
+      let url = this.buttonMetaData?.['url'];
       if (this.form.valid) {
         this.isUpdating = true;
         this.api.patchBaseURL(url, this.id, this.data).pipe(takeUntil(this.stopper)).subscribe({
