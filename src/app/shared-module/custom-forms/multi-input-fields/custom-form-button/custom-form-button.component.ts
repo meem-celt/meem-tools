@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { takeUntil } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
@@ -9,7 +9,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
   selector: 'app-custom-form-button',
   templateUrl: './custom-form-button.component.html'
 })
-export class CustomFormButtonComponent implements OnInit, OnDestroy {
+export class CustomFormButtonComponent implements OnInit, OnChanges, OnDestroy {
   private stopper: EventEmitter<void> = new EventEmitter<void>();
   @Input() form: UntypedFormGroup;
   @Input() id: any;
@@ -22,6 +22,7 @@ export class CustomFormButtonComponent implements OnInit, OnDestroy {
   permission: string;
   isUpdating: boolean = false;
   buttonMetaData = {};
+  buttonText;
 
   constructor(private api: ApiService, 
     private utilsService: UtilsService, 
@@ -32,6 +33,20 @@ export class CustomFormButtonComponent implements OnInit, OnDestroy {
       permission ? this.permission = permission : '';
     });
     this.buttonMetaData = this.fields.metaData?.['updateButtonMeta'] ?? this.fields.metaData;
+    this.setButtonText();
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes?.id?.currentValue) {
+      this.setButtonText();
+    }
+  }
+
+  setButtonText() {
+    this.buttonText = this.buttonMetaData?.['buttonText'] ?? 'Update';
+    if(this.buttonMetaData?.['createButtonText']) {
+      this.buttonText = Number.isInteger(this.id) ? this.buttonMetaData?.['updateButtonText'] : this.buttonMetaData?.['createButtonText'];
+    }
   }
 
   action() {
