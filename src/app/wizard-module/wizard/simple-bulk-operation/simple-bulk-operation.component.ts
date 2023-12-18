@@ -58,14 +58,6 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     this.formName = this.tabConfig?.meta?.secondayForm?.formName;
     this.metaDataConfig = this.tabConfig?.meta?.metaDataConfig;
     this.arrayField = this.tabConfig.meta?.arrayFieldName;
-    this.tabConfig.meta['isSingleCreateUpdate'] = {
-      'sessionStorageKey' : 'lead',
-      'url' : 'core/lineItem/',
-      'createSuccessText' : 'Line item has been created successfully',
-      'createFailText' : 'Line item creation has been failed',
-      'updateSuccessText' : 'Line item has been updated successfully',
-      'updateFailText' : 'Line Item Update has been failed'
-    }
     this.setArrayFormGroup();
     this.cdr.detectChanges();
   }
