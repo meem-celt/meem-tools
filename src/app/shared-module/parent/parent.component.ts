@@ -71,11 +71,11 @@ export class ParentComponent implements OnDestroy {
             if (form.controls[key].value && form.controls[key].value.toString() == lookUpValue[index]) {
               if (fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
                 form.controls[fields.key].disable();
-                fields.disabled = true;
+                this.fields.disabled = true;
               }
             } else {
               form.controls[fields.key].enable();
-              fields.disabled = false;
+              this.fields.disabled = false;
             }
             value = value && value.hasOwnProperty('name') ? value['name'] : value;
             if (fields.metaData['disableBasedOnOtherFieldValues']['setName'] && fields.metaData['disableBasedOnOtherFieldValues']['appendText']) {
@@ -91,12 +91,12 @@ export class ParentComponent implements OnDestroy {
                 form.controls[fields.key].disable();
                 form.controls[fields.key].markAsDirty();
                 isDisabled = true;
-                fields.disabled = true;
+                this.fields.disabled = true;
               }
             } else {
               if (!isDisabled || form.controls[fields.key].disabled) {
                 form.controls[fields.key].enable();
-                fields.disabled = false;
+                this.fields.disabled = false;
               }
             }
           });
