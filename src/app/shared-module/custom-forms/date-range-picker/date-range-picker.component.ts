@@ -352,7 +352,7 @@ export class DateRangePickerComponent extends ParentComponent implements AfterVi
         defaultmonthRange = [new Date(lastday.getFullYear(), lastday.getMonth()), new Date(lastday.getFullYear(), lastday.getMonth() + 1, 0)];
       } else if (this.fields.metaData.defaultValue === 'fullMonthFromMinDate' && this.minDate && Utility.isValidDate(this.minDate)) {
         defaultmonthRange = [new Date(this.minDate), new Date(lastday.getFullYear(), lastday.getMonth() + 1, 0)];
-      }  else {
+      } else {
         defaultmonthRange = [new Date(yesterday.getFullYear(), yesterday.getMonth(), 1), yesterday];
       }
       const startMonth = `${new Date(defaultmonthRange[0]).toLocaleString('default', { month: 'short' })} '${new Date(defaultmonthRange[0]).getUTCFullYear() % 100}`;
