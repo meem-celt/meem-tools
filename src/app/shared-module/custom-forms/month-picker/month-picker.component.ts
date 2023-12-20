@@ -3,7 +3,7 @@ import { UntypedFormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDatepickerViewMode, BsDatepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
-import { startOfMonth } from 'date-fns/esm';
+import { startOfMonth } from 'date-fns';
 
 @Component({
   selector: 'app-month-picker',

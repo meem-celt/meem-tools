@@ -1,7 +1,7 @@
 import { Component, Injector, Input, OnDestroy } from '@angular/core';
 import { UntypedFormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { format, isSameDay } from 'date-fns/esm';
+import { format, isSameDay } from 'date-fns';
 import { Subscription, combineLatest, lastValueFrom } from 'rxjs';
 import { debounceTime, startWith } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';

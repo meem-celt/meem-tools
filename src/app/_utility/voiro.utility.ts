@@ -1,4 +1,4 @@
-import { differenceInCalendarDays } from "date-fns/esm";
+import { differenceInCalendarDays } from "date-fns";
 
 export class VoiroUtility {
     public static rateCalcForGoal(data, revenueTypes=[]) {
