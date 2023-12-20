@@ -85,7 +85,7 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "browserTarget": "voiro-frontend:build:development"
+            "buildTarget": "voiro-frontend:build:development"
           }
         },
         "test": {
