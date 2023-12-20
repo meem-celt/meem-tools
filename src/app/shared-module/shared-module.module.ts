@@ -4,7 +4,7 @@ import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
-import { TreeModule } from '@circlon/angular-tree-component';
+import { TreeModule } from '@ali-hm/angular-tree-component';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { NgxDocViewerModule } from 'ngx-doc-viewer';

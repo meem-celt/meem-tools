@@ -1,6 +1,6 @@
 export const environment = {
   production: false,
-  host: 'https://zee-staging.voiro.com/',
+  host: 'https://zee-replica.voiro.com/',
   base_url: '',
   test_user: {
     'grant_type': 'password',
