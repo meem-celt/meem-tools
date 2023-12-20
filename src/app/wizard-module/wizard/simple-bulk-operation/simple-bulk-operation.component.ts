@@ -306,37 +306,18 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     }
   }
 
-
-  setResponseAfterSubmit(data, isSingleCreateUpdateMeta, updateId, type) {
-    let finalRes = {...data, ...{'index': this.isSingleUpdateIndex}};
-    const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-    this.simpleBulkService.setErrorsForMultiInputFields([finalRes], formArray, this.tabConfig.meta, this.parentFormGroup);
-    this.simpleBulkService.setToasterForUpdate(isSingleCreateUpdateMeta, updateId, type);
-    this.dataShare.setLoaderState({ loading: false});
-  }
-
   createUpdateSingleForm(data) {
     const isSingleCreateUpdateMeta = this.tabConfig.meta['isSingleCreateUpdate'] ?? {};
     this.isSingleUpdate = false;
     let finalPayload = data[this.arrayField].filter(el => el.index === this.isSingleUpdateIndex)[0];
     if (finalPayload) {
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: 50 });
-      if (isSingleCreateUpdateMeta?.['sessionStorageKey']) {
-        const sessionStorageRes = JSON.parse(sessionStorage.getItem(isSingleCreateUpdateMeta['sessionStorageKey']));
-        sessionStorageRes ? finalPayload = { ...finalPayload, ...{ [isSingleCreateUpdateMeta['sessionStorageKey']]: sessionStorageRes } } : '';
+      const extraMeta = {
+        'secondFormGroup' : this.secondFormGroup,
+        'isSingleUpdateIndex' : this.isSingleUpdateIndex,
+        'arrayField' : this.arrayField,
+        'tabConfig' : this.tabConfig
       }
-      const url = isSingleCreateUpdateMeta.url;
-      const updateId = Number.isInteger(finalPayload['id']) ? finalPayload['id'] : '';
-      const requestType = updateId ? this.api.patchBaseURL(url, updateId, finalPayload) : this.api.postBaseURL(url, finalPayload);
-      if (this.secondFormGroup.valid && url) {
-        requestType.subscribe({
-          next: res => {
-            this.setResponseAfterSubmit(res, isSingleCreateUpdateMeta, updateId, 'success');
-          }, error: (err: any) => {
-            this.setResponseAfterSubmit(err.error, isSingleCreateUpdateMeta, updateId, 'error');
-          }
-        });
-      }
+      this.simpleBulkService.createUpdateSingleForm(finalPayload, isSingleCreateUpdateMeta, extraMeta);
     }
   }
 

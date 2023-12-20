@@ -4,16 +4,18 @@ import { combineLatest, debounceTime, distinctUntilChanged, forkJoin, lastValueF
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SimpleBulkOperationService {
-  parentFormGroup;
+  parentFormGroup: FormGroup;
   constructor(private fieldCS: FieldControlService,
     private utilService: UtilsService,
-    private api: ApiService) { }
+    private api: ApiService,
+    private dataShare: DataShareService) { }
 
   setFormGroupData(event) {
     this.parentFormGroup = event;
@@ -280,5 +282,35 @@ export class SimpleBulkOperationService {
       message = !id ? meta['createFailText'] : meta?.['updateFailText'];
     }
     type === 'success' ? this.utilService.setToasterHTML('success', message, 'close') : this.utilService.setToasterHTML('warning', message);
+  }
+
+  setResponseAfterSubmit(data, isSingleCreateUpdateMeta, updateId, type, extraMeta) {
+    let finalRes = {...data, ...{'index': extraMeta.isSingleUpdateIndex}};
+    const formArray = (extraMeta.secondFormGroup.controls[extraMeta.arrayField] as FormArray);
+    this.setErrorsForMultiInputFields([finalRes], formArray, extraMeta.tabConfig.meta, this.parentFormGroup);
+    this.setToasterForUpdate(isSingleCreateUpdateMeta, updateId, type);
+    this.dataShare.setLoaderState({ loading: false});
+  }
+
+  createUpdateSingleForm(finalPayload, isSingleCreateUpdateMeta, extraMeta) {
+    if (finalPayload) {
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: 50 });
+      if (isSingleCreateUpdateMeta?.['sessionStorageKey']) {
+        const sessionStorageRes = JSON.parse(sessionStorage.getItem(isSingleCreateUpdateMeta['sessionStorageKey']));
+        sessionStorageRes ? finalPayload = { ...finalPayload, ...{ [isSingleCreateUpdateMeta['sessionStorageKey']]: sessionStorageRes } } : '';
+      }
+      const url = isSingleCreateUpdateMeta.url;
+      const updateId = Number.isInteger(finalPayload['id']) ? finalPayload['id'] : '';
+      const requestType = updateId ? this.api.patchBaseURL(url, updateId, finalPayload) : this.api.postBaseURL(url, finalPayload);
+      if (extraMeta.secondFormGroup.valid && url) {
+        requestType.subscribe({
+          next: res => {
+            this.setResponseAfterSubmit(res, isSingleCreateUpdateMeta, updateId, 'success', extraMeta);
+          }, error: (err: any) => {
+            this.setResponseAfterSubmit(err.error, isSingleCreateUpdateMeta, updateId, 'error', extraMeta);
+          }
+        });
+      }
+    }
   }
 }
