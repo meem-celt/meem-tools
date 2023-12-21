@@ -57,7 +57,8 @@ export class ReportFormComponent {
       params['alias'] = formData['name'];
     }
     if (formData && formData['reportType']) {
-      params['name'] = formData['reportType'];
+      params['name'] = formData['reportType']['name'];
+      delete formData['reportType'];
     }
 
     if (this.page === 'leadDetail') {
