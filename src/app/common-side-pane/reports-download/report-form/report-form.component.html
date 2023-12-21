@@ -1,5 +1,6 @@
 <div class="mt-4">
-    <app-common-form [formName]="formName" [submit]="submit" (values)="onSubmit($event)" (formConfig)="formConfig($event)"></app-common-form>
+    <app-common-form [formName]="formName" [submit]="submit" [showLoader]="false" (values)="onSubmit($event)" 
+        (formConfig)="formConfig($event)"></app-common-form>
     <footer class="footer">
         <hr>
         <div class="d-flex justify-content-end">

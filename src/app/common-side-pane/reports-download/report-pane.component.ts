@@ -37,6 +37,7 @@ export class ReportPaneComponent implements OnInit {
     } else {
       this.formName = 'globalReportForm';
     }
+    this.tab = this.tab ?? 0;
   }
 
   getData() {
