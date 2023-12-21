@@ -34,7 +34,7 @@
                         searchFocus>
                 </div>
                 <div class="mb-2 ps-1" style="height:240px; overflow-y: auto;" id="multi-select-typehead-scroll"
-                    (scroll)="scroll()">
+                    (scroll)="scroll($event)">
                     <div class="col-12" style="min-height: 280px;" *ngIf="!fetchSearchData ">
                         <div class="spinner text-center" style="padding-top: 70px;">
                             <span class="spinner-border text-primary align-middle"></span>

@@ -1,4 +1,4 @@
-import { Component, Input, HostListener } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -77,9 +77,8 @@ export class ShareWithComponent {
     this.subject.next(value);
   }
 
-  @HostListener('scroll')
-  scroll() {
-    let obj = document.getElementById('report-shareWith-scroll');
+  scroll(event: any) {
+    let obj = event.target;
     let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
     if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight) && objScrollHeight !== 0) {
       this.getData();

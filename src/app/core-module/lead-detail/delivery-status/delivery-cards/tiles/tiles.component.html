@@ -7,11 +7,11 @@
             {{ (data.delivered_revenue/data.booked_revenue)*100 | number: '1.2-2'}} %
         </span>
         <span *ngIf="data.name"
-            [ngClass]="goalPushComponent ? 'sbh-12 white-color mt-1 fw-400 mb-2' : 't-10 cg-color overflow-hidden mt-1'"
-            appEllipses>{{ data.name }}</span>
+            [ngClass]="goalPushComponent ? 'sbh-12 white-color mt-1 fw-400 mb-2' : 't-10 cg-color overflow-hidden mt-1 text-truncate'"
+            [tooltip]="data.name">{{ data.name }}</span>
         <span *ngIf="data.id"
-            [ngClass]="goalPushComponent ? 'sbh-12 white-color mt-1 fw-400 mb-2' : 't-10 cg-color overflow-hidden mt-1'"
-            appEllipses>{{ data.id }}</span>
+            [ngClass]="goalPushComponent ? 'sbh-12 white-color mt-1 fw-400 mb-2' : 't-10 cg-color overflow-hidden mt-1 text-truncate'"
+            [tooltip]="data.id">{{ data.id }}</span>
     </ng-template>
 
     <ng-template [ngIf]="context === 'proposal'">

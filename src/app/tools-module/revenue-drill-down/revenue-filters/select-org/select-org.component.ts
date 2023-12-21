@@ -104,9 +104,8 @@ export class SelectOrgComponent implements AfterViewInit {
     }
   }
 
-  @HostListener('scroll')
-  scroll() {
-    let obj = document.getElementById('typehead-dropdown-scroller');
+  scroll(event: any) {
+    let obj = event.target;
     let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
     if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight)) {
       this.getData();

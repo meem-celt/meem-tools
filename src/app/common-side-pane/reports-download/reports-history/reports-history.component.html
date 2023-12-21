@@ -20,10 +20,10 @@
         <span class="ms-2 t-12 l-color">Delete</span>
     </div>
 </div>
-<ul class="history-tab custom-scroller" id="report-history-scroll" [style.height]="isContextualReport ? 'calc(100vh - 255px)' : 'calc(100vh - 180px)'" style="overflow-y: scroll; overflow-x: hidden;" (scroll)="scroll()">
+<ul class="history-tab custom-scroller" id="report-history-scroll" [style.height]="isContextualReport ? 'calc(100vh - 255px)' : 'calc(100vh - 180px)'" style="overflow-y: scroll; overflow-x: hidden;" (scroll)="scroll($event)">
     <li *ngFor="let history of reportHistory;let i=index;">
         <div class="d-flex justify-content-between align-items-center mx-4 cursor" style="min-height: 70px;">
-            <div class="d-flex align-items-center">
+            <div class="d-flex align-items-center" style="width: calc(100% - 80px)">
                 <div class="d-flex align-items-center justify-content-center" [ngClass]="checked.length==0 ? 'action': ''" style="width: 30px;">
                     <span *ngIf="history.report_meta.type === 'global'" class="icon2-global cg-color" [ngClass]="checked.length==0 ? 'meta': 'd-none'" style="font-size: 24px;"></span>
                     <span *ngIf="history.report_meta.type === 'lead'" class="icon2-leads cg-color ic-20" [ngClass]="checked.length==0 ? 'meta': 'd-none'"></span>
@@ -36,8 +36,8 @@
                         </div>
                     </div>
                 </div>
-                <div class="d-flex flex-column" style="margin-left: 10px;">
-                    <span class="sbh-14 d-color" appEllipses>
+                <div class="d-flex flex-column" style="margin-left: 10px; width: calc(100% - 35px)">
+                    <span class="sbh-14 d-color text-truncate" [tooltip]="history?.name + (history?.alias ? ' | ' : '') + history?.alias">
                         {{ history.name }} 
                         <span *ngIf="history.alias"> | </span>
                         {{ history.alias }}
@@ -45,7 +45,7 @@
                     <span class="t-10 d-color mt-2" style="opacity: 0.5;">
                         <span *ngIf="history.report_meta.id" class="text-uppercase sbh-10">{{ history.report_meta.type }}</span>
                         <span *ngIf="history.report_meta.id" class="text-uppercase"> | {{ history.report_meta.id }} |</span>
-                        <span *ngIf="history.report_meta.name" class="text-uppercase w-50 d-inline-block" appEllipses> {{ history.report_meta.name }}</span>
+                        <span *ngIf="history.report_meta.name" class="text-uppercase w-50 d-inline-block text-truncate" [tooltip]="history.report_meta.name"> {{ history.report_meta.name }}</span>
                     </span>
                     <span class="t-10 d-color mt-2" style="opacity: 0.5;">
                         <span *ngIf="history.start_date && history.end_date"> Date Range | </span>

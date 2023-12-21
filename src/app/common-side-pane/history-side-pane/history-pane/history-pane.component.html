@@ -40,7 +40,7 @@
                         (click)="detailsData.breadCrumb.length>1 && i>=0? setCurrentData(i) : false "
                         [ngClass]="{'pb-color cursor':(detailsData.breadCrumb.length>1 && i>=0 && i<detailsData.breadCrumb.length-1),'manatee-color':i == detailsData.breadCrumb.length-1}"
                         [ngStyle]="expandSidePane?{'max-width':'150px','min-width':'100%'}:{'max-width':'100px','min-width':'100%'}"
-                        appEllipses>{{ breadCrumb.name }}</div>
+                        [tooltip]="breadCrumb.name">{{ breadCrumb.name }}</div>
                 </div>
             </div>
             <div class="cursor" (click)="closeNav()"><span class="icon2-cross fs-16 cove-gray-color ic-12"></span></div>
@@ -54,8 +54,8 @@
                 <span *ngIf="detailsData && detailsData.type"
                     [innerHTML]=" detailsData.type | iconHtml : 'ic-24 w-color px-2'"></span>
                 <div class="row d-flex flex-column mx-2">
-                    <div class="sbh-20 d-color text-nowrap" *ngIf="detailsData.name"
-                        [ngStyle]="expandSidePane?{'width':'500px'}:{'width':'350px'}" appEllipses>
+                    <div class="sbh-20 d-color text-nowrap text-truncate" *ngIf="detailsData.name"
+                        [ngStyle]="expandSidePane?{'width':'500px'}:{'width':'350px'}" [tooltip]="detailsData.name">
                         {{ detailsData.name }}
                     </div>
                     <div class="sbh-10 d-color mt-2 op-5">

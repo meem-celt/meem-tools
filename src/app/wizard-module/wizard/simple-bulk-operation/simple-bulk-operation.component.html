@@ -2,7 +2,7 @@
     <div [ngClass]="!metaDataConfig || metaDataConfig?.templateColumns == 8 ? 'col-3' : 'col-4'" class="pe-3">
         <app-common-form [formName]="primaryFormName" [submit]="updatedSubmit" [externalData]="externalData" 
             (outputFormGroup)="outputFormGroupParent($event)" [column]="true" (processedValues)="savePrimaryProcessedData($event)"
-            (values)="submitForm($event)"></app-common-form>
+            (values)="submitForm($event)" [showLoader]="false"></app-common-form>
     </div>
     <div *ngIf="formName && metaDataConfig" [ngClass]="metaDataConfig?.templateColumns == 8 ? 'col-9' : 'col-8'">
         <app-meta-data-grid [metaDataConfig]="metaDataConfig" [data]="data" [componentName]="formName"></app-meta-data-grid>
@@ -13,5 +13,5 @@
         (values)="submitForm($event)" (isFormValid)="isFormValid.emit($event)" [reset]="reset"
         [formType]="'wizard'" [loaderPosition]="loaderPosition"
         (outputFormGroup)="outputFormGroup($event)" (formConfig)="formConfiguration = $event" 
-        [submitWithoutErrorField]="submitWithoutErrorField" (onMultiInputFieldActions)="checkForValidationErrors($event)"></app-common-form>
+        [submitWithoutErrorField]="submitWithoutErrorField" (onMultiInputFieldActions)="checkForValidationErrors($event)" [showLoader]="false"></app-common-form>
 </div>

@@ -2,7 +2,6 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { format } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-lead-summary-tab',
@@ -22,6 +21,9 @@ export class LeadSummaryTabComponent {
   popUpData = {};
   fields = 'id,name,value,startDate,endDate,discount,rate,quantity,display_value,currency,rate_card_dimension_name,rateDetails';
   allLoaded = [false, false];
+  start = 0;
+  paginationLoader = false;
+
   constructor(private service: ApiService, private router: Router) { }
 
   getBaseData(result: any) {
@@ -38,13 +40,16 @@ export class LeadSummaryTabComponent {
   }
 
   getLineItems() {
-    this.lineItemCount = 0;
-    this.lineItemsData = [];
-    const params = { 'fields' : this.fields, 'lead': this.id, noPagination: true };
+    if (this.start === null) {
+      return;
+    }
+    this.paginationLoader = true;
+    const params = { 'fields' : this.fields, 'lead': this.id, 'start': this.start };
     this.service.getLineItemCore(this.service.toQueryParams(params)).subscribe({ next: result => {
-      if (result?.length) {
-        this.lineItemCount = result.length;
-        result.forEach((lineItem: any) => {
+      this.lineItemCount = result.recordsTotal;
+      this.start = result.next ? (this.start + 10) : null;
+      if (result.results.length) {
+        result.results.forEach((lineItem: any) => {
           let data = {};
           let values = [];
           const discount = typeof(lineItem.discount) === 'number' && lineItem.discount !== null  ? lineItem.discount + '%' : '-';
@@ -79,9 +84,11 @@ export class LeadSummaryTabComponent {
       }
       this.allLoaded[1] = true;
       this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
+      this.paginationLoader = false;
     }, error: () => {
       this.allLoaded[1] = true;
       this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
+      this.paginationLoader = false;
     }});
   }
 
@@ -90,6 +97,13 @@ export class LeadSummaryTabComponent {
       this.edit.emit(false);
     } else {
       this.router.navigate(['/core/leadDetail/', this.id]);
+    }
+  }
+
+  scroll(event: any) {
+    let obj = event.target;
+    if ((obj.scrollTop / (obj.scrollHeight - obj.offsetHeight)) * 100 > 97 && !this.paginationLoader) {
+      this.getLineItems();
     }
   }
 }

@@ -10,8 +10,8 @@
                 <div class="sbh-12 l-color">
                     <span [ngClass]="showAllReport? '': 'cursor pb-color'" (click)="showAllReport=true">All Reports</span> 
                         / 
-                    <span class="d-inline-block w-50" [ngClass]="showAllReport? 'cursor pb-color': ''" 
-                        (click)="showAllReport=false" appEllipses>{{ contextualPageName }}</span>
+                    <span class="d-inline-block w-50 text-truncate" [ngClass]="showAllReport? 'cursor pb-color': ''" 
+                        (click)="showAllReport=false" [tooltip]="contextualPageName">{{ contextualPageName }}</span>
                 </div>
                 <div class="cursor" (click)="close()"><span class="icon2-cross fs-16 l-color"></span></div>
             </div>

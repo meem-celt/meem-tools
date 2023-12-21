@@ -11,7 +11,7 @@
     <input type="hidden" [formControlName]="fields.key" appFieldFocus />
   </div>
 
-  <div id="horizontal-scroll" (scroll)="!singleCheckbox && scroll()" class="overflow-auto text-12 d-color scrollable-menu"
+  <div id="horizontal-scroll" (scroll)="!singleCheckbox && scroll($event)" class="overflow-auto text-12 d-color scrollable-menu"
     [ngClass]="singleCheckbox ? 'ms-4' : 'p-2'">
     <div class="custom-control custom-checkbox ms-1 my-2 d-flex" *ngFor="let option of options; let i = index;">
       <input class="form-check-input me-2 mb-2 cursor" type="checkbox" id="item{{option[pkKey]}}{{fields.key}}"
