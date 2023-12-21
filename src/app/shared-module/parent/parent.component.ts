@@ -71,18 +71,18 @@ export class ParentComponent implements OnDestroy {
             if (form.controls[key].value && form.controls[key].value.toString() == lookUpValue[index]) {
               if (fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
                 form.controls[fields.key].disable();
-                fields.disabled = true;
+                this.fields.disabled = true;
               }
             } else {
               form.controls[fields.key].enable();
-              fields.disabled = false;
+              this.fields.disabled = false;
             }
             value = value && value.hasOwnProperty('name') ? value['name'] : value;
             if (fields.metaData['disableBasedOnOtherFieldValues']['setName'] && fields.metaData['disableBasedOnOtherFieldValues']['appendText']) {
               form.controls[fields.key].setValue(Utility.addUniqueName(value, fields.metaData['disableBasedOnOtherFieldValues']['appendText']))
             }
             if (value === lookUpValue[index]) {
-              form.controls[fields.key].reset();
+              !fields.metaData['disableBasedOnOtherFieldValues']?.['disableReset'] ? form.controls[fields.key].reset(): '';
               if (fields.metaData['disableBasedOnOtherFieldValues']['value']) {
                 const value = fields.metaData['disableBasedOnOtherFieldValues']['value'];
                 form.controls[fields.key].setValue(value);
@@ -91,10 +91,12 @@ export class ParentComponent implements OnDestroy {
                 form.controls[fields.key].disable();
                 form.controls[fields.key].markAsDirty();
                 isDisabled = true;
+                this.fields.disabled = true;
               }
             } else {
               if (!isDisabled || form.controls[fields.key].disabled) {
                 form.controls[fields.key].enable();
+                this.fields.disabled = false;
               }
             }
           });
