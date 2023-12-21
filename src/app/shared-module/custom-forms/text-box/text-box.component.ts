@@ -2,12 +2,13 @@ import { AfterViewInit, ChangeDetectorRef, Component, Injector, Input, OnDestroy
 import { Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subscription, combineLatest, Observable } from 'rxjs';
-import { debounceTime, skip, startWith } from 'rxjs/operators';
+import { debounceTime, skip } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ParentComponent } from '../../parent/parent.component';
+import { format } from 'date-fns/esm';
 
 @Component({
   selector: 'app-text-box',
@@ -101,6 +102,7 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
     this.setDefaultValueSelf();
     this.sharedValueByShareService();
     this.getValueByShareService();
+    this.setByParentValue();
     this.cdr.detectChanges();
   }
 
@@ -416,6 +418,27 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
     this.form.controls[key].markAsDirty();
   }
 
+  setByParentValue() {
+    if (this.fields.metaData?.setParentValue) {
+      let parentVal = this.form.controls[this.fields.metaData?.setParentValue].value;
+      parentVal = parentVal?.label ?? parentVal?.name ?? '';
+      if (this.fields.metaData?.format) {
+        let formatValue = '';
+        this.fields.metaData.format.forEach(struct => {
+          switch (struct) {
+            case 'value': formatValue += parentVal + '_';
+              break;
+            case 'timeStamp': formatValue += format(new Date(), 'ddMMMyy HH:mm:ss');
+              break;
+          }
+        });
+        this.setvalue(formatValue);
+      } else {
+        this.setvalue(parentVal);
+      }
+    }
+  }
+
   ngOnDestroy(): void {
     if (this.changeListenerSubscriber) {
       this.changeListenerSubscriber.unsubscribe();
@@ -424,13 +447,13 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit, 
       this.changeListnerSubscriberForText.unsubscribe();
     }
     this.fields.disabled = false;
-    if(this.subscription_1) {
+    if (this.subscription_1) {
       this.subscription_1.unsubscribe();
     }
-    if(this.subscription_2) {
+    if (this.subscription_2) {
       this.subscription_2.unsubscribe();
     }
-    if(this.subscription_3) {
+    if (this.subscription_3) {
       this.subscription_3.unsubscribe();
     }
   }
