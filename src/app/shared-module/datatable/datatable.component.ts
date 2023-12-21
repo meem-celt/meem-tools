@@ -19,7 +19,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { environment } from 'src/environments/environment';
-import { format, toDate, addDays } from 'date-fns/esm';
+import { format, toDate, addDays } from 'date-fns';
 import { UserService } from 'src/app/_services/user.service';
 import { MetricService } from 'src/app/_services/metric.service';
 import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';

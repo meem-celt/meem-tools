@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { toDate, startOfWeek, startOfMonth, sub, add, endOfMonth } from 'date-fns/esm';
+import { toDate, startOfWeek, startOfMonth, sub, add, endOfMonth } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({

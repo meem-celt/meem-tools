@@ -1,7 +1,7 @@
-import { add, toDate } from 'date-fns/esm';
-import { endOfMonth, format, lastDayOfWeek, startOfMonth, startOfTomorrow } from 'date-fns/esm';
+import { add, toDate } from 'date-fns';
+import { endOfMonth, format, lastDayOfWeek, startOfMonth, startOfTomorrow } from 'date-fns';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { min, max } from 'date-fns/esm';
+import { min, max } from 'date-fns';
 
 export class Utility {
   static validURL(str) {

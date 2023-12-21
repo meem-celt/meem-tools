@@ -9,7 +9,6 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { MessagingService } from 'src/app/_services/messaging.service';
-import { AuthenticationService } from 'src/app/_services/authentication.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
@@ -25,7 +24,6 @@ export class AnalyticsComponent implements OnInit {
   timeSpentOnPageEnd = 0;
   initialLoad = true;
   currentDomain = (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
-  cacheResetInterval: any;
   userDetails: any;
   commonSidePaneToggle = false;
   userPilotEnabled = false;
@@ -43,8 +41,7 @@ export class AnalyticsComponent implements OnInit {
     private errorsHandling : ErrorHandlingService,
     private modalService: BsModalService,
     private cdr: ChangeDetectorRef,
-    private messagingService: MessagingService,
-    private authenticationService: AuthenticationService
+    private messagingService: MessagingService
   ) {
     this.mixpanelService.initializeMixPanel();
     if (!this.router.url.includes('systems')) {

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { differenceInDays, format } from 'date-fns/esm';
+import { differenceInDays, format } from 'date-fns';
 
 @Injectable({
   providedIn: 'root'

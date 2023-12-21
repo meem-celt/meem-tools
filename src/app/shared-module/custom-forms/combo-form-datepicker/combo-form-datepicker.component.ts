@@ -1,7 +1,7 @@
 import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UntypedFormGroup } from '@angular/forms';
-import { toDate, startOfWeek, startOfMonth, startOfYear, isSameDay } from 'date-fns/esm';
+import { toDate, startOfWeek, startOfMonth, startOfYear, isSameDay } from 'date-fns';
 
 @Component({
   selector: 'app-combo-form-datepicker',

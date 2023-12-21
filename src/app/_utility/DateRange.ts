@@ -1,4 +1,4 @@
-import { subMonths, format, startOfMonth, endOfMonth } from 'date-fns/esm';
+import { subMonths, format, startOfMonth, endOfMonth } from 'date-fns';
 
 export class DateRange {
     static dateRange(date) {

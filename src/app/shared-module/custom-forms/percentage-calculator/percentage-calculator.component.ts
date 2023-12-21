@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, Input, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
-import { toDate } from 'date-fns/esm';
+import { toDate } from 'date-fns';
 import { lastValueFrom } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
