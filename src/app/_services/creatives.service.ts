@@ -11,7 +11,7 @@ export class CreativesService {
 
     constructor(private service: ApiService) { }
 
-    submitCreatives(files: any[], adserver: string, config: any, imported: Array<number>, goal: string): [Observable<any>, number] {
+    submitCreatives(files: any[], adserver: string, config: any, imported: Array<number>, goal: string, events: any[]): [Observable<any>, number] {
         let observableBatch: Observable<any>[] = [];
         let newImports = [...imported];
 
@@ -92,8 +92,14 @@ export class CreativesService {
     
                     if (file?.trackers?.length) {
                         for (let tracker of file.trackers) {
-                            let trackerData = this.setData(tracker, flowBackConfig['tracker']);
-                            trackerObservableBatch.push(this.setApi('', flowBackConfig['tracker']['url'], trackerData));
+                            let newTracker = JSON.parse(JSON.stringify(tracker));
+                            let event = events.find(el => el.name == newTracker.event.name);
+
+                            if (event) {
+                                newTracker.event = event;
+                                let trackerData = this.setData(newTracker, flowBackConfig['tracker']);
+                                trackerObservableBatch.push(this.setApi('', flowBackConfig['tracker']['url'], trackerData));
+                            }
                         }
                     }
     
@@ -198,9 +204,9 @@ export class CreativesService {
         return of(error);
     }
 
-    setApi(id: string, url: string, data: any, formData?: boolean) {
+    setApi(id: any, url: string, data: any, formData?: boolean) {
         let type = formData ? 'FormDataBaseURL' : 'BaseURL';
-        return id ? this.service['patch' + type](url, id, data) : this.service['post' + type](url, data);
+        return id && !isNaN(id) ? this.service['patch' + type](url, id, data) : this.service['post' + type](url, data);
     }
 
     setData(data: any, format: any, response?: any) {
