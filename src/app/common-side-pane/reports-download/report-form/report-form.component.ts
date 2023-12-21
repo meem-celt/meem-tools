@@ -225,8 +225,14 @@ export class ReportFormComponent implements OnInit, OnChanges {
         this.handleMetricsReportSubmission(params);
       } else {
         params['parameters'] = reportParams;
-        params['url'] = this.reportGenerationURL;
-        params['view'] = this.reportGenerationView;
+
+        if (this.reportGenerationURL) {
+          params['url'] = this.reportGenerationURL;
+          params['view'] = this.reportGenerationView;
+        } else {
+          params['report_type'] = 'Athena';
+          params['report_template'] = params['name'];
+        }
   
         this.api.postReportDownload({ 'report_parameters': params }).subscribe({ next: () => {
           this.sumbitted = false;

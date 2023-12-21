@@ -1,8 +1,8 @@
-import { Component, Injector, Input } from '@angular/core';
+import { Component, Injector, Input, OnDestroy } from '@angular/core';
 import { UntypedFormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { format, isSameDay } from 'date-fns/esm';
-import { Subscription, combineLatest } from 'rxjs';
+import { Subscription, combineLatest, lastValueFrom } from 'rxjs';
 import { debounceTime, startWith } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
@@ -15,7 +15,7 @@ import { BaseInputField } from '../custom-forms/base-input.field';
   selector: 'parent-app',
   template: ''
 })
-export class ParentComponent {
+export class ParentComponent implements OnDestroy {
   isDisabled = false;
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
@@ -25,6 +25,11 @@ export class ParentComponent {
   apiService;
   routeService;
   changeListenerSubscriber: Subscription;
+  changeListenerSubscriber2: Subscription;
+  changeListenerSubscriber3: Subscription;
+  changeListenerSubscriber4: Subscription;
+  changeListenerSubscriber5: Subscription;
+  changeListenerSubscriber6: Subscription;
   valueChangeCount = 0; // Do not remove. Used in eval_code.
   Utility = Utility;
   userService: UserService;
@@ -62,22 +67,22 @@ export class ParentComponent {
       lookUpKey.forEach((key, index) => {
         if (form && form.controls && form.controls.hasOwnProperty(key)) {
 
-          form.controls[key].valueChanges.subscribe((value) => {
+          this.changeListenerSubscriber2 = form.controls[key].valueChanges.subscribe((value) => {
             if (form.controls[key].value && form.controls[key].value.toString() == lookUpValue[index]) {
               if (fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
                 form.controls[fields.key].disable();
-                fields.disabled = true;
+                this.fields.disabled = true;
               }
             } else {
               form.controls[fields.key].enable();
-              fields.disabled = false;
+              this.fields.disabled = false;
             }
             value = value && value.hasOwnProperty('name') ? value['name'] : value;
             if (fields.metaData['disableBasedOnOtherFieldValues']['setName'] && fields.metaData['disableBasedOnOtherFieldValues']['appendText']) {
               form.controls[fields.key].setValue(Utility.addUniqueName(value, fields.metaData['disableBasedOnOtherFieldValues']['appendText']))
             }
             if (value === lookUpValue[index]) {
-              form.controls[fields.key].reset();
+              !fields.metaData['disableBasedOnOtherFieldValues']?.['disableReset'] ? form.controls[fields.key].reset(): '';
               if (fields.metaData['disableBasedOnOtherFieldValues']['value']) {
                 const value = fields.metaData['disableBasedOnOtherFieldValues']['value'];
                 form.controls[fields.key].setValue(value);
@@ -86,10 +91,12 @@ export class ParentComponent {
                 form.controls[fields.key].disable();
                 form.controls[fields.key].markAsDirty();
                 isDisabled = true;
+                this.fields.disabled = true;
               }
             } else {
               if (!isDisabled || form.controls[fields.key].disabled) {
                 form.controls[fields.key].enable();
+                this.fields.disabled = false;
               }
             }
           });
@@ -131,10 +138,11 @@ export class ParentComponent {
         const value = res?.data?.hasOwnProperty(meta['valueKey']) ? res.data[meta['valueKey']] : Array.isArray(res.data) ? res.data.map(el => el[meta['valueKey']]) : '';
         this.setParamsWithGetData({ [meta.mapKey]: value });
       }
-      if (meta['valueType'] === 'date' && Utility.isValidDate(res.data)) {
-        let date = Utility.dateFormat(res.data);
-        date = date.includes(',') ? date.concat(',' + date) : date;
-        this.setParamsWithGetData({ [meta.mapKey]: date + ',' + date });
+      if (meta['valueType'] === 'date' && (Utility.isValidDate(res.data)) ||
+        (typeof (res.data) === 'string' && res.data?.includes(',') && Utility.isValidDate(new Date(res.data.split(',')[0])))) {
+        let date = typeof (res.data) === 'string' && res.data?.includes(',') ? res.data : Utility.dateFormat(res.data);
+        date = !date.includes(',') ? date.concat(',' + date) : date;
+        this.setParamsWithGetData({ [meta.mapKey]: date });
       }
     }
   }
@@ -147,14 +155,11 @@ export class ParentComponent {
       if(paramsKey) {
         params[paramsKey] = value.hasOwnProperty(paramsKey) ? value[paramsKey] : typeof(value) === 'string' ? value : '';
         const url = this.fields.url.split('?fields')[0] + 'count/?fields' + this.fields.url.split('?fields')[1] + this.apiService.toQueryParams(params) + '&';
-        this.apiService.getBaseURL(url + this.apiService.toQueryParams(this.params)).subscribe({
-          next:
-            result => {
-              if (result === 0) {
-                this.form.controls[this.fields.key].setValue(null);
-              }
-            }
-        }, error => {
+        lastValueFrom(this.apiService.getBaseURL(url + this.apiService.toQueryParams(this.params))).then(result => {
+          if (result === 0) {
+            this.form.controls[this.fields.key].setValue(null);
+          }
+        }).catch(error => {
           this.form.controls[this.fields.key].setValue(null);
         });
       }
@@ -163,7 +168,7 @@ export class ParentComponent {
   
   getValueByShareService() {
     if (this.fields?.metaData?.enableShareData) {
-      this.dataShareService.getSessionValue().subscribe(res => {
+      this.changeListenerSubscriber5 = this.dataShareService.getSessionValue().subscribe(res => {
         if (res && this.fields?.metaData?.hasOwnProperty('setDynamicFiltersBySharingData')) {
           this.setParamsByMeta(this.fields.metaData['setDynamicFiltersBySharingData'], res);
         }
@@ -177,7 +182,7 @@ export class ParentComponent {
   sharedValueByShareService() {
     if (this.fields?.metaData?.shareValueBySharedService && this.form?.controls?.[this.fields.key]) {
       this.dataShareService.toggleSessionValue({ 'key': this.fields.key, 'data': this.form.controls[this.fields.key]?.value ?? {} });
-      this.form.controls[this.fields.key].valueChanges.subscribe(res => {
+      this.changeListenerSubscriber3 = this.form.controls[this.fields.key].valueChanges.subscribe(res => {
         this.dataShareService.toggleSessionValue({ 'key': this.fields.key, 'data': res });
       });
     }
@@ -192,7 +197,7 @@ export class ParentComponent {
           if(this.form?.controls?.[el]?.value) {
             this.setParamsByMeta(this.fields.metaData['setDynamicFilters'], { 'key': el, 'data': this.form?.controls?.[el].value });
           }
-          this.form.controls[el].valueChanges.subscribe(value => {
+          this.changeListenerSubscriber4 = this.form.controls[el].valueChanges.subscribe(value => {
             if (value) {
               this.setParamsByMeta(this.fields.metaData['setDynamicFilters'], { 'key': el, 'data': value });
               if (this.form.controls[el]?.touched && this.form.controls[el]?.value) {
@@ -265,6 +270,28 @@ export class ParentComponent {
           }
         })
       }
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.changeListenerSubscriber) {
+      this.changeListenerSubscriber.unsubscribe();
+    }
+
+    if (this.changeListenerSubscriber2) {
+      this.changeListenerSubscriber2.unsubscribe();
+    }
+
+    if (this.changeListenerSubscriber3) {
+      this.changeListenerSubscriber3.unsubscribe();
+    }
+
+    if (this.changeListenerSubscriber4) {
+      this.changeListenerSubscriber4.unsubscribe();
+    }
+    
+    if (this.changeListenerSubscriber5) {
+      this.changeListenerSubscriber5.unsubscribe();
     }
   }
 }

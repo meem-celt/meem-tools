@@ -14,7 +14,7 @@
         *ngIf="(!isArray(data.value) && (data.value || data.value === 0)) || (isArray(data.value) && data.value.length)">
         <div
           *ngIf="!(['array', 'discount', 'dateRange', 'dateTimeRange', 'dateTime', 'formatDate', 'formatCurrency', 'formatNumber', 'formatNumberWithoutFormat', 'icons', 'button', 'approvers','textWithIcon', 'image'].includes(data.pipe))"
-          class="t-12 text-nowrap" [ngClass]="divItemClass" [appEllipses]="data.value" placement="{{data.tooltipPos}}">
+          class="t-12 text-nowrap text-truncate" [ngClass]="divItemClass" [tooltip]="data.value" placement="{{data.tooltipPos}}">
           {{ data.value }}
         </div>
         <div *ngIf="data.pipe === 'discount'" tooltip="{{ data.value | formatNumberCommas : {'type':'percentage'} }}"
@@ -22,8 +22,8 @@
           [ngClass]="data.value > 0 ? 'danger-color' : 'success-color'">{{ data.value | number: '.1-2' }} % 
           <span [ngClass]="data.value > 0 ? 'danger-color' : 'success-color transform-icon'"
           class="icon2-dropdown ic-12 ms-1"></span></div>
-        <div *ngIf="data.pipe === 'array'" class="t-12 text-nowrap" [ngClass]="divItemClass" [appEllipses]="data.value" 
-          [isArray]="true">{{ data.value }}</div>
+        <div *ngIf="data.pipe === 'array'" class="t-12 text-nowrap text-truncate" [ngClass]="divItemClass"
+          [tooltip]="data.value">{{ arrayTruncate(data.value) }}</div>
         <div *ngIf="data.pipe === 'dateRange'" class="t-12 " [ngClass]="divItemClass">{{ data.value[0] && data.value[1]
           ? ((data.value[0] | timeFormat | date: "dd MMM '''yy") + ' - ' + (data.value[1] | timeFormat | date: "dd MMM '''yy")) : '-' }}</div>
         <div *ngIf="data.pipe === 'dateTimeRange'" class="t-12" [ngClass]="divItemClass">
@@ -50,10 +50,10 @@
         <div *ngIf="data.pipe === 'formatNumberWithoutFormat'" tooltip="{{ data.value | formatNumberCommas : {'type':'number'} }}"
           container="body" class="t-12 width-fit-content" [ngClass]="divItemClass">{{ data.value | formatNumberCommas : {'type':'number'} }}</div>
         <div *ngIf="data.pipe === 'approvers' && !metaDataConfig.isDetailPage" class="t-12 width-fit-content"
-          [ngClass]="divItemClass" [appEllipses]="data.value" [isArray]="true">{{ data.value }}</div>
+          [ngClass]="divItemClass" [tooltip]="data.value" class="text-truncate">{{ arrayTruncate(data.value) }}</div>
         <div *ngIf="data.pipe === 'approvers' && metaDataConfig.isDetailPage" class="t-12 width-fit-content"
           [ngClass]="divItemClass"><a class="cursor" (click)="toggleApprovalPane()">
-          <span [appEllipses]="data.value" [isArray]="true">{{ data.value }}</span></a></div>
+          <span [tooltip]="data.value" class="text-truncate">{{ arrayTruncate(data.value) }}</span></a></div>
         <div *ngIf="data.pipe === 'icons'" class="d-flex flex-row mb-1 t-12" [ngClass]="divItemClass">
           <span *ngIf="data.value.length" class="d-flex">
             <ng-container *ngFor="let iconInfo of data.config.icons; let i = index">
@@ -69,7 +69,7 @@
           {{ data.value }}
         </div>
         <div *ngIf="data.pipe === 'textWithIcon'" class="iconClass row ps-3 align-items-center">
-          <div class="t-12 text-nowrap col-7 p-0" style="max-width:100px" [ngClass]="divItemClass" [appEllipses]="data.value" placement="{{data.tooltipPos}}">
+          <div class="t-12 text-nowrap col-7 p-0 text-truncate" style="max-width:100px" [ngClass]="divItemClass" [tooltip]="data.value" placement="{{data.tooltipPos}}">
             {{ data.value }}
           </div>
           <span *ngIf="data?.config?.toggleKey && data?.config.hasOwnProperty(data?.config?.toggleKey)"

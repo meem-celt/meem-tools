@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
 import { Subject } from 'rxjs';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
@@ -160,9 +160,8 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
     return length;
   }
 
-  @HostListener('scroll')
-  scroll() {
-    let obj = this.isNotificationCenter ? document.getElementById('horizontal-notifications-scroll') : document.getElementById('notifications-scroll');
+  scroll(event: any) {
+    let obj = event.target;
     if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {
       this.params['start'] = this.startHistory;
       if (!this.scrollLoader)

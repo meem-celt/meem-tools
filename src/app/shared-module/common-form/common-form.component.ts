@@ -117,6 +117,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
           Object.keys(this.form.getRawValue()).forEach(element => {
             let fieldConfig = this.fields.find(field => field.key == element);
             let disabled = this.form.controls[element].disabled || fieldConfig.disabled || fieldConfig.metaData?.['disableByDefault'] || fieldConfig.metaData?.['isHidden'] || fieldConfig.metaData?.['hidden'];
+            disabled = fieldConfig?.metaData?.['isExcludeFromPatchIfNotEdited'] && disabled && (!this.form.controls[element].touched || !this.form.controls[element].dirty) ? false : disabled;
             if ((disabled || this.form.controls[element].touched) && this.form.controls[element].dirty) {
               processedFields.push(this.fields.find(el => el.key === element));
             }

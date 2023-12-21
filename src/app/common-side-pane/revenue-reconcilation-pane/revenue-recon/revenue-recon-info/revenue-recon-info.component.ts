@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, SimpleChanges, OnChanges, HostListener, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, ChangeDetectorRef } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
@@ -101,9 +101,8 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
     return length;
   }
 
-  @HostListener('scroll')
-  scroll() {
-    let obj = document.getElementById('recon-goal-scroll');
+  scroll(event: any) {
+    let obj = event.target;
     if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {  
       this.params['start'] = this.startHistory;
       this.getData();

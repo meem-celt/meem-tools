@@ -36,9 +36,8 @@
         </div>
     </div>
     <div *ngIf="notificationsData.length > 0 && getFilterCount(notificationsData) > 0"
-        id="{{ isNotificationCenter ? 'horizontal-notifications-scroll' : 'notifications-scroll' }}"
-        class="px-0" (scroll)="scroll()"
-        [ngClass]="isNotificationCenter ? 'horizontal-notifications-scroll' : 'notifications-scroll'">
+        class="px-0 overflow-y-scroll" (scroll)="scroll($event)" 
+        [style]="'height: ' + (isNotificationCenter ? 'calc(100% - 50px)' : 'calc(100vh - 175px)')">
         <div *ngFor="let notification of notificationsData;let i=index">
             <div class="d-flex align-items-center sbh-10 light-gray mb-1 ts6 text-uppercase ps-4"
                 *ngIf="getLatestNotificationIndex(notification,i)">
@@ -87,10 +86,8 @@
                                     (notification.push_notification.context_json.type | clientNameConvention | async) + 's' : ''}}</span>
                                 <span *ngIf="notification?.object_data?.id" class="mx-1">| {{notification.object_data.id
                                     }}</span>
-                                <span *ngIf="notification?.object_data?.name">| <span appEllipses
-                                        style="max-width: 200px;">{{
-                                        notification.object_data.name
-                                        }}</span>
+                                <span *ngIf="notification?.object_data?.name">| <span class="text-truncate"
+                                    style="max-width: 200px;" [tooltip]="notification.object_data.name">{{ notification.object_data.name }}</span>
                                 </span>
                             </div>
                         </a>

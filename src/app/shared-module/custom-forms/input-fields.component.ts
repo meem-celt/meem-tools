@@ -1,6 +1,8 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-input-fields',
@@ -27,7 +29,8 @@ export class InputFieldsComponent implements OnInit {
   isHidden = false;
   isRemoved = false;
 
-  constructor(private api: ApiService) { }
+  constructor(private api: ApiService, private router: Router) { }
+
   ngOnInit(): void {
     if (this.fields.metaData) {
       if (this.fields.controlType == 'multiSelectDropDown' && this.fields.metaData['localStorageKey'] 
@@ -65,6 +68,14 @@ export class InputFieldsComponent implements OnInit {
               }
             }
           });
+        }
+
+        if (this.fields.metaData.removeByRoute) {
+          let [activeUrl, id] = Utility.getIdAndUrl(this.router.url.split('?')[0]);
+
+          if (this.fields.metaData.removeByRoute != activeUrl) {
+            this.isRemoved = false;
+          }
         }
       }
     }
