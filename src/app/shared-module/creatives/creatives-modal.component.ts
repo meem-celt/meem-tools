@@ -417,7 +417,7 @@ export class CreativesModalComponent {
         file['campaignAdTarget'] = this.urlId;
         Object.assign(file, this.creativesService.setData(ad, loadConfig['ad']['typeData'][creative?.type ? creative.type : 'spotPlaceholder'], creativeResult?.results?.[0]));
         
-        if (file['type'] == 'image') {
+        if (file['type'] == 'image' && creative?.asset?.['id']) {
           return this.setApi(loadConfig['file']['url'], creative.asset['id']).pipe(tap(result => {
             file['file'] = result[loadConfig['file']['key']];
             for (let key in this.creativeFileFormats) {

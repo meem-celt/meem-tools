@@ -86,16 +86,10 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
     this.setData.emit({ 'isValid': valid });
   }
 
-  saveData(event: any, change?: boolean) {
+  saveData(event: any) {
     this.setData.emit(event);
 
-    if (change) {
-      for (let key of Object.keys(event)) {
-        if (this.form.contains(key) && this.form.controls[key] && event[key]) {
-          this.form.controls[key].setValue(event[key]);
-        }
-      }
-    } else {
+    if (event?.type) {
       this.externalData = Object.assign({}, this.files[this.activeFileIndex]);
     }
 
