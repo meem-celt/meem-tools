@@ -26,13 +26,15 @@ export class GoalPaneComponent implements OnInit {
   subTab = 0;
   mappings = {    
     'Creative': 'extra_data__creative_link',
-    'Landing Page': 'extra_data__landing_page_link'
+    'Landing Page': 'extra_data__landing_page_link',
+    'Style List' : 'extra_data__style_list'
   };
 
   constructor(private utilService: UtilsService, 
     private router: Router, 
     public cdr: ChangeDetectorRef,
-    private api: ApiService) { }
+    private api: ApiService,
+    private utilsService: UtilsService) { }
 
   ngOnInit(): void {
     this.id = this.data.id;
@@ -45,11 +47,11 @@ export class GoalPaneComponent implements OnInit {
   async getBaseData(result: any) {
     this.goal = result;
     this.adServer = this.goal.server?.name;
-    this.targetingData = this.goal.targetingJSON;
     this.permission = this.goal.current_user_permission;
     this.allLoaded[0] = true;
     let noTargetingServers = await this.utilService.getNoTargetingServers();
     this.isTargeting = !noTargetingServers.includes(this.adServer);
+    this.targetingData = await this.utilsService.getTargetingData(this.adServer, this.id, this.goal );
     if (!this.isTargeting) {
       this.allLoaded[1] = true;
     }

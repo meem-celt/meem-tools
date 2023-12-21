@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ElementRef, ViewChild, HostListener, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Input, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { format, formatDistance, addDays, subDays, isSameDay, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, isPast, differenceInDays, differenceInSeconds } from 'date-fns/esm';
 import { EChartsOption } from 'echarts';
@@ -143,10 +143,10 @@ export class ListPieChartComponent implements OnInit {
     } else {
       this.PieGraph = false;
       this.dropdownOptions1 = [
-        { label: 'Today', value: 'today' },
+        { label: 'Upcoming', value: 'upcoming' },
         { label: 'Tomorrow', value: 'tomorrow' },
-        { label: 'Past', value: 'past' },
-        { label: 'Upcoming', value: 'upcoming' }
+        { label: 'Today', value: 'today' },
+        { label: 'Past', value: 'past' }
       ];
     }
     this.selectedOption1 = this.dropdownOptions1[0];
@@ -225,10 +225,10 @@ export class ListPieChartComponent implements OnInit {
           break;
         case 'upcoming':
           date1 = addDays(date, 2);
-          date2 = endOfDay(addDays(date, 6));
+          date2 = endOfDay(addDays(date, 13));
           break;
         case 'past':
-          date1 = subDays(date, 7);
+          date1 = subDays(date, 14);
           date2 = endOfDay(subDays(date, 1));
           break;
       }
@@ -500,8 +500,8 @@ export class ListPieChartComponent implements OnInit {
     window.open(window.location.protocol + "//" + window.location.host + "/" + environment.base_url + url);
   }
 
-  @HostListener('scroll') scroll() {
-    let obj = this.scroller.nativeElement;
+  scroll(event: any) {
+    let obj = event.target;
     let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
     if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight)) {
       this.fetchNextData();

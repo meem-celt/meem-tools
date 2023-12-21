@@ -3,7 +3,7 @@
         backgroundAnimationColor='#22263C'>
     </app-skelton-loader>
 
-    <span id="menus" class="d-flex" *ngIf="(selected.length==0 || (selected.length > 0 && !isBulkArchivable)) && loaded">
+    <span id="menus" class="d-flex" *ngIf="(selected.length==0 || (selected.length > 0 && (!isBulkArchivable && !isBulkCreateUpdateEntity))) && loaded">
         <datatable-dynamic-columns *ngIf="dynamicColumns.length > 0" [columns]="backUpColumnsConfig"
             (updateDynamicColumn)="updateDynamicColumn($event)"></datatable-dynamic-columns>
         <span class="dropdown" *ngIf="filterAble">
@@ -39,6 +39,7 @@
     <span *ngIf="selected.length > 0" class="me-2">
         <bulk-edit-btn *ngIf="isBulkEditable" [selectedRows]="selected" [bulkEditConfig]="dataTableMeta?.bulkEditConfig"></bulk-edit-btn>
         <span *ngIf="isBulkArchivable" class="icon2-archive ic-16 sg-color cursor" (click)="bulkAction('archive')"></span>
+        <bulk-create-update-entity *ngIf="isBulkCreateUpdateEntity" [selectedRows]="selected" [metaConfig]="dataTableMeta?.bulkCreateUpdateEntityConfig"> </bulk-create-update-entity>
     </span>
 </div>
 
@@ -120,7 +121,8 @@
                 </ngx-datatable-column>
                 <!-- Checkbox End -->
 
-                <ngx-datatable-column *ngFor="let column of columns;" name="{{column.name}}" prop="{{column.dataKey}}"
+                <ngx-datatable-column *ngFor="let column of columns;" name="{{column.name}}" 
+                    prop="{{(column.columnType == 'rawText' && column.meta?.override !== false) ? (column.override_data_key ?? column.dataKey) : column.dataKey}}"
                     [minWidth]="column.width" [maxWidth]="column.width" [sortable]="column.isSortable"
                     [resizeable]="false" [headerClass]="column.width ? '' : 'p-0'"
                     [cellClass]="column.width ? '' : 'cursor p-0' ">
@@ -131,7 +133,8 @@
                         <app-header-cell [headerColumn]="column" [isExpandable]="isExpandable"
                             (expandable)="toggleTableView($event)" (sorting)="sortCallback($event)"
                             [draggable]="columnDraggable" [columnKey]="column.name"
-                            [endColumnType]="lastColumn.columnType" [endKey]="lastColumn.name" [isExpand]="expand">
+                            [endColumnType]="lastColumn.columnType" [endKey]="lastColumn.name" [isExpand]="expand"
+                            [selected]="sortedColumn == (column?.orderingField ?? column.dataKey) ? sorting : null">
                         </app-header-cell>
                     </ng-template>
                     <!-- end of header cell call back -->

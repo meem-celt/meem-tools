@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { HistoryUtilsService } from 'src/app/common-side-pane/history-side-pane/history-service/history-utils/history-utils.service';
@@ -89,9 +89,8 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
     return length;
   }
 
-  @HostListener('scroll')
-  scroll() {
-    let obj = document.getElementById('contextual-history-scroll');
+  scroll(event: any) {
+    let obj = event.target;
     if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {  
       this.params['start'] = this.startHistory;
       if (!this.scrollLoader)

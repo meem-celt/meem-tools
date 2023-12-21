@@ -43,7 +43,6 @@ export class WizardRateDetailsComponent implements OnInit {
   newFormName: string;
   discount: number;
   treeLoaded = false;
-  rateCardTreeDisabled: boolean = false;
   setFields: any[] = [];
   exchangeRate: number;
   fieldConfiguration: BaseInputField<any>[];
@@ -129,17 +128,7 @@ export class WizardRateDetailsComponent implements OnInit {
           }
         });
         this.exchangeRate = result['exchangeRate'];
-        this.setFields = [...this.formConfig.fields];
       }
-    }, error: error => {
-      this.formConfig.fields.forEach((field: any) => {
-        if (field.key === 'originalRate') {
-          if (!field['metaData']) {
-            field['meta'] = {};
-          }
-          field['metaData']['labelTooltip'] = null;
-        }
-      });
     }});
   }
 
@@ -154,7 +143,6 @@ export class WizardRateDetailsComponent implements OnInit {
     }
     if(this.formConfig?.meta?.enableFlipkartLogics) {
       const meta = this.formConfig.meta;
-      this.rateCardTreeDisabled = this.flipkartService.isRateCardTreeDisabled(this.externalData)
 
       if(meta.lineItemNameFields?.length) {
         meta.lineItemNameFields?.forEach(control => {
@@ -232,7 +220,7 @@ export class WizardRateDetailsComponent implements OnInit {
         this.setValue('rate_card_property', this.selectedRateCard['rate_card_property'] ?? null);
       }
       if (this.form.controls['billable_metric']) {
-        this.setValue('billable_metric', this.selectedRateCard['billable_metric'] ? { 'id' : this.selectedRateCard['billableMetric'], 'name': this.selectedRateCard['billableMetricName'] } : null);
+        this.setValue('billable_metric', this.selectedRateCard['billableMetric'] != '' ? { 'id' : this.selectedRateCard['billableMetric'], 'name': this.selectedRateCard['billableMetricName'] } : null);
       }
       if (!this.exchangeRate) {
         this.addActualRateExchangeInformation(this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : ''));
@@ -245,7 +233,7 @@ export class WizardRateDetailsComponent implements OnInit {
 
   setValue(key: string, value: any) {
     if ((typeof value == 'object' && !Utility.deepEqual(this.form.get(key).value, value)) 
-      || (typeof value != 'object' && this.form.get(key).value !== value)) {
+    || (typeof value != 'object' && this.form.get(key).value !== value)) {
       this.form.get(key).setValue(value);
       this.form.get(key).markAsDirty();
     }

@@ -32,7 +32,7 @@
                     <input id="search" class="form-control t-10 ps-0" type="text" [placeholder]="fields.placeHolder"
                         (input)="search($event.target.value)" autocomplete="off" appPrefixFocus appFieldFocus>
                 </div>
-                <div class="mb-4" style="height:200px; overflow-y: auto;" id="multi-select-typehead-scroll" (scroll)="scroll()">
+                <div class="mb-4" style="height:200px; overflow-y: auto;" id="multi-select-typehead-scroll" (scroll)="scroll($event)">
                     <!-- <div class="dropdown-options t-12 d-color"  *ngFor="let opt of options" (click)="setValue(opt)"
                         [ngClass]="isSelect(opt.id) ? 'hb-color' : ''" [style.color]="isSelect(opt.id) ? '#228cff' : ''">
                         {{opt.name}}</div> -->

@@ -3,7 +3,7 @@
           <app-meta-data-grid  [data]="contextualLevelHistoryData.tracker_data" [metaDataConfig]="metaDataConfig" [noConfig]="true">
           </app-meta-data-grid>
     </div>
-    <div class="contextual-history-scroll pe-4" id="contextual-history-scroll" (scroll)="scroll()">
+    <div class="contextual-history-scroll pe-4" id="contextual-history-scroll" (scroll)="scroll($event)">
         <accordion *ngFor="let data of contextualLevelHistoryData.push_history_data; let i = index;">
             <accordion-group [isOpen]="isHistoryStateOpen[i]" (isOpenChange)="toggleChevron($event, i)">
                 <div accordion-heading>

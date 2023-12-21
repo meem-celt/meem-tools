@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { UntypedFormControl, UntypedFormGroup, UntypedFormBuilder, Validators } from '@angular/forms';
+import { UntypedFormControl, UntypedFormGroup, UntypedFormBuilder, Validators, FormGroup, FormArray } from '@angular/forms';
 import { BaseInputField } from '../base-input.field';
 import { TypeheadDropdownField } from '../typehead-dropdown/typehead-dropdown.field';
 import { MultiSelectCheckboxDropdownField } from '../multi-select-checkbox-dropdown/multi-select-checkbox-dropdown.field';
@@ -734,7 +734,7 @@ export class FieldControlService {
     }
   }
 
-  toValues(formFields: BaseInputField<any>[], formValue: any, isEdit = false) {
+  toValues(formFields: BaseInputField<any>[], formValue: any, isEdit = false, form: FormGroup = null) {
     let values = {};
     formFields.forEach((field) => {
       switch (field['controlType']) {
@@ -851,33 +851,22 @@ export class FieldControlService {
           break;
         case (InputFieldConfig.multiInputFields):
           if (formValue[field['key']] !== undefined && Array.isArray(formValue[field['key']])) {
-            let save = false;
-            let allValues = formValue[field['key']].map((el: any) => {
-              let row = false;
-              for (let i = 0; i < Object.keys(el).length; i++) {
-                if (el[Object.keys(el)[i]]) {
-                  row = true;
-                  break;
+            let localFormValue = form ? [] : formValue;
+            let save = true;
+            const meta = field?.metaData?.['checkForMandatoryFields'] ?? [];
+            const checkForValidFieldsIfNotEdited = field?.metaData?.['checkForValidFieldsIfNotEdited'] ?? [];
+            (form.controls[field['key']] as FormArray).controls.forEach((control: FormGroup, index: number) => {
+              const rawValue = control.getRawValue();
+              const isControlTouched = ((control.touched && control.dirty) || (checkForValidFieldsIfNotEdited.length > 0 && (!control.touched || !control.dirty) && Utility.checkIfMandatoryKeysHasData(checkForValidFieldsIfNotEdited, rawValue))) ? true : false;
+              if (isControlTouched && Utility.checkIfMandatoryKeysHasData(meta, rawValue)) {
+                localFormValue.push(Object.assign(rawValue, { 'index': index }));
+                if (save && Object.keys(rawValue).length == 0) {
+                  save = false;
                 }
               }
-              return row;
             });
-            for (let i = 0; i < allValues.length; i++) {
-              if (allValues[i]) {
-                save = true;
-                break;
-              }
-            }
             if (save) {
-              if (Array.isArray(field?.metaData?.['checkForMandatoryFields'])) {
-                const meta = field?.metaData?.['checkForMandatoryFields'];
-                formValue[field['key']] = formValue[field['key']].filter(row => {
-                  let isValid = true;
-                  meta.some(key => { if (row?.[key] === undefined || row?.[key] === null) { isValid = false; return; } });
-                  return isValid ? row : '';
-                });
-              }
-              formValue[field['key']] = formValue[field['key']].map((el: any) => {
+              localFormValue = localFormValue.map((el: any) => {
                 let newObj = Object.assign({}, el);
                 const multiInputFormFields = JSON.parse(sessionStorage.getItem('multiInputFormFields'));
                 for (let key in newObj) {
@@ -890,8 +879,17 @@ export class FieldControlService {
                     newObj[key] = newObj[key].id;
                   } else if(typeof(newObj[key]) === 'object' && !isNaN(Date.parse(newObj[key]))) {
                     newObj[key] = format(newObj[key], 'yyyy-MM-dd');
-                  } else if(typeof(newObj[key]) === 'string' && newObj[key]?.includes(',') && isValid(new Date(newObj[key].split(',')[0]))) {
+                  } else if((typeof(newObj[key]) === 'string' && newObj[key]?.includes(',') && isValid(new Date(newObj[key].split(',')[0])))
+                  || (Array.isArray(newObj[key]) && newObj[key].length === 2 && newObj[key].every(el => isValid(new Date(el))) )) {
                     newObj ={...newObj, ...this.toValues(fieldConfig, {[key] : newObj[key]})};
+                  } else if (Array.isArray(newObj[key]) && newObj[key].length > 0) {
+                    if (newObj[key].length > 0 && newObj[key][0].hasOwnProperty('id')) {
+                      if(fieldConfig?.[0]?.['metaData']?.['setAsJSONData']) {
+                        newObj[key] = newObj[key].filter(el => el.id).map(el => el = {'id' : el.id, 'name': el.name});
+                      } else {
+                        newObj[key] = newObj[key].filter(el => el.id).map(el => el.id);
+                      }
+                    }
                   }
                 }
                 if(multiInputFormFields && multiInputFormFields.hasOwnProperty(field['key']) && multiInputFormFields?.[(field['key'])]) {
@@ -899,7 +897,7 @@ export class FieldControlService {
                 }
                 return newObj;
               });
-              values[field['key']] = formValue[field['key']];
+              values[field['key']] = localFormValue;
             }
           }
           values[field['key']] = values[field['key']] ? values[field['key']] : [];

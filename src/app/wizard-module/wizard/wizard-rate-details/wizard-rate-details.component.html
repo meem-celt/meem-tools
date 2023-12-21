@@ -11,7 +11,7 @@
             </div>
             <div class="px-3 scol-12">
                 <app-common-form *ngIf="treeLoaded" [formName]="newFormName" [id]="id" [externalData]="externalData" [submit]="submit" 
-                    [sessionStorageDelete]="true" [loaderPosition]="loaderPosition" [fields]="setFields"
+                    [formType]="'wizard'" [loaderPosition]="loaderPosition" [fields]="setFields"
                     [duplicateData]="duplicateData" (processedValues)="saveProcessedData($event)" (values)="submitForm($event)" 
                     (isFormValid)="isFormValid.emit($event)" (outputFormGroup)="outputFormGroup($event)"
                     (formConfig)="formConfiguration($event)" [submitWithoutErrorField]="submitWithoutErrorField"
@@ -43,7 +43,7 @@
             <div class="row t-12 tree-wrapper">
                 <app-rate-card-tree (treeLoaded)="treeLoaded = $event" [rateCardJourney]="selectedRateCardJourney" [rateCardId]="selectedRateCardId"
                     [collapseAll]="collapseAll" [expandAll]="expandAll" (resetExpandCollapse)="resetExpandCollapse($event)" 
-                    [searchString]="searchString" [initialLoad]="treeLoaded" [disabled]="rateCardTreeDisabled"></app-rate-card-tree>
+                    [searchString]="searchString" [initialLoad]="treeLoaded"></app-rate-card-tree>
             </div>
         </div>
     </div>

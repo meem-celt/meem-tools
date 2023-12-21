@@ -123,7 +123,6 @@ export class WizardService {
     async createEditWizardData(metaDataURL: any, overallFormData: any, submitFormData: any, id: string, duplicateData: boolean, formType: string): Promise<any> {
         let wizardSession = JSON.parse(sessionStorage.getItem('wizard'));
         let wizardProcessedSession = JSON.parse(sessionStorage.getItem('wizardProcessed'));
-        let deepCloneWizardProcessedSession = JSON.parse(JSON.stringify(wizardProcessedSession));
         let isError = false;
         let createEditUrl = metaDataURL['url'];
         let newSubmitFormData: any;        
@@ -184,11 +183,14 @@ export class WizardService {
                     const keyForPatchReq = metaDataURL?.['keyForPatchReq'] && rowData?.[metaDataURL.keyForPatchReq] ? rowData[metaDataURL.keyForPatchReq] : (rowData?.id ?? '');
                     if (metaDataURL?.addResponseKey) {
                         if (Array.isArray(responseFromApi)) {
+                            if(metaDataURL.addResponseKey !== true) {
+                                rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi[index] } };
+                            }
                             if (metaDataURL?.includeKeysFromResponse) {
                                 rowData = Utility.includeKeysFromJSON(responseFromApi[index], metaDataURL.includeKeysFromResponse);
                             }
                             if (metaDataURL?.paramMappingForResponse) {
-                                rowData = { ...rowData, ...Utility.renameKeyWithNewName(metaDataURL.paramMappingForResponse, rowData) };
+                                rowData = metaDataURL.includeSelectiveParams ? { ...Utility.renameKeyWithNewName(metaDataURL.paramMappingForResponse, rowData) } : { ...rowData, ...Utility.renameKeyWithNewName(metaDataURL.paramMappingForResponse, rowData) };
                             }
                         } else {
                             rowData = { ...rowData, ...{ [metaDataURL.addResponseKey]: responseFromApi } };
@@ -198,10 +200,19 @@ export class WizardService {
                         const sessionStorageRes = JSON.parse(sessionStorage.getItem(metaDataURL.sessionStorageKey));
                         sessionStorageRes ? rowData = { ...rowData, ...{ [metaDataURL.sessionStorageKey]: sessionStorageRes } } : '';
                     }
-                    if (keyForPatchReq) {
-                        apiArray.push(this.service.patchBaseURL(createEditUrl, keyForPatchReq, rowData).pipe(catchError(err => { err?.error ? err.error['apiStatus'] = err.status : ''; return of(err?.error); })));
+                    if (keyForPatchReq && !isNaN(keyForPatchReq)) {
+                        apiArray.push(this.service.patchBaseURL(createEditUrl, keyForPatchReq, rowData).pipe(
+                            catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; rowData?.index ? error["index"] = rowData.index : '';  return of(error?.error); }),
+                            map((res: any) => { return Object.assign(res, {"index": rowData?.index}) })
+                        ));
                     } else {
-                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; return of(error?.error); })));
+                        if (rowData.hasOwnProperty(keyForPatchReq)) {
+                            delete rowData[keyForPatchReq];
+                        }
+                        apiArray.push(this.service.postBaseURL(createEditUrl, rowData).pipe(
+                            catchError(error => { error?.error ? error.error['apiStatus'] = error.status : ''; rowData?.index ? error["index"] = rowData.index : '';  return of(error?.error); }),
+                            map((res: any) => { return Object.assign(res, {"index": rowData?.index}) })
+                        )); 
                     }
                 });
                 api = forkJoin(apiArray);
@@ -221,10 +232,18 @@ export class WizardService {
             }
         }
         return await lastValueFrom(api).then(result => {
-            if (Array.isArray(result) && formType === 'wizard' && deepCloneWizardProcessedSession) {
-                deepCloneWizardProcessedSession[keyFrom].forEach((rowData, index) => {
-                    wizardSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
-                    wizardProcessedSession[keyFrom][index] = Object.assign(rowData, { 'id': result[index].id });
+            let responseUpdated = false;
+            if (Array.isArray(result) && formType === 'wizard') {
+                const updateKeysDataFromResponse = metaDataURL?.['updateKeysDataFromResponse'] ?? ["id"];
+                result.forEach((resultData, index) => {
+                    const updatedIndex = resultData?.index ?? index;
+                    updateKeysDataFromResponse.forEach(key => {
+                        if(resultData?.[key]) {
+                            wizardSession[keyFrom][updatedIndex][key] = resultData[key];
+                            wizardProcessedSession[keyFrom][index][key] = resultData[key];
+                        }
+                    });
+                    responseUpdated = true;
                 });
             }
             this.setKeysBasedOnAPIResponse(result, metaDataURL);
@@ -235,7 +254,7 @@ export class WizardService {
             const isPartialSaved = metaDataURL?.['partialUpdateMessage'] && isError && (Array.isArray(result)) && (result.filter(el =>el['apiStatus'])).length < result.length ? true : false;
             this.toNavigate(isError, metaDataURL, id, duplicateData, false, isPartialSaved);
             const response = isError ? result : true;
-            if (response == true) {
+            if (response == true || responseUpdated) {
                 sessionStorage.setItem('wizard', JSON.stringify(wizardSession));
                 sessionStorage.setItem('wizardProcessed', JSON.stringify(wizardProcessedSession));
             }

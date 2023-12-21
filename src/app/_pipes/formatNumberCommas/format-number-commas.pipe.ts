@@ -32,13 +32,13 @@ export class FormatNumberCommasPipe implements PipeTransform {
     if (!options) {
       options = {};
     }
-    options.maximumFractionDigits = this.decimalsFormat;
+    const type = options?.type;
+    options.maximumFractionDigits = type === 'percentage' ? 2 : this.decimalsFormat;
     value = value ? parseFloat(value.toString().replace(',', '')) : null;
     if (isNaN(value)) {
       value = null;
     }
-    const type = options?.type;
-    let numberFormat = this.numberLocale;
+    let numberFormat = options.numberLocale ?? this.numberLocale;
     if (type === 'currency') {
       options.currency = options?.currency ? options.currency : this.currencyPrefix;
       numberFormat = this.indianFormatCurrencies.includes(options.currency) ? 'en-IN' : 'en-US'
@@ -51,7 +51,7 @@ export class FormatNumberCommasPipe implements PipeTransform {
         formattedValue = currencySymbol + ' ' + formattedValue;
         break;
       case 'percentage':
-        formattedValue = value + '%';
+        formattedValue = formattedValue + '%';
         break;
     }
 

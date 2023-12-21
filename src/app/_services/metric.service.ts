@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Sorting } from '../shared-module/datatable/header-cell/header-cell.component';
+import { Utility } from '../_helper/utils';
 import { PrefrencesService } from './preferences.service';
 
 @Injectable({
@@ -47,7 +48,7 @@ export class MetricService {
                 if (!key.includes('compare') && ((filters[key] && !Array.isArray(filters[key])) 
                     || (Array.isArray(filters[key]) && filters[key].length))) {
                     let filter = filters[key].hasOwnProperty('id') ? filters[key]['id'] : (filters[key].hasOwnProperty('value') ? filters[key]['value'] : (filters[key].hasOwnProperty('label') ? filters[key]['label'] : (typeof filters[key] == 'string' ? filters[key] : null)));
-                    if (!ignoreFilters.includes(key) && (filter || Array.isArray(filters[key]))) {
+                    if (!ignoreFilters.includes(key) && (!Utility.checkIfNullOrUndefined(filter) || Array.isArray(filters[key]))) {
                         if (key == 'time') {
                             let value = '';
                             switch(filter) {
@@ -85,7 +86,7 @@ export class MetricService {
                                 });
                             }
                         } else if (['dimension', 'metric', 'dimensionFilter'].includes(key)) {
-                            if (filter != "null") {
+                            if (filter != 'null') {
                                 params.forEach((param: any) => {
                                     param.report_template.template_name += ' - ' + filter;
                                 });
@@ -96,7 +97,7 @@ export class MetricService {
                                     'time_dimension': filter,
                                     'order_by': [
                                         {
-                                            'field_name': filter
+                                            'field_name': param.report_parameters?.date_proration ? 'date' : filter
                                         }
                                     ]
                                 });
@@ -195,7 +196,8 @@ export class MetricService {
                         ordering.push({
                             name: sort.orderingKey,
                             df_formula: sort.orderingKey,
-                            order_by: sort.order == '-' ? 'descending' : 'ascending'
+                            order_by: sort.order == '-' ? 'descending' : 'ascending',
+                            non_metric_field: true
                         });
                     }
                 });

@@ -99,7 +99,7 @@ export class DetailViewComponent {
 getData(url: string) {
     this.service.getBaseURL(url).subscribe({
       next: result => {
-        this.data = result?.slice(0, -1);
+        this.data = result;
         this.historyLog = [];
         this.data.map((item: any) => {
           if (Object.keys(item['diff']).length == 0) {
@@ -108,6 +108,18 @@ getData(url: string) {
               data['customClass'] = item['change_reason'] == "Approved" ? 'success-row' : (item['change_reason'] == "Submit for approvals" ? 'pending-row' : (item['change_reason'] == "Rejected" ? 'rejected-row' : ''))
             }
             this.historyLog.push(data);
+          }
+          if (item['change_reason'] === 'Created') {
+            let data = {
+              fields__field: item.change_reason,
+              history_user: item?.username?.name,
+              history_user_id: item?.user?.id,
+              history_date: this.metaData?.["convertTimeZone"] ?  new Date(item?.modified_date).toLocaleString('en-US', {timeZone: this.metaData?.["timeZone"]}) : item?.modified_date,
+              history_id: item.id,
+              history_reason: item.change_reason
+            };
+            this.historyLog.push(data);
+            return;
           }
           Object.entries(item['diff']).forEach(([key, value]) => {
             if (value != null) {
@@ -152,13 +164,6 @@ getData(url: string) {
             }
           })
         });
-        if (!this.searchInput && !this.filter && this.historyLog.length > 0) {
-          let createdData = { ...this.historyLog[this.historyLog.length - 1] };
-          createdData['history_reason'] = createdData['fields__field'] = "Created";
-          delete createdData['fields__old__name'];
-          delete createdData['fields__new__name'];
-          this.historyLog.push(createdData);
-        }
         if (!this.filter) {
           this.originalList = this.historyLog;
         } else {

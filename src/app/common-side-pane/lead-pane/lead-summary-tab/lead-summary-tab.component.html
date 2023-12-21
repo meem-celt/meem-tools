@@ -1,17 +1,32 @@
-<div [style.height]="'calc(100% - 175px)'" class="overflow-y-auto">
+<div [style.height]="'calc(100% - 175px)'" class="overflow-y-auto" (scroll)="scroll($event)">
   <div class="mx-4">
     <div class="d-flex" *ngIf="!isPackage && leadDetails">
       <div *ngIf="leadDetails && leadDetails.leadType && leadDetails.leadType.displayName" class="pt-1 pe-1 mt-3 typeIcon" placement="bottom"
         [innerHTML]="leadDetails.leadType.displayName | typeIcon" tooltip="{{leadDetails.leadType.displayName}}" container="body"></div>
-      <div *ngIf="leadDetails && leadDetails.leadStatusWidget" class="ms-3 mt-3 w-30 pt-1" [innerHTML]="leadDetails.leadStatusWidget | statusHTML"></div>
+      <!-- <div *ngIf="leadDetails && leadDetails.leadStatusWidget" class="ms-3 mt-3 w-30 pt-1" [innerHTML]="leadDetails.leadStatusWidget | statusHTML"></div> -->
+      <app-voiro-object-status class="d-flex ms-3 mt-3 w-30 pt-1" *ngIf="leadDetails?.icons?.workflow_state" [states_dict]="leadDetails?.icons?.workflow_state"></app-voiro-object-status>
+      <app-voiro-object-status class="d-flex ms-3 mt-3 w-30 pt-1" *ngIf="leadDetails?.icons?.object_state" [states_dict]="leadDetails?.icons?.object_state"></app-voiro-object-status>
       <div *ngIf="leadDetails && leadDetails.lead_media_plan_status" class="ms-3 mt-3 w-30 pt-1" [innerHTML]="leadDetails.lead_media_plan_status | statusHTML"></div>
-      <app-status-icon  *ngIf="leadDetails?.lead_media_plan_status" class="mt-3 pt-1" [status]="leadDetails.lead_media_plan_status" [statusConfig]="{'iconKey' : 'icon', 'toolTipKey' : 'reasons'}"></app-status-icon>
+      <div class="d-flex flex-row ms-0 mt-3 pt-1"
+        *ngIf="leadDetails?.lead_media_plan_status || leadDetails?.lead_demand_status">
+        <app-status-icon [status]="leadDetails?.lead_demand_status"
+          [statusConfig]="{'iconKey' : 'icon', 'toolTipKey' : 'reasons', 'toolTipPlacement' : 'left'}"
+          *ngIf="leadDetails?.lead_demand_status?.icon">
+        </app-status-icon>
+        <app-status-icon [status]="leadDetails?.lead_media_plan_status"
+          [statusConfig]="{'iconKey' : 'icon', 'toolTipKey' : 'reasons'}" *ngIf="!leadDetails?.lead_demand_status?.icon">
+        </app-status-icon>
+      </div>
     </div>
     <app-meta-data-grid [entityId]="id" [componentName]="'LeadPaneSummary'" (outputData)="getBaseData($event)" (configs)="getConfigs($event)"></app-meta-data-grid>
   </div>
   <app-pane-tabs [tabs]="['Line Items']" [count]="[lineItemCount]" [small]="true"></app-pane-tabs>
   <div class="mx-4">
     <app-line-items-list [leadId]="id" [lineItemData]="lineItemsData" [isPackage]="isPackage"></app-line-items-list>
+    <div *ngIf="paginationLoader" class="spinner text-center my-2">
+      <span class="spinner-border text-primary align-middle"></span>
+    </div>
+    <div *ngIf="lineItemsData.length != 0 && start === null" class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
   </div>
 </div>
 <footer class="px-4">

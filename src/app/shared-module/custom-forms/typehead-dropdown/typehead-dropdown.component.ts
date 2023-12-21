@@ -1,4 +1,4 @@
-import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, OnDestroy, Injector } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, OnDestroy, Injector } from '@angular/core';
 import { debounceTime, distinctUntilChanged, startWith, pairwise } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ParentComponent } from 'src/app/shared-module/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
-import { lastValueFrom, Subscription } from 'rxjs';
+import { fromEvent, lastValueFrom, Observable, Subscription } from 'rxjs';
 import { addDays, toDate, isFuture, isPast, isToday } from 'date-fns/esm';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -34,6 +34,15 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   dataSubscription: Subscription;
   showValue = '';
   checkForCustomNameField = false;
+  tooltipText: string;
+  subscription_1: Subscription;
+  subscription_2: Subscription;
+  subscription_3: Subscription;
+  subscription_4: Subscription;
+  subscription_5: Subscription;
+  subscription_6: Subscription;
+  mouseDownClickOutsideObservable: Observable<Event> = null;
+  clickOutsideSubscription: Subscription;
   
   constructor(private service: ApiService,
     private route: Router,
@@ -57,7 +66,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.setDefaultValueSelf();
     this.setSearchFilterByKey();
     this.setValueByKey();
-    this.checkIfDisabled();
     this.setValueOnRouteMatch();
     this.setValueIfFieldHasLookUp();
     this.setValueByUrlParams();
@@ -73,6 +81,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.getValueByShareService();
     this.setDynamicFilters();
     this.processValueUsingValueListener();
+    this.setDefaultLoggedInUser();
     if (this.form) {
       setTimeout(() => {
         if(!this.form['isEditForm']) {
@@ -91,7 +100,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         }
       }, 1000);
     }
-    this.form.controls[this.fields.key]
+    this.subscription_1 = this.form.controls[this.fields.key]
       .valueChanges
       .pipe(debounceTime(500), distinctUntilChanged())
       .subscribe(result => {
@@ -103,6 +112,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           this.initial_state = true;;
         }
         this.showValue = this.getValue();
+        this.setTooltipText(result);
         this.cdr.detectChanges();
       });
       setTimeout(() => {
@@ -196,8 +206,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.setIDName({ "id": this.form.controls[this.fields.key].value["id"] });
       }
       this.valueDropDown = dropDown;      
-     this.checkForExistingData(this.valueDropDown);
+      this.checkForExistingData(this.valueDropDown);
       this.initial_state = false;
+      this.setTooltipText(value);
     } else {
       if (this.form.controls && this.form.controls[this.fields.key]) {
         if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id")
@@ -211,6 +222,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           && !this.form.controls[this.fields.key].value.hasOwnProperty("id")
           && this.fields.metaData?.isPlainValue) {
           this.setValue({ 'name': this.form.controls[this.fields.key].value['name'], "id": this.form.controls[this.fields.key].value['name'] });
+        }
+        if (Number.isInteger(Number(this.form.controls[this.fields.key]?.value?.["id"])) && this.fields.metaData?.['customNameField'] && this.form.controls[this.fields.key]?.value?.[this.fields.metaData['customNameField']]) {
+          this.valueDropDown = this.form.controls[this.fields.key].value;
         }
         if (this.form.controls[this.fields.key].value && typeof this.form.controls[this.fields.key].value === "string") {
           if (this.fields.url.includes('constants')) {
@@ -233,24 +247,15 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.initial_state = false;
       }
     }
+    this.showValue = this.getValue();
     this.cdr.detectChanges();
-  }
-
-  checkIfDisabled() {
-    this.form.controls[this.fields.key].statusChanges.subscribe(res => {
-      if (res === 'DISABLED') {
-        this.fields.disabled = true;
-      } else {
-        this.fields.disabled = false;
-      }
-    });
   }
 
   // Show an error if the pre-populated value has been changed by the user.
   showErrorIfInitialChanged() {
     if (this.fields.metaData && this.fields.metaData['showErrorIfInitialChanged']) {
       let initial_value = undefined;
-      this.form.controls[this.fields.key]
+      this.subscription_2 = this.form.controls[this.fields.key]
         .valueChanges
         .pipe(pairwise())
         .subscribe(([prev, next]) => {
@@ -284,7 +289,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value) {
         this.lookUpValueChanger(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value, true);
       }
-      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
+      this.subscription_3 = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
         value ? this.lookUpValueChanger(value) : this.lookUpValueChanger(null);
       });
     }
@@ -308,16 +313,21 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               if (data && data.results && data.results[0] && data.results[0][this.fields.metaData['lookUp']['populateKey']]) {
                 if (data.results[0][this.fields.metaData['lookUp']['populateKey']].hasOwnProperty('id')){
                   this.form.controls[this.fields.key].setValue(data.results[0][this.fields.metaData['lookUp']['populateKey']]);
+                  this.form.controls[this.fields.key].markAsTouched();
+                  this.form.controls[this.fields.key].markAsDirty();
                 }                  
               }
             } else {
               if (data && data.results && data.results[0] && data.results[0][this.fields.key]) {
                 if (data.results[0][this.fields.key].hasOwnProperty('id')) {
                   this.form.controls[this.fields.key].setValue(data.results[0][this.fields.key]);
+                  this.form.controls[this.fields.key].markAsTouched();
+                  this.form.controls[this.fields.key].markAsDirty();
                 }
               } else if (data && data.results && data.results[0] && lookUp['responseKeyField']) {
-                let keys = lookUp['responseKeyField'].split('__');
-                this.form.controls[this.fields.key].setValue(data.results[0][keys[0]][keys[1]]);
+                this.form.controls[this.fields.key].setValue(this.utilsService.getValueFromInfiniteDepth(lookUp['responseKeyField'], data.results[0]));
+                this.form.controls[this.fields.key].markAsTouched();
+                this.form.controls[this.fields.key].markAsDirty();
               }
             }
             if (lookUp['disabled']) {
@@ -332,11 +342,19 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           this.service.getBaseURL(lookUp['url'].toString().concat(this.service.toQueryParams(param))).subscribe(data => {
             const dataKey = lookUp.hasOwnProperty('dataKey') ? lookUp['dataKey'] : this.fields.key;
             if (data?.results?.[0]?.[dataKey]?.['id']) {
-              this.form.controls[this.fields.key].setValue(data.results[0][dataKey]);
+              if (!Utility.deepEqual(data.results[0][dataKey], this.form.controls[this.fields.key].value)) {
+                this.setValue(data.results[0][dataKey]);
+                this.form.controls[this.fields.key].markAsTouched();
+                this.form.controls[this.fields.key].markAsDirty();
+              }
             } else if(lookUp.hasOwnProperty('subDataKey') && data?.results?.[0]?.[dataKey]?.[lookUp['subDataKey']]) {
-              this.form.controls[this.fields.key].setValue(data.results[0][dataKey][lookUp['subDataKey']]);
+              this.setValue(data.results[0][dataKey][lookUp['subDataKey']]);
+              this.form.controls[this.fields.key].markAsTouched();
+              this.form.controls[this.fields.key].markAsDirty();
             } else {
-              this.form.controls[this.fields.key].setValue(null);
+              this.setValue(null);
+              this.form.controls[this.fields.key].markAsTouched();
+              this.form.controls[this.fields.key].markAsDirty();
             }
             if (lookUp['disabled']) {
               this.fields.disabled = true;
@@ -360,7 +378,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           });
         }
         // set url for brand in lead create/edit
-        this.setUrlByOtherField(lookUp, value.id);
+        this.setUrlByOtherField(lookUp, value.id, value);
       }
     } else if (value && this.fields?.metaData?.lookUp?.dateRangeLookUp) {
       if ((this.fields?.metaData?.lookUp?.['setValueForToday'] || this.fields?.metaData?.lookUp?.['setValueForPastDate'] || this.fields?.metaData?.lookUp?.['setValueForFuture'])
@@ -382,19 +400,19 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         }
       }
     } else {
-      if (!this.fields.metaData['disableByDefault']) {
-        this.fields.disabled = false;
-      } else {
+      if (this.fields.metaData['disableByDefault']) {
         this.fields.disabled = true;
         this.form.controls[this.fields.key].disable();
+      } else {
+        this.fields.disabled = false;
+        this.form.controls[this.fields.key].enable();
       }
       this.setValue('');
-      this.form.controls[this.fields.key].enable();
-      this.setUrlByOtherField(lookUp, '');
+      this.setUrlByOtherField(lookUp, '', value);
     }
   }
 
-  setUrlByOtherField(lookUp, id) {
+  setUrlByOtherField(lookUp: any, id: string, value?: any) {
     if (lookUp['setUrl']) {
       let url = this.fields.metaData['lookUp']['fieldUrl'];
       if (lookUp['setUrlByName']) {
@@ -498,8 +516,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (this.fields?.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['setDataUsingUrl']) {
         this.service.getBaseURL(url).subscribe(result => {
           if (result?.results) {
-            if(this.fields.metaData['lookUp']?.['checkForSingleValue'] && result.results.length === 1) {
-              this.setValue(result.results[0], false);
+            if (this.fields.metaData['lookUp']?.['checkForSingleValue'] && result.results.length === 1) {
+              if (!this.form.controls[this.fields.key].value || this.form.controls[this.fields.key].value.id != result.results[0].id) {
+                this.setValue(result.results[0], false);
+              }
               return;
             }
             const currentValue = this.form?.controls && this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id") ? this.form.controls[this.fields.key].value : '';
@@ -511,6 +531,12 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             }
           }
         });
+      }
+    } else if (lookUp?.withoutUrl) {
+      if (value?.[lookUp?.setKey]) {
+        this.setValue(value[lookUp.setKey], false);
+      } else {
+        this.setValue(null, false);
       }
     }
   }
@@ -536,7 +562,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   setDisableUntilEntered() {
     if (this.fields.metaData['disableUntilEnteredField']) {
       this.fields.disabled = true;
-      this.form.controls[this.fields.metaData['disableUntilEnteredField']].valueChanges.subscribe(value => {
+      this.subscription_4 = this.form.controls[this.fields.metaData['disableUntilEnteredField']].valueChanges.subscribe(value => {
         if (value) {
           this.fields.disabled = false;
           if (!this.form.controls[this.fields.key].value) {
@@ -554,7 +580,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
   setDefaultValueSelf() {
     if (this.fields.metaData && this.fields.metaData['initialDefaultValueSelf'] && this.fields.metaData['initialDefaultValueSelfURL']
-      && !this.form['isEditForm']) {
+      && !this.form['isEditForm'] && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
+        this.form.controls[this.fields.key].value === "")) {
       let fields = "id,name";
       fields = this.fields.metaData["extraParams"] ? fields + ',' + this.fields.metaData["extraParams"].join() : fields;
       this.service.getBaseURL("core/users/me/?fields=" + fields).subscribe(result => {
@@ -626,7 +653,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           this.setParamsWithGetData({ [this.fields.metaData['filterField']]: value.id });
         }
       }
-      this.form.controls[this.fields.metaData['filterByKey']].valueChanges
+      this.subscription_5 = this.form.controls[this.fields.metaData['filterByKey']].valueChanges
         .pipe(startWith(1), pairwise()).subscribe(
           ([prevValue, selectedValue]) => {
             if (selectedValue) {
@@ -694,7 +721,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   setValueByKey() {
     if (this.fields.metaData && this.fields.metaData['valueByKey'] && this.fields.metaData['valueFieldURL']
       && this.form.controls.hasOwnProperty(this.fields.metaData['valueByKey'])) {
-      this.form.controls[this.fields.metaData['valueByKey']].valueChanges.subscribe((value) => {
+        this.subscription_6 = this.form.controls[this.fields.metaData['valueByKey']].valueChanges.subscribe((value) => {
         if (value && value.hasOwnProperty("id")) {
           if ((this.fields.metaData.hasOwnProperty('allowValueChangeAfterValueSet') && this.fields.metaData['allowValueChangeAfterValueSet'])
             || (this.form.controls[this.fields.key].value === null || this.form.controls[this.fields.key].value === undefined)) {
@@ -703,12 +730,14 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               if (result && result.results.length > 0) {
                 const field = result.results[0][this.fields.key];
                 this.setValue(field, true);
+                this.form.controls[this.fields.key].markAsDirty();
                 this.disableOnUpdate();
               }
             });
           }
         } else {
           this.setValue(null, true);
+          this.form.controls[this.fields.key].markAsDirty();
         }
       });
     }
@@ -742,23 +771,19 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   addListener() {
-    if (this.show) {
-      document.addEventListener('click', this.handler.bind(this));
-    } else {
-      document.removeEventListener('click', this.handler.bind(this));
-    }
-  }
-
-  handler(event: PointerEvent): void {
-    if (this.show) {
-      if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
-        this.show ? this.form.controls[this.fields.key].markAsTouched() : '';
-        this.show = false;
-      } else if (!this.show) {
-        this.fetchDropdOwnData = false;
+    this.mouseDownClickOutsideObservable = fromEvent(document, 'mousedown');
+    this.clickOutsideSubscription = this.mouseDownClickOutsideObservable.subscribe(e => {
+      if (this.show) {
+        if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
+          this.show ? this.form.controls[this.fields.key].markAsTouched() : '';
+          this.show = false;
+          this.clickOutsideSubscription.unsubscribe();
+        } else if (!this.show) {
+          this.fetchDropdOwnData = false;
+        }
+        this.cdr.detectChanges();
       }
-      this.cdr.detectChanges();
-    }
+    });
   }
 
   getValue() {
@@ -795,7 +820,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (field_url) {
         this.fields.disabled = false;
         url = url + field_url;
-        url += (url.includes('/?') ? '&' : '/?') + 'fields=id,name&';
+        url += (url.includes('/?') ? '&' : '/?') + 'fields=id,name&ordering=name&';
       }
       else {
         this.fields.disabled = true;
@@ -825,7 +850,28 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         }
       }
       this.options = this.options.concat(result['results']);
-      
+      if (this.fields?.metaData?.['ClientNameConventionPipeUsed']) {
+        this.options = this.options.map((option) => {
+          let obj = {
+              ...option,
+              id: option.id,
+              name: ''
+          };
+          this.utilService.setClientNameConventionForSentence(option.name, true).then((value) => obj.name = value);
+          return obj;
+      });
+      setTimeout(() => {
+          this.options.sort(function(a, b) {
+              if (a.name < b.name) {
+                  return -1;
+              }
+              if (a.name > b.name) {
+                  return 1;
+              }
+              return 0;
+          });
+      }, 0);
+      }
       if (this.fields['metaData']['showAll']) {
         let firstOption = { id: 0, name: 'All' };
         this.options.splice(0, 0, firstOption);
@@ -846,7 +892,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
   search(search) {
     this.params['search'] = Utility.getUrlasciiEnoded(search);
-    if (this.fields.url) {
+    if (this.fields.url && this.show) {
       this.next = 0;
       this.getData();
     }
@@ -937,8 +983,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     }
   }
 
-  @HostListener('scroll') scroll() {
-    let obj = document.getElementById('typehead-dropdown-scroller');
+  scroll(event: any) {
+    let obj = event.target;
     let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
     if ((objScrollHeight / (obj.scrollHeight - obj.offsetHeight)) * 100 > 97) {
       this.getData();
@@ -1043,7 +1089,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       const parentKey = this.fields.metaData['addParamInUrlByKey']['parentKey'];
       if (lookUpKey && url && valueMappings) {
         if (this.form.controls[lookUpKey]) {
-          this.form.controls[lookUpKey].valueChanges.subscribe((value) => {
+          this.subscription_6 = this.form.controls[lookUpKey].valueChanges.subscribe((value) => {
             if (value && typeof (value) === 'string' && valueMappings) {
               this.fields.url = url + valueMappings[value] + '&';
               this.addDateRangeParamsInUrl();
@@ -1059,19 +1105,30 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     }
   }
 
-  checkForExistingData(value) {
-    if (this.fields.metaData['checkIfValueSetExistInDropdown']) {
-      let meta = this.fields.metaData['checkIfValueSetExistInDropdown'];
-      if (value) {
-        if (meta['setWarning']) {
-          this.form.controls[this.fields.key]['warning'] = (value[meta['key']] && !meta['isCheckFalse']) || (!value[meta['key']] && meta['isCheckFalse']);
-        } else {
-          if ((value[meta['key']] && !meta['isCheckFalse']) || (!value[meta['key']] && meta['isCheckFalse'])) {
-            this.form.controls[this.fields.key].setErrors({ 'customError': meta['error'] });
+  checkForExistingData(value: any) {
+    let meta = this.fields.metaData['checkIfValueSetExistInDropdown'];
+    if (meta && value) {
+      let warning = false, error = false;
+      if (!Array.isArray(meta)) {
+        meta = [{ ...meta, customWarning: this.fields?.metaData?.customWarning }];
+      }
+      meta.forEach((check: any) => {
+        let condition = (value[check['key']] && !check['isCheckFalse']) || (!value[check['key']] && check['isCheckFalse']);
+        if (condition) {
+          if (check['setWarning']) {
+            this.form.controls[this.fields.key]['warning'] = check.customWarning;
+            warning = true;
           } else {
-            this.form.controls[this.fields.key].setErrors(null);
+            this.form.controls[this.fields.key].setErrors({ 'customError': check['error'] });
+            error = true;
           }
         }
+      });
+      if (!warning) {
+        this.form.controls[this.fields.key]['warning'] = null;
+      }
+      if (!error) {
+        this.form.controls[this.fields.key].setErrors(null);
       }
     }
   }
@@ -1133,6 +1190,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     }
   }
 
+  setTooltipText(value) {
+    this.tooltipText = this.fields?.metaData?.isFieldToolTip ? this.utilsService.getTooltipText(this.fields, value) : '';
+  }
+
   ngOnDestroy() {
     if (this.changeListenerSubscriber) {
       this.changeListenerSubscriber.unsubscribe();
@@ -1142,6 +1203,27 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     }
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
+    }
+    if(this.subscription_1) {
+      this.subscription_1.unsubscribe();
+    }
+    if(this.subscription_2) {
+      this.subscription_2.unsubscribe();
+    }
+    if(this.subscription_3) {
+      this.subscription_3.unsubscribe();
+    }
+    if(this.subscription_4) {
+      this.subscription_4.unsubscribe();
+    }
+    if(this.subscription_5) {
+      this.subscription_5.unsubscribe();
+    }
+    if(this.subscription_6) {
+      this.subscription_6.unsubscribe();
+    }
+    if(this.clickOutsideSubscription) {
+      this.clickOutsideSubscription.unsubscribe();
     }
   }
 }
