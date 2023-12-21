@@ -4,11 +4,11 @@
   <div class="col d-flex align-items-center justify-content-between p-3">
     <span class="t-14 w-color text-capitalize text-nowrap">{{componentStatus}}</span>
     <div class="d-flex align-items-center">
-      <div class="d-flex mx-3 states-header me-3 py-2  ps-4" *ngIf="!goalPushComponent && isCampaign">
+      <div class="d-flex mx-3 states-header me-3 py-2  ps-4" *ngIf="!goalPushComponent && isCampaign && stateData.length > 0">
         <div class="d-flex align-items-center t-10 header me-3 ts6"
-          *ngFor="let data of stateData | keyvalue : originalOrder">
-          <div class="bullet-icon" [style.background-color]="getStateColor(data)"></div>
-          <span class="ms-2">{{utils.getStrWithoutUnderscores(data.key)}} ({{data.value}})</span>
+          *ngFor="let status of stateData"> 
+          <div class="bullet-icon" [style.background-color]="status.icon_font_color"></div>
+          <span class="ms-2">{{ status.display_name }}</span>
         </div>
       </div>
       <div class="d-flex mx-3 flex-row align-items-center" *ngIf="goalPushComponent">
@@ -31,7 +31,7 @@
 
   <div class="divider-line"></div>
 
-  <app-delivery-cards [context]="context" [deliveryData]="context === 'campaign' ? deliveryData['goals'] : (goalPushComponent ? deliveryData['proposal_lineItems'] : deliveryData['results'])" [goalPushComponent]="goalPushComponent"
+  <app-delivery-cards [context]="context" [deliveryData]="context === 'campaign' ? deliveryData['data'] : (goalPushComponent ? deliveryData['proposal_lineItems'] : deliveryData['data'])" [goalPushComponent]="goalPushComponent"
     class="p-3 d-flex flex-row"></app-delivery-cards>
 
   <div class="divider-line"></div>
@@ -39,14 +39,14 @@
   <div class="d-flex justify-content-between align-items-center p-3 float-right loadingAnim"
     [style.width]="expandDeliveryStatus ? '50%' : '100%'">
     <ng-container *ngIf="!goalPushComponent && isCampaign">
-      <div class="p-delivered text-nowrap sbh-10 pe-2" tooltip="{{ nonFormattedDeliveryData['total_delivered'] | formatNumberCommas : {'type':'currency'} }}" placement="top" container="body">
-        D: {{ deliveryData['total_delivered'] }}
+      <div class="p-delivered text-nowrap sbh-10 pe-2" tooltip="{{ deliveryData['total_delivered'] | formatNumberCommas : {'type':'currency'} }}" placement="top" container="body">
+        D: {{ deliveryData["total_delivered"] | formatNumberCommas : {'type':'currency'} }}
       </div>
       <div class="progress-bar">
-        <div class="progress" [style.width.%]="deliveryData['progress'] ? deliveryData['progress'] : 0"></div>
+        <div class="progress" [style.width.%]="deliveryData['total_booked'] ? (deliveryData['total_delivered']/deliveryData['total_booked'])*100 : 0"></div>
       </div>
-      <div class="p-booked text-nowrap sbh-10 ps-2" tooltip="{{ nonFormattedDeliveryData['total_booked'] | formatNumberCommas : {'type':'currency'} }}" placement="top" container="body">
-        B: {{ deliveryData['total_booked'] }}
+      <div class="p-booked text-nowrap sbh-10 ps-2" tooltip="{{ deliveryData['total_booked'] | formatNumberCommas : {'type':'currency'} }}" placement="top" container="body">
+        B: {{ deliveryData["total_booked"] | formatNumberCommas : {'type':'currency'} }}
       </div>
     </ng-container>
   </div>

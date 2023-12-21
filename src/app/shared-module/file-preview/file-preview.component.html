@@ -28,12 +28,12 @@
                     </div>
                     <div class="row m-0">
                         <div class="col-12 d-flex text-end align-items-center justify-content-center">
-                            <span *ngIf="docs[currentDoc]['title']" style="max-width: 200px" appEllipses
-                                class="sbh-10 d-color pe-1">{{docs[currentDoc]['title'] ?
-                                docs[currentDoc]['title'] : '-'}}</span>
-                            <span *ngIf="!docs[currentDoc]['title']" style="max-width: 200px" appEllipses
-                                class="sbh-10 d-color pe-1">{{docs[currentDoc]['name'] ? docs[currentDoc]['name']
-                                : '-'}}</span>
+                            <span *ngIf="docs[currentDoc]['title']" style="max-width: 200px"
+                                class="sbh-10 d-color pe-1 text-truncate"
+                                [tooltip]="docs[currentDoc]['title'] ?? '-'">{{docs[currentDoc]['title'] ?? '-'}}</span>
+                            <span *ngIf="!docs[currentDoc]['title']" style="max-width: 200px"
+                                class="sbh-10 d-color pe-1 text-truncate"
+                                [tooltip]="docs[currentDoc]['name'] ?? '-'">{{docs[currentDoc]['name'] ?? '-'}}</span>
                             <span *ngIf="docs && docs[currentDoc] && docs[currentDoc]['document']" 
                                 class="d-flex align-items-center">
                                 &bull;
@@ -54,12 +54,13 @@
                 <div class="col-4 p-0 d-flex flex-column">
                     <div class="header align-items-center px-4 pt-4">
                         <div class="d-flex m-0">
-                            <div *ngIf="docs[currentDoc]['title']" style="max-width: 250px" appEllipses
-                                class="sbh-14 d-color">
-                                {{docs[currentDoc]['title'] ? docs[currentDoc]['title'] : '-'}}</div>
-                            <div *ngIf="!docs[currentDoc]['title']" style="max-width: 250px" appEllipses
-                                class="sbh-14 d-color">
-                                {{docs[currentDoc]['name'] ? docs[currentDoc]['name'] : '-'}}</div>
+                            <div *ngIf="docs[currentDoc]['title']" style="max-width: 250px"
+                                class="sbh-14 d-color text-truncate" [tooltip]="docs[currentDoc]['title'] ?? '-'">
+                                {{docs[currentDoc]['title'] ?? '-'}}</div>
+                            <div *ngIf="!docs[currentDoc]['title']" style="max-width: 250px"
+                                class="sbh-14 d-color text-truncate" 
+                                [tooltip]="docs[currentDoc]['name'] ?? (docs[currentDoc]['documentName'] ?? '-')">
+                                {{docs[currentDoc]['name'] ?? (docs[currentDoc]['documentName'] ?? '-')}}</div>
                             <span type="button" class="close ms-auto" aria-label="Download" (click)="downloadZip()"
                                 [style.visibility]="docFormGroup && docFormGroup == 'uploadROLeadForm' ? 'visible' : 'hidden'">
                                 <span class="ic-14 cg-color icon2-download" tooltip="Download document as zip" placement="bottom"
@@ -70,7 +71,7 @@
                             </span>
                         </div>
                         <div class="row m-0">
-                            <span class="sbh-10 l-color text-uppercase">{{title}} | {{docs[currentDoc]['id']}}</span>
+                            <span class="sbh-10 l-color ps-0 text-uppercase">{{title}} | {{docs[currentDoc]['id']}}</span>
                         </div>
                     </div>
                     <div class="mx-4">
@@ -105,7 +106,7 @@
                             <ng-container *ngIf="docs[currentDoc]['lineItems']?.length">
                                 <div *ngFor="let lineItem of docs[currentDoc]['lineItems']"
                                     class="row m-0 mb-2 details-inner-wrapper p-2 rounded">
-                                    <div appEllipses class="col-12 p-0 t-10 d-color">
+                                    <div class="col-12 p-0 t-10 d-color text-truncate" [tooltip]="lineItem['name']">
                                         {{ lineItem['name'] }}
                                     </div>
                                     <div class="col-12 p-0 t-10 l-color">
@@ -128,7 +129,8 @@
                                     </div>
                                     <div class="file-details-wrapper p-2">
                                         <div class="row m-0">
-                                            <div appEllipses class="col-12 p-0 t-12 d-color">
+                                            <div class="col-12 p-0 t-12 d-color text-truncate"
+                                                [tooltip]="doc['documentName']">
                                                 {{doc['documentName']}}
                                             </div>
                                             <div class="col-12 mt-2 p-0 t-10 l-color">

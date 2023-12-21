@@ -212,9 +212,8 @@ export class ValuePartComponent {
     this.updateValue(val);
   }
 
-  @HostListener('scroll')
-  scroll() {
-    let obj = document.getElementById('multi-select-typehead-scroll');
+  scroll(event: any) {
+    let obj = event.target;
     let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
     if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight) && objScrollHeight !== 0) {
       this.getData();

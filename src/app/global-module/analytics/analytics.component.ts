@@ -259,7 +259,7 @@ export class AnalyticsComponent implements OnInit {
       }
       // open datatable tab
       if (params['dtTabName']) {
-        this.dataShare.setTabReload({ dtTabName: params['dtTabName'], fromQuery: true });
+        this.dataShare.setTabReload({ name: params['dtTabName'] });
       }
       // set side nav active
       if (params['navTabName']) {

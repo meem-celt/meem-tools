@@ -1,0 +1,39 @@
+@import 'voiro-color';
+
+.footer {
+    height: 56px;
+    padding: 12px;
+    border-top: 1px solid $section-border;
+    position: absolute; 
+    bottom : 16px; 
+    right: 24px;
+    .wizard-btn {
+        min-width: 80px;
+        height: 32px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 6px;
+        border: 1px solid $primary-blue;
+        color: $primary-blue;
+        &:hover {
+            background-color: $primary-blue;
+            color: $white-color;
+            .btn-icon {
+                color: $white-color;
+            }
+        }
+    }
+    .prev-btn {
+        padding: 0;
+        width: 100px;
+        color: $cove-gray;
+        border: 1px solid $cove-gray;
+        &:hover {
+            background-color: $cove-gray;
+            color: $white-color;
+            .btn-icon {
+                color: $white-color;
+            }
+        }
+    }
+}

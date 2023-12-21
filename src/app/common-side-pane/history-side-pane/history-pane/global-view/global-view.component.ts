@@ -1,6 +1,5 @@
-import { ChangeDetectorRef, Component, EventEmitter, HostListener, Input, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
-
 
 @Component({
   selector: 'app-global-view',
@@ -58,9 +57,8 @@ export class GlobalViewComponent {
     this.detailData.emit({ 'globalName': this.breadCrumbTitle, 'isOpened': 'true', 'id': data['id'], 'name': data['name'], 'type': type, 'tab': this.buttonConfig.meta['detailTab'], 'proposal': data['proposal'] ? data['proposal'] : '', 'campaign': data['campaign'] ? data['campaign'] : '', 'content_type_id': data['content_type_id'] ? data['content_type_id'] : '' });
   }
 
-  @HostListener('scroll')
-  scroll() {
-    let obj = document.getElementById('global-history-scroll');
+  scroll(event: any) {
+    let obj = event.target;
     if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {
       this.params = 'start='+this.startHistory;
       this.getGlobalData();

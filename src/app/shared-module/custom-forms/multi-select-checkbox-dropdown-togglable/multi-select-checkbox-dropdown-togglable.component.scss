@@ -12,7 +12,6 @@
   border-radius: 4px;
   box-shadow: 0 3px 8px 0 rgba(32, 32, 35, 0.2);
   background-color: $white-color;
-  z-index: 1;
   padding-top: 1rem;
   padding-bottom: 1rem;
 }
@@ -103,7 +102,7 @@ input:not(:placeholder-shown) {
   margin-top: 10px;
 }
 
-.typehead-dropdown-scroller {
+.multi-select-checkbox-dropdown-scroller {
   max-height: 200px;
   overflow-y: auto;
 }

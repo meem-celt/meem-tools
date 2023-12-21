@@ -89,8 +89,7 @@ export class LineBarChartComponent implements OnChanges {
           }
           let tooltipValue = value?.[this.dimensionGraph ? this.chartMetrics[0]['key'] : metrics[j]['key']] ?? 0;
           tooltipValue = Number(tooltipValue.toFixed(this.decimalsFormat));
-          tooltipValue = this.utils.getcommaSeparatedNumber(tooltipValue, this.numberFormat);
-          tooltipValue = this.utils.appendDecimals(tooltipValue, this.decimalsFormat);
+          tooltipValue = this.utils.getcommaSeparatedNumber(tooltipValue, this.numberFormat, { maximumFractionDigits: this.decimalsFormat });
           tooltip += '<div class="sub-text w-color text-uppercase">' + tooltipValue + (metrics[j]['isPercentage'] ? ' %' : '') + '</div>';
         }
         tooltip += '</div></div>';

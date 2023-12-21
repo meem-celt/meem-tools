@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { NgxFileDropEntry } from 'ngx-file-drop';
 import { lastValueFrom } from 'rxjs';
@@ -25,10 +25,12 @@ export class FileIngestionSystemComponent implements OnInit {
   activeFileIndex = 0;
   metaConfig;
   fileData = [];
+  updatedSubmit = false;
   constructor(private utilService: UtilsService,
     private api: ApiService,
     private dataShare: DataShareService,
-    private modalService: BsModalService) {
+    private modalService: BsModalService,
+    private cdr: ChangeDetectorRef) {
   }
 
   ngOnInit(): void {
@@ -36,10 +38,48 @@ export class FileIngestionSystemComponent implements OnInit {
   }
 
   getConfig(name) {
+    this.dataShare.setLoaderState({ loading: true });
     lastValueFrom(this.api.getConfiguration(this.api.toQueryParams({'name': name}))).then(result => {
-      if (result && Array.isArray(result) ) {
+      if (result && Array.isArray(result) && result[0]?.config ) {
+        /*
+        // config sample (metaConfig)
+          {
+            "acceptedFileFormats": ".csv",
+            "api": "oms/genericDataIngestion/",
+            "errorMessage": "There are issues in the file, please re-upload",
+            "formName": "Mark Goals As Smart Store Executed",
+            "keys": {
+              "download": "data_file",
+              "last_modified": "created_date",
+              "pk": "id",
+              "title": "file_name"
+            },
+            "requestPayload": {
+              "pk_fields": "name",
+              "update_executed_status": true
+            },
+            "successMessage": "The file is successfully processed and goals are marked as pushed on Voiro",
+            "templateDownloadURL": "oms/genericDataIngestion/",
+            "title": "Mark goals as smart store executed upload",
+            "valueMapping": {
+              "header_field_map": {
+                "PLA Bulk Export": {
+                  "Ad Name": "name"
+                },
+                "Search & Display": {
+                  "Title": "name"
+                }
+              }
+            }
+          }
+        */
         this.metaConfig = result[0]['config'];
+        this.acceptedFileFormats = result[0]['config']?.acceptedFileFormats ?? this.acceptedFileFormats;
+        this.cdr.detectChanges();
+        this.dataShare.setLoaderState({ loading: false });
       }
+    }, err => {
+      this.dataShare.setLoaderState({ loading: false });
     })
   }
 
@@ -54,6 +94,7 @@ export class FileIngestionSystemComponent implements OnInit {
         return;
       }
       if (this.maxFiles && this.maxFiles < this.totalFiles) {
+        this.totalFiles--;
         this.utilService.setToast('Maximum number of files allowed is ' + this.maxFiles);
         return;
       }
@@ -73,7 +114,12 @@ export class FileIngestionSystemComponent implements OnInit {
     }
   }
 
-  handleFileUpload() {
+  handleError(error) {
+    this.utilService.setErrors(error);
+    this.utilService.setToast(this.metaConfig.errorMessage ?? "Error while uploading!");
+  }
+
+  uploadFile(formData = {}) {
     this.dataShare.setLoaderState({ loading: true });
     const file = this.filesArray[0];
     const fileUploadKey = this.metaConfig?.keys?.download ?? null;
@@ -81,18 +127,33 @@ export class FileIngestionSystemComponent implements OnInit {
     const uploadAPI = this.metaConfig?.api ?? null;
     this.totalFiles = 0;
     this.filesArray = [];
+    let requestPayload = this.metaConfig.requestPayload ?? {};
+    requestPayload = formData ? {...requestPayload, ...formData} : {};
     if (fileUploadKey && titleKey && uploadAPI) {
       let form = new FormData();
       let _file = new File([file], file.name);
       form.append(fileUploadKey, _file, file.name);
       form.append(titleKey, file.name);
+      if (requestPayload && Object.keys(requestPayload).length > 0) {
+        Object.keys(requestPayload).forEach(el => {
+          if(this.metaConfig?.valueMapping.hasOwnProperty(el)) {
+            const value = this.metaConfig?.valueMapping[el]?.[requestPayload[el]] ?? ''; 
+            value ? form.append(el, JSON.stringify(value)) : '';
+          } else {
+            form.append(el, (requestPayload[el]));
+          }
+        });
+      }
       lastValueFrom(this.api.postFormDataBaseURL(uploadAPI, form)).then(result => {
-        this.utilService.setToast("Successfully Uploaded!");
+        if(result.hasOwnProperty('non_field_errors')) {
+          this.handleError(result);
+        } else {
+          this.utilService.setToast(this.metaConfig.successMessage ?? "Successfully Uploaded!");
+        }
         this.closeModal();
         this.dataShare.setLoaderState({ loading: false });
       }, (error) => {
-        this.utilService.setErrors(error?.error);
-        this.utilService.setToast("Error while uploading!")
+        this.handleError(error?.error);
         this.dataShare.setLoaderState({ loading: false });
         this.closeModal();
       });
@@ -100,6 +161,14 @@ export class FileIngestionSystemComponent implements OnInit {
     } else {
       this.utilService.setToast("Error while uploading!!!")
       console.error("Config error please config admin")
+    }
+  }
+
+  handleFileUpload() {
+    if (this.metaConfig.formName) {
+      this.updatedSubmit = true;
+    } else {
+      this.uploadFile();
     }
   }
 
@@ -124,9 +193,14 @@ export class FileIngestionSystemComponent implements OnInit {
       downloadLink.click();
       this.utilService.setToast("Successfully Downloaded!");
     }, error: error=>{
-      this.utilService.setToast("Error while downlading template!");
+      this.utilService.setToast("Error while downloading template!");
     }})
    }
+  }
+
+
+  saveProcessedData(event) {
+    this.uploadFile(event);
   }
 
 }

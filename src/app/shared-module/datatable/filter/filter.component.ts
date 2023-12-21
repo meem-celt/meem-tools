@@ -50,6 +50,7 @@ export class FilterComponent implements OnChanges {
       this.uiElement = '';
       this.tableId = changes.tableId.currentValue;
       this.populate_datatable_filters();
+      this.resetFilterOnChangeOfDT();
     }
     if (changes.uiElement && changes.uiElement.currentValue !== undefined) {
       this.tableId = '';
@@ -227,19 +228,22 @@ export class FilterComponent implements OnChanges {
     if (this.iconTarget && !this.iconTarget.nativeElement.contains(event.target) && this.isCloseable
       && this.dataTableFilterDropDownDiv && !this.dataTableFilterDropDownDiv.nativeElement.contains(event.target)) {
       this.closeAll();
-
-      // Get list of applied filters
-      let appliedFilterKeys = Object.keys(this.filters).map(item => item.split('__')[0]);
-
-      // Loop through all the form controls, and reset only the ones which have not been applied.
-      for (let key of Object.keys(this.form.controls)) {
-        if (appliedFilterKeys.some(el => key.includes(el)) === false) {
-          this.form.controls[key].reset();
-        }
-      }
-
       this.filterInput = false;
     }
+  }
+
+  resetFilterOnChangeOfDT() {
+    // Get list of applied filters
+    let appliedFilterKeys = Object.keys(this.filters).map(item => item.split('__')[0]);
+
+    // Loop through all the form controls, and reset only the ones which have not been applied.
+    for (let key of Object.keys(this.form.controls)) {
+      if (appliedFilterKeys.some(el => key.includes(el)) === false) {
+        this.form.controls[key].reset();
+      }
+    }
+
+    this.filterInput = false;
   }
 
   closeAll() {

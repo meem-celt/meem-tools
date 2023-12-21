@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { combineLatest, debounceTime, lastValueFrom, Observable, skip, startWith, Subscription, take } from 'rxjs';
+import { lastValueFrom, Observable } from 'rxjs';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
 import { PageComponentActionsService } from './pageConfig.service';
@@ -13,6 +13,7 @@ import { Utility } from '../_helper/utils';
 import { environment } from 'src/environments/environment';
 import { differenceInMinutes } from 'date-fns/esm';
 import { BaseInputField } from '../shared-module/custom-forms/base-input.field';
+import { FormGroup } from '@angular/forms';
 
 @Injectable({
   providedIn: 'root'
@@ -510,6 +511,10 @@ export class UtilsService {
           if (['array', 'approvers'].includes(configs.dataDict[key]?.pipe)) {
             metaValue = metaValue.join(", ");
           }
+          if (configs.dataDict?.[key]?.['secondaryKey'] && (metaValue || (typeof (metaValue) === 'number' && !isNaN(metaValue)))) {
+            const secondaryKeyValue = this.getValueFromInfiniteDepth(configs.dataDict[key].secondaryKey, data);
+            metaValue = metaValue + (secondaryKeyValue ? (' / ' + secondaryKeyValue) : (configs.dataDict?.[key]?.['notAvailableText'] ? ' / ' + configs.dataDict[key]['notAvailableText'] : ''));
+          }
         }
         let config = configs.dataDict[key];
         if (config?.iconsReform) {
@@ -553,9 +558,9 @@ export class UtilsService {
   async setInitialValueFromDropdown(fields,form) {
     let value;
     if(fields && fields.metaData && fields.metaData['setInitialValueFromDropdown']) {
-      let url = fields.url ? fields.url : '';
+      let url = fields.metaData['setInitialValueFromDropdown']?.url ?? fields.url;
       if(url && form && form.controls && !form.controls[fields.key].value) {
-        await lastValueFrom(this.service.getBaseURL(fields.url)).then(res => {
+        await lastValueFrom(this.service.getBaseURL(url)).then(res => {
           if (res && res.results && res.results.length > 0) {
             value = res.results[0];
             return value;
@@ -592,13 +597,6 @@ export class UtilsService {
       }
     }
     return value;
-  }
-  
-  addEntityTab(entityDetails) {
-    if (entityDetails.hasOwnProperty('meta') && entityDetails['meta'].hasOwnProperty('show_datatable')
-      && entityDetails['meta']['show_datatable']) {
-      this.dataShare.setEntityTab(entityDetails);
-    }
   }
 
   getStrWithoutUnderscores(key: string) {
@@ -723,17 +721,21 @@ export class UtilsService {
   }
 
   getcommaSeparatedNumber(value: number, locale: string, options?: any) {
-    return value.toLocaleString(locale, options);
-  }
-
-  appendDecimals(value: string, locale: number) {
-    if (value == '0') {
-      return value;
+    if (value == null) {
+      value = 0;
     }
-    
-    let decimalSplit = value.split('.');
+    let maximumFractionDigits = options['maximumFractionDigits'];
+    let regex = new RegExp('\\D' + '0'.repeat(Number(maximumFractionDigits)) + '$');
+    let formattedValue = value.toLocaleString(locale, options);
+    formattedValue = formattedValue.replace(regex, '');
+
+    let decimalSplit = formattedValue.split('.');
     let decimalCount = decimalSplit?.[1]?.length ?? 0;
-    return value + (decimalCount == 0 ? '.' : '') + '0'.repeat(locale - decimalCount);
+
+    if (decimalCount) {
+      formattedValue = formattedValue + (decimalCount == 0 ? '.' : '') + '0'.repeat(maximumFractionDigits - decimalCount);
+    }
+    return formattedValue;
   }
 
   getValueFromInfiniteDepth(key: string, obj: any): any {
@@ -796,18 +798,18 @@ export class UtilsService {
     return SubscribeObservable;
   }
   
-  getUrlBasedOnContentType(type) {
+  getUrlBasedOnContentType(type: string) {
     switch(type) {
-      case 'Lead':case 'lead': return this.config.lead.replace(this.config.baseUrl,'');
+      case 'Lead': case 'lead': return this.config.lead.replace(this.config.baseUrl,'');
       case 'Campaign': case 'campaign': return this.config.campaign.replace(this.config.baseUrl,'');
       case 'lineitem': case 'lineItem': case 'Line item': return this.config.lineItem.replace(this.config.baseUrl,'');
       case 'Proposal': return this.config.proposal.replace(this.config.baseUrl,'');
       case 'Proposal line item': return this.config.proposalLineItem.replace(this.config.baseUrl,'');
       case 'campaignadtarget': case 'Campaign ad target': return this.config.goal.replace(this.config.baseUrl,'');
-      case 'Advertiser': return this.config.advertiser.replace(this.config.baseUrl,'');
-      case 'Brand': return this.config.brand.replace(this.config.baseUrl,'');
-      case 'Agency': return this.config.agency.replace(this.config.baseUrl,'');
-      case 'Ticket': return this.config.ticket.replace(this.config.baseUrl,'');
+      case 'Advertiser': case 'advertiser': return this.config.advertiser.replace(this.config.baseUrl,'');
+      case 'Brand': case 'brand': return this.config.brand.replace(this.config.baseUrl,'');
+      case 'Agency': case 'agency': return this.config.agency.replace(this.config.baseUrl,'');
+      case 'Ticket': case 'ticket': return this.config.ticket.replace(this.config.baseUrl,'');
       case 'default': '';
     }
   }
@@ -878,6 +880,15 @@ export class UtilsService {
         customFieldsData[customFieldKey] = { ...existingData[customFieldKey], ...updateData[customFieldKey] };
       }
     });
+    let multiInput = fields?.find(field => field.controlType == 'multiInputFields');
+    if (multiInput && updateData?.[multiInput.key] && existingData?.[multiInput.key]) {
+      existingData[multiInput.key].forEach((el1: any) => {
+        let exist = updateData[multiInput.key].find((el2: any) => el1.id == el2.id);
+        if (!exist) {
+          updateData[multiInput.key].push(el1);
+        }
+      });
+    }
     returnData = { ...existingData, ...updateData };
     Object.keys(customFieldsData).forEach(customFieldKey => {
       returnData[customFieldKey] = customFieldsData[customFieldKey];
@@ -974,97 +985,7 @@ export class UtilsService {
       }
     });
   }
-
-  setErrForControl(control , errorArr) {
-    control.setErrors({ 'customError': errorArr });
-    control['customError'] = errorArr;
-    control.markAsDirty();
-    control.markAsTouched();
-  }
-
-  setErrorsForArr(errorArr, formArray, meta) {
-    errorArr.forEach((response, index) => {
-      let fieldErrorListener: Observable<any>[] = [];
-      const controls = formArray.controls?.[index]?.['controls'] ?? '';
-      if (controls) {
-        formArray.controls[index]['customError'] = [];
-        const identifier = meta?.['updateFieldIdentifier'] ?? 'id';
-        if (response.hasOwnProperty(identifier)) {
-          controls[identifier].setValue(response[identifier]);
-          if (meta?.['updateFieldsAfterSubmit'] && Array.isArray(meta['updateFieldsAfterSubmit'])) {
-            meta['updateFieldsAfterSubmit'].forEach(el => {
-              controls[el] ? controls[el].setValue(response[el]) : '';
-            });
-          }
-        } else {
-          Object.keys(response).map(errorField => {
-            if (controls[errorField]) {
-              this.setErrForControl(controls[errorField], response[errorField]);
-              fieldErrorListener.push(controls[errorField].valueChanges.pipe(startWith(controls[errorField].value)));
-            } else {
-              errorField !== 'apiStatus' ? (Array.isArray(response[errorField]) ? formArray.controls[index]['customError'] = response[errorField] : formArray.controls[index]['customError'].push(response[errorField])) : '';
-              if(formArray.controls[index]['customError'].length > 0) {
-                formArray.controls[index].setErrors(formArray.controls[index]['customError'][0]);
-                formArray.controls[index].valueChanges.subscribe(el => {
-                  formArray.controls[index].setErrors(null);
-                  formArray.controls[index]['customError'] = '';
-                });
-              }
-            }
-          });
-        }
-      }
-      if(fieldErrorListener.length > 0) {
-        let subscription:Subscription = combineLatest(fieldErrorListener).pipe(skip(1), take(1), debounceTime(1000)).subscribe(res => {
-          Object.keys(controls).forEach(el => {
-            if (controls[el].status === 'INVALID') {
-              controls[el].setErrors(null)
-              controls[el]['customError'] = '';
-              if (subscription) { subscription.unsubscribe() };
-            }
-          });
-        });
-      }
-    });
-  }
-
-  setErrorsForMultiInputFields(errorArr, formArray, parentFormGroup, meta) {
-    let isError = false;
-    if(Array.isArray(errorArr)) {
-      this.setErrorsForArr(errorArr, formArray, meta);
-      isError = true;
-    } else {
-      Object.keys(errorArr).forEach(el => {
-        if (Array.isArray(errorArr[el])) {
-          this.setErrorsForArr(errorArr[el], formArray, meta);
-          isError = true;
-        } else if (typeof (errorArr[el]) === 'object') {
-          Object.keys(errorArr[el]).forEach(errorField => {
-            const control = parentFormGroup.controls[errorField];
-            if (control && errorArr?.[el]?.[errorField]) {
-              this.setErrForControl(control, errorArr[el][errorField]);
-            } else {
-              if(errorField === 'over_all_errors') {
-                formArray.setErrors(errorArr[el][errorField])
-                formArray['customErrors'] = errorArr[el][errorField];
-                isError = true;
-              }
-            }
-          });
-        }
-      });
-    }
-    if (isError && formArray) {
-      formArray.valueChanges.subscribe(el => {
-        if (formArray['customErrors']) {
-          formArray.setErrors(null);
-          formArray['customErrors'] = '';
-          formArray['customWarning'] = '';
-        }
-      });
-    }
-  }
-
+  
   async checkIfActionAllowed(meta: any, rowData: any) {
     let isActionAllowed = false;
 
@@ -1075,7 +996,7 @@ export class UtilsService {
           if (meta?.checkForParams) {
             let params = {};
             Object.keys(meta?.checkForParams).forEach(el => {
-              Object.assign(params, { [meta.checkForParams[el]]: rowData[el] });
+              Object.assign(params, { [meta.checkForParams[el]]: this.getValueFromInfiniteDepth(el, rowData) });
             });
             if (this.isObjectEmpty(params)) {
               return false;
@@ -1094,6 +1015,20 @@ export class UtilsService {
     return isActionAllowed;
   }
 
+  toggleValidators(form: FormGroup, field: any, validator: any[], action: string) {
+    switch (action) {
+      case "add":
+        field['required'] = true;
+        form.controls[field.key].addValidators(validator);
+        break;
+      case "remove":
+        field['required'] = false;
+        form.controls[field.key].removeValidators(validator);
+        break;
+    }
+    form.controls[field.key].updateValueAndValidity();
+  }
+  
   getParamsFromFragment(url) {
     let returnParams = {};
     const params: [] = url.split("#")[1].split("&");
@@ -1105,4 +1040,47 @@ export class UtilsService {
     })
     return returnParams;
   }
+
+  async getVoiroTargetingServers() {
+    let voiroTargetingServer = ['Search', 'Display', 'PLA'];
+    await lastValueFrom(this.preferences.getPreferences()).then(preferences => {
+      let index = preferences.findIndex(preference => preference['name'] == 'voiroTargetingServer');
+      if (index > -1) {
+        voiroTargetingServer = preferences[index]['value'].split(',');
+      }
+    })
+    return voiroTargetingServer;
+  }
+
+  async getTargetingData(adServer, id, data ) {
+    let targetingData = {};
+    let voiroTargetingServers = await this.getVoiroTargetingServers();
+    if (voiroTargetingServers.includes(adServer)) {
+      await lastValueFrom(this.service.getVoiroTargetingByAdServer(id)).then((res:any) => {
+        targetingData = res?.results?.[0]?.targeting_json ?? {};
+      });
+    } else {
+      targetingData = data.targetingJSON;
+    }
+    return targetingData;
+  }
+
+  getTooltipText(fields, value, data?) { // Do not remove input param as used in eval function
+    if (fields && fields.hasOwnProperty('metaData') && fields.metaData.hasOwnProperty('labelTooltip')
+      && Object.keys(data).length > 0 && Object.keys(data).every(key => data[key])) {
+      return eval(fields.metaData.labelTooltip);
+    } else if (fields.metaData?.['setToolTipByFieldValue']?.['eval']) {
+      /*
+      Add value of field as tooltip
+      "setToolTipByFieldValue" : {
+        "eval" : "value?.meta_data?.freeText ? 'Notes : ' + value.meta_data.freeText : ''"
+      }
+      */
+      return Utility.protectedEval(fields.metaData['setToolTipByFieldValue']['eval'], value);
+    } else if (!fields.metaData.hasOwnProperty('appendText')) {
+      return fields.metaData.labelTooltip;
+    }
+    return null;
+  }
+
 }

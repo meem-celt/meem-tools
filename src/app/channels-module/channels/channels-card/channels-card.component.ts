@@ -43,16 +43,12 @@ export class ChannelsCardComponent implements OnInit {
   }
 
   getDynamicTab(objectState: string) {
+    let name: string;
     if (objectState === this.name) {
-      let name = this.name.charAt(0).toUpperCase() + this.name.slice(1)
-      this.dataShare.setTabReload(name);
+      name = this.name.charAt(0).toUpperCase() + this.name.slice(1)
     } else {
-      let element = objectState + '_' + this.name.toLowerCase();
-      this.service.getWidgetTabConfigurations(element).subscribe(config => {
-        if (config.results.length > 0) {
-          this.utils.addEntityTab(config.results[0]);
-        }
-      });
+      name = objectState + '_' + this.name.toLowerCase();
     }
+    this.dataShare.setTabReload(name);
   }
 }

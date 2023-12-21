@@ -43,16 +43,6 @@
     border: 1px solid $mischka-color !important;
 }
 
-.notifications-scroll {
-    height: calc(100vh - 175px);
-    overflow-y: scroll;
-}
-
-.horizontal-notifications-scroll {
-    height: calc(100% - 50px);
-    overflow-y: scroll;
-}
-
 .notification {
     &:hover {
         background-color: $pale-white-background-color !important;

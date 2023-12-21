@@ -1,6 +1,8 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-input-fields',
@@ -9,6 +11,7 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class InputFieldsComponent implements OnInit {
   @Output() valueChanges = new EventEmitter();
+  @Output() onMultiInputFieldChanges = new EventEmitter<{}>();
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
   @Input() formName: string;
@@ -21,11 +24,12 @@ export class InputFieldsComponent implements OnInit {
   @Input() column = false;
   @Input() hideVerticalBar: boolean;
   @Input() hideLabel = false;
+  @Input() formType: string;
   preselect: any;
   isHidden = false;
   isRemoved = false;
 
-  constructor(private api: ApiService) { }
+  constructor(private api: ApiService, private router: Router) { }
 
   ngOnInit(): void {
     if (this.fields.metaData) {
@@ -60,6 +64,14 @@ export class InputFieldsComponent implements OnInit {
               }
             }
           });
+        }
+
+        if (this.fields.metaData.removeByRoute) {
+          let [activeUrl, id] = Utility.getIdAndUrl(this.router.url.split('?')[0]);
+
+          if (this.fields.metaData.removeByRoute != activeUrl) {
+            this.isRemoved = false;
+          }
         }
       }
     }

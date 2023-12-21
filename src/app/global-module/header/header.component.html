@@ -34,7 +34,7 @@
             </a>
           </li>
           <li *appPageComponentAction="'channels'">
-            <a tooltip="Channels" container="body" placement="right" triggers="hover" routerLink='/channels'
+            <a tooltip="{{ 'Channels' | clientNameConvention | async }}" container="body" placement="right" triggers="hover" routerLink='/channels'
               routerLinkActive="active">
               <span class="icon2-channels cg-color"></span>
             </a>

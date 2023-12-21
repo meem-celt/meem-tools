@@ -45,7 +45,7 @@ export class TopHeaderComponent implements OnInit {
     });
     this.titleSubscription = this.dataShare.getStickyHeaderTitle().subscribe(result => {
       if (result['title']) {
-        this.titleService.setTitle(result['title']);
+        this.titleService.setTitle(this.utilService.setClientNameConvention(result['title']));
       }
       if (result['data'] && result['data'].name) {
         this.titleService.setTitle(result['data'].name);

@@ -9,7 +9,8 @@
             <accordion-group [isOpen]="isErrorStateOpen[i]" (isOpenChange)="toggleChevron(i,$event)">
                 <div class="d-flex flex-row align-items-center" accordion-heading>
                     <div class="d-flex flex-row align-items-center col-8 ps-0">
-                        <div class="text-nowrap sbh-14 black-color fw-400" style="max-width: 150px;" appEllipses>
+                        <div class="text-nowrap sbh-14 black-color fw-400 text-truncate" style="max-width: 150px;"
+                            [tooltip]="element.name">
                             {{ element.name }}</div>
                         <div class="text-nowrap ps-2 sbh-12 sg-color fw-400">
                             ({{ element.errorsCount }} {{ element.errorsCount === 1 ? tab.slice(0, -1) : tab }})</div>

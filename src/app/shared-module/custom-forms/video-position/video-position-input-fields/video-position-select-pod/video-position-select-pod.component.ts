@@ -201,14 +201,6 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
     this.show = !this.show;
   }
 
-  @HostListener('scroll') scroll() {
-    let obj = document.getElementById('typehead-dropdown-scroller');
-    let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
-    if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight)) {
-      this.getData();
-    }
-  }
-
   isSelect(opt) {
     if (this.valueDropDown && opt.id === this.valueDropDown['id']) {
       return true;
