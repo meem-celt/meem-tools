@@ -62,6 +62,9 @@ export class WizardService {
         if (wizardData?.meta?.api_urls) {
             const apiUrlsMeta = wizardData?.meta?.api_urls;
             api_urls = Array.isArray(apiUrlsMeta) ? apiUrlsMeta : (typeof (createAnother) === 'string' && apiUrlsMeta?.[createAnother]) ? apiUrlsMeta[createAnother]  : (apiUrlsMeta?.['submit']) ?? [];
+            if(typeof(createAnother) === 'string' && wizardData?.meta?.createAnotherDict) {
+                this.createAnother = createAnother ? wizardData.meta.createAnotherDict[createAnother] : wizardData.meta.createAnotherDict['submit'];
+            }
         } else {
             api_urls = [{ url: wizardData.url, setNavigation: true, setNavigationKey: 'id', orderingSequence: 1 }];
         }
