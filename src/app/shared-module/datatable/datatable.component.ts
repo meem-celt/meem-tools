@@ -123,7 +123,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   middleBtnClick: boolean = false;
   ctrlBtnHeld: boolean = false;
   isBulkCreateUpdateEntity : boolean = false;
-
+  isBulkEditEntity : boolean = false;
   // temp1: any;
   private subject: Subject<any> = new Subject();
 
@@ -532,6 +532,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.dataTableMeta = result.meta;
           this.terminologyData = this.dataTableConfig.terminologyMeta || {};
           this.isBulkCreateUpdateEntity = result.meta?.isBulkCreateUpdateEntity;
+          this.isBulkEditEntity = result.meta?.isBulkEditEntity;
 
           this.searchFields = '';
           this.columns.filter(column => column.isSearchable).forEach(column => {
@@ -1391,7 +1392,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           'isOpened': true,
           'activeURL': this.router.url,
           'paneType': DatatableConfig.FORMPANE,
-          'data': { 'key': this.rowAction.key, 'externalData': resolvedData }
+          'data': { 'key': event?.option?.meta?.key ?? this.rowAction.key, 'externalData': resolvedData }
         });
         break;
 
@@ -1889,4 +1890,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     document.documentElement.style.setProperty('--height', this.dataTableHeight);
     this.reloadSubscription.unsubscribe();
   }
+
+  openBulkEditModal() {
+    if (this.dataTableMeta?.bulkEditEntityMeta?.option) {
+      this.handleRightClickSelection({
+        'option': this.dataTableMeta.bulkEditEntityMeta.option,
+        'data': {}
+      });
+    }
+  }
+
 }

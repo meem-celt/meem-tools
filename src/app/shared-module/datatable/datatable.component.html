@@ -4,6 +4,7 @@
     </app-skelton-loader>
 
     <span id="menus" class="d-flex" *ngIf="(selected.length==0 || (selected.length > 0 && (!isBulkArchivable && !isBulkCreateUpdateEntity))) && loaded">
+        <span *ngIf="isBulkEditEntity" class="icon3-edit ic-18 sg-color cursor me-4 pe-4" (click)="openBulkEditModal()"></span>
         <datatable-dynamic-columns *ngIf="dynamicColumns.length > 0" [columns]="backUpColumnsConfig"
             (updateDynamicColumn)="updateDynamicColumn($event)"></datatable-dynamic-columns>
         <span class="dropdown" *ngIf="filterAble">

@@ -2,6 +2,7 @@ import { UntypedFormGroup } from "@angular/forms";
 import { FieldControlService } from "src/app/shared-module/custom-forms/_service/field-control.service";
 import { ApiService } from "src/app/_services/api.service";
 import { DataShareService } from "src/app/_services/dataShare.service";
+import { WizardService } from "./wizard.service";
 
 export class BulkWizardValidationService {
     adServerList: [];
@@ -12,7 +13,8 @@ export class BulkWizardValidationService {
 
     constructor(private fieldCS: FieldControlService,
         private api: ApiService,
-        private dataShare: DataShareService) {
+        private dataShare: DataShareService,
+        private wizardService: WizardService) {
             this._leadType();
             this.setAdserversList();
     }
@@ -64,7 +66,7 @@ export class BulkWizardValidationService {
         }
     }
 
-    async formValidataion(value, processed, extraFields = {}, newItem = true) {
+    async formValidataion(value, processed, extraFields = {}) {
         if (value && value.hasOwnProperty('server') && value['server']) {
             let current_adserver;
             if (Number.isInteger(value['server'])) {
@@ -108,7 +110,7 @@ export class BulkWizardValidationService {
                 const finalValue = this.fieldCS[processed ? 'toValues' : 'toValuesExceptional'](fields, formGroup.getRawValue(), formGroup['isEditForm']);
                 let formValid = { 'formValidationStatus': [] }
                 formValid.formValidationStatus.push(formGroup.valid);
-                formValid.formValidationStatus.push(newItem);
+                formValid.formValidationStatus.push(await this.wizardService.targetingValidation(value, `targeting_goal_${current_adserver['name']}`));
                 this.dataShare.setFormPaneStatus(formValid.formValidationStatus);
                 return Object.assign(finalValue, formValid,
                     {
@@ -117,29 +119,6 @@ export class BulkWizardValidationService {
                     }, processed ? this.getProcessedData(extraFields) : extraFields);
             }
         }
-    }
-
-    validateTargeting(forms, data) {
-        let validStatus = true;
-        if (forms.length > 0 && data?.targetingJSON) {
-            forms.forEach(form => {
-                let exists = false;
-                let processed = data?.targetingJSON?.processed ? data.targetingJSON.processed : data.targetingJSON;
-                form.fields.forEach(field => {
-                    Object.values(processed).forEach(target => {
-                        if (target.hasOwnProperty(field.key)) {
-                            exists = true;
-                        }
-                    })
-                });
-                if (!exists) {
-                    validStatus = false;
-                }
-            })
-        } else if (forms.length == 0) {
-            validStatus = true;
-        }
-        return validStatus;
     }
 
     getProcessedData(data) {
