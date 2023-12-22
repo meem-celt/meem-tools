@@ -1,17 +1,16 @@
 import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, OnInit } from '@angular/core';
+import { lastValueFrom } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
-import { UtilsService } from 'src/app/_services/utils.service';
-import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { BulkService } from '../../_service/bulkprocess.service';
+import { WizardService } from '../../_service/wizard.service';
 import { BulkWizardValidationService } from '../../_service/validation.service';
-import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
-import * as uuid from 'uuid';
-import { TargetingUtlity } from 'src/app/shared-module/tabs/targeting/targeting.utility';
-import { lastValueFrom } from 'rxjs';
+import { UtilsService } from 'src/app/_services/utils.service';
 import { BulkWizardUtility } from '../../_utils/bulk-wizard.utils';
+import { Utility } from 'src/app/_helper/utils';
+
 @Component({
   selector: 'bulk-wizard-goal-creation',
   templateUrl: './bulk-goal-creation.component.html'
@@ -38,7 +37,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   bulkOperationType: string;
   existingBulkOperationURL: string;
   title: string;
-  arrayGroup: FormGroup;
   adServer = undefined;
   selectedGoalIndex = undefined;
   existing = undefined;
@@ -57,20 +55,20 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   existingEntityBulkOperationType = "";
   adMetricData = [];
   targetingFormValid = [];
-  requiredForm = [];
   targetingLineItems = 0;
   currentGoalIndex = 1;
   dataLoaded = false;
   goalSubmit = 0;
   lineItemFirstLoadData = {};
+
   constructor(private api: ApiService,
     private utilService: UtilsService,
     private fieldCS: FieldControlService,
+    private wizardService: WizardService,
     private mixpanelService: MixpanelService,
-    private dataShare: DataShareService,
-    private fb: FormBuilder) { 
+    private dataShare: DataShareService) { 
       this.dataShare.setLoaderState({ loading: true });
-      this.validation = new BulkWizardValidationService(this.fieldCS, this.api, this.dataShare);
+      this.validation = new BulkWizardValidationService(this.fieldCS, this.api, this.dataShare, this.wizardService);
     }
 
   ngOnInit() {
@@ -189,129 +187,16 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       this.loadData();
     }});
   }
-  
-  loadToFormControllerArray(processedFields, formArrayName) {
-    let TargetingFormGroup = this.fieldCS.toFormGroup([]);
-    TargetingFormGroup.addControl(formArrayName, this.fb.array([]));
-    if (formArrayName === 'keyValueTargeting') {
-      let keyValueForm = this.fb.group({
-        keyValueTargeting: this.fb.array([TargetingFormGroup.get(formArrayName)['controls'][0]])
-      });
-      processedFields.forEach((keyValueSection, index) => {
-        if (index === 0) {
-          keyValueSection.forEach((element) => {
-            (<FormArray>keyValueForm.controls['keyValueTargeting']).push(this.fieldCS.toFormGroup(element));
-          });
-          const array = keyValueForm.get('keyValueTargeting') as FormArray;
-          array.removeAt(0);
-        } else {
-          const id = uuid.v4();
-          keyValueForm.addControl(id, this.fb.array([TargetingFormGroup.get(formArrayName)['controls'][0]]));
-          keyValueSection.forEach(element => {
-            (<FormArray>keyValueForm.controls[id]).push(this.fieldCS.toFormGroup(element));
-          });
-          const array = keyValueForm.get(id) as FormArray;
-          array.removeAt(0);
-        }
-      });
-    } else {
-      TargetingFormGroup.addControl(formArrayName, this.fb.array([]));
-      processedFields.forEach(element => {
-        (<FormArray>TargetingFormGroup.controls[formArrayName]).push(this.fieldCS.toFormGroup(element));
-      });
-      if (processedFields.length === 0) {
-        (<FormArray>TargetingFormGroup.controls[formArrayName]).push(this.arrayGroup);
-      }
-    }
-    return TargetingFormGroup;
-  }
 
    validateLineItemTargets(lineItems) {
     lineItems.map(lineItem => {
       if (lineItem?.goals?.length > 0 || lineItem?.proposal_line_item?.length > 0) {
         let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
         lineItem[key].map(async goal => {
-          let promises = [];
-          Object.keys(goal.targetingJSON).map(key => {
-            promises.push(lastValueFrom(this.api.getFormGroupConfiguration(key)));
-          })
-          if (promises.length > 0) {
-            await this.mergePromises(goal, promises);
-          } else {
-            let index = this.tabConfig?.meta?.requiredForms.findIndex(ele => ele.server == goal.server.name);
-            goal.formValidationStatus[1] = index > -1 && this.tabConfig?.meta?.requiredForms[index]?.forms.length > 0 ? false : true;
-          }
-        })
+          goal.formValidationStatus[1] = await this.wizardService.targetingValidation(goal, `targeting_goal_${goal['server']['name']}`);
+        });
       }
     })
-  }
-
-  async mergePromises(goal, promises) {
-    Promise.all(promises).then(result => {
-      let validMandatoryForm = false;
-      if (result.length > 0) {
-        result.forEach(res => {
-          res.results.forEach(config => {
-            let index = this.tabConfig?.meta?.requiredForms.findIndex(ele => ele.server == goal.server.name);
-            if (index == -1 || index > -1 && this.tabConfig?.meta?.requiredForms[index]?.forms.length > 0 && this.tabConfig.meta.requiredForms[index].forms.includes(config.array_name)) {
-              validMandatoryForm = true;
-            }
-          })
-        });
-        result.map(configs => {
-          if (configs?.results.length > 0) {
-            let TargetingFormGroup = this.fieldCS.toFormGroup([]);
-            let formConfig = configs?.results[0];
-            let formFields = this.processFormData(goal.targetingJSON, formConfig.fields, formConfig.form[0].name);
-            let formValid = false;
-            if (formConfig?.meta?.showIsRequired) {
-              if (this.requiredForm.length > 0) {
-                let exists = false
-                this.requiredForm.forEach(ele => {
-                  ele.id == formConfig.id ? exists = true : true;
-                })
-                if (!exists) {
-                  this.requiredForm.push(formConfig);
-                }
-              } else {
-                this.requiredForm.push(formConfig);
-              }
-              formFields.map(fields => {
-                (Array.isArray(fields.value) && fields.value.length > 0) || (!Array.isArray(fields.value) && fields.value) ? formValid = true : true;
-              })
-            } else {
-              formValid = true;
-            }
-            if (formConfig && formConfig.isArray) {
-              if (formFields) {
-                this.arrayGroup = this.fieldCS.toFormGroup(formConfig.fields);
-              }
-              if (!TargetingFormGroup.controls[formConfig.form[0].name]) {
-                TargetingFormGroup = this.loadToFormControllerArray(TargetingUtlity.processFormArrayData(formConfig, formConfig.fields, formConfig.form[0].name, goal.targetingJSON), formConfig.form[0].name);
-              }
-            } else {
-              TargetingFormGroup = this.fieldCS.toExistingGroup(TargetingFormGroup, formFields);
-            }
-            if (!TargetingFormGroup.valid || !formValid || !validMandatoryForm) {
-              this.targetingFormValid.includes(goal.name) ? true : this.targetingFormValid.push(goal.name);
-            } 
-          }
-        });
-        this.currentGoalIndex++
-        if (this.currentGoalIndex == this.targetingLineItems) {
-          if (this.dataLoaded) {
-            this.updateWizard();
-          } else {
-            let timer = setInterval(() => {
-              if (this.dataLoaded) {
-                clearInterval(timer);
-                this.updateWizard();
-              }
-            }, 200);
-          }
-        }
-      }
-    });
   }
 
   updateWizard() {
@@ -334,16 +219,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       })
     })
     return data;
-  }
-
-  processFormData(data, fields, preset_code: string) {
-    fields.forEach(field => {
-      if (data && data[preset_code]) {
-        const key = field['metaData'] && field['metaData']['replaceKeyWith'] ? field['metaData']['replaceKeyWith'] : field.key;
-        field.value = data[preset_code][key];
-      }
-    });
-    return fields;
   }
 
   firstLoad(result, leadType, data, processedData) {
@@ -651,7 +526,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             currentLineItemMeta = Utility.renameKeyWithNewName(extraFields, currentLineItemMeta);
             let goalMapData = {};
             if (revenueTypeCheck && currentLineItemMeta && currentLineItemMeta.hasOwnProperty('revenueType') && currentLineItemMeta['revenueType'] && currentLineItemMeta['revenueType'].hasOwnProperty('id')) {
-              let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService, this.fieldCS);
+              let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService, this.wizardService, this.fieldCS);
               goalMapData = bulkService.getCampaignType(currentLineItemMeta['revenueType']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
             }
             let rawData = Object.assign({}, ad_server_defaults, currentLineItemMeta, goalMapData);

@@ -4,6 +4,7 @@ import { Utility } from "src/app/_helper/utils";
 import { ApiService } from "src/app/_services/api.service";
 import { DataShareService } from "src/app/_services/dataShare.service";
 import { MixpanelService } from "src/app/_services/mixpanel.service";
+import { WizardService } from "./wizard.service";
 import { BulkWizardValidationService } from "./validation.service";
 
 export class BulkService {
@@ -17,6 +18,7 @@ export class BulkService {
     constructor(private apiService: ApiService,
         private dataShare: DataShareService,
         private mixpanelService: MixpanelService,
+        private wizardService: WizardService,
         private fieldCS: FieldControlService) { }
 
     process(data, rawData, path) {
@@ -189,7 +191,7 @@ export class BulkService {
             let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
             lineItem?.[key].forEach(goal => {
                 if (goal.name == condition && error) {
-                    let validation = new BulkWizardValidationService(this.fieldCS, this.apiService, this.dataShare);
+                    let validation = new BulkWizardValidationService(this.fieldCS, this.apiService, this.dataShare, this.wizardService);
                     goal['targetingJSON']['errors'] = validation.replaceLabels(goal, value);
                 } else if (goal.name == condition) {
                     goal['id'] = value;

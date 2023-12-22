@@ -46,6 +46,10 @@ export class InputFieldsComponent implements OnInit {
       }
       if (this.fields.metaData.isRemoved) {
         this.isRemoved = true;
+
+        if (this.fields.metaData.showOnEdit && this.form['isEditForm']) {
+          this.isRemoved = false;
+        }
         
         if (this.fields.metaData.showByUrl) {
           let url = this.fields.metaData.showByUrl.url;
