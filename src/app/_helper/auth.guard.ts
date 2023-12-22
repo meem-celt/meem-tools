@@ -2,20 +2,28 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { lastValueFrom } from 'rxjs';
 import { PageComponentActionsService } from '../_services/pageConfig.service';
+import { AuthenticationService } from '../_services/authentication.service';
+import { CosmetixService } from '../_services/cosmetix.service';
 import { Utility } from '../_helper/utils';
+import { environment } from 'src/environments/environment';
 
 export const AuthGuard: CanActivateFn = async (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
     let router: Router = inject(Router);
+    let cosmetixService: CosmetixService = inject(CosmetixService);
+    let authenticationService: AuthenticationService = inject(AuthenticationService);
     let pageConfig: PageComponentActionsService = inject(PageComponentActionsService);
-    let currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    let currentUser = localStorage.getItem('currentUser');
     let allowURLs = [];
 
-    if (!currentUser) {
-        localStorage.removeItem('currentUser');
-        sessionStorage.clear();
-        // not logged in so redirect to login page with the return url
-        router.navigate(['systems/login'], { queryParams: { returnUrl: state.url } });
+    if (!currentUser || !JSON.parse(currentUser)?.access_token) {
+        authenticationService.logout(state.url);
         return false;
+    }
+
+    if (environment.cache) {
+        await lastValueFrom(cosmetixService.cacheResetAPI());
+    } else {
+        cosmetixService.clearCosmetixCache();
     }
 
     await lastValueFrom(pageConfig.getPagePermissions()).then(result => allowURLs = result.map(el => el.name));
@@ -26,11 +34,7 @@ export const AuthGuard: CanActivateFn = async (route: ActivatedRouteSnapshot, st
         || Utility.isPostiveNumber(parsedUrlForCheck[parsedUrlForCheck.length - 1])) {
         parsedUrlForCheck.splice(-1, 1);
     }
-    if (allowURLs.includes(parsedUrlForCheck.join('/'))) {
-        if (state.url.includes('/login')) {
-            router.navigate(['core']);
-        }
-    } else {
+    if (!allowURLs.includes(parsedUrlForCheck.join('/'))) {
         router.navigate(['systems/pageNotFound']);
     }
     // logged in so return true
