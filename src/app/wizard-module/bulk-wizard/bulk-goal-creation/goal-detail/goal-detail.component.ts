@@ -7,6 +7,7 @@ import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { WizardService } from 'src/app/wizard-module/_service/wizard.service';
 
 @Component({
   selector: 'wizard-goal-detail',
@@ -27,7 +28,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   @Input() bulkOperationType: string;
   @Input() existingEntityBulkOperationType: string;
   @Input() defaultDFP: [];
-  @Input() requiredForm: any;
   @Input() validation: BulkWizardValidationService;
   @Input() finalSubmit: number;
   newItemValue = {};
@@ -57,7 +57,8 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   
   constructor(private api: ApiService,
     private dataShare: DataShareService,
-    private utilService: UtilsService) {
+    private utilService: UtilsService,
+    private wizardService: WizardService) {
     this.getAdServerList();
     this.dataShare.getFormPaneStatus().subscribe((status: any) => {
       this.isValid = status;
@@ -328,13 +329,13 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
           Object.assign(mergeParams, { "goal_id": this.getDataAdserver()['id'] });
         }
         if (mergeTargeting) {
-          this.api.lineItemMergeAPI(this.data.id, mergeParams).subscribe(targetingMerge => {
+          this.api.lineItemMergeAPI(this.data.id, mergeParams).subscribe(async targetingMerge => {
             Object.assign(this.getDataAdserver(), values, goalTemplateData);
             Object.assign(this.getDataAdserver(), { 'targetingJSON': targetingMerge['raw'] });
             Object.assign(this.getDataAdserver(true), { 'targetingJSON': targetingMerge['processed'] });
             this.goalData = this.getDataAdserver();
-            let formStatus = this.getDataAdserver().formValidationStatus;
-            formStatus[1] = this.validation.validateTargeting(this.requiredForm, this.goalData);
+            let formStatus = this.getDataAdserver().formValidationStatus;adServer['name']
+            formStatus[1] = await this.wizardService.targetingValidation(this.goalData, `targeting_goal_${adServer['name']}`);
             this.isValid = formStatus;
             Object.assign(this.getDataAdserver(), { 'formValidationStatus': formStatus });
             this.valueUpdated.emit(false);

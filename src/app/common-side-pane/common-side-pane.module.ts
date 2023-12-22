@@ -30,10 +30,8 @@ import { DetailViewComponent } from './history-side-pane/history-pane/detail-vie
 import { GlobalViewComponent } from './history-side-pane/history-pane/global-view/global-view.component';
 
 //Reports-pane
-import { ReportsDownloadComponent } from './reports-download/reports-download.component';
+import { ReportPaneComponent } from './reports-download/report-pane.component';
 import { ShareWithComponent } from './reports-download/share-with/share-with.component';
-import { ContextualReportsComponent } from './reports-download/contextual-reports/contextual-reports.component';
-import { GlobalReportsComponent } from './reports-download/global-reports/global-reports.component';
 import { ReportsHistoryComponent } from './reports-download/reports-history/reports-history.component';
 import { ReportFormComponent } from './reports-download/report-form/report-form.component';
 
@@ -87,10 +85,8 @@ import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
     LineItemsListComponent,
     ApprovalTabComponent,
     TicketPaneComponent,
-    ReportsDownloadComponent,
+    ReportPaneComponent,
     ShareWithComponent,
-    ContextualReportsComponent,
-    GlobalReportsComponent,
     ReportsHistoryComponent,
     ReportFormComponent,
     ActionItemPaneComponent,
