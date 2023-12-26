@@ -13,7 +13,6 @@ import { UtilsService } from 'src/app/_services/utils.service';
   styleUrls: ['./reports-history.component.scss']
 })
 export class ReportsHistoryComponent implements OnDestroy {
-  @Output() openInformationID = new EventEmitter<number>();
   @Input() isContextualReport = false;
   searchSubject: Subject<any> = new Subject();
   reportHistory = [];
@@ -23,8 +22,6 @@ export class ReportsHistoryComponent implements OnDestroy {
   shareWithOpenID: number;
   loading = false;
   checked = [];
-  showHistory = false;
-  showHistoryId: number;
   params = {
     'limit': 15,
     'fields': "id,name,alias,start_date,end_date,time_updated,author,share_with,is_global_report,report_status,report_meta",
@@ -141,15 +138,6 @@ export class ReportsHistoryComponent implements OnDestroy {
         document.body.removeChild(a);
       }
     });
-  }
-
-  openInformation(history) {
-    if (this.shareWithOpenID === null || this.shareWithOpenID === undefined) {
-      this.checked = [];
-      // this.showHistory = true; // Disabling Report History as part of VPS-749
-      this.showHistoryId = history.id;
-      // this.openInformationID.emit(history.id);
-    }
   }
 
   delete(id) {

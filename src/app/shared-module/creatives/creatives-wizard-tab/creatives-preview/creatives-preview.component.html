@@ -31,7 +31,7 @@
             <div class="image-preview-wrapper">
                 <img [src]="externalData['file']['file'] || externalData['file']"/>
             </div>
-            <div *ngIf="!externalData['id']" class="mt-2">
+            <div *ngIf="!externalData.isImport && !externalData['id']" class="mt-2">
                 <a (click)="resetPreview()" class="sbh-14 btn btn-secondary">Change Creative</a>
             </div>
         </div>
@@ -59,7 +59,7 @@
             <div class="image-preview-wrapper">
                 <video [src]="externalData['file']['file'] || externalData['file']" controls></video>
             </div>
-            <div *ngIf="!externalData?.id || !externalData?.file?.id" class="mt-2">
+            <div *ngIf="!externalData.isImport && (!externalData?.id || !externalData?.file?.id)" class="mt-2">
                 <a (click)="resetPreview()" class="sbh-14 btn btn-secondary">Change Creative</a>
             </div>
         </div>
