@@ -312,7 +312,7 @@ export class CellComponent implements OnChanges {
   }
 
   arrayTruncate(value: string) {
-    let textArray = value.split(',');
+    let textArray = value ? (Array.isArray(value) ? value : value.split(',')) : [];
     let returnText: string;
     if (textArray.length > 2) {
       returnText = `${textArray[0]} + ${textArray.length - 1} others`;
