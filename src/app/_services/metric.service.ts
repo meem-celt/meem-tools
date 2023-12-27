@@ -41,7 +41,7 @@ export class MetricService {
                 if (exists > -1) {
                     dimensionFilters.splice(exists, 1);
                 }
-                let ignoreFilters = ['dimensionType', 'CustomRange', 'YearRange', 'MonthRange', 'DayRange', 'search', 'pagination', 'view_by', 'download', 'filterBy', 'sort'];
+                let ignoreFilters = ['dimensionType', 'CustomRange', 'YearRange', 'MonthRange', 'DayRange', 'search', 'search_fields', 'pagination', 'view_by', 'download', 'filterBy', 'sort'];
                 if (config?.ignoreGlobalFilters?.length) {
                     ignoreFilters = [...ignoreFilters, ...config.ignoreGlobalFilters];
                 }
