@@ -134,7 +134,6 @@ export class FilterComponent implements OnChanges, OnInit {
   }
 
   applyDataTableFilter($event, datatable_filter, i) {
-    console.log(this.form.controls);
     let key = this.getKey(datatable_filter, i);
     let value = this.form.value[datatable_filter['field_config']['key']];
 
