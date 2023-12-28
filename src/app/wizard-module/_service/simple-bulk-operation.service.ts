@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { FormArray, FormGroup } from '@angular/forms';
+import { FormArray, FormGroup, UntypedFormGroup } from '@angular/forms';
 import { combineLatest, debounceTime, distinctUntilChanged, forkJoin, lastValueFrom, Observable, skip, startWith, Subscription, take } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -273,7 +273,7 @@ export class SimpleBulkOperationService {
     return data;
   }
 
-  setToasterForUpdate(meta, id, type) {
+  setToasterForUpdate(meta: any, id: number, type: string, form: UntypedFormGroup) {
     let message = (type === 'success' && meta?.['success']) ? meta?.['success'] : meta?.['error'];
     if (type === 'success' && meta?.['createSuccessText'] && meta?.['updateSuccessText']) {
       message = !id ? meta['createSuccessText'] : meta?.['updateSuccessText'];
@@ -281,18 +281,25 @@ export class SimpleBulkOperationService {
     if (type === 'error' && meta?.['createFailText'] && meta?.['updateFailText']) {
       message = !id ? meta['createFailText'] : meta?.['updateFailText'];
     }
-    type === 'success' ? this.utilService.setToasterHTML('success', message, 'close') : this.utilService.setToasterHTML('warning', message);
+    if (type === 'success') {
+      this.utilService.setToasterHTML('success', message, 'close');
+      form.markAsPristine();
+      form.markAsUntouched();
+    } else {
+      this.utilService.setToasterHTML('warning', message);
+    }
   }
 
-  setResponseAfterSubmit(data, isSingleCreateUpdateMeta, updateId, type, extraMeta) {
-    let finalRes = {...data, ...{'index': extraMeta.isSingleUpdateIndex}};
+  setResponseAfterSubmit(data: any, isSingleCreateUpdateMeta: any, updateId: number, type: string, extraMeta: any) {
+    let index = extraMeta.isSingleUpdateIndex;
+    let finalRes = { ...data, ...index };
     const formArray = (extraMeta.secondFormGroup.controls[extraMeta.arrayField] as FormArray);
     this.setErrorsForMultiInputFields([finalRes], formArray, extraMeta.tabConfig.meta, this.parentFormGroup);
-    this.setToasterForUpdate(isSingleCreateUpdateMeta, updateId, type);
+    this.setToasterForUpdate(isSingleCreateUpdateMeta, updateId, type, formArray.controls[index] as UntypedFormGroup);
     this.dataShare.setLoaderState({ loading: false});
   }
 
-  createUpdateSingleForm(finalPayload, isSingleCreateUpdateMeta, extraMeta) {
+  createUpdateSingleForm(finalPayload: any, isSingleCreateUpdateMeta: any, extraMeta: any) {
     if (finalPayload) {
       this.dataShare.setLoaderState({ loading: true, loaderPosition: 50 });
       if (isSingleCreateUpdateMeta?.['sessionStorageKey']) {
@@ -300,7 +307,7 @@ export class SimpleBulkOperationService {
         sessionStorageRes ? finalPayload = { ...finalPayload, ...{ [isSingleCreateUpdateMeta['sessionStorageKey']]: sessionStorageRes } } : '';
       }
       const url = isSingleCreateUpdateMeta.url;
-      const updateId = Number.isInteger(finalPayload['id']) ? finalPayload['id'] : '';
+      const updateId = Number.isInteger(finalPayload['id']) ? finalPayload['id'] : null;
       const requestType = updateId ? this.api.patchBaseURL(url, updateId, finalPayload) : this.api.postBaseURL(url, finalPayload);
       if (extraMeta.secondFormGroup.valid && url) {
         requestType.subscribe({
