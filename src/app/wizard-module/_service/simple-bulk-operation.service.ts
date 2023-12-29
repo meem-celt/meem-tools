@@ -291,16 +291,18 @@ export class SimpleBulkOperationService {
     this.setErrorsForMultiInputFields([finalRes], formArray, extraMeta.tabConfig.meta, this.parentFormGroup, index);
     if (type === 'success') {
       let form = formArray.controls[index] as UntypedFormGroup;
-      let processedData = JSON.parse(sessionStorage.getItem('wizardProcessed'));
-      let spliceIndex = processedData['lineitems'].findIndex((li: any) => li.id == form.controls['id'].value);
-      processedData['lineitems'].splice(spliceIndex, 1);
-      sessionStorage.setItem('wizardProcessed', JSON.stringify(processedData));
+      let id = form.controls['id'].value;
       if (!updateId) {
         let rawData = JSON.parse(sessionStorage.getItem('wizard'));
+        id = rawData['lineitems'][index]['id'];
         rawData['lineitems'][index]['id'] = data.id;
         sessionStorage.setItem('wizard', JSON.stringify(rawData));
         form.controls['id'].setValue(data.id);
       }
+      let processedData = JSON.parse(sessionStorage.getItem('wizardProcessed'));
+      let spliceIndex = processedData['lineitems'].findIndex((li: any) => li.id == id);
+      processedData['lineitems'].splice(spliceIndex, 1);
+      sessionStorage.setItem('wizardProcessed', JSON.stringify(processedData));
       form.markAsPristine();
       form.markAsUntouched();
     }
