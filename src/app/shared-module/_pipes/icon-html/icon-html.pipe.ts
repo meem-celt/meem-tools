@@ -216,7 +216,47 @@ export class IconHtmlPipe implements PipeTransform {
         case 'under_delivering':
         case 'over_performing':
               html = `<span class="icon3-warning-circle" style="font-size: 14px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>`
-              break;    
+              break;
+      case 'dropdown-up':
+        html = `<span class="icon2-dropdown-up"></span>`;
+        break;
+      case 'dropdown':
+        html = `<span class="icon2-dropdown"></span>`;
+        break;
+      case 'info':
+        html = `<span class="icon3-info-no-color"></span>`;
+        break;
+      case 'active_under_delivering':
+        html = `<span class="icon3-under-delivery">
+        </span>`;
+        break;
+      case 'active_over_performing':
+          html = `<span class="icon3-over_performing"></span>`;
+          break;
+      case 'scheduled_not_created':
+        html = `<span class="icon3-notcreated"></span>`;
+        break;
+      case 'scheduled_created_not_pushed':
+        html = `<span class="icon3-scheduled_created_not_pushed"></span>`;
+        break;
+      case 'scheduled_created_pushed':
+        html = `<span class="icon3-created-pushed"></span>`;
+        break;
+      case 'pause-circle':
+        html = `<span class="icon3-pause-circle"></span>`;
+        break;
+      case 'noentry-circle':
+        html = `<span class="icon3-noentry--circle"></span>`;
+        break;
+      case 'tick-circle':
+        html = `<span class="icon3-tick-circle"></span>`;
+        break;
+      case 'alert-circle':
+        html = `<span class="icon3-alert-circle"></span>`;
+        break;
+      case 'pending-created-not-pushed':
+        html = `<span class="icon3-pending-created-not-pushed"></span>`;
+        break;
       default:
         html = `
             <span class="${value} ${customClasses ? customClasses : ''} d-flex">
