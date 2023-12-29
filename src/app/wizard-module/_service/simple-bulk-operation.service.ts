@@ -151,9 +151,9 @@ export class SimpleBulkOperationService {
     control.markAsTouched();
   }
 
-  setErrorsForArr(errorArr, formArray, meta, parentFormGroup) {
+  setErrorsForArr(errorArr: any[], formArray: FormArray, meta: any, parentFormGroup: UntypedFormGroup, singleIndex: number) {
     errorArr.forEach((response, index) => {
-      index = response?.index ?? index;
+      index = singleIndex ?? response?.index ?? index;
       let fieldErrorListener: Observable<any>[] = [];
       const controls = formArray.controls?.[index]?.['controls'] ?? '';
       if (controls) {
@@ -216,16 +216,16 @@ export class SimpleBulkOperationService {
   }
 
 
-  setErrorsForMultiInputFields(errorArr, formArray, meta, parentFormGroup?) {
+  setErrorsForMultiInputFields(errorArr, formArray, meta, parentFormGroup?, singleIndex?: number) {
     parentFormGroup = parentFormGroup ?? this.parentFormGroup;
     let isError = false;
-    if(Array.isArray(errorArr)) {
-      this.setErrorsForArr(errorArr, formArray, meta, parentFormGroup);
+    if (Array.isArray(errorArr)) {
+      this.setErrorsForArr(errorArr, formArray, meta, parentFormGroup, singleIndex);
       isError = true;
     } else {
       Object.keys(errorArr).forEach(el => {
         if (Array.isArray(errorArr[el])) {
-          this.setErrorsForArr(errorArr[el], formArray, meta, parentFormGroup);
+          this.setErrorsForArr(errorArr[el], formArray, meta, parentFormGroup, singleIndex);
           isError = true;
         } else if (typeof (errorArr[el]) === 'object') {
           Object.keys(errorArr[el]).forEach(errorField => {
@@ -273,7 +273,7 @@ export class SimpleBulkOperationService {
     return data;
   }
 
-  setToasterForUpdate(meta: any, id: number, type: string, form: UntypedFormGroup) {
+  setToasterForUpdate(meta: any, id: number, type: string) {
     let message = (type === 'success' && meta?.['success']) ? meta?.['success'] : meta?.['error'];
     if (type === 'success' && meta?.['createSuccessText'] && meta?.['updateSuccessText']) {
       message = !id ? meta['createSuccessText'] : meta?.['updateSuccessText'];
@@ -281,21 +281,30 @@ export class SimpleBulkOperationService {
     if (type === 'error' && meta?.['createFailText'] && meta?.['updateFailText']) {
       message = !id ? meta['createFailText'] : meta?.['updateFailText'];
     }
-    if (type === 'success') {
-      this.utilService.setToasterHTML('success', message, 'close');
-      form.markAsPristine();
-      form.markAsUntouched();
-    } else {
-      this.utilService.setToasterHTML('warning', message);
-    }
+    type === 'success' ? this.utilService.setToasterHTML('success', message, 'close') : this.utilService.setToasterHTML('warning', message);
   }
 
   setResponseAfterSubmit(data: any, isSingleCreateUpdateMeta: any, updateId: number, type: string, extraMeta: any) {
     let index = extraMeta.isSingleUpdateIndex;
     let finalRes = { ...data, ...index };
     const formArray = (extraMeta.secondFormGroup.controls[extraMeta.arrayField] as FormArray);
-    this.setErrorsForMultiInputFields([finalRes], formArray, extraMeta.tabConfig.meta, this.parentFormGroup);
-    this.setToasterForUpdate(isSingleCreateUpdateMeta, updateId, type, formArray.controls[index] as UntypedFormGroup);
+    this.setErrorsForMultiInputFields([finalRes], formArray, extraMeta.tabConfig.meta, this.parentFormGroup, index);
+    if (type === 'success') {
+      let form = formArray.controls[index] as UntypedFormGroup;
+      let processedData = JSON.parse(sessionStorage.getItem('wizardProcessed'));
+      let spliceIndex = processedData['lineitems'].findIndex((li: any) => li.id == form.controls['id'].value);
+      processedData['lineitems'].splice(spliceIndex, 1);
+      sessionStorage.setItem('wizardProcessed', JSON.stringify(processedData));
+      if (!updateId) {
+        let rawData = JSON.parse(sessionStorage.getItem('wizard'));
+        rawData['lineitems'][index]['id'] = data.id;
+        sessionStorage.setItem('wizard', JSON.stringify(rawData));
+        form.controls['id'].setValue(data.id);
+      }
+      form.markAsPristine();
+      form.markAsUntouched();
+    }
+    this.setToasterForUpdate(isSingleCreateUpdateMeta, updateId, type);
     this.dataShare.setLoaderState({ loading: false});
   }
 
