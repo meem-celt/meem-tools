@@ -193,6 +193,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         }
       }
     }
+    duplicateForm.markAsTouched();
+    duplicateForm.markAsDirty();
     this.array.insert(index + 1, duplicateForm);
     setTimeout(() => {
       this.dataShare.setLoaderState({ loading: false });
