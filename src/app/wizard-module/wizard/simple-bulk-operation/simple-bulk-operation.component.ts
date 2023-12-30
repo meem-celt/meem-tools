@@ -42,6 +42,8 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
   currentParentRelatedDataId = [];
   updatedSubmit: number;
   arrayField: string;
+  isSingleUpdate = false;
+  isSingleUpdateIndex = 0;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
@@ -66,7 +68,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     }
     if (changes?.errorResponseAfterSubmit?.currentValue) {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
-      this.simpleBulkService.setErrorsForMultiInputFields(this.errorResponseAfterSubmit, formArray, this.parentFormGroup, this.tabConfig.meta);
+      this.simpleBulkService.setErrorsForMultiInputFields(this.errorResponseAfterSubmit, formArray, this.tabConfig.meta, this.parentFormGroup);
     }
     if (changes?.submit?.currentValue) {
       if (this.parentFormGroup && (this.parentFormGroup.valid || this.parentFormGroup.disabled)) {
@@ -105,6 +107,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
 
   outputFormGroupParent(event: FormGroup) {
     this.parentFormGroup = event;
+    this.simpleBulkService.setFormGroupData(event);
     if (this.tabConfig.meta?.logic) {
       this[this.tabConfig.meta.logic]();
     }
@@ -266,7 +269,7 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
       if (formArray.value.length > 0) {
         const validationPayloadArr = this.simpleBulkService.checkForValidation(formArray.value, this.tabConfig.meta);
-        (validationPayloadArr?.isPayloadHasError && validationPayloadArr?.finalPayload) ? this.simpleBulkService.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, this.parentFormGroup, this.tabConfig.meta) : this.valueUpdated.emit(true);
+        (validationPayloadArr?.isPayloadHasError && validationPayloadArr?.finalPayload) ? this.simpleBulkService.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, this.tabConfig.meta, this.parentFormGroup) : this.valueUpdated.emit(true);
       }
     }, 200);
   }
@@ -275,6 +278,9 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
     if (event) {
       this.isFormValid.emit(this.secondFormGroup.valid);
       this.saveDataInSessionStorage(event);
+      if(this.tabConfig?.meta?.['isSingleCreateUpdate'] && this.isSingleUpdate) {
+        this.createUpdateSingleForm(event);
+      }
     }
   }
 
@@ -289,8 +295,29 @@ export class SimpleBulkOperationComponent implements OnChanges, AfterViewInit {
       const formArray = (this.secondFormGroup.controls[this.arrayField] as FormArray);
       if (formArray.value.length > 0 && this.parentFormGroup && this.tabConfig?.meta) {
         const validationPayloadArr = this.simpleBulkService.checkForValidation(formArray.value, this.tabConfig.meta);
-        validationPayloadArr ? this.simpleBulkService.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, this.parentFormGroup, this.tabConfig.meta) : '';
+        validationPayloadArr ? this.simpleBulkService.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, this.tabConfig.meta, this.parentFormGroup) : '';
+        if (this.tabConfig?.meta?.['isSingleCreateUpdate'] && !validationPayloadArr?.isPayloadHasError
+          && event.action === 'Update' && !this.isSingleUpdate) {
+          this.isSingleUpdate = true;
+          this.updatedSubmit = Number.isInteger(this.updatedSubmit) ? this.updatedSubmit + 1 : 0;
+          this.isSingleUpdateIndex = event.index;
+        }
       }
+    }
+  }
+
+  createUpdateSingleForm(data) {
+    const isSingleCreateUpdateMeta = this.tabConfig.meta['isSingleCreateUpdate'] ?? {};
+    this.isSingleUpdate = false;
+    let finalPayload = data[this.arrayField].filter(el => el.index === this.isSingleUpdateIndex)[0];
+    if (finalPayload) {
+      const extraMeta = {
+        'secondFormGroup' : this.secondFormGroup,
+        'isSingleUpdateIndex' : this.isSingleUpdateIndex,
+        'arrayField' : this.arrayField,
+        'tabConfig' : this.tabConfig
+      }
+      this.simpleBulkService.createUpdateSingleForm(finalPayload, isSingleCreateUpdateMeta, extraMeta);
     }
   }
 

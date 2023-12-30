@@ -193,6 +193,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         }
       }
     }
+    duplicateForm.markAsTouched();
+    duplicateForm.markAsDirty();
     this.array.insert(index + 1, duplicateForm);
     setTimeout(() => {
       this.dataShare.setLoaderState({ loading: false });
@@ -348,6 +350,10 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     if(this.meta?.checkIfEditableBasedOnFieldValue) {
       this.isFomEditableArr = result.map((el,index) => this.checkIfEditableBasedOnValue(index));
     }
+  }
+
+  submitFormIndex(index: number) {
+    this.multiInputFieldAction.emit({ action: 'Update', index : index});
   }
       
   ngOnDestroy(): void {

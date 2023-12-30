@@ -41,13 +41,13 @@ export class MetricService {
                 if (exists > -1) {
                     dimensionFilters.splice(exists, 1);
                 }
-                let ignoreFilters = ['dimensionType', 'CustomRange', 'YearRange', 'MonthRange', 'DayRange', 'search', 'pagination', 'view_by', 'download', 'filterBy', 'sort'];
+                let ignoreFilters = ['dimensionType', 'CustomRange', 'YearRange', 'MonthRange', 'DayRange', 'search', 'search_fields', 'pagination', 'view_by', 'download', 'filterBy', 'sort'];
                 if (config?.ignoreGlobalFilters?.length) {
                     ignoreFilters = [...ignoreFilters, ...config.ignoreGlobalFilters];
                 }
                 if (!key.includes('compare') && ((filters[key] && !Array.isArray(filters[key])) 
                     || (Array.isArray(filters[key]) && filters[key].length))) {
-                    let filter = filters[key].hasOwnProperty('id') ? filters[key]['id'] : (filters[key].hasOwnProperty('value') ? filters[key]['value'] : filters[key]['label']);
+                    let filter = filters[key].hasOwnProperty('id') ? filters[key]['id'] : (filters[key].hasOwnProperty('value') ? filters[key]['value'] : (filters[key].hasOwnProperty('label') ? filters[key]['label'] : (typeof filters[key] == 'string' ? filters[key] : null)));
                     if (!ignoreFilters.includes(key) && (!Utility.checkIfNullOrUndefined(filter) || Array.isArray(filters[key]))) {
                         if (key == 'time') {
                             let value = '';
@@ -109,6 +109,8 @@ export class MetricService {
                                     values.push(value.id);
                                 } else if (value.hasOwnProperty("name") && value.name) {
                                     values.push(value.name);
+                                } else {
+                                    values.push(value);
                                 }
                             });
                             dimensionFilters.push({
