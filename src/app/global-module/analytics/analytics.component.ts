@@ -129,6 +129,15 @@ export class AnalyticsComponent implements OnInit {
         if (!(event['url'].includes('dashboard') || event['url'].includes('systems') || event['url'].includes('settings'))) {
           this.topHalf();
         }
+        if (this.isSystemsPage) {
+          if (this.commonSidePaneToggle) {
+            this.dataShare.toggleCommonSidePaneState({ isOpened: false });
+          }
+          if (document.getElementsByTagName('modal-container').length) {
+            document.getElementsByTagName('modal-container')[0].remove();
+            document.getElementsByTagName('bs-modal-backdrop')[0].remove();
+          }
+        }
         const tooltips = document.querySelectorAll('.ng-tooltip');
         tooltips.forEach(tooltip => tooltip.remove());
       }
