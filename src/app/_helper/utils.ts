@@ -1,6 +1,7 @@
 import { add, toDate } from 'date-fns/esm';
 import { endOfMonth, format, lastDayOfWeek, startOfMonth, startOfTomorrow } from 'date-fns/esm';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { min, max } from 'date-fns/esm';
 
 export class Utility {
   static validURL(str) {
@@ -201,12 +202,12 @@ export class Utility {
     return properties.reduce((prev, curr) => prev && prev[curr], obj)
   }
 
-  static renameKeyWithNewName(keysConfig, data) {
+  static renameKeyWithNewName(keysConfig, data, isSkipSplitArr = []) {
     let newData = {};
     if (keysConfig && Object.keys(keysConfig).length > 0) {
       Object.keys(keysConfig).forEach(key => {
         let newSingleData = this.byString(data, key.replace('__', '.'));
-        if (keysConfig[key].includes('__')) {
+        if (keysConfig[key].includes('__') && !isSkipSplitArr.includes(keysConfig[key])) {
           let keys = keysConfig[key].split('__');
           if (!newData?.[keys[0]]) {
             newData[keys[0]] = {};
@@ -357,6 +358,27 @@ export class Utility {
     }
   }
 
+  static getValueFromInfiniteDepth(key: string, obj: any): any {
+    let value = '';
+    if (obj && Object.keys(obj).length) {
+      let keyArray = key.split('__');
+      if (keyArray) {
+        keyArray.forEach(key => {
+          if (obj[key] || obj[key] === 0) {
+            value = obj[key];
+            obj = value;
+          } else {
+            obj = {};
+          }
+        });
+      }
+    }
+    if (!Array.isArray(value) && typeof value == 'object') {
+      value = '';
+    }
+    return value;
+  }
+
   static setDateFormatBasedOnString(dateString) {
     let date;
     switch (dateString) {
@@ -386,16 +408,18 @@ export class Utility {
   }
 
   static addUniqueName(name: string, type: string) {
-    let count = 1;
+    let count = 0;
     let slicedChar: any = name;
     if (type == 'dateTimeStamp') {
       let todaysDate = new Date();
       let formattedDate = `${todaysDate.getDate()}${todaysDate.getMonth() + 1}${todaysDate.getFullYear()}${todaysDate.getSeconds()}`;
       return `${name}_${formattedDate}`;
-    } else  if(type == 'underscore_1'){
-      if (slicedChar.includes('_') && slicedChar.split('_') && parseInt(slicedChar.split('_')[slicedChar.split('_').length - 1])) {
-        count = slicedChar.split('_')[slicedChar.split('_').length - 1];
+    } else if (type == 'underscore_1') {
+      if (slicedChar.includes('_') && slicedChar.split('_') && !isNaN(slicedChar.split('_')[slicedChar.split('_').length - 1])) {
+        name = slicedChar.split('_')?.splice(0, slicedChar.split('_').length - 1)?.join(',');
+        count = slicedChar.split('_')?.slice(-1)?.join(',');
       }
+      count++;
       return `${name}_${count}`;
     }
   }
@@ -488,6 +512,23 @@ export class Utility {
 
   static checkIfMandatoryKeysHasData(meta, rawValue) {
     return !meta.some(key => (rawValue?.[key] === undefined || rawValue?.[key] === null));
+  }
+  
+  static getMinOrMaxDate(data, key, type) {
+    let date;
+    if (Array.isArray(data) && data.length > 0) {
+      date = type === 'min' ? min(data.map(el => new Date(el[key]))) : max(data.map(el => new Date(el[key])));
+      date = new Date(date) && date !== 'Invalid Date' ? new Date(date.getTime() - date.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] : '';
+    }
+    return date;
+  }
+
+  static protectedEval(evalCode, value?) {
+    return eval(evalCode);
+  }
+
+  static checkIfNullOrUndefined(value) {
+    return value === null || value === undefined;
   }
   
 }

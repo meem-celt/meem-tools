@@ -6,6 +6,8 @@ import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, Eleme
   styleUrls: ['./pane-tabs.component.scss']
 })
 export class PaneTabsComponent implements OnChanges {
+  @ViewChild('paneTab', { read: ElementRef }) public paneTab: ElementRef<any>;
+  @Output() checkForChangeTab = new EventEmitter<number>();
   @Output() changeTab = new EventEmitter<number>();
   @Input() tabs: Array<any>;
   @Input() count: Array<number>;
@@ -14,15 +16,12 @@ export class PaneTabsComponent implements OnChanges {
   @Input() darkMode: boolean;
   @Input() small: boolean;
   @Input() position: string;
-  @Input() vertical: boolean = false;
+  @Input() vertical = false;
   @Input() icons: Array<string>;
   @Input() activeTabIndex = 0;
   @Input() submitForm: boolean;
-  @ViewChild('paneTab', { read: ElementRef }) public paneTab: ElementRef<any>;
   leftScrollEnds = true;
   rightScrollEnds = false;
-
-  constructor() { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes?.reset) {
@@ -31,11 +30,15 @@ export class PaneTabsComponent implements OnChanges {
   }
 
   change(tab: number) {
-    if (this.submitForm) {
-      this.changeTab.emit(tab);
+    if (this.tabs?.[tab]?.meta?.['isShowDialogBeforeSwitch']) {
+      this.checkForChangeTab.emit(tab);
     } else {
-      this.activeTabIndex = tab;
-      this.changeTab.emit(tab);
+      if (this.submitForm) {
+        this.changeTab.emit(tab);
+      } else {
+        this.activeTabIndex = tab;
+        this.changeTab.emit(tab);
+      }
     }
   }
 
@@ -58,9 +61,8 @@ export class PaneTabsComponent implements OnChanges {
   }
 
   isOverflown() {
-    if(this.paneTab?.nativeElement) {
+    if (this.paneTab?.nativeElement) {
       return this.paneTab.nativeElement.scrollWidth > this.paneTab.nativeElement.clientWidth;
     }
   }
-
 }

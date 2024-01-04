@@ -9,7 +9,7 @@
             <input class="form-control t-10 ps-0" type="text" placeholder="Search"
                 (input)="search($event.target.value)" appPrefixFocus>
         </div>
-        <div class="mb-2" style="height:200px; overflow-y: auto;" id="report-shareWith-scroll" (scroll)="scroll()">
+        <div class="mb-2" style="height:200px; overflow-y: auto;" id="report-shareWith-scroll" (scroll)="scroll($event)">
             <div class="custom-control custom-checkbox my-2 ms-1 d-flex" [ngClass]="isSelect(option.id)? 'active-background':''"  *ngFor="let option of salesPerson; let i = index;">
                 <input class="form-check-input me-2 mb-2 cursor" type="checkbox" id="item{{option.id}}"
                    (change)="setValue(option)" [checked]="isSelect(option.id)">

@@ -5,9 +5,9 @@
     <div class="d-flex flex-column w-75" *ngIf="meta?.middleSection">
         <div class="d-flex"
             *ngIf="meta?.middleSection?.mainHeader?.key && historyData[meta.middleSection.mainHeader.key]">
-            <div appEllipses
-                [style.width.px]="(meta?.middleSection?.mainHeader?.width) ? meta.middleSection?.mainHeader.width : '100'"
-                [ngClass]="(meta?.middleSection?.mainHeader?.class ? meta.middleSection?.mainHeader.class : 't-14 d-color')">
+            <div class="text-truncate" [tooltip]="historyData[meta.middleSection.mainHeader.key]"
+                [style.width.px]="meta?.middleSection?.mainHeader?.width ?? '100'"
+                [ngClass]="(meta?.middleSection?.mainHeader?.class ?? 't-14 d-color')">
                 {{ historyData[meta.middleSection.mainHeader.key] }}</div>
         </div>
         <div class="mt-2 op-5"

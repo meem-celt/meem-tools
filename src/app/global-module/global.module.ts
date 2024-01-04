@@ -88,7 +88,8 @@ import { ImageCropperModule } from 'ngx-image-cropper';
     AnalyticsComponent,
     HeaderComponent,
     FooterComponent,
-    TopHeaderComponent
+    TopHeaderComponent,
+    ObjectStatusComponent
   ],
   providers: [
     MixpanelService,

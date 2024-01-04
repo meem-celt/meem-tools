@@ -46,7 +46,7 @@
             </div>
             <app-common-form *ngIf="activeTab?.formGroup" [id]="id" [formName]="activeTab.formGroup" (formConfig)="loadForm($event)" 
                 (values)="save($event)" (processedValues)="save($event, true)" (isFormValid)="validations[activeTabIndex] = $event"
-                [reset]="resetVal" [submit]="submit" [loaderPosition]="85" [externalData]="formData"
+                [formType]="'pane'" [reset]="resetVal" [submit]="submit" [loaderPosition]="85" [externalData]="formData"
                 [submitWithoutErrorField]="submitWithoutError" (outputFormGroup)="setErrors($event)"
                 (fieldsConfiguration)="fieldConfiguration = $event"></app-common-form>
         </div>

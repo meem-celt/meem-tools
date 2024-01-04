@@ -1,4 +1,4 @@
-<div class="my-3 mx-4" *ngIf="!showHistory">
+<div class="my-3 mx-4">
     <div class="input-group inside">
         <div class="input-group-prepend h-100 d-flex align-items-center">
             <span class="input-group-text h-100" id="basic-addon1">
@@ -20,10 +20,10 @@
         <span class="ms-2 t-12 l-color">Delete</span>
     </div>
 </div>
-<ul class="history-tab custom-scroller" id="report-history-scroll" [style.height]="isContextualReport ? 'calc(100vh - 255px)' : 'calc(100vh - 180px)'" style="overflow-y: scroll; overflow-x: hidden;" (scroll)="scroll()" *ngIf="!showHistory">
-    <li *ngFor="let history of reportHistory;let i=index;" (click)="openInformation(history)">
+<ul class="history-tab custom-scroller" id="report-history-scroll" [style.height]="isContextualReport ? 'calc(100vh - 255px)' : 'calc(100vh - 180px)'" style="overflow-y: scroll; overflow-x: hidden;" (scroll)="scroll($event)">
+    <li *ngFor="let history of reportHistory;let i=index;">
         <div class="d-flex justify-content-between align-items-center mx-4 cursor" style="min-height: 70px;">
-            <div class="d-flex align-items-center">
+            <div class="d-flex align-items-center" style="width: calc(100% - 80px)">
                 <div class="d-flex align-items-center justify-content-center" [ngClass]="checked.length==0 ? 'action': ''" style="width: 30px;">
                     <span *ngIf="history.report_meta.type === 'global'" class="icon2-global cg-color" [ngClass]="checked.length==0 ? 'meta': 'd-none'" style="font-size: 24px;"></span>
                     <span *ngIf="history.report_meta.type === 'lead'" class="icon2-leads cg-color ic-20" [ngClass]="checked.length==0 ? 'meta': 'd-none'"></span>
@@ -36,8 +36,8 @@
                         </div>
                     </div>
                 </div>
-                <div class="d-flex flex-column" style="margin-left: 10px;">
-                    <span class="sbh-14 d-color" appEllipses>
+                <div class="d-flex flex-column" style="margin-left: 10px; width: calc(100% - 35px)">
+                    <span class="sbh-14 d-color text-truncate" [tooltip]="history?.name + (history?.alias ? ' | ' : '') + history?.alias">
                         {{ history.name }} 
                         <span *ngIf="history.alias"> | </span>
                         {{ history.alias }}
@@ -45,7 +45,7 @@
                     <span class="t-10 d-color mt-2" style="opacity: 0.5;">
                         <span *ngIf="history.report_meta.id" class="text-uppercase sbh-10">{{ history.report_meta.type }}</span>
                         <span *ngIf="history.report_meta.id" class="text-uppercase"> | {{ history.report_meta.id }} |</span>
-                        <span *ngIf="history.report_meta.name" class="text-uppercase w-50 d-inline-block" appEllipses> {{ history.report_meta.name }}</span>
+                        <span *ngIf="history.report_meta.name" class="text-uppercase w-50 d-inline-block text-truncate" [tooltip]="history.report_meta.name"> {{ history.report_meta.name }}</span>
                     </span>
                     <span class="t-10 d-color mt-2" style="opacity: 0.5;">
                         <span *ngIf="history.start_date && history.end_date"> Date Range | </span>
@@ -85,16 +85,3 @@
     <div *ngIf="startHistory === null && reportHistory.length > 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
     <div *ngIf="reportHistory.length == 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">We do not have any reports to show here</div>
 </ul>
-
-<div *ngIf="showHistory && !loading" class="mx-4 mt-3">
-    <div class="d-flex align-items-center justify-content-between t-12 d-color cursor" (click)="showHistoryId=0;showHistory=false;mixPanelReportHistoryEvent('Show History');">
-        <div>
-            <span class="icon2-chevron-left d-color ic-12 me-2"></span>
-            Back to history
-        </div>
-        <div>
-            <span class="icon2-download ic-16 cursor ms-3" (click)="$event.stopPropagation();downloadReport(showHistoryId);"></span>
-        </div>
-    </div>
-    <app-report-form class="" [id]="showHistoryId"></app-report-form>
-</div>

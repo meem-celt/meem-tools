@@ -1,5 +1,5 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, Output } from '@angular/core';
+import { Router } from '@angular/router';
 import { HistoryUtilsService } from 'src/app/common-side-pane/history-side-pane/history-service/history-utils/history-utils.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -65,9 +65,8 @@ export class GlobalPushHistoryComponent {
     this.contextualHistoryEvent.emit({ 'isOpened': 'true', 'id': id, 'name': name, 'type': type === 'Order' ? 'campaign' : type, 'globalName': 'Push History', 'data': data });
   }
 
-  @HostListener('scroll')
-  scroll() {
-    let obj = document.getElementById('global-history-scroll');
+  scroll(event: any) {
+    let obj = event.target;
     if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {  
       this.params['start'] = this.startHistory;
       this.getGlobalHistoryData();

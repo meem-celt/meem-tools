@@ -66,7 +66,7 @@ export class ScorecardChartComponent implements OnChanges {
     } else {
       metricKey = Object.keys(this.data)[0];
     }
-    this.mainValue = this.data[metricKey] ?? 0;
+    this.mainValue = this.data?.[metricKey] ?? 0;
   }
 
   getBottomData() {

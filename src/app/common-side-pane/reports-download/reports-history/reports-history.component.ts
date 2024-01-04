@@ -1,4 +1,4 @@
-import { Component, HostListener, EventEmitter, Output, Input, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, EventEmitter, Output, Input, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Subject, timer, Observable } from 'rxjs';
 import { debounceTime, switchMap } from 'rxjs/operators';
 import { share, retry, takeUntil } from 'rxjs/operators';
@@ -13,7 +13,6 @@ import { UtilsService } from 'src/app/_services/utils.service';
   styleUrls: ['./reports-history.component.scss']
 })
 export class ReportsHistoryComponent implements OnDestroy {
-  @Output() openInformationID = new EventEmitter<number>();
   @Input() isContextualReport = false;
   searchSubject: Subject<any> = new Subject();
   reportHistory = [];
@@ -23,8 +22,6 @@ export class ReportsHistoryComponent implements OnDestroy {
   shareWithOpenID: number;
   loading = false;
   checked = [];
-  showHistory = false;
-  showHistoryId: number;
   params = {
     'limit': 15,
     'fields': "id,name,alias,start_date,end_date,time_updated,author,share_with,is_global_report,report_status,report_meta",
@@ -44,9 +41,8 @@ export class ReportsHistoryComponent implements OnDestroy {
     
     }
 
-  @HostListener('scroll')
-  scroll() {
-    let obj = document.getElementById('report-history-scroll');
+  scroll(event: any) {
+    let obj = event.target;
     let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
     if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {
       this.params['start'] = this.startHistory;
@@ -142,15 +138,6 @@ export class ReportsHistoryComponent implements OnDestroy {
         document.body.removeChild(a);
       }
     });
-  }
-
-  openInformation(history) {
-    if (this.shareWithOpenID === null || this.shareWithOpenID === undefined) {
-      this.checked = [];
-      // this.showHistory = true; // Disabling Report History as part of VPS-749
-      this.showHistoryId = history.id;
-      // this.openInformationID.emit(history.id);
-    }
   }
 
   delete(id) {
