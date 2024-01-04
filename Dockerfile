@@ -1,5 +1,5 @@
 # Use an official Node.js runtime as the base image
-FROM node:16.15.1
+FROM node:18.13
 
 # Set the working directory in the container
 WORKDIR /app
@@ -8,19 +8,19 @@ WORKDIR /app
 # COPY package*.json ./
 COPY package.json /app/package.json
 
-# Install Angular CLI globally
-# RUN npm install -g @angular/cli
 RUN npm install -g npm@8.11.0
-RUN npm install -g @angular/cli@14.0.4
 
 # Install project dependencies
 RUN npm install -f
+
+# link the angular cli globally
+RUN npm link @angular/cli
 
 #install typescript
 # RUN npm install -g @typescript@8.4.8 -f
 
 # Copy the rest of the application code to the working directory
-COPY . .
+COPY . /app/
 
 # Build the Angular application
 # RUN ng build

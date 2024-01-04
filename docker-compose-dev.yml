@@ -8,7 +8,7 @@ networks:
          gateway: 172.21.0.1
 
 services:
-  django:
+  phoenix:
     container_name: "angular_docker"
     networks:
       voiro_network:
@@ -20,5 +20,5 @@ services:
       - "4200:4200"
     volumes:
       - ${PWD}/:/voiro/
-      - entrypoint-dev.sh:/voiro/entrypoint.sh
-    entrypoint: ["/bin/sh","./entrypoint.sh"]
+      - ${PWD}/entrypoint-dev.sh:/voiro/entrypoint.sh
+    entrypoint: ["/bin/sh","/voiro/entrypoint.sh"]
