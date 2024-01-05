@@ -4,15 +4,15 @@ networks:
     driver: bridge
     ipam:
      config:
-       - subnet: 172.21.0.0/16
-         gateway: 172.21.0.1
+       - subnet: 172.22.0.0/16
+         gateway: 172.22.0.1
 
 services:
   phoenix:
     container_name: "angular_docker"
     networks:
       voiro_network:
-        ipv4_address: 172.21.0.2
+        ipv4_address: 172.22.0.2
     build:
       dockerfile: Dockerfile
     # command: ls -lah
