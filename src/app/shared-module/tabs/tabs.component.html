@@ -39,7 +39,7 @@
         [darkBackground]="darkBackground" [externalData]="externalData" [downloadUrl]="downloadUrl" (outputData)="outputData.emit($event);" 
         (dropDownActionEmitter)="dropDownActionEmitter.emit($event)" (rowCount)="updateCount($event)" (expandTable)="toggleView($event)" 
         (enableSearch)="enableSearch=$event" (filterParams)="filterParams.emit($event)" (selectedRows)="selectedRows.emit($event)"
-        [currentTab]="currentTab" [simulationData]="simulationData" [isTabInSidePane]="isTabInSidePane" [globalFilter]="globalFilter"
+        [currentTab]="currentTab" [isTabInSidePane]="isTabInSidePane" [globalFilter]="globalFilter"
         [defaultSelectAll]="defaultSelectAll" [rowIndicator]="rowIndicator" [expand]="expand"> 
     </app-datatable>
     <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData" 
@@ -50,7 +50,6 @@
     <app-dummy-tab *ngSwitchCase="'dummyTab'"></app-dummy-tab>
     <app-datatable-documents-generic *ngSwitchCase="'datatableDocumentsGeneric'" [meta]="documentsGenericMeta"></app-datatable-documents-generic>
     <app-datatable-documents *ngSwitchCase="'datatableDocuments'" [filters]="currentTab['metaFilters']"></app-datatable-documents>
-    <app-datatable-chart *ngSwitchCase="'chartComponent'" [currentTab]="currentTab" [externalData]="simulationData" (expandTable)="toggleView($event)"></app-datatable-chart>
     <app-datatable-generic-form *ngSwitchCase="'datatableGenericFormComponent'" [permission]="permission" [activeConfig]="formGroup"></app-datatable-generic-form>
     <creatives-modal *ngSwitchCase="'creativesModal'" [isDatatable]="true" [name]="'creatives' + adServer"
         (rowCount)="updateCount($event)"></creatives-modal>

@@ -53,7 +53,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() darkBackground = true;
   @Input() rowIndicator: boolean;
   @Input() currentTab;
-  @Input() simulationData;
   @Input() tableUniqueId: string = '0';
   @Input() defaultSelectAll: boolean = false;
   @Input() filterKeys;
@@ -276,10 +275,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (changes.externalData && changes.externalData.currentValue) {
       this.externalData = changes.externalData.currentValue;
       this.setExternalData();
-    }
-
-    if (changes.simulationData && changes.simulationData) {
-      document.documentElement.style.setProperty(`--border_radius`, changes.simulationData.currentValue ? '0px' : '6px');
     }
   }
 

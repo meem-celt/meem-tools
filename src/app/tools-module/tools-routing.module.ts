@@ -7,9 +7,6 @@ import { CreativesRepositoryComponent } from './creatives-repository/creatives-r
 import { CreativeDetailComponent } from './creative-detail/creative-detail.component';
 import { RevenueReconComponent } from './revenue-recon/revenue-recon.component';
 import { RevenueDrillDownComponent } from './revenue-drill-down/revenue-drill-down.component';
-import { CreateSimulationComponent } from './simulation/create-simulation/create-simulation.component';
-import { SimulationDetailsComponent } from './simulation/simulation-details/simulation-details.component';
-import { SimulationComponent } from './simulation/simulation.component';
 import { SupplyCenterComponent } from './supply-center/supply-center.component';
 import { AuthGuard } from 'src/app/_helper/auth.guard';
 
@@ -21,9 +18,6 @@ const routes: Routes = [
   { path: 'creativeDetail/:id', component: CreativeDetailComponent, canActivate: [AuthGuard] },
   { path: 'revenueRecon', component: RevenueReconComponent, canActivate: [AuthGuard] },
   { path: 'revenueDrilldown', component: RevenueDrillDownComponent, canActivate: [AuthGuard] },
-  { path: 'simulationSummary', component: SimulationComponent, canActivate: [AuthGuard] },
-  { path: 'createSimulation', component: CreateSimulationComponent, canActivate: [AuthGuard] },
-  { path: 'simulationDetail/:id', component: SimulationDetailsComponent, canActivate: [AuthGuard] },
   { path: 'supplyCenter', component: SupplyCenterComponent, canActivate: [AuthGuard] }
 ];
 

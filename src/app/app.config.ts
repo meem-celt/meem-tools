@@ -89,7 +89,6 @@ export class AppConfig {
     public readonly widgetTabConfig = this.gethost() + 'cosmetix/tabConfig/';
     public readonly bigbrother = this.gethost() + 'bigbrother/';
     public readonly genericComments = this.gethost() + 'core/genericComment/';
-    public readonly voodoo = this.gethost() + 'inventory_forecasting/';
     public readonly newsFeed = this.gethost() + 'core/news_feed/';
     public readonly pushNotification = this.gethost() + 'push_notification/';
     public readonly configuration = this.gethost() + 'cosmetix/configuration/?fields=name,config&noPagination=true&is_active=true&';
