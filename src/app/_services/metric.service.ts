@@ -138,6 +138,10 @@ export class MetricService {
                 if (singleFilter) {
                     rowDimensionFilters = [...rowDimensionFilters, ...param.report_parameters.dimension_filters[0]['filters']];
                 }
+                if (param?.ignoreFilters) {
+                    rowDimensionFilters = rowDimensionFilters.filter(el => !param.ignoreFilters.includes(el.field));
+                    delete param.ignoreFilters;
+                }
                 if (filters?.search) {
                     filters.search.searchFields.forEach((field: string) => {
                         let filter = [{
