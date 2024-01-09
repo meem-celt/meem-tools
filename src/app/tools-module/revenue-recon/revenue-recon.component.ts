@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CompactType, GridsterConfig, GridsterItem, GridType } from 'angular-gridster2';
-import { endOfMonth, format, startOfMonth } from 'date-fns/esm';
+import { endOfMonth, format, startOfMonth } from 'date-fns';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 

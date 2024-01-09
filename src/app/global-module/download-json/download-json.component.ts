@@ -2,7 +2,7 @@ import { Component, TemplateRef, OnInit, ViewChild, ChangeDetectionStrategy } fr
 import { UntypedFormGroup, UntypedFormControl, Validators } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { format } from 'date-fns/esm';
+import { format } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';

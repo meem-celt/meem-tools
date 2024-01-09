@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import mixpanel from 'mixpanel-browser';
-import { differenceInDays } from 'date-fns/esm';
+import { differenceInDays } from 'date-fns';
 import { StartupService } from './startUp.service';
 import { UserService } from './user.service';
 @Injectable({

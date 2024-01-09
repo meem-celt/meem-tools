@@ -1,5 +1,5 @@
 import { EventApi } from "@fullcalendar/core";
-import { eachMonthOfInterval, isSameDay, parseISO } from "date-fns/esm";
+import { eachMonthOfInterval, isSameDay, parseISO } from "date-fns";
 
 let eventGuid = 0;
 export function createEventId() {

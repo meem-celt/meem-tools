@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { addDays, differenceInCalendarDays, format, sub, subDays, toDate } from 'date-fns/esm';
+import { addDays, differenceInCalendarDays, format, sub, subDays, toDate } from 'date-fns';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 

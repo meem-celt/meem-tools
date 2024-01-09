@@ -1,19 +1,15 @@
 import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { Router, NavigationEnd, NavigationStart, ActivatedRoute, ResolveStart } from '@angular/router';
-import { lastValueFrom } from 'rxjs';
 import { Userpilot } from 'userpilot';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { SearchComponent } from '../search/search.component';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { MessagingService } from 'src/app/_services/messaging.service';
-import { UserService } from 'src/app/_services/user.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
-import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-analytics',
@@ -28,7 +24,6 @@ export class AnalyticsComponent implements OnInit {
   timeSpentOnPageEnd = 0;
   initialLoad = true;
   currentDomain = (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
-  cacheResetInterval: any;
   userDetails: any;
   commonSidePaneToggle = false;
   userPilotEnabled = false;
@@ -41,14 +36,12 @@ export class AnalyticsComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private dataShare: DataShareService,
-    private service: ApiService,
     private preferences: PrefrencesService,
     private breadcrumbService: BreadcrumbService,
     private errorsHandling : ErrorHandlingService,
     private modalService: BsModalService,
     private cdr: ChangeDetectorRef,
-    private messagingService: MessagingService, 
-    private userService: UserService
+    private messagingService: MessagingService
   ) {
     this.mixpanelService.initializeMixPanel();
     if (!this.router.url.includes('systems')) {
@@ -56,16 +49,6 @@ export class AnalyticsComponent implements OnInit {
     }
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
-        this.userDetails = { ...this.userService.userProfileDetails };
-        if (event['url'] === '/') {
-          if (!localStorage.getItem('currentUser') || !this.userDetails?.landing_page) {
-            localStorage.clear();
-            sessionStorage.clear();
-            this.router.navigateByUrl('/systems/login');
-          } else {
-            this.router.navigateByUrl(this.userDetails.landing_page);
-          }
-        }
         this.timeSpentOnPageEnd = new Date().getTime();
         if (!this.mixpanelService.superProperties) {
           if (this.userDetails) {
@@ -95,7 +78,7 @@ export class AnalyticsComponent implements OnInit {
         } else {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
         }
-        if (route.includes('settings') || route.includes('dashboard') || route.includes('login')) {
+        if (route.includes('settings') || route.includes('dashboard') || routeRedirect.includes('login')) {
           document.documentElement.style.setProperty('--backgroundImageHeight', '100%');
         } else if (route.includes('simulation') || route.includes('notification') || route.includes('creatives')) {
           document.documentElement.style.setProperty('--backgroundImageHeight', '50%');
@@ -115,25 +98,10 @@ export class AnalyticsComponent implements OnInit {
           this.isSystemsPage = true;
           this.pageLoadedEvent('Login');
           this.initialLoad = true;
-          if (localStorage.getItem('currentUser') && this.userDetails?.landing_page) {
-            this.router.navigateByUrl(this.userDetails.landing_page);
-            this.isSystemsPage = false;
-          }
         } else if (event['url'].includes('systems') || event['urlAfterRedirects'].includes('systems')) {
           this.isSystemsPage = true;
         } else {
           this.isSystemsPage = false;
-          if (environment.cache) {
-            if (this.cacheResetInterval) {
-              clearInterval(this.cacheResetInterval);
-            }
-            this.cacheResetCheck();
-            this.cacheResetInterval = setInterval(() => {
-              this.cacheResetCheck();
-            }, 3600000);
-          } else {
-            this.clearCosmetixCache('cosmetix');
-          }
           if (this.initialLoad) {
             this.initialLoad = false;
             this.preferences.getPreferences().subscribe(preferences => {
@@ -160,6 +128,15 @@ export class AnalyticsComponent implements OnInit {
         this.pageLoadedEvent(title);
         if (!(event['url'].includes('dashboard') || event['url'].includes('systems') || event['url'].includes('settings'))) {
           this.topHalf();
+        }
+        if (this.isSystemsPage) {
+          if (this.commonSidePaneToggle) {
+            this.dataShare.toggleCommonSidePaneState({ isOpened: false });
+          }
+          if (document.getElementsByTagName('modal-container').length) {
+            document.getElementsByTagName('modal-container')[0].remove();
+            document.getElementsByTagName('bs-modal-backdrop')[0].remove();
+          }
         }
         const tooltips = document.querySelectorAll('.ng-tooltip');
         tooltips.forEach(tooltip => tooltip.remove());
@@ -265,41 +242,6 @@ export class AnalyticsComponent implements OnInit {
     if (user?.id && this.currentDomain) {
       user.id = this.currentDomain + '_' + user.id;
     }
-  }
-  
-  cacheResetCheck() {
-    lastValueFrom(this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true&fields=time,last_update_at_model_time_json')).then(result => {
-      this.clearModelWiseCosmetix(result);
-    }).catch(error => {
-      this.clearCosmetixCache('cosmetix');
-    });
-  }
-
-  clearModelWiseCosmetix(lastUpdateModelWiseAPIResponse) {
-    const last_update_at_model_time_json = lastUpdateModelWiseAPIResponse?.[0]?.last_update_at_model_time_json;
-    let changedData = false;
-    if (last_update_at_model_time_json && localStorage.getItem('configUpdatedModelWise')) {
-      const lastUpdateModelWiseLocalStorage = JSON.parse(localStorage.getItem('configUpdatedModelWise'));
-      Object.keys(last_update_at_model_time_json).forEach(cosmetixModel => {
-        if ((new Date(lastUpdateModelWiseLocalStorage[cosmetixModel]).getTime() !== new Date(last_update_at_model_time_json[cosmetixModel]).getTime())
-            || !lastUpdateModelWiseLocalStorage.hasOwnProperty(cosmetixModel)) {
-          changedData = true;
-          this.clearCosmetixCache('cosmetix/' + cosmetixModel.toString());
-          lastUpdateModelWiseLocalStorage[cosmetixModel] = new Date(last_update_at_model_time_json[cosmetixModel]);
-        }
-      })
-      if (changedData) {
-        localStorage.setItem('configUpdatedModelWise', JSON.stringify(lastUpdateModelWiseLocalStorage));
-      }
-    } else {
-      localStorage.setItem('configUpdatedModelWise', JSON.stringify(last_update_at_model_time_json))
-    }
-  }
-
-  clearCosmetixCache(keyToDelete) {
-    Object.keys(localStorage).filter(key => key.includes(keyToDelete)).forEach(key => {
-      localStorage.removeItem(key);
-    });
   }
 
   openTabUsingQueryParams() {

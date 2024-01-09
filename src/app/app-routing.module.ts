@@ -11,6 +11,7 @@ const routes: Routes = [
   { path: 'tools', loadChildren: () => import('./tools-module/tools.module').then(m => m.ToolsModule), canActivate: [AuthGuard] },
   { path: 'training', loadChildren: () => import('./training-module/training.module').then(m => m.TrainingModule), canActivate: [AuthGuard] },
   { path: 'systems', loadChildren: () => import('./systems-module/systems.module').then(m => m.SystemsModule) },
+  { path: '', redirectTo: 'systems/login', pathMatch: 'full' },
   { path: '**', redirectTo: 'systems/pageNotFound' }
 ];
 

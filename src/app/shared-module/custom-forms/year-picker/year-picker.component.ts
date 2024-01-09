@@ -1,7 +1,7 @@
 import { Component, Input, AfterViewInit, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDatepickerViewMode, BsDatepickerDirective } from 'ngx-bootstrap/datepicker';
-import { addYears } from 'date-fns/esm';
+import { addYears } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({

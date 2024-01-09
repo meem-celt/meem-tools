@@ -7,7 +7,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { ParentComponent } from 'src/app/shared-module/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
 import { fromEvent, lastValueFrom, Observable, Subscription } from 'rxjs';
-import { addDays, toDate, isFuture, isPast, isToday } from 'date-fns/esm';
+import { addDays, toDate, isFuture, isPast, isToday } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({

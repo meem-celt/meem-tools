@@ -3,16 +3,14 @@ import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
 import { SearchComponent } from '../search/search.component';
-import { AppConfig } from 'src/app/app.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { AuthenticationService } from 'src/app/_services/authentication.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
-import { MessagingService } from 'src/app/_services/messaging.service';
 import { StartupService } from 'src/app/_services/startUp.service';
 import { UserService } from 'src/app/_services/user.service';
-import { lastValueFrom } from 'rxjs';
+import { AppConfig } from 'src/app/app.config';
 
 @Component({
   selector: 'app-header',
@@ -40,13 +38,12 @@ export class HeaderComponent implements OnInit {
     private config: AppConfig,
     private dataShare: DataShareService,
     private modalService: BsModalService,
-    private errorsHandling : ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
     private formUtilService: FormUtilService,
-    private messagingService: MessagingService,
     private startUpService: StartupService,
     private userService: UserService,
-    private cdr: ChangeDetectorRef) { }
+    private cdr: ChangeDetectorRef,
+    public authenticationService: AuthenticationService) { }
 
   ngOnInit(): void {
     this.dataShare.getNewOrgLogo().subscribe(result => {
@@ -103,24 +100,6 @@ export class HeaderComponent implements OnInit {
     if (config?.type) {
       this.formUtilService.setCreateEntityForm(config, false, {}, {});
     }
-  }  
-
-  logout() {
-    this.messagingService.deregisterDeviceWithPhoenix();
-    lastValueFrom(this.apiService.logout()).then(result => {
-      this.clearSessions();
-    }, error => {
-      this.clearSessions();
-    });
-  }
-
-  clearSessions() {
-    this.checkForErrors();
-    localStorage.clear();
-    sessionStorage.clear();
-    this.userService.userProfileDetails = null;
-    this.router.navigateByUrl('systems/login');
-    this.cdr.detectChanges();
   }
 
   openChangeModal() {
@@ -137,13 +116,6 @@ export class HeaderComponent implements OnInit {
     this.isScrollabled = false;
     if (this.scrollElement.nativeElement.clientHeight < this.scrollElement.nativeElement.scrollHeight) {
       this.isScrollabled = true;
-    }
-  }
-
-  checkForErrors() {
-    let errorsTable = JSON.parse(sessionStorage.getItem('errorTable'));
-    if (errorsTable) {
-      this.errorsHandling.clear();
     }
   }
 }

@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
-import { addDays, format, isSameDay, isSameMonth, isSameYear } from 'date-fns/esm';
+import { addDays, format, isSameDay, isSameMonth, isSameYear } from 'date-fns';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MetricService } from 'src/app/_services/metric.service';

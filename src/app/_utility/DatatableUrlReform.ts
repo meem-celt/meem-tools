@@ -1,4 +1,4 @@
-import { toDate, add, format } from 'date-fns/esm';
+import { toDate, add, format } from 'date-fns';
 import { DateRange } from '../_utility/DateRange';
 export class DatatableUrlReform {
     static urlReform(url) {
