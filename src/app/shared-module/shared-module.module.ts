@@ -143,9 +143,6 @@ import { CreativesNewModalComponent } from './creatives-new/creatives-new-modal.
 import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-editor.component';
 import { FormatDatePipe } from '../_pipes/formatDate/format-date.pipe';
 
-import { DatatableChartComponent } from './tabs/datatable-chart/datatable-chart.component';
-import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/chart-details.component';
-import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
 import { ClipboardDirective } from './_directive/clipboard.directive';
 import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
 import { ParentComponent } from './parent/parent.component';
@@ -297,9 +294,6 @@ import { BulkCreateUpdateEntityComponent } from './datatable/bulk-create-update-
     FormatTimeDifferencePipe,
     IconHtmlPipe,
     TextBoxEditorComponent,
-    DatatableChartComponent,
-    ChartDetailsComponent,
-    StackBarChartComponent,
     TopHalfActionComponent,
     TopHalfButtonComponent,
     ApprovalButtonComponent,

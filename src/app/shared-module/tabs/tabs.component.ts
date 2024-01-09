@@ -51,7 +51,6 @@ export class TabsComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() public loopValue = [];
   @Input() public filters: any;
   @Input() public isSimulationTargeting: Boolean = false;
-  @Input() public simulationData;
   @Input() public currentTabOnLoad;
   @Input() defaultSelectAll: boolean = false;
   @Input() tableUniqueId: string = '0';

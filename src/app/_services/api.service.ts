@@ -634,22 +634,6 @@ export class ApiService {
   addGenericComment(data: any) {
     return this.http.post<any>(this.config.genericComments, data, { headers: this.headers });
   }
-
-  getSimulationData(data) {
-    return this.http.get<any>(this.config.voodoo + 'forecasting/?id=' + data + '&depth=2&', { headers: this.headers });
-  }
-
-  createSimulation(data) {
-    return this.http.post<any>(this.config.voodoo + 'forecasting/', data, { headers: this.headers });
-  }
-
-  setSimulationForecastTargeting(id, params) {
-    return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/get_forecast/', params, { headers: this.headers });
-  }
-
-  getForecastingDimension(fields) {
-    return this.http.get<any>(this.config.voodoo + 'forecastingDimensions/?' + fields , { headers: this.headers });
-  }
   
   getAdServer(fields) {
     return this.http.get<any>(this.config.core + '/adServer/?' + fields , { headers: this.headers });
@@ -706,10 +690,6 @@ export class ApiService {
 
   getPTPFlowPlanLinks(params): Observable<any> {
     return this.http.post<any>(this.config.adservers + 'generate_ptp_flow_plan_urls/', params, { headers: this.headers });
-  }
-
-  cancelSimulationForecast(id) {
-    return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/cancel_forecast/', { headers: this.headers });
   }
 
   datatableToggleAPI(url: string, params: any) {
