@@ -78,7 +78,7 @@ export class AnalyticsComponent implements OnInit {
         } else {
           document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
         }
-        if (route.includes('settings') || route.includes('dashboard') || route.includes('login')) {
+        if (route.includes('settings') || route.includes('dashboard') || routeRedirect.includes('login')) {
           document.documentElement.style.setProperty('--backgroundImageHeight', '100%');
         } else if (route.includes('simulation') || route.includes('notification') || route.includes('creatives')) {
           document.documentElement.style.setProperty('--backgroundImageHeight', '50%');
