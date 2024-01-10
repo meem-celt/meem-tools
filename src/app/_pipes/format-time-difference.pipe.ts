@@ -1,5 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { format, formatDistanceStrict, subDays } from 'date-fns/esm'
+import { format, formatDistanceStrict, subDays } from 'date-fns'
 @Pipe({
     name: 'formatTimeDifference'
 })

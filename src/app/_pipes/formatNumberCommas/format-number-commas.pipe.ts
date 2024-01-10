@@ -16,7 +16,7 @@ export class FormatNumberCommasPipe implements PipeTransform {
     private util: UtilsService,
     private preferences: PrefrencesService
     ) {
-      this.preferences.getPreferences().subscribe(result => {
+      this.preferences.getPreferences().subscribe({ next: result => {
         const currency_index = result.findIndex(x => x['name'] ==="currency");
         const number_locale_index = result.findIndex(x => x['name'] ==="number_locale");
         const decimals_locale_index = result.findIndex(x => x['name'] ==="decimals_locale");
@@ -25,7 +25,7 @@ export class FormatNumberCommasPipe implements PipeTransform {
           this.numberLocale = result[number_locale_index]['value'];
           this.decimalsFormat = result[decimals_locale_index]['value'];
         }
-      });
+      }, error: error => {}});
     }
 
   transform(value: any, options?: any): any {

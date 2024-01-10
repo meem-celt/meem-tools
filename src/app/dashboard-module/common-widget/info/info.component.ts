@@ -1,6 +1,6 @@
 import { Component, Input, OnInit, ChangeDetectorRef } from '@angular/core';
 import { catchError, forkJoin, Observable, of } from 'rxjs';
-import { format } from 'date-fns/esm';
+import { format } from 'date-fns';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';

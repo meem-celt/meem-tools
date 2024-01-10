@@ -1,5 +1,5 @@
 import { Component, Output, EventEmitter, Input, SimpleChanges, ChangeDetectorRef } from '@angular/core';
-import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns/esm';
+import { addMonths, subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
 import { ApiService } from 'src/app/_services/api.service';
 @Component({
   selector: 'app-channels-revenue-graph',

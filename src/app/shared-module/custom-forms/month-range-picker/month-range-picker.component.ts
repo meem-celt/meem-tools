@@ -1,10 +1,10 @@
 import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, OnInit } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { BsDaterangepickerDirective, BsDatepickerConfig, BsDatepickerViewMode } from 'ngx-bootstrap/datepicker';
-import { addDays, endOfMonth, startOfMonth } from 'date-fns/esm';
+import { addDays, endOfMonth, startOfMonth } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
-import { addMonths } from 'date-fns/esm';
+import { addMonths } from 'date-fns';
 
 @Component({
   selector: 'app-month-range-picker',

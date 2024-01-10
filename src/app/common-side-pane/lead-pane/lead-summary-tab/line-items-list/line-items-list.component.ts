@@ -1,7 +1,8 @@
 import { Component, Input } from '@angular/core';
 import { Router } from '@angular/router';
-import { AuthGuard } from 'src/app/_helper/auth.guard';
+import { lastValueFrom } from 'rxjs';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 @Component({
   selector: 'app-line-items-list',
@@ -15,13 +16,23 @@ export class LineItemsListComponent {
   end = 3;
   popUpData: any = {};
 
-
   constructor(private router: Router,
     private dataShare: DataShareService,
-    private authGuard: AuthGuard) { }
+    private pageConfig: PageComponentActionsService) { }
+
+  async isUrlActive(url) {
+    let isUrlActive = false;
+    await lastValueFrom(this.pageConfig.getPagePermissions()).then(result => {
+      if (Array.isArray(result)) {
+        return isUrlActive = result.some(el => el.name === url);
+      }
+    }, err => { return isUrlActive = false; });
+    return isUrlActive;
+  }
+
 
   async navigate(id: string) {
-    if (await this.authGuard.isUrlActive('/core/lineItemDetail')) {
+    if (await this.isUrlActive('/core/lineItemDetail')) {
       this.router.navigate(['/core/lineItemDetail/', id]);
     }
   }

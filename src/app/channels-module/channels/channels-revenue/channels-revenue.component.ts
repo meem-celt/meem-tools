@@ -2,7 +2,7 @@ import { Component, Output, EventEmitter, Input, SimpleChanges, ChangeDetectorRe
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { report_parameters, filters, channels_revnue_parameters } from '../sales-metric.model';
-import { format, startOfMonth, startOfYear, toDate, sub } from 'date-fns/esm';
+import { format, startOfMonth, startOfYear, toDate, sub } from 'date-fns';
 import { lastValueFrom } from 'rxjs';
 
 @Component({

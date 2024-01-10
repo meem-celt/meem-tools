@@ -1,7 +1,7 @@
 import { Component, ViewChild, OnInit, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from '../../../../_services/api.service';
 import { UntypedFormGroup } from '@angular/forms';
-import { ITreeOptions, TreeComponent, ITreeState } from '@circlon/angular-tree-component';
+import { ITreeOptions, TreeComponent, ITreeState } from '@ali-hm/angular-tree-component';
 import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 
 @Component({

@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef, Output, Input, EventEmitter, OnChanges, SimpleChanges, HostListener, ChangeDetectorRef } from '@angular/core';
+import { Component, ViewChild, ElementRef, Output, Input, EventEmitter, OnChanges, SimpleChanges, HostListener, ChangeDetectorRef, OnInit } from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
 import { UntypedFormGroup } from '@angular/forms';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
@@ -11,11 +11,12 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
   templateUrl: './filter.component.html',
   styleUrls: ['./filter.component.scss']
 })
-export class FilterComponent implements OnChanges {
+export class FilterComponent implements OnChanges, OnInit {
   @Output() public reloadDatatable = new EventEmitter<number>();
   @Input() filters;
   @Input() tableId;
   @Input() uiElement;
+  @Input() isMetrics;
   @ViewChild('dataTableFilterDropDownDiv') dataTableFilterDropDownDiv: ElementRef;
   @ViewChild('subMenuFilter') subMenuFilter: ElementRef;
   @ViewChild('iconTarget') iconTarget;
@@ -55,6 +56,19 @@ export class FilterComponent implements OnChanges {
     if (changes.uiElement && changes.uiElement.currentValue !== undefined) {
       this.tableId = '';
       this.uiElement = changes.uiElement.currentValue;
+      this.filterInput = false;
+      this.populate_datatable_filters();
+    }
+  }
+
+  ngOnInit(): void {
+    if (this.tableId && this.tableId !== undefined) {
+      this.uiElement = '';
+      this.populate_datatable_filters();
+      this.resetFilterOnChangeOfDT();
+    }
+    if (this.uiElement && this.uiElement !== undefined) {
+      this.tableId = '';
       this.filterInput = false;
       this.populate_datatable_filters();
     }
@@ -101,7 +115,7 @@ export class FilterComponent implements OnChanges {
 
   getKey(datatable_filter, i) {
     let key = datatable_filter['field_config']['key'];
-    if (this.key_mapping && this.key_mapping[i] && this.key_mapping[i]["queryOperator"]) {
+    if (this.key_mapping && this.key_mapping[i] && this.key_mapping[i]["queryOperator"] && !this.isMetrics) {
       key = key + this.key_mapping[i]["queryOperator"];
     }
     return key;

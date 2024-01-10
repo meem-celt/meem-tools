@@ -8,7 +8,7 @@
         <datatable-dynamic-columns *ngIf="dynamicColumns.length > 0" [columns]="backUpColumnsConfig"
             (updateDynamicColumn)="updateDynamicColumn($event)"></datatable-dynamic-columns>
         <span class="dropdown" *ngIf="filterAble">
-            <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event)">
+            <app-filter [tableId]="dataTableId" [filters]="filters" [isMetrics]="isMetrics" (reloadDatatable)="fetch($event)">
             </app-filter>
         </span>
         <span *ngIf="terminologyData?.['accordions']?.length">
@@ -53,9 +53,6 @@
     </div>
     <div class="row h-100" *ngIf='loaded'>
         <div class="col loadingAnim">
-            <app-chart-details [currentTab]="currentTab" [externalData]="simulationData"
-                *ngIf="currentTab && currentTab.meta && currentTab.meta['isLegendComponent']"
-                (extraParamsForChartEvent)="setExtraParamsForSimulationTab($event)"></app-chart-details>
             <ngx-datatable #table [rowClass]="getRowClass" class="bootstrap" [count]="count" [rows]="rows"
                 [columnMode]="ColumnMode.force" [headerHeight]="40" [footerHeight]="50" rowHeight="auto"
                 [selected]="selected" (activate)="onActivate($event)" (reorder)="reorderColumn($event)"

@@ -11,7 +11,7 @@ import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { AppConfig } from '../app.config';
 import { Utility } from '../_helper/utils';
 import { environment } from 'src/environments/environment';
-import { differenceInMinutes } from 'date-fns/esm';
+import { differenceInMinutes } from 'date-fns';
 import { BaseInputField } from '../shared-module/custom-forms/base-input.field';
 import { FormGroup } from '@angular/forms';
 
@@ -32,11 +32,11 @@ export class UtilsService {
 
   checkForClientNameConvention() {
     let clientNameConvention = [];
-    this.service.getConfiguration('type=ClientNameConvention').subscribe(result => {
+    this.service.getConfiguration('type=ClientNameConvention').subscribe({ next: result => {
       if (result?.[0]?.config && Array.isArray(result[0].config)) {
         clientNameConvention = result[0].config;
       }
-    });
+    }, error: error => {}});
     return clientNameConvention;
   }
 

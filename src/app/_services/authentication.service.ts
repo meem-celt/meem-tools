@@ -1,13 +1,15 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs/operators';
-import { AppConfig } from 'src/app/app.config';
 import { LoginModel } from 'src/app/_models/login';
 import { UserService } from './user.service';
 import { MixpanelService } from './mixpanel.service';
 import { MessagingService } from './messaging.service';
-import { Router } from '@angular/router';
 import { DataShareService } from './dataShare.service';
+import { ErrorHandlingService } from './error-handling.service';
+import { ApiService } from './api.service';
+import { AppConfig } from 'src/app/app.config';
 import { BackGroundService } from './background.service';
 
 @Injectable({ providedIn: 'root' })
@@ -15,7 +17,8 @@ export class AuthenticationService {
     constructor(private http: HttpClient, private config: AppConfig,
         private userService: UserService, private mixpanelService: MixpanelService,
         private messagingService: MessagingService, private router: Router,
-        private dataShare: DataShareService, private bgService: BackGroundService) { }
+        private dataShare: DataShareService, private errorsHandling: ErrorHandlingService,
+        private apiService: ApiService, private bgService: BackGroundService) { }
 
     login(data: any) {
         const startTime = new Date().getTime();
@@ -62,5 +65,25 @@ export class AuthenticationService {
                 this.bgService.loadCosmetixBackGround();
             }, 500);
         });
+    }
+
+    logout(stateUrl?: string) {
+        this.messagingService.deregisterDeviceWithPhoenix();
+        if (localStorage.getItem('currentUser')) {
+            this.apiService.logout().subscribe();
+        }
+        if (sessionStorage.getItem('errorTable')) {
+          this.errorsHandling.clear();
+        }
+        localStorage.clear();
+        sessionStorage.clear();
+        this.userService.userProfileDetails = null;
+        if (!this.router.url.includes('/login')) {
+            if (stateUrl) {
+                this.router.navigate(['systems/login'], { queryParams: { returnUrl: stateUrl } });
+            } else {
+                this.router.navigateByUrl('systems/login');
+            }
+        }
     }
 }

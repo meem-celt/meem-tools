@@ -1,0 +1,24 @@
+version: '3'
+networks:
+  voiro_network:
+    driver: bridge
+    ipam:
+     config:
+       - subnet: 172.22.0.0/16
+         gateway: 172.22.0.1
+
+services:
+  phoenix:
+    container_name: "angular_docker"
+    networks:
+      voiro_network:
+        ipv4_address: 172.22.0.2
+    build:
+      dockerfile: Dockerfile
+    # command: ls -lah
+    ports:
+      - "4200:4200"
+    volumes:
+      - ${PWD}/:/voiro/
+      - ${PWD}/entrypoint-dev.sh:/voiro/entrypoint.sh
+    entrypoint: ["/bin/sh","/voiro/entrypoint.sh"]

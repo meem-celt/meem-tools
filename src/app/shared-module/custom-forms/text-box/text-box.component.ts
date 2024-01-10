@@ -8,7 +8,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ParentComponent } from '../../parent/parent.component';
-import { format } from 'date-fns/esm';
+import { format } from 'date-fns';
 
 @Component({
   selector: 'app-text-box',

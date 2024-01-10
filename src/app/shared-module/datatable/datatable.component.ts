@@ -19,7 +19,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { environment } from 'src/environments/environment';
-import { format, toDate, addDays } from 'date-fns/esm';
+import { format, toDate, addDays } from 'date-fns';
 import { UserService } from 'src/app/_services/user.service';
 import { MetricService } from 'src/app/_services/metric.service';
 import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
@@ -53,7 +53,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() darkBackground = true;
   @Input() rowIndicator: boolean;
   @Input() currentTab;
-  @Input() simulationData;
   @Input() tableUniqueId: string = '0';
   @Input() defaultSelectAll: boolean = false;
   @Input() filterKeys;
@@ -276,10 +275,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (changes.externalData && changes.externalData.currentValue) {
       this.externalData = changes.externalData.currentValue;
       this.setExternalData();
-    }
-
-    if (changes.simulationData && changes.simulationData) {
-      document.documentElement.style.setProperty(`--border_radius`, changes.simulationData.currentValue ? '0px' : '6px');
     }
   }
 

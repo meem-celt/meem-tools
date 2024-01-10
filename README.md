@@ -4,6 +4,14 @@ This project was generated with [Angular CLI](https://github.com/angular/angular
 
 ## Development server
 
+1. `git clone https://github.com/anilkarat/phoenix_angular.git`
+2. `cd phoenix_angular`
+3. `docker compose -f docker-compose-dev.yml build`
+4. `docker compose -f docker-compose-dev.yml up`
+5. Once finished open bowser and navigate to `http://localhost:4200/`
+
+Following command is handled in entrypint-dev.sh file
+
 Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
 
 ## Code scaffolding

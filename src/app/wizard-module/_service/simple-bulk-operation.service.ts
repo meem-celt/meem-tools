@@ -1,19 +1,25 @@
 import { Injectable } from '@angular/core';
-import { FormArray, FormGroup } from '@angular/forms';
+import { FormArray, FormGroup, UntypedFormGroup } from '@angular/forms';
 import { combineLatest, debounceTime, distinctUntilChanged, forkJoin, lastValueFrom, Observable, skip, startWith, Subscription, take } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SimpleBulkOperationService {
-
+  parentFormGroup: FormGroup;
   constructor(private fieldCS: FieldControlService,
     private utilService: UtilsService,
-    private api: ApiService) { }
+    private api: ApiService,
+    private dataShare: DataShareService) { }
+
+  setFormGroupData(event) {
+    this.parentFormGroup = event;
+  }  
 
   setChangeListener(lookUpKeys, formGroup) {
     let lookUpKeysChangeListeners = {};
@@ -129,6 +135,15 @@ export class SimpleBulkOperationService {
     return { isPayloadHasError: isPayloadHasError, finalPayload: finalPayload };
   }
 
+  removeNonFieldErrors(element) {
+    if (element?.['non_field_errors']) {
+      element['non_field_errors'] = element['non_field_errors'].filter((el: any) => typeof el == 'object');
+      element = Object.assign(element, ...element['non_field_errors']);
+      delete element['non_field_errors'];
+    }
+    return element;
+  }
+
   setErrForControl(control , errorArr) {
     control.setErrors({ 'customError': errorArr });
     control['customError'] = errorArr;
@@ -136,9 +151,9 @@ export class SimpleBulkOperationService {
     control.markAsTouched();
   }
 
-  setErrorsForArr(errorArr, formArray, meta, parentFormGroup) {
+  setErrorsForArr(errorArr: any[], formArray: FormArray, meta: any, parentFormGroup: UntypedFormGroup, singleIndex: number) {
     errorArr.forEach((response, index) => {
-      index = response?.index ?? index;
+      index = singleIndex ?? response?.index ?? index;
       let fieldErrorListener: Observable<any>[] = [];
       const controls = formArray.controls?.[index]?.['controls'] ?? '';
       if (controls) {
@@ -154,6 +169,7 @@ export class SimpleBulkOperationService {
             }, 500);
           }
         } else {
+          response = response.hasOwnProperty('non_field_errors') ? this.removeNonFieldErrors(response) : response;
           Object.keys(response).map(errorField => {
             if (controls[errorField]) {
               this.setErrForControl(controls[errorField], response[errorField]);
@@ -170,7 +186,7 @@ export class SimpleBulkOperationService {
                     && Array.isArray(customErrArr)
                     && customErrArr.includes(meta['checkForValidation']['checkForUniqueValidation']['error'])) {
                     const validationPayloadArr = this.checkForValidation(formArray.value, meta);
-                    validationPayloadArr ? this.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, parentFormGroup, meta) : '';
+                    validationPayloadArr ? this.setErrorsForMultiInputFields(validationPayloadArr.finalPayload, formArray, meta, parentFormGroup) : '';
                     if (!validationPayloadArr?.finalPayload?.[index].hasOwnProperty('over_all_errors') && subscription) {
                       subscription.unsubscribe();
                     }
@@ -200,15 +216,16 @@ export class SimpleBulkOperationService {
   }
 
 
-  setErrorsForMultiInputFields(errorArr, formArray, parentFormGroup, meta) {
+  setErrorsForMultiInputFields(errorArr, formArray, meta, parentFormGroup?, singleIndex?: number) {
+    parentFormGroup = parentFormGroup ?? this.parentFormGroup;
     let isError = false;
-    if(Array.isArray(errorArr)) {
-      this.setErrorsForArr(errorArr, formArray, meta, parentFormGroup);
+    if (Array.isArray(errorArr)) {
+      this.setErrorsForArr(errorArr, formArray, meta, parentFormGroup, singleIndex);
       isError = true;
     } else {
       Object.keys(errorArr).forEach(el => {
         if (Array.isArray(errorArr[el])) {
-          this.setErrorsForArr(errorArr[el], formArray, meta, parentFormGroup);
+          this.setErrorsForArr(errorArr[el], formArray, meta, parentFormGroup, singleIndex);
           isError = true;
         } else if (typeof (errorArr[el]) === 'object') {
           Object.keys(errorArr[el]).forEach(errorField => {
@@ -256,4 +273,62 @@ export class SimpleBulkOperationService {
     return data;
   }
 
+  setToasterForUpdate(meta: any, id: number, type: string) {
+    let message = (type === 'success' && meta?.['success']) ? meta?.['success'] : meta?.['error'];
+    if (type === 'success' && meta?.['createSuccessText'] && meta?.['updateSuccessText']) {
+      message = !id ? meta['createSuccessText'] : meta?.['updateSuccessText'];
+    }
+    if (type === 'error' && meta?.['createFailText'] && meta?.['updateFailText']) {
+      message = !id ? meta['createFailText'] : meta?.['updateFailText'];
+    }
+    type === 'success' ? this.utilService.setToasterHTML('success', message, 'close') : this.utilService.setToasterHTML('warning', message);
+  }
+
+  setResponseAfterSubmit(data: any, isSingleCreateUpdateMeta: any, updateId: number, type: string, extraMeta: any) {
+    let index = extraMeta.isSingleUpdateIndex;
+    let finalRes = { ...data, ...index };
+    const formArray = (extraMeta.secondFormGroup.controls[extraMeta.arrayField] as FormArray);
+    this.setErrorsForMultiInputFields([finalRes], formArray, extraMeta.tabConfig.meta, this.parentFormGroup, index);
+    if (type === 'success') {
+      let form = formArray.controls[index] as UntypedFormGroup;
+      let id = form.controls['id'].value;
+      if (!updateId) {
+        let rawData = JSON.parse(sessionStorage.getItem('wizard'));
+        id = rawData['lineitems'][index]['id'];
+        rawData['lineitems'][index]['id'] = data.id;
+        sessionStorage.setItem('wizard', JSON.stringify(rawData));
+        form.controls['id'].setValue(data.id);
+      }
+      let processedData = JSON.parse(sessionStorage.getItem('wizardProcessed'));
+      let spliceIndex = processedData['lineitems'].findIndex((li: any) => li.id == id);
+      processedData['lineitems'].splice(spliceIndex, 1);
+      sessionStorage.setItem('wizardProcessed', JSON.stringify(processedData));
+      form.markAsPristine();
+      form.markAsUntouched();
+    }
+    this.setToasterForUpdate(isSingleCreateUpdateMeta, updateId, type);
+    this.dataShare.setLoaderState({ loading: false});
+  }
+
+  createUpdateSingleForm(finalPayload: any, isSingleCreateUpdateMeta: any, extraMeta: any) {
+    if (finalPayload) {
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: 50 });
+      if (isSingleCreateUpdateMeta?.['sessionStorageKey']) {
+        const sessionStorageRes = JSON.parse(sessionStorage.getItem(isSingleCreateUpdateMeta['sessionStorageKey']));
+        sessionStorageRes ? finalPayload = { ...finalPayload, ...{ [isSingleCreateUpdateMeta['sessionStorageKey']]: sessionStorageRes } } : '';
+      }
+      const url = isSingleCreateUpdateMeta.url;
+      const updateId = Number.isInteger(finalPayload['id']) ? finalPayload['id'] : null;
+      const requestType = updateId ? this.api.patchBaseURL(url, updateId, finalPayload) : this.api.postBaseURL(url, finalPayload);
+      if (extraMeta.secondFormGroup.valid && url) {
+        requestType.subscribe({
+          next: res => {
+            this.setResponseAfterSubmit(res, isSingleCreateUpdateMeta, updateId, 'success', extraMeta);
+          }, error: (err: any) => {
+            this.setResponseAfterSubmit(err.error, isSingleCreateUpdateMeta, updateId, 'error', extraMeta);
+          }
+        });
+      }
+    }
+  }
 }
