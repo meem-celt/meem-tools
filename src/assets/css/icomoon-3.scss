@@ -21,6 +21,18 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+.icon3-pending-created-not-pushed:before {
+  content: "\e779";
+}
+.icon3-under-delivery:before {
+  content: "\e777";
+}
+.icon3-over_performing:before {
+  content: "\e778";
+}
+.icon3-notcreated:before {
+  content: "\e747";
+}
 .icon3-swap:before {
   content: "\e746";
 }
@@ -188,7 +200,7 @@
 }
 .icon3-proposal .path2:before {
   content: "\e70a";
-  margin-left: -1em;  
+  margin-left: -1em;
 }
 .icon3-proposal .path3:before {
   content: "\e70b";
@@ -201,11 +213,11 @@
   color: rgb(255, 255, 255);
 }
 .icon3-proposal-line-item .path1:before {
-  content: "\e704";  
+  content: "\e704";
 }
 .icon3-proposal-line-item .path2:before {
   content: "\e705";
-  margin-left: -1em;  
+  margin-left: -1em;
 }
 .icon3-proposal-line-item .path3:before {
   content: "\e706";
@@ -258,4 +270,22 @@
 .icon3-alert:before {
   content: "\e688";
   color: #f66;
+}
+.icon3-scheduled_created_not_pushed:before {
+  content: "\e787";
+}
+.icon3-created-pushed:before {
+  content: "\e788";
+}
+.icon3-alert-circle:before {
+  content: "\e780";
+}
+.icon3-tick-circle:before {
+  content: "\e781";
+}
+.icon3-noentry--circle:before {
+  content: "\e782";
+}
+.icon3-pause-circle:before {
+  content: "\e783";
 }
