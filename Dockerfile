@@ -1,5 +1,5 @@
 # Use an official Node.js runtime as the base image
-FROM node:18.13
+FROM node:20.9
 
 # Set the working directory in the container
 WORKDIR /app
@@ -8,7 +8,7 @@ WORKDIR /app
 # COPY package*.json ./
 COPY package.json /app/package.json
 
-RUN npm install -g npm@8.11.0
+RUN npm install -g npm@10.1.0
 
 # Install project dependencies
 RUN npm install -f
